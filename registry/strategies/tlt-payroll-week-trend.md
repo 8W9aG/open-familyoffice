@@ -2,6 +2,12 @@
 
 Draw `draw-1209040209`: a revise draw for a daily strategy in the bond market, of `tlt-announcement-day`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Long Treasuries carry on with their recent trend in the week up to the US payroll release.
+- **Rule:** Hold TLT for the five days to each first Friday's close, long above its 41-day mean and short below it, else bills.
+- **Result:** Sharpe +0.21 and +3.1% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 28%; rejected.
+
 ## The claim
 
 Long Treasuries carry on with their recent trend in the week up to the US payroll release, more than in other weeks. So hold TLT, the iShares 20+ year Treasury bond ETF, for the five trading days that end at the first Friday's close: long when its price is above its two-month mean, and short when it is below. Hold three-month bills otherwise. The rule earns more than bills, net of costs.
@@ -50,3 +56,52 @@ Three differences from the source were known before the test:
 Expected: the source's average move with the trend is about 3 bp of yield a week. TLT's duration is about 17 years and long yields move less than the 10-year's, so that is about 0.2% to 0.5% a release week, or 2% to 6% a year over bills before costs. After publication a smaller effect is likely. The net Sharpe ratio is above 0, and the deflated Sharpe ratio passes the harness's level.
 
 Refuted if the net mean excess return over bills is at or below 0, or if the deflated Sharpe ratio is below the harness's level. The mechanism is also refuted if TLT's return with its trend, before costs, isn't larger on the payroll-week days than on the other days: then it is a plain trend rule, held a quarter of the time. TLT starts in July 2002 and the source's sample ends in September 2002, so almost all the run is out of sample.
+
+## The result
+
+**Rejected.** Run on 2002-09-27 to 2026-12-08, 6,088 daily periods, from TLT's first 41 closes. It is the family's third trial. The two parents' records were rerun with three trials, and their verdicts didn't change.
+
+| Metric | Strategy, net |
+| --- | --- |
+| Return a year | +3.1% |
+| Volatility | 7.3% |
+| Sharpe ratio | +0.21 |
+| Max drawdown | -27.9% |
+| Time in market | 22.9% |
+| Deflated Sharpe ratio | 0.003 (level 0.95, 3 trials) |
+
+The benchmark is cash, which earned 1.8% a year. The rule passed the excess after costs, with a mean excess over bills of 0.0061% a period. It failed the deflated Sharpe ratio and StepM. Its costs take 9% of its Sharpe ratio before costs. The result is before tax, because the tax rules here don't cover shorts. The shorts pay a default borrow fee of 0.20% a year.
+
+The deflated Sharpe ratio is low in part because the family's three Sharpe ratios are far apart (-1.44, 0.00 and +0.21), which raises the bar. But the rejection doesn't rest on that alone: StepM, and the t-statistics below, don't separate the result from 0 either.
+
+**The thesis did not hold.** The net return is above bills, but it fails the thesis's own second test, the deflated Sharpe ratio. The table gives TLT's daily return over bills, taken with the sign of its trend, before costs. It was worked out after the run from TLT's closes and dividends and the bill rate.
+
+| Days | Count | Mean a day | t |
+| --- | --- | --- | --- |
+| Payroll week | 1,393 | +0.034% | 1.33 |
+| Other days | 4,695 | -0.019% | -1.46 |
+| Payroll week, 2002–2012 | 590 | +0.016% | 0.41 |
+| Payroll week, 2013–2026 | 803 | +0.048% | 1.40 |
+| Payroll week, long | 751 | +0.007% | 0.21 |
+| Payroll week, short | 642 | +0.066% | 1.75 |
+
+- **The direction is the source's, but the size isn't proved.** Payroll week is better than the other days by 0.053% a day, with t = 1.84. So the mechanism's test came out with the expected sign, and not significant at 5%.
+- **The continuation is nearly gone.** With the trend fixed at the week's start, as in the source, TLT's return over bills in the week had the trend's sign in 51.5% of 291 weeks, against the source's 60.0% for the 10-year yield. The mean was 0.21% a week (t = 1.71), at the low end of the 0.2% to 0.5% expected. So the gain comes from a few large weeks, not from frequent ones.
+- **The gain is almost all from shorts.** TLT lost 0.026% a day to bills in payroll weeks whatever its trend, and gained 0.019% on other days. A short in payroll week gains from that too, so part of the result may be a weak week for bonds and not a trend.
+
+These splits were made after the test. A rule that holds only the shorts, or that fixes the trend at the week's start, would be chosen with hindsight, and would be a new trial in this family.
+
+**After the source.** The source's sample ends on 2002-09-30, so 6,086 of the 6,088 periods are after it. The mean excess over bills after the date is +0.006% a period, so the `after the source` check passes. The edge kept its sign out of sample, at a size that 24 years of data can't tell from 0.
+
+**A check of the days held.** In the record's series, all 1,393 days with a position fall in the window that the thesis names, and each return is within 0.25 points of TLT's own return with its trend's sign.
+
+## What it had to do without
+
+- **The release schedule as published in advance.** `macro-calendar` shows a payroll release only from the day before. So the rule uses the first Friday, and 36 of 298 releases came a week later than its window. BLS's schedule, with the day that each date was announced, is recorded under `wanted`.
+- **The source's own instrument.** The source measures the 10-year yield from 1986. TLT holds bonds of 20 years and more, and starts in 2002, so the source's own span can't be repeated with it.
+- **Positions.** The mechanism is that losing traders close before the release. No data here shows those trades.
+
+## Literature issues
+
+- Ilmanen and Byrne (2003): #2336.
+- Jones, Lamont and Lumsdaine (1998), the parents' source: #1578.
