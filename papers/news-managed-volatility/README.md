@@ -2,7 +2,7 @@
 
 A volatility forecast can improve in a statistical test and still earn nothing for the investor who sizes positions with it. An earlier study found that the number of news articles published about a company overnight lowers the out-of-sample loss of a standard volatility forecast by 1.21%. This paper asks whether that gain survives when the forecast sizes a portfolio. We register two long-only strategies on members of the S&P 100 that trade at the open, and that hold each stock in inverse proportion to its forecast variance. The two use the same rule, and only one forecast reads the overnight news count. From January 2024 to December 2026 (736 daily returns), both are rejected by the project's evaluation protocol after costs. The net Sharpe ratio is 0.401 without the count and 0.406 with it, against 0.774 for the index fund SPY, and the count does not reduce the maximum drawdown (−11.5% without it, −11.6% with it). Before costs, the count raises the Sharpe ratio from 0.888 to 0.926, a paired gain of 0.16 basis points a day ($t = 2.4$). The count also raises turnover by 7.5%, so the gain is gone once a trade costs about 33 basis points of its value (95% interval 4 to 64). With USD 100,000, a trade costs about 29 basis points. Nearly all of that is the minimum commission of USD 1, and half of the quoted spread is only 1.8. The net gain is then 0.02 basis points a day, which cannot be told from zero. With USD 1 million, a trade costs about 4 basis points, and 0.14 of the gain remains ($t = 2.0$). The better forecast therefore has a small value, and the size of the account decides how much of it remains.
 
-**Status:** Preprint.
+**Status:** Published 2026-12-09. Changes since are in the addenda at the end.
 
 ## Introduction
 
