@@ -3,7 +3,7 @@
   "fingerprint": "7688a026fbab9a3d4e9f686f2194654a8f58aa4daeb9cf2a8df55027b67a0ac0",
   "family": "precious-metals-overnight",
   "context": "cc3bca1f0eb3e2b7a7b1abc18733994e5c5643ff1997ab40da007eade3c3728f",
-  "run": "2026-12-09T19:19:06.631477+00:00",
+  "run": "2026-12-09T23:30:13.108536+00:00",
   "start": "2004-11-18T16:30:00+00:00",
   "end": "2026-12-08T20:30:00+00:00",
   "periods": 38803,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 6 trial(s)"
     },
     {
       "name": "StepM",
@@ -3232,10 +3232,10 @@
   ],
   "strategy, net": {
     "total": -0.999999999999791,
-    "a year": -0.7339008840905382,
+    "a year": -0.7339008840905381,
     "volatility": 0.17679504586697337,
-    "sharpe": -7.4845626331623025,
-    "sortino": -8.383773324706437,
+    "sharpe": -7.484562633162298,
+    "sortino": -8.383773324706434,
     "max drawdown": -0.9999999999997936
   },
   "buy and hold": {
@@ -3247,26 +3247,26 @@
     "max drawdown": -4.722216299546389e-06
   },
   "metrics": {
-    "costs": 1.240424377074018,
+    "costs": 1.2404243770740186,
     "turnover": 0.28469318813763955,
     "mean gross exposure": 0.1423465386243593,
     "time in market": 0.14254052521712238,
-    "capital efficiency": -9.314535452682332,
+    "capital efficiency": -9.314535452682328,
     "dsr": 0.0,
-    "sharpe": -0.17632698850337877,
-    "sharpe, excess": -0.1784291633218111,
-    "beta, benchmark": 1.911903472750613e-21,
-    "beta, market": 0.02655041069766238,
-    "beta, market down": 0.011461193481368604,
-    "beta, market up": 0.043012995658642236,
-    "excess over competitor": -0.000805151338250295,
-    "excess over exposure-matched buy and hold": -0.0007600102275500524,
+    "sharpe": -0.17632698850337875,
+    "sharpe, excess": -0.17842916332181105,
+    "beta, benchmark": 1.911903472750612e-21,
+    "beta, market": 0.026550410697662265,
+    "beta, market down": 0.011461193481368506,
+    "beta, market up": 0.0430129956586422,
+    "excess over competitor": -0.0008051513382502948,
+    "excess over exposure-matched buy and hold": -0.0007600102275500521,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 5531.0,
-    "in-market return": -0.002494814593893579,
-    "in-market excess over benchmark": -0.002494814593893579,
-    "in-market sharpe": -0.24909792000331576,
+    "in-market return": -0.0024948145938935773,
+    "in-market excess over benchmark": -0.0024948145938935777,
+    "in-market sharpe": -0.24909792000331554,
     "in-market psr": 0.0
   },
   "factors": {
