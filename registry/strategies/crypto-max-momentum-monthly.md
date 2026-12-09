@@ -1,5 +1,11 @@
 # The four coins with the biggest one-day jump last month, monthly
 
+## In brief
+
+- **Claim:** Among the coins Coinbase listed by 2019, the coins with the biggest one-day rise last month earn more next month than the average coin.
+- **Rule:** At the start of each month, hold in equal shares the four of 14 coins with the largest one-day change over the last 30 days, long only.
+- **Result:** Sharpe +0.51 against BTC-USD's +1.01 from 2015 to 2026, with a drawdown of 99% against 84%; candidate.
+
 ## The claim
 
 Among the coins that Coinbase listed by 2019, the coins with the largest single-day rise over the last month earn more over the next month than the average coin. In stocks the sign is the other way (Bali, Cakici and Whitelaw, 2011): the "MAX effect" says that lottery-like stocks are overpriced and then lag. In crypto, several papers report that the sign turns: high-MAX coins go on to rise ("MAX momentum").
@@ -29,3 +35,29 @@ The opposite view comes from the stock result and from this registry. `crypto-lo
 Expected: a Sharpe ratio above 1/N's over 2016 to 2026, with a deeper drawdown than 1/N's, since the book holds the most volatile coins.
 
 Refuted: a Sharpe ratio at or below 1/N's, or a verdict of rejected. Since the sibling low-volatility rule has a paper-trade record on the same coins, a refutation here would say that in this universe the volatility tilt goes the stock way, and MAX momentum doesn't survive Coinbase's coins and costs.
+
+## The result
+
+`scripts/backtest.py crypto-max-momentum-monthly` ran it from 2015-09-02 to 2026-12-08 (4,116 daily periods), with Coinbase's fees and range-estimated spreads. The record is `backtests/crypto-max-momentum-monthly.json`, and its verdict label is **candidate**.
+
+| | A year | Sharpe | Max drawdown |
+| --- | --- | --- | --- |
+| This rule, net | +7.9% | +0.51 | −98.9% |
+| 1/N of the 14 coins | +23.9% | +0.65 | −93.5% |
+| Buy and hold BTC-USD | +60.3% | +1.01 | −83.8% |
+
+The thesis did not hold. By its own test, a Sharpe ratio at or below 1/N's refutes it, and the rule's +0.51 is below 1/N's +0.65 and far below BTC-USD's +1.01. Its mean excess over the benchmark after costs is negative (−0.067% a period), its beta to the benchmark is 0.98, and StepM doesn't reject a zero alpha. The candidate label comes from the deflated Sharpe ratio, 0.955 against the level 0.95 over one trial: the rule's own return is above zero with some confidence, but with a beta of 0.98 it is a riskier copy of the coin market, not an edge over it. The drawdown of 99% is the cost of always holding the four jumpiest coins.
+
+**After the source.** The record splits at the main source's publication, 2021-09-08. Before it, the rule's Sharpe ratio was +1.17 against the benchmark's +1.53. After it, −0.38 against +0.27, over 1,917 periods. So the rule lagged the market both before and after, and lost money after publication. That fits the authors' own doubt, that MAX largely stands for volatility, and the sibling `crypto-low-volatility-monthly`, which holds the calmest four of the same coins and has a better record (Sharpe +1.15).
+
+## What it had to do without
+
+- **Market values.** The papers sort a broad cross-section of coins, weighted by market value. This test has 14 Coinbase coins in equal shares, long only, so it can't short the low-MAX coins or separate MAX from size. The `wanted` entry of `crypto-low-volatility-monthly` (CoinGecko market values) would serve this unit too.
+- **The full texts.** Neither source's text could be read from here, so the spec gives no sample end, and the 30-day window and one-day MAX are read from the abstracts' "prior month" and "maximum daily return".
+- **Quoted spreads.** The smaller coins pay range-estimated spreads, which likely overstate the cost of the coins that this rule holds most.
+
+## Literature issues opened
+
+- #2449: Özdamar, Akdeniz and Şensoy (2021), the MAX effect in crypto.
+- #2450: Li, Urquhart, Wang and Zhang (2021), MAX momentum in cryptocurrency markets.
+- #2451: Bali, Cakici and Whitelaw (2011), the stock MAX effect.
