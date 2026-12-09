@@ -58,6 +58,8 @@ Rejected. Run on 2000-08-11 to 2026-05-31, 6,312 match dates, with 1,906 bets.
 
 The claim is refuted. The bets lost 12.3% per unit staked, more than random bets on the same matches (-7.3%) and more than the bookmakers' mean margin of 6.2%. The closing line value is -2.3%, so before kick-off the odds moved away from last season's weaker team, not toward it. The odds of a season's first month do not lean too much on last season's table. If they are wrong, the money that comes in before kick-off makes the weaker team longer still. The rule mostly backs longer prices, so the favourite-longshot bias adds to the loss.
 
+**Note, 2026-12-09.** The revision `football-season-start-continuity` bet on the other team of the same matches, and its mean closing line value was also negative (-1.4%). So the -2.3% above is mostly a loss that both sides of a match take against the close. It does not show that the odds moved toward last season's stronger team. The verdict does not change.
+
 **After the source.** The spec has no `source`, so the harness makes no split.
 
 **What the unit did without.**
