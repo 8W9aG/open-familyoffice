@@ -58,6 +58,6 @@ The thesis did not hold. By its own test, a Sharpe ratio at or below 1/N's refut
 
 ## Literature issues opened
 
-- #2449: Özdamar, Akdeniz and Şensoy (2021), the MAX effect in crypto.
-- #2450: Li, Urquhart, Wang and Zhang (2021), MAX momentum in cryptocurrency markets.
-- #2451: Bali, Cakici and Whitelaw (2011), the stock MAX effect.
+- Issue #2449: Özdamar, Akdeniz and Şensoy (2021), the MAX effect in crypto.
+- Issue #2450: Li, Urquhart, Wang and Zhang (2021), MAX momentum in cryptocurrency markets.
+- Issue #2451: Bali, Cakici and Whitelaw (2011), the stock MAX effect.
