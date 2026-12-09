@@ -60,8 +60,7 @@ from open_familyoffice.event_contracts import YES as YES
 from open_familyoffice.event_contracts import Contract as Contract
 from open_familyoffice.event_contracts import Order as Order
 from open_familyoffice.event_contracts import Sell as Sell
-from open_familyoffice.event_contracts import SignalFeed as SignalFeed
-from open_familyoffice.event_contracts import Signals
+from open_familyoffice.event_contracts import SignalFeed, Signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
 from open_familyoffice.event_contracts import is_contracts as is_contracts
@@ -70,7 +69,6 @@ from open_familyoffice.event_contracts import series_of as series_of
 from open_familyoffice.event_contracts import signal_records as signal_records
 from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
-from open_familyoffice.event_contracts import with_signals as with_signals
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.harness_checks import averages
 from open_familyoffice.schedule import DAILY, HOURLY

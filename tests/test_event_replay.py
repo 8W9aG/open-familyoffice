@@ -14,7 +14,7 @@ import pytest
 
 from open_familyoffice import autoeval, event_replay, kalshi
 from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.event_contracts import daily_closes
+from open_familyoffice.event_contracts import SignalFeed, daily_closes, with_signals
 from open_familyoffice.event_replay import NO, SIGNALS, YES, Contract, Order, Sell, Trade
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.records import KNOWN
@@ -133,12 +133,12 @@ def test_with_signals_gives_each_signal_as_known_at_the_decision(tmp_path: Path)
     records = event_replay.signal_records(store, _reading())
     assert [line["values"]["value"] for line in records[SIGNAL]] == [2.0, 3.0]
     params = {"margin": 1.0}
-    assert event_replay.with_signals(params, {}, _at(6)) is params
-    early = event_replay.with_signals(params, records, _at(4))
+    assert with_signals(params, {}, _at(6)) is params
+    early = with_signals(params, records, _at(4))
     assert early == {"margin": 1.0, SIGNALS: {SIGNAL: []}}
-    first = event_replay.with_signals(params, records, _at(5))[SIGNALS][SIGNAL]
+    first = with_signals(params, records, _at(5))[SIGNALS][SIGNAL]
     assert [(b.time, b.values["value"]) for b in first] == [("2024-01-01", 2.0)]
-    later = event_replay.with_signals(params, records, _at(9))[SIGNALS][SIGNAL]
+    later = with_signals(params, records, _at(9))[SIGNALS][SIGNAL]
     assert [b.values["value"] for b in later] == [3.0]
     assert params == {"margin": 1.0}  # the spec's own params are not changed
 
@@ -147,9 +147,9 @@ def test_with_signals_applies_the_datasets_back_fill_delay():
     line = {"time": T0.isoformat(), "values": {"value": 1.0}, "seen_at": _at(100).isoformat()}
     # Yahoo's bars are public a day after their time; FRED's need a known time or seen_at.
     yahoo, fred = Source("yahoo-finance", "X"), Source("fred", "X")
-    delayed = event_replay.with_signals({}, {yahoo: [line]}, _at(2))
+    delayed = with_signals({}, {yahoo: [line]}, _at(2))
     assert [b.values for b in delayed[SIGNALS][yahoo]] == [{"value": 1.0}]
-    assert event_replay.with_signals({}, {fred: [line]}, _at(2))[SIGNALS][fred] == []
+    assert with_signals({}, {fred: [line]}, _at(2))[SIGNALS][fred] == []
 
 
 BTC = Source("coinbase-exchange", "BTC-USD")
@@ -200,7 +200,7 @@ def test_a_signal_feed_puts_late_lines_in_time_order_and_replaces_revisions():
 
     lines = [line("2024-03", 3.0, 1), line("2024-01", 1.0, 2), line("2024-02", 2.0, 3),
              line("2024-01", 1.5, 4), line("2024-01", 1.6, 4)]  # fmt: skip
-    feed = event_replay.SignalFeed({SIGNAL: lines})
+    feed = SignalFeed({SIGNAL: lines})
 
     def at(day: float) -> list[tuple[str, float]]:
         return [(b.time, b.values["value"]) for b in feed.params({}, _at(day))[SIGNALS][SIGNAL]]
