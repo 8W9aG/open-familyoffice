@@ -434,13 +434,17 @@ def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(
     assert "run 1: ok" not in out
 
 
-def _fake_run(tmp_path: Path, script: str) -> dict[str, str]:
-    """Put a fake ``claude`` on PATH that runs ``script`` after it records its start."""
+def _fake_run(tmp_path: Path, setup: str, body: str) -> dict[str, str]:
+    """Put a fake ``claude`` on PATH that runs ``setup``, records its start, then runs ``body``.
+
+    The test presses Ctrl-C only after the start, so the setup is done by then.
+    """
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     fake = bin_dir / "claude"
     fake.write_text(
-        f'#!/usr/bin/env bash\necho started >> "{tmp_path}/starts"\n{script}\n', encoding="utf-8"
+        f'#!/usr/bin/env bash\n{setup}\necho started >> "{tmp_path}/starts"\n{body}\n',
+        encoding="utf-8",
     )
     fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     return {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
@@ -464,8 +468,8 @@ def test_two_ctrl_cs_also_stop_a_process_that_the_run_starts_as_it_is_killed(
     # A process forked while the kill goes out can miss it (#2333). This run starts a new one
     # in its group when TERM comes, which the first kill can't reach.
     late = tmp_path / "late"
-    script = f"trap 'sleep 30 & echo $! > \"{late}\"; exit 0' TERM\nsleep 30 &\nwait $!"
-    proc = _loop(tmp_path, _fake_run(tmp_path, script))
+    setup = f"trap 'sleep 30 & echo $! > \"{late}\"; exit 0' TERM\nsleep 30 &"
+    proc = _loop(tmp_path, _fake_run(tmp_path, setup, "wait $!"))
     _wait_for_start(tmp_path)
     first = ctrl_c_twice(proc)
     _, err = proc.communicate(timeout=10)  # no process is left to hold the pipes open
@@ -476,10 +480,10 @@ def test_two_ctrl_cs_also_stop_a_process_that_the_run_starts_as_it_is_killed(
 
 def test_two_ctrl_cs_kill_a_run_that_ignores_term(tmp_path, ctrl_c_twice):
     pid_file = tmp_path / "pid"
-    script = f'trap "" TERM\nsleep 30 &\necho $! > "{pid_file}"\nwait $!'
-    proc = _loop(tmp_path, _fake_run(tmp_path, script))
+    setup = f'trap "" TERM\nsleep 30 &\necho $! > "{pid_file}"'
+    proc = _loop(tmp_path, _fake_run(tmp_path, setup, "wait $!"))
     _wait_for_start(tmp_path)
-    ctrl_c_twice(proc, stop=20)  # TERM for 5 s, then KILL
+    ctrl_c_twice(proc, stop=20)  # TERM for about 5 s, then KILL
     proc.communicate(timeout=10)
     assert proc.returncode == 130
     assert _gone(int(pid_file.read_text()))

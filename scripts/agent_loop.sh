@@ -403,19 +403,18 @@ on_interrupt() {
 trap on_interrupt INT
 
 # Stop the run's process group, and wait until no process of it is left. On macOS, a process
-# that the run forks while the kill goes out can miss it and keep running (#2333). So send
-# TERM again each 0.1 s, and after 5 s send KILL.
+# that the run forks while a kill goes out can miss it and keep running (#2333). So send the
+# signal again each 0.1 s: TERM for about 5 s, then KILL. Give up after about 10 s.
 end_run() {
-  local tries=0
+  local tries=0 signal=TERM
   kill -TERM -- "-$job" 2>/dev/null || true
   wait "$job" 2>/dev/null || true  # reap the run, so that the group can become empty
-  while kill -0 -- "-$job" 2>/dev/null; do
+  while [ "$tries" -lt 100 ] && kill -0 -- "-$job" 2>/dev/null; do
     tries=$((tries + 1))
     if [ "$tries" -gt 50 ]; then
-      kill -KILL -- "-$job" 2>/dev/null || true
-      break
+      signal=KILL
     fi
-    kill -TERM -- "-$job" 2>/dev/null || true
+    kill -"$signal" -- "-$job" 2>/dev/null || true
     sleep 0.1
   done
 }
