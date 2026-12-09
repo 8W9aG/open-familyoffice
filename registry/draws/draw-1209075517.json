@@ -1,0 +1,17 @@
+{
+  "id": "draw-1209075517",
+  "drawn_at": "2026-12-09T07:55:17.602724+00:00",
+  "seed": 602724,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "daily",
+  "unit": "pead-sp100-sue",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1209075517"
+}
