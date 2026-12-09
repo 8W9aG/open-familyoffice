@@ -120,12 +120,36 @@ def test_record_line_keeps_the_verdict_and_counts_bad_ticks():
     checks = [{"name": "bad tick", "passed": True, "reason": "x"},
               {"name": "StepM", "passed": True, "reason": "y", "extra": 1}]  # fmt: skip
     metrics = dict.fromkeys(
-        ("costs", "turnover", "mean gross exposure", "time in market", "capital efficiency",
-         "dsr", "beta, benchmark", "beta, market", "beta, market down", "beta, market up",
-         "excess over competitor", "excess over exposure-matched buy and hold", "other"), 0.1)
-    recorded = {"verdict": "paper trade", "run": "2026-12-09T13:56", "start": "2009-10-02T04",
-                "end": "2026-12-08T05", "periods": 3, "fingerprint": "f", "strategy, net": {},
-                "buy and hold": {}, "1/N": {}, "metrics": metrics, "checks": checks}
+        (
+            "costs",
+            "turnover",
+            "mean gross exposure",
+            "time in market",
+            "capital efficiency",
+            "dsr",
+            "beta, benchmark",
+            "beta, market",
+            "beta, market down",
+            "beta, market up",
+            "excess over competitor",
+            "excess over exposure-matched buy and hold",
+            "other",
+        ),
+        0.1,
+    )
+    recorded = {
+        "verdict": "paper trade",
+        "run": "2026-12-09T13:56",
+        "start": "2009-10-02T04",
+        "end": "2026-12-08T05",
+        "periods": 3,
+        "fingerprint": "f",
+        "strategy, net": {},
+        "buy and hold": {},
+        "1/N": {},
+        "metrics": metrics,
+        "checks": checks,
+    }
     got = st.record_line(recorded)
     assert got["verdict"] == "paper trade" and got["bad_ticks"] == 1
     assert got["checks"] == [{"name": "StepM", "passed": True, "reason": "y"}]
@@ -134,15 +158,39 @@ def test_record_line_keeps_the_verdict_and_counts_bad_ticks():
 
 
 def test_run_lines_and_gap_lines_cover_every_run():
-    times = [f"2017-12-{d:02d}" for d in range(20, 31)] + [f"2018-01-{d:02d}" for d in range(2, 12)]
+    times = [f"2010-03-{d:02d}" for d in range(20, 32)] + [f"2018-01-{d:02d}" for d in range(2, 32)]
     n = len(times)
     rng = random.Random(2)
     returns = {k: [rng.gauss(0.0005, 0.01) for _ in range(n)] for k in st.NAMES}
     bills = [0.0001] * n
     lines = st.run_lines(times, returns, bills)
-    assert len(lines) == len(st.NAMES) * (1 + len(st.PERIODS))
+    assert len(lines) == len(st.NAMES) * (2 + len(st.PERIODS))
     first = [x for x in lines if x["span"] == "2009-2017"]
-    assert {x["periods"] for x in first} == {11}
-    gaps = st.gap_lines(returns, bills)
-    assert [g["against"] for g in gaps] == list(st.NAMES[1:])
+    assert {x["periods"] for x in first} == {12}
+    assert {x["periods"] for x in lines if x["span"] == st.FULL[0]} == {30}
+    gaps = st.gap_lines(times, returns, bills)
+    assert [g["against"] for g in gaps] == list(st.NAMES[1:]) * 2
+    assert [g["span"] for g in gaps] == ["all"] * 6 + [st.FULL[0]] * 6
     assert all(g["low"] <= g["high"] for g in gaps)
+    leads = st.lead_lines(times, returns, bills)
+    assert leads[0]["over"] == "bills" and leads[0]["span"] == "all"
+    assert [x["over"] for x in leads[1:]] == list(st.LEADS) * 2
+    late = [x for x in leads if x["span"] == st.FULL[0]]
+    rule, other = returns["rule"][12:], returns[late[0]["over"]][12:]
+    assert late[0]["ratio"] == pytest.approx(am.information_ratio(rule, other))
+
+
+def test_information_ratio_is_the_sharpe_ratio_of_the_difference():
+    a, b = [0.02, 0.01, 0.03, 0.0], [0.01, 0.01, 0.01, 0.01]
+    gaps = [0.01, 0.0, 0.02, -0.01]
+    mean = sum(gaps) / 4
+    sd = (sum((g - mean) ** 2 for g in gaps) / 3) ** 0.5
+    assert am.information_ratio(a, b, ann=4.0) == pytest.approx(mean / sd * 2.0)
+    assert am.information_ratio(a, b) == pytest.approx(mean / sd * 252**0.5)
+
+
+def test_years_for_follows_the_fixed_length_and_refuses_no_edge():
+    assert am.years_for(1.0) == pytest.approx((1.6449 + 0.8416) ** 2)
+    assert am.years_for(0.5) == pytest.approx(4 * am.years_for(1.0))
+    assert am.years_for(0.0) is None
+    assert am.years_for(-0.3) is None

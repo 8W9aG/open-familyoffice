@@ -1,11 +1,11 @@
 """Run the experiments of the paper on the strategy ``accruals-sp100`` (#2392).
 
-Each run uses the harness's own market, simulation and costs, on the closes and filings of the
-shared local store that ``scripts/backtest.py`` reads. The rule's net run must match the
-recorded backtest (``backtests/accruals-sp100.json``) on each day, or the study stops. The other
-runs change one thing in the rule: the score, the count of names, or the names it may hold. No
-run is recorded, so the study adds no trial to the family. The results go to
-``papers/accruals-sp100/results.jsonl``:
+Each run uses the harness's own market, simulation and costs. It reads the closes and the
+filings from the shared local store that ``scripts/backtest.py`` reads. The rule's net run
+must match the recorded backtest (``backtests/accruals-sp100.json``) on each day, or the study
+stops. The other runs change one thing in the rule: the score, the count of names, or the
+names it may hold. No run is recorded, so the study adds no trial to the family. The results
+go to ``papers/accruals-sp100/results.jsonl``:
 
     uv run python scripts/accruals_study.py
 
@@ -54,6 +54,10 @@ TOLERANCE = 1e-6  # the recorded returns keep 7 decimals
 ALL = 1000  # a count of names above the universe's, so the book holds every scored member
 LEFT_OUT = ("AMZN", "META")  # the two names whose non-cash charges the issue asks about
 PERIODS = (("2009-2017", "2009-01-01", "2017-12-31"), ("2018-2026", "2018-01-01", "2026-12-31"))
+# From the first quarter in which the book held ten names. Before it, one or six names were
+# scored, and the book without AMZN and META held cash in 2009-Q4.
+FULL = ("2010-2026", "2010-04-01", "2026-12-31")
+LEADS = ("scored", "buy-and-hold", "one-over-n", "without")  # the paper trade's comparisons
 BLOCK = 20  # the bootstrap's block, in trading days
 REPLICATES = 5000  # the bootstrap's replicates
 DRAWS = 1000  # the random books
@@ -145,8 +149,9 @@ class Lab:  # pragma: no cover (harness and local store)
                         self.unit.horizon)  # fmt: skip
 
 
-def spied(registry: units.Registry, unit: units.Strategy, data: Any, m: Market,
-          settings: Settings) -> tuple[Run, dict[str, dict[str, float]]]:  # pragma: no cover
+def spied(
+    registry: units.Registry, unit: units.Strategy, data: Any, m: Market, settings: Settings
+) -> tuple[Run, dict[str, dict[str, float]]]:  # pragma: no cover
     """Run a unit's rule on a market, and keep its targets at each decision.
 
     Args:
@@ -271,7 +276,7 @@ def run_lines(times: list[str], returns: dict[str, list[float]],
         A line for each run and span.
     """
     out = [risk_line(k, returns[k], bills, span="all") for k in NAMES]
-    for label, start, end in PERIODS:
+    for label, start, end in (*PERIODS, FULL):
         idx = am.span_indices(times, start, end)
         for name in NAMES:
             r = returns[name]
@@ -341,29 +346,64 @@ def book_lines(lab_: Lab, returns: dict[str, list[float]]) -> list[dict[str, Any
     return out
 
 
-def gap_lines(returns: dict[str, list[float]], bills: list[float]) -> list[dict[str, Any]]:
+def gap_lines(times: list[str], returns: dict[str, list[float]],
+              bills: list[float]) -> list[dict[str, Any]]:  # fmt: skip
     """The bootstrap intervals on the rule's Sharpe gap over each other run.
 
     Args:
+        times: The runs' times.
         returns: The daily returns by name.
         bills: The daily bill returns.
 
     Returns:
-        One ``bootstrap`` line for each comparison.
+        One ``bootstrap`` line for each comparison, over the whole record and over
+        :data:`FULL`.
     """
-    excess = {k: [r - b for r, b in zip(v, bills, strict=True)] for k, v in returns.items()}
     out = []
-    for other in NAMES[1:]:
-        got = mm.sharpe_gap(excess["rule"], excess[other], block=BLOCK, replicates=REPLICATES,
-                            seed=SEED, ann=am.ANN)  # fmt: skip
-        out.append({"experiment": "bootstrap", "against": other, "block": BLOCK,
-                    "replicates": REPLICATES, "seed": SEED,
-                    "log_gap": mm.log_gap(returns["rule"], returns[other]), **got})  # fmt: skip
+    full = am.span_indices(times, FULL[1], FULL[2])
+    for span, idx in (("all", list(range(len(times)))), (FULL[0], full)):
+        r = {k: [v[i] for i in idx] for k, v in returns.items()}
+        excess = {k: [v[n] - bills[i] for n, i in enumerate(idx)] for k, v in r.items()}
+        for other in NAMES[1:]:
+            got = mm.sharpe_gap(excess["rule"], excess[other], block=BLOCK,
+                                replicates=REPLICATES, seed=SEED, ann=am.ANN)  # fmt: skip
+            out.append({"experiment": "bootstrap", "span": span, "against": other,
+                        "block": BLOCK, "replicates": REPLICATES, "seed": SEED,
+                        "log_gap": mm.log_gap(r["rule"], r[other]), **got})  # fmt: skip
     return out
 
 
-def placebo_line(lab_: Lab, returns: dict[str, list[float]],
-                 bills: list[float]) -> dict[str, Any]:  # pragma: no cover (harness)
+def lead_lines(times: list[str], returns: dict[str, list[float]],
+               bills: list[float]) -> list[dict[str, Any]]:  # fmt: skip
+    """The paper trade's length: for the rule over bills, and for its lead over other runs.
+
+    A lead's length reads the information ratio of the daily difference. It does not read the
+    gap of two Sharpe ratios, because a test of a lead tests the difference's mean.
+
+    Args:
+        times: The runs' times.
+        returns: The daily returns by name.
+        bills: The daily bill returns.
+
+    Returns:
+        One ``paper_trade`` line for the rule, then one for each lead and span.
+    """
+    sharpe = cm.risk(returns["rule"], bills, dd_se=False, ann=am.ANN)["excess_sharpe"]
+    out: list[dict[str, Any]] = [{"experiment": "paper_trade", "span": "all", "over": "bills",
+                                  "ratio": sharpe, "years": am.years_for(sharpe)}]  # fmt: skip
+    full = am.span_indices(times, FULL[1], FULL[2])
+    for span, idx in (("all", list(range(len(times)))), (FULL[0], full)):
+        for other in LEADS:
+            ratio = am.information_ratio([returns["rule"][i] for i in idx],
+                                         [returns[other][i] for i in idx], am.ANN)  # fmt: skip
+            out.append({"experiment": "paper_trade", "span": span, "over": other,
+                        "ratio": ratio, "years": am.years_for(ratio)})  # fmt: skip
+    return out
+
+
+def placebo_line(
+    lab_: Lab, returns: dict[str, list[float]], bills: list[float]
+) -> dict[str, Any]:  # pragma: no cover (harness)
     """The rule against random books of the same size from the same scored members.
 
     Args:
@@ -387,22 +427,27 @@ def placebo_line(lab_: Lab, returns: dict[str, list[float]],
         bar.step()
     own = {k: cm.risk(returns[k], bills, dd_se=False, ann=am.ANN)["excess_sharpe"]
            for k in ("rule", "high", "depreciation", "without", "scored")}  # fmt: skip
-    return {"experiment": "placebo", "draws": DRAWS, "seed": SEED, "size": size,
-            "sharpes": {k: dm.rank_share(v, sharpes) for k, v in own.items()},
-            "values": [[round(s, 5), round(y, 5)] for s, y in zip(sharpes, years, strict=True)]}
+    return {
+        "experiment": "placebo",
+        "draws": DRAWS,
+        "seed": SEED,
+        "size": size,
+        "sharpes": {k: dm.rank_share(v, sharpes) for k, v in own.items()},
+        "values": [[round(s, 5), round(y, 5)] for s, y in zip(sharpes, years, strict=True)],
+    }
 
 
-def summary_lines(lab_: Lab, returns: dict[str, list[float]],
-                  bills: list[float]) -> list[dict[str, Any]]:  # pragma: no cover (harness)
-    """The costs of the rule, the curves, and the paper trade's length.
+def summary_lines(
+    lab_: Lab, returns: dict[str, list[float]]
+) -> list[dict[str, Any]]:  # pragma: no cover (harness)
+    """The costs of the rule, and the curves.
 
     Args:
         lab_: The lab.
         returns: The daily returns by name.
-        bills: The daily bill returns.
 
     Returns:
-        The ``costs`` line, the ``curves`` line and the ``paper_trade`` lines.
+        The ``costs`` line and the ``curves`` line.
     """
     bare = replace(lab_.m, spreads={t: {} for t in lab_.m.spreads}, fees={})
     gross = simulate(bare, dm.fixed(dict(zip(lab_.starts, lab_.books["rule"], strict=True))),
@@ -414,12 +459,6 @@ def summary_lines(lab_: Lab, returns: dict[str, list[float]],
          "turnover": lab_.runs["rule"].turnover},
         {"experiment": "curves", **{k: cm.weekly(times, returns[k]) for k in NAMES}},
     ]  # fmt: skip
-    risk = {k: cm.risk(returns[k], bills, dd_se=False, ann=am.ANN)["excess_sharpe"]
-            for k in ("rule", "scored", "buy-and-hold")}  # fmt: skip
-    for span, sharpe in (("rule", risk["rule"]), ("rule over scored", risk["rule"] - risk["scored"]),
-                         ("rule over buy-and-hold", risk["rule"] - risk["buy-and-hold"])):
-        out.append({"experiment": "paper_trade", "span": span, "sharpe": sharpe,
-                    "years": cm.paper_trade_years(sharpe) if sharpe > 0 else None})  # fmt: skip
     return out
 
 
@@ -445,7 +484,8 @@ def main() -> None:  # pragma: no cover (harness and local store)
     bills = list(lab_.runs["rule"].bills)
     times = list(lab_.runs["rule"].times)
     lines = [record_line(recorded), *run_lines(times, returns, bills), *book_lines(lab_, returns),
-             *gap_lines(returns, bills), *summary_lines(lab_, returns, bills),
+             *gap_lines(times, returns, bills), *lead_lines(times, returns, bills),
+             *summary_lines(lab_, returns),
              placebo_line(lab_, returns, bills)]  # fmt: skip
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))

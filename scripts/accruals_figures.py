@@ -150,7 +150,7 @@ def growth(lines: list[dict]) -> str:
          f"{end['buy-and-hold']:.0f}"],
         ["The growth of 1, net of costs, before tax, each week, on a log scale. Each "
          "diagnostic changes one thing in the rule",
-         "and is not a trial"],
+         "and is not a trial. In late 2009 the book without AMZN and META held cash"],
         "Four rising lines on a log scale from October 2009 to December 2026. The rule's line "
         "and the line with depreciation added back end highest. The line that never holds AMZN "
         "or META and buy-and-hold's line end close together, below them.",

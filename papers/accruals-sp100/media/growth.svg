@@ -32,7 +32,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="20.0" y="30.0" class="title">With depreciation added back, the book ends at 27 times its start, near the rule&#x27;s 32.</text>
 <text x="20.0" y="53.0" class="title">Without AMZN and META it ends at 17, and buy-and-hold at 16</text>
 <text x="20.0" y="73.0" class="sub">The growth of 1, net of costs, before tax, each week, on a log scale. Each diagnostic changes one thing in the rule</text>
-<text x="20.0" y="91.0" class="sub">and is not a trial</text>
+<text x="20.0" y="91.0" class="sub">and is not a trial. In late 2009 the book without AMZN and META held cash</text>
 <path class="grid" d="M50.0 402.5L640.0 402.5"/>
 <text x="43.0" y="406.5" class="small" text-anchor="end">1</text>
 <path class="grid" d="M50.0 353.0L640.0 353.0"/>

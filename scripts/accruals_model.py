@@ -16,6 +16,8 @@ from typing import Any
 
 ANN = 252.0  # US stocks trade on about 252 days a year, so a year has 252 daily periods
 PAIRS = (("GOOG", "GOOGL"),)  # two share classes of one company in the universe
+Z_TEST = 1.6449  # one-sided 5% test
+Z_POWER = 0.8416  # 80% power
 
 
 def equal(book: Sequence[str]) -> dict[str, float]:
@@ -157,3 +159,33 @@ def frames(books: Sequence[Mapping[str, float]], starts: Sequence[str],
             counts[n] += 1
         out.append({"quarter": quarter_label(at), "held": held, "counts": dict(counts)})
     return out
+
+
+def information_ratio(a: Sequence[float], b: Sequence[float], ann: float = ANN) -> float:
+    """The yearly information ratio of one run over another: the Sharpe ratio of the difference.
+
+    Args:
+        a: The first run's daily returns.
+        b: The second run's daily returns, on the same days.
+        ann: The periods in a year.
+
+    Returns:
+        The mean daily difference over its standard deviation, times the root of ``ann``.
+    """
+    gaps = [x - y for x, y in zip(a, b, strict=True)]
+    return statistics.fmean(gaps) / statistics.stdev(gaps) * math.sqrt(ann)
+
+
+def years_for(ratio: float) -> float | None:
+    """The years of paper trade that a yearly ratio needs, or None for a ratio of 0 or less.
+
+    This is the length of the ``paper-trading-length`` paper: a one-sided test at 5% with 80%
+    power needs (z_α + z_β)² / S² years.
+
+    Args:
+        ratio: The yearly Sharpe ratio or information ratio S.
+
+    Returns:
+        The years, or None when no length can show the edge.
+    """
+    return (Z_TEST + Z_POWER) ** 2 / ratio**2 if ratio > 0 else None
