@@ -1,0 +1,16 @@
+{
+  "id": "draw-1209034053",
+  "drawn_at": "2026-12-09T03:40:53.223022+00:00",
+  "seed": 223022,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": "gold-silver-ratio-hourly",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1209034053"
+}
