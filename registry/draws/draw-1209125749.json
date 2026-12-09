@@ -1,0 +1,46 @@
+{
+  "id": "draw-1209125749",
+  "drawn_at": "2026-12-09T12:57:49.474114+00:00",
+  "seed": 474114,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "SPYD",
+      "EFA",
+      "SMH",
+      "SPINCO-1603978",
+      "SPINCO-1967680"
+    ],
+    "datasets": [
+      "alpha-vantage",
+      "spinco-prices-av",
+      "index-history",
+      "sec-insiders",
+      "spinco-prices"
+    ],
+    "signals": [
+      "polymarket",
+      "gdelt",
+      "orats",
+      "international-results",
+      "norgate-futures"
+    ],
+    "ideas": [
+      "EIDO (data_through 2026-12-07): **Buy a downgraded country's fund after the effective date.** Hold the US-listed fund for one year after MSCI moves its country to a less-tracked index. Use every reclassification since 2000 with a listed fund, not Indonesia alone. Source: Burnham, Gakidis and Wurgler (2018, #2225). It needs a dated list of MSCI events. Refuted if the mean excess return over EEM across events after the paper's sample is not positive after costs. `data_through: 2026-12-07`.",
+      "EIDO (data_through 2026-12-07): **Fade the US session in funds of closed markets.** Use the registered Asian country funds, and compare each return with its usual beta to SPY. Short the funds that rose most beyond it, and buy those that fell most, for one day. Source: Levy and Lieberman (2013, #2226). Refuted if the net Sharpe ratio is not above zero after the spread and commissions, or if it fails the deflated Sharpe ratio. The soccer strategies show how hard that cost test is. `data_through: 2026-12-07`.",
+      "EIDO (data_through 2026-12-07): **Monthly momentum across country funds.** Rank the registered country funds by their return from 12 months to 1 month before, and hold the top third. Monthly trades cost far less than daily ones. Source: Asness, Moskowitz and Pedersen (2013, `docs/literature/value-momentum-everywhere.md`). Refuted if it does not beat equal weights in the same funds after costs and tax, or if it fails StepM. `data_through: 2026-12-07`.",
+      "ETR (data_through 2026-12-08): **Pairs within the registered utilities.** Over each 12 months, scale the total-return series of `ETR`, `AEP`, `DUK`, `EXC`, `NEE` and `SO` to start at 1, and pick the pairs with the smallest sum of squared differences. In the next 6 months, open a position when a pair's spread moves more than two standard deviations from its formation mean. Go long the cheaper and short the dearer, and close it when the spread crosses zero. Source: [Pairs trading](../literature/pairs-trading.md) and [Simple pairs trading](../literature/simple-pairs-trading.md), where utilities made most of the top pairs. Six stocks give 15 pairs, far fewer than the papers had. Refuted if the net return a year does not beat bills after costs and borrow fees, or if it fails StepM. `data_through: 2026-12-08`.",
+      "ETR (data_through 2026-12-08): **Utilities' rate sensitivity, hedged.** Each month, estimate the beta of each of the six registered utilities to `AGG` over the last 252 days. Hold the six long in equal shares, and short `AGG` at their average beta. Then the book has little net exposure to rates. Compare it with the unhedged basket. The test asks whether the utilities' excess return over the market survives once their bond-like part is removed. Source: Sweeney and Warga (1986, #2366), and the beta of 0.52 to `AGG` in section 3. Refuted if the hedged book's Sharpe ratio is not above the unhedged basket's, or not above zero after costs. `data_through: 2026-12-08`."
+    ]
+  },
+  "branch": "experiment/draw-1209125749"
+}
