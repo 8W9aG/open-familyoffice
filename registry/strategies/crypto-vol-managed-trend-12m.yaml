@@ -1,0 +1,28 @@
+name: Quarterly volatility-managed BTC and ETH, only while each coin rose over the last year
+description: "A revision of crypto-vol-managed-trend (draw-1209215655) that reads the trend condition over 365 daily bars in place of 90: at the start of each quarter it holds BTC-USD and ETH-USD only if the coin's return over the last 365 daily bars is above zero, at inverse-volatility weights over 90 bars, scaled down to a 40% annual volatility on the same bars, and three-month Treasury bills otherwise. The claim is that the 12-month window of Moskowitz, Ooi and Pedersen (2012) keeps the recoveries that the 90-bar condition missed and still avoids the year-long bear markets. Both coins are survivors. The benchmark is cash (DTB3), as for the rest of the family. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: crypto-vol-managed
+benchmark: cash
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  vol_window: 90
+  target_vol: 0.40
+  lookback: 365
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    gt:
+      a: {return: {of: {price: {}}, window: lookback}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    target_volatility: target_vol
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
