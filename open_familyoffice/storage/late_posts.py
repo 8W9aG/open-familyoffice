@@ -29,6 +29,7 @@ revision again.
 from __future__ import annotations
 
 import functools
+import math
 from datetime import UTC, date, datetime, time, timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -71,19 +72,31 @@ def corrected(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any
         lines: Its lines as the file has them, in the order the tick wrote them.
 
     Returns:
-        The lines, in the same order, each changed one a new dict. A series that isn't in
-        :data:`LATE` gives ``lines`` itself.
+        The lines, in the same order. A line with no :data:`KNOWN` stays as it is, because it
+        counts from when the tick saw it. A series that isn't in :data:`LATE` gives ``lines``
+        itself.
     """
     if source.dataset != DATASET or source.symbol not in LATE:
         return lines
     first: dict[str, float] = {}  # each observation's first vintage
     for line in lines:
-        known = line["values"][KNOWN]
+        known = line["values"].get(KNOWN, math.inf)
         first[line["time"]] = min(known, first.get(line["time"], known))
-    out = []
-    for line in lines:
-        known, day = line["values"][KNOWN], date.fromisoformat(line["time"][:10])
-        if known > first[line["time"]]:  # a revision: its vintage's date is the day before known
-            day = max(day, datetime.fromtimestamp(known, UTC).date() - DAY)
-        out.append({**line, "values": {**line["values"], KNOWN: max(known, posted(day))}})
-    return out
+    return [_moved(line, first[line["time"]]) if KNOWN in line["values"] else line
+            for line in lines]  # fmt: skip
+
+
+def _moved(line: dict[str, Any], first: float) -> dict[str, Any]:
+    """A line with its :data:`KNOWN` no earlier than the post.
+
+    Args:
+        line: The line, which has a :data:`KNOWN`.
+        first: The :data:`KNOWN` of its observation's first vintage.
+
+    Returns:
+        A new line.
+    """
+    known, day = line["values"][KNOWN], date.fromisoformat(line["time"][:10])
+    if known > first:  # a revision: its vintage's date is the day before its KNOWN
+        day = max(day, datetime.fromtimestamp(known, UTC).date() - DAY)
+    return {**line, "values": {**line["values"], KNOWN: max(known, posted(day))}}

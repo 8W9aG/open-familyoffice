@@ -78,6 +78,15 @@ def test_another_series_keeps_its_times(tmp_path, source):
     assert store.records(source) == store.raw_records(source)
 
 
+def test_a_line_with_no_known_time_counts_from_when_it_was_seen(tmp_path):
+    store = Store(tmp_path)
+    store.record(VIX, [Bar("2026-12-01T00:00:00+00:00", {"value": 3.0})], NOW)
+    store.record(VIX, [_bar("2026-12-01", "2026-12-01")], NOW)
+    plain, dated = store.records(VIX)
+    assert plain["values"] == {"value": 3.0}
+    assert dated["values"][KNOWN] == late_posts.posted(date(2026, 12, 1))
+
+
 def test_an_hourly_strategy_s_copy_is_corrected_too(tmp_path):
     store = Store(tmp_path)
     store.record(VIX, [_bar("2026-12-07", "2026-12-07")], NOW, HOURLY)
@@ -102,5 +111,5 @@ def test_a_run_s_copy_is_corrected_once(tmp_path):
 
 
 def test_the_list_is_the_two_series_that_the_tick_s_log_contradicts():
-    assert late_posts.LATE == {"VIXCLS", "BAMLH0A0HYM2"}
+    assert {"VIXCLS", "BAMLH0A0HYM2"} == late_posts.LATE
     assert late_posts.posted(date(2026, 12, 7)) == datetime(2026, 12, 9, tzinfo=UTC).timestamp()

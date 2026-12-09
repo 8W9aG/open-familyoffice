@@ -233,10 +233,8 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 def fred_known(realtime_start: str) -> float:
     """When a FRED vintage became public: 00:00 UTC on the day after its period starts.
 
-    FRED dates its periods but gives no time of day. A value released on a day is safe to
-    use from the start of the next one.
-    Some series are posted after the date that ALFRED gives them. The store corrects those
-    when it reads them (:mod:`storage.late_posts`, #2297).
+    FRED gives no time of day, so a release counts from the next day. The store corrects the
+    series that FRED posts later than that (:mod:`storage.late_posts`, #2297).
 
     Args:
         realtime_start: The vintage's real-time start, as YYYY-MM-DD.
