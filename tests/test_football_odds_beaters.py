@@ -79,6 +79,10 @@ def test_the_list_is_made_when_the_month_changes_and_kept_within_it() -> None:
     assert records.listed == frozenset({"Up", "Flat"})
     records.relist((2023, 10), 5 / 3 + 0.01)
     assert records.listed == frozenset()
+    top = records.mean_excess("Up")
+    assert top is not None
+    records.relist((2023, 11), top)  # exactly at the least: listed
+    assert records.listed == frozenset({"Up"})
 
 
 @pytest.mark.parametrize(
