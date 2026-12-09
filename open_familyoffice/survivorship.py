@@ -2,10 +2,10 @@
 
 A dataset with ``survivorship: biased``, such as Yahoo Finance, keeps only the assets that
 still trade. That matters only to a strategy that chooses from a universe that changes over
-time: index members (``member``) or event cohorts (``since``). Such a universe had members
-that failed or were delisted. The data don't show them, so a backtest on it sees only the
-winners. A strategy that names a fixed set of tickers, such as ``SPY``, doesn't choose from a
-changing universe. So a delisting can't drop one of its assets.
+time: index members (``member``) or spin-off cohorts (``since(distribution)``). Such a
+universe had members that failed or were delisted. The data don't show them, so a backtest on
+it sees only the winners. A strategy that names a fixed set of tickers, such as ``SPY``,
+doesn't choose from a changing universe. So a delisting can't drop one of its assets.
 
 Before #1058 the harness warned for each strategy that read a biased dataset, which was most
 of them (#231). Now it warns only for a changing universe. Where ``index-history`` gives the
@@ -22,12 +22,11 @@ from typing import Any
 from open_familyoffice.evaluation import WARNING, Check
 from open_familyoffice.membership import ARTICLES, COMPANIES, FIELD
 from open_familyoffice.records import known_lines
-from open_familyoffice.spec import indexes, uses
+from open_familyoffice.spec import COHORTS, events, indexes, uses
 from open_familyoffice.strategies.own import INDEX, _own
 from open_familyoffice.units import Registry, Source
 
 NAME = "survivorship"  # the check's name in a record
-CHOOSERS = ("member", "since")  # the rule inputs that add or drop a ticker over time
 Records = Mapping[Source, Sequence[dict[str, Any]]]
 
 
@@ -38,19 +37,22 @@ def changing(rule: Any) -> bool:
         rule: A checked rule, or None for a strategy with no rule.
 
     Returns:
-        True when the rule reads index membership or an event cohort (:data:`CHOOSERS`).
+        True when the rule reads index membership, or days since an event that makes a cohort
+        (:data:`spec.COHORTS`). Days since an earnings release don't choose a universe.
 
     Examples:
         >>> changing({"gt": {"a": {"member": {"index": "sp100"}}, "b": {"value": {"name": "z"}}}})
         True
         >>> changing({"since": {"event": "distribution"}})
         True
+        >>> changing({"since": {"event": "earnings"}})
+        False
         >>> changing({"price": {}})
         False
         >>> changing(None)
         False
     """
-    return any(uses(rule, op) for op in CHOOSERS)
+    return uses(rule, "member") or bool(events(rule) & set(COHORTS))
 
 
 def _member_at(changes: tuple[list[str], list[float]], when: str) -> bool:

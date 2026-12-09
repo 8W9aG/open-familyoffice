@@ -1,0 +1,24 @@
+name: Every slow football betting rule under hierarchical risk parity
+description: "A revision of football-slow-rules-invvol (draw-1209055032), which held only the first rule of each slow football family, so it had two active sleeves, both below cash. This portfolio holds every football rule that acts monthly or quarterly, revisions included, 18 in all: the six football-cod-overreaction rules (Wheatcroft, 2020), the six football-flb-calibration rules (Angelini and De Angelis, 2019), football-line-move-momentum, football-match-significance, football-season-start-reversion, football-outcome-bias-persistence, football-promoted-away-start and football-winter-break-form. Hierarchical risk parity (López de Prado, 2016) over each sleeve's last 500 match-date returns sets the weights, again once each month, so that a family with many correlated revisions does not get more risk because it has more members. The claim is that the portfolio's Sharpe ratio over cash is above each member's. The benchmark is cash."
+status: prelive
+weighting: hrp
+window: 500
+strategies:
+  - strategy: football-cod-overreaction
+  - strategy: football-cod-overreaction-contrast
+  - strategy: football-cod-overreaction-deciles
+  - strategy: football-cod-overreaction-europe
+  - strategy: football-cod-overreaction-favourites
+  - strategy: football-cod-overreaction-season
+  - strategy: football-flb-calibration
+  - strategy: football-flb-calibration-by-division
+  - strategy: football-flb-calibration-margin-free
+  - strategy: football-flb-calibration-margin-free-england
+  - strategy: football-flb-calibration-rolling
+  - strategy: football-flb-calibration-southern-europe
+  - strategy: football-line-move-momentum
+  - strategy: football-match-significance
+  - strategy: football-outcome-bias-persistence
+  - strategy: football-promoted-away-start
+  - strategy: football-season-start-reversion
+  - strategy: football-winter-break-form

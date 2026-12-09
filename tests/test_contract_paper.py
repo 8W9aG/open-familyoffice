@@ -168,6 +168,23 @@ def test_act_gives_step_the_signals_known_at_the_decision(tmp_path: Path):
     assert [b.values["value"] for b in seen[0][signal]] == [2.0]  # day 5's isn't known yet
 
 
+def test_act_gives_an_hourly_step_the_hourly_bars_that_have_closed(tmp_path: Path):
+    store = Store(tmp_path)
+    _record(store)
+    btc = Source("coinbase-exchange", "BTC-USD")
+    bars = [Bar(_at(1 + h / 24).isoformat(), {"close": float(h)}) for h in range(30)]
+    store.record(btc, bars, _at(50), "hourly")
+    s = replace(_strategy(), horizon="hourly", datasets=(btc,))
+    seen = []
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        seen.append([b.values["close"] for b in params[event_replay.SIGNALS][btc]])
+        return [], state
+
+    assert contract_paper.act(_registry(s), store, s, _at(2) + TICK, lambda _s: step) == "acted"
+    assert seen == [[float(h) for h in range(24)]]  # the bar that starts at day 2 isn't known
+
+
 def test_act_sees_a_contract_that_opens_at_the_decision(tmp_path: Path):
     store, s = Store(tmp_path), _strategy()
     _record(store)

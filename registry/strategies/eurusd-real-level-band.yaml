@@ -1,0 +1,31 @@
+name: EUR/USD real level against its five-year mean, with a threshold band
+description: "Revision of eurusd-real-value-band in the fx-five-year-value family (Taylor, Peel & Sarno 2001). At the start of each quarter it computes the euro's real exchange rate against the dollar, EURUSD × euro-area HICP / US CPI, with each CPI as known at each bar, and compares it with its mean over the last 1,260 daily bars. It holds EURUSD long when the real rate is more than 10% below that mean, short when it is more than 10% above it, and three-month Treasury bills inside the band. EURUSD positions earn FRED EUR-USD short-rate carry. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: fx-five-year-value
+benchmark: cash
+tickers: [EURUSD]
+datasets:
+  - {dataset: fred, symbol: CP0000EZ19M086NEST}
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  window: 1260
+  one: 1
+  upper_band: 0.10
+  lower_band: -0.10
+rule:
+  score: difference(value(one), ratio(ratio(ratio(price, series(fred.CPIAUCSL)), ratio(value(one), series(fred.CP0000EZ19M086NEST))), mean(ratio(ratio(price, series(fred.CPIAUCSL)), ratio(value(one), series(fred.CP0000EZ19M086NEST))), window)))
+  when: difference(value(one), ratio(ratio(ratio(price, series(fred.CPIAUCSL)), ratio(value(one), series(fred.CP0000EZ19M086NEST))), mean(ratio(ratio(price, series(fred.CPIAUCSL)), ratio(value(one), series(fred.CP0000EZ19M086NEST))), window))) > $upper_band or difference(value(one), ratio(ratio(ratio(price, series(fred.CPIAUCSL)), ratio(value(one), series(fred.CP0000EZ19M086NEST))), mean(ratio(ratio(price, series(fred.CPIAUCSL)), ratio(value(one), series(fred.CP0000EZ19M086NEST))), window))) < $lower_band
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Taylor, Peel and Sarno (2001)
+  published: 2001
+wanted:
+  - dataset: OECD purchasing power parities for GDP (euro area and US)
+    provider: OECD
+    access: free
+    adds: a measured equilibrium exchange rate, so misalignment is the distance from PPP and not from a moving five-year mean
+    expected: more episodes outside the band and an anchor that does not follow a long trend
+    impact: medium

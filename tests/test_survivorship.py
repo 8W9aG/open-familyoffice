@@ -40,6 +40,7 @@ def _days(*days):
 def test_only_member_and_since_change_a_universe():
     assert survivorship.changing({"and": {"of": [{"price": {}}, MEMBER]}})
     assert survivorship.changing({"le": {"a": {"since": {"event": "distribution"}}, "b": {}}})
+    assert not survivorship.changing({"le": {"a": {"since": {"event": "earnings"}}, "b": {}}})
     assert not survivorship.changing({"rank": {"of": {"price": {}}}})
     assert not survivorship.changing(None)
 

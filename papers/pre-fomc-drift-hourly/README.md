@@ -2,7 +2,7 @@
 
 The strategy `pre-fomc-drift-hourly` holds the verdict "paper trade" in this repository's evaluation harness, yet that label tests excess return over three-month Treasury bills rather than whether the book is worth its capital. The rule holds the S&P 500 fund SPY from 15:30 on each scheduled Federal Open Market Committee (FOMC) eve to 13:30 on statement day, and holds Treasury bills for the remaining 97.7% of hourly bars. From January 2000 to December 2026, net of costs, it earns 3.76% a year (1.76 percentage points over bills) with a Sharpe ratio over bills of 0.76 (standard error 0.19) and a maximum drawdown of 4.86%. Over the same bars, SPY bought and held earns 7.85% a year with a 0.40 Sharpe ratio. As the fifth trial in the `pre-fomc-drift` family, it achieves a deflated Sharpe ratio of 1.000 and demotes the companion daily strategy `pre-fomc-drift-overlay` from "paper trade" to "candidate". Across all 215 traded windows, mean net excess fell by two-thirds after Lucca and Moench's sample ended in March 2011. It dropped from 35.2 basis points (bp) a window (t = 3.92) to 11.8 bp (t = 2.26), and to 9.0 bp (t = 0.95) since 2021. Intraday splits show that the morning leg from 10:30 to 13:30 vanished after 2011 (+14.2 bp to −2.2 bp), whereas the overnight-plus-open bar held up at +18.5 bp (t = 3.60). A negative closing half-hour (−9.0 bp after 2011, −13.0 bp since 2016) weighed on daily tests. Against 10,000 random draws of non-FOMC five-bar windows that share the same overnight period, FOMC windows beat the null over 2000 to 2026 (p = 0.0002). After March 2011, however, they fall inside it (+13.2 bp gross against +4.0 bp on other days, p = 0.128). At the post-2011 Sharpe ratio of 0.46, a set-length paper trade needs 28.8 years (230 meetings). Forward trading therefore serves only as an execution and overlay-timing check rather than a standalone allocation.
 
-**Status:** Preprint. Work left: #1532 (a past-only regime model).
+**Status:** Preprint. Work left: #2345 (a past-only regime model).
 
 ## Introduction
 
@@ -193,7 +193,7 @@ Third, the benchmark and placebo findings show why sparse event rules need caref
 - **Small post-publication sample.** Only 124 meetings occurred from April 2011 to December 2026 (47 since 2021). At 58 to 65 bp per-window standard deviation, a 10 bp edge is hard to separate from the 4 bp non-FOMC overnight baseline.
 - **Non-normal hourly returns.** Because 97.7% of bars sit flat in bills, hourly excess returns have extreme kurtosis, so $\sqrt{q}$ annualisation and Lo's (2002) normal standard error can understate uncertainty.
 - **Data-quality and spread bounds.** The backtest assumes SPY's 1 bp quoted spread without market impact, uses Alpha Vantage data with no intraday revision log, and records 13 suspect moves and 456 four-sigma hourly bars.
-- **No past-only regime model.** Sub-period splits describe history rather than a tradable filter. Testing a past-only regime model waits on #1532.
+- **No past-only regime model.** Sub-period splits describe history rather than a tradable filter. [The regime study](../../docs/analyses/regimes-for-strategies.md) (#1532) left this strategy out: at 47k hourly periods, it was too slow to run six times. Its regime test is #2345.
 - **Exploratory overnight-bar split.** Finding that the `09:30` bar stayed significant ($p = 0.012$) after 2011 is a post-hoc decomposition, not a pre-registered sixth trial.
 
 ## Conclusion

@@ -312,3 +312,211 @@ def test_label_formatting_and_backtests_kept_include_exposure_matched_metric():
         True,
     )
     assert all("exposure-matched" not in lbl for lbl, _ in old.metrics)
+
+
+def test_exposure_null_validates_inputs_and_handles_empty_or_always_in_market():
+    with pytest.raises(ValueError, match="reps must be at least 1"):
+        exposure_benchmark.exposure_null([0.01], [0.01], [1.0], reps=0)
+    with pytest.raises(ValueError, match="series lengths differ"):
+        exposure_benchmark.exposure_null([0.01, 0.02], [0.01], [1.0, 1.0])
+    with pytest.raises(ValueError, match="series lengths differ"):
+        exposure_benchmark.exposure_null([0.01, 0.02], [0.01, 0.02], [1.0])
+    with pytest.raises(ValueError, match="bills length 1 differs from returns length 2"):
+        exposure_benchmark.exposure_null([0.01, 0.02], [0.01, 0.02], [1.0, 1.0], [0.001])
+    assert exposure_benchmark.exposure_null([], [], []) is None
+    assert exposure_benchmark.exposure_null([0.0, 0.0], [0.01, -0.01], [0.0, 0.0]) is None
+    # Constant full exposure vs itself ties every circular shift: 50th percentile and p = 1.
+    bench = [0.02, -0.01, 0.03, -0.02, 0.01]
+    pct, pval = exposure_benchmark.exposure_null(bench, bench, [1.0] * 5, reps=50, seed=1)
+    assert pct == pytest.approx(0.5) and pval == pytest.approx(1.0)
+    # Varying always-in-market exposure that loads up on up days beats random circular shifts.
+    peaks = {3, 11, 22, 35}
+    big = [0.05 if i in peaks else -0.01 for i in range(40)]
+    sized_exp = [2.0 if i in peaks else 0.2 for i in range(40)]
+    sized_ret = [g * r for g, r in zip(sized_exp, big, strict=True)]
+    pct_s, pval_s = exposure_benchmark.exposure_null(sized_ret, big, sized_exp, reps=200, seed=7)
+    assert pct_s > 0.9 and pval_s < 0.1
+
+
+def test_exposure_null_block_shuffles_and_detects_good_and_bad_timing():
+    # Market rises on 10 specific days and falls on 90 other days; strategy holds only up days.
+    n = 100
+    up_idx = {5, 6, 25, 26, 45, 46, 65, 66, 85, 86}
+    bench = [0.04 if i in up_idx else -0.005 for i in range(n)]
+    bills = [0.0002] * n
+    exposures = [1.0 if i in up_idx else 0.0 for i in range(n)]
+    good = [bench[i] if i in up_idx else bills[i] for i in range(n)]
+    pct, pval = exposure_benchmark.exposure_null(good, bench, exposures, bills, reps=300, seed=42)
+    assert pct == pytest.approx(1.0) and pval == pytest.approx(1 / 301)
+    # Reproducibility with the same seed.
+    assert exposure_benchmark.exposure_null(good, bench, exposures, bills, reps=300, seed=42) == (
+        pct,
+        pval,
+    )
+    # Holding only losing days ranks at the bottom.
+    bad_idx = {1, 2, 11, 12, 21, 22, 31, 32, 41, 42}
+    bad_exp = [1.0 if i in bad_idx else 0.0 for i in range(n)]
+    bad_ret = [bench[i] if i in bad_idx else bills[i] for i in range(n)]
+    pct_bad, pval_bad = exposure_benchmark.exposure_null(
+        bad_ret, bench, bad_exp, bills, reps=200, seed=42
+    )
+    assert pct_bad < 0.3 and pval_bad > 0.95
+    # Alternating pattern with zero free idle periods (free == 0) still runs cleanly.
+    alt_b = [0.03, -0.02, 0.03, -0.02, 0.03]
+    alt_e = [1.0, 0.0, 1.0, 0.0, 1.0]
+    alt_r = [0.03, 0.0, 0.03, 0.0, 0.03]
+    pct_a, pval_a = exposure_benchmark.exposure_null(alt_r, alt_b, alt_e, reps=20, seed=0)
+    assert pct_a == pytest.approx(0.5) and pval_a == pytest.approx(1.0)
+    # Single active block with n_idle=2 explores all 3 positions (free = n_idle - (a - 1) = 2).
+    pct_one, pval_one = exposure_benchmark.exposure_null(
+        [0.0, 0.0, 0.1], [0.0, 0.0, 0.1], [0.0, 0.0, 1.0], reps=100, seed=0
+    )
+    assert 0.5 < pct_one < 0.95 and 0.15 < pval_one < 0.55
+
+
+def test_in_market_reports_paired_returns_sharpe_and_handles_edge_cases():
+    assert exposure_benchmark.in_market([0.0, 0.0], [0.01, -0.01], [0.0, 0.0]) == {}
+    # Single in-market period gives means with no SE and omits Sharpe ratios.
+    one = exposure_benchmark.in_market([0.05, 0.001], [0.01, 0.02], [1.0, 0.0], [0.001, 0.001])
+    assert one[exposure_benchmark.IN_PERIODS].value == 1.0
+    assert one[exposure_benchmark.IN_RETURN].value == pytest.approx(0.049)
+    assert one[exposure_benchmark.IN_RETURN].se is None
+    assert one[exposure_benchmark.IN_BENCH_RETURN].value == pytest.approx(0.009)
+    assert one[exposure_benchmark.IN_EXCESS].value == pytest.approx(0.04)
+    assert exposure_benchmark.IN_SHARPE not in one
+    assert exposure_benchmark.IN_PSR not in one
+
+    # Multi-period active run reports strategy, benchmark, and paired differences with SEs.
+    ret = [0.03, 0.001, 0.05, 0.001, 0.04, 0.001, 0.06, 0.001]
+    bench = [0.01, 0.02, -0.01, -0.03, 0.02, 0.01, 0.00, -0.02]
+    exp = [1.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0]
+    bills = [0.001] * 8
+    m = exposure_benchmark.in_market(ret, bench, exp, bills)
+    assert m[exposure_benchmark.IN_PERIODS].value == 4.0
+    assert m[exposure_benchmark.IN_RETURN].value == pytest.approx(0.044)
+    assert m[exposure_benchmark.IN_RETURN].se is not None and m[exposure_benchmark.IN_RETURN].se > 0
+    assert m[exposure_benchmark.IN_BENCH_RETURN].value == pytest.approx(0.004)
+    assert m[exposure_benchmark.IN_EXCESS].value == pytest.approx(0.04)
+    assert m[exposure_benchmark.IN_EXCESS].se is not None
+    assert m[exposure_benchmark.IN_SHARPE].value > 0
+    assert m[exposure_benchmark.IN_SHARPE].se is not None and m[exposure_benchmark.IN_SHARPE].se > 0
+    assert m[exposure_benchmark.IN_BENCH_SHARPE].se is not None
+    assert m[exposure_benchmark.IN_SHARPE_DIFF].value == pytest.approx(
+        m[exposure_benchmark.IN_SHARPE].value - m[exposure_benchmark.IN_BENCH_SHARPE].value
+    )
+    assert m[exposure_benchmark.IN_SHARPE_DIFF].se is not None
+    assert m[exposure_benchmark.IN_PSR].value > 0.95
+
+    # Cash benchmark has zero excess spread on in-market periods: benchmark Sharpe is omitted.
+    cash_m = exposure_benchmark.in_market(ret, bills, exp, bills)
+    assert exposure_benchmark.IN_SHARPE in cash_m
+    assert exposure_benchmark.IN_BENCH_SHARPE not in cash_m
+    assert exposure_benchmark.IN_SHARPE_DIFF not in cash_m
+    # Identical series produce zero paired Sharpe diff and zero Memmel SE.
+    same = exposure_benchmark._paired_sharpe_diff([0.01, 0.03, -0.01], [0.01, 0.03, -0.01])
+    assert same is not None and same.value == pytest.approx(0.0) and same.se == pytest.approx(0.0)
+    assert exposure_benchmark._paired_sharpe_diff([0.01, 0.01], [0.01, 0.02]) is None
+    # Exact Memmel (2003) SE, exact Newey-West lag count, and exact TOLERANCE boundary on ties.
+    import statistics
+
+    from open_familyoffice.metrics import long_run_variance, sharpe_ratio
+
+    ours_p, theirs_p = [0.02, 0.04, 0.01, 0.05], [0.01, 0.02, -0.01, 0.03]
+    diff_p = exposure_benchmark._paired_sharpe_diff(ours_p, theirs_p)
+    sr1, sr2 = sharpe_ratio(ours_p), sharpe_ratio(theirs_p)
+    rho = statistics.correlation(ours_p, theirs_p)
+    want_var = (2 * (1 - rho) + 0.5 * (sr1**2 + sr2**2 - 2 * sr1 * sr2 * rho**2)) / len(ours_p)
+    assert diff_p is not None and diff_p.se == pytest.approx(math.sqrt(want_var))
+    short_vals = [0.01, 0.03, 0.02]
+    assert exposure_benchmark._mean_se(short_vals).se == pytest.approx(
+        math.sqrt(long_run_variance(short_vals, 2) / 3)
+    )
+    assert exposure_benchmark._null_stats(0.0, [TOLERANCE, -TOLERANCE]) == pytest.approx((0.5, 1.0))
+
+
+def test_capital_efficiency_metric_and_pool_candidate_verdict_checks():
+    from open_familyoffice.evaluation import Estimate
+
+    assert exposure_benchmark.capital_efficiency_metric([], [], [], []) == {}
+    t0, t1 = "2024-01-01T00:00:00+00:00", "2024-01-02T00:00:00+00:00"
+    assert exposure_benchmark.capital_efficiency_metric([0.0], [0.0], [], [t0, t1]) == {}
+    assert (
+        exposure_benchmark.capital_efficiency_metric([0.01, 0.01], [1.0, 1.0], [], [t0, t0]) == {}
+    )
+    eff = exposure_benchmark.capital_efficiency_metric(
+        [0.02, 0.02], [0.5, 0.5], [0.001, 0.001], [t0, t1]
+    )
+    assert "capital efficiency" in eff and eff["capital efficiency"].value > 0
+
+    good = {
+        exposure_benchmark.IN_PERIODS: Estimate(20.0),
+        exposure_benchmark.IN_RETURN: Estimate(0.01, 0.002),
+        exposure_benchmark.IN_EXCESS: Estimate(0.008, 0.002),
+        exposure_benchmark.IN_PSR: Estimate(0.95),
+        exposure_benchmark.NULL_P: Estimate(0.05),
+    }
+    ok = exposure_benchmark.pool_candidate(True, good)
+    assert ok.name == exposure_benchmark.POOL_CHECK and ok.passed is True
+    assert "qualifies for the shared pool" in ok.reason
+    # Failing oracle rejects even with strong statistics.
+    bad_oracle = exposure_benchmark.pool_candidate(False, good)
+    assert bad_oracle.passed is False
+    assert bad_oracle.reason == "planted look-ahead oracle was not caught"
+    # Missing required metrics fails clearly.
+    missing = exposure_benchmark.pool_candidate(
+        True, {exposure_benchmark.IN_PERIODS: Estimate(5.0)}
+    )
+    assert missing.passed is False and "not enough in-market data" in missing.reason
+    # Failing any individual threshold fails the pool-candidate verdict.
+    for key, bad_val in (
+        (exposure_benchmark.NULL_P, 0.06),
+        (exposure_benchmark.IN_RETURN, 0.0),
+        (exposure_benchmark.IN_PSR, 0.94),
+    ):
+        chk = exposure_benchmark.pool_candidate(True, good | {key: Estimate(bad_val)})
+        assert chk.passed is False and "does not qualify" in chk.reason
+
+
+def test_low_exposure_timing_strategy_is_rejected_standalone_but_passes_pool_candidate():
+    # Low-exposure strategy (<1% mean gross) enters only on 10 strong up days across 1200 bars.
+    reg, strat = _registry(["AAA"], horizon="daily")
+    n = 1200
+    up_days = set(range(100, 1100, 100))
+    prices = [100.0]
+    for i in range(n - 1):
+        step = 1.06 + (i % 3) * 0.01 if i in up_days else 0.9995
+        prices.append(prices[-1] * step)
+    bars = _daily_bars(prices)
+    recs = {Source("prices", "AAA"): bars, cash.RISK_FREE: _bill_bars(n, 2.0)}
+    target_times = {datetime.fromisoformat(bars[i]["time"]) for i in up_days}
+
+    def event_policy(_data, now):
+        return {"AAA": 1.0} if now in target_times else {}
+
+    ev = evaluate(reg, recs, strat, event_policy, AT, Settings(FREE, seed=3))
+    checks = {c.name: c for c in ev.checks}
+    # Standalone verdict keeps MIN_EXPOSURE = 1% and rejects the strategy.
+    assert ev.verdict == "rejected"
+    assert checks["position"].passed is False
+    # Separate pool-candidate verdict passes on exposure-matched null and in-market figures.
+    assert checks[exposure_benchmark.POOL_CHECK].passed is True
+    assert ev.metrics[exposure_benchmark.NULL_P].value <= 0.05
+    assert ev.metrics[exposure_benchmark.NULL_PCT].value >= 0.95
+    assert ev.metrics[exposure_benchmark.IN_PERIODS].value == float(len(up_days))
+    assert ev.metrics[exposure_benchmark.IN_SHARPE].se is not None
+
+    # Cash-benchmarked asset strategy uses asset buy-and-hold for the null and cash for paired diff.
+    cash_strat = replace(strat, benchmark="cash")
+    reg_cash = replace(reg, strategies={"s": cash_strat})
+    ev_cash = evaluate(reg_cash, recs, cash_strat, event_policy, AT, Settings(FREE, seed=3))
+    assert ev_cash.metrics[exposure_benchmark.NULL_P].value <= 0.05
+    assert ev_cash.metrics[exposure_benchmark.IN_BENCH_RETURN].value == pytest.approx(
+        0.0, abs=1e-12
+    )
+    assert exposure_benchmark.IN_BENCH_SHARPE not in ev_cash.metrics
+
+    # Labels include all new #1535 metrics and p-value uses 3 decimal places.
+    assert labels.text(exposure_benchmark.NULL_P, 0.009) == "0.009"
+    assert labels.text(exposure_benchmark.NULL_PCT, 0.991) == "99.1%"
+    assert exposure_benchmark.NULL_P in backtests.KEPT
+    assert exposure_benchmark.IN_SHARPE in backtests.KEPT

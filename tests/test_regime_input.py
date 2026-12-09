@@ -10,6 +10,7 @@ import pytest
 from open_familyoffice import conditions, expr, ready, spec, strategies
 from open_familyoffice.interpreter import Context, Short, interpret, value
 from open_familyoffice.regimes import reads as regime_reads
+from open_familyoffice.regimes import scale
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -230,7 +231,7 @@ def test_the_reading_keeps_its_work_as_the_feed_grows_and_starts_again_on_a_new_
 
 def _scaled_rule(scale):
     return spec.check(expr.compile_rule({"score": "price", "scale": scale, "sizing": LONG}),
-                      {"two": 2, "nan": math.nan, "half": 0.5})  # fmt: skip
+                      {"two": 2, "nan": math.nan, "half": 0.5, "held": 1.0})  # fmt: skip
 
 
 def test_scale_multiplies_each_share_by_calm():
@@ -243,16 +244,33 @@ def test_scale_multiplies_each_share_by_calm():
     for day in range(FIRST + 1, count):
         upto = _data(day + 1, levels)
         calms.append(value(CALM, Context(upto, ("A",), {}, "A", _at(day))))
-        assert held(upto, _at(day)) == {"A": pytest.approx(calms[-1])}
+        expected = {"A": pytest.approx(calms[-1])} if calms[-1] >= scale.HELD else {}
+        assert held(upto, _at(day)) == expected
     assert min(calms) < 0.5  # so an unscaled book, at 1.0, would differ
     assert held(_data(FIRST + 1, levels), _at(FIRST)) == {}  # no calm yet: nothing is held
-    # A scale is clipped to [0, 1], so it can only shrink the book. One that isn't finite
-    # holds nothing.
+    # A scale is clipped to at most 1, so it can only shrink the book. One that isn't finite,
+    # or is below HELD, holds nothing.
     assert interpret(_scaled_rule("$half"), ("A",), parameters)(data, _at(3)) == {"A": 0.5}
     assert interpret(_scaled_rule("$two"), ("A",), parameters)(data, _at(3)) == {"A": 1.0}
     negative = _scaled_rule("difference($half, $two)")
-    assert interpret(negative, ("A",), parameters)(data, _at(3)) == {"A": 0.0}
+    assert interpret(negative, ("A",), parameters)(data, _at(3)) == {}
+    assert interpret(_scaled_rule("$held"), ("A",), {**parameters, "held": scale.HELD})(
+        data, _at(3)
+    ) == {"A": scale.HELD}
+    tiny = {**parameters, "held": scale.HELD / 2}
+    assert interpret(_scaled_rule("$held"), ("A",), tiny)(data, _at(3)) == {}
     assert interpret(_scaled_rule("$nan"), ("A",), parameters)(data, _at(3)) == {}
+
+
+def test_a_scale_with_no_value_passes_over_its_ticker_and_not_the_next():
+    def read(node, ctx):
+        if ctx.ticker == "B":
+            raise Short
+        return 0.5
+
+    ctx = Context(_data(5), ("B", "A"), {}, None, _at(4))
+    assert scale.scaled({"x": {}}, {"B": 1.0, "A": 0.4}, ctx, read) == {"A": 0.2}
+    assert scale.scaled(None, {"B": 1.0}, ctx, read) == {"B": 1.0}
 
 
 def test_a_run_is_ready_only_where_its_scale_has_a_value():
@@ -300,9 +318,11 @@ def test_a_ticker_with_no_value_is_passed_over_and_the_next_still_counts():
               for t, src in (("A", PX), ("B", PB))}  # fmt: skip
     now = START + (count - 1) * DAY + timedelta(hours=21)
     assert ready.evaluable(rule, tickers, parameters, both, now, closes, {}, {})
-    # The scale: B is held by its score, but has no calm before its own first bar's row.
-    scaled = spec.check(expr.compile_rule({"score": "$half", "scale": "calm(markov)",
-                                           "sizing": LONG}), parameters)  # fmt: skip
+    # The scale: B is held by its score, but has no calm before its own first bar's row. The
+    # scale is 0.5 wherever calm has a value, so a calm below scale.HELD doesn't hide the skip.
+    half = "difference($half, difference(calm(markov), calm(markov)))"
+    scaled = spec.check(expr.compile_rule({"score": "$half", "scale": half, "sizing": LONG}),
+                        parameters)  # fmt: skip
     only_b = {**series, PB: _closes(count)[-1:]}
     one = strategies.Data(_registry(), only_b)
     held = interpret(scaled, tickers, parameters)(one, _at(count - 1))

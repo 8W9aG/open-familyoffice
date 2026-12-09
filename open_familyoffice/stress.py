@@ -390,7 +390,8 @@ def market_conditions(run: Run, m: Market, records: Records, at: datetime,
 
 
 def report(run: Run, m: Market, records: Records, at: datetime,
-           settings: Settings, horizon: str | None = None) -> dict[str, Estimate]:  # fmt: skip
+           settings: Settings, horizon: str | None = None,
+           benchmark: Run | None = None) -> dict[str, Estimate]:  # fmt: skip
     """The stress and liquidity report on the run (#219), as metrics with no error.
 
     Args:
@@ -400,12 +401,13 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         at: When the evaluation is made.
         settings: The capital, the stress series and the factor series.
         horizon: Optional rebalance cadence for the exposure-matched benchmark (#837).
+        benchmark: Optional primary benchmark run for paired in-market figures (#1535).
 
     Returns:
         Exposure, size against volume, the crisis windows and, with a stress series, the
         share of the variance it explains. With factor series, the run in each market
-        condition. Excess over exposure-matched buy and hold (#837) and, with 2 or more
-        tickers, excess over the inverse-volatility benchmark too.
+        condition. Excess over exposure-matched buy and hold (#837), exposure-matched null
+        and in-market figures (#1535), and excess over the inverse-volatility benchmark.
     """
     out = {**leverage(run), **liquidity(run, m, settings.capital), **crises(run, m)}
     if settings.factor is not None:
@@ -418,7 +420,7 @@ def report(run: Run, m: Market, records: Records, at: datetime,
     return (
         out
         | _inverse_volatility(run, m, settings)
-        | exposure_benchmark.report(run, m, settings, horizon)
+        | exposure_benchmark.report(run, m, settings, horizon, benchmark=benchmark)
         | _alternative_paths(run, settings.seed)
     )
 

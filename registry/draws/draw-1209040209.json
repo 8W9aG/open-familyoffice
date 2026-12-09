@@ -1,0 +1,16 @@
+{
+  "id": "draw-1209040209",
+  "drawn_at": "2026-12-09T04:02:09.699577+00:00",
+  "seed": 699577,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": "tlt-announcement-day",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1209040209"
+}

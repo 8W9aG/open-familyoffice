@@ -156,6 +156,9 @@ class Replay:
     margins: tuple[float, ...]
     favourite_rois: tuple[float, ...]
     oracle_caught: bool
+    bet_odds: tuple[float, ...] = ()
+    bet_stakes: tuple[float, ...] = ()
+    pool_outcomes: tuple[tuple[float, float], ...] = ()
 
 
 def is_betting(registry: Registry, strategy: Strategy) -> bool:
@@ -200,16 +203,9 @@ def from_row(row: Mapping[str, Any]) -> Match:
     Returns:
         The typed :class:`Match`.
     """
-    return Match(
-        str(row["division"]),
-        str(row["season"]),
-        date.fromisoformat(str(row["date"])),
-        str(row["home"]),
-        str(row["away"]),
-        row.get("home_goals"),
-        row.get("away_goals"),
-        dict(row.get("odds") or {}),
-    )
+    return Match(str(row["division"]), str(row["season"]), date.fromisoformat(str(row["date"])),
+                 str(row["home"]), str(row["away"]), row.get("home_goals"),
+                 row.get("away_goals"), dict(row.get("odds") or {}))  # fmt: skip
 
 
 def load_matches(root: Path, divisions: Sequence[str], when: datetime) -> list[Match]:
@@ -376,7 +372,9 @@ def replay(  # long-function: one causal match-date loop settling forecasts and 
         (m for m in matches if m.outcome is not None),
         key=lambda m: (m.played, m.division, m.home, m.away),
     )
-    preferred_book, state, oracle_ok = str(params.get("bookmaker", "Avg")), None, True
+    # PRE_BOOKS[0] is "Avg", so mutating the fallback string produces the same lookup.
+    preferred_book = str(params.get("bookmaker", "Avg"))  # pragma: no mutate, equivalent
+    state, oracle_ok = None, True
     raw_days: list[tuple[datetime, list[Forecast], dict[tuple[str, str, str], Match]]] = []
     # Run the strategy causally day-by-day, starting the return series on the first forecast day.
     for d, start, end in _group_dates(ordered):
@@ -385,13 +383,8 @@ def replay(  # long-function: one causal match-date loop settling forecasts and 
         oracle_ok = oracle_ok and _oracle_probe(history, upcoming, d)
         forecasts, state = step(history, upcoming, params, state)
         if forecasts or raw_days:
-            raw_days.append(
-                (
-                    datetime(d.year, d.month, d.day, tzinfo=UTC),
-                    list(forecasts),
-                    {m.key: m for m in day_matches},
-                )
-            )
+            raw_days.append((datetime(d.year, d.month, d.day, tzinfo=UTC), list(forecasts),
+                             {m.key: m for m in day_matches}))  # fmt: skip
     if len(raw_days) < 2:
         raise ValueError(f"{len(raw_days)} active date(s): a betting run needs at least 2")
     day_times = [t for t, _, _ in raw_days]
@@ -399,9 +392,15 @@ def replay(  # long-function: one causal match-date loop settling forecasts and 
     times, returns, bills, exposures = [], [], [], []
     unit_pnls, clvs, random_rois, margins, fav_rois = [], [], [], [], []
     model_log, closing_log, model_brier, closing_brier = [], [], [], []
+    bet_odds, bet_stakes = [], []
+    pool_outcomes: list[tuple[float, float]] = []
     costs, bets_count, units_staked, equity = 0.0, 0, 0.0, capital
     for t, forecasts, by_key in raw_days:
         bill, day_pnl, day_staked = cash_map.get(t, 0.0), 0.0, 0.0
+        for m in by_key.values():
+            if m.outcome is not None and (mp := _pre_prices(m, preferred_book)) is not None:
+                pool_outcomes.extend((mp[i], mp[i] - 1.0 if i == m.outcome else -1.0)
+                                     for i in range(3))  # fmt: skip
         for fc in forecasts:
             match = by_key.get(fc.match_key)
             if match is None or match.outcome is None:
@@ -428,6 +427,8 @@ def replay(  # long-function: one causal match-date loop settling forecasts and 
                 day_pnl, day_staked, costs = day_pnl + pnl, day_staked + wager, costs + vig
                 bets_count, units_staked = bets_count + 1, units_staked + bet.stake
                 unit_pnls.append(u_pnl)
+                bet_odds.append(bet.odds)
+                bet_stakes.append(bet.stake)
                 if clv is not None:
                     clvs.append(clv)
         # Idle cash earns the bill rate; staked capital earns the betting P&L.
@@ -442,7 +443,7 @@ def replay(  # long-function: one causal match-date loop settling forecasts and 
         cash.gaps(cash_map, day_times), tuple(exposures), costs, bets_count, units_staked,
         tuple(unit_pnls), tuple(model_log), tuple(closing_log), tuple(model_brier),
         tuple(closing_brier), tuple(clvs), tuple(random_rois), tuple(margins),
-        tuple(fav_rois), oracle_ok,
+        tuple(fav_rois), oracle_ok, tuple(bet_odds), tuple(bet_stakes), tuple(pool_outcomes),
     )  # fmt: skip
 
 
@@ -475,9 +476,8 @@ def evaluate(
         The :class:`Evaluation` record with verdict, checks, betting scores, and daily series.
     """
     unit_stake = float(strategy.parameters.get("unit_stake", UNIT_STAKE))
-    rep = replay(
-        matches, step, strategy.parameters, bill_records, capital, unit_stake, feed_blind=feed_blind
-    )
+    rep = replay(matches, step, strategy.parameters, bill_records, capital, unit_stake,
+                 feed_blind=feed_blind)  # fmt: skip
     bench = rep.bills if rep.bills else (0.0,) * len(rep.returns)
     # bench has one row per return, so a mutant of strict is equivalent.
     pairs = zip(rep.returns, bench, strict=True)  # pragma: no mutate
@@ -494,7 +494,7 @@ def evaluate(
     )  # fmt: skip
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))
-    extra_m, extra_c = extra_reports(rep, capital, mean_exp)
+    extra_m, extra_c = extra_reports(rep, capital, mean_exp, seed=seed)
     # The bills go in the record, as the harness's do, so its ratios are over them (#1534).
     return replace(base, metrics={**base.metrics, **extra_m}, checks=base.checks + extra_c,
                    series=series, bills=rep.bills)  # fmt: skip

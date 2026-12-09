@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.65 against buy-and-hold's +0.89 from 2011 to 2026, with a drawdown of 28% against 34%; candidate.
+- **Result:** Sharpe +0.53 against 1/N's +0.74 from 2011 to 2026, with a drawdown of 31% against 38%; rejected.
 
 ## The claim
 
@@ -51,8 +51,6 @@ Refuted if mean excess return over `1/N` after costs and tax is at or below zero
 
 ## The result
 
-**Note, 2026-12-09 (#2302): rerun with quoted spreads, still a candidate.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 32.0% of the starting capital, against 145.1% before. The Sharpe ratio is +0.65, against +0.54, and the return a year is 13.1%, against 10.7%. Buy-and-hold has a Sharpe ratio of +0.89. The DSR is 0.994 over 1 trial, against 0.981. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
-
 The test: `scripts/backtest.py pead-sp100-sue`, on Yahoo Finance daily bars, Wikipedia `sp100` index history, SEC EDGAR Form 8-K Item 2.02 releases, and real-time `sec-xbrl` `eps_diluted_q` filings across the 140 S&P 100 current and surviving former members from 1962-01-03 to 2026-12-01 (16,337 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay IBKR costs and UK tax.
 
 **Verdict label: candidate.** Look-ahead oracle, deflated Sharpe ratio (**DSR 1.000** against 0.95, over 1 trial), **StepM** (rejects zero alpha at a 10% family-wise error rate), position (22.08% mean gross exposure / time in market), regulated venues, and UK tax passed. **Excess after costs and tax** (−0.000294 a period vs `1/N`), **competitor** (−0.000130 a period vs `SPY`), and **trading speed** (costs took **73%** of gross Sharpe, well above Carver's one-third limit) failed.
@@ -85,6 +83,8 @@ Turnover was 0.8% a trading day, mean gross exposure was 22.1%, and costs summed
 **The thesis did not hold.** Every refutation condition triggered: mean excess return over `1/N` was negative both full-sample (−0.000294/period) and during the active 2011–2026 era (−5.67%/yr), net Sharpe trailed `1/N` (+0.33 vs +0.79 active; +0.57 vs +0.76 full), daily rebalancing costs took 73% of gross Sharpe, and even before costs the top SUE decile slightly lagged the average S&P 100 earnings release (−0.22% over 60 days, `t = −0.24`). This aligns directly with McLean & Pontiff (2016) post-publication decay and Bernard & Thomas's own finding that PEAD was weakest in large, liquid firms.
 
 **Update after #1353:** Trimming pre-SUE years starts the backtest on 2016-08-19 (2,629 periods, 97.9% time in market on the current Volume's Item 2.02 and `eps_diluted_q` data). The verdict stays **`candidate`** (net CAGR +16.5%/yr, net Sharpe +1.12 vs buy-and-hold +1.48 and 1/N +1.56, DSR 1.000, StepM does not clear excess after costs and tax).
+
+**Update on 2026-12-09 (draw `draw-1209075517`):** `pead-sp100-next-announcement` revises this unit, so the family has 2 trials. The rerun gives the same returns from 2011-11-28 to 2026-12-08 (net Sharpe +0.53 against 1/N's +0.74, drawdown 31% against 38%). The deflated Sharpe ratio falls from 0.981 over 1 trial to **0.709 over 2 trials**, below 0.95. So the verdict changes from `candidate` to **`rejected`**. StepM and the excess after costs and tax failed before and still fail.
 
 ## What it did without
 

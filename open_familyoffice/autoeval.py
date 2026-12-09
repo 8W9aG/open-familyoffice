@@ -235,8 +235,10 @@ def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
             if not football.has(store.root, sym := registry.tickers[t].sources[0].symbol)
         ]
     if event_replay.is_contracts(registry, unit):
-        read = [*event_replay.series_of(registry, unit), *unit.datasets]
-        return [f"{s.dataset}/{s.symbol}" for s in read if not store.bars(s)]
+        traded = event_replay.series_of(registry, unit)  # contracts have daily bars (#1495)
+        absent = [s for s in traded if not store.bars(s)]
+        absent += [s for s, lines in event_replay.signal_records(store, unit).items() if not lines]
+        return [f"{s.dataset}/{s.symbol}" for s in absent]
     found, optional = records(registry, store, [unit]), harness_series(registry, unit)
     return [f"{s.dataset}/{s.symbol}" for s, lines in found.items()
             if s not in optional and not lines]  # fmt: skip

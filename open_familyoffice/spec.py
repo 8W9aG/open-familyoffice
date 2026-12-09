@@ -105,6 +105,8 @@ GRAMMAR: dict[str, dict[str, str]] = {
     **{op: {"of": "node", "window": "param"} for op in WINDOWED},
     **{op: {"a": "node", "b": "node"} for op in PAIRS},
     "exp": {"of": "node"},
+    # A side that opens at one line and closes at another (sizing/band.py).
+    "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
     "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
     "panel_forecast": {
@@ -121,7 +123,10 @@ RULE = {"score": "node", "when?": "node", "sizing": "sizing", "scale?": "node"}
 DAYS = ("all", "weekdays")
 # What price does with a dividend: leave it out, or reinvest it on its ex-date (#1251).
 DIVIDENDS = ("excluded", "reinvested")
-EVENTS = ("distribution",)  # the spin-off events that ``since`` measures days from (#829)
+DISTRIBUTION = "distribution"  # a spinco's Form 10 distribution date (#829)
+EARNINGS = "earnings"  # a ticker's latest 8-K Item 2.02 earnings release (#2354)
+EVENTS = (DISTRIBUTION, EARNINGS)  # the events that ``since`` measures days from
+COHORTS = (DISTRIBUTION,)  # the events that choose a changing universe (survivorship)
 CUP_FIELDS = ("plays", "loss")  # what cup reads of a team's matches (cup_reads, #1912)
 GREENWALD_FIELDS = ("epv", "book", "ncav", "floor", "epv_to_book", "franchise")  # #806
 NARRATIVE_FIELDS = ("value", "base_value", "upside", "failure_prob", "p_bull", "p_bear")  # #800
@@ -137,6 +142,13 @@ CHOICES_FROM = (
     ("member", "index", "membership", "ARTICLES"), ("regime", "model", "conditions", "MODELS"),
     ("calm", "model", "conditions", "MODELS"),
 )  # fmt: skip
+
+# Operators whose module checks its own numbers with check_params. Each module imports this one,
+# directly or not, so it is imported at check time.
+CHECKS_FROM = {
+    "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
+    "panel_forecast": "overnight.panel", "band": "sizing.band",
+}  # fmt: skip
 
 
 def choices_from() -> dict[tuple[str, str], list[str]]:
@@ -219,9 +231,7 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
         if op == name and args[key] not in choices:
             raise SpecError(f"{where}.{name}.{key}: one of {', '.join(choices)}")
     if op == "since" and args["event"] not in EVENTS:
-        # One event so far, so the join's separator never shows.
-        names = ", ".join(EVENTS)  # pragma: no mutate
-        raise SpecError(f"{where}.since.event: one of {names}")
+        raise SpecError(f"{where}.since.event: one of {', '.join(EVENTS)}")
 
 
 def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: str) -> None:
@@ -253,22 +263,9 @@ def _check_op(op: str, args: Mapping[str, Any], parameters: Parameters, where: s
         span = float(parameters[args["hours"]])
         if not math.isfinite(span) or span <= 0:
             raise SpecError(f"{where}.{op}.hours: {args['hours']} must be positive")
-    if op == "greenwald":
-        from open_familyoffice.greenwald import check_params
-
-        check_params(args, parameters, where)
-    if op == "narrative":
-        from open_familyoffice.dcf_reads import check_params as check_narrative
-
-        check_narrative(args, parameters, where)
-    if op == "piotroski":
-        from open_familyoffice.piotroski_reads import check_params as check_piotroski
-
-        check_piotroski(args, parameters, where)
-    if op == "panel_forecast":
-        from open_familyoffice.overnight.panel import check_params as check_panel
-
-        check_panel(args, parameters, where)
+    if op in CHECKS_FROM:
+        module = importlib.import_module(f"open_familyoffice.{CHECKS_FROM[op]}")
+        module.check_params(args, parameters, where)
     if op == "cot":
         from open_familyoffice.cot import field_error  # cot imports units.Source
 
@@ -407,6 +404,18 @@ def earnings_fields(rule: Any) -> set[str]:
         The fields.
     """
     return _found(rule, "earnings", "field")
+
+
+def events(rule: Any) -> set[str]:
+    """The events that a rule's ``since`` inputs count days from (#829, #2354).
+
+    Args:
+        rule: A checked rule, or any part of one.
+
+    Returns:
+        The events.
+    """
+    return _found(rule, "since", "event")
 
 
 def uses(rule: Any, op: str) -> bool:

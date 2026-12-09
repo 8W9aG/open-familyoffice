@@ -8,12 +8,22 @@ closing odds (:mod:`scoring`, :mod:`odds`), CLV (RQ6 #33), and random/favourite 
 from __future__ import annotations
 
 import math
+import random
 import statistics
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from open_familyoffice import cash, scoring, stress, tails
 from open_familyoffice.evaluation import Check, Estimate
+from open_familyoffice.exposure_benchmark import (
+    NULL_P,
+    NULL_PCT,
+    REPS,
+    _null_stats,
+    capital_efficiency_metric,
+    in_market,
+    pool_candidate,
+)
 from open_familyoffice.harness_checks import averages
 from open_familyoffice.metrics import long_run_variance, min_track_record, moments, sharpe_ratio
 
@@ -96,11 +106,69 @@ def _proper_scores(rep: Replay) -> tuple[dict[str, Estimate], list[Check]]:
     return metrics, checks
 
 
-def score_reports(rep: Replay) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
+def betting_null(
+    bet_odds: Sequence[float],
+    bet_stakes: Sequence[float],
+    unit_pnls: Sequence[float],
+    pool_outcomes: Sequence[tuple[float, float]],
+    *,
+    reps: int = REPS,
+    seed: int = 0,
+) -> tuple[float, float, float, float] | None:
+    """Price-matched, bet-count-matched random-bet null distribution (#1535).
+
+    Draws ``reps`` random portfolios of the same bet count and stake sizes from match
+    outcomes in the strategy's pre-match odds range. Widens the range by 10% when too few
+    exact matches exist. Falls back to the full pool when fewer than ``len(bet_odds)`` remain.
+
+    Args:
+        bet_odds: Pre-match decimal odds of each bet placed.
+        bet_stakes: Stake in units of each bet placed.
+        unit_pnls: Realised profit or loss in units of each bet placed.
+        pool_outcomes: Available ``(odds, unit_pnl)`` pairs across completed matches.
+        reps: Number of random draws, at least 1.
+        seed: Random seed for reproducibility.
+
+    Returns:
+        ``(mean_null_roi, null_se, percentile, p_value)``, or None with no bets or no pool.
+
+    Raises:
+        ValueError: ``reps`` is under 1.
+    """
+    if reps < 1:
+        raise ValueError(f"reps must be at least 1: {reps}")
+    if not bet_odds or not pool_outcomes:
+        return None
+    total_stake = math.fsum(bet_stakes)
+    if total_stake <= 0:
+        return None
+    k = len(bet_odds)
+    obs_roi = math.fsum(unit_pnls) / total_stake
+    lo, hi = min(bet_odds), max(bet_odds)
+    # Match the strategy's odds range first; widen only when too few candidates fall inside.
+    matched = [pnl for price, pnl in pool_outcomes if lo - 1e-9 <= price <= hi + 1e-9]
+    if len(matched) < max(k, 10):
+        matched = [pnl for price, pnl in pool_outcomes if lo * 0.9 <= price <= hi * 1.1]
+    if len(matched) < k:
+        matched = [pnl for _, pnl in pool_outcomes]
+    rng = random.Random(seed)
+    nulls: list[float] = []
+    for _ in range(reps):
+        drawn = rng.sample(matched, k) if len(matched) >= k else rng.choices(matched, k=k)
+        # bet_stakes and drawn both have length k, so strict is equivalent.
+        pairs = zip(bet_stakes, drawn, strict=True)  # pragma: no mutate
+        nulls.append(math.fsum(s * pnl for s, pnl in pairs) / total_stake)
+    pct, pval = _null_stats(obs_roi, nulls)
+    se = statistics.stdev(nulls) if len(nulls) > 1 else 0.0
+    return statistics.fmean(nulls), se, pct, pval
+
+
+def score_reports(rep: Replay, seed: int = 0) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
     """Build proper-scoring, CLV, and betting-benchmark metrics and non-gating checks.
 
     Args:
         rep: Completed betting replay.
+        seed: Random seed for the price-matched random-bet null (#1535).
 
     Returns:
         ``(metrics, checks)`` added beside the verdict from :func:`verdict.judge`.
@@ -127,45 +195,86 @@ def score_reports(rep: Replay) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
                 f"({beat:.1%} beat closing line)",
             )
         )
+    _benchmark_reports(rep, metrics, checks, seed)
+    return metrics, tuple(checks)
+
+
+def _benchmark_reports(
+    rep: Replay, metrics: dict[str, Estimate], checks: list[Check], seed: int
+) -> None:
+    """Populate random-bet null, margin, favourite ROI, and the betting benchmark check.
+
+    Args:
+        rep: Completed betting replay.
+        metrics: Mutable metrics mapping updated in place.
+        checks: Mutable checks list updated in place.
+        seed: Random seed for :func:`betting_null`.
+    """
+    roi_val = metrics["roi"].value if "roi" in metrics else 0.0
+    if rep.random_rois:
+        metrics["mean margin"] = Estimate(statistics.fmean(rep.margins))
+        metrics["favourite roi"] = Estimate(statistics.fmean(rep.favourite_rois))
+    null = betting_null(rep.bet_odds, rep.bet_stakes, rep.unit_pnls, rep.pool_outcomes, seed=seed)
+    if null is not None:
+        # Record the price-matched, bet-count-matched random null and its permutation p-value.
+        null_mean, null_se, pct, pval = null
+        metrics["random null roi"] = Estimate(null_mean, null_se)
+        metrics[NULL_PCT], metrics[NULL_P] = Estimate(pct), Estimate(pval)
+        lo, hi = min(rep.bet_odds), max(rep.bet_odds)
+        tail = (
+            f", mean margin {metrics['mean margin'].value:.2%}) "
+            f"and favourite {metrics['favourite roi'].value:+.2%}"
+            if rep.random_rois
+            else ")"
+        )
+        checks.append(
+            Check(
+                "betting benchmarks",
+                roi_val > null_mean,
+                f"strategy ROI {roi_val:+.2%} vs price-matched random-bet null {null_mean:+.2%} "
+                f"(p={pval:.3f}, {rep.bets} bets in odds [{lo:.2f}, {hi:.2f}]{tail}",
+            )
+        )
+        return
     if rep.random_rois:
         rand = statistics.fmean(rep.random_rois)
-        fav = statistics.fmean(rep.favourite_rois)
-        margin = statistics.fmean(rep.margins)
         metrics["random null roi"] = Estimate(rand)
-        metrics["mean margin"] = Estimate(margin)
-        metrics["favourite roi"] = Estimate(fav)
-        roi_val = metrics["roi"].value if "roi" in metrics else 0.0
         checks.append(
             Check(
                 "betting benchmarks",
                 roi_val > rand,
                 f"strategy ROI {roi_val:+.2%} vs random-bet null {rand:+.2%} "
-                f"(mean margin {margin:.2%}) and favourite {fav:+.2%}",
+                f"(mean margin {metrics['mean margin'].value:.2%}) "
+                f"and favourite {metrics['favourite roi'].value:+.2%}",
             )
         )
-    return metrics, tuple(checks)
 
 
 def extra_reports(
-    rep: Replay, capital: float, mean_exp: float
+    rep: Replay, capital: float, mean_exp: float, seed: int = 0
 ) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
-    """Collect betting, cash, margin, proper-scoring, stress, and tail reports.
+    """Collect betting, cash, margin, proper-scoring, in-market, stress, and tail reports.
 
     Args:
         rep: Completed betting replay.
         capital: Starting bankroll in currency.
         mean_exp: Mean daily gross exposure.
+        seed: Random seed for the price-matched random-bet null (#1535).
 
     Returns:
         ``(metrics, checks)`` merged into the :class:`Evaluation`.
     """
-    score_m, score_c = score_reports(rep)
+    score_m, score_c = score_reports(rep, seed=seed)
+    bench = rep.bills if rep.bills else (0.0,) * len(rep.returns)
+    # In-market figures and capital efficiency put low-exposure betting rules on a fair footing.
     extra: dict[str, Estimate] = {
         "costs": Estimate(rep.costs / capital),
         "mean gross exposure": Estimate(mean_exp),
         "time in market": Estimate(sum(e > 0 for e in rep.exposures) / len(rep.exposures)),
         "sharpe, excess": cash.excess_sharpe(rep.returns, rep.bills),
         **averages(rep.returns),
+        **capital_efficiency_metric(rep.returns, rep.exposures, rep.bills, rep.times),
+        **in_market(rep.returns, bench, rep.exposures, rep.bills),
         **score_m,
     }
     # MinTRL is defined only for positive Sharpe ratios.
@@ -179,7 +288,9 @@ def extra_reports(
         f"Shin bookmaker margin paid is {rep.costs / capital:.2%} of starting capital across "
         f"{rep.bets} bets",
     )
+    pool_c = pool_candidate(rep.oracle_caught, extra)
     checks = (
+        pool_c,
         cash.check(rep.bills, rep.bill_gaps),
         margin_check,
         *score_c,
