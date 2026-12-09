@@ -1,0 +1,23 @@
+name: Each G10 dollar pair held on the side whose daily returns skew negative
+description: "A crash-risk premium on the seven G10 US dollar pairs (EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF), after Brunnermeier, Nagel and Pedersen (2008). Each day it holds each pair long when the skewness of its daily returns over the last 252 days is below 0, and short when it is above 0, so it always holds the side that falls in large steps. Weights are inverse to 63-day volatility, at unit gross. Each pair earns its OECD three-month carry, and idle cash earns three-month bills. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+tickers: [EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF]
+parameters:
+  zero: 0
+  window: 252
+  vol: 63
+rule:
+  score: difference(value(zero), skewness(price, window))
+  sizing:
+    weights: inverse_volatility
+    side: sign
+    window: vol
+wanted:
+  - dataset: spot and one-month forward rates for about 40 currencies
+    provider: WM/Reuters through Refinitiv Datastream
+    access: paid
+    adds: "A cross-section of developed and emerging currencies against the dollar, with forward points for exact carry, so skewness can be sorted across currencies as in the crash-risk papers, not signed on seven pairs."
+    expected: "A test of the skewness sort in quintile portfolios, and of whether it adds anything after carry."
+    impact: medium

@@ -501,3 +501,148 @@ def test_evaluate_judges_its_excess_over_cash_with_its_exposure(monkeypatch, day
     assert (case.seed, case.lags, case.block) == (3, min(5, days - 1), min(5, days))
     assert case.variance == 0.0 and len(case.rows) == 1  # no family: one trial
     assert len(case.benchmark) == days and case.pbo_blocks == blocks
+
+
+def test_betting_null_matches_price_range_and_bet_count():
+    with pytest.raises(ValueError, match="reps must be at least 1"):
+        betting_checks.betting_null([2.0], [1.0], [1.0], [(2.0, 1.0)], reps=0)
+    assert betting_checks.betting_null([], [], [], [(2.0, 1.0)]) is None
+    assert betting_checks.betting_null([2.0], [1.0], [1.0], []) is None
+    assert betting_checks.betting_null([2.0], [0.0], [0.0], [(2.0, 1.0)]) is None
+
+    # Pool has winning favourites (1.20), losing underdogs (2.50), nearby 3.00, and longshots.
+    # A strategy betting in [2.40, 2.60] must be compared only against that price range.
+    pool = (
+        [(1.20, 0.20)] * 20
+        + [(2.50, -1.0)] * 20
+        + [(2.50, 1.50)] * 2
+        + [(3.00, 20.0)] * 20
+        + [(8.00, 7.00)] * 20
+    )
+    res = betting_checks.betting_null([2.50] * 4, [1.0] * 4, [1.50] * 4, pool, reps=200, seed=5)
+    assert res is not None
+    null_mean, null_se, pct, pval = res
+    assert null_mean < 0.0  # reflects [2.40, 2.60] pool, not the winning 1.20 or 8.00 outcomes
+    assert null_se > 0.0 and pct == pytest.approx(1.0) and pval == pytest.approx(1 / 201)
+
+    # Narrow exact match triggers 10% widening; tiny pool falls back to full pool and replacement.
+    widen = betting_checks.betting_null(
+        [2.00], [1.0], [1.0], [(2.10, -1.0)] * 12 + [(5.00, 4.0)] * 12, reps=1, seed=0
+    )
+    assert widen is not None and widen[0] == pytest.approx(-1.0) and widen[1] == 0.0
+    fallback = betting_checks.betting_null(
+        [2.00, 2.00, 2.00], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0], [(5.00, -1.0)], reps=10, seed=0
+    )
+    assert fallback is not None and fallback[0] == pytest.approx(-1.0)
+
+
+def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidate():
+    from open_familyoffice import exposure_benchmark
+
+    start = date(2025, 1, 1)
+    # 150 match days: 120 losing home days and 30 winning home days. The strategy bets on 10
+    # winning days at a tiny stake. Its mean gross exposure is < 1% (rejected standalone), but
+    # it beats the null.
+    win_days = set(range(10, 150, 14))
+    matches = [
+        _match(
+            start + timedelta(days=i),
+            "A",
+            "B",
+            2 if i in win_days else 0,
+            1,
+            pre=(2.50 + 0.05 * (i % 3), 3.40, 3.20),
+        )
+        for i in range(150)
+    ]
+
+    def selective_step(history, upcoming, params, state):
+        fcs = []
+        for m in upcoming:
+            idx = (m.played - start).days
+            bets = (betting.Bet(0, 1.0, "Avg", m.odds["Avg.pre.H"]),) if idx in win_days else ()
+            fcs.append(betting.Forecast(m.key, (0.5, 0.25, 0.25), bets))
+        return fcs, state
+
+    strat = _strategy(params={"bookmaker": "Avg", "unit_stake": 0.01})
+    bills = _bills([start + timedelta(days=i) for i in range(150)])
+    ev = betting.evaluate(strat, matches, selective_step, NOW, bill_records=bills, seed=1)
+    checks = {c.name: c for c in ev.checks}
+    assert ev.verdict == "rejected" and checks["position"].passed is False
+    assert checks[exposure_benchmark.POOL_CHECK].passed is True
+    assert ev.metrics["capital efficiency"].value > 0
+    assert ev.metrics["random null roi"].se is not None and ev.metrics["random null roi"].se > 0
+    assert ev.metrics[exposure_benchmark.IN_PERIODS].value == float(len(win_days))
+    assert ev.metrics[exposure_benchmark.IN_SHARPE].se is not None
+    assert ev.metrics[exposure_benchmark.NULL_P].value <= 0.05
+    bench_reason = checks["betting benchmarks"].reason
+    assert "price-matched random-bet null" in bench_reason
+    assert "mean margin" in bench_reason and "favourite" in bench_reason
+    # Zero-bet replay falls back to all-match random_rois under "random null roi".
+    no_bets_rep = betting.Replay(
+        ("2025-01-01T00:00:00+00:00", "2025-01-02T00:00:00+00:00"),
+        (0.0, 0.0), (), (0, 0), (0.0, 0.0), 0.0, 0, 0.0, (), (), (), (), (), (),
+        (-0.08, -0.04), (0.05, 0.05), (-0.02, -0.02), True,
+    )  # fmt: skip
+    no_bets_m, _ = betting_checks.score_reports(no_bets_rep, seed=0)
+    assert no_bets_m["random null roi"].value == pytest.approx(-0.06)
+
+    # Replay with bets and pool_outcomes but no random_rois still emits betting benchmarks check.
+    bare_rep = betting.Replay(
+        ("2025-01-01T00:00:00+00:00", "2025-01-02T00:00:00+00:00"),
+        (0.01, 0.0),
+        (),
+        (0, 0),
+        (0.01, 0.0),
+        0.0,
+        1,
+        1.0,
+        (1.5,),
+        (),
+        (),
+        (),
+        (),
+        (),
+        (),
+        (),
+        (),
+        True,
+        (2.5,),
+        (1.0,),
+        ((2.5, -1.0), (2.5, -1.0)),
+    )
+    sm, sc = betting_checks.score_reports(bare_rep, seed=0)
+    assert sm["roi"].value == pytest.approx(1.5)
+    assert exposure_benchmark.NULL_P in sm
+    assert any(c.name == "betting benchmarks" and "mean margin" not in c.reason for c in sc)
+
+    # Default bookmaker is Avg, state carries across days, and 100% staked cash earns no bill rate.
+    two_books = []
+    for i in range(3):
+        m = _match(start + timedelta(days=i), "A", "B", 2, 0, pre=(2.0, 3.5, 3.5), book="Avg")
+        odds_both = dict(m.odds) | {"PS.pre.H": 1.5, "PS.pre.D": 4.0, "PS.pre.A": 5.0}
+        two_books.append(
+            betting.Match(m.division, m.season, m.played, m.home, m.away, 2, 0, odds_both)
+        )
+
+    def stateful_all_in(history, upcoming, params, state):
+        step_n = (state or 0) + 1
+
+        def bets_for(m):
+            return (betting.Bet(0, 1.0, "Avg", m.odds["Avg.pre.H"]),) if step_n >= 2 else ()
+
+        return [betting.Forecast(m.key, (0.5, 0.25, 0.25), bets_for(m)) for m in upcoming], step_n
+
+    rep_state = betting.replay(
+        two_books,
+        stateful_all_in,
+        {},
+        bill_records=_bills([start + timedelta(days=i) for i in range(3)], rate=36.0),
+        capital=100.0,
+        unit_stake=1.0,
+    )
+    # Pool uses Avg (2.0), not PS (1.5); state carried so days 2 and 3 placed bets.
+    assert (2.0, 1.0) in rep_state.pool_outcomes and (1.5, 0.5) not in rep_state.pool_outcomes
+    assert rep_state.bets == 2
+    # On day 2, 100% of equity is staked, so idle cash is 0 and bill rate adds nothing.
+    assert rep_state.returns[1] == pytest.approx(1.0)

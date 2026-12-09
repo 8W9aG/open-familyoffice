@@ -47,6 +47,7 @@ from open_familyoffice.research import reports as ticker_reports
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest
 from open_familyoffice.tearsheet import recorded as from_repo
+from open_familyoffice.tearsheet_members import in_market
 from open_familyoffice.units import KINDS, REGISTRY, load
 
 STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show
@@ -185,11 +186,10 @@ def _tearsheet(
         registry: The registry, used to check a recorded backtest's context (#988).
 
     Returns:
-        ``backtest``, ``paper``, ``read_at``, ``recorded`` and ``failure`` for the template,
-        each None when missing, and :func:`tearsheet_view.view`'s parts. ``read_at`` is
-        when the store was copied from the Volume, from its :data:`STORE_READ_AT` file.
-        ``recorded`` is the unit's backtest in the repo (#874), which shows with no store
-        too. ``capital_used`` is ``capital.used_by``.
+        ``backtest``, ``paper``, ``read_at``, ``recorded``, ``failure`` (each None when missing),
+        ``capital_used`` (``capital.used_by``), ``factors``, ``in_market`` (#1535) and the parts of
+        :func:`tearsheet_view.view`. ``read_at`` is when the store was copied from the Volume (its
+        :data:`STORE_READ_AT` file). ``recorded`` is the repo's backtest (#874), also with no store.
     """
     if kind not in ("strategies", "portfolios"):
         return {}
@@ -199,9 +199,8 @@ def _tearsheet(
         else recorded.load_portfolio(unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name)
     )
     record, read_at, ran, traded, failure = None, None, None, None, None
-    # A portfolio's strategies' weights, for the table of its members under its chart (#1351).
-    # A rule other than "equal" sets them again at each rebalance, so they vary: the record
-    # gives their means and the contributions (#1519).
+    # A portfolio's strategies' weights, for its members' table (#1351). A rule other than "equal"
+    # sets them again at each rebalance: the record gives their means and contributions (#1519).
     fixed = getattr(unit, "weighting", None) in (None, "equal")
     weights = ({h.strategy: weight(unit, h) if fixed else None for h in unit.holdings}
                if kind == "portfolios" else None)  # fmt: skip
@@ -218,6 +217,7 @@ def _tearsheet(
     used = used_by(unit, kept.record["metrics"] if kept else {})  # a shared pool's (#1427)
     parts = {"backtest": ran, "paper": traded, "read_at": read_at, "recorded": kept,
              "failure": failure, "capital_used": used,
+             "in_market": in_market(record, kept, tearsheet_view.benchmark(unit)[0]),  # #1535
              "factors": factors.view(factors.fits_of(record, kept))}  # #1842  # fmt: skip
     return parts | tearsheet_view.view(record, kept, ran, traded, unit)
 
