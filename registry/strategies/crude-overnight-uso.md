@@ -86,5 +86,5 @@ Costs then took the rest. The range estimate charges half of a spread that scale
 
 ## Literature issues opened
 
-- #2360: Boyarchenko, Larsen and Whelan (2023), The overnight drift.
+- Issue #2360: Boyarchenko, Larsen and Whelan (2023), The overnight drift.
 - Blose, Gondhalekar and Kort (2018) is already open as #1165, and Lou, Polk and Skouras (2019) is reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
