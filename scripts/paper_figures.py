@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import accruals_figures as accruals  # noqa: E402
 import bab_figures  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
@@ -404,6 +405,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     dollar_half.PAPER / "media" / "growth.svg": dollar_half.growth,
     dollar_half.PAPER / "media" / "placebo.svg": dollar_half.placebo,
     dollar_half.PAPER / "media" / "sizes.svg": dollar_half.sizes,
+    accruals.PAPER / "media" / "held.svg": accruals.held,
+    accruals.PAPER / "media" / "growth.svg": accruals.growth,
+    accruals.PAPER / "media" / "placebo.svg": accruals.placebo,
     soccer.PAPER / "media" / "effects.svg": soccer.effects,
     soccer.PAPER / "media" / "buildup.svg": soccer.buildup,
     news.PAPER / "media" / "trials.svg": news.trials,
