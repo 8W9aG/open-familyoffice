@@ -4,7 +4,7 @@ A revision of :mod:`.polymarket_btc_daily_fair_value` (draw-1209203541). The mar
 price, the gap, the band, the stake and the fill are the same, from its :func:`buys`. Only the
 chance of Up changes. Its variance to the end is the sum, over the hours left, of the variance
 of each hour of the day in UTC. The variance of an hour of the day is the mean of its squared
-hourly log returns over the last ``days`` days of Coinbase's hourly closes
+hourly log returns over the last ``days`` days. The returns are from Coinbase's hourly closes
 (``params["signals"]``).
 """
 
