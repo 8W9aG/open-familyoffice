@@ -38,7 +38,7 @@ import re
 from collections.abc import Iterable, Mapping
 from datetime import date, datetime, time, timedelta
 
-from open_familyoffice.fomc import ET
+from open_familyoffice.nyse_calendar import ET
 
 SCHEDULE = "https://www.cftc.gov/MarketReports/CommitmentsofTraders/ReleaseSchedule/index.htm"
 USUAL = time(15, 30)  # the release time of every report, in ET
@@ -224,8 +224,8 @@ def federal_holidays(year: int) -> set[date]:
     return {_observed(d) for d in fixed} | set(moving)
 
 
-def _closed(day: date) -> bool:
-    """Whether the federal government was closed on a weekday.
+def closed(day: date) -> bool:
+    """Whether the federal government was closed on a day, for its data and its releases.
 
     Args:
         day: The day.
@@ -257,9 +257,9 @@ def rule_release(report: date) -> datetime:
         friday += timedelta(days=7)
     span = (friday - timedelta(days=n) for n in range((friday - report).days))  # to the day after
     day = friday
-    if any(_closed(d) and d.weekday() <= FRIDAY for d in span):  # a weekend doesn't count
+    if any(closed(d) and d.weekday() <= FRIDAY for d in span):  # a weekend doesn't count
         day = friday + timedelta(days=1)
-        while _closed(day):
+        while closed(day):
             day += timedelta(days=1)
     return in_et(day)
 

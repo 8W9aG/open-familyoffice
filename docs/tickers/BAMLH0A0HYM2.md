@@ -47,7 +47,7 @@ The one registered source is `fred`, symbol `BAMLH0A0HYM2`: 793 values from 2023
 
 - **The history is short, by licence.** FRED says that from April 2026 the series has only three years of observations. FRED's copy now starts on 2023-12-11. Ours starts two weeks earlier, because the store keeps what it pulled. The store will grow past three years, but only forward.
 - **There is no credit crisis in it.** The sample misses 2008, 2020 and 2022. Every number in section 3 comes from a time of mostly low spreads.
-- **Our known time is too early (#2297).** The store marks each value as known from 00:00 UTC on the day after its date. For the value of 2026-12-07 that is about 17 hours before FRED posted it. The cause is that ALFRED, FRED's archive, dates each vintage on the observation's own day. A rule that decides at 00:00 UTC can therefore read a value that it could not have had. A Friday value is marked as known on Saturday. This was measured on one day only, because FRED's API gives the time of the last post and not of earlier ones.
+- **Our known time was too early (#2297).** The store marks each value as known from 00:00 UTC on the day after its date. For the value of 2026-12-07 that is about 17 hours before FRED posted it. The cause is that ALFRED, FRED's archive, dates each vintage on the observation's own day. A rule that decides at 00:00 UTC can therefore read a value that it could not have had. A Friday value is marked as known on Saturday. This was measured on one day only, because FRED's API gives the time of the last post and not of earlier ones. **Note, 2026-12-09:** this is fixed. The tick's log showed the same fault for each of the 7 values that it saw come in. The store now reads each value as known from the end of the next business day.
 - **Weekend values.** Eleven values fall on a Saturday or Sunday. All are month ends.
 - **Survivorship.** The index drops defaulted bonds. That is right for a spread, but the spread is not a return: it leaves out the losses from default.
 
@@ -127,6 +127,8 @@ Why each one failed:
 - **`kalshi-gdp-credit-spread` held almost nothing.** Its mean exposure was 0.67%, under the floor of 1%. Its deflated Sharpe ratio was 0.934. Nearly 90% of the gross profit came from one GDP release.
 
 The last two decide at 00:00 UTC, so the early known time of section 2 may have helped them. Both are rejected anyway.
+
+**Note, 2026-12-09 (#2297):** it did help them. With the right times, the Sharpe ratio of `crypto-credit-calm` is −0.19, and that of `kalshi-gdp-credit-spread` is −0.84. The table and the list above are from before the change. Below, `crypto-baa-calm` and `crypto-baa-regime` are now **rejected** too, because their DSR reads the returns of `crypto-credit-calm`.
 
 **The same ideas on `BAA10Y`,** which the maintainer chose as the replacement in #1895:
 

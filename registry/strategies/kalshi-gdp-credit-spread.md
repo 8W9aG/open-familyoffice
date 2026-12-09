@@ -6,7 +6,7 @@ Draw `draw-1207161600`: an explore draw for a quarterly strategy in the predicti
 
 - **Claim:** Four-week moves of 50 bps in US high-yield credit spreads predict Kalshi quarterly GDP payouts faster than the contracts reprice.
 - **Rule:** After a 28-day 50 bp move in BAMLH0A0HYM2, buy NO on widening or YES on tightening at 15c to 85c in GDP markets within 90 days.
-- **Result:** +5.1% a year against bills' +3.7% a year (Sharpe +0.57) from 2021 to 2026, with a 2.5% drawdown and 0.67% exposure; rejected.
+- **Result:** +2.2% a year against bills' +3.7% a year (Sharpe −0.84) from 2021 to 2026, with a 7.4% drawdown and 0.23% exposure; rejected.
 
 ## The claim
 
@@ -50,6 +50,8 @@ Each day at `00:00 UTC`, read FRED's `BAMLH0A0HYM2` (ICE BofA US High Yield Inde
 - **Refuted if:** Net annualized return is at or below `DTB3`, net Sharpe ratio is at or below 0, mean excess return over cash after fees is at or below 0, mean gross exposure falls below the 1% position floor due to thin fills, or the harness verdict is `rejected`.
 
 ## The test
+
+**Note, 2026-12-09 (#2297): the gain over bills below came from reading the spread too early.** The store marked each value as known one day after its date, and FRED posts it during the next business day. The rule decides at 00:00 UTC, so it read each value at least a day before FRED had it. With the right times, it returns +2.2% a year against +3.7% for bills, where it returned +5.1% with the early ones on the same data. Its Sharpe ratio is −0.84, against +0.57. Its mean excess over bills is −0.000040 a period, and its DSR is 0.010. The verdict is still rejected, and now the direction of the thesis is refuted too. Both runs have few fills, 36 and 32, so part of the difference can be chance. The text and tables below are from the run before the change.
 
 `uv run python scripts/backtest.py kalshi-gdp-credit-spread`, 1 trial, on Kalshi's quarterly GDP markets (`KXGDP` and earlier `GDP` series) with FRED's `BAMLH0A0HYM2` read point-in-time from `2021-07-02` to `2026-12-07` (1,985 daily periods). The rule is `open_familyoffice/strategies/kalshi_gdp_credit_spread.py`, with unit tests in `tests/test_kalshi_gdp_credit_spread.py` (100% branch coverage; 87/87 mutants killed).
 
