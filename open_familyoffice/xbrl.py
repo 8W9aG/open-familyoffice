@@ -94,6 +94,10 @@ ADDITIVE = ("revenue_q", "dividends_per_share_q")
 # and multiplies a share count by r. A filed value has only the splits before its filing.
 PER_SHARE = ("eps_diluted", "dividends_per_share", "eps_diluted_q", "dividends_per_share_q")
 SHARE_COUNTS = ("shares_outstanding", "shares_diluted")
+# A share count below this is not a count of shares, so it is left out (#2532). Some filers tag
+# the count in thousands or millions, such as McDonald's 721.9 for 2024. Others give a
+# placeholder of 0, 100 or 1,000. No S&P 100 company has fewer shares.
+MIN_SHARES = 1e6
 NAMES = (*FIELDS, *QUARTERLY)  # every field that a symbol may name
 # Each longer period with the shorter one, of the same start, that a quarter is the rest of.
 STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
@@ -177,7 +181,7 @@ def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float
     field's concepts give a value for the same period end and filing, the first concept in
     :data:`FIELDS` wins. A later filing that repeats a period's value unchanged, as each
     10-K repeats last year's, is left out. So each value after a period's first is a
-    restatement.
+    restatement. A share count below :data:`MIN_SHARES` is left out (#2532).
 
     Args:
         document: The parsed JSON of ``data.sec.gov/api/xbrl/companyfacts/CIK##########.json``.
@@ -206,7 +210,10 @@ def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float
                     ).days
                     if not YEAR[0] <= days <= YEAR[1]:
                         continue
-                found.setdefault((fact["end"], fact["filed"]), float(fact["val"]))
+                value = float(fact["val"])
+                if field in SHARE_COUNTS and value < MIN_SHARES:
+                    continue
+                found.setdefault((fact["end"], fact["filed"]), value)
     return _first_and_restated([(end, filed, value) for (end, filed), value in found.items()])
 
 

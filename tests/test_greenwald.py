@@ -14,6 +14,7 @@ from open_familyoffice.cli import main
 from open_familyoffice.storage.symbol_windows import clip
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
+from tests.test_share_counts import millions
 
 AT = datetime(2026, 6, 1, tzinfo=UTC)
 
@@ -278,13 +279,13 @@ def _populate_store(root: Path) -> None:
     store = Store(root)
     seen = datetime(2026, 2, 1, tzinfo=UTC)
     for fld, bars in _sample_bars(years=2).items():
-        store.record(Source("sec-xbrl", f"100.{fld}"), bars, seen)
+        store.record(Source("sec-xbrl", f"100.{fld}"), millions(bars), seen)
     # BANK has no current_assets / liabilities -> NCAV is None.
     bank_bars = _sample_bars(years=2, opinc=10.0, pretax=10.0, net=8.0, dep=0.0, capex=0.0)
     del bank_bars["current_assets"]
     del bank_bars["liabilities"]
     for fld, bars in bank_bars.items():
-        store.record(Source("sec-xbrl", f"200.{fld}"), bars, seen)
+        store.record(Source("sec-xbrl", f"200.{fld}"), millions(bars), seen)
     store.record(
         Source("yahoo-finance", "AAA"),
         [Bar("2026-05-29T00:00:00+00:00", {"Close": 30.0})],
@@ -352,8 +353,8 @@ def test_a_ticker_with_a_cik_for_each_window_screens_as_if_it_had_one(tmp_path):
     income = sample["operating_income"]
     assert clip(income, old) and clip(income, new)  # a year in each part
     for fld, bars in sample.items():
-        store.record(Source("sec-xbrl", f"{old}.{fld}"), clip(bars, old), seen)
-        store.record(Source("sec-xbrl", f"{new}.{fld}"), clip(bars, new), seen)
+        store.record(Source("sec-xbrl", f"{old}.{fld}"), millions(clip(bars, old)), seen)
+        store.record(Source("sec-xbrl", f"{new}.{fld}"), millions(clip(bars, new)), seen)
     aaa = reg.tickers["AAA"]
     reg.tickers["TWO"] = replace(aaa, id="TWO", sources=(
         aaa.sources[0], Source("sec-xbrl", new), Source("sec-xbrl", old)))  # fmt: skip

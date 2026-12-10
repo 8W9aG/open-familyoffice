@@ -14,6 +14,7 @@ from open_familyoffice.commands.piotroski import command as piotroski_command
 from open_familyoffice.storage.symbol_windows import clip
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
+from tests.test_share_counts import millions
 
 
 def _bar(day: str, value: float, known_day: str | None = None) -> Bar:
@@ -358,7 +359,7 @@ def _make_store_and_registry(tmp_path) -> tuple[Store, Registry]:
         ("200", _zero_fields(), 40.0, 40.0),  # low BM (equity 350 / (40*110) = 0.08)
     ):
         for fld, bars in fields.items():
-            store.record(Source("sec-xbrl", f"{cik}.{fld}"), list(bars), seen)
+            store.record(Source("sec-xbrl", f"{cik}.{fld}"), millions(bars), seen)
         t_id = "CHEAP" if cik == "100" else "RICH"
         store.record(
             Source("yahoo-finance", t_id),
@@ -434,7 +435,9 @@ def test_screen_and_format_report_and_cli(tmp_path, monkeypatch):
     reg2 = Registry(registry.datasets, {**registry.tickers, "NOEQ": no_eq_t}, {}, {})
     fields_no_eq = {k: v for k, v in _perfect_fields().items() if k != "equity"}
     for fld, bars in fields_no_eq.items():
-        store.record(Source("sec-xbrl", f"300.{fld}"), list(bars), datetime(2025, 3, 1, tzinfo=UTC))
+        store.record(
+            Source("sec-xbrl", f"300.{fld}"), millions(bars), datetime(2025, 3, 1, tzinfo=UTC)
+        )
     rows2, _ = piotroski_reads.screen(store, reg2, ["CHEAP", "NOEQ"], at, bm_quantile=0.5)
     assert {r.ticker: r.cheap for r in rows2}["NOEQ"] is None
     # Single-stock screen using shares_diluted fallback where current BM equals cutoff.
@@ -453,7 +456,9 @@ def test_screen_and_format_report_and_cli(tmp_path, monkeypatch):
     )
     reg3 = Registry(registry.datasets, {**registry.tickers, "EQBM": eq_t}, {}, {})
     for fld, bars in eq_bm.items():
-        store.record(Source("sec-xbrl", f"400.{fld}"), list(bars), datetime(2025, 3, 1, tzinfo=UTC))
+        store.record(
+            Source("sec-xbrl", f"400.{fld}"), millions(bars), datetime(2025, 3, 1, tzinfo=UTC)
+        )
     store.record(
         Source("yahoo-finance", "EQBM"),
         [
@@ -560,8 +565,8 @@ def test_a_ticker_with_a_cik_for_each_window_screens_as_if_it_had_one(tmp_path):
     fields = _perfect_fields()
     assert clip(fields["revenue"], old) and clip(fields["revenue"], new)  # a year in each part
     for fld, bars in fields.items():
-        store.record(Source("sec-xbrl", f"{old}.{fld}"), clip(list(bars), old), seen)
-        store.record(Source("sec-xbrl", f"{new}.{fld}"), clip(list(bars), new), seen)
+        store.record(Source("sec-xbrl", f"{old}.{fld}"), millions(clip(list(bars), old)), seen)
+        store.record(Source("sec-xbrl", f"{new}.{fld}"), millions(clip(list(bars), new)), seen)
     cheap = registry.tickers["CHEAP"]
     registry.tickers["TWO"] = replace(cheap, id="TWO", sources=(
         cheap.sources[0], Source("sec-xbrl", new), Source("sec-xbrl", old)))  # fmt: skip

@@ -10,6 +10,7 @@ from open_familyoffice import piotroski, piotroski_report
 from open_familyoffice.actions import CLOSE, DIVIDEND
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
+from tests.test_share_counts import millions
 
 
 def _bar(day: str, value: float, known_day: str) -> Bar:
@@ -210,7 +211,7 @@ def test_historical_report_net_of_spreads_and_borrow_by_size_tercile(tmp_path):
     seen = datetime(2015, 6, 1, tzinfo=UTC)
     for tid, cik, strong, eq, sh, px, ret in specs:
         for fld, bars in _xbrl_history(strong, eq, sh).items():
-            store.record(Source("sec-xbrl", f"{cik}.{fld}"), bars, seen)
+            store.record(Source("sec-xbrl", f"{cik}.{fld}"), millions(bars), seen)
         store.record(
             Source("yahoo-finance", tid),
             _daily_bars("2011-01-03", 1450, px, ret, div_day=900),
