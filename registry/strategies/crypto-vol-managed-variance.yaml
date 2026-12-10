@@ -1,0 +1,22 @@
+name: Quarterly variance-managed BTC and ETH
+description: "A revision of crypto-vol-managed (draw-1210055751) that scales the book by the inverse of its trailing variance, as Moreira and Muir (2017) do, in place of the inverse of its volatility. At the start of each quarter it holds BTC-USD and ETH-USD at inverse-volatility weights over 90 daily bars, scaled by min(1, 0.16 / σ²), where σ is the book's annual volatility over the same bars, and three-month Treasury bills for the rest. 0.16 is the root's 40% target squared. The claim is that quarters of high volatility pay least for their risk, so a scale that cuts them harder raises the Sharpe ratio and cuts the drawdown. Both coins are survivors. The benchmark is cash (DTB3), as for the rest of the family. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: crypto-vol-managed
+benchmark: cash
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  vol_window: 90
+  target_var: 0.16
+rule:
+  score:
+    price: {}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    target_variance: target_var
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
