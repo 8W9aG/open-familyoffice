@@ -1,0 +1,27 @@
+"""The rule fields whose allowed values a module lists, read at check time (#1255, #1532).
+
+:mod:`open_familyoffice.spec` checks a field's text against these lists. The modules read the
+store, so this module imports them only when a rule is checked.
+"""
+
+from __future__ import annotations
+
+import importlib
+
+# Fields whose values a module lists that reads the store, so read at check time (#1255, #1532).
+CHOICES_FROM = (
+    ("text", "field", "filings", "FIELDS"), ("emotion", "name", "emotions", "EMOTIONS"),
+    ("insider", "field", "insiders", "FIELDS"), ("earnings", "field", "earnings", "FIELDS"),
+    ("member", "index", "membership", "ARTICLES"), ("regime", "model", "conditions", "MODELS"),
+    ("calm", "model", "conditions", "MODELS"),
+)  # fmt: skip
+
+
+def choices_from() -> dict[tuple[str, str], list[str]]:
+    """The allowed values of each field in :data:`CHOICES_FROM`, read from its module.
+
+    Returns:
+        The values, by ``(operator, field)``.
+    """
+    return {(op, key): list(getattr(importlib.import_module(f"open_familyoffice.{module}"), name))
+            for op, key, module, name in CHOICES_FROM}  # fmt: skip
