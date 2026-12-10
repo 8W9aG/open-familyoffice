@@ -2,6 +2,12 @@
 
 Draw `draw-1210175908`: an explore draw for a quarterly strategy in the sports betting market. Its suggestions put first the divisions that no strategy uses much yet: F2, D2, E2, E1 and E3. This thesis was written before any test. The rule bets only in the last quarter of each division's season, the run-in, which is the quarterly horizon. A betting strategy is replayed match by match, on match dates.
 
+## In brief
+
+- **Claim:** In the last quarter of the season the league leader is too short, so its opponent is too long.
+- **Rule:** Bet one unit at the best pre-match price on the opponent of the table leader once the leader has played 75% of its rounds.
+- **Result:** Sharpe -0.48 and -4.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 83.6%; rejected.
+
 ## The claim
 
 In the last quarter of the season, the team at the top of its division's table is too short, so its opponent is too long. So in each match that the leader plays in the run-in, back the opponent to win, one unit, at the best pre-match price among the individual bookmakers. On the five divisions of the draw (F2, D2, E2, E1 and E3), the return per unit staked is above 0.
@@ -41,3 +47,38 @@ Nothing. The graph has no node for a football division (`registry/graphs/all.jso
 Expected: the return per unit staked is above 0, and above the return of a random bet at the same prices.
 
 Refuted: the return per unit staked is 0 or less, or the verdict is rejected. A small positive return that the harness can't tell from luck also doesn't support the claim. A mean closing line value below 0 would say that the odds move further toward the leader before kick-off, so the market doesn't overprice the leader by kick-off.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-17, 5,254 match dates, with 1,220 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -12.7% | Price-matched random bets: -8.4% (p = 0.847); the favourite: -6.3% |
+| Mean bookmaker margin | 7.7% | — |
+| Mean closing line value | -4.2% | 34.2% of the 644 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.48 | -4.8% a year, against bills' +1.9% a year |
+| Max drawdown | -83.6% | — |
+| Deflated Sharpe ratio | 0.011 | Level 0.95 |
+| Mean gross exposure | 0.23% | — |
+
+The claim is refuted. The bets lost 12.7% per unit staked, more than the bookmaker margin (7.7%), more than price-matched random bets (-8.4%), and twice what backing the favourite lost (-6.3%). StepM does not reject zero, and the deflated Sharpe ratio is 0.011. The leader's opponent is not too long in the run-in: if anything it is too short, which is the opposite of the claim.
+
+The closing line value is -4.2%, and only 34.2% of the bets beat the closing price. So the odds move further toward the leader before kick-off, not back toward its opponent. The late money reads the leader as stronger than the early prices say, not weaker. The favourite–longshot bias that the thesis named as a risk explains part of the loss, because the rule backs long prices, but the rule also loses 4.3 points more than random bets at the same prices. The mean-odds forecast scores worse than the closing odds on log score and Brier score, as every pre-closing forecast does.
+
+The rule bets on few days: it is in the market on 717 of the 5,254 match dates, with a mean gross exposure of 0.23%. So the position check fails too, and most of the bankroll's days earn the bill rate.
+
+## What the unit had to do without
+
+- No point deductions. The table is built from results only, so in a season where a club lost points, the rule's leader can differ from the official one.
+- No data on how much money backs each team. The mechanism, that the public backs the leader, can't be tested directly; only its effect on the price can.
+- Only league matches, and only the number of teams seen in the season to count its rounds.
+- One set of parameters, chosen before the test. No other value was run.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: each league's points deductions, which would make the table match the official one, and the money matched on each team on the Betfair exchange, which would test the mechanism directly.
+
+## Literature
+
+The thesis cites `docs/literature/football-betting-efficiency.md` and `docs/literature/favourite-longshot-bias.md`, both reviewed. This run was unattended and searched no new source, so no literature issue was opened.
