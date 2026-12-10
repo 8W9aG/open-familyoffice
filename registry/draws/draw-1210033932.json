@@ -1,0 +1,18 @@
+{
+  "id": "draw-1210033932",
+  "drawn_at": "2026-12-10T03:39:32.058726+00:00",
+  "seed": 58726,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": "football-outcome-bias-persistence",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210033932"
+}
