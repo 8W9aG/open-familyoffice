@@ -76,5 +76,4 @@ The thesis held only in its weak form. The return before costs was positive, as 
 
 ## Literature
 
-- #2482: review Dao, McGroarty and Urquhart (2016), for its sample end, its threshold, its holding period and its costs.
-
+- Issue #2482 reviews Dao, McGroarty and Urquhart (2016), for its sample end, its threshold, its holding period and its costs.
