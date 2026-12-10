@@ -104,9 +104,8 @@ def read(op: str, args: Mapping[str, Any], ctx: Context, back: int,
 
     Returns:
         The child at the block's first bar, or the child's lowest value in the block so far.
-
-    Raises:
-        Short: The ticker has no bar at ``back``, or the child has no value at a bar read.
+        ``Short`` comes through when the ticker has no bar at ``back``, or when the child has
+        no value at a bar that this reads.
     """
     span = first_offset(ctx, back, int(ctx.number(args["months"])))
     if op == "period_first":
