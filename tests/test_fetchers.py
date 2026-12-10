@@ -1,6 +1,5 @@
 """The fetchers, with yfinance and FRED's API replaced by fakes: no test uses the network."""
 
-import inspect
 import io
 import json
 import sys
@@ -358,6 +357,9 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
         fred("DGS10", "daily", None)
 
 
+SEC = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text")  # read through windowed (#2531)
+
+
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
             "sec-insiders": None, "sec-13f": None, "macro-calendar": macro_calendar,
@@ -371,7 +373,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             "cleveland-fed-nowcast": cleveland_nowcast.fetch,
-            } == {k: inspect.unwrap(f) for k, f in FETCHERS.items()} | {
+            } == {k: f.__wrapped__ if k in SEC else f for k, f in FETCHERS.items()} | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
                 "sec-text": None, "sec-narrative": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
