@@ -1,0 +1,33 @@
+name: Bet on one Kalshi payrolls market a month when initial and continuing claims agree
+description: "A revision of kalshi-payrolls-claims, which bought every mid-priced threshold of a report on initial claims alone. Each day, for each Kalshi payrolls report whose markets close within 30 days, it waits until initial and continuing claims of the survey week (the week with the 12th) are known (FRED's ICSA and CCSA, as known then). For each, it compares the mean of the four weeks up to that week with the mean of the four weeks before them. When both fell by 2% or more it buys yes, and when both rose by 2% or more it buys no. It buys only the report's market whose side last traded nearest 50c, from 15c to 85c. The order is 5% of the bankroll, as a taker who pays Kalshi's fee, and the part not filled stays in force until the close. It holds the contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: kalshi-payrolls-claims
+tickers: [KALSHI-PAYROLLS]
+datasets:
+  - {dataset: fred, symbol: ICSA}
+  - {dataset: fred, symbol: CCSA}
+benchmark: cash
+parameters:
+  days_to_close: 30
+  weeks: 4
+  move: 0.02
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: Kliesen and Wheelock (2012)
+  published: 2012-03-09
+wanted:
+  - dataset: economic consensus forecasts
+    provider: a survey such as Bloomberg's or Trading Economics'
+    access: paid
+    adds: "The economists' median forecast of each payrolls release, known before it."
+    expected: "A trade only where claims and the consensus disagree with the price. Claims give a direction and no level, and they picked the wrong side in 5 of 6 reports."
+    impact: high
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each payrolls market each day, in place of trades alone."
+    expected: "Full fills for bets placed a few days before the report. Continuing claims come late, and two of the six orders filled little."
+    impact: medium
