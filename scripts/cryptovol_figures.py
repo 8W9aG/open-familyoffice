@@ -65,18 +65,23 @@ def _runs(lines: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return {x["name"]: x for x in lines if x["experiment"] == "run"}
 
 
-def _wealth_panels(fig: Figure, curves: dict[str, Any]) -> tuple[Panel, Panel]:
+Series = tuple[tuple[str, str, str], ...]  # each curve's key, colour and label
+
+
+def _wealth_panels(fig: Figure, curves: dict[str, Any],
+                   series: Series = SERIES) -> tuple[Panel, Panel]:  # fmt: skip
     """The wealth panel on a log scale, and the drawdown panel under it, with their axes.
 
     Args:
         fig: The figure.
         curves: The recorded weekly curves.
+        series: Each curve's key, colour and label (:data:`SERIES` by default).
 
     Returns:
         The top and the lower panel.
     """
     first, last = _year(curves["rule-net"][0][0]), _year(curves["rule-net"][-1][0])
-    top_max = math.ceil(max(math.log10(p[1]) for k, _, _ in SERIES for p in curves[k]))
+    top_max = math.ceil(max(math.log10(p[1]) for k, _, _ in series for p in curves[k]))
     top = Panel(fig, (68, fig.body_top + 20, 610, 200), (first, last), (-0.3, top_max))
     top.grid_y(list(range(0, top_max + 1)), 0, labels=False)
     for k in range(0, top_max + 1):
@@ -92,8 +97,8 @@ def _wealth_panels(fig: Figure, curves: dict[str, Any]) -> tuple[Panel, Panel]:
     return top, low
 
 
-def _year_pieces(fig: Figure, curves: dict[str, Any], top: Panel, low: Panel,
-                 years: list[int]) -> None:  # fmt: skip
+def _year_pieces(fig: Figure, curves: dict[str, Any], top: Panel, low: Panel, years: list[int],
+                 series: Series = SERIES) -> None:  # fmt: skip
     """Draw each year's piece of each curve in its own group, which the motion reveals.
 
     Each piece starts at the last point of the year before, so the pieces join.
@@ -104,10 +109,11 @@ def _year_pieces(fig: Figure, curves: dict[str, Any], top: Panel, low: Panel,
         top: The wealth panel.
         low: The drawdown panel.
         years: The years, in order.
+        series: Each curve's key, colour and label (:data:`SERIES` by default).
     """
     for i, year in enumerate(years):
         fig.marks.append(f'<g class="y{i}">')
-        for key, cls, _ in SERIES:
+        for key, cls, _ in series:
             pts = curves[key]
             piece = [p for j, p in enumerate(pts) if int(p[0][:4]) == year
                      or (j + 1 < len(pts) and int(pts[j + 1][0][:4]) == year)]  # fmt: skip
@@ -117,7 +123,7 @@ def _year_pieces(fig: Figure, curves: dict[str, Any], top: Panel, low: Panel,
         fig.marks.append("</g>")
     # The end labels name each curve, so no reading rests on colour alone.
     fig.marks.append(f'<g class="y{len(years) - 1}">')
-    ends = sorted(((curves[k][-1][1], label) for k, _, label in SERIES), reverse=True)
+    ends = sorted(((curves[k][-1][1], label) for k, _, label in series), reverse=True)
     for n, (w, label) in enumerate(ends):
         y = min(top.y(math.log10(w)) + 4, top.y(math.log10(ends[0][0])) + 4 + 13 * n)
         fig.text(top.left + top.width + 6, max(y, top.top + 4 + 13 * n), f"{label} {w:,.0f}×",
