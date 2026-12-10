@@ -234,3 +234,13 @@ The study stops if its net run differs from the recorded backtest by more than $
 ### The models used
 
 Claude Opus 5.5 ran the study, wrote this paper and drew its figures, from the strategy that an earlier session of the same model proposed and tested. A separate session of the same model reviewed the citations.
+
+## Addenda
+
+### 2026-12-11
+
+**The verdict is now "candidate" (#1422, #2591).** #1422 changed the harness's buy and hold. It now buys each ticker at its first close, and gives each listed ticker an equal share of the book. The verdict's benchmark for this rule is therefore the two coins, reset to equal shares each quarter, with ether bought when it lists. That is close to the rule with no cap, which this paper found to be the source of the old verdict. On the rerun of 2026-12-10 (April 2016 to December 2026, 3,904 days, one trial), the rule's Sharpe ratio is 1.06 against the benchmark's 1.04. Its mean excess over the benchmark after costs and tax is −0.000026 a day, and StepM no longer rejects a zero alpha at a 10% family-wise error. The DSR is still 1.000. Two checks fail, so the verdict is "candidate".
+
+This agrees with the paper. The cap closed twice in ten years, and the excess over the old 1/N came from the quarterly reset and the warm-up of 2016, not from the cap. A benchmark with the same reset and the same listing dates leaves the cap as the only difference, and the cap did not earn an excess. The text above did not change. Its statements about the verdict "paper trade" describe the record that it read.
+
+The strategy stays `prelive`. Its status does not follow its verdict label (`registry/README.md`): the hourly tick still pulls its data, and it can still enter the pool that the climb chooses from. The section *What must a paper trade show?* still says what a forward run can check. It cannot test the cap until a coin starts a quarter above 2.4.
