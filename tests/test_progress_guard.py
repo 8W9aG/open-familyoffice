@@ -36,6 +36,7 @@ QUICK = {
 
 def _modules():
     for name, fetch in sorted(FETCHERS.items()):
+        fetch = getattr(fetch, "__wrapped__", fetch)  # an SEC fetcher reads windows (#2531)
         fn = fetch.func if isinstance(fetch, functools.partial) else fetch
         yield name, inspect.getmodule(fn)
 

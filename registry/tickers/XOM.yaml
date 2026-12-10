@@ -3,17 +3,25 @@ market: equities
 venue: NYSE
 regulated: true
 currency: USD
+# Exxon Mobil Corp (CIK 34088) filed until the 10-Q of 2026-08-03. ExxonMobil Holdings Corp
+# (CIK 2115436) took it over on 2026-07-01 (Form 8-K12B) and files from then on (#2531).
 sources:
   - dataset: yahoo-finance
     symbol: XOM
   - dataset: sec-edgar
-    symbol: "2115436"
+    symbol: "34088@..2026-06-30"
+  - dataset: sec-edgar
+    symbol: "2115436@2026-07-01.."
   - dataset: sec-xbrl
-    symbol: "2115436"
+    symbol: "34088@..2026-06-30"
+  - dataset: sec-xbrl
+    symbol: "2115436@2026-07-01.."
   - dataset: index-history
     symbol: "XOM"
   - dataset: sec-insiders
-    symbol: "2115436"
+    symbol: "34088@..2026-06-30"
+  - dataset: sec-insiders
+    symbol: "2115436@2026-07-01.."
 wikipedia: "ExxonMobil"
 aliases: ["exxon mobil", "exxon"]  # news names it so (#963)
 spread:

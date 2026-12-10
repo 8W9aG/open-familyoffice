@@ -2,8 +2,8 @@
 
 import io
 import json
-import re
 import sys
+import time
 import types
 import urllib.error
 import urllib.parse
@@ -358,6 +358,9 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
         fred("DGS10", "daily", None)
 
 
+SEC = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text")  # read through windowed (#2531)
+
+
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
             "sec-insiders": None, "sec-13f": None, "macro-calendar": macro_calendar,
@@ -371,7 +374,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             "cleveland-fed-nowcast": cleveland_nowcast.fetch,
-            } == FETCHERS | {
+            } == {k: f.__wrapped__ if k in SEC else f for k, f in FETCHERS.items()} | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
                 "sec-text": None, "sec-narrative": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
@@ -383,7 +386,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
     assert delisted.func is spincos.fetch
     assert delisted.keywords == {"get": fetchers._sec_paced,
                                  "history": fetchers.alpha_vantage_prices}  # fmt: skip
-    text = FETCHERS["sec-text"]  # paced and retried, as the sec-text command's reader is
+    text = FETCHERS["sec-text"].__wrapped__  # paced and retried, as sec-text's reader is
     assert text.func is filings.fetch and set(text.keywords) == {"get"}
     narr = FETCHERS["sec-narrative"]
     assert narr.func.__module__ == "open_familyoffice.narrative" and set(narr.keywords) == {"get"}
@@ -495,6 +498,14 @@ def test_sec_edgar_asks_for_the_padded_cik_with_the_contact(edgar):
     assert request.get_header("User-agent") == "A client contact@example.org"
     assert timeout == 60
     assert [b.time[:10] for b in bars] == ["2022-11-07", "2024-03-01"]  # from a week before
+
+
+def test_sec_edgar_keeps_the_filings_in_a_cik_s_window(edgar):
+    early = FETCHERS["sec-edgar"]("320193@..2022-11-06", "daily", None)
+    assert edgar[0][0].full_url == "https://data.sec.gov/submissions/CIK0000320193.json"
+    assert [b.time[:10] for b in early] == ["2012-01-27", "2022-10-28"]
+    late = FETCHERS["sec-edgar"]("320193@2022-11-07..", "daily", None)
+    assert [b.time[:10] for b in late] == ["2022-11-07", "2024-03-01"]
 
 
 @pytest.mark.parametrize("agent", [None, ""])
@@ -819,18 +830,6 @@ def test_alpha_vantage_prices_read_a_failed_companys_otc_symbol(av):
     assert symbols == [["BBBYQ"], ["FRCB"], ["SIVB"]]
 
 
-@pytest.mark.parametrize("symbol", ["DD@2019-06-03", "DD@2019-6-3..", "DD@..20190603",
-                                    "DD@2019-02-30..", "DD@x..2019-06-03"])  # fmt: skip
-def test_a_window_that_is_not_two_dates_is_refused(symbol):
-    with pytest.raises(ValueError, match=re.escape(repr(symbol))):
-        alpha_vantage_prices_module.window(symbol)
-
-
-def test_a_window_splits_at_its_first_two_dots():
-    with pytest.raises(ValueError, match=re.escape("'2019-06-03..' is not a date")):
-        alpha_vantage_prices_module.window("DD@..2019-06-03..")
-
-
 def test_an_alpha_vantage_reply_over_the_cap_names_alpha_vantage(av, monkeypatch):
     monkeypatch.setattr(web, "MAX_BYTES", 10)
     av["reply"] = DAILY_REPLY
@@ -838,6 +837,16 @@ def test_an_alpha_vantage_reply_over_the_cap_names_alpha_vantage(av, monkeypatch
         fetchers.alpha_vantage_prices("BXLT", "daily", None)
 
 
-def test_a_symbol_with_no_window_has_every_date():
-    assert alpha_vantage_prices_module.window("CELG") == ("CELG", "", "9999-12-31")
-    assert alpha_vantage_prices_module.window("DD@..") == ("DD", "", "9999-12-31")
+def test_two_splits_after_a_bar_both_adjust_it_and_each_bar_is_new_york_s_midnight(monkeypatch):
+    monkeypatch.setenv("TZ", "UTC")  # the machine's time zone mustn't stand in for New York's
+    time.tzset()
+    try:
+        bars = alpha_vantage_prices_module.price_bars({
+            "2020-01-02": _day("120", "120", "120", "100"),
+            "2020-01-03": _day("40", "40", "40", "300", split="3.0"),
+            "2020-01-06": _day("20", "20", "20", "600", split="2.0")})  # fmt: skip
+    finally:
+        monkeypatch.delenv("TZ")
+        time.tzset()
+    assert [b.values["Close"] for b in bars] == [20.0, 20.0, 20.0]  # over 3 x 2, then over 2
+    assert [b.time for b in bars][0] == "2020-01-02T05:00:00+00:00"

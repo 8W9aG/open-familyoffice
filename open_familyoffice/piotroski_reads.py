@@ -13,6 +13,7 @@ from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.records import known_times
 from open_familyoffice.spec import PIOTROSKI_FIELDS as FIELDS
 from open_familyoffice.spec import Parameters, SpecError
+from open_familyoffice.storage.symbol_windows import joined, symbols
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 
@@ -204,14 +205,15 @@ def screen(
         if ticker not in registry.tickers:
             continue
         info = registry.tickers[ticker]
-        cik = next((s.symbol for s in info.sources if s.dataset == "sec-xbrl"), None)
-        if cik is None:
+        ciks = symbols(info, "sec-xbrl")  # a CIK for each dated window (#2531)
+        if not ciks:
             continue
         by_field = {
-            f: bars_as_of(store, Source("sec-xbrl", f"{cik}.{f}"), at, cache)  # pragma: no mutate
+            f: joined([bars_as_of(store, Source("sec-xbrl", f"{cik}.{f}"), at, cache)
+                       for cik in ciks])  # pragma: no mutate
             for f in piotroski.XBRL_FIELDS
         }  # fmt: skip
-        p_src = info.sources[0] if info.sources else None
+        p_src = info.sources[0] if info.sources else None  # pragma: no mutate, units needs one
         price_bars = bars_as_of(store, p_src, at, cache) if p_src else []  # pragma: no mutate
         bm_prev = piotroski.book_to_market_as_of(
             by_field["equity"], by_field["shares_outstanding"],
