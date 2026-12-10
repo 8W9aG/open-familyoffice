@@ -1,0 +1,21 @@
+name: The four calmest of the 14 coins Coinbase listed by 2019, chosen once a year
+description: "A revision of crypto-low-volatility-monthly that takes Kaya and Mostowfi's best setting (2022, Table 1): a 12-month look-back and a 12-month holding period. On the first tick of each calendar year it ranks the 14 coins of crypto-momentum-cross-section-3w on the standard deviation of their daily changes over the last 365 daily bars, and holds the four calmest, in equal shares and long only, for the whole year. It restores equal shares each month. A coin with fewer than 366 bars on that tick waits for the next year. The paper chose the setting on its own sample, which ends in June 2021. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: crypto-low-volatility-monthly
+tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+parameters:
+  window: 365
+  year: 12
+  top: 4
+  zero: 0
+rule:
+  score: period_first(difference($zero, volatility(price, window)), year)
+  sizing:
+    weights: equal
+    side: long
+    top: top
+source:
+  cite: Kaya and Mostowfi (2022)
+  sample_end: 2021-06-30
+  published: 2022
