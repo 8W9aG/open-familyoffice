@@ -13,6 +13,8 @@ written: 2026-12-07T18:00:00Z
 quarter: 2026Q4
 data_through: 2026-12-04
 driver: ""
+summary: >-
+  The bottom line in two or three sentences.
 sources:
   - https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy
 ---
@@ -26,9 +28,10 @@ Required fields:
 - `data_through`: ISO 8601 date of the last bar read in the report.
 - `sources`: non-empty list of URLs or citations used in the report.
 
-Optional field:
+Optional fields:
 
 - `driver`: model identifier (`<provider>/<model>`) when written by another provider, or empty for Claude.
+- `summary`: the report's bottom line in two or three sentences. The ticker's page shows it in a card at the top (#2433).
 
 ## Sections
 
@@ -41,6 +44,10 @@ Use these seven headings in order so reports compare across tickers:
 5. `## 5. What the project knows`
 6. `## 6. This quarter`
 7. `## 7. Ideas`
+
+The ticker's page adds a contents list of these sections and numbers the sources at its foot. It links each `#<number>` to its issue, and each registered unit's id in backticks to the unit's page.
+
+Write one current account: don't patch a dated note such as `**Note, 2026-12-09:**` into the text. Rewrite what changed, and git keeps the history. `reports.problems` checks the headings and the dated notes, and the tests run it on every report.
 
 For untradable series (such as FRED or EIA series), section 1 covers construction, revisions, and release calendar. Section 6 covers upcoming release dates.
 

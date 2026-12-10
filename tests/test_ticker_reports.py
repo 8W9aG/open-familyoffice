@@ -183,3 +183,88 @@ def test_render_escapes_html_keeps_tables_and_marks_staleness(monkeypatch):
     assert view.stale is True and view.written_date == "2026-09-15"
     assert len(seen) == 1
     assert "Clean" in view.html and "&lt;script&gt;" in view.html and "<table>" in view.html
+
+
+SEVEN = "".join(f"## {n}. {t}\n\nText.\n\n" for n, t in enumerate(tr.SECTIONS, 1))
+
+
+def _report(body, summary="", sources=("s",)):
+    return tr.Report("SPY", datetime(2026, 12, 1, tzinfo=UTC), "2026Q4", "2026-11-30", None,
+                     tuple(sources), body, summary)  # fmt: skip
+
+
+def test_parse_reads_an_optional_summary_on_one_line(tmp_path):
+    head = "---\nticker: AAA\nwritten: 2026-12-01T00:00:00Z\nquarter: 2026Q4\n"
+    head += "data_through: 2026-11-30\nsources: [s]\n"
+    plain = _write(tmp_path, "AAA.md", head + "---\nBody\n")
+    assert tr.parse(plain).summary == ""
+    folded = _write(tmp_path, "AAA.md", head + "summary: >-\n  One  line,\n  two.\n---\nBody\n")
+    assert tr.parse(folded).summary == "One line, two."
+
+
+def test_problems_wants_the_seven_sections_in_order_and_no_dated_note():
+    assert tr.problems(_report(SEVEN)) == []
+    swapped = SEVEN.replace("## 1. What it is", "## 1. What is it")
+    wanted = [f"{n}. {t}" for n, t in enumerate(tr.SECTIONS, 1)]
+    got = ["1. What is it", *wanted[1:]]
+    assert tr.problems(_report(swapped)) == [f"SPY: the ## headings are {got}, not {wanted}"]
+    assert len(tr.problems(_report(SEVEN + "## Extra\n"))) == 1
+    noted = SEVEN + "**Note, 2026-12-09 (#2297):** it did.\n\n**Update 2026-12-10:** again.\n"
+    assert tr.problems(_report(noted)) == [
+        "SPY: fold the dated note **Note, 2026-12-09 (#2297):** into the text",
+        "SPY: fold the dated note **Update 2026-12-10:** into the text",
+    ]
+    assert tr.problems(_report(SEVEN + "**Note:** undated, and a date 2026-12-09 outside.\n")) == []
+
+
+def test_every_report_in_the_repo_has_the_format():
+    found = tr.load()
+    assert found
+    assert [p for r in found.values() for p in tr.problems(r)] == []
+
+
+def test_render_gives_anchors_sources_summary_and_links():
+    body = (
+        SEVEN + "See `crypto-credit-calm`, `other`, #2297 and [`fred` #12](../literature/x.md).\n"
+    )
+    units = {
+        "crypto-credit-calm": "../strategies/crypto-credit-calm.html",
+        "fred": "../datasets/fred.html",
+    }.get
+    view = tr.render(_report(body, "Sum #5.", ("https://a.org/x", "A book (2001)")), NOW, units)
+    assert view.sections[0] == ("1. What it is", "1-what-it-is")
+    assert len(view.sections) == 7 and '<h2 id="7-ideas">' in view.html
+    assert view.sources == (("https://a.org/x", "https://a.org/x"), ("A book (2001)", None))
+    assert view.summary == f'<p>Sum <a href="{tr.report_links.ISSUES}5">#5</a>.</p>\n'
+    assert (
+        '<a href="../strategies/crypto-credit-calm.html"><code>crypto-credit-calm</code></a>'
+        in view.html
+    )
+    assert "<code>other</code>" in view.html and "other.html" not in view.html
+    assert f'<a href="{tr.report_links.ISSUES}2297">#2297</a> and ' in view.html
+    # An author's link keeps its text, and its target moves to the site's page.
+    assert '<a href="../research/literature/x.html"><code>fred</code> #12</a>' in view.html
+    assert tr.render(_report(body), NOW).summary == ""
+    assert "<a" not in tr.render_markdown("`crypto-credit-calm` and #1")
+    linked = tr.render_markdown("`crypto-credit-calm`", units)
+    code = "<code>crypto-credit-calm</code>"
+    assert linked == f'<p><a href="../strategies/crypto-credit-calm.html">{code}</a></p>\n'
+    # The renderer reads its options: a hard break is XHTML.
+    assert tr.render_markdown("a  \nb") == "<p>a<br />\nb</p>\n"
+
+
+def test_parse_names_the_file_when_written_has_no_time_zone(tmp_path):
+    head = "---\nticker: AAA\nwritten: 2026-12-01T00:00:00\nquarter: 2026Q4\n"
+    path = _write(tmp_path, "AAA.md", head + "data_through: 2026-11-30\nsources: [s]\n---\nB\n")
+    with pytest.raises(ValueError, match=f"^{path}: written needs a time zone"):
+        tr.parse(path)
+
+
+def test_parse_splits_at_the_first_fence_and_wants_a_mapping_before_it(tmp_path):
+    head = "---\nticker: AAA\nwritten: 2026-12-01T00:00:00Z\nquarter: 2026Q4\n"
+    head += "data_through: 2026-11-30\nsources: [s]\n---\n"
+    ruled = _write(tmp_path, "AAA.md", head + "Above.\n\n---\n\nBelow.\n")
+    assert tr.parse(ruled).body == "Above.\n\n---\n\nBelow.\n"
+    empty = _write(tmp_path, "AAA.md", "---\n---\nBody\n")
+    with pytest.raises(ValueError, match="starts with front matter between --- lines"):
+        tr.parse(empty)

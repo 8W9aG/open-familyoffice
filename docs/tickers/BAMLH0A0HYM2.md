@@ -4,6 +4,11 @@ written: 2026-12-08T22:46:35Z
 quarter: 2026Q4
 data_through: 2026-12-07
 driver: ""
+summary: >-
+  The extra yield that investors ask to hold US junk bonds instead of Treasuries. It is a
+  number from ICE and FRED, and nobody can trade it. Our copy has only three years, from
+  2023-11-28, with no credit crisis in them. So it can describe a calm market, but it can't
+  test a rule about credit cycles. The three strategies that read it are rejected.
 sources:
   - https://fred.stlouisfed.org/series/BAMLH0A0HYM2
   - https://fred.stlouisfed.org/release?rid=209
@@ -47,7 +52,7 @@ The one registered source is `fred`, symbol `BAMLH0A0HYM2`: 793 values from 2023
 
 - **The history is short, by licence.** FRED says that from April 2026 the series has only three years of observations. FRED's copy now starts on 2023-12-11. Ours starts two weeks earlier, because the store keeps what it pulled. The store will grow past three years, but only forward.
 - **There is no credit crisis in it.** The sample misses 2008, 2020 and 2022. Every number in section 3 comes from a time of mostly low spreads.
-- **Our known time was too early (#2297).** The store marks each value as known from 00:00 UTC on the day after its date. For the value of 2026-12-07 that is about 17 hours before FRED posted it. The cause is that ALFRED, FRED's archive, dates each vintage on the observation's own day. A rule that decides at 00:00 UTC can therefore read a value that it could not have had. A Friday value is marked as known on Saturday. This was measured on one day only, because FRED's API gives the time of the last post and not of earlier ones. **Note, 2026-12-09:** this is fixed. The tick's log showed the same fault for each of the 7 values that it saw come in. The store now reads each value as known from the end of the next business day.
+- **Known time (#2297).** The store reads each value as known from the end of the next business day. FRED posts a value in the afternoon of the next business day. ALFRED, FRED's archive, dates each vintage on the observation's own day, so the archive alone gives a time that is too early. The tick's log showed this for each of the 7 values that it saw come in. Before #2297 the store used 00:00 UTC on the next day, about 17 hours too early. The records of the strategies in section 5 were run again after the fix.
 - **Weekend values.** Eleven values fall on a Saturday or Sunday. All are month ends.
 - **Survivorship.** The index drops defaulted bonds. That is right for a spread, but the spread is not a return: it leaves out the losses from default.
 
@@ -112,28 +117,26 @@ Reviews that are still open:
 
 ## 5. What the project knows
 
-Three strategies read this series. No portfolio does. The numbers are from the records in `backtests/` on 2026-12-08.
+Three strategies read this series. No portfolio does. The numbers are from the records in `backtests/` on 2026-12-10, which use the known times of section 2.
 
 | Strategy | Rule | Net return a year | Net Sharpe | Largest loss | Verdict |
 | --- | --- | ---: | ---: | ---: | --- |
 | `hyg-credit-spread-value` | Each quarter, hold HYG while the spread is above its five-year mean, else bills | +1.6% | none | 0.0% | **rejected** |
-| `crypto-credit-calm` | Each week, hold BTC and ETH while the spread is at or below its level 20 values earlier, else bills | +1.3% | +0.14 | −51.3% | **rejected** |
-| `kalshi-gdp-credit-spread` | After a four-week move of 0.50 points, buy the matching side of Kalshi's GDP markets | +5.1% | +0.57 | −2.5% | **rejected** |
+| `crypto-credit-calm` | Each week, hold BTC and ETH while the spread is at or below its level 20 values earlier, else bills | −11.4% | −0.19 | −63.2% | **rejected** |
+| `kalshi-gdp-credit-spread` | After a four-week move of 0.50 points, buy the matching side of Kalshi's GDP markets | +2.2% | −0.84 | −7.4% | **rejected** |
 
 Why each one failed:
 
 - **`hyg-credit-spread-value` never traded.** Its mean needs 1,260 values, and the series had 784. The record measures bills, not the idea (#1895).
-- **`crypto-credit-calm` had no crisis to avoid.** Its test starts in 2024. Its deflated Sharpe ratio is 0.484 against 0.95, over 3 trials.
-- **`kalshi-gdp-credit-spread` held almost nothing.** Its mean exposure was 0.67%, under the floor of 1%. Its deflated Sharpe ratio was 0.934. Nearly 90% of the gross profit came from one GDP release.
+- **`crypto-credit-calm` had no crisis to avoid.** Its test starts in 2024, and it lost money.
+- **`kalshi-gdp-credit-spread` held almost nothing,** and earned less than bills.
 
-The last two decide at 00:00 UTC, so the early known time of section 2 may have helped them. Both are rejected anyway.
-
-**Note, 2026-12-09 (#2297):** it did help them. With the right times, the Sharpe ratio of `crypto-credit-calm` is −0.19, and that of `kalshi-gdp-credit-spread` is −0.84. The table and the list above are from before the change. Below, `crypto-baa-calm` and `crypto-baa-regime` are now **rejected** too, because their DSR reads the returns of `crypto-credit-calm`.
+The last two decide at 00:00 UTC. With the early known time that the store used before #2297, both looked better: a Sharpe ratio of +0.14 for `crypto-credit-calm` and +0.57 for `kalshi-gdp-credit-spread`. They were rejected then too.
 
 **The same ideas on `BAA10Y`,** which the maintainer chose as the replacement in #1895:
 
 - `hyg-baa-spread-value`: **rejected**. Its Sharpe ratio was +0.37 against HYG's +0.26, but it held HYG through 2008 and lost 34.7%.
-- `crypto-baa-calm` and `crypto-baa-regime`: both **candidate**, with Sharpe ratios of +0.95 and +0.92. Equal shares of the two coins had +0.95, so neither gate clearly improved on them.
+- `crypto-baa-calm` and `crypto-baa-regime`: both **rejected**, with Sharpe ratios of +0.95 and +0.91. Equal shares of the two coins had +0.95, so neither gate clearly improved on them. Their deflated Sharpe ratios also count the trials of `crypto-credit-calm`.
 
 **A related rule did better.** `hyg-lending-standards` reads the Fed's survey of bank lending, not a spread. Its label is **paper trade**, with a Sharpe ratio of +0.58 against HYG's +0.26.
 
@@ -156,7 +159,7 @@ This report found no notice of a benchmark revision, or of an end to the series 
 
 ## 7. Ideas
 
-None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial and splits at `data_through`. Three years of this series cannot test a rule about credit cycles. So the first two ideas use longer series. Any rule that reads this series needs #2297 fixed first.
+None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial and splits at `data_through`. Three years of this series cannot test a rule about credit cycles. So the first two ideas use longer series. A rule that reads this series reads each value from the end of the next business day (#2297).
 
 - **Hold high yield by the excess bond premium, not by the whole spread.** Each month, hold HYG while the premium is below its own past mean, and bills otherwise. Source: the Fed's note on the excess bond premium, and Gilchrist and Zakrajšek (2012, #1896), which needs its review first. It needs the data registered, with saved vintages, because the history is revised. Refuted if the net Sharpe ratio is not above HYG's, or if the largest loss is not smaller. `data_through: 2026-12-07`.
 - **Use small-company shares as the early sign for high yield.** Each week, hold a high-yield fund while the volatility of `IWM` is below its one-year mean, and bills otherwise. Source: Huang and Kong (2003, #2298), who tie high-yield spreads to the Russell 2000's volatility in the same month. A lead is a further claim that they do not make. `hyg-equity-lead` already failed with a daily signal from equity returns, so costs matter. Refuted if the net Sharpe ratio is not above the fund's own, or if it fails the deflated Sharpe ratio. `data_through: 2026-12-07`.

@@ -14,12 +14,16 @@ The front matter has:
 - ``data_through``: the last bar that the agent read, an ISO 8601 date.
 - ``driver``: the model that wrote it, as ``<provider>/<model>``, or empty for Claude.
 - ``sources``: the sources that the research cites, as URLs or references.
+- ``summary``: the report's bottom line in two or three sentences. It is optional (#2433).
+
+The site shows the summary in a card at the top of the page (:func:`render`). It also shows
+a contents list of the sections, and it numbers the sources at the foot of the page.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -31,6 +35,8 @@ from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
 from markupsafe import Markup
 
+from open_familyoffice.research import report_links
+
 REPORTS = Path("docs/tickers")  # one report per ticker, <TICKER>.md
 README = "README.md"  # the folder's description of the format, which is not a report
 FENCE = "---"  # the line before and after the front matter
@@ -39,6 +45,13 @@ FIELDS = ("ticker", "written", "quarter", "data_through", "sources")  # the requ
 FRESH, STALE, MISSING = "fresh", "stale", "missing"  # a ticker's report states
 _IDEAS = re.compile(r"^##\s+(?:7\.\s+)?Ideas[ \t]*\n(.*?)(?=^## |\Z)", re.M | re.S)
 _BULLET = re.compile(r"^\s*[-*]\s+(\S.*)$")
+# The seven sections of a report, in order (the research-ticker skill).
+SECTIONS = ("What it is", "The data", "How it behaves", "What drives it",
+            "What the project knows", "This quarter", "Ideas")  # fmt: skip
+_HEADING = re.compile(r"^## (.*?)[ \t]*$", re.M)
+# A dated note patched into the text, such as "**Note, 2026-12-09:**" (#2433).
+_DATED = re.compile(r"\*\*(?:Note|Update|Correction|Erratum)\b[^*\n]*\d{4}-\d{2}-\d{2}[^*\n]*\*\*")
+_URL = re.compile(r"^https?://\S+$")
 
 
 @dataclass(frozen=True)
@@ -53,6 +66,7 @@ class Report:
         driver: The model that wrote it, or None for Claude.
         sources: The sources that it cites.
         body: The research: the Markdown after the front matter.
+        summary: The report's bottom line, or empty when the front matter has none.
     """
 
     ticker: str
@@ -62,6 +76,7 @@ class Report:
     driver: str | None
     sources: tuple[str, ...]
     body: str
+    summary: str = ""
 
 
 @dataclass(frozen=True)
@@ -87,13 +102,19 @@ class ReportView:
         report: The parsed report.
         stale: True after the end of the report's quarter.
         written_date: The date ``written``, ``YYYY-MM-DD``.
-        html: The report's body as safe HTML.
+        html: The report's body as safe HTML, with an anchor on each section.
+        summary: The summary as safe HTML, or empty.
+        sections: Each section's heading and anchor, in order, for a contents list.
+        sources: Each source's text, and its URL when it is one, in order.
     """
 
     report: Report
     stale: bool
     written_date: str
     html: Markup
+    summary: Markup = Markup()
+    sections: tuple[tuple[str, str], ...] = ()
+    sources: tuple[tuple[str, str | None], ...] = ()
 
 
 def quarter_of(when: datetime) -> str:
@@ -270,7 +291,8 @@ def parse(path: Path) -> Report:
         raise ValueError(f"{path}: sources is a list of at least one source")
     return Report(path.stem, written, quarter, _day(meta["data_through"]),
                   str(meta["driver"]) if meta.get("driver") else None,
-                  tuple(str(s) for s in sources), body.strip() + "\n")  # fmt: skip
+                  tuple(str(s) for s in sources), body.strip() + "\n",
+                  " ".join(str(meta.get("summary") or "").split()))  # fmt: skip
 
 
 def load(folder: Path = REPORTS) -> dict[str, Report]:
@@ -286,30 +308,88 @@ def load(folder: Path = REPORTS) -> dict[str, Report]:
     return {p.stem: parse(p) for p in paths}
 
 
-def render_markdown(text: str) -> Markup:
+def problems(report: Report) -> list[str]:
+    """What keeps a report from the format of the ``research-ticker`` skill (#2433).
+
+    Args:
+        report: The report.
+
+    Returns:
+        One line for each problem, or none. The seven sections must be the only ``##``
+        headings, in order. A dated note such as ``**Note, 2026-12-09:**`` must not be
+        patched into the text: a renewal rewrites the text, and git keeps the history.
+    """
+    found = []
+    headings = _HEADING.findall(report.body)
+    wanted = [f"{n}. {title}" for n, title in enumerate(SECTIONS, 1)]
+    if headings != wanted:
+        found.append(f"{report.ticker}: the ## headings are {headings}, not {wanted}")
+    for note in _DATED.findall(report.body):
+        found.append(f"{report.ticker}: fold the dated note {note} into the text")
+    return found
+
+
+def render_markdown(text: str, units: report_links.Units | None = None) -> Markup:
     """Render Markdown to escaped HTML, with tables, maths and PII redaction.
 
     Args:
         text: The Markdown source.
+        units: Gives a unit's id the link to its page, to add the links of
+            :func:`report_links.link`, or None for no added links.
 
     Returns:
         The rendered HTML as :class:`~markupsafe.Markup`.
     """
+    return _render(text, units)[0]
+
+
+def _render(text: str, units: report_links.Units | None) -> tuple[Markup, list[tuple[str, str]]]:
+    """Render Markdown, and give each ``##`` heading an anchor.
+
+    Args:
+        text: The Markdown source.
+        units: As :func:`render_markdown` says.
+
+    Returns:
+        The HTML, and each ``##`` heading's text and anchor.
+    """
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     enable_maths(md)
-    cleaned = redact_text(text)
-    return Markup(md.render(cleaned))  # noqa: S704 (the renderer escapes the Markdown's raw HTML)
+    tokens = md.parse(redact_text(text))
+    sections = report_links.anchor(tokens)
+    if units is not None:
+        report_links.link(tokens, units)
+    options = md.options
+    html = md.renderer.render(
+        tokens, options, {}
+    )  # pragma: no mutate, equivalent: no rule reads env
+    return Markup(html), sections  # noqa: S704 (the renderer escapes the Markdown's raw HTML)
 
 
-def render(report: Report, now: datetime) -> ReportView:
+def _sources(sources: Sequence[str]) -> tuple[tuple[str, str | None], ...]:
+    """Each source's text, and its URL when the whole text is one.
+
+    Args:
+        sources: The front matter's sources.
+
+    Returns:
+        (text, URL or None) for each source, in order.
+    """
+    return tuple((s, s if _URL.match(s) else None) for s in sources)
+
+
+def render(report: Report, now: datetime, units: report_links.Units | None = None) -> ReportView:
     """Prepare a report for a ticker's page on the site.
 
     Args:
         report: The report.
         now: The build's reference time, which decides whether it is stale.
+        units: Gives a unit's id the link to its page, as :func:`render_markdown` says.
 
     Returns:
-        The view with staleness, written date and safe HTML.
+        The view with staleness, written date, safe HTML, contents and sources.
     """
-    return ReportView(report, stale(report, now), f"{report.written:%Y-%m-%d}",
-                      render_markdown(report.body))  # fmt: skip
+    html, sections = _render(report.body, units)
+    summary = _render(report.summary, units)[0] if report.summary else Markup()
+    return ReportView(report, stale(report, now), f"{report.written:%Y-%m-%d}", html,
+                      summary, tuple(sections), _sources(report.sources))  # fmt: skip

@@ -181,7 +181,7 @@ def test_tickers_index_and_ticker_pages_show_reports_badges_coverage_and_profile
     aaa = (out / "tickers" / "AAA.html").read_text()
     assert "Research report" in aaa and "Fresh alpha report." in aaa
     assert "2025-11-01" in aaa and "2025Q4" in aaa and "2025-10-30" in aaa and "agy/gemini-4" in aaa
-    assert "stale: written in" not in aaa
+    assert ">stale</span>" not in aaa
     assert (
         "Quantitative profile" in aaa
         and "Profile numbers:" in aaa
@@ -189,7 +189,7 @@ def test_tickers_index_and_ticker_pages_show_reports_badges_coverage_and_profile
     )
 
     bbb = (out / "tickers" / "BBB.html").read_text()
-    assert "Stale beta report." in bbb and "stale: written in 2025Q3" in bbb
+    assert "Stale beta report." in bbb and ">stale</span>" in bbb and "(2025Q3)" in bbb
     assert "No data in this build." in bbb
 
     dgs = (out / "tickers" / "DGS10.html").read_text()
