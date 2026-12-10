@@ -4,13 +4,13 @@
 its pay day, at the regime's dividend rule. A credit for the foreign tax withheld comes off.
 The credit is capped at the tax due on the dividends, as each regime's relief is.
 
-**The tax withheld.** A ticker's dividends come from one country (:func:`source_of`), and
-``tax.WITHHOLDING`` gives the rate that each regime's resident bears there, after treaty
-relief (#2475). Where the relief comes as a refund, as in Switzerland, the refund is taken
-as claimed and received on the pay day. The holder in fact receives it some months later.
-A Swiss company's repayment of its capital contribution reserves bears no withholding
-(Verrechnungssteuergesetz Art. 5 para. 1bis). The model doesn't know which payments those
-are, so it withholds on every payment, which can overstate the tax.
+**The tax withheld.** A ticker's dividends come from one country, and
+:mod:`open_familyoffice.withholding` gives the rate that each regime's resident bears there,
+after treaty relief (#2475). Where the relief comes as a refund, as in Switzerland, the
+refund is taken as claimed and received on the pay day. The holder in fact receives it some
+months later. A Swiss company's repayment of its capital contribution reserves bears no
+withholding (Verrechnungssteuergesetz Art. 5 para. 1bis). The model doesn't know which
+payments those are, so it withholds on every payment, which can overstate the tax.
 
 - **UK** (2026/27): a GBP 500 dividend allowance, then 10.75%, 35.75% or 39.35% by the
   taxpayer's band ([gov.uk](https://www.gov.uk/tax-on-dividends)). Foreign Tax Credit Relief
@@ -37,14 +37,8 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from open_familyoffice.matching import Trade
-from open_familyoffice.tax import (
-    DEFAULT_SOURCES,
-    REGIMES,
-    WITHHOLDING,
-    Profile,
-    yearly_tax,
-)
-from open_familyoffice.units import Ticker
+from open_familyoffice.tax import REGIMES, Profile, yearly_tax
+from open_familyoffice.withholding import withheld
 
 UK_ALLOWANCE = 500.0  # GBP of dividends a year that bear no tax (2026/27)
 # The UK's dividend rate for each band, keyed by the band's income rate (2026/27).
@@ -59,51 +53,14 @@ class Dividend:
         ticker: The ticker.
         day: Its pay day, or its ex-date when the pay date isn't known.
         net: The cash received, in currency, after any tax withheld.
-        source: The country the dividend comes from (:func:`source_of`), or "" when it isn't
-            known. Only a dividend from a country in ``tax.WITHHOLDING`` is withheld.
+        source: The country the dividend comes from (``withholding.source_of``), or "" when it isn't
+            known. Only a dividend from a country in ``withholding.WITHHOLDING`` is withheld.
     """
 
     ticker: str
     day: date
     net: float
     source: str = ""
-
-
-def source_of(ticker: Ticker) -> str:
-    """The country that a ticker's dividends come from (#2475).
-
-    Args:
-        ticker: The ticker.
-
-    Returns:
-        Its registry entry's ``dividend_source``, else the default for its currency
-        (``tax.DEFAULT_SOURCES``), else "".
-    """
-    return ticker.dividend_source or DEFAULT_SOURCES.get(ticker.currency, "")
-
-
-def withheld(source: str, regime: str) -> float:
-    """The rate of tax that a resident of a regime bears on a dividend from a country.
-
-    Args:
-        source: The country the dividend comes from, or "" when it isn't known.
-        regime: The holder's regime.
-
-    Returns:
-        The rate after treaty relief, as a fraction. 0 when the source is "".
-
-    Raises:
-        ValueError: An unknown regime, or a source country with no rates in
-            ``tax.WITHHOLDING``.
-    """
-    if regime not in REGIMES:
-        raise ValueError(f"no withholding for regime {regime!r}: one of {sorted(REGIMES)}")
-    if not source:
-        return 0.0
-    if source not in WITHHOLDING:
-        raise ValueError(f"no withholding rates for dividends from {source!r}: one of "
-                         f"{sorted(WITHHOLDING)}")  # fmt: skip
-    return WITHHOLDING[source].borne[regime]
 
 
 def net_dividends(dividends: dict[str, dict[datetime, float]], sources: dict[str, str],
@@ -114,14 +71,14 @@ def net_dividends(dividends: dict[str, dict[datetime, float]], sources: dict[str
 
     Args:
         dividends: Each ticker's dividends, by time.
-        sources: The country each ticker's dividends come from (:func:`source_of`).
+        sources: The country each ticker's dividends come from (``withholding.source_of``).
         regime: The holder's regime.
 
     Returns:
         The dividends, net.
 
     Raises:
-        ValueError: An unknown regime, or a source with no rates (:func:`withheld`).
+        ValueError: An unknown regime, or a source with no rates (``withholding.withheld``).
     """
     withheld("", regime)  # checks the regime, also when there are no dividends
     kept = {t: 1 - withheld(sources[t], regime) for t in dividends}

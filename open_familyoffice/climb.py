@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import betas, cash, crash, fee_venues, fxcarry, pool_score
-from open_familyoffice.dividend_tax import net_dividends, source_of
+from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.harness import (
     Records,
     Run,
@@ -38,6 +38,7 @@ from open_familyoffice.harness import (
 from open_familyoffice.store import Store
 from open_familyoffice.strategies import Targets, _ticker_delays
 from open_familyoffice.units import Registry
+from open_familyoffice.withholding import source_of
 
 CLIMBS = "climbs"  # the store's folder of each pool's climbs
 UNEVALUATED = "unevaluated"  # the label of a strategy with no evaluation yet

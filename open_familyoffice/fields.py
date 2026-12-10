@@ -6,7 +6,7 @@ Each check takes the unit's file, so that its :class:`RegistryError` names the f
 from __future__ import annotations
 
 import re
-from collections.abc import Container, Iterable
+from collections.abc import Container, Iterable, Mapping
 from pathlib import Path
 from typing import Any, cast
 
@@ -114,20 +114,23 @@ def team(path: Path, value: Any) -> str:
     return value.strip()
 
 
-def country(path: Path, name: str, value: Any) -> str:
-    """A field that names a country by its ISO 3166 code, such as "CH" (#2475).
+def country(path: Path, name: str, fields: Mapping[str, Any]) -> str | None:
+    """An optional field that names a country by its ISO 3166 code, such as "CH" (#2475).
 
     Args:
         path: The unit's file, for the error.
-        name: The field's name, for the error.
-        value: The field's value.
+        name: The field's name.
+        fields: The unit's fields.
 
     Returns:
-        The code.
+        The code, or None when the unit has no such field.
 
     Raises:
         RegistryError: It isn't two capital letters.
     """
+    if name not in fields:
+        return None
+    value = fields[name]
     if not isinstance(value, str) or not re.fullmatch(r"[A-Z]{2}", value):
         raise RegistryError(f"{path}: {name} {value!r} must be an ISO 3166 country code, "
                             "such as CH")  # fmt: skip

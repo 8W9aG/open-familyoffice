@@ -22,7 +22,7 @@ import numpy as np
 from open_familyoffice import fee_venues, futures, fxcarry, paydates
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import daily, trading_date
-from open_familyoffice.dividend_tax import net_dividends, source_of
+from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.one_over_n import (
@@ -38,6 +38,7 @@ from open_familyoffice.overnight import opens
 from open_familyoffice.quotes import quoted
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spreads import lagged, monthly
+from open_familyoffice.withholding import source_of
 
 if TYPE_CHECKING:
     from open_familyoffice.harness import Market, Records, Run, Settings

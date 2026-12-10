@@ -102,8 +102,7 @@ class Market:
         volumes: Each ticker's traded volume at each time it has one (#219).
         cash: The bill return of each period with a known rate, by its end (#461).
         pay_lags: Each ticker's days from ex-date to pay date, by ex-date, where known (#432).
-        dividend_sources: The country each ticker's dividends come from, for the tax
-            withheld on them (``dividend_tax.source_of``, #2475).
+        dividend_sources: Where each ticker's dividends come from (``withholding.source_of``).
         multipliers: Each futures ticker's multiplier, so a fill is charged in contracts (#391).
         rolls: Each futures ticker's estimated roll days, each charged as two fills.
         roll_events: Each futures ticker's contract-level roll events, by bar time (#898).
@@ -275,8 +274,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                  for pay, d in ds]  # fmt: skip
         if bar_divs:
             received += paydates.received(bar_divs, m.closes, m.pay_lags, m.dividend_sources,
-                                          target,
-                                          capital - cost, start, end)  # fmt: skip
+                                          target, capital - cost, start, end)  # fmt: skip
         bills.append(m.cash.get(end, 0.0))
         invested = sum(w * (moves[t] + m.carry.get(t, {}).get(end, 0.0)) for t, w in target.items())
         gross = invested + idle * bills[-1]

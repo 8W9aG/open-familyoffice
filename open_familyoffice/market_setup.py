@@ -12,10 +12,11 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from open_familyoffice import cash, fee_venues, futures, fxcarry, paydates
-from open_familyoffice.dividend_tax import net_dividends, source_of
+from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.feed import Feed
 from open_familyoffice.ready import first_ready
 from open_familyoffice.units import Registry, Strategy
+from open_familyoffice.withholding import source_of
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.harness import Market, Records

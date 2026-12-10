@@ -137,9 +137,7 @@ class Ticker:
     # The series of its hourly bars, when not its first source: a longer history (#1360)
     hourly: Source | None = None
     team: str | None = None  # its country's national team, as cups names it (#1912)
-    # The country its dividends come from, for the tax withheld (#2475). None takes the
-    # default for its currency (dividend_tax.source_of).
-    dividend_source: str | None = None
+    dividend_source: str | None = None  # its dividends' country, if not its currency's (#2475)
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -303,10 +301,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
     # Unregulated venues' prices include wash trades, so a coin that a strategy holds must
     # trade on a regulated venue. A coin that is only a signal says tradable: false (#1701).
     if market == CRYPTO and tradable and not regulated:
-        raise RegistryError(
-            f"{path}: a tradable crypto ticker needs a regulated venue: take "
-            "its prices from coinbase-exchange, or set tradable: false"
-        )
+        why = "a tradable crypto ticker needs a regulated venue: take its prices from"
+        raise RegistryError(f"{path}: {why} coinbase-exchange, or set tradable: false")
     # Only a future has a contract block, and only an option or a futures option a chain.
     wants = {FUTURES: "contract", OPTIONS: "chain", FUTURES_OPTIONS: "chain"}.get(market)
     for block in ("contract", "chain"):
@@ -328,8 +324,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   fees=str(f["fees"]) if "fees" in f else None,
                   hourly=hourly,
                   team=fields.team(path, f["team"]) if "team" in f else None,
-                  dividend_source=fields.country(path, "dividend_source", f["dividend_source"])
-                  if "dividend_source" in f else None)  # fmt: skip
+                  dividend_source=fields.country(path, "dividend_source", f))  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:

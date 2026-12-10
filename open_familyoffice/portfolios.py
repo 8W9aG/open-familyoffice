@@ -34,7 +34,7 @@ from open_familyoffice import (
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
-from open_familyoffice.dividend_tax import net_dividends, source_of
+from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.harness import (
@@ -55,6 +55,7 @@ from open_familyoffice.strategies import Targets, _ticker_delays
 from open_familyoffice.stress import report
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
+from open_familyoffice.withholding import source_of
 
 
 def weight(portfolio: Portfolio, holding: Holding) -> float:

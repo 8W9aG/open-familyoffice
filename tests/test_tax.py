@@ -7,14 +7,7 @@ from datetime import UTC, date, datetime
 import pytest
 
 from open_familyoffice.costs import CHECKED, EXTRACT, up_to
-from open_familyoffice.dividend_tax import (
-    Dividend,
-    gross_and_withheld,
-    net_dividends,
-    source_of,
-    withheld,
-    year_tax,
-)
+from open_familyoffice.dividend_tax import Dividend, gross_and_withheld, net_dividends, year_tax
 from open_familyoffice.matching import (
     BET,
     FUTURE,
@@ -30,17 +23,22 @@ from open_familyoffice.matching import (
     uk_matching,
 )
 from open_familyoffice.tax import (
-    DEFAULT_SOURCES,
-    IRS_TREATY_TABLE,
     REGIMES,
-    SWITZERLAND,
-    US,
-    WITHHOLDING,
     Profile,
     _twelve_months,
     after_tax,
 )
 from open_familyoffice.units import Ticker
+from open_familyoffice.withholding import (
+    DEFAULT_SOURCES,
+    IRS_TREATY_TABLE,
+    REGIME_CODES,
+    SWITZERLAND,
+    US,
+    WITHHOLDING,
+    source_of,
+    withheld,
+)
 
 D = date
 
@@ -518,6 +516,7 @@ def test_the_withholding_rates_are_each_country_s_law_and_treaties():
     assert all(set(w.borne) == set(w.treaties) == set(REGIMES) for w in WITHHOLDING.values())
     assert IRS_TREATY_TABLE == "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
     assert DEFAULT_SOURCES == {"USD": US}
+    assert tuple(REGIMES) == REGIME_CODES  # the same codes, in the same order
 
 
 def test_an_unknown_regime_has_no_withholding():
