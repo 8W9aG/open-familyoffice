@@ -22,6 +22,7 @@ import bab_figures  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
+import crypto_lowvol_figures as lowvol  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
 import cryptovol_trend12_figures as trend12  # noqa: E402
@@ -390,6 +391,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     trend12.PAPER / "media" / "coins.svg": trend.coins,
     trend12.PAPER / "media" / "speed.svg": trend.speed,
     hourly.PAPER / "media" / "gap.svg": hourly.gap,
+    lowvol.PAPER / "media" / "wealth.svg": lowvol.wealth,
+    lowvol.PAPER / "media" / "ranking.svg": lowvol.ranking,
+    lowvol.PAPER / "media" / "placebo.svg": lowvol.placebo,
     hourly.PAPER / "media" / "grid.svg": hourly.grid,
     hourly.PAPER / "media" / "forecasts.svg": hourly.forecasts,
     lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
