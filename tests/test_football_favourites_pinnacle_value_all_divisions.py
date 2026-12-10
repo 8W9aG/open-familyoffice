@@ -84,3 +84,18 @@ def test_step_forecasts_each_priced_fixture_in_any_division() -> None:
     assert state is None
     assert [fc.bets for fc in forecasts] == [(betting.Bet(0, 1.0, "B365", 1.7),)]
     assert fpa.step([], [priced], {"min_edge": 0.05})[0][0].bets == ()
+
+
+def test_the_book_with_the_longest_favourite_price_is_taken_whatever_its_name() -> None:
+    # WH sorts after B365 and has the longer draw and away prices, but the shorter home price.
+    match = _match({"PS": PINNACLE, "B365": (1.72, 3.0, 5.0), "WH": (1.7, 9.0, 9.0)})
+    fc = fpa.forecast(match, 0.0)
+    assert fc is not None
+    assert fc.match_key == match.key
+    assert fc.bets == (betting.Bet(0, 1.0, "B365", 1.72),)
+
+
+def test_step_takes_a_min_edge_of_0_when_none_is_set() -> None:
+    priced = _match({"PS": PINNACLE, "B365": (1.7, 3.5, 6.0)})  # 2% above the fair odds
+    forecasts, _ = fpa.step([], [priced], {})
+    assert forecasts[0].bets == (betting.Bet(0, 1.0, "B365", 1.7),)
