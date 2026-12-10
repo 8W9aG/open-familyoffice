@@ -2,6 +2,12 @@
 
 Draw `draw-1210085944`: a revise draw for a weekly strategy in the prediction markets market, of `kalshi-payrolls-claims`. That unit is the family's first member, so this spec names `family: kalshi-payrolls-claims`. This thesis was committed before any code was written or any test was run.
 
+## In brief
+
+- **Claim:** A month in which initial and continuing claims both fell, or both rose, into the payroll survey week predicts Kalshi's payrolls markets better than their prices do.
+- **Rule:** When both four-week means moved 2% the same way, buy the side they favour in the one market of the report nearest 50c, with 5% of the bankroll, and hold it.
+- **Result:** Sharpe -0.61 and +2.5% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 5.3%; rejected.
+
 ## What failed before
 
 `kalshi-payrolls-claims` bought the side that a 2% move of initial claims (FRED's `ICSA`) favoured, in every mid-priced market of a report. It was rejected, with a Sharpe ratio of −0.47 from 2023 to 2026. Its write-up found three faults:
@@ -52,3 +58,53 @@ The parameters are the first member's, and they are not searched. The new choice
 Expected: a return above bills after fees, from many reports, not from one, with the yes and the no sides both above 0.
 
 Refuted if the mean excess over bills is at or below 0 after fees, or if the harness's verdict is `rejected`. The rule makes at most one bet a month since 2023, and the agreement skips some months, so it has at most about 40 bets and the test has little power. A `rejected` verdict from too little exposure also refutes it here: it is the cost of one bet a month.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-payrolls-claims-agree`, one trial, from 2023-03-12 to 2026-12-10 (1,370 daily periods). The rule is `open_familyoffice/strategies/kalshi/kalshi_payrolls_claims_agree.py`. It ran once, with the parameters above. The family now has 2 trials, so `kalshi-payrolls-claims` was run again with `--family`. Its result did not change: Sharpe −0.47, rejected.
+
+## The result
+
+**Rejected.**
+
+| Metric | Strategy, net | Treasury bills |
+| --- | --- | --- |
+| Total return | +9.5% | +18.5% |
+| Return a year | +2.5% | +4.6% |
+| Volatility | 3.4% | 0.0% |
+| Sharpe ratio | −0.61 | — |
+| Max drawdown | −5.3% | 0.0% |
+
+- The deflated Sharpe ratio is 0.01 against the level of 0.95, over 2 trials, and StepM does not reject a zero alpha.
+- The mean excess over bills is −0.0056% a period, so the excess check fails.
+- The mean gross exposure is 0.03%, under the least of 1%. It held a position on 35 of 1,370 days.
+- **After the source:** every period is after 9 March 2012, and the mean excess is below 0. So the edge did not hold after the source.
+
+**The thesis did not hold.** From 2023 to 2026, the two series agreed by 2% or more in only 6 reports. The rule ordered one market in each of them, and 5 orders filled. The side's price is its last trade at the decision:
+
+| Report | Ordered | Side | Price | Result |
+| --- | --- | --- | --- | --- |
+| March 2023 | 2023-04-07 | no | 30c | lost; no fill |
+| July 2023 | 2023-07-28 | yes | 61c | lost |
+| November 2023 | 2023-12-01 | no | 40c | lost |
+| February 2024 | 2024-03-01 | no | 48c | lost |
+| June 2025 | 2025-06-27 | no | 75c | won |
+| December 2025 | 2025-12-25 | yes | 44c | lost |
+
+- **The signal was wrong 5 times in 6.** One bet a report removed the false count of wins in the first member. With the bets counted honestly, agreement between the two series did not pick the side.
+- **The loss came from two bets.** July 2023 lost 3.6% of the bankroll and December 2025 lost 5.3%. The November 2023 and February 2024 orders filled only a little before the report.
+- **It acts late.** Continuing claims for the survey week are public about ten days before the report. So 4 of the 6 orders came six or seven days before the report, and one came on the report's day, when few trades were left to fill them.
+- **Six bets can't show an edge or its absence.** The result refutes the thesis by the test set before it, but the sample is too small to say much more about claims and payrolls.
+
+## What the unit had to do without
+
+- **The consensus forecast.** Claims give a direction and no level, so the rule can't tell whether the price already holds the news. Issue #1405 asks for this dataset.
+- **An order book.** Orders fill only at later trades, so a bet placed close to the report could fill little.
+- **A long sample.** The markets start in 2023. The agreement of the two series came in only 6 reports.
+- **The sources' full text.** Only the abstracts could be read, and they are about initial claims. The use of continuing claims is this unit's own choice.
+
+These are recorded under `wanted` in the spec.
+
+## Literature
+
+No new source was read. Kliesen and Wheelock (2012) has issue #2280, and Gavin and Kliesen (2002) has issue #2281.
