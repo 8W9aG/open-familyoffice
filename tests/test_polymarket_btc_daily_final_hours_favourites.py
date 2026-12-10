@@ -16,7 +16,8 @@ START = END - timedelta(days=1)
 
 def _contract(price: float, last: datetime, closes: datetime = END) -> Contract:
     """A market whose last trade, at ``last``, was at a yes price of ``price``."""
-    trades = (Trade(last - 5 * HOUR, 0.5, 10, True), Trade(last, price, 10, True))
+    trades = (Trade(last - 6 * HOUR, 0.5, 10, True), Trade(last - 5 * HOUR, 0.5, 10, True),
+              Trade(last, price, 10, True))  # fmt: skip
     return Contract("M", "btc-up-or-down-daily", START - HOUR, closes, trades, None, None)
 
 
@@ -58,3 +59,27 @@ def test_skips_a_stale_price_no_trades_and_an_unclear_close():
     assert _orders(empty, at) == []
     early = datetime(2025, 7, 2, 11, tzinfo=UTC)  # before 12:00 UTC, so the date isn't clear
     assert _orders(_contract(0.80, early - 3 * HOUR, closes=early), early - 2 * HOUR) == []
+
+
+def test_a_skipped_market_doesnt_stop_the_others():
+    at = END - 2 * HOUR
+    stale = _contract(0.80, at - 3 * HOUR)
+    outside = _contract(0.80, at, closes=END + timedelta(days=1))
+    middle = _contract(0.50, at)
+    bought = Contract("B", "btc-up-or-down-daily", START, END, _contract(0.80, at).trades, None,
+                      None)  # fmt: skip
+    for first in (stale, outside, middle):
+        orders, _ = m.step(at, [first, bought], {})
+        assert orders == [Order("B", YES, m.STAKE)]
+
+
+def test_reads_the_last_trade_of_several():
+    at = END - 2 * HOUR
+    old = (Trade(at - 3 * HOUR, 0.5, 10, True), Trade(at - 2 * HOUR, 0.80, 10, True),
+           Trade(at - HOUR / 2, 0.50, 10, True))  # fmt: skip
+    c = Contract("M", "btc-up-or-down-daily", START, END, old, None, None)
+    assert _orders(c, at) == []
+    stale = (Trade(at - 3 * HOUR, 0.80, 10, True), Trade(at - HOUR / 2, 0.80, 10, True),
+             Trade(at - 3 * HOUR, 0.80, 10, True))  # fmt: skip
+    c = Contract("M", "btc-up-or-down-daily", START, END, stale, None, None)
+    assert _orders(c, at) == []
