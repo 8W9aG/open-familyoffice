@@ -233,8 +233,9 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | `description` | what it combines, and why |
 | `status` | `prelive`, `live` or `retired`, as for a strategy. `scripts/promote.py` opens the PR that changes it by rule (below) |
 | `strategies` | at least one `strategy` (an id), each with an optional `weight` |
-| `weighting` | optional: `equal`, `inverse_volatility`, `hrp`, or `shrunk_min_variance`, when no strategy has a fixed weight (#612, #614) |
+| `weighting` | optional: `equal`, `inverse_volatility`, `hrp`, `shrunk_min_variance` or `shared_pool`, when no strategy has a fixed weight (#612, #614, #1427) |
 | `window` | the bars that a windowed weighting (`inverse_volatility`, `hrp`, `shrunk_min_variance`) reads, at least 2, and only with it |
+| `cap` | optional, and only with `shared_pool`: the most capital that one strategy takes, a share above 0 and at most 1 (#1427) |
 | `wanted` | optional: datasets that would make the portfolio better, ranked on `/datasets/wanted/` (#1039). Same fields as a strategy's `wanted` |
 
 **The best portfolio goes live by rule** (#1708, #1835). It replaces the live one when its verdict is "paper trade" and it has led the ranking for 4 weeks (`home.LEAD`). The `next-issue` preflight checks this, and `scripts/promote.py --open` opens one PR. The PR sets the portfolio and each of its strategies to `live`, and the old live portfolio to `retired`. A strategy of the old portfolio stays `live` while another live portfolio holds it. It goes back to `prelive` when a prelive portfolio holds it, and else it is `retired`.
@@ -246,6 +247,8 @@ With a windowed weighting, each strategy's trailing `window`-bar book returns co
 - `inverse_volatility` weights active strategies by $1/\sigma$ (diagonal volatility only).
 - `hrp` clusters active strategies by single-linkage correlation distance and allocates across splits by inverse cluster variance without inverting the covariance matrix (López de Prado, 2016, #600).
 - `shrunk_min_variance` applies Ledoit and Wolf (2004) linear shrinkage toward the constant-correlation target and solves long-only minimum variance (Jagannathan & Ma, 2003, #619, #620).
+
+With `shared_pool`, each strategy asks for the gross exposure of its targets now, at most `cap`. When the requests sum to 1 or less, each strategy gets its request, and the rest stays in bills. When they sum to more, each request is scaled down pro rata so that they sum to 1. The rule reads only the targets now, so it has no window (`portfolio_weights.shared_pool`).
 
 A strategy whose spread can't be read yet, or is 0 (as in cash), gets weight 0. If no strategy has positive spread, the weights fall back to equal. The harness (`portfolios.combined`) and the hourly tick use the same rule (`portfolios.weights`).
 

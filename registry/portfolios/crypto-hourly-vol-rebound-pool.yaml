@@ -1,0 +1,7 @@
+name: Hourly volatility-managed crypto and a crash-rebound sleeve, in one shared pool
+description: "The registry's first shared-pool portfolio (#1427). It holds crypto-vol-managed-hourly (BTC-USD and ETH-USD by inverse 168-hour volatility, scaled down to 40% a year) and crypto-hourly-shock-rebound (each coin long for the 24 hours after an hourly return below -4 standard deviations of the last 720 hours). Each hour, each member asks for the gross exposure of its targets, and the requests are scaled down pro rata when they sum to more than 1. So the rebound sleeve takes the capital that the volatility target leaves idle after a crash, and the two sleeves' trades net before costs. The claim is that the pool's net Sharpe ratio over bills is above the hourly volatility member's."
+status: prelive
+weighting: shared_pool
+strategies:
+  - strategy: crypto-vol-managed-hourly
+  - strategy: crypto-hourly-shock-rebound
