@@ -44,16 +44,21 @@ def test_fields_hold_every_dimension_that_an_emotion_reads():
 def test_window_sums_take_a_batch_at_the_end_but_not_at_the_start():
     times = [(T0 + timedelta(minutes=15 * k)).timestamp() for k in range(4)]
     columns = {"words": [1.0, 2.0, 4.0, 8.0], "mentions": [1.0, 1.0, 1.0, 1.0]}
-    windows = [(T0, T0 + timedelta(minutes=30)), (T0 + timedelta(minutes=30), T0 + timedelta(hours=2))]
+    windows = [
+        (T0, T0 + timedelta(minutes=30)),
+        (T0 + timedelta(minutes=30), T0 + timedelta(hours=2)),
+    ]
     sums = em.window_sums(windows, times, columns)
     assert sums == [{"words": 6.0, "mentions": 2.0}, {"words": 8.0, "mentions": 1.0}]
     assert em.window_sums([], times, columns) == []
 
 
 def test_window_scores_are_words_per_thousand_and_none_without_words_or_a_count():
-    sums = [{"words": 500.0, "wna negative-fear": 1.0, "wna panic": 2.0, "liwc anxiety": 2.0},
-            {"words": 0.0, "wna negative-fear": 0.0, "wna panic": 0.0, "liwc anxiety": 0.0},
-            {"words": 500.0, "wna negative-fear": 1.0, "wna panic": 0.0, "liwc anxiety": 0.0}]
+    sums = [
+        {"words": 500.0, "wna negative-fear": 1.0, "wna panic": 2.0, "liwc anxiety": 2.0},
+        {"words": 0.0, "wna negative-fear": 0.0, "wna panic": 0.0, "liwc anxiety": 0.0},
+        {"words": 500.0, "wna negative-fear": 1.0, "wna panic": 0.0, "liwc anxiety": 0.0},
+    ]
     assert em.window_scores(sums, "fear", [1.0, 1.0, None]) == [10.0, None, None]
 
 
@@ -66,7 +71,9 @@ def test_emotion_jumps_measure_each_score_against_the_scored_windows_before_it()
 
 
 def test_emotion_jumps_read_only_the_last_window_of_scores_and_zero_a_flat_past():
-    assert em.emotion_jumps([9.0, 1.0, 2.0, 3.0], window=2)[3] == pytest.approx(jump([1.0, 2.0], 3.0))
+    assert em.emotion_jumps([9.0, 1.0, 2.0, 3.0], window=2)[3] == pytest.approx(
+        jump([1.0, 2.0], 3.0)
+    )
     assert em.emotion_jumps([2.0, 2.0, 2.0, 7.0], window=3) == [0.0] * 4
 
 
@@ -146,3 +153,28 @@ def test_stock_panel_drops_a_row_with_no_count_and_keeps_its_jump_beside_the_cou
     row = p.days.index(31)
     assert p.extra[row, 0] == 31.0
     assert p.base[row, 3] == t.abnormal[31]
+
+
+def test_market_count_sums_the_tickers_and_keeps_a_missing_window_missing():
+    assert evs.market_count([[1.0, None, 2.0], [3.0, None, 0.0]]) == [4.0, None, 2.0]
+
+
+def test_ticker_windows_give_each_window_its_aligned_counts_and_jumps(tmp_path):
+    days = [date(2024, 1, 2) + timedelta(days=k) for k in range(3)]  # Tue to Thu
+    start = datetime(2024, 1, 2, 21, tzinfo=UTC)  # 16:00 in New York
+    times = [start + timedelta(minutes=15 * k) for k in range(1, 4 * 48)]
+    rows = [{"time": t.isoformat(), "values": {"mentions": 1.0, "words": 100.0,
+                                                "wna panic": 1.0}} for t in times]  # fmt: skip
+    path = tmp_path / "X@hourly.jsonl"
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    served = [t.timestamp() for t in times]
+    prices = ([1e-4] * 3, [10.0] * 3)
+    out = evs.ticker_windows("X", path, days, served, prices)
+    assert set(out) == set(evs.WINDOWS)
+    night, jumps, sums, raw = out["overnight"]
+    assert night.count[-1] is None and night.count[0] == pytest.approx(96.0)
+    assert sums[0]["wna panic"] == 70.0  # 16:00 to 09:30 is 70 batches
+    assert jumps["fear"] == [0.0, 0.0, 0.0]  # fewer than 60 scored windows before each
+    assert len(raw) == 2
+    close = out["close"][0]
+    assert close.count[0] is None and close.variance == prices[0]

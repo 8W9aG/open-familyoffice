@@ -5,10 +5,12 @@ walk-forward (``scripts/gdelt_overnight_study.py``). The baseline is #2076's mod
 features of ln Parkinson variance and the abnormal news count of the window. The augmented
 model adds one emotion's jump in the same window (``scripts/emotion_volatility_model.py``).
 
-- 14 per-stock trials: each of the seven emotions, in the overnight window (16:00 on t to
-  09:30 on t+1) and in the close-to-close window (16:00 on t-1 to 16:00 on t).
-- 2 index trials: the market's overnight fear (all the universe's fear words over its words)
-  against SPY's next-day range variance (QLIKE), and against ln VIXCLS at t+1 (squared error).
+- 14 per-stock trials: each of the seven emotions, in each of two news windows. The overnight
+  window runs from 16:00 on t to 09:30 on t+1. The close-to-close window runs from 16:00 on
+  t-1 to 16:00 on t.
+- 2 index trials: the market's overnight fear, from all the universe's fear words over its
+  words. One trial forecasts SPY's next-day range variance (QLIKE). The other forecasts ln
+  VIXCLS at t+1 (squared error).
 
 The 16 trials are written to the trial ledger under :data:`FAMILY` before any test runs, and
 Holm's correction runs across all 16. The data is #1987's (``scripts/gdelt_volume_study.py``):
@@ -28,8 +30,6 @@ from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
-
-import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -79,9 +79,9 @@ def aligned(raw: Sequence[Any], window: str, fill: Any) -> list[Any]:
     """A window series, set so that index ``i`` is the window that row ``i`` reads.
 
     Row ``i`` of a panel forecasts ``days[i + 1]``. The overnight window ``i`` ends at the
-    open of ``days[i + 1]`` (:func:`gm.overnight_windows`), so it needs no shift, and the
+    open of ``days[i + 1]`` (:func:`gm.overnight_windows`). So it needs no shift, and the
     last day has no window. The close-to-close window ``i`` ends at the close of
-    ``days[i + 1]`` (:func:`gm.windows`), so row ``i`` reads window ``i - 1``, and the first
+    ``days[i + 1]`` (:func:`gm.windows`). So row ``i`` reads window ``i - 1``, and the first
     day has no window.
 
     Args:
@@ -214,6 +214,56 @@ def vixcls(days: Sequence[date]) -> list[float | None]:  # pragma: no cover (net
     return [first.get(d) for d in days]
 
 
+Window = tuple[gvs.Ticker, dict[str, list[float]], list[dict[str, float]], list[float | None]]
+
+
+Prices = tuple[list[float | None], list[float | None]]  # each day's variance and ln volume
+
+
+def ticker_windows(ticker: str, path: Path, days: Sequence[date], served: Sequence[float],
+                   prices: Prices) -> dict[str, Window]:  # fmt: skip
+    """One ticker's series in each news window.
+
+    Args:
+        ticker: The ticker.
+        path: Its GDELT file.
+        days: The trading days.
+        served: The POSIX time of each batch that GDELT served, sorted.
+        prices: Its variance and ln volume on each trading day (:func:`gvs.prices`).
+
+    Returns:
+        For each of :data:`WINDOWS`: the ticker with that window's counts, each emotion's
+        jump on each day, and each window's sums and count, unaligned.
+    """
+    times, columns = em.read_batches(path)
+    mentions = list(zip(times, columns["mentions"], strict=True))
+    out: dict[str, Window] = {}
+    for window in WINDOWS:
+        windows = spans(days, window)
+        raw = gm.daily_counts(windows, served, mentions)
+        sums = em.window_sums(windows, times, columns)
+        count = aligned(raw, window, None)
+        t = gvs.Ticker(ticker, count, gm.abnormal(count), gm.trailing_mean(count), *prices)
+        jumps = {e: aligned(em.emotion_jumps(em.window_scores(sums, e, raw)), window, 0.0)
+                 for e in EMOTIONS}  # fmt: skip
+        out[window] = (t, jumps, sums, raw)
+    return out
+
+
+def market_count(counts: Sequence[Sequence[float | None]]) -> list[float | None]:
+    """The universe's count in each window: the sum of its tickers' counts.
+
+    Args:
+        counts: Each ticker's count in each window, all over the same windows.
+
+    Returns:
+        Each window's sum, or None where GDELT served too few batches. That holds for every
+        ticker at once, because the served batches are the same for all.
+    """
+    return [None if c[0] is None else sum(x for x in c if x is not None)
+            for c in zip(*counts, strict=True)]  # fmt: skip
+
+
 def load(now: datetime) -> dict[str, Any]:  # pragma: no cover (local store and network)
     """Every series of the 16 trials.
 
@@ -237,30 +287,21 @@ def load(now: datetime) -> dict[str, Any]:  # pragma: no cover (local store and 
     days = gvs.trading_days(end - timedelta(days=1))
     store, progress = Store(gvs.STORE), Progress("tickers read", len(found))
     stocks: dict[str, Any] = {w: ([], {e: {} for e in EMOTIONS}) for w in WINDOWS}
-    night: list[list[dict[str, float]]] = []
-    night_counts: list[list[float | None]] = []
+    night: list[tuple[list[dict[str, float]], list[float | None]]] = []
     for t in found:
         symbol = next(s.symbol for s in registry.tickers[t].sources if s.dataset == gvs.YAHOO)
-        times, columns = em.read_batches(gvs.GDELT / f"{t}@hourly.jsonl")
-        mentions = list(zip(times, columns["mentions"], strict=True))
-        variance, volume = gvs.prices(store, symbol, days, now)
-        for window in WINDOWS:
-            windows = spans(days, window)
-            raw = gm.daily_counts(windows, served, mentions)
-            sums = em.window_sums(windows, times, columns)
+        prices = gvs.prices(store, symbol, days, now)
+        for window, (ticker, jumps, sums, raw) in ticker_windows(
+            t, gvs.GDELT / f"{t}@hourly.jsonl", days, served, prices
+        ).items():
+            stocks[window][0].append(ticker)
+            for emotion, values in jumps.items():
+                stocks[window][1][emotion][t] = values
             if window == "overnight":
-                night.append(sums)
-                night_counts.append(raw)
-            count = aligned(raw, window, None)
-            stocks[window][0].append(gvs.Ticker(t, count, gm.abnormal(count),
-                                                gm.trailing_mean(count), variance, volume))  # fmt: skip
-            for emotion in EMOTIONS:
-                jumped = em.emotion_jumps(em.window_scores(sums, emotion, raw))
-                stocks[window][1][emotion][t] = aligned(jumped, window, 0.0)
+                night.append((sums, raw))
         progress.step()
-    total = [None if c[0] is None else sum(x for x in c if x is not None)
-             for c in zip(*night_counts, strict=True)]  # fmt: skip
-    fear = em.emotion_jumps(em.window_scores(em.combine(night), MARKET, total))
+    total = market_count([raw for _, raw in night])
+    fear = em.emotion_jumps(em.window_scores(em.combine([s for s, _ in night]), MARKET, total))
     count = aligned(total, "overnight", None)
     variance, volume = gvs.prices(store, "SPY", days, now)
     spy = gvs.Ticker("SPY", count, gm.abnormal(count), gm.trailing_mean(count), variance, volume)
