@@ -1,8 +1,8 @@
 """Rest maker bids at the gaps between thresholds of Kalshi's Fed, CPI and payrolls ladders.
 
 A revision of ``kalshi-ladder-arbitrage``, in its family. It chooses the same pairs with that
-unit's ``step`` and the spec's parameters: yes on the lower threshold and no on the higher,
-where the higher threshold's last trade is ``gap`` or more above the lower one's. That unit
+unit's ``step`` and the spec's parameters. Each pair is yes on the lower threshold and no on
+the higher. The higher threshold's last trade is ``gap`` or more above the lower one's. That unit
 bought each leg as a taker, and the next takers' prices had already closed the gap. Here each
 order gets a limit: its side's price at the market's last trade. So
 :func:`open_familyoffice.event_replay.fill` fills it as a maker, only when a taker of the other
