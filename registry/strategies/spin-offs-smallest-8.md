@@ -6,7 +6,7 @@ Draw `draw-1204142317`: a revision draw for a monthly strategy in the equities m
 
 - **Claim:** The spin-off premium is largest in the smallest spincos, which institutions must sell.
 - **Rule:** Hold the eight spincos of lowest market value from 30 to 1,095 days after their distribution, in equal shares.
-- **Result:** Sharpe +0.28 against buy-and-hold's +0.75 from 2009 to 2026, with a drawdown of 79% against 43% after the split fix of #2311, which cut it from +0.48; rejected.
+- **Result:** Sharpe +0.23 against buy-and-hold's +0.75 from 2009 to 2026, with a drawdown of 82% against 43%. The split fix of #2311 and the share-count fix of #2532 cut it from +0.48. Rejected.
 
 ## The claim
 
@@ -88,3 +88,5 @@ The factor fits (Carhart, daily):
 None. Both sources are reviewed in `docs/literature/stock-market-genius.md` and `docs/literature/spinoff-returns.md`.
 
 **Note, 2026-12-09 (#2311): rerun with no split look-ahead, now rejected.** Before the fix, a back-filled close carried later splits, but the filed share count did not. So a spinco that split later had too small a market value before the split, and the rule ranked it among the smallest. The rerun gives +5.7% a year and a Sharpe ratio of +0.28, with a drawdown of 79%. The DSR is 0.790, under 0.95, so the verdict is now rejected. The run before the fix gave +12.1%, +0.48 and a DSR of 0.975. The result line and the verdict above are from that run.
+
+**Note, 2026-12-10 (#2532): rerun with no share count below one million, still rejected.** In their first filings, five spincos had a cover-page share count of 0, 100 or 1,000, such as CIK 1872789 in 2022. Such a count gave a market value a thousandth or less of the true one. So the rule ranked the spinco among the eight smallest. `sec-xbrl` now leaves out such a count, and a spinco then has no market value until a filing gives a true count. The rerun gives +4.0% a year and a Sharpe ratio of +0.23, with a drawdown of 82%, and a DSR of 0.687. On the same data, the code before the fix gave +5.7%, +0.29 and a drawdown of 79%. So the placeholder counts added about 1.7 points a year.
