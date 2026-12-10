@@ -1,8 +1,9 @@
 """Back the favourite at a price above Pinnacle's fair odds, staked by a fraction of Kelly.
 
-The bets are those of :mod:`football_favourites_pinnacle_value_all_divisions`: the favourite by
-Pinnacle's scaled pre-closing probabilities, at its best price among the other bookmakers, when that
-price is above its fair odds by more than ``min_edge``. Only the stake changes. The Kelly stake of a
+The bets are those of :mod:`football_favourites_pinnacle_value_all_divisions`. The rule backs the
+favourite by Pinnacle's scaled pre-closing probabilities, at its best price among the other
+bookmakers. It bets only when that price is above the fair odds by more than ``min_edge``. Only the
+stake changes. The Kelly stake of a
 bet with probability p at decimal odds o is ``(p * o - 1) / (o - 1)`` of the bankroll. The rule
 stakes ``kelly_fraction`` of it, and never more than :data:`MAX_STAKE` of the bankroll. A stake in
 :class:`betting.Bet` is in units of ``unit_stake`` of the bankroll, so the rule divides the fraction
