@@ -2,6 +2,12 @@
 
 Draw `draw-1210074707`: a revise draw for a monthly strategy in the sports betting market, on `football-season-start-reversion`. This thesis was written before any test. It is the third trial in the family `football-season-start-reversion`, after `football-season-start-reversion` and `football-season-start-continuity`. It does not replace them, and their results stay published.
 
+## In brief
+
+- **Claim:** In a season's first month, the odds follow last season's points too closely when last season's goal difference disagrees.
+- **Rule:** Bet one unit at the best pre-match price on the team with the better goal difference and the fewer points last season, in the first 31 days of each season of twelve divisions.
+- **Result:** Sharpe +0.15 and +2.4% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 10.3%; rejected.
+
 ## The claim
 
 At the start of a season, the odds follow last season's table. But points are a noisy measure of strength, and goal difference is a better one. When last season's goal difference and last season's points disagree, the team with the better goal difference and the fewer points was unlucky. Its strength is more than the table shows. So in the first month of a season, back that team to win. On the twelve registered divisions (E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1), the return per unit staked is above 0.
@@ -45,3 +51,40 @@ The dependency graph and the ticker reports in `docs/tickers/` have no page for 
 Expected: the return per unit staked is above 0, and above the return of random bets on the same matches. The mean closing line value is above that of the earlier two trials (-2.3% and -1.4%).
 
 Refuted: the return per unit staked is 0 or less, or the verdict is rejected. A small positive return that the harness cannot tell from luck also does not support the claim. The claim is weakened if the return is above 0 to 2008, the source's sample end, but not after it. The rule will make few bets, likely a few hundred in 26 years, so the test has little power. The family now has three trials, and the deflated Sharpe ratio counts all three.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,312 match dates, with 193 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +8.2% | Random bets at matched prices: -8.5%; the favourite at the average price: -5.7% |
+| Mean closing line value | -0.3% | 44.0% of the 100 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | +0.15 | +2.4% a year, against bills' +1.9% a year |
+| Max drawdown | -10.3% | — |
+| Deflated Sharpe ratio | 0.24 | Level 0.95, over the family's 3 trials |
+| Exposure null | p = 0.041 | Percentile 0.96 of random bets with the same exposure |
+| Mean gross exposure | 0.03% | Under the least of 1% |
+
+The thesis is not supported, but it is not refuted as plainly as the two earlier trials were. The 193 bets returned +8.2% per unit staked, against -8.5% for random bets at matched prices and a mean margin of 7.5%. The exposure null puts the return at its 96th percentile (p = 0.041). It is the family's first positive return. But the deflated Sharpe ratio over the family's three trials is 0.24, against the level 0.95, and StepM does not reject a zero alpha. The rule's bets are few, so one season of good results can make this return. The position check also fails: one unit of 1% on a few matches each August is almost no exposure, so the bankroll earns mostly the bill rate.
+
+The closing line value does not support the edge. It is -0.3%, with 44% of the bets beating the close. That is better than the parent's -2.3% and the earlier revision's -1.4%, as the thesis expected, but it is not above 0. If the odds put too little weight on last season's goal difference, the late money should move them toward the backed team, and it did not. The forecast, the mean pre-closing odds, also scores worse than the closing odds, as in every unit that uses them.
+
+**After the source.** The split is at 2008-12-31, the sample end of Heuer and Rubner (2009). Before it, the Sharpe ratio of the period returns is +0.92. After it, over 4,256 periods, it is +0.43, with a mean excess of +0.002% a period. So the return held after the source, but it is smaller.
+
+**Against the family.** The parent backed every weaker team and lost 12.3% per unit staked. The first revision backed every stronger team and lost 4.2%. This revision backs only the team whose goal difference and points disagree, and the return is +8.2%. That agrees with the mechanism: last season's points gap alone carries no edge, and the part of it that luck explains may. But this is the third trial in the family, and the rule was chosen after the first two had failed. The deflated Sharpe ratio counts that.
+
+## What the unit did without
+
+- A source that tests the rule. Heuer and Rubner (2009) compare goal difference with points as a measure of strength, but they test no betting rule. The rule and its parameters are this unit's own. `min_gd_gap: 0.2` comes from `football-goal-difference-table`, and no other value was run.
+- A better measure of luck than goal difference. Expected goals would separate a team's chances from its finishing, but football-data's files do not have them, and Understat starts in 2014/15.
+- Summer transfers and coaching changes, as for the parent. An unlucky team that sold its players over the summer is backed all the same.
+- Promoted and relegated teams. They have no record in the same division, so their matches are not bet.
+- Bets. The first month holds four or five rounds a season, and the two records disagree by 0.2 or more in few matches, so the rule made only 193 bets in 26 years.
+- Opening prices. football-data's files give a pre-closing and a closing price, not the prices of the first days of a season.
+
+**Datasets that would make it better** are under `wanted` in the spec: Understat's expected goals, and each squad's market value at the start of each season.
+
+## The literature issues opened
+
+None. Heuer and Rubner (2009) is already #1596. No other source was cited.
