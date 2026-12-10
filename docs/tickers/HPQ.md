@@ -4,6 +4,11 @@ written: 2026-12-09T01:35:30Z
 quarter: 2026Q4
 data_through: 2026-12-08
 driver: ""
+summary: >-
+  The stock of HP Inc., a US maker of personal computers and printers. Our copy has daily
+  bars from 1962, but it shows two spin-offs as a false dividend in 2000 and a false split
+  in 2015. `HPQ` left the S&P 100 in November 2015, so member-only strategies could hold
+  it only before then.
 sources:
   - https://www.sec.gov/Archives/edgar/data/0000047217/000004721726000054/hp103126exhibit991q426.htm
   - https://s203.q4cdn.com/918857832/files/content_files/Q4-2026_HP-Inc_Earnings-Transcript.pdf

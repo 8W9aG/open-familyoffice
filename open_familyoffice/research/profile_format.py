@@ -13,6 +13,7 @@ from typing import Any
 from markupsafe import Markup
 
 from open_familyoffice.evaluation import Estimate
+from open_familyoffice.research import history_chart
 from open_familyoffice.research.profile import compute
 from open_familyoffice.research.profile_types import (
     Autocorr,
@@ -24,6 +25,8 @@ from open_familyoffice.research.profile_types import (
     Profile,
 )
 from open_familyoffice.research.reports import Report, render, render_markdown
+from open_familyoffice.schedule import DAILY
+from open_familyoffice.units import PUBLISH
 
 
 def _pct(value: float | None, digits: int = 2) -> str:
@@ -288,6 +291,7 @@ def render_html(p: Profile) -> Markup:
 
 
 UNIT_KINDS = ("strategies", "portfolios", "tickers", "datasets")  # the units a report links
+RAW = PUBLISH[0]  # "raw": a dataset whose raw values the site may show (#340)
 VERDICT_ORDER = ("paper trade", "candidate", "rejected")  # the summary card's order, best first
 
 
@@ -365,13 +369,39 @@ def ticker_extras(
     prof = compute(unit, ctx) if ctx is not None else None
     verdicts = ticker_verdicts(card[0], unit, card[1]) if card is not None else []
     units = partial(unit_page, card[0], here=unit.id) if card is not None else None
+    figure = None
+    if prof is not None and shows_history(card, unit, prof.series_kind):
+        figure = history_chart.chart(unit.name, prof.history, prof.series_kind)
     return {
-        "report": render(rep, as_of, units) if rep is not None else None,
+        "report": render(rep, as_of, units, figure) if rep is not None else None,
         "profile_html": render_html(prof) if prof is not None else None,
         "span": (prof.start, prof.end, prof.bars) if prof is not None else None,
         "verdicts": verdicts,
         "verdict_counts": verdict_counts(verdicts),
     }
+
+
+def shows_history(card: tuple[Any, Path] | None, unit: Any, series_kind: str) -> bool:
+    """Whether a ticker's page may show the chart of its history (#2433).
+
+    The growth of 1 in total return is a derived result, as the tearsheets' buy-and-hold line
+    is. A level is the series' raw values, so the page shows it only when the dataset's
+    ``publish`` is ``raw`` (#340).
+
+    Args:
+        card: The registry and the backtests' folder, as :func:`ticker_extras` has it, or None.
+        unit: The ticker.
+        series_kind: ``"returns"`` or ``"changes"``.
+
+    Returns:
+        True for ``"returns"``. For ``"changes"``, True when the registry says that the
+        dataset of the ticker's daily price publishes raw values.
+    """
+    if series_kind == "returns":
+        return True
+    if card is None:
+        return False
+    return bool(card[0].datasets[unit.price(DAILY).dataset].publish == RAW)
 
 
 def verdict_counts(verdicts: list[tuple[str, str | None]]) -> list[tuple[str | None, int]]:

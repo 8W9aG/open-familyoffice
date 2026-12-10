@@ -4,6 +4,11 @@ written: 2026-12-09T05:40:00Z
 quarter: 2026Q4
 data_through: 2026-12-08
 driver: ""
+summary: >-
+  The stock of FedEx, a US carrier of parcels and air freight. Our copy has daily bars
+  from 1978, but the store shows the FedEx Freight spin-off of 2026-06-01 as a false
+  split. A growth rate that crosses that date compares two different companies. No
+  strategy trades it alone.
 sources:
   - https://www.sec.gov/Archives/edgar/data/1048911/000104891126000128/fdx-earningsreleasety2026q3.htm
   - https://www.sec.gov/Archives/edgar/data/1048911/000104891126000131/fdx-20260930.htm

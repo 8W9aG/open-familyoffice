@@ -4,6 +4,11 @@ written: 2026-12-09T11:00:00Z
 quarter: 2026Q4
 data_through: 2026-12-08
 driver: ""
+summary: >-
+  The stock of Entergy, a regulated electric utility in Arkansas, Louisiana, Mississippi
+  and Texas. Our copy has daily bars from 1972, but results dates only from mid-2025. It
+  left the S&P 100 on 2012-03-23, so the strategies that hold only members could hold it
+  only before then. No strategy trades it alone.
 sources:
   - https://stockhub.kr/en/newswire/prn/302925978
   - https://zacks.com/stock/news/3021021/entergy-q3-earnings-top-estimates-revenues-increase-year-over-year
