@@ -59,8 +59,8 @@ def deciles(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, i
     fig = Figure(
         [
             "A pair linked by a persistent edge in 2019 moves together a little more afterwards,",
-            f"by {got[0]['gap']:.3f} and {got[1]['gap']:.3f} of weekly correlation in the two halves "
-            "after the builds",
+            f"by {got[0]['gap']:.3f} and {got[1]['gap']:.3f} of weekly correlation "
+            "in the two halves after the builds",
         ],
         ["Mean weekly correlation after the builds, by decile of the weekly correlation from "
          "2017 to 2019.",
