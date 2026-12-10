@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210031141",
+  "drawn_at": "2026-12-10T03:11:41.978353+00:00",
+  "seed": 978353,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": "fx-negative-skew-side",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210031141"
+}
