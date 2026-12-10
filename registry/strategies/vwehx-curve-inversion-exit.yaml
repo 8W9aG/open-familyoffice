@@ -1,0 +1,28 @@
+name: High-yield bonds out of the year after the yield curve inverts
+description: "An inverted yield curve as a warning for high-yield bonds, after Estrella and Mishkin (1998). At the start of each quarter it holds VWEHX (Vanguard High-Yield Corporate Fund), with its distributions reinvested, while FRED's 10-year minus three-month Treasury spread (T10Y3M, as known then) stayed above zero on every one of the last 252 daily values (about one year), and three-month Treasury bills otherwise. An inversion comes before a recession, in which high-yield issuers default and their bonds lose. The benchmark is VWEHX bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [VWEHX]
+benchmark: VWEHX
+datasets:
+  - {dataset: fred, symbol: T10Y3M}
+parameters:
+  window: 252
+  zero: 0
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: min(series(fred.T10Y3M), window) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Estrella and Mishkin (1998)
+  published: 1998
+wanted:
+  - dataset: ice-bofa-high-yield-total-return
+    provider: ICE Data Indices, via FRED (BAMLHYH0A0HYM2TRIV)
+    access: free
+    adds: "The daily total return of the ICE BofA US High Yield Index, with no fund fees, from 1986."
+    expected: "Tests the inversion exit on the index, not on one fund's net asset value, with less of the smoothing that inflates VWEHX's Sharpe ratio."
+    impact: medium
