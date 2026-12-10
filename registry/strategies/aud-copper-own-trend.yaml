@@ -1,0 +1,35 @@
+name: The Australian dollar while copper and the dollar itself both rise
+description: "A revision of aud-copper-trend, whose copper signal came after the Australian dollar's moves and switched often. The Australian dollar follows the prices of the metals that Australia exports (Chen and Rogoff 2003), and it moves before them (Chen, Rogoff and Rossi 2010). Each day it holds AUDUSD long while both copper's front-month close (Yahoo Finance HG=F, read only as a signal) and AUDUSD's own price rose over the last 63 daily bars, and bills otherwise. The currency's own trend takes the book out when the Australian dollar turns before copper does. AUDUSD earns its short-rate gap as carry (#1081). The benchmark is AUDUSD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: aud-calm-filter
+tickers: [AUDUSD]
+datasets:
+  - {dataset: yahoo-finance, symbol: HG=F}
+parameters:
+  lookback: 63
+  zero: 0
+rule:
+  score: price
+  when:
+    and:
+      of:
+        - gt:
+            a:
+              return:
+                of: {series: {dataset: yahoo-finance, symbol: HG=F, field: Close}}
+                window: lookback
+            b: {value: {name: zero}}
+        - gt:
+            a: {return: {of: {price: {}}, window: lookback}}
+            b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: daily iron ore prices (62% Fe fines, CFR China)
+    provider: SGX or CME iron ore futures, through a data vendor
+    access: paid
+    adds: the price of Australia's largest export, in place of copper as its proxy
+    expected: a signal closer to Australia's terms of trade
+    impact: medium

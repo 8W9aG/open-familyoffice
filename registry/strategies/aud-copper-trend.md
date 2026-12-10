@@ -6,7 +6,7 @@ Draw `draw-1205000659`: a revise draw for a daily strategy in the fx market, of 
 
 - **Claim:** Hold AUDUSD only while copper's price is rising, and it beats holding AUDUSD, as the Australian dollar follows the metals that Australia exports.
 - **Rule:** Each day, hold AUDUSD long while copper's front-month close rose over the last 63 days, else bills.
-- **Result:** Sharpe -0.16 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 52% against 39%; rejected.
+- **Result:** Sharpe +0.20 against AUDUSD's +0.08 from 2006 to 2026, with a drawdown of 30% against 39%; rejected.
 
 ## The claim
 
@@ -44,6 +44,8 @@ Expected: a net Sharpe ratio above AUDUSD's, with a smaller drawdown, since copp
 Refuted if the net Sharpe ratio is at or below AUDUSD's, or the deflated Sharpe ratio is below the harness's level.
 
 ## The result
+
+**Note, 2026-12-10:** the numbers below come from a run before #2391, which moved Yahoo's daily FX bars before 2010-08-04 to their correct day. On the rerun for `aud-copper-own-trend` (draw `draw-1210095817`), this unit has a Sharpe ratio of +0.20 against AUDUSD's +0.08, a drawdown of 30.5% against 39.4%, and costs that take 13% of its Sharpe ratio, within Carver's limit. The verdict stays rejected: the deflated Sharpe ratio is 0.60 over the family's 3 trials, against the level of 0.95. The faults below, a late signal and costs of 89%, do not hold on the current record. The summary above gives the current record.
 
 Rejected. Run on 2006-05-17 to 2026-12-04, 5,346 daily periods, with IBKR's FX commission (#1189) and each pair's carry (#1081). The Sharpe ratios are of the return over bills.
 
