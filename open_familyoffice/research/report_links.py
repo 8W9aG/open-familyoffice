@@ -104,9 +104,9 @@ def _linked(children: list[Token], units: Units) -> list[Token]:
         if inside or depth:
             out.append(child)
         elif child.type == "code_inline" and (page := units(child.content)) is not None:
-            out += [_open(page), child, Token("link_close", "a", -1)]
+            out += [_open(page), child, _close()]
         elif child.type == "text":
-            out += _issues(child.content)
+            out += _issues(child)
         else:
             out.append(child)
     return out
@@ -151,21 +151,29 @@ def _open(href: str) -> Token:
     return token
 
 
-def _issues(text: str) -> list[Token]:
-    """A text's tokens, with each ``#<number>`` as a link to the issue.
-
-    Args:
-        text: The text.
+def _close() -> Token:
+    """A link's closing token.
 
     Returns:
-        Text tokens, and a link around each issue's number.
+        The token.
+    """
+    return Token("link_close", "a", -1)
+
+
+def _issues(text: Token) -> list[Token]:
+    """A text token's parts, with each ``#<number>`` as a link to the issue.
+
+    Args:
+        text: The text token.
+
+    Returns:
+        Copies of the text token for the text, and a link around each issue's number.
     """
     out = []
-    parts = _ISSUE.split(text)  # text, number, text, number, ..., text
+    parts = _ISSUE.split(text.content)  # text, number, text, number, ..., text
     for at, part in enumerate(parts):
         if at % 2:
-            out += [_open(ISSUES + part), Token("text", "", 0, content=f"#{part}"),
-                    Token("link_close", "a", -1)]  # fmt: skip
+            out += [_open(ISSUES + part), text.copy(content=f"#{part}"), _close()]
         elif part:
-            out.append(Token("text", "", 0, content=part))
+            out.append(text.copy(content=part))
     return out

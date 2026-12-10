@@ -355,12 +355,11 @@ def _render(text: str, units: report_links.Units | None) -> tuple[Markup, list[t
     """
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     enable_maths(md)
-    env: dict[str, Any] = {}
-    tokens = md.parse(redact_text(text), env)
+    tokens = md.parse(redact_text(text))
     sections = report_links.anchor(tokens)
     if units is not None:
         report_links.link(tokens, units)
-    html = md.renderer.render(tokens, md.options, env)
+    html = md.renderer.render(tokens, md.options, {})
     return Markup(html), sections  # noqa: S704 (the renderer escapes the Markdown's raw HTML)
 
 

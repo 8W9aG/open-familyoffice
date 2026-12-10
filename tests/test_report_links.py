@@ -40,3 +40,13 @@ def test_links_inside_tables_and_emphasis_and_nested_links_left_alone():
 def test_text_after_a_link_is_linked_again():
     html, _ = _html("[a](b.md) then #4")
     assert html == f'<p><a href="b.html">a</a> then <a href="{rl.ISSUES}4">#4</a></p>\n'
+
+
+def test_added_links_are_whole_link_tokens_and_text_keeps_its_token():
+    md = MarkdownIt("commonmark")
+    tokens = md.parse("`u1` and #3 end")
+    rl.link(tokens, {"u1": "p.html"}.get)
+    kinds = [(t.type, t.tag, t.content) for t in tokens[1].children]
+    assert kinds == [("link_open", "a", ""), ("code_inline", "code", "u1"), ("link_close", "a", ""),
+                     ("text", "", " and "), ("link_open", "a", ""), ("text", "", "#3"),
+                     ("link_close", "a", ""), ("text", "", " end")]  # fmt: skip

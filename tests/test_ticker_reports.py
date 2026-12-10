@@ -246,3 +246,15 @@ def test_render_gives_anchors_sources_summary_and_links():
     assert '<a href="../research/literature/x.html"><code>fred</code> #12</a>' in view.html
     assert tr.render(_report(body), NOW).summary == ""
     assert "<a" not in tr.render_markdown("`crypto-credit-calm` and #1")
+    linked = tr.render_markdown("`crypto-credit-calm`", units)
+    code = "<code>crypto-credit-calm</code>"
+    assert linked == f'<p><a href="../strategies/crypto-credit-calm.html">{code}</a></p>\n'
+    # The renderer reads its options: a hard break is XHTML.
+    assert tr.render_markdown("a  \nb") == "<p>a<br />\nb</p>\n"
+
+
+def test_parse_names_the_file_when_written_has_no_time_zone(tmp_path):
+    head = "---\nticker: AAA\nwritten: 2026-12-01T00:00:00\nquarter: 2026Q4\n"
+    path = _write(tmp_path, "AAA.md", head + "data_through: 2026-11-30\nsources: [s]\n---\nB\n")
+    with pytest.raises(ValueError, match=f"^{path}: written needs a time zone"):
+        tr.parse(path)
