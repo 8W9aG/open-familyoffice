@@ -1,0 +1,18 @@
+{
+  "id": "draw-1210011828",
+  "drawn_at": "2026-12-10T01:18:28.448802+00:00",
+  "seed": 448802,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": "football-favourites-pinnacle-value",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210011828"
+}
