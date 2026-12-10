@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice.align import trading_date
+from open_familyoffice.betas import regression
 from open_familyoffice.costs import CHECKED, CostModel
 from open_familyoffice.harness import Market, Run, Settings, evaluate, market
 from open_familyoffice.overnight import split
@@ -81,6 +82,11 @@ def test_a_bar_without_an_open_and_a_close_above_0_has_no_session(values):
     assert split.sessions([_line(1, values)], AT, None) == {}
 
 
+def test_a_session_is_the_close_over_the_open_even_below_1():
+    found = split.sessions([_line(1, {"Open": 0.5, "Close": 1.0})], AT, None)
+    assert list(found.values()) == [1.0]
+
+
 @pytest.mark.parametrize(("closes", "day"), [
     ({0: 100.0, 1: 110.0}, None),  # no session at the end
     ({0: 0.0, 1: 110.0}, 0.01),  # no close above 0 at the start
@@ -131,6 +137,13 @@ def test_a_period_drops_out_when_a_held_ticker_has_no_open_but_not_for_a_weight_
     assert split.run_parts(_run(m, {}), m, intraday) == [(0.0, 0.0)] * 3  # cash has no parts
 
 
+def test_a_run_with_fewer_weights_than_periods_is_refused():
+    m, intraday = _market({"A": _bars([(0.01, 0.0)] * 3)})
+    run = _run(m, {"A": 1.0})
+    with pytest.raises(ValueError, match="shorter"):
+        split.run_parts(replace(run, held=run.held[:-1]), m, intraday)
+
+
 def test_a_future_on_its_contract_s_own_prices_has_no_parts():
     m, intraday = _market({"A": _bars([(0.01, 0.0)] * 3)})
     rolled = replace(m, roll_events={"A": {}})  # contract prices, with no roll yet
@@ -156,12 +169,16 @@ def test_the_alphas_are_the_intercepts_on_spy_s_same_part():
     assert out["overnight alpha, SPY"].se < 1e-6
 
 
-def test_the_alphas_need_spy_on_more_than_3_periods():
-    m, intraday = _market({"A": _bars([(0.01, 0.0)] * 6)})
+def test_the_alphas_need_spy_on_more_than_3_periods_and_take_up_to_n_minus_1_lags():
+    steps = [(0.01, 0.0), (0.03, -0.01), (0.0, 0.02), (-0.02, 0.01), (0.01, 0.01), (0.0, 0.0)]
+    m, intraday = _market({"A": _bars(steps)})
     run = _run(m, {"A": 1.0})
     assert "intraday alpha, SPY" not in split.report(run, m, intraday, _spy([(0.01, 0.01)] * 3))
-    four = _spy([(0.01, 0.01), (0.0, 0.02)] * 2)
-    assert "intraday alpha, SPY" in split.report(run, m, intraday, four)
+    market = [(0.01, 0.01), (0.0, 0.02), (0.02, -0.01), (-0.01, 0.0)]
+    out = split.report(run, m, intraday, _spy(market))
+    fit = regression([a for a, _ in steps[:4]], [[a for a, _ in market]], 3)
+    found = out["overnight alpha, SPY"]
+    assert (found.value, found.se) == pytest.approx((fit[0].value, fit[0].se))
 
 
 def test_a_run_that_fills_at_the_open_or_splits_once_has_no_report():
@@ -180,6 +197,38 @@ def test_spy_s_parts_leave_out_a_date_with_no_open():
     days = split.by_date(m, intraday["SPY"])
     assert list(days) == [trading_date(m.times[1]), trading_date(m.times[3])]
     assert all(p == pytest.approx((0.01, 0.02)) for p in days.values())
+
+
+def test_spy_s_dividend_falls_overnight():
+    lines = _bars([(0.0, 0.0)] * 2)
+    lines[2]["values"]["Dividends"] = 1.0  # on a close of 100
+    m, intraday = _market({"SPY": lines})
+    assert list(split.by_date(m, intraday["SPY"]).values())[1] == pytest.approx((0.01, 0.0))
+
+
+def test_spy_s_parts_read_a_late_pull_through_its_dataset_s_back_fill_delay():
+    data = Dataset("yahoo-finance", "Y", "D", "p", "https://example.org/", "free", ("daily",),
+                   "free", "derived")  # fmt: skip
+    yahoo = Source("yahoo-finance", "SPY")
+    spy = Ticker("SPY", "SPY", "equities", "X", True, "USD", (yahoo,))
+    reg = Registry({"yahoo-finance": data}, {"SPY": spy}, {}, {})
+    late = [line | {"seen_at": "2030-01-01T00:00:00+00:00"} for line in _bars([(0.01, 0.02)] * 3)]
+    now = datetime.fromisoformat(late[-1]["time"]) + timedelta(days=1, hours=1)
+    assert len(split.spy_parts(reg, {yahoo: late}, now)) == 3  # public a day after each bar
+
+
+def test_a_strategy_s_sessions_read_a_late_pull_through_its_back_fill_delay():
+    data = Dataset("yahoo-finance", "Y", "D", "p", "https://example.org/", "free", ("daily",),
+                   "free", "derived")  # fmt: skip
+    yahoo = Source("yahoo-finance", "AAA")
+    aaa = Ticker("AAA", "AAA", "equities", "X", True, "USD", (yahoo,))
+    s = Strategy("s", "S", "D", "daily", "prelive", ("AAA",), ())
+    reg = Registry({"yahoo-finance": data}, {"AAA": aaa}, {"s": s}, {})
+    late = [line | {"seen_at": "2030-01-01T00:00:00+00:00"} for line in _bars([(0.01, 0.0)] * 3)]
+    now = datetime.fromisoformat(late[-1]["time"]) + timedelta(days=1, hours=1)
+    m = market({"AAA": late}, now, {"AAA": timedelta(days=1)})
+    out = split.evaluated(reg, {yahoo: late}, s, _run(m, {"AAA": 1.0}), m, now)
+    assert out["overnight periods"].value == 3
 
 
 def test_spy_s_parts_come_from_its_records_and_need_spy_and_2_bars():

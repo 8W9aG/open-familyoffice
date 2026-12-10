@@ -167,10 +167,11 @@ def spy_parts(registry: Registry, records: Records, at: datetime) -> dict[date, 
 
     if SPY not in registry.tickers:
         return None
-    source = registry.tickers[SPY].price(DAILY)
+    source = registry.tickers[SPY].price(DAILY)  # pragma: no mutate, any bars but hourly
     lines, delay = records.get(source, []), BACKFILL.get(source.dataset)
-    try:
-        return by_date(market({SPY: lines}, at, {SPY: delay}), sessions(lines, at, delay))
+    try:  # by_date walks the market's times only, so the sessions' delay can't change it
+        shown = market({SPY: lines}, at, {SPY: delay})
+        return by_date(shown, sessions(lines, at, delay))  # pragma: no mutate
     except ValueError:  # too few bars for a market
         return None
 
@@ -194,7 +195,8 @@ def report(run: Run, m: Market, intraday: Mapping[str, Sessions],
     """
     if m.fill != AT_CLOSE:
         return {}
-    pairs = [(end, p) for end, p in zip(m.times[1:], run_parts(run, m, intraday), strict=True)
+    found = run_parts(run, m, intraday)  # one entry for each of the market's periods
+    pairs = [(end, p) for end, p in zip(m.times[1:], found, strict=True)  # pragma: no mutate
              if p is not None]  # fmt: skip
     if len(pairs) < 2:
         return {}
@@ -231,6 +233,9 @@ def evaluated(registry: Registry, records: Records, strategy: Strategy, run: Run
     if bar_horizon(strategy.horizon) != DAILY:
         return {}
     delays = _ticker_delays(registry, [strategy])
-    intraday = {t: sessions(records.get(registry.tickers[t].price_in(records), []), at,
-                            delays.get(t)) for t in strategy.tickers}  # fmt: skip
+    # The market came from these records, so each ticker's bars are there.
+    intraday = {
+        t: sessions(records[registry.tickers[t].price_in(records)], at, delays.get(t))
+        for t in strategy.tickers
+    }
     return report(run, m, intraday, spy_parts(registry, records, at))
