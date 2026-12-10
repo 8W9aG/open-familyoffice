@@ -1,0 +1,22 @@
+name: Quarterly variance-managed BTC and ETH, on a month's variance
+description: "A revision of crypto-vol-managed-variance (draw-1210110015) that measures the variance over the last 30 daily bars, Moreira and Muir's month, in place of 90. At the start of each quarter it holds BTC-USD and ETH-USD at inverse-volatility weights over 30 daily bars, scaled by min(1, 0.16 / σ²), where σ is the book's annual volatility over the same bars, and three-month Treasury bills for the rest. The claim is that a month's variance forecasts the risk to come better than a quarter's, so the scale cuts the volatile quarters, not the ones that were, and the Sharpe ratio rises. Both coins are survivors. The benchmark is cash (DTB3), as for the rest of the family. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: crypto-vol-managed
+benchmark: cash
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  vol_window: 30
+  target_var: 0.16
+rule:
+  score:
+    price: {}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    target_variance: target_var
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017
