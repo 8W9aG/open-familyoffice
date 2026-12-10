@@ -1077,3 +1077,68 @@ def test_add_moves_an_exit_that_has_not_started_and_keeps_one_that_has():
     assert held[c.market].exit == _at(5)  # not started at 2.5, so it moves
     event_replay._add(held, hold, c, replace(got, last=_at(6)), _at(5))
     assert held[c.market].exit == _at(5)  # started at 5, so it stays
+
+
+def test_fill_and_sell_charge_only_the_trades_from_charged_from():
+    """A fill window that crosses a venue's start date pays the fee on its later trades only."""
+    c = _contract(trades=[Trade(_at(1) + timedelta(hours=1), 0.5, 100, True),
+                          Trade(_at(1) + timedelta(hours=3), 0.5, 100, True),
+                          _bid(1.2, 0.5, 100), _bid(1.4, 0.5, 100)])  # fmt: skip
+    start = _at(1) + timedelta(hours=2)
+    got = event_replay.fill(c, YES, _at(1), 1e6, _flat, charged_from=start)
+    assert got.quantity == 200 and got.fees == pytest.approx(1.0)  # 100 contracts at a cent
+    sale = event_replay.sell(c, YES, 200, _at(1), _at(2), _flat,
+                             charged_from=_at(1) + timedelta(hours=6))  # fmt: skip
+    assert sale.quantity == 200 and sale.fees == pytest.approx(1.0)
+
+
+def _polymarket(venue: str, opened: datetime) -> Contract:
+    first = opened + timedelta(days=1, hours=1)
+    trades = [Trade(first, 0.5, 1e6, True), Trade(first + timedelta(minutes=1), 0.5, 1e6, False)]
+    return Contract("PM", "BTC", opened, opened + timedelta(days=5), tuple(trades), 1.0,
+                    opened + timedelta(days=6), venue)  # fmt: skip
+
+
+@pytest.mark.parametrize(("venue", "opened", "pays"), [
+    ("polymarket-economics", datetime(2026, 3, 5, tzinfo=UTC), False),  # listed before the start
+    ("polymarket-economics", datetime(2026, 3, 6, tzinfo=UTC), True),
+    ("polymarket-sports", datetime(2026, 3, 27, tzinfo=UTC), False),  # fills on 2026-03-28
+    ("polymarket-sports", datetime(2026, 3, 29, tzinfo=UTC), True),  # fills on 2026-03-30
+])  # fmt: skip
+def test_replay_charges_a_polymarket_fill_only_once_its_venue_began_to_charge(
+    venue: str, opened: datetime, pays: bool
+):
+    c = _polymarket(venue, opened)
+    rep = event_replay.replay([c], _buy_all(), {}, opened + timedelta(days=8), capital=1000.0)
+    assert rep.filled == 1
+    assert (rep.fees > 0) is pays
+
+
+def test_replay_with_its_own_fee_charges_every_fill_whatever_the_venues_start():
+    c = _polymarket("polymarket-economics", datetime(2025, 1, 1, tzinfo=UTC))
+    rep = event_replay.replay([c], _buy_all(), {}, datetime(2025, 1, 9, tzinfo=UTC),
+                              capital=1000.0, fee=_flat)  # fmt: skip
+    assert rep.fees == pytest.approx(2.0)  # 200 contracts at a cent
+
+
+@pytest.mark.parametrize(("opened", "pays"), [
+    (datetime(2026, 3, 5, tzinfo=UTC), False),
+    (datetime(2026, 3, 6, tzinfo=UTC), True),
+])  # fmt: skip
+def test_a_resting_order_and_a_sale_pay_the_fee_only_on_a_market_listed_from_the_start(
+    opened: datetime, pays: bool
+):
+    """A crypto market listed before Polymarket's start pays no fee on any path (#2507)."""
+    first = opened + timedelta(days=1, hours=1)
+    c = Contract("PM", "BTC", opened, opened + timedelta(days=9), (
+        Trade(first, 0.5, 1e6, True), Trade(opened + timedelta(days=4, hours=1), 0.6, 1e6, False),
+    ), 1.0, opened + timedelta(days=10), "polymarket-economics")  # fmt: skip
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        if at == opened + timedelta(days=1):
+            return [Order(c.market, YES, 0.1, until=opened + timedelta(days=3))], state
+        return ([Sell(c.market)] if at == opened + timedelta(days=4) else []), state
+
+    rep = event_replay.replay([c], step, {}, opened + timedelta(days=12), capital=1000.0)
+    assert rep.filled == 1 and rep.sales == 1
+    assert (rep.fees > 0) is pays

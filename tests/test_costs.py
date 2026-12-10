@@ -1,15 +1,18 @@
 """The cost models per venue (#9)."""
 
 import math
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
 from open_familyoffice.costs import (
+    ALWAYS,
     CHECKED,
     EXTRACT,
     FX_VENUE,
     IBKR_FX_MINIMUM,
     IBKR_FX_RATE,
+    NEVER,
     SOURCINGS,
     VENUES,
     CostModel,
@@ -152,3 +155,44 @@ def test_at_least_takes_the_larger_of_the_rate_and_the_minimum():
     fee = at_least(0.01, 5.0)
     assert fee(10.0, 100, False) == 10.0
     assert fee(10.0, 10, True) == 5.0
+
+
+START = datetime(2026, 3, 6, tzinfo=UTC)
+
+
+def _dated(new_markets: bool, since: str = "2026-03-06") -> CostModel:
+    return CostModel(
+        "v", percent(0.0, 0.01), "https://example.com", "2026-12-10", CHECKED,
+        since=since, since_source="https://example.com", new_markets=new_markets,
+    )  # fmt: skip
+
+
+def test_a_venue_with_no_start_date_charges_every_fill():
+    assert VENUES["kalshi"].charged_from(START) == ALWAYS
+    assert _dated(False, since="").charged_from(START) == ALWAYS
+
+
+def test_a_start_date_by_fill_charges_from_its_midnight_utc_whenever_the_market_opened():
+    model = _dated(False)
+    assert model.charged_from(START - timedelta(days=400)) == START
+    assert model.charged_from(START + timedelta(days=1)) == START
+
+
+def test_a_start_date_for_new_markets_charges_a_market_listed_from_it_and_never_one_before():
+    model = _dated(True)
+    assert model.charged_from(START) == ALWAYS
+    assert model.charged_from(START + timedelta(days=1)) == ALWAYS
+    assert model.charged_from(START - timedelta(seconds=1)) == NEVER
+
+
+def test_polymarkets_start_dates_come_from_its_changelog():
+    """Crypto from 2026-03-06 for new markets; elections from Fee Structure V2 (#2507)."""
+    economics, sports = VENUES["polymarket-economics"], VENUES["polymarket-sports"]
+    assert (economics.since, economics.new_markets) == ("2026-03-06", True)
+    assert (sports.since, sports.new_markets) == ("2026-03-30", False)
+    for model in VENUES.values():
+        if model.since:
+            assert date.fromisoformat(model.since)
+            assert model.since_source == "https://docs.polymarket.com/changelog"
+        else:
+            assert not model.since_source and not model.new_markets

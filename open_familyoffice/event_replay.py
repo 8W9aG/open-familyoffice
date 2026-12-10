@@ -20,6 +20,7 @@ bet on. This module replays such a strategy day by day:
   that is not filled on the book, step by step, until that time or the close. There is no
   historical order book, so the trades are the only evidence of a price. Each fill pays the
   taker or maker fee of its contract's venue (``costs.VENUES``), from its ticker's ``fees``.
+  A fill before the venue began to charge pays none (``CostModel.charged_from``, #2507).
   At Polymarket, a share of each matched trade reverts on-chain (#1490), so a haircut cuts
   the size that each trade can fill (``polymarket.REVERT_HAIRCUT``).
 - **Hold.** A position is marked at its side's last traded price each day, so the returns
@@ -50,8 +51,8 @@ from open_familyoffice import cash, exposure_benchmark, stress, tails
 from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
 from open_familyoffice.contract_fills import Fill as Fill
 from open_familyoffice.contract_fills import Sale as Sale
-from open_familyoffice.contract_fills import fill, sell
-from open_familyoffice.costs import VENUES, Fee
+from open_familyoffice.contract_fills import fill, sell, venue_fee
+from open_familyoffice.costs import Fee
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import NO as NO
@@ -297,7 +298,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
         at: The end of the run.
         bill_records: The bill rate's stored lines, for idle cash, or none.
         capital: The starting bankroll.
-        fee: The fee on each fill, or None for the fee of each contract's venue.
+        fee: The fee on each fill, or None for each contract's venue's fee, from its start.
         feed: What the strategy is given of a contract at a time. The tests plant an oracle
             through it.
         every: The time between decisions: :data:`DAY`, or less for an hourly strategy.
@@ -360,8 +361,9 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                 if order.until is not None:
                     pending[order.market] = _Pending(order, contract, order.until, budget)
                     continue
-                got = fill(contract, order.side, when, budget, fee or VENUES[contract.venue].fee,
-                           order.limit, every)  # fmt: skip
+                pays, start = venue_fee(contract, fee)
+                got = fill(contract, order.side, when, budget, pays, order.limit, every,
+                           charged_from=start)  # fmt: skip
                 if got.quantity <= 0:
                     continue
                 bought.add(order.market)
@@ -373,9 +375,9 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                 # boundary can fill it: fill's start is exclusive.
                 after = when if rest.since is None else rest.since - TICK
                 end = min(rest.until, when + every)
+                pays, start = venue_fee(rest.contract, fee)
                 got = fill(rest.contract, rest.order.side, after, min(rest.left, money),
-                           fee or VENUES[rest.contract.venue].fee, rest.order.limit,
-                           end - after)  # fmt: skip
+                           pays, rest.order.limit, end - after, charged_from=start)  # fmt: skip
                 rest.since = end
                 if end >= min(rest.until, rest.contract.closes):
                     pending.pop(market)
@@ -389,8 +391,9 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                 fees, staked = fees + got.fees, staked + got.cost
             for market, p, start in [(m, p, p.exit) for m, p in held.items()
                                      if p.exit is not None]:  # fmt: skip
+                pays, charged = venue_fee(p.contract, fee)
                 sale = sell(p.contract, p.side, p.quantity, max(start, when), when + every,
-                            fee or VENUES[p.contract.venue].fee)  # fmt: skip
+                            pays, charged_from=charged)  # fmt: skip
                 if sale.quantity <= 0:
                     continue
                 part = p.cost * sale.quantity / p.quantity

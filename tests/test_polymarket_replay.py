@@ -17,8 +17,8 @@ from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
-T0 = datetime(2025, 3, 1, tzinfo=UTC)
-NOW = datetime(2025, 4, 1, tzinfo=UTC)
+T0 = datetime(2026, 4, 1, tzinfo=UTC)  # after Polymarket began to charge crypto (#2507)
+NOW = datetime(2026, 5, 1, tzinfo=UTC)
 SERIES = Source(polymarket.DATASET, "series:btc-up-or-down-daily")
 VENUE = "polymarket-economics"
 
@@ -36,7 +36,7 @@ def _trade(day: float, price: float, size: float, buy: bool, outcome: int) -> Ba
 
 def _record(store: Store) -> None:
     """One market: it closes on day 3, and a disputed resolution (Up won) lands on day 8."""
-    seen = datetime(2025, 6, 1, tzinfo=UTC)
+    seen = datetime(2026, 6, 1, tzinfo=UTC)
     store.record(SERIES, [Bar(_at(0).isoformat(), {"M": _at(3).timestamp()})], seen)
     store.record(Source(polymarket.DATASET, "M"), [
         _trade(1.1, 0.6, 50.0, True, 0),  # a taker bought Up at 0.6
@@ -73,7 +73,7 @@ def test_load_reads_each_trade_as_the_first_outcome_s_price_and_the_taker_s_side
 
 def test_a_kalshi_series_has_no_haircut_and_pays_kalshi_s_fee(tmp_path: Path):
     store = Store(tmp_path)
-    seen = datetime(2025, 6, 1, tzinfo=UTC)
+    seen = datetime(2026, 6, 1, tzinfo=UTC)
     store.record(Source("kalshi", "KXCPI"), [Bar(_at(0).isoformat(),
                                                  {"A": _at(3).timestamp()})], seen)  # fmt: skip
     store.record(Source("kalshi", "A"), [Bar(_at(1).isoformat(), {
