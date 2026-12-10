@@ -19,7 +19,7 @@ The front matter has:
 
 The site shows the summary in a card at the top of the page (:func:`render`). It also shows
 a contents list of the sections, and it numbers the sources at the foot of the page. Under
-the heading of section 3, it shows a chart of the ticker's history (:func:`place`).
+the heading of section 4, it shows a chart of the ticker's history (:func:`place`).
 """
 
 from __future__ import annotations
@@ -45,10 +45,11 @@ FENCE = "---"  # the line before and after the front matter
 QUARTER = re.compile(r"^(\d{4})Q([1-4])$")  # a calendar quarter, such as 2026Q4
 FIELDS = ("ticker", "written", "quarter", "data_through", "sources")  # the required fields
 FRESH, STALE, MISSING = "fresh", "stale", "missing"  # a ticker's report states
-_IDEAS = re.compile(r"^##\s+(?:7\.\s+)?Ideas[ \t]*\n(.*?)(?=^## |\Z)", re.M | re.S)
+_IDEAS = re.compile(r"^##\s+(?:\d+\.\s+)?Ideas[ \t]*\n(.*?)(?=^## |\Z)", re.M | re.S)
 _BULLET = re.compile(r"^\s*[-*]\s+(\S.*)$")
-# The seven sections of a report, in order (the research-ticker skill).
-SECTIONS = ("What it is", "The data", "How it behaves", "What drives it",
+# The eight sections of a report, in order (the research-ticker skill). "Who runs it" names
+# the managers and their history (#2434).
+SECTIONS = ("What it is", "Who runs it", "The data", "How it behaves", "What drives it",
             "What the project knows", "This quarter", "Ideas")  # fmt: skip
 CHART_SECTION = SECTIONS.index("How it behaves")  # the section, from 0, with the chart (#2433)
 _HEADING = re.compile(r"^## (.*?)[ \t]*$", re.M)
@@ -202,13 +203,14 @@ def coverage(tickers: Iterable[str], reports: Mapping[str, Report], now: datetim
 
 
 def ideas(report: Report) -> tuple[str, ...]:
-    """Strategy ideas listed in a report's Ideas section (section 7).
+    """Strategy ideas listed in a report's Ideas section (section 8).
 
     Args:
         report: The report.
 
     Returns:
-        Each bullet line from ``## 7. Ideas`` or ``## Ideas``, in order, or none.
+        Each bullet line from ``## 8. Ideas`` or ``## Ideas``, in order, or none. The
+        number before ``Ideas`` can be any number.
     """
     found = _IDEAS.search(report.body)
     if found is None:
@@ -319,7 +321,7 @@ def problems(report: Report) -> list[str]:
 
     Returns:
         One line for each problem, or none. The front matter must have a ``summary``. The
-        seven sections must be the only ``##`` headings, in order. A dated note such as
+        eight sections must be the only ``##`` headings, in order. A dated note such as
         ``**Note, 2026-12-09:**`` must not be patched into the text: a renewal rewrites the
         text, and git keeps the history.
     """
@@ -383,7 +385,7 @@ def _sources(sources: Sequence[str]) -> tuple[tuple[str, str | None], ...]:
 
 
 def place(html: Markup, sections: Sequence[tuple[str, str]], figure: Markup | None) -> Markup:
-    """Put a figure under the heading of section 3, "How it behaves" (#2433).
+    """Put a figure under the heading of section 4, "How it behaves" (#2433).
 
     Args:
         html: The report's HTML, with an anchor on each section (:func:`_render`).
@@ -391,14 +393,14 @@ def place(html: Markup, sections: Sequence[tuple[str, str]], figure: Markup | No
         figure: The figure, or None.
 
     Returns:
-        The HTML with the figure after section 3's heading. The HTML as it is when there is
+        The HTML with the figure after section 4's heading. The HTML as it is when there is
         no figure or no third section.
 
     Examples:
-        >>> s = [("1. A", "1-a"), ("2. B", "2-b"), ("3. C", "3-c")]
-        >>> str(place(Markup('<h2 id="3-c">3. C</h2><p>x</p>'), s, Markup("<svg/>")))
-        '<h2 id="3-c">3. C</h2><div class="not-prose my-6"><svg/></div><p>x</p>'
-        >>> str(place(Markup("<p>x</p>"), s[:2], Markup("<svg/>")))
+        >>> s = [("1. A", "1-a"), ("2. B", "2-b"), ("3. C", "3-c"), ("4. D", "4-d")]
+        >>> str(place(Markup('<h2 id="4-d">4. D</h2><p>x</p>'), s, Markup("<svg/>")))
+        '<h2 id="4-d">4. D</h2><div class="not-prose my-6"><svg/></div><p>x</p>'
+        >>> str(place(Markup("<p>x</p>"), s[:3], Markup("<svg/>")))
         '<p>x</p>'
     """
     if figure is None or len(sections) <= CHART_SECTION:
@@ -420,7 +422,7 @@ def render(
         report: The report.
         now: The build's reference time, which decides whether it is stale.
         units: Gives a unit's id the link to its page, as :func:`render_markdown` says.
-        figure: A chart to put under the heading of section 3 (:func:`place`), or None.
+        figure: A chart to put under the heading of section 4 (:func:`place`), or None.
 
     Returns:
         The view with staleness, written date, safe HTML, contents and sources.

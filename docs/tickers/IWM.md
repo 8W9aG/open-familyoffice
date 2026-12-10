@@ -43,7 +43,11 @@ sources:
 - **New Zealand (2026-27):** trading gains are income. A buy-and-hold book of foreign shares over NZD 50,000 is under the FIF rules (`open_familyoffice/nz_fif.py`).
 - **UAE (2026):** no personal tax on gains.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 | Dataset | What it gives | Main limit |
 | --- | --- | --- |
@@ -63,7 +67,7 @@ sources:
 - **Fund flows and shares outstanding** (issuer's daily files, free, medium): they would show creations and redemptions around the reconstitution.
 - **Short interest** (exchange files, free, low): it would show when hedgers are short the fund.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py IWM` through 2026-12-09. They describe the past and test nothing.
 
@@ -99,13 +103,13 @@ These numbers come from `scripts/ticker_profile.py IWM` through 2026-12-09. They
 
 Every one of these days was a large move in `SPY` too. Unlike a single stock's, the fund's largest days are market days. On most of the falls it fell more than `SPY`, as a beta of 1.10 implies.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **The US equity market.** The correlation with `SPY` is 0.886 and the beta 1.10. Most of the fund's risk is the market's.
 2. **The size effect, and its absence here.** The classic reason to hold small companies is that they earned more than large ones (Banz 1981, #2546). Over this sample the fund earned the same total return as `SPY`, with more volatility. Asness and coauthors (2018, #2547) argue that the size premium comes back when a rule removes small companies of low quality. The project reviews the quality side in [Quality Minus Junk](../literature/quality-minus-junk.md). Neither paper has a review yet.
-3. **Credit and turbulence.** Small companies borrow more like high-yield issuers. The fund's mean daily return was negative in the two turbulent conditions of section 3. Huang and Kong (2003, #2298) tie high-yield spreads to the Russell 2000's volatility in the same month. `hyg-small-cap-calm` tested a weekly lead from it, and the harness rejected it. The report on [BAMLH0A0HYM2](BAMLH0A0HYM2.md) covers the credit side.
+3. **Credit and turbulence.** Small companies borrow more like high-yield issuers. The fund's mean daily return was negative in the two turbulent conditions of section 4. Huang and Kong (2003, #2298) tie high-yield spreads to the Russell 2000's volatility in the same month. `hyg-small-cap-calm` tested a weekly lead from it, and the harness rejected it. The report on [BAMLH0A0HYM2](BAMLH0A0HYM2.md) covers the credit side.
 4. **The reconstitution.** Twice a year from 2026, Russell rebuilds the index by rules from market values (`open_familyoffice/russell_calendar.py`). The new members take effect after that day's close, so a fund that tracks the index must change its holdings then. Madhavan (2003, #1367) studies the price effects, and has an open review issue.
-5. **Night and day.** Lou, Polk and Skouras report that size earns its return in the day, not across the night ([A Tug of War](../literature/overnight-intraday-tug-of-war.md)). Their size result is weak (t = 1.85). The family `equity-etf-overnight` held `IWM` across the night and lost (section 5), which agrees with them.
+5. **Night and day.** Lou, Polk and Skouras report that size earns its return in the day, not across the night ([A Tug of War](../literature/overnight-intraday-tug-of-war.md)). Their size result is weak (t = 1.85). The family `equity-etf-overnight` held `IWM` across the night and lost (section 6), which agrees with them.
 
 **Literature.** Reviews that the project has:
 
@@ -117,7 +121,7 @@ Every one of these days was a large move in `SPY` too. Unlike a single stock's, 
 
 Open issues with no review yet: #2546 (Banz 1981), #2547 (Asness and coauthors 2018) and #1367 (Madhavan 2003). Also #1314 (McConnell and Xu 2008, the turn of the month) and #2298 (Huang and Kong 2003). This report opened #2546 and #2547.
 
-## 5. What the project knows
+## 6. What the project knows
 
 Eight strategies have `IWM` in their tickers. None trades it alone. The table gives the net results recorded in `backtests/`.
 
@@ -141,7 +145,7 @@ Eight strategies have `IWM` in their tickers. None trades it alone. The table gi
 
 **Earlier draws.** `draw-1203042645` (equities, hourly) suggested `IWM` and led to `equity-etf-overnight`. `draw-1210083444` (bonds, weekly) took an idea from the `BAMLH0A0HYM2` report and led to `hyg-small-cap-calm`. `draw-1210115217`, this one, is the first research draw on `IWM`.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). The dates come from the rules in `open_familyoffice/russell_calendar.py`, not from an announcement that this run read:
 
@@ -153,10 +157,10 @@ Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). The dates come f
 
 **Fund risk.** The store shows no split or change of index. This run read no announcement from the issuer, so it does not know of any planned change to the fund.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`.
 
 - **Hold `IWM` against `SPY` over the reconstitution window.** From the preliminary lists to the reconstitution day, hold `IWM` and short `SPY` at a beta of 1.10, and bills otherwise. `market.russell` dates the window as known then, from 2004, and no strategy reads it yet. Source: Madhavan (2003, #1367), which needs its review first. Refuted if the mean excess return of the window is not above zero after costs, or if it fails the deflated Sharpe ratio. Count each year as one event. About 22 June events and one December event are too few for StepM, so the test has little power. `data_through: 2026-12-09`.
-- **Scale `IWM` by last month's variance.** Each month, hold `IWM` with a weight of a constant over the last 21 days' variance, capped at 1.5, and bills for the rest. Source: Moreira and Muir ([Volatility-Managed Portfolios](../literature/volatility-managed-portfolios.md)), who report an alpha for the market factor and none for the size factor. `IWM` is mostly market risk (a beta of 1.10 to `SPY`), and its mean return was negative in the two turbulent conditions of section 3. Refuted if the net Sharpe ratio is not above `IWM`'s own (0.38), or if the largest loss is not smaller. It shares the mechanism of the registry's variance-managed rules, so it counts as a trial in their family. `data_through: 2026-12-09`.
+- **Scale `IWM` by last month's variance.** Each month, hold `IWM` with a weight of a constant over the last 21 days' variance, capped at 1.5, and bills for the rest. Source: Moreira and Muir ([Volatility-Managed Portfolios](../literature/volatility-managed-portfolios.md)), who report an alpha for the market factor and none for the size factor. `IWM` is mostly market risk (a beta of 1.10 to `SPY`), and its mean return was negative in the two turbulent conditions of section 4. Refuted if the net Sharpe ratio is not above `IWM`'s own (0.38), or if the largest loss is not smaller. It shares the mechanism of the registry's variance-managed rules, so it counts as a trial in their family. `data_through: 2026-12-09`.
 - **Hold small companies of high quality, not the whole index.** Rank a small-company universe by gross profitability from `sec-xbrl`, and hold the top third in equal shares. Source: Asness and coauthors (2018, #2547) and the [Quality Minus Junk](../literature/quality-minus-junk.md) review. It needs a registered universe of small companies with their index membership as known then, which the registry does not have. Refuted if it does not beat `IWM` after costs and tax, or if it fails StepM. `data_through: 2026-12-09`.

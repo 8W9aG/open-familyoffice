@@ -31,9 +31,13 @@ sources:
 
 **Release calendar.** The survey is "typically conducted at the end of each quarter". The Fed times it for four FOMC meetings: January or February, April or May, August, and October or November. It publishes the results "generally on the first Monday following FOMC meetings". FRED dates each value on the first day of the quarter in which banks answered. So the value dated 2026-10-01, +1.7, is the October 2026 survey. FRED posted it on Monday 2026-11-02 at 13:02 Central time. The series has been quarterly since 1992. In 1990 and 1991 the Fed ran the survey five and six times a year, but FRED's series has one value a quarter from 1990-04-01.
 
-**Revisions.** The Fed's pages do not describe a revision policy. Our copy shows revisions, in section 2.
+**Revisions.** The Fed's pages do not describe a revision policy. Our copy shows revisions, in section 3.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The one registered source is `fred`, symbol `DRTSCILM`: 147 quarterly values from 1990-04-01 to 2026-10-01. No quarter is missing. The numbers block's longest spacing is 92 days.
 
@@ -48,9 +52,9 @@ The one registered source is `fred`, symbol `DRTSCILM`: 147 quarterly values fro
 - **The release date of each survey before 2010** (`sloos-release-dates`, Federal Reserve Board, free, high): the Fed's archive of survey releases since 1990. It would replace the estimated known times. `vwehx-lending-standards` already lists it under `wanted`.
 - **Standards for small firms** (FRED `DRTSCIS`, free, medium): the same question for small firms, which depend more on banks.
 - **Demand and terms** (FRED, free, medium): the net share of banks that report stronger loan demand (`DRSDCILM`). The same survey also asks if banks raised their loan spreads. `kalshi-gdp-lending-standards` already lists `DRSDCILM` under `wanted`. Demand would help to tell a cut in supply from a fall in demand.
-- **The supply indicator of Bassett and others (2014)** (Federal Reserve Board, unknown access, high): standards less the part that demand and the economy explain. Section 4 explains it. This report did not find a public copy.
+- **The supply indicator of Bassett and others (2014)** (Federal Reserve Board, unknown access, high): standards less the part that demand and the economy explain. Section 5 explains it. This report did not find a public copy.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py DRTSCILM` through 2026-10-01. They describe the past and test nothing. Changes are in percentage points of the panel, from one quarter to the next. A rise means more net tightening.
 
@@ -81,7 +85,7 @@ The largest falls came after each peak: −33.5 in 2020-10-01, −32.2 in 2021-0
 
 **2024 to 2026.** After the 2023 peak, net tightening fell to 0.0 in 2024-10-01. It rose to 18.5 in 2025-04-01, the survey after the tariff announcements of April 2025, then fell again. It was 0.0 in 2026-07-01 and 1.7 in 2026-10-01. So banks have kept their standards about the same for a year and a half.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Banks' view of the economy.** In each survey the Fed asks banks why they changed standards. The usual reasons are a less favourable outlook, a lower tolerance for risk, and worse conditions in industries. This is from general knowledge of the survey's reports, which this report did not read. So the series rises as the outlook darkens, and it is partly an opinion on the economy.
 2. **Banks' own capital and funding.** A bank short of capital or deposits lends less. 2008 and 2023 both had bank failures and the series peaked.
@@ -98,7 +102,7 @@ The largest falls came after each peak: −33.5 in 2020-10-01, −32.2 in 2021-0
 
 Related reviews that the project has: [Expected Returns](../literature/expected-returns-ilmanen.md) (Ilmanen), on the credit premium, and [Margin-based asset pricing](../literature/margin-based-asset-pricing.md), on how limits on funding move prices.
 
-## 5. What the project knows
+## 6. What the project knows
 
 Four strategies read this series, and two portfolios hold one of them. The numbers are from the records in `backtests/` on 2026-12-09. Each strategy decides with the survey as it was known at the time.
 
@@ -120,7 +124,7 @@ The paper [Do Bank Lending Standards Time High-Yield Bonds Over Five Credit Cycl
 
 **Earlier draws.** `draw-1203090846` led to `hyg-lending-standards`, `draw-1203224943` revised it, `draw-1208172038` led to `crypto-lending-standards` and `draw-1209064830` to `kalshi-gdp-lending-standards`. This draw, `draw-1209133042`, is the first research draw for the series.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
@@ -131,7 +135,7 @@ Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
 This report found no notice of a change to the panel, the questions or the series on FRED.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial and splits at `data_through`. The high-yield family already holds two trials, and the same signal has been tried on four assets. A new rule on this series adds to that search.
 

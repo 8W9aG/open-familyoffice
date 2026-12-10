@@ -246,7 +246,7 @@ def _suggest(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
         registry: The registry.
         d: The draw so far, which this sets.
         built: The units of the kind, with their markets and horizons.
-        reports: Ticker research reports, whose section 7 ideas feed explore suggestions.
+        reports: Ticker research reports, whose section 8 ideas feed explore suggestions.
     """
     fits = sorted(u for u, markets, horizons in built
                   if d.market in markets and d.horizon in horizons)  # fmt: skip

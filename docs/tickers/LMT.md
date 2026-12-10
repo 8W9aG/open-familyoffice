@@ -39,7 +39,11 @@ This report comes from an unattended run, which reads no outside page. So this s
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE). The store's last dividend is $3.60 a share, ex on 2026-12-01. Four of them are $14.40 a year, about 2.3% at $621.81.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `yahoo-finance`, symbol `LMT`: 16,343 daily bars from 1962-01-02 to 2026-12-09. Four more datasets cover the company.
 
@@ -52,7 +56,7 @@ The price source is `yahoo-finance`, symbol `LMT`: 16,343 daily bars from 1962-0
 | `sec-insiders` | Daily sums of insider trades on Form 4 | Drops each insider's own history |
 
 - **Gaps:** none is longer than 7 days. The longest is from 2001-09-10 to 2001-09-17, when the US exchanges closed after the attacks of 11 September.
-- **The store records a share exchange as a split.** It has three splits: 3 for 1 on 1983-09-09, 1.63 on 1995-03-16, and 2 for 1 on 1999-01-04. A factor of 1.63 is not a split ratio. It looks like the number of new shares that each old share was exchanged for when two companies combined. The volume on 1994-08-30 was 5.03 million shares, against 0.41 million the day before, and the price rose 16.29% that day. This report read no source for either date. If the factor is an exchange, the bars before 1995-03-16 are one of the old companies, not the combined one. The store also divides each price before that date by 1.63. Read every number in section 3 that reaches back before 1995 with that in mind.
+- **The store records a share exchange as a split.** It has three splits: 3 for 1 on 1983-09-09, 1.63 on 1995-03-16, and 2 for 1 on 1999-01-04. A factor of 1.63 is not a split ratio. It looks like the number of new shares that each old share was exchanged for when two companies combined. The volume on 1994-08-30 was 5.03 million shares, against 0.41 million the day before, and the price rose 16.29% that day. This report read no source for either date. If the factor is an exchange, the bars before 1995-03-16 are one of the old companies, not the combined one. The store also divides each price before that date by 1.63. Read every number in section 4 that reaches back before 1995 with that in mind.
 - **Dividends:** the store has 202, from 1962-02-13. Since 2024 the ex-dates fall on the first trading day of March, June, September and December. The amount went up each December: $3.30 to $3.45 on 2025-12-01, and $3.45 to $3.60 on 2026-12-01.
 - **Earnings events:** `sec-edgar` has only five events for the CIK. The first two are an 8-K Item 2.01 (an acquisition or a sale of assets) on 2016-08-22 and a Form 15-12B on 2017-05-01. Next is an 8-K Item 2.02 on 2026-10-22. The last two are events named "name change", on 2026-10-27 and 2026-12-08. This report did not find what the two name changes are. So a rule that trades on results dates has one date for `LMT` in our copy.
 - **Fundamentals:** `sec-xbrl` has 82 quarterly diluted EPS values from 2008-06-29. The fourth quarter, which the 10-K reports, is missing in recent years: for example, no quarter ends on 2025-12-31. The quarter to 2025-06-29 has diluted EPS of $1.46, against $6.95 in the next quarter. A rule that reads EPS growth will see that quarter as a large fall and then a large rise. This report did not read the 10-Q that explains it.
@@ -68,9 +72,9 @@ The price source is `yahoo-finance`, symbol `LMT`: 16,343 daily bars from 1962-0
 - **A geopolitical risk index** (Caldara and Iacoviello, free, medium): a monthly news-based index that a rule on defence stocks could read. The registry has none.
 - **Analysts' consensus** (paid, medium): the project's earnings surprise is a proxy from past earnings.
 
-## 3. How it behaves
+## 4. How it behaves
 
-These numbers come from `scripts/ticker_profile.py LMT` through 2026-12-09. They describe the past and test nothing. Many of them reach back to 1962, past the exchange of 1995 (section 2).
+These numbers come from `scripts/ticker_profile.py LMT` through 2026-12-09. They describe the past and test nothing. Many of them reach back to 1962, past the exchange of 1995 (section 3).
 
 - **Return and risk:** the stock returned 10.75% a year, at a volatility of 34.69%. Its Sharpe ratio over bills was 0.34 ± 0.12.
 - **Largest loss:** 95.23%, from 1967-07-18 to 1973-12-28. The recovery took 3,169 days from that low. This is before the exchange of 1995, so it is a loss of the company that the series held then.
@@ -104,7 +108,7 @@ These numbers come from `scripts/ticker_profile.py LMT` through 2026-12-09. They
 | 1970-09-11 | +17.05% | no data | Not checked |
 | 1986-11-14 | +16.93% | no data | Not checked |
 | 1970-06-01 | +16.67% | no data | Not checked |
-| 1994-08-30 | +16.29% | +0.26% | Volume of 5.03 million shares, 12 times the day before (section 2) |
+| 1994-08-30 | +16.29% | +0.26% | Volume of 5.03 million shares, 12 times the day before (section 3) |
 
 Eighteen of the twenty days are before 1990, and fourteen are from 1970 to 1978, the span of the largest loss. The losses on 2020-03-12 (−12.76%) and 2020-03-16 (−12.37%), in the Covid crash, are the largest since 1999. Both were close to SPY's (−9.57% and −10.94%).
 
@@ -125,14 +129,14 @@ Most of these moves were much larger than SPY's on the same day, so they were ab
 
 **Peers.** From 2010, the daily returns of `LMT` correlate at 0.66 with `GD`, 0.56 with `RTX` and 0.40 with `BA`, against 0.46 with SPY. `GD` and `RTX` correlate more with SPY (0.64 and 0.63) than `LMT` does.
 
-## 4. What drives it
+## 5. What drives it
 
 This unattended run read no outside source on the company. So the drivers below are what the project's own data show, and each is a question for a later report, not a finding.
 
-1. **Its own results.** The results sessions in section 3 moved the stock by 3% to 11%, in either direction, on days when SPY moved little. The quarter to 2025-06-29, with diluted EPS of $1.46, came before the largest fall of the six.
+1. **Its own results.** The results sessions in section 4 moved the stock by 3% to 11%, in either direction, on days when SPY moved little. The quarter to 2025-06-29, with diluted EPS of $1.46, came before the largest fall of the six.
 2. **Low exposure to the market.** The beta to SPY is 0.54, and the correlation 0.39. The calmest market condition had the highest mean, but the stock did not fall on average in the most turbulent one.
 3. **News of conflict.** The market-psychology paper finds that `LMT`'s news has the most anger words in the S&P 100, from war reporting. That paper's emotion jumps did not predict returns, and fear and sadness jumps followed falls rather than led them.
-4. **Its peers.** `GD`, `RTX` and `BA` share part of its daily moves (section 3). A common factor such as defence budgets may move them, but our data can't show it.
+4. **Its peers.** `GD`, `RTX` and `BA` share part of its daily moves (section 4). A common factor such as defence budgets may move them, but our data can't show it.
 5. **Cash returned to holders.** The dividend went up each December in our copy, and the share count fell from 231.4 million on 2025-10-16 to 230.1 million on 2026-01-26. It rose a little after that, to 231.0 million.
 
 **Literature.** Reviews that the project has:
@@ -148,7 +152,7 @@ Papers with open issues and no review yet:
 - **#2056:** Hong, Torous and Valkanov (2007) on industries that lead the stock market.
 - **#2565:** Caldara and Iacoviello (2022), a monthly index of geopolitical risk built from news articles.
 
-## 5. What the project knows
+## 6. What the project knows
 
 35 strategies have `LMT` in their universe. None trades it alone, so no verdict below is about `LMT` itself. The table gives their net results in `backtests/`, against equal weights in the same universe (1/N) where the record has them.
 
@@ -177,7 +181,7 @@ Papers with open issues and no review yet:
 | `piotroski-f-score-long-short-sp100` | 2010 | 1.6% | none | none | **rejected** |
 
 - **Above 1/N:** `accruals-sp100`, `gross-profitability-sp100` and `sp100-attention` have higher net Sharpe ratios than 1/N in their universe. The other candidates trail it.
-- **Rules that trade on results dates:** `pead-sp100-sue` and `pead-sp100-next-announcement` need results dates. For `LMT`, our `sec-edgar` copy has one (section 2).
+- **Rules that trade on results dates:** `pead-sp100-sue` and `pead-sp100-next-announcement` need results dates. For `LMT`, our `sec-edgar` copy has one (section 3).
 - **Rules that read fundamentals:** the Graham, Piotroski, accruals, asset-growth and EPV strategies read `sec-xbrl`. Its missing fourth quarters, and the quarter to 2025-06-29, change what they read for `LMT`. Their records do not show if that changed what they held.
 - **The emotion strategies:** the other 14 are `emotion-<name>-jump-5d` and `emotion-<name>-jump-21d`, for anger, anticipation, disgust, fear, joy, sadness and surprise. They trade jumps in the emotion of a stock's news, from 2023. All are **rejected**, with net Sharpe ratios from −2.25 to +0.68. Each one scores a stock against its own trailing 60 days, so `LMT`'s high level of anger does not by itself make it a holding.
 
@@ -185,7 +189,7 @@ Papers with open issues and no review yet:
 
 **Earlier draws.** No earlier draw names `LMT`. `draw-1210145558`, this one, is its first research draw. Its peers `GD`, `RTX` and `BA` are in the registry and have no report.
 
-## 6. This quarter
+## 7. This quarter
 
 Events from 2026-12-10 to the end of 2027Q1 (2027-03-31) that the project's data show or suggest. This run read no announcement, so no source backs a date below.
 
@@ -196,10 +200,10 @@ Events from 2026-12-10 to the end of 2027Q1 (2027-03-31) that the project's data
 
 **Company risk.** This report read no filing text, so it can't say if a split, merger, spin-off or legal case is pending.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`.
 
-- **Follow a defence firm's results into its peers.** Take the session of an 8-K Item 2.02 from `LMT`, `GD` or `RTX`. If the reporting stock beats SPY by more than 5%, hold the other two long for the next 21 sessions. If it trails SPY by more than 5%, hold them short. Otherwise hold bills. A defence firm's results may carry news about budgets and programmes that its peers take weeks to price. Source: Cohen and Frazzini (2008, #2320), and the results sessions in section 3. Their links run from customers to suppliers, and this rule uses peers, so it is an extension and not a replication. It needs results dates that our `sec-edgar` copy lacks for `LMT` (section 2). Refuted if the peers' mean excess return over SPY in the 21 sessions is not positive after costs, or if it has the other sign. `data_through: 2026-12-09`.
-- **Trade the spread of `LMT` and `GD`.** Over each 12 months, scale the two total-return series to start at 1. In the next 6 months, open a position when the spread moves more than two standard deviations from its formation mean. Go long the cheaper and short the dearer. Close it when the spread crosses zero. Source: [Simple pairs trading](../literature/simple-pairs-trading.md), and the correlation of 0.66 since 2010 in section 3. One pair is too few, so the test should add `RTX` and the other S&P 100 pairs within an industry. Refuted if the net return a year does not beat bills after costs and borrow fees, or if it fails StepM. `data_through: 2026-12-09`.
+- **Follow a defence firm's results into its peers.** Take the session of an 8-K Item 2.02 from `LMT`, `GD` or `RTX`. If the reporting stock beats SPY by more than 5%, hold the other two long for the next 21 sessions. If it trails SPY by more than 5%, hold them short. Otherwise hold bills. A defence firm's results may carry news about budgets and programmes that its peers take weeks to price. Source: Cohen and Frazzini (2008, #2320), and the results sessions in section 4. Their links run from customers to suppliers, and this rule uses peers, so it is an extension and not a replication. It needs results dates that our `sec-edgar` copy lacks for `LMT` (section 3). Refuted if the peers' mean excess return over SPY in the 21 sessions is not positive after costs, or if it has the other sign. `data_through: 2026-12-09`.
+- **Trade the spread of `LMT` and `GD`.** Over each 12 months, scale the two total-return series to start at 1. In the next 6 months, open a position when the spread moves more than two standard deviations from its formation mean. Go long the cheaper and short the dearer. Close it when the spread crosses zero. Source: [Simple pairs trading](../literature/simple-pairs-trading.md), and the correlation of 0.66 since 2010 in section 4. One pair is too few, so the test should add `RTX` and the other S&P 100 pairs within an industry. Refuted if the net return a year does not beat bills after costs and borrow fees, or if it fails StepM. `data_through: 2026-12-09`.
 - **Hold defence stocks when geopolitical risk rises.** Each month, compare the Caldara and Iacoviello index with its trailing 12-month mean. When it is above the mean, hold `LMT`, `GD` and `RTX` in equal weights. Otherwise hold SPY. A rise in the risk of war may raise expected defence spending before the budgets show it. Source: #2565, and the anger finding of the [market-psychology paper](../../papers/market-psychology/README.md). It needs the index registered as a dataset first. The paper's own result warns against it: emotion jumps in the news followed price moves rather than led them. Refuted if the net Sharpe ratio does not beat SPY's over the same months. Also refuted if the three stocks' mean excess return is not higher in the months of high risk. `data_through: 2026-12-09`.

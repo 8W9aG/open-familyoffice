@@ -20,8 +20,8 @@ The report on `HO` also found the opposite risk: the EIA said that it expected U
 
 ## The sources
 
-- **The research report on `HO`** (`docs/tickers/HO.md`, section 7, the second idea), which read the whole history up to `data_through: 2026-12-07`. The idea carries that hindsight, so the spec sets `source` with `sample_end: 2026-12-07`. No span after the source exists yet, so the after-the-source check can't judge it.
-- **The EIA's link between low distillate stocks and high margins**, cited in section 4 of the report. It states no sample end and no publication date of a fixed study, so it gets neither.
+- **The research report on `HO`** (`docs/tickers/HO.md`, section 8, the second idea), which read the whole history up to `data_through: 2026-12-07`. The idea carries that hindsight, so the spec sets `source` with `sample_end: 2026-12-07`. No span after the source exists yet, so the after-the-source check can't judge it.
+- **The EIA's link between low distillate stocks and high margins**, cited in section 5 of the report. It states no sample end and no publication date of a fixed study, so it gets neither.
 - **Gorton, Hayashi and Rouwenhorst (2013)**, issue #1486, not reviewed yet. This thesis rests on the Theory of Storage that the paper tests, not on its numbers.
 
 ## The exact rule

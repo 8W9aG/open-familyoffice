@@ -35,7 +35,7 @@ Commodity trends are shorter than equity trends, and the 12-month signal moves t
 
 ## What the dependency graph says
 
-GLD, SLV, DBA, DBB and DBE have no report in `docs/tickers/`, so this write-up has no section 3 to read. The rule uses each asset's own past prices, and uses no edge of the graph.
+GLD, SLV, DBA, DBB and DBE have no report in `docs/tickers/`, so this write-up has no section 4 to read. The rule uses each asset's own past prices, and uses no edge of the graph.
 
 ## The exact rule
 

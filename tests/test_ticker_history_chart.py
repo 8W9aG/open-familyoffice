@@ -20,7 +20,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "store_from_volume.py
 _SPEC = importlib.util.spec_from_file_location("store_from_volume_2433", SCRIPT)
 sfv = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(sfv)
-SEVEN = "".join(f"## {n}. {t}\n\nText.\n\n" for n, t in enumerate(tr.SECTIONS, 1))
+EVERY = "".join(f"## {n}. {t}\n\nText.\n\n" for n, t in enumerate(tr.SECTIONS, 1))
 
 
 def _days(values):
@@ -57,24 +57,24 @@ def test_chart_of_a_level_is_linear_and_says_its_range():
     assert hc.chart("Flat", _days([2.0, 2.0]), "changes") is not None
 
 
-def test_place_puts_the_figure_under_section_3_only():
-    html, sections = tr._render(SEVEN, None)
+def test_place_puts_the_figure_under_section_4_only():
+    html, sections = tr._render(EVERY, None)
     placed = tr.place(html, sections, tr.Markup("<svg/>"))
-    head = '<h2 id="3-how-it-behaves">3. How it behaves</h2>'
+    head = '<h2 id="4-how-it-behaves">4. How it behaves</h2>'
     assert f'{head}<div class="not-prose my-6"><svg/></div>' in placed
     assert tr.place(html, sections, None) == html
-    s = [("a", "a"), ("b", "b"), ("c", "c")]
+    s = [("a", "a"), ("b", "b"), ("b2", "b2"), ("c", "c")]
     twice = tr.Markup('<h2 id="c">C</h2><p>x</p><h2>D</h2><p id="c">y</p>')
     assert tr.place(twice, s, tr.Markup("<i/>")) == (
         '<h2 id="c">C</h2><div class="not-prose my-6"><i/></div><p>x</p><h2>D</h2><p id="c">y</p>'
     )
-    assert tr.CHART_SECTION == 2
+    assert tr.CHART_SECTION == 3
     view = tr.render(_report(), NOW, figure=tr.Markup("<svg/>"))
     assert "<svg/>" in view.html
 
 
 def _report(summary="Sum."):
-    return tr.Report("AAA", NOW, "2026Q4", "2026-11-30", None, ("s",), SEVEN, summary)
+    return tr.Report("AAA", NOW, "2026Q4", "2026-11-30", None, ("s",), EVERY, summary)
 
 
 def test_problems_wants_a_summary():

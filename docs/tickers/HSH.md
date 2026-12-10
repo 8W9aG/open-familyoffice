@@ -45,7 +45,11 @@ sources:
 
 Dividends pay the model's US withholding. The harness does not model a spin-off. It gives no Hanesbrands or D.E MASTER BLENDERS 1753 shares to a holder, and it does not model the tax on them.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `alpha-vantage-prices`, symbol `HSH@..2012-06-27`: 3,185 daily bars from 1999-11-01 to 2012-06-27. Four more datasets name the company.
 
@@ -74,9 +78,9 @@ The price source is `alpha-vantage-prices`, symbol `HSH@..2012-06-27`: 3,185 dai
 - **Hillshire Brands prices, 2012-06-29 to 2014-08-28** (any daily source with delisted stocks, paid, medium): the 26 months that the store lacks.
 - **Insider trades** (`sec-insiders` for CIK 23666, free, low): a pull of the series that the registry names.
 
-## 3. How it behaves
+## 4. How it behaves
 
-These numbers come from `scripts/ticker_profile.py HSH`, through 2012-06-27. They describe the past and test nothing. The faults in section 2 change the return.
+These numbers come from `scripts/ticker_profile.py HSH`, through 2012-06-27. They describe the past and test nothing. The faults in section 3 change the return.
 
 - **Return and risk:** the series returned 2.07% a year, at a volatility of 27.47%. Its Sharpe ratio over bills was 0.13 ± 0.28.
 - **Largest loss:** 66.62%, from 2005-01-24 to 2009-03-09. The recovery took 687 days from that low, to early 2011. The unadjusted Hanesbrands bar of 2006 makes the loss too deep.
@@ -92,7 +96,7 @@ These numbers come from `scripts/ticker_profile.py HSH`, through 2012-06-27. The
 | Date | HSH | SPY | Event at the time |
 | --- | ---: | ---: | --- |
 | 2008-11-05 | −14.00% | −4.20% | Item 2.02: results for the quarter to September 2008 |
-| 2006-09-06 | −11.39% | −0.88% | The first day after the Hanesbrands distribution (section 2). Not a loss to a holder. |
+| 2006-09-06 | −11.39% | −0.88% | The first day after the Hanesbrands distribution (section 3). Not a loss to a holder. |
 | 2008-10-07 | −10.70% | −4.48% | The crash of October 2008 |
 | 2009-08-12 | −10.00% | +1.07% | Item 2.02: results for fiscal 2009 |
 | 2003-04-24 | −9.83% | −0.89% | Not checked |
@@ -114,11 +118,11 @@ These numbers come from `scripts/ticker_profile.py HSH`, through 2012-06-27. The
 
 Three of the ten worst days were results days, and one was the spin-off. Most of the rest came in the crash of late 2008. The calendar returns on the adjusted close were −36.8% in 2008, +30.4% in 2009, +48.3% in 2010 and +10.8% in 2011. The high of the last 252 bars was $22.32 on 2012-05-02, and the low was $15.98 on 2011-10-03.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Restructuring.** From 2005 to 2012, Sara Lee sold or spun off most of what it had owned, so the share changed what it was. Wikipedia says that the company began a plan in February 2005 to focus on food, beverages and household and body care. The plan was to dispose of about 40% of its revenue. Hanesbrands left in 2006, the coffee and tea business in 2012, and the rest went to Tyson in 2014 (section 1). Each step changed the share more than the price series shows.
 2. **Spin-offs and takeovers.** Cusatis, Miles and Woolridge (1993) report that parents and spun-off firms earn more than matched firms for up to three years after a spin-off ([review](../literature/spinoff-returns.md)). The excess comes from the firms that are taken over afterwards. Hillshire Brands, the parent after the coffee spin-off, was taken over 26 months later. That is one case, and our copy has none of its prices.
-3. **Food costs and the consumer.** A meat and bakery business pays for meat, grain and energy, and it sells to grocers. Results days moved the share by up to 14% (section 3). This report read no source for why each result moved the price.
+3. **Food costs and the consumer.** A meat and bakery business pays for meat, grain and energy, and it sells to grocers. Results days moved the share by up to 14% (section 4). This report read no source for why each result moved the price.
 4. **The economy.** The beta to SPY was 0.60, but the share still fell with the market in October 2008.
 5. **Rivals and suppliers.** Other packaged-food firms, such as `CPB` and `KHC`, sell to the same grocers. Tyson, a supplier of meat, bought Hillshire. News about one firm can be news about another.
 
@@ -126,7 +130,7 @@ Three of the ten worst days were results days, and one was the spin-off. Most of
 
 - [Restructuring through spinoffs](../literature/spinoff-returns.md): returns of parents and spun-off firms after a spin-off.
 - [Post-earnings drift](../literature/post-earnings-drift.md): prices move in the direction of an earnings surprise for weeks after it.
-- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the results days in section 3.
+- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the results days in section 4.
 - [Merger arbitrage risk](../literature/merger-arbitrage-risk.md): the returns of targets in announced deals. The Tyson offer for Hillshire was one such deal.
 
 Papers with open issues and no review yet:
@@ -135,7 +139,7 @@ Papers with open issues and no review yet:
 - **#2196:** Abarbanell, Bushee and Raedy (2003) on the price pressure when institutions sell the shares of a spun-off firm.
 - **#2320:** Cohen and Frazzini (2008) report that prices are slow to include news about a firm's economic links.
 
-## 5. What the project knows
+## 6. What the project knows
 
 Fifteen strategies have `HSH` in their universe. None trades it alone, so no verdict below is about Sara Lee itself. All of them hold a stock only while it is an S&P 100 member as known then. `index-history` shows `HSH` as a member from 2008-12-02, and the prices stop on 2012-06-27. So only the strategies that start before mid-2012 could hold it. The table gives their net results in `backtests/`.
 
@@ -154,26 +158,26 @@ Fifteen strategies have `HSH` in their universe. None trades it alone, so no ver
 | `sp100-weekly-reversal` | 2008-12 | −45.0% | −3.59 | **rejected** |
 
 - **The four Graham strategies** (`graham-defensive`, `graham-defensive-count`, `graham-defensive-eight` and `graham-record-yield-momentum`) start in 2016. They are all **rejected**, and none of them can hold `HSH`.
-- **The fundamental rules** (`accruals-sp100`, `asset-growth-sp100`, `gross-profitability-sp100`, the Piotroski rules and `greenwald-epv-sp100`) read `sec-xbrl`. Up to 2012-06-27 they see only the values from before the reverse split, so the split does not hurt them. The restated fiscal years with two period ends (section 2) can give a growth rule two values for one year.
-- **The momentum and reversal rules** read the adjusted close. After 2008-12, it has none of the faults of section 2, so these rules see Sara Lee correctly while it was a member.
+- **The fundamental rules** (`accruals-sp100`, `asset-growth-sp100`, `gross-profitability-sp100`, the Piotroski rules and `greenwald-epv-sp100`) read `sec-xbrl`. Up to 2012-06-27 they see only the values from before the reverse split, so the split does not hurt them. The restated fiscal years with two period ends (section 3) can give a growth rule two values for one year.
+- **The momentum and reversal rules** read the adjusted close. After 2008-12, it has none of the faults of section 3, so these rules see Sara Lee correctly while it was a member.
 - **The records do not show** if any of these strategies held `HSH`. They also do not show what happened to a position at the end of the series.
 
 **Portfolios.** `equities-quarterly-invvol` holds `graham-defensive` and is a candidate. `equities-daily-four-rules-hrp` holds `pead-sp100-sue` and is **rejected**.
 
 **Earlier draws.** No earlier draw names `HSH`. `draw-1210182729`, this one, is its first research draw.
 
-## 6. This quarter
+## 7. This quarter
 
 `HSH` stopped trading when Tyson's merger closed on 2014-08-28, and the store stops on 2012-06-27. So no market event can change the series from 2026-12-10 to the end of 2027Q1 (2027-03-31).
 
 - **The series is final.** Alpha Vantage can still change the old bars. A new pull that adjusts the Hanesbrands bar or corrects the early dividends changes the numbers block.
-- **`index-history` can change.** A new revision of the Wikipedia article can move the dates of membership in section 2.
-- **The next report.** This report goes stale after 2026Q4. A renewal should check only the data faults of section 2, and whether the registry has a source with the Hillshire Brands prices.
+- **`index-history` can change.** A new revision of the Wikipedia article can move the dates of membership in section 3.
+- **The next report.** This report goes stale after 2026Q4. A renewal should check only the data faults of section 3, and whether the registry has a source with the Hillshire Brands prices.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`. The history of `HSH` ends on 2012-06-27, so a split at that date leaves the test only the other members' later data.
 
-- **Find the unadjusted distributions in the S&P 100 prices.** This is a check of the data before it is a strategy. For each departed member that reads `alpha-vantage-prices`, list each day with a fall of more than 8%. Keep the days where the ratio of the adjusted close to the close does not change. Match them to 8-K Item 2.01 events in `sec-edgar`. The Hanesbrands bar of 2006-09-06 is one such day, and Sara Lee filed its Item 2.01 on 2006-09-11. Then rerun the S&P 100 strategies whose windows include those days, as new trials. Source: section 2 of this report. Refuted, as a cause of bias, if no strategy's net Sharpe ratio moves by more than its standard error. `data_through: 2012-06-27`.
+- **Find the unadjusted distributions in the S&P 100 prices.** This is a check of the data before it is a strategy. For each departed member that reads `alpha-vantage-prices`, list each day with a fall of more than 8%. Keep the days where the ratio of the adjusted close to the close does not change. Match them to 8-K Item 2.01 events in `sec-edgar`. The Hanesbrands bar of 2006-09-06 is one such day, and Sara Lee filed its Item 2.01 on 2006-09-11. Then rerun the S&P 100 strategies whose windows include those days, as new trials. Source: section 3 of this report. Refuted, as a cause of bias, if no strategy's net Sharpe ratio moves by more than its standard error. `data_through: 2012-06-27`.
 - **Hold S&P 100 parents after a spin-off.** Each day, hold in equal shares the S&P 100 members that completed a spin-off (8-K Item 2.01 with a distribution) in the last 12 months. Hold bills when none qualify. Sara Lee qualified twice, from 2006-09 and from 2012-06. Source: Cusatis, Miles and Woolridge (1993), [review](../literature/spinoff-returns.md). They found the parent's excess return mostly in parents that were taken over later. It needs the prices after each distribution, which `HSH` lacks after 2012-06-27. It also needs a way to tell a spin-off from a sale in the Item 2.01 events. Refuted if the net return a year does not beat 1/N of the same members after costs, or if it fails StepM. `data_through: 2012-06-27`.
-- **Do not trust a dividend yield from the adjusted close before 2007.** This is a check, not a strategy. Compute each departed member's implied dividends from the steps of its adjusted close, as section 2 does. Compare them with `sec-xbrl` dividends per share where both exist. Sara Lee's steps agree with `sec-xbrl` from fiscal 2008 and look about twice too large before September 2006. Source: section 2 of this report. Refuted, as a fault of the source, if Sara Lee's annual reports give dividends before 2006 that match the steps. `data_through: 2012-06-27`.
+- **Do not trust a dividend yield from the adjusted close before 2007.** This is a check, not a strategy. Compute each departed member's implied dividends from the steps of its adjusted close, as section 3 does. Compare them with `sec-xbrl` dividends per share where both exist. Sara Lee's steps agree with `sec-xbrl` from fiscal 2008 and look about twice too large before September 2006. Source: section 3 of this report. Refuted, as a fault of the source, if Sara Lee's annual reports give dividends before 2006 that match the steps. `data_through: 2012-06-27`.

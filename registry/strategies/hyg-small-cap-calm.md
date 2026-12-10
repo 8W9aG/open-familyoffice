@@ -20,7 +20,7 @@ The rule needs more than that same-month link: it needs the volatility to lead H
 
 ## The sources
 
-- **The research report on `BAMLH0A0HYM2`** (`docs/tickers/BAMLH0A0HYM2.md`, section 7, the second idea), which read the whole history up to `data_through: 2026-12-07`. The idea carries that hindsight, so the spec sets `source` with `sample_end: 2026-12-07`. No span after the source exists yet, so the after-the-source check can't judge it.
+- **The research report on `BAMLH0A0HYM2`** (`docs/tickers/BAMLH0A0HYM2.md`, section 8, the second idea), which read the whole history up to `data_through: 2026-12-07`. The idea carries that hindsight, so the spec sets `source` with `sample_end: 2026-12-07`. No span after the source exists yet, so the after-the-source check can't judge it.
 - **Huang and Kong (2003)**, issue #2298, not reviewed yet. Its sample is January 1997 to July 2002, and it is a 2003 NYU Stern working paper. Its regressions are of the same month, so none of it is a forecast. A lead is a further claim of this thesis.
 - **Kwan (1996)**, which `hyg-equity-lead` already cites, for the slow adjustment of bond prices to stock prices.
 

@@ -35,7 +35,7 @@ description: Draw the next strategy, portfolio, or ticker to research with `open
    - The claim.
    - The mechanism: why it should earn money, and who loses to it.
    - The sources it rests on. For the main source, give the last day of its data (its sample end) and the day it was published, as the source states them. The backtest is split at that date, so the span after it is out of sample (#1342). A source that states neither gets neither: never guess a date.
-   - What the dependency graph says (#2437). Read the ticker's page and section 3 of its report (`docs/tickers/<TICKER>.md`): which series predict the unit's tickers, at what lag and with what sign. Say whether the thesis agrees with those edges, disagrees, or uses none of them. When the rule rests on an edge, follow the rule on graph edges above.
+   - What the dependency graph says (#2437). Read the ticker's page and section 4 of its report (`docs/tickers/<TICKER>.md`): which series predict the unit's tickers, at what lag and with what sign. Say whether the thesis agrees with those edges, disagrees, or uses none of them. When the rule rests on an edge, follow the rule on graph edges above.
    - The exact rule and its parameters.
    - The result expected, and the result that would refute it.
 4. **Claim it.** Commit the draw's file, `registry/draws/<id>.json`, and the thesis, push the branch, and open a draft PR, with the commands that `--steps` prints.
