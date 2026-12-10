@@ -1,0 +1,5 @@
+credit: Buz & de Melo, 2021
+section: 'Evaluation: Sharpe inference and overfitting'
+status: not applicable
+why: 21 WSB stocks chosen with hindsight beat the S&P 500 to March 2021, mostly through GME. There is no classifier, the proactive signals use future prices, and there are no statistics. The posts can't be collected here (#516).
+title: Should You Take Investment Advice From WallStreetBets?
