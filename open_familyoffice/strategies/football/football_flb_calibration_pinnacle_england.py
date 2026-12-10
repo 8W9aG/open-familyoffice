@@ -1,13 +1,13 @@
 """Football favourite–longshot calibration in England, fitted and bet at Pinnacle's price only.
 
 A revision of :mod:`football_flb_calibration_margin_free_england`. That unit took the best price
-among up to 14 bookmakers, and most of its return came from best prices with a booksum below 1,
-which are likely stale quotes. This unit uses only Pinnacle's pre-match odds. It removes their
-margin, ``q = p / S``, where ``p = 1 / Pinnacle's odds`` and ``S`` is the sum of ``p`` over the
-home team, the draw and the away team. It fits the curve of ``y - q`` on ``q`` for each division,
-and bets a side at Pinnacle's price when the lower edge of ``q + alpha + beta * q`` is above
-``p``. It places no bet from :data:`PINNACLE_STALE_FROM`, when Pinnacle's odds in the files are
-out of date.
+among up to 14 bookmakers. Most of its return came from best prices with a booksum below 1, and
+these are likely stale quotes. This unit uses only Pinnacle's pre-match odds. Here ``p`` is
+``1 / Pinnacle's odds``, and ``S`` is the sum of ``p`` over the home team, the draw and the away
+team. The unit removes the margin: ``q = p / S``. It fits the curve of ``y - q`` on ``q`` for
+each division. It bets a side at Pinnacle's price when the lower edge of ``q + alpha + beta * q``
+is above ``p``. It places no bet from :data:`PINNACLE_STALE_FROM`, when Pinnacle's odds in the
+files are out of date.
 """
 
 from __future__ import annotations
