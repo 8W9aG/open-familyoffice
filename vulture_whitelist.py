@@ -46,6 +46,7 @@ _.after_tax  # unused function (open_familyoffice/tax.py)
 _.VENUES  # unused variable (open_familyoffice/costs.py)
 _.SOURCINGS  # unused variable (open_familyoffice/costs.py)
 _.sourcing  # unused variable (open_familyoffice/costs.py, open_familyoffice/tax.py)
+_.since_source  # unused variable (open_familyoffice/costs.py): provenance, read by tests
 _.round_trip  # unused method (open_familyoffice/costs.py)
 _.settle  # unused method (open_familyoffice/costs.py)
 _.carry  # unused method (open_familyoffice/costs.py)

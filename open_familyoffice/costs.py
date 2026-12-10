@@ -13,6 +13,11 @@ spread and no impact, but it may never fill (`docs/soundness.md`, prediction mar
 ``sourcing`` is :data:`CHECKED` when its numbers were read on the venue's page. It is
 :data:`EXTRACT` when they come from a search extract of that page. Confirm an extract in a
 browser before a result rests on it.
+
+**A dated fee.** A venue that began to charge during a replay's span gives the date in
+``since``. With ``new_markets``, only a market listed on or after that date pays, for its whole
+life, as at Polymarket's crypto markets. Otherwise each fill on or after that date pays.
+:meth:`CostModel.charged_from` gives the time from which one market's fills pay (#2507).
 """
 
 from __future__ import annotations
@@ -20,12 +25,15 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, date, datetime
 
 CHECKED = "checked"  # read on the venue's own page
 EXTRACT = "extract"  # from a search extract of the venue's page: confirm it before use
 SOURCINGS = (CHECKED, EXTRACT)
 
 Fee = Callable[[float, float, bool], float]  # (price, quantity, maker) -> the fee in currency
+ALWAYS = datetime.min.replace(tzinfo=UTC)  # charged_from of a market that pays on every fill
+NEVER = datetime.max.replace(tzinfo=UTC)  # charged_from of a market that pays on no fill
 
 
 @dataclass(frozen=True)
@@ -47,6 +55,11 @@ class CostModel:
         borrow_fee: The yearly fee on the value held short, a default for every stock where
             the repo has no borrow rate for each one (#554).
         notes: What the model leaves out, such as a fee that applies to few accounts.
+        since: The ISO 8601 date from which the venue charged ``fee``, or empty when it
+            charged it over every replay's span. Before it, a fill paid no fee.
+        since_source: The URL that gives ``since``.
+        new_markets: Whether ``since`` applies to the date that a market was listed, not to
+            the date of each fill. Then a market listed before ``since`` never pays.
     """
 
     venue: str
@@ -59,6 +72,27 @@ class CostModel:
     margin_spread: float = 0.0
     borrow_fee: float = 0.0
     notes: str = ""
+    since: str = ""
+    since_source: str = ""
+    new_markets: bool = False
+
+    def charged_from(self, opened: datetime) -> datetime:
+        """The time from which the fills of one market pay ``fee``.
+
+        Args:
+            opened: When the market was listed.
+
+        Returns:
+            :data:`ALWAYS` when the venue has no ``since``. With ``new_markets``,
+            :data:`ALWAYS` for a market listed on or after ``since``, and :data:`NEVER` for one
+            listed before. Otherwise the start of ``since``, in UTC.
+        """
+        if not self.since:
+            return ALWAYS
+        start = datetime.combine(date.fromisoformat(self.since), datetime.min.time(), UTC)
+        if not self.new_markets:
+            return start
+        return ALWAYS if opened >= start else NEVER
 
     def charge(self, price: float, quantity: float, *, maker: bool = False,
                spread: float = 0.0, impact: float = 0.0) -> float:  # fmt: skip
@@ -304,6 +338,7 @@ def _no_fee(_price: float, _quantity: float, _maker: bool) -> float:
 
 
 READ = "2026-11-27"  # when the sources below were read
+POLYMARKET_CHANGELOG = "https://docs.polymarket.com/changelog"  # read 2026-12-10, checked
 
 VENUES: dict[str, CostModel] = {
     model.venue: model
@@ -368,7 +403,14 @@ VENUES: dict[str, CostModel] = {
             "https://docs.polymarket.com/trading/fees",
             READ,
             CHECKED,
-            notes="Also BTC 5- and 15-minute, finance, tech, elections and other.",
+            notes="Also BTC 5- and 15-minute, finance, tech, elections and other. The start "
+            'date is the changelog\'s "Fee Structure V2" entry of 2026-03-30, the first that '
+            "names politics, which gives no effective time. Other categories of this rate began "
+            "earlier: 15-minute crypto on 2026-01-05, 5-minute crypto on 2026-02-12, NCAAB and "
+            "Serie A on 2026-02-18. Sports paid 0.03 until 2026-07-10. Before 2026-11-20 the "
+            "coefficients may differ from today's, and are charged at today's (#2513).",
+            since="2026-03-30",
+            since_source=POLYMARKET_CHANGELOG,
         ),
         CostModel(
             "polymarket-economics",
@@ -376,7 +418,17 @@ VENUES: dict[str, CostModel] = {
             "https://docs.polymarket.com/trading/fees",
             READ,
             CHECKED,
-            notes="Also other crypto, politics outside elections, culture, weather, mentions.",
+            notes="Also other crypto, politics outside elections, culture, weather, mentions. "
+            "The start date is crypto's: \"Starting March 6, 2026, taker fees and maker rebates "
+            "extend to all crypto markets including 1H, 4H, daily, and weekly. [...] Only new "
+            'markets created after March 6 are affected" (changelog, 2026-03-01). Economics, '
+            "culture, weather, mentions and other politics are first named on 2026-03-30. "
+            "Until 2026-03-30, crypto paid the 15-minute markets' curve, which peaks at 1.56% at "
+            "a price of 0.5. Before 2026-11-20 the coefficients may differ from today's, and are "
+            "charged at today's (#2513).",
+            since="2026-03-06",
+            since_source=POLYMARKET_CHANGELOG,
+            new_markets=True,
         ),
         CostModel(
             "polymarket-geopolitics",
@@ -392,7 +444,8 @@ VENUES: dict[str, CostModel] = {
             READ,
             CHECKED,
             notes="Tier 1, under USD 10,000 of taker volume in 30 days. Higher tiers pay less, "
-            "and makers past USD 10 million of volume earn a rebate. Combos differ.",
+            "and makers past USD 10 million of volume earn a rebate. Combos differ. The fee "
+            "page describes fees from launch, so there is no start date.",
         ),
         CostModel(
             "betfair-exchange",
