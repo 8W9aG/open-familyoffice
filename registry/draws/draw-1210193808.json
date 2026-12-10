@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210193808",
+  "drawn_at": "2026-12-10T19:38:08.107536+00:00",
+  "seed": 107536,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "monthly",
+  "unit": "time-series-momentum-long-nofut",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210193808"
+}
