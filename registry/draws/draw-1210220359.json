@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210220359",
+  "drawn_at": "2026-12-10T22:03:59.602099+00:00",
+  "seed": 602099,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": "football-leader-fade-run-in",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210220359"
+}
