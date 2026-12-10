@@ -1,5 +1,11 @@
 # Long-only trend vote in commodity ETFs
 
+## In brief
+
+- **Claim:** In commodity ETFs, a long-only vote of 1-, 3- and 12-month trends times the assets better than the 12-month trend and than holding them.
+- **Rule:** Each month, hold each of GLD, SLV, DBA, DBB and DBE long if two of its 21-, 63- and 252-day returns are positive, weighted by inverse volatility with a 25% cap, else bills.
+- **Result:** Sharpe +0.15 against buy and hold's +0.50 from 2005 to 2026, with a drawdown of 52% against 46%; rejected.
+
 ## What failed in `time-series-momentum-long-trend`
 
 `time-series-momentum-long-trend` held each of SPY, TLT, GLD, USO, EURUSD and BTC-USD when its 252-bar return was above zero. Its net Sharpe ratio was +0.43, against +0.66 for 1/N of the six, so it is rejected. Three things failed:
@@ -47,3 +53,33 @@ Parameters: `fast: 21`, `medium: 63`, `slow: 252`, `vol_window: 63`, `zero: 0`, 
 Expected: a net Sharpe ratio above `time-series-momentum-long-commodities`'s +0.26 and above 1/N's, with a drawdown shallower than 1/N's.
 
 Refuted if the net Sharpe ratio is at or below +0.26, or at or below 1/N's, or the drawdown is as deep as 1/N's or deeper.
+
+## The result
+
+The test: `uv run python scripts/backtest.py time-series-momentum-commodities-vote --family`, on Yahoo's prices from 2005-12-02 to 2026-12-09 (5,287 periods), with idle cash at the three-month bill rate and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.096 against the level 0.95, over the family's 21 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs and tax is −0.000308 a period.
+
+| Metric | This trial, net | `time-series-momentum-long-commodities`, net | Buy and hold (GLD only until the others list, #1184) | 1/N, from each listing |
+| --- | --- | --- | --- | --- |
+| Total | +82.6% | +138.1% | +601.4% | |
+| A year | +2.9% | +4.2% | +9.7% | +4.9% |
+| Volatility | 11.2% | 11.8% | 18.6% | |
+| Sharpe ratio | +0.15 | +0.26 | +0.50 | +0.26 |
+| Max drawdown | −51.8% | −38.2% | −45.6% | −59.0% |
+
+Time in market was 91.7% and the mean gross exposure was 56.6%. Costs came to 26.1% of capital, 24% of the Sharpe ratio before costs, within Carver's limit of a third. Turnover was 1.73% a rebalance, twice the 0.83% of `time-series-momentum-long-commodities`. Capital efficiency was 0.031. The worst drawdown ran from April 2011, at silver's top, to June 2019.
+
+**After the source.** Hurst, Ooi and Pedersen's sample ends in 2016. Before 2017 the net Sharpe ratio was −0.08, against the benchmark's +0.45. After it, +0.76 against +0.79, over 2,498 periods. So the rule did better after the source than before it, but it still didn't beat the benchmark there: its mean excess was −0.019% a period.
+
+**The thesis is refuted.** It named a net Sharpe ratio at or below +0.26, or at or below 1/N's, as a refutation. The Sharpe ratio is +0.15, below both `time-series-momentum-long-commodities`'s +0.26 and 1/N's +0.26. The drawdown, −51.8%, is shallower than 1/N's −59.0%, but deeper than the 12-month rule's −38.2%. The faster vote didn't exit falls sooner to any profit. From 2011 to 2019 the commodity funds moved sideways and down in swings of a few months. The 1- and 3-month returns turned up on each rebound, so the vote bought each rebound and sold the next dip. That doubled the turnover and gave a long, slow drawdown. The 12-month rule stayed out through most of those swings. The vote did well after 2016, when commodities had longer trends (2021 to 2022, and gold from 2023), but so did holding them.
+
+## What it did without
+
+- **Commodity futures.** Five sector ETFs, which list from 2004 to 2007, stand in for the cross-section of about 24 futures in the sources. So the sample starts in 2005, and the five funds fell together in 2008 and from 2014 to 2015.
+- **A full 1/N column before each listing.** The buy-and-hold column holds only GLD until the others list (#1184).
+- **A volatility target.** The sources size each market to the same volatility and the whole book to 10% a year. This rule caps each fund at 25% and holds the rest in bills, so its gross exposure was 57% on average.
+
+## Literature issues opened
+
+None. Its sources are reviewed already in `docs/literature/`.
