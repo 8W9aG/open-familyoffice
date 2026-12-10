@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, date, datetime
 
 import pytest
@@ -11,6 +12,7 @@ from open_familyoffice import piotroski, piotroski_reads, piotroski_report
 from open_familyoffice.actions import CLOSE, SPLIT
 from open_familyoffice.commands.piotroski import command as piotroski_command
 from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.symbol_windows import clip
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 
@@ -548,3 +550,23 @@ def test_a_market_value_or_share_count_below_one_still_gives_book_to_market():
     shares = [_bar("2024-01-31", 0.5, "2024-02-15")]
     bm = piotroski.book_to_market_as_of(equity, shares, [], [_price("2024-02-28", 2.0)], cutoff)
     assert bm == pytest.approx(5.0)
+
+
+def test_a_ticker_with_a_cik_for_each_window_screens_as_if_it_had_one(tmp_path):
+    # A company that a new holding company took over files under two CIKs (#2531).
+    store, registry = _make_store_and_registry(tmp_path)
+    old, new = "100@..2024-06-30", "900@2024-07-01.."
+    seen = datetime(2025, 3, 1, tzinfo=UTC)
+    fields = _perfect_fields()
+    assert clip(fields["revenue"], old) and clip(fields["revenue"], new)  # a year in each part
+    for fld, bars in fields.items():
+        store.record(Source("sec-xbrl", f"{old}.{fld}"), clip(list(bars), old), seen)
+        store.record(Source("sec-xbrl", f"{new}.{fld}"), clip(list(bars), new), seen)
+    cheap = registry.tickers["CHEAP"]
+    registry.tickers["TWO"] = replace(cheap, id="TWO", sources=(
+        cheap.sources[0], Source("sec-xbrl", new), Source("sec-xbrl", old)))  # fmt: skip
+    at = datetime(2025, 3, 2, tzinfo=UTC)
+    rows, _ = piotroski_reads.screen(store, registry, ["CHEAP", "TWO"], at, bm_quantile=0.5)
+    assert [r.ticker for r in rows] == ["CHEAP", "TWO"]
+    # The size tercile ranks the two equal companies apart, so it is left out.
+    assert replace(rows[1], ticker="CHEAP", size_tercile=rows[0].size_tercile) == rows[0]

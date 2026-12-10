@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 from open_familyoffice.spec import GREENWALD_FIELDS as FIELDS
 from open_familyoffice.spec import Parameters, SpecError
 from open_familyoffice.store import Bar, Store
+from open_familyoffice.symbol_windows import joined, symbols
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:
@@ -427,10 +428,11 @@ def screen(
         if ticker not in registry.tickers:
             continue
         info = registry.tickers[ticker]
-        cik = next((s.symbol for s in info.sources if s.dataset == "sec-xbrl"), None)
-        if cik is None:
+        ciks = symbols(info, "sec-xbrl")  # a CIK for each dated window (#2531)
+        if not ciks:
             continue
-        by_field = {fld: store.as_of(Source("sec-xbrl", f"{cik}.{fld}"), at) for fld in XBRL_FIELDS}
+        by_field = {fld: joined([store.as_of(Source("sec-xbrl", f"{cik}.{fld}"), at)
+                                 for cik in ciks]) for fld in XBRL_FIELDS}  # fmt: skip
         price_bars = store.as_of(info.sources[0], at) if info.sources else []
         price = next(
             (float(b.values["Close"]) for b in reversed(price_bars) if "Close" in b.values), None

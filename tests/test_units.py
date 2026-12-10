@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import units
+from open_familyoffice.symbol_windows import window
 from open_familyoffice.units import REGISTRY, RegistryError, Source, load
 
 DATASET = """
@@ -841,7 +842,7 @@ def test_the_s_and_p_100_universe_is_registered_with_prices_and_filings():
     for ticker in members:
         datasets = {s.dataset: s.symbol for s in reg.tickers[ticker].sources}
         assert {"yahoo-finance", "sec-edgar"} <= set(datasets), ticker
-        assert datasets["sec-edgar"].isdigit(), ticker
+        assert window(datasets["sec-edgar"])[0].isdigit(), ticker  # a CIK, maybe windowed
         assert reg.tickers[ticker].market == "equities" and reg.tickers[ticker].tradable
 
 
@@ -868,12 +869,14 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
         (t.id, s.symbol)
         for t in reg.tickers.values()
         for s in t.sources
-        if s.dataset == "sec-edgar" and s.symbol.isdigit()
+        if s.dataset == "sec-edgar" and window(s.symbol)[0].isdigit()
     ]
-    assert len(cik_tickers) == 157  # 140, and the 17 departed members on Alpha Vantage (#1352)
-    for ticker, cik in cik_tickers:
-        sources = {s.dataset: s.symbol for s in reg.tickers[ticker].sources}
-        assert sources.get("sec-insiders") == cik, ticker
+    # 140, the 17 departed members on Alpha Vantage (#1352), and XOM's second CIK (#2531)
+    assert len(cik_tickers) == 158
+    for ticker, _cik in cik_tickers:
+        sources = reg.tickers[ticker].sources
+        edgar = {s.symbol for s in sources if s.dataset == "sec-edgar"}
+        assert {s.symbol for s in sources if s.dataset == "sec-insiders"} == edgar, ticker
     assert "sec-insiders" not in {s.dataset for s in reg.tickers["SPIN-OFFS"].sources}
     wanted = tick.needs(reg, [])
     for _ticker, cik in cik_tickers:

@@ -850,3 +850,48 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
     assert dcf_reads.read(ctx_no_px, {**node_args, "field": "upside"}) == []
     # Second lookup hits cached narrative_index in ctx_no_px.arrays.
     assert len(dcf_reads._narrative_bars(ctx_no_px, "320193")) == 1
+
+
+def test_a_ticker_with_two_ciks_reads_the_newest_cik_s_story_and_both_ciks_filings():
+    from open_familyoffice import dcf_reads
+
+    old, new = "34088@..2026-06-30", "2115436@2026-07-01.."  # XOM's two companies (#2531)
+    xbrl = (Source("sec-xbrl", new), Source("sec-xbrl", old))
+    ticker = units.Ticker("XOM", "X", "equities", "NYSE", True, "USD",
+                          (Source("prices", "XOM"), *xbrl))  # fmt: skip
+    reg = units.Registry(datasets={}, tickers={"XOM": ticker}, strategies={}, portfolios={})
+    model = ("muse-spark-1.3-contributor", "v1")
+    s = units._strategy(Path("n.yaml"), {
+        "name": "N", "description": "D.", "horizon": "weekly", "status": "prelive",
+        "tickers": ["XOM"], "parameters": {"tg": 0.025, "years": 10},
+        "model": {"provider": "muse", "id": model[0], "released": "2026-09-02",
+                  "prompt_version": model[1]},
+        "rule": {"score": "narrative(value, tg, years)",
+                 "sizing": {"weights": "equal", "side": "long"}}})  # fmt: skip
+    # A narrative series is named by the CIK without its window.
+    needed = strategies.filed(reg, s)
+    assert Source("sec-narrative", narrative.symbol_for(34088, *model)) in needed
+    assert Source("sec-narrative", narrative.symbol_for(2115436, *model)) in needed
+    assert Source("sec-xbrl", f"{old}.revenue") in needed
+
+    cheap, dear = _sample_payload(wacc=0.12), _sample_payload(wacc=0.07)
+    story = {cik: [Bar("2026-02-01T21:00:00+00:00",
+                       narrative.bar_values(narrative.validate_stories(p)))]
+             for cik, p in ((34088, cheap), (2115436, dear))}  # fmt: skip
+    filed = {Source("sec-xbrl", f"{old}.{f}"): bars for f, bars in _xbrl_bars().items()}
+
+    def value(stories):
+        series = {**filed, **{Source("sec-narrative", narrative.symbol_for(c, *model)): b
+                              for c, b in stories.items()}}  # fmt: skip
+        ctx = SimpleNamespace(data=strategies.Data(reg, series), ticker="XOM", arrays={},
+                              number=float)  # fmt: skip
+        args = {"field": "value", "terminal_growth": 0.025, "forecast_years": 10}
+        return dcf_reads.read(ctx, args)
+
+    # Before the new company files a story, the old company's is read, on the old CIK's filings.
+    only_old = value({34088: story[34088], 2115436: []})
+    assert only_old != [] and value({34088: story[34088]}) == only_old
+    both = value(story)
+    assert both != [] and both != only_old
+    assert value({2115436: story[2115436]}) == both
+    assert value({}) == []

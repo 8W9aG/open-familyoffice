@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from click.testing import CliRunner
 from open_familyoffice import greenwald
 from open_familyoffice.cli import main
 from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.symbol_windows import clip
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 AT = datetime(2026, 6, 1, tzinfo=UTC)
@@ -338,3 +340,23 @@ def test_cli_greenwald_command(tmp_path, monkeypatch):
     assert bad_iso.exit_code != 0 and "not an ISO 8601 time" in bad_iso.output
     no_tz = runner.invoke(main, ["greenwald", "--store", str(tmp_path), "--as-of", "2026-06-01"])
     assert no_tz.exit_code != 0 and "time zone" in no_tz.output
+
+
+def test_a_ticker_with_a_cik_for_each_window_screens_as_if_it_had_one(tmp_path):
+    # A company that a new holding company took over files under two CIKs (#2531).
+    _populate_store(tmp_path)
+    store, reg = Store(tmp_path), _mini_registry()
+    old, new = "100@..2022-06-30", "900@2022-07-01.."
+    seen = datetime(2026, 2, 1, tzinfo=UTC)
+    sample = _sample_bars(years=2)
+    income = sample["operating_income"]
+    assert clip(income, old) and clip(income, new)  # a year in each part
+    for fld, bars in sample.items():
+        store.record(Source("sec-xbrl", f"{old}.{fld}"), clip(bars, old), seen)
+        store.record(Source("sec-xbrl", f"{new}.{fld}"), clip(bars, new), seen)
+    aaa = reg.tickers["AAA"]
+    reg.tickers["TWO"] = replace(aaa, id="TWO", sources=(
+        aaa.sources[0], Source("sec-xbrl", new), Source("sec-xbrl", old)))  # fmt: skip
+    rows = greenwald.screen(store, reg, ["AAA", "TWO"], AT, cost_of_capital=0.08, years=2)
+    assert [r.ticker for r in rows] == ["AAA", "TWO"]
+    assert replace(rows[1], ticker="AAA") == rows[0]

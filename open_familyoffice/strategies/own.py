@@ -6,7 +6,7 @@ Moved from ``strategies`` (#1255), which re-exports each name, so ``strategies.f
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import timedelta
 
 from open_familyoffice import (
@@ -20,6 +20,7 @@ from open_familyoffice import (
     greenwald,
     narrative,
     piotroski,
+    symbol_windows,
     wikipedia,
 )
 from open_familyoffice import earnings as pead
@@ -35,6 +36,7 @@ from open_familyoffice.spec import (
     text_fields,
     uses,
 )
+from open_familyoffice.store import Bar
 from open_familyoffice.units import Registry, Source, Strategy
 
 XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by field (#828)
@@ -63,12 +65,60 @@ def _own(registry: Registry, ticker: str, dataset: str) -> str | None:
                 None)  # fmt: skip
 
 
+def _parts(registry: Registry, ticker: str, dataset: str) -> list[str]:
+    """Each symbol of a ticker in a dataset, the earliest window first (#2531).
+
+    A company that a new holding company took over has a CIK for each, each with its window
+    of dates (:func:`symbol_windows.symbols`).
+
+    Args:
+        registry: The registry.
+        ticker: The ticker's id.
+        dataset: The dataset, such as ``sec-xbrl``, where each symbol is a CIK.
+
+    Returns:
+        The symbols, or none when the ticker has no source there.
+    """
+    return symbol_windows.symbols(registry.tickers[ticker], dataset)
+
+
+def _text_parts(registry: Registry, ticker: str) -> list[str]:
+    """Each CIK of a ticker's filing text: its ``sec-text`` sources, else its ``sec-xbrl`` ones.
+
+    Args:
+        registry: The registry.
+        ticker: The ticker's id.
+
+    Returns:
+        The CIKs, the earliest window first, or none when the ticker has no CIK.
+    """
+    return _parts(registry, ticker, TEXT) or _parts(registry, ticker, XBRL)
+
+
+def _series_of(series: Mapping[Source, list[Bar]], dataset: str, symbols: list[str]) -> list[Bar]:
+    """The bars of each symbol's series in a dataset, one series after the other (#2531).
+
+    Args:
+        series: The series that a run has read.
+        dataset: The dataset, such as ``sec-xbrl``.
+        symbols: The symbols, the earliest window first (:func:`_parts`).
+
+    Returns:
+        The bars, in time order, or none when no symbol has a series. One series is
+        returned itself, so the earnings cache still finds it by identity.
+    """
+    return symbol_windows.joined(
+        [bars for s in symbols if (bars := series.get(Source(dataset, s)))]
+    )
+
+
 def _narrative_sources(strategy: Strategy, ciks: list[str]) -> list[Source]:
     """Build ``sec-narrative`` series sources for each CIK when ``narrative`` is used (#800).
 
     Args:
         strategy: The strategy.
-        ciks: Each ticker's ``sec-xbrl`` CIK.
+        ciks: Each ticker's ``sec-xbrl`` CIKs. A narrative series is named by the CIK without
+            its window.
 
     Returns:
         Narrative series sources, or empty when the rule does not use ``narrative``.
@@ -79,7 +129,8 @@ def _narrative_sources(strategy: Strategy, ciks: list[str]) -> list[Source]:
     prompt_ver = (
         strategy.model.prompt_version if strategy.model is not None else narrative.DEFAULT_PROMPT
     )
-    return [Source(NARRATIVE, narrative.symbol_for(cik, model_id, prompt_ver)) for cik in ciks]
+    return [Source(NARRATIVE, narrative.symbol_for(symbol_windows.window(cik)[0], model_id,
+                                                   prompt_ver)) for cik in ciks]  # fmt: skip
 
 
 def _ticker_series(registry: Registry, strategy: Strategy) -> list[Source]:
@@ -143,22 +194,21 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
         | (set(dcf.XBRL_FIELDS) if uses(strategy.rule, "narrative") else set())
         | (set(piotroski.XBRL_FIELDS) if uses(strategy.rule, "piotroski") else set())
     )  # a strategy with no rule has none
-    ciks = [c for t in strategy.tickers if (c := _own(registry, t, XBRL))]
+    ciks = [c for t in strategy.tickers for c in _parts(registry, t, XBRL)]
     found = [Source(XBRL, f"{cik}.{field}") for cik in ciks for field in fields]
     named = sorted(indexes(strategy.rule))
     symbols = [s for t in strategy.tickers if (s := _own(registry, t, INDEX))]
     found += [Source(INDEX, f"{index}.{s}") for s in symbols for index in named]
     if text_fields(strategy.rule):  # each ticker's filing-text measures (#1255)
-        tciks = [c for t in strategy.tickers
-                 if (c := _own(registry, t, TEXT) or _own(registry, t, XBRL))]  # fmt: skip
+        tciks = [c for t in strategy.tickers for c in _text_parts(registry, t)]
         found += [Source(TEXT, cik) for cik in tciks]
     if insider_fields(strategy.rule):
-        iciks = [c for t in strategy.tickers if (c := _own(registry, t, INSIDERS))]
+        iciks = [c for t in strategy.tickers for c in _parts(registry, t, INSIDERS)]
         found += [Source(INSIDERS, cik) for cik in iciks]
     found += _ticker_series(registry, strategy)
     found += _narrative_sources(strategy, ciks)
     if earnings_fields(strategy.rule) or EARNINGS in events(strategy.rule):
-        eciks = [c for t in strategy.tickers if (c := _own(registry, t, EDGAR))]
+        eciks = [c for t in strategy.tickers for c in _parts(registry, t, EDGAR)]
         found += [Source(EDGAR, cik) for cik in eciks]
         seen = set(found)
         for cik in ciks:
