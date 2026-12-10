@@ -1,0 +1,22 @@
+name: Back the team that an opponent-adjusted goal rating favours when the table favours its opponent
+description: "On the Bundesliga (D1), Serie A (I1), Serie B (I2), La Liga (SP1), the Segunda División (SP2) and the Greek Super League (G1). It revises football-goal-difference-table, which compared raw goal difference per match, so that a team's goals count for more against strong opponents. Before each match date, it rates each team by least squares on the goal differences of this season's earlier league matches in the division (Massey 1997): the home rating less the away rating, plus one home advantage, fits each match's margin, and the ratings sum to 0. When both teams have played at least 10, one team's rating is at least 0.2 goals a match more than its opponent's, and its points per match are fewer, it bets one unit, 1% of the bankroll, on that team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, and matches where the rating and the table agree, aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-goal-difference-table
+horizon: daily
+status: prelive
+tickers: [D1, I1, I2, SP1, SP2, G1]
+benchmark: cash
+parameters:
+  min_matches: 10
+  min_rating_gap: 0.2
+  unit_stake: 0.01
+source:
+  cite: Heuer and Rubner (2009)
+  sample_end: 2008
+  published: 2009
+wanted:
+  - dataset: understat-xg
+    provider: Understat
+    access: free
+    adds: Each team's expected goals for and against in each league match of D1, I1, SP1 and the other top leagues since 2014/15
+    expected: Rates a team's strength on its chances, with less luck than its goals, so the rule backs the teams the table most underrates
+    impact: medium

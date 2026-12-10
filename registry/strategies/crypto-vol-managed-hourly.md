@@ -4,7 +4,7 @@
 
 - **Claim:** Measured on a week of hourly bars, a volatility target keeps a Bitcoin and Ether book nearer to 40% and beats the quarterly rule.
 - **Rule:** Each hour, hold BTC-USD and ETH-USD by inverse 168-hour volatility, scaled down to 40% volatility, keeping a position within 25% of its target, else bills.
-- **Result:** Sharpe +0.78 and +30.2% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 73%; paper trade.
+- **Result:** Sharpe +0.78 and +30.1% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 73%; paper trade.
 
 ## The claim
 

@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import bab_model as bm  # noqa: E402
 import bab_trials as bt  # noqa: E402
 
-from open_familyoffice import benchmarks, betas, cash, dividend_tax, units  # noqa: E402
+from open_familyoffice import benchmarks, betas, cash, dividend_tax, units, withholding  # noqa: E402
 from open_familyoffice.actions import basis  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.fetchers import BACKFILL, FETCHERS  # noqa: E402
@@ -162,13 +162,13 @@ def build_universe(
     delays = dict.fromkeys(tickers, BACKFILL.get("yahoo-finance"))
     quotes = {t: registry.tickers[t].spread if t in registry.tickers else None for t in tickers}
     m = market(raw, END, delays, quotes)
-    money = dict.fromkeys(tickers, "USD")
+    sources = dict.fromkeys(tickers, withholding.US)  # US stocks: the S&P 100 and its index fund
     bills = cash.bill_returns(store.records(cash.RISK_FREE, "daily"), m.times)
     m = replace(
         m,
-        dividends=dividend_tax.net_dividends(m.dividends, money, "uk"),
+        dividends=dividend_tax.net_dividends(m.dividends, sources, "uk"),
         cash=bills,
-        currencies=money,
+        dividend_sources=sources,
     )
     dates, rets = bm.daily_returns(m, tickers)
     # Match equity universes with Fama-French daily RF/Mkt-RF; bonds with DTB3 & EW basket.

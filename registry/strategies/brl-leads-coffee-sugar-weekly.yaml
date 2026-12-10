@@ -1,0 +1,38 @@
+name: Coffee and sugar against last week's move in the Brazilian real
+description: "Brazil grows about a third of the world's coffee and exports more sugar than any other country, so a weaker real raises its growers' prices in reals and their sales, and should lower the dollar prices of both after a lag. Chen, Rogoff and Rossi (2010) find that commodity exporters' exchange rates forecast commodity prices. Each week this reads FRED's DEXBZUS, reals per US dollar at noon in New York (H.10), as each value was public then, and takes its change over its last 5 values. It holds KC (coffee) and SB (sugar No. 11) futures in equal shares, long both after the real rose (DEXBZUS fell) and short both after it fell. The currency, the softs and the weekly step are this test's choices, not the paper's. Both are Yahoo's continuous front months with unadjusted rolls. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [KC, SB]
+datasets:
+  - {dataset: fred, symbol: DEXBZUS}
+parameters:
+  window: 5
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b:
+        return:
+          of: {series: {dataset: fred, symbol: DEXBZUS}}
+          window: window
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Chen, Rogoff and Rossi (2010)
+  published: 2010-08-01
+wanted:
+  - dataset: KC and SB futures curves, each listed contract's daily settle
+    provider: Norgate Futures or Databento ICE
+    access: paid
+    adds: "Back-adjusted series with a stated roll, so that the returns hold no untradable roll jumps."
+    expected: "A cleaner test. The Sharpe ratio before costs was about +0.1 here, so a clean series would most likely confirm the rejection."
+    impact: low
+  - dataset: Brazilian real futures (6L) or a BRL spot rate at the ICE softs' close
+    provider: CME, through Databento
+    access: paid
+    adds: "The real's price at the same time as the futures' close, in place of the noon H.10 rate, which can be a day or more old when the rule reads it."
+    expected: "A sharper signal by a day at most. A one-week lead that is not there should not appear from a one-day change in timing."
+    impact: low

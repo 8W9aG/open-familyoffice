@@ -33,6 +33,7 @@ from open_familyoffice import (  # noqa: E402
     overfitting,
     selection,
     units,
+    withholding,
 )
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Market, Run, Settings, evaluate, simulate  # noqa: E402
@@ -91,12 +92,12 @@ def _build_market(
     delays = {t: fetchers.BACKFILL.get(s.dataset) for t, s in firsts.items()}
     quotes = {t: reg.tickers[t].spread for t in tickers}
     m = harness.market({t: recs[s] for t, s in firsts.items()}, at, delays, quotes)
-    money = {t: reg.tickers[t].currency for t in tickers}
+    sources = {t: withholding.source_of(reg.tickers[t]) for t in tickers}
     m = replace(
         m,
-        dividends=dividend_tax.net_dividends(m.dividends, money, "uk"),
+        dividends=dividend_tax.net_dividends(m.dividends, sources, "uk"),
         cash=cash.bill_returns(recs[cash.RISK_FREE], m.times),
-        currencies=money,
+        dividend_sources=sources,
     )
     return futures.priced(m, {t: reg.tickers[t].contract for t in tickers})
 

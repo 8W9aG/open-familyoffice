@@ -116,16 +116,16 @@ def settle(owed: list[Receivable], growth: float, end: datetime) -> list[Receiva
 
 def received(dividends: Mapping[str, Mapping[datetime, float]],
              closes: Mapping[str, Mapping[datetime, float]],
-             known: Mapping[str, Mapping[date, float]], currencies: Mapping[str, str],
+             known: Mapping[str, Mapping[date, float]], sources: Mapping[str, str],
              held: Mapping[str, float], wealth: float, start: datetime,
              end: datetime) -> list[Dividend]:  # fmt: skip
     """The dividends that the long positions of a period receive, for the tax (#432).
 
     Args:
-        dividends: Each ticker's dividends a unit, net of US tax withheld, by ex-date.
+        dividends: Each ticker's dividends a unit, net of the tax withheld, by ex-date.
         closes: Each ticker's closes, by time.
         known: Each ticker's pay lags, by ex-date.
-        currencies: Each ticker's currency.
+        sources: The country each ticker's dividends come from.
         held: Each ticker's weight over the period. Only a positive weight is long.
         wealth: The wealth the weights are shares of, at the period's start.
         start: The period's start.
@@ -142,5 +142,5 @@ def received(dividends: Mapping[str, Mapping[datetime, float]],
                 lag = known.get(t, {}).get(x.date())
                 day = (x + timedelta(days=lag)).date() if lag is not None else x.date()
                 found.append(Dividend(t, day, w * wealth * d / closes[t][start],
-                                      currencies.get(t, "")))  # fmt: skip
+                                      sources.get(t, "")))  # fmt: skip
     return found

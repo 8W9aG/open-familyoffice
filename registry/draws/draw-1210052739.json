@@ -1,0 +1,36 @@
+{
+  "id": "draw-1210052739",
+  "drawn_at": "2026-12-10T05:27:39.003565+00:00",
+  "seed": 3565,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "XRP-USD",
+      "FIL-USD",
+      "BITO",
+      "DASH-USD",
+      "LTC-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "alpha-vantage-intraday",
+      "spinco-prices-av",
+      "alpha-vantage",
+      "french-library",
+      "alpha-vantage-prices"
+    ]
+  },
+  "branch": "experiment/draw-1210052739"
+}
