@@ -4,6 +4,11 @@ written: 2026-12-08T18:20:00Z
 quarter: 2026Q4
 data_through: 2026-12-07
 driver: ""
+summary: >-
+  A US fund of Indonesian shares, and four Indonesian banks make up about half of it. Our
+  copy has daily bars from 2010-05-07 with no long gap, but the 2010 closes can be stale.
+  2026 was its worst year, as MSCI froze Indonesia and then proposed to move it out of its
+  emerging-market indexes.
 sources:
   - https://www.ishares.com/us/products/239661/ishares-msci-indonesia-etf-eido
   - https://www.ishares.com/us/products/239661/ishares-msci-indonesia-etf/latest-holdings.csv

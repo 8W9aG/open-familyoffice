@@ -31,7 +31,7 @@ sources:
 - `quarter`: UTC calendar quarter of `written` (`YYYYQ1` to `YYYYQ4`).
 - `data_through`: ISO 8601 date of the last bar shown in the numbers block.
 - `driver`: value of `$OFO_DRIVER`, or `""` for Claude.
-- `summary`: two or three sentences, in plain words, that a reader can stop after. The site shows it in a card at the top of the page (#2433). Give no number that the sections don't give.
+- `summary`: required. Two or three sentences, in plain words, that a reader can stop after. The site shows it in a card at the top of the page (#2433). Give no number that the sections don't give. Don't count the strategies or their verdicts: the card shows them from `backtests/`, and a count in the text goes out of date.
 - `sources`: non-empty list of URLs or citations backing the report. Give a URL alone on its line, so the site links it. The site numbers the sources at the foot of the page.
 
 ## Procedure
@@ -61,6 +61,7 @@ sources:
    - **`## 3. How it behaves`**
      - Summarise the numbers block in plain words: history span, return and risk (or changes), largest loss and recovery, skew, kurtosis, and tail exponents. Also cover autocorrelation, calendar means, market conditions, benchmark correlations and betas, and dependency-graph edges.
      - Identify the macro regimes and historical events behind its largest moves.
+     - The site draws the ticker's whole history under this heading (#2433), so don't add a chart or a table of prices. Refer to the chart's moves by their dates.
    - **`## 4. What drives it`**
      - Economic drivers and relevant academic or practitioner literature.
      - Link existing reviews in `docs/literature/`.

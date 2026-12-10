@@ -4,6 +4,10 @@ written: 2026-12-08T21:05:00Z
 quarter: 2026Q4
 data_through: 2026-12-07
 driver: ""
+summary: >-
+  The common stock of Microsoft, a US software and cloud company on NASDAQ. Our copy has
+  10,263 daily bars from 1986-03-13, with no gap longer than 7 days. The registry holds it
+  because it is large today, so its long rise is hindsight. No strategy trades it alone.
 sources:
   - https://www.microsoft.com/en-us/investor/earnings/fy-2027-q1/press-release-webcast
   - https://www.sec.gov/Archives/edgar/data/0000789019/000119312526323660/msft-20260630.htm

@@ -193,6 +193,10 @@ def _report(body, summary="", sources=("s",)):
                      tuple(sources), body, summary)  # fmt: skip
 
 
+def _summed(body):
+    return _report(body, "Sum.")
+
+
 def test_parse_reads_an_optional_summary_on_one_line(tmp_path):
     head = "---\nticker: AAA\nwritten: 2026-12-01T00:00:00Z\nquarter: 2026Q4\n"
     head += "data_through: 2026-11-30\nsources: [s]\n"
@@ -203,18 +207,18 @@ def test_parse_reads_an_optional_summary_on_one_line(tmp_path):
 
 
 def test_problems_wants_the_seven_sections_in_order_and_no_dated_note():
-    assert tr.problems(_report(SEVEN)) == []
+    assert tr.problems(_summed(SEVEN)) == []
     swapped = SEVEN.replace("## 1. What it is", "## 1. What is it")
     wanted = [f"{n}. {t}" for n, t in enumerate(tr.SECTIONS, 1)]
     got = ["1. What is it", *wanted[1:]]
-    assert tr.problems(_report(swapped)) == [f"SPY: the ## headings are {got}, not {wanted}"]
-    assert len(tr.problems(_report(SEVEN + "## Extra\n"))) == 1
+    assert tr.problems(_summed(swapped)) == [f"SPY: the ## headings are {got}, not {wanted}"]
+    assert len(tr.problems(_summed(SEVEN + "## Extra\n"))) == 1
     noted = SEVEN + "**Note, 2026-12-09 (#2297):** it did.\n\n**Update 2026-12-10:** again.\n"
-    assert tr.problems(_report(noted)) == [
+    assert tr.problems(_summed(noted)) == [
         "SPY: fold the dated note **Note, 2026-12-09 (#2297):** into the text",
         "SPY: fold the dated note **Update 2026-12-10:** into the text",
     ]
-    assert tr.problems(_report(SEVEN + "**Note:** undated, and a date 2026-12-09 outside.\n")) == []
+    assert tr.problems(_summed(SEVEN + "**Note:** undated, and a date 2026-12-09 outside.\n")) == []
 
 
 def test_every_report_in_the_repo_has_the_format():

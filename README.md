@@ -32,7 +32,7 @@ No real money moves. What the tick records stays on the Modal Volume `open-famil
 - `state.json`: each series' last pull and each unit's last action.
 - `state.jsonl`: the updates of `state.json` from a tick that still runs, or that was cut off. The end of the tick, or the next tick, folds them into `state.json`.
 
-The deploy copies `evaluations/` and `ledgers/` from the Volume before it builds the site, and only reads them (`scripts/store_from_volume.py`). A daily run starts the deploy, so the site's paper parts are at most a day old. Each tearsheet says when its data were read.
+The deploy copies `evaluations/` and `ledgers/` from the Volume before it builds the site, and only reads them (`scripts/store_from_volume.py`). It also copies the daily series that the profiles of the tickers with a research report read (#2433). A daily run starts the deploy, so the site's paper parts are at most a day old. Each tearsheet says when its data were read.
 
 A strategy's code is `open_familyoffice/strategies/<id>.py`, with each `-` of its id as `_`. It has one function, `targets(data, now)`, that returns the share of the strategy's capital in each of its tickers. `open_familyoffice/strategies/__init__.py` describes the rules.
 
