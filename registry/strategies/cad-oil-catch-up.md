@@ -1,0 +1,41 @@
+# The Canadian dollar catches up with oil
+
+Draw `draw-1210190218`: an explore draw for a daily strategy in the currency market. Its suggestions put first the pairs that few strategies use: USDCHF, USDCAD, GBPUSD, USDJPY and NZDUSD, from `yahoo-finance`. This thesis was written before any test.
+
+## The claim
+
+When crude oil and the US dollar's price in Canadian dollars (USDCAD) moved the same way over the last month, the Canadian dollar hasn't followed oil yet, and it catches up. So each day, when both crude oil and USDCAD rose over the last 21 daily bars, hold USDCAD short (the Canadian dollar long). When both fell, hold USDCAD long. When they moved in opposite directions, as they usually do, hold bills. The rule's excess return over bills is above 0.
+
+## The mechanism
+
+Oil is Canada's largest export, so a higher oil price raises Canada's terms of trade and the Canadian dollar's value. Ferraro, Rogoff and Rossi find that the daily oil price change explains the day's change in the Canadian dollar against the US dollar. Usually USDCAD falls when oil rises. A month in which both rose, or both fell, is a month in which other news (US rates, risk appetite, the dollar's own trend) pushed the currency against oil. If currency traders take time to put an oil shock into the price, or if the other news fades faster than the oil price does, the Canadian dollar returns to oil's side. The ones who lose to the rule are traders who extrapolate the currency's own recent trend against the commodity.
+
+Two things cut against the rule. First, Ferraro, Rogoff and Rossi find that the relation is mostly contemporaneous: lagged oil changes forecast the currency much less well than same-day changes. Second, two commodity-currency rules in this registry were rejected: `aud-copper-trend` and `aud-copper-own-trend` held the Australian dollar while copper rose, and `commodity-currencies-lead-commodities` went the other way. This rule differs from them: it trades only the gap between the currency and the commodity, never the commodity's trend alone, and it holds both sides.
+
+## The sources
+
+- Ferraro, Rogoff and Rossi (2015), "Can oil prices forecast exchange rates? An empirical analysis of the relationship between commodity prices and exchange rates", *Journal of International Money and Finance*. Volume 54, June 2015 (doi:10.1016/j.jimonfin.2015.03.001; Crossref lists no retraction). Its text couldn't be read for this unit: the NBER site was down and the publisher refused the fetch. So this thesis gives neither its sample end nor its publication day, and the spec has no `source`. Its findings are stated here as they are commonly cited, not as read.
+- Chen and Rogoff (2003) and Chen, Rogoff and Rossi (2010): commodity currencies follow the prices of their exports, and move before them at a quarterly horizon. These are the sources of `aud-copper-trend`.
+- `aud-copper-trend`, `aud-copper-own-trend` and `commodity-currencies-lead-commodities` in this registry.
+
+## What the dependency graph says
+
+Nothing direct. `docs/tickers/` has no page for USDCAD or CL, and `registry/graphs/all.json` lists `yahoo-finance/USDCAD=X` as a member but commits no edges. The rule reads crude oil as a signal because of the papers above, not because of a graph edge, so the thesis uses no edge and the spec has no `edges`.
+
+## The exact rule
+
+- Ticker: USDCAD (Yahoo Finance `USDCAD=X`). It earns the US less the Canadian short rate as carry (#1081) and pays the issuer's spread.
+- Signal: crude oil's front-month close (Yahoo Finance `CL=F`), read only as a series, at its last value visible at each USDCAD bar.
+- Each day: let `o` be oil's return over its last 21 closes, and `u` USDCAD's return over its last 21 bars.
+  - `o > 0` and `u > 0`: hold USDCAD short.
+  - `o < 0` and `u < 0`: hold USDCAD long.
+  - Otherwise: bills.
+- Score: `0 − o`, with `side: sign`, so the side is always against oil's move.
+- Parameters: `window: 21`, `zero: 0`. They are chosen before the test. No other value is run.
+- Benchmark: the harness's benchmark for the pair.
+
+## The result expected, and what refutes it
+
+Expected: the Sharpe ratio is above 0, and above the benchmark's, and the verdict is not rejected.
+
+Refuted: the Sharpe ratio is 0 or less, or the verdict is rejected. If the rule earns only in the span before the source's sample end and not after it, the edge was already gone when it was published.
