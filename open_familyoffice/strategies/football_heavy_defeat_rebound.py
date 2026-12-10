@@ -87,6 +87,19 @@ def forecast(match: betting.Match, records: Records, min_margin: int) -> betting
     Returns:
         The forecast with its bet, or None when no bookmaker has all three prices.
     """
+    return priced(match, _side(match, records, min_margin))
+
+
+def priced(match: betting.Match, side: int | None) -> betting.Forecast | None:
+    """The mean-odds forecast of one blind fixture, with one unit on ``side`` at the best price.
+
+    Args:
+        match: The fixture, with only its pre-match odds.
+        side: HOME, DRAW or AWAY to bet one unit on, or None for no bet.
+
+    Returns:
+        The forecast with its bet, or None when no bookmaker has all three prices.
+    """
     quotes = [(book, q) for book in BOOKS if (q := match.three_way(book, football.PRE))]
     if not quotes:
         return None
@@ -95,7 +108,6 @@ def forecast(match: betting.Match, records: Records, min_margin: int) -> betting
     total = sum(mean)
     probs = (mean[0] / total, mean[1] / total, mean[2] / total)
     bets: tuple[betting.Bet, ...] = ()
-    side = _side(match, records, min_margin)
     if side is not None:
         book, prices = max(quotes, key=lambda bq: bq[1][side])
         bets = (betting.Bet(side, 1.0, book, prices[side]),)

@@ -2,6 +2,12 @@
 
 Draw `draw-1210164107`: an explore draw for a weekly strategy in the sports betting market. Its suggestions put first the divisions that no strategy uses much yet: F2, D2, E3, E2 and E0. This thesis was written before any test. The rule reads each team's last league match before each match date, and most league rounds are a week apart, which is the weekly horizon. A betting strategy is replayed match by match, on match dates.
 
+## In brief
+
+- **Claim:** The odds overreact to a heavy win, so the opponent of a team that won its last league match by 3 goals or more is too long.
+- **Rule:** Bet one unit at the best pre-match price on the opponent of the only team of a match that won its last league match by 3 or more goals.
+- **Result:** Sharpe -0.52 and -13.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 98.4%; rejected.
+
 ## The claim
 
 A team that won its last league match by three goals or more is too short in its next match, so its opponent is too long. Bettors read a big win as news about the team's strength, and the bookmakers shade their prices toward the money. But one score is mostly noise. So in a match where one team won its previous league match of the season by `min_margin: 3` goals or more and its opponent did not, back the opponent to win, one unit, at the best pre-match price among the individual bookmakers. On the five divisions of the draw (E0, E2, E3, D2 and F2), the return per unit staked is above 0.
@@ -40,3 +46,35 @@ Nothing. The graph has no page for a football division (`docs/tickers/` has none
 Expected: the return per unit staked is above 0, and above the return of a random bet on the same matches.
 
 Refuted: the return per unit staked is 0 or less, or the verdict is rejected. A small positive return that the harness cannot tell from luck also does not support the claim. A mean closing line value below 0 would say that the odds move further toward the big winner before kick-off, so the market does not overreact by kick-off.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-24, 5,345 match dates, with 6,619 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -5.2% | Price-matched random bets: -8.6% (p = 0.028); the favourite: -5.8% |
+| Mean bookmaker margin | 7.6% | — |
+| Mean closing line value | -3.2% | 34.1% of the 3,605 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.52 | -13.7% a year, against bills' +1.9% a year |
+| Max drawdown | -98.4% | — |
+| Deflated Sharpe ratio | 0.005 | Level 0.95 |
+| Mean gross exposure | 1.24% | — |
+
+The claim is refuted. The bets lost 5.2% per unit staked. StepM does not reject zero, and the deflated Sharpe ratio is 0.005. The rule loses less than the margin (7.6%) and less than price-matched random bets (-8.6%, p = 0.028), so the opponent of a big winner may be priced a little better than a random bet at the same odds. But the gap is smaller than the margin, the rule loses about as much as backing the favourite (-5.8%), and one p-value of 0.028 on one trial is not strong evidence. No bet on these matches at these prices earns money.
+
+The closing line value is -3.2%, and only 34.1% of the bets beat the closing price. So the odds move further toward the big winner before kick-off, not back toward its opponent. The late money does not see the heavy win as an overreaction; it reads it as news, as it read the heavy defeat in `football-heavy-defeat-rebound` (-3.4% closing line value). The asymmetry that the thesis asked about, that bettors chase winners more than they oppose losers, does not show in the prices at kick-off. The mean-odds forecast also scores worse than the closing odds on log score and Brier score, as every pre-closing forecast does.
+
+## What the unit had to do without
+
+- No data on why a team won heavily: an opponent with ten men or a weakened side. A big win against ten men is likely noise. football-data's files give cards only for some divisions, and the reader keeps only goals and 1X2 odds.
+- Only league matches. A heavy win in a cup match is not seen, and a team's previous league match can be weeks before, after a break.
+- One set of parameters, chosen before the test. No other value was run.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: each match's red cards and goal times for the five divisions, which would let the rule tell a big win against ten men from one against eleven.
+
+## Literature
+
+The thesis cites Wheatcroft (2020), whose literature issue, #1467, is open, and `docs/literature/football-betting-efficiency.md`. No new issue was opened.
