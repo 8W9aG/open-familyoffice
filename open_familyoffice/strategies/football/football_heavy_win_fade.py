@@ -1,10 +1,10 @@
-"""Back the opponent of a team that won its last league match heavily, in its next match.
+"""Back the opponent of a team that won its last league match heavily.
 
-The claim is that the odds overreact to a heavy win, so the big winner is too short in its
-next match and its opponent is too long. A team's previous match is its last match in the same
+The claim is that the odds overreact to a heavy win. So the big winner is too short in its
+next match, and its opponent is too long. A team's previous match is its last match in the same
 division and season before the match date. A heavy win is a win by at least ``min_margin``
-goals. When exactly one team of a fixture had a heavy win in its previous match, the rule bets
-one unit on the other team to win. The bet is at the best price among the individual
+goals. Sometimes only one team of a fixture had a heavy win in its previous match. Then the rule
+bets one unit on the other team to win. The bet is at the best price among the individual
 bookmakers. The forecast for the scoring checks is the mean odds across the same bookmakers, as
 probabilities scaled to sum to 1. The records and the pricing are those of
 :mod:`football_heavy_defeat_rebound`, the mirror rule on heavy defeats.
