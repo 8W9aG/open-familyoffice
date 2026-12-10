@@ -1,0 +1,28 @@
+name: EEM's US-session overreaction to SPY, faded overnight
+description: "Levy and Lieberman's overreaction of country ETFs to US market returns (2013), on hourly EEM and SPY. On the bar that starts at 15:30 New York time, it reads SPY's return over the last 6 bars, from 10:30 to the 16:00 close. It holds the iShares MSCI Emerging Markets ETF (EEM) short when that return is above 0 and long when it is below, from the 16:00 close through the night and the 09:30 to 10:30 bar, and three-month bills otherwise. EEM's Asian holdings are closed during the US session, so its price follows SPY more than they will at their next open, and the excess goes back at the next US open. SPY is listed as a ticker only so that the rule can read it: a when-clause true only on EEM (its price over EEM's is exactly 1) keeps it out of the book (#1411). The hourly bars come from Alpha Vantage back to 2006 (#1360). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [EEM, SPY]
+parameters:
+  close_hour: 15.5
+  session: 6
+  zero: 0
+  one: 1
+rule:
+  score: difference($zero, return(ticker(SPY), session))
+  when: clock(America/New_York) >= $close_hour and ratio(price, ticker(EEM)) >= $one and ratio(price, ticker(EEM)) <= $one
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Levy and Lieberman (2013)
+  sample_end: 2010-12-14
+  published: 2013
+wanted:
+  - dataset: alpha-vantage-intraday
+    provider: Alpha Vantage
+    access: key
+    adds: "Hourly bars of the single-country funds that Levy and Lieberman (2013) measure, EWY, EWT, EWH, EWJ and EWA, in place of EEM, whose Latin American and other holdings trade during part of the US session."
+    expected: "A test on the paper's own instruments. The EEM test had a Sharpe ratio of +0.27 before the paper's sample end and -0.04 after it, so a larger effect before 2011 and little after is the likely result."
+    impact: low
