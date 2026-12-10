@@ -27,7 +27,7 @@ class Gaps:
     """One ticker's gap values, found up to the newest bar that a reading has seen."""
 
     stamps: list[float]  # the times of the ticker's bars with a close, which grow in place
-    after: int = -1  # the index of the first bar after the newest break, -1 before any break
+    after: int = 0  # the index of the first bar after the newest break, 0 before any break
     values: list[float] = field(default_factory=list)  # one value for each bar
 
 
@@ -81,7 +81,7 @@ def values(stamps: list[float], closes: list[float], hours: float, hold: int,
         if i and stamps[i] - stamps[i - 1] >= hours * HOUR:
             state.after = i
         j = state.after
-        fresh = j >= 0 and i - j < hold and closes[j - 1] > 0 and closes[j] > 0
+        fresh = j > 0 and i - j < hold and closes[j - 1] > 0 and closes[j] > 0
         state.values.append(math.log(closes[j] / closes[j - 1]) if fresh else math.nan)
     return state
 

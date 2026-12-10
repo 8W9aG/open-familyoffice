@@ -29,7 +29,7 @@ def _bars():
     """Two bars on a Friday, then three after the weekend, and one bar with no close."""
     friday = datetime(2024, 1, 5, 20, tzinfo=UTC)
     sunday = datetime(2024, 1, 7, 23, tzinfo=UTC)
-    rows = [(friday, 1.0), (friday + HOUR, 1.0), (sunday, 2.0), (sunday + HOUR, None),
+    rows = [(friday, 0.5), (friday + HOUR, 1.0), (sunday, 2.0), (sunday + HOUR, None),
             (sunday + 2 * HOUR, 3.0), (sunday + 3 * HOUR, 4.0)]  # fmt: skip
     return [Bar(t.isoformat(), {} if c is None else {"Close": c}) for t, c in rows]
 
@@ -68,11 +68,24 @@ def test_a_reading_on_more_bars_adds_only_the_new_values():
     ]
 
 
-def test_a_close_at_or_below_zero_gives_no_gap():
+@pytest.mark.parametrize("index", [1, 2])
+def test_a_close_of_zero_on_either_side_of_the_break_gives_no_gap(index):
     bars = _bars()
-    bars[1] = Bar(bars[1].time, {"Close": 0.0})
+    bars[index] = Bar(bars[index].time, {"Close": 0.0})
     out = gaps.on_bars(_context(bars), NODE["gap"])
     assert math.isnan(out[2]) and math.isnan(out[3])
+
+
+def test_a_break_after_the_first_bar_is_a_gap():
+    out = gaps.on_bars(_context(_bars()[1:]), NODE["gap"])
+    assert math.isnan(out[0]) and out[1] == pytest.approx(math.log(2.0))
+
+
+def test_two_holds_on_one_reading_keep_their_own_values():
+    ctx = _context(_bars(), {**PARAMS, "long": 3})
+    short = gaps.on_bars(ctx, NODE["gap"])
+    longer = gaps.on_bars(ctx, {"hours": "hours", "hold": "long"})
+    assert math.isnan(short[4]) and longer[4] == pytest.approx(math.log(2.0))
 
 
 def test_a_rule_fades_the_gap_by_its_sign():
