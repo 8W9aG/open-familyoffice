@@ -1,0 +1,35 @@
+{
+  "id": "draw-1210162021",
+  "drawn_at": "2026-12-10T16:20:21.143939+00:00",
+  "seed": 143939,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "F2",
+      "D2",
+      "E2",
+      "E3",
+      "E0"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "polymarket",
+      "congress-trades",
+      "sec-text",
+      "alpha-vantage-intraday",
+      "spinco-prices-av"
+    ]
+  },
+  "branch": "experiment/draw-1210162021"
+}
