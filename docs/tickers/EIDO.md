@@ -47,7 +47,11 @@ sources:
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE). Indonesia's own tax on dividends is paid inside the fund, so the fund's distributions are already net of it.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The one registered source is `yahoo-finance`, symbol `EIDO`: 4,172 daily bars from 2010-05-07 to 2026-12-07.
 
@@ -64,7 +68,7 @@ The one registered source is `yahoo-finance`, symbol `EIDO`: 4,172 daily bars fr
 - **MSCI announcements** (MSCI, free, high): a dated list of country reclassifications with announcement and effective dates. No registered dataset has one.
 - **Quotes and borrow rates** (paid, medium): daily bars only estimate the spread, and the borrow fee is a default.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py EIDO` through 2026-12-07. They describe the past and test nothing.
 
@@ -92,7 +96,7 @@ These numbers come from `scripts/ticker_profile.py EIDO` through 2026-12-07. The
 
 Through 2026-12-07 the fund's total return for 2026 was −42.0%, its worst calendar year. Two of its six worst days are in 2026, and SPY barely moved on either. June 2026 was also rough: −6.34% on 2026-06-05, then +7.41% on 2026-06-09. The Jakarta index set a multi-year low on 2026-06-08.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Index status and foreign flows.** Funds that track MSCI's emerging-market indexes must sell a country that leaves them. On 2026-01-27 MSCI stopped increases in foreign inclusion factors and share counts, additions, and moves to a larger size segment. It named doubts about the true free float. On 2026-10-15 it proposed to move Indonesia to Standalone Market status, outside the emerging-market indexes.
 2. **The rupiah.** The shares trade in rupiah, and the fund trades in dollars. Bank Indonesia raised its rate by 25 basis points to 6.00% on 2026-11-18. It named the stability of the rupiah as a reason. Higher rates also change bank margins and credit losses, and banks are half the fund.
@@ -109,7 +113,7 @@ Two papers have no review yet. This report read only their abstracts, or search 
 - **#2225:** Burnham, Gakidis and Wurgler (2018) study MSCI country reclassifications. They report that prices overshoot between the announcement and the effective date, and that the effect largely reverses within a year.
 - **#2226:** Levy and Lieberman (2013) study country funds inside the day. They report that the S&P 500 dominates a fund's price outside its home market's hours, which suggests an overreaction. Jakarta does not trade during the US session.
 
-## 5. What the project knows
+## 6. What the project knows
 
 Two strategies use `EIDO`, as one of 39 country funds. Both are in the family `soccer-loss-both-short`, tested through 2026-12-04. No portfolio uses it.
 
@@ -124,7 +128,7 @@ The lesson for `EIDO` is about cost. A one-session trade in a country fund pays 
 
 **Earlier draws.** No earlier draw names `EIDO`. `draw-1208174908`, this one, is its first research draw.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-08 to the end of 2027Q1 (2027-03-31), and the later dates that the market is waiting for:
 
@@ -138,7 +142,7 @@ Known events from 2026-12-08 to the end of 2027Q1 (2027-03-31), and the later da
 
 **Fund risk.** A Standalone Market can still have an MSCI country index, so the change does not by itself close the fund. This report found no notice from BlackRock about the fund's future. Fewer companies and the 25/50 caps could force the fund to trade more.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`.
 

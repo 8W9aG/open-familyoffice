@@ -19,7 +19,7 @@ sources:
   - registry/tickers/ABBV.yaml
   - registry/tickers/AGN.yaml
   - registry/README.md
-  - "backtests/*.json and backtests/portfolios/*.json for the units in section 5"
+  - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - docs/literature/post-earnings-drift.md
   - docs/literature/event-studies.md
   - docs/literature/betting-against-beta.md
@@ -34,7 +34,7 @@ sources:
 
 An unattended run wrote this report. It reads only the project's registered datasets, its `backtests/` records and `docs/literature/`. It fetched no web page. So it gives no fact about the business that the store cannot show. The store does not record the company's industry, its products or its segments. Each statement that the store cannot back says so.
 
-**Size.** The 10-Q for the quarter to 2026-09-30 gives 1,767,616,306 shares on 2026-10-26. At the close of $291.54 on 2026-12-09, that count is worth about $515 billion. Total assets were $147,680 million on 2026-09-30, and cash $10,774 million. Stockholders' equity was −$4,583 million, so the stock has no price-to-book ratio (section 2).
+**Size.** The 10-Q for the quarter to 2026-09-30 gives 1,767,616,306 shares on 2026-10-26. At the close of $291.54 on 2026-12-09, that count is worth about $515 billion. Total assets were $147,680 million on 2026-09-30, and cash $10,774 million. Stockholders' equity was −$4,583 million, so the stock has no price-to-book ratio (section 3).
 
 **Results, as filed.** `sec-xbrl` gives these yearly values:
 
@@ -72,7 +72,11 @@ The store does not state that AbbVie was the buyer of Allergan. It shows the two
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE) (`open_familyoffice/withholding/`).
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `yahoo-finance`, symbol `ABBV`: 3,506 daily bars from 2013-01-02 to 2026-12-09. Four more datasets cover the company.
 
@@ -106,7 +110,7 @@ The price source is `yahoo-finance`, symbol `ABBV`: 3,506 daily bars from 2013-0
 - **A point-in-time calendar of drug approvals and trial results** (openFDA and ClinicalTrials.gov, free, medium). The [BioPharmCatalyst review](../literature/biopharmcatalyst.md) found that the free sources cannot give past calendars.
 - **Analysts' consensus** (paid, medium): the project's earnings surprise is a proxy from past earnings.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py ABBV` through 2026-12-09. They describe the past and test nothing.
 
@@ -150,11 +154,11 @@ Most of the largest moves came with a small move in SPY, so they were about the 
 
 **By year.** The total returns were +56.4% in 2013, +27.9% in 2014 and −6.5% in 2015. They were +9.8% in 2016, +60.1% in 2017, −1.0% in 2018 and +1.5% in 2019. They were +27.7% in 2020, +32.4% in 2021, +24.0% in 2022 and −0.2% in 2023. They were +18.9% in 2024, +33.1% in 2025 and +31.4% in 2026 through 2026-12-09. In the last 252 bars, the low close was $197.38 on 2026-04-27. The high close was $300.28 on 2026-11-24, the highest close of the series.
 
-## 4. What drives it
+## 5. What drives it
 
 This run read no filing text and no outside source. So this section gives the drivers that the store shows, and it does not describe the company's products or markets.
 
-1. **Company news.** Seven of the ten worst days and eight of the ten best came with a move in SPY of less than 3%. The beta to SPY is 0.65, and the correlation 0.42. So most of the stock's risk is its own. Results days moved it three times as much as other days (section 3).
+1. **Company news.** Seven of the ten worst days and eight of the ten best came with a move in SPY of less than 3%. The beta to SPY is 0.65, and the correlation 0.42. So most of the stock's risk is its own. Results days moved it three times as much as other days (section 4).
 2. **The purchase of 2020.** The new shares, the rise in revenue and the rise in debt in 2020 (section 1) changed what one share holds. The history before May 2020 is partly the history of a smaller company.
 3. **Leverage and payouts.** Long-term debt was $64,503 million at the end of 2025, and book equity is negative. Dividends paid ($6.65 a share for 2025) are more than diluted EPS ($2.36), but less than operating cash flow per share. The dividend has risen each year in the store. So the stock may trade in part as an income stock, which a rise in bond yields can hurt. This report did not test that.
 4. **Earnings against charges.** Net income fell from $11.8 billion in 2022 to $4.2 billion in 2025, while operating cash flow stayed between $18.8 billion and $24.9 billion. A rule that reads earnings sees a falling company, and a rule that reads cash flow sees a steady one.
@@ -163,11 +167,11 @@ This run read no filing text and no outside source. So this section gives the dr
 **Literature.** Reviews that the project has:
 
 - [Post-earnings drift](../literature/post-earnings-drift.md): prices move in the direction of an earnings surprise for weeks after it.
-- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the results days in section 3.
+- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the results days in section 4.
 - [Betting against beta](../literature/betting-against-beta.md): low-beta stocks have earned more than the CAPM predicts. `ABBV`'s beta is 0.65.
-- [Quality minus junk](../literature/quality-minus-junk.md): profitable, stable firms earn more. Its measures that use book equity cannot read `ABBV` in the quarters of section 2.
+- [Quality minus junk](../literature/quality-minus-junk.md): profitable, stable firms earn more. Its measures that use book equity cannot read `ABBV` in the quarters of section 3.
 - [Risk arbitrage](../literature/merger-arbitrage-risk.md): Mitchell and Pulvino (2001) study the target and acquirer after a merger is announced, as with the purchase of 2020.
-- [BioPharmCatalyst](../literature/biopharmcatalyst.md): large moves come on the days of drug approvals and trial results, but the free sources give no past calendar. This report did not check whether any day in section 3 was such an event.
+- [BioPharmCatalyst](../literature/biopharmcatalyst.md): large moves come on the days of drug approvals and trial results, but the free sources give no past calendar. This report did not check whether any day in section 4 was such an event.
 
 Papers with open issues and no review yet:
 
@@ -175,7 +179,7 @@ Papers with open issues and no review yet:
 - **#1371:** Hartzmark and Solomon (2013), on the higher returns of stocks in the months when they are expected to pay a dividend.
 - **#1368:** Ikenberry, Lakonishok and Vermaelen (1995), on returns after companies announce share repurchases.
 
-## 5. What the project knows
+## 6. What the project knows
 
 35 strategies have `ABBV` in their universe. None trades it alone, so no verdict below is about `ABBV` itself. The S&P 100 strategies hold a stock only while it is a member as known then, which for `ABBV` is from 2013-12-01. The emotion and HAR strategies list their tickers. This report did not check which of them held `ABBV`.
 
@@ -219,7 +223,7 @@ The table gives the net results in `backtests/`, against equal weights in the sa
 | `sp100-weekly-reversal` | 2008 | −45.0% | −3.59 | none | **rejected** |
 | `piotroski-f-score-long-short-sp100` | 2010 | 1.6% | none | none | **rejected** |
 
-- **Rules that read book equity:** the Graham, Piotroski and EPV strategies read fundamentals from `sec-xbrl`. In 2018 to 2020 and from mid-2025, `ABBV`'s book equity is negative (section 2). Their records do not show how each rule ranked or screened `ABBV` then.
+- **Rules that read book equity:** the Graham, Piotroski and EPV strategies read fundamentals from `sec-xbrl`. In 2018 to 2020 and from mid-2025, `ABBV`'s book equity is negative (section 3). Their records do not show how each rule ranked or screened `ABBV` then.
 - **`pead-sp100-sue`** trades on results dates, which our copy has for `ABBV` only from July 2024. It may also read the earlier Item 2.02 filing each quarter as a results date. This report did not check which filing the strategy uses.
 - **The emotion strategies:** `papers/market-psychology/README.md` puts `ABBV` among the three members with the lowest mean anger, anticipation and surprise in GDELT's news.
 
@@ -227,7 +231,7 @@ The table gives the net results in `backtests/`, against equal weights in the sa
 
 **Earlier draws.** No earlier draw names `ABBV`. `draw-1210080057`, this one, is its first research draw. `AGN` has no report.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). This run read no announcement, so each date below is a pattern of the store's past dates, not a date that the company set.
 
@@ -238,10 +242,10 @@ Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). This run read no
 
 **Company risk.** The store shows no announced split, merger or spin-off after the Item 2.01 filing of 2020-05-08. This report read no filing text, so it does not know the company's legal cases, patents or debt terms.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`. One company gives too few events to test, so each idea uses many stocks.
 
-- **Short after an earlier results filing.** `ABBV` files an Item 2.02 about four weeks before its results, and other members may do the same. For `ABBV`, nine of the ten sessions after such a filing were falls (section 3). Rule: a member may file an Item 2.02 after the close in the first ten days of the month after a quarter ends. Then hold it short for the next session against the 1/N of the members. Source: the [event studies](../literature/event-studies.md) review, and the `ABBV` events of section 3, which the project observed. Count the events of one day as one. Refuted if the mean return of the short is not positive after costs and borrow fees, or if it fails StepM. `data_through: 2026-12-09`.
-- **Hold S&P 100 members in the month of their results.** Each month, hold in equal shares the members whose results filing a year before fell in the next month. Results days move `ABBV` three times as much as other days (section 3). Source: Frazzini and Lamont (2007, #1365). Refuted if it does not beat 1/N of the members after costs and tax, or if the DSR is under 0.95. `data_through: 2026-12-09`.
-- **Screen out negative book equity before a value or quality rule.** `ABBV` had negative book equity in 15 quarter ends (section 2). Rule: rerun the Graham and Piotroski screens without the members of negative book equity, as a new trial in each family. Compare each with its recorded run. Source: [Quality minus junk](../literature/quality-minus-junk.md). Refuted if the change to the net Sharpe ratio is inside its standard error. `data_through: 2026-12-09`.
+- **Short after an earlier results filing.** `ABBV` files an Item 2.02 about four weeks before its results, and other members may do the same. For `ABBV`, nine of the ten sessions after such a filing were falls (section 4). Rule: a member may file an Item 2.02 after the close in the first ten days of the month after a quarter ends. Then hold it short for the next session against the 1/N of the members. Source: the [event studies](../literature/event-studies.md) review, and the `ABBV` events of section 4, which the project observed. Count the events of one day as one. Refuted if the mean return of the short is not positive after costs and borrow fees, or if it fails StepM. `data_through: 2026-12-09`.
+- **Hold S&P 100 members in the month of their results.** Each month, hold in equal shares the members whose results filing a year before fell in the next month. Results days move `ABBV` three times as much as other days (section 4). Source: Frazzini and Lamont (2007, #1365). Refuted if it does not beat 1/N of the members after costs and tax, or if the DSR is under 0.95. `data_through: 2026-12-09`.
+- **Screen out negative book equity before a value or quality rule.** `ABBV` had negative book equity in 15 quarter ends (section 3). Rule: rerun the Graham and Piotroski screens without the members of negative book equity, as a new trial in each family. Compare each with its recorded run. Source: [Quality minus junk](../literature/quality-minus-junk.md). Refuted if the change to the net Sharpe ratio is inside its standard error. `data_through: 2026-12-09`.

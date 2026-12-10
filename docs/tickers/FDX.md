@@ -58,7 +58,11 @@ Diluted earnings per share were $1.21 under GAAP and $3.74 on the company's adju
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE). The dividend has been $1.22 a quarter since the spin-off, against $1.45 before it. That is $4.88 a year, about 1.6% at $308.09.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `yahoo-finance`, symbol `FDX`: 12,266 daily bars from 1978-04-12 to 2026-12-08. Four more datasets cover the company.
 
@@ -88,7 +92,7 @@ The price source is `yahoo-finance`, symbol `FDX`: 12,266 daily bars from 1978-0
 - **Analysts' consensus** (paid, medium): the project's earnings surprise is a proxy from past earnings.
 - **Fuel prices** (FRED, free, medium): jet fuel and diesel drive surcharges and costs. The registry has oil series, not jet fuel.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py FDX` through 2026-12-08. They describe the past and test nothing.
 
@@ -130,12 +134,12 @@ Many of the dates fall in the second half of June, September, December and March
 
 The total return was +5.1% in 2025, and +33.9% in 2026 through 2026-12-08. The store divides the prices before the spin-off by 1.241. On that basis, the low of the last 252 bars was $221.70 on 2025-12-09. The high was $339.35 on 2026-08-13.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Parcel volume and price.** Package yields and volumes rose in the September quarter in both segments. FedEx raises its US parcel rates by an average of 5.9% from 2027-01-04.
 2. **Costs.** FedEx expects $1.0 billion of structural cost cuts by the end of calendar 2026 from Network 2.0 and its One FedEx programme. Against them are higher rates for purchased transport, higher wages, and a new contract for the pilots of Federal Express from 2026-06-29.
 3. **World trade.** Express International depends on exports. The September quarter release names the cost of changes to trade policy. After the Supreme Court struck down the IEEPA tariffs on 2026-02-20, FedEx held about $2.7 billion of tariff refunds for its customers on 2026-09-30. That cash is not FedEx's.
-4. **The economy.** FedEx carries goods between businesses, so its volumes fall early in a slowdown. In September 2022 its warning came before most of the market's (section 3). The beta to SPY is 0.97.
+4. **The economy.** FedEx carries goods between businesses, so its volumes fall early in a slowdown. In September 2022 its warning came before most of the market's (section 4). The beta to SPY is 0.97.
 5. **Cash returned to holders.** FedEx bought back about 6.3 million shares for $2.0 billion from June to September 2026, with $4.3 billion left in its authorisation. It plans capital spending of $3.9 billion in calendar 2026, about $1.0 billion of it on aircraft.
 6. **The Freight stake.** Until FedEx disposes of it, each change in `FDXF`'s price goes through FedEx's GAAP earnings. The company's outlook for calendar 2026 shows the size: $35.30 to $35.90 a share under GAAP, against $18.00 to $18.60 adjusted.
 
@@ -152,7 +156,7 @@ Papers with open issues and no review yet:
 - **#2197** and **#2196:** Desai and Jain (1999) on firms after spin-offs, and Abarbanell, Bushee and Raedy (2003) on price pressure from funds around spin-offs.
 - **#1368:** Ikenberry, Lakonishok and Vermaelen (1995) study returns after companies announce share repurchases.
 
-## 5. What the project knows
+## 6. What the project knows
 
 31 strategies have `FDX` in their universe. None trades it alone, so no verdict below is about `FDX` itself. Six are candidates and 25 are rejected.
 
@@ -179,7 +183,7 @@ Papers with open issues and no review yet:
 | `piotroski-f-score-long-short-sp100` | 2010 | 1.6% | none | none | **rejected** |
 
 - **The candidates:** only `gross-profitability-sp100` has a higher Sharpe ratio than 1/N.
-- **Rules that read fundamentals or dividends:** the Graham, Piotroski, asset-growth and EPV strategies read FedEx's figures across the spin-off. They also read across the fiscal-year change of section 2. Their records do not show if that changed what they held.
+- **Rules that read fundamentals or dividends:** the Graham, Piotroski, asset-growth and EPV strategies read FedEx's figures across the spin-off. They also read across the fiscal-year change of section 3. Their records do not show if that changed what they held.
 - **`pead-sp100-sue`** trades on results dates. For FedEx, our copy of those dates starts only in June 2026.
 - **The emotion strategies:** the other 14 are `emotion-<name>-jump-5d` and `emotion-<name>-jump-21d`, for anger, anticipation, disgust, fear, joy, sadness and surprise. They trade jumps in the emotion of a stock's news, from 2023, with no membership test. All are **rejected**, with net Sharpe ratios from −4.70 to +0.23.
 
@@ -187,7 +191,7 @@ Papers with open issues and no review yet:
 
 **Earlier draws.** No earlier draw names `FDX`. `draw-1209044652`, this one, is its first research draw. `UPS`, its rival, is in the registry and in the same 31 universes. It has no report.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
@@ -201,10 +205,10 @@ Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
 **Company risk.** This report found no announced split, merger or further spin-off, and no sign of a delisting risk. The notes to the 10-Q, with their legal cases, were not read.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`.
 
-- **Follow a carrier's results into its rival.** Take the session after FedEx or UPS releases results. If the reporting stock beats SPY by more than 5%, hold the other carrier long for the next 21 sessions. If it trails SPY by more than 5%, hold the other carrier short. Otherwise hold bills. A carrier's results carry news about the parcel market that its rival may take weeks to price. Source: Cohen and Frazzini (2008, #2320), and the 2022-09-16 fall in section 3. Their links run from customers to suppliers, and this rule uses rivals, so it is an extension and not a replication. It needs results dates before 2026, which our `sec-edgar` copy lacks for FedEx (section 2). Refuted if the rival's mean excess return over SPY in the 21 sessions is not positive after costs. Also refuted if it has the other sign for the two carriers. `data_through: 2026-12-08`.
+- **Follow a carrier's results into its rival.** Take the session after FedEx or UPS releases results. If the reporting stock beats SPY by more than 5%, hold the other carrier long for the next 21 sessions. If it trails SPY by more than 5%, hold the other carrier short. Otherwise hold bills. A carrier's results carry news about the parcel market that its rival may take weeks to price. Source: Cohen and Frazzini (2008, #2320), and the 2022-09-16 fall in section 4. Their links run from customers to suppliers, and this rule uses rivals, so it is an extension and not a replication. It needs results dates before 2026, which our `sec-edgar` copy lacks for FedEx (section 3). Refuted if the rival's mean excess return over SPY in the 21 sessions is not positive after costs. Also refuted if it has the other sign for the two carriers. `data_through: 2026-12-08`.
 - **Hold parents for a year after a spin-off.** Buy each S&P 100 member at the first close after its 8-K Item 2.01 for a spin-off. Hold it for 252 sessions in equal shares. Funds that do not want the parent's new shape may sell it, and the parent's own business is now simpler to value. Source: [Restructuring through Spinoffs](../literature/spinoff-returns.md), and Desai and Jain (1999, #2197). `FDX` (2026), `HPQ` (2015) and others give the events. Refuted if the mean excess return over SPY is not positive after costs. The parents are survivors, which biases the result upward. So the test must say how many members it lost. `data_through: 2026-12-08`.
 - **Trade the spread of FedEx and UPS.** Over each 12 months, scale the two total-return series to start at 1. In the next 6 months, open a position when the spread moves more than two standard deviations from its formation mean. Go long the cheaper and short the dearer. Close it when the spread crosses zero. Source: [Simple pairs trading](../literature/simple-pairs-trading.md). Its transport pairs earned 0.50% a month over its full sample. One pair is too few, so the test should add the other S&P 100 pairs in transport and industrials. The spin-off breaks the series on 2026-06-01. So the test must close any position open at that date. Refuted if the net return a year does not beat bills after costs and borrow fees, or if it fails StepM. `data_through: 2026-12-08`.

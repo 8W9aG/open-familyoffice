@@ -35,24 +35,25 @@ Optional fields:
 
 ## Sections
 
-Use these seven headings in order so reports compare across tickers:
+Use these eight headings in order so reports compare across tickers:
 
 1. `## 1. What it is`
-2. `## 2. The data`
-3. `## 3. How it behaves`
-4. `## 4. What drives it`
-5. `## 5. What the project knows`
-6. `## 6. This quarter`
-7. `## 7. Ideas`
+2. `## 2. Who runs it`
+3. `## 3. The data`
+4. `## 4. How it behaves`
+5. `## 5. What drives it`
+6. `## 6. What the project knows`
+7. `## 7. This quarter`
+8. `## 8. Ideas`
 
-The ticker's page adds a contents list of these sections and numbers the sources at its foot. Under the heading of section 3 it draws the ticker's whole history from the store. A tradable ticker shows the growth of 1 in total return. A series that is not tradable shows its level. A level shows only when the dataset's `publish` is `raw`. It links each `#<number>` to its issue, and each registered unit's id in backticks to the unit's page.
+The ticker's page adds a contents list of these sections and numbers the sources at its foot. Under the heading of section 4 it draws the ticker's whole history from the store. A tradable ticker shows the growth of 1 in total return. A series that is not tradable shows its level. A level shows only when the dataset's `publish` is `raw`. It links each `#<number>` to its issue, and each registered unit's id in backticks to the unit's page.
 
 Write one current account: don't patch a dated note such as `**Note, 2026-12-09:**` into the text. Rewrite what changed, and git keeps the history. `reports.problems` checks the summary, the headings and the dated notes, and the tests run it on every report.
 
-For untradable series (such as FRED or EIA series), section 1 covers construction, revisions, and release calendar. Section 6 covers upcoming release dates.
+For untradable series (such as FRED or EIA series), section 1 covers construction, revisions, and release calendar. Section 7 covers upcoming release dates. Section 2 names the managers of a company, with each person's history (#2434). For a fund or an index it names the manager or the provider, and for an untradable series it says "Not applicable".
 
 ## Staleness and hindsight
 
 A report becomes stale once the current calendar quarter (UTC) is later than its `quarter`. A research draw then assigns an agent to renew it.
 
-The numbers block (`scripts/ticker_profile.py`) is descriptive, not a hypothesis test. Never claim an edge in a report. Every idea in section 7 records `data_through`. A strategy built from a report idea counts as a trial in its family and uses `data_through` as its after-source split.
+The numbers block (`scripts/ticker_profile.py`) is descriptive, not a hypothesis test. Never claim an edge in a report. Every idea in section 8 records `data_through`. A strategy built from a report idea counts as a trial in its family and uses `data_through` as its after-source split.

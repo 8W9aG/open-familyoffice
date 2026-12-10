@@ -582,10 +582,10 @@ def test_explore_suggestions_include_report_ideas_on_the_same_market():
     reg = _registry()
     this = datetime(2026, 11, 1, tzinfo=UTC)
     reports = {
-        "AAA": _report("AAA", this, "## 7. Ideas\n\n- Idea one.\n- Idea two.\n", "2026-10-30"),
-        "BBB": _report("BBB", this, "## 7. Ideas\n\n- Idea three.\n", "2026-10-29"),
-        "GLD": _report("GLD", this, "## 7. Ideas\n\n- Gold idea.\n", "2026-10-28"),
-        "GHOST": _report("GHOST", this, "## 7. Ideas\n\n- Unknown ticker.\n", "2026-10-27"),
+        "AAA": _report("AAA", this, "## 8. Ideas\n\n- Idea one.\n- Idea two.\n", "2026-10-30"),
+        "BBB": _report("BBB", this, "## 8. Ideas\n\n- Idea three.\n", "2026-10-29"),
+        "GLD": _report("GLD", this, "## 8. Ideas\n\n- Gold idea.\n", "2026-10-28"),
+        "GHOST": _report("GHOST", this, "## 8. Ideas\n\n- Unknown ticker.\n", "2026-10-27"),
     }
     stub = d.Draw("x", NOW.isoformat(), 0, "strategies", "explore", "equities", "daily")
     out = d._ingredients(random.Random(0), reg, stub, reports)
@@ -598,6 +598,11 @@ def test_explore_suggestions_include_report_ideas_on_the_same_market():
 
     assert len(rd.market_ideas(reg, "equities", reports, 2)) == 2
     assert "ideas" not in d._ingredients(random.Random(0), reg, stub, {})
+    passed = d.Draw("y", NOW.isoformat(), 0, "strategies", "explore", "equities", "daily")
+    d._suggest(random.Random(0), reg, passed, [], reports)
+    assert passed.suggestions["ideas"] == out["ideas"]
+    d._suggest(random.Random(0), reg, stub, [])
+    assert "ideas" not in stub.suggestions
 
 
 def test_the_command_reads_the_reports_and_the_held_tickers(tmp_path, monkeypatch):
