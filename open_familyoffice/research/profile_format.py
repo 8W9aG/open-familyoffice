@@ -6,6 +6,7 @@ import json
 from collections import Counter
 from collections.abc import Mapping
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -290,27 +291,31 @@ UNIT_KINDS = ("strategies", "portfolios", "tickers", "datasets")  # the units a 
 VERDICT_ORDER = ("paper trade", "candidate", "rejected")  # the summary card's order, best first
 
 
-def unit_pages(registry: Any) -> dict[str, str]:
-    """Each unit's id, with the link to its page from a ticker's page (#2433).
+def unit_page(registry: Any, uid: str, here: str = "") -> str | None:
+    """The link to a unit's page from a ticker's page, for a report's links (#2433).
 
     Args:
         registry: The registry.
+        uid: The text in backticks, which may be a unit's id.
+        here: The id of the page's own ticker, which gets no link to itself.
 
     Returns:
-        The link of each strategy, portfolio, ticker and dataset, by its id. When two kinds
-        share an id, the first kind in :data:`UNIT_KINDS` has it.
+        The link to the page of the strategy, portfolio, ticker or dataset with that id, in
+        the order of :data:`UNIT_KINDS`. None when no unit has it, or when it is ``here``.
     """
-    pages: dict[str, str] = {}
-    for kind in reversed(UNIT_KINDS):
-        pages |= {uid: f"../{kind}/{uid}.html" for uid in getattr(registry, kind)}
-    return pages
+    if uid == here:
+        return None
+    for kind in UNIT_KINDS:
+        if uid in getattr(registry, kind):
+            return f"../{kind}/{uid}.html"
+    return None
 
 
 def ticker_verdicts(registry: Any, ticker: Any, folder: Path) -> list[tuple[str, str | None]]:
     """Each strategy that trades or reads a ticker, with its recorded verdict (#2433).
 
-    A strategy reads the ticker when it names the ticker in ``tickers`` or ``reads``, or one
-    of the ticker's sources (dataset and symbol) in ``datasets``.
+    A strategy reads the ticker when its ``tickers`` or ``reads`` name the ticker. It also
+    reads it when its ``datasets`` name one of the ticker's sources: a dataset and a symbol.
 
     Args:
         registry: The registry.
@@ -330,14 +335,13 @@ def ticker_verdicts(registry: Any, ticker: Any, folder: Path) -> list[tuple[str,
     return found
 
 
-def ticker_extras(  # noqa: PLR0913 (the build's facts that a ticker's page shows)
+def ticker_extras(
     kind: str,
     unit: Any,
     reports: Mapping[str, Report],
     ctx: BuildContext | None,
     as_of: datetime,
-    units: Mapping[str, str] | None = None,
-    verdicts: list[tuple[str, str | None]] | None = None,
+    card: tuple[Any, Path] | None = None,
 ) -> dict[str, Any]:
     """Template context for a ticker's research report and quantitative profile (#1706).
 
@@ -347,25 +351,26 @@ def ticker_extras(  # noqa: PLR0913 (the build's facts that a ticker's page show
         reports: Loaded ticker research reports.
         ctx: Shared profile :class:`BuildContext`, or None when the build has no store.
         as_of: Build reference timestamp.
-        units: Each unit's link by its id (:func:`unit_pages`), which the report links to.
-        verdicts: The strategies that trade or read the ticker, with their verdicts
-            (:func:`ticker_verdicts`), for the report's summary card.
+        card: For the report's summary card and links (#2433): the registry, and the
+            folder of the recorded backtests. None gives no verdicts and no links to units.
 
     Returns:
-        ``{"report": ..., "profile_html": ..., "span": ..., "verdicts": ...}`` for tickers,
-        or an empty dict for other kinds. ``span`` is the profile's first and last bar and
-        its number of bars, or None with no profile.
+        ``{"report": ..., "profile_html": ..., "span": ..., "verdicts": ...,
+        "verdict_counts": ...}`` for tickers, or an empty dict for other kinds. ``span`` is
+        the profile's first and last bar and its number of bars, or None with no profile.
     """
     if kind != "tickers":
         return {}
     rep = reports.get(unit.id)
     prof = compute(unit, ctx) if ctx is not None else None
+    verdicts = ticker_verdicts(card[0], unit, card[1]) if card is not None else []
+    units = partial(unit_page, card[0], here=unit.id) if card is not None else None
     return {
         "report": render(rep, as_of, units) if rep is not None else None,
         "profile_html": render_html(prof) if prof is not None else None,
         "span": (prof.start, prof.end, prof.bars) if prof is not None else None,
-        "verdicts": verdicts or [],
-        "verdict_counts": verdict_counts(verdicts or []),
+        "verdicts": verdicts,
+        "verdict_counts": verdict_counts(verdicts),
     }
 
 

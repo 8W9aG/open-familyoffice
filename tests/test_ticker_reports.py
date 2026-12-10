@@ -205,10 +205,9 @@ def test_parse_reads_an_optional_summary_on_one_line(tmp_path):
 def test_problems_wants_the_seven_sections_in_order_and_no_dated_note():
     assert tr.problems(_report(SEVEN)) == []
     swapped = SEVEN.replace("## 1. What it is", "## 1. What is it")
-    assert tr.problems(_report(swapped)) == [
-        f"SPY: the ## headings are {['1. What is it', *[f'{n}. {t}' for n, t in enumerate(tr.SECTIONS, 1)][1:]]}, "
-        f"not {[f'{n}. {t}' for n, t in enumerate(tr.SECTIONS, 1)]}"
-    ]
+    wanted = [f"{n}. {t}" for n, t in enumerate(tr.SECTIONS, 1)]
+    got = ["1. What is it", *wanted[1:]]
+    assert tr.problems(_report(swapped)) == [f"SPY: the ## headings are {got}, not {wanted}"]
     assert len(tr.problems(_report(SEVEN + "## Extra\n"))) == 1
     noted = SEVEN + "**Note, 2026-12-09 (#2297):** it did.\n\n**Update 2026-12-10:** again.\n"
     assert tr.problems(_report(noted)) == [
@@ -225,15 +224,23 @@ def test_every_report_in_the_repo_has_the_format():
 
 
 def test_render_gives_anchors_sources_summary_and_links():
-    body = SEVEN + "See `crypto-credit-calm`, `other`, #2297 and [`fred` #12](../literature/x.md).\n"
-    units = {"crypto-credit-calm": "../strategies/crypto-credit-calm.html", "fred": "../datasets/fred.html"}
+    body = (
+        SEVEN + "See `crypto-credit-calm`, `other`, #2297 and [`fred` #12](../literature/x.md).\n"
+    )
+    units = {
+        "crypto-credit-calm": "../strategies/crypto-credit-calm.html",
+        "fred": "../datasets/fred.html",
+    }.get
     view = tr.render(_report(body, "Sum #5.", ("https://a.org/x", "A book (2001)")), NOW, units)
     assert view.sections[0] == ("1. What it is", "1-what-it-is")
     assert len(view.sections) == 7 and '<h2 id="7-ideas">' in view.html
     assert view.sources == (("https://a.org/x", "https://a.org/x"), ("A book (2001)", None))
     assert view.summary == f'<p>Sum <a href="{tr.report_links.ISSUES}5">#5</a>.</p>\n'
-    assert '<a href="../strategies/crypto-credit-calm.html"><code>crypto-credit-calm</code></a>' in view.html
-    assert "<code>other</code>" in view.html and 'other.html' not in view.html
+    assert (
+        '<a href="../strategies/crypto-credit-calm.html"><code>crypto-credit-calm</code></a>'
+        in view.html
+    )
+    assert "<code>other</code>" in view.html and "other.html" not in view.html
     assert f'<a href="{tr.report_links.ISSUES}2297">#2297</a> and ' in view.html
     # An author's link keeps its text, and its target moves to the site's page.
     assert '<a href="../research/literature/x.html"><code>fred</code> #12</a>' in view.html

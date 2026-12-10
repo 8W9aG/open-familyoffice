@@ -9,14 +9,14 @@ def _html(text, units=None):
     md = MarkdownIt("commonmark").enable("table")
     tokens = md.parse(text)
     found = rl.anchor(tokens)
-    rl.link(tokens, units or {})
+    rl.link(tokens, (units or {}).get)
     return md.renderer.render(tokens, md.options, {}), found
 
 
 def test_anchor_only_marks_second_level_headings():
     html, found = _html("# Top\n\n## 1. What it is\n\ntext\n\n### Sub\n\n## The data\n")
     assert found == [("1. What it is", "1-what-it-is"), ("The data", "the-data")]
-    assert '<h1>Top</h1>' in html and "<h3>Sub</h3>" in html
+    assert "<h1>Top</h1>" in html and "<h3>Sub</h3>" in html
     assert '<h2 id="the-data">' in html
 
 

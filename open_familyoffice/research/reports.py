@@ -14,10 +14,10 @@ The front matter has:
 - ``data_through``: the last bar that the agent read, an ISO 8601 date.
 - ``driver``: the model that wrote it, as ``<provider>/<model>``, or empty for Claude.
 - ``sources``: the sources that the research cites, as URLs or references.
-- ``summary``: optional, the report's bottom line in two or three sentences (#2433).
+- ``summary``: the report's bottom line in two or three sentences. It is optional (#2433).
 
-The site shows the summary in a card at the top of the page, a contents list of the
-sections, and the sources as a numbered list at the foot (:func:`render`).
+The site shows the summary in a card at the top of the page (:func:`render`). It also shows
+a contents list of the sections, and it numbers the sources at the foot of the page.
 """
 
 from __future__ import annotations
@@ -329,12 +329,12 @@ def problems(report: Report) -> list[str]:
     return found
 
 
-def render_markdown(text: str, units: Mapping[str, str] | None = None) -> Markup:
+def render_markdown(text: str, units: report_links.Units | None = None) -> Markup:
     """Render Markdown to escaped HTML, with tables, maths and PII redaction.
 
     Args:
         text: The Markdown source.
-        units: Each unit's id with the link to its page, to add the links of
+        units: Gives a unit's id the link to its page, to add the links of
             :func:`report_links.link`, or None for no added links.
 
     Returns:
@@ -343,7 +343,7 @@ def render_markdown(text: str, units: Mapping[str, str] | None = None) -> Markup
     return _render(text, units)[0]
 
 
-def _render(text: str, units: Mapping[str, str] | None) -> tuple[Markup, list[tuple[str, str]]]:
+def _render(text: str, units: report_links.Units | None) -> tuple[Markup, list[tuple[str, str]]]:
     """Render Markdown, and give each ``##`` heading an anchor.
 
     Args:
@@ -376,13 +376,13 @@ def _sources(sources: Sequence[str]) -> tuple[tuple[str, str | None], ...]:
     return tuple((s, s if _URL.match(s) else None) for s in sources)
 
 
-def render(report: Report, now: datetime, units: Mapping[str, str] | None = None) -> ReportView:
+def render(report: Report, now: datetime, units: report_links.Units | None = None) -> ReportView:
     """Prepare a report for a ticker's page on the site.
 
     Args:
         report: The report.
         now: The build's reference time, which decides whether it is stale.
-        units: Each unit's id with the link to its page, as :func:`render_markdown` says.
+        units: Gives a unit's id the link to its page, as :func:`render_markdown` says.
 
     Returns:
         The view with staleness, written date, safe HTML, contents and sources.

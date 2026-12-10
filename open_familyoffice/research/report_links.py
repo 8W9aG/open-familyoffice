@@ -15,7 +15,7 @@ Text in a link that the author wrote stays as it is.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Sequence
 
 from markdown_it.token import Token
 
@@ -68,24 +68,27 @@ def anchor(tokens: Sequence[Token]) -> list[tuple[str, str]]:
     return found
 
 
-def link(tokens: Sequence[Token], units: Mapping[str, str]) -> None:
+Units = Callable[[str], "str | None"]  # a unit's id to the link to its page, or None
+
+
+def link(tokens: Sequence[Token], units: Units) -> None:
     """Add the links of issues, units and other pages, in place.
 
     Args:
         tokens: The tokens of a parsed document.
-        units: Each unit's id, with the link to its page.
+        units: Gives a unit's id the link to its page, or None for text that is no id.
     """
     for token in tokens:
         if token.type == "inline" and token.children:
             token.children = _linked(token.children, units)
 
 
-def _linked(children: list[Token], units: Mapping[str, str]) -> list[Token]:
+def _linked(children: list[Token], units: Units) -> list[Token]:
     """One line's tokens with the links added.
 
     Args:
         children: The inline tokens.
-        units: Each unit's id, with the link to its page.
+        units: As :func:`link` says.
 
     Returns:
         The new tokens. A token in a link that the author wrote is not changed, except
@@ -100,8 +103,8 @@ def _linked(children: list[Token], units: Mapping[str, str]) -> list[Token]:
             child.attrSet("href", site_page(str(child.attrGet("href"))))
         if inside or depth:
             out.append(child)
-        elif child.type == "code_inline" and child.content in units:
-            out += [_open(units[child.content]), child, Token("link_close", "a", -1)]
+        elif child.type == "code_inline" and (page := units(child.content)) is not None:
+            out += [_open(page), child, Token("link_close", "a", -1)]
         elif child.type == "text":
             out += _issues(child.content)
         else:
