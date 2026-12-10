@@ -50,3 +50,8 @@ def test_added_links_are_whole_link_tokens_and_text_keeps_its_token():
     assert kinds == [("link_open", "a", ""), ("code_inline", "code", "u1"), ("link_close", "a", ""),
                      ("text", "", " and "), ("link_open", "a", ""), ("text", "", "#3"),
                      ("link_close", "a", ""), ("text", "", " end")]  # fmt: skip
+
+
+def test_slug_drops_dashes_at_the_ends():
+    assert rl.slug(" The data! ") == "the-data"
+    assert rl.slug("7. Ideas?") == "7-ideas"

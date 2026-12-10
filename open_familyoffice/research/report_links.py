@@ -101,7 +101,7 @@ def _linked(children: list[Token], units: Units) -> list[Token]:
         depth += (child.type == "link_open") - (child.type == "link_close")
         if child.type == "link_open":
             child.attrSet("href", site_page(str(child.attrGet("href"))))
-        if inside or depth:
+        if inside:  # a token in the author's link, or its link_close
             out.append(child)
         elif child.type == "code_inline" and (page := units(child.content)) is not None:
             out += [_open(page), child, _close()]
