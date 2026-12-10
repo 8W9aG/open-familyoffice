@@ -1,0 +1,35 @@
+{
+  "id": "draw-1210215517",
+  "drawn_at": "2026-12-10T21:55:17.662184+00:00",
+  "seed": 662184,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDCHF",
+      "USDCAD",
+      "GBPUSD",
+      "USDJPY",
+      "NZDUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "kalshi",
+      "spinco-prices-av",
+      "spinco-prices",
+      "alpha-vantage-intraday",
+      "alpha-vantage-prices"
+    ]
+  },
+  "branch": "experiment/draw-1210215517"
+}

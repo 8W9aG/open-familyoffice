@@ -1,0 +1,46 @@
+name: Last month's best G10 currencies against its worst, each quoted in dollars
+description: "Menkhoff, Sarno, Schmeling and Schrimpf (2012)'s MOM(1,1) currency momentum sort on seven G10 currencies, each quoted in US dollars (EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD), so that a rank compares currencies and the book is dollar-neutral. At the start of each month it scores each currency on its excess return over the last month: its spot return over the last 21 weekday bars plus one month of its carry over the dollar. It holds the two highest long and the two lowest short, at equal weights and unit gross. Each pair earns or pays its OECD three-month short-rate gap, and idle cash earns three-month bills. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+benchmark: cash
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD]
+parameters:
+  window: 21
+  holdings: 2
+  per_month: 1200
+  zero: 0
+rule:
+  score:
+    difference:
+      a:
+        return:
+          of: {price: {days: weekdays}}
+          window: window
+      b:
+        difference:
+          a: {value: {name: zero}}
+          b:
+            ratio:
+              a: {carry: {}}
+              b: {value: {name: per_month}}
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+source:
+  cite: Menkhoff, Sarno, Schmeling and Schrimpf (2012)
+  sample_end: 2010-01-31
+  published: 2012
+wanted:
+  - dataset: spot and one-month forward rates for about 40 currencies
+    provider: WM/Reuters through Refinitiv Datastream
+    access: paid
+    adds: "The paper's cross-section of developed and emerging currencies against the dollar, with forward discounts in place of OECD short-rate gaps, so momentum can be sorted into sixths as Menkhoff et al. (2012) do."
+    expected: "A test of MOM(1,1) where the paper finds its return, in minor currencies, after the paper's sample end and after a retail spread."
+    impact: medium
+  - dataset: daily spot rates for SEKUSD, NOKUSD and DKKUSD
+    provider: yahoo-finance
+    access: free
+    adds: "The three Scandinavian G10 currencies quoted in dollars, with their OECD short rates on FRED, widening the sort from seven to ten currencies."
+    expected: "Three more currencies in each ranking, so a leg rests less on a single currency's month."
+    impact: low

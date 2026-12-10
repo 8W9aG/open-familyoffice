@@ -1,0 +1,16 @@
+name: The Canadian dollar in US dollars
+market: fx
+venue: "The interbank market, as Yahoo Finance quotes it. A daily close is the price at the next day's 00:00 UTC. From 2010-08-04 it has no high or low (#933, #2314)"
+regulated: false
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: "CADUSD=X"
+rates:
+  base: IR3TIB01CAM156N
+  quote: IR3TIB01USM156N
+spread:
+  bps: 2
+  since: 2024-01-01
+  source: https://www.tastyfx.com/help-and-support/product-details/what-are-tastyfxs-forex-product-details/
+  checked: 2026-12-02
