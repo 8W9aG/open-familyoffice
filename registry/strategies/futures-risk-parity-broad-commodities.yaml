@@ -1,0 +1,27 @@
+name: Futures risk parity with a broad commodity class
+description: "A revision of futures-risk-parity-commodities (draw-1210003152) that replaces gold and copper with every registered commodity future that has a positive price: each week it holds ES, NQ, ZN, ZB and 15 commodity futures long, weighted inverse to their 252-day volatility, at a gross of 1, with no volatility target. It tests whether the three-class mix's edge came from the commodity class or from gold alone. The benchmark is 1/N buy-and-hold of the 19 contracts. It is prelive: it trades nothing until promoted."
+family: futures-risk-parity-vol-target
+horizon: weekly
+status: prelive
+tickers: [ES, NQ, ZN, ZB, GC, SI, PL, HG, HO, NG, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC]
+parameters:
+  vol_window: 252
+rule:
+  score:
+    price: {}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+source:
+  cite: Asness, Frazzini and Pedersen (2012)
+  sample_end: 2010
+  published: 2012
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Quoted top-of-book spreads for the 19 contracts, in place of the range estimate that each roll pays twice (#1659)."
+    expected: "Cuts the roll costs on the agricultural and livestock contracts most, so the broad commodity class shows its return before the spread estimate."
+    impact: high
