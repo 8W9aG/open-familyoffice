@@ -132,6 +132,18 @@ def test_the_page_lists_the_usable_edges_and_draws_them_from_its_data(tmp_path, 
     assert "It helps to predict:</p>" not in (out / "tickers" / "BBB.html").read_text()
 
 
+def test_a_store_with_no_read_time_reads_the_graph_as_of_now(tmp_path, monkeypatch, root):  # noqa: F811
+    store = tmp_path / "store"
+    Store(store).save_graph(NAME, JUNE, [edge(A, B, q=0.004)])
+    monkeypatch.setattr(site, "graph", lambda _registry: EVERY)
+    for now, shown in ((datetime(2026, 6, 1, tzinfo=UTC), False), (JUNE, True)):
+        out = tmp_path / f"dist-{shown}"
+        sections = (site.units_section(root, store=store, now=now),)
+        site_build.build(out, templates=TEMPLATES, sections=sections)
+        ticker = (out / "tickers" / "AAA.html").read_text()
+        assert ("It helps to predict:</p>" in ticker) is shown
+
+
 def test_a_build_with_no_usable_edge_says_so(tmp_path, monkeypatch, root):  # noqa: F811
     out = _build(tmp_path, monkeypatch, root, [edge(A, B, q=0.5)])
     assert "No usable edges in this build." in (out / "graph" / "index.html").read_text()

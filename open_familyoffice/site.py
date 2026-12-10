@@ -115,9 +115,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
         loaded_reports = ticker_reports.load(reports or root.parent / ticker_reports.REPORTS)
         prof_ctx = (
             profile.context(registry, Store(store), as_of, links)  # pragma: no mutate, equivalent
-            if store
-            else None
-        )
+            if store else None)  # fmt: skip
         folder = backtests if backtests is not None else recorded.BACKTESTS
         rows: dict[str, list[unit_index.Row]] = {}
         # Each strategy's and portfolio's published paper (#1846), by its id.
@@ -141,7 +139,8 @@ def units_section(  # long-function: one pass over the facts writes the units an
                        rows=wanted.rank(registry), **context)  # fmt: skip
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder, registry)
-                extra = profile_format.ticker_extras(kind, unit, loaded_reports, prof_ctx, as_of)
+                extra = profile_format.ticker_extras(kind, unit, loaded_reports, prof_ctx, as_of,
+                                                     (registry, folder))  # fmt: skip
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        unit_paper=linked.get(unit.id),  # a strategy's or a portfolio's
                        climb=_climb(kind, unit.id, store),
