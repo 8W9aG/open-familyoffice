@@ -1,0 +1,27 @@
+name: High-yield bonds while banks do not tighten on net, from 1990
+description: "At the start of each quarter, holds VWEHX (Vanguard High-Yield Corporate Fund) when the net share of US banks that tightened standards on commercial and industrial loans to large and middle-market firms (the Federal Reserve's Senior Loan Officer Opinion Survey, FRED DRTSCILM, read as it was public then) is zero or less. Holds three-month Treasury bills otherwise. It revises vwehx-lending-standards, which read the change in the survey, and reads its level, so that the rule stays out through a whole tightening cycle. It rests on Lown and Morgan (2006) and the project's research report on DRTSCILM. The benchmark is VWEHX bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: hyg-lending-standards
+tickers: [VWEHX]
+datasets:
+  - {dataset: fred, symbol: DRTSCILM}
+parameters:
+  zero: 0
+rule:
+  score: price
+  when: series(fred.DRTSCILM) <= $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: The DRTSCILM research report (2026)
+  sample_end: 2026-10-01
+  published: 2026-12-09
+wanted:
+  - dataset: sloos-release-dates
+    provider: "Board of Governors of the Federal Reserve System"
+    access: free
+    adds: "The day each Senior Loan Officer Opinion Survey was published since 1990, from the Fed's survey archive, where ALFRED's vintages of DRTSCILM start only in 2010."
+    expected: "Reads each survey before 2010 from its real release, not an estimate, so the test from 1990 is point-in-time by record."
+    impact: medium
