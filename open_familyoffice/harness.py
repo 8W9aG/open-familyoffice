@@ -102,7 +102,7 @@ class Market:
         volumes: Each ticker's traded volume at each time it has one (#219).
         cash: The bill return of each period with a known rate, by its end (#461).
         pay_lags: Each ticker's days from ex-date to pay date, by ex-date, where known (#432).
-        currencies: Each ticker's currency, for the US tax withheld on its dividends.
+        dividend_sources: Where each ticker's dividends come from (``withholding.source_of``).
         multipliers: Each futures ticker's multiplier, so a fill is charged in contracts (#391).
         rolls: Each futures ticker's estimated roll days, each charged as two fills.
         roll_events: Each futures ticker's contract-level roll events, by bar time (#898).
@@ -121,7 +121,7 @@ class Market:
     volumes: dict[str, dict[datetime, float]] = field(default_factory=dict)
     cash: dict[datetime, float] = field(default_factory=dict)
     pay_lags: dict[str, dict[date, float]] = field(default_factory=dict)
-    currencies: dict[str, str] = field(default_factory=dict)
+    dividend_sources: dict[str, str] = field(default_factory=dict)
     multipliers: dict[str, float] = field(default_factory=dict)
     rolls: dict[str, set[date]] = field(default_factory=dict)
     roll_events: dict[str, dict[datetime, futures.Roll]] = field(default_factory=dict)
@@ -273,8 +273,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         owed += [(pay, target[t] * d / m.closes[t][start]) for t, ds in later.items()
                  for pay, d in ds]  # fmt: skip
         if bar_divs:
-            received += paydates.received(bar_divs, m.closes, m.pay_lags, m.currencies, target,
-                                          capital - cost, start, end)  # fmt: skip
+            received += paydates.received(bar_divs, m.closes, m.pay_lags, m.dividend_sources,
+                                          target, capital - cost, start, end)  # fmt: skip
         bills.append(m.cash.get(end, 0.0))
         invested = sum(w * (moves[t] + m.carry.get(t, {}).get(end, 0.0)) for t, w in target.items())
         gross = invested + idle * bills[-1]

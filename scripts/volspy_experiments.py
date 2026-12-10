@@ -36,6 +36,7 @@ from open_familyoffice import (  # noqa: E402
     selection,
     units,
     verdict,
+    withholding,
 )
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Market, Run, Settings, evaluate, simulate  # noqa: E402
@@ -159,9 +160,9 @@ def _build_market(
     )
     return replace(
         m,
-        dividends=dividend_tax.net_dividends(m.dividends, {"SPY": "USD"}, "uk"),
+        dividends=dividend_tax.net_dividends(m.dividends, {"SPY": withholding.US}, "uk"),
         cash=cash.bill_returns(recs[cash.RISK_FREE], m.times),
-        currencies={"SPY": "USD"},
+        dividend_sources={"SPY": withholding.US},
     )
 
 
