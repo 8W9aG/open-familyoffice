@@ -5,3 +5,10 @@ weighting: shared_pool
 strategies:
   - strategy: crypto-vol-managed-hourly
   - strategy: crypto-hourly-shock-rebound
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical hourly quoted bid-ask spreads for BTC-USD and ETH-USD on Coinbase Exchange, including the hours just after a crash, in place of the range-based estimate (#1175)."
+    expected: "The rebound sleeve buys in the hours when the range-based estimate is widest. Quoted spreads would show whether the pool's costs, 89% of its Sharpe ratio before costs, are the venue's or the estimate's."
+    impact: medium
