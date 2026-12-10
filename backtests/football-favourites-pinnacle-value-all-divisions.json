@@ -3,7 +3,7 @@
   "fingerprint": "01517ae7d18f6eb1e4a7bf3706272bb519821db5f32f52600fc8d2e32b314f10",
   "family": "football-favourites-best-price",
   "context": "7cf9892242ca3f7bdd9c9d5456dd1baa303569e1a8b0d7912572db0d68af6a78",
-  "run": "2026-12-10T03:50:13.851401+00:00",
+  "run": "2026-12-10T04:59:17.394914+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.156 against the level 0.95, over 6 trial(s)"
+      "reason": "DSR 0.171 against the level 0.95, over 7 trial(s)"
     },
     {
       "name": "StepM",
@@ -101,7 +101,7 @@
     "mean gross exposure": 0.013124207858048163,
     "time in market": 0.28247782002534855,
     "capital efficiency": 6.6048016980712845,
-    "dsr": 0.15604538401913182,
+    "dsr": 0.1709997399840542,
     "sharpe": 0.036205609117924246,
     "sharpe, excess": 0.029839324075730308,
     "exposure null percentile": 1.0,
