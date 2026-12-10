@@ -1,0 +1,42 @@
+name: Gold futures held across scheduled FOMC statements
+description: "A revision of metals-fomc-statement (draw-1210102334), the eighth trial in the family metals-macro-announcement. It holds COMEX gold futures (GC) alone from one hour before each scheduled FOMC statement (fomc.statement, 14:00 ET) to two hours after it, as before(2) or after(1), so it holds over the statement and the press conference. Gold is the metal priced most directly off US real rates and the dollar, which the FOMC moves; copper and silver bring industrial and trade news of their own. Bills otherwise. Yahoo keeps about 730 days of hourly continuous futures bars with unadjusted rolls and range-estimated spreads. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: metals-macro-announcement
+tickers: [GC]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  lead_hours: 2
+  lag_hours: 1
+rule:
+  score:
+    price: {}
+  when:
+    or:
+      of:
+        - before:
+            dataset: macro-calendar
+            symbol: fomc.statement
+            hours: lead_hours
+            field: scheduled
+        - after:
+            dataset: macro-calendar
+            symbol: fomc.statement
+            hours: lag_hours
+            field: scheduled
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Brusa, Savor and Wilson (2020)
+  published: 2019-07-30
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Multi-year hourly COMEX gold (GC) bars and top-of-book quotes, for a roll-adjusted continuous series and quoted spreads (#464, #1175)."
+    expected: "About 100 or more FOMC statements in place of 19, enough power to tell an FOMC announcement premium in gold from noise, and real spreads in place of the range estimate."
+    impact: high
