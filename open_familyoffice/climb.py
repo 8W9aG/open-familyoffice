@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import betas, cash, crash, fee_venues, fxcarry, pool_score
-from open_familyoffice.dividend_tax import net_dividends
+from open_familyoffice.dividend_tax import net_dividends, source_of
 from open_familyoffice.harness import (
     Records,
     Run,
@@ -173,10 +173,10 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
     firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
     m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, units),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
-    money = {t: registry.tickers[t].currency for t in tickers}
+    sources = {t: source_of(registry.tickers[t]) for t in tickers}
     # Dividends net of the regime's withholding, and idle cash at the bill rate, as the
     # harness charges a strategy alone.
-    m = replace(m, dividends=net_dividends(m.dividends, money, settings.regime),
+    m = replace(m, dividends=net_dividends(m.dividends, sources, settings.regime),
                 cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times))  # fmt: skip
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)

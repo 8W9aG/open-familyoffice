@@ -137,6 +137,9 @@ class Ticker:
     # The series of its hourly bars, when not its first source: a longer history (#1360)
     hourly: Source | None = None
     team: str | None = None  # its country's national team, as cups names it (#1912)
+    # The country its dividends come from, for the tax withheld (#2475). None takes the
+    # default for its currency (dividend_tax.source_of).
+    dividend_source: str | None = None
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -290,7 +293,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees",
-                "hourly", "team"}  # fmt: skip
+                "hourly", "team", "dividend_source"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -324,7 +327,9 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   rates=rates(path, f.get("rates"), market == FX and tradable),
                   fees=str(f["fees"]) if "fees" in f else None,
                   hourly=hourly,
-                  team=fields.team(path, f["team"]) if "team" in f else None)  # fmt: skip
+                  team=fields.team(path, f["team"]) if "team" in f else None,
+                  dividend_source=fields.country(path, "dividend_source", f["dividend_source"])
+                  if "dividend_source" in f else None)  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:

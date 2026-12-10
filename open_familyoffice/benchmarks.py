@@ -22,7 +22,7 @@ import numpy as np
 from open_familyoffice import fee_venues, futures, fxcarry, paydates
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import daily, trading_date
-from open_familyoffice.dividend_tax import net_dividends
+from open_familyoffice.dividend_tax import net_dividends, source_of
 from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.one_over_n import (
@@ -294,12 +294,13 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
     divs = {stamp(t): d for t, v in parsed if (d := v.get(DIVIDEND))}
     vols = {stamp(t): v["Volume"] for t, v in parsed if "Volume" in v}
     spreads = {ticker: quoted(lagged(monthly(shown)), tk.spread, {b.time[:7] for b in shown})}
-    money = {ticker: tk.currency}
+    sources = {ticker: source_of(tk)}
     pay_src = next((s for s in tk.sources if s.dataset == paydates.DATASET), None)
     pay_lags = {ticker: paydates.lags(records.get(pay_src, ()), at)} if pay_src else {}
     aligned = replace(
-        m, closes={ticker: closes}, dividends=net_dividends({ticker: divs}, money, settings.regime),
-        spreads=spreads, volumes={ticker: vols}, pay_lags=pay_lags, currencies=money,
+        m, closes={ticker: closes},
+        dividends=net_dividends({ticker: divs}, sources, settings.regime), spreads=spreads,
+        volumes={ticker: vols}, pay_lags=pay_lags, dividend_sources=sources,
         highs={}, lows={},
     )  # fmt: skip
     priced = futures.priced(aligned, {ticker: tk.contract})

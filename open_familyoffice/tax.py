@@ -296,16 +296,90 @@ def _ae(_gains: list[Gain], _payoffs: list[Payoff], _p: Profile,
                       "may fall under Corporate Tax.",)  # fmt: skip
 
 
-# The US tax withheld on a dividend from a US company or fund, by the holder's regime (#274).
-# IRS Tax Treaty Table 1 (Rev. May 2023), "Paid by U.S. Corporations—General": the UK,
-# Australia and New Zealand 15%. The UAE has no row, so "Other Countries", 30%. A US resident
-# has none withheld. Footnote mm applies the rate to RICs, such as an ETF.
-WITHHOLDING = {"uk": 0.15, "us": 0.0, "au": 0.15, "nz": 0.15, "ae": 0.30}
-WITHHOLDING_SOURCE = "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
-WITHHELD_CURRENCY = "USD"  # the tickers whose dividends are taken to be US-source
+@dataclass(frozen=True)
+class Withholding:
+    """The tax that one country withholds on the dividends of its companies (#274, #2475).
+
+    Attributes:
+        country: The source country, as an ISO 3166 code, such as "US" or "CH".
+        statutory: The rate that the country's law withholds when no treaty applies.
+        borne: The rate that a resident of each regime bears after treaty relief, by regime
+            code. A portfolio holder: an individual with less than 10% of the company.
+        refund: True when the relief comes as a refund that the holder claims after the
+            payment. False when the payer gives it at source.
+        law: The URL of the statutory rate.
+        treaties: The URL of the rate in ``borne``, by regime code.
+    """
+
+    country: str
+    statutory: float
+    borne: dict[str, float]
+    refund: bool
+    law: str
+    treaties: dict[str, str]
+
+
+IRS_TREATY_TABLE = "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+FEDLEX = "https://www.fedlex.admin.ch/eli/cc/"
+US = "US"
+SWITZERLAND = "CH"
+
+WITHHOLDING: dict[str, Withholding] = {
+    w.country: w
+    for w in (
+        # IRS Tax Treaty Table 1 (Rev. May 2023), "Paid by U.S. Corporations—General": the
+        # UK, Australia and New Zealand 15%. The UAE has no row, so "Other Countries", 30%.
+        # A US resident has none withheld. Footnote mm applies the rate to RICs, such as an
+        # ETF. The payer applies the treaty rate at source, on a Form W-8BEN.
+        Withholding(
+            US,
+            0.30,
+            {"uk": 0.15, "us": 0.0, "au": 0.15, "nz": 0.15, "ae": 0.30},
+            False,
+            IRS_TREATY_TABLE,
+            dict.fromkeys(("uk", "us", "au", "nz", "ae"), IRS_TREATY_TABLE),
+        ),  # fmt: skip
+        # Switzerland withholds 35% (Verrechnungssteuergesetz, SR 642.21, Art. 13 para. 1
+        # let. a). Each treaty's Art. 10 para. 2 caps a portfolio holder's tax at 15%: UK
+        # SR 0.672.936.712 (b), US SR 0.672.933.61 (b), Australia SR 0.672.915.81 (b), New
+        # Zealand SR 0.672.961.41, UAE SR 0.672.932.51 (b). The holder reclaims the rest
+        # from the Swiss Federal Tax Administration after the payment.
+        Withholding(
+            SWITZERLAND,
+            0.35,
+            dict.fromkeys(("uk", "us", "au", "nz", "ae"), 0.15),
+            True,
+            f"{FEDLEX}1966/371_385_384/de",
+            {
+                "uk": f"{FEDLEX}1978/1465_1465_1465/de",
+                "us": f"{FEDLEX}1999/223/de",
+                "au": f"{FEDLEX}2014/611/de",
+                "nz": f"{FEDLEX}1981/1812_1812_1812/de",
+                "ae": f"{FEDLEX}2012/736/de",
+            },
+        ),  # fmt: skip
+    )
+}
+# The country a ticker's dividends come from when its registry entry names none, by the
+# ticker's currency. A ticker in another currency has no source, and its dividends stay gross.
+DEFAULT_SOURCES = {"USD": US}
+
+
+def _withholding_sources(code: str) -> tuple[str, ...]:
+    """The URLs of the withholding rates that a regime's residents bear, without repeats.
+
+    Args:
+        code: The regime's code.
+
+    Returns:
+        Each source country's law and its treaty with the regime, in table order.
+    """
+    urls = (u for w in WITHHOLDING.values() for u in (w.law, w.treaties[code]))
+    return tuple(dict.fromkeys(urls))
+
 
 REGIMES: dict[str, Regime] = {
-    r.code: replace(r, sources=(*r.sources, WITHHOLDING_SOURCE))
+    r.code: replace(r, sources=(*r.sources, *_withholding_sources(r.code)))
     for r in (
         Regime(
             "uk",

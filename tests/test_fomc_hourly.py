@@ -156,7 +156,7 @@ def test_spy_bar_returns_include_dividends():
         closes={"SPY": {t0: 100.0, t1: 101.0, t2: 102.0}},
         dividends={"SPY": {t1: 1.0}},
         spreads={}, fees={}, highs={}, lows={}, volumes={}, cash={}, carry={},
-        currencies={}, multipliers={}, pay_lags={}, rolls={}, roll_events={},
+        dividend_sources={}, multipliers={}, pay_lags={}, rolls={}, roll_events={},
     )  # fmt: skip
     got = he.spy_bar_returns(m, [t1.isoformat(), t2.isoformat()])
     assert got == pytest.approx([0.02, 102.0 / 101.0 - 1.0])

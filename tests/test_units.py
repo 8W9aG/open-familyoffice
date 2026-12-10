@@ -153,6 +153,21 @@ def test_the_fields_are_read_into_the_unit(root):
     assert s.datasets == (units.Source("rates", "DGS10"),)
 
 
+def test_a_ticker_names_the_country_its_dividends_come_from(root):
+    _write(root, "tickers", "CHX", TICKER.format(symbol="CHX") + "dividend_source: CH\n")
+    reg = load(root)
+    assert reg.tickers["CHX"].dividend_source == "CH"
+    assert reg.tickers["AAA"].dividend_source is None  # none given
+
+
+@pytest.mark.parametrize("value", ["ch", "CHE", "", 1])
+def test_a_dividend_source_must_be_a_country_code(root, value):
+    _write(root, "tickers", "x", TICKER.format(symbol="x") + f"dividend_source: {value!r}\n")
+    message = f"tickers/x.yaml: dividend_source {value!r} must be an ISO 3166 country code"
+    with pytest.raises(RegistryError, match=re.escape(message) + ", such as CH$"):
+        load(root)
+
+
 def test_a_strategy_reads_its_parameters_in_order(root):
     text = (
         STRATEGY.format(tickers="AAA")

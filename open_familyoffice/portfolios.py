@@ -34,7 +34,7 @@ from open_familyoffice import (
 from open_familyoffice import capital as use
 from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
-from open_familyoffice.dividend_tax import net_dividends
+from open_familyoffice.dividend_tax import net_dividends, source_of
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.harness import (
@@ -279,10 +279,10 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     records, dropped = bad_prints.cleaned(records, firsts)  # as a strategy's run does (#2414)
     m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, held),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
-    money = {t: registry.tickers[t].currency for t in tickers}
+    sources = {t: source_of(registry.tickers[t]) for t in tickers}
     m = replace(
         m,
-        dividends=net_dividends(m.dividends, money, settings.regime),
+        dividends=net_dividends(m.dividends, sources, settings.regime),
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
     # A future's fill is charged in contracts, and it pays its rolls, as in the harness (#391).

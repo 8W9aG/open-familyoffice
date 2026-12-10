@@ -1,19 +1,27 @@
 """The tax on dividends, in the tax year they are paid, under each regime (#432).
 
 ``tax.py`` taxes trades and settled bets. This module adds each dividend in the tax year of
-its pay day, at the regime's dividend rule. A credit for the US tax withheld comes off. The
-credit is capped at the tax due on the dividends, as each regime's relief is.
+its pay day, at the regime's dividend rule. A credit for the foreign tax withheld comes off.
+The credit is capped at the tax due on the dividends, as each regime's relief is.
+
+**The tax withheld.** A ticker's dividends come from one country (:func:`source_of`), and
+``tax.WITHHOLDING`` gives the rate that each regime's resident bears there, after treaty
+relief (#2475). Where the relief comes as a refund, as in Switzerland, the refund is taken
+as claimed and received on the pay day. The holder in fact receives it some months later.
+A Swiss company's repayment of its capital contribution reserves bears no withholding
+(Verrechnungssteuergesetz Art. 5 para. 1bis). The model doesn't know which payments those
+are, so it withholds on every payment, which can overstate the tax.
 
 - **UK** (2026/27): a GBP 500 dividend allowance, then 10.75%, 35.75% or 39.35% by the
   taxpayer's band ([gov.uk](https://www.gov.uk/tax-on-dividends)). Foreign Tax Credit Relief
-  gives credit for the US tax withheld
+  gives credit for the foreign tax withheld
   ([gov.uk](https://www.gov.uk/tax-foreign-income/taxed-twice)).
 - **US**: qualified dividends take the long-term capital-gain rate (IRS Publication 550,
   2025). A dividend qualifies only when the stock was held more than 60 days of the 121 days
   around its ex-date. The harness doesn't check that, so every dividend is taken as
   qualified, and the notes say so.
-- **Australia**: dividends are income. The foreign income tax offset gives credit for the US
-  tax withheld. The ATO's page refused automated requests, so this rule is an extract.
+- **Australia**: dividends are income. The foreign income tax offset gives credit for the
+  foreign tax withheld. The ATO's page refused automated requests, so this rule is an extract.
 - **New Zealand**: dividends from foreign companies are taxable income, with a foreign tax
   credit ([ird.govt.nz](https://www.ird.govt.nz/income-tax/income-tax-for-individuals/
   types-of-individual-income/share-investments)). This holds below NZD 50,000 of foreign
@@ -30,12 +38,13 @@ from datetime import date, datetime
 
 from open_familyoffice.matching import Trade
 from open_familyoffice.tax import (
+    DEFAULT_SOURCES,
     REGIMES,
-    WITHHELD_CURRENCY,
     WITHHOLDING,
     Profile,
     yearly_tax,
 )
+from open_familyoffice.units import Ticker
 
 UK_ALLOWANCE = 500.0  # GBP of dividends a year that bear no tax (2026/27)
 # The UK's dividend rate for each band, keyed by the band's income rate (2026/27).
@@ -49,52 +58,87 @@ class Dividend:
     Attributes:
         ticker: The ticker.
         day: Its pay day, or its ex-date when the pay date isn't known.
-        net: The cash received, in currency, after any US tax withheld.
-        currency: The ticker's currency. Only a US-source ticker's dividend is withheld.
+        net: The cash received, in currency, after any tax withheld.
+        source: The country the dividend comes from (:func:`source_of`), or "" when it isn't
+            known. Only a dividend from a country in ``tax.WITHHOLDING`` is withheld.
     """
 
     ticker: str
     day: date
     net: float
-    currency: str = ""
+    source: str = ""
 
 
-def net_dividends(dividends: dict[str, dict[datetime, float]], currencies: dict[str, str],
+def source_of(ticker: Ticker) -> str:
+    """The country that a ticker's dividends come from (#2475).
+
+    Args:
+        ticker: The ticker.
+
+    Returns:
+        Its registry entry's ``dividend_source``, else the default for its currency
+        (``tax.DEFAULT_SOURCES``), else "".
+    """
+    return ticker.dividend_source or DEFAULT_SOURCES.get(ticker.currency, "")
+
+
+def withheld(source: str, regime: str) -> float:
+    """The rate of tax that a resident of a regime bears on a dividend from a country.
+
+    Args:
+        source: The country the dividend comes from, or "" when it isn't known.
+        regime: The holder's regime.
+
+    Returns:
+        The rate after treaty relief, as a fraction. 0 when the source is "".
+
+    Raises:
+        ValueError: An unknown regime, or a source country with no rates in
+            ``tax.WITHHOLDING``.
+    """
+    if regime not in REGIMES:
+        raise ValueError(f"no withholding for regime {regime!r}: one of {sorted(REGIMES)}")
+    if not source:
+        return 0.0
+    if source not in WITHHOLDING:
+        raise ValueError(f"no withholding rates for dividends from {source!r}: one of "
+                         f"{sorted(WITHHOLDING)}")  # fmt: skip
+    return WITHHOLDING[source].borne[regime]
+
+
+def net_dividends(dividends: dict[str, dict[datetime, float]], sources: dict[str, str],
                   regime: str) -> dict[str, dict[datetime, float]]:  # fmt: skip
-    """Each ticker's dividends net of the US tax withheld under ``regime``.
+    """Each ticker's dividends net of the tax withheld under ``regime``.
 
-    A ticker counts as US-source when its currency is :data:`WITHHELD_CURRENCY`. The rest are
-    left gross: their countries' withholding isn't modelled yet.
+    A ticker with no source country is left gross.
 
     Args:
         dividends: Each ticker's dividends, by time.
-        currencies: Each ticker's currency.
-        regime: The holder's regime, a key of :data:`WITHHOLDING`.
+        sources: The country each ticker's dividends come from (:func:`source_of`).
+        regime: The holder's regime.
 
     Returns:
         The dividends, net.
 
     Raises:
-        ValueError: An unknown regime.
+        ValueError: An unknown regime, or a source with no rates (:func:`withheld`).
     """
-    if regime not in WITHHOLDING:
-        raise ValueError(f"no withholding for regime {regime!r}: one of {sorted(WITHHOLDING)}")
-    kept = {t: 1 - WITHHOLDING[regime] if currencies[t] == WITHHELD_CURRENCY else 1.0
-            for t in dividends}  # fmt: skip
+    withheld("", regime)  # checks the regime, also when there are no dividends
+    kept = {t: 1 - withheld(sources[t], regime) for t in dividends}
     return {t: {k: v * kept[t] for k, v in d.items()} for t, d in dividends.items()}
 
 
 def gross_and_withheld(d: Dividend, regime: str) -> tuple[float, float]:
-    """A dividend's gross amount and the US tax withheld from it, under a regime.
+    """A dividend's gross amount and the tax withheld from it, under a regime.
 
     Args:
         d: The dividend.
-        regime: The holder's regime, a key of ``tax.WITHHOLDING``.
+        regime: The holder's regime.
 
     Returns:
         The gross amount and the tax withheld, in currency.
     """
-    rate = WITHHOLDING[regime] if d.currency == WITHHELD_CURRENCY else 0.0
+    rate = withheld(d.source, regime)
     gross = d.net / (1 - rate)
     return gross, gross - d.net
 
@@ -118,7 +162,7 @@ def due(regime: str, profile: Profile, gross: float) -> float:
 
 
 def year_tax(regime: str, dividends: Sequence[Dividend], profile: Profile | None = None) -> float:
-    """One tax year's tax on its dividends, less the credit for the US tax withheld.
+    """One tax year's tax on its dividends, less the credit for the tax withheld.
 
     Args:
         regime: The regime's code.

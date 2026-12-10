@@ -43,7 +43,7 @@ def test_the_benchmark_market_keeps_the_ticker_s_currency_and_fee_venue():
     m = Market(times, {}, {}, {})
     aligned = benchmarks.aligned_market(reg, records, "PAIR", m, AT, Settings(FREE))
     assert aligned is not None
-    assert aligned.currencies == {"PAIR": "JPY"}
+    assert aligned.dividend_sources == {"PAIR": ""}  # a JPY pair: no source, so gross
     assert aligned.fees == {"PAIR": "coinbase-advanced-us"}
     assert "PAIR" in aligned.carry
 
