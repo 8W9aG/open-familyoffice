@@ -1,0 +1,5 @@
+title: 'Quantpedia: the Encyclopedia of Quantitative Trading Strategies'
+credit: Quantpedia (ARIS Technologies), read 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'A catalogue of 1200+ strategy pages from papers, 82 of them free. Its numbers are the papers'' in-sample results before costs, so a strategy is built from the paper. Its own test finds Sharpe ratios a third to a half lower after the sample.'
