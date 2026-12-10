@@ -1,0 +1,16 @@
+name: Back the opponents of clubs just relegated from the top division
+description: "On the Championship (E1), the 2. Bundesliga (D2), Serie B (I2) and the Segunda División (SP2). A relegated club is a club in this season's second division that played in the paired top division (E0, D1, I1 or SP1) the season before; the top divisions are read only to find them. In each league match between a relegated club and a club that was not relegated, it bets one unit, 1% of the bankroll, on the club that was not relegated to win, at home and away, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). A match between two relegated clubs, draws and other matches aren't bet. A revision of football-relegated-clubs, which backed the relegated club in the same matches and lost to the closing line. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-relegated-clubs
+horizon: daily
+status: prelive
+tickers: [E1, D2, I2, SP2, E0, D1, I1, SP1]
+benchmark: cash
+parameters:
+  unit_stake: 0.01
+wanted:
+  - dataset: club-attendances
+    provider: worldfootball.net or transfermarkt (home attendance by club and season)
+    access: free
+    adds: Each club's mean home attendance in each season of E0 to E3, D1, D2, I1, I2, SP1 and SP2
+    expected: Measures each club's support directly, so the rule can bet against the better-supported club in any match instead of using relegation as a proxy
+    impact: medium
