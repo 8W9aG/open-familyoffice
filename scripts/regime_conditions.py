@@ -2,11 +2,12 @@
 
 The regime study (``scripts/regime_study.py``, #1532) gates or sizes a strategy by its rule.
 A strategy with code and no rule can't take a gate. So this script reads its recorded daily
-returns (``backtests/<id>.json``, ``series``), and gives each day the most likely condition of
-the hidden Markov model (``conditions.Expanding``, with the study's settings). The model is
+returns (``backtests/<id>.json``, ``series``). It gives each day the most likely condition of
+the hidden Markov model (``conditions.Expanding``), with the study's settings. The model is
 fitted on earlier factor rows only. A day takes the condition of the last factor row that was
-visible at the start of the day (``vintages.released``, as the harness reads it). So the split
-uses no later data. It describes the strategy's result in each condition. It is not a gate.
+visible at the start of the day. The visibility is ``vintages.released``, as the harness
+reads it. So the split uses no later data. It describes the strategy's result in each
+condition. It is not a gate.
 """
 
 from __future__ import annotations
