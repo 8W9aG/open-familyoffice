@@ -2,6 +2,12 @@
 
 Draw `draw-1210190218`: an explore draw for a daily strategy in the currency market. Its suggestions put first the pairs that few strategies use: USDCHF, USDCAD, GBPUSD, USDJPY and NZDUSD, from `yahoo-finance`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** When crude oil and USDCAD moved the same way over a month, the Canadian dollar catches up with oil.
+- **Rule:** Each day, hold USDCAD against oil's 21-day move while USDCAD moved with oil over those 21 days, else bills.
+- **Result:** Sharpe -0.29 against USDCAD's +0.02 from 2003 to 2026, with a drawdown of 23% against 29%; rejected.
+
 ## The claim
 
 When crude oil and the US dollar's price in Canadian dollars (USDCAD) moved the same way over the last month, the Canadian dollar hasn't followed oil yet, and it catches up. So each day, when both crude oil and USDCAD rose over the last 21 daily bars, hold USDCAD short (the Canadian dollar long). When both fell, hold USDCAD long. When they moved in opposite directions, as they usually do, hold bills. The rule's excess return over bills is above 0.
@@ -39,3 +45,31 @@ Nothing direct. `docs/tickers/` has no page for USDCAD or CL, and `registry/grap
 Expected: the Sharpe ratio is above 0, and above the benchmark's, and the verdict is not rejected.
 
 Refuted: the Sharpe ratio is 0 or less, or the verdict is rejected. If the rule earns only in the span before the source's sample end and not after it, the edge was already gone when it was published.
+
+## The result
+
+Rejected. Run on 2003-10-20 to 2026-12-09, 6,020 daily bars, as one trial (`backtests/cad-oil-catch-up.json`).
+
+| Measure | The rule | USDCAD bought and held |
+| --- | --- | --- |
+| Return a year, net | +0.3% | +1.6% |
+| Volatility | 4.8% | 8.5% |
+| Sharpe ratio | -0.29 | +0.02 |
+| Maximum drawdown | -23.4% | -28.8% |
+
+- The rule was in the market 37% of the days, so the gap between oil and the currency is common, not rare. Turnover was 0.17 a day.
+- On its days in the market, its mean return was -0.005% a day (null p = 0.96 against random days in the market): the Canadian dollar didn't catch up with oil. The return a year is below bills, so the Sharpe ratio is below 0.
+- The deflated Sharpe ratio is 0.08, StepM doesn't reject a zero alpha, and the mean excess over the benchmark is below 0.
+- The look-ahead oracle passed.
+
+The thesis didn't hold. A month in which USDCAD moved with oil, against its usual relation, isn't followed by a return to that relation on the next days. This agrees with what Ferraro, Rogoff and Rossi are cited as finding: the relation between oil and the Canadian dollar is contemporaneous, and past oil moves forecast little. With `aud-copper-trend`, `aud-copper-own-trend` and `commodity-currencies-lead-commodities`, it is the fourth commodity-currency rule here at a monthly or quarterly window to be rejected. The spec has no `source`, so there is no after-the-source check.
+
+## What the unit had to do without
+
+- The source's own text: its sample end, its publication day, and its exact lagged-oil results weren't read (see the sources).
+- Western Canadian Select: Canada exports heavy crude priced at a discount to WTI, and the discount moves. WTI is a proxy for the price Canada earns.
+- Only one window, 21 days, was run. A shorter window, nearer to the daily relation, may behave differently, but it would be a new trial in this family.
+
+## Literature issues
+
+- Issue #2585, for Ferraro, Rogoff and Rossi (2015), whose text this unit couldn't read.
