@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import one_over_n
-from open_familyoffice.harness import CAPITAL, Market, benchmark_runs
+from open_familyoffice.harness import CAPITAL, Market, benchmark_runs, simulate
 from open_familyoffice.labels import summary, text
 from tests.test_harness import FREE, _span_market
 
@@ -27,8 +27,9 @@ def test_a_late_listing_is_named_and_1n_is_reported():
     assert metrics["1/N: Sharpe"].value == pytest.approx(found["sharpe"])
     assert metrics["1/N: drawdown"].value == pytest.approx(found["max drawdown"])
     assert check.name == "benchmark tickers" and not check.passed
-    assert check.reason.endswith("buy and hold holds EARLY only, from 2024-01-01: LATE list "
-                                 "later, and 1/N holds each from its listing")  # fmt: skip
+    assert check.reason.endswith("buy and hold holds EARLY from 2024-01-01: LATE list later, and "
+                                 "buy and hold buys each at its listing with an equal share of "
+                                 "the book (#1422)")  # fmt: skip
     assert "(#1184)" in check.reason
 
 
@@ -39,8 +40,67 @@ def test_the_warning_names_each_ticker_held_at_the_first_bar_and_each_later_one(
     m = Market(times, closes, {t: {} for t in starts}, {t: {} for t in starts})
     runs = benchmark_runs(m, list(starts), FREE, CAPITAL)
     _, (check,) = one_over_n.report(runs, list(starts), m)
-    assert check.reason.endswith("buy and hold holds A, B only, from 2024-01-01: C, D list "
-                                 "later, and 1/N holds each from its listing")  # fmt: skip
+    assert check.reason.endswith("buy and hold holds A, B from 2024-01-01: C, D list later, and "
+                                 "buy and hold buys each at its listing with an equal share of "
+                                 "the book (#1422)")  # fmt: skip
+
+
+def _staggered():
+    """A and B list on the first day, C on the second and D on the third, over five days."""
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(5)]
+    starts = {"A": 0, "B": 0, "C": 1, "D": 2}
+    closes = {t: {d: 10.0 + i * (1 + n) for i, d in enumerate(times) if i >= s}
+              for n, (t, s) in enumerate(starts.items())}  # fmt: skip
+    return Market(times, closes, {t: {} for t in starts}, {t: {} for t in starts})
+
+
+def test_buy_and_hold_shares_the_book_equally_at_each_listing_then_drifts():
+    m = _staggered()
+    run = simulate(m, one_over_n.buy_and_hold(list("ABCD"), m), FREE, CAPITAL)
+    assert run.held[0] == pytest.approx({"A": 0.5, "B": 0.5})
+    assert run.held[1] == pytest.approx(dict.fromkeys("ABC", 1 / 3))
+    assert run.held[2] == pytest.approx(dict.fromkeys("ABCD", 1 / 4))
+    assert run.held[3] != pytest.approx(dict.fromkeys("ABCD", 1 / 4))  # no new listing: drift
+    assert {t.day for t in run.trades} == {d.date() for d in m.times[:3]}
+
+
+def test_buy_and_hold_returns_the_drifted_weights_when_nothing_lists():
+    m = _staggered()
+    policy = one_over_n.buy_and_hold(list("ABCD"), m)
+    assert policy(m.times[0], {}) == {"A": 0.5, "B": 0.5}
+    drifted = {"A": 0.6, "B": 0.4}
+    assert policy(m.times[0], drifted) is drifted
+    assert policy(m.times[1], drifted) == dict.fromkeys("ABC", 1 / 3)
+    assert policy(m.times[1], drifted) is drifted  # C is bought: no second share-out
+    unpriced = datetime(2023, 12, 31, tzinfo=UTC)  # no ticker has a close: not a listing
+    assert policy(unpriced, drifted) is drifted
+    assert policy(m.times[0], {}) == {"A": 0.5, "B": 0.5}  # a new start forgets C
+    assert policy(m.times[1], drifted) == dict.fromkeys("ABC", 1 / 3)
+
+
+def test_buy_and_hold_with_no_market_shares_once_among_every_ticker():
+    policy = one_over_n.buy_and_hold(["A", "B"])
+    now = datetime(2024, 1, 1, tzinfo=UTC)
+    assert policy(now, {}) == {"A": 0.5, "B": 0.5}
+    drifted = {"A": 0.7, "B": 0.3}
+    assert policy(now + timedelta(days=1), drifted) is drifted
+
+
+def test_reset_goes_back_to_the_newest_equal_shares():
+    m = _staggered()
+    run = simulate(m, one_over_n.reset(list("ABCD"), m, "daily"), FREE, CAPITAL)
+    assert all(h == pytest.approx(dict.fromkeys("ABCD", 1 / 4)) for h in run.held[2:])
+
+
+def test_reset_drifts_after_a_reset_until_the_next_period():
+    days = (30, 31, 32, 33, 34)  # 30 and 31 Jan, then 1 to 3 Feb: a monthly reset on 1 Feb only
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d - 1) for d in days]
+    closes = {"A": {t: 100.0 * 1.2**i for i, t in enumerate(times)},
+              "B": dict.fromkeys(times, 100.0)}  # fmt: skip
+    m = Market(times, closes, {"A": {}, "B": {}}, {"A": {}, "B": {}})
+    run = simulate(m, one_over_n.reset(["A", "B"], m, "monthly"), FREE, CAPITAL)
+    assert run.held[2] == pytest.approx({"A": 0.5, "B": 0.5})
+    assert run.held[3]["A"] > 0.5  # 2 Feb is in the same month: the weights drift
 
 
 def test_a_universe_listed_from_the_start_passes_and_one_ticker_has_no_1n():

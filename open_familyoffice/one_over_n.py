@@ -1,10 +1,12 @@
 """The passive benchmark policies, harder-of-two selection (#1903) and 1/N report (#1184).
 
-Buy and hold shares the start among the tickers listed then, and never adds one that lists
-later. Reset sets those same starting weights back at each period of the strategy's horizon
-(#1903). Both run through the harness; the one with the higher compounded return is the primary
-benchmark. For two or more tickers, 1/N joins as the third benchmark, and :func:`report`
-reports it alongside which tickers buy and hold starts with.
+Buy and hold shares the start among the tickers listed then. Later, a ticker that it has not
+bought can list. Then it sells down the others and shares the book equally among the tickers
+listed then (#1422). Between those times, the weights drift. Reset sets the newest equal
+weights back at each period of the strategy's horizon (#1903). Both run through the harness.
+The one with the higher compounded return is the primary benchmark. For two or more tickers,
+1/N joins as the third benchmark, and :func:`report` reports it alongside which tickers buy
+and hold starts with.
 """
 
 from __future__ import annotations
@@ -43,28 +45,39 @@ def listed(tickers: Sequence[str], m: Market | None, now: datetime) -> list[str]
 
 
 def buy_and_hold(tickers: Sequence[str], m: Market | None = None) -> Policy:
-    """Equal shares of every listed ticker at the start, then no trade: the weights drift.
+    """Equal shares of the listed tickers at the start and at each new listing, else drift.
+
+    The maintainer chose this rule on #1422 (option 2). A ticker that the policy has not bought
+    can get a close. Then the policy sells down the others and gives each listed ticker an
+    equal share of the book. At other times it returns ``drifted`` itself, so no trade is made.
 
     Args:
         tickers: The universe.
-        m: The market, to share the start among the tickers listed then, or None.
+        m: The market, to share the book among the tickers listed then, or None.
 
     Returns:
         The policy.
     """
+    bought: set[str] = set()  # the tickers that the policy gave a weight since its start
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
-        """The equal shares at the start, then the drifted weights.
+        """Equal shares at the start and when a ticker lists, else the drifted weights.
 
         Args:
             now: The time.
             drifted: The weights drifted to now.
 
         Returns:
-            The targets.
+            The targets: ``drifted`` itself when no new ticker lists at ``now``.
         """
+        priced = (t for t in tickers if m is None or now in m.closes[t])
+        if drifted and bought.issuperset(priced):
+            return drifted
+        if not drifted:  # the start, or a time when no ticker was priced yet (#1414)
+            bought.clear()
         held = listed(tickers, m, now)
-        return drifted or dict.fromkeys(held, 1 / len(held))
+        bought.update(held)
+        return dict.fromkeys(held, 1 / len(held))
 
     return policy
 
@@ -97,14 +110,14 @@ def one_over_n(tickers: Sequence[str], m: Market | None = None) -> Policy:
 
 
 def reset(tickers: Sequence[str], m: Market | None = None, horizon: str | None = None) -> Policy:
-    """Buy and hold's starting shares, reset at the first time of each horizon period (#1903).
+    """Buy and hold's newest equal shares, reset at the first time of each horizon period (#1903).
 
     Dividends paid into cash reinvest at the next reset. Each reset is charged as a trade, as
     :func:`fxcarry.resized` charges a currency pair's resize.
 
     Args:
         tickers: The universe.
-        m: The market, to share the start among the tickers listed then, or None.
+        m: The market, to share the book among the tickers listed then, or None.
         horizon: How often the weights reset: one of ``schedule.HORIZONS``. None resets daily.
 
     Returns:
@@ -113,7 +126,7 @@ def reset(tickers: Sequence[str], m: Market | None = None, horizon: str | None =
     every = DAILY if horizon is None else horizon
     base = buy_and_hold(tickers, m)
     start: dict[str, float] = {}  # pragma: no mutate, equivalent: the first call sets it
-    last: datetime | None = None  # when the weights were last reset
+    last: datetime | None = None  # pragma: no mutate, equivalent: the first call sets it
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The starting weights at the start and when ``every`` is due, else drifted weights.
@@ -127,7 +140,7 @@ def reset(tickers: Sequence[str], m: Market | None = None, horizon: str | None =
         """
         nonlocal start, last
         targets = base(now, drifted)
-        if not drifted:  # the start, or a time when no ticker was priced yet (#1414)
+        if targets is not drifted:  # the start, or a new listing: new equal shares (#1422)
             start, last = dict(targets), now
         elif due(last, every, now):
             last = now
@@ -227,8 +240,9 @@ def report(runs: Sequence[Run], tickers: Sequence[str],
            m: Market) -> tuple[dict[str, Estimate], tuple[Check, ...]]:  # fmt: skip
     """The 1/N run's numbers, and which tickers buy and hold starts with (#1184).
 
-    Buy and hold shares the start among the tickers listed then, and never adds one that lists
-    later. 1/N holds each one from its listing. The verdict's excess check takes the worse of
+    Buy and hold shares the start among the tickers listed then. It buys each later ticker at
+    its listing, when it shares the book equally again (#1422). 1/N holds each one from its
+    listing and rebalances at each time. The verdict's excess check takes the worse of
     all benchmark runs, so a reader needs 1/N beside the primary benchmark.
 
     Args:
@@ -252,7 +266,8 @@ def report(runs: Sequence[Run], tickers: Sequence[str],
                if not math.isnan(found[key])}  # fmt: skip
     held = listed(tickers, m, m.times[0])
     later = [t for t in tickers if t not in held]
-    reason = (f"buy and hold holds {', '.join(held)} only, from {m.times[0].date()}: "
-              f"{', '.join(later)} list later, and 1/N holds each from its listing" if later
+    reason = (f"buy and hold holds {', '.join(held)} from {m.times[0].date()}: "
+              f"{', '.join(later)} list later, and buy and hold buys each at its listing with "
+              "an equal share of the book (#1422)" if later
               else "buy and hold holds every ticker from the start")  # fmt: skip
     return metrics, (Check("benchmark tickers", not later, f"{WARNING} (#1184): {reason}"),)

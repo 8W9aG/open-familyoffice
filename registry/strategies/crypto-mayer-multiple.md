@@ -6,7 +6,7 @@ Draw `draw-1204154548`: an explore draw (`strategies`, `crypto`, `quarterly`). T
 
 - **Claim:** A coin that starts a quarter 2.4 times above its 200-day mean earns less that quarter, so leaving it out beats holding it.
 - **Rule:** At the start of each quarter, hold each of BTC-USD and ETH-USD in equal shares unless its close is 2.4 times its 200-day mean or more.
-- **Result:** Sharpe +1.07 against 1/N's +0.97 from 2016 to 2026, with a drawdown of 88% against 89%; paper trade.
+- **Result:** Sharpe +1.06 against +1.04 for BTC-USD and ETH-USD reset each quarter, from 2016 to 2026, with a drawdown of 88% against 88%; candidate.
 
 ## The claim
 
@@ -45,6 +45,8 @@ Refuted if the rule's Sharpe ratio after costs isn't above `1/N`'s, or if the qu
 `uv run python scripts/backtest.py crypto-mayer-multiple`, on Coinbase Exchange's daily closes, from 2016-04-02 to 2026-12-03 (3,898 days). The rule acts on the first daily bar of each quarter. This is the family's first trial.
 
 ## The result
+
+**Correction (2026-12-10, #1422).** Buy and hold now buys ETH-USD when it lists, with an equal share of the book. Before, it held BTC-USD alone. The verdict now reads the quarterly reset of both coins, and the mean excess over it after costs and tax is −0.000026 a day. So the label is now candidate. The paragraphs below give the first run's numbers.
 
 **Verdict label: paper trade.** Net of costs and tax, it earned 70.9% a year with a Sharpe ratio of +1.07 and a drawdown of 88%. 1/N earned 55.2% a year with a Sharpe ratio of +0.97 and a drawdown of 89%. Bitcoin alone earned 57.2% a year, Sharpe +0.98, with a drawdown of 84%. The deflated Sharpe ratio is 1.000 over 1 trial, StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over the benchmark after costs and tax is 0.000205 a day. Costs take 2% of its Sharpe ratio before costs.
 
