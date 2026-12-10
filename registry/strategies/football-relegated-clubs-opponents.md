@@ -27,6 +27,7 @@ The case against it: the relegated club's bets lost less than a random bet (-4.1
 - `football-relegated-clubs` (this repo): the parent unit, rejected. Its record and its diagnostic give the closing line value of -2.3% and the returns by side, division and period. This revision was chosen after that result was known, so the parent's whole sample, 2000-08-11 to 2026-05-31, is in sample for the idea. It is counted as a second trial of the family.
 - Forrest, D. and Simmons, R. (2008), "Sentiment in the betting market on Spanish football", Applied Economics 40(1), 119 to 126, doi:10.1080/00036840701522895. This is the parent's source. This unit tests the opposite sign of the effect that the source found, so the spec doesn't set `source`. The source's sample end is not known.
 - The sibling football units: the same best-price rule for the bet. Random bets lose about 7% per unit staked.
+- The dependency graph (#2437): it says nothing here. Its build of 2026-12-08 has 282 members, and none of E1, D2, I2, SP2, E0, D1, I1 or SP1 is among them. None of them has a ticker report in `docs/tickers/`. So the thesis uses no edge. This line was added after the test, when `main` added the step to the skill. It changes nothing in the rule.
 
 ## The exact rule
 
