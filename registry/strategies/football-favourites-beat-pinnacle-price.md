@@ -59,7 +59,7 @@ The claim is refuted if the return per unit staked is at or below +2.70%, if the
 
 ## The result
 
-Rejected. The test was `uv run python scripts/backtest.py football-favourites-beat-pinnacle-price --family`, run on 2000-08-11 to 2026-05-31, 6,312 match dates. Bets begin in 2012, when Pinnacle's prices enter the files, and end in May 2025. The rerun of the family changed no earlier verdict. All six trials are rejected.
+Rejected. The test was `uv run python scripts/backtest.py football-favourites-beat-pinnacle-price --family`, run on 2000-08-11 to 2026-05-31, 6,312 match dates. Bets begin in 2012, when Pinnacle's prices enter the files, and end in May 2025. The rerun of the family changed no earlier verdict. All seven trials, with `football-favourites-pinnacle-value-kelly`, which merged during this test, are rejected.
 
 **The thesis had an error in its premise.** It said that Pinnacle's own price is a higher bar than its fair odds. It is a lower bar. Pinnacle's margin makes its quoted price shorter than its fair odds: with a 3% margin, a fair price of 1.67 is quoted at about 1.62. So the rule kept every bet of `football-favourites-pinnacle-value-all-divisions` and added the bets whose price is between Pinnacle's price and the fair odds. The rule was tested as it was written, and the result is kept. It was not changed after the test.
 
@@ -72,7 +72,7 @@ Rejected. The test was `uv run python scripts/backtest.py football-favourites-be
 | Bankroll Sharpe ratio | -0.02 | `football-favourites-pinnacle-value-all-divisions`: +0.47 |
 | Max drawdown | -89.0% | `football-favourites-pinnacle-value-all-divisions`: -47.1% |
 | Mean gross exposure | 5.09% | Gate floor: 1%. Time in market: 45.9% |
-| Deflated Sharpe ratio | 0.004 | Level 0.95, over 6 trials. **Failed** |
+| Deflated Sharpe ratio | 0.000 | Level 0.95, over 7 trials. **Failed** |
 | StepM, at a family-wise error of 10% | rejects 0 | Failed |
 | Log score and Brier score | 1.0128 and 0.6068 | Pinnacle's closing price: 1.0095 and 0.6047. Failed, as expected for a pre-closing forecast |
 
@@ -91,7 +91,7 @@ A replay of the rule on the same matches gives the same 32,147 bets and the same
 - **The bankroll loses** although the return per unit staked is about 0. Each bet pays the soft bookmaker's margin, 1,300% of the starting capital over 32,147 bets, and the bankroll stakes 1% of its current value. With 32,147 bets and a return of about 0, its value falls by the volatility drag.
 - **No `after the source` check.** No source date is known, so the backtest has no split.
 
-Refuted on its own terms. The return per unit staked, -0.05%, is below +2.70%. The mean closing line value, -0.31%, is below 0. The deflated Sharpe ratio, 0.004, is below 0.95.
+Refuted on its own terms. The return per unit staked, -0.05%, is below +2.70%. The mean closing line value, -0.31%, is below 0. The deflated Sharpe ratio, 0.000, is below 0.95.
 
 A higher bar, as the thesis meant, would ask for the price to be above the fair odds by more than Pinnacle's margin. That is a new trial for a later draw. It was not tested here.
 
