@@ -2,6 +2,12 @@
 
 Draw `draw-1210053610`: a revise draw for a daily strategy in the sports betting market, of `football-goal-difference-table`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-goal-difference-table`), the second.
 
+## In brief
+
+- **Claim:** A goal rating adjusted for the opponents played measures strength better than points, so the odds follow the table too closely when the two disagree.
+- **Rule:** Bet one unit on the team with the higher least-squares goal rating and the fewer points per match, at the best pre-match price.
+- **Result:** Sharpe +0.01 and +1.5% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 22%; rejected.
+
 ## What failed before
 
 `football-goal-difference-table` backed the team with the better goal difference per match and the fewer points per match. Its return per unit staked was +1.26%, but its deflated Sharpe ratio was 0.91, below the level of 0.95, and its mean closing line value was -1.18%. Its write-up names what it did without: goal difference per match and points per match were raw, and did not adjust for the strength of the opponents played so far, which differs most early in the season. A team that has played the strong teams of its league has a worse raw goal difference than its strength, and the rule could back the team whose goal difference came from a soft schedule. This revision addresses that one gap. It keeps the divisions, the price, the stake and the 10-match minimum. It does not keep only the divisions or sides that did well, because those splits were found after the test.
@@ -40,3 +46,33 @@ The graph's edges are between price series. The football divisions are match fil
 Expected: a return per unit staked above +1.26%, the result of `football-goal-difference-table`, and a mean closing line value above 0.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. The revision adds nothing if its return per unit staked is at or below +1.26%. It is weakened if the return is above 0 to 2008, the source's sample end, but not after it. Bookmakers price matches with goal-based models that already adjust for the opponents, so a loss close to the random-bet margin is the likely result if the market reads the rating.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 4,820 match dates, with 1,223 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +0.21% | Random bets: -9.2%; the favourite at the average price: -5.4%; `football-goal-difference-table`: +1.26% |
+| Mean closing line value | -1.27% | 42.9% of 651 bets with a closing price beat it |
+| Bankroll Sharpe ratio | +0.01 | `football-goal-difference-table`: +0.06 |
+| Max drawdown | -22.3% | `football-goal-difference-table`: -38.8% |
+| Deflated Sharpe ratio | 0.49 | Level 0.95, over 2 trials |
+| Sharpe ratio after 2008 | +0.07 | Cash: +2.94 |
+
+The deflated Sharpe ratio, StepM, the position check (a mean gross exposure of 0.25%), the pool check, the closing line value and the log and Brier scores against the closing odds failed. The look-ahead oracle, the excess after costs, the betting margin and the betting benchmarks passed. The return is above the random-bet reference (p = 0.013), but that is the margin that the best price saves, not an edge on the match.
+
+The thesis did not hold. The return per unit staked is above 0, but below the +1.26% of the raw goal difference, so the opponent adjustment added nothing. The deflated Sharpe ratio is far below the level. The closing line value is below 0, as it was before: the closing odds moved away from the team that the rating favoured. After the source's sample end (the `after the source` check), the Sharpe ratio was +0.07, and the mean excess over cash was below 0.
+
+The result fits the refutation that the thesis named: the market already prices goals with models that see the opponents, so the disagreement with the table is not a mispricing that the market leaves. Rerunning the family left `football-goal-difference-table` rejected, with its record now counting 2 trials.
+
+## What the unit did without
+
+- The rating reads only this season's league matches, and none from the season before, so it is noisy for the first months. The 10-match minimum is the one of `football-goal-difference-table`, not a value tuned for a fit.
+- Goal differences are not capped, so one heavy win moves a rating as much as several close ones.
+- No expected-goals or shots data for these divisions, which would rate strength with less luck than goals. `understat-xg` stays under `wanted`.
+
+## The literature issues opened
+
+- Massey, K. (1997), "Statistical models applied to the rating of sports teams", #2497.
+- Heuer and Rubner (2009) is already open, #1596.
