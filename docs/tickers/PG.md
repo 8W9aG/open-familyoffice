@@ -17,7 +17,7 @@ sources:
   - "Registry dataset index-history, series sp100.PG"
   - "Registry dataset sec-insiders, series 80424"
   - registry/tickers/PG.yaml
-  - "backtests/*.json and backtests/portfolios/*.json for the units in section 5"
+  - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - papers/market-psychology/README.md
   - papers/news-managed-volatility/README.md
   - docs/literature/betting-against-beta.md
@@ -86,7 +86,11 @@ The 10-K says that Walmart Inc. and its affiliates gave about 16% of net sales i
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE) (`open_familyoffice/withholding/`).
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `yahoo-finance`, symbol `PG`: 16,344 daily bars from 1962-01-02 to 2026-12-09. Five more datasets cover the company.
 
@@ -102,7 +106,7 @@ The price source is `yahoo-finance`, symbol `PG`: 16,344 daily bars from 1962-01
 - **Gaps:** none is longer than 7 days. The longest is from 2001-09-10 to 2001-09-17.
 - **Splits:** the store has six 2-for-1 splits, on 1970-05-19, 1983-02-22, 1989-11-20, 1992-06-15, 1997-09-22 and 2004-06-21. The closes are already adjusted for them, so a close of $1.43 on 1962-01-02 is in today's shares.
 - **Dividends:** the store has 261, from $0.0059 (split-adjusted) on 1962-01-16 to $1.089 on 2026-10-23, the ex-date. It has no pay dates.
-- **No results dates.** The `sec-edgar` copy has no 8-K for P&G. So a rule that trades on results dates from `sec-edgar` never sees `PG`. The 10-Q and 10-K acceptance times in `sec-text` are a proxy. Most come at 20:00 to 21:30 UTC, after the close, in late January, late April, early August and late October. Section 3 shows that the session in which they are filed moves much more than other sessions.
+- **No results dates.** The `sec-edgar` copy has no 8-K for P&G. So a rule that trades on results dates from `sec-edgar` never sees `PG`. The 10-Q and 10-K acceptance times in `sec-text` are a proxy. Most come at 20:00 to 21:30 UTC, after the close, in late January, late April, early August and late October. Section 4 shows that the session in which they are filed moves much more than other sessions.
 - **No book equity.** `sec-xbrl` has no stockholders' equity series for P&G. Assets less liabilities is a proxy, but it includes the noncontrolling interest. A rule that reads book value, return on equity or a Graham test of book value may skip `PG` or read the proxy. This report did not check which.
 - **Cash** stops at 2019-09-30 in `sec-xbrl`. A rule that reads cash, or net debt, reads a value seven years old for `PG`.
 - **Fiscal year.** P&G's year ends on 30 June. So its fiscal quarters end in September, December, March and June. A rule that compares the last annual values of many companies reads P&G's year to June against other companies' years to December.
@@ -118,7 +122,7 @@ The price source is `yahoo-finance`, symbol `PG`: 16,344 daily bars from 1962-01
 - **Sales by segment each quarter** (the 10-Q text that `sec-text` already holds, free, medium): a parser of its tables gives segment sales as filed.
 - **Analysts' consensus** (paid, medium): the project's earnings surprise is a proxy from past earnings.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py PG` through 2026-12-09. They describe the past and test nothing.
 
@@ -142,7 +146,7 @@ These numbers come from `scripts/ticker_profile.py PG` through 2026-12-09. They 
 | 2000-04-25 | −8.87% | +4.15% | Not checked |
 | 2000-01-21 | −8.77% | −0.22% | Not checked. Ten days after the peak before the largest loss. |
 | 2020-03-12 | −8.74% | −9.57% | The market fall of March 2020 |
-| 2001-09-21 | −7.98% | −1.08% | Not checked. The week after the gap of 2001-09-10 to 2001-09-17 (section 2). |
+| 2001-09-21 | −7.98% | −1.08% | Not checked. The week after the gap of 2001-09-10 to 2001-09-17 (section 3). |
 | 2008-10-09 | −7.90% | −6.98% | The market fall of October 2008 |
 | 2020-03-20 | −7.58% | −4.31% | The market fall of March 2020 |
 | 1987-10-20 | +22.20% | none | Not checked. The session after the second-worst day. |
@@ -162,10 +166,10 @@ Ten of the 16 moves with an SPY bar came with an SPY move of more than 3%, in 20
 
 **By year.** The total returns were +36.8% in 1995, +32.2% in 1996, +50.5% in 1997, +15.9% in 1998 and +21.6% in 1999. They were −27.1% in 2000 and −13.8% in 2008, the two worst years since 1995. From 2015 they were −10.0%, +9.4%, +12.7%, +3.6%, +39.7% (2019), +14.2%, +20.5%, −5.0%, −0.9%, +17.3%, −12.3% (2025) and +26.8% in 2026 through 2026-12-09. In the last 252 bars, the low close was $138.04 on 2026-01-07. The high close was $177.08 on 2026-12-08, the highest close of the series.
 
-## 4. What drives it
+## 5. What drives it
 
-1. **Steady demand, low beta.** The segments in section 1 sell everyday household goods. The beta to SPY is 0.53, and the daily mean hardly changes across the market conditions of section 3. So the stock falls less than the market in most falls. But it is not safe from crashes: on 1987-10-19 it fell 27% in one day.
-2. **Company shocks.** The largest loss, in early 2000, came while SPY moved little. The filing sessions of section 3 move the stock nearly three times as much as other sessions. So much of the stock's tail risk is its own news.
+1. **Steady demand, low beta.** The segments in section 1 sell everyday household goods. The beta to SPY is 0.53, and the daily mean hardly changes across the market conditions of section 4. So the stock falls less than the market in most falls. But it is not safe from crashes: on 1987-10-19 it fell 27% in one day.
+2. **Company shocks.** The largest loss, in early 2000, came while SPY moved little. The filing sessions of section 4 move the stock nearly three times as much as other sessions. So much of the stock's tail risk is its own news.
 3. **Margins and costs.** Revenue rose 29% from fiscal 2019 to fiscal 2026, and cost of goods sold rose from $34,768 million to $43,362 million (`sec-xbrl`). Cost of goods rose 14% in fiscal 2022 alone, while revenue rose 5%. The 2026 10-K describes restructuring charges and tariffs in fiscal 2026. A rise in input costs that the company cannot pass on cuts its margin.
 4. **One large customer.** Walmart gave about 16% of net sales in each of the last three fiscal years (2026 10-K).
 5. **Payouts.** Dividends ($4.26 a share in fiscal 2026, `sec-xbrl`) are about 64% of diluted EPS ($6.62). The company also buys back about $5 billion of shares a year. So the stock may trade in part as an income stock, which a rise in bond yields can hurt. This report did not test that.
@@ -174,8 +178,8 @@ Ten of the 16 moves with an SPY bar came with an SPY move of more than 3%, in 20
 
 - [Betting against beta](../literature/betting-against-beta.md): low-beta stocks have earned more than the CAPM predicts. `PG`'s beta is 0.53.
 - [Minimum-variance portfolios](../literature/minimum-variance-us-equity.md): from 1968 to 2005, a portfolio built for the least risk had about three-quarters of the market's risk and no lower return. Its beta was 0.65. It leans to low-beta stocks such as `PG`.
-- [Quality minus junk](../literature/quality-minus-junk.md): profitable, stable firms earn more. Its measures that use book equity cannot read `PG` from our copy (section 2).
-- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the filing sessions in section 3.
+- [Quality minus junk](../literature/quality-minus-junk.md): profitable, stable firms earn more. Its measures that use book equity cannot read `PG` from our copy (section 3).
+- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the filing sessions in section 4.
 - [Post-earnings drift](../literature/post-earnings-drift.md): prices move in the direction of an earnings surprise for weeks after it.
 - [Lazy prices](../literature/lazy-prices.md): a 10-K that changes much from the year before predicts lower returns. `sec-text` has these measures for 99 of P&G's filings.
 - [The Intelligent Investor](../literature/intelligent-investor.md): Graham's defensive investor wants uninterrupted dividends for at least 20 years. P&G's 10-K gives 136 years.
@@ -186,7 +190,7 @@ Papers with open issues and no review yet:
 - **#1365:** Frazzini and Lamont (2007), on the higher returns of stocks in the months when they announce results.
 - **#1368:** Ikenberry, Lakonishok and Vermaelen (1995), on returns after companies announce share repurchases.
 
-## 5. What the project knows
+## 6. What the project knows
 
 20 strategies have `PG` in their universe. None trades it alone, so no verdict below is about `PG` itself. The S&P 100 strategies hold a stock only while it is a member as known then, which for `PG` is from 2008-12-02. The emotion and HAR strategies leave `PG` out, because it had no GDELT news history when their universes were fixed (`papers/news-managed-volatility/README.md`).
 
@@ -216,19 +220,19 @@ The table gives the net results in `backtests/`, against equal weights in the sa
 | `piotroski-f-score-long-short-sp100` | 2010 | 1.6% | none | none | **rejected** |
 
 - **`narrative-dcf-sp100`** is the only strategy with a short list of 20 names, and `PG` is one. It values each name with a DCF from its 10-Ks, and it was rejected: a Sharpe ratio of 0.31 against buy-and-hold's 0.85.
-- **Rules that read book equity:** the Graham, Piotroski and EPV strategies read fundamentals from `sec-xbrl`, which has no equity series for `PG` (section 2). Their records do not show how each rule treated `PG`.
+- **Rules that read book equity:** the Graham, Piotroski and EPV strategies read fundamentals from `sec-xbrl`, which has no equity series for `PG` (section 3). Their records do not show how each rule treated `PG`.
 - **`pead-sp100-sue`** and **`pead-sp100-next-announcement`** trade on results dates. Our `sec-edgar` copy has no results filing for P&G. This report did not check which dates these strategies read for `PG`.
-- **`insider-open-market-buyers`** holds members whose insiders bought shares on the open market in the last 126 bars. `PG`'s insiders bought only about $2.3 million in 20 years (section 2), so the rule seldom holds it.
+- **`insider-open-market-buyers`** holds members whose insiders bought shares on the open market in the last 126 bars. `PG`'s insiders bought only about $2.3 million in 20 years (section 3), so the rule seldom holds it.
 
 **Portfolios.** Two hold one of these strategies. `equities-quarterly-invvol` holds `graham-defensive` and is a candidate. `equities-daily-four-rules-hrp` holds `pead-sp100-sue` and is **rejected**.
 
 **Earlier draws.** No earlier draw names `PG`. `draw-1210083552`, this one, is its first research draw. #2007, now closed, added its GDELT news history.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). Each date below is a pattern of the store's past dates, not a date that the company set.
 
-- **Results for the quarter to 2026-12-31:** the last two January 10-Qs were accepted on 2025-01-22 and 2026-01-23. So the next will probably come in the fourth week of January 2027. Section 3 shows that the session of the filing moves most.
+- **Results for the quarter to 2026-12-31:** the last two January 10-Qs were accepted on 2025-01-22 and 2026-01-23. So the next will probably come in the fourth week of January 2027. Section 4 shows that the session of the filing moves most.
 - **Thorne:** the 10-Q says that the fair values of Thorne's assets will be final in the quarter to 2026-12-31. So the January 10-Q will be the first with Thorne's results and its final purchase accounting.
 - **Restructuring:** the 2026 10-K expects the rest of the plan's charges in fiscal 2027, which ends 2027-06-30.
 - **Dividends:** the January ex-dates were 2025-01-24 and 2026-01-23. So the next will probably be in the fourth week of January 2027, at $1.089. The store's raise comes in April, after this quarter. The store has no declaration.
@@ -236,10 +240,10 @@ Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). Each date below 
 
 **Company risk.** The filings in the store show no pending split, merger or spin-off after the Thorne purchase. This report did not read the legal proceedings in the 10-K.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`. One company gives too few events to test, so each idea uses many stocks.
 
-- **Results dates from 10-Q acceptance times.** For `PG`, the session in which a 10-Q or 10-K is accepted after the close moves 2.7 times as much as other sessions (section 3). And `sec-edgar` has no 8-K for it. Rule: for each S&P 100 member with no Item 2.02 in `sec-edgar`, take the session of each after-close 10-Q or 10-K as its results date. Rerun `pead-sp100-sue` with these dates, as a new trial in its family. Source: [post-earnings drift](../literature/post-earnings-drift.md) and the `PG` filing sessions of section 3, which the project observed. Refuted if the change to the net Sharpe ratio is inside its standard error. Also refuted if, for the members that have both, the inferred dates miss more than 10% of the Item 2.02 dates. `data_through: 2026-12-09`.
+- **Results dates from 10-Q acceptance times.** For `PG`, the session in which a 10-Q or 10-K is accepted after the close moves 2.7 times as much as other sessions (section 4). And `sec-edgar` has no 8-K for it. Rule: for each S&P 100 member with no Item 2.02 in `sec-edgar`, take the session of each after-close 10-Q or 10-K as its results date. Rerun `pead-sp100-sue` with these dates, as a new trial in its family. Source: [post-earnings drift](../literature/post-earnings-drift.md) and the `PG` filing sessions of section 4, which the project observed. Refuted if the change to the net Sharpe ratio is inside its standard error. Also refuted if, for the members that have both, the inferred dates miss more than 10% of the Item 2.02 dates. `data_through: 2026-12-09`.
 - **Hold low-beta members in the months of their dividends.** Each month, take the S&P 100 members with a beta to SPY under 0.7. Hold in equal shares those whose ex-date a year before fell in that month. `PG` pays in January, April, July and October, with a beta of 0.53. Source: Hartzmark and Solomon (2013, #1371) and [betting against beta](../literature/betting-against-beta.md). Refuted if it does not beat 1/N of the low-beta members after costs and tax, or if the DSR is under 0.95. `data_through: 2026-12-09`.
 - **Minimum variance on the S&P 100.** Hold the S&P 100 portfolio of least variance from a shrunk covariance of 252 days, long only, rebalanced each month. Low-beta stocks such as `PG` receive large weights. Source: [Minimum-variance portfolios](../literature/minimum-variance-us-equity.md). Refuted if its Sharpe ratio after costs does not exceed 1/N of the members, or if its largest loss is not smaller than 1/N's. `data_through: 2026-12-09`.

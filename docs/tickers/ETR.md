@@ -33,7 +33,7 @@ sources:
 **Changes since 2024.** Read these before any number below.
 
 - **A two-for-one split, 2024-12-13.** The board approved it with the third-quarter 2024 results.
-- **The sale of the gas distribution business, 2025-07-01.** Entergy Louisiana and Entergy New Orleans sold their gas utilities in Baton Rouge and New Orleans, about 204,000 customers, to Delta Utilities. The 8-K gives base prices of $198 million and $285.5 million. The 10-Q to 2025-09-30 gives $203 million and $288 million at closing. This is the `8-K 2.01` event in `sec-edgar` (section 2).
+- **The sale of the gas distribution business, 2025-07-01.** Entergy Louisiana and Entergy New Orleans sold their gas utilities in Baton Rouge and New Orleans, about 204,000 customers, to Delta Utilities. The 8-K gives base prices of $198 million and $285.5 million. The 10-Q to 2025-09-30 gives $203 million and $288 million at closing. This is the `8-K 2.01` event in `sec-edgar` (section 3).
 - **Large new industrial customers.** In August 2025, the Louisiana Public Service Commission approved three gas plants for Meta's Hyperion data center in Richland Parish. They total 2,262 MW and cost about $3.2 billion. In March 2026, Meta agreed to fund seven more plants, for more than 7 GW in all (search extracts). The seven need their own approval. Entergy Arkansas also expanded its agreement with Google in the quarter to 2026-09-30.
 
 **The quarter to 2026-09-30** (release of 2026-11-02, verbatim figures):
@@ -62,7 +62,11 @@ Weather-adjusted retail sales rose 4.5%, and industrial sales 4.9%, "driven by h
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE). The board raised the dividend to $0.68 a quarter on 2026-10-30, from $0.64. That is $2.72 a year, about 2.6% at $106.31. For a utility, the dividend is a large part of the total return, so the withholding rate matters more than for most stocks.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `yahoo-finance`, symbol `ETR`: 13,744 daily bars from 1972-06-01 to 2026-12-08. Four more datasets cover the company, under its SEC number 65984.
 
@@ -80,7 +84,7 @@ The price source is `yahoo-finance`, symbol `ETR`: 13,744 daily bars from 1972-0
 - **The name before 1989.** The company was Middle South Utilities until 1989. The store's history before then is under the same symbol. `sec-edgar` has a "name change" event on 1994-02-09, at the start of EDGAR, which is not the date of the change.
 - **Earnings events:** `sec-edgar` has Item 2.02 events on 2025-07-30, 2025-10-29, 2026-02-12, 2026-04-29, 2026-07-29 and 2026-11-02. Entergy releases results before the open, so the same session shows the reaction. A rule that trades on results dates cannot use this copy for Entergy before mid-2025.
 - **`sec-xbrl`:** in the copy read for this report, the quarterly diluted EPS series has no values for the quarters to 2025-12-31, 2026-06-30 and 2026-09-30. Values filed before the split were restated on the new basis later. For example, the dividend per share for 2023 is $4.34 as first filed and $2.17 as filed in 2025. A rule that reads the first filing sees a halved dividend on the split.
-- **Index membership:** `index-history` shows `ETR` in the S&P 100 from its first page (2008-12-02) to 2012-03-23, and out of it since. This matters for every strategy in section 5.
+- **Index membership:** `index-history` shows `ETR` in the S&P 100 from its first page (2008-12-02) to 2012-03-23, and out of it since. This matters for every strategy in section 6.
 - **Insiders:** `sec-insiders` has 455 days with filings from 2006-01-04. In the autumn of 2026, the filings show sales by officers and grants to directors, and no open-market buys.
 - **Survivorship:** `ETR` is in the registry as a former S&P 100 member that still trades. Members that were bought or failed are often missing.
 
@@ -92,7 +96,7 @@ The price source is `yahoo-finance`, symbol `ETR`: 13,744 daily bars from 1972-0
 - **Analysts' consensus** (paid, medium): the project's earnings surprise is a proxy from past earnings.
 - **A utility sector series** (`XLU` on Yahoo, free, medium): the registry has five peer utilities (`AEP`, `DUK`, `EXC`, `NEE`, `SO`) but no sector fund. So it cannot split Entergy's return into the sector's part and its own part.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py ETR` through 2026-12-08. They describe the past and test nothing.
 
@@ -134,11 +138,11 @@ Half the twenty days are in the 1980s, when the company's nuclear building and t
 
 The total return was +56.0% in 2024, +25.3% in 2025, and +17.8% in 2026 through 2026-12-08. Over the last 252 bars, the low close was $91.19 on 2026-01-08 and the high $117.91 on 2026-04-30.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Allowed returns and rate base.** A regulated utility earns roughly the allowed return on equity times the equity part of its rate base. So earnings grow with the plant that regulators let it put into rates. The gas plants and transmission for Hyperion add to that base. So does the $1.2 billion Babel to Webre transmission project that the LPSC approved.
 2. **Industrial and data center demand.** Entergy's service area has much heavy industry, such as petrochemicals and primary metals, and now data centers. Industrial sales grew 9.6% in the first nine months of 2026. Contracts with data centers carry minimum bills and a parent guarantee from Meta (search extract). Their risk is that a customer leaves after its contract, and the plant stays in rates.
-3. **Interest rates.** The beta to AGG is 0.52 (section 3). Long-lived regulated assets and a dividend near 2.6% make the stock behave in part like a long bond. Higher rates also raise the cost of the debt and the hybrid securities that fund the capital plan.
+3. **Interest rates.** The beta to AGG is 0.52 (section 4). Long-lived regulated assets and a dividend near 2.6% make the stock behave in part like a long bond. Higher rates also raise the cost of the debt and the hybrid securities that fund the capital plan.
 4. **Share issuance.** Entergy funds part of the plan with new equity, sold forward. Diluted shares rose from 454 million to 474 million in a year. Growth in earnings per share is less than growth in earnings.
 5. **Weather and storms.** Hot summers and cold winters raise residential sales. Hurricanes on the Gulf Coast, such as Katrina (2005) and Ida (2021), damage the grid. Their costs are mostly recovered later through securitised storm charges, but the timing and the amount are regulators' decisions.
 6. **Nuclear operations.** Entergy runs nuclear plants in Arkansas, Louisiana and Mississippi. An unplanned outage costs replacement power and can bring a regulator's review.
@@ -155,7 +159,7 @@ Papers with open issues and no review yet:
 - **#2366:** Sweeney and Warga (1986) find that interest-rate risk is priced in stock returns, mainly through electric utilities. This report opened the issue.
 - **#2320:** Cohen and Frazzini (2008) report that prices are slow to include news about a firm's economic links. A data center's owner and its utility are linked.
 
-## 5. What the project knows
+## 6. What the project knows
 
 32 strategies have `ETR` in their universe. None trades it alone, so no verdict below is about `ETR` itself. Five are candidates and 27 are rejected.
 
@@ -183,14 +187,14 @@ Papers with open issues and no review yet:
 | `piotroski-f-score-long-short-sp100` | 2010 | no | 1.6% | none | none | **rejected** |
 
 - **The candidates:** only `gross-profitability-sp100` has a higher Sharpe ratio than 1/N. Its records do not show whether it held `ETR` in its first two years.
-- **`ETR` is in these universes as a former member.** The universes are today's members and former members still trading. So `ETR` is one of the survivors that keep the survivorship bias of section 2 in place.
+- **`ETR` is in these universes as a former member.** The universes are today's members and former members still trading. So `ETR` is one of the survivors that keep the survivorship bias of section 3 in place.
 - **The emotion strategies:** the other 14 are `emotion-<name>-jump-5d` and `emotion-<name>-jump-21d`, for anger, anticipation, disgust, fear, joy, sadness and surprise. They trade jumps in the emotion of a stock's news, from 2023, with no membership test, so they could hold `ETR`. All are **rejected**, with net Sharpe ratios from −4.70 to +0.23.
 
 **Portfolios.** `equities-quarterly-invvol` holds `graham-defensive` and is a candidate. `equities-daily-four-rules-hrp` holds `pead-sp100-sue` and is **rejected**.
 
 **Earlier draws.** No earlier draw names `ETR`, and no strategy is built on utilities. `draw-1209102008`, this one, is its first research draw. Five peer utilities are in the registry (`AEP`, `DUK`, `EXC`, `NEE`, `SO`), with no report.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
@@ -202,10 +206,10 @@ Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
 **Company risk.** This report found no announced split, merger or spin-off, and no sign of a delisting risk. The notes to the 10-Q, with their legal and regulatory cases, were not read.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`.
 
 - **Pairs within the registered utilities.** Over each 12 months, scale the total-return series of `ETR`, `AEP`, `DUK`, `EXC`, `NEE` and `SO` to start at 1, and pick the pairs with the smallest sum of squared differences. In the next 6 months, open a position when a pair's spread moves more than two standard deviations from its formation mean. Go long the cheaper and short the dearer, and close it when the spread crosses zero. Source: [Pairs trading](../literature/pairs-trading.md) and [Simple pairs trading](../literature/simple-pairs-trading.md), where utilities made most of the top pairs. Six stocks give 15 pairs, far fewer than the papers had. Refuted if the net return a year does not beat bills after costs and borrow fees, or if it fails StepM. `data_through: 2026-12-08`.
-- **Utilities' rate sensitivity, hedged.** Each month, estimate the beta of each of the six registered utilities to `AGG` over the last 252 days. Hold the six long in equal shares, and short `AGG` at their average beta. Then the book has little net exposure to rates. Compare it with the unhedged basket. The test asks whether the utilities' excess return over the market survives once their bond-like part is removed. Source: Sweeney and Warga (1986, #2366), and the beta of 0.52 to `AGG` in section 3. Refuted if the hedged book's Sharpe ratio is not above the unhedged basket's, or not above zero after costs. `data_through: 2026-12-08`.
-- **Drift after utilities' results.** On each results date in `sec-edgar` for the six registered utilities, take the sign of the stock's excess return over SPY on the results session. Hold the stock in that direction for the next 21 sessions, in equal shares, and bills otherwise. Regulated earnings are guided closely, so a surprise in the results may carry news about rate decisions or demand that the market prices slowly. Source: [Post-earnings drift](../literature/post-earnings-drift.md). Our `sec-edgar` copy has Entergy's dates only from mid-2025 (section 2), so the test needs earlier dates first. Refuted if the mean excess return over SPY in the 21 sessions is not positive after costs. `data_through: 2026-12-08`.
+- **Utilities' rate sensitivity, hedged.** Each month, estimate the beta of each of the six registered utilities to `AGG` over the last 252 days. Hold the six long in equal shares, and short `AGG` at their average beta. Then the book has little net exposure to rates. Compare it with the unhedged basket. The test asks whether the utilities' excess return over the market survives once their bond-like part is removed. Source: Sweeney and Warga (1986, #2366), and the beta of 0.52 to `AGG` in section 4. Refuted if the hedged book's Sharpe ratio is not above the unhedged basket's, or not above zero after costs. `data_through: 2026-12-08`.
+- **Drift after utilities' results.** On each results date in `sec-edgar` for the six registered utilities, take the sign of the stock's excess return over SPY on the results session. Hold the stock in that direction for the next 21 sessions, in equal shares, and bills otherwise. Regulated earnings are guided closely, so a surprise in the results may carry news about rate decisions or demand that the market prices slowly. Source: [Post-earnings drift](../literature/post-earnings-drift.md). Our `sec-edgar` copy has Entergy's dates only from mid-2025 (section 3), so the test needs earlier dates first. Refuted if the mean excess return over SPY in the 21 sessions is not positive after costs. `data_through: 2026-12-08`.

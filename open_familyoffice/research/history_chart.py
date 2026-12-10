@@ -1,6 +1,6 @@
-"""The chart at the top of section 3 of a ticker's research report (#2433).
+"""The chart at the top of section 4 of a ticker's research report (#2433).
 
-Section 3 of a report says how the ticker behaves. The chart shows the whole history that
+Section 4 of a report says how the ticker behaves. The chart shows the whole history that
 the quantitative profile reads, so the reader sees the series before the text about it. A
 tradable ticker shows the growth of 1 in total return, on a log scale. A series that is
 not tradable, such as a rate or a spread, shows its level.

@@ -42,7 +42,11 @@ In fiscal 2026 the revenue rose 15.1% and the net income 18.0%. Operating cash f
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE). The dividend is small: $1.06 a share in fiscal 2026, about 0.3% of the price.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `yahoo-finance`, symbol `AAPL`: 11,591 daily bars from 1980-12-12 to 2026-12-09. Five more datasets cover the company.
 
@@ -70,7 +74,7 @@ The price source is `yahoo-finance`, symbol `AAPL`: 11,591 daily bars from 1980-
 - **Analysts' consensus** (paid, high): the project's earnings surprise is a proxy from past earnings.
 - **Quotes** (paid, low): the registry's spread is one figure for the whole period.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py AAPL` through 2026-12-09. They describe the past and test nothing.
 
@@ -111,7 +115,7 @@ On most large falls in the table since 1993, SPY moved by less than 2.5%. So mos
 
 The total return for 2026 through 2026-12-09 was +30.0%, after +9.1% in 2025 and +30.7% in 2024. The 2026 low close was $246.70 on 2026-01-20, and the high close $358.54 on 2026-11-27. The close on 2026-12-09 was 1.7% below that high.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Sales and margins.** Revenue rose 15.1% in fiscal 2026, and operating income 18.8%. So the margin rose. `sec-xbrl` can't show which products did it.
 2. **Fewer shares.** Diluted shares fell from 15.81 billion in fiscal 2023 to 14.72 billion in fiscal 2026, by 6.9%. So EPS rose faster than net income: 20.4% against 18.0% in fiscal 2026. `sec-xbrl` in our copy has no series of the cash spent on repurchases, so this report can't say how much of the cash flow they take.
@@ -125,7 +129,7 @@ The total return for 2026 through 2026-12-09 was +30.0%, after +9.1% in 2025 and
 - [Do Stocks Outperform Treasury Bills?](../literature/do-stocks-outperform-treasury-bills.md): a few stocks make most of the market's gain. A long record like this one is the exception, and it is known only afterwards.
 - [Post-earnings drift](../literature/post-earnings-drift.md): prices move in the direction of an earnings surprise for weeks after it.
 - [Betting against beta](../literature/betting-against-beta.md): its review notes that the project once held `AAPL` as its only single stock.
-- [A Machine Learning Approach to Regime Modeling](../literature/regime-modeling-gmm.md): the source of the four market conditions in section 3.
+- [A Machine Learning Approach to Regime Modeling](../literature/regime-modeling-gmm.md): the source of the four market conditions in section 4.
 
 Four papers have open issues and no review yet:
 
@@ -134,7 +138,7 @@ Four papers have open issues and no review yet:
 - **#2277:** Titman, Wei and Xie (2004) on capital investment and later returns.
 - **#1365:** Frazzini and Lamont (2007) on the return premium in the months of earnings announcements.
 
-## 5. What the project knows
+## 6. What the project knows
 
 36 strategies have `AAPL` in their universe, all of them S&P 100 rules. None trades it alone, so no verdict below is about `AAPL` itself.
 
@@ -172,7 +176,7 @@ The table gives the net results in `backtests/` against equal weights in the sam
 
 **Earlier draws.** No earlier draw names `AAPL`. `draw-1210184305`, this one, is its first research draw.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). An unattended run reads no external page, so this list has only what the repo's files show.
 
@@ -182,10 +186,10 @@ Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). An unattended ru
 
 **Company risk.** The repo has no record of an announced split, merger or spin-off, and no sign of a delisting risk. The share count fell each quarter of 2026 in `sec-xbrl`.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`. Each idea uses many stocks, because one company gives too few events to test.
 
-- **Hold the S&P 100 members that shrink their share count the most.** Each quarter, rank the members by the fall in `shares_diluted` over the last four quarters, as filed in `sec-xbrl`. Hold the top third in equal shares. No strategy ranks on this yet. Source: Ikenberry, Lakonishok and Vermaelen (1995, #1368), and the fall of 6.9% in `AAPL`'s diluted shares in section 4. Refuted if it does not beat 1/N in the same universe after costs and tax, or if it fails StepM. `data_through: 2026-12-09`.
-- **Hold S&P 100 members only in the calm market conditions.** Hold 1/N of the members on days in conditions 1 and 2 of `conditions.py`, and bills otherwise. The conditions read the VIX and the 10-year less 2-year spread, fitted on the past only. Source: the condition means in section 3 and `docs/literature/regime-modeling-gmm.md`. `AAPL`'s means were described on the whole sample, so this is in-sample for it. Refuted if its Sharpe ratio over bills does not beat 1/N held at all times after costs and tax. `data_through: 2026-12-09`.
+- **Hold the S&P 100 members that shrink their share count the most.** Each quarter, rank the members by the fall in `shares_diluted` over the last four quarters, as filed in `sec-xbrl`. Hold the top third in equal shares. No strategy ranks on this yet. Source: Ikenberry, Lakonishok and Vermaelen (1995, #1368), and the fall of 6.9% in `AAPL`'s diluted shares in section 5. Refuted if it does not beat 1/N in the same universe after costs and tax, or if it fails StepM. `data_through: 2026-12-09`.
+- **Hold S&P 100 members only in the calm market conditions.** Hold 1/N of the members on days in conditions 1 and 2 of `conditions.py`, and bills otherwise. The conditions read the VIX and the 10-year less 2-year spread, fitted on the past only. Source: the condition means in section 4 and `docs/literature/regime-modeling-gmm.md`. `AAPL`'s means were described on the whole sample, so this is in-sample for it. Refuted if its Sharpe ratio over bills does not beat 1/N held at all times after costs and tax. `data_through: 2026-12-09`.
 - **Drop the planned insider sales from the insider signal.** Rank S&P 100 members by unplanned insider sales over the last 90 days, as a share of their value, from the `planned` field of `sec-insiders`. Hold the third with the fewest unplanned sales. Planned sales are set in advance, so they should carry less news. Source: `insider-net-buyers` (rejected) and `insider-open-market-buyers` (candidate), which count all trades. `AAPL`'s insiders have not bought on the open market since 2015. Refuted if it does not beat both 1/N and `insider-net-buyers` after costs. It shares that strategy's mechanism, so it counts as a trial in the same family. `data_through: 2026-12-09`.

@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+from open_familyoffice.research.reports import SECTIONS
+
 ROOT = Path(__file__).parents[1]
 SKILLS = ROOT / ".claude" / "skills"
 
@@ -53,13 +55,7 @@ def test_research_ticker_skill_exists_and_is_linked_from_experiment_skills():
     assert "name: research-ticker" in body
     for required in (
         "scripts/ticker_profile.py",
-        "## 1. What it is",
-        "## 2. The data",
-        "## 3. How it behaves",
-        "## 4. What drives it",
-        "## 5. What the project knows",
-        "## 6. This quarter",
-        "## 7. Ideas",
+        *(f"## {n}. {title}" for n, title in enumerate(SECTIONS, 1)),
         "data_through",
         "untradable",
         "hindsight",

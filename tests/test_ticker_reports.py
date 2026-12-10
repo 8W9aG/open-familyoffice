@@ -53,10 +53,10 @@ def test_stale_state_and_coverage():
     assert tr.coverage(["OLD", "NEW", "MISS", "MISS2"], found, NOW) == tr.Coverage(1, 1, 2)
 
 
-def test_ideas_extracts_bullets_from_section_seven():
+def test_ideas_extracts_bullets_from_section_eight():
     body = (
         "## 1. What it is\n\n- Not an idea.\n\n"
-        "## 7. Ideas\n\n"
+        "## 8. Ideas\n\n"
         "- Momentum after earnings (data_through 2026-12-01).\n"
         "* Volatility scaling (data_through 2026-12-01).\n"
         "\nPlain text line.\n"
@@ -69,6 +69,8 @@ def test_ideas_extracts_bullets_from_section_seven():
     )
     short = tr.Report("SPY", NOW, "2026Q4", "2026-12-01", None, ("s",), "## Ideas\n- One.\n")
     assert tr.ideas(short) == ("One.",)
+    old = tr.Report("SPY", NOW, "2026Q4", "2026-12-01", None, ("s",), "## 7. Ideas\n- Two.\n")
+    assert tr.ideas(old) == ("Two.",)
     none = tr.Report("SPY", NOW, "2026Q4", "2026-12-01", None, ("s",), "## 1. What it is\nHi.\n")
     assert tr.ideas(none) == ()
 
@@ -185,7 +187,7 @@ def test_render_escapes_html_keeps_tables_and_marks_staleness(monkeypatch):
     assert "Clean" in view.html and "&lt;script&gt;" in view.html and "<table>" in view.html
 
 
-SEVEN = "".join(f"## {n}. {t}\n\nText.\n\n" for n, t in enumerate(tr.SECTIONS, 1))
+EVERY = "".join(f"## {n}. {t}\n\nText.\n\n" for n, t in enumerate(tr.SECTIONS, 1))
 
 
 def _report(body, summary="", sources=("s",)):
@@ -206,19 +208,19 @@ def test_parse_reads_an_optional_summary_on_one_line(tmp_path):
     assert tr.parse(folded).summary == "One line, two."
 
 
-def test_problems_wants_the_seven_sections_in_order_and_no_dated_note():
-    assert tr.problems(_summed(SEVEN)) == []
-    swapped = SEVEN.replace("## 1. What it is", "## 1. What is it")
+def test_problems_wants_the_eight_sections_in_order_and_no_dated_note():
+    assert tr.problems(_summed(EVERY)) == []
+    swapped = EVERY.replace("## 1. What it is", "## 1. What is it")
     wanted = [f"{n}. {t}" for n, t in enumerate(tr.SECTIONS, 1)]
     got = ["1. What is it", *wanted[1:]]
     assert tr.problems(_summed(swapped)) == [f"SPY: the ## headings are {got}, not {wanted}"]
-    assert len(tr.problems(_summed(SEVEN + "## Extra\n"))) == 1
-    noted = SEVEN + "**Note, 2026-12-09 (#2297):** it did.\n\n**Update 2026-12-10:** again.\n"
+    assert len(tr.problems(_summed(EVERY + "## Extra\n"))) == 1
+    noted = EVERY + "**Note, 2026-12-09 (#2297):** it did.\n\n**Update 2026-12-10:** again.\n"
     assert tr.problems(_summed(noted)) == [
         "SPY: fold the dated note **Note, 2026-12-09 (#2297):** into the text",
         "SPY: fold the dated note **Update 2026-12-10:** into the text",
     ]
-    assert tr.problems(_summed(SEVEN + "**Note:** undated, and a date 2026-12-09 outside.\n")) == []
+    assert tr.problems(_summed(EVERY + "**Note:** undated, and a date 2026-12-09 outside.\n")) == []
 
 
 def test_every_report_in_the_repo_has_the_format():
@@ -229,7 +231,7 @@ def test_every_report_in_the_repo_has_the_format():
 
 def test_render_gives_anchors_sources_summary_and_links():
     body = (
-        SEVEN + "See `crypto-credit-calm`, `other`, #2297 and [`fred` #12](../literature/x.md).\n"
+        EVERY + "See `crypto-credit-calm`, `other`, #2297 and [`fred` #12](../literature/x.md).\n"
     )
     units = {
         "crypto-credit-calm": "../strategies/crypto-credit-calm.html",
@@ -237,7 +239,7 @@ def test_render_gives_anchors_sources_summary_and_links():
     }.get
     view = tr.render(_report(body, "Sum #5.", ("https://a.org/x", "A book (2001)")), NOW, units)
     assert view.sections[0] == ("1. What it is", "1-what-it-is")
-    assert len(view.sections) == 7 and '<h2 id="7-ideas">' in view.html
+    assert len(view.sections) == 8 and '<h2 id="8-ideas">' in view.html
     assert view.sources == (("https://a.org/x", "https://a.org/x"), ("A book (2001)", None))
     assert view.summary == f'<p>Sum <a href="{tr.report_links.ISSUES}5">#5</a>.</p>\n'
     assert (
