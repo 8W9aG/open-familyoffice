@@ -1,0 +1,27 @@
+{
+  "id": "draw-1210133341",
+  "drawn_at": "2026-12-10T13:33:41.450432+00:00",
+  "seed": 450432,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [
+    "mode: no portfolios in bonds at daily to revise, so explore"
+  ],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "commodity-futures-same-season-broad",
+      "crypto-mayer-multiple",
+      "emotion-anger-jump-21d",
+      "precious-metals-overnight-gld",
+      "treasury-curve-carry"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1210133341"
+}

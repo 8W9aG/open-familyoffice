@@ -1,0 +1,29 @@
+name: Long Treasuries while unemployment rises
+description: "The growth theme of Brooks's (2017) macro momentum, with the unemployment rate as the measure of growth. At the start of each quarter it holds TLT, with its coupons reinvested, while the three-month mean of FRED's unemployment rate (UNRATE, as known then) is above its value twelve months earlier, and bills otherwise. The benchmark is TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [TLT]
+datasets:
+  - {dataset: fred, symbol: UNRATE}
+parameters:
+  smooth: 3
+  year: 12
+  zero: 0
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: difference(mean(series(fred.UNRATE), smooth), lag(mean(series(fred.UNRATE), smooth), year)) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Brooks (2017)
+  sample_end: 2016-12-31
+  published: 2017-08-10
+wanted:
+  - dataset: philadelphia-fed-spf
+    provider: Federal Reserve Bank of Philadelphia
+    access: free
+    adds: the Survey of Professional Forecasters' quarterly forecasts of US real GDP growth, each as published, so the rule reads the one-year change in forecast growth, as Brooks (2017) does, not the unemployment rate, which lags growth
+    expected: an earlier signal at each turn of the cycle, so fewer quarters in long bonds after a recession has ended, such as 2009
+    impact: medium

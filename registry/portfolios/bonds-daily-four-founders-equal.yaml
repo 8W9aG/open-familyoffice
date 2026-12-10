@@ -1,0 +1,9 @@
+name: Four daily bond rules, one of each family, equal weights
+description: "The first unit of four of the registry's five daily bond families, each with a quarter of the capital at all times: tlt-post-auction (TLT for 5 days after each long Treasury auction), treasury-month-end (IEF over the last 3 weekdays of each month), ief-announcement-day (IEF over payroll and PPI release days) and hyg-total-return-trend (HYG while above its 20-day mean). The fifth family, vwehx-stale-nav-equity-lead, is left out because a fund's frequent-trading policy stops it from trading as tested. Fixed weights read no variance, so a sleeve in bills keeps its cash and a calendar rule that holds alone holds only its quarter. The claim is that the book's Sharpe ratio over cash is above its best member's. Orders on IEF net out before costs."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: tlt-post-auction
+  - strategy: treasury-month-end
+  - strategy: ief-announcement-day
+  - strategy: hyg-total-return-trend
