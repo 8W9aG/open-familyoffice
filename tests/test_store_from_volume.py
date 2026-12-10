@@ -116,13 +116,15 @@ def test_an_unreadable_volume_fails_with_its_reason(tmp_path, capsys):
     assert not (tmp_path / "read_at.txt").exists()
 
 
-def test_main_prints_each_note(tmp_path, capsys):
+def test_main_prints_each_note(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(sfv, "series", list)  # no series: tests/test_ticker_history_chart.py
     volume = FakeVolume({"ledgers/portfolios/mix.jsonl": b"{}\n"})
     assert sfv.main([str(tmp_path / "out")], volume) == 0
     assert capsys.readouterr().out == (
         "evaluations/ isn't on the Volume yet, so the copy is empty\nledgers/: 1 file(s)\n"
         "graphs/ isn't on the Volume yet, so the copy is empty\n"
         "failures/ isn't on the Volume yet, so the copy is empty\n"
+        "observations/: 0 of 0 series\n"
     )
     assert volume.reads == ["ledgers/portfolios/mix.jsonl"]
 

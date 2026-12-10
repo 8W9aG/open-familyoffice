@@ -1,5 +1,9 @@
 """Copy the store's evaluations, ledgers and graphs from the Modal Volume, for the site (#300).
 
+It also copies the daily series that the ticker profiles read, for each ticker with a
+research report in ``docs/tickers/`` (#2433). Without them, the site has no profile and no
+chart for these tickers. The other series stay on the Volume.
+
 The deploy runs this before the build (``make deploy-prepare``). The build then reads the
 copy (``OPENFAMILYOFFICE_STORE``), and each tearsheet shows when it was read. The script
 only reads the Volume: it never writes to it.
@@ -22,8 +26,10 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 
 from open_familyoffice.autoeval import FAILURES
+from open_familyoffice.research import profile, reports
 from open_familyoffice.site import STORE_READ_AT
-from open_familyoffice.store import EVALUATIONS, GRAPHS, LEDGERS, VOLUME
+from open_familyoffice.store import EVALUATIONS, GRAPHS, LEDGERS, OBSERVATIONS, VOLUME, Store
+from open_familyoffice.units import REGISTRY, load
 
 FOLDERS = (EVALUATIONS, LEDGERS, GRAPHS, FAILURES)  # what the site build reads from the store
 FILE = 1  # modal.volume.FileEntryType.FILE
@@ -110,6 +116,53 @@ def copy(
     return notes
 
 
+def series(registry: Path = REGISTRY, folder: Path = reports.REPORTS) -> list[str]:
+    """The files of the daily series that the profiles of the reported tickers read (#2433).
+
+    Args:
+        registry: The registry's folder.
+        folder: The research reports' folder.
+
+    Returns:
+        Each file's path on the Volume, such as ``observations/fred/DTB3.jsonl``.
+    """
+    sources = profile.inputs(load(registry), sorted(reports.load(folder)))
+    return [Store(Path()).file(s).as_posix() for s in sources]
+
+
+def copy_series(volume: Volume, dest: Path, files: Sequence[str]) -> str:
+    """Copy some series' files from the Volume into ``dest``, in place of its old copy.
+
+    A file that is not on the Volume is not copied.
+
+    Args:
+        volume: The Volume.
+        dest: The folder to copy into.
+        files: The files' paths on the Volume, each in :data:`OBSERVATIONS`.
+
+    Returns:
+        A note of how many files it copied.
+
+    Raises:
+        VolumeError: A path is not inside :data:`OBSERVATIONS`.
+    """
+    shutil.rmtree(dest / OBSERVATIONS, ignore_errors=True)
+    for path in files:
+        parts = PurePosixPath(path).parts
+        if ".." in parts or parts[0] != OBSERVATIONS:
+            raise VolumeError(f"{path} is not inside {OBSERVATIONS}/")
+    found = volume.listdir(OBSERVATIONS, recursive=True)
+    on_volume = {e.path.lstrip("/") for e in found if int(e.type) == FILE}
+    copied = [f for f in files if f in on_volume]
+    for path in copied:
+        target = dest / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("wb") as out:
+            for chunk in volume.read_file(path):
+                out.write(chunk)
+    return f"{OBSERVATIONS}/: {len(copied)} of {len(files)} series"
+
+
 def main(argv: Sequence[str], volume: Volume | None = None) -> int:
     """Copy the store from the Volume into the folder that the arguments name.
 
@@ -129,6 +182,7 @@ def main(argv: Sequence[str], volume: Volume | None = None) -> int:
         volume = modal.Volume.from_name(VOLUME)
     try:
         notes = copy(volume, Path(argv[0]), datetime.now(UTC))
+        notes.append(copy_series(volume, Path(argv[0]), series()))
     except VolumeError as error:
         print(f"::error::{error}. The deploy needs MODAL_TOKEN_ID and MODAL_TOKEN_SECRET.")
         return 1

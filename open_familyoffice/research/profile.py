@@ -102,6 +102,29 @@ def _daily_excess(
     return {t.date(): r - bill_map.get(t, 0.0) for t, r in rets}
 
 
+def inputs(registry: Registry, tickers: Sequence[str]) -> list[Source]:
+    """The daily series that the profiles of some tickers read (#2433).
+
+    The deploy copies these from the Volume (``scripts/store_from_volume.py``). Then the site
+    shows the profile and the chart of each ticker with a research report.
+
+    Args:
+        registry: The registry.
+        tickers: The tickers' ids. An id that is not a registered ticker adds nothing.
+
+    Returns:
+        The bills, the market-condition factors, the benchmarks' prices, then the tickers'
+        prices, each once, in that order. A price is the daily one: only hourly bars pick
+        another source (:meth:`Ticker.price`).
+    """
+    found = [cash.RISK_FREE, *conditions.FACTORS]
+    for tid in (*BENCHMARKS, *tickers):
+        if tid in registry.tickers:
+            source = registry.tickers[tid].price(DAILY)  # pragma: no mutate, equivalent: see doc
+            found.append(source)
+    return list(dict.fromkeys(found))
+
+
 def context(
     registry: Registry,
     store: Store,
@@ -311,6 +334,44 @@ def _graph_edges(ticker_id: str, links: dict[str, site_graph.Links]) -> tuple[Gr
     return tuple(out)
 
 
+def _history(
+    bar_times: Sequence[datetime],
+    obs_times: Sequence[datetime],
+    values: Sequence[float],
+    levels: Sequence[float],
+    series_kind: str,
+) -> tuple[tuple[str, float], ...]:
+    """The series over time for the chart on a ticker's page (#2433).
+
+    Args:
+        bar_times: All usable bar timestamps.
+        obs_times: Return or change end timestamps.
+        values: Period returns or changes.
+        levels: The level at each bar.
+        series_kind: ``"returns"`` or ``"changes"``.
+
+    Returns:
+        (ISO 8601 date, value) in time order. For ``"returns"``, the value is the growth of 1
+        in total return: 1 at the first bar, then the product of the returns to each end
+        time. For ``"changes"``, the value is the level at each bar.
+
+    Examples:
+        >>> from datetime import datetime
+        >>> days = [datetime(2026, 1, d) for d in (1, 2, 3)]
+        >>> _history(days, days[1:], [0.1, -0.5], [], "returns")
+        (('2026-01-01', 1.0), ('2026-01-02', 1.1), ('2026-01-03', 0.55))
+        >>> _history(days, days[1:], [1.0, 2.0], [3.0, 4.0, 6.0], "changes")
+        (('2026-01-01', 3.0), ('2026-01-02', 4.0), ('2026-01-03', 6.0))
+    """
+    if series_kind != "returns":
+        return tuple((f"{t:%Y-%m-%d}", levels[i]) for i, t in enumerate(bar_times))
+    out, wealth = [(f"{bar_times[0]:%Y-%m-%d}", 1.0)], 1.0
+    for i, t in enumerate(obs_times):
+        wealth *= 1.0 + values[i]
+        out.append((f"{t:%Y-%m-%d}", wealth))
+    return tuple(out)
+
+
 def compute(ticker: Ticker, ctx: BuildContext) -> Profile | None:
     """Compute the full quantitative profile for one ticker from ``ctx``.
 
@@ -321,7 +382,8 @@ def compute(ticker: Ticker, ctx: BuildContext) -> Profile | None:
     Returns:
         :class:`Profile`, or None when the store has no usable bars for ``ticker``.
     """
-    records = ctx.store.records(ticker.price(DAILY), DAILY)
+    price = ticker.price(DAILY)  # pragma: no mutate, equivalent: only HOURLY picks another one
+    records = ctx.store.records(price, DAILY)
     if not records:
         return None
     bar_times, obs_times, values, levels, kind = _extract_series(ticker, records, ctx.at)
@@ -345,4 +407,5 @@ def compute(ticker: Ticker, ctx: BuildContext) -> Profile | None:
         _by_condition(obs_times, values, ctx),
         _vs_benchmarks(ticker.id, obs_times, values, bill_map, kind == "returns", ctx),
         _graph_edges(ticker.id, ctx.graph_links),
+        _history(bar_times, obs_times, values, levels, kind),
     )  # fmt: skip
