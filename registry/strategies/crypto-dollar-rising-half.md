@@ -4,7 +4,7 @@
 
 - **Claim:** Crypto is worth holding at half size, not zero, in a quarter after the dollar rose, so the dollar gate keeps more of crypto's mean.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD in equal shares, at full size when the broad dollar fell over 63 values and at half size otherwise.
-- **Result:** Sharpe +1.33 against BTC-USD's +1.01 from 2015 to 2026, with a drawdown of 78% against 84%; paper trade.
+- **Result:** Sharpe +1.40 against +1.08 for BTC-USD and ETH-USD reset each quarter, from 2015 to 2026, with a drawdown of 67% against 88%; candidate.
 
 ## The claim
 
@@ -50,6 +50,8 @@ Refuted if the mean excess over `1/N` after costs and tax is at or below zero, o
 ## The result
 
 The test: `scripts/backtest.py crypto-dollar-rising-half`, on Coinbase Exchange daily bars for `BTC-USD` and `ETH-USD` and FRED's `DTWEXBGS` as known at each bar, from 2015-10-02 to 2026-12-08 (4,086 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and fills pay the venue's costs and UK tax.
+
+**Correction (2026-12-10, #1422).** Buy and hold now buys ETH-USD when it lists, with an equal share of the book. Before, it held BTC-USD alone. The verdict now reads the quarterly reset of both coins. Its Sharpe ratio is lower than the rule's, but its mean return a period is higher. The mean excess over it after costs and tax is −0.000053 a period, so the label is now candidate. The paragraphs below give the first run's numbers.
 
 **Verdict label: paper trade.** Every required check passed: the look-ahead oracle, the deflated Sharpe ratio (**DSR 1.000** against 0.95, over 3 trials), StepM (it rejects zero alpha at a 10% family-wise error rate), the excess after costs and tax (a mean excess of +0.000133 a period over the benchmark), position (74.4% mean gross exposure) and UK tax. The competitor check (`BTC-USD`) gives +0.000139 a period.
 
