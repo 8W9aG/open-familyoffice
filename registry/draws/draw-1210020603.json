@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210020603",
+  "drawn_at": "2026-12-10T02:06:03.455790+00:00",
+  "seed": 455790,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": "metals-weekly-reversal",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210020603"
+}
