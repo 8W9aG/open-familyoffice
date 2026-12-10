@@ -2,6 +2,12 @@
 
 Draw `draw-1210215517`: strategies, explore, FX, monthly. The draw suggested USDCHF, USDCAD, GBPUSD, USDJPY and NZDUSD and the `yahoo-finance` dataset.
 
+## In brief
+
+- **Claim:** Among seven G10 currencies quoted in dollars, last month's two best beat last month's two worst over the next month.
+- **Rule:** Each month, hold the two currencies with the highest one-month excess return long and the two lowest short, at equal weights.
+- **Result:** +0.8% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of −0.17 and a drawdown of 20%; rejected.
+
 ## The claim
 
 Among seven G10 currencies quoted against the US dollar, the two with the highest excess return over the last month beat the two with the lowest over the next month. So a book that is long the two winners and short the two losers, each month, earns a return above bills.
@@ -39,3 +45,40 @@ Yahoo quotes the yen, the Canadian dollar and the Swiss franc as USDJPY, USDCAD 
 ## The result expected, and what refutes it
 
 The paper's developed-currency results and its after-costs numbers say to expect a return close to bills: a Sharpe ratio over bills of about 0 to 0.2, with no significance. The thesis holds if the book beats bills with a positive Sharpe after costs over the whole run and in the span after 2010-01-31. It is refuted if the book earns no more than bills, or if its return after the paper's sample end is not above bills.
+
+## The test
+
+`uv run python scripts/backtest.py fx-g10-momentum-1m-sort`, one trial in a new family. The run starts on 2003-11-04, when the inverse quotes of the Canadian dollar and the Swiss franc from Yahoo have a month of history, and ends on 2026-12-09: 6,011 daily periods.
+
+## The result
+
+**Rejected.** The numbers come from `backtests/fx-g10-momentum-1m-sort.json`.
+
+| Measure | Value |
+| --- | --- |
+| Return a year, after costs | +0.8% |
+| Bills' return a year | +1.8% |
+| Sharpe ratio over bills | −0.17 |
+| Volatility a year | 5.1% |
+| Largest drawdown | 19.8% |
+| Costs, as a share of capital, over the run | 18.4% |
+| Deflated Sharpe ratio | 0.21, against the level 0.95 |
+| Beta to the stock market | −0.04 |
+| Carhart alpha a year | −0.5%, with a standard error of 1.0% |
+
+The book was fully invested at all times, with a mean gross exposure of 99.9%. Costs took about 0.8% a year, so before costs the book earned about 1.6% a year, close to bills. So the spread between last month's winners and losers among these seven currencies was about zero before costs, and costs made it negative. The deflated Sharpe ratio, StepM and the excess after costs all fail.
+
+**After the source.** The harness splits the run at the paper's sample end, 2010-01-31. The mean excess over bills was −0.0053% a day before the split (1,621 periods, about −1.4% a year) and −0.0026% a day after it (4,390 periods, about −0.7% a year). The book was below bills on both sides of the split. The span before the split is only six years, because the inverse quotes start in 2003, so it says little about the paper's own sample.
+
+**The thesis did not hold.** The book did not beat bills over the whole run or after the paper's sample end. The result agrees with the prior that the paper's own developed-currency tables give (`docs/literature/currency-momentum.md`): on liquid currencies, one-month currency momentum earns close to nothing before costs, and less than nothing after them.
+
+## What it did without
+
+- **Seven currencies, not 40.** The paper sorts up to 40 currencies into sixths. This book ranks seven and holds two on each side, so each leg is one or two currencies and a single currency's month moves the result. The paper finds most of the return in minor currencies with high country risk, which the registry doesn't have.
+- **Carry from OECD three-month rates, not forward discounts.** The score adds one month of the short-rate gap from FRED's monthly OECD series in place of the one-month forward discount. The two differ when covered interest parity fails, as it has since 2008.
+- **Yahoo's inverse quotes.** JPYUSD, CADUSD and CHFUSD are Yahoo's own series, not the inverse of USDJPY, USDCAD and USDCHF computed here. Their history starts in 1996 for the yen and in 2003 for the other two, so the run starts in 2003.
+- **A retail spread.** Each pair pays the spread of tastyfx, from 1 to 3 basis points, as its pair quoted the other way. The paper's after-costs result uses the full quoted interbank spread.
+
+## Literature issues
+
+None. The thesis rests on `docs/literature/currency-momentum.md` and `docs/literature/fx-liquidity.md`, which are both reviewed.
