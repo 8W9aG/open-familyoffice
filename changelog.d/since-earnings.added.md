@@ -1,1 +1,0 @@
-- **A rule can count the days since a ticker's latest earnings release, with `since(earnings)`** (`open_familyoffice/spec.py`, `open_familyoffice/strategies/__init__.py`, `registry/README.md`). The count goes back to 0 at each 8-K Item 2.02 release. So a rule can hold a stock in the days before its next release (#2354).
