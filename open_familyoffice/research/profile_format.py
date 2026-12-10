@@ -291,7 +291,7 @@ UNIT_KINDS = ("strategies", "portfolios", "tickers", "datasets")  # the units a 
 VERDICT_ORDER = ("paper trade", "candidate", "rejected")  # the summary card's order, best first
 
 
-def unit_page(registry: Any, uid: str, here: str = "") -> str | None:
+def unit_page(registry: Any, uid: str, here: str) -> str | None:
     """The link to a unit's page from a ticker's page, for a report's links (#2433).
 
     Args:

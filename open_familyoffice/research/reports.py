@@ -359,7 +359,10 @@ def _render(text: str, units: report_links.Units | None) -> tuple[Markup, list[t
     sections = report_links.anchor(tokens)
     if units is not None:
         report_links.link(tokens, units)
-    html = md.renderer.render(tokens, md.options, {})
+    options = md.options
+    html = md.renderer.render(
+        tokens, options, {}
+    )  # pragma: no mutate, equivalent: no rule reads env
     return Markup(html), sections  # noqa: S704 (the renderer escapes the Markdown's raw HTML)
 
 

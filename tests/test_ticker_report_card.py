@@ -28,12 +28,12 @@ def _registry():
 
 def test_unit_page_links_every_kind_and_a_strategy_wins_a_shared_id():
     reg = _registry()
-    assert pf.unit_page(reg, "s-trade") == "../strategies/s-trade.html"
-    assert pf.unit_page(reg, "p1") == "../portfolios/p1.html"
-    assert pf.unit_page(reg, "BBB") == "../tickers/BBB.html"
-    assert pf.unit_page(reg, "fred") == "../datasets/fred.html"
-    assert pf.unit_page(reg, "AAA") == "../portfolios/AAA.html"
-    assert pf.unit_page(reg, "nothing") is None
+    assert pf.unit_page(reg, "s-trade", "") == "../strategies/s-trade.html"
+    assert pf.unit_page(reg, "p1", "") == "../portfolios/p1.html"
+    assert pf.unit_page(reg, "BBB", "") == "../tickers/BBB.html"
+    assert pf.unit_page(reg, "fred", "") == "../datasets/fred.html"
+    assert pf.unit_page(reg, "AAA", "") == "../portfolios/AAA.html"
+    assert pf.unit_page(reg, "nothing", "") is None
     assert pf.unit_page(reg, "BBB", here="BBB") is None
     assert pf.unit_page(reg, "BBB", here="AAA") == "../tickers/BBB.html"
 

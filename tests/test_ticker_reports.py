@@ -258,3 +258,13 @@ def test_parse_names_the_file_when_written_has_no_time_zone(tmp_path):
     path = _write(tmp_path, "AAA.md", head + "data_through: 2026-11-30\nsources: [s]\n---\nB\n")
     with pytest.raises(ValueError, match=f"^{path}: written needs a time zone"):
         tr.parse(path)
+
+
+def test_parse_splits_at_the_first_fence_and_wants_a_mapping_before_it(tmp_path):
+    head = "---\nticker: AAA\nwritten: 2026-12-01T00:00:00Z\nquarter: 2026Q4\n"
+    head += "data_through: 2026-11-30\nsources: [s]\n---\n"
+    ruled = _write(tmp_path, "AAA.md", head + "Above.\n\n---\n\nBelow.\n")
+    assert tr.parse(ruled).body == "Above.\n\n---\n\nBelow.\n"
+    empty = _write(tmp_path, "AAA.md", "---\n---\nBody\n")
+    with pytest.raises(ValueError, match="starts with front matter between --- lines"):
+        tr.parse(empty)
