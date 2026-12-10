@@ -1,0 +1,39 @@
+{
+  "id": "draw-1210125548",
+  "drawn_at": "2026-12-10T12:55:48.974959+00:00",
+  "seed": 974959,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in prediction markets has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-US-ELECTIONS",
+      "POLYMARKET-BTC-MONTHLY",
+      "POLYMARKET-BTC-DAILY",
+      "KALSHI-GDP",
+      "KALSHI-PAYROLLS"
+    ],
+    "datasets": [
+      "kalshi",
+      "polymarket-prices",
+      "polymarket"
+    ],
+    "signals": [
+      "spinco-prices-av",
+      "optionsdx",
+      "sec-narrative",
+      "norgate-futures",
+      "orats"
+    ]
+  },
+  "branch": "experiment/draw-1210125548"
+}

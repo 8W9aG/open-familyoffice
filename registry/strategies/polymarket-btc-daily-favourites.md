@@ -6,7 +6,7 @@ Draw `draw-1209052249`: an explore draw for a daily strategy in the prediction m
 
 - **Claim:** At 00:00 UTC, the favourite side of the day's Polymarket Bitcoin up-or-down market wins more often than its price says.
 - **Rule:** Each day at 00:00 UTC, buy the side of the market that closes that day when it costs 70c to 95c, with 5% of the bankroll, as a taker, and hold it.
-- **Result:** Sharpe +0.91 and +30.3% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 31.3%; rejected.
+- **Result:** Sharpe +0.93 and +31.2% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 30.8%; rejected.
 
 ## The claim
 
@@ -85,3 +85,7 @@ The spec's `wanted` names a historical order book, for fills at the quote at 00:
 ## Literature issues
 
 None. The sources are reviewed in `docs/literature/kalshi-makers-takers.md` and `docs/literature/favourite-longshot-bias.md`.
+
+## Note, 2026-12-11
+
+`polymarket-btc-daily-final-hours-favourites` (draw-1210125548) is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.598 against the level 0.95, over 3 trial(s). The verdict stays rejected. The summary above gives the rerun's numbers, which differ a little from the first run's in the sections below.
