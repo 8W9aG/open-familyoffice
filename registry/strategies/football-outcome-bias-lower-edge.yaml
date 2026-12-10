@@ -1,0 +1,20 @@
+name: Back a division's underrated outcome only when its two-year bias is clear of its noise
+description: "A revision of football-outcome-bias-persistence, which was rejected because most of the bias that it bet was luck in a two-year window. On the Bundesliga (D1), the 2. Bundesliga (D2), Ligue 2 (F2), Serie B (I2) and the Segunda Division (SP2). For each division and each outcome (home win, draw, away win), it divides the number of times the outcome came by the sum of its margin-free probabilities q, over the division's matches of the last 730 days. The probabilities are 1 / best pre-match odds among the individual bookmakers in football-data's files, divided by their sum S over the three outcomes. It measures the ratios again every 90 days, once the window has 500 matches. It bets one unit, 1% of the bankroll, at the best price on each outcome whose ratio minus 1.96 standard errors is above the match's S. The standard error treats each match as a Bernoulli trial with the probability ratio × q. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-outcome-bias-persistence
+horizon: quarterly
+status: prelive
+tickers: [D1, D2, F2, I2, SP2]
+benchmark: cash
+parameters:
+  window_days: 730
+  refit_days: 90
+  min_matches: 500
+  z_score: 1.96
+  unit_stake: 0.01
+wanted:
+  - dataset: football-match-attendance
+    provider: transfermarkt.com or worldfootball.net match reports
+    access: free
+    adds: The attendance and stadium capacity of each match in the five divisions
+    expected: Shows a cause of a change in home advantage when it happens, not two years of results later, so the rule needs less of a window's noise to see it
+    impact: low
