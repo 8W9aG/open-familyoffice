@@ -2,6 +2,12 @@
 
 Draw `draw-1210171933`: a revise draw for a quarterly strategy in the prediction markets market. It revises `kalshi-ladder-arbitrage`, and is a new trial in that family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Maker bids that keep the gap between crossed Kalshi thresholds pay more than bills after fees.
+- **Rule:** In a ladder's last 92 days, on a gap of 5c or more, bid yes on the lower and no on the higher threshold at their last prices, 2% each.
+- **Result:** Sharpe -0.40 and +3.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.2%; rejected.
+
 ## What failed in the unit it revises
 
 `kalshi-ladder-arbitrage` bought each leg of a crossed pair as a taker, at the prices of the next day's taker trades. It was rejected: +3.3% a year against bills' +3.7%. Its write-up found two faults:
@@ -49,3 +55,38 @@ The parent's rule and parameters are kept, so that the only change is how each l
 Expected: the pairs whose two legs fill earn on every pair. The return on each dollar staked after fees is positive, and the return a year is above bills', with a Sharpe ratio above zero after the bill rate.
 
 Refuted: a return a year at or below bills', or a return on each dollar staked at or below zero. That would say the lone maker legs, filled on news against them, lose more than the filled pairs earn.
+
+## The test
+
+`scripts/backtest.py kalshi-ladder-maker-arbitrage` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXFED`, `KXCPI` and `KXPAYROLLS` markets, from July 2021 to 10 December 2026, on the same stored pull as the parent. The rule is `open_familyoffice/strategies/kalshi_ladder_maker_arbitrage.py`. It calls the parent's `step`, and gives each order a limit at its side's last traded price. Its tests are in `tests/test_kalshi_ladder_maker_arbitrage.py`. `scripts/backtest.py kalshi-ladder-maker-arbitrage --family` then reran the family, so that `kalshi-ladder-arbitrage`'s record counts 2 trials. Its verdict stays rejected.
+
+The breakdown of pairs below comes from the same replay, with each fill recorded with the pair whose order it filled. It is not a further trial. The same count on the parent is in the table too. It counts a pair by its two markets, whatever day each leg filled, so the parent's counts differ from those in its own write-up (130 pairs there).
+
+## The result
+
+**Rejected.** The bankroll earned +3.4% a year, against bills' +3.7% a year. Its Sharpe ratio was -0.40 and its drawdown 1.2% (`backtests/kalshi-ladder-maker-arbitrage.json`). The deflated Sharpe ratio is 0.12 against the level of 0.95, over the family's 2 trials, and StepM doesn't reject. The mean excess over bills is below 0. The position check fails: the mean gross exposure was 0.12%, under the least of 1%. Of 940 orders, 95 filled as makers. Fees were 0.07% of the starting capital, against 1.0% for the parent.
+
+The thesis did not hold. The 91 settled legs lost 27% on each dollar staked, where the parent's settled taker legs lost 8% in the same count.
+
+| Pairs | Maker (this unit) | Return on each dollar | Taker (parent) | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| Both legs filled | 14 | +53.8% | 45 | +8.5% |
+| One leg filled | 67 | -70.6% | 76 | -60.9% |
+
+The maker bids fixed the first fault. A pair whose two legs filled cost a median of 92.4c for $1 or more of payout, with the fees, where the parent's cost $1.17. Only 2 of the 14 cost more than $1, and each of those had legs filled from orders on different days, at different limits. So when both bids filled, the pair kept the gap, and earned on it.
+
+But the bids made the second fault worse. Only 14 of 81 pairs filled on both legs, against 45 of 121 for the parent. A lone maker leg lost 70.6% on each dollar, more than a lone taker leg. That is the adverse selection that the thesis named: a bid fills when a taker sells through it, and that taker most often knows that the number has moved against the leg. A move of the whole ladder fills one bid and leaves the other far from the price.
+
+Most legs were in the CPI (57) and payrolls (26) ladders, and 12 in the Fed's.
+
+**After the source.** The paper's sample ends on 1 April 2025. Only 9 of the 81 pairs came before that date. Over the 618 days after it, the Sharpe ratio was +2.94 against bills, but the mean excess over bills was -0.001% a day. So the rule did not earn after the source either.
+
+## What it had to do without
+
+- Trades alone, not the order book. The replay fills a bid only when a later trade goes through its limit, not at the limit, because the queue ahead of it is unknown. So it fills fewer bids than a live maker, and the bids that it fills are the ones that a large move went through. With the book's quotes and sizes, a fill at the limit could be modelled, and the second leg could be bid at once when the first one fills.
+- No order across two markets. Kalshi fills each leg in its own book, so a lone leg is a bet on the number. A rule that bids the second leg only after the first one fills, or that sells a lone leg, needs fills that the rule can see. The replay's `step` sees the open contracts, but not its own fills.
+- A short sample with no crisis.
+
+## Literature
+
+The thesis rests on Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025), which `docs/literature/prediction-market-arbitrage.md` already reviews, and on `docs/literature/kalshi-makers-takers.md`. No new source was cited, so no literature issue was opened.
