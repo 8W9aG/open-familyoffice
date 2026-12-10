@@ -50,6 +50,9 @@ from open_familyoffice.strategies.own import INSIDERS as INSIDERS
 from open_familyoffice.strategies.own import TEXT as TEXT
 from open_familyoffice.strategies.own import XBRL as XBRL
 from open_familyoffice.strategies.own import _own as _own
+from open_familyoffice.strategies.own import _parts as _parts
+from open_familyoffice.strategies.own import _series_of as _series_of
+from open_familyoffice.strategies.own import _text_parts as _text_parts
 from open_familyoffice.strategies.own import _ticker_delays as _ticker_delays
 from open_familyoffice.strategies.own import filed as filed
 from open_familyoffice.units import Registry, Source, Strategy
@@ -116,10 +119,11 @@ class Data:
             field: The field, one of ``xbrl.NAMES``.
 
         Returns:
-            The bars, in time order, or none when the ticker has no such source.
+            The bars, in time order, or none when the ticker has no such source. A ticker
+            with a CIK for each of two dated windows reads both, joined (#2531).
         """
-        cik = _own(self.registry, ticker, XBRL)  # None reads no series
-        bars = self.series.get(Source(XBRL, f"{cik}.{field}"), [])
+        ciks = _parts(self.registry, ticker, XBRL)
+        bars = _series_of(self.series, XBRL, [f"{cik}.{field}" for cik in ciks])
         if not bars or self.splits is None or field not in SPLIT_FIELDS:
             return bars
         return on_basis(
@@ -141,8 +145,7 @@ class Data:
             The bars that hold it, each with its value as ``value``, in time order. None when
             the ticker has no CIK.
         """
-        cik = _own(self.registry, ticker, TEXT) or _own(self.registry, ticker, XBRL)
-        found = self.series.get(Source(TEXT, cik), []) if cik else []
+        found = _series_of(self.series, TEXT, _text_parts(self.registry, ticker))
         return [Bar(b.time, {"value": b.values[field]}) for b in found if field in b.values]
 
     def emotion(self, ticker: str, name: str) -> list[Bar]:
@@ -175,10 +178,7 @@ class Data:
             The bars, each with ``value``, in time order, or none when the ticker has no
             ``sec-insiders`` source or no filings yet.
         """
-        cik = _own(self.registry, ticker, INSIDERS)
-        if cik is None:
-            return []
-        filings = self.series.get(Source(INSIDERS, cik))
+        filings = _series_of(self.series, INSIDERS, _parts(self.registry, ticker, INSIDERS))
         if not filings:
             return []
         closes = [b for b in self.ticker(ticker) if "Close" in b.values]
@@ -222,12 +222,9 @@ class Data:
         Returns:
             The release bars, each with ``value``, in time order, or none.
         """
-        edgar_cik = _own(self.registry, ticker, EDGAR)
-        xbrl_cik = _own(self.registry, ticker, XBRL)
-        if edgar_cik is None or xbrl_cik is None:
-            return []
-        releases = self.series.get(Source(EDGAR, edgar_cik))
-        eps = self.series.get(Source(XBRL, f"{xbrl_cik}.{pead.EPS_FIELD}"))
+        releases = _series_of(self.series, EDGAR, _parts(self.registry, ticker, EDGAR))
+        ciks = _parts(self.registry, ticker, XBRL)
+        eps = _series_of(self.series, XBRL, [f"{cik}.{pead.EPS_FIELD}" for cik in ciks])
         if not releases or not eps:
             return []
         # Basis.at reuses one list across days and rebuilds it on revisions, so check identity+len.

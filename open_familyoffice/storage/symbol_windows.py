@@ -1,0 +1,196 @@
+"""A source's symbol with a window of dates, ``SYMBOL@FROM..TO`` (#1352, #2531).
+
+A window keeps only the bars from FROM to TO, both dates included. Alpha Vantage gives a
+reused symbol's history for its last company only, so ``DD@..2017-08-31`` keeps the old
+DuPont's bars. A new holding company can take over a company. The new company then files
+under its own CIK. So one ticker names a dataset twice, as ExxonMobil does with
+``34088@..2026-06-30`` and ``2115436@2026-07-01..`` (#2531). Each fetcher keeps only the bars
+in its window, and a reader joins the parts in date order (:func:`symbols`, :func:`joined`).
+"""
+
+from __future__ import annotations
+
+import functools
+import re
+from collections.abc import Callable, Sequence
+from datetime import date
+from typing import TYPE_CHECKING, Any, TypeVar
+
+if TYPE_CHECKING:
+    from open_familyoffice.store import Bar
+    from open_familyoffice.units import Ticker
+
+WINDOW, SPAN = "@", ".."  # SYMBOL@FROM..TO: the bars from FROM to TO, both dates included
+LAST = "9999-12-31"  # the last date of a window with no end: after every YYYY-MM-DD date
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+SPAN_TEXT = re.compile(r"[0-9-]*\.\.[0-9-]*")  # FROM..TO at the start of the text after "@"
+T = TypeVar("T")
+
+
+def window(symbol: str) -> tuple[str, str, str]:
+    """A symbol, and the first and last dates of its window.
+
+    Args:
+        symbol: ``SYMBOL``, or ``SYMBOL@FROM..TO``. FROM and TO are dates, YYYY-MM-DD, and
+            either can be empty for no limit on that side.
+
+    Returns:
+        The symbol, the first date and the last date. With no limit, the first date is ""
+        and the last is :data:`LAST`, so that every YYYY-MM-DD date is in between.
+
+    Raises:
+        ValueError: The window isn't FROM..TO, or a side isn't a date.
+
+    Examples:
+        >>> window("CELG")
+        ('CELG', '', '9999-12-31')
+        >>> window("DD@2019-06-03..")
+        ('DD', '2019-06-03', '9999-12-31')
+        >>> window("HSH@..2012-06-27")
+        ('HSH', '', '2012-06-27')
+    """
+    name, at, span = symbol.partition(WINDOW)
+    if not at:
+        return name, "", LAST
+    first, dots, last = span.partition(SPAN)
+    if not dots:
+        raise ValueError(f"{symbol!r}: the window is not FROM..TO")
+    for side in (first, last):
+        if side and not _is_date(side):
+            raise ValueError(f"{symbol!r}: {side!r} is not a date, YYYY-MM-DD")
+    return name, first, last or LAST
+
+
+def _is_date(text: str) -> bool:
+    """Whether a text is a day that exists, written YYYY-MM-DD.
+
+    Args:
+        text: The text.
+
+    Returns:
+        True for a date such as "2019-06-03". False for "2019-6-3", "20190603" or "2019-02-30".
+    """
+    if not DATE.fullmatch(text):
+        return False
+    try:
+        date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
+def split(symbol: str) -> tuple[str, str]:
+    """A symbol without its window, and the symbol with nothing after its window.
+
+    A window can come before a field, as in "34088@..2026-06-30.revenue" for ``sec-xbrl``.
+
+    Args:
+        symbol: The symbol, with or without a window.
+
+    Returns:
+        The symbol for the fetcher, and the symbol for :func:`window`. Both are the symbol
+        itself when it has no window. A window that isn't FROM..TO is left for :func:`window`
+        to refuse.
+
+    Examples:
+        >>> split("34088@..2026-06-30.revenue")
+        ('34088.revenue', '34088@..2026-06-30')
+        >>> split("2115436@2026-07-01...revenue")
+        ('2115436.revenue', '2115436@2026-07-01..')
+        >>> split("320193")
+        ('320193', '320193')
+    """
+    name, at, rest = symbol.partition(WINDOW)
+    if not at:
+        return symbol, symbol
+    found = SPAN_TEXT.match(rest)
+    if found is None:
+        return name, symbol
+    return name + rest[found.end() :], name + WINDOW + found.group(0)
+
+
+def windowed(fetch: Callable[..., list[Bar]]) -> Callable[..., list[Bar]]:
+    """A fetcher that also reads a symbol with a window, and keeps only the window's bars.
+
+    The SEC's fetchers read a CIK. A ticker can name two CIKs, each with its window, when a
+    new holding company took its company over (#2531). So the fetcher reads the CIK, and
+    then drops the bars out of the window.
+
+    Args:
+        fetch: The fetcher, which takes the symbol, the horizon and the last bar's time.
+
+    Returns:
+        The fetcher of windowed symbols. Its ``__wrapped__`` is ``fetch``.
+    """
+
+    @functools.wraps(fetch)
+    def run(symbol: str, horizon: str, last: str | None, **kwargs: Any) -> list[Bar]:
+        """The bars of the symbol without its window, then only those in its window.
+
+        Args:
+            symbol: The symbol, with or without a window (:func:`split`).
+            horizon: The horizon, for ``fetch``.
+            last: The time of the series' last bar, or None, for ``fetch``.
+            **kwargs: Other arguments for ``fetch``, such as the store's root.
+
+        Returns:
+            The bars in the window, in their order.
+        """
+        bare, dated = split(symbol)
+        if bare == symbol:
+            return fetch(symbol, horizon, last, **kwargs)
+        window(dated)  # a bad window is refused before any request
+        return clip(fetch(bare, horizon, last, **kwargs), dated)
+
+    return run
+
+
+def clip(bars: Sequence[Bar], symbol: str) -> list[Bar]:
+    """The bars whose date is in a symbol's window.
+
+    Args:
+        bars: The bars. The first ten characters of each bar's time are its date.
+        symbol: The symbol, with or without a window (:func:`window`).
+
+    Returns:
+        The bars from the window's first date to its last date, both included, in their order.
+    """
+    _, first, last = window(symbol)
+    return [b for b in bars if first <= b.time[:10] <= last]
+
+
+def symbols(ticker: Ticker, dataset: str) -> list[str]:
+    """Each symbol of a ticker in a dataset, the earliest window first.
+
+    A ticker names a dataset more than once when its issuer changed, each symbol with its
+    own window (#2531).
+
+    Args:
+        ticker: The ticker.
+        dataset: The dataset, such as ``sec-xbrl``.
+
+    Returns:
+        The symbols, as the registry gives them, in the order of their windows' first dates.
+        An empty list when the ticker has no source in the dataset.
+    """
+    found = [s.symbol for s in ticker.sources if s.dataset == dataset]
+    return sorted(found, key=lambda s: window(s)[1])
+
+
+def joined(parts: Sequence[list[T]]) -> list[T]:
+    """The bars of each part of a ticker's series, one part after the other.
+
+    The parts are the series of :func:`symbols`, each clipped to its window, so the bars stay
+    in time order.
+
+    Args:
+        parts: The series of each part, the earliest window first.
+
+    Returns:
+        The one part itself when there is only one, so that a cache that compares lists by
+        identity still matches. An empty list when there is none. Otherwise a new list of
+        every part's bars.
+    """
+    if len(parts) == 1:
+        return parts[0]
+    return [b for part in parts for b in part]

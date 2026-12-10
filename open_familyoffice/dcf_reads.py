@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 from open_familyoffice import dcf
 from open_familyoffice.spec import NARRATIVE_FIELDS as FIELDS
 from open_familyoffice.spec import Parameters, SpecError
+from open_familyoffice.storage.symbol_windows import symbols, window
 from open_familyoffice.store import Bar
 
 if TYPE_CHECKING:
@@ -161,19 +162,23 @@ def field_value(
     raise ValueError(f"unknown narrative field {field!r}: one of {', '.join(FIELDS)}")
 
 
-def _cik_for(ctx: Context) -> str | None:
-    """Return the current ticker's ``sec-xbrl`` CIK from ``ctx.data.registry``, or None.
+def _ciks_for(ctx: Context) -> list[str]:
+    """Return the current ticker's ``sec-xbrl`` CIKs from ``ctx.data.registry``.
+
+    A company that a new holding company took over has a CIK for each, each with a window of
+    dates (#2531). A narrative series is named by the CIK without its window.
 
     Args:
         ctx: Interpreter reading context.
 
     Returns:
-        CIK string, or None when the ticker has no ``sec-xbrl`` source.
+        The CIKs without their windows, the earliest window first. An empty list when the
+        ticker has no ``sec-xbrl`` source.
     """
     ticker = ctx.data.registry.tickers.get(ctx.ticker)
     if ticker is None:
-        return None
-    return next((s.symbol for s in ticker.sources if s.dataset == "sec-xbrl"), None)
+        return []
+    return [window(cik)[0] for cik in symbols(ticker, "sec-xbrl")]
 
 
 def _narrative_bars(ctx: Context, cik: str) -> Sequence[Bar]:
@@ -212,9 +217,9 @@ def read(ctx: Context, args: Mapping[str, Any]) -> list[float]:
     years = int(ctx.number(args["forecast_years"]))
     key = ("narrative", ctx.ticker, str(tg), str(years))  # pragma: no mutate, equivalent
     if key not in ctx.arrays:
-        cik = _cik_for(ctx)
-        bars = _narrative_bars(ctx, cik) if cik is not None else ()
-        stories = stories_from_bar(bars[-1].values) if bars else None
+        # The newest CIK with a visible story: the older CIK's until the new one files.
+        found = [b for cik in reversed(_ciks_for(ctx)) if (b := _narrative_bars(ctx, cik))]
+        stories = stories_from_bar(found[0][-1].values) if found else None
         by_field = {fld: ctx.data.filed(ctx.ticker, fld) for fld in dcf.XBRL_FIELDS}
         base = base_year_from_xbrl(by_field) if stories is not None else None
         ctx.arrays[key] = (

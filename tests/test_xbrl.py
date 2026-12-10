@@ -158,6 +158,15 @@ def test_a_restatement_is_read_point_in_time(sec, tmp_path):
         "2016-09-24"]  # 2017's figure is public only from the day after its filing  # fmt: skip
 
 
+def test_a_windowed_cik_reads_its_company_s_file_and_keeps_the_period_ends_in_its_window(sec):
+    fetch = fetchers.FETCHERS["sec-xbrl"]
+    early = fetch("320193@..2017-09-30.revenue", "quarterly", None)
+    late = fetch("320193@2017-10-01...revenue", "quarterly", None)
+    assert sec[0][0].full_url == "https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json"
+    assert [b.time[:10] for b in early] == ["2016-09-24", "2017-09-30"]
+    assert [b.time[:10] for b in late] == ["2018-09-29", "2018-09-29"]  # with its restatement
+
+
 @pytest.mark.parametrize("symbol", ["320193", "320193.ebitda", "320193.", "320193.x.revenue"])
 def test_a_symbol_without_a_known_field_is_refused_before_any_request(sec, symbol):
     with pytest.raises(ValueError, match=r"is not <CIK>\.<field> with a field of revenue, "):

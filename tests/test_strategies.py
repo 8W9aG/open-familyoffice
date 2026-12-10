@@ -224,3 +224,65 @@ def test_an_hourly_strategy_reads_a_tickers_hourly_source_and_a_daily_one_its_fi
     bars = [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})]
     assert Data(registry, {long: bars, aaa: []}).ticker("AAA") == bars
     assert Data(registry, {aaa: bars}).ticker("AAA") == bars
+
+
+def test_a_ticker_with_a_cik_for_each_window_reads_both_as_one_series():
+    from open_familyoffice.earnings import EPS_FIELD, RELEASE_CLOSE, RELEASE_ITEM
+    from open_familyoffice.store import KNOWN
+    from open_familyoffice.units import Dataset
+
+    old, new = "34088@..2026-06-30", "2115436@2026-07-01.."  # XOM's two companies (#2531)
+    kinds = ("sec-edgar", "sec-xbrl", "sec-insiders")
+    datasets = {n: Dataset(n, "N", "d", "p", "u", "free", ("daily",), "free", "raw")
+                for n in ("prices", *kinds)}  # fmt: skip
+    split = (Source("prices", "X"), *(Source(k, c) for k in kinds for c in (new, old)))
+    whole = (Source("prices", "X"), *(Source(k, "1") for k in kinds))
+    reg = Registry(datasets=datasets, tickers={
+        "XOM": Ticker("XOM", "X", "equities", "NYSE", True, "USD", split),
+        "ONE": Ticker("ONE", "O", "equities", "NYSE", True, "USD", whole),
+    }, strategies={}, portfolios={})  # fmt: skip
+    rule = {"score": {"ratio": {"a": {"filed": {"field": "revenue"}},
+                                "b": {"earnings": {"field": "change"}}}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    s = Strategy("s", "S", "d", "prelive", "daily", ("XOM",), (), {}, rule=rule)
+    # Each part is its own series, the earlier window first, whatever the registry's order.
+    assert strategies.filed(reg, s) == [
+        Source("sec-xbrl", f"{old}.revenue"),
+        Source("sec-xbrl", f"{new}.revenue"),
+        Source("sec-edgar", old),
+        Source("sec-edgar", new),
+        Source("sec-xbrl", f"{old}.{EPS_FIELD}"),
+        Source("sec-xbrl", f"{new}.{EPS_FIELD}"),
+    ]
+
+    def day(d, **values):
+        return Bar(f"{d}T00:00:00+00:00", values)
+
+    def eps(d, value, filed):
+        return day(d, value=value, **{KNOWN: datetime.fromisoformat(filed).timestamp()})
+
+    closes = [day(f"2025-{m:02d}-01", Close=1.0) for m in range(1, 13)]
+    close_at = datetime(2026, 10, 31, 20, tzinfo=UTC).timestamp()
+    parts = {
+        "sec-xbrl": (
+            [eps("2025-09-30", 1.0, "2025-11-01T00:00:00+00:00")],
+            [eps("2026-09-30", 1.5, "2026-11-01T00:00:00+00:00")],
+        ),
+        "sec-edgar": (
+            [day("2025-10-31", **{RELEASE_ITEM: 1.0, RELEASE_CLOSE: close_at - 3e7})],
+            [day("2026-10-31", **{RELEASE_ITEM: 1.0, RELEASE_CLOSE: close_at})],
+        ),
+        "sec-insiders": ([day("2025-03-03", buys=2.0)], [day("2025-08-01", buys=3.0)]),
+    }
+    series = {Source("prices", "X"): closes}
+    for kind, (early, late) in parts.items():
+        suffix = f".{EPS_FIELD}" if kind == "sec-xbrl" else ""
+        series[Source(kind, f"{old}{suffix}")] = early
+        series[Source(kind, f"{new}{suffix}")] = late
+        series[Source(kind, f"1{suffix}")] = early + late
+    data = Data(reg, series)
+    assert data.filed("XOM", EPS_FIELD) == data.filed("ONE", EPS_FIELD) != []
+    assert data.earnings("XOM", "change") == data.earnings("ONE", "change") != []
+    assert data.insider("XOM", "buys") == data.insider("ONE", "buys") != []
+    assert data.filed("XOM", "revenue") == []  # neither part has a series
+    assert data.text("XOM", "jaccard_full") == []

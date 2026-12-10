@@ -56,6 +56,7 @@ from open_familyoffice import units  # noqa: E402
 from open_familyoffice.actions import SPLIT, basis  # noqa: E402
 from open_familyoffice.fetchers import EDGAR_URL  # noqa: E402
 from open_familyoffice.pullcache import CACHE  # noqa: E402
+from open_familyoffice.storage.symbol_windows import symbols, window  # noqa: E402
 from open_familyoffice.store import KNOWN, Store  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 
@@ -138,15 +139,14 @@ def firms() -> list[Firm]:  # pragma: no cover (registry and local store)
     store = Store(STORE)
     now = datetime.now(UTC)
     tickers = registry.strategies[UNIVERSE].tickers
-    ciks = {}
-    for t in tickers:
-        cik = next((s.symbol for s in registry.tickers[t].sources if s.dataset == "sec-xbrl"), None)
-        if cik is not None:
-            ciks[t] = cik
-    sics = sic_codes(sorted(set(ciks.values())))
+    # A firm that a new holding company took over has a CIK for each, each with its window
+    # (#2531). Its SIC code is the newest CIK's, and its filings are both CIKs' together.
+    ciks = {t: parts for t in tickers if (parts := symbols(registry.tickers[t], "sec-xbrl"))}
+    sics = sic_codes(sorted({window(parts[-1])[0] for parts in ciks.values()}))
     out = []
     bar = Progress("firms", len(ciks))  # (#1120)
-    for t, cik in ciks.items():
+    for t, parts in ciks.items():
+        cik = window(parts[-1])[0]
         sources = registry.tickers[t].sources
         price = sources[0]
         index = next((s.symbol for s in sources if s.dataset == "index-history"), None)
@@ -158,7 +158,7 @@ def firms() -> list[Firm]:  # pragma: no cover (registry and local store)
         splits = [(_when(b.time), float(b.values[SPLIT])) for b in bars if b.values.get(SPLIT)]
         held = store.bars(Source("index-history", f"{INDEX}.{index}")) if index else []
         member = [(_when(b.time), float(b.values["member"])) for b in held]
-        filings = {f: _filings(store, cik, f) for f in FIELDS}
+        filings = {f: [x for part in parts for x in _filings(store, part, f)] for f in FIELDS}
         out.append(Firm(t, cik, sics[cik], member, closes, splits, filings))
         bar.step()
     return out

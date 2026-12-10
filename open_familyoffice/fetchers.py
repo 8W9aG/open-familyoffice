@@ -53,6 +53,7 @@ from open_familyoffice.bartime import HOUR
 from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.french_library import french
 from open_familyoffice.schedule import DAILY, HOURLY
+from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.yahoo_rows import kept as _kept
@@ -79,8 +80,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
-            # A day's page views come out some hours after the day ends (#964).
-            wikipedia.DATASET: timedelta(days=1),
+            wikipedia.DATASET: timedelta(days=1),  # views come out hours after the day (#964)
             cleveland_nowcast.DATASET: cleveland_nowcast.DELAY,
             # A daily candle starts at 00:00 UTC and closes a day later (#935).
             coinbase.DATASET: timedelta(days=1)}  # fmt: skip
@@ -482,19 +482,19 @@ Fetcher = Callable[[str, str, str | None], list[Bar]]
 ROOTED = frozenset({filings.DATASET, narrative.DATASET, kalshi.DATASET, polymarket.DATASET,
                     polymarket_prices.DATASET})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
-    "yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
-    "sec-insiders": functools.partial(insiders.fetch, get=_sec_paced),
+    "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar), "sec-xbrl": windowed(sec_xbrl),
+    "sec-insiders": windowed(functools.partial(insiders.fetch, get=_sec_paced)),  # #2531
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), kalshi.DATASET: kalshi.fetch,
     polymarket.DATASET: polymarket.fetch, polymarket_prices.DATASET: polymarket_prices.fetch,
     "macro-calendar": macro_calendar, "index-history": membership.fetch, "french-library": french,
-    "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices,
+    "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices, "fred": fred,
     wikipedia.DATASET: wikipedia.fetch, "aqr-data-library": aqr.fetch,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip
     coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull, gdelt.DATASET: gdelt.kept,
     alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch, cups.DATASET: cups.fetch,
-    filings.DATASET: functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced)),
+    filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced))),
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch,
 }  # fmt: skip

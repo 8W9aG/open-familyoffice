@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice import fetchers, insiders, spinoffs
+from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source
 
@@ -120,6 +121,21 @@ def test_the_fetch_gives_an_issuer_s_days_from_a_week_before_the_last(monkeypatc
     assert insiders.fetch("1", "daily", "2025-08-01T00:00:00+00:00", get) == []
 
 
+def test_a_windowed_cik_keeps_the_days_in_its_window(monkeypatch):
+    monkeypatch.setattr(insiders, "_read", {})
+    monkeypatch.setattr(insiders, "datetime", _Now)
+    last = "2025-07-10T00:00:00+00:00"
+    fetch = windowed(insiders.fetch)  # as fetchers.FETCHERS reads it, with the SEC's contact
+    bars = fetch("320193@2025-08-13..", "daily", last, get=lambda url: _zip())
+    assert [b.time for b in bars] == ["2025-08-29T00:00:00+00:00"]
+    bars = fetch("320193@..2025-08-12", "daily", last, get=lambda url: _zip())
+    assert [b.time for b in bars] == ["2025-08-12T00:00:00+00:00"]
+    with pytest.raises(ValueError, match="'AAPL' is not a CIK"):
+        fetch("AAPL@..2025-08-12", "daily", last, get=lambda url: _zip())
+    with pytest.raises(ValueError, match="the window is not FROM..TO"):
+        fetch("320193@2025-08-13", "daily", last, get=lambda url: pytest.fail("a request"))
+
+
 class _October(datetime):
     @classmethod
     def now(cls, tz=None):
@@ -151,7 +167,7 @@ def test_a_first_fetch_starts_in_2006_and_the_symbol_is_a_cik(monkeypatch):
 
 def test_the_registry_reads_through_the_sec_s_paced_contact(monkeypatch):
     fetcher = fetchers.FETCHERS["sec-insiders"]
-    assert fetcher.func is insiders.fetch
+    assert fetcher.__wrapped__.func is insiders.fetch  # a CIK can have a window (#2531)
     monkeypatch.setattr(spinoffs.time, "sleep", lambda s: None)
     monkeypatch.delenv("SEC_USER_AGENT", raising=False)
     monkeypatch.setattr(insiders, "_read", {})

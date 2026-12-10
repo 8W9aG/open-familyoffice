@@ -7,6 +7,7 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import cli, fetchers, filings, spinoffs
+from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 
@@ -315,6 +316,13 @@ def test_the_tick_s_fetcher_gives_the_bars_that_pull_records(tmp_path):
     fresh = tmp_path / "seeded_only"
     assert filings.fetch("1", "daily", bars[-1].time, get=get, root=fresh) == []
     assert len(asked) == 2 and not (fresh / "filings").exists()
+
+
+def test_a_windowed_cik_keeps_the_filings_accepted_in_its_window(tmp_path):
+    fetch = windowed(filings.fetch)  # as fetchers.FETCHERS reads it (#2531)
+    assert fetch("1@..2026-01-31", "daily", None, get=_edgar()[0], root=tmp_path) == []
+    bars = fetch("1@2026-02-01..", "daily", None, get=_edgar()[0], root=tmp_path)
+    assert [b.time for b in bars] == ["2026-02-01T20:00:00+00:00"]
 
 
 def test_incremental_fetch_reads_only_new_measured_filings_and_their_priors(tmp_path):
