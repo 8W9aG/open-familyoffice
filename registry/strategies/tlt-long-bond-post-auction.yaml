@@ -1,0 +1,29 @@
+name: Long-term Treasuries after a long-bond auction only
+description: "A revision of tlt-auction-cycle (draw-1210160805) in the tlt-post-auction family. It holds TLT (iShares 20+ year Treasury bond ETF) long from the close of the day of each 20-year or 30-year Treasury bond auction (macro-calendar auction.bond-20y, auction.bond-30y, reopenings included) for the 5 calendar days after it. It drops the 10-year note auctions, which press little on the bonds of 20 years and more that TLT holds, and it drops tlt-auction-cycle's pre-auction short, which lost money. Otherwise it holds three-month Treasury bills. The benchmark is TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: tlt-post-auction
+tickers: [TLT]
+benchmark: TLT
+datasets:
+  - {dataset: macro-calendar, symbol: auction.bond-20y}
+  - {dataset: macro-calendar, symbol: auction.bond-30y}
+parameters:
+  lead_hours: 24
+  trail_hours: 132
+rule:
+  score: price
+  when:
+    or:
+      of:
+        - before: {dataset: macro-calendar, symbol: auction.bond-20y, hours: lead_hours}
+        - after: {dataset: macro-calendar, symbol: auction.bond-20y, hours: trail_hours}
+        - before: {dataset: macro-calendar, symbol: auction.bond-30y, hours: lead_hours}
+        - after: {dataset: macro-calendar, symbol: auction.bond-30y, hours: trail_hours}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lou, Yan and Zhang (2013)
+  sample_end: 2008-06-30
+  published: 2013-06-17
