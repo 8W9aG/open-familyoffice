@@ -4,6 +4,10 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-12-07'
-version: preprint
+version: '1.0'
 url: https://open-familyoffice.com/research/pre-fomc-drift-hourly/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:47790a73466bc691db4d71a6116dc91e46053833e81cff4c0b6b3df4f2fe3816
+  description: SHA-256 of the published text above its addenda, and of its results files

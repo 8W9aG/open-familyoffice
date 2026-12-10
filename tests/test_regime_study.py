@@ -155,3 +155,32 @@ def test_the_page_reports_each_difference_and_each_strategy():
     assert kept.startswith("# Title\n\nFindings.\n\n" + rs.MARKER)
     assert "Regimes for strategies:" not in kept
     assert rp._fmt(None) == "–" and rp._fmt(math.nan) == "–" and rp._fmt(0.5) == "+0.50"
+
+
+def test_the_outside_section_goes_above_the_marker_and_is_replaced():
+    first = rs.splice(f"# T\n\nFindings.\n\n{rs.MARKER}\n\nTables.\n", "S1\n")
+    assert first == f"# T\n\nFindings.\n\nS1\n\n{rs.MARKER}\n\nTables.\n"
+    section = f"{rs.OUTSIDE_START}\nnew\n{rs.OUTSIDE_END}\n"
+    old = f"# T\n\n{rs.OUTSIDE_START}\nold\n{rs.OUTSIDE_END}\n\n{rs.MARKER}\n\nTables.\n"
+    assert rs.splice(old, section) == f"# T\n\n{section}\n{rs.MARKER}\n\nTables.\n"
+    assert rs.splice("# T\n\n", "S\n") == "# T\n\nS\n"  # no marker: at the end
+
+
+def test_the_outside_section_reports_the_runs_and_the_splits():
+    row = rs.compare("s", {k: _record(NOISE, times=TIMES) for k in "ABCDE"})
+    row["decision"] = rs.decision(row)
+    row["point decision"] = rs.decision(row, test=False)
+    split = {"strategy": "p", "start": "2024-10-03T00:00:00+00:00",
+             "end": "2026-12-08T00:00:00+00:00",
+             "conditions": [{"condition": 0, "periods": 3, "held": 2, "mean excess": 0.0002,
+                             "sharpe": 1.5, "share": 0.4},
+                            {"condition": None, "periods": 1, "held": 0, "mean excess": None,
+                             "sharpe": None, "share": 0.0}]}  # fmt: skip
+    text = rp.outside([row], [split])
+    assert text.startswith(rs.OUTSIDE_START) and text.endswith(rs.OUTSIDE_END + "\n")
+    assert "## Strategies outside the study's set (#2345)" in text
+    assert "### Each strategy" in text and "\n## Each strategy" not in text
+    assert "| `s` | 1990–2009 |" in text and "| `s` | E |" in text
+    assert "| `p` | 2024-10-03 to 2026-12-08 | 0 | 3 | 2 | +0.0200% | +1.50 | 40% |" in text
+    assert "| `p` | 2024-10-03 to 2026-12-08 | none | 1 | 0 | – | – | 0% |" in text
+    assert rp._lower(["## A", "### B", "text ## C"]) == ["### A", "### B", "text ## C"]

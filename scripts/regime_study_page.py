@@ -15,6 +15,8 @@ from regime_study import (
     ALPHA,
     MARKER,
     MOST_LEVERAGE,
+    OUTSIDE_END,
+    OUTSIDE_START,
     REGIME_VARIANTS,
     STATES,
     TARGET,
@@ -187,3 +189,65 @@ def page(rows: Sequence[Mapping[str, Any]], kept: str = "") -> str:
     head = kept.rstrip("\n").split("\n") if kept else _intro()
     body = [*_method(), *_across(ok), *_decades(ok), *_strategies(rows), *_details(rows)]
     return "\n".join([*head, "", MARKER, "", *body]) + "\n"
+
+
+def _lower(lines: Sequence[str]) -> list[str]:
+    """The lines, with each ``##`` heading one level lower.
+
+    Args:
+        lines: The lines.
+
+    Returns:
+        The lines.
+    """
+    return [f"#{line}" if line.startswith("## ") else line for line in lines]
+
+
+def _conditions(splits: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Each strategy's recorded returns in each condition (``regime_conditions.split``).
+
+    Args:
+        splits: Each strategy's split (``regime_conditions.by_condition``).
+
+    Returns:
+        The lines.
+    """
+    lines = ["### By condition, for a strategy with code and no rule", "",
+             "Condition 0 is the calmest. A day takes the condition of the factor rows visible "
+             "at its start. A day held has a return that differs from the bill rate. The share "
+             "is of the strategy's total excess return over bills. A dash is a condition with "
+             "no day.", "",
+             "| Strategy | Span | Condition | Days | Days held | Mean excess a day | Sharpe | "
+             "Share of excess |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- |"]  # fmt: skip
+    for s in splits:
+        span = f"{s['start'][:10]} to {s['end'][:10]}"
+        for c in s["conditions"]:
+            name = "none" if c["condition"] is None else str(c["condition"])
+            cells = [name, str(c["periods"]), str(c["held"]),
+                     _fmt(c["mean excess"], "{:+.4%}"), _fmt(c["sharpe"]),
+                     _fmt(c["share"], "{:.0%}")]  # fmt: skip
+            lines.append(f"| `{s['strategy']}` | {span} | " + " | ".join(cells) + " |")
+    return [*lines, ""]
+
+
+def outside(rows: Sequence[Mapping[str, Any]], splits: Sequence[Mapping[str, Any]]) -> str:
+    """The section on the strategies outside the study's set (#2345), between its markers.
+
+    Args:
+        rows: Each run strategy's row from :func:`regime_study.compare`, with its decision.
+        splits: Each split strategy's returns by condition.
+
+    Returns:
+        The Markdown, from :data:`OUTSIDE_START` to :data:`OUTSIDE_END`.
+    """
+    ok = [r for r in rows if "error" not in r]
+    body = [
+        "## Strategies outside the study's set (#2345)", "",
+        "These strategies ran later, with the same variants, settings and test as the set "
+        "above. They are not in the tables of the 49 strategies, whose sample was fixed before "
+        "the run.", "",
+        *_lower(_decades(ok)), *_lower(_strategies(rows)), *_lower(_details(rows)), "",
+        *_conditions(splits),
+    ]  # fmt: skip
+    return "\n".join([OUTSIDE_START, "", *body, OUTSIDE_END]) + "\n"
