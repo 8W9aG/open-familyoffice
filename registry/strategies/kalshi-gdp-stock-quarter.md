@@ -2,6 +2,14 @@
 
 Draw `draw-1210090726`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. So this unit trades `KALSHI-GDP`, the draw's quarterly contract series. Its signal is the S&P 500 index (FRED's `SP500`), a series that no strategy here reads yet. This thesis is committed before any code is written and before any backtest is run.
 
+**A change before the test, on 2026-12-10.** FRED's `SP500` can't be pulled: it isn't in ALFRED, and the FRED fetcher reads vintages, so the pull fails with HTTP 400 (#2527). So the rule reads the S&P 500 through the close of the SPDR S&P 500 ETF (`yahoo-finance`'s `SPY`, field `Close`) in its place. This is the same index through a fund. The rest of the rule, and every parameter, is as written below. The only run on `SP500` had no signal bars and placed no order (see *The test*).
+
+## In brief
+
+- **Claim:** Kalshi's GDP markets lag the stock market's move in the quarter.
+- **Rule:** After SPY moves 5% in a quarter, buy that quarter's GDP markets on the side of the move, at 15c to 85c, within 90 days of the close, with 3% each.
+- **Result:** Sharpe +1.09 and +6.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.4% and 0.81% exposure; rejected.
+
 ## The claim
 
 When the S&P 500 rose 5% or more in a quarter, that quarter's real GDP growth is more likely to beat Kalshi's thresholds than the GDP markets price. When it fell 5% or more, growth is more likely to fall short. So buying yes after a rise and no after a fall, in each Kalshi GDP market on that quarter that closes within 90 days, at 15c to 85c as a taker, and holding to the payout, earns more than Treasury bills after Kalshi's fees.
@@ -25,7 +33,7 @@ What is new here, against the other Kalshi GDP units: `kalshi-gdp-nowcast` read 
 
 ## The exact rule
 
-Each day at the replay's decision time, read `SP500` as known then (`params["signals"]`).
+Each day at the replay's decision time, read `SP500` as known then (`params["signals"]`). (Read as `SPY`'s close in the test: see the change above.)
 
 - **The markets:** each open `KALSHI-GDP` market with a numeric threshold in its id (`kalshi_gdp_nowcast.threshold`), with a trade by the decision, that closes within `days_to_close` = 90 days.
 - **The quarter:** the quarter that the market resolves on (`kalshi_gdp_nowcast.quarter_of`).
@@ -39,3 +47,37 @@ Each day at the replay's decision time, read `SP500` as known then (`params["sig
 
 - **Expected:** a mean excess over bills above 0 after fees, and the side bought winning more often than its mean price.
 - **Refuted by:** a return a year at or below bills', a `rejected` verdict, or a Sharpe ratio over bills at or below 0. As for the other Kalshi GDP units, few fills would also leave the test without power: an exposure below the harness's least would say that the replay can't judge the claim, not that the claim is false.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-gdp-stock-quarter`, on 2026-12-10. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-10 (1,988 days). The parameters are the thesis's, fixed before the run.
+
+The first run read `SP500`. Its pull failed, and the contract path ran the replay anyway, with no signal bars: no order, a Sharpe ratio of NaN, and a `rejected` record. That run tested nothing, so this write-up doesn't report it as a result. #2527 asks the contract path to stop on a failed pull, as the other path does. The second run, on `SPY`, is the test below. Its record counts 1 trial.
+
+## The result
+
+- **Verdict:** `rejected`. A return of +6.0% a year against bills' +3.7% a year, a Sharpe ratio of +1.09, and a drawdown of 1.4% (`backtests/kalshi-gdp-stock-quarter.json`).
+- **The check that failed:** only the position check. The mean gross exposure was 0.81%, under the least of 1%. So most of the return is the bill rate on idle cash.
+- **The checks that passed:** the deflated Sharpe ratio (1.000 against the level 0.95, over 1 trial), StepM, and the excess after costs (+0.006% a day). The in-market Sharpe ratio was 0.06 a day, with a PSR of 0.993 over 1,275 days in the market.
+- **Fills:** 105 of 3,340 orders filled at a later taker trade. The fees were 0.66% of the starting capital. A market with no fill on a day was ordered again the next day, so the orders count market-days, not markets.
+
+The breakdown below comes from the same rule and the same fills, read again with each fill recorded (my own script, not a harness check). The replay's returns matched the record on each day. It is not a second trial.
+
+- **Positions:** 105 positions in 19 GDP events (quarters). 102 had settled by the run. The side bought won 68 of them, 67%, at a mean price of 51c. The positions returned +52% on their cost, after fees.
+- **Concentration:** three events gave 86% of the profit. These were the no side on the first quarter of 2022 (5 of 5 won), the no side on the first quarter of 2025 (5 of 5 won, after the S&P 500 fell in the quarter of the tariffs), and the yes side on the third quarter of 2025 (6 of 7 won). Without those three, the other positions returned +19% on their cost. Five settled events lost money, and the worst was the yes side on the first quarter of 2024 (1 of 7 won).
+- **By year,** the excess over bills (my own sum of the record's daily series): +4.29% in 2022 and +7.22% in 2025, and within 0.3% of 0 in each other year.
+- **After the source:** all 1,988 days are after Wolfers and Zitzewitz's publication, 2004-12-31. So the split says nothing more than the full result: the mean excess after the date is +0.006% a day, above 0.
+
+**Did the thesis hold?** In part. No test of refutation is met: the return a year is above bills', and the Sharpe ratio over bills is above 0. The side that the stock market's move favoured won 67% of the time at a mean price of 51c. But the verdict is `rejected`, because the replay could fill too few orders for the position check. As the thesis said, that says that the replay can't judge the claim. It doesn't say that the claim is false. The result also rests on few independent events: 19 quarters, and three of them gave most of the profit. A sample of more quarters, with fills at the quotes, is what would test it.
+
+## What the unit had to do without
+
+- **Fills.** Kalshi's GDP markets trade little, and the replay fills an order only at a later taker trade on its side. 3,235 of 3,340 orders found none. The historical order book, in `wanted`, would fill at the quotes.
+- **The index itself.** FRED's `SP500` can't be pulled yet (#2527), so the rule read `SPY`'s close. Its close is not adjusted for dividends, which take about 0.3% from each quarter's move. That is small against the 5% level.
+- **A long sample.** Kalshi's GDP markets start in 2021, so the sample holds 19 quarters with a fill.
+- **A paper on stock returns and output.** No page in `docs/literature/` reviews one, and this unattended run doesn't read the web. The thesis rests on Wolfers and Zitzewitz's lag of thin markets, and the link from stock returns to output is the thesis's own step.
+
+## Literature
+
+- #2526: a review of Fama (1990), *Stock returns, expected returns, and real activity*, for the link from stock returns to output.
+- Wolfers and Zitzewitz (2004) is reviewed in `docs/literature/prediction-markets-survey.md`, so no issue is needed for it.
