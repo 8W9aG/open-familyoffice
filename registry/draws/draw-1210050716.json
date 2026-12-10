@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210050716",
+  "drawn_at": "2026-12-10T05:07:16.876790+00:00",
+  "seed": 876790,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": "fil-btc-trend-gate",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210050716"
+}
