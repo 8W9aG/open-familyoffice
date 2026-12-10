@@ -39,7 +39,8 @@ def test_chart_of_a_growth_of_1_is_on_a_log_scale_and_labels_the_values():
     assert svg is not None
     assert "Alpha: the growth of 1 in total return, 2020-01-01 to 2020-01-03" in svg
     assert "Growth of 1, log scale" in svg and "It ends at 100.00." in svg
-    assert ">1<" in svg and ">100<" in svg
+    assert '<text x="53.0" y="312.0" class="small" text-anchor="end">1</text>' in svg
+    assert ">100</text>" in svg
     # On a log scale, 10 sits halfway between 1 and 100.
     path = svg.split('<path class="line sc1" d="M')[1].split('"')[0]
     ys = [float(p.split()[1]) for p in path.split("L")]
@@ -88,6 +89,10 @@ def test_profile_history_feeds_the_chart_in_section_3(tmp_path):
     out = pf.ticker_extras("tickers", reg.tickers["AAA"], {"AAA": _report()}, ctx, AT,
                            (NS(**{**vars(reg), "strategies": {}}), backtests))  # fmt: skip
     assert "the growth of 1 in total return" in out["report"].html
+    level = pf.ticker_extras("tickers", reg.tickers["CPI"], {"CPI": _report()}, ctx, AT,
+                             (NS(**{**vars(reg), "strategies": {}}), backtests))  # fmt: skip
+    assert "the level" in level["report"].html
+    assert cpi.used_bills is False and ctx.bills
     plain = pf.ticker_extras("tickers", reg.tickers["AAA"], {"AAA": _report()}, None, AT)
     assert "the growth of 1" not in plain["report"].html
 

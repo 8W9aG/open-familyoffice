@@ -114,12 +114,14 @@ def inputs(registry: Registry, tickers: Sequence[str]) -> list[Source]:
 
     Returns:
         The bills, the market-condition factors, the benchmarks' prices, then the tickers'
-        prices, each once, in that order.
+        prices, each once, in that order. A price is the daily one: only hourly bars pick
+        another source (:meth:`Ticker.price`).
     """
     found = [cash.RISK_FREE, *conditions.FACTORS]
     for tid in (*BENCHMARKS, *tickers):
         if tid in registry.tickers:
-            found.append(registry.tickers[tid].price(DAILY))
+            source = registry.tickers[tid].price(DAILY)  # pragma: no mutate, equivalent: see doc
+            found.append(source)
     return list(dict.fromkeys(found))
 
 
@@ -362,10 +364,10 @@ def _history(
         (('2026-01-01', 3.0), ('2026-01-02', 4.0), ('2026-01-03', 6.0))
     """
     if series_kind != "returns":
-        return tuple((f"{t:%Y-%m-%d}", v) for t, v in zip(bar_times, levels, strict=True))
+        return tuple((f"{t:%Y-%m-%d}", levels[i]) for i, t in enumerate(bar_times))
     out, wealth = [(f"{bar_times[0]:%Y-%m-%d}", 1.0)], 1.0
-    for t, r in zip(obs_times, values, strict=True):
-        wealth *= 1.0 + r
+    for i, t in enumerate(obs_times):
+        wealth *= 1.0 + values[i]
         out.append((f"{t:%Y-%m-%d}", wealth))
     return tuple(out)
 
@@ -380,7 +382,8 @@ def compute(ticker: Ticker, ctx: BuildContext) -> Profile | None:
     Returns:
         :class:`Profile`, or None when the store has no usable bars for ``ticker``.
     """
-    records = ctx.store.records(ticker.price(DAILY), DAILY)
+    price = ticker.price(DAILY)  # pragma: no mutate, equivalent: only HOURLY picks another one
+    records = ctx.store.records(price, DAILY)
     if not records:
         return None
     bar_times, obs_times, values, levels, kind = _extract_series(ticker, records, ctx.at)
