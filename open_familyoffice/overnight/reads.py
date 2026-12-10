@@ -1,4 +1,4 @@
-"""The inputs ``overnight_news`` and ``log_range`` on a ticker's bars (#2092).
+"""The inputs ``overnight_news``, ``log_range`` and ``gap`` on a ticker's bars (#2092).
 
 A backtest reads a rule again at each bar, on a feed that only grows (:mod:`tracks`). So each
 ticker keeps the counts of the nights that are over, and a reading adds only the new ones.
@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import bisect
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, time
 from typing import Any
@@ -16,6 +16,7 @@ from typing import Any
 from open_familyoffice import gdelt
 from open_familyoffice.actions import CLOSE
 from open_familyoffice.align import trading_date
+from open_familyoffice.overnight import gaps
 from open_familyoffice.overnight.counts import (
     WINDOW,
     mean_before,
@@ -26,7 +27,7 @@ from open_familyoffice.overnight.counts import (
 from open_familyoffice.overnight.opens import NEW_YORK, OPENING, opening
 from open_familyoffice.tracks import _extend_track
 
-INPUTS = ("log_range", "overnight_news")  # the inputs that :func:`read` gives
+INPUTS = ("log_range", "overnight_news", gaps.NAME)  # the inputs that :func:`read` gives
 DAY = 86_400.0  # seconds
 NIGHTS, TIMES, MENTIONS = "nights", "times", "mentions"  # the names of what a reading keeps
 CLOSING = time(16)  # a night starts at this time in New York (#2076)
@@ -121,18 +122,21 @@ def on_bars(ctx: Any) -> list[float]:
     return state.values
 
 
-def read(ctx: Any, op: str) -> list[float]:
+def read(ctx: Any, op: str, args: Mapping[str, Any] | None = None) -> list[float]:
     """One of :data:`INPUTS` on the ticker's bars with a close.
 
     Args:
         ctx: The reading (``interpreter_context.Context``).
         op: The input.
+        args: The input's fields. Only ``gap`` has fields: ``hours`` and ``hold``.
 
     Returns:
         The values, oldest first.
     """
     if op == "overnight_news":
         return on_bars(ctx)
+    if op == gaps.NAME:
+        return gaps.on_bars(ctx, args or {})
     return _extend_track(ctx.history, (ctx.ticker, op), ctx.data.ticker(ctx.ticker), log_ranges)
 
 

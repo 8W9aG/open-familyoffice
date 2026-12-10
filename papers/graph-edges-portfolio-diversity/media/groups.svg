@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 467" width="760" height="467" role="img">
+<title>Six bars, one per group of edges, each with a tick for its null. all persistent edges: weekly less daily: gap 0.017, null 0.002, 2496 pairs. all persistent edges: weekly: gap 0.011, null 0.005, 2496 pairs. Granger only: gap 0.011, null 0.005, 2429 pairs. PCMCI only: gap 0.037, null 0.026, 82 pairs. an edge each way: gap 0.038, null 0.031, 57 pairs. in the last build, not in all three: gap 0.012, null 0.013, 353 pairs.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="467" rx="10"/>
+<text x="20.0" y="30.0" class="title">Each group of persistent edges adds correlation beyond its null, the few PCMCI and</text>
+<text x="20.0" y="53.0" class="title">two-way pairs the most. Edges in the last build only stay inside theirs</text>
+<text x="20.0" y="73.0" class="sub">Bars: the gap in correlation from 2020 to 2026, linked less unlinked, within deciles.</text>
+<text x="20.0" y="91.0" class="sub">Ticks: the 95th percentile of the gap when the links are shuffled within deciles</text>
+<path class="grid" d="M270.0 143.0L270.0 359.0"/>
+<text x="270.0" y="374.0" class="small" text-anchor="middle">0.00</text>
+<path class="grid" d="M380.0 143.0L380.0 359.0"/>
+<text x="380.0" y="374.0" class="small" text-anchor="middle">0.01</text>
+<path class="grid" d="M490.0 143.0L490.0 359.0"/>
+<text x="490.0" y="374.0" class="small" text-anchor="middle">0.02</text>
+<path class="grid" d="M600.0 143.0L600.0 359.0"/>
+<text x="600.0" y="374.0" class="small" text-anchor="middle">0.03</text>
+<path class="grid" d="M710.0 143.0L710.0 359.0"/>
+<text x="710.0" y="374.0" class="small" text-anchor="middle">0.04</text>
+<text x="490.0" y="390.0" class="small" text-anchor="middle">Gap in correlation, linked less unlinked</text>
+<text x="260.0" y="163.0" text-anchor="end">all persistent edges: weekly less daily</text>
+<text x="260.0" y="176.0" class="small" text-anchor="end">2496 pairs, p = 0.0005</text>
+<rect class="fc3" x="270.0" y="151.0" width="189.6" height="20.0" rx="1.5"/>
+<path class="curve" d="M296.0 148.0L296.0 174.0"/>
+<text x="260.0" y="199.0" text-anchor="end">all persistent edges: weekly</text>
+<text x="260.0" y="212.0" class="small" text-anchor="end">2496 pairs, p = 0.0005</text>
+<rect class="fc1" x="270.0" y="187.0" width="123.1" height="20.0" rx="1.5"/>
+<path class="curve" d="M324.7 184.0L324.7 210.0"/>
+<text x="260.0" y="235.0" text-anchor="end">Granger only</text>
+<text x="260.0" y="248.0" class="small" text-anchor="end">2429 pairs, p = 0.0005</text>
+<rect class="fc1" x="270.0" y="223.0" width="120.3" height="20.0" rx="1.5"/>
+<path class="curve" d="M325.0 220.0L325.0 246.0"/>
+<text x="260.0" y="271.0" text-anchor="end">PCMCI only</text>
+<text x="260.0" y="284.0" class="small" text-anchor="end">82 pairs, p = 0.0100</text>
+<rect class="fc1" x="270.0" y="259.0" width="412.1" height="20.0" rx="1.5"/>
+<path class="curve" d="M559.1 256.0L559.1 282.0"/>
+<text x="260.0" y="307.0" text-anchor="end">an edge each way</text>
+<text x="260.0" y="320.0" class="small" text-anchor="end">57 pairs, p = 0.0240</text>
+<rect class="fc1" x="270.0" y="295.0" width="415.1" height="20.0" rx="1.5"/>
+<path class="curve" d="M610.7 292.0L610.7 318.0"/>
+<text x="260.0" y="343.0" text-anchor="end">in the last build, not in all three</text>
+<text x="260.0" y="356.0" class="small" text-anchor="end">353 pairs, p = 0.0675</text>
+<rect class="fc1" x="270.0" y="331.0" width="135.1" height="20.0" rx="1.5"/>
+<path class="curve" d="M414.8 328.0L414.8 354.0"/>
+<circle class="fc3" cx="25.0" cy="407.0" r="5"/>
+<text x="35.0" y="411.0">weekly less daily correlation</text>
+<circle class="fc1" cx="242.4" cy="407.0" r="5"/>
+<text x="252.4" y="411.0">weekly correlation</text>
+</svg>

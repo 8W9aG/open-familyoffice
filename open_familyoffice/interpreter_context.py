@@ -323,7 +323,7 @@ class Context:
                   else dcf_reads.read(self, args) if op == "narrative"
                   else piotroski_reads.read(self, args) if op == "piotroski"
                   else emotion_reads.on_bars(self, args["name"]) if op == "emotion"
-                  else nights.read(self, op) if op in nights.INPUTS
+                  else nights.read(self, op, args) if op in nights.INPUTS
                   else regimes.reads.on_bars(self, op, args["model"]))  # fmt: skip
             return xs, len(xs)
         if op == "series" and self.on_bars:

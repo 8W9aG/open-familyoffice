@@ -27,6 +27,7 @@ import cryptovol_hourly_figures as hourly  # noqa: E402
 import cryptovol_trend12_figures as trend12  # noqa: E402
 import cryptovol_trend_figures as trend  # noqa: E402
 import dollar_rising_half_figures as dollar_half  # noqa: E402
+import edge_diversity_figures as edges  # noqa: E402
 import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
@@ -437,6 +438,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     graph_oot.PAPER / "media" / "groups.svg": graph_oot.groups,
     graph_oot.PAPER / "media" / "bins.svg": graph_oot.bins,
     graph_oot.PAPER / "media" / "kinds.svg": graph_oot.kinds,
+    edges.PAPER / "media" / "deciles.svg": edges.deciles,
+    edges.PAPER / "media" / "groups.svg": edges.groups,
+    edges.PAPER / "media" / "baskets.svg": edges.baskets,
 }
 
 

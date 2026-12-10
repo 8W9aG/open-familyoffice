@@ -1829,6 +1829,33 @@
         {
           "type": "object",
           "properties": {
+            "gap": {
+              "type": "object",
+              "properties": {
+                "hours": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "hold": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "hours",
+                "hold"
+              ]
+            }
+          },
+          "required": [
+            "gap"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "log_range": {
               "anyOf": [
                 {

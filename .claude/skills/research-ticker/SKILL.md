@@ -86,6 +86,15 @@ The site shows the report on the ticker's page (#2433). It adds a contents list 
 
 Write one current account. Never patch a dated note into the text, such as `**Note, 2026-12-09:** this is fixed`. When a fact changes, rewrite the sentences that it changes, and let git keep the history. If the old value explains a result, say so once in the present tense, such as "Before #2297 the store used ...". `reports.problems` fails the tests for a dated note, and for headings that aren't the seven sections in order.
 
+## Back every external fact
+
+Sections 1, 4 and 6 give facts from outside the project: index changes, credit ratings, company guidance, contract terms, dates of events. Each such fact must be backed by an entry in `sources`. The maintainer chose this rule on #2181, after `SPINCO-2078008.md` gave facts that no source backed.
+
+- Before you add a fact from outside the project, find the source that states it. Add that source to `sources`, or name it in the sentence when it is a file in this repo.
+- A fact that you remember but can't find a source for is not a fact for the report. Remove it.
+- In unattended mode (step 4), you can't read external pages. Then the only sources are the repo's files and the registered datasets. Don't give an external fact that they don't back.
+- Facts from the project's own records (the numbers block, `registry/`, `backtests/`, `docs/literature/`, `open_familyoffice/tax.py`) need no entry in `sources`. Name the file instead.
+
 ## Hindsight caution
 
 A ticker research report reads the full history up to `data_through`. Any pattern noticed in the report is in-sample relative to that history.
@@ -100,6 +109,7 @@ A ticker research report reads the full history up to `data_through`. Any patter
 - [ ] Front matter has `ticker`, `written` (UTC with time zone), `quarter`, `data_through`, `driver`, `summary`, and non-empty `sources`.
 - [ ] No dated note is patched into the text. Issues are `#<number>`, and unit ids are in backticks.
 - [ ] `ticker` matches the file name `docs/tickers/<TICKER>.md` and `quarter` matches `written`.
+- [ ] Every external fact in sections 1, 4 and 6 is backed by an entry in `sources`. A fact with no source is removed.
 - [ ] Numbers block came from `scripts/ticker_profile.py <TICKER>` without hand recomputation.
 - [ ] All seven headings appear in order (`## 1. What it is` through `## 7. Ideas`).
 - [ ] Untradable series uses the methodology and release-calendar variant in sections 1 and 6.

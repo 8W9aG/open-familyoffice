@@ -1,0 +1,38 @@
+name: Weekly reversal in metal futures after speculators sold
+description: "Trial 3 of the metals-weekly-reversal family, with Kang, Rouwenhorst and Tang's (2020) measure of liquidity demand added to the price reversal of Lehmann (1990). Each week it holds the one of COMEX gold (GC), silver (SI) and copper (HG) futures with the lowest 5-day return, only when that return is below zero and the speculators' net long position (noncomm_net) in its own legacy CFTC Commitments of Traders report fell from the report before. Each report is read only from its release. Otherwise it holds three-month Treasury bills. Yahoo's continuous front months carry roll jumps and range-estimated spreads. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: metals-weekly-reversal
+tickers: [GC, SI, HG]
+benchmark: cash
+parameters:
+  lookback: 5
+  week: 1
+  zero: 0
+  holdings: 1
+rule:
+  score: difference($zero, return(price, lookback))
+  when: return(price, lookback) < $zero and difference(cot(legacy, noncomm_net), lag(cot(legacy, noncomm_net), week)) < $zero
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Kang, Rouwenhorst and Tang (2020)
+  sample_end: 2014-11-01
+  published: 2020
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: about USD 199 a month
+    adds: quoted bid and ask of the COMEX GC, SI and HG contracts, from June 2010
+    expected: replaces the daily-range spread estimate, which overstates a front-month metal's spread (#1659), so the costs of a weekly rule are measured, not estimated
+    impact: high
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted continuous series of GC, SI and HG with a stated roll rule
+    expected: removes the roll jumps of Yahoo's front months from the weekly returns that the rule ranks
+    impact: medium
