@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace as NS
 
@@ -62,6 +63,11 @@ def test_place_puts_the_figure_under_section_3_only():
     head = '<h2 id="3-how-it-behaves">3. How it behaves</h2>'
     assert f'{head}<div class="not-prose my-6"><svg/></div>' in placed
     assert tr.place(html, sections, None) == html
+    s = [("a", "a"), ("b", "b"), ("c", "c")]
+    twice = tr.Markup('<h2 id="c">C</h2><p>x</p><h2>D</h2><p id="c">y</p>')
+    assert tr.place(twice, s, tr.Markup("<i/>")) == (
+        '<h2 id="c">C</h2><div class="not-prose my-6"><i/></div><p>x</p><h2>D</h2><p id="c">y</p>'
+    )
     assert tr.CHART_SECTION == 2
     view = tr.render(_report(), NOW, figure=tr.Markup("<svg/>"))
     assert "<svg/>" in view.html
@@ -95,6 +101,17 @@ def test_profile_history_feeds_the_chart_in_section_3(tmp_path):
     assert cpi.used_bills is False and ctx.bills
     plain = pf.ticker_extras("tickers", reg.tickers["AAA"], {"AAA": _report()}, None, AT)
     assert "the growth of 1" not in plain["report"].html
+    assert "not-prose" not in plain["report"].html
+
+
+def test_history_compounds_the_returns_and_a_drawdown_is_a_fraction(tmp_path):
+    days = [datetime(2026, 1, d, tzinfo=UTC) for d in (1, 2, 3, 4)]
+    found = tp._history(days, days[1:], [0.5, -0.5, 1.0], [], "returns")
+    assert [v for _, v in found] == [1.0, 1.5, 0.75, 1.5]
+    reg = _registry()
+    ctx = tp.context(reg, _seed_store(tmp_path), AT, first=16, step=10)
+    prof = tp.compute(reg.tickers["AAA"], ctx)
+    assert prof is not None and prof.drawdown is not None and prof.drawdown.max_loss < 1.0
 
 
 def test_a_level_shows_only_when_its_dataset_publishes_raw_values():
