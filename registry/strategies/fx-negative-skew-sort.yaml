@@ -1,0 +1,30 @@
+name: The G10 dollar pairs sorted on skewness, long the two most negative and short the two most positive
+description: "A revision of fx-negative-skew-side. Each day it ranks the seven G10 US dollar pairs (EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF) on the skewness of their daily returns over the last 252 days, and holds the two most negative long and the two most positive short, at equal weights and unit gross. Each pair earns its OECD three-month carry, and idle cash earns three-month bills. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+family: fx-negative-skew-side
+tickers: [EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF]
+parameters:
+  zero: 0
+  window: 252
+  holdings: 2
+rule:
+  score: difference(value(zero), skewness(price, window))
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+wanted:
+  - dataset: spot and one-month forward rates for about 40 currencies
+    provider: WM/Reuters through Refinitiv Datastream
+    access: paid
+    adds: "A cross-section of developed and emerging currencies against the dollar, so skewness can be sorted in quintile portfolios as in the crash-risk papers, not in two pairs on each side of seven."
+    expected: "A test of the skewness sort with a wider spread between its sides, and of whether it adds anything after carry."
+    impact: medium
+  - dataset: 25-delta one-month risk reversals of the G10 dollar pairs
+    provider: Bloomberg
+    access: paid
+    adds: "The skewness that option prices expect, in place of the skewness of the last 252 days, so the rule reads the crash risk to come and not the crashes of the past year."
+    expected: "A test of whether the side that the options market prices as crash-prone earns a premium, without the one-year memory of a past crash."
+    impact: medium
