@@ -2,6 +2,12 @@
 
 Draw `draw-1210205010`: a revise draw for a quarterly strategy in the sports betting market, of `football-flb-calibration-margin-free-england`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-flb-calibration`).
 
+## In brief
+
+- **Claim:** The favourite–longshot curve of each English division, fitted on Pinnacle's margin-free probabilities, finds Pinnacle prices that earn more than zero.
+- **Rule:** Bet 1% on a home or away team at Pinnacle's price when the 95% lower edge of its margin-free curve is above 1 / Pinnacle's odds.
+- **Result:** It placed no bets from 2014 to 2026, so it earned +2.0% a year, the same as bills; rejected.
+
 ## What failed before
 
 `football-flb-calibration-margin-free-england` removed each match's margin before it fitted the favourite–longshot curve of each English division. It placed 1,438 bets and returned +2.67% per unit staked (t = +1.29), and it was rejected. Its write-up found three defects:
@@ -50,3 +56,43 @@ There is no ticker report for `E0`, `E1`, `E2` or `E3` in `docs/tickers/`, and t
 Expected: few bets, mostly on favourites in `E0`. Pinnacle's margin is about 2 to 3 points, larger than the bias that the earlier trial found on all its matches (slopes of +0.05 to +0.06 in `E0` and `E2`). And Angelini and De Angelis (2019) found no profitable bias in England. So my prior is that the rule places few bets, and that they don't earn more than zero. The trial is worth running because a no is also an answer: it would say that the earlier trial's return came from the stale best prices.
 
 Refuted if the return per unit staked is at or below zero, if the deflated Sharpe ratio is below 0.95, if StepM doesn't reject against `cash`, if the closing line value is negative, or if the return after 2017 is at or below zero. No bets, or too few to meet the 1% exposure gate, also refutes it.
+
+## The result
+
+The test: `scripts/backtest.py football-flb-calibration-pinnacle-england --family`, on `E0`, `E1`, `E2` and `E3` (`football-data`). The unit forecast 22,936 matches with closing prices, from March 2014, when the first division had 1,000 matches with Pinnacle's prices, to May 2026. The run also refreshed the records of the family's six earlier trials, so each record counts seven trials.
+
+**Verdict label: rejected.** It placed no bets. So every period earned the bill rate, +2.0% a year, and the excess over bills has no Sharpe ratio. The exposure gate and the pool check had no in-market periods to judge. The forecast lost to Pinnacle's closing odds on the log score (1.0238 against 1.0205, DM `z = +7.07`) and the Brier score (0.6141 against 0.6119, DM `z = +6.95`).
+
+| Measure | Value | `football-flb-calibration-margin-free-england` |
+| --- | --- | --- |
+| Bets | 0 | 1,438 |
+| Price | Pinnacle's only | the best of up to 14 bookmakers |
+| Bankroll, a year | +2.0% (bills, from 2014) | +3.2% (bills +1.7%, from 2002) |
+| Random bets; the favourite, per unit staked | −6.72%; −3.63% | −7.89%; −5.68% |
+| Log score against closing | 1.0238 against 1.0205 | 1.0251 against 1.0220 |
+| Brier score against closing | 0.6141 against 0.6119 | 0.6150 against 0.6129 |
+
+A replay of the same rule on the same matches, outside the harness, also placed no bets. It measured how near each division came to a bet: the largest value of the lower edge less p, over every home and away side before 23 July 2025.
+
+| Division | Matches in the last fit | Last fit's α; β | Nearest lower edge less p | Nearest centre less p |
+| --- | --- | --- | --- | --- |
+| `E0` | 5,150 | −0.012; +0.036 | −1.27 points | −0.55 points |
+| `E1` | 7,433 | −0.005; +0.018 | −1.18 points | −0.50 points |
+| `E2` | 7,163 | −0.021; +0.073 | −0.94 points | +0.12 points |
+| `E3` | 7,209 | +0.010; −0.025 | −1.14 points | −0.32 points |
+
+- **Pinnacle's margin is larger than the bias.** Pinnacle's median booksum was 1.030 (1.022 to 1.044 from the 10th to the 90th percentile). The curves have the earlier trials' shape: a small positive slope in `E0`, `E1` and `E2`, and a negative one in `E3`. But at Pinnacle's price, the curve's centre came above p only once, in `E2` in March 2016, by 0.12 points. The lower edge never did.
+- **So the earlier trial's bets needed the best price.** With the same rule and the same divisions, the margin-free curve found 1,438 bets at the best price and none at Pinnacle's. This agrees with the earlier write-up's finding that the return came from best prices with a booksum below 1. It doesn't prove that those prices were stale, but it shows that the edge wasn't in the price of the sharp bookmaker.
+- **After the source.** With no bets, the unit held bills before and after the end of 2017, so the check has nothing to compare.
+
+The thesis is refuted, as the expected result said it likely would be: no bets meet the refutation clause. With seven trials, all rejected, the family shows a favourite–longshot bias in English football that is smaller than Pinnacle's margin. Only the best of many soft bookmakers' prices, which a bettor may not be able to take, ever paid more than the curve's probability.
+
+## What it did without
+
+- **Pinnacle's prices before 2012/13.** The files have them only from August 2012, so the first fit came in March 2014, and the test is 12 years where the earlier English trial had 24.
+- **Pinnacle's prices from 23 July 2025.** The files call them "systematically out of date", so the rule bets nothing after that day.
+- **Exchange prices.** An exchange's back price, after commission, could be better than Pinnacle's on a favourite. The `exchange-executable-odds` entry in `wanted` covers this.
+
+## Literature issues opened
+
+None. The thesis cites Angelini and De Angelis (2019), Shin (1991, 1993) and football-data.co.uk's notes, which `docs/literature/football-betting-efficiency.md`, `docs/literature/shin-betting-odds.md` and `docs/literature/football-data.md` already review.
