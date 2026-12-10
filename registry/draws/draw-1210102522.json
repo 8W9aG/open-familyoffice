@@ -1,0 +1,35 @@
+{
+  "id": "draw-1210102522",
+  "drawn_at": "2026-12-10T10:25:22.609237+00:00",
+  "seed": 609237,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBE",
+      "DBA",
+      "DBB",
+      "USO",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-text",
+      "optionsdx",
+      "congress-trades",
+      "alpha-vantage-intraday",
+      "norgate-futures"
+    ]
+  },
+  "branch": "experiment/draw-1210102522"
+}
