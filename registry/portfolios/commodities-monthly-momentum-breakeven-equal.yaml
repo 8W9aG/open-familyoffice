@@ -1,0 +1,14 @@
+name: Commodity sector momentum and breakeven-inflation timing, equal weights, monthly
+description: "A revision of commodities-monthly-momentum-season-equal, in its family, whose seasonal sleeve lost against bills and halved the mix's Sharpe ratio. It keeps commodities-etf-momentum (long-only, up to the two of GLD, SLV, DBA, DBB and DBE with the highest positive 252-day return) and replaces the seasonal sleeve with commodities-breakeven-trend (all five funds in equal shares while FRED's 10-year breakeven inflation rate has risen over its last 63 daily values, else bills). Each sleeve has half of the capital at all times. Both sleeves earn more than bills alone, and they leave the market on different information: a year of the funds' prices, and three months of the bond market's expected inflation. Fixed weights read no variance."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: commodities-etf-momentum
+  - strategy: commodities-breakeven-trend
+wanted:
+  - dataset: back-adjusted commodity futures
+    provider: Norgate Data or CSI Data
+    access: paid
+    adds: "Back-adjusted continuous series for the gold, silver, agriculture, industrial metal and energy futures from the 1980s, in place of five funds that start from 2004 to 2007."
+    expected: "Two to three more commodity cycles, with breakeven inflation from 1997, so the test could tell whether the mix's Sharpe ratio is above momentum's alone; now the difference is 0.004."
+    impact: medium
