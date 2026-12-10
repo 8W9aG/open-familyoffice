@@ -1,0 +1,54 @@
+"""A share count in thousands or millions, or a placeholder, is left out (#2532)."""
+
+from datetime import UTC, datetime
+
+import pytest
+
+from open_familyoffice import xbrl
+from open_familyoffice.store import Bar, Store
+from open_familyoffice.units import Source
+
+NOW = datetime(2026, 12, 10, tzinfo=UTC)
+
+
+def _bar(day, value):
+    return Bar(f"{day}T00:00:00+00:00", {"value": value})
+
+
+def _fact(end, filed, val, start=None):
+    fact = {"end": end, "filed": filed, "val": val, "accn": "x", "form": "10-K"}
+    return fact | ({"start": start} if start else {})
+
+
+# McDonald's diluted shares in millions for 2024, beside a true count for 2023; a cover page
+# with a placeholder of 100 and one of exactly one million.
+SMALL = {"facts": {
+    "dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": [
+        _fact("2023-01-31", "2023-02-20", 100.0), _fact("2024-01-31", "2024-02-20", 1e6)]}}},
+    "us-gaap": {"WeightedAverageNumberOfDilutedSharesOutstanding": {"units": {"shares": [
+        _fact("2023-12-31", "2024-02-20", 731_400_000.0, "2023-01-01"),
+        _fact("2024-12-31", "2025-02-20", 721.9, "2024-01-01")]}}},
+}}  # fmt: skip
+
+
+def test_the_fetcher_leaves_out_a_count_below_one_million():
+    assert xbrl.facts(SMALL, "shares_outstanding") == [("2024-01-31", "2024-02-20", 1e6)]
+    assert xbrl.facts(SMALL, "shares_diluted") == [("2023-12-31", "2024-02-20", 731_400_000.0)]
+
+
+@pytest.mark.parametrize("symbol", ["63908.shares_diluted", "34088@..2026-06-30.shares_outstanding"])
+def test_a_read_leaves_out_a_stored_count_below_one_million(tmp_path, symbol):
+    store, source = Store(tmp_path), Source("sec-xbrl", symbol)
+    bars = [_bar("2023-12-31", 731_400_000.0), _bar("2024-12-31", 721.9),
+            _bar("2025-12-31", 1e6)]  # fmt: skip
+    store.record(source, bars, NOW)
+    assert store.bars(source) == [bars[0], bars[2]]
+    assert len(store.raw_records(source)) == 3  # the file keeps it
+
+
+@pytest.mark.parametrize("source", [Source("sec-xbrl", "63908.eps_diluted"),
+                                    Source("fred", "63908.shares_diluted")])  # fmt: skip
+def test_another_series_keeps_a_small_value(tmp_path, source):
+    store, bar = Store(tmp_path), _bar("2024-12-31", 721.9)
+    store.record(source, [bar], NOW)
+    assert store.bars(source) == [bar]

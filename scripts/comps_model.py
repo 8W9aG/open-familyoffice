@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from open_familyoffice.xbrl import MIN_SHARES
+
 INDEX = "sp100"
 K = 5  # the count of comps, fixed in advance (#1976)
 CLIP = 3.0  # a standardised ratio is clipped to this many standard deviations
@@ -32,7 +34,6 @@ DIVISIONS = ((1, 9), (10, 14), (15, 17), (20, 39), (40, 49), (50, 51), (52, 59),
 SCALED = ("revenue", "operating_income", "net_income", "operating_cash_flow", "equity",
           "long_term_debt")  # fmt: skip # the ratios over assets
 FIELDS = (*SCALED, "assets", "shares_diluted", "shares_outstanding")
-MIN_SHARES = 1e6  # a share count below this was filed in thousands or millions, so it is not used
 RATIOS = (*SCALED, "revenue_growth")
 MULTIPLES = {"ps": "revenue", "pb": "equity"}  # each multiple, by the 10-K value it divides
 METHODS = ("financial", "industry", "random", "all")
