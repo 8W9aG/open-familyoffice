@@ -34,7 +34,7 @@ from open_familyoffice.one_over_n import (
     report,
     reset,
 )
-from open_familyoffice.overnight import opens
+from open_familyoffice.overnight import opens, split
 from open_familyoffice.quotes import quoted
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spreads import lagged, monthly
@@ -450,7 +450,10 @@ def competitor_report(
 def side_reports(registry: Registry, records: Records, strategy: Strategy, run: Run,
                  runs: Sequence[Run], m: Market, at: datetime,
                  settings: Settings) -> tuple[dict[str, Estimate], tuple[Check, ...]]:  # fmt: skip
-    """The reports beside the verdict: chosen benchmark (#1903), competitor (#961) and 1/N (#1184).
+    """The reports beside the verdict: chosen benchmark (#1903), competitor (#961), 1/N (#1184).
+
+    For a daily strategy, also the split of its return into overnight and intraday parts
+    (``overnight.split``, #648).
 
     Args:
         registry: The registry.
@@ -468,4 +471,4 @@ def side_reports(registry: Registry, records: Records, strategy: Strategy, run: 
     cm, cc = competitor_report(registry, records, strategy, run, runs[0], m, at, settings)
     nm, nc = report(runs, list(strategy.tickers), m)
     chosen = (runs.check,) if isinstance(runs, BenchmarkRuns) else ()
-    return cm | nm, chosen + cc + nc
+    return cm | nm | split.evaluated(registry, records, strategy, run, m, at), chosen + cc + nc

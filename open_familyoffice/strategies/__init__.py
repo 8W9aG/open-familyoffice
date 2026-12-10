@@ -35,6 +35,7 @@ from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import backfill as backfill
 from open_familyoffice.interpreter import interpret
+from open_familyoffice.overnight import split
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
@@ -434,20 +435,23 @@ def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
     They are the bill rate that idle cash earns (#461). They are also the two short rates of
     each currency pair that it or its benchmark holds (:mod:`fxcarry`, #1081). Last are the
     French library's factors, for the market beta and the factor fits (:mod:`betas`,
-    :mod:`factors`, #1842). Each is optional: a run without a rate earns nothing from it and
-    warns, and a run without a factor has no fit on it. A strategy sees one only when it
-    names it.
+    :mod:`factors`, #1842). A daily strategy also gets SPY's daily bars, for the alphas of its
+    overnight and intraday parts (:mod:`overnight.split`, #648). Each is optional: a run
+    without a rate earns nothing from it and warns, and a run without a factor has no fit on
+    it. A strategy sees one only when it names it.
 
     Args:
         registry: The registry.
         strategy: The strategy.
 
     Returns:
-        The bill rate, the pairs' rates, then the factors.
+        The bill rate, the pairs' rates, the factors, then SPY's bars for a daily strategy.
     """
     tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
+    daily = bar_horizon(strategy.horizon) == DAILY and split.SPY in registry.tickers
+    spy = [registry.tickers[split.SPY].price(DAILY)] if daily else []
     return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers), MARKET,
-                               *factors.SOURCES]))  # fmt: skip
+                               *factors.SOURCES, *spy]))  # fmt: skip
 
 
 def records(registry: Registry, store: Store,
