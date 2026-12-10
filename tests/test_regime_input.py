@@ -159,6 +159,7 @@ def test_before_the_first_fit_there_is_no_value_and_the_gate_holds_bills():
         value(REGIME, Context(before, ("A",), {}, "A", _at(FIRST)))
     first = Context(after, ("A",), {}, "A", _at(FIRST + 1))
     assert value(REGIME, first) in {float(j) for j in range(conditions.STATES)}
+    assert value(REGIME, first) == regime_reads.on_bars(first, "regime", "markov")[-1]
     with pytest.raises(Short):
         value(REGIME, first, 1)  # the bar before has no value
     # With no prices, or no rows yet, the inputs read nothing.

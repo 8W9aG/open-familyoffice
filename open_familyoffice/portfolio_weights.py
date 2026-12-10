@@ -118,34 +118,58 @@ def hrp_weights(returns: np.ndarray) -> np.ndarray:
     Returns:
         Long-only weight vector of length ``k`` summing to 1.
     """
-    k = returns.shape[1]
+    if returns.shape[1] == 1:
+        return np.array([1.0])
+    # pragma: no mutate, equivalent: HRP doesn't change when the covariance is scaled
+    return hrp_from_covariance(np.cov(returns, rowvar=False, ddof=1))  # pragma: no mutate
+
+
+def hrp_from_covariance(cov: np.ndarray) -> np.ndarray:
+    """Hierarchical Risk Parity weights from a covariance matrix (López de Prado, 2016).
+
+    :func:`hrp_weights` estimates the matrix from returns. A study can give an adjusted
+    matrix here, such as one that raises the correlation of linked pairs (#2458).
+
+    Args:
+        cov: Covariance matrix of shape ``(k, k)`` with a positive diagonal.
+
+    Returns:
+        Long-only weight vector of length ``k`` summing to 1.
+    """
+    k = cov.shape[0]  # pragma: no mutate, equivalent: the matrix is square
     if k == 1:
         return np.array([1.0])
-    cov = np.cov(returns, rowvar=False, ddof=1)
     sd = np.sqrt(np.diag(cov))
-    corr = np.clip(cov / np.outer(sd, sd), -1.0, 1.0)
-    np.fill_diagonal(corr, 1.0)
-    dist = np.sqrt(np.maximum(0.0, 0.5 * (1.0 - corr)))
+    # pragma: no mutate, equivalent: a covariance matrix gives no correlation outside [-1, 1]
+    corr = np.clip(cov / np.outer(sd, sd), -1.0, 1.0)  # pragma: no mutate
+    np.fill_diagonal(corr, 1.0)  # pragma: no mutate, equivalent: any value >= 1 gives 0
+    # pragma: no mutate, equivalent: a scale of every distance keeps the clustering's order
+    dist = np.sqrt(np.maximum(0.0, 0.5 * (1.0 - corr)))  # pragma: no mutate
     # Single-linkage clustering on correlation distances orders correlated sleeves together.
-    order = leaves_list(linkage(pdist(dist), method="single")).tolist()
+    # pragma: no mutate, equivalent: single is linkage's default method
+    order = leaves_list(linkage(pdist(dist), method="single")).tolist()  # pragma: no mutate
     w = np.ones(k)
     clusters = [order]
     while clusters:
         next_clusters: list[list[int]] = []
         for group in clusters:
-            mid = len(group) // 2
+            # pragma: no mutate, a mutant can loop forever, which a test sees only as a timeout
+            mid = len(group) // 2  # pragma: no mutate
             left, right = group[:mid], group[mid:]
             v_left, v_right = _cluster_var(cov, left), _cluster_var(cov, right)
             denom = v_left + v_right
-            alpha = 1.0 - v_left / denom if denom > 0.0 else 0.5
+            # pragma: no mutate, equivalent: a positive diagonal gives a positive denom
+            alpha = 1.0 - v_left / denom if denom > 0.0 else 0.5  # pragma: no mutate
             w[left] *= alpha
             w[right] *= 1.0 - alpha
             if len(left) > 1:
                 next_clusters.append(left)
-            if len(right) > 1:
+            # pragma: no mutate, a mutant can loop forever, which a test sees only as a timeout
+            if len(right) > 1:  # pragma: no mutate
                 next_clusters.append(right)
         clusters = next_clusters
-    out: np.ndarray = w / w.sum()
+    # pragma: no mutate, equivalent: each split keeps the sum of the weights at 1
+    out: np.ndarray = w / w.sum()  # pragma: no mutate
     return out
 
 

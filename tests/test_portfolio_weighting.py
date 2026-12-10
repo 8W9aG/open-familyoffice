@@ -280,6 +280,23 @@ def test_ledoit_wolf_and_long_only_min_variance_match_scipy():
     )
 
 
+def test_hrp_from_covariance_gives_hrp_weights_and_follows_a_raised_correlation():
+    rng = np.random.default_rng(11)
+    mat = rng.normal(0.0, 0.01, (200, 3))
+    cov = np.cov(mat, rowvar=False, ddof=1)
+    assert portfolio_weights.hrp_from_covariance(cov) == pytest.approx(
+        portfolio_weights.hrp_weights(mat)
+    )
+    assert portfolio_weights.hrp_from_covariance(cov[:1, :1]).tolist() == [1.0]
+    # Raising the correlation of the first two makes them one cluster, so the third gains.
+    sd = np.sqrt(np.diag(cov))
+    raised = cov.copy()
+    raised[0, 1] = raised[1, 0] = 0.9 * sd[0] * sd[1]
+    assert portfolio_weights.hrp_from_covariance(raised)[2] > (
+        portfolio_weights.hrp_from_covariance(cov)[2] + 0.05
+    )
+
+
 def test_hrp_and_shrunk_min_variance_work_in_weights_and_combined():
     reg, p, records = _world()
     targets = {"a": lambda _d, _n: {"AAA": 1.0}, "b": lambda _d, _n: {"BBB": 0.25}}
@@ -325,3 +342,11 @@ def test_hrp_and_shrunk_min_variance_work_in_weights_and_combined():
     )
     combined(reg, pw_custom, records, targets, feed=custom_feed)(AT, {})
     assert seen_feeds and all(t == AT for t in seen_feeds)
+
+
+def test_hrp_from_covariance_splits_two_equal_blocks_in_half():
+    # Two pairs, each correlated 0.9 within and 0 across, with equal variances: each pair
+    # gets half, and each member a quarter. A split of 1 and 3 would not give this.
+    block = np.array([[1.0, 0.9], [0.9, 1.0]])
+    cov = np.block([[block, np.zeros((2, 2))], [np.zeros((2, 2)), block]])
+    assert portfolio_weights.hrp_from_covariance(cov).tolist() == pytest.approx([0.25] * 4)
