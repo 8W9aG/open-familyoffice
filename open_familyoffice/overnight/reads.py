@@ -137,8 +137,7 @@ def read(ctx: Any, op: str, args: Mapping[str, Any] | None = None) -> list[float
         return on_bars(ctx)
     if op == gaps.NAME:
         return gaps.on_bars(ctx, args or {})
-    key = (ctx.ticker, op)  # pragma: no mutate, equivalent: any unique key works
-    return _extend_track(ctx.history, key, ctx.data.ticker(ctx.ticker), log_ranges)
+    return _extend_track(ctx.history, (ctx.ticker, op), ctx.data.ticker(ctx.ticker), log_ranges)
 
 
 def _end(stamps: Sequence[float], i: int, today: datetime) -> float:
