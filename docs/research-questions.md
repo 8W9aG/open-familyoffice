@@ -62,6 +62,8 @@ Which public macro and market series help to predict which others? A link must h
 
 *So far* (2026-12-09), on the graph after its build: [Do Predictive Links Between Market and Macro Series Hold After the Search That Found Them?](../papers/graph-edges-out-of-time/README.md) (#2437). It builds the graph as of 2020-01-01 and refits each edge on 2020 to 2026. Of 13,929 usable Granger edges, 41% replicate, against 11% of a control of edges that were not discoveries. But usable edges onto tradable tickers replicate only 20% of the time, at a median 30% of their size. PCMCI's usable edges replicate at 21%, against a control of 10%. So a strategy that rests on an edge is judged only on the data after its build (`docs/soundness.md` O10).
 
+*So far* (2026-12-10), on edges between a portfolio's holdings: [Do Predictive Links Between Holdings Make a Portfolio Less Diverse Than Its Correlations Say?](../papers/graph-edges-portfolio-diversity/README.md) (#2458). It keeps the edges usable in three monthly builds as of late 2019, and tests them on 2020 to 2026. A linked pair's weekly correlation rose 0.011 more than an unlinked pair's with the same earlier correlation (p = 0.0005). Its weekly correlation less its daily one rose 0.017 more, which is the mark of a lead and lag. But on 1,000 random baskets from 2023, weights that raised linked pairs' correlation changed volatility by under 0.01 percentage points. So the project adds no weighting adjustment and no warning for shared edges.
+
 ## 9. Does betting against beta survive financing, borrow fees and a large-cap universe?
 
 Does Betting Against Beta pass the harness after spreads, margin interest, borrow fees and deflation? Issue #588.
