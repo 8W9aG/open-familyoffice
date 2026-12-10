@@ -1,9 +1,9 @@
 """Check that each S&P 100 member's CIKs file XBRL for the whole time it was a member (#2531).
 
-A company that a new holding company takes over files under the new company's CIK from then
-on. A ticker that names only the new CIK has no filings before the takeover, as XOM had
-none before July 2026. A ticker that names only the old CIK has none after it. So for each
-ticker with an S&P 100 membership in the store, this script compares the period ends of its
+A new holding company can take over a company. The new company then files under its own CIK.
+A ticker that names only the new CIK has no filings before the takeover, as XOM had none
+before July 2026. A ticker that names only the old CIK has none after it. This script takes
+each ticker with an S&P 100 membership in the store. It compares the period ends of its
 ``sec-xbrl`` assets, over all its CIKs (``symbol_windows.symbols``), with its membership:
 
 - **Starts late:** the first period end is more than :data:`SLACK` after the later of the

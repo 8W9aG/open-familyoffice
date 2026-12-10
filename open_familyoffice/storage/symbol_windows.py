@@ -2,10 +2,10 @@
 
 A window keeps only the bars from FROM to TO, both dates included. Alpha Vantage gives a
 reused symbol's history for its last company only, so ``DD@..2017-08-31`` keeps the old
-DuPont's bars. A company that a new holding company takes over files under a new CIK from
-then on, so one ticker names a dataset twice: ``34088@..2026-06-30`` and
-``2115436@2026-07-01..`` for ExxonMobil (#2531). Each fetcher keeps only the bars in its
-window, and a reader joins the parts in date order (:func:`symbols`, :func:`joined`).
+DuPont's bars. A new holding company can take over a company. The new company then files
+under its own CIK. So one ticker names a dataset twice, as ExxonMobil does with
+``34088@..2026-06-30`` and ``2115436@2026-07-01..`` (#2531). Each fetcher keeps only the bars
+in its window, and a reader joins the parts in date order (:func:`symbols`, :func:`joined`).
 """
 
 from __future__ import annotations
@@ -112,9 +112,9 @@ def split(symbol: str) -> tuple[str, str]:
 def windowed(fetch: Callable[..., list[Bar]]) -> Callable[..., list[Bar]]:
     """A fetcher that also reads a symbol with a window, and keeps only the window's bars.
 
-    The SEC's fetchers read a CIK. A ticker whose company a new holding company took over
-    names each CIK with its window (#2531), so the fetcher reads the CIK and drops the bars
-    out of the window.
+    The SEC's fetchers read a CIK. A ticker can name two CIKs, each with its window, when a
+    new holding company took its company over (#2531). So the fetcher reads the CIK, and
+    then drops the bars out of the window.
 
     Args:
         fetch: The fetcher, which takes the symbol, the horizon and the last bar's time.
