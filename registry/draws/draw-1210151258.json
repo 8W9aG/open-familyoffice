@@ -1,0 +1,35 @@
+{
+  "id": "draw-1210151258",
+  "drawn_at": "2026-12-10T15:12:58.290722+00:00",
+  "seed": 290722,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBA",
+      "DBE",
+      "DBB",
+      "USO",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "football-data",
+      "international-results",
+      "norgate-futures",
+      "sec-insiders",
+      "sec-xbrl"
+    ]
+  },
+  "branch": "experiment/draw-1210151258"
+}
