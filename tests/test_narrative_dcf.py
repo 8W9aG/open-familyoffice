@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import json
 import urllib.error
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -873,6 +874,9 @@ def test_a_ticker_with_two_ciks_reads_the_newest_cik_s_story_and_both_ciks_filin
     assert Source("sec-narrative", narrative.symbol_for(34088, *model)) in needed
     assert Source("sec-narrative", narrative.symbol_for(2115436, *model)) in needed
     assert Source("sec-xbrl", f"{old}.revenue") in needed
+    later = replace(s, model=replace(s.model, prompt_version="v2"))  # its own prompt, not v1
+    assert Source("sec-narrative", narrative.symbol_for(34088, model[0], "v2")) in strategies.filed(
+        reg, later)  # fmt: skip
 
     cheap, dear = _sample_payload(wacc=0.12), _sample_payload(wacc=0.07)
     story = {cik: [Bar("2026-02-01T21:00:00+00:00",
