@@ -2,6 +2,12 @@
 
 Draw `draw-1210122514`: a revise draw (`strategies`, `crypto`, `monthly`) of `crypto-junk-rally`. This thesis is committed before any test. It is a new trial in the family `crypto-junk-rally`, and that unit's result stays published.
 
+## In brief
+
+- **Claim:** Crypto loses in an unusual flight to quality, so holding it in every other month beats holding it always.
+- **Rule:** Each month, hold BTC-USD and ETH-USD unless AQR's three-month US QMJ sum is over one standard deviation above its five-year mean, else bills.
+- **Result:** Sharpe +0.97 against 1/N's +0.95 from 2015 to 2026, with a drawdown of 88% against 89%; candidate.
+
 ## The claim
 
 Hold `BTC-USD` and `ETH-USD` in equal shares in every month except in a flight to quality, and hold three-month Treasury bills in a flight to quality. A month is in a flight to quality when the sum of the last three monthly returns of AQR's US Quality Minus Junk factor (`aqr-data-library` `qmj.USA`), as known then, is more than one standard deviation above its mean over the 60 three-month sums before it. The claim is that this rule beats `1/N` buy-and-hold of the two coins after costs and tax on the Sharpe ratio, with a smaller maximum drawdown.
@@ -46,3 +52,38 @@ The graph of 2026-12-08 (`registry/graphs/all.json`) has `BTC-USD` and `ETH-USD`
 
 - **Expected:** the gate is open in about 80% to 90% of months. A Sharpe ratio above `1/N` buy-and-hold of the two coins, and a smaller maximum drawdown, because the gate shuts in the sharpest flights to quality, such as 2022.
 - **Refuted:** a Sharpe ratio at or below `1/N` after costs and tax, or a verdict of `rejected`. If the gate shuts only in one episode, that is one episode, not a rule, and the write-up reports it.
+
+## The test
+
+`uv run python scripts/backtest.py crypto-quality-flight-exit`, the second trial in the family `crypto-junk-rally`, on Coinbase Exchange's daily bars from 2015-08-02 to 2026-12-09 (4,148 periods), after the harness's estimated costs and UK tax. The run pulled `qmj.USA` again from AQR. Then `--family` reran `crypto-junk-rally`, so its record counts two trials. Its verdict stays `candidate`, and its numbers do not change.
+
+## The result
+
+| | Strategy, net | BTC-USD bought and held | 1/N of BTC and ETH |
+| --- | --- | --- | --- |
+| Return a year | +56.0% | +57.8% | +55.7% |
+| Sharpe ratio | +0.97 | +0.99 | +0.95 |
+| Maximum drawdown | −87.6% | −83.8% | −88.7% |
+
+The verdict is **candidate**. The deflated Sharpe ratio is 0.999 over two trials, above the level of 0.95. StepM does not reject a zero alpha. The mean excess over the benchmark after costs and tax is −0.013% a period, so the excess check fails. The mean gross exposure is 84%. The harness's estimated costs take 6% of the Sharpe ratio before costs. The beta to the benchmark is 0.83.
+
+**The thesis held only by the letter.** It expected a Sharpe ratio above `1/N` and a smaller drawdown, and it got both: +0.97 against +0.95, and −87.6% against −88.7%. But both margins are small, the mean excess after costs and tax is below zero, and the strategy does not beat `BTC-USD` held alone. So the change fixed what failed in `crypto-junk-rally`, the months missed in the bull years, but the gate that remains adds nothing that the data can find.
+
+The gate held bills in 12 of 137 months: January, February, March, June and July 2016, April 2019, September 2021, April, May and October 2022, April 2023 and February 2024. On month-end closes from Coinbase, the equal mix of the two coins earned a mean of +2.8% in those 12 months and +7.7% in the other 124. The difference has a t-statistic of about −0.8, so the shut months are not reliably worse than the rest. The gate was right in April and May 2022 (−17% and −22%) and wrong in April 2019 (+21%) and February 2024 (+45%). It held the coins in every month of 2018, when they fell by about 76%. So the 2018 bear market, which `crypto-junk-rally` sat out, was not an unusual flight to quality by this measure. Its QMJ sums were positive, but not one standard deviation above their mean.
+
+The spec has no `source`, so there is no `after the source` check. Asness, Frazzini and Pedersen's sample ends in December 2016, so nearly all of this test is after it.
+
+## What it had to do without
+
+- Two coins, both survivors.
+- QMJ as AQR publishes it today. AQR rebuilds the whole history at each update, so each month before the pull has its revised value, not the value that was known then. A gate that shuts in only 12 months is sensitive to these revisions.
+- A signal that is about three months old when the rule reads it.
+- Only 12 shut months, so the test cannot measure the gate's effect with any precision.
+
+## Datasets that would make it better
+
+Earlier releases of AQR's QMJ file (`aqr-qmj-vintages`, under `wanted`), at medium impact, as for `crypto-junk-rally`.
+
+## Literature issues opened
+
+None. Both sources have pages: `docs/literature/quality-minus-junk.md` and `docs/literature/crypto-risk-factors.md`.
