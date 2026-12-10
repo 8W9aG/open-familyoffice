@@ -1,0 +1,26 @@
+name: Commodity ETFs with the smallest one-day jump last month over those with the biggest, weekly
+description: "Bali, Cakici and Whitelaw (2011)'s MAX (lottery) effect on six US commodity funds. At the start of each week it scores DBA, DBB, DBE, USO, SLV and GLD on the negative of their largest one-day change in the close over the last 21 daily bars, holds the two with the smallest maximum gain long and the two with the largest short in equal shares, half the gross on each side. The benchmark is 1/N of the six held long. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [DBA, DBB, DBE, USO, SLV, GLD]
+parameters:
+  zero: 0
+  one: 1
+  window: 21
+  holdings: 2
+rule:
+  score: difference(value(zero), max(return(price, one), window))
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+source:
+  cite: Bali, Cakici and Whitelaw (2011)
+  published: 2011
+wanted:
+  - dataset: continuous commodity futures with stated rolls
+    provider: Norgate Data
+    access: paid
+    adds: "Back-adjusted daily futures for about 25 commodities, expired contracts too, from the 1980s."
+    expected: "A cross-section wide enough for quintile legs, and years before the funds launched, so the MAX sort ranks more than one fund's last jump."
+    impact: high
