@@ -86,13 +86,17 @@ def forecast(match: betting.Match, ratios: Triple, edges: Triple) -> betting.For
     Returns:
         The forecast with its bets, or None when no bookmaker has all three prices.
     """
-    fc = parent.forecast(match, ratios)
     best = best_three(match)
-    if fc is None or best is None:
+    if best is None:
         return None
-    booksum = parent.margin_free(best)[1]
-    bets = tuple(b for b in fc.bets if edges[b.outcome] > booksum)
-    return betting.Forecast(fc.match_key, fc.probs, bets)
+    q, booksum = parent.margin_free(best)
+    home, draw, away = (ratios[o] * q[o] for o in range(3))
+    total = home + draw + away
+    # The lower edge is never above the ratio, so this bets a subset of the parent's bets.
+    bets = tuple(
+        betting.Bet(o, 1.0, book, odds) for o, (book, odds) in enumerate(best) if edges[o] > booksum
+    )
+    return betting.Forecast(match.key, (home / total, draw / total, away / total), bets)
 
 
 def step(

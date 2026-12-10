@@ -55,11 +55,19 @@ def test_the_bet_needs_the_lower_edge_above_the_booksum() -> None:
     (fc,), _ = fle.step(_history("HDDA"), [_match(5)], {**PARAMS, "z_score": 1.96})
     assert fc.bets == ()  # 2 - 1.96 = 0.04 < 1
     assert fc.probs == pytest.approx((0.25, 0.5, 0.25))  # the forecast is the parent's
+    assert fc.match_key == _match(5).key
+
+
+def test_an_edge_equal_to_the_booksum_is_not_bet() -> None:
+    # With no standard errors, the away edge is its ratio of 1, equal to the booksum of 1.
+    (fc,), _ = fle.step(_history("HDDA"), [_match(5)], {**PARAMS, "z_score": 0.0})
+    assert fc.bets == (betting.Bet(1, 1.0, "B365", 4.0),)
 
 
 def test_no_forecast_without_ratios_or_prices() -> None:
     assert fle.step(_history("HDD"), [_match(5)], PARAMS)[0] == []
-    assert fle.step(_history("HDDA"), [_match(5, division="F2")], PARAMS)[0] == []
+    upcoming = [_match(5, division="F2"), _match(5)]
+    assert len(fle.step(_history("HDDA"), upcoming, PARAMS)[0]) == 1
     forecasts, _ = fle.step(_history("HDDA"), [_match(5, prices=None), _match(5)], PARAMS)
     assert len(forecasts) == 1
 
@@ -77,3 +85,9 @@ def test_the_edges_are_measured_once_for_each_fit() -> None:
     assert state.edges["D1"][1] != first[1]
     # The home ratio is 1.25 with a standard error of 0.342, an edge of 1.079 above 1.
     assert forecasts[0].bets == (betting.Bet(0, 1.0, "B365", 2.0),)
+
+
+def test_the_forecast_is_scaled_to_one() -> None:
+    (fc,), _ = fle.step(_history("HDDA"), [_match(5, prices=(4.0, 2.0, 4.0))], PARAMS)
+    # ratio * q is 0.125, 1 and 0.25, a total of 1.375.
+    assert fc.probs == pytest.approx((1 / 11, 8 / 11, 2 / 11))
