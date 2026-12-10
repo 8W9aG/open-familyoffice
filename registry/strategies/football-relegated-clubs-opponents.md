@@ -1,3 +1,13 @@
+# Back the opponents of clubs just relegated from the top division
+
+Draw `draw-1210000556`: a revise draw for a daily strategy in the sports betting market, on `football-relegated-clubs`. This thesis was written before any test. It is a new trial in the family `football-relegated-clubs`, and it does not replace that unit, whose result stays published.
+
+## In brief
+
+- **Claim:** A club just relegated from the top division is overbet on its name, so its second-division opponent's price is too long.
+- **Rule:** Bet one unit at the best pre-match price on the club that was not relegated, in each match against a club just relegated, in E1, D2, I2 and SP2.
+- **Result:** Sharpe -0.86 and -28.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+
 ## The claim
 
 A club just relegated from the top division is overbet on its name in its first season in the second division, so its price is too short and its opponent's price is too long. So back the opponent: the club that was not relegated, one unit, at the best pre-match price among individual bookmakers, in each league match of a relegated club against a club that was not relegated. Over the Championship (E1), the 2. Bundesliga (D2), Serie B (I2) and the Segunda División (SP2), the return per unit staked is above 0.
@@ -33,3 +43,50 @@ The case against it: the relegated club's bets lost less than a random bet (-4.1
 Expected: a mean closing line value above 0, as the price on the opponent shortens toward kickoff, and a return per unit staked above 0.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level. If the closing line value is above 0 but the return is below 0, the price moves as the claim says but the move is smaller than the margin, and the rule is rejected.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 5,879 match dates, with 10,995 bets: the same matches as the parent, on the other side.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -7.0% | The parent, on the relegated club: -4.1%; price-matched random bets: -8.7%; the favourite: -6.8% |
+| Mean closing line value | -2.2% | 38.0% of the bets with a closing price beat it; the parent: -2.3% and 38.0% |
+| Bankroll Sharpe ratio | -0.86 | Cash: +1.9% a year, with no loss |
+| Max drawdown | -100.0% | — |
+| Deflated Sharpe ratio | 0.00 | Level 0.95, over 2 trials |
+
+A diagnostic outside the harness took the same 10,995 bets, with the same relegated-club test and the same best price. It found the same return per unit staked, -7.0%, and split it by side, division and period.
+
+| Bets on the opponent | Bets | Return per unit staked |
+| --- | --- | --- |
+| At home | 5,495 | -4.2% |
+| Away | 5,500 | -9.9% |
+| E1 / D2 / I2 / SP2 | 3,276 / 1,975 / 2,801 / 2,943 | -5.0% / -6.6% / -11.0% / -5.8% |
+| To 2008 / after 2008 | 3,756 / 7,239 | -11.0% / -5.0% |
+
+The thesis did not hold. Backing the opponent lost 7.0% per unit staked, more than backing the relegated club (-4.1%). It lost in every division, on both sides and in both periods. So the market does not price the fallen big club too short. If there is a bias, it is small, and it is toward the relegated club being priced slightly long, which is what the parent unit's source said. But the parent's loss shows it is smaller than the margin.
+
+The closing line value did not separate the two sides. The parent's bets had a mean closing line value of -2.3%, and this unit's bets on the other side of the same matches have -2.2%. So the parent's -2.3% was not a sign that the price on the relegated club was too short. It is the usual distance between the best pre-closing price and the closing price in these files: other units with the same best-price rule show -0.7% to -2.3%, such as `football-away-favourites` at -2.2%. The mechanism of this revision read that number as a signal for one side, and the test shows it was not.
+
+The rule has no `source`, so there is no "after the source" check. The idea came from the parent's result on the whole sample, so the whole sample is in sample for it.
+
+The bankroll's drawdown of 100% comes from the number of bets, about 400 a season at 1% of the bankroll each, with a loss of 7% per unit staked.
+
+## The family
+
+With this revision, the family `football-relegated-clubs` has two trials, and both records count 2. The parent's verdict did not change: it is still rejected, with a DSR of 0.00.
+
+## What the unit did without
+
+- **A measure of support.** As in the parent, relegation is the proxy for a big club with many supporters. A direct measure, such as mean home attendance, would let a rule bet for or against the better-supported club in any match.
+- **Ligue 2.** Ligue 1 is not registered, so F2's relegated clubs can't be found.
+- **A side-neutral closing line value.** The harness's closing line value includes the usual gap between the best pre-closing price and the closing price. A thesis that reads it as a signal for one side should first compare it with the other side of the same matches.
+
+## Datasets that would help
+
+Recorded under `wanted` in the YAML: each club's mean home attendance in each season.
+
+## Literature issues
+
+No new source. The parent's source, Forrest and Simmons (2008), has #1691.
