@@ -46,7 +46,7 @@ The test: `scripts/backtest.py crypto-low-volatility-monthly`, on Coinbase Excha
 | Sharpe ratio | +1.15 | +0.97 | +0.60 |
 | Largest drawdown | 91% | 84% | 93% |
 
-**The verdict is paper trade.** The deflated Sharpe ratio is 1.000 over 1 trial, against the level of 0.95. The mean excess over the benchmark after costs and tax is +0.055% a period, and StepM rejects a zero alpha at a family-wise error of 10%. The verdict reads buy and hold, which holds BTC-USD alone, as the other coins list later. The Carhart alpha is 0.79 a year (standard error 0.24) with a market loading of 1.04, but the factors explain only 7% of the variance.
+**The verdict is paper trade.** The deflated Sharpe ratio is 1.000 over 1 trial (0.993 over 3 trials after the rerun of 2026-12-10, #2470), against the level of 0.95. The mean excess over the benchmark after costs and tax is +0.055% a period, and StepM rejects a zero alpha at a family-wise error of 10%. The verdict reads buy and hold, which holds BTC-USD alone, as the other coins list later. The Carhart alpha is 0.79 a year (standard error 0.24) with a market loading of 1.04, but the factors explain only 7% of the variance.
 
 **The thesis held in part.** The Sharpe ratio is above both 1/N's and BTC-USD's, but the drawdown is larger than BTC-USD's, not smaller.
 
@@ -55,6 +55,8 @@ The test: `scripts/backtest.py crypto-low-volatility-monthly`, on Coinbase Excha
 - **A size tilt.** The calmest coins are the largest ones, so this rule is close to "hold bitcoin, ether and two of the next-largest coins". It can't tell a low-volatility effect from a size effect without market values, which it lists under `wanted`. Its loading on SMB is +0.37 in the Carhart model, but stock factors say little about coins.
 - **Costs.** The book turns over about 1% of itself a day. Costs take 7% of its Sharpe ratio before costs, within Carver's limit of a third.
 - **Warnings.** The lower tail exponent is 2.77, so the kurtosis-based errors may not hold. The run covers the Covid crash but no earlier crisis.
+
+**Note, 2026-12-10 (#2470): two more trials in the family.** `crypto-low-volatility-12m` takes the paper's best setting, a 12-month look-back and a 12-month holding period, and `crypto-low-volatility-12m-stop` adds a 5% monthly stop-loss. Both are rejected: Sharpe +0.71 and +0.19, against this unit's +1.16. The rerun of the whole family on 2026-12-10, to 2026-12-09, gives this unit a DSR of 0.993 over 3 trials, and it is still paper trade. The numbers above are from the first run.
 
 ## What it had to do without
 

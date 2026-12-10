@@ -27,7 +27,7 @@ from open_familyoffice.cot import DATASET as COT_DATASET
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.overnight import reads as nights
-from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, Parameters
+from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
@@ -80,7 +80,7 @@ def clock_of(n: Node, seen: dict[int, tuple[Node, str]]) -> str:
         return hit[1]
     [(op, args)] = n.items()
     args = args or {}
-    if op in BAR_INPUTS:
+    if op in BAR_INPUTS or op in PERIODS:  # a block reads the dates of the ticker's bars
         out = BARS
     elif op in ("series", "cot"):
         out = OWN
