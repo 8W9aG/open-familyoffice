@@ -2,6 +2,12 @@
 
 Draw: `draw-1210162021` (explore, sports betting, daily).
 
+## In brief
+
+- **Claim:** The odds overreact to a losing streak, so a team that lost each of its last four league matches is too long in its next match.
+- **Rule:** Bet one unit at the best pre-match price on the only team of a match that lost each of its last four league matches of the season.
+- **Result:** Sharpe -0.35 and -5.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 79.5%; rejected.
+
 ## The claim
 
 A team that lost each of its last four league matches is too long in its next match. Bettors read a run of defeats as a crisis and back against the team, and the bookmakers shade their prices toward that view. But four results are mostly noise: much of a run of losses comes from bad luck, which does not persist. So in a match where one team lost each of its last `min_losses: 4` league matches of the season and its opponent did not, back that team to win, one unit, at the best pre-match price among the individual bookmakers. On the five divisions of the draw (E0, E2, E3, F2 and D2), the return per unit staked is above 0.
@@ -40,3 +46,34 @@ The dependency graph and the ticker reports in `docs/tickers/` have no page for 
 Expected: a return per unit staked above 0 after the best-price margin, and a verdict of at least `candidate`.
 
 Refuted: a return per unit staked at or below 0, or a `rejected` verdict. A loss similar to `football-heavy-defeat-rebound`'s would say that the market prices a run of defeats correctly, or too generously, in these divisions.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-24, 5,345 match dates, with 2,335 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -6.3% | Random bets: -8.6%; the favourite: -5.8% |
+| Mean closing line value | -3.0% | 36.8% of the bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.35 | -5.0% a year, against bills' +1.9% a year |
+| Max drawdown | -79.5% | — |
+| Deflated Sharpe ratio | 0.041 | Level 0.95 |
+| Mean gross exposure | 0.44% | Least 1% |
+
+The claim is refuted. The bets lost 6.3% per unit staked, a little less than the bookmakers' mean margin of 7.6%. That is better than random bets on the same matches (-8.6%) and about the same as the favourite (-5.8%). So the team on a losing streak is priced about as fairly as any other bet, less the margin, and the market does not mark it down enough to pay the margin back. StepM does not reject zero, and the deflated Sharpe ratio is 0.041.
+
+The closing line value is -3.0%, and only 36.8% of the bets beat the closing price. As with `football-heavy-defeat-rebound`, the odds move away from the team on the streak before kick-off, not toward it. The late money reads a run of four defeats as news, not as noise. The mean-odds forecast scores worse than the closing odds on log score and Brier score, as every pre-closing forecast does. This is the fifth reversal rule in this registry, after the `football-cod-overreaction` family, `football-season-start-reversion`, `football-winter-break-form` and `football-heavy-defeat-rebound`, to find that football odds do not overreact to bad results.
+
+## What the unit had to do without
+
+- No data on why a team lost: injuries, sales of players or a manager under pressure. A manager sacked during the streak may be part of what the closing line prices.
+- Only league matches. Cup defeats do not count in a streak, and a cup win does not end one.
+- One set of parameters, chosen before the test. No other value was run. The rule bets rarely (mean gross exposure 0.44%), so the bankroll figures are mostly the bill rate.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: the dates of each club's manager changes, which would let the rule leave out a streak that ends in a sacking.
+
+## Literature
+
+The thesis cites Camerer (1989), whose literature issue is #2573. That issue also covers Badarinathi and Kochman (1994), "Does the football market believe in the 'hot hand'?" (*Atlantic Economic Journal* 22(4), 76), which asks the same question of a football betting market. Wheatcroft (2020) has an open issue, #1467.
