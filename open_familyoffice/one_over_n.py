@@ -1,11 +1,12 @@
 """The passive benchmark policies, harder-of-two selection (#1903) and 1/N report (#1184).
 
-Buy and hold shares the start among the tickers listed then. When a ticker that it has not
-bought lists later, it sells down the others and shares the book equally among the tickers
+Buy and hold shares the start among the tickers listed then. Later, a ticker that it has not
+bought can list. Then it sells down the others and shares the book equally among the tickers
 listed then (#1422). Between those times, the weights drift. Reset sets the newest equal
-weights back at each period of the strategy's horizon (#1903). Both run through the harness; the one with the higher compounded return is the primary
-benchmark. For two or more tickers, 1/N joins as the third benchmark, and :func:`report`
-reports it alongside which tickers buy and hold starts with.
+weights back at each period of the strategy's horizon (#1903). Both run through the harness.
+The one with the higher compounded return is the primary benchmark. For two or more tickers,
+1/N joins as the third benchmark, and :func:`report` reports it alongside which tickers buy
+and hold starts with.
 """
 
 from __future__ import annotations
@@ -46,8 +47,8 @@ def listed(tickers: Sequence[str], m: Market | None, now: datetime) -> list[str]
 def buy_and_hold(tickers: Sequence[str], m: Market | None = None) -> Policy:
     """Equal shares of the listed tickers at the start and at each new listing, else drift.
 
-    The maintainer chose this rule on #1422 (option 2). When a ticker that the policy has not
-    bought gets a close, the policy sells down the others and gives each listed ticker an
+    The maintainer chose this rule on #1422 (option 2). A ticker that the policy has not bought
+    can get a close. Then the policy sells down the others and gives each listed ticker an
     equal share of the book. At other times it returns ``drifted`` itself, so no trade is made.
 
     Args:
