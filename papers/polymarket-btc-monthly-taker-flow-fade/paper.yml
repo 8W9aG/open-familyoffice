@@ -4,6 +4,10 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-12-04'
-version: preprint
+version: '1.0'
 url: https://open-familyoffice.com/research/polymarket-btc-monthly-taker-flow-fade/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:f83f6c8027a40e0c25906765ddcc45223318dcfc0b62c876a6b2cf0e38da7f86
+  description: SHA-256 of the published text above its addenda, and of its results files

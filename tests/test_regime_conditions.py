@@ -58,7 +58,7 @@ def test_the_split_gives_each_condition_and_the_days_with_none():
     rate = st.per_year([p[0] for p in series])
     assert zero["sharpe"] == pytest.approx(st.sharpe([0.003, 0.001], [0.001, 0.001], rate))
     assert one == {"condition": 1, "periods": 0, "held": 0, "mean excess": None,
-                   "sharpe": None, "share": 0.0}  # fmt: skip
+                   "sharpe": None, "share": None}  # fmt: skip
     assert (two["periods"], two["held"]) == (2, 2)
     assert two["mean excess"] == pytest.approx(0.001)
     assert none["share"] == pytest.approx(0.001 / 0.005)

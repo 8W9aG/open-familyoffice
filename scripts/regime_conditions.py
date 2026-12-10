@@ -126,7 +126,7 @@ def split(series: Sequence[Sequence[Any]], labels: Sequence[int | None],
             "held": sum(r != b for r, b in zip(returns, bills, strict=True)),
             "mean excess": statistics.fmean(excess) if excess else None,
             "sharpe": sharpe(returns, bills, rate) if rows else None,
-            "share": sum(excess) / total if total else None,
+            "share": sum(excess) / total if total and rows else None,
         })  # fmt: skip
     return out
 
