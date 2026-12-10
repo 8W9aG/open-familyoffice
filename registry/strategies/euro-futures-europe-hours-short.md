@@ -2,6 +2,12 @@
 
 Draw `draw-1210202048`: a revise draw for an hourly strategy in the futures market. It revises `euro-futures-us-hours`, and is a new trial in its family (`family: euro-futures-us-hours`). `euro-futures-us-hours` stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The euro falls against the dollar from the European open to the ECB fix, so a short in those hours beats bills after costs.
+- **Rule:** Hold 6E short from 08:00 to 14:00 Frankfurt time, else bills.
+- **Result:** −4.8% a year against bills' +4.2% a year from 2024 to 2026, with a drawdown of 14%; rejected.
+
 ## What failed in `euro-futures-us-hours`
 
 `euro-futures-us-hours` held CME euro futures (6E) long from 12:00 to 20:00 London time. It was rejected: the US hours earned about nothing for the euro before costs, and two trades a day turned that into a loss of about 7% a year. The fee unit was right on futures (#1189), so the cost wasn't the whole failure. The US half of the pattern didn't show in two and a half years of bars.
@@ -41,3 +47,37 @@ European firms and investors buy dollars in their own hours, so the euro falls w
 Expected: 6E falls on average from 08:00 to 14:00 Frankfurt time, so the short earns a positive mean before costs.
 
 Refuted if the mean excess over bills after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. The rule trades twice a day on a range-estimated spread (#1175), as its parent did, so costs may decide it. If so, the sign before costs is the part of the claim the data can speak to.
+
+## The result
+
+The test: `scripts/backtest.py euro-futures-europe-hours-short`, on Yahoo's hourly 6E futures from 2024-07-12 to 2026-12-10 (13,869 periods), with idle cash at the three-month bill rate. The rule holds shorts, which the UK tax rules here don't cover, so the result is before tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 2 trials. StepM doesn't reject a zero alpha, and the mean excess over bills is −0.000016 a period.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | −11.2% | +10.5% |
+| A year | −4.8% | +4.2% |
+| Volatility | 3.9% | 0.2% |
+| Sharpe ratio | −2.33 | — |
+| Max drawdown | −14.0% | 0.0% |
+
+The book held 6E short 26.0% of the hours (3,612 hours). Costs came to 21.1% of capital. The harness reports that they take 209% of the Sharpe ratio before costs, so that ratio was positive.
+
+**Before costs, the sign held; after costs, the thesis did not.** The record gives a mean net return in the held hours of −0.0032% an hour. Costs of 21.1% of capital over 3,612 held hours are about 0.0058% an hour. So before costs the short earned about +0.0026% a held hour, about 9% over the sample, or close to 4% a year. That has the sign and about the size of Krohn, Mueller and Whelan's 4.2% a year. The held hours' Sharpe ratio after costs is −0.032 an hour, so their standard deviation is about 0.1% an hour, and a gross mean of 0.0026% an hour over 3,612 hours is about 1.6 standard errors from zero. That is suggestive, not significant. Both refutations that the thesis named apply: the mean excess over bills after costs is below zero, and the DSR is far below the level.
+
+**Against the parent.** `euro-futures-us-hours` earned about nothing before costs in the US hours, and its rerun with this family's two trials gives −6.7% a year and a Sharpe ratio of −2.16, still rejected. The European half of the pattern showed before costs, and the US half did not. On these bars neither earns its two trades a day.
+
+**After the source.** All 13,869 periods are after Krohn, Mueller and Whelan's sample end of 2019-12-31. The mean excess after it is −0.002% a period, below 0, so the harness warns. That warning is the same result as the whole test.
+
+## What it did without
+
+- **A quoted spread for futures.** 6E is on the range estimate (#1175), which likely charges more than a real 6E spread of about half a tick. With a gross edge of about 4% a year, the cost model decides the verdict.
+- **Adjusted futures.** The returns include Yahoo's roll jumps (#464). A roll inside 08:00 to 14:00 Frankfurt is in the result.
+- **A long sample.** About two and a half years of hourly bars. Databento's CME data, under `wanted`, would give about fifteen.
+- **The paper's exact window.** The ECB fix is at 14:15 Frankfurt time. Hourly bars end the window at 14:00.
+- **Tax on shorts.** The result is before tax.
+
+## Literature issues opened
+
+None new. #1176 holds the review of Breedon & Ranaldo (2013), and #1740 holds the review of Krohn, Mueller and Whelan (2021).

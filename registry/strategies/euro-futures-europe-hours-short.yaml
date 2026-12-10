@@ -1,0 +1,27 @@
+name: Short euro futures in European trading hours
+description: "A revision of euro-futures-us-hours, in its family. Breedon and Ranaldo's pattern (2013) says a currency weakens in its own trading hours, and Krohn, Mueller and Whelan (2021) find the dollar rises from the European open to the ECB fix. So it holds CME euro futures (6E) short from 08:00 to 14:00 Frankfurt time, gating on the hourly bars that start from 07:00 to 12:00 (#1235), and bills otherwise. The hours come from the paper and were not tuned. Futures are charged per contract (#1189), but the spread is range-estimated (#1175). The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of CME futures, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+family: euro-futures-us-hours
+benchmark: cash
+tickers: [6E]
+parameters:
+  from: 7
+  to: 13
+rule:
+  score: difference(clock(Europe/Berlin), $to)
+  when: clock(Europe/Berlin) >= $from and clock(Europe/Berlin) < $to
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Krohn, Mueller and Whelan (2021)
+  sample_end: 2019-12-31
+wanted:
+  - dataset: CME euro futures (6E) hourly bars and quoted spreads
+    provider: Databento (CME Globex, GLBX.MDP3)
+    access: paid
+    cost: "about USD 199 a month for CME Standard"
+    adds: "Hourly 6E bars from 2010, back-adjusted at each roll, with the quoted bid-ask spread, in place of Yahoo's two and a half years of unadjusted bars and the range-estimated spread (#1175, #464)."
+    expected: "About fifteen years of European mornings, so a gross edge of a few percent a year could be told from zero, and the costs would be the quoted ones, which are likely far below the range estimate."
+    impact: high
