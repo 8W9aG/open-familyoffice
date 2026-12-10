@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210003152",
+  "drawn_at": "2026-12-10T00:31:52.865637+00:00",
+  "seed": 865637,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": "futures-risk-parity-commodities",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210003152"
+}
