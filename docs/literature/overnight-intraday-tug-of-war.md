@@ -2,7 +2,7 @@
 
 **Citation.** Dong Lou (London School of Economics and CEPR), Christopher Polk (London School of Economics and CEPR) and Spyros Skouras (Athens University of Economics and Business). "A tug of war: Overnight versus intraday expected returns". *Journal of Financial Economics* 134(1), 2019, pp. 192–213. [doi.org/10.1016/j.jfineco.2019.03.011](https://doi.org/10.1016/j.jfineco.2019.03.011). The journal details come from Crossref, and the published version is on [Polk's LSE page](https://personal.lse.ac.uk/polk/research/TugOfWar.pdf). The data are CRSP, Compustat, NYSE TAQ, Thomson Financial's institutional holdings and Thomson Reuters Tick History, which all need licences. The first page states no funding. No code is shared.
 
-**Status.** **Planned.** #648 would split each daily strategy's return into its overnight and intraday parts in the stress report. No code in the repo uses the paper yet.
+**Status.** **Used.** [`open_familyoffice/overnight/split.py`](../../open_familyoffice/overnight/split.py) (#648) splits each daily strategy's return into its overnight and intraday parts, as the paper defines them. The evaluation reports each part's mean and its CAPM alpha against SPY's same part. These change no verdict.
 
 **Read.** Read on 2026-11-29 from the published version on Polk's page, 22 pages. I extracted its text and read Sections 1 to 4.2.3 and Section 5, and the text of Sections 4.2.4 to 4.5. I read Tables 1 to 3 in the source's own text, and Table 2 only where the text quotes it. I didn't see the figures or the Internet Appendix.
 
@@ -50,7 +50,7 @@
 
 ## Use in this repo
 
-**The split from Yahoo's daily bars (points 1 and 3, #272).** Yahoo's daily bars have Open and Close on the same day's split basis, and dividends as separate events (`fetchers.yahoo`, `actions.py`). So the intraday return, Close over Open less 1, is unaffected by splits. The overnight return then follows from the close-to-close return with the dividend added, as the paper defines it. Yahoo's Open is the official opening print, not the first half-hour's average. The paper's midpoint check suggests that roughly halves the effect. #648 adds the split to the stress report for any daily strategy.
+**The split from Yahoo's daily bars (points 1 and 3, #272).** Yahoo's daily bars have Open and Close on the same day's split basis, and dividends as separate events (`fetchers.yahoo`, `actions.py`). So the intraday return, Close over Open less 1, is unaffected by splits. The overnight return then follows from the close-to-close return with the dividend added, as the paper defines it. Yahoo's Open is the official opening print, not the first half-hour's average. The paper's midpoint check suggests that roughly halves the effect. #648 adds the split to the evaluation of any daily strategy that fills at the close.
 
 **Holding only overnight doesn't survive costs (point 2).** Momentum's overnight alpha is 0.98% a month. A long-short momentum book held only overnight opens and closes each day, about 21 times a month, on both legs. At a one-way cost of 5 bps, about four trades a day, the cost is about 4 × 5 × 21 = 420 bps a month. That is four times the overnight alpha. That is my own estimate, before the borrow fee. The paper's higher overnight Sharpe ratio, 0.77, is gross. The split is not a strategy for the repo on its own.
 
