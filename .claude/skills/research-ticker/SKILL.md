@@ -18,6 +18,9 @@ written: 2026-12-07T18:00:00Z
 quarter: 2026Q4
 data_through: 2026-12-04
 driver: ""
+summary: >-
+  Two or three sentences that give the bottom line: what the ticker is, what our data can
+  and can't show, and the verdicts of the strategies that use it.
 sources:
   - https://www.ssga.com/us/en/intermediary/etfs/spdr-sp-500-etf-trust-spy
 ---
@@ -28,7 +31,8 @@ sources:
 - `quarter`: UTC calendar quarter of `written` (`YYYYQ1` to `YYYYQ4`).
 - `data_through`: ISO 8601 date of the last bar shown in the numbers block.
 - `driver`: value of `$OFO_DRIVER`, or `""` for Claude.
-- `sources`: non-empty list of URLs or citations backing the report.
+- `summary`: two or three sentences, in plain words, that a reader can stop after. The site shows it in a card at the top of the page (#2433). Give no number that the sections don't give.
+- `sources`: non-empty list of URLs or citations backing the report. Give a URL alone on its line, so the site links it. The site numbers the sources at the foot of the page.
 
 ## Procedure
 
@@ -72,6 +76,16 @@ sources:
      - Each bullet names its source, the test that would refute it, and `data_through: <YYYY-MM-DD>`.
      - Ideas feed future explore draws on this market through `draw.py`'s suggestions. Do not build a strategy in a research draw PR.
 
+## Write for the page
+
+The site shows the report on the ticker's page (#2433). It adds a contents list of the seven sections, and it adds links:
+
+- Write an issue as `#<number>`. The site links it to the issue.
+- Write the id of a registered strategy, portfolio, ticker or dataset in backticks, such as `` `crypto-credit-calm` ``. The site links it to the unit's page.
+- Link a review as `../literature/<slug>.md`, a paper as `../../papers/<paper>/README.md`, and another report as `<TICKER>.md`. The site moves these links to its own pages.
+
+Write one current account. Never patch a dated note into the text, such as `**Note, 2026-12-09:** this is fixed`. When a fact changes, rewrite the sentences that it changes, and let git keep the history. If the old value explains a result, say so once in the present tense, such as "Before #2297 the store used ...". `reports.problems` fails the tests for a dated note, and for headings that aren't the seven sections in order.
+
 ## Hindsight caution
 
 A ticker research report reads the full history up to `data_through`. Any pattern noticed in the report is in-sample relative to that history.
@@ -83,7 +97,8 @@ A ticker research report reads the full history up to `data_through`. Any patter
 
 ## Checklist
 
-- [ ] Front matter has `ticker`, `written` (UTC with time zone), `quarter`, `data_through`, `driver`, and non-empty `sources`.
+- [ ] Front matter has `ticker`, `written` (UTC with time zone), `quarter`, `data_through`, `driver`, `summary`, and non-empty `sources`.
+- [ ] No dated note is patched into the text. Issues are `#<number>`, and unit ids are in backticks.
 - [ ] `ticker` matches the file name `docs/tickers/<TICKER>.md` and `quarter` matches `written`.
 - [ ] Numbers block came from `scripts/ticker_profile.py <TICKER>` without hand recomputation.
 - [ ] All seven headings appear in order (`## 1. What it is` through `## 7. Ideas`).

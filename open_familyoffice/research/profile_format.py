@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
+from collections import Counter
 from collections.abc import Mapping
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from markupsafe import Markup
@@ -283,12 +286,58 @@ def render_html(p: Profile) -> Markup:
     return render_markdown(markdown(p))
 
 
-def ticker_extras(
+UNIT_KINDS = ("strategies", "portfolios", "tickers", "datasets")  # the units a report links
+VERDICT_ORDER = ("paper trade", "candidate", "rejected")  # the summary card's order, best first
+
+
+def unit_pages(registry: Any) -> dict[str, str]:
+    """Each unit's id, with the link to its page from a ticker's page (#2433).
+
+    Args:
+        registry: The registry.
+
+    Returns:
+        The link of each strategy, portfolio, ticker and dataset, by its id. When two kinds
+        share an id, the first kind in :data:`UNIT_KINDS` has it.
+    """
+    pages: dict[str, str] = {}
+    for kind in reversed(UNIT_KINDS):
+        pages |= {uid: f"../{kind}/{uid}.html" for uid in getattr(registry, kind)}
+    return pages
+
+
+def ticker_verdicts(registry: Any, ticker: Any, folder: Path) -> list[tuple[str, str | None]]:
+    """Each strategy that trades or reads a ticker, with its recorded verdict (#2433).
+
+    A strategy reads the ticker when it names the ticker in ``tickers`` or ``reads``, or one
+    of the ticker's sources (dataset and symbol) in ``datasets``.
+
+    Args:
+        registry: The registry.
+        ticker: The ticker.
+        folder: The folder of the recorded backtests, ``<strategy>.json``.
+
+    Returns:
+        (strategy, verdict) in the order of their ids. The verdict is None with no record.
+    """
+    found = []
+    for sid in sorted(registry.strategies):
+        unit = registry.strategies[sid]
+        if ticker.id in (*unit.tickers, *unit.reads) or set(unit.datasets) & set(ticker.sources):
+            path = folder / f"{sid}.json"
+            record = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+            found.append((sid, record.get("verdict")))
+    return found
+
+
+def ticker_extras(  # noqa: PLR0913 (the build's facts that a ticker's page shows)
     kind: str,
     unit: Any,
     reports: Mapping[str, Report],
     ctx: BuildContext | None,
     as_of: datetime,
+    units: Mapping[str, str] | None = None,
+    verdicts: list[tuple[str, str | None]] | None = None,
 ) -> dict[str, Any]:
     """Template context for a ticker's research report and quantitative profile (#1706).
 
@@ -298,15 +347,43 @@ def ticker_extras(
         reports: Loaded ticker research reports.
         ctx: Shared profile :class:`BuildContext`, or None when the build has no store.
         as_of: Build reference timestamp.
+        units: Each unit's link by its id (:func:`unit_pages`), which the report links to.
+        verdicts: The strategies that trade or read the ticker, with their verdicts
+            (:func:`ticker_verdicts`), for the report's summary card.
 
     Returns:
-        ``{"report": ..., "profile_html": ...}`` for tickers, or empty dict for other kinds.
+        ``{"report": ..., "profile_html": ..., "span": ..., "verdicts": ...}`` for tickers,
+        or an empty dict for other kinds. ``span`` is the profile's first and last bar and
+        its number of bars, or None with no profile.
     """
     if kind != "tickers":
         return {}
     rep = reports.get(unit.id)
     prof = compute(unit, ctx) if ctx is not None else None
     return {
-        "report": render(rep, as_of) if rep is not None else None,
+        "report": render(rep, as_of, units) if rep is not None else None,
         "profile_html": render_html(prof) if prof is not None else None,
+        "span": (prof.start, prof.end, prof.bars) if prof is not None else None,
+        "verdicts": verdicts or [],
+        "verdict_counts": verdict_counts(verdicts or []),
     }
+
+
+def verdict_counts(verdicts: list[tuple[str, str | None]]) -> list[tuple[str | None, int]]:
+    """How many strategies have each verdict, best first, for the summary card (#2433).
+
+    Args:
+        verdicts: (strategy, verdict) pairs, as :func:`ticker_verdicts` gives them.
+
+    Returns:
+        (verdict, count) for each verdict present: "paper trade", "candidate", "rejected",
+        then any other verdict by name, then None for no record.
+
+    Examples:
+        >>> verdict_counts([("a", "rejected"), ("b", None), ("c", "candidate"), ("d", "rejected")])
+        [('candidate', 1), ('rejected', 2), (None, 1)]
+    """
+    counts = Counter(v for _, v in verdicts)
+    known = [v for v in VERDICT_ORDER if v in counts]
+    other = sorted(v for v in counts if v is not None and v not in VERDICT_ORDER)
+    return [(v, counts[v]) for v in (*known, *other, *([None] if None in counts else []))]

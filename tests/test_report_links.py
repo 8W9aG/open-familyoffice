@@ -1,0 +1,42 @@
+"""Tests for the links and anchors in a ticker report's page (#2433)."""
+
+from markdown_it import MarkdownIt
+
+from open_familyoffice.research import report_links as rl
+
+
+def _html(text, units=None):
+    md = MarkdownIt("commonmark").enable("table")
+    tokens = md.parse(text)
+    found = rl.anchor(tokens)
+    rl.link(tokens, units or {})
+    return md.renderer.render(tokens, md.options, {}), found
+
+
+def test_anchor_only_marks_second_level_headings():
+    html, found = _html("# Top\n\n## 1. What it is\n\ntext\n\n### Sub\n\n## The data\n")
+    assert found == [("1. What it is", "1-what-it-is"), ("The data", "the-data")]
+    assert '<h1>Top</h1>' in html and "<h3>Sub</h3>" in html
+    assert '<h2 id="the-data">' in html
+
+
+def test_issue_numbers_link_but_entities_and_words_do_not():
+    html, _ = _html("#1 then a#2, x/#3 and &#35;4 and (#56). End #7")
+    issue = rl.ISSUES
+    assert f'<a href="{issue}1">#1</a>' in html and f'(<a href="{issue}56">#56</a>)' in html
+    assert f'<a href="{issue}7">#7</a>' in html
+    assert "a#2" in html and "x/#3" in html and issue + "2" not in html and issue + "3" not in html
+
+
+def test_links_inside_tables_and_emphasis_and_nested_links_left_alone():
+    text = "| A |\n| - |\n| `u1` **#9** |\n\n[see `u1` #8](https://x.org/#8)\n"
+    html, _ = _html(text, {"u1": "../tickers/u1.html"})
+    assert '<a href="../tickers/u1.html"><code>u1</code></a>' in html
+    assert f'<strong><a href="{rl.ISSUES}9">#9</a></strong>' in html
+    assert '<a href="https://x.org/#8">see <code>u1</code> #8</a>' in html
+    assert html.count("<a ") == 3
+
+
+def test_text_after_a_link_is_linked_again():
+    html, _ = _html("[a](b.md) then #4")
+    assert html == f'<p><a href="b.html">a</a> then <a href="{rl.ISSUES}4">#4</a></p>\n'
