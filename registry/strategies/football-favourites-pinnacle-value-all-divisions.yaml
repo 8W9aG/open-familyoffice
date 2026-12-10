@@ -1,0 +1,23 @@
+name: Back the favourite in every division when the best price beats Pinnacle's fair odds
+description: "A revision of football-favourites-pinnacle-value, whose check against Pinnacle's fair odds lifted the closing line value to +2.4% but left only 1,152 bets in three leagues, too few to tell its -0.8% per unit staked from 0. It keeps that check and drops Angelini and De Angelis's (2019) league ranges. In all twelve registered divisions, Pinnacle's pre-closing home, draw and away odds, scaled to sum to 1, give the fair probabilities. The favourite is the outcome with the highest one. When that is the home or away team, it is backed, one unit at 1% of the bankroll, at its best price among the other individual bookmakers in football-data's files, when that price is above its fair odds. Draws aren't bet. No bet without Pinnacle's prices, or from 23 July 2025, when football-data says Pinnacle's odds became out of date. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-favourites-best-price
+horizon: daily
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]
+benchmark: cash
+parameters:
+  min_edge: 0.0
+  unit_stake: 0.01
+wanted:
+  - dataset: historical pre-match odds from many bookmakers with timestamps
+    provider: OddsPortal or a commercial odds archive such as BetMines
+    access: paid
+    adds: "The best price across 30 to 40 bookmakers, in place of football-data's 7 to 9, and Pinnacle's prices after July 2025."
+    expected: "More bets that pass the price check, mostly after 2017, when the files hold fewer soft bookmakers' prices, so the deflated Sharpe ratio rests on more bets."
+    impact: medium
+  - dataset: betfair-exchange-historical-odds
+    provider: Betfair Historical Data
+    access: paid
+    adds: "Exchange prices with matched volume and commission, at which a winning bettor is not limited."
+    expected: "Tests whether the +2.7% per unit staked holds at prices that a trader can keep getting, since Interwetten alone took 38% of the bets."
+    impact: high
