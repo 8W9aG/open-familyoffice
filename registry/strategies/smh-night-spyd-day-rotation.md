@@ -2,6 +2,12 @@
 
 Draw `draw-1210191731`: an explore draw (`strategies`, `equities`, `hourly`). The draw suggested `SMH` and `SPYD`, which have hourly bars from Alpha Vantage and which no strategy holds on its own. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Semiconductors earn overnight and high-dividend stocks earn by day, so holding SMH by night and SPYD by day beats holding both.
+- **Rule:** Hold SMH from the 16:00 close to 10:30 New York time, and SPYD from 10:30 to 16:00, switching twice each trading day.
+- **Result:** Sharpe −9.60 and −97.3% a year, against buy and hold's +0.82 and +22.9% a year, from 2015 to 2026, with a drawdown of 100% against 39%; rejected.
+
 ## The claim
 
 Holding the VanEck Semiconductor ETF (`SMH`) from the 16:00 close to 10:30 New York time, and the SPDR Portfolio S&P 500 High Dividend ETF (`SPYD`) from 10:30 to 16:00, earns more than holding the two in equal shares at all times, after costs and tax.
@@ -50,3 +56,47 @@ Refuted if any of these holds:
 - Before costs, `SMH`'s overnight part does not earn more than its intraday part, or `SPYD`'s intraday part does not earn more than its overnight part.
 
 The unit is not accepted unless the deflated Sharpe ratio is above 0.95 and StepM rejects zero alpha.
+
+## The result
+
+The test: `uv run python scripts/backtest.py smh-night-spyd-day-rotation`, on Alpha Vantage's hourly bars of `SMH` and `SPYD`, from 2015-10-22 to 2026-12-09 (19,568 hourly periods, 11.1 years). All of the span is after the source's sample end of 2013.
+
+**Verdict label: rejected.** The figures come from `backtests/smh-night-spyd-day-rotation.json`.
+
+| Metric | Strategy, net | Buy and hold (the benchmark) | 1/N |
+| --- | --- | --- | --- |
+| Return a year | −97.3% | +22.9% | +18.0% |
+| Sharpe ratio | −9.60 | +0.82 | +0.76 |
+| Maximum drawdown | −100% | −38.7% | −40.3% |
+
+- The deflated Sharpe ratio is 0.000 against the level 0.95, over 1 trial. StepM does not reject zero alpha.
+- The mean excess over the benchmark after costs and tax is −0.21% a period.
+- The `after the source` check: every period is after 2013, and the mean excess there is −0.21% a period. So the edge did not hold after the source's date, net of costs.
+- The trading-speed check: costs take 1,334% of the Sharpe ratio before costs. Turnover is 0.53 of the book a period, about four fills a day.
+
+**The split before costs held.** I measured it from the same cached hourly closes, with a script outside the harness. It sums the log returns of each part from 2015-10-22, with no costs and no dividends:
+
+| Part of the day | `SMH`, log return a year | `SPYD`, log return a year |
+| --- | --- | --- |
+| Night: 16:00 close to 10:30 | +21.5% | +1.7% |
+| Day: 10:30 to 16:00 | +3.4% | +2.4% |
+
+- The rule's two parts sum to about +23.9% a year before costs. Holding each ETF in its other part sums to about +5.0%. Half of each ETF's whole day sums to about +14.5%.
+- `SMH` earns most of its return overnight, as the thesis expects.
+- `SPYD`'s day part is larger than its night part only on closes. The closes leave out the dividend, which falls overnight on the ex-date. `SPYD` yields about 4% to 5% a year, so with the dividend its night part is likely the larger. That half of the thesis is not shown.
+
+**The thesis is refuted after costs.** The gross gain over 1/N is about 9.4% a year in log terms. The rule makes about 1,000 fills a year, so the gain is under 1 bp a fill. The IBKR fee alone is USD 0.005 a share, which is about 1.2 bp of a `SPYD` share near USD 40. So the rule loses to 1/N at any plausible spread, and not only at the harness's spread.
+
+## What the unit had to do without
+
+- **A quoted spread for `SMH`.** `registry/tickers/SMH.yaml` has no `spread`, so the harness estimates it from the hourly bars' ranges (`spreads.py`). That estimate is mostly volatility on hourly bars (#1175, #1659). `SPYD`'s quoted 2 bp holds only from 2024. So the harness's cost of about 38 bp a fill is far above the true cost, and the net loss of 97% a year is mostly that estimate. #1871 tracks the same cause for `etf-rod-intraday-momentum`, which holds `SMH` and `SPYD`. The run was unattended, with no web access, so I could not read and register `SMH`'s quoted spread. The verdict does not depend on it: the gross gain is under the fee (above).
+- **The official open.** Alpha Vantage's first bar ends at 10:30, so the night part includes the first hour of trading.
+- **Dividends in the split.** The diagnostic split above uses closes, so `SPYD`'s dividends are not in it.
+
+## Datasets that would make it better
+
+Recorded under `wanted` in the YAML: `SMH`'s quoted spread from VanEck, and intraday quotes with the 09:30 opening auction for `SMH` and `SPYD`.
+
+## Literature issues
+
+None opened. The one source, Lou, Polk and Skouras (2019), is reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
