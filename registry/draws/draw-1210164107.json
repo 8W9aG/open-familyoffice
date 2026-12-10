@@ -1,0 +1,35 @@
+{
+  "id": "draw-1210164107",
+  "drawn_at": "2026-12-10T16:41:07.482238+00:00",
+  "seed": 482238,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "F2",
+      "D2",
+      "E3",
+      "E2",
+      "E0"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "congress-trades",
+      "polymarket",
+      "alpha-vantage",
+      "kalshi",
+      "sec-xbrl"
+    ]
+  },
+  "branch": "experiment/draw-1210164107"
+}
