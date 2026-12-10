@@ -3,8 +3,8 @@
 This is a revision of :mod:`football_outcome_bias_persistence`. The ratios, the window, the refit
 and the forecast are the same. The bet filter is different. An outcome is bet only when the lower
 edge of its ratio, ``ratio - z_score * se``, is above the match's booksum ``S``. ``se`` treats each
-match's outcome as a Bernoulli trial with the probability ``ratio * q``, so the count has the
-variance ``sum(ratio * q * (1 - ratio * q))``, and ``se`` is its square root divided by ``sum(q)``.
+match's outcome as a Bernoulli trial with the probability ``ratio * q``. So the count has the
+variance ``sum(ratio * q * (1 - ratio * q))``. ``se`` is its square root divided by ``sum(q)``.
 """
 
 from __future__ import annotations

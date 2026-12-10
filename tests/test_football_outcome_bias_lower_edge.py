@@ -33,7 +33,8 @@ def _history(results: str, first: int = 0) -> list[betting.Match]:
 
 
 def test_lower_edges_subtract_z_standard_errors() -> None:
-    # HDDA at q = (0.5, 0.25, 0.25): ratios 0.5, 2 and 1, so r * q is 0.25, 0.5 and 0.25.
+    # HDDA at q = (0.5, 0.25, 0.25) gives the ratios 0.5, 2 and 1.
+    # So r * q is 0.25, 0.5 and 0.25.
     matches = [(START, (0.5, 0.25, 0.25), o) for o in (0, 1, 1, 2)]
     edges = fle.lower_edges(matches, (0.5, 2.0, 1.0), 2.0)
     assert edges == pytest.approx(

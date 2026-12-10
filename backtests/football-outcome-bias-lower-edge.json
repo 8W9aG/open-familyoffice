@@ -1,9 +1,9 @@
 {
   "strategy": "football-outcome-bias-lower-edge",
-  "fingerprint": "0d16a5fa8aef007fa1c71fa0b30f39c95a1d05d0d2b2e316e9b5d0494ef1a0f1",
+  "fingerprint": "5c5fd3191fd513bcd7c6c55c700ac57971617223ef2235046b1c6cb24a1845e3",
   "family": "football-outcome-bias-persistence",
   "context": "a974f61c2d5e3ef578b49d8de124844960a78ee1ad8f6c041654873ba96235de",
-  "run": "2026-12-10T03:42:39.782181+00:00",
+  "run": "2026-12-10T03:59:46.354994+00:00",
   "start": "2001-10-13T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4778,
