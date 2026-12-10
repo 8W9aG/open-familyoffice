@@ -1,5 +1,11 @@
 # Fade a large weekend gap in the major currency pairs
 
+## In brief
+
+- **Claim:** A major currency pair that opens after the weekend more than 0.2% from its Friday close moves back toward it over the next day.
+- **Rule:** For the first 24 hourly bars of the week, hold each of seven major pairs against a weekend gap of more than 0.2%, else bills.
+- **Result:** Sharpe -1.54 and -0.4% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 6.8%; rejected.
+
 ## The claim
 
 When a major currency pair opens after the weekend more than 0.2% away from its Friday close, it moves back toward the Friday close over the next day. A rule that holds each such pair against its gap for the first 24 hourly bars of the week, and bills at other times, earns a positive return before costs over Yahoo's hourly sample.
@@ -39,3 +45,36 @@ Yahoo keeps hourly FX bars for about two to three years, so the sample has about
 Expected: a positive return before costs, of a part of the gap. The rule makes two fills each time that it trades, at about 1 to 2 bp of spread each, against a gap of at least 20 bp. So if a third of the gap reverses, the net return is positive. Few weekends qualify, so the sample is small, and the verdict is likely `inconclusive` or `rejected` on the deflated Sharpe ratio, whatever the sign.
 
 Refuted: a return before costs that is not positive, which says that large weekend gaps didn't reverse in the first day over this sample. A positive return before costs that the costs remove refutes the rule as a trade, not the pattern.
+
+## The result
+
+The test: `scripts/backtest.py fx-weekend-gap-reversal`, on Yahoo's hourly bars of the seven pairs from 2024-02-19 to 2026-12-10 (17,467 periods). Idle cash earned the three-month bill rate, a held pair earned or paid its carry (#1081), and costs came from the pairs' quoted spreads: 1 bp for EURUSD, GBPUSD and USDJPY, 2 bp for AUDUSD, USDCHF and USDCAD, and 3 bp for NZDUSD.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.005 against the level 0.95, over one trial. StepM doesn't reject a zero alpha, and the mean excess over bills is −0.0007% a period.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | −1.0% | +12.8% |
+| A year | −0.4% | +4.4% |
+| Volatility | 3.0% | 0.2% |
+| Sharpe ratio | −1.54 | n/a |
+| Max drawdown | −6.8% | 0.0% |
+
+The book was in the market 11.3% of the hours, 1,969 hourly periods in all. Costs came to 12.3% of capital.
+
+**The gaps reversed a little before costs, but not by enough to pay for the trade.** The harness's trading-speed check reports that costs take 108% of the Sharpe ratio before costs. So the Sharpe ratio before costs is above 0, but small. A count from the same cached bars, after the test, shows the reason. Over about 147 weekends, 217 pair-weekends had a gap of more than 0.2%, with a mean size of 38 bp. From the close of the second bar after the break, where the rule fills, to the close of the 24th, the pair moved back by a mean of 8.0 bp (standard error 3.5 bp). The move was the right way in only 51% of them. Seven USDCAD weekends, with a mean of 60 bp, give much of the mean, and USDJPY, with the most large gaps (47), moved back by −0.7 bp. So about a fifth of the gap reversed in the first day, and the two fills of each trade cost about as much.
+
+The thesis held only in its weak form. The return before costs was positive, as expected, and the costs removed it, which refutes the rule as a trade and not the pattern. But the reversal before costs is not far from noise on this sample.
+
+**After the source.** The source states no sample end, so the split is at its publication, 2016-12-31, and all 17,467 periods are after it. The harness's out-of-sample report gives a Sharpe ratio of −0.10 after the date, and the mean excess over bills isn't above 0. The edge that the paper reports, after costs, didn't hold after its publication on this sample.
+
+## What it had to do without
+
+- **A long sample.** Yahoo keeps hourly FX bars only from early 2024, so the test has about 147 weekends. The paper's sample is longer, but its abstract doesn't give its dates. The YAML's `wanted` names Dukascopy's free tick data, which would give hourly bars from 2003.
+- **The paper's own rule.** Only the abstract could be read, so the gap threshold (0.2%), the hold (24 bars) and the prices that measure the gap are this unit's choices. The paper may hold for longer: its abstract says that the reversal comes over several horizons in the next week.
+- **The Monday open.** The gap is measured to the close of the first hourly bar after the weekend, not to the first quote. The rule can trade only at the close of the next bar. So any reversal in the first two hours is lost to the rule.
+
+## Literature
+
+- #2482: review Dao, McGroarty and Urquhart (2016), for its sample end, its threshold, its holding period and its costs.
+
