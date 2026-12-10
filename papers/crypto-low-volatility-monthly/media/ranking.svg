@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 519" width="760" height="519" role="img">
+<title>A dot for each coin that could be ranked, on a scale of yearly volatility from 0 to 281%, one frame for each of 11 months from 2017-01 to 2026-12. Bitcoin is filled in every frame. The rule&#x27;s four coins are the four dots furthest to the left whenever more than four coins can be ranked.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes r0{0%{opacity:0}0.0%{opacity:1}8.2%{opacity:0}100%{opacity:0}}.r0{animation:r0 12s step-end infinite;opacity:0}@keyframes r1{0%{opacity:0}8.2%{opacity:1}16.4%{opacity:0}100%{opacity:0}}.r1{animation:r1 12s step-end infinite;opacity:0}@keyframes r2{0%{opacity:0}16.4%{opacity:1}24.6%{opacity:0}100%{opacity:0}}.r2{animation:r2 12s step-end infinite;opacity:0}@keyframes r3{0%{opacity:0}24.6%{opacity:1}32.8%{opacity:0}100%{opacity:0}}.r3{animation:r3 12s step-end infinite;opacity:0}@keyframes r4{0%{opacity:0}32.8%{opacity:1}41.0%{opacity:0}100%{opacity:0}}.r4{animation:r4 12s step-end infinite;opacity:0}@keyframes r5{0%{opacity:0}41.0%{opacity:1}49.2%{opacity:0}100%{opacity:0}}.r5{animation:r5 12s step-end infinite;opacity:0}@keyframes r6{0%{opacity:0}49.2%{opacity:1}57.4%{opacity:0}100%{opacity:0}}.r6{animation:r6 12s step-end infinite;opacity:0}@keyframes r7{0%{opacity:0}57.4%{opacity:1}65.6%{opacity:0}100%{opacity:0}}.r7{animation:r7 12s step-end infinite;opacity:0}@keyframes r8{0%{opacity:0}65.6%{opacity:1}73.8%{opacity:0}100%{opacity:0}}.r8{animation:r8 12s step-end infinite;opacity:0}@keyframes r9{0%{opacity:0}73.8%{opacity:1}82.0%{opacity:0}100%{opacity:0}}.r9{animation:r9 12s step-end infinite;opacity:0}@keyframes r10{0%{opacity:0}82.0%{opacity:1}100%{opacity:1}}.r10{animation:r10 12s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="519" rx="10"/>
+<text x="20.0" y="30.0" class="title">The rule held bitcoin in all 131 months, ether in 96 and litecoin in 76:</text>
+<text x="20.0" y="53.0" class="title">the calmest coins were mostly the largest ones</text>
+<text x="20.0" y="73.0" class="sub">Each coin&#x27;s volatility over the last 180 days, a year, at the start of each January and of the last month.</text>
+<text x="20.0" y="91.0" class="sub">A filled dot is a coin that the rule held that month; an open dot one that it could rank but did not hold</text>
+<path class="grid" d="M110.0 145.0L110.0 411.0"/>
+<text x="110.0" y="426.0" class="small" text-anchor="middle">0%</text>
+<path class="grid" d="M205.1 145.0L205.1 411.0"/>
+<text x="205.1" y="426.0" class="small" text-anchor="middle">50%</text>
+<path class="grid" d="M300.1 145.0L300.1 411.0"/>
+<text x="300.1" y="426.0" class="small" text-anchor="middle">100%</text>
+<path class="grid" d="M395.2 145.0L395.2 411.0"/>
+<text x="395.2" y="426.0" class="small" text-anchor="middle">150%</text>
+<path class="grid" d="M490.3 145.0L490.3 411.0"/>
+<text x="490.3" y="426.0" class="small" text-anchor="middle">200%</text>
+<path class="grid" d="M585.3 145.0L585.3 411.0"/>
+<text x="585.3" y="426.0" class="small" text-anchor="middle">250%</text>
+<text x="390.0" y="442.0" class="small" text-anchor="middle">Volatility over the last 180 days, a year</text>
+<text x="110.0" y="137.0" class="head">Coin</text>
+<text x="102.0" y="158.5" class="small" text-anchor="end">BTC</text>
+<path class="grid" d="M110.0 154.5L670.0 154.5"/>
+<text x="102.0" y="177.5" class="small" text-anchor="end">ETH</text>
+<path class="grid" d="M110.0 173.5L670.0 173.5"/>
+<text x="102.0" y="196.5" class="small" text-anchor="end">LTC</text>
+<path class="grid" d="M110.0 192.5L670.0 192.5"/>
+<text x="102.0" y="215.5" class="small" text-anchor="end">XLM</text>
+<path class="grid" d="M110.0 211.5L670.0 211.5"/>
+<text x="102.0" y="234.5" class="small" text-anchor="end">BCH</text>
+<path class="grid" d="M110.0 230.5L670.0 230.5"/>
+<text x="102.0" y="253.5" class="small" text-anchor="end">ETC</text>
+<path class="grid" d="M110.0 249.5L670.0 249.5"/>
+<text x="102.0" y="272.5" class="small" text-anchor="end">OXT</text>
+<path class="grid" d="M110.0 268.5L670.0 268.5"/>
+<text x="102.0" y="291.5" class="small" text-anchor="end">XTZ</text>
+<path class="grid" d="M110.0 287.5L670.0 287.5"/>
+<text x="102.0" y="310.5" class="small" text-anchor="end">ZRX</text>
+<path class="grid" d="M110.0 306.5L670.0 306.5"/>
+<text x="102.0" y="329.5" class="small" text-anchor="end">DASH</text>
+<path class="grid" d="M110.0 325.5L670.0 325.5"/>
+<text x="102.0" y="348.5" class="small" text-anchor="end">EOS</text>
+<path class="grid" d="M110.0 344.5L670.0 344.5"/>
+<text x="102.0" y="367.5" class="small" text-anchor="end">LINK</text>
+<path class="grid" d="M110.0 363.5L670.0 363.5"/>
+<text x="102.0" y="386.5" class="small" text-anchor="end">REP</text>
+<path class="grid" d="M110.0 382.5L670.0 382.5"/>
+<text x="102.0" y="405.5" class="small" text-anchor="end">ALGO</text>
+<path class="grid" d="M110.0 401.5L670.0 401.5"/>
+<g class="r0">
+<circle class="fc1" cx="181.4" cy="154.5" r="6"/>
+<circle class="fc1" cx="280.9" cy="173.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2017-01</text>
+</g>
+<g class="r1">
+<circle class="fc1" cx="322.4" cy="154.5" r="6"/>
+<circle class="fc1" cx="349.2" cy="173.5" r="6"/>
+<circle class="fc1" cx="435.1" cy="192.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2018-01</text>
+</g>
+<g class="r2">
+<circle class="fc1" cx="239.9" cy="154.5" r="6"/>
+<circle class="fc1" cx="310.7" cy="173.5" r="6"/>
+<circle class="fc1" cx="288.7" cy="192.5" r="6"/>
+<circle class="fc1" cx="405.7" cy="230.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2019-01</text>
+</g>
+<g class="r3">
+<circle class="fc1" cx="238.1" cy="154.5" r="6"/>
+<circle class="fc1" cx="251.6" cy="173.5" r="6"/>
+<circle class="fc1" cx="261.0" cy="192.5" r="6"/>
+<circle class="open sneutral" cx="281.2" cy="211.5" r="6"/>
+<circle class="open sneutral" cx="267.7" cy="230.5" r="6"/>
+<circle class="fc1" cx="258.1" cy="249.5" r="6"/>
+<circle class="open sneutral" cx="286.6" cy="306.5" r="6"/>
+<circle class="open sneutral" cx="278.1" cy="344.5" r="6"/>
+<circle class="open sneutral" cx="283.3" cy="363.5" r="6"/>
+<circle class="open sneutral" cx="286.5" cy="382.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2020-01</text>
+</g>
+<g class="r4">
+<circle class="fc1" cx="215.5" cy="154.5" r="6"/>
+<circle class="fc1" cx="262.4" cy="173.5" r="6"/>
+<circle class="open sneutral" cx="291.9" cy="192.5" r="6"/>
+<circle class="open sneutral" cx="365.4" cy="211.5" r="6"/>
+<circle class="fc1" cx="273.1" cy="230.5" r="6"/>
+<circle class="fc1" cx="242.7" cy="249.5" r="6"/>
+<circle class="open sneutral" cx="451.0" cy="268.5" r="6"/>
+<circle class="open sneutral" cx="292.2" cy="287.5" r="6"/>
+<circle class="open sneutral" cx="329.0" cy="306.5" r="6"/>
+<circle class="open sneutral" cx="284.9" cy="325.5" r="6"/>
+<circle class="open sneutral" cx="278.2" cy="344.5" r="6"/>
+<circle class="open sneutral" cx="369.8" cy="363.5" r="6"/>
+<circle class="open sneutral" cx="358.1" cy="382.5" r="6"/>
+<circle class="open sneutral" cx="364.8" cy="401.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2021-01</text>
+</g>
+<g class="r5">
+<circle class="fc1" cx="235.2" cy="154.5" r="6"/>
+<circle class="fc1" cx="265.3" cy="173.5" r="6"/>
+<circle class="open sneutral" cx="287.5" cy="192.5" r="6"/>
+<circle class="open sneutral" cx="289.0" cy="211.5" r="6"/>
+<circle class="fc1" cx="260.7" cy="230.5" r="6"/>
+<circle class="fc1" cx="272.3" cy="249.5" r="6"/>
+<circle class="open sneutral" cx="355.7" cy="268.5" r="6"/>
+<circle class="open sneutral" cx="386.8" cy="287.5" r="6"/>
+<circle class="open sneutral" cx="307.7" cy="306.5" r="6"/>
+<circle class="open sneutral" cx="307.6" cy="325.5" r="6"/>
+<circle class="open sneutral" cx="302.9" cy="344.5" r="6"/>
+<circle class="open sneutral" cx="318.7" cy="363.5" r="6"/>
+<circle class="open sneutral" cx="316.2" cy="382.5" r="6"/>
+<circle class="open sneutral" cx="365.7" cy="401.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2022-01</text>
+</g>
+<g class="r6">
+<circle class="fc1" cx="216.6" cy="154.5" r="6"/>
+<circle class="open sneutral" cx="274.8" cy="173.5" r="6"/>
+<circle class="open sneutral" cx="264.3" cy="192.5" r="6"/>
+<circle class="fc1" cx="237.2" cy="211.5" r="6"/>
+<circle class="open sneutral" cx="265.9" cy="230.5" r="6"/>
+<circle class="open sneutral" cx="346.8" cy="249.5" r="6"/>
+<circle class="fc1" cx="229.4" cy="268.5" r="6"/>
+<circle class="fc1" cx="251.5" cy="287.5" r="6"/>
+<circle class="open sneutral" cx="275.0" cy="306.5" r="6"/>
+<circle class="open sneutral" cx="263.4" cy="325.5" r="6"/>
+<circle class="open sneutral" cx="292.6" cy="344.5" r="6"/>
+<circle class="open sneutral" cx="277.3" cy="363.5" r="6"/>
+<circle class="open sneutral" cx="261.5" cy="382.5" r="6"/>
+<circle class="open sneutral" cx="281.0" cy="401.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2023-01</text>
+</g>
+<g class="r7">
+<circle class="fc1" cx="183.5" cy="154.5" r="6"/>
+<circle class="fc1" cx="191.3" cy="173.5" r="6"/>
+<circle class="fc1" cx="204.7" cy="192.5" r="6"/>
+<circle class="open sneutral" cx="311.9" cy="211.5" r="6"/>
+<circle class="open sneutral" cx="233.4" cy="230.5" r="6"/>
+<circle class="fc1" cx="207.2" cy="249.5" r="6"/>
+<circle class="open sneutral" cx="311.1" cy="268.5" r="6"/>
+<circle class="open sneutral" cx="217.5" cy="287.5" r="6"/>
+<circle class="open sneutral" cx="328.4" cy="306.5" r="6"/>
+<circle class="open sneutral" cx="210.7" cy="325.5" r="6"/>
+<circle class="open sneutral" cx="211.1" cy="344.5" r="6"/>
+<circle class="open sneutral" cx="271.9" cy="363.5" r="6"/>
+<circle class="open sneutral" cx="247.1" cy="401.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2024-01</text>
+</g>
+<g class="r8">
+<circle class="fc1" cx="208.1" cy="154.5" r="6"/>
+<circle class="fc1" cx="236.7" cy="173.5" r="6"/>
+<circle class="open sneutral" cx="260.4" cy="192.5" r="6"/>
+<circle class="open sneutral" cx="374.3" cy="211.5" r="6"/>
+<circle class="fc1" cx="260.3" cy="230.5" r="6"/>
+<circle class="fc1" cx="255.7" cy="249.5" r="6"/>
+<circle class="open sneutral" cx="315.2" cy="268.5" r="6"/>
+<circle class="open sneutral" cx="325.4" cy="287.5" r="6"/>
+<circle class="open sneutral" cx="321.0" cy="306.5" r="6"/>
+<circle class="open sneutral" cx="279.1" cy="325.5" r="6"/>
+<circle class="open sneutral" cx="288.9" cy="344.5" r="6"/>
+<circle class="open sneutral" cx="308.4" cy="363.5" r="6"/>
+<circle class="open sneutral" cx="328.8" cy="401.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2025-01</text>
+</g>
+<g class="r9">
+<circle class="fc1" cx="178.7" cy="154.5" r="6"/>
+<circle class="fc1" cx="239.9" cy="173.5" r="6"/>
+<circle class="open sneutral" cx="251.6" cy="192.5" r="6"/>
+<circle class="open sneutral" cx="267.6" cy="211.5" r="6"/>
+<circle class="fc1" cx="240.4" cy="230.5" r="6"/>
+<circle class="open sneutral" cx="266.4" cy="249.5" r="6"/>
+<circle class="fc1" cx="243.4" cy="268.5" r="6"/>
+<circle class="open sneutral" cx="301.1" cy="287.5" r="6"/>
+<circle class="open sneutral" cx="277.6" cy="306.5" r="6"/>
+<circle class="open sneutral" cx="420.6" cy="325.5" r="6"/>
+<circle class="open sneutral" cx="278.8" cy="363.5" r="6"/>
+<circle class="open sneutral" cx="275.8" cy="401.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2026-01</text>
+</g>
+<g class="r10">
+<circle class="fc1" cx="186.8" cy="154.5" r="6"/>
+<circle class="fc1" cx="216.5" cy="173.5" r="6"/>
+<circle class="fc1" cx="217.1" cy="192.5" r="6"/>
+<circle class="open sneutral" cx="237.0" cy="211.5" r="6"/>
+<circle class="open sneutral" cx="275.7" cy="230.5" r="6"/>
+<circle class="open sneutral" cx="232.2" cy="249.5" r="6"/>
+<circle class="open sneutral" cx="643.3" cy="268.5" r="6"/>
+<circle class="open sneutral" cx="264.0" cy="287.5" r="6"/>
+<circle class="fc1" cx="229.5" cy="306.5" r="6"/>
+<circle class="open sneutral" cx="303.1" cy="325.5" r="6"/>
+<circle class="open sneutral" cx="235.4" cy="363.5" r="6"/>
+<circle class="open sneutral" cx="242.7" cy="401.5" r="6"/>
+<text x="670.0" y="137.0" class="head" text-anchor="end">2026-12</text>
+</g>
+<circle class="fc1" cx="25.0" cy="457.0" r="5"/>
+<text x="35.0" y="461.0">held that month</text>
+<circle class="fneutral" cx="150.0" cy="457.0" r="5"/>
+<text x="160.0" y="461.0">ranked, not held (open dot)</text>
+</svg>
