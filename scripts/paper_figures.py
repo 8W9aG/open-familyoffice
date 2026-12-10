@@ -30,6 +30,7 @@ import cryptovol_trend_figures as trend  # noqa: E402
 import cryptovol_variance_figures as variance  # noqa: E402
 import dollar_rising_half_figures as dollar_half  # noqa: E402
 import edge_diversity_figures as edges  # noqa: E402
+import emotion_volatility_figures as emotion_vol  # noqa: E402
 import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
@@ -432,6 +433,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     news.PAPER / "media" / "trials.svg": news.trials,
     news.PAPER / "media" / "buildup.svg": news.buildup,
     news.PAPER / "media" / "coefficients.svg": news.coefficients,
+    emotion_vol.PAPER / "media" / "trials.svg": emotion_vol.trials,
+    emotion_vol.PAPER / "media" / "buildup.svg": emotion_vol.buildup,
     newsvol.PAPER / "media" / "stages.svg": newsvol.stages,
     newsvol.PAPER / "media" / "breakeven.svg": newsvol.breakeven,
     newsvol.PAPER / "media" / "running.svg": newsvol.running,
