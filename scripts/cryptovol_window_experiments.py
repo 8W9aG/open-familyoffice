@@ -5,10 +5,11 @@ The rule is ``crypto-vol-managed-variance`` with a 30-day window in place of 90 
 uses two labs. The first runs the rule over its own whole span. The second runs the rule, its
 90-day relative, the root ``crypto-vol-managed`` and the nulls over the span that all three
 share. Each net run must match its recorded backtest on each day that it shares with that
-record, or the script stops. The rule's run from the shared start is the exception: it
-differs from its record while Ether trades little, because the harness caps each fill at a
-share of the bar's volume, and the record has more money to trade. The script records where. No run is recorded, so the script adds no trial to the family.
-The results go to ``papers/crypto-vol-managed-variance-30d/results.jsonl``:
+record, or the script stops. The rule's run from the shared start is the exception. It
+differs from its record while Ether trades little. The harness caps each fill at a share of
+the bar's volume, and the record has more money to trade. The script records where.
+No run is recorded, so the script adds no trial to the family. The results go to
+``papers/crypto-vol-managed-variance-30d/results.jsonl``:
 
     uv run python scripts/backtest.py crypto-vol-managed-variance-30d --family
     uv run python scripts/cryptovol_window_experiments.py
@@ -192,8 +193,13 @@ def start_line(shared: Run, whole: Run) -> dict[str, Any]:
     gaps = [(t[:10], abs(r - own[t])) for t, r in zip(shared.times[1:], shared.returns[1:],
                                                        strict=True)]  # fmt: skip
     bad = [g for g in gaps if g[1] > ce.TOLERANCE]
-    return {"experiment": "start", "days": len(bad), "first": bad[0][0] if bad else None,
-            "last": bad[-1][0] if bad else None, "largest": max((g[1] for g in gaps), default=0.0)}
+    return {
+        "experiment": "start",
+        "days": len(bad),
+        "first": bad[0][0] if bad else None,
+        "last": bad[-1][0] if bad else None,
+        "largest": max((g[1] for g in gaps), default=0.0),
+    }
 
 
 def forecast_lines(runs: Mapping[str, Run]) -> list[dict[str, Any]]:
@@ -347,12 +353,24 @@ def main() -> None:  # pragma: no cover (harness and local store)
     runs = shared_runs(lab, own.unit, root)
     for name, unit in (("variance-net", VARIANCE), ("root-net", ROOT_UNIT)):
         worst = max(worst, te.check_record(runs[name], te.recorded(unit), unit))
-    lines = [*run_lines(runs), whole_line(whole, btc), start_line(runs["rule-net"], whole),
-             {**te.record_line(record), "split": SPLIT, "replication_error": worst,
-              "after": record["out of sample"]["after"]},
-             {"experiment": "costs",  # over the bills, as each Sharpe ratio in the paper is
-              **cm.cost_share(te.excess(runs["rule-gross"]), te.excess(runs["rule-net"]))},
-             *forecast_lines(runs), *window_lines(runs), *sweep_lines(lab, own.unit, root)]
+    lines = [
+        *run_lines(runs),
+        whole_line(whole, btc),
+        start_line(runs["rule-net"], whole),
+        {
+            **te.record_line(record),
+            "split": SPLIT,
+            "replication_error": worst,
+            "after": record["out of sample"]["after"],
+        },
+        {
+            "experiment": "costs",  # over the bills, as each Sharpe ratio in the paper is
+            **cm.cost_share(te.excess(runs["rule-gross"]), te.excess(runs["rule-net"])),
+        },
+        *forecast_lines(runs),
+        *window_lines(runs),
+        *sweep_lines(lab, own.unit, root),
+    ]
     lines += [paper_trade_line(lines), curve_line(runs)]
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))

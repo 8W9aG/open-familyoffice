@@ -133,7 +133,7 @@ def forecast(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
-def sweep(lines: list[dict[str, Any]]) -> str:
+def sweep(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, its text first
     """Figure 3: the Sharpe ratio and the drawdown of both scales against the window.
 
     Args:
@@ -188,7 +188,7 @@ def sweep(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
-def thirds(lines: list[dict[str, Any]]) -> str:
+def thirds(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, its text first
     """Figure 4: each window's exposure and the pay in each third of the quarters.
 
     Args:
