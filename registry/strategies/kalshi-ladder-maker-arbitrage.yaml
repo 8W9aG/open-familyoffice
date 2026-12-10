@@ -1,0 +1,23 @@
+name: Rest maker bids at the gaps between thresholds of Kalshi's Fed, CPI and payrolls ladders
+description: "A revision of kalshi-ladder-arbitrage, whose taker legs paid prices that had already closed the gap. In a Kalshi ladder, the yes price must fall as the threshold rises. Each day, for each Fed, CPI and payrolls ladder that closes within 92 days, it reads each market's last traded yes price from the last 3 days. When a higher threshold's price is 5c or more above a lower one's, it bids for yes on the lower at its last yes price and for no on the higher at its last no price, each with 2% of the bankroll, as a maker who pays Kalshi's maker fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+family: kalshi-ladder-arbitrage
+parameters:
+  days_to_close: 92
+  fresh: 3
+  gap: 0.05
+  stake: 0.02
+source:
+  cite: Saguillo, Ghafouri, Kiffer and Suarez-Tangil (2025)
+  sample_end: 2025-04-01
+  published: 2025-08-05
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each market of a ladder, at each time, in place of trades alone."
+    expected: "Maker fills at the limit with a known queue, not only fills that a later trade went through, and a second leg bid at the quotes as soon as the first fills. Here only 14 of 81 pairs filled on both legs, and the 67 lone maker legs lost 70.6% on each dollar."
+    impact: high
