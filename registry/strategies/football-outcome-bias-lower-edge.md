@@ -2,6 +2,12 @@
 
 Draw `draw-1210033932`: a revise draw for a quarterly strategy in the sports betting market. It revises `football-outcome-bias-persistence`, as a new trial in its family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A division's odds follow a slow change in its outcome rates late, so an outcome underrated for two years by more than its noise is still too long.
+- **Rule:** Each quarter, bet 1% on each outcome whose 730-day ratio, less 1.96 standard errors, is above the match's booksum, at the best price.
+- **Result:** Sharpe +0.27 and +4.1% a year, against bills' +1.7% a year, from 2001 to 2026, with a drawdown of 35%; rejected.
+
 ## The claim
 
 The claim of `football-outcome-bias-persistence` stays: a division's odds follow a slow change in its rates of home wins, draws and away wins late. But only a bias that is large against the noise of a two-year window is real enough to bet. So an outcome whose ratio is above the booksum by more than 1.96 standard errors still returns more than its cost in the next quarter.
@@ -56,3 +62,54 @@ I chose every parameter before any run, and none will be tuned.
 Expected: few bets, perhaps a few hundred, mostly on the draw, which had the largest ratios. My prior that the return per unit staked is above zero is low, because the ratios had almost no persistence.
 
 Refuted if the return per unit staked is at or below zero, if the deflated Sharpe ratio over the family's two trials is below 0.95, if StepM doesn't reject against `cash`, or if the mean closing line value is negative. The mechanism is refuted if the ratio of the bet outcomes, measured on the bets themselves, is below their mean booksum.
+
+## The result
+
+The test: `scripts/backtest.py football-outcome-bias-lower-edge`, on `D1`, `D2`, `F2`, `I2` and `SP2`, from October 2001 to May 2026. It is the family's second trial, and no parameter was changed after it. The family rerun (`--family`) left `football-outcome-bias-persistence` rejected, with the same numbers, now over 2 trials.
+
+**Verdict label: rejected.** It failed the deflated Sharpe ratio (0.627 over 2 trials), StepM, the position check (a mean gross exposure of 0.23%), the closing line value, and the log and Brier scores against the closing odds. It passed the excess over bills and the random-bet benchmark.
+
+| Measure | This unit | The unit that it revises |
+| --- | --- | --- |
+| Bets | 1,101 | 39,697 |
+| Return per unit staked | +6.27% (t = +1.29) | −1.02% (t = −1.35) |
+| Random bets; the favourite | −8.73%; −6.47% | −8.80%; −6.47% |
+| Mean closing line value | −1.07% (39.4% of 999 bets beat it) | −1.59% |
+| Bankroll, a year | +4.1% | −25.8% |
+| Bills (`DTB3`), a year | +1.7% | +1.7% |
+| Bankroll Sharpe ratio | +0.27 | −0.30 |
+| Max drawdown | −35.0% | −99.9% |
+| Time in the market | 10% of the dates | 88% |
+
+The log and Brier scores (1.0338 and 0.6217) are the same as before, because the forecast did not change.
+
+The splits below are from a replay of the same rule on the same matches, which gives the harness's 1,101 bets and +6.27%. "Ratio before" is the mean ratio that the rule bet on, "ratio after" is the same ratio measured on the bets, and "booksum" is the mean booksum of the bets. The t-statistics treat the bets as independent. I looked at these splits after the test, so none is a rule to bet.
+
+| Split | Bets | Return per unit staked | Ratio before | Ratio after | Booksum |
+| --- | --- | --- | --- | --- | --- |
+| Home wins | 111 | +11.5% (t +0.72) | 1.055 | 0.998 | 0.938 |
+| Draws | 879 | +5.9% (t +1.12) | 1.145 | 1.073 | 1.013 |
+| Away wins | 111 | +4.4% (t +0.23) | 1.107 | 0.915 | 0.965 |
+| `I2` draws | 751 | +7.2% (t +1.28) | 1.150 | 1.088 | 1.017 |
+| `I2` draws in 2018 and 2019 | 590 | +6.7% (t +1.04) | 1.154 | 1.088 | 1.024 |
+| All but the `I2` draws | 350 | +4.2% (t +0.45) | 1.095 | 0.971 | 0.966 |
+| Booksum below 1 | 226 | +20.8% (t +1.65) | 1.071 | 1.071 | 0.919 |
+| Booksum 1 or more | 875 | +2.5% (t +0.49) | 1.148 | 1.040 | 1.022 |
+| All | 1,101 | +6.3% (t +1.29) | 1.132 | 1.047 | 1.001 |
+
+- **The filter did what it was for.** The rule bet on 10% of the dates in place of 88%, and on 1,101 outcomes in place of 39,697. The drawdown fell from 99.9% to 35%, and the return per unit staked changed sign.
+- **But one cell holds most of the bets.** 751 of the 1,101 are draws in Serie B (`I2`), and 590 of those are in 2018 and 2019. The draw ratio of Serie B was high for long enough to clear its noise, and it stayed high after the bet (1.088). This is one bias in one division, not a pattern across divisions. In `F2`, the 111 bets lost 22% a unit staked, with a ratio after the bet of 0.773.
+- **The rest of the return comes from stale best prices.** On the 226 bets where the best prices summed below 1, the return was +20.8%. A booksum below 1 means that one bookmaker's price was out of line, and the filter then lets a ratio near 1 through. On the 875 bets with a booksum of 1 or more, the return was +2.5% (t +0.49). The mean closing line value is negative, so the prices moved against the bets on average.
+- **The mechanism is not refuted on its own test, but it is not shown.** The ratio of the bet outcomes after the bet (1.047) is above their mean booksum (1.001). For home and away wins, it fell back to 0.998 and 0.915, as in the unit that it revises. Only the draws kept a ratio above the booksum, and most of them are in one division in two seasons.
+
+The thesis did not hold. The deflated Sharpe ratio is below 0.95, StepM does not reject, and the mean closing line value is negative. The return per unit staked is above zero, but its t-statistic is 1.29, and one division's draws and the stale prices give most of it.
+
+## What it did without
+
+- **Executable prices.** The best of up to 14 bookmakers' quotes assumes an account at each one and no stake limits. A fifth of the bets, and most of their return, had a booksum below 1, which a real account rarely fills at size.
+- **More divisions.** One division's draws hold two thirds of the bets. More second divisions would show whether a draw bias that clears its noise comes often enough to bet.
+- **A cause for a change.** As before, the rule sees a change only in the results. The spec's `wanted` keeps the attendance data.
+
+## Literature issues opened
+
+None. The thesis cites no new source: Fischer and Haucap (2022) has #1476, and Deutscher, Winkelmann and Ötting (2020) has #1565.
