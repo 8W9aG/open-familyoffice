@@ -1,0 +1,31 @@
+name: Semiconductors by night, high dividends by day
+description: "Lou, Polk and Skouras's tug of war (2019) between overnight and intraday returns, on two ETFs. Momentum and high-beta stocks earn overnight, and value and low-beta stocks earn intraday. So each trading day it buys the VanEck Semiconductor ETF (SMH) on the 15:30 New York bar, filling at the 16:00 close, and holds it over the night and the 09:30 to 10:30 bar. From 10:30 to 16:00 it holds the SPDR Portfolio S&P 500 High Dividend ETF (SPYD) in its place. One ETF holds the whole book at any time, and the rule switches twice a day. Each when term picks out its ticker with its price over that ticker's, which is exactly 1 only on the ticker's own bars (#1411). The hourly bars come from Alpha Vantage. The benchmark is 1/N of SMH and SPYD bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [SMH, SPYD]
+parameters:
+  close_hour: 15.5
+  one: 1
+rule:
+  score: price
+  when: (clock(America/New_York) >= $close_hour and ratio(price, ticker(SMH)) >= $one and ratio(price, ticker(SMH)) <= $one) or (clock(America/New_York) < $close_hour and ratio(price, ticker(SPYD)) >= $one and ratio(price, ticker(SPYD)) <= $one)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lou, Polk and Skouras (2019)
+  sample_end: 2013
+  published: 2019
+wanted:
+  - dataset: SMH quoted spread
+    provider: VanEck
+    access: free
+    adds: "SMH's published median bid-ask spread, in registry/tickers/SMH.yaml, in place of the range estimate on hourly bars (#1871)."
+    expected: "A cost near 1 bp a fill in place of about 38 bp. The rule would still lose to 1/N, since its gross gain is under 1 bp a fill."
+    impact: low
+  - dataset: SMH and SPYD intraday quotes and opening auction prints
+    provider: Polygon.io or NYSE TAQ
+    access: paid
+    adds: "The 09:30 opening price and real spreads for SMH and SPYD, so that the night part ends at the open and not at 10:30."
+    expected: "A split closer to the paper's, and a test of whether a market-on-open and market-on-close switch, with no spread, keeps the gross gain."
+    impact: medium

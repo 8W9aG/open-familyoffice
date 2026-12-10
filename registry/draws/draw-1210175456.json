@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210175456",
+  "drawn_at": "2026-12-10T17:54:56.083417+00:00",
+  "seed": 83417,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "monthly",
+  "unit": "commodities-monthly-momentum-season-equal",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210175456"
+}

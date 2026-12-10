@@ -1,0 +1,47 @@
+name: The Canadian dollar catches up with oil
+description: "Oil is Canada's largest export, and the Canadian dollar moves with the oil price on the same day (Ferraro, Rogoff and Rossi 2015). Each day, when crude oil's front-month close (Yahoo Finance CL=F, read only as a signal) and USDCAD both rose over the last 21 daily bars, this holds USDCAD short, and when both fell, it holds USDCAD long, so that the Canadian dollar catches up with oil. When they moved in opposite directions it holds bills. USDCAD earns its short-rate gap as carry (#1081). It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [USDCAD]
+datasets:
+  - {dataset: yahoo-finance, symbol: CL=F}
+parameters:
+  window: 21
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b:
+        return:
+          of: {series: {dataset: yahoo-finance, symbol: CL=F, field: Close}}
+          window: window
+  when:
+    or:
+      of:
+        - and:
+            of:
+              - gt:
+                  a: {return: {of: {series: {dataset: yahoo-finance, symbol: CL=F, field: Close}}, window: window}}
+                  b: {value: {name: zero}}
+              - gt:
+                  a: {return: {of: {price: {}}, window: window}}
+                  b: {value: {name: zero}}
+        - and:
+            of:
+              - lt:
+                  a: {return: {of: {series: {dataset: yahoo-finance, symbol: CL=F, field: Close}}, window: window}}
+                  b: {value: {name: zero}}
+              - lt:
+                  a: {return: {of: {price: {}}, window: window}}
+                  b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: sign
+wanted:
+  - dataset: daily Western Canadian Select crude price (Hardisty)
+    provider: CME WCS futures, or Alberta government and Net Energy Exchange prices
+    access: paid
+    adds: the price of the heavy crude that Canada exports, in place of WTI as its proxy
+    expected: a signal closer to Canada's terms of trade
+    impact: low
