@@ -4,6 +4,11 @@ written: 2026-12-09T13:45:00Z
 quarter: 2026Q4
 data_through: 2026-10-01
 driver: ""
+summary: >-
+  The net share of US banks that tightened standards on business loans to large and
+  middle-market firms. It comes from a quarterly Fed survey, and nobody can trade it. Our
+  copy has 147 quarters from 1990-04-01, but release dates before 2010 are estimates. The
+  sample has only about five credit cycles.
 sources:
   - https://fred.stlouisfed.org/series/DRTSCILM
   - https://www.federalreserve.gov/data/sloos.htm

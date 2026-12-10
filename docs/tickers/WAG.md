@@ -4,6 +4,11 @@ written: 2026-12-09T06:10:00Z
 quarter: 2026Q4
 data_through: 2014-12-30
 driver: ""
+summary: >-
+  The common stock of Walgreen Co., once the largest US drugstore chain. It stopped
+  trading on 2014-12-30, when it became Walgreens Boots Alliance. Our copy starts on
+  1999-11-01. It lacks the dividends before August 2007 and in 2014, so its total return
+  is too low.
 sources:
   - https://www.sec.gov/Archives/edgar/data/1618921/000119312514457671/d843789d8k12b.htm
   - https://www.sec.gov/Archives/edgar/data/0000104207/000010420707000032/ex991.htm

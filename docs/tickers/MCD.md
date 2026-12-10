@@ -4,6 +4,10 @@ written: 2026-12-10T00:49:00Z
 quarter: 2026Q4
 data_through: 2026-12-09
 driver: ""
+summary: >-
+  The stock of McDonald's, the largest restaurant company in the world. Our copy has daily
+  bars from 1966, but Yahoo misses two splits, which show as false falls of about 50% in
+  1968 and 1969. From 2016 its book equity is negative, so ratios to it break.
 sources:
   - https://www.sec.gov/Archives/edgar/data/63908/000006390826000080/exhibit991-9302026.htm
   - https://www.sec.gov/Archives/edgar/data/63908/000006390826000083/mcd-20260930.htm

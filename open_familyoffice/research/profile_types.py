@@ -173,6 +173,9 @@ class Profile:
         conditions: Behaviour in each expanding-window market condition.
         benchmarks: Correlations and betas against ``BENCHMARKS``.
         edges: Usable dependency-graph edges touching the ticker.
+        history: The series over time for the page's chart (#2433), as (ISO 8601 date,
+            value): the growth of 1 in total return for ``"returns"``, or the level for
+            ``"changes"``. Empty when the profile has no series.
     """
 
     ticker: str
@@ -199,6 +202,7 @@ class Profile:
     conditions: tuple[ConditionStat, ...]
     benchmarks: tuple[BenchmarkStat, ...]
     edges: tuple[GraphEdgeStat, ...]
+    history: tuple[tuple[str, float], ...] = ()
 
 
 @dataclass(frozen=True)

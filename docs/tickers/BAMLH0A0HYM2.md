@@ -7,8 +7,8 @@ driver: ""
 summary: >-
   The extra yield that investors ask to hold US junk bonds instead of Treasuries. It is a
   number from ICE and FRED, and nobody can trade it. Our copy has only three years, from
-  2023-11-28, with no credit crisis in them. So it can describe a calm market, but it can't
-  test a rule about credit cycles. The three strategies that read it are rejected.
+  2023-11-28, with no credit crisis in them. So it can describe a calm market, but it
+  can't test a rule about credit cycles.
 sources:
   - https://fred.stlouisfed.org/series/BAMLH0A0HYM2
   - https://fred.stlouisfed.org/release?rid=209
