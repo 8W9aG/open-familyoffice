@@ -306,3 +306,13 @@ The study stops if its net run differs from the recorded backtest by more than $
 ### The models used
 
 Claude Opus 5.5 ran the study, wrote this paper and drew its figures, from the strategy that an earlier session of the same model proposed and tested. A separate session of the same model reviewed the citations.
+
+## Addenda
+
+### 2026-12-11
+
+**The verdict is now "candidate" (#1422, #2591).** #1422 changed the harness's buy and hold. It now buys each ticker at its first close, and gives each listed ticker an equal share of the book. The verdict's benchmark for this rule is therefore the two coins at full size, reset to equal shares each quarter, with ether bought when it lists. It is the full-size book of Table A1. The old check read bitcoin alone, as the section *Where did the excess over bitcoin come from?* explains. On the rerun of 2026-12-10 (October 2015 to December 2026, 4,087 days), the rule's Sharpe ratio is 1.40 against the benchmark's 1.08. Its maximum drawdown is 67% against 88%. But its mean excess over the benchmark after costs and tax is −0.000053 a day. The DSR is still 1.000, now over 4 trials of the family, because #2561 added a member. StepM still rejects a zero alpha. One check fails, so the verdict is "candidate".
+
+The failed check compares the mean daily return of a book at half size in about half of the quarters with the same book at full size. The coins' premium is large, so a book with less exposure has a lower mean return, even when its returns for each unit of risk are higher. The check does not ask whether the gate adds value at the same exposure. That is the comparison with the control in this paper, and the new benchmark does not change it. The gate's gain in the Sharpe ratio of 0.18, its interval, and the random and shifted gates stand as reported.
+
+The strategy stays `prelive`. Its status does not follow its verdict label (`registry/README.md`): the hourly tick still pulls its data, and it still passes the check for the pool that the climb chooses from. The section *What must a paper trade show?* still says what a forward run can check.
