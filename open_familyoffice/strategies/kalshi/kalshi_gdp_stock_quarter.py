@@ -3,13 +3,15 @@
 Each Kalshi GDP market asks one question. Is the BEA's advance estimate of one quarter's real
 GDP growth above a threshold? The threshold is in the market's id
 (:func:`kalshi_gdp_nowcast.threshold`). The quarter is the one before the quarter in which the
-market closes (:func:`kalshi_gdp_nowcast.quarter_of`). The signal is the S&P 500, as the close of
-the SPDR S&P 500 ETF (Yahoo Finance's ``SPY``). The rule reads it as known at the decision (``params["signals"]``). For each open
-market that closes within ``days_to_close`` days, the rule reads the fund's log change over
-that market's quarter so far (:func:`quarter_move`). After a rise of ``move`` or more, the
-side is yes. After a fall of ``move`` or more, the side is no. The rule buys that side when its
-last traded price is from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout.
+market closes (:func:`kalshi_gdp_nowcast.quarter_of`). The signal is the S&P 500, as the close
+of the SPDR S&P 500 ETF (Yahoo Finance's ``SPY``). The rule reads it as known at the decision
+(``params["signals"]``). It reads each open market that closes within ``days_to_close`` days.
+For each one, it reads the fund's log change over the market's quarter so far
+(:func:`quarter_move`).
+After a rise of ``move`` or more, the side is yes. After a fall of ``move`` or more, the side
+is no. The rule buys that side when its last traded price is from ``low`` to ``high``. Each
+order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
+taker and holds it to its payout.
 """
 
 from __future__ import annotations
