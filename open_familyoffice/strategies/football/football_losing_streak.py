@@ -1,12 +1,12 @@
 """Back the team that lost each of its last league matches, in its next match.
 
 The claim is that the odds overreact to a losing streak, so the team on the streak is too long
-in its next match. A team's streak is the number of its last matches in the same division and
-season that it lost in a row before the match date. When exactly one team of a fixture has a
-streak of at least ``min_losses`` matches, the rule bets one unit on that team to win. The bet
-is at the best price among the individual bookmakers. The forecast for the scoring checks is
-the mean odds across the same bookmakers, as probabilities scaled to sum to 1. The forecast
-and the bet come from :mod:`football_heavy_defeat_rebound`.
+in its next match. A team's streak is the number of league matches that it lost in a row. It
+counts only matches before the match date, in the same division and season. When exactly one
+team of a fixture has a streak of at least ``min_losses`` matches, the rule bets one unit on
+that team to win. The bet is at the best price among the individual bookmakers. The forecast
+for the scoring checks is the mean odds across the same bookmakers, as probabilities scaled to
+sum to 1. The forecast and the bet come from :mod:`football_heavy_defeat_rebound`.
 """
 
 from __future__ import annotations
