@@ -1,0 +1,24 @@
+name: Commodity ETFs while financial conditions loosen
+description: "Each week it holds DBA, DBB, DBE, GLD and SLV, a fifth each, when the Chicago Fed's National Financial Conditions Index (FRED NFCI, as known then from its vintages) fell over its last 4 weekly values, and holds bills when it rose or was flat. A fall in the NFCI is a loosening of financial conditions. No reviewed source tests this rule on commodities, so the rule, the 4-week change and the five ETFs are this test's choices. The benchmark is 1/N of the five held long. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [DBA, DBB, DBE, GLD, SLV]
+datasets:
+  - {dataset: fred, symbol: NFCI}
+parameters:
+  weeks: 4
+  zero: 0
+rule:
+  score: price
+  when: difference(series(fred.NFCI), lag(series(fred.NFCI), weeks)) < $zero
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: continuous commodity futures with stated rolls
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted futures for energy, metals and grains from the 1980s, in place of ETFs from 2007, so the rule sees the tightenings of financial conditions before 2007."
+    expected: "Several more tightening and loosening cycles to test the gate on, in place of the two long ones in the ETFs' history."
+    impact: medium
