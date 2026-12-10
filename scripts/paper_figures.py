@@ -27,6 +27,7 @@ import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
 import cryptovol_trend12_figures as trend12  # noqa: E402
 import cryptovol_trend_figures as trend  # noqa: E402
+import cryptovol_variance_figures as variance  # noqa: E402
 import dollar_rising_half_figures as dollar_half  # noqa: E402
 import edge_diversity_figures as edges  # noqa: E402
 import fil_overnight_figures as fil_overnight  # noqa: E402
@@ -390,6 +391,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     trend12.PAPER / "media" / "placebo.svg": trend.placebo,
     trend12.PAPER / "media" / "coins.svg": trend.coins,
     trend12.PAPER / "media" / "speed.svg": trend.speed,
+    variance.PAPER / "media" / "wealth.svg": variance.wealth,
+    variance.PAPER / "media" / "sweep.svg": variance.sweep,
+    variance.PAPER / "media" / "thirds.svg": variance.thirds,
     hourly.PAPER / "media" / "gap.svg": hourly.gap,
     lowvol.PAPER / "media" / "wealth.svg": lowvol.wealth,
     lowvol.PAPER / "media" / "ranking.svg": lowvol.ranking,
