@@ -2,7 +2,7 @@
 
 Polymarket lists monthly contracts that pay one dollar if Bitcoin touches a strike price during the month. We test a rule that reads which side the takers bought over the last week. When 85% or more of at least 500 contracts went to one side, the rule buys the other side and holds it to the end of the market. The rule and its parameters came unchanged from an earlier test on Kalshi, where it was rejected. From October 2024 to December 2026, a replay of the rule on 644 markets earned 14.0% a year against 4.1% a year for bills, with a Sharpe ratio over bills of 1.24 $\pm$ 0.68 and a drawdown of 4.7%. The repository's harness gives it the verdict "paper trade", with a deflated Sharpe ratio of 0.975 over one trial. Of its 28 settled positions, 19 won, against 14.7 that the prices paid imply (p = 0.044), and each dollar staked returned 35.8%. The rule that follows the takers lost 46.6% on each dollar. Only 3.2% of random sets of the same markets, bought on the same sides, did as well. But the evidence is thin. The four best positions, all bought at 23c to 28c, carry the whole result: without them the return is −3.7%. Upside strikes made 73% and downside strikes lost 19%. The flow that followed Bitcoin's move did not lose more often. Money beyond about $11,000 a position found no seller. A paper trade would need about 100 positions, or eight years at the rule's pace, to show the measured edge.
 
-**Status:** Preprint. Work left: #2345 (a past-only regime model).
+**Status:** Published 2026-12-10. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -181,7 +181,7 @@ Who loses to the rule, if it has an edge, is the taker who buys a week of one si
 - **No tax.** The replay's returns are before tax. The treatment of these gains under the UK's regime is not tested.
 - **Hourly bars for Bitcoin.** The test of informed flow reads Bitcoin's move over a week from hourly closes. It cannot see a taker who trades in the minutes after a move, which is the case that the thesis feared most.
 - **A generous trial count.** The DSR counts one trial. The same rule was tried on Kalshi first, and was rejected there.
-- **No crisis and no regime model.** The sample holds no crisis window that the harness knows, and its split at May 2025 is by hand. A regime model set in advance would test whether the edge depends on the state of the market. [The regime study](../../docs/analyses/regimes-for-strategies.md) (#1532) couldn't run it, because the strategy has code and no rule. It is #2345.
+- **No crisis and no regime model.** The sample holds no crisis window that the harness knows, and its split at May 2025 is by hand. The strategy has code and no rule, so [the regime study](../../docs/analyses/regimes-for-strategies.md) can't gate it. So its recorded daily returns were split by the condition of the study's Markov model, fitted on earlier data only (#2345). Its 797 days fall in two of the four conditions: 317 in the calmest (0), with a Sharpe ratio of +1.58, and 480 in condition 2, with +1.14. Each earned more than bills, so the edge doesn't need the calmest condition. The sample has no day in conditions 1 or 3, so it can't say how the rule does there.
 - **Independence.** The bootstrap and the win test treat positions as independent. Several were bought on the same day in markets of one event, whose outcomes are linked through Bitcoin's one path.
 
 ## Conclusion

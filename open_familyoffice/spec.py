@@ -21,7 +21,8 @@ read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334), 
 and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915), ``greenwald`` (#806),
 ``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read the market's condition
 from :mod:`conditions` (#1532). ``log_range``, ``overnight_news``, ``gap`` and ``panel_forecast``
-are in :mod:`overnight` (#2092). Each other node reads children at offset ``back``.
+are in :mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a child in a block of
+calendar months (:mod:`grammar.periods`, #2470). Each other node reads children at offset ``back``.
 :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
@@ -41,6 +42,8 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from open_familyoffice.grammar.choices import CHOICES_FROM as CHOICES_FROM
+from open_familyoffice.grammar.choices import choices_from as choices_from
 from open_familyoffice.sizing.rules import (
     MAX_LEVERAGE as MAX_LEVERAGE,
 )
@@ -68,6 +71,7 @@ WINDOWED = ("return", "mean", "median", "min", "max", "sum", "zscore", "volatili
 PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosses_below")
 EVENT_WINDOWS = ("before", "after")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
+PERIODS = ("period_first", "period_min")  # a child read in a block of calendar months (#2470)
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
@@ -106,6 +110,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "exp": {"of": "node"},
     # A side that opens at one line and closes at another (sizing/band.py).
     "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
+    **{op: {"of": "node", "months": "param"} for op in PERIODS},  # grammar/periods.py
     "gap": {"hours": "param", "hold": "param"},  # the change across a break in the bars
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
     "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
@@ -135,30 +140,13 @@ _FIELD_CHOICES = (("filed", NAMES), ("cup", CUP_FIELDS), ("greenwald", GREENWALD
                   ("narrative", NARRATIVE_FIELDS), ("piotroski", PIOTROSKI_FIELDS))  # fmt: skip
 
 
-# Fields whose values a module lists that reads the store, so read at check time (#1255, #1532).
-CHOICES_FROM = (
-    ("text", "field", "filings", "FIELDS"), ("emotion", "name", "emotions", "EMOTIONS"),
-    ("insider", "field", "insiders", "FIELDS"), ("earnings", "field", "earnings", "FIELDS"),
-    ("member", "index", "membership", "ARTICLES"), ("regime", "model", "conditions", "MODELS"),
-    ("calm", "model", "conditions", "MODELS"),
-)  # fmt: skip
-
 # Operators whose module checks its own numbers with check_params. Each module imports this one,
 # directly or not, so it is imported at check time.
 CHECKS_FROM = {
     "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
     "panel_forecast": "overnight.panel", "band": "sizing.band", "gap": "overnight.gaps",
+    **dict.fromkeys(PERIODS, "grammar.periods"),
 }  # fmt: skip
-
-
-def choices_from() -> dict[tuple[str, str], list[str]]:
-    """The allowed values of each field in :data:`CHOICES_FROM`, read from its module.
-
-    Returns:
-        The values, by ``(operator, field)``.
-    """
-    return {(op, key): list(getattr(importlib.import_module(f"open_familyoffice.{module}"), name))
-            for op, key, module, name in CHOICES_FROM}  # fmt: skip
 
 
 class SpecError(ValueError):

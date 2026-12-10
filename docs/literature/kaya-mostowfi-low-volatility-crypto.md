@@ -74,7 +74,7 @@ The paper's reading of these is that low-volatility long portfolios earn signifi
 
 **Size against volatility stays open.** The unit's page says that it can't tell low volatility from size without market values (`wanted`). The paper doesn't separate them either. So this review gives the unit no new evidence on the question.
 
-**The repo hasn't tested the stop-loss or the long holding period.** The unit has no stop-loss, because the abstract gives no level. The paper gives about 5% for 3 coins with J = 12. It is a level chosen on the sample, from one figure. #2470 tests the paper's best setting, J = 12 and K = 12, as a new trial in the same family. It tests it with and without a 5% monthly stop-loss.
+**The paper's best setting and its stop-loss don't hold here.** #2470 tested J = 12 and K = 12 with four coins, as `crypto-low-volatility-12m`, and the same with a 5% monthly stop-loss, as `crypto-low-volatility-12m-stop`. The harness rejected both, 2017 to 2026. The 12-month rule has a Sharpe ratio of +0.71 against 1/N's +0.59, but its mean excess over 1/N after costs is below zero. It also lost to 1/N inside the paper's own sample, +1.19 against +1.55 up to 2021-06-30. The stop lowers the Sharpe ratio to +0.19 and leaves the drawdown at 93%, not the paper's "about 40%". A 5% fall within a month happens in about two thirds of the coin-months, so the stop keeps the book about half in cash. The family's root, with the paper's weak J = 6 and K = 1, does best of the three (+1.16).
 
 **The paper on the unit should use these facts.** #2422 writes the unit's paper. It should cite this review for the weak J = 6, K = 1 result, for the drawdowns and for the screen.
 

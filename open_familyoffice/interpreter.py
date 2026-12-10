@@ -29,6 +29,7 @@ import numpy as np
 from open_familyoffice.bartime import per_year
 from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
+from open_familyoffice.grammar import periods
 from open_familyoffice.interpreter_context import (
     CLOSE,
     INPUTS,
@@ -46,7 +47,7 @@ from open_familyoffice.overnight import panel
 from open_familyoffice.regimes.scale import scaled
 from open_familyoffice.sizing import band
 from open_familyoffice.sizing.weights import size as size
-from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, WINDOWED, Parameters
+from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, PERIODS, WINDOWED, Parameters
 
 __all__ = [
     "CLOSE",
@@ -103,6 +104,8 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
         return panel.forecast(args, ctx, back, value)
     if op == "band":
         return band.state(args, ctx, back, value)
+    if op in PERIODS:
+        return periods.read(op, args, ctx, back, value)
     if op == "exp":
         return math.exp(value(args["of"], ctx, back))
     # A condition is 1.0 or 0.0, so and, or and not read any nonzero value as true.

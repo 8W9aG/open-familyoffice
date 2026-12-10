@@ -99,6 +99,8 @@ OPERATOR_CASES = [
         "band(price, calm, n, w)",
         {"band": {"of": {"price": {}}, "open": "calm", "close": "n", "window": "w"}},
     ),
+    ("period_first(price, n)", {"period_first": {"of": {"price": {}}, "months": "n"}}),
+    ("period_min(price, n)", {"period_min": {"of": {"price": {}}, "months": "n"}}),
     ("lag(price, n)", {"lag": {"of": {"price": {}}, "bars": "n"}}),
     ("not price", {"not": {"of": {"price": {}}}}),
     ("not(price)", {"not": {"of": {"price": {}}}}),

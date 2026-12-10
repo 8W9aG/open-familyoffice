@@ -2,7 +2,7 @@
 
 US stocks have risen on average in the day before scheduled statements of the Federal Open Market Committee (FOMC). A strategy that holds only on those days gives up the equity premium on all the other days. We test an overlay instead. It holds SPY at all times, and on each statement day it holds a second unit of the S&P 500, the fund IVV, bought with borrowed cash. From 1994 to 2026, net of costs, the overlay earns 11.40% a year with a Sharpe ratio over bills of 0.52 $\pm$ 0.17. SPY bought and held earns 9.50% with 0.48, and the repository's harness gives the overlay the verdict "paper trade" (deflated Sharpe ratio 0.988 over four trials). Only about half of its excess over SPY held comes from the statement days, however: 1.05 percentage points a year of 2.22. The rest arises because the harness's buy and hold leaves its dividends in cash, so its exposure falls. Placebo tests show that the statement days add more than other days do: only 1.5% of random sets of days and 1.9% of shifted calendars match their Sharpe ratio. But the gain has gone. The statement days added 1.99% a year to April 2011 and 0.82% after, and nothing from 2016 on. Most of the gain before 2011 came from 24 statement days in 2008 to 2010, when the window held the crisis's policy news. A paper trade could test the edge of the recent years only over decades, so it can only check that the overlay costs no more than its financing and its trades.
 
-**Status:** Preprint. Work left: #2345 (a past-only regime model).
+**Status:** Published 2026-12-10. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -181,7 +181,7 @@ The finding on the benchmark matters beyond this strategy. The harness's buy and
 - **The spread is a lower bound.** The recorded run pays IVV's quoted median spread of 1 bp. A fill at the close can cost more, and at the harness's range estimate the run was rejected.
 - **Few eves after the source.** The 124 eves after March 2011, and 86 since 2016, are too few to measure a drift of a few basis points.
 - **No eves before IVV.** The rule holds no second unit before May 2000, so the test has no eves from 1994 to 2000, which are in the source's sample.
-- **No regimes.** The paper does not test a past-only regime model. [The regime study](../../docs/analyses/regimes-for-strategies.md) (#1532) took only strategies that pass, and this one is rejected. Its regime test is #2345. The results by period are not a model of regimes.
+- **A past-only regime model doesn't help.** The results by period are not a model of regimes. So the strategy ran later in [the regime study](../../docs/analyses/regimes-for-strategies.md) (#2345), with its variants, settings and test, although it is rejected. The Sharpe ratio, from 1994 to 2026, is +0.52 as it is and +0.50 with a 10% volatility target (D). Held only in the two calmest conditions of the Markov model, it is +0.35 (p = 0.84 against D), with a largest loss of 21.9% in place of 52.4%. Sized by the calmest condition's probability, it is +0.20. With the regime gate in place of its FOMC gate, it is +0.28. So no regime variant beats D, and the verdict stays "rejected".
 - **Four trials, two of them fixes.** The DSR deflates over the family's four trials. The two corrections during the test changed the rule after a run, and the second one changed the verdict.
 - **The tail is heavy.** The lower tail exponent of 2.68 means that the standard errors that assume a finite kurtosis may be too small.
 

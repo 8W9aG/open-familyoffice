@@ -6,7 +6,7 @@ Draw `draw-1208174942`: a revise draw for `crypto-vol-managed` (quarterly, crypt
 
 - **Claim:** Holding each coin only after a quarter in which it rose cuts the drawdown of a volatility-managed crypto book and lifts its Sharpe ratio.
 - **Rule:** Each quarter, hold BTC-USD and ETH-USD if their 90-day return is above zero, by inverse volatility, scaled to 40% volatility, else bills.
-- **Result:** Sharpe +0.81 and +31.7% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 67%; paper trade.
+- **Result:** Sharpe +0.80 and +28.6% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 63%; paper trade.
 
 ## What failed in `crypto-vol-managed`
 
