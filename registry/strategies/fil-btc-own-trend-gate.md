@@ -2,6 +2,12 @@
 
 Draw `draw-1210050716`: a revise draw for a daily strategy in the crypto market, on `fil-btc-trend-gate`. This is a new trial in that unit's family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Gating Filecoin on its own trend as well as bitcoin's keeps the book out of the coin's own decline.
+- **Rule:** Each day, hold FIL-USD while both BTC-USD and FIL-USD close above their 50-day means, else bills.
+- **Result:** Sharpe +0.08 against FIL-USD's -0.10 from 2021 to 2026, with a drawdown of 97.4% against 99.8%; rejected.
+
 ## The claim
 
 Each day, hold FIL-USD only while BTC-USD's close is above the mean of its last 50 daily closes and FIL-USD's own close is above the mean of its last 50 daily closes. Hold bills otherwise. This rule earns more after costs than holding FIL-USD, and its drawdown is clearly smaller than the coin's and than `fil-btc-trend-gate`'s.
@@ -41,3 +47,34 @@ FIL-USD is not a member of the dependency graph (build of 2026-12-08), and it ha
 Expected: a Sharpe ratio above FIL-USD's and above `fil-btc-trend-gate`'s +0.15, and a drawdown clearly smaller than both, as the book is out of the coin for most of its own decline after 2021. The book holds the coin on fewer days, so its costs may still take much of its edge.
 
 Refuted if the rule's Sharpe ratio after costs isn't above FIL-USD's, or if its largest drawdown isn't clearly smaller than the coin's 99.8%, for example not below 90%.
+
+## The result
+
+`uv run python scripts/backtest.py fil-btc-own-trend-gate`, from 2021-01-29 to 2026-12-09 (2,141 daily bars), after Coinbase's costs and UK tax. Verdict: **rejected**.
+
+| | The rule | `fil-btc-trend-gate` | FIL-USD bought and held |
+| --- | --- | --- | --- |
+| Return a year | -15.1% | -15.5% | -49.6% |
+| Volatility a year | 75% | 84% | 113% |
+| Sharpe ratio | +0.08 | +0.15 | -0.10 |
+| Largest drawdown | -97.4% | -98.1% | -99.8% |
+
+- It was in FIL-USD on 32% of days, against 52% for the revised unit. Its mean excess over the benchmark is positive, so the "excess after costs and tax" check passed.
+- It failed the deflated Sharpe ratio (DSR 0.55 against 0.95, over 2 trials in the family) and StepM, which doesn't reject a zero alpha.
+- Costs took 80% of its Sharpe ratio before costs, over Carver's limit of a third. The second condition made the book switch on the coin's own noise, so costs took more than the 68% of the revised unit.
+- On its days in the market, it earned less a day than the coin did (in-market excess -0.16% a day). Its excess over BTC-USD, the market's competitor, is negative.
+- **After the source.** The backtest is split at Detzel et al.'s publication (2021-12-31). Before it, over 337 bars, the rule's Sharpe ratio was +2.08 against the coin's +1.02. After it, over 1,804 bars, it was -0.54 against the coin's -0.38. The edge didn't hold after the source, and the rule did worse than the coin there.
+- The family rerun recounts `fil-btc-trend-gate` over 2 trials. Its verdict stays rejected.
+
+**Did the thesis hold?** No. The Sharpe ratio is above the coin's, but below the revised unit's +0.15, and the drawdown of 97.4% is not clearly smaller than the coin's 99.8%: the refutation's second test is met. The gate on the coin's own trend took the book out on more days, but on the days it held the coin, it earned less than the coin did on the same days. A likely cause, not tested here, is that Filecoin's rallies above its 50-day mean in its long decline faded soon after the gate opened, so a 50-day trend on this coin gave many false starts. The revision didn't fix what failed in `fil-btc-trend-gate`.
+
+## What it did without
+
+- **One survivor.** Filecoin is one altcoin, the revised unit's coin. A test across many altcoins, with the dead ones, would say whether a double gate works for the class. That needs a survivor-free crypto dataset (#663), as `fil-btc-trend-gate` records under `wanted`.
+- **A short sample with no crisis window.** Filecoin's Coinbase series starts in 2021, so the sample covers one crypto bear market and none of the harness's crisis windows.
+- **The paper.** Detzel et al. (2021) is paywalled (#1064), so its sample end wasn't read, and the split is at its publication.
+- **Bad ticks.** The data check flagged 21 moves over 4σ, the largest +78% on 2025-11-07. They are likely real moves in a thin altcoin.
+
+## Literature issues opened
+
+None. Detzel et al. (2021) is #1064, and Liu, Tsyvinski and Wu (2022) has a review in `docs/literature/crypto-risk-factors.md`.
