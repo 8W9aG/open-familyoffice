@@ -15,15 +15,14 @@ A rule has four parts:
 
 A node is a mapping with one key, its operator. ``price`` is the ticker's close (with
 ``days: weekdays`` for Mon–Fri in UTC, #823). ``series`` reads a dataset aligned on bars
-(:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821), ``month_start``
-and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824).
-Ticker inputs read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334),
-``emotion`` (#1986) and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915),
-``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read
-the market's condition from :mod:`conditions` (#1532). ``log_range``, ``overnight_news`` and
-``panel_forecast`` are in :mod:`overnight` (#2092). Each other node reads children
-at offset ``back``. :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule
-looks ahead.
+(:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821), ``month_start`` and
+``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824). Ticker inputs
+read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334), ``emotion`` (#1986)
+and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915), ``greenwald`` (#806),
+``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read the market's condition
+from :mod:`conditions` (#1532). ``log_range``, ``overnight_news``, ``gap`` and ``panel_forecast``
+are in :mod:`overnight` (#2092). Each other node reads children at offset ``back``.
+:func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
 parameter's value are two trials of one family.
@@ -107,6 +106,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "exp": {"of": "node"},
     # A side that opens at one line and closes at another (sizing/band.py).
     "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
+    "gap": {"hours": "param", "hold": "param"},  # the change across a break in the bars
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
     "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
     "panel_forecast": {
@@ -147,7 +147,7 @@ CHOICES_FROM = (
 # directly or not, so it is imported at check time.
 CHECKS_FROM = {
     "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
-    "panel_forecast": "overnight.panel", "band": "sizing.band",
+    "panel_forecast": "overnight.panel", "band": "sizing.band", "gap": "overnight.gaps",
 }  # fmt: skip
 
 

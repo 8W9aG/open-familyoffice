@@ -352,6 +352,15 @@ def test_log_range_is_the_log_of_parkinson_s_variance():
     assert value({"exp": {"of": {"log_range": {}}}}, ctx, 2) == pytest.approx(math.exp(out[0]))
 
 
+def test_each_ticker_keeps_its_own_log_ranges_across_readings():
+    bars = {t: [Bar("2024-01-02T05:00:00+00:00", {"Close": 1.0, "High": 11.0, "Low": 10.0})]
+            for t in ("A", "B")}  # fmt: skip
+    ctx = Context(strategies.Data(_registry(), {PX[t]: bars[t] for t in bars}), ("A", "B"), {}, "A")
+    first = reads.read(ctx, "log_range")
+    reads.read(replace(ctx, ticker="B"), "log_range")
+    assert reads.read(ctx, "log_range") is first  # B's reading didn't make A start again
+
+
 def test_a_rule_that_reads_overnight_news_reads_the_gdelt_series_once():
     rule = {"score": {"overnight_news": {}}, "sizing": SIZING}
     s = _strategy(tickers=("A", "B"), rule=rule)
