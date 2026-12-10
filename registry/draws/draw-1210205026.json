@@ -1,0 +1,35 @@
+{
+  "id": "draw-1210205026",
+  "drawn_at": "2026-12-10T20:50:26.577700+00:00",
+  "seed": 577700,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "USDCHF",
+      "USDCAD",
+      "GBPUSD",
+      "USDJPY",
+      "NZDUSD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-13f",
+      "gdelt",
+      "norgate-futures",
+      "orats",
+      "congress-trades"
+    ]
+  },
+  "branch": "experiment/draw-1210205026"
+}
