@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210205010",
+  "drawn_at": "2026-12-10T20:50:10.713837+00:00",
+  "seed": 713837,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": "football-flb-calibration-margin-free-england",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210205010"
+}
