@@ -63,6 +63,7 @@ def test_place_puts_the_figure_under_section_4_only():
     head = '<h2 id="4-how-it-behaves">4. How it behaves</h2>'
     assert f'{head}<div class="not-prose my-6"><svg/></div>' in placed
     assert tr.place(html, sections, None) == html
+    assert tr.place(html, sections[:3], tr.Markup("<svg/>")) == html  # no section 4
     s = [("a", "a"), ("b", "b"), ("b2", "b2"), ("c", "c")]
     twice = tr.Markup('<h2 id="c">C</h2><p>x</p><h2>D</h2><p id="c">y</p>')
     assert tr.place(twice, s, tr.Markup("<i/>")) == (
