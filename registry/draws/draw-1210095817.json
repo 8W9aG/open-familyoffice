@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210095817",
+  "drawn_at": "2026-12-10T09:58:17.231950+00:00",
+  "seed": 231950,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "daily",
+  "unit": "aud-copper-trend",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210095817"
+}
