@@ -11,7 +11,7 @@ What I read before it, and so what this thesis may have seen:
 
 - **Claim:** At the weekend, when Bitcoin moves less, the favourite in Polymarket's daily Bitcoin market at 00:00 UTC wins more often than its price says.
 - **Rule:** At 00:00 UTC on Saturday and Sunday, buy the side of the day's market that costs 70c to 95c, with 10% of the bankroll, as a taker, and hold it.
-- **Result:** Sharpe +0.95 and +32.2% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 24.8%; rejected.
+- **Result:** Sharpe +0.96 and +32.7% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 24.8%; rejected.
 
 ## The claim
 
@@ -88,3 +88,7 @@ The source has no sample end, so the spec has no `source`, and there is no after
 - **Bitcoin's moves on the markets' own source.** The premise check used Coinbase's BTC-USD. The markets resolve from Binance's BTC/USDT, which moves almost the same.
 
 The `wanted` entries in the spec give the data that would help. No new source was cited, so no literature issue was opened. Both sources are already in `docs/literature/`.
+
+## Note, 2026-12-11
+
+`polymarket-btc-daily-final-hours-favourites` (draw-1210125548) is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.607 against the level 0.95, over 3 trial(s). The verdict stays rejected. The summary above gives the rerun's numbers, which differ a little from the first run's in the sections below.
