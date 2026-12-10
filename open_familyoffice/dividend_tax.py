@@ -4,9 +4,9 @@
 its pay day, at the regime's dividend rule. A credit for the foreign tax withheld comes off.
 The credit is capped at the tax due on the dividends, as each regime's relief is.
 
-**The tax withheld.** A ticker's dividends come from one country, and
-:mod:`open_familyoffice.withholding` gives the rate that each regime's resident bears there,
-after treaty relief (#2475). Where the relief comes as a refund, as in Switzerland, the
+**The tax withheld.** A ticker's dividends come from one country.
+:mod:`open_familyoffice.withholding` gives the rate that a resident of each regime bears
+there, after treaty relief (#2475). Where the relief comes as a refund, as in Switzerland, the
 refund is taken as claimed and received on the pay day. The holder in fact receives it some
 months later. A Swiss company's repayment of its capital contribution reserves bears no
 withholding (Verrechnungssteuergesetz Art. 5 para. 1bis). The model doesn't know which

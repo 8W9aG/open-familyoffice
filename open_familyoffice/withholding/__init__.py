@@ -1,9 +1,10 @@
 """The tax that a dividend's source country withholds, by the holder's regime (#274, #2475).
 
 A ticker's dividends come from one country (:func:`source_of`). Each country in
-:data:`WITHHOLDING` gives its statutory rate, and the rate that a resident of each regime of
-:mod:`open_familyoffice.tax` bears after treaty relief. :mod:`open_familyoffice.dividend_tax`
-nets the dividends of that rate, and credits it against the regime's tax on them.
+:data:`WITHHOLDING` gives its statutory rate. It also gives the rate that a resident of each
+regime of :mod:`open_familyoffice.tax` bears after treaty relief.
+:mod:`open_familyoffice.dividend_tax` nets the dividends of that rate, and credits it against
+the regime's tax on them.
 """
 
 from __future__ import annotations
@@ -60,10 +61,9 @@ WITHHOLDING: dict[str, Withholding] = {
             dict.fromkeys(REGIME_CODES, IRS_TREATY_TABLE),
         ),  # fmt: skip
         # Switzerland withholds 35% (Verrechnungssteuergesetz, SR 642.21, Art. 13 para. 1
-        # let. a). Each treaty's Art. 10 para. 2 caps a portfolio holder's tax at 15%: UK
-        # SR 0.672.936.712 (b), US SR 0.672.933.61 (b), Australia SR 0.672.915.81 (b), New
-        # Zealand SR 0.672.961.41, UAE SR 0.672.932.51 (b). The holder reclaims the rest
-        # from the Swiss Federal Tax Administration after the payment.
+        # let. a). Art. 10 para. 2 of each treaty caps a portfolio holder's tax at 15%.
+        # The URLs below are the treaties on fedlex. The holder reclaims the rest from the
+        # Swiss Federal Tax Administration after the payment.
         Withholding(
             SWITZERLAND,
             0.35,
