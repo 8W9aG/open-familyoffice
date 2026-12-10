@@ -2,6 +2,12 @@
 
 Draw `draw-1210064843`: an explore draw for an hourly strategy in the equities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** EEM follows SPY too far during the US session while its Asian markets are closed, and gives the excess back overnight.
+- **Rule:** Hold EEM from the 16:00 close to 10:30 against the sign of SPY's return from 10:30 to 16:00, and bills otherwise.
+- **Result:** Sharpe −0.01 and −0.4% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 61%; rejected.
+
 ## The claim
 
 The iShares MSCI Emerging Markets ETF (`EEM`) holds mostly Asian stocks, and their home markets are closed during the US session. While those markets are closed, `EEM`'s price follows SPY more than the underlying stocks will follow it when their markets open. So after a US session in which SPY rose, `EEM` falls from the US close to the next morning, and after a session in which SPY fell, it rises. Holding `EEM` short overnight after SPY's session rose, and long after it fell, earns more than bills after costs and tax.
@@ -32,3 +38,29 @@ The graph (`registry/graphs/all.json`, build of 2026-12-08) is built on daily cl
 If `EEM` is about 70% Asia and its session beta to SPY carries the paper's 40-point excess, the night after a session holds back about 0.25 times SPY's session return: some 10 to 20 bp on a typical day, against about 2 bp of spread for the two trades. I expect a far smaller edge after the 2010 sample end, as the gap is public.
 
 The thesis is refuted if the book's return a year does not beat bills after costs and tax, or if its Sharpe ratio is not above zero after the source's sample end. It is also refuted if the verdict fails the deflated Sharpe ratio.
+
+## The test
+
+`uv run python scripts/backtest.py eem-overnight-spy-overreaction`, one trial, on Alpha Vantage's hourly bars of `EEM` and `SPY` from 2003-04-14 to 2026-12-09 (41,645 bars). The book holds `EEM` on 14.4% of the bars, one bar a day as the rule says: the night and the first hour. Its record is `backtests/eem-overnight-spy-overreaction.json`.
+
+## The result
+
+**Rejected.** The book returns −0.4% a year with a Sharpe ratio of −0.01 and a drawdown of 61%, against bills' +1.8% a year. It fails the deflated Sharpe ratio (0.478 against 0.95), StepM, and the excess after costs (−0.000001 a bar). Its costs take 88% of its Sharpe ratio before costs. The test of the exposure null ranks it at the 14th percentile (p = 0.86).
+
+The source's date splits the result. Up to the paper's sample end, 2010-12-14, the book's Sharpe ratio is +0.27 over 13,505 bars. After it, the Sharpe ratio is −0.04 over 28,140 bars. So the overreaction that Levy and Lieberman measured left some trace in `EEM` while their sample ran, too little to pay for the trades. After the paper, the trace is gone. The thesis does not hold: the book does not beat bills after costs, and its Sharpe ratio after the source's sample end is below zero.
+
+The book holds short positions, which the tax rules here don't cover, so the result is before tax. A tax would only make it worse.
+
+## What the unit had to do without
+
+- **The paper's funds.** The paper measures single-country funds of Asia and Australia. `EEM` holds Latin American, South African and Middle Eastern stocks too, whose markets are open during part of the US session. These parts dilute the effect. Of the funds in the paper, none has hourly bars here.
+- **The open.** Yahoo's grid has no bar that ends at 09:30. So the hold includes the first hour, in which the fund also moves with SPY's new session.
+- **The net asset value.** The paper reads the fund's indicative NAV. The rule reads only SPY, so it fades all of the fund's co-movement with SPY, not only the part that its NAV does not share.
+
+## Wanted
+
+- Hourly bars of the paper's single-country funds (`EWY`, `EWT`, `EWH`, `EWJ`, `EWA`), from Alpha Vantage's intraday series. That is the test on the paper's own instruments, with no part of the book in open markets.
+
+## Literature
+
+Levy and Lieberman (2013) is open as #2226. This write-up read its working paper and answers the issue's two questions: the funds and dates are above, and the paper gives no net return. No new issue is opened.
