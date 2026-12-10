@@ -1,0 +1,16 @@
+name: Back the team on a losing streak
+description: "On the Premier League (E0), League One (E2), League Two (E3), Ligue 2 (F2) and the 2. Bundesliga (D2). A team's losing streak is the number of its last league matches in the same division and season that it lost in a row before the match date. When exactly one team of a match lost each of its last 4 such matches, it bets one unit, 1% of the bankroll, on that team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, the other team and other matches aren't bet. The rule is this unit's own, after Camerer's (1989) test of the hot hand in betting markets. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [E0, E2, E3, F2, D2]
+benchmark: cash
+parameters:
+  min_losses: 4
+  unit_stake: 0.01
+wanted:
+  - dataset: manager-changes
+    provider: Transfermarkt (the dates of each club's manager changes)
+    access: free
+    adds: The date of each manager change at each club in E0, E2, E3, F2 and D2
+    expected: Lets the rule leave out a streak that ends in a sacking, so it separates a streak of bad luck from one that the club itself reads as news
+    impact: medium
