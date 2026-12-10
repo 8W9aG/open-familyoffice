@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210110015",
+  "drawn_at": "2026-12-10T11:00:15.144615+00:00",
+  "seed": 144615,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "quarterly",
+  "unit": "crypto-vol-managed-variance",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210110015"
+}

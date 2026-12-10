@@ -1,0 +1,33 @@
+name: Intraday momentum in cotton, cocoa and lean hog futures into the close
+description: "Gao, Han, Li and Zhou's market intraday momentum (2018), on ICE cotton (CT), ICE cocoa (CC) and CME lean hog (HE) futures, whose day sessions end with a long break. Near 12:00 New York time it takes the sign of each future's return from the last close before the daily break to the close of the first hourly bar after it, and holds that position, long or short, in equal shares for the hour that ends at or just before the session's close, and bills otherwise. The benchmark is 1/N of the three held long. It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them, with unadjusted rolls, and the futures' spreads are range-estimated (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+tickers: [CT, CC, HE]
+parameters:
+  break_hours: 5
+  hold: 24
+  entry_start: 11.75
+  entry_end: 12.75
+rule:
+  score:
+    gap: {hours: break_hours, hold: hold}
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Gao, Han, Li and Zhou (2018)
+  sample_end: 2013-12-31
+  published: 2018
+wanted:
+  - dataset: databento-cme-ice
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month for CME Standard, with ICE Futures U.S. priced apart"
+    adds: "Hourly or minute bars of single CT, CC and HE contracts back to 2010, with a stated roll, in place of Yahoo's 730 days of a front-month series that mixes two contracts near each expiry."
+    expected: "A test with no roll jumps in the signal, the held hour or the spread estimate, and with the power to see an edge of a few basis points a day, in the source's last half-hour."
+    impact: medium
