@@ -51,8 +51,10 @@ def test_the_table_counts_points_goal_difference_goals_and_matches() -> None:
     assert rows == {"A": [7, 3, 4, 3], "B": [0, -4, 0, 3], "C": [4, 1, 2, 2]}
 
 
-def test_an_unplayed_match_is_not_counted() -> None:
-    tables = _tables([*HISTORY, _match("C", "B", None)])
+def test_an_unplayed_match_is_skipped_and_the_matches_after_it_are_read() -> None:
+    half = _match("C", "B", (1, 0))
+    half = betting.Match(half.division, half.season, half.played, "C", "B", 1, None, half.odds)
+    tables = _tables([_match("C", "B", None), half, *HISTORY])
     assert tables.rows[("E2", "2324")]["C"] == [4, 1, 2, 2]
 
 
@@ -66,6 +68,8 @@ def test_an_unplayed_match_is_not_counted() -> None:
         ([_match("X", "Z", (3, 0)), _match("Y", "W", (2, 0))], "X"),
         # then goals scored: level on 3 points and +2, X scored 3, Y 2
         ([_match("X", "Z", (3, 1)), _match("Y", "W", (2, 0))], "X"),
+        # two teams only: the winner leads
+        ([_match("X", "Y", (1, 0))], "X"),
         # level on all three: no leader
         ([_match("X", "Y", (1, 1))], None),
         # no match in the season: no leader

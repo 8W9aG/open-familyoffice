@@ -67,13 +67,14 @@ class Tables:
             season: The season code.
 
         Returns:
-            The leader, or None when the season has fewer than two teams, or when the first two
+            The leader, or None when the season has no played match, or when the first two
             teams are level on points, goal difference and goals scored.
         """
-        rows = self.rows.get((division, season), {})
-        if len(rows) < 2:
+        rows = self.rows.get((division, season))
+        if not rows:  # a played match adds both of its teams, so a season has none or two or more
             return None
-        ranked = sorted(rows, key=lambda t: tuple(rows[t][:3]), reverse=True)
+        # pragma: no mutate, equivalent: matches played breaks no tie, as level teams give None
+        ranked = sorted(rows, key=lambda t: rows[t][:3], reverse=True)  # pragma: no mutate
         if rows[ranked[0]][:3] == rows[ranked[1]][:3]:
             return None
         return ranked[0]
