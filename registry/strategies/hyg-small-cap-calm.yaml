@@ -1,0 +1,26 @@
+name: High-yield bonds while small-company shares are calm
+description: "Holds HYG (high-yield corporate bond ETF) while the volatility of IWM's (Russell 2000 ETF) daily returns over the last 21 bars is at or below its own mean over the last 252 bars, and three-month Treasury bills otherwise. Huang and Kong (2003) tie high-yield spreads to the Russell 2000's volatility in the same month; this rule tests whether calm small-company shares also lead high-yield returns. IWM is listed as a ticker only so that the rule can read it: a when-clause true only on HYG (its price over HYG's is exactly 1) keeps it out of the book (#1411). The benchmark is HYG bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [HYG, IWM]
+benchmark: HYG
+parameters:
+  vol_window: 21
+  mean_window: 252
+  one: 1
+rule:
+  score: price
+  when: volatility(ticker(IWM), vol_window) <= mean(volatility(ticker(IWM), vol_window), mean_window) and ratio(price, ticker(HYG)) >= $one and ratio(price, ticker(HYG)) <= $one
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Huang and Kong (2003), via docs/tickers/BAMLH0A0HYM2.md
+  sample_end: 2026-12-07
+wanted:
+  - dataset: ice-bofa-us-high-yield-total-return
+    provider: "FRED (BAMLHYH0A0HYM2TRIV)"
+    access: free
+    adds: "The daily total return of the ICE BofA US High Yield index from 1986, as a stand-in for HYG before its listing in April 2007."
+    expected: "Adds the credit stresses of 1990, 1998 and 2000 to 2002, so the gate is tested on more than the few that HYG's history holds, and the sample overlaps Huang and Kong's."
+    impact: medium
