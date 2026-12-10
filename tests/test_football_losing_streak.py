@@ -56,20 +56,28 @@ def test_a_draw_or_a_win_ends_the_streak() -> None:
         [
             _match("Drew", "X", (0, 1), _ago(21)),
             _match("Drew", "X", (1, 1), _ago(14)),
+            _match("Away", "X", (1, 0), _ago(21)),
+            _match("X", "Away", (2, 2), _ago(14)),
             _match("Won", "X", (0, 2), _ago(21)),
             _match("X", "Won", (0, 1), _ago(14)),
         ]
     )
     assert records.streaks[("D2", "2324", "Drew")] == 0
     assert records.streaks[("D2", "2324", "Won")] == 0
+    assert records.streaks[("D2", "2324", "Away")] == 0
 
 
 def test_unplayed_matches_are_skipped_and_history_is_read_once() -> None:
     records = fls.Records()
-    history = [_match("Slump", "X", (0, 1), _ago(14)), _match("Slump", "X", None, _ago(7))]
+    half = betting.Match("D2", "2324", _ago(10), "Slump", "X", 0, None, {})
+    history = [
+        _match("Slump", "X", None, _ago(14)),
+        half,
+        _match("Slump", "X", (0, 1), _ago(7)),
+    ]
     records.read(history)
     assert records.streaks == {("D2", "2324", "Slump"): 1, ("D2", "2324", "X"): 0}
-    assert records.seen == 2
+    assert records.seen == 3
     records.read(history)
     assert records.streaks[("D2", "2324", "Slump")] == 1
 
@@ -98,3 +106,11 @@ def test_step_backs_the_only_team_on_a_streak() -> None:
     # With a longer least streak, no team qualifies.
     forecasts, _ = fls.step(history, upcoming, {"min_losses": 3}, state)
     assert [fc.bets for fc in forecasts] == [(), (), (), ()]
+
+
+def test_step_reads_the_streaks_from_its_state() -> None:
+    state = fls.Records()
+    state.streaks[("D2", "2324", "Slump")] = 2
+    forecasts, records = fls.step([], [_match("Slump", "A", None)], PARAMS, state)
+    assert records is state
+    assert [fc.bets for fc in forecasts] == [(betting.Bet(HOME, 1.0, "WH", 2.1),)]
