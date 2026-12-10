@@ -60,6 +60,8 @@ Which public macro and market series help to predict which others? A link must h
 
 *So far* (2026-12-08), on overnight crypto and US equities: [Does Filecoin's Overnight Move Predict the Next US Equity Session?](../papers/filecoin-overnight/README.md) tests `FIL-USD` from 2020 to 2026 (#1542). It measures returns from the NYSE close to 09:00 New York time over 1,506 nights. On 317 nights with moves of at least 5%, `SPY` open-to-close averages −4.2 bp (t = −0.97, p = 0.334, hit rate 48.3%). The sign is negative in both halves and on weekday and weekend nights. Close-to-close `SPY` returns show +32.1 bp (t = 4.92) because crypto moves overnight with E-mini futures (r = 0.32 to 0.33). Across 118 Coinbase coins, zero survive StepM, BH (min q = 0.361), or Holm (min p = 0.368), and Filecoin ranks 41st. No strategy is warranted.
 
+*So far* (2026-12-09), on the graph after its build: [Do Predictive Links Between Market and Macro Series Hold After the Search That Found Them?](../papers/graph-edges-out-of-time/README.md) (#2437). It builds the graph as of 2020-01-01 and refits each edge on 2020 to 2026. Of 13,929 usable Granger edges, 41% replicate, against 11% of a control of edges that were not discoveries. But usable edges onto tradable tickers replicate only 20% of the time, at a median 30% of their size. PCMCI's usable edges replicate at 21%, against a control of 10%. So a strategy that rests on an edge is judged only on the data after its build (`docs/soundness.md` O10).
+
 ## 9. Does betting against beta survive financing, borrow fees and a large-cap universe?
 
 Does Betting Against Beta pass the harness after spreads, margin interest, borrow fees and deflation? Issue #588.

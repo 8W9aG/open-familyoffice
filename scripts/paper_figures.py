@@ -30,6 +30,7 @@ import dollar_rising_half_figures as dollar_half  # noqa: E402
 import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
+import graph_oot_figures as graph_oot  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
@@ -433,6 +434,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     fil_overnight.PAPER / "media" / "subsamples.svg": fil_overnight.subsamples,
     fil_overnight.PAPER / "media" / "deciles.svg": fil_overnight.deciles,
     fil_overnight.PAPER / "media" / "family.svg": fil_overnight.family,
+    graph_oot.PAPER / "media" / "groups.svg": graph_oot.groups,
+    graph_oot.PAPER / "media" / "bins.svg": graph_oot.bins,
+    graph_oot.PAPER / "media" / "kinds.svg": graph_oot.kinds,
 }
 
 
