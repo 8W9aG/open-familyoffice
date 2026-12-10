@@ -2,6 +2,12 @@
 
 Draw `draw-1210142231`: an explore draw for a monthly strategy in the bonds market. Its first suggested ticker is VWEHX. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Scaling a high-yield fund to a constant volatility raises its Sharpe ratio, as Harvey et al. (2018) report for credit.
+- **Rule:** Each month, hold VWEHX at the lesser of 1 and 5% over its 63-day volatility, with the rest in bills.
+- **Result:** Sharpe +0.38 against VWEHX's +0.41 from 1980 to 2026, with a drawdown of 27% against 31%; candidate.
+
 ## The claim
 
 Volatility targeting raises the Sharpe ratio of credit, as Harvey et al. (2018) report for risk assets. VWEHX (the Vanguard High-Yield Corporate Fund), held each month at the lesser of 1 and a 5% annual target over its trailing 63-day volatility, with the rest in three-month bills, earns a higher net Sharpe ratio than VWEHX bought and held, and has a smaller maximum drawdown.
@@ -40,3 +46,57 @@ The 5% target carries hindsight. Before I chose it, I read in `vwehx-200-day-tre
 Expected: a net Sharpe ratio a little above VWEHX's (Harvey et al. report gains of about 0.1 for risk assets), a maximum drawdown well below VWEHX's, and a lower annual return, because the rule holds bills part of the time.
 
 Refuted if the net Sharpe ratio is at or below VWEHX's, or if the harness's checks reject the unit. A smaller drawdown with no gain in the Sharpe ratio is the result that Harvey et al. report for bonds, not for credit. It would refute the claim of a gain for credit, and it would agree only with the claim of a smaller tail.
+
+## The result
+
+**Candidate.** This is the harness's label, but the thesis did not hold. `scripts/backtest.py vwehx-vol-target` ran the spec on 1980-05-02 to 2026-12-08, 11,745 daily periods, net of costs and UK tax. It is the first trial of its family.
+
+| Metric | Strategy, net | VWEHX bought and held |
+| --- | --- | --- |
+| A year | +5.8% | +6.3% |
+| Volatility | 4.4% | 5.4% |
+| Sharpe ratio | +0.38 | +0.41 |
+| Max drawdown | -26.9% | -31.4% |
+
+- The deflated Sharpe ratio is 0.995 over 1 trial, above the level of 0.95. This tests the Sharpe ratio against zero, not against VWEHX's.
+- Two checks fail, so the verdict isn't "paper trade". StepM doesn't reject zero alpha, and the mean excess over VWEHX is -0.000017 a period.
+- The mean gross exposure is 0.94. Costs are 6% of the Sharpe ratio before costs, and the turnover is low, so costs did not cause the loss.
+
+**After the source.** The edge did not hold after 2018-12-31. In the 1,995 periods after it, the record gives a Sharpe ratio of +0.67 against VWEHX's +0.78, with a mean excess of -0.004% a period. Before it, the record gives +1.44 against +1.25. These split figures don't subtract the bill rate, so they are higher than those in the table.
+
+## Where it lost
+
+I computed these figures from the recorded returns after the test. They chose nothing in the rule. Each Sharpe ratio is over bills.
+
+| Span | Strategy | VWEHX |
+| --- | --- | --- |
+| 1980 to 1986 | +0.39 | +0.31 |
+| 1987 to 1992 | +0.04 | +0.05 |
+| 1993 to 1999 | +0.82 | +0.82 |
+| 2000 to 2006 | +0.22 | +0.28 |
+| 2007 to 2009 | -0.40 | +0.10 |
+| 2010 to 2019 | +1.39 | +1.42 |
+| 2020 | -0.43 | +0.43 |
+| 2021 and 2022 | -0.88 | -0.81 |
+| 2023 to 2026 | +0.25 | +0.29 |
+
+- **It scales down too late and stays down too long.** Both drawdowns run from 2007-05-31. The strategy's trough was 2008-11-24, and the fund's was 2008-12-05. So the rule took most of the fall at full or near-full size. Then the 63-day volatility stayed high into 2009 and kept the rule small in the rebound. The same happened in 2020: the fall in March came in days, and the rebound came while the volatility was still high.
+- **In calm years it is nearly the fund.** From 1993 to 1999 and from 2010 to 2019, its Sharpe ratio is within 0.03 of the fund's, so it held most or all of the fund.
+- **The smaller drawdown has a cost.** The drawdown fell from 31% to 27%, but the Sharpe ratio fell too. This is the bonds result of Harvey et al., a smaller tail with no gain, not their credit result.
+
+## Did the thesis hold?
+
+No. The net Sharpe ratio, +0.38, is below VWEHX's +0.41, which the thesis named as its refutation. The drawdown is smaller, as expected, but by less than expected. The harness's label is "candidate" because the Sharpe ratio is above zero after deflation, not because the rule beat the fund.
+
+A high-yield fund's volatility rises in a crash, and its return is highest just after the crash. A rule that scales down only when the trailing volatility has risen sells at the low and buys back after the rebound. The leverage effect that Harvey et al. use needs the volatility to rise before most of the loss. In VWEHX's falls of 2008 and 2020, the rule lost more than the fund over each span, which fits a volatility that caught up after the loss.
+
+## What it had to do without
+
+- **Leverage.** Harvey et al. scale up in calm spells as well as down in turbulent ones. The interpreter never scales up, so this rule holds the whole fund in calm spells and gets only the down side of the scaling. A target above the calm volatility with leverage could differ.
+- **An exponential weighting.** Harvey et al. use an exponentially weighted volatility with a half-life of 20 to 90 days. The grammar's `volatility` weights the 63 days equally, so a shock leaves the window all at once.
+- **Daily prices before about 1986.** The data-quality check finds many large moves at month ends from 1980 to 1985. Yahoo's early VWEHX prices seem to move mostly once a month, so the volatility read in those years is not a daily volatility.
+- **Credit numbers from the source.** The review of Harvey et al. states the credit result in words only, so the size of the gain expected for credit is not known.
+
+## Literature
+
+Each source that the thesis cites has a page in `docs/literature/`, so no literature issue was opened.
