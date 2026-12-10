@@ -23,12 +23,12 @@ def _match(
 
 
 def test_a_price_above_pinnacles_own_is_backed_at_the_best_soft_price() -> None:
-    match = _match({"PS": PINNACLE, "B365": (1.62, 3.5, 7.5), "WH": (1.65, 3.4, 5.5)})
+    match = _match({"PS": PINNACLE, "B365": (1.65, 3.4, 5.5), "WH": (1.62, 3.5, 7.5)})
     fc = fbp.forecast(match)
-    assert fc is not None
+    assert fc is not None and fc.match_key == match.key
     # Both prices are above Pinnacle's 1.603 but under the fair 1.667; the best one is bet.
     # The away price of 7.5 is above Pinnacle's too, but only the favourite is bet.
-    assert fc.bets == (betting.Bet(0, 1.0, "WH", 1.65),)
+    assert fc.bets == (betting.Bet(0, 1.0, "B365", 1.65),)
     assert fc.probs == pytest.approx((0.6, 0.25, 0.15))
 
 
