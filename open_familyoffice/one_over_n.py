@@ -126,7 +126,7 @@ def reset(tickers: Sequence[str], m: Market | None = None, horizon: str | None =
     every = DAILY if horizon is None else horizon
     base = buy_and_hold(tickers, m)
     start: dict[str, float] = {}  # pragma: no mutate, equivalent: the first call sets it
-    last: datetime | None = None  # when the weights were last reset
+    last: datetime | None = None  # pragma: no mutate, equivalent: the first call sets it
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The starting weights at the start and when ``every`` is due, else drifted weights.

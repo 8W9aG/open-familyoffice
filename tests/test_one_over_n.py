@@ -92,6 +92,17 @@ def test_reset_goes_back_to_the_newest_equal_shares():
     assert all(h == pytest.approx(dict.fromkeys("ABCD", 1 / 4)) for h in run.held[2:])
 
 
+def test_reset_drifts_after_a_reset_until_the_next_period():
+    days = (30, 31, 32, 33, 34)  # 30 and 31 Jan, then 1 to 3 Feb: a monthly reset on 1 Feb only
+    times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d - 1) for d in days]
+    closes = {"A": {t: 100.0 * 1.2**i for i, t in enumerate(times)},
+              "B": dict.fromkeys(times, 100.0)}  # fmt: skip
+    m = Market(times, closes, {"A": {}, "B": {}}, {"A": {}, "B": {}})
+    run = simulate(m, one_over_n.reset(["A", "B"], m, "monthly"), FREE, CAPITAL)
+    assert run.held[2] == pytest.approx({"A": 0.5, "B": 0.5})
+    assert run.held[3]["A"] > 0.5  # 2 Feb is in the same month: the weights drift
+
+
 def test_a_universe_listed_from_the_start_passes_and_one_ticker_has_no_1n():
     times = [datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=d) for d in range(4)]
     closes = {t: {d: 10.0 + i + (t == "B") * i for i, d in enumerate(times)} for t in "AB"}
