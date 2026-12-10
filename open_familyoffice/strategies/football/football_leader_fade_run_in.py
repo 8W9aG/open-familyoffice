@@ -6,10 +6,10 @@ win gets 3 points and a draw 1. The order is points, then goal difference, then 
 The leader is the first team in that order. When two teams are level on all three, there is no
 leader. A season has ``2 * (teams - 1)`` rounds, where ``teams`` is the number of teams seen in
 the division's season. The leader is in its run-in when it has played at least ``run_in`` of
-those rounds. In a match of the leader in its run-in, the rule bets one unit on the opponent to
-win, at the best price among the individual bookmakers. The forecast for the scoring checks is
-the mean odds across the same bookmakers, as probabilities scaled to sum to 1. The forecast and
-the bet come from :mod:`football_heavy_defeat_rebound`.
+those rounds. In each match of the leader in its run-in, the rule bets one unit on the opponent
+to win. The bet is at the best price among the individual bookmakers. The forecast for the
+scoring checks is the mean odds across the same bookmakers, as probabilities scaled to sum to 1.
+The forecast and the bet come from :mod:`football_heavy_defeat_rebound`.
 """
 
 from __future__ import annotations
