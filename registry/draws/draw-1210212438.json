@@ -1,0 +1,17 @@
+{
+  "id": "draw-1210212438",
+  "drawn_at": "2026-12-10T21:24:38.462546+00:00",
+  "seed": 462546,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": "silver-hedgers-weekly-trades",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1210212438"
+}
