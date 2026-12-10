@@ -218,9 +218,8 @@ def read(ctx: Context, args: Mapping[str, Any]) -> list[float]:
     key = ("narrative", ctx.ticker, str(tg), str(years))  # pragma: no mutate, equivalent
     if key not in ctx.arrays:
         # The newest CIK with a visible story: the older CIK's until the new one files.
-        found = (_narrative_bars(ctx, cik) for cik in reversed(_ciks_for(ctx)))
-        bars = next((b for b in found if b), ())
-        stories = stories_from_bar(bars[-1].values) if bars else None
+        found = [b for cik in reversed(_ciks_for(ctx)) if (b := _narrative_bars(ctx, cik))]
+        stories = stories_from_bar(found[0][-1].values) if found else None
         by_field = {fld: ctx.data.filed(ctx.ticker, fld) for fld in dcf.XBRL_FIELDS}
         base = base_year_from_xbrl(by_field) if stories is not None else None
         ctx.arrays[key] = (

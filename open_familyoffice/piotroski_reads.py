@@ -213,7 +213,7 @@ def screen(
                        for cik in ciks])  # pragma: no mutate
             for f in piotroski.XBRL_FIELDS
         }  # fmt: skip
-        p_src = info.sources[0] if info.sources else None
+        p_src = info.sources[0] if info.sources else None  # pragma: no mutate, units needs one
         price_bars = bars_as_of(store, p_src, at, cache) if p_src else []  # pragma: no mutate
         bm_prev = piotroski.book_to_market_as_of(
             by_field["equity"], by_field["shares_outstanding"],

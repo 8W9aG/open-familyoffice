@@ -3,6 +3,7 @@
 import io
 import json
 import sys
+import time
 import types
 import urllib.error
 import urllib.parse
@@ -834,3 +835,18 @@ def test_an_alpha_vantage_reply_over_the_cap_names_alpha_vantage(av, monkeypatch
     av["reply"] = DAILY_REPLY
     with pytest.raises(ValueError, match="^alpha-vantage: the reply is over 10 bytes$"):
         fetchers.alpha_vantage_prices("BXLT", "daily", None)
+
+
+def test_two_splits_after_a_bar_both_adjust_it_and_each_bar_is_new_york_s_midnight(monkeypatch):
+    monkeypatch.setenv("TZ", "UTC")  # the machine's time zone mustn't stand in for New York's
+    time.tzset()
+    try:
+        bars = alpha_vantage_prices_module.price_bars({
+            "2020-01-02": _day("120", "120", "120", "100"),
+            "2020-01-03": _day("40", "40", "40", "300", split="3.0"),
+            "2020-01-06": _day("20", "20", "20", "600", split="2.0")})  # fmt: skip
+    finally:
+        monkeypatch.delenv("TZ")
+        time.tzset()
+    assert [b.values["Close"] for b in bars] == [20.0, 20.0, 20.0]  # over 3 x 2, then over 2
+    assert [b.time for b in bars][0] == "2020-01-02T05:00:00+00:00"
