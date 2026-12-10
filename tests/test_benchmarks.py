@@ -488,7 +488,7 @@ def test_harder_of_two_picks_buy_and_hold_when_it_beats_reset_or_ties():
     assert "reset daily" in tied.check.reason
 
 
-def test_reset_policy_respects_horizon_charges_costs_and_ignores_late_listings():
+def test_reset_policy_respects_horizon_charges_costs_and_shares_again_at_a_listing():
     from open_familyoffice.harness import CAPITAL, Market, simulate
 
     # 30 and 31 Jan, then 1 and 2 Feb: monthly reset acts on 1 Feb only.
@@ -501,17 +501,17 @@ def test_reset_policy_respects_horizon_charges_costs_and_ignores_late_listings()
     closes = {
         "A": {t: 100.0 * (1.2**i) for i, t in enumerate(times)},
         "B": dict.fromkeys(times, 100.0),
-        "LATE": {t: 50.0 for t in times[2:]},  # lists in Feb: never added by reset
+        "LATE": {t: 50.0 for t in times[2:]},  # lists on 1 Feb: shares again then (#1422)
     }
     m = Market(times, closes, {k: {} for k in closes}, {k: {} for k in closes})
     fee = CostModel("flat", lambda *_a: 5.0, "https://example.org/", "2026-01-01", "direct")
     monthly = simulate(m, benchmarks.reset(["A", "B", "LATE"], m, "monthly"), fee, CAPITAL)
-    # Day 0 buys A and B (2 fills); Day 1 drifts (no reset); Day 2 (1 Feb) resets A and B (2 fills).
+    # Day 0 buys A and B (2 fills). Day 1 drifts (no reset). Day 2 (1 Feb) resets, and LATE
+    # lists then: A, B and LATE get a third each (3 fills).
     assert monthly.held[0] == pytest.approx({"A": 0.5, "B": 0.5})
     assert monthly.held[1]["A"] > 0.5 and monthly.held[1]["B"] < 0.5
-    assert monthly.held[2] == pytest.approx({"A": 0.5, "B": 0.5})
-    assert all("LATE" not in h for h in monthly.held)
-    assert len(monthly.trades) == 4 and monthly.costs == pytest.approx(20.0)
+    assert monthly.held[2] == pytest.approx(dict.fromkeys(["A", "B", "LATE"], 1 / 3))
+    assert len(monthly.trades) == 5 and monthly.costs == pytest.approx(25.0)
     # Without a market argument, reset shares equally among all passed tickers.
     assert benchmarks.reset(["A", "B"])(times[0], {}) == {"A": 0.5, "B": 0.5}
 

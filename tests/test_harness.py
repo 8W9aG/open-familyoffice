@@ -1100,8 +1100,10 @@ def test_the_benchmarks_share_among_the_tickers_listed_then():
     assert even(["EARLY", "LATE"], m)(m.times[0], {}) == {"EARLY": 1.0}
     assert even(["EARLY", "LATE"], m)(m.times[2], {}) == {"EARLY": 0.5, "LATE": 0.5}
     assert even(["EARLY", "LATE"], m)(m.times[4], {}) == {"LATE": 1.0}
-    assert hold(["EARLY", "LATE"], m)(m.times[0], {}) == {"EARLY": 1.0}
-    assert hold(["EARLY", "LATE"], m)(m.times[3], {"EARLY": 0.7}) == {"EARLY": 0.7}
+    held = hold(["EARLY", "LATE"], m)
+    assert held(m.times[0], {}) == {"EARLY": 1.0}
+    assert held(m.times[1], {"EARLY": 0.7}) == {"EARLY": 0.7}
+    assert held(m.times[2], {"EARLY": 0.7}) == {"EARLY": 0.5, "LATE": 0.5}  # LATE lists (#1422)
     assert even(["EARLY", "LATE"])(m.times[0], {}) == {"EARLY": 0.5, "LATE": 0.5}  # no market
     late = m.times[0] - timedelta(days=1)  # before any ticker lists: every ticker
     assert listed(["EARLY", "LATE"], m, late) == ["EARLY", "LATE"]
