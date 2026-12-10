@@ -1,7 +1,7 @@
 """The site's PII filter keeps every DOI that a paper cites (#2478).
 
 The phone recogniser read ``2016.42.4.059`` in ``10.3905/jpm.2016.42.4.059`` as a phone
-number, so the rendered references showed ``doi.org/10.3905/jpm.[removed]``.
+number. So the rendered references showed ``doi.org/10.3905/jpm.[removed]``.
 """
 
 from __future__ import annotations
