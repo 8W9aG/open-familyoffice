@@ -26,10 +26,10 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice import periods
 from open_familyoffice.bartime import per_year
 from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
+from open_familyoffice.grammar import periods
 from open_familyoffice.interpreter_context import (
     CLOSE,
     INPUTS,

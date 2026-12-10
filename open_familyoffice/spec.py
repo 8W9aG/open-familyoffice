@@ -22,7 +22,7 @@ and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915), ``gr
 ``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read the market's condition
 from :mod:`conditions` (#1532). ``log_range``, ``overnight_news``, ``gap`` and ``panel_forecast``
 are in :mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a child in a block of
-calendar months (:mod:`periods`, #2470). Each other node reads children at offset ``back``.
+calendar months (:mod:`grammar.periods`, #2470). Each other node reads children at offset ``back``.
 :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
@@ -42,8 +42,8 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from open_familyoffice.choices import CHOICES_FROM as CHOICES_FROM
-from open_familyoffice.choices import choices_from as choices_from
+from open_familyoffice.grammar.choices import CHOICES_FROM as CHOICES_FROM
+from open_familyoffice.grammar.choices import choices_from as choices_from
 from open_familyoffice.sizing.rules import (
     MAX_LEVERAGE as MAX_LEVERAGE,
 )
@@ -110,7 +110,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "exp": {"of": "node"},
     # A side that opens at one line and closes at another (sizing/band.py).
     "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
-    **{op: {"of": "node", "months": "param"} for op in PERIODS},  # periods.py
+    **{op: {"of": "node", "months": "param"} for op in PERIODS},  # grammar/periods.py
     "gap": {"hours": "param", "hold": "param"},  # the change across a break in the bars
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
     "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
@@ -145,7 +145,7 @@ _FIELD_CHOICES = (("filed", NAMES), ("cup", CUP_FIELDS), ("greenwald", GREENWALD
 CHECKS_FROM = {
     "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
     "panel_forecast": "overnight.panel", "band": "sizing.band", "gap": "overnight.gaps",
-    **dict.fromkeys(PERIODS, "periods"),
+    **dict.fromkeys(PERIODS, "grammar.periods"),
 }  # fmt: skip
 
 
