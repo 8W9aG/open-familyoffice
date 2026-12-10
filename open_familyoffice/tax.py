@@ -37,6 +37,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 
+from open_familyoffice import withholding
 from open_familyoffice.costs import CHECKED, EXTRACT
 from open_familyoffice.matching import (
     BET,
@@ -296,16 +297,8 @@ def _ae(_gains: list[Gain], _payoffs: list[Payoff], _p: Profile,
                       "may fall under Corporate Tax.",)  # fmt: skip
 
 
-# The US tax withheld on a dividend from a US company or fund, by the holder's regime (#274).
-# IRS Tax Treaty Table 1 (Rev. May 2023), "Paid by U.S. Corporations—General": the UK,
-# Australia and New Zealand 15%. The UAE has no row, so "Other Countries", 30%. A US resident
-# has none withheld. Footnote mm applies the rate to RICs, such as an ETF.
-WITHHOLDING = {"uk": 0.15, "us": 0.0, "au": 0.15, "nz": 0.15, "ae": 0.30}
-WITHHOLDING_SOURCE = "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
-WITHHELD_CURRENCY = "USD"  # the tickers whose dividends are taken to be US-source
-
 REGIMES: dict[str, Regime] = {
-    r.code: replace(r, sources=(*r.sources, WITHHOLDING_SOURCE))
+    r.code: replace(r, sources=(*r.sources, *withholding.sources(r.code)))
     for r in (
         Regime(
             "uk",

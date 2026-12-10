@@ -54,17 +54,17 @@ def test_a_receivable_shrinks_with_wealth_and_is_gone_once_paid():
 def test_the_dividends_received_are_long_and_at_their_pay_day():
     dividends = {"A": {EX: 1.0}, "B": {EX: 2.0}, "C": {DAYS[3]: 5.0}}
     closes = {"A": {DAYS[0]: 50.0}, "B": {DAYS[0]: 20.0}, "C": {DAYS[0]: 10.0}}
-    got = paydates.received(dividends, closes, {"A": {EX.date(): 10.0}}, {"A": "USD"},
+    got = paydates.received(dividends, closes, {"A": {EX.date(): 10.0}}, {"A": "US"},
                             {"A": 0.5, "B": 0.5, "C": 0.2, "D": -0.1} | {"D": -0.1},
                             1000.0, DAYS[0], DAYS[1])  # fmt: skip
-    assert got == [Dividend("A", (EX + timedelta(days=10)).date(), 10.0, "USD"),
+    assert got == [Dividend("A", (EX + timedelta(days=10)).date(), 10.0, "US"),
                    Dividend("B", EX.date(), 50.0, "")]  # fmt: skip
 
 
 def _market(lags=None):
     closes = {"A": dict(zip(DAYS, [100.0, 99.0, 99.0, 99.0, 99.0], strict=True))}
     m = Market(DAYS, closes, {"A": {EX: 1.0}}, {"A": {}}, cash=dict.fromkeys(DAYS[1:], 0.01))
-    return replace(m, pay_lags={"A": lags} if lags else {}, currencies={"A": "USD"})
+    return replace(m, pay_lags={"A": lags} if lags else {}, dividend_sources={"A": "US"})
 
 
 def test_a_dividend_with_a_pay_date_is_a_receivable_that_earns_nothing_until_paid():
@@ -84,7 +84,7 @@ def test_a_dividend_with_a_pay_date_is_a_receivable_that_earns_nothing_until_pai
     assert [t.day for t in waiting.trades] == [DAYS[0].date()]  # its cash waits for the pay day
     assert waiting.returns[1] == pytest.approx(0.0, abs=1e-9)  # held: 0.99 stock, 0.01 owed
     assert paid_later.dividends == (Dividend("A", (EX + timedelta(days=2)).date(),
-                                             pytest.approx(10.0), "USD"),)  # fmt: skip
+                                             pytest.approx(10.0), "US"),)  # fmt: skip
     assert at_once.dividends[0].day == EX.date()
 
 
@@ -92,9 +92,9 @@ def test_a_dividend_with_a_pay_date_is_a_receivable_that_earns_nothing_until_pai
 
 
 def test_gross_and_withheld_undo_the_us_withholding_for_a_us_ticker_only():
-    assert dividend_tax.gross_and_withheld(Dividend("A", EX.date(), 85.0, "USD"), "uk") == (
+    assert dividend_tax.gross_and_withheld(Dividend("A", EX.date(), 85.0, "US"), "uk") == (
         pytest.approx(100.0), pytest.approx(15.0))  # fmt: skip
-    assert dividend_tax.gross_and_withheld(Dividend("A", EX.date(), 85.0, "GBP"), "uk") == (
+    assert dividend_tax.gross_and_withheld(Dividend("A", EX.date(), 85.0, ""), "uk") == (
         85.0, 0.0)  # fmt: skip
 
 
@@ -113,7 +113,7 @@ def test_each_regime_s_rule_for_dividends(regime, profile, gross, tax):
 
 
 def test_the_credit_for_us_tax_withheld_is_capped_at_the_tax_due():
-    paid = [Dividend("A", date(2026, 5, 1), 850.0, "USD")]  # 1,000 gross, 150 withheld
+    paid = [Dividend("A", date(2026, 5, 1), 850.0, "US")]  # 1,000 gross, 150 withheld
     assert dividend_tax.year_tax("uk", paid) == pytest.approx(500 * 0.3575 - 150)
     assert dividend_tax.year_tax("uk", paid, Profile(0.20, 0.18)) == pytest.approx(0.0)
     assert dividend_tax.year_tax("au", paid) == pytest.approx(1000 * 0.39 - 150)
@@ -123,8 +123,8 @@ def test_the_credit_for_us_tax_withheld_is_capped_at_the_tax_due():
 def test_dividends_are_taxed_in_the_tax_year_of_their_pay_day():
     # The UK's year starts on 6 April. Two dividends of GBP 450 either side of it are each
     # under one year's allowance. In one year together, they are over it.
-    split = [Dividend("A", date(2026, 4, 5), 450.0, "GBP"),
-             Dividend("A", date(2026, 4, 6), 450.0, "GBP")]  # fmt: skip
+    split = [Dividend("A", date(2026, 4, 5), 450.0, ""),
+             Dividend("A", date(2026, 4, 6), 450.0, "")]  # fmt: skip
     assert dividend_tax.total("uk", [], split) == 0.0
     together = [replace(d, day=date(2026, 4, 7)) for d in split]
     assert dividend_tax.total("uk", [], together) == pytest.approx(400 * 0.3575)

@@ -38,6 +38,7 @@ from open_familyoffice.overnight import opens
 from open_familyoffice.quotes import quoted
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spreads import lagged, monthly
+from open_familyoffice.withholding import source_of
 
 if TYPE_CHECKING:
     from open_familyoffice.harness import Market, Records, Run, Settings
@@ -294,12 +295,13 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
     divs = {stamp(t): d for t, v in parsed if (d := v.get(DIVIDEND))}
     vols = {stamp(t): v["Volume"] for t, v in parsed if "Volume" in v}
     spreads = {ticker: quoted(lagged(monthly(shown)), tk.spread, {b.time[:7] for b in shown})}
-    money = {ticker: tk.currency}
+    sources = {ticker: source_of(tk)}
     pay_src = next((s for s in tk.sources if s.dataset == paydates.DATASET), None)
     pay_lags = {ticker: paydates.lags(records.get(pay_src, ()), at)} if pay_src else {}
     aligned = replace(
-        m, closes={ticker: closes}, dividends=net_dividends({ticker: divs}, money, settings.regime),
-        spreads=spreads, volumes={ticker: vols}, pay_lags=pay_lags, currencies=money,
+        m, closes={ticker: closes},
+        dividends=net_dividends({ticker: divs}, sources, settings.regime), spreads=spreads,
+        volumes={ticker: vols}, pay_lags=pay_lags, dividend_sources=sources,
         highs={}, lows={},
     )  # fmt: skip
     priced = futures.priced(aligned, {ticker: tk.contract})

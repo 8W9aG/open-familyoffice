@@ -395,8 +395,8 @@ def test_a_ruined_run_pays_no_tax_from_the_equity_it_lost():
 
 def test_the_tax_by_year_sums_to_the_total_and_adds_each_year_s_dividends():
     trades = (Trade("A", date(2020, 5, 1), 100, 100.0), Trade("A", date(2020, 6, 1), -100, 500.0))
-    paid = [Dividend("A", date(2020, 7, 1), 1_000.0, "GBP"),
-            Dividend("A", date(2022, 7, 1), 1_000.0, "GBP")]  # fmt: skip
+    paid = [Dividend("A", date(2020, 7, 1), 1_000.0, ""),
+            Dividend("A", date(2022, 7, 1), 1_000.0, "")]  # fmt: skip
     yearly = dividend_tax.yearly("uk", trades, paid)
     on_trades = tax.yearly_tax("uk", trades)[date(2020, 4, 6)]
     each = dividend_tax.year_tax("uk", paid[:1])

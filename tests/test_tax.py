@@ -1,12 +1,13 @@
 """The tax regimes (#9): matching, holding periods, losses, wash sales, bets and contracts."""
 
 import math
+from dataclasses import replace
 from datetime import UTC, date, datetime
 
 import pytest
 
 from open_familyoffice.costs import CHECKED, EXTRACT, up_to
-from open_familyoffice.dividend_tax import net_dividends
+from open_familyoffice.dividend_tax import Dividend, gross_and_withheld, net_dividends, year_tax
 from open_familyoffice.matching import (
     BET,
     FUTURE,
@@ -23,12 +24,20 @@ from open_familyoffice.matching import (
 )
 from open_familyoffice.tax import (
     REGIMES,
-    WITHHELD_CURRENCY,
-    WITHHOLDING,
-    WITHHOLDING_SOURCE,
     Profile,
     _twelve_months,
     after_tax,
+)
+from open_familyoffice.units import Ticker
+from open_familyoffice.withholding import (
+    DEFAULT_SOURCES,
+    IRS_TREATY_TABLE,
+    REGIME_CODES,
+    SWITZERLAND,
+    US,
+    WITHHOLDING,
+    source_of,
+    withheld,
 )
 
 D = date
@@ -474,15 +483,40 @@ RATES = [("uk", 0.85), ("us", 1.0), ("au", 0.85), ("nz", 0.85), ("ae", 0.70)]
 
 @pytest.mark.parametrize(("regime", "kept"), RATES)
 def test_us_dividends_are_net_of_each_regimes_withholding(regime, kept):
-    net = net_dividends({"AAA": {T: 2.0}, "EUR": {T: 3.0}}, {"AAA": "USD", "EUR": "EUR"}, regime)
+    net = net_dividends({"AAA": {T: 2.0}, "EUR": {T: 3.0}}, {"AAA": US, "EUR": ""}, regime)
     assert net == {"AAA": {T: pytest.approx(2.0 * kept)}, "EUR": {T: 3.0}}  # EUR stays gross
 
 
-def test_the_withholding_rates_are_the_irs_treaty_tables():
-    assert WITHHOLDING == {"uk": 0.15, "us": 0.0, "au": 0.15, "nz": 0.15, "ae": 0.30}
-    assert set(WITHHOLDING) == set(REGIMES)
-    assert WITHHOLDING_SOURCE == "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
-    assert WITHHELD_CURRENCY == "USD"
+@pytest.mark.parametrize("regime", sorted(REGIMES))
+def test_a_swiss_resident_ticker_bears_the_treaty_rate_under_each_regime(regime):
+    # 35% is withheld, and each treaty's portfolio rate, 15%, is left after the refund.
+    net = net_dividends({"VGNT": {T: 1.0}}, {"VGNT": SWITZERLAND}, regime)
+    assert net == {"VGNT": {T: pytest.approx(0.85)}}
+    gross, tax = gross_and_withheld(Dividend("VGNT", D(2026, 9, 4), 85.0, SWITZERLAND), regime)
+    assert (gross, tax) == (pytest.approx(100.0), pytest.approx(15.0))
+
+
+def test_a_swiss_dividend_s_credit_is_capped_at_the_tax_due():
+    paid = [Dividend("VGNT", D(2026, 9, 4), 850.0, SWITZERLAND)]  # 1,000 gross, 150 borne
+    assert year_tax("uk", paid) == pytest.approx(500 * 0.3575 - 150)
+    assert year_tax("uk", paid, Profile(0.20, 0.18)) == pytest.approx(0.0)  # 50 due, < 150
+    assert year_tax("us", paid) == pytest.approx(0.0)  # 15% at the gains rate, all credited
+    assert year_tax("ae", paid) == 0.0
+
+
+def test_the_withholding_rates_are_each_country_s_law_and_treaties():
+    us, ch = WITHHOLDING[US], WITHHOLDING[SWITZERLAND]
+    assert (us.statutory, us.refund) == (0.30, False)
+    assert us.borne == {"uk": 0.15, "us": 0.0, "au": 0.15, "nz": 0.15, "ae": 0.30}
+    assert (ch.statutory, ch.refund) == (0.35, True)
+    assert ch.borne == dict.fromkeys(("uk", "us", "au", "nz", "ae"), 0.15)
+    assert ch.law == "https://www.fedlex.admin.ch/eli/cc/1966/371_385_384/de"
+    assert ch.treaties["uk"] == "https://www.fedlex.admin.ch/eli/cc/1978/1465_1465_1465/de"
+    assert all(w.country == c for c, w in WITHHOLDING.items())
+    assert all(set(w.borne) == set(w.treaties) == set(REGIMES) for w in WITHHOLDING.values())
+    assert IRS_TREATY_TABLE == "https://www.irs.gov/pub/irs-lbi/tax-treaty-table-1.pdf"
+    assert DEFAULT_SOURCES == {"USD": US}
+    assert tuple(REGIMES) == REGIME_CODES  # the same codes, in the same order
 
 
 def test_an_unknown_regime_has_no_withholding():
@@ -490,5 +524,24 @@ def test_an_unknown_regime_has_no_withholding():
         net_dividends({}, {}, "xx")
 
 
+def test_a_country_with_no_rates_is_refused_and_no_country_is_gross():
+    with pytest.raises(
+        ValueError,
+        match=r"^no withholding rates for dividends from 'JP': "
+        r"one of \['CH', 'US'\]$",
+    ):
+        withheld("JP", "uk")
+    assert withheld("", "uk") == 0.0
+
+
+def test_a_ticker_s_source_is_its_own_else_its_currency_s_default():
+    usd = Ticker("A", "A", "equities", "X", True, "USD", ())
+    assert source_of(usd) == US
+    assert source_of(replace(usd, dividend_source=SWITZERLAND)) == SWITZERLAND
+    assert source_of(replace(usd, currency="GBP")) == ""
+
+
 def test_each_regime_cites_the_withholding_table():
-    assert all(r.sources[-1] == WITHHOLDING_SOURCE for r in REGIMES.values())
+    for code, r in REGIMES.items():
+        assert r.sources[-3:] == (IRS_TREATY_TABLE, WITHHOLDING[SWITZERLAND].law,
+                                  WITHHOLDING[SWITZERLAND].treaties[code])  # fmt: skip

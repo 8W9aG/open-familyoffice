@@ -184,14 +184,14 @@ def test_the_harness_market_keeps_each_ticker_s_currency(monkeypatch):
     seen = {}
 
     def simulate(m, *_a, **_k):
-        seen.update(m.currencies)
+        seen.update(m.dividend_sources)
         raise _Stop
 
     monkeypatch.setattr(harness, "simulate", simulate)
     with pytest.raises(_Stop):
         harness.evaluate(reg, {units.Source("prices", "AAA"): _walk(30, seed=1)}, s,
                          lambda _d, _n: {}, AT, harness.Settings(FREE))  # fmt: skip
-    assert seen == {"AAA": reg.tickers["AAA"].currency}
+    assert seen == {"AAA": "US"}  # a USD ticker with no dividend_source
 
 
 def test_a_climb_charges_each_run_the_net_dividends(monkeypatch):
