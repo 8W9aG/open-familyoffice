@@ -95,7 +95,7 @@ ADDITIVE = ("revenue_q", "dividends_per_share_q")
 PER_SHARE = ("eps_diluted", "dividends_per_share", "eps_diluted_q", "dividends_per_share_q")
 SHARE_COUNTS = ("shares_outstanding", "shares_diluted")
 # A share count below this is not a count of shares, so it is left out (#2532). Some filers tag
-# the count in thousands or millions, such as McDonald's 721.9 for 2024, and some give a
+# the count in thousands or millions, such as McDonald's 721.9 for 2024. Others give a
 # placeholder of 0, 100 or 1,000. No S&P 100 company has fewer shares.
 MIN_SHARES = 1e6
 NAMES = (*FIELDS, *QUARTERLY)  # every field that a symbol may name

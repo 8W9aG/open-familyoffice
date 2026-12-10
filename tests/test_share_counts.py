@@ -11,6 +11,15 @@ from open_familyoffice.units import Source
 NOW = datetime(2026, 12, 10, tzinfo=UTC)
 
 
+def millions(bars):
+    """Bars with each value in millions, so a share count is not below ``xbrl.MIN_SHARES``.
+
+    A test that stores a share count of 10 or 100 reads it back as a million times that.
+    A per-share value, such as book value per share, is the same when every value scales.
+    """
+    return [Bar(b.time, {**b.values, "value": b.values["value"] * 1e6}) for b in bars]
+
+
 def _bar(day, value):
     return Bar(f"{day}T00:00:00+00:00", {"value": value})
 
@@ -20,8 +29,8 @@ def _fact(end, filed, val, start=None):
     return fact | ({"start": start} if start else {})
 
 
-# McDonald's diluted shares in millions for 2024, beside a true count for 2023; a cover page
-# with a placeholder of 100 and one of exactly one million.
+# McDonald's diluted shares: a true count for 2023, and a count in millions for 2024.
+# The cover page has a placeholder of 100, and then a count of exactly one million.
 SMALL = {"facts": {
     "dei": {"EntityCommonStockSharesOutstanding": {"units": {"shares": [
         _fact("2023-01-31", "2023-02-20", 100.0), _fact("2024-01-31", "2024-02-20", 1e6)]}}},
@@ -36,7 +45,8 @@ def test_the_fetcher_leaves_out_a_count_below_one_million():
     assert xbrl.facts(SMALL, "shares_diluted") == [("2023-12-31", "2024-02-20", 731_400_000.0)]
 
 
-@pytest.mark.parametrize("symbol", ["63908.shares_diluted", "34088@..2026-06-30.shares_outstanding"])
+@pytest.mark.parametrize("symbol", ["63908.shares_diluted",
+                                    "34088@..2026-06-30.shares_outstanding"])  # fmt: skip
 def test_a_read_leaves_out_a_stored_count_below_one_million(tmp_path, symbol):
     store, source = Store(tmp_path), Source("sec-xbrl", symbol)
     bars = [_bar("2023-12-31", 731_400_000.0), _bar("2024-12-31", 721.9),
