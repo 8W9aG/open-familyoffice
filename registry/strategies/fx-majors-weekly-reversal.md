@@ -2,6 +2,12 @@
 
 Draw `draw-1210205026`: strategies, explore, FX, weekly. The draw suggested USDCHF, USDCAD, GBPUSD, USDJPY and NZDUSD and the `yahoo-finance` dataset.
 
+## In brief
+
+- **Claim:** Each major dollar pair partly reverses its last week's move over the next week.
+- **Rule:** Each week, hold each of seven major pairs against its own 5-day return, long if it fell and short if it rose, in equal shares.
+- **Result:** +0.1% a year against bills' +2.3% a year from 1996 to 2026, with a Sharpe of −0.24 and a drawdown of 37%; rejected.
+
 ## The claim
 
 A major dollar pair that moved one way over the last week moves part of the way back over the next week. So a book that holds each pair against its own last-week move earns a return above bills.
@@ -37,3 +43,46 @@ Nothing direct. `docs/tickers/` has no page for any of the seven pairs, and `reg
 ## The result expected, and what refutes it
 
 I expect a Sharpe ratio near zero before costs and below zero after them. Major pairs are close to a random walk at weekly horizons, and the book turns over about half its positions each week. The thesis holds if the harness gives a Sharpe ratio above bills with a verdict better than `rejected`. A Sharpe ratio at or below zero, or a `rejected` verdict, refutes it.
+
+## The test
+
+`uv run python scripts/backtest.py fx-majors-weekly-reversal`, one run, with the one `lookback` that the thesis gives. The harness ran from 1996-11-12 to 2026-12-09, 7,821 daily bars, with weekly rebalances. Each pair earned or paid its short-rate gap and paid the cost model's spread.
+
+## The result
+
+The verdict is **rejected** (`backtests/fx-majors-weekly-reversal.json`).
+
+| Measure | Value |
+| --- | --- |
+| Return a year, net | +0.1% |
+| Bills, a year | +2.3% |
+| Sharpe ratio, net | −0.24 |
+| Volatility | 7.9% |
+| Maximum drawdown | −36.7% |
+| Costs, summed, as a share of capital | 121% |
+| Deflated Sharpe ratio | 0.10 |
+| In-market PSR | 0.10, against 0.95 for the pool |
+| Exposure null p-value | 1.00 |
+| Beta to the stock market | 0.02 |
+
+The thesis did not hold. Over 30 years the book earned less than bills, and the result refutes it as the thesis defined.
+
+**Costs.** The record gives a turnover of 0.21, and the summed costs come to 121% of starting capital, or about 4% a year. So before costs, the book earned roughly 4% a year, about 2 points a year above bills, at a volatility of about 8%. That is my estimate from the recorded net return and costs, not a harness number. Some weekly reversal may exist in the major pairs, but it is smaller than the cost of trading it each week at retail spreads.
+
+**By decade,** from the recorded daily series, in net return a year: −1.3% from 1996 to 2005, −1.1% from 2006 to 2015, and +2.5% from 2016 to 2026. The last decade is better, but its Sharpe ratio over bills is only +0.05.
+
+**After the source.** Lehmann's sample ends on 1986-12-31, before the first bar here, so the whole backtest is after the source. The harness has no span before the split to compare with. The edge did not hold after the source date in this market.
+
+## What the unit had to do without
+
+- **Stocks to currencies.** Both papers study US stocks. The step to currencies is mine, and the mechanism may not carry over: a major currency pair has no small, illiquid names like the ones that earn most of Lehmann's profit.
+- **The cross part.** The rule tests only each pair's own reversal. Lo and MacKinlay's cross part, one asset's move predicting another's, would need a sort of all pairs quoted the same way. The pairs here are quoted with the dollar first and last, so the unit doesn't sort.
+- **Daily closes.** Yahoo's FX closes are not one fixed time of day, so a weekly return has some noise at each end.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: CLS Group's FX settlement volumes and flows, which would let a rule reverse only the weeks of large one-sided customer flow, where the liquidity story says the reversal is.
+
+## Literature
+
+No literature issues were opened. Both sources, `weekly-reversal-lehmann.md` and `contrarian-profits-overreaction.md`, are already reviewed in `docs/literature/`.
