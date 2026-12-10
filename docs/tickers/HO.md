@@ -4,6 +4,11 @@ written: 2026-12-08T20:38:00Z
 quarter: 2026Q4
 data_through: 2026-12-07
 driver: ""
+summary: >-
+  The NY Harbor ULSD future, the main US futures price for diesel and heating oil. Our
+  copy has daily bars from 2000, but Yahoo joins front-month contracts with no adjustment.
+  So the returns hold roll jumps that no one could trade, and a calendar pattern in this
+  series is suspect. The grade also changed in 2013.
 sources:
   - https://www.eia.gov/todayinenergy/detail.php?id=11211
   - https://www.eia.gov/todayinenergy/detail.php?id=68264
