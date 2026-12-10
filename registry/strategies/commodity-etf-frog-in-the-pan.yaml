@@ -1,0 +1,31 @@
+name: Smoothest 12-1 month winners among five commodity ETFs, checked daily
+description: "Da, Gurun and Warachka (2014)'s frog-in-the-pan momentum on five US commodity funds. Each day it keeps the funds among GLD, SLV, DBA, DBB and DBE whose close rose from 252 to 21 weekday bars ago, and holds the two whose gain in that window came most smoothly: the highest share of up days less the share of down days. Equal shares, each capped at half, so a missing winner leaves its share in three-month Treasury bills. The benchmark is 1/N of the five held long. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [GLD, SLV, DBA, DBB, DBE]
+parameters:
+  zero: 0
+  one: 1
+  skip: 21
+  formation: 231
+  holdings: 2
+  half: 0.5
+rule:
+  score: difference(lag(mean(gt(return(price(weekdays), one), $zero), formation), skip), lag(mean(lt(return(price(weekdays), one), $zero), formation), skip))
+  when: return(lag(price(weekdays), skip), formation) > $zero
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+    cap: half
+source:
+  cite: Da, Gurun and Warachka (2014)
+  sample_end: 2007
+  published: 2014-02-05
+wanted:
+  - dataset: continuous commodity futures with stated rolls
+    provider: Norgate Data
+    access: paid
+    adds: "Back-adjusted daily futures for about 25 commodities, expired contracts too, from the 1980s."
+    expected: "A cross-section wide enough to split winners into smooth and jumpy halves, as the paper does, and a sample before 2005 when the funds did not exist."
+    impact: high
