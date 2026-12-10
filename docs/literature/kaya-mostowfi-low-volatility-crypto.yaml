@@ -1,0 +1,4 @@
+credit: Kaya & Mostowfi, 2022
+section: 'Evaluation: Sharpe inference and overfitting'
+status: used
+why: 'Equal-weighted portfolios of 3 to 9 calm coins from 35 liquid coins, 2017 to mid-2021, earn up to 9.7% a month (t = 1.93) with 12-month look-back and holding, no search correction. Main source of crypto-low-volatility-monthly, whose 6-month look-back and 1-month holding the paper found weak.'
