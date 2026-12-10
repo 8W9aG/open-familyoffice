@@ -1,0 +1,256 @@
+{"kind": "summary", "multiple": "ps", "quarters": 67, "first": "2010-03-31", "last": "2026-09-30", "mean_firms": 71.74626865671642, "financial": 0.2251835955502073, "industry": -0.052295581405967774, "random": -0.21608043010780154, "all": -0.028643835021160653, "financial_median": 0.1744114345282861, "industry_median": -0.12770673118165976, "random_median": -0.21562208765112412, "all_median": -0.028775510204081645, "financial_beats_industry": 0.9552238805970149, "same_industry": 0.15546827393182117, "same_industry_random": 0.0649808813300374}
+{"kind": "summary", "multiple": "pb", "quarters": 67, "first": "2010-03-31", "last": "2026-09-30", "mean_firms": 61.417910447761194, "financial": 0.261704101138483, "industry": -0.22890897050801873, "random": -0.21870199465530143, "all": -0.03354167721873188, "financial_median": 0.2852420166893741, "industry_median": -0.22159411084786473, "random_median": -0.21753965280203072, "all_median": -0.033055630206933584, "financial_beats_industry": 1.0, "same_industry": 0.1460611574841775, "same_industry_random": 0.06675883814732513}
+{"kind": "missing", "rows": 4807, "revenue": 0.0, "operating_income": 0.1951320990222592, "net_income": 0.022051175369253172, "operating_cash_flow": 0.0014562096941959641, "equity": 0.08799667152069898, "long_term_debt": 0.22966507177033493, "revenue_growth": 0.0006240898689411275}
+{"kind": "firm", "ticker": "AAPL", "cik": "320193", "sic": 3571}
+{"kind": "firm", "ticker": "ABBV", "cik": "1551152", "sic": 2834}
+{"kind": "firm", "ticker": "ABT", "cik": "1800", "sic": 2834}
+{"kind": "firm", "ticker": "ACN", "cik": "1467373", "sic": 7389}
+{"kind": "firm", "ticker": "ADBE", "cik": "796343", "sic": 7372}
+{"kind": "firm", "ticker": "AEP", "cik": "4904", "sic": 4911}
+{"kind": "firm", "ticker": "AGN", "cik": "1578845", "sic": 2834}
+{"kind": "firm", "ticker": "AMAT", "cik": "6951", "sic": 3674}
+{"kind": "firm", "ticker": "AMD", "cik": "2488", "sic": 3674}
+{"kind": "firm", "ticker": "AMGN", "cik": "318154", "sic": 2836}
+{"kind": "firm", "ticker": "AMZN", "cik": "1018724", "sic": 5961}
+{"kind": "firm", "ticker": "ANET", "cik": "1596532", "sic": 3576}
+{"kind": "firm", "ticker": "AVGO", "cik": "1730168", "sic": 3674}
+{"kind": "firm", "ticker": "AVP", "cik": "8868", "sic": 2844}
+{"kind": "firm", "ticker": "BA", "cik": "12927", "sic": 3721}
+{"kind": "firm", "ticker": "BAX", "cik": "10456", "sic": 3841}
+{"kind": "firm", "ticker": "BHI", "cik": "808362", "sic": 3533}
+{"kind": "firm", "ticker": "BIIB", "cik": "875045", "sic": 2836}
+{"kind": "firm", "ticker": "BKNG", "cik": "1075531", "sic": 4700}
+{"kind": "firm", "ticker": "BMY", "cik": "14272", "sic": 2834}
+{"kind": "firm", "ticker": "CAT", "cik": "18230", "sic": 3531}
+{"kind": "firm", "ticker": "CELG", "cik": "816284", "sic": 2834}
+{"kind": "firm", "ticker": "CHTR", "cik": "1091667", "sic": 4841}
+{"kind": "firm", "ticker": "CL.N", "cik": "21665", "sic": 2844}
+{"kind": "firm", "ticker": "CMCSA", "cik": "1166691", "sic": 4841}
+{"kind": "firm", "ticker": "COP", "cik": "1163165", "sic": 2911}
+{"kind": "firm", "ticker": "COST", "cik": "909832", "sic": 5331}
+{"kind": "firm", "ticker": "COV", "cik": "1385187", "sic": 3841}
+{"kind": "firm", "ticker": "CRM", "cik": "1108524", "sic": 7372}
+{"kind": "firm", "ticker": "CSCO", "cik": "858877", "sic": 3576}
+{"kind": "firm", "ticker": "CTSH", "cik": "1058290", "sic": 7371}
+{"kind": "firm", "ticker": "CVS", "cik": "64803", "sic": 5912}
+{"kind": "firm", "ticker": "CVX", "cik": "93410", "sic": 2911}
+{"kind": "firm", "ticker": "DD", "cik": "1666700", "sic": 2821}
+{"kind": "firm", "ticker": "DD.OLD", "cik": "30554", "sic": 2820}
+{"kind": "firm", "ticker": "DE", "cik": "315189", "sic": 3523}
+{"kind": "firm", "ticker": "DELL", "cik": "1571996", "sic": 3571}
+{"kind": "firm", "ticker": "DHR", "cik": "313616", "sic": 3823}
+{"kind": "firm", "ticker": "DIS", "cik": "1744489", "sic": 7990}
+{"kind": "firm", "ticker": "DOW", "cik": "1751788", "sic": 2821}
+{"kind": "firm", "ticker": "DUK", "cik": "1326160", "sic": 4931}
+{"kind": "firm", "ticker": "DVN", "cik": "1090012", "sic": 1311}
+{"kind": "firm", "ticker": "DWDP", "cik": "1666700", "sic": 2821}
+{"kind": "firm", "ticker": "EBAY", "cik": "1065088", "sic": 7389}
+{"kind": "firm", "ticker": "EMR", "cik": "32604", "sic": 3600}
+{"kind": "firm", "ticker": "EXC", "cik": "1109357", "sic": 4931}
+{"kind": "firm", "ticker": "F", "cik": "37996", "sic": 3711}
+{"kind": "firm", "ticker": "FCX", "cik": "831259", "sic": 1000}
+{"kind": "firm", "ticker": "FDX", "cik": "1048911", "sic": 4513}
+{"kind": "firm", "ticker": "GD", "cik": "40533", "sic": 3730}
+{"kind": "firm", "ticker": "GE", "cik": "40545", "sic": 3600}
+{"kind": "firm", "ticker": "GEV", "cik": "1996810", "sic": 3600}
+{"kind": "firm", "ticker": "GILD", "cik": "882095", "sic": 2836}
+{"kind": "firm", "ticker": "GM", "cik": "1467858", "sic": 3711}
+{"kind": "firm", "ticker": "GOOG", "cik": "1652044", "sic": 7370}
+{"kind": "firm", "ticker": "HAL", "cik": "45012", "sic": 1389}
+{"kind": "firm", "ticker": "HD", "cik": "354950", "sic": 5211}
+{"kind": "firm", "ticker": "HON", "cik": "773840", "sic": 3724}
+{"kind": "firm", "ticker": "HPQ", "cik": "47217", "sic": 3570}
+{"kind": "firm", "ticker": "HSH", "cik": "23666", "sic": 2000}
+{"kind": "firm", "ticker": "IBM", "cik": "51143", "sic": 3570}
+{"kind": "firm", "ticker": "INTC", "cik": "50863", "sic": 3674}
+{"kind": "firm", "ticker": "INTU", "cik": "896878", "sic": 7372}
+{"kind": "firm", "ticker": "ISRG", "cik": "1035267", "sic": 3842}
+{"kind": "firm", "ticker": "JNJ", "cik": "200406", "sic": 2834}
+{"kind": "firm", "ticker": "KMI", "cik": "1506307", "sic": 4922}
+{"kind": "firm", "ticker": "KO", "cik": "21344", "sic": 2080}
+{"kind": "firm", "ticker": "LIN", "cik": "1707925", "sic": 2810}
+{"kind": "firm", "ticker": "LLY", "cik": "59478", "sic": 2834}
+{"kind": "firm", "ticker": "LMT", "cik": "936468", "sic": 3760}
+{"kind": "firm", "ticker": "LOW", "cik": "60667", "sic": 5211}
+{"kind": "firm", "ticker": "LRCX", "cik": "707549", "sic": 3559}
+{"kind": "firm", "ticker": "MA", "cik": "1141391", "sic": 7389}
+{"kind": "firm", "ticker": "MCD", "cik": "63908", "sic": 5812}
+{"kind": "firm", "ticker": "MDLZ", "cik": "1103982", "sic": 2000}
+{"kind": "firm", "ticker": "MDT", "cik": "1613103", "sic": 3845}
+{"kind": "firm", "ticker": "META", "cik": "1326801", "sic": 7370}
+{"kind": "firm", "ticker": "MMM", "cik": "66740", "sic": 3841}
+{"kind": "firm", "ticker": "MO", "cik": "764180", "sic": 2111}
+{"kind": "firm", "ticker": "MRK", "cik": "310158", "sic": 2834}
+{"kind": "firm", "ticker": "MSFT", "cik": "789019", "sic": 7372}
+{"kind": "firm", "ticker": "MU", "cik": "723125", "sic": 3674}
+{"kind": "firm", "ticker": "NFLX", "cik": "1065280", "sic": 7841}
+{"kind": "firm", "ticker": "NKE", "cik": "320187", "sic": 3021}
+{"kind": "firm", "ticker": "NOV", "cik": "1021860", "sic": 3533}
+{"kind": "firm", "ticker": "NOW", "cik": "1373715", "sic": 7372}
+{"kind": "firm", "ticker": "NSC", "cik": "702165", "sic": 4011}
+{"kind": "firm", "ticker": "NVDA", "cik": "1045810", "sic": 3674}
+{"kind": "firm", "ticker": "ORCL", "cik": "1341439", "sic": 7372}
+{"kind": "firm", "ticker": "OXY", "cik": "797468", "sic": 1311}
+{"kind": "firm", "ticker": "PANW", "cik": "1327567", "sic": 3577}
+{"kind": "firm", "ticker": "PEP", "cik": "77476", "sic": 2080}
+{"kind": "firm", "ticker": "PFE", "cik": "78003", "sic": 2834}
+{"kind": "firm", "ticker": "PG", "cik": "80424", "sic": 2840}
+{"kind": "firm", "ticker": "PLTR", "cik": "1321655", "sic": 7372}
+{"kind": "firm", "ticker": "PM", "cik": "1413329", "sic": 2111}
+{"kind": "firm", "ticker": "PYPL", "cik": "1633917", "sic": 7389}
+{"kind": "firm", "ticker": "QCOM", "cik": "804328", "sic": 3663}
+{"kind": "firm", "ticker": "RTN", "cik": "1047122", "sic": 3812}
+{"kind": "firm", "ticker": "RTX", "cik": "101829", "sic": 3724}
+{"kind": "firm", "ticker": "SBUX", "cik": "829224", "sic": 5810}
+{"kind": "firm", "ticker": "SLB", "cik": "87347", "sic": 1389}
+{"kind": "firm", "ticker": "SNDK", "cik": "2023554", "sic": 3572}
+{"kind": "firm", "ticker": "SO", "cik": "92122", "sic": 4911}
+{"kind": "firm", "ticker": "T", "cik": "732717", "sic": 4813}
+{"kind": "firm", "ticker": "TGT", "cik": "27419", "sic": 5331}
+{"kind": "firm", "ticker": "TMO", "cik": "97745", "sic": 3829}
+{"kind": "firm", "ticker": "TMUS", "cik": "1283699", "sic": 4812}
+{"kind": "firm", "ticker": "TSLA", "cik": "1318605", "sic": 3711}
+{"kind": "firm", "ticker": "TWX", "cik": "1105705", "sic": 4841}
+{"kind": "firm", "ticker": "TXN", "cik": "97476", "sic": 3674}
+{"kind": "firm", "ticker": "UBER", "cik": "1543151", "sic": 7389}
+{"kind": "firm", "ticker": "UNP", "cik": "100885", "sic": 4011}
+{"kind": "firm", "ticker": "UPS", "cik": "1090727", "sic": 4210}
+{"kind": "firm", "ticker": "VZ", "cik": "732712", "sic": 4813}
+{"kind": "firm", "ticker": "WAG", "cik": "104207", "sic": 5912}
+{"kind": "firm", "ticker": "WBA", "cik": "1618921", "sic": 5912}
+{"kind": "firm", "ticker": "WMB", "cik": "107263", "sic": 4922}
+{"kind": "firm", "ticker": "WMT", "cik": "104169", "sic": 5331}
+{"kind": "quarter", "at": "2010-03-31", "multiple": "ps", "firms": 56, "financial": 0.5229707245097199, "industry": 0.17784431615250962, "random": -0.2318239460693833, "all": -0.03669421487603297, "same_industry": 0.17857142857142858, "same_industry_random": 0.06428571428571428}
+{"kind": "quarter", "at": "2010-03-31", "multiple": "pb", "firms": 46, "financial": 0.5761801806990042, "industry": -0.2070176231837022, "random": -0.21680117673619248, "all": -0.04493827160493824, "same_industry": 0.15217391304347827, "same_industry_random": 0.06376811594202898}
+{"kind": "quarter", "at": "2010-06-30", "multiple": "ps", "firms": 56, "financial": 0.5595204636796332, "industry": 0.15984095715129265, "random": -0.2238858093943565, "all": -0.03669421487603319, "same_industry": 0.18928571428571428, "same_industry_random": 0.06428571428571428}
+{"kind": "quarter", "at": "2010-06-30", "multiple": "pb", "firms": 47, "financial": 0.557158044177096, "industry": -0.1898130028713838, "random": -0.21213438805375454, "all": -0.04395085066162574, "same_industry": 0.16170212765957448, "same_industry_random": 0.06382978723404255}
+{"kind": "quarter", "at": "2010-09-30", "multiple": "ps", "firms": 61, "financial": 0.6270500621506914, "industry": 0.18690276987829513, "random": -0.21242946320099815, "all": -0.033611111111111036, "same_industry": 0.19672131147540983, "same_industry_random": 0.058469945355191254}
+{"kind": "quarter", "at": "2010-09-30", "multiple": "pb", "firms": 52, "financial": 0.5515386256574923, "industry": -0.15489147608552312, "random": -0.22423516997229562, "all": -0.03960015378700499, "same_industry": 0.18076923076923077, "same_industry_random": 0.05656108597285068}
+{"kind": "quarter", "at": "2010-12-31", "multiple": "ps", "firms": 63, "financial": 0.6225220081034939, "industry": 0.3254591743309537, "random": -0.22342990631616605, "all": -0.03251821019771062, "same_industry": 0.1746031746031746, "same_industry_random": 0.05683563748079877}
+{"kind": "quarter", "at": "2010-12-31", "multiple": "pb", "firms": 54, "financial": 0.5999509789755966, "industry": -0.09020212729271826, "random": -0.21046451017984658, "all": -0.03809184763260953, "same_industry": 0.15185185185185185, "same_industry_random": 0.05450733752620545}
+{"kind": "quarter", "at": "2011-03-31", "multiple": "ps", "firms": 65, "financial": 0.6028287623092382, "industry": 0.3532945216197979, "random": -0.20335361777096728, "all": -0.031494140625, "same_industry": 0.16923076923076924, "same_industry_random": 0.05913461538461538}
+{"kind": "quarter", "at": "2011-03-31", "multiple": "pb", "firms": 56, "financial": 0.4334438171263042, "industry": -0.09097128868886561, "random": -0.23289390809251448, "all": -0.03669421487603297, "same_industry": 0.15357142857142858, "same_industry_random": 0.05974025974025974}
+{"kind": "quarter", "at": "2011-06-30", "multiple": "ps", "firms": 65, "financial": 0.5977079254963829, "industry": 0.3079212165746368, "random": -0.22216384280300056, "all": -0.031494140625, "same_industry": 0.15384615384615385, "same_industry_random": 0.05913461538461538}
+{"kind": "quarter", "at": "2011-06-30", "multiple": "pb", "firms": 57, "financial": 0.4938247238418684, "industry": -0.06518583288738955, "random": -0.22826425889453777, "all": -0.036033163265306145, "same_industry": 0.14736842105263157, "same_industry_random": 0.06077694235588972}
+{"kind": "quarter", "at": "2011-09-30", "multiple": "ps", "firms": 64, "financial": 0.552884337956562, "industry": 0.18370272072094462, "random": -0.21200762718715133, "all": -0.03199798437893664, "same_industry": 0.15625, "same_industry_random": 0.05853174603174603}
+{"kind": "quarter", "at": "2011-09-30", "multiple": "pb", "firms": 56, "financial": 0.4540769951376592, "industry": 0.011967581145784778, "random": -0.22646632254349264, "all": -0.03669421487603297, "same_industry": 0.16071428571428573, "same_industry_random": 0.05974025974025974}
+{"kind": "quarter", "at": "2011-12-31", "multiple": "ps", "firms": 64, "financial": 0.5162731810408698, "industry": 0.22560750476628488, "random": -0.20422738691259468, "all": -0.03199798437893686, "same_industry": 0.159375, "same_industry_random": 0.05853174603174603}
+{"kind": "quarter", "at": "2011-12-31", "multiple": "pb", "firms": 57, "financial": 0.47629023970907747, "industry": 0.03875891026372502, "random": -0.21506753418992478, "all": -0.036033163265306145, "same_industry": 0.1543859649122807, "same_industry_random": 0.05889724310776942}
+{"kind": "quarter", "at": "2012-03-31", "multiple": "ps", "firms": 68, "financial": 0.551792826481375, "industry": 0.3674941428977506, "random": -0.214453111911117, "all": -0.03007351303185568, "same_industry": 0.15, "same_industry_random": 0.05750658472344162}
+{"kind": "quarter", "at": "2012-03-31", "multiple": "pb", "firms": 60, "financial": 0.3443495494708477, "industry": -0.08765618207194081, "random": -0.21818658030839477, "all": -0.03418557885665052, "same_industry": 0.13666666666666666, "same_industry_random": 0.05593220338983051}
+{"kind": "quarter", "at": "2012-06-30", "multiple": "ps", "firms": 67, "financial": 0.49019403389505045, "industry": 0.33177669303746726, "random": -0.22738937068511725, "all": -0.03053259871441716, "same_industry": 0.14925373134328357, "same_industry_random": 0.055178652193577565}
+{"kind": "quarter", "at": "2012-06-30", "multiple": "pb", "firms": 59, "financial": 0.3366310902727614, "industry": -0.07964674203064304, "random": -0.21536492752131445, "all": -0.03478002378121303, "same_industry": 0.13559322033898305, "same_industry_random": 0.05376972530683811}
+{"kind": "quarter", "at": "2012-09-30", "multiple": "ps", "firms": 68, "financial": 0.47027071957355326, "industry": 0.2755865499434079, "random": -0.228696301696896, "all": -0.03007351303185568, "same_industry": 0.14705882352941177, "same_industry_random": 0.05487269534679543}
+{"kind": "quarter", "at": "2012-09-30", "multiple": "pb", "firms": 59, "financial": 0.2525580024587256, "industry": -0.2342521473204422, "random": -0.22420334568373565, "all": -0.03478002378121281, "same_industry": 0.12203389830508475, "same_industry_random": 0.054354178842782}
+{"kind": "quarter", "at": "2012-12-31", "multiple": "ps", "firms": 68, "financial": 0.10202077844117907, "industry": -0.6937057762856911, "random": -0.23824803665655703, "all": -0.03007351303185568, "same_industry": 0.15294117647058825, "same_industry_random": 0.05487269534679543}
+{"kind": "quarter", "at": "2012-12-31", "multiple": "pb", "firms": 58, "financial": -0.04157881464397506, "industry": -0.9935227461258005, "random": -0.2312423003982533, "all": -0.03539550630963384, "same_industry": 0.1206896551724138, "same_industry_random": 0.055051421657592255}
+{"kind": "quarter", "at": "2013-03-31", "multiple": "ps", "firms": 68, "financial": -0.17624967300164274, "industry": -0.30533952227215577, "random": -0.2017621847006366, "all": -0.03007351303185568, "same_industry": 0.12352941176470589, "same_industry_random": 0.05487269534679543}
+{"kind": "quarter", "at": "2013-03-31", "multiple": "pb", "firms": 58, "financial": -0.056419440756404926, "industry": -0.4173048386333047, "random": -0.2312919392543606, "all": -0.03539550630963362, "same_industry": 0.10344827586206896, "same_industry_random": 0.055051421657592255}
+{"kind": "quarter", "at": "2013-06-30", "multiple": "ps", "firms": 69, "financial": -0.15842605727877745, "industry": -0.2934357212604797, "random": -0.22088369168003358, "all": -0.02962802768166073, "same_industry": 0.11014492753623188, "same_industry_random": 0.05541346973572037}
+{"kind": "quarter", "at": "2013-06-30", "multiple": "pb", "firms": 59, "financial": -0.0767451088497495, "industry": -0.47252808379891365, "random": -0.22133870004795175, "all": -0.03478002378121281, "same_industry": 0.09152542372881356, "same_industry_random": 0.05669199298655757}
+{"kind": "quarter", "at": "2013-09-30", "multiple": "ps", "firms": 68, "financial": -0.16448011997369272, "industry": -0.2776880891604969, "random": -0.22307170872913626, "all": -0.030073513031855903, "same_industry": 0.10882352941176471, "same_industry_random": 0.05487269534679543}
+{"kind": "quarter", "at": "2013-09-30", "multiple": "pb", "firms": 59, "financial": -0.1527638207170885, "industry": -0.45195791493527904, "random": -0.22788738259948058, "all": -0.03478002378121281, "same_industry": 0.10508474576271186, "same_industry_random": 0.055523085914669784}
+{"kind": "quarter", "at": "2013-12-31", "multiple": "ps", "firms": 68, "financial": -0.1541632922370002, "industry": -0.2029816202597554, "random": -0.2181151346923918, "all": -0.03007351303185568, "same_industry": 0.11470588235294117, "same_industry_random": 0.05575065847234416}
+{"kind": "quarter", "at": "2013-12-31", "multiple": "pb", "firms": 59, "financial": -0.08896563570249016, "industry": -0.43081811471292286, "random": -0.22081122202513812, "all": -0.03478002378121303, "same_industry": 0.10847457627118644, "same_industry_random": 0.05669199298655757}
+{"kind": "quarter", "at": "2014-03-31", "multiple": "ps", "firms": 70, "financial": -0.010031296143342416, "industry": -0.16769141095088935, "random": -0.2124617318164141, "all": -0.029195547153959334, "same_industry": 0.12571428571428572, "same_industry_random": 0.056314699792960665}
+{"kind": "quarter", "at": "2014-03-31", "multiple": "pb", "firms": 62, "financial": 0.009279572790229729, "industry": -0.39696947255371184, "random": -0.2311669283796336, "all": -0.033055630206933806, "same_industry": 0.12580645161290321, "same_industry_random": 0.059227921734531994}
+{"kind": "quarter", "at": "2014-06-30", "multiple": "ps", "firms": 70, "financial": 0.07069475920542134, "industry": -0.15132986953792704, "random": -0.22186957747171154, "all": -0.02919554715395911, "same_industry": 0.12857142857142856, "same_industry_random": 0.05962732919254658}
+{"kind": "quarter", "at": "2014-06-30", "multiple": "pb", "firms": 63, "financial": 0.08593698816198847, "industry": -0.40311580668434277, "random": -0.20861393265938621, "all": -0.03251821019771084, "same_industry": 0.12063492063492064, "same_industry_random": 0.061955965181771634}
+{"kind": "quarter", "at": "2014-09-30", "multiple": "ps", "firms": 70, "financial": 0.025666918809001293, "industry": -0.10854357542712223, "random": -0.20375689300258026, "all": -0.029195547153959334, "same_industry": 0.12, "same_industry_random": 0.05962732919254658}
+{"kind": "quarter", "at": "2014-09-30", "multiple": "pb", "firms": 63, "financial": 0.04596921821708844, "industry": -0.36520550610978186, "random": -0.2118011887726563, "all": -0.03251821019771062, "same_industry": 0.12380952380952381, "same_industry_random": 0.061955965181771634}
+{"kind": "quarter", "at": "2014-12-31", "multiple": "ps", "firms": 70, "financial": -0.03333786616226653, "industry": -0.10941794409149441, "random": -0.2109482795690675, "all": -0.029195547153959334, "same_industry": 0.11714285714285715, "same_industry_random": 0.05962732919254658}
+{"kind": "quarter", "at": "2014-12-31", "multiple": "pb", "firms": 64, "financial": 0.005820126886179389, "industry": -0.27949819446741286, "random": -0.21838333075466124, "all": -0.03199798437893664, "same_industry": 0.1125, "same_industry_random": 0.060515873015873016}
+{"kind": "quarter", "at": "2015-03-31", "multiple": "ps", "firms": 69, "financial": -0.22536357141030017, "industry": -0.15928504390741982, "random": -0.2117420394979783, "all": -0.02962802768166095, "same_industry": 0.13333333333333333, "same_industry_random": 0.060528559249786874}
+{"kind": "quarter", "at": "2015-03-31", "multiple": "pb", "firms": 63, "financial": 0.013897167477988526, "industry": -0.250074854613781, "random": -0.20674757750871453, "all": -0.03251821019771062, "same_industry": 0.12063492063492064, "same_industry_random": 0.06144393241167435}
+{"kind": "quarter", "at": "2015-06-30", "multiple": "ps", "firms": 69, "financial": -0.09653345709322192, "industry": -0.12770673118165976, "random": -0.21070444461137455, "all": -0.02962802768166095, "same_industry": 0.12173913043478261, "same_industry_random": 0.05754475703324808}
+{"kind": "quarter", "at": "2015-06-30", "multiple": "pb", "firms": 63, "financial": 0.13551518804220297, "industry": -0.19601878183092802, "random": -0.22364241447853964, "all": -0.03251821019771062, "same_industry": 0.11746031746031746, "same_industry_random": 0.05837173579109063}
+{"kind": "quarter", "at": "2015-09-30", "multiple": "ps", "firms": 69, "financial": -0.22044543109712644, "industry": -0.1432161093019697, "random": -0.2009391031999963, "all": -0.02962802768166095, "same_industry": 0.1246376811594203, "same_industry_random": 0.05754475703324808}
+{"kind": "quarter", "at": "2015-09-30", "multiple": "pb", "firms": 63, "financial": 0.038831245804109904, "industry": -0.1869873158908424, "random": -0.21205840761935282, "all": -0.03251821019771084, "same_industry": 0.12063492063492064, "same_industry_random": 0.05837173579109063}
+{"kind": "quarter", "at": "2015-12-31", "multiple": "ps", "firms": 69, "financial": -0.2020905686820662, "industry": -0.12649688965694872, "random": -0.22707646119926936, "all": -0.02962802768166073, "same_industry": 0.1391304347826087, "same_industry_random": 0.056265984654731455}
+{"kind": "quarter", "at": "2015-12-31", "multiple": "pb", "firms": 63, "financial": 0.1306566999527461, "industry": -0.15944059658293308, "random": -0.2094230592111977, "all": -0.03251821019771062, "same_industry": 0.12698412698412698, "same_industry_random": 0.05734767025089606}
+{"kind": "quarter", "at": "2016-03-31", "multiple": "ps", "firms": 69, "financial": 0.1744114345282861, "industry": -0.2600055249405997, "random": -0.2092545180097444, "all": -0.02962802768166073, "same_industry": 0.16521739130434782, "same_industry_random": 0.056265984654731455}
+{"kind": "quarter", "at": "2016-03-31", "multiple": "pb", "firms": 62, "financial": 0.3202112784029657, "industry": -0.2651254486274177, "random": -0.2135487806637483, "all": -0.033055630206933584, "same_industry": 0.16451612903225807, "same_industry_random": 0.05499735589635114}
+{"kind": "quarter", "at": "2016-06-30", "multiple": "ps", "firms": 69, "financial": 0.11001587415702174, "industry": -0.2774378221771381, "random": -0.22553664656137407, "all": -0.029628027681661173, "same_industry": 0.16521739130434782, "same_industry_random": 0.05711849957374254}
+{"kind": "quarter", "at": "2016-06-30", "multiple": "pb", "firms": 62, "financial": 0.3001494715404017, "industry": -0.2841549180798757, "random": -0.21762736062488536, "all": -0.033055630206933584, "same_industry": 0.15483870967741936, "same_industry_random": 0.05552617662612375}
+{"kind": "quarter", "at": "2016-09-30", "multiple": "ps", "firms": 70, "financial": 0.12514442236723688, "industry": -0.21216664564040522, "random": -0.21687423301330278, "all": -0.029195547153959334, "same_industry": 0.14, "same_industry_random": 0.062111801242236024}
+{"kind": "quarter", "at": "2016-09-30", "multiple": "pb", "firms": 63, "financial": 0.2692549921637213, "industry": -0.2752871118503082, "random": -0.21043048497239372, "all": -0.03251821019771084, "same_industry": 0.14603174603174604, "same_industry_random": 0.06041986687147977}
+{"kind": "quarter", "at": "2016-12-31", "multiple": "ps", "firms": 70, "financial": 0.14585017312587512, "industry": -0.25557097963037645, "random": -0.20602393994680854, "all": -0.02919554715395911, "same_industry": 0.1457142857142857, "same_industry_random": 0.062111801242236024}
+{"kind": "quarter", "at": "2016-12-31", "multiple": "pb", "firms": 62, "financial": 0.258933700761412, "industry": -0.34267169118144025, "random": -0.22775746598692329, "all": -0.033055630206933584, "same_industry": 0.15806451612903225, "same_industry_random": 0.06187202538339503}
+{"kind": "quarter", "at": "2017-03-31", "multiple": "ps", "firms": 70, "financial": 0.08529238891228375, "industry": -0.23498389149845833, "random": -0.2211149399961259, "all": -0.029195547153959334, "same_industry": 0.16857142857142857, "same_industry_random": 0.062111801242236024}
+{"kind": "quarter", "at": "2017-03-31", "multiple": "pb", "firms": 62, "financial": 0.32480897853243695, "industry": -0.29318990824780666, "random": -0.21463615890834575, "all": -0.03305563020693336, "same_industry": 0.16129032258064516, "same_industry_random": 0.06187202538339503}
+{"kind": "quarter", "at": "2017-06-30", "multiple": "ps", "firms": 70, "financial": 0.10426802621869036, "industry": -0.2283548205522843, "random": -0.2067317229839812, "all": -0.029195547153959334, "same_industry": 0.16285714285714287, "same_industry_random": 0.062111801242236024}
+{"kind": "quarter", "at": "2017-06-30", "multiple": "pb", "firms": 62, "financial": 0.2852420166893741, "industry": -0.2672338356062589, "random": -0.21243817978126142, "all": -0.033055630206933584, "same_industry": 0.15483870967741936, "same_industry_random": 0.06187202538339503}
+{"kind": "quarter", "at": "2017-09-30", "multiple": "ps", "firms": 70, "financial": 0.1214949204118192, "industry": -0.24182542244354588, "random": -0.21286267705812903, "all": -0.02919554715395911, "same_industry": 0.1657142857142857, "same_industry_random": 0.05921325051759834}
+{"kind": "quarter", "at": "2017-09-30", "multiple": "pb", "firms": 61, "financial": 0.3212067417308122, "industry": -0.321807458724666, "random": -0.21722528383172854, "all": -0.033611111111111036, "same_industry": 0.14754098360655737, "same_industry_random": 0.05683060109289618}
+{"kind": "quarter", "at": "2017-12-31", "multiple": "ps", "firms": 70, "financial": 0.13644933695316452, "industry": -0.28165066201390276, "random": -0.20467161845037893, "all": -0.029195547153959334, "same_industry": 0.16, "same_industry_random": 0.05921325051759834}
+{"kind": "quarter", "at": "2017-12-31", "multiple": "pb", "firms": 62, "financial": 0.3381453506447548, "industry": -0.2966484061685961, "random": -0.21035064341521015, "all": -0.033055630206933584, "same_industry": 0.13870967741935483, "same_industry_random": 0.05817028027498678}
+{"kind": "quarter", "at": "2018-03-31", "multiple": "ps", "firms": 71, "financial": 0.16254183973263348, "industry": -0.2524530228491666, "random": -0.22216003778609253, "all": -0.028775510204081645, "same_industry": 0.13802816901408452, "same_industry_random": 0.061971830985915494}
+{"kind": "quarter", "at": "2018-03-31", "multiple": "pb", "firms": 62, "financial": 0.26966185376858365, "industry": -0.302447423579812, "random": -0.21817591457427965, "all": -0.033055630206933806, "same_industry": 0.14516129032258066, "same_industry_random": 0.0597567424643046}
+{"kind": "quarter", "at": "2018-06-30", "multiple": "ps", "firms": 71, "financial": 0.19114569297990758, "industry": -0.22789564541683505, "random": -0.21127453613470784, "all": -0.028775510204081645, "same_industry": 0.1267605633802817, "same_industry_random": 0.06116700201207243}
+{"kind": "quarter", "at": "2018-06-30", "multiple": "pb", "firms": 62, "financial": 0.18395571978428515, "industry": -0.29212882102764537, "random": -0.22112250031981945, "all": -0.033055630206933806, "same_industry": 0.13548387096774195, "same_industry_random": 0.0597567424643046}
+{"kind": "quarter", "at": "2018-09-30", "multiple": "ps", "firms": 71, "financial": 0.21601909018019771, "industry": -0.2162705211584135, "random": -0.20785028744678616, "all": -0.028775510204081645, "same_industry": 0.14084507042253522, "same_industry_random": 0.06116700201207243}
+{"kind": "quarter", "at": "2018-09-30", "multiple": "pb", "firms": 61, "financial": 0.21129478497572451, "industry": -0.2526281998070008, "random": -0.22577300166201852, "all": -0.033611111111111036, "same_industry": 0.14098360655737704, "same_industry_random": 0.05683060109289618}
+{"kind": "quarter", "at": "2018-12-31", "multiple": "ps", "firms": 71, "financial": 0.21388517334742385, "industry": -0.22805797100401382, "random": -0.21072022190905607, "all": -0.028775510204081645, "same_industry": 0.15492957746478872, "same_industry_random": 0.06116700201207243}
+{"kind": "quarter", "at": "2018-12-31", "multiple": "pb", "firms": 62, "financial": 0.2990606914918258, "industry": -0.22159411084786473, "random": -0.21559525192537676, "all": -0.033055630206933806, "same_industry": 0.15161290322580645, "same_industry_random": 0.05605499735589635}
+{"kind": "quarter", "at": "2019-03-31", "multiple": "ps", "firms": 75, "financial": -0.027743981333192114, "industry": -0.1704114157239376, "random": -0.2146878505507733, "all": -0.027209642074506935, "same_industry": 0.14933333333333335, "same_industry_random": 0.06954954954954955}
+{"kind": "quarter", "at": "2019-03-31", "multiple": "pb", "firms": 63, "financial": 0.007319245057110346, "industry": -0.26133903315876683, "random": -0.21473594169960716, "all": -0.03251821019771062, "same_industry": 0.12380952380952381, "same_industry_random": 0.06656426011264721}
+{"kind": "quarter", "at": "2019-06-30", "multiple": "ps", "firms": 73, "financial": -0.06652502473928834, "industry": -0.15397247826528937, "random": -0.22078905318464087, "all": -0.027970679012345734, "same_industry": 0.12602739726027398, "same_industry_random": 0.06887366818873668}
+{"kind": "quarter", "at": "2019-06-30", "multiple": "pb", "firms": 62, "financial": 0.02835029774211717, "industry": -0.23920186406865396, "random": -0.21472070172198554, "all": -0.033055630206933584, "same_industry": 0.10967741935483871, "same_industry_random": 0.06557377049180328}
+{"kind": "quarter", "at": "2019-09-30", "multiple": "ps", "firms": 76, "financial": 0.019416831665651224, "industry": -0.20066963797481097, "random": -0.22139539121922516, "all": -0.02684444444444445, "same_industry": 0.12631578947368421, "same_industry_random": 0.07368421052631578}
+{"kind": "quarter", "at": "2019-09-30", "multiple": "pb", "firms": 64, "financial": 0.02405327264360746, "industry": -0.24010577298187874, "random": -0.21317378807863183, "all": -0.03199798437893686, "same_industry": 0.115625, "same_industry_random": 0.0689484126984127}
+{"kind": "quarter", "at": "2019-12-31", "multiple": "ps", "firms": 76, "financial": 0.05423764459140801, "industry": -0.16522748116926045, "random": -0.21627580789684914, "all": -0.02684444444444445, "same_industry": 0.11315789473684211, "same_industry_random": 0.06982456140350878}
+{"kind": "quarter", "at": "2019-12-31", "multiple": "pb", "firms": 64, "financial": 0.03599274189954593, "industry": -0.2224519396162321, "random": -0.22627583586447111, "all": -0.03199798437893686, "same_industry": 0.1, "same_industry_random": 0.06547619047619048}
+{"kind": "quarter", "at": "2020-03-31", "multiple": "ps", "firms": 76, "financial": 0.12173799486430925, "industry": -0.10991975545693222, "random": -0.212245220575082, "all": -0.02684444444444445, "same_industry": 0.13421052631578947, "same_industry_random": 0.06982456140350878}
+{"kind": "quarter", "at": "2020-03-31", "multiple": "pb", "firms": 65, "financial": 0.24912310504101953, "industry": -0.14610255055317367, "random": -0.21361615380697274, "all": -0.031494140625, "same_industry": 0.12307692307692308, "same_industry_random": 0.06875}
+{"kind": "quarter", "at": "2020-06-30", "multiple": "ps", "firms": 75, "financial": 0.03283189868059755, "industry": -0.09399418136672022, "random": -0.21719845594486864, "all": -0.027209642074506935, "same_industry": 0.128, "same_industry_random": 0.06774774774774775}
+{"kind": "quarter", "at": "2020-06-30", "multiple": "pb", "firms": 63, "financial": 0.1672028200424447, "industry": -0.18148733702280362, "random": -0.2026188997056506, "all": -0.03251821019771084, "same_industry": 0.11746031746031746, "same_industry_random": 0.06400409626216078}
+{"kind": "quarter", "at": "2020-09-30", "multiple": "ps", "firms": 75, "financial": 0.05079932015838662, "industry": -0.04928944220297149, "random": -0.2199060145444644, "all": -0.027209642074506935, "same_industry": 0.14133333333333334, "same_industry_random": 0.06774774774774775}
+{"kind": "quarter", "at": "2020-09-30", "multiple": "pb", "firms": 65, "financial": 0.16430106003144307, "industry": -0.14291300557131348, "random": -0.21467219188549103, "all": -0.031494140625, "same_industry": 0.12307692307692308, "same_industry_random": 0.07019230769230769}
+{"kind": "quarter", "at": "2020-12-31", "multiple": "ps", "firms": 75, "financial": -0.004802137828501474, "industry": -0.12337387238110264, "random": -0.22107633785454708, "all": -0.027209642074506935, "same_industry": 0.128, "same_industry_random": 0.0699099099099099}
+{"kind": "quarter", "at": "2020-12-31", "multiple": "pb", "firms": 65, "financial": 0.17061839269340684, "industry": -0.14497821738654393, "random": -0.22041788710187776, "all": -0.031494140625, "same_industry": 0.12, "same_industry_random": 0.07067307692307692}
+{"kind": "quarter", "at": "2021-03-31", "multiple": "ps", "firms": 77, "financial": 0.25236342217261265, "industry": -0.18534135501175175, "random": -0.2170430713561783, "all": -0.026488919667589927, "same_industry": 0.15324675324675324, "same_industry_random": 0.07450444292549556}
+{"kind": "quarter", "at": "2021-03-31", "multiple": "pb", "firms": 66, "financial": 0.2970953631984724, "industry": -0.12080248857998566, "random": -0.21146158899491785, "all": -0.03100591715976342, "same_industry": 0.15454545454545454, "same_industry_random": 0.07505827505827506}
+{"kind": "quarter", "at": "2021-06-30", "multiple": "ps", "firms": 77, "financial": 0.2977194247809525, "industry": -0.16535572324090975, "random": -0.214978486812655, "all": -0.026488919667589927, "same_industry": 0.14805194805194805, "same_industry_random": 0.07450444292549556}
+{"kind": "quarter", "at": "2021-06-30", "multiple": "pb", "firms": 66, "financial": 0.35165928449801875, "industry": -0.044878433123023864, "random": -0.21169976324304218, "all": -0.03100591715976342, "same_industry": 0.1606060606060606, "same_industry_random": 0.07505827505827506}
+{"kind": "quarter", "at": "2021-09-30", "multiple": "ps", "firms": 77, "financial": 0.23752232530898243, "industry": -0.14998883568761623, "random": -0.2167926811304399, "all": -0.02648891966759015, "same_industry": 0.14545454545454545, "same_industry_random": 0.07450444292549556}
+{"kind": "quarter", "at": "2021-09-30", "multiple": "pb", "firms": 64, "financial": 0.2959878696691033, "industry": -0.2500969388956862, "random": -0.22802538850942966, "all": -0.03199798437893664, "same_industry": 0.146875, "same_industry_random": 0.07589285714285714}
+{"kind": "quarter", "at": "2021-12-31", "multiple": "ps", "firms": 77, "financial": 0.252220805897449, "industry": -0.19366871966775467, "random": -0.21496948887539497, "all": -0.026488919667589927, "same_industry": 0.15844155844155844, "same_industry_random": 0.07450444292549556}
+{"kind": "quarter", "at": "2021-12-31", "multiple": "pb", "firms": 63, "financial": 0.2922133735699983, "industry": -0.2677883641173766, "random": -0.2049146966509445, "all": -0.03251821019771062, "same_industry": 0.16825396825396827, "same_industry_random": 0.07834101382488479}
+{"kind": "quarter", "at": "2022-03-31", "multiple": "ps", "firms": 76, "financial": 0.0839954555397131, "industry": -0.24868988061189556, "random": -0.22029371814931545, "all": -0.02684444444444445, "same_industry": 0.19473684210526315, "same_industry_random": 0.07157894736842105}
+{"kind": "quarter", "at": "2022-03-31", "multiple": "pb", "firms": 61, "financial": 0.01869174799234008, "industry": -0.3760783687569924, "random": -0.2288084529061083, "all": -0.033611111111111036, "same_industry": 0.17704918032786884, "same_industry_random": 0.07704918032786885}
+{"kind": "quarter", "at": "2022-06-30", "multiple": "ps", "firms": 76, "financial": 0.018020266232935733, "industry": -0.2604296045695147, "random": -0.20698517481417217, "all": -0.02684444444444467, "same_industry": 0.18157894736842106, "same_industry_random": 0.07157894736842105}
+{"kind": "quarter", "at": "2022-06-30", "multiple": "pb", "firms": 61, "financial": 0.10325602812911161, "industry": -0.32120825152138677, "random": -0.23769401443338245, "all": -0.03361111111111126, "same_industry": 0.18032786885245902, "same_industry_random": 0.07704918032786885}
+{"kind": "quarter", "at": "2022-09-30", "multiple": "ps", "firms": 76, "financial": 0.09352980497457608, "industry": -0.250670377993947, "random": -0.22048573453313414, "all": -0.02684444444444445, "same_industry": 0.19473684210526315, "same_industry_random": 0.06947368421052631}
+{"kind": "quarter", "at": "2022-09-30", "multiple": "pb", "firms": 62, "financial": 0.19148403363049504, "industry": -0.25760457224444533, "random": -0.21981888164679775, "all": -0.033055630206933584, "same_industry": 0.18064516129032257, "same_industry_random": 0.07139079851930195}
+{"kind": "quarter", "at": "2022-12-31", "multiple": "ps", "firms": 76, "financial": 0.15025659081887366, "industry": -0.24589395820521864, "random": -0.2134315945010677, "all": -0.02684444444444445, "same_industry": 0.21842105263157896, "same_industry_random": 0.06947368421052631}
+{"kind": "quarter", "at": "2022-12-31", "multiple": "pb", "firms": 62, "financial": 0.2722915486516849, "industry": -0.3068132390056386, "random": -0.22083029945291213, "all": -0.033055630206933584, "same_industry": 0.1967741935483871, "same_industry_random": 0.07139079851930195}
+{"kind": "quarter", "at": "2023-03-31", "multiple": "ps", "firms": 76, "financial": 0.39991090506914206, "industry": 0.25375371915760314, "random": -0.2175324553755798, "all": -0.02684444444444445, "same_industry": 0.21578947368421053, "same_industry_random": 0.06947368421052631}
+{"kind": "quarter", "at": "2023-03-31", "multiple": "pb", "firms": 62, "financial": 0.4706352425068058, "industry": -0.15403892855819157, "random": -0.22305955168031422, "all": -0.033055630206933806, "same_industry": 0.2, "same_industry_random": 0.07139079851930195}
+{"kind": "quarter", "at": "2023-06-30", "multiple": "ps", "firms": 75, "financial": 0.3284894115905467, "industry": 0.2841629381783224, "random": -0.21562208765112412, "all": -0.027209642074506935, "same_industry": 0.19466666666666665, "same_industry_random": 0.06702702702702702}
+{"kind": "quarter", "at": "2023-06-30", "multiple": "pb", "firms": 61, "financial": 0.26058820963842455, "industry": -0.1500722993195378, "random": -0.2149209427101764, "all": -0.033611111111111036, "same_industry": 0.18360655737704917, "same_industry_random": 0.06721311475409836}
+{"kind": "quarter", "at": "2023-09-30", "multiple": "ps", "firms": 75, "financial": 0.36923387815656605, "industry": 0.17277162060687756, "random": -0.22149043116915978, "all": -0.027209642074506935, "same_industry": 0.18933333333333333, "same_industry_random": 0.06774774774774775}
+{"kind": "quarter", "at": "2023-09-30", "multiple": "pb", "firms": 61, "financial": 0.43347983736594087, "industry": -0.17941799892712385, "random": -0.22617232921624278, "all": -0.033611111111111036, "same_industry": 0.17704918032786884, "same_industry_random": 0.0726775956284153}
+{"kind": "quarter", "at": "2023-12-31", "multiple": "ps", "firms": 75, "financial": 0.37236049466386223, "industry": 0.13446666047584133, "random": -0.22160989194965372, "all": -0.027209642074506935, "same_industry": 0.18933333333333333, "same_industry_random": 0.06774774774774775}
+{"kind": "quarter", "at": "2023-12-31", "multiple": "pb", "firms": 61, "financial": 0.4259484965872299, "industry": -0.1756026255318468, "random": -0.22496183205042258, "all": -0.03361111111111126, "same_industry": 0.16721311475409836, "same_industry_random": 0.0726775956284153}
+{"kind": "quarter", "at": "2024-03-31", "multiple": "ps", "firms": 76, "financial": 0.48841726686387676, "industry": 0.17326908906370853, "random": -0.2100420902622051, "all": -0.02684444444444445, "same_industry": 0.17105263157894737, "same_industry_random": 0.07263157894736842}
+{"kind": "quarter", "at": "2024-03-31", "multiple": "pb", "firms": 63, "financial": 0.5376281353445241, "industry": -0.15596402720652325, "random": -0.23234455205761428, "all": -0.03251821019771062, "same_industry": 0.15555555555555556, "same_industry_random": 0.08243727598566308}
+{"kind": "quarter", "at": "2024-06-30", "multiple": "ps", "firms": 76, "financial": 0.4300052358438641, "industry": 0.0964922119275815, "random": -0.21502380454641962, "all": -0.02684444444444445, "same_industry": 0.17105263157894737, "same_industry_random": 0.07263157894736842}
+{"kind": "quarter", "at": "2024-06-30", "multiple": "pb", "firms": 63, "financial": 0.4980467368117988, "industry": -0.18897258206248724, "random": -0.21551522195096556, "all": -0.03251821019771062, "same_industry": 0.15555555555555556, "same_industry_random": 0.08243727598566308}
+{"kind": "quarter", "at": "2024-09-30", "multiple": "ps", "firms": 76, "financial": 0.4431423110477426, "industry": 0.0948604694689894, "random": -0.2167687031568139, "all": -0.02684444444444467, "same_industry": 0.1736842105263158, "same_industry_random": 0.07263157894736842}
+{"kind": "quarter", "at": "2024-09-30", "multiple": "pb", "firms": 63, "financial": 0.4629215588463029, "industry": -0.17866104512233205, "random": -0.20942673892046654, "all": -0.03251821019771062, "same_industry": 0.1619047619047619, "same_industry_random": 0.08243727598566308}
+{"kind": "quarter", "at": "2024-12-31", "multiple": "ps", "firms": 76, "financial": 0.4814583894500615, "industry": 0.009256117428179889, "random": -0.22738157256935052, "all": -0.02684444444444445, "same_industry": 0.15789473684210525, "same_industry_random": 0.07263157894736842}
+{"kind": "quarter", "at": "2024-12-31", "multiple": "pb", "firms": 63, "financial": 0.523927296966342, "industry": -0.2255963818215947, "random": -0.2226008708611911, "all": -0.03251821019771062, "same_industry": 0.1365079365079365, "same_industry_random": 0.08243727598566308}
+{"kind": "quarter", "at": "2025-03-31", "multiple": "ps", "firms": 78, "financial": 0.5474826016084984, "industry": 0.11870247191751837, "random": -0.21590782245902415, "all": -0.02614268848035084, "same_industry": 0.18717948717948718, "same_industry_random": 0.07392607392607392}
+{"kind": "quarter", "at": "2025-03-31", "multiple": "pb", "firms": 65, "financial": 0.48070185235757734, "industry": -0.13369311559820973, "random": -0.21239841211375726, "all": -0.031494140625, "same_industry": 0.19076923076923077, "same_industry_random": 0.08557692307692308}
+{"kind": "quarter", "at": "2025-06-30", "multiple": "ps", "firms": 78, "financial": 0.5121843510341202, "industry": 0.1305814075270142, "random": -0.21059146720989116, "all": -0.02614268848035084, "same_industry": 0.18205128205128204, "same_industry_random": 0.07392607392607392}
+{"kind": "quarter", "at": "2025-06-30", "multiple": "pb", "firms": 65, "financial": 0.43976578821967816, "industry": -0.12369025491802144, "random": -0.21092493023098743, "all": -0.031494140625, "same_industry": 0.1753846153846154, "same_industry_random": 0.08557692307692308}
+{"kind": "quarter", "at": "2025-09-30", "multiple": "ps", "firms": 78, "financial": 0.5174151928794467, "industry": 0.11057249243079126, "random": -0.2090202026911223, "all": -0.02614268848035084, "same_industry": 0.18974358974358974, "same_industry_random": 0.07659007659007659}
+{"kind": "quarter", "at": "2025-09-30", "multiple": "pb", "firms": 64, "financial": 0.4399371832087874, "industry": -0.19809799661039706, "random": -0.21753965280203072, "all": -0.03199798437893686, "same_industry": 0.171875, "same_industry_random": 0.0882936507936508}
+{"kind": "quarter", "at": "2025-12-31", "multiple": "ps", "firms": 78, "financial": 0.49340653830234316, "industry": 0.10937673850286678, "random": -0.2154723545945522, "all": -0.02614268848035084, "same_industry": 0.18717948717948718, "same_industry_random": 0.07659007659007659}
+{"kind": "quarter", "at": "2025-12-31", "multiple": "pb", "firms": 64, "financial": 0.43655681968992577, "industry": -0.17740393282063116, "random": -0.23247848166479065, "all": -0.03199798437893686, "same_industry": 0.190625, "same_industry_random": 0.0882936507936508}
+{"kind": "quarter", "at": "2026-03-31", "multiple": "ps", "firms": 80, "financial": 0.5149746465929836, "industry": 0.05410247290778314, "random": -0.21490918392288993, "all": -0.025476686428457018, "same_industry": 0.16, "same_industry_random": 0.07848101265822785}
+{"kind": "quarter", "at": "2026-03-31", "multiple": "pb", "firms": 67, "financial": 0.35252814369264995, "industry": -0.1382033384800163, "random": -0.21231167886779492, "all": -0.030532598714416936, "same_industry": 0.14925373134328357, "same_industry_random": 0.08819538670284939}
+{"kind": "quarter", "at": "2026-06-30", "multiple": "ps", "firms": 80, "financial": 0.4918347341464804, "industry": 0.1967582106225032, "random": -0.2146338466698132, "all": -0.025476686428457018, "same_industry": 0.16, "same_industry_random": 0.07848101265822785}
+{"kind": "quarter", "at": "2026-06-30", "multiple": "pb", "firms": 67, "financial": 0.3209977979974302, "industry": -0.05637540814606745, "random": -0.21303620794315822, "all": -0.030532598714416936, "same_industry": 0.15522388059701492, "same_industry_random": 0.08819538670284939}
+{"kind": "quarter", "at": "2026-09-30", "multiple": "ps", "firms": 81, "financial": 0.4736097613416145, "industry": 0.21204681066002007, "random": -0.222313770980913, "all": -0.02515624999999999, "same_industry": 0.16790123456790124, "same_industry_random": 0.08055555555555556}
+{"kind": "quarter", "at": "2026-09-30", "multiple": "pb", "firms": 67, "financial": 0.27351027787947, "industry": -0.009991220598626338, "random": -0.2186862205817399, "all": -0.030532598714416936, "same_industry": 0.16417910447761194, "same_industry_random": 0.08955223880597014}
