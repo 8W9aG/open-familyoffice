@@ -67,7 +67,8 @@ def net_dividends(dividends: dict[str, dict[datetime, float]], sources: dict[str
                   regime: str) -> dict[str, dict[datetime, float]]:  # fmt: skip
     """Each ticker's dividends net of the tax withheld under ``regime``.
 
-    A ticker with no source country is left gross.
+    A ticker with no source country is left gross. ``withholding.withheld`` raises
+    ValueError for an unknown regime, or for a source country with no rates.
 
     Args:
         dividends: Each ticker's dividends, by time.
@@ -76,9 +77,6 @@ def net_dividends(dividends: dict[str, dict[datetime, float]], sources: dict[str
 
     Returns:
         The dividends, net.
-
-    Raises:
-        ValueError: An unknown regime, or a source with no rates (``withholding.withheld``).
     """
     withheld("", regime)  # checks the regime, also when there are no dividends
     kept = {t: 1 - withheld(sources[t], regime) for t in dividends}
