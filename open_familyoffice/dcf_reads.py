@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING, Any
 from open_familyoffice import dcf
 from open_familyoffice.spec import NARRATIVE_FIELDS as FIELDS
 from open_familyoffice.spec import Parameters, SpecError
+from open_familyoffice.storage.symbol_windows import symbols, window
 from open_familyoffice.store import Bar
-from open_familyoffice.symbol_windows import symbols, window
 
 if TYPE_CHECKING:
     from open_familyoffice.interpreter_context import Context

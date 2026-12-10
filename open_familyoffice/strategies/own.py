@@ -20,7 +20,6 @@ from open_familyoffice import (
     greenwald,
     narrative,
     piotroski,
-    symbol_windows,
     wikipedia,
 )
 from open_familyoffice import earnings as pead
@@ -36,6 +35,7 @@ from open_familyoffice.spec import (
     text_fields,
     uses,
 )
+from open_familyoffice.storage import symbol_windows
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Registry, Source, Strategy
 

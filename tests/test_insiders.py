@@ -9,8 +9,8 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice import fetchers, insiders, spinoffs
+from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import KNOWN, Store
-from open_familyoffice.symbol_windows import windowed
 from open_familyoffice.units import Source
 
 SUBMISSION = ["ACCESSION_NUMBER\tFILING_DATE\tDOCUMENT_TYPE\tISSUERCIK\tAFF10B5ONE\tREMARKS",

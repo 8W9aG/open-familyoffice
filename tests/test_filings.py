@@ -7,8 +7,8 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import cli, fetchers, filings, spinoffs
+from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import Bar, Store
-from open_familyoffice.symbol_windows import windowed
 from open_familyoffice.units import Source
 
 

@@ -11,8 +11,8 @@ from click.testing import CliRunner
 from open_familyoffice import piotroski, piotroski_reads, piotroski_report
 from open_familyoffice.actions import CLOSE, SPLIT
 from open_familyoffice.commands.piotroski import command as piotroski_command
+from open_familyoffice.storage.symbol_windows import clip
 from open_familyoffice.store import KNOWN, Bar, Store
-from open_familyoffice.symbol_windows import clip
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 

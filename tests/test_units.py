@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.symbol_windows import window
+from open_familyoffice.storage.symbol_windows import window
 from open_familyoffice.units import REGISTRY, RegistryError, Source, load
 
 DATASET = """

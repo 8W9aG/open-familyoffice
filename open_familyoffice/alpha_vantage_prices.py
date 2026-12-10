@@ -26,8 +26,8 @@ from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
 from open_familyoffice import web
+from open_familyoffice.storage.symbol_windows import window
 from open_familyoffice.store import Bar
-from open_familyoffice.symbol_windows import window
 
 NEW_YORK = ZoneInfo("America/New_York")  # Yahoo's daily bars start at its midnight
 # Alpha Vantage's daily fields, by Yahoo's name for each (#970)

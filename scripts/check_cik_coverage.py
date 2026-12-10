@@ -26,8 +26,8 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from open_familyoffice import units
+from open_familyoffice.storage.symbol_windows import joined, symbols
 from open_familyoffice.store import Store
-from open_familyoffice.symbol_windows import joined, symbols
 from open_familyoffice.units import Registry, Source
 
 INDEX = "sp100"  # the index whose members are checked

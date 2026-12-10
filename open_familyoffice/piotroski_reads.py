@@ -13,8 +13,8 @@ from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.records import known_times
 from open_familyoffice.spec import PIOTROSKI_FIELDS as FIELDS
 from open_familyoffice.spec import Parameters, SpecError
+from open_familyoffice.storage.symbol_windows import joined, symbols
 from open_familyoffice.store import Bar, Store
-from open_familyoffice.symbol_windows import joined, symbols
 from open_familyoffice.units import Registry, Source
 
 if TYPE_CHECKING:

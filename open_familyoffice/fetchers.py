@@ -53,8 +53,8 @@ from open_familyoffice.bartime import HOUR
 from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.french_library import french
 from open_familyoffice.schedule import DAILY, HOURLY
+from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import KNOWN, Bar
-from open_familyoffice.symbol_windows import windowed
 from open_familyoffice.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.yahoo_rows import kept as _kept
 from open_familyoffice.yahoo_rows import utc as _utc

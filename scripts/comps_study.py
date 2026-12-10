@@ -56,8 +56,8 @@ from open_familyoffice import units  # noqa: E402
 from open_familyoffice.actions import SPLIT, basis  # noqa: E402
 from open_familyoffice.fetchers import EDGAR_URL  # noqa: E402
 from open_familyoffice.pullcache import CACHE  # noqa: E402
+from open_familyoffice.storage.symbol_windows import symbols, window  # noqa: E402
 from open_familyoffice.store import KNOWN, Store  # noqa: E402
-from open_familyoffice.symbol_windows import symbols, window  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
