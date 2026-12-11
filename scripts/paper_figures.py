@@ -43,6 +43,7 @@ import market_psychology_figures as market_psych  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
 import newsvol_figures as newsvol  # noqa: E402
+import order_book_depth_figures as depth  # noqa: E402
 import purge_figures  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -457,6 +458,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     edges.PAPER / "media" / "deciles.svg": edges.deciles,
     edges.PAPER / "media" / "groups.svg": edges.groups,
     edges.PAPER / "media" / "baskets.svg": edges.baskets,
+    depth.PAPER / "media" / "markets.svg": depth.markets,
+    depth.PAPER / "media" / "today.svg": depth.today,
+    depth.PAPER / "media" / "curve.svg": depth.curve,
 }
 
 
