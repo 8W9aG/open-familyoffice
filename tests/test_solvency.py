@@ -279,3 +279,12 @@ def test_an_exit_on_a_bar_of_0_waits_for_the_next_bar_with_volume():
     assert run.held[october + 1] == {} and run.held[-1] == {}
     assert [t.quantity for t in run.trades] == [pytest.approx(10.0), pytest.approx(-10.0)]
     assert run.trades[-1].day == m.times[october + 1].date()
+
+
+def test_a_bar_of_0_in_one_ticker_still_lets_the_others_trade():
+    m = _market({"A": [100.0] * 4, "B": [100.0] * 4},
+                {"A": [1000.0, 0.0, 1000.0, 1000.0], "B": [1000.0] * 4})  # fmt: skip
+    run = simulate(m, lambda n, _w: {"A": 0.5, "B": 0.5} if n != m.times[0] else {}, FREE, 1000.0)
+    assert run.held[1] == {"B": pytest.approx(0.5)}
+    assert [(t.asset, t.day) for t in run.trades] == [("B", m.times[1].date()),
+                                                        ("A", m.times[2].date())]  # fmt: skip
