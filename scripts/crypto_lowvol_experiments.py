@@ -143,11 +143,12 @@ def record_line(recorded: Mapping[str, Any]) -> dict[str, Any]:
             "bad_ticks": len(recorded["checks"]) - len(checks)}  # fmt: skip
 
 
-def run_lines(runs: Mapping[str, Run]) -> list[dict[str, Any]]:
+def run_lines(runs: Mapping[str, Run], nulls: Sequence[str] = NULLS) -> list[dict[str, Any]]:
     """Each run's measures, and the test of the rule's Sharpe ratio against each null's.
 
     Args:
         runs: The runs (:func:`all_runs`).
+        nulls: The runs to test the rule against.
 
     Returns:
         A line for each run, then one for each null's test.
@@ -159,7 +160,7 @@ def run_lines(runs: Mapping[str, Run]) -> list[dict[str, Any]]:
         out.append({"experiment": "run", "name": name, "start": run.times[0][:10],
                     "end": run.times[-1][:10], **cm.risk(run.returns, run.bills),
                     "turnover": run.turnover})  # fmt: skip
-    for name in NULLS:
+    for name in nulls:
         d = hac_test(excess(rule), excess(runs[name]))
         out.append({"experiment": "difference", "null": name, "delta": d.delta * cm.ANN**0.5,
                     "se": d.se * cm.ANN**0.5, "p": d.p_value})  # fmt: skip
@@ -375,17 +376,18 @@ def length_line(runs: Mapping[str, Run]) -> dict[str, Any]:
             "gap_after": gap, "years_gap": cm.paper_trade_years(gap)}  # fmt: skip
 
 
-def curve_line(runs: Mapping[str, Run]) -> dict[str, Any]:
+def curve_line(runs: Mapping[str, Run], names: Sequence[str] = CURVES) -> dict[str, Any]:
     """The weekly wealth and drawdown of the rule and its main nulls, for the figures.
 
     Args:
         runs: The runs (:func:`all_runs`).
+        names: The runs to draw.
 
     Returns:
         The line.
     """
     return {"experiment": "curves",
-            **{n: cm.weekly(runs[n].times, runs[n].returns) for n in CURVES}}  # fmt: skip
+            **{n: cm.weekly(runs[n].times, runs[n].returns) for n in names}}  # fmt: skip
 
 
 def main() -> None:  # pragma: no cover (harness and local store)

@@ -23,6 +23,7 @@ import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
 import cpi_easing_figures as cpi  # noqa: E402
+import crypto_lowskew_figures as lowskew  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
@@ -410,6 +411,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     lowvol.PAPER / "media" / "wealth.svg": lowvol.wealth,
     lowvol.PAPER / "media" / "ranking.svg": lowvol.ranking,
     lowvol.PAPER / "media" / "placebo.svg": lowvol.placebo,
+    lowskew.PAPER / "media" / "wealth.svg": lowskew.wealth,
+    lowskew.PAPER / "media" / "ranking.svg": lowskew.ranking,
+    lowskew.PAPER / "media" / "placebo.svg": lowskew.placebo,
     hourly.PAPER / "media" / "grid.svg": hourly.grid,
     hourly.PAPER / "media" / "forecasts.svg": hourly.forecasts,
     lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
