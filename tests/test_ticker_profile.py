@@ -659,3 +659,13 @@ def test_profile_reads_the_named_field_of_a_series_of_several_fields(tmp_path):
     assert before is not None and before.periods == 3
     unnamed = Ticker("COT", "COT", "economic", "CFTC", False, "USD", (cot,), tradable=False)
     assert tp.compute(unnamed, ctx) is None  # no value field, and none named
+
+
+def test_profile_reads_back_filled_prices_before_the_tick_saw_them(tmp_path):
+    """Yahoo's bars count as known a day after their time, not when the tick saw them."""
+    reg = _registry()
+    store = _seed_store(tmp_path)
+    last = _days(60, gap_at=30, gap_days=14)[-1]
+    early = tp.context(reg, store, last + timedelta(days=2), first=16, step=10)
+    got = tp.compute(reg.tickers["AAA"], early)
+    assert got is not None and got.series_kind == "returns" and got.periods == 59
