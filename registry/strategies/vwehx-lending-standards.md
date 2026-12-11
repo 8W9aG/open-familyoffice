@@ -102,3 +102,7 @@ Recorded under `wanted` in the YAML:
 ## Literature
 
 The thesis cites only Lown and Morgan (2006), which #1628 already covers. No new literature issue was opened.
+
+## Note, 2026-12-10
+
+The family has a third trial, `vwehx-lending-standards-level` (`draw-1210235313`), which reads the level of net tightening in place of its change. It was rejected. This record now counts 3 trials. Its deflated Sharpe ratio is still 1.000, so the verdict is still `paper trade`.

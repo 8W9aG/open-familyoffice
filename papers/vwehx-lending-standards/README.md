@@ -4,6 +4,10 @@ When banks tighten their standards on business loans, firms that depend on credi
 
 **Status:** Preprint. Work left: #1628 (a review of the source), #1919 (credit and term factors).
 
+## Note of 10 December 2026
+
+The family has a third trial, `vwehx-lending-standards-level` (`draw-1210235313`). It holds VWEHX while the survey's net tightening is zero or less, in place of its fall. It was rejected, with a Sharpe ratio of 0.45 against the fund's 0.59 and, outside July 2007 to December 2009, 0.47 against 0.65. It cut the drawdowns of 1990–1992 and 1998–2002 that this rule did not, but it missed most of each recovery. With three trials, this rule's deflated Sharpe ratio is still 1.000, so its verdict is still *paper trade*. The text below counts two trials, as at its writing.
+
 ## Introduction
 
 The supply of bank credit moves with the business cycle. The Federal Reserve's Senior Loan Officer Opinion Survey asks banks, usually each quarter, whether they tightened or eased their standards for commercial and industrial loans. Lown and Morgan (2006) find that shocks to these standards are "significantly correlated with innovations in commercial loans at banks and in real output". Their measure is the survey's index of bank lending standards. They also find that standards explain business loans and output better than loan rates do. Their work is about loans and output. It does not test a trade.
