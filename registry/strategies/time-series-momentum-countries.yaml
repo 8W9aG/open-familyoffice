@@ -1,0 +1,39 @@
+name: Time-series momentum across 39 country equity funds, long or bills
+description: "A revision of time-series-momentum-etf (draw-1211200849) that keeps its 252-bar trend signal but drops the shorts and moves the rule to the 39 registered single-country equity funds. At the start of each month it holds each fund whose return over the last 252 weekday bars is above zero, weighted inverse to its volatility over the last 63 bars, scaled to a gross of 1, with each fund capped at 5%. The rest stays in bills. The benchmark is 1/N of the same 39. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [ARGT, ECH, EDEN, EFNL, EIDO, EIRL, ENOR, ENZL, EPHE, EPOL, EPU, EWA, EWD, EWG, EWH, EWI, EWJ, EWK, EWL, EWM, EWN, EWO, EWP, EWQ, EWU, EWW, EWY, EWZ, EZA, GREK, INDA, KSA, KWT, MCHI, QAT, THD, TUR, UAE, VNM]
+parameters:
+  lookback: 252
+  vol_window: 63
+  max_weight: 0.05
+  zero: 0
+rule:
+  score:
+    return:
+      of: {price: {days: weekdays}}
+      window: lookback
+  when:
+    gt:
+      a:
+        return:
+          of: {price: {days: weekdays}}
+          window: lookback
+      b: {value: {name: zero}}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    cap: max_weight
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: MSCI country index total returns
+    provider: MSCI
+    access: paid
+    adds: monthly country index returns from about 1970, before the first iShares country funds of 1996
+    expected: a test over Georgopoulou and Wang's span, with the bear markets of 1973 to 1974 and 1990
+    impact: medium

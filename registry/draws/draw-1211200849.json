@@ -1,0 +1,17 @@
+{
+  "id": "draw-1211200849",
+  "drawn_at": "2026-12-11T20:08:49.794300+00:00",
+  "seed": 794300,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "monthly",
+  "unit": "time-series-momentum-etf",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211200849"
+}
