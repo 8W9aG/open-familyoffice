@@ -1,23 +1,23 @@
 """The regime study's variants against exposure-matched random gates (#2597).
 
 The regime study (``scripts/regime_study.py``, #1532) found that no regime variant beats a
-volatility target (D). It did not test whether a regime gate times the market better than a
-gate that holds as much and is on at random times. This script does that test for the
-study's 49 strategies. It also gives each variant's results in each market condition, and the
-correlation of ``calm`` with D's volatility forecast.
+volatility target (D). It did not test the timing of a regime gate against a gate that holds
+as much at random times. This script does that test for the study's 49 strategies. It also
+gives each variant's results in each market condition. And it gives the correlation of
+``calm`` with D's volatility forecast.
 
-For each strategy, ``run`` rebuilds the market and the policy as ``harness.evaluate`` does,
-and simulates the variants A to E with the study's settings. It keeps each period's weights.
-It does not repeat the full evaluation, whose results the study recorded.
+For each strategy, ``run`` rebuilds the market and the policy as ``harness.evaluate`` does.
+Then it simulates the variants A to E with the study's settings, and keeps each period's
+weights. It does not repeat the full evaluation, whose results the study recorded.
 
 The regime value at each decision time comes from the Markov model on the factor rows that
 were visible at that time (``regime_conditions``). A random gate is that sequence shifted in
 time by at least a year (:func:`shifted`). It keeps the share of time on and the length of
-each spell. A shift counts only when the time in market (B) or the mean scale (C and E) that
-it gives is within :data:`MATCH` of the real one. Each random gate runs through the harness's
-own ``simulate`` on A's targets (B and C) or D's (E), so it pays the same costs. The same
-wrapper with the real sequence must give the real variant's returns. ``report`` gives the
-largest difference for each strategy.
+each spell. A shift counts only when its exposure is within :data:`MATCH` of the real one.
+For B, the exposure is the time in market. For C and E, it is the mean scale. Each random
+gate runs through the harness's own ``simulate`` on A's targets (B and C) or D's (E). So it
+pays the same costs. The same wrapper with the real sequence must give the real variant's
+returns. ``report`` gives the largest difference for each strategy.
 
 ``report`` writes ``papers/regime-gates-random/results.jsonl`` from the saved runs.
 """
@@ -36,7 +36,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from regime_study_stats import drawdown, interval, per_year, sharpe  # noqa: E402
+from regime_study_stats import drawdown, interval, paired_p, per_year, sharpe  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT / "docs" / "analyses" / "regimes-for-strategies.jsonl"  # the study's 49 rows
@@ -334,6 +334,7 @@ def spearman(x: Sequence[float], y: Sequence[float]) -> float:
             i = j + 1
         return out
 
+    # A constant sample has no ranks to correlate, so the correlation is undefined.
     rx, ry = ranks(x), ranks(y)
     if len(set(rx)) < 2 or len(set(ry)) < 2:
         return math.nan
@@ -349,7 +350,9 @@ def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     Returns:
         For each of B, C and E: the strategies, the mean and 90% interval of the variant's
         Sharpe ratio less its random gates' median, the strategies with p below
-        :data:`ALPHA`, and those that beat their random gates but not D.
+        :data:`ALPHA`, and those that beat their random gates but not D. A variant beats D
+        when the study's paired test of it against D (``regime_study_stats.paired_p``) gives
+        a p-value below :data:`ALPHA`.
     """
     out: dict[str, Any] = {}
     for letter in TESTED:
@@ -362,7 +365,7 @@ def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                        "interval": [low, high], "median gap": statistics.median(gaps)
                        if gaps else math.nan,
                        "beat random": len(beats),
-                       "beat random, not D": sum(t["minus D"] <= 0 for t in beats),
+                       "beat random, not D": sum(t["p vs D"] >= ALPHA for t in beats),
                        "median p": statistics.median(t["p"] for t in tested)
                        if tested else math.nan}  # fmt: skip
     return out
@@ -392,6 +395,7 @@ def strategy_row(base: str, saved: Mapping[str, Any]) -> dict[str, Any]:
                          "random median": middle, "gap": sharpes[letter] - middle,
                          "p": p_value(sharpes[letter], randoms),
                          "minus D": sharpes[letter] - sharpes["D"],
+                         "p vs D": paired_p(returns[letter], returns["D"], bills, rate),
                          "random": [round(x, 4) for x in randoms]}  # fmt: skip
     calm, forecast = saved["pairs"]
     return {"strategy": base, "start": times[0], "end": times[-1], "periods": len(times),
@@ -441,6 +445,8 @@ def main() -> None:  # pragma: no cover (the CLI)
     """Run the strategies' variants and random gates, or report on them."""
     from open_familyoffice.pullcache import CACHE
 
+    # run: the variants and the random gates; check: the wrapped gate against B's own run;
+    # report: the results file from the saved runs.
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("action", choices=("run", "check", "report"))
     parser.add_argument("--cache", type=Path, default=Path(CACHE).parent / "regime-random")

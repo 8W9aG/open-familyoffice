@@ -48,12 +48,15 @@ def test_in_market_counts_held_and_open_times():
     targets = [{"X": 1.0}, {}, {"X": 1.0}, {"X": 0.5}]
     assert rr.in_market(targets, [True, True, False, True]) == 0.5
     assert rr.in_market([], []) == 0.0
+    assert rr.in_market([None, {"X": 1.0}, None, {}], [True, True, True, True]) == 0.5
+    assert rr.in_market([None], [True]) == 0.0
 
 
 def test_mean_scale_is_over_held_times_only():
     targets = [{"X": 1.0}, {}, {"X": 1.0}]
     assert rr.mean_scale(targets, [0.5, 1.0, None]) == 0.25
     assert rr.mean_scale([{}, {}], [0.5, 0.5]) == 0.0
+    assert rr.mean_scale([None, {"X": 1.0}], [1.0, 0.5]) == 0.5
 
 
 def test_close_is_a_share_of_the_real_value():
@@ -157,6 +160,8 @@ def test_strategy_row_tests_each_variant_against_its_random_gates():
     assert b["random median"] == 50.0
     assert b["gap"] == pytest.approx(b["sharpe"] - 50.0)
     assert b["minus D"] > 0
+    assert b["p vs D"] == 0.0  # B is ahead of D in every period
+    assert row["tests"]["C"]["p vs D"] == 1.0  # C equals D
     assert math.isnan(row["tests"]["C"]["p"])
     assert math.isnan(row["tests"]["C"]["random median"])
     assert row["calm vs forecast"] == pytest.approx(-1.0)
@@ -174,7 +179,7 @@ def test_summary_counts_the_wins_and_those_that_lose_to_d():
     out = rr.summary(rows)
     assert out["B"]["strategies"] == 2
     assert out["B"]["beat random"] == 1  # s only
-    assert out["B"]["beat random, not D"] == 0  # B beats D in s
+    assert out["B"]["beat random, not D"] == 0  # B is ahead of D in every period of s
     assert out["C"]["beat random"] == 2
     assert out["C"]["beat random, not D"] == 2  # C equals D, which is not a win
     assert out["E"]["beat random"] == 0
@@ -187,3 +192,28 @@ def test_summary_with_no_rows():
     out = rr.summary([])
     assert out["B"]["strategies"] == 0
     assert math.isnan(out["B"]["mean gap"]) and math.isnan(out["B"]["median p"])
+
+
+def test_sequence_picks_the_condition_for_b_and_calm_for_c_and_e():
+    import regime_random_run as run
+
+    starts = ["t0", "t1", "t2"]
+    values = ([None, 1.0, 2.0], [None, 0.4, 0.0])
+    seq, transform, at = run._sequence("B", starts, values)
+    assert seq == [None, 1.0, 2.0]
+    assert transform is rr.gated
+    assert at(seq) == {"t0": False, "t1": True, "t2": False}
+    seq, transform, at = run._sequence("C", starts, values)
+    assert seq == [None, 0.4, 0.0]
+    assert transform is rr.scaled
+    assert at(seq) == {"t0": None, "t1": 0.4, "t2": 0.0}
+
+
+def test_returns_reads_a_run_at_the_given_times():
+    import regime_random_run as run
+
+    class Run:
+        times = ("a", "b", "c")
+        returns = (0.1, 0.2, 0.3)
+
+    assert run._returns(Run(), ["c", "a"]) == [0.3, 0.1]

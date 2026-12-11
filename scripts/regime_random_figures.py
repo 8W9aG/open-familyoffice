@@ -120,7 +120,10 @@ def gates(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, its
 
 
 def _condition_means(rows: list[dict[str, Any]], letter: str) -> list[float]:
-    """A variant's mean Sharpe ratio in each condition, over the strategies with a value.
+    """A variant's mean excess return a year, in percent, in each condition.
+
+    The mean is over the strategies with a value. A Sharpe ratio would mislead here: where
+    a variant holds bills, its tiny excess returns can give any ratio.
 
     Args:
         rows: The strategies.
@@ -131,17 +134,18 @@ def _condition_means(rows: list[dict[str, Any]], letter: str) -> list[float]:
     """
     out = []
     for c in range(4):
-        got = [r["variants"][letter]["conditions"][c]["sharpe"] for r in rows]
-        got = [g for g in got if g is not None and math.isfinite(g)]
+        got = [r["variants"][letter]["conditions"][c]["excess"] for r in rows]
+        got = [100 * g for g in got if g is not None and math.isfinite(g)]
         out.append(statistics.fmean(got) if got else math.nan)
     return out
 
 
 def conditions(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, its text first
-    """Figure 2, animated: each variant's mean Sharpe ratio in each market condition.
+    """Figure 2, animated: each variant's mean excess return a year in each market condition.
 
     The variants appear one at a time: the strategy as it is, the volatility target, then the
-    three regime variants.
+    three regime variants. Each line has its own dash and its name at its end, so no line is
+    known by its colour alone.
 
     Args:
         lines: The paper's results.
@@ -154,56 +158,65 @@ def conditions(lines: list[dict[str, Any]]) -> str:  # long-function: one figure
     means = {k: _condition_means(rows, k) for k in order}
     best = max(range(4), key=lambda c: means["A"][c])
     worst = min(range(4), key=lambda c: means["A"][c])
-    lead = sum(means["D"][c] > max(means[k][c] for k in "BCE") for c in range(4))
     fig = Figure(
-        [f"As they are, the strategies do best in condition {best} ({means['A'][best]:+.2f}) "
-         f"and worst in condition {worst} ({means['A'][worst]:+.2f})",
-         f"The volatility target is above every regime variant in {lead} of the 4 conditions"],
-        [f"The mean over {len(rows)} strategies of each variant's net Sharpe ratio over bills, "
-         "in each of the four",
-         "conditions of the Markov model, from 0 (calmest) to 3. The variants appear one at a "
-         "time"],
+        [f"As they are, the strategies earn least in condition {worst} "
+         f"({means['A'][worst]:+.0f}% a year)",
+         f"and most in condition {best} ({means['A'][best]:+.0f}%)"],
+        [f"The mean over {len(rows)} strategies of each variant's net excess return over "
+         "bills, a year, in each of the",
+         "four conditions of the Markov model, from 0 (calmest) to 3. The variants appear one "
+         "at a time"],
         "A line chart with five lines across conditions 0 to 3. "
         + " ".join(f"{NAMES[k].capitalize()} ({k}): "
-                   + ", ".join(f"{m:+.2f}" for m in means[k]) + "." for k in order),
+                   + ", ".join(f"{m:+.1f}%" for m in means[k]) + "." for k in order),
     )  # fmt: skip
     finite = [m for k in order for m in means[k] if math.isfinite(m)]
-    low, high = math.floor(min(finite) * 2) / 2, math.ceil(max(finite) * 2) / 2
-    panel = Panel(fig, (60, fig.body_top + 30, 520, 260), (-0.2, 3.2), (low, high))
-    panel.grid_y([x / 2 for x in range(int(low * 2), int(high * 2) + 1)], 1)
+    low, high = math.floor(min(finite) / 10) * 10, math.ceil(max(finite) / 10) * 10
+    panel = Panel(fig, (60, fig.body_top + 30, 480, 260), (-0.2, 3.05), (low, high))
+    panel.grid_y(list(range(int(low), int(high) + 1, 10)), 0)
     panel.horizontal(0.0, "line sneutral")
-    panel.head("Mean Sharpe ratio over bills")
+    panel.head("Mean excess return over bills, % a year")
     for c in range(4):
         fig.text(panel.x(c), panel.top + panel.height + 16, f"condition {c}", "small", "middle")
-    styles = {"A": "line sneutral", "D": "line sc2", "B": "line sc1", "C": "line sc1",
-              "E": "line sc1"}  # fmt: skip
+    styles = {
+        "A": ("sneutral", ""),
+        "D": ("sc2", ""),
+        "B": ("sc1", ""),
+        "C": ("sc3", ' stroke-dasharray="6 4"'),
+        "E": ("sc1", ' stroke-dasharray="2 4"'),
+    }
     starts = [HOLD * i / len(order) for i in range(len(order))]
     css = [reveal(f"v{i}", at, CYCLE) for i, at in enumerate(starts)]
-    placed: list[float] = []
+    ends = sorted(order, key=lambda k: -means[k][3])
+    label_y: dict[str, float] = {}
+    for k in ends:  # from the top, each label at least 13 pixels below the one above
+        y = panel.y(means[k][3]) + 4
+        label_y[k] = max(y, max(label_y.values(), default=-1e9) + 13)
     for i, k in enumerate(order):
+        stroke, dash = styles[k]
         fig.marks.append(f'<g class="v{i}">')
-        pts = [(c, m) for c, m in enumerate(means[k]) if math.isfinite(m)]
-        panel.curve([p[0] for p in pts], [p[1] for p in pts], styles[k])
-        for c, m in pts:
-            fig.dot(panel.x(c), panel.y(m), 2.6, styles[k].replace("line s", "f"))
-        y = panel.y(pts[-1][1]) + 4
-        while any(abs(y - p) < 12 for p in placed):  # keep the labels apart
-            y += 12
-        placed.append(y)
-        fig.text(panel.x(pts[-1][0]) + 10, y, f"{k}: {NAMES[k]}", "small")
+        pts = [(panel.x(c), panel.y(m)) for c, m in enumerate(means[k]) if math.isfinite(m)]
+        steps = "L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+        fig.marks.append(f'<path class="line {stroke}"{dash} d="M{steps}"/>')
+        for x, y in pts:
+            fig.dot(x, y, 2.6, stroke.replace("s", "f", 1))
+        fig.text(pts[-1][0] + 10, label_y[k], f"{k}: {NAMES[k]}", "small")
         fig.marks.append("</g>")
     for (cls, rule), k in zip(counter("n", starts, CYCLE), order, strict=True):
         css.append(rule)
         fig.marks.append(f'<g class="{cls}">')
-        fig.text(panel.left + 6, panel.top + 16, f"showing up to {k}: {NAMES[k]}", "head")
+        fig.text(panel.left + panel.width, panel.top - 8, f"up to {k}", "head", "end")
         fig.marks.append("</g>")
     fig.motion = "".join(css)
-    fig.bottom = panel.top + panel.height + 40
+    fig.bottom = max(panel.top + panel.height + 40, max(label_y.values()) + 12)
     return fig.render()
 
 
-def forecast(lines: list[dict[str, Any]]) -> str:
+def forecast(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, its text first
     """Figure 3: the rank correlation of ``calm`` with D's volatility forecast, by strategy.
+
+    The crypto strategies and the others are in two groups, side by side. Each group has its
+    name below it, so that colour is not the only thing that tells them apart.
 
     Args:
         lines: The paper's results.
@@ -212,12 +225,11 @@ def forecast(lines: list[dict[str, Any]]) -> str:
         The SVG.
     """
     rows = [r for r in _rows(lines) if math.isfinite(r["calm vs forecast"])]
-    rows.sort(key=lambda r: r["calm vs forecast"])
+    crypto = sorted((r for r in rows if _crypto(r["strategy"])),
+                    key=lambda r: r["calm vs forecast"])  # fmt: skip
+    others = sorted((r for r in rows if not _crypto(r["strategy"])),
+                    key=lambda r: r["calm vs forecast"])  # fmt: skip
     values = [r["calm vs forecast"] for r in rows]
-    crypto = [r for r in rows if "crypto" in r["strategy"] or "btc" in r["strategy"]
-              or "bitcoin" in r["strategy"] or "eth" in r["strategy"]]  # fmt: skip
-    others = [r for r in rows if r not in crypto]
-    middle = statistics.median(values)
 
     def med(group: list[dict[str, Any]]) -> float:
         """The median correlation of a group.
@@ -231,28 +243,44 @@ def forecast(lines: list[dict[str, Any]]) -> str:
         return statistics.median(r["calm vs forecast"] for r in group) if group else math.nan
 
     fig = Figure(
-        [f"The market's calm says little about a strategy's own volatility: median rank "
-         f"correlation {middle:+.2f}",
-         f"({med(crypto):+.2f} for {len(crypto)} crypto strategies, {med(others):+.2f} for "
-         f"{len(others)} others)"],
+        ["The market's calm barely tracks a strategy's own volatility forecast",
+         f"Median rank correlation {statistics.median(values):+.2f}: {med(crypto):+.2f} for "
+         f"{len(crypto)} crypto strategies, {med(others):+.2f} for {len(others)} others"],
         ["Each bar is one strategy: the Spearman correlation of calm(markov) with the "
          "volatility forecast",
          "that D's scale implies, over the periods in which A holds something and D's cap "
          "does not bind"],
-        f"{len(rows)} bars sorted from {values[0]:+.2f} to {values[-1]:+.2f}. Bars for crypto "
-        "strategies cluster near zero. A negative bar means that the strategy's forecast "
-        "volatility is high when the market is not calm.",
+        f"{len(rows)} bars in two sorted groups, from {min(values):+.2f} to "
+        f"{max(values):+.2f}. The {len(crypto)} crypto bars, on the left, lie between "
+        f"{crypto[0]['calm vs forecast']:+.2f} and {crypto[-1]['calm vs forecast']:+.2f}. "
+        f"Among the {len(others)} others, most bars are negative, which means a higher "
+        "forecast volatility when the market is less calm.",
     )  # fmt: skip
-    panel = Panel(fig, (60, fig.body_top + 30, 640, 200), (0, len(rows)), (-1.0, 0.5))
+    slots = len(crypto) + 2 + len(others)
+    panel = Panel(fig, (60, fig.body_top + 40, 640, 200), (0, slots), (-1.0, 0.5))
     panel.grid_y([-1.0, -0.5, 0.0, 0.5], 1)
     panel.head("Rank correlation of calm with D's forecast")
-    for i, r in enumerate(rows):
-        v = r["calm vs forecast"]
-        y, zero = panel.y(v), panel.y(0)
-        cls = "fc1" if r in crypto else "fc3"
-        fig.bar(panel.x(i) + 1, min(y, zero), panel.x(i + 1) - panel.x(i) - 2, abs(y - zero),
-                cls)  # fmt: skip
-    fig.legend(panel.top + panel.height + 24, [("fc1", "crypto strategy"),
-                                               ("fc3", "other strategy")])  # fmt: skip
-    fig.bottom = panel.top + panel.height + 34
+    groups = ((crypto, 0, "fc1", "crypto strategies"),
+              (others, len(crypto) + 2, "fc3", "other strategies"))  # fmt: skip
+    for group, first, cls, name in groups:
+        for i, r in enumerate(group):
+            v = r["calm vs forecast"]
+            y, zero = panel.y(v), panel.y(0)
+            x = panel.x(first + i)
+            fig.bar(x + 1, min(y, zero), panel.x(first + i + 1) - x - 2, abs(y - zero), cls)
+        middle = panel.x(first + len(group) / 2)
+        fig.text(middle, panel.top + panel.height + 16, name, "small", "middle")
+    fig.bottom = panel.top + panel.height + 30
     return fig.render()
+
+
+def _crypto(strategy: str) -> bool:
+    """Whether a strategy trades crypto, by its id.
+
+    Args:
+        strategy: The id.
+
+    Returns:
+        True for an id that names crypto, bitcoin, BTC or ETH.
+    """
+    return any(word in strategy for word in ("crypto", "bitcoin", "btc", "eth-"))

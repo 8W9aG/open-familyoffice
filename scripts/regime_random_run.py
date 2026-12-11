@@ -20,6 +20,7 @@ from regime_conditions import factor_rows
 from regime_study_stats import per_year, sharpe
 
 Transform = Callable[[Mapping[str, float], Any], dict[str, float]]
+At = Callable[[list[float | None]], dict[datetime, Any]]  # a sequence's value at each time
 
 
 def _unbuffered(unit: Any) -> Any:  # pragma: no cover (harness)
@@ -84,6 +85,15 @@ class Wrapped:  # pragma: no cover (harness)
         from open_familyoffice.strategies import checked
 
         def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
+            """The changed targets at ``now``, after the strategy's buffer.
+
+            Args:
+                now: The time.
+                drifted: The weights drifted to ``now``, which only the buffer reads.
+
+            Returns:
+                The targets.
+            """
             out = transform(self.targets(now), values.get(now))
             if self.buffer is None:
                 return out
@@ -186,6 +196,133 @@ def _variant(registry: Any, unit: Any, root: Path, now: datetime,
     return m, data, _simulate(m, pol, unit, settings)
 
 
+def _setup(base_id: str) -> tuple[Any, Any, float, datetime, Any]:  # pragma: no cover
+    """The registry, the strategy, its tightest margin, the time and the harness's settings.
+
+    Args:
+        base_id: The strategy's id.
+
+    Returns:
+        The five, as the regime study's runs have them (``regime_study.run_all``).
+    """
+    from open_familyoffice import units
+    from open_familyoffice.costs import VENUES
+    from open_familyoffice.harness import Settings
+    from open_familyoffice.sizing import rules
+
+    registry = units.load()
+    base = registry.strategies[base_id]
+    margin = rules.margin_limit(registry.tickers[t].market for t in base.tickers)
+    return registry, base, margin, datetime.now(UTC), Settings(VENUES["ibkr-us-stocks"], "uk")
+
+
+def _variants(base_id: str, root: Path, letters: Sequence[str] = rr.LETTERS,
+              ) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
+    """Run each variant as its rule says, and wrap the variants that the random gates use.
+
+    Args:
+        base_id: The strategy's id.
+        root: The backtests' local store.
+        letters: The variants to run.
+
+    Returns:
+        The strategy's ``margin`` and ``settings``, and each variant's ``markets``, ``runs``
+        and, for A and D, ``wrapped`` targets.
+    """
+    registry, base, margin, now, settings = _setup(base_id)
+    out: dict[str, Any] = {"margin": margin, "settings": settings, "markets": {}, "runs": {},
+                           "wrapped": {}}  # fmt: skip
+    for letter, rule in rs.variants(base.rule, margin).items():
+        if letter not in letters:
+            continue
+        unit = rs._unit(base, letter, rule, margin)
+        registry.strategies[unit.id] = unit  # only this variant joins the registry
+        try:
+            m, data, run = _variant(registry, unit, root, now, settings)
+            out["markets"][letter], out["runs"][letter] = m, run
+            if letter in rr.TESTED.values():
+                out["wrapped"][letter] = Wrapped(registry, unit, data, settings)
+        finally:
+            del registry.strategies[unit.id]
+        print(f"{base_id}: {letter} ran", flush=True)
+    return out
+
+
+def _sequence(letter: str, starts: Sequence[datetime], values: tuple[rr.Values, rr.Values],
+              ) -> tuple[rr.Values, Transform, At]:  # fmt: skip
+    """A regime variant's sequence, its transform, and the map from a sequence to its values.
+
+    Args:
+        letter: B, C or E.
+        starts: The wrapped variant's decision times.
+        values: The conditions and the ``calm`` values at those times (:func:`_values`).
+
+    Returns:
+        The real sequence, :func:`regime_random.gated` or :func:`regime_random.scaled`, and a
+        function that gives the transform's value at each time from a sequence.
+    """
+    if letter == "B":
+        flags = lambda seq: dict(zip(starts, rr.gate(seq), strict=True))  # noqa: E731
+        return values[0], rr.gated, flags
+    return values[1], rr.scaled, lambda seq: dict(zip(starts, seq, strict=True))
+
+
+def _returns(run: Any, times: Sequence[str]) -> list[float]:
+    """A run's returns at the given times.
+
+    Args:
+        run: The run.
+        times: The times, each one in the run.
+
+    Returns:
+        The returns.
+    """
+    return rr.at_times(list(run.returns), list(run.times), times)
+
+
+def _test(letter: str, got: Mapping[str, Any], values: Mapping[str, Any], shared: list[str],
+          bills: list[float], draws: int) -> dict[str, Any]:  # pragma: no cover  # fmt: skip
+    """One regime variant: the check of its wrapper, and its matched random gates.
+
+    Args:
+        letter: B, C or E.
+        got: The strategy's runs (:func:`_variants`).
+        values: Each wrapped variant's decision times (``starts``) and values.
+        shared: The periods that every variant has.
+        bills: The bill rate in each of them.
+        draws: The random gates.
+
+    Returns:
+        The largest difference of the wrapper from the variant, the random gates' Sharpe
+        ratios, and the real and the mean random exposure.
+    """
+    inner = rr.TESTED[letter]
+    w, m, settings = got["wrapped"][inner], got["markets"][inner], got["settings"]
+    starts = values["starts"][inner]
+    seq, transform, at = _sequence(letter, starts, values[inner])
+    _simulate(m, w.policy_with(lambda t, _v: dict(t), {}), w.unit, settings)  # keeps targets
+    mine = _simulate(m, w.policy_with(transform, at(seq)), w.unit, settings)
+    theirs = got["runs"][letter]
+    both = sorted(set(mine.times) & set(theirs.times) & set(shared))
+    check = max((abs(a - b) for a, b in zip(_returns(mine, both), _returns(theirs, both),
+                                            strict=True)), default=float("nan"))  # fmt: skip
+    targets = [w.kept.get(t) for t in starts]
+    if letter == "B":
+        exposure = lambda vals: rr.in_market(targets, rr.gate(vals))  # noqa: E731
+    else:
+        exposure = lambda vals: rr.mean_scale(targets, vals)  # noqa: E731
+    least = round(per_year([t.isoformat() for t in starts]))
+    sharpes, shares, rate = [], [], per_year(shared)
+    for k in rr.matched(seq, exposure, least, draws):
+        moved = rr.shifted(seq, k)
+        run = _simulate(m, w.policy_with(transform, at(moved)), w.unit, settings)
+        sharpes.append(sharpe(_returns(run, shared), bills, rate))
+        shares.append(exposure(moved))
+    return {"check": check, "random": sharpes,
+            "exposure": {"real": exposure(list(seq)),
+                         "random": float(np.mean(shares)) if shares else None}}  # fmt: skip
+
+
 def run_one(base_id: str, root: Path, known: np.ndarray, probs: Sequence[Any],
             draws: int = rr.DRAWS) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
     """One strategy's variants, its random gates and the checks of the wrappers.
@@ -200,84 +337,27 @@ def run_one(base_id: str, root: Path, known: np.ndarray, probs: Sequence[Any],
     Returns:
         What :func:`regime_random.strategy_row` reads.
     """
-    from open_familyoffice import units
-    from open_familyoffice.costs import VENUES
-    from open_familyoffice.harness import Settings
-    from open_familyoffice.sizing import rules
-
-    registry = units.load()
-    base = registry.strategies[base_id]
-    margin = rules.margin_limit(registry.tickers[t].market for t in base.tickers)
-    now = datetime.now(UTC)
-    settings = Settings(VENUES["ibkr-us-stocks"], "uk")  # as regime_study.run_all
-    markets, runs, wrapped = {}, {}, {}
-    for letter, rule in rs.variants(base.rule, margin).items():
-        if letter not in rr.LETTERS:
-            continue
-        unit = rs._unit(base, letter, rule, margin)
-        registry.strategies[unit.id] = unit
-        try:
-            markets[letter], data, runs[letter] = _variant(registry, unit, root, now, settings)
-            if letter in rr.TESTED.values():
-                wrapped[letter] = Wrapped(registry, unit, data, settings)
-        finally:
-            del registry.strategies[unit.id]
-        print(f"{base_id}: {letter} ran", flush=True)
+    got = _variants(base_id, root)
+    runs, markets = got["runs"], got["markets"]
     shared = sorted(set.intersection(*(set(r.times) for r in runs.values())))
-    index = {k: {t: i for i, t in enumerate(r.times)} for k, r in runs.items()}
-    bills = [runs["A"].bills[index["A"][t]] for t in shared]
-    rate = per_year(shared)
+    bills = rr.at_times(list(runs["A"].bills), list(runs["A"].times), shared)
     starts = {k: list(markets[k].times[:-1]) for k in rr.TESTED.values()}
-    values = {k: _values(starts[k], known, probs) for k in starts}
-    out: dict[str, Any] = {"times": shared, "bills": bills, "random": {}, "checks": {},
-                           "exposure": {},
-                           "returns": {k: [r.returns[index[k][t]] for t in shared]
-                                       for k, r in runs.items()}}  # fmt: skip
-    for letter, inner in rr.TESTED.items():
-        w, m = wrapped[inner], markets[inner]
-        seq = values[inner][0] if letter == "B" else values[inner][1]
-        transform: Transform = rr.gated if letter == "B" else rr.scaled
-        rule_value = (lambda v: v is not None and v <= rr.STATES) if letter == "B" else None
-        real = {t: (rule_value(v) if rule_value else v) for t, v in zip(starts[inner], seq,
-                                                                         strict=True)}  # fmt: skip
-        _simulate(m, w.policy_with(lambda t, _v: dict(t), {}), w.unit, settings)  # fills the targets
-        mine = _simulate(m, w.policy_with(transform, real), w.unit, settings)
-        theirs = runs[letter]
-        both = sorted(set(mine.times) & set(theirs.times) & set(shared))
-        mi, ti = {t: i for i, t in enumerate(mine.times)}, index[letter]
-        out["checks"][letter] = max((abs(mine.returns[mi[t]] - theirs.returns[ti[t]])
-                                     for t in both), default=float("nan"))  # fmt: skip
-        targets = [w.kept.get(t) for t in starts[inner]]
-        if letter == "B":
-            exposure = lambda vals, targets=targets: rr.in_market(targets, rr.gate(vals))  # noqa: E731
-        else:
-            exposure = lambda vals, targets=targets: rr.mean_scale(targets, vals)  # noqa: E731
-        least = round(per_year([t.isoformat() for t in starts[inner]]))
-        shifts = rr.matched(seq, exposure, least, draws)
-        sharpes, shares = [], []
-        for k in shifts:
-            moved = rr.shifted(seq, k)
-            vals = {t: (rule_value(v) if rule_value else v)
-                    for t, v in zip(starts[inner], moved, strict=True)}  # fmt: skip
-            run = _simulate(m, w.policy_with(transform, vals), w.unit, settings)
-            ri = {t: i for i, t in enumerate(run.times)}
-            sharpes.append(sharpe([run.returns[ri[t]] for t in shared], bills, rate))
-            shares.append(exposure(moved))
-        out["random"][letter] = sharpes
-        out["exposure"][letter] = {"real": exposure(list(seq)),
-                                   "random": float(np.mean(shares)) if shares else None}  # fmt: skip
-        print(f"{base_id}: {letter} against {len(sharpes)} random gates", flush=True)
-    a_start = dict(zip([t.isoformat() for t in markets["A"].times[1:]], values["A"][0],
-                       strict=True))  # each period's condition, at its start  # fmt: skip
-    out["labels"] = [None if a_start[t] is None else int(a_start[t]) for t in shared]
-    a_calm = dict(zip([t.isoformat() for t in markets["A"].times[1:]], values["A"][1],
-                      strict=True))  # fmt: skip
-    held_a = [runs["A"].held[index["A"][t]] for t in shared]
-    held_d = [runs["D"].held[index["D"][t]] for t in shared]
-    most = min(rs.MOST_LEVERAGE, margin)
-    pairs = [(a_calm[t], f) for t, f in zip(shared, rr.forecasts(held_a, held_d, rs.TARGET,
-                                                                  most), strict=True)
-             if f is not None and a_calm[t] is not None]  # fmt: skip
+    values: dict[str, Any] = {k: _values(starts[k], known, probs) for k in starts}
+    values["starts"] = starts
+    returns = {k: _returns(r, shared) for k, r in runs.items()}
+    out: dict[str, Any] = {"times": shared, "bills": bills, "returns": returns}
+    tests = {k: _test(k, got, values, shared, bills, draws) for k in rr.TESTED}
+    for name in ("check", "random", "exposure"):
+        out["checks" if name == "check" else name] = {k: t[name] for k, t in tests.items()}
+    ends = [t.isoformat() for t in markets["A"].times[1:]]  # each period, by its end
+    label = dict(zip(ends, values["A"][0], strict=True))  # the condition at its start
+    calm = dict(zip(ends, values["A"][1], strict=True))
+    out["labels"] = [None if label[t] is None else int(label[t]) for t in shared]
+    held = {k: rr.at_times(list(runs[k].held), list(runs[k].times), shared) for k in "AD"}
+    most = min(rs.MOST_LEVERAGE, got["margin"])
+    found = rr.forecasts(held["A"], held["D"], rs.TARGET, most)
+    pairs = [(calm[t], f) for t, f in zip(shared, found, strict=True)
+             if f is not None and calm[t] is not None]  # fmt: skip
     out["pairs"] = [[p[0] for p in pairs], [p[1] for p in pairs]]
     return out
 
@@ -296,43 +376,29 @@ def gate_check(base_id: str, root: Path, known: np.ndarray,
         The periods that differ by more than 1e-6, the periods compared, the first and last
         that differ, and the Sharpe ratios of B and of the wrapper on the periods compared.
     """
-    from open_familyoffice import units
-    from open_familyoffice.costs import VENUES
-    from open_familyoffice.harness import Settings
-    from open_familyoffice.sizing import rules
-
-    registry = units.load()
-    base = registry.strategies[base_id]
-    margin = rules.margin_limit(registry.tickers[t].market for t in base.tickers)
-    now, settings = datetime.now(UTC), Settings(VENUES["ibkr-us-stocks"], "uk")
-    got = {}
-    for letter in ("A", "B"):
-        unit = rs._unit(base, letter, rs.variants(base.rule, margin)[letter], margin)
-        registry.strategies[unit.id] = unit
-        try:
-            got[letter] = (unit, *_variant(registry, unit, root, now, settings))
-        finally:
-            del registry.strategies[unit.id]
-    unit, m, data, _ = got["A"]
-    theirs = got["B"][3]
-    w = Wrapped(registry, unit, data, settings)
+    got = _variants(base_id, root, ("A", "B"))
+    w, m, theirs = got["wrapped"]["A"], got["markets"]["A"], got["runs"]["B"]
     starts = list(m.times[:-1])
-    labels, _ = _values(starts, known, probs)
-    real = {t: v is not None and v <= rr.STATES for t, v in zip(starts, labels, strict=True)}
-    mine = _simulate(m, w.policy_with(rr.gated, real), unit, settings)
-    mi, ti = ({t: i for i, t in enumerate(r.times)} for r in (mine, theirs))
-    both = [t for t in theirs.times if t in mi]
-    bad = [t for t in both if abs(mine.returns[mi[t]] - theirs.returns[ti[t]]) > 1e-6]
-    bills = [theirs.bills[ti[t]] for t in both]
+    seq, transform, at = _sequence("B", starts, _values(starts, known, probs))
+    mine = _simulate(m, w.policy_with(transform, at(seq)), w.unit, got["settings"])
+    both = [t for t in theirs.times if t in set(mine.times)]
+    a, b = _returns(theirs, both), _returns(mine, both)
+    bad = [t for t, x, y in zip(both, a, b, strict=True) if abs(x - y) > 1e-6]
+    bills = rr.at_times(list(theirs.bills), list(theirs.times), both)
     rate = per_year(both)
     return {"periods": len(bad), "of": len(both), "first": bad[0] if bad else None,
-            "last": bad[-1] if bad else None,
-            "sharpe B": sharpe([theirs.returns[ti[t]] for t in both], bills, rate),
-            "sharpe wrapped": sharpe([mine.returns[mi[t]] for t in both], bills, rate)}  # fmt: skip
+            "last": bad[-1] if bad else None, "sharpe B": sharpe(a, bills, rate),
+            "sharpe wrapped": sharpe(b, bills, rate)}  # fmt: skip
 
 
-def run_all(root: Path, cache: Path, ids: Sequence[str], shard: int = 0,
-            shards: int = 1, draws: int = rr.DRAWS) -> None:  # pragma: no cover (harness)  # fmt: skip
+def run_all(
+    root: Path,
+    cache: Path,
+    ids: Sequence[str],
+    shard: int = 0,
+    shards: int = 1,
+    draws: int = rr.DRAWS,
+) -> None:  # pragma: no cover (harness)
     """Run each strategy's variants and random gates, skipping those already saved.
 
     Args:
