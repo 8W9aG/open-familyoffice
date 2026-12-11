@@ -375,8 +375,8 @@ def test_a_cash_benchmark_s_strategy_shows_its_sharpe_ratio_over_the_bills():
     unit = registry.strategies["time-series-momentum-long-nofut"]
     kept = backtests.load(unit, registry=registry)
     shown = {t.label: t for t in v.view(None, kept, None, None, unit)["tiles"]}
-    # +0.79 before #1348, +0.45 before #2292, +0.46 before #2314
-    assert shown["Sharpe ratio"].value == "+0.50"
+    # +0.79 before #1348, +0.45 before #2292, +0.46 before #2314, +0.50 before #2729
+    assert shown["Sharpe ratio"].value == "+0.49"
     assert shown["Sharpe ratio"].note == "Cash: —"  # +14.43 before
 
 

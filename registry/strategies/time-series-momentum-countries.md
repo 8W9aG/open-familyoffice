@@ -86,4 +86,4 @@ Against the parent, on its record rerun with this PR's 23 trials, the change did
 
 ## Literature issues opened
 
-- #2731: Georgopoulou and Wang (2017), "The Trend Is Your Friend".
+- Georgopoulou and Wang (2017), "The Trend Is Your Friend" (#2731).
