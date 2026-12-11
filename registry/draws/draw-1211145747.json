@@ -1,0 +1,17 @@
+{
+  "id": "draw-1211145747",
+  "drawn_at": "2026-12-11T14:57:47.321932+00:00",
+  "seed": 321932,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "quarterly",
+  "unit": "commodities-in-inflation-trend",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211145747"
+}
