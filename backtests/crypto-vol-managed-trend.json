@@ -3,11 +3,11 @@
   "fingerprint": "50a16071353c5594eaa672dbaa2f7404b81f0853518c585b517a098d13096af3",
   "family": "crypto-vol-managed",
   "context": "4c9a134790c74027796e82c8115bb41e897b2d38c92696241bcf544e38c0563f",
-  "run": "2026-12-11T03:05:29.198786+00:00",
+  "run": "2026-12-11T09:04:12.867892+00:00",
   "start": "2016-01-02T00:00:00+00:00",
   "end": "2026-12-10T00:00:00+00:00",
   "periods": 3996,
-  "verdict": "paper trade",
+  "verdict": "rejected",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -16,8 +16,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.965 against the level 0.95, over 6 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.789 against the level 0.95, over 7 trial(s)"
     },
     {
       "name": "StepM",
@@ -82,12 +82,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4162 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4162 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3859 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3859 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -497,13 +497,13 @@
     "mean gross exposure": 0.421176994151138,
     "time in market": 0.6576576576576577,
     "capital efficiency": 0.6956399806917508,
-    "dsr": 0.9650720062457514,
+    "dsr": 0.7893364537673201,
     "sharpe": 0.044482087457589636,
     "sharpe, excess": 0.04118275765567897,
-    "beta, benchmark": -6.882985226381848e-22,
-    "beta, market": 0.3146094175867303,
-    "beta, market down": 0.29058277534784993,
-    "beta, market up": 0.3411461449705129,
+    "beta, benchmark": -6.882985226381837e-22,
+    "beta, market": 0.3146094175867305,
+    "beta, market down": 0.29058277534785054,
+    "beta, market up": 0.3411461449705125,
     "excess over competitor": -0.0010360595345917354,
     "excess over exposure-matched buy and hold": -7.431348978516774e-05,
     "exposure null percentile": 0.408,
