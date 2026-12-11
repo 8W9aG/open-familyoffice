@@ -6,7 +6,7 @@ Draw `draw-1202021744`: a revision draw for a monthly strategy in the equities m
 
 - **Claim:** Spun-off companies gain most in their second year, and a cap on each position cuts the trading that hurt the first test.
 - **Rule:** Hold each spinco from 60 to 730 days after its Form 10 distribution, in equal shares capped at 20%, with idle capital in bills.
-- **Result:** Sharpe +0.40 against 1/N's +0.44 from 2001 to 2026, with a drawdown of 66% against 62%; candidate.
+- **Result:** Sharpe +0.39 against 1/N's +0.46 from 2001 to 2026, with a drawdown of 66% against 58%; rejected.
 
 ## The claim
 
@@ -102,3 +102,7 @@ The numbers above come from the 70 survivors that Yahoo keeps. #970 added the 21
 | Excess over SPY, a period | +0.000118 | +0.000039 |
 
 The label stays *candidate*, but StepM no longer finds alpha. `spin-offs` falls the same way, from +19.5% to +11.0% a year and from a Sharpe ratio of 0.71 to 0.50. So survivorship explained much of the spin-off premium measured here.
+
+### Rerun with no fills on a bar of volume 0 (#2646)
+
+On 2026-12-11, the harness stopped filling orders on a bar of volume 0 in a ticker that reports volume. Such an order now waits for the next bar with volume. Spincos often have days of volume 0 soon after they list. The rerun is *rejected*. The deflated Sharpe ratio fell from 0.954 to 0.938, below the level of 0.95. The return fell from +9.7% to +8.8% a year, and the Sharpe ratio from 0.43 to 0.39. On the same data, the earlier harness still gives *candidate*, with a DSR of 0.954. So the change of verdict comes from the fill rule, not from new data.
