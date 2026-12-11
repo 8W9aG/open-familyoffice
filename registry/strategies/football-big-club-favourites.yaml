@@ -1,0 +1,20 @@
+name: Back last season's top three clubs when they are strong favourites, outside Spain
+description: "On the eleven registered divisions other than SP1: E0 to E3, D1, D2, I1, I2, SP2, F2 and G1. The big clubs of a division's season are the three of its clubs with the most points in the division's previous season, from the matches before the date. Pinnacle's pre-match home, draw and away odds, scaled to sum to 1, give the fair probabilities. The rule bets one unit, 1% of the bankroll, on the home or the away team at Pinnacle's own pre-match price when that team is a big club and its fair probability is above 0.6. Draws aren't bet. No bet without Pinnacle's prices, or from 23 July 2025, when football-data says Pinnacle's odds became out of date. The idea is the third one in SP1's research report (data_through 2026-05-24), and SP1 is left out so that the test is out of sample. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP2, F2, G1]
+benchmark: cash
+parameters:
+  min_prob: 0.6
+  top: 3
+  unit_stake: 0.01
+source:
+  cite: "SP1's research report, docs/tickers/SP1.md (calibration at Pinnacle's close, idea \"Big clubs or all favourites\"), and Forrest and Simmons (2008), issue #1691"
+  sample_end: 2026-05-24
+wanted:
+  - dataset: club attendance and supporter counts by season
+    provider: European football attendance archives such as worldfootball.net or transfermarkt
+    access: free
+    adds: "A direct count of each club's supporters, in place of last season's top three as a proxy for the clubs with the most supporters."
+    expected: "Tests Forrest and Simmons's (2008) sentiment claim on the clubs it names, the ones with the most supporters, which in second divisions are mostly relegated clubs and not last season's top three."
+    impact: low
