@@ -47,7 +47,8 @@ from open_familyoffice.metrics import max_drawdown, sharpe_ratio
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "backtests" / "hyg-lending-standards.json"
 # The family's trials, in order.
-FAMILY = ("hyg-lending-standards", "vwehx-lending-standards", "vwehx-lending-standards-level")
+FAMILY: tuple[str, ...] = ("hyg-lending-standards", "vwehx-lending-standards")
+FAMILY += ("vwehx-lending-standards-level", "vwehx-lending-standards-level-or-easing")
 PAPER = ROOT / "papers" / "hyg-lending-standards"
 PERIODS_A_YEAR = 252  # trading days a year, as the harness annualises the Sharpe ratio
 DAYS_A_YEAR = 365.25  # calendar days a year, as the harness gives the return a year

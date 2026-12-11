@@ -1,0 +1,43 @@
+{
+  "id": "draw-1211173336",
+  "drawn_at": "2026-12-11T17:33:36.975461+00:00",
+  "seed": 975461,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "P1",
+      "F2",
+      "D2",
+      "D1",
+      "SP1"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "sec-narrative",
+      "sec-insiders",
+      "sec-xbrl",
+      "alpha-vantage",
+      "kalshi"
+    ],
+    "ideas": [
+      "D1 (data_through 2026-05-16): **The ghost-game home share, out of sample.** The home share in 2024/25 (38.6%) was below",
+      "D1 (data_through 2026-05-16): **Draws at Pinnacle's close.** Flat draws at Pinnacle's close returned +0.8% a bet from",
+      "D1 (data_through 2026-05-16): **Mid-priced sides.** Outcomes priced at 0.4 to 0.6 won 2 points less often than their",
+      "SP1 (data_through 2026-05-24): **Strong favourites at the close, out of league.** At Pinnacle's close, SP1 outcomes",
+      "SP1 (data_through 2026-05-24): **Lay the longshot on the exchange.** Outcomes priced under 0.2 at Pinnacle's close won"
+    ]
+  },
+  "branch": "experiment/draw-1211173336"
+}

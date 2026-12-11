@@ -1,0 +1,32 @@
+name: Commodity ETFs while inflation is high and still speeding up
+description: "Revision of commodities-in-inflation-trend (trial 3 of the commodities-in-inflation family; Gorton and Rouwenhorst 2006). At the start of each quarter it holds DBA, DBB, DBE, GLD and SLV, a fifth of the book each, while US CPI (CPIAUCSL, as known then) has risen more than 3% over its last 12 monthly values and its rise over the last 3 values is more than a quarter of that; otherwise bills. The parent's exit on each fund's 63-day return whipsawed from 2021 to 2026; this exit reads CPI's own recent pace. The benchmark is 1/N of the five held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: commodities-in-inflation
+tickers: [DBA, DBB, DBE, GLD, SLV]
+datasets:
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  months: 12
+  threshold: 0.03
+  quarter: 3
+  four: 4
+  cap: 0.2
+rule:
+  score: price
+  when: return(series(fred.CPIAUCSL), months) > $threshold and return(series(fred.CPIAUCSL), quarter) > ratio(return(series(fred.CPIAUCSL), months), $four)
+  sizing:
+    weights: equal
+    side: long
+    cap: cap
+source:
+  cite: Gorton and Rouwenhorst (2006)
+  sample_end: 2004
+  published: 2006
+wanted:
+  - dataset: continuous commodity futures with stated rolls
+    provider: Norgate Data
+    access: paid
+    adds: "Each commodity's own futures returns, rolled by a stated rule, from before 2007, in place of the DB funds, which start in 2007 and carry their own fees and roll costs."
+    expected: "More inflation regimes, such as the 1970s and 1980s, each with a rise and a slowdown, and so more power to tell the exit from noise."
+    impact: medium

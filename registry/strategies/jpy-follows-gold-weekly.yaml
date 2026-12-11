@@ -1,0 +1,30 @@
+name: The yen follows last week's gold price
+description: "Gold and the yen are both safe havens (Ranaldo and Söderlind 2010; Baur and Lucey 2010). The dependency graph's build as of 2020-01-01 found that the micro gold future (Yahoo Finance MGC=F) predicts JPYUSD two days later with a positive sign. Each week this reads gold's return over its last 5 daily bars, only as a signal, and holds JPYUSD with the whole book, long after gold rose and short after it fell. JPYUSD earns or pays its short-rate gap as carry (#1081). The step from the edge to a weekly rule is this test's own. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [JPYUSD]
+datasets:
+  - {dataset: yahoo-finance, symbol: MGC=F}
+parameters:
+  window: 5
+rule:
+  score:
+    return:
+      of: {series: {dataset: yahoo-finance, symbol: MGC=F, field: Close}}
+      window: window
+  sizing:
+    weights: equal
+    side: sign
+edges:
+  - {graph: all, source: yahoo-finance/MGC=F, target: yahoo-finance/JPYUSD=X, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: weekly international transactions in securities
+    provider: Japanese Ministry of Finance
+    access: free
+    adds: "Japanese investors' net purchases of foreign bonds and stocks each week, from 2005, so the rule can read repatriation flows directly in place of gold."
+    expected: "A direct test of the slow-repatriation mechanism. Gold's sign did not hold after 2020, so the flows would most likely confirm the rejection."
+    impact: low
