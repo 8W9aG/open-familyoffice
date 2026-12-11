@@ -1,14 +1,14 @@
 """Bet against the mid-priced side of a match, split over the other two outcomes.
 
-D1's research report found that outcomes priced from 0.4 to 0.6 at Pinnacle's close won about
-2 points less often than their price said. This rule tests that idea out of sample: the spec
+D1's research report looked at outcomes priced from 0.4 to 0.6 at Pinnacle's close. They
+won about 2 points less often than their price said. This rule tests that idea out of sample: the spec
 lists the divisions other than D1. The market probabilities of a fixture come from the
 individual bookmakers in :data:`BOOKS`. Each is the mean of 1 over the odds, and the three
-means are scaled to sum to 1. When exactly one outcome has a probability from ``low`` to
-``high``, both ends included, the rule bets one unit against it. The unit is split over the
-other two outcomes, each at its best price among the same bookmakers, in proportion to 1 over
-that price, so that the bet pays the same whichever of the two comes. The forecast for the
-scoring checks is the market probabilities.
+means are scaled to sum to 1. A mid-priced outcome has a probability from ``low`` to
+``high``, both ends included. When exactly one outcome is mid-priced, the rule bets one unit
+against it. The unit is split over the other two outcomes, each at its best price among the
+same bookmakers, in proportion to 1 over that price. So the bet pays the same whichever of
+the two comes. The forecast for the scoring checks is the market probabilities.
 """
 
 from __future__ import annotations
@@ -41,8 +41,8 @@ def dutch(match: betting.Match, faded: int) -> tuple[betting.Bet, ...]:
     quotes = [(book, q) for book in BOOKS if (q := match.three_way(book, football.PRE))]
     best = []
     for outcome in (o for o in range(3) if o != faded):
-        book, prices = max(quotes, key=lambda bq, o=outcome: bq[1][o])
-        best.append((outcome, book, prices[outcome]))
+        price, book = max((q[outcome], book) for book, q in quotes)
+        best.append((outcome, book, price))
     total = sum(1.0 / price for _, _, price in best)
     return tuple(betting.Bet(o, (1.0 / price) / total, book, price) for o, book, price in best)
 

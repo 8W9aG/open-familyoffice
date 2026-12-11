@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 
 from open_familyoffice import betting
-from open_familyoffice.strategies.football import football_mid_priced_fade as fmp
+from open_familyoffice.strategies.football.calibration import football_mid_priced_fade as fmp
 
 
 def _odds(books: dict[str, tuple[float, float, float]]) -> dict[str, float]:
