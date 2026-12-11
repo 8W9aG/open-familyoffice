@@ -300,6 +300,9 @@ The cost models and the tax regimes are code, so that every evaluation charges a
 - **Costs.** `open_familyoffice/costs.py` has one model per venue: IBKR US stocks, Kalshi, Polymarket, Polymarket US, Betfair Exchange, Coinbase Advanced and a bookmaker. Each names its source and the date read.
   - The spread comes from the data's bid and ask, never from the model. A maker fill pays the fee only.
   - `round_trip` charges both legs (O12), and `carry` charges margin, a borrow or cash locked until a market resolves.
+- **Depth.** No dataset holds an order book. So each fill is cut to 10% of its bar's volume (`fills.capped`, #383), and no price impact is charged yet (#699). A bar with no volume can't cut a fill, so that fill trades in full. The paper [How Far Does a Backtest's Size Reach Into Its Market's Volume?](../papers/order-book-depth/README.md) counts where the cap binds, by market (#2436).
+  - A portfolio of price strategies is one run of the harness (`portfolios.py`). It sums its strategies' weighted targets in each ticker, then trades the net change. So the cap and the costs apply once, to the portfolio's net order in each ticker.
+  - A portfolio that mixes kinds runs each price strategy alone, at the full capital (`price_sleeves.py`). Each run's fills are cut at 10% of a bar, so the weighted sum of the runs in one ticker stays within the cap. Their trades don't net, so the costs can be a little higher than the net order's.
 - **Tax.** `open_familyoffice/tax.py` has a regime for each of the UK, the US, Australia, New Zealand and the UAE, for an individual resident. `open_familyoffice/matching.py` matches sells with buys under each regime's rules.
   - It applies the US wash-sale rule, the UK's same-day and 30-day matching, the US long-term rate and Australia's 50% discount.
   - It applies each regime's loss offsets and carry-forward, and its treatment of bets.
