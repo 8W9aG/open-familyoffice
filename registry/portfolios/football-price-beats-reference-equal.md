@@ -2,6 +2,12 @@
 
 Draw `draw-1211093412`: a revise draw for `football-three-rules-equal`, a portfolio in the sports betting market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Two football rules that bet when the best price beats a consensus or Pinnacle price give a Sharpe ratio over cash above 0 with equal weights.
+- **Rule:** Hold `football-odds-dispersion-all-divisions` and `football-favourites-pinnacle-value-all-divisions` at half of the bankroll each, rebalanced each day.
+- **Result:** Sharpe +0.55 and +7.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 33%; rejected.
+
 ## What failed, and what this revision changes
 
 `football-three-rules-equal` was rejected, and its thesis did not hold. Its family has three trials of the same three members: HRP, 1/N and inverse volatility. After #1443 gave `football-odds-dispersion` its bets from 2005, the 1/N record has a Sharpe ratio over cash of −0.08 a year. Each of the three sleeves is now below cash on that calendar:
@@ -57,3 +63,49 @@ The members bet on football matches, which have no ticker. So no edge of the dep
 Expected: a Sharpe ratio over cash above 0, and above −0.08, the 1/N record of `football-three-rules-equal`. The position check will fail again, because each bet stakes 1% of a sleeve, so the unit will not be a candidate.
 
 Refuted if the Sharpe ratio over cash is at or below 0. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level, its excess over cash is above 0, and it passes the position check.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting football-price-beats-reference-equal`, one run, through the betting-portfolio harness, on a scratch store. The store had the football-data matches of 6 December 2026, after #1443, for all twelve divisions, and FRED's DTB3. The calendar has 6,312 match dates from 2000-08-11 to 2026-05-31, about 25.8 years, with 10,246 bets: 8,284 from `football-favourites-pinnacle-value-all-divisions` and 1,962 from `football-odds-dispersion-all-divisions`. Idle cash earns the three-month bill rate.
+
+To compare on the same data, I ran `football-three-rules-equal` again on a copy of the same store. It gave the figures of its 2026-12-06 note again: +42.3% in all, a Sharpe ratio over cash of −0.08 and a drawdown of 15.3%. That run's record is not committed.
+
+**Verdict label: rejected.** The look-ahead oracle was caught. The deflated Sharpe ratio is 0.998 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess over cash is +0.000253 a period. The position check failed: the mean gross exposure is 0.81%, under the least of 1%. That check alone stops a candidate.
+
+| Metric | This portfolio | `football-three-rules-equal` | Cash |
+| --- | --- | --- | --- |
+| Return in all | +577% | +42.3% | +61.2% |
+| A year | +7.69% | +1.38% | +1.87% |
+| Volatility | 11.2% | 4.5% | |
+| Max drawdown | −33.0% | −15.3% | |
+| Sharpe ratio over cash, a year | +0.55 | −0.08 | |
+| Sharpe ratio over cash, to 2016 / after 2016 | +0.37 / +0.92 | −0.02 / −0.22 | |
+| Sharpe ratio over cash, from 2020 | +0.72 | −0.24 | |
+| Bets | 10,246 | 1,312 | |
+
+| Sleeve | Sharpe ratio over cash, a year | Volatility, a year | ROI a bet | Share of the risk |
+| --- | --- | --- | --- | --- |
+| `football-favourites-pinnacle-value-all-divisions` | +0.47 | 18.6% | +2.7% | 70.5% |
+| `football-odds-dispersion-all-divisions` | +0.31 | 11.8% | +4.9% | 29.5% |
+
+The two sleeves' returns have a correlation of +0.03. Both sleeves beat the closing line: a mean closing line value of +2.1% on 63.5% of the Pinnacle bets, and +9.6% on 88.0% of the consensus bets that have a closing price. Both beat a random bettor at the same prices, with p = 0.001. Each fails the log-score and Brier-score checks against the closing prices. Those checks score the rule's probabilities, and these rules don't make probabilities of their own.
+
+**The thesis held.** The Sharpe ratio over cash is +0.55 a year, above 0 and above the −0.08 of `football-three-rules-equal` on the same data. It is positive before and after 2016. The change of members addressed the cause that the three earlier trials found: the old members had no edge, and these two do on this data. The sleeves don't bet in bursts, and their returns are close to uncorrelated, so 1/N gave a Sharpe ratio above each sleeve's.
+
+Three cautions make the result weaker than its deflated Sharpe ratio says:
+
+- **Hindsight in the choice of members.** I read the members' records before I chose them. The Pinnacle member is one of 7 trials in its family `football-favourites-best-price`, and its own deflated Sharpe ratio over those trials is 0.171. The consensus member's is 0.818 over 2 trials. This portfolio's deflated Sharpe ratio counts 1 trial, because a portfolio has no `family` (#1554). Over the 4 trials of its family, and the members' own trials, it would be lower.
+- **The data end before the rule can trade.** Football-data says that Pinnacle's odds are out of date from 23 July 2025, so the Pinnacle sleeve stops betting then. A live portfolio would need Pinnacle's current prices.
+- **Bookmakers limit winners.** Kaunitz, Zhong and Kreiner (2017) had their accounts limited within months. The backtest assumes that each best price takes the stake.
+
+There is no `source` on a portfolio, so there is no `after the source` check for the portfolio. The consensus member's own record splits at Kaunitz, Zhong and Kreiner's sample end, 2015-12-31. Its Sharpe ratio a period is +0.29 before and +1.19 after, so its edge held after the source's date.
+
+## What it did without
+
+- **Its family's trials.** A portfolio spec has no `family` field, so the deflated Sharpe ratio counts 1 trial, and not the three earlier weightings of `football-three-rules-hrp`'s members. #1554 asks for portfolio families.
+- **Levered sleeves.** Each bet stakes 1% of a sleeve, so the mean exposure is 0.81%, just under the position check's 1%. #1535 asks to judge low-exposure units against the same time in the market.
+- **Pinnacle's prices after July 2025.** Football-data's Pinnacle columns are out of date from 23 July 2025.
+
+## Literature issues opened
+
+None. Kaunitz, Zhong and Kreiner (2017) are reviewed in `docs/literature/beating-the-bookies.md`, Angelini and De Angelis (2019) in `docs/literature/favourite-longshot-bias.md`, and DeMiguel, Garlappi and Uppal (2009) in `docs/literature/optimal-versus-naive-diversification.md`.
