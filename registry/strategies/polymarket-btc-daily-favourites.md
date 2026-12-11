@@ -89,3 +89,7 @@ None. The sources are reviewed in `docs/literature/kalshi-makers-takers.md` and 
 ## Note, 2026-12-11
 
 `polymarket-btc-daily-final-hours-favourites` (draw-1210125548) is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.598 against the level 0.95, over 3 trial(s). The verdict stays rejected. The summary above gives the rerun's numbers, which differ a little from the first run's in the sections below.
+
+## Note, 2026-12-11 (draw-1211034751)
+
+`polymarket-btc-weekend-fresh-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.594 against the level 0.95, over 4 trial(s). The verdict stays rejected.
