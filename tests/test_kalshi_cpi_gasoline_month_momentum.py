@@ -122,3 +122,16 @@ def test_step_reads_the_last_trade_and_the_price_a_lookback_ago():
     assert k.step(AT, [three], _params(_gas(0.03)), None)[0] == [
         Order("KXCPI-25MAR-T0.3", YES, k.STAKE)
     ]
+
+
+def test_gasoline_change_skips_a_past_year_with_only_one_of_its_months():
+    # 2023 has March but no February, so only 2024's +1% is the seasonal part.
+    bars = [_bar("2023-03-06", 9.0), *_year(2024, 2.0, 2.02), *_year(2025, 4.0, 4.12)]
+    assert k.gasoline_change(bars, MONTH, 10) == pytest.approx(0.02)
+
+
+def test_step_keeps_a_market_at_the_edge_of_its_window_and_freshness():
+    edge = _contract("KXCPI-25MAR-T0.3", 0.40, 0.60, closes_in=30, now_age=1)
+    assert k.step(AT, [edge], _params(_gas(0.03)), None)[0] == [
+        Order("KXCPI-25MAR-T0.3", YES, k.STAKE)
+    ]

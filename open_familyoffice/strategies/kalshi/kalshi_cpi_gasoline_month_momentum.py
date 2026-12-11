@@ -3,9 +3,9 @@
 A revision of :mod:`open_familyoffice.strategies.kalshi_cpi_gasoline_momentum`
 (draw-1211192507). That rule read the sign of gasoline's newest weekly change. The CPI's motor
 fuel index is the mean price over the calendar month, and the headline change is seasonally
-adjusted. So this rule reads the reference month's mean ``GASREGW`` value against the mean of
-the month before, less the mean of the same change for the same calendar month in the
-``years`` years before. It follows a market's move only when that change has the move's sign.
+adjusted. So this rule compares the reference month's mean ``GASREGW`` value with the mean of
+the month before. From that change, it subtracts the mean change of the same calendar month in
+the ``years`` years before. It follows a market's move only when that change has the move's sign.
 The move, the side, the cap and the stake are those of
 :mod:`open_familyoffice.strategies.kalshi_momentum`.
 """
@@ -35,7 +35,14 @@ YEARS = 10  # the past years whose mean change for the calendar month is the sea
 
 
 def _previous(month: tuple[int, int]) -> tuple[int, int]:
-    """The month before a month, as ``(year, month)``."""
+    """The month before a month.
+
+    Args:
+        month: The month, as ``(year, month)``.
+
+    Returns:
+        The month before it, as ``(year, month)``.
+    """
     year, number = month
     return (year - 1, 12) if number == 1 else (year, number - 1)
 

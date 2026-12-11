@@ -1,9 +1,9 @@
 {
   "strategy": "kalshi-cpi-gasoline-month-momentum",
-  "fingerprint": "eade099477a46acdd08ecf278e397a8231671fe960e8ae13c5e34930c7b2b05c",
+  "fingerprint": "55a4e3f2dee1d8d80593a894091b2d7e70f99536a85e44bfd3f3154485b27a5e",
   "family": "kalshi-momentum",
   "context": "f2218689cf52e040392a5be29c111f4df7963f725a9701ec2734bc8c4bbcf7fa",
-  "run": "2026-12-11T19:29:19.108984+00:00",
+  "run": "2026-12-11T19:44:54.725113+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-11T00:00:00+00:00",
   "periods": 1989,
