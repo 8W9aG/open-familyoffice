@@ -1,0 +1,16 @@
+{
+  "id": "draw-1211093412",
+  "drawn_at": "2026-12-11T09:34:12.447763+00:00",
+  "seed": 447763,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": "football-three-rules-equal",
+  "notes": [],
+  "redraws": [
+    "horizon hourly: a portfolio needs a strategy in sports betting at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211093412"
+}

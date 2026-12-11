@@ -169,6 +169,21 @@ def test_a_dividend_source_must_be_a_country_code(root, value):
         load(root)
 
 
+def test_a_ticker_names_the_field_its_profile_reads(root):
+    _write(root, "tickers", "COT", TICKER.format(symbol="COT") + "value_field: noncomm_net\n")
+    reg = load(root)
+    assert reg.tickers["COT"].value_field == "noncomm_net"
+    assert reg.tickers["AAA"].value_field is None  # none given
+
+
+@pytest.mark.parametrize("value", ["Noncomm", "1net", "net-long", "", 1])
+def test_a_value_field_must_be_a_key(root, value):
+    _write(root, "tickers", "x", TICKER.format(symbol="x") + f"value_field: {value!r}\n")
+    message = f"tickers/x.yaml: value_field {value!r} must be a key such as noncomm_net"
+    with pytest.raises(RegistryError, match=re.escape(message) + "$"):
+        load(root)
+
+
 def test_a_strategy_reads_its_parameters_in_order(root):
     text = (
         STRATEGY.format(tickers="AAA")

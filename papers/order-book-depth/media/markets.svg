@@ -1,0 +1,325 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 427" width="760" height="427" role="img">
+<title>Dots for 258 strategies in 6 rows, one per market, on a log scale of capital from $100 to $10bn. Crypto&#x27;s dots lie furthest left. 97 strategies, every currency strategy among them, report no volume and have no dot.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="427" rx="10"/>
+<text x="20.0" y="30.0" class="title">Started with $100k, 88 of 258 strategies hold more than 10% of a bar&#x27;s mean volume</text>
+<text x="20.0" y="53.0" class="title">at some point in their run; crypto strategies do so most</text>
+<text x="20.0" y="73.0" class="sub">Each dot is one price strategy: the starting capital at which its largest position, on its compounded</text>
+<text x="20.0" y="91.0" class="sub">wealth, is 10% of the mean volume of the 20 bars before it. The grey line is $100k</text>
+<path class="grid" d="M120.0 139.0L120.0 319.0"/>
+<text x="120.0" y="334.0" class="small" text-anchor="middle">$100</text>
+<path class="grid" d="M195.0 139.0L195.0 319.0"/>
+<text x="195.0" y="334.0" class="small" text-anchor="middle">$1k</text>
+<path class="grid" d="M270.0 139.0L270.0 319.0"/>
+<text x="270.0" y="334.0" class="small" text-anchor="middle">$10k</text>
+<path class="grid" d="M345.0 139.0L345.0 319.0"/>
+<text x="345.0" y="334.0" class="small" text-anchor="middle">$100k</text>
+<path class="grid" d="M420.0 139.0L420.0 319.0"/>
+<text x="420.0" y="334.0" class="small" text-anchor="middle">$1m</text>
+<path class="grid" d="M495.0 139.0L495.0 319.0"/>
+<text x="495.0" y="334.0" class="small" text-anchor="middle">$10m</text>
+<path class="grid" d="M570.0 139.0L570.0 319.0"/>
+<text x="570.0" y="334.0" class="small" text-anchor="middle">$100m</text>
+<path class="grid" d="M645.0 139.0L645.0 319.0"/>
+<text x="645.0" y="334.0" class="small" text-anchor="middle">$1bn</text>
+<path class="grid" d="M720.0 139.0L720.0 319.0"/>
+<text x="720.0" y="334.0" class="small" text-anchor="middle">$10bn</text>
+<path class="dip" d="M345.0 139.0L345.0 319.0"/>
+<text x="120.0" y="131.0" class="head">Market</text>
+<text x="420.0" y="350.0" class="small" text-anchor="middle">Capital at which the largest position is 10% of the mean bar volume</text>
+<text x="112.0" y="158.0" class="small" text-anchor="end">crypto (63)</text>
+<circle class="fc1" cx="384.5" cy="146.0" r="3"/>
+<circle class="fc1" cx="357.4" cy="157.2" r="3"/>
+<circle class="fc1" cx="357.9" cy="150.8" r="3"/>
+<circle class="fc1" cx="489.7" cy="162.0" r="3"/>
+<circle class="fc1" cx="372.1" cy="155.6" r="3"/>
+<circle class="fc1" cx="491.9" cy="149.2" r="3"/>
+<circle class="fc1" cx="384.9" cy="160.4" r="3"/>
+<circle class="fc1" cx="384.9" cy="154.0" r="3"/>
+<circle class="fc1" cx="347.3" cy="147.6" r="3"/>
+<circle class="fc1" cx="266.4" cy="158.8" r="3"/>
+<circle class="fc1" cx="270.1" cy="152.4" r="3"/>
+<circle class="fc1" cx="262.5" cy="146.0" r="3"/>
+<circle class="fc1" cx="197.1" cy="157.2" r="3"/>
+<circle class="fc1" cx="532.3" cy="150.8" r="3"/>
+<circle class="fc1" cx="277.6" cy="162.0" r="3"/>
+<circle class="fc1" cx="330.4" cy="155.6" r="3"/>
+<circle class="fc1" cx="277.8" cy="149.2" r="3"/>
+<circle class="fc1" cx="298.2" cy="160.4" r="3"/>
+<circle class="fc1" cx="380.9" cy="154.0" r="3"/>
+<circle class="fc1" cx="268.9" cy="147.6" r="3"/>
+<circle class="fc2" cx="126.0" cy="158.8" r="3"/>
+<circle class="fc2" cx="273.3" cy="152.4" r="3"/>
+<circle class="fc2" cx="273.3" cy="146.0" r="3"/>
+<circle class="fc1" cx="338.6" cy="157.2" r="3"/>
+<circle class="fc1" cx="314.5" cy="150.8" r="3"/>
+<circle class="fc1" cx="187.0" cy="162.0" r="3"/>
+<circle class="fc1" cx="262.9" cy="155.6" r="3"/>
+<circle class="fc1" cx="126.5" cy="149.2" r="3"/>
+<circle class="fc1" cx="276.9" cy="160.4" r="3"/>
+<circle class="fc1" cx="276.9" cy="154.0" r="3"/>
+<circle class="fc1" cx="186.6" cy="147.6" r="3"/>
+<circle class="fc1" cx="311.3" cy="158.8" r="3"/>
+<circle class="fc1" cx="281.9" cy="152.4" r="3"/>
+<circle class="fc1" cx="316.3" cy="146.0" r="3"/>
+<circle class="fc1" cx="320.8" cy="157.2" r="3"/>
+<circle class="fc1" cx="332.3" cy="150.8" r="3"/>
+<circle class="fc1" cx="318.4" cy="162.0" r="3"/>
+<circle class="fc1" cx="314.2" cy="155.6" r="3"/>
+<circle class="fc1" cx="336.0" cy="149.2" r="3"/>
+<circle class="fc1" cx="329.2" cy="160.4" r="3"/>
+<circle class="fc1" cx="180.1" cy="154.0" r="3"/>
+<circle class="fc1" cx="285.9" cy="147.6" r="3"/>
+<circle class="fc1" cx="322.8" cy="158.8" r="3"/>
+<circle class="fc1" cx="312.3" cy="152.4" r="3"/>
+<circle class="fc1" cx="325.4" cy="146.0" r="3"/>
+<circle class="fc1" cx="299.4" cy="157.2" r="3"/>
+<circle class="fc1" cx="348.4" cy="150.8" r="3"/>
+<circle class="fc1" cx="277.4" cy="162.0" r="3"/>
+<circle class="fc1" cx="284.4" cy="155.6" r="3"/>
+<circle class="fc1" cx="326.4" cy="149.2" r="3"/>
+<circle class="fc1" cx="290.2" cy="160.4" r="3"/>
+<circle class="fc1" cx="478.9" cy="154.0" r="3"/>
+<circle class="fc1" cx="277.0" cy="147.6" r="3"/>
+<circle class="fc1" cx="332.4" cy="158.8" r="3"/>
+<circle class="fc1" cx="354.2" cy="152.4" r="3"/>
+<circle class="fc1" cx="335.8" cy="146.0" r="3"/>
+<circle class="fc2" cx="138.8" cy="157.2" r="3"/>
+<circle class="fc1" cx="262.8" cy="150.8" r="3"/>
+<circle class="fc1" cx="368.3" cy="162.0" r="3"/>
+<circle class="fc1" cx="319.0" cy="155.6" r="3"/>
+<circle class="fc1" cx="310.8" cy="149.2" r="3"/>
+<circle class="fc1" cx="372.3" cy="160.4" r="3"/>
+<circle class="fc1" cx="372.3" cy="154.0" r="3"/>
+<text x="112.0" y="188.0" class="small" text-anchor="end">commodities (45)</text>
+<circle class="fc1" cx="307.9" cy="176.0" r="3"/>
+<circle class="fc1" cx="309.2" cy="187.2" r="3"/>
+<circle class="fc1" cx="319.8" cy="180.8" r="3"/>
+<circle class="fc1" cx="327.2" cy="192.0" r="3"/>
+<circle class="fc1" cx="335.4" cy="185.6" r="3"/>
+<circle class="fc1" cx="338.5" cy="179.2" r="3"/>
+<circle class="fc1" cx="314.5" cy="190.4" r="3"/>
+<circle class="fc1" cx="329.5" cy="184.0" r="3"/>
+<circle class="fc1" cx="305.4" cy="177.6" r="3"/>
+<circle class="fc2" cx="407.3" cy="188.8" r="3"/>
+<circle class="fc2" cx="391.7" cy="182.4" r="3"/>
+<circle class="fc2" cx="398.9" cy="176.0" r="3"/>
+<circle class="fc2" cx="389.9" cy="187.2" r="3"/>
+<circle class="fc1" cx="327.6" cy="180.8" r="3"/>
+<circle class="fc1" cx="349.5" cy="192.0" r="3"/>
+<circle class="fc1" cx="369.7" cy="185.6" r="3"/>
+<circle class="fc2" cx="388.1" cy="179.2" r="3"/>
+<circle class="fc1" cx="334.6" cy="190.4" r="3"/>
+<circle class="fc1" cx="323.0" cy="184.0" r="3"/>
+<circle class="fc1" cx="339.5" cy="177.6" r="3"/>
+<circle class="fc1" cx="304.8" cy="188.8" r="3"/>
+<circle class="fc1" cx="306.6" cy="182.4" r="3"/>
+<circle class="fc1" cx="484.6" cy="176.0" r="3"/>
+<circle class="fc1" cx="484.2" cy="187.2" r="3"/>
+<circle class="fc1" cx="481.4" cy="180.8" r="3"/>
+<circle class="fc1" cx="524.4" cy="192.0" r="3"/>
+<circle class="fc1" cx="477.1" cy="185.6" r="3"/>
+<circle class="fc1" cx="545.8" cy="179.2" r="3"/>
+<circle class="fc1" cx="547.7" cy="190.4" r="3"/>
+<circle class="fc1" cx="477.1" cy="184.0" r="3"/>
+<circle class="fc1" cx="476.7" cy="177.6" r="3"/>
+<circle class="fc2" cx="396.2" cy="188.8" r="3"/>
+<circle class="fc2" cx="391.6" cy="182.4" r="3"/>
+<circle class="fc1" cx="478.8" cy="176.0" r="3"/>
+<circle class="fc1" cx="479.1" cy="187.2" r="3"/>
+<circle class="fc1" cx="305.4" cy="180.8" r="3"/>
+<circle class="fc1" cx="333.0" cy="192.0" r="3"/>
+<circle class="fc1" cx="352.7" cy="185.6" r="3"/>
+<circle class="fc2" cx="392.0" cy="179.2" r="3"/>
+<circle class="fc2" cx="392.0" cy="190.4" r="3"/>
+<circle class="fc2" cx="400.1" cy="184.0" r="3"/>
+<circle class="fc1" cx="467.8" cy="177.6" r="3"/>
+<circle class="fc1" cx="322.5" cy="188.8" r="3"/>
+<circle class="fc1" cx="314.5" cy="182.4" r="3"/>
+<circle class="fc1" cx="313.8" cy="176.0" r="3"/>
+<text x="112.0" y="218.0" class="small" text-anchor="end">bonds (34)</text>
+<circle class="fc1" cx="383.3" cy="206.0" r="3"/>
+<circle class="fc1" cx="415.0" cy="217.2" r="3"/>
+<circle class="fc1" cx="418.3" cy="210.8" r="3"/>
+<circle class="fc1" cx="418.8" cy="222.0" r="3"/>
+<circle class="fc1" cx="515.8" cy="215.6" r="3"/>
+<circle class="fc2" cx="324.2" cy="209.2" r="3"/>
+<circle class="fc2" cx="315.8" cy="220.4" r="3"/>
+<circle class="fc2" cx="294.8" cy="214.0" r="3"/>
+<circle class="fc2" cx="323.3" cy="207.6" r="3"/>
+<circle class="fc2" cx="315.8" cy="218.8" r="3"/>
+<circle class="fc1" cx="389.8" cy="212.4" r="3"/>
+<circle class="fc1" cx="402.8" cy="206.0" r="3"/>
+<circle class="fc1" cx="358.2" cy="217.2" r="3"/>
+<circle class="fc1" cx="361.1" cy="210.8" r="3"/>
+<circle class="fc1" cx="390.3" cy="222.0" r="3"/>
+<circle class="fc1" cx="419.7" cy="215.6" r="3"/>
+<circle class="fc1" cx="401.4" cy="209.2" r="3"/>
+<circle class="fc1" cx="401.7" cy="220.4" r="3"/>
+<circle class="fc1" cx="428.5" cy="214.0" r="3"/>
+<circle class="fc1" cx="455.7" cy="207.6" r="3"/>
+<circle class="fc1" cx="399.0" cy="218.8" r="3"/>
+<circle class="fc1" cx="416.8" cy="212.4" r="3"/>
+<circle class="fc1" cx="361.8" cy="206.0" r="3"/>
+<circle class="fc1" cx="380.1" cy="217.2" r="3"/>
+<circle class="fc2" cx="333.7" cy="210.8" r="3"/>
+<circle class="fc1" cx="471.0" cy="222.0" r="3"/>
+<circle class="fc2" cx="284.0" cy="215.6" r="3"/>
+<circle class="fc1" cx="443.6" cy="209.2" r="3"/>
+<circle class="fc1" cx="383.4" cy="220.4" r="3"/>
+<circle class="fc1" cx="421.7" cy="214.0" r="3"/>
+<circle class="fc1" cx="361.8" cy="207.6" r="3"/>
+<circle class="fc1" cx="384.4" cy="218.8" r="3"/>
+<circle class="fc1" cx="381.3" cy="212.4" r="3"/>
+<circle class="fc1" cx="357.4" cy="206.0" r="3"/>
+<text x="112.0" y="248.0" class="small" text-anchor="end">mixed (11)</text>
+<circle class="fc1" cx="495.0" cy="236.0" r="3"/>
+<circle class="fc1" cx="401.9" cy="247.2" r="3"/>
+<circle class="fc2" cx="391.7" cy="240.8" r="3"/>
+<circle class="fc1" cx="499.5" cy="252.0" r="3"/>
+<circle class="fc1" cx="479.8" cy="245.6" r="3"/>
+<circle class="fc1" cx="358.7" cy="239.2" r="3"/>
+<circle class="fc1" cx="360.3" cy="250.4" r="3"/>
+<circle class="fc2" cx="262.2" cy="244.0" r="3"/>
+<circle class="fc1" cx="404.2" cy="237.6" r="3"/>
+<circle class="fc1" cx="446.3" cy="248.8" r="3"/>
+<circle class="fc1" cx="475.7" cy="242.4" r="3"/>
+<text x="112.0" y="278.0" class="small" text-anchor="end">equities (66)</text>
+<circle class="fc1" cx="500.7" cy="266.0" r="3"/>
+<circle class="fc1" cx="527.2" cy="277.2" r="3"/>
+<circle class="fc1" cx="254.9" cy="270.8" r="3"/>
+<circle class="fc2" cx="280.6" cy="282.0" r="3"/>
+<circle class="fc1" cx="534.6" cy="275.6" r="3"/>
+<circle class="fc1" cx="525.5" cy="269.2" r="3"/>
+<circle class="fc1" cx="554.7" cy="280.4" r="3"/>
+<circle class="fc1" cx="520.2" cy="274.0" r="3"/>
+<circle class="fc1" cx="526.1" cy="267.6" r="3"/>
+<circle class="fc1" cx="525.1" cy="278.8" r="3"/>
+<circle class="fc1" cx="531.1" cy="272.4" r="3"/>
+<circle class="fc1" cx="531.7" cy="266.0" r="3"/>
+<circle class="fc1" cx="557.3" cy="277.2" r="3"/>
+<circle class="fc1" cx="546.0" cy="270.8" r="3"/>
+<circle class="fc1" cx="528.3" cy="282.0" r="3"/>
+<circle class="fc1" cx="524.1" cy="275.6" r="3"/>
+<circle class="fc1" cx="526.9" cy="269.2" r="3"/>
+<circle class="fc1" cx="532.5" cy="280.4" r="3"/>
+<circle class="fc2" cx="314.0" cy="274.0" r="3"/>
+<circle class="fc2" cx="349.7" cy="267.6" r="3"/>
+<circle class="fc2" cx="330.3" cy="278.8" r="3"/>
+<circle class="fc1" cx="603.7" cy="272.4" r="3"/>
+<circle class="fc1" cx="603.7" cy="266.0" r="3"/>
+<circle class="fc1" cx="592.6" cy="277.2" r="3"/>
+<circle class="fc1" cx="386.6" cy="270.8" r="3"/>
+<circle class="fc2" cx="355.5" cy="282.0" r="3"/>
+<circle class="fc2" cx="353.4" cy="275.6" r="3"/>
+<circle class="fc1" cx="400.4" cy="269.2" r="3"/>
+<circle class="fc1" cx="511.1" cy="280.4" r="3"/>
+<circle class="fc1" cx="522.0" cy="274.0" r="3"/>
+<circle class="fc1" cx="522.0" cy="267.6" r="3"/>
+<circle class="fc1" cx="522.0" cy="278.8" r="3"/>
+<circle class="fc1" cx="498.8" cy="272.4" r="3"/>
+<circle class="fc1" cx="532.2" cy="266.0" r="3"/>
+<circle class="fc1" cx="644.4" cy="277.2" r="3"/>
+<circle class="fc1" cx="646.3" cy="270.8" r="3"/>
+<circle class="fc1" cx="503.4" cy="282.0" r="3"/>
+<circle class="fc1" cx="541.1" cy="275.6" r="3"/>
+<circle class="fc1" cx="565.6" cy="269.2" r="3"/>
+<circle class="fc1" cx="401.1" cy="280.4" r="3"/>
+<circle class="fc1" cx="523.8" cy="274.0" r="3"/>
+<circle class="fc1" cx="491.3" cy="267.6" r="3"/>
+<circle class="fc1" cx="485.8" cy="278.8" r="3"/>
+<circle class="fc1" cx="519.2" cy="272.4" r="3"/>
+<circle class="fc1" cx="493.8" cy="266.0" r="3"/>
+<circle class="fc1" cx="400.6" cy="277.2" r="3"/>
+<circle class="fc2" cx="481.4" cy="270.8" r="3"/>
+<circle class="fc2" cx="458.4" cy="282.0" r="3"/>
+<circle class="fc1" cx="348.7" cy="275.6" r="3"/>
+<circle class="fc1" cx="387.9" cy="269.2" r="3"/>
+<circle class="fc1" cx="394.7" cy="280.4" r="3"/>
+<circle class="fc1" cx="469.3" cy="274.0" r="3"/>
+<circle class="fc1" cx="263.3" cy="267.6" r="3"/>
+<circle class="fc1" cx="258.2" cy="278.8" r="3"/>
+<circle class="fc1" cx="546.2" cy="272.4" r="3"/>
+<circle class="fc1" cx="522.7" cy="266.0" r="3"/>
+<circle class="fc1" cx="545.0" cy="277.2" r="3"/>
+<circle class="fc2" cx="489.6" cy="270.8" r="3"/>
+<circle class="fc2" cx="485.0" cy="282.0" r="3"/>
+<circle class="fc2" cx="483.6" cy="275.6" r="3"/>
+<circle class="fc2" cx="481.4" cy="269.2" r="3"/>
+<circle class="fc2" cx="486.2" cy="280.4" r="3"/>
+<circle class="fc1" cx="456.4" cy="274.0" r="3"/>
+<circle class="fc1" cx="445.4" cy="267.6" r="3"/>
+<circle class="fc1" cx="334.1" cy="278.8" r="3"/>
+<circle class="fc1" cx="385.1" cy="272.4" r="3"/>
+<text x="112.0" y="308.0" class="small" text-anchor="end">futures (39)</text>
+<circle class="fc1" cx="563.2" cy="296.0" r="3"/>
+<circle class="fc1" cx="387.5" cy="307.2" r="3"/>
+<circle class="fc1" cx="341.6" cy="300.8" r="3"/>
+<circle class="fc1" cx="349.9" cy="312.0" r="3"/>
+<circle class="fc1" cx="332.6" cy="305.6" r="3"/>
+<circle class="fc1" cx="563.0" cy="299.2" r="3"/>
+<circle class="fc1" cx="593.8" cy="310.4" r="3"/>
+<circle class="fc2" cx="480.6" cy="304.0" r="3"/>
+<circle class="fc1" cx="607.1" cy="297.6" r="3"/>
+<circle class="fc2" cx="410.3" cy="308.8" r="3"/>
+<circle class="fc1" cx="678.0" cy="302.4" r="3"/>
+<circle class="fc1" cx="616.5" cy="296.0" r="3"/>
+<circle class="fc1" cx="638.7" cy="307.2" r="3"/>
+<circle class="fc2" cx="535.6" cy="300.8" r="3"/>
+<circle class="fc2" cx="609.9" cy="312.0" r="3"/>
+<circle class="fc1" cx="605.0" cy="305.6" r="3"/>
+<circle class="fc1" cx="586.0" cy="299.2" r="3"/>
+<circle class="fc1" cx="585.1" cy="310.4" r="3"/>
+<circle class="fc1" cx="566.7" cy="304.0" r="3"/>
+<circle class="fc2" cx="571.1" cy="297.6" r="3"/>
+<circle class="fc2" cx="557.5" cy="308.8" r="3"/>
+<circle class="fc1" cx="619.6" cy="302.4" r="3"/>
+<circle class="fc2" cx="544.0" cy="296.0" r="3"/>
+<circle class="fc2" cx="540.9" cy="307.2" r="3"/>
+<circle class="fc2" cx="508.8" cy="300.8" r="3"/>
+<circle class="fc2" cx="515.2" cy="312.0" r="3"/>
+<circle class="fc2" cx="508.8" cy="305.6" r="3"/>
+<circle class="fc2" cx="532.9" cy="299.2" r="3"/>
+<circle class="fc2" cx="561.0" cy="310.4" r="3"/>
+<circle class="fc2" cx="533.2" cy="304.0" r="3"/>
+<circle class="fc1" cx="236.4" cy="297.6" r="3"/>
+<circle class="fc1" cx="607.9" cy="308.8" r="3"/>
+<circle class="fc2" cx="533.2" cy="302.4" r="3"/>
+<circle class="fc2" cx="336.9" cy="296.0" r="3"/>
+<circle class="fc2" cx="288.3" cy="307.2" r="3"/>
+<circle class="fc1" cx="320.7" cy="300.8" r="3"/>
+<circle class="fc2" cx="578.3" cy="312.0" r="3"/>
+<circle class="fc1" cx="645.3" cy="305.6" r="3"/>
+<circle class="fc1" cx="256.6" cy="299.2" r="3"/>
+<circle class="fc1" cx="25.0" cy="367.0" r="5"/>
+<text x="35.0" y="371.0">daily or slower</text>
+<circle class="fc2" cx="150.0" cy="367.0" r="5"/>
+<text x="160.0" y="371.0">hourly</text>
+</svg>

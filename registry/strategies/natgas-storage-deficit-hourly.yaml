@@ -1,0 +1,60 @@
+name: Natural gas futures by their storage deficit, from each weekly report
+description: "Holds NYMEX Henry Hub natural gas futures (NG) long while US working gas in storage is below its mean for the same week of the five years before, and short while it is above it. The deficit is read from the EIA's Weekly Natural Gas Storage Report (macro-calendar ngs.storage), usually out on Thursday at 10:30 ET, so the side can change only in the hour after a report. The theory of storage says that a long position earns more when stocks are low (Gorton, Hayashi and Rouwenhorst 2012). The storage values are EIA's latest, not as first published. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them, with unadjusted rolls and a range-estimated spread. No free source has long hourly bars of CME futures, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [NG]
+datasets:
+  - {dataset: macro-calendar, symbol: ngs.storage}
+parameters:
+  year1: 52
+  year2: 104
+  year3: 156
+  year4: 208
+  year5: 260
+  years: 5
+  zero: 0
+rule:
+  score:
+    difference:
+      a:
+        ratio:
+          a:
+            difference:
+              a: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year1}}
+              b:
+                difference:
+                  a:
+                    difference:
+                      a:
+                        difference:
+                          a:
+                            difference:
+                              a: {value: {name: zero}}
+                              b: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year2}}
+                          b: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year3}}
+                      b: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year4}}
+                  b: {lag: {of: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}, bars: year5}}
+          b: {value: {name: years}}
+      b: {series: {dataset: macro-calendar, symbol: ngs.storage, field: stocks}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Gorton, Hayashi and Rouwenhorst (2012)
+  sample_end: 2011-01-31
+  published: 2012
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Hourly bars of each NYMEX NG contract from 2010, with a stated roll, in place of Yahoo's 730 days of continuous bars whose roll gaps count as returns."
+    expected: "Removes the roll jumps, which took about 0.62 of log return from the short side here, and gives a sample of about 16 years and some 30 changes of side, in place of 10."
+    impact: high
+  - dataset: EIA natural gas storage as first published
+    provider: EIA (archive copies of each weekly report)
+    access: free
+    adds: "Each week's storage as the report first gave it, in place of EIA's latest values, which include later revisions."
+    expected: "A small change: revisions are a few Bcf, and the deficit is usually tens of Bcf or more."
+    impact: low

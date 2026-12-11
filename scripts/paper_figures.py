@@ -35,6 +35,7 @@ import emotion_volatility_figures as emotion_vol  # noqa: E402
 import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
+import gold_shock_figures as gold_shock  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
@@ -43,6 +44,7 @@ import market_psychology_figures as market_psych  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
 import newsvol_figures as newsvol  # noqa: E402
+import order_book_depth_figures as depth  # noqa: E402
 import purge_figures  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -418,6 +420,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     hyg.PAPER / "media" / "growth.svg": hyg.growth,
     hyg.PAPER / "media" / "selloffs.svg": hyg.selloffs,
     hyg.PAPER / "media" / "timing.svg": hyg.timing,
+    gold_shock.PAPER / "media" / "ratio.svg": gold_shock.ratio,
+    gold_shock.PAPER / "media" / "spells.svg": gold_shock.spells,
+    gold_shock.PAPER / "media" / "tests.svg": gold_shock.tests,
     taker.PAPER / "media" / "wealth.svg": taker.wealth,
     taker.PAPER / "media" / "positions.svg": taker.positions,
     taker.PAPER / "media" / "nulls.svg": taker.nulls,
@@ -457,6 +462,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     edges.PAPER / "media" / "deciles.svg": edges.deciles,
     edges.PAPER / "media" / "groups.svg": edges.groups,
     edges.PAPER / "media" / "baskets.svg": edges.baskets,
+    depth.PAPER / "media" / "markets.svg": depth.markets,
+    depth.PAPER / "media" / "today.svg": depth.today,
+    depth.PAPER / "media" / "curve.svg": depth.curve,
 }
 
 
