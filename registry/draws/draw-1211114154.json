@@ -1,0 +1,17 @@
+{
+  "id": "draw-1211114154",
+  "drawn_at": "2026-12-11T11:41:54.337799+00:00",
+  "seed": 337799,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "daily",
+  "unit": "kalshi-macro-yes-optimism-fade",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211114154"
+}
