@@ -2,6 +2,12 @@
 
 Draw `draw-1211053146`: an explore draw for a quarterly strategy in the crypto market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Among 14 Coinbase coins, the four that fell most over the last quarter beat the average coin over the next quarter (Dobrynskaya).
+- **Rule:** At the start of each quarter, hold in equal shares the four coins with the lowest 91-day return, long only.
+- **Result:** Sharpe +0.65 against the quarterly 1/N's +0.71 from 2016 to 2026, with a drawdown of 95% against 93%; candidate.
+
 ## The claim
 
 Among the 14 coins that Coinbase listed against the US dollar by 2019, the coins with the lowest return over the last quarter earn more over the next quarter than the average coin. So a book that holds the four worst coins of the last 91 days, each quarter, beats 1/N of the listed coins after costs.
@@ -35,3 +41,31 @@ The graph's latest build (2026-12-08) has BTC-USD, ETH-USD and BITO among its me
 
 - **Expected:** a Sharpe ratio above 1/N's after costs, with a mean excess over 1/N above zero, from late 2018 when the ranking starts to choose, and still after 2020, the source's sample end.
 - **Refuted:** a Sharpe ratio at or below 1/N's, or a mean excess at or below zero. The losers in this universe include coins that later died (REP, OXT, EOS). A survivor-free universe of losers can keep losing, and that would refute the claim here too.
+
+## The result
+
+The test: `scripts/backtest.py crypto-reversal-quarterly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-01-02 to 2026-12-10 (3,996 periods). Each coin enters on its first bar. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+
+| | The strategy, net | 1/N, reset each quarter | 1/N, reset each day |
+| --- | --- | --- | --- |
+| A year | +23.7% | +30.8% | +17.6% |
+| Sharpe ratio | +0.65 | +0.71 | +0.58 |
+| Largest drawdown | 95% | 93% | 93% |
+
+**The verdict is candidate, but the thesis didn't hold.** The verdict reads the harder benchmark, 1/N reset each quarter. The DSR is 0.985 over one trial, against the level of 0.95, so the label is candidate. That DSR is over the bills: it measures the coins' own return, not an edge. The mean excess over the benchmark after costs and tax is −0.0043% a period, below zero, and StepM doesn't reject a zero alpha. So it isn't a paper trade. By the test that this thesis set before the run, a Sharpe ratio at or below 1/N's and a mean excess at or below zero, the claim is refuted. It beats only 1/N reset each day, which isn't the benchmark that the thesis named.
+
+- **Before and after the source.** Up to the source's sample end, 2020-12-31, the Sharpe ratio was +1.20 against the benchmark's +1.17 (1,826 periods), with a mean excess of +0.005% a period. After it, the Sharpe ratio was +0.23 against +0.31 (2,170 periods), with a mean excess of −0.011% a period. So the small edge in the paper's years didn't hold after them.
+- **Beta.** Its beta to the benchmark is 1.00, and its beta to BTC-USD is 1.11, 1.24 in falls. The book is the coin market, with more of its falls.
+- **Costs.** It turns over 1.3% of itself a day. Costs take 12% of its Sharpe ratio before costs, within Carver's limit of a third. So costs don't explain the miss.
+- **The losers that died.** The universe keeps delisted coins (EOS, REP) and OXT, which fell close to zero. A rule that buys the quarter's worst coins buys these coins on their way down, which a survivor-only universe would hide.
+
+## What it did without
+
+- **The paper's full text.** SSRN refused an automated read, so the rule takes only the abstract's horizon and its claim about losers. The paper's sorts, its count of portfolios and its size filter weren't read.
+- **A wide universe.** The paper ranks 2,000 coins; this unit ranks 14 at most, and fewer than five before October 2018. Four of 14 is a coarse cut, and one coin's crash moves a quarter's book.
+- **Market values.** The rule can't keep to large coins, or weight by market value, without them (`wanted`).
+- **XRP**, left out for its frozen prices in 2021 to 2023.
+
+## Literature issues opened
+
+- #2655: review Dobrynskaya (2023), *Cryptocurrency momentum and reversal*.
