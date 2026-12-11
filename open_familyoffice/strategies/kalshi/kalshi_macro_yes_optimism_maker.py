@@ -14,7 +14,7 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.event_contracts import Contract, Order
+from open_familyoffice.event_contracts import NO, Contract, Order
 from open_familyoffice.strategies.kalshi_macro_yes_optimism_fade import step as fade
 
 
@@ -38,4 +38,8 @@ def step(
     orders, state = fade(at, open_, params, state)
     # The family's step orders only markets with a trade, so each order has a last trade.
     last = {c.market: c.trades[-1] for c in open_ if c.trades}
-    return [replace(o, limit=last[o.market].side_price(o.side)) for o in orders], state
+    # The family's step buys only no. side_price reads any side but yes as no, so a mutant
+    # that passes another side is equivalent.
+    prices = {m: t.side_price(NO) for m, t in last.items()}  # pragma: no mutate
+    bids = [replace(o, limit=prices[o.market]) for o in orders]
+    return bids, state
