@@ -78,7 +78,6 @@ def _known(filed: str) -> float:
     return datetime.combine(day, time(), UTC).timestamp()
 
 
-
 def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The lines of a series, with no vintage from a proxy in :data:`PROXIES`.
 

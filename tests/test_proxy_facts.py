@@ -44,4 +44,5 @@ def test_another_series_keeps_every_vintage(tmp_path, source):
 def test_each_proxy_is_known_as_the_fetcher_makes_it_known():
     assert all(proxy_facts._known(filed) == fred_known(filed)
                for filed in proxy_facts.PROXIES.values())  # fmt: skip
-    assert proxy_facts._known(proxy_facts.PROXIES["316709"]) == datetime(2026, 4, 7, tzinfo=UTC).timestamp()
+    schwab = proxy_facts._known(proxy_facts.PROXIES["316709"])
+    assert schwab == datetime(2026, 4, 7, tzinfo=UTC).timestamp()
