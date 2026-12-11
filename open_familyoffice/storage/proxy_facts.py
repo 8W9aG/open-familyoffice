@@ -78,8 +78,6 @@ def _known(filed: str) -> float:
     return datetime.combine(day, time(), UTC).timestamp()
 
 
-_KNOWN = {cik: _known(filed) for cik, filed in PROXIES.items()}
-
 
 def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """The lines of a series, with no vintage from a proxy in :data:`PROXIES`.
@@ -93,7 +91,8 @@ def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]
         gives ``lines`` itself.
     """
     head, _, field = source.symbol.rpartition(".")
-    known = _KNOWN.get(head.partition("@")[0])
-    if source.dataset != DATASET or field != FIELD or known is None:
+    filed = PROXIES.get(head.partition("@")[0])
+    if source.dataset != DATASET or field != FIELD or filed is None:
         return lines
+    known = _known(filed)
     return [line for line in lines if line["values"].get(KNOWN) != known]

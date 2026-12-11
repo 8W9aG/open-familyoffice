@@ -136,7 +136,7 @@ def _proxy(fact: Mapping[str, Any]) -> bool:
     Returns:
         True when its form ends in one of :data:`PROXY_FORMS`. A fact with no form is not.
     """
-    return str(fact.get("form", "")).endswith(PROXY_FORMS)
+    return str(fact.get("form")).endswith(PROXY_FORMS)
 
 
 def _flows(document: Mapping[str, Any], field: str) -> list[Flow]:
@@ -258,7 +258,7 @@ def quarters(document: Mapping[str, Any], field: str) -> list[tuple[str, str, fl
     six. The fourth quarter is the 10-K's year less the nine months. Each difference is
     known at its longer period's filing, and uses the shorter period's value as filed by
     then. With no such value, the quarter is left out, not guessed. Diluted EPS doesn't
-    add, so it has direct quarters only. A proxy statement's fact is left out (#2695).
+    add, so it has direct quarters only.
 
     Args:
         document: The company-facts file.
