@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 461" width="760" height="461" role="img">
+<title>A bar chart of four classes of quarter, each with its error bar. Both rules: 43 quarters, mean 1.00%, t 2.32. Change rule only: 33 quarters, mean 1.92%, t 3.04. Level rule only: 32 quarters, mean 0.20%, t 0.39. Neither: 37 quarters, mean 0.09%, t 0.12. The rule holds the fund in the first three classes and bills in the last, so it differs from the change rule only in the level rule&#x27;s quarters.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="461" rx="10"/>
+<text x="20.0" y="30.0" class="title">In the 32 quarters that only the level rule adds, the fund earned 0.20%</text>
+<text x="20.0" y="53.0" class="title">over bills a quarter, against 1.92% in the change rule&#x27;s own quarters</text>
+<text x="20.0" y="73.0" class="sub">The fund&#x27;s mean return over bills in a quarter, %, by which earlier rule holds it,</text>
+<text x="20.0" y="91.0" class="sub">with one standard error; the count of quarters under each bar</text>
+<path class="grid" d="M68.0 363.0L658.0 363.0"/>
+<text x="61.0" y="367.0" class="small" text-anchor="end">−1.0</text>
+<path class="grid" d="M68.0 335.5L658.0 335.5"/>
+<text x="61.0" y="339.5" class="small" text-anchor="end">−0.5</text>
+<path class="grid" d="M68.0 308.0L658.0 308.0"/>
+<text x="61.0" y="312.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M68.0 280.5L658.0 280.5"/>
+<text x="61.0" y="284.5" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M68.0 253.0L658.0 253.0"/>
+<text x="61.0" y="257.0" class="small" text-anchor="end">1.0</text>
+<path class="grid" d="M68.0 225.5L658.0 225.5"/>
+<text x="61.0" y="229.5" class="small" text-anchor="end">1.5</text>
+<path class="grid" d="M68.0 198.0L658.0 198.0"/>
+<text x="61.0" y="202.0" class="small" text-anchor="end">2.0</text>
+<path class="grid" d="M68.0 170.5L658.0 170.5"/>
+<text x="61.0" y="174.5" class="small" text-anchor="end">2.5</text>
+<path class="grid" d="M68.0 143.0L658.0 143.0"/>
+<text x="61.0" y="147.0" class="small" text-anchor="end">3.0</text>
+<text x="68.0" y="135.0" class="head">Fund over bills, a quarter, %</text>
+<rect class="fneutral" x="111.8" y="253.3" width="60.0" height="54.7" rx="1.5"/>
+<path class="line sneutral" d="M141.8 276.9L141.8 229.6"/>
+<text x="175.8" y="257.3" class="small">1.00</text>
+<text x="141.8" y="379.0" class="small" text-anchor="middle">Both rules (43)</text>
+<rect class="fneutral" x="259.2" y="202.6" width="60.0" height="105.4" rx="1.5"/>
+<path class="line sneutral" d="M289.2 237.2L289.2 168.0"/>
+<text x="323.2" y="206.6" class="small">1.92</text>
+<text x="289.2" y="379.0" class="small" text-anchor="middle">Change rule only (33)</text>
+<rect class="fc1" x="406.8" y="296.8" width="60.0" height="11.2" rx="1.5"/>
+<path class="line sneutral" d="M436.8 325.7L436.8 267.9"/>
+<text x="470.8" y="300.8" class="small">0.20</text>
+<text x="436.8" y="379.0" class="small" text-anchor="middle">Level rule only (32)</text>
+<rect class="fneutral" x="554.2" y="303.1" width="60.0" height="4.9" rx="1.5"/>
+<path class="line sneutral" d="M584.2 343.8L584.2 262.4"/>
+<text x="618.2" y="307.1" class="small">0.09</text>
+<text x="584.2" y="379.0" class="small" text-anchor="middle">Neither (37)</text>
+<circle class="fc1" cx="25.0" cy="399.0" r="5"/>
+<text x="35.0" y="403.0">Only the rule holds the fund</text>
+<circle class="fneutral" cx="235.8" cy="399.0" r="5"/>
+<text x="245.8" y="403.0">The rule and the change rule agree</text>
+</svg>

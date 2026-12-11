@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 461" width="760" height="461" role="img">
+<title>A grouped bar chart over 5 credit cycles, with four bars each. In 1990 to 1992 and 1998 to 2002 the rule falls as far as the change rule, 4.2% and 9.3%, and more than the level rule. In 2007 to 2009 it falls 7.0%, as the level rule does, against the change rule&#x27;s 4.8%. In 2022 to 2023 it falls 14.3%, as the fund does, against the change rule&#x27;s 0.1%.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="461" rx="10"/>
+<text x="20.0" y="30.0" class="title">In each credit cycle the rule falls as far as the worse of the two rules it joins:</text>
+<text x="20.0" y="53.0" class="title">no less than the change rule anywhere, and more in 2007-2009 and 2022-2023</text>
+<text x="20.0" y="73.0" class="sub">Maximum drawdown in each cycle, net of costs, %: the rule, the change rule, the</text>
+<text x="20.0" y="91.0" class="sub">level rule and VWEHX held</text>
+<path class="grid" d="M68.0 363.0L658.0 363.0"/>
+<text x="61.0" y="367.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M68.0 308.0L658.0 308.0"/>
+<text x="61.0" y="312.0" class="small" text-anchor="end">10</text>
+<path class="grid" d="M68.0 253.0L658.0 253.0"/>
+<text x="61.0" y="257.0" class="small" text-anchor="end">20</text>
+<path class="grid" d="M68.0 198.0L658.0 198.0"/>
+<text x="61.0" y="202.0" class="small" text-anchor="end">30</text>
+<path class="grid" d="M68.0 143.0L658.0 143.0"/>
+<text x="61.0" y="147.0" class="small" text-anchor="end">40</text>
+<text x="68.0" y="135.0" class="head">Maximum drawdown, %</text>
+<rect class="fc1" x="83.0" y="339.8" width="20.0" height="23.2" rx="1.5"/>
+<text x="93.0" y="335.8" class="small" text-anchor="middle">4</text>
+<rect class="fc3" x="105.0" y="339.8" width="20.0" height="23.2" rx="1.5"/>
+<text x="115.0" y="335.8" class="small" text-anchor="middle">4</text>
+<rect class="fneutral" x="127.0" y="342.3" width="20.0" height="20.7" rx="1.5"/>
+<text x="137.0" y="338.3" class="small" text-anchor="middle">4</text>
+<rect class="fc2" x="149.0" y="339.8" width="20.0" height="23.2" rx="1.5"/>
+<text x="159.0" y="335.8" class="small" text-anchor="middle">4</text>
+<text x="127.0" y="379.0" class="small" text-anchor="middle">1990-1992</text>
+<rect class="fc1" x="201.0" y="312.1" width="20.0" height="50.9" rx="1.5"/>
+<text x="211.0" y="308.1" class="small" text-anchor="middle">9</text>
+<rect class="fc3" x="223.0" y="312.1" width="20.0" height="50.9" rx="1.5"/>
+<text x="233.0" y="308.1" class="small" text-anchor="middle">9</text>
+<rect class="fneutral" x="245.0" y="328.5" width="20.0" height="34.5" rx="1.5"/>
+<text x="255.0" y="324.5" class="small" text-anchor="middle">6</text>
+<rect class="fc2" x="267.0" y="304.1" width="20.0" height="58.9" rx="1.5"/>
+<text x="277.0" y="300.1" class="small" text-anchor="middle">11</text>
+<text x="245.0" y="379.0" class="small" text-anchor="middle">1998-2002</text>
+<rect class="fc1" x="319.0" y="324.5" width="20.0" height="38.5" rx="1.5"/>
+<text x="329.0" y="320.5" class="small" text-anchor="middle">7</text>
+<rect class="fc3" x="341.0" y="336.5" width="20.0" height="26.5" rx="1.5"/>
+<text x="351.0" y="332.5" class="small" text-anchor="middle">5</text>
+<rect class="fneutral" x="363.0" y="324.5" width="20.0" height="38.5" rx="1.5"/>
+<text x="373.0" y="320.5" class="small" text-anchor="middle">7</text>
+<rect class="fc2" x="385.0" y="190.5" width="20.0" height="172.5" rx="1.5"/>
+<text x="395.0" y="186.5" class="small" text-anchor="middle">31</text>
+<text x="363.0" y="379.0" class="small" text-anchor="middle">2007-2009</text>
+<rect class="fc1" x="437.0" y="347.7" width="20.0" height="15.3" rx="1.5"/>
+<text x="447.0" y="343.7" class="small" text-anchor="middle">3</text>
+<rect class="fc3" x="459.0" y="347.7" width="20.0" height="15.3" rx="1.5"/>
+<text x="469.0" y="343.7" class="small" text-anchor="middle">3</text>
+<rect class="fneutral" x="481.0" y="347.7" width="20.0" height="15.3" rx="1.5"/>
+<text x="491.0" y="343.7" class="small" text-anchor="middle">3</text>
+<rect class="fc2" x="503.0" y="254.5" width="20.0" height="108.5" rx="1.5"/>
+<text x="513.0" y="250.5" class="small" text-anchor="middle">20</text>
+<text x="481.0" y="379.0" class="small" text-anchor="middle">2020</text>
+<rect class="fc1" x="555.0" y="284.6" width="20.0" height="78.4" rx="1.5"/>
+<text x="565.0" y="280.6" class="small" text-anchor="middle">14</text>
+<rect class="fc3" x="577.0" y="362.5" width="20.0" height="0.5" rx="1.5"/>
+<text x="587.0" y="358.5" class="small" text-anchor="middle">0</text>
+<rect class="fneutral" x="599.0" y="284.6" width="20.0" height="78.4" rx="1.5"/>
+<text x="609.0" y="280.6" class="small" text-anchor="middle">14</text>
+<rect class="fc2" x="621.0" y="284.6" width="20.0" height="78.4" rx="1.5"/>
+<text x="631.0" y="280.6" class="small" text-anchor="middle">14</text>
+<text x="599.0" y="379.0" class="small" text-anchor="middle">2022-2023</text>
+<circle class="fc1" cx="25.0" cy="399.0" r="5"/>
+<text x="35.0" y="403.0">Rule</text>
+<circle class="fc3" cx="77.4" cy="399.0" r="5"/>
+<text x="87.4" y="403.0">Change rule</text>
+<circle class="fneutral" cx="176.0" cy="399.0" r="5"/>
+<text x="186.0" y="403.0">Level rule</text>
+<circle class="fc2" cx="268.0" cy="399.0" r="5"/>
+<text x="278.0" y="403.0">VWEHX held</text>
+</svg>
