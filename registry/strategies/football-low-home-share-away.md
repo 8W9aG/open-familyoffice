@@ -4,7 +4,7 @@ Draw `draw-1211013501`: an explore draw for a quarterly strategy in the sports b
 
 ## In brief
 
-- **Claim:** A division's home advantage moves from season to season and the odds follow it late, so after a season with a low home share its away teams are too long.
+- **Claim:** The odds follow a division's moving home advantage late, so after a season with a low home share its away teams are too long.
 - **Rule:** Bet one unit at the best pre-match price on every away team of a division's season when its last season's home share was 3 points or more below its earlier mean.
 - **Result:** Sharpe -1.23 and -65.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 

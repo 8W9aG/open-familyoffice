@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import pytest
 
 from open_familyoffice import betting
-from open_familyoffice.strategies import football_low_home_share_away as flh
+from open_familyoffice.strategies.football import football_low_home_share_away as flh
 
 PARAMS = {"min_matches": 4, "min_seasons": 2, "min_gap": 0.03}
 BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}
@@ -62,9 +62,13 @@ def test_read_orders_seasons_by_first_match_and_counts_home_wins() -> None:
 
 def test_an_unplayed_match_adds_its_season_but_no_count() -> None:
     records = flh.Records()
-    records.read([_fixture("0102", date(2001, 8, 1))])
+    records.read([_fixture("0102", date(2001, 8, 1)), *_season("0102", date(2001, 8, 2), 1)])
     assert records.order["D1"] == ["0102"]
-    assert ("D1", "0102") not in records.played
+    assert records.played[("D1", "0102")] == 4  # the matches after the unplayed one count
+
+
+def test_a_season_never_read_has_no_share() -> None:
+    assert flh.Records().share("D1", "0102", 1) is None
 
 
 @pytest.mark.parametrize(("min_matches", "share"), [(4, 0.25), (5, None)])
@@ -139,6 +143,7 @@ def test_the_forecast_bets_the_away_team_at_the_best_price_only_with_the_signal(
     none = flh.forecast(fixture, normal, PARAMS)
     assert none is not None
     assert none.probs == pytest.approx(probs)
+    assert none.match_key == ("2001-08-01", "Home", "Away")
     assert none.bets == ()
 
 

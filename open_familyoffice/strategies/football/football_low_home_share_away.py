@@ -4,9 +4,9 @@ The claim is that the home advantage in a division moves from season to season, 
 bookmakers price the movement slowly. A division's seasons are put in the order of their first
 match. A season's home share is the share of its played matches that the home team won. It
 counts only when the season has at least ``min_matches`` played matches. For a fixture of
-season S, P is the division's last season before S. The rule bets on the away team when P's home
-share is at least ``min_gap`` below the mean home share of the division's seasons before P, and
-at least ``min_seasons`` of those seasons have a home share. The bet is at the best price among
+season S, P is the division's last season before S. The rule backs the away team when P's home
+share is at least ``min_gap`` below the mean share of the seasons before P. At least
+``min_seasons`` of those seasons must have a home share. The bet is at the best price among
 the individual bookmakers. The forecast for the scoring checks is the mean odds across the same
 bookmakers, as probabilities scaled to sum to 1.
 """
