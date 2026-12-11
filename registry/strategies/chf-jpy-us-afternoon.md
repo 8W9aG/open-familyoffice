@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** The dollar falls against the franc and the yen in the New York afternoon, when neither currency's home market is open.
+- **Rule:** Hold CHFUSD and JPYUSD long in equal shares from 11:00 to 17:00 New York time, else bills.
+- **Result:** Sharpe -3.15 against buy and hold's -0.70 from 2024 to 2026, with a drawdown of 17% against 11%; rejected.
+
 ## The claim
 
 A currency tends to weaken in its own country's trading hours, so the dollar falls in US hours. Against the Swiss franc and the Japanese yen, the cleanest US hours are the New York afternoon: Zurich and London have closed, and Tokyo hasn't opened. Hold CHFUSD and JPYUSD long, in equal shares, from 11:00 to 17:00 New York time, and hold bills the rest of the day. This earns more than holding the two pairs, after costs.
@@ -33,3 +39,42 @@ Yahoo keeps hourly FX bars for about two years, so the sample is short (#1360). 
 Expected: a small positive mean return before costs in the held hours, with both pairs rising on average, and a Sharpe ratio above the two pairs' bought and held, after costs.
 
 Refuted if the return before costs is at or below zero, or the mean excess over the benchmark after costs is at or below zero, or the deflated Sharpe ratio is below the harness's level. The rule opens and closes once a day, and the harness charges half the quoted spread (1 basis point for JPYUSD, 2 for CHFUSD) a fill. Two fills on each of about 260 days a year cost about 2.5 to 5% a year. A drift of that size in six hours a day is small against the pairs' volatility, so a short sample may not tell it from noise either way.
+
+## The result
+
+The test: `scripts/backtest.py chf-jpy-us-afternoon`, on Yahoo's hourly `CHFUSD=X` and `JPYUSD=X` bars from 2024-02-26 to 2026-12-11 (17,239 periods), with idle cash at the three-month bill rate, FX carry from FRED (#1081), and UK tax.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha, and the mean excess over the benchmark after costs and tax is -0.000009 a period.
+
+| Metric | Strategy, net | The two pairs bought and held |
+| --- | --- | --- |
+| Total | -16.8% | -3.8% |
+| A year | -6.4% | -1.4% |
+| Volatility | 3.4% | 7.7% |
+| Sharpe ratio | -3.15 | -0.70 |
+| Max drawdown | -17.0% | -11.2% |
+
+Mean gross exposure was 25.3%, and turnover 8.5% an hour. Costs came to 30.5% of capital.
+
+**The sign held before costs, and the costs took it.** The net total plus the costs, as shares of capital, is about +13.7% over the sample. So the two pairs rose on average in the held hours, as the thesis expected. The harness's speed check says the costs take 224% of the Sharpe ratio before costs. After costs, every refutation in the thesis applies: the mean excess is below zero, and the deflated Sharpe ratio is 0.
+
+**Most of the cost is the minimum commission, not the spread.** Every fill of a currency pair pays IBKR's spot FX commission, at least USD 2.00 an order (`costs.IBKR_FX_MINIMUM`). The rule rebalances the two pairs to equal shares at each held bar, so it makes about seven fills of each pair a day: one to open, one to close, and about five small ones of a few hundred to a few thousand units. On the harness's USD 100,000 of capital, each USD 2.00 is 0.2 basis point of capital. About 10,000 fills over the sample cost about 20% of capital by themselves, and the quoted spreads cost most of the rest. The thesis counted only the spread at the open and the close, so it put the costs at 2.5 to 5% a year. They were about 11% a year. A rule that opens each pair at 11:00 and holds its units to 17:00, without the hourly rebalance, would pay the commission twice a day, not seven times. The grammar has no way to hold units without a rebalance at each bar, so this rule can't test that here.
+
+**After the source.** The source was published in 2013, and the whole sample is after it. The harness reports a Sharpe ratio of -1.90 against the benchmark's -0.14 after the source, so the edge didn't hold after its date, net of costs.
+
+**The euro family agrees.** The euro version (`eurusd-us-hours`) also had a small positive return before costs and lost after them. Two years of hourly bars can't tell a drift of a few basis points a day from noise, so this doesn't refute Breedon and Ranaldo's pattern. It refutes this rule as a strategy at the harness's capital and costs.
+
+## What it did without
+
+- **A long sample.** Yahoo keeps about two years of hourly FX bars (#1360). The source's own sample is longer, and the draw's note says the sample is too short to judge. The `wanted` entry in the YAML asks for Dukascopy's hourly bars from 2003.
+- **No crisis.** The sample covers none of the harness's crisis windows, when the franc and the yen move most as havens.
+- **A hold without a rebalance.** The equal-share sizing trades the drift of the two pairs back at each held bar, and each such trade pays the minimum commission.
+- **The paper's hours.** The window from 11:00 to 17:00 New York time is this thesis's choice. This unattended run read no new part of the paper (#1528).
+
+## Literature issues opened
+
+None. Issue #1176, still open, covers Breedon and Ranaldo (2013). The other pages that the thesis cites are in `docs/literature/`.
+
+## The harness fix
+
+The first run stopped in UK tax matching: "a sell of 6719956.27 JPYUSD exceeds the units held on 2026-12-10". JPYUSD is priced near 0.006, so a fill is millions of units, and float drift left 3e-8 units over a nearly empty pool. #2682 scales the drift tolerance by the size of the sell. This unit's result comes from the run after that fix.
