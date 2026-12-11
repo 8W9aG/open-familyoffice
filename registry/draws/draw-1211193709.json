@@ -1,0 +1,17 @@
+{
+  "id": "draw-1211193709",
+  "drawn_at": "2026-12-11T19:37:09.891122+00:00",
+  "seed": 891122,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "quarterly",
+  "unit": "gold-real-value",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211193709"
+}
