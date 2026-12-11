@@ -268,7 +268,7 @@ def _extract_series(
     key = ticker.value_field or "value"  # a series of several fields names the one to read
     bars = [b for b in actions.known_at(records, at, delay) if key in b.values]
     if not bars:
-        return [], [], [], [], "changes"
+        return [], [], [], [], "changes"  # pragma: no mutate, equivalent: compute returns None
     times = [b.time for b in bars]
     levels = [b.values[key] for b in bars]
     changes = [b - a for a, b in pairwise(levels)]

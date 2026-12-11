@@ -652,5 +652,10 @@ def test_profile_reads_the_named_field_of_a_series_of_several_fields(tmp_path):
     assert got is not None and got.periods == 3 and got.series_kind == "changes"
     assert got.history == tuple((f"{d:%Y-%m-%d}", v) for d, v in zip(days, nets, strict=True))
     assert got.drawdown is not None and got.drawdown.max_loss == pytest.approx(15.0)
+    assert got.mean_period == pytest.approx(15.0)  # the changes 30, -15 and 30
+    # A COT bar is known at its release, before the tick saw it: no back-fill delay (#1398)
+    early = tp.context(reg, store, days[-1] + timedelta(hours=1), first=16, step=10)
+    before = tp.compute(named, early)
+    assert before is not None and before.periods == 3
     unnamed = Ticker("COT", "COT", "economic", "CFTC", False, "USD", (cot,), tradable=False)
     assert tp.compute(unnamed, ctx) is None  # no value field, and none named
