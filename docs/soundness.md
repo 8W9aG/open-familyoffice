@@ -300,6 +300,9 @@ The cost models and the tax regimes are code, so that every evaluation charges a
 - **Costs.** `open_familyoffice/costs.py` has one model per venue: IBKR US stocks, Kalshi, Polymarket, Polymarket US, Betfair Exchange, Coinbase Advanced and a bookmaker. Each names its source and the date read.
   - The spread comes from the data's bid and ask, never from the model. A maker fill pays the fee only.
   - `round_trip` charges both legs (O12), and `carry` charges margin, a borrow or cash locked until a market resolves.
+- **Depth.** `fills.capped` caps each fill at 10% of its bar's volume (#383). The rest of a cut fill trades at the next bar (#1069, #1414). A bar of volume 0 has two meanings, and the harness tells them apart by the ticker's first volume above 0 (#2646).
+  - From that bar on, the ticker reports volume. So a bar of 0 means that nothing traded in it. A fill there trades nothing, pays nothing, and waits for the next bar. It counts as a fill that the cap cut.
+  - Before that bar, or in a ticker with no volume above 0, such as a spot currency pair, the source reports no volume. A fill there trades in full, with no cap, and counts in the "fills with no volume" stress.
 - **Tax.** `open_familyoffice/tax.py` has a regime for each of the UK, the US, Australia, New Zealand and the UAE, for an individual resident. `open_familyoffice/matching.py` matches sells with buys under each regime's rules.
   - It applies the US wash-sale rule, the UK's same-day and 30-day matching, the US long-term rate and Australia's 50% discount.
   - It applies each regime's loss offsets and carry-forward, and its treatment of bets.

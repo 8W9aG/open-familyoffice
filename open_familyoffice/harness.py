@@ -22,6 +22,7 @@ import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
+from functools import cached_property
 from itertools import pairwise
 from typing import Any
 
@@ -131,6 +132,17 @@ class Market:
     fees: dict[str, str] = field(default_factory=dict)
     fill: str = opens.AT_CLOSE
 
+    @cached_property
+    def reported(self) -> dict[str, datetime]:
+        """Each ticker's first time with a volume above 0, from when it reports volume (#2646).
+
+        A bar of 0 from that time on means that nothing traded in it. Before that time, a 0
+        means that the source reports no volume. A ticker with no volume above 0, such as a spot
+        currency pair, has no entry. Each time is the earliest, so the map reads no future bar.
+        """
+        return {t: min(k for k, v in vs.items() if v > 0)
+                for t, vs in self.volumes.items() if any(v > 0 for v in vs.values())}  # fmt: skip
+
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
            delays: Mapping[str, timedelta | None] | None = None,
@@ -185,9 +197,11 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     policy acts at the first time of each of its periods only, as the tick does (``schedule.due``,
     #835). With ``maker`` true, each rebalance rests at the bar's close and fills only when the
     next bar trades strictly through that limit (#439). The rest of a fill that the volume cap cut
-    trades at the next bar, until the policy sets a new weight for the ticker. A policy that
-    returns the drifted weight, as buy and hold does, keeps it (#1414). A period that leaves no
-    capital ruins the run: its return is −100%, and the run holds nothing after it (#1069).
+    trades at the next bar. A bar of volume 0 in a ticker that reports volume cuts the whole fill
+    (#2646). The rest trades at the next bar, until the policy sets a new weight for the ticker. A
+    policy that returns the drifted weight, as buy and hold does, keeps it (#1414). A period that
+    leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
+    (#1069).
 
     Args:
         m: The market.
@@ -241,13 +255,16 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                 quantity = owned
             if end in m.closes[ticker]:  # a ticker that stops trading leaves in full
                 wanted, (quantity, share) = quantity, fills.capped(m, ticker, start, quantity)
-                unvolumed += share is None
+                unvolumed += share is None and quantity == wanted
                 worst = max(worst, share or 0.0)
                 if quantity < wanted:  # the rest trades at the next bar, as a desk works it
                     aim = target.get(ticker, 0.0)
                     capped, retry[ticker] = capped + 1, aim
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
+                if not quantity:  # nothing traded in the bar, so the order makes no trade (#2646)
+                    fills.hold(target, weights, ticker)
+                    continue
             units[ticker] = owned + math.copysign(quantity, change)
             fill = futures.fill(fills.payer(m, ticker, model), price, quantity, spread,
                                 m.multipliers.get(ticker, 1.0), maker=maker)  # fmt: skip
