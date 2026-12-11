@@ -1,8 +1,8 @@
 {
   "strategy": "football-big-club-favourites",
-  "fingerprint": "bc03ee63858114d52d86b53bad35e66d0f282e7ea107008575271371346fa4af",
+  "fingerprint": "093e21c0f698847743ee4040cbc7e61f9fe7cfe731dd61003b03356809e16c87",
   "context": "9d8fb3b6911c3a86087649001cb5e5a1d0a8259d37af61f01887a5b892427d52",
-  "run": "2026-12-11T09:57:26.767083+00:00",
+  "run": "2026-12-11T10:02:43.724812+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6267,

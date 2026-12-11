@@ -52,7 +52,8 @@ def big_clubs(tables: Tables, division: str, season: str, top: int) -> set[str]:
         :data:`ROUND_PLAYED` matches, or when the season before isn't in the data.
     """
     now = tables.rows.get((division, season), {})
-    if max((row[3] for row in now.values()), default=0) < ROUND_PLAYED:
+    # pragma: no mutate, equivalent: a default of 0 or 1 is under ROUND_PLAYED, so both return early
+    if max((row[3] for row in now.values()), default=0) < ROUND_PLAYED:  # pragma: no mutate
         return set()
     last = tables.rows.get((division, previous(season)), {})
     stayed = [team for team in last if team in now]
@@ -82,7 +83,9 @@ def forecast(match: betting.Match, big: set[str], min_prob: float) -> betting.Fo
         return base
     bets = []
     if match.played < PINNACLE_STALE_FROM:
-        for outcome, team in zip(best_price.TEAMS, (match.home, match.away), strict=True):
+        sides = (match.home, match.away)
+        # pragma: no mutate, equivalent: both tuples have two items, so strict changes nothing
+        for outcome, team in zip(best_price.TEAMS, sides, strict=True):  # pragma: no mutate
             if team in big and fair[outcome] > min_prob:
                 bets.append(betting.Bet(outcome, 1.0, REFERENCE, pinnacle[outcome]))
     return betting.Forecast(match.key, fair, tuple(bets))

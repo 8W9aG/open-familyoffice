@@ -78,7 +78,35 @@ def test_step_backs_a_big_strong_favourite_at_pinnacles_price() -> None:
 def test_step_backs_a_big_away_favourite() -> None:
     fixture = _fixture("New", "Big", {"PS": (11.0, 5.5, 1.30)})
     (fc,), _ = fbc.step(HISTORY, [fixture], {})
+    assert fc.match_key == fixture.key
     assert fc.bets == (betting.Bet(2, 1.0, "PS", 1.30),)
+
+
+def test_big_clubs_breaks_a_full_tie_by_the_tables_first_seen_order() -> None:
+    # First and Busy are level on points (3), goal difference (+1) and goals (2); Busy played twice.
+    last = [
+        _played("2324", date(2024, 1, 1), "First", "X", 2, 1),
+        _played("2324", date(2024, 1, 2), "Busy", "Y", 2, 0),
+        _played("2324", date(2024, 1, 3), "Z", "Busy", 1, 0),
+    ]
+    now = [
+        _played("2425", date(2024, 8, 1), "First", "Busy", 0, 0),
+        _played("2425", date(2024, 8, 2), "Busy", "First", 0, 0),
+    ]
+    assert fbc.big_clubs(_tables(last + now), "E0", "2425", 1) == {"First"}
+
+
+def test_step_reads_min_prob_and_top_from_the_parameters() -> None:
+    strong = _fixture("Big", "New", {"PS": STRONG})
+    (fc,), _ = fbc.step(HISTORY, [strong], {"min_prob": 0.8})
+    assert fc.bets == ()
+    edge = fbc.fair_probs(strong)
+    assert edge is not None
+    (fc,), _ = fbc.step(HISTORY, [strong], {"min_prob": edge[0]})  # not above, so no bet
+    assert fc.bets == ()
+    low = _fixture("Low", "New", {"PS": STRONG})
+    (fc,), _ = fbc.step(HISTORY, [low], {"top": 4})
+    assert fc.bets == (betting.Bet(0, 1.0, "PS", 1.30),)
 
 
 def test_step_skips_a_strong_favourite_that_is_not_a_big_club() -> None:
