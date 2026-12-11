@@ -97,8 +97,12 @@ def test_it_reads_each_parameter_by_its_name():
     bars[-3:] = [Bar(b.time, {"views": 300.0}) for b in bars[-3:]]
     params = {"recent": 3, "base": 10, "ratio": 3.0, "days_to_close": 5, "low": 0.1,
               "high": 0.2, "stake": 0.05}  # fmt: skip
-    open_ = [_contract("IN", 0.15, closes_in=5), _contract("FAR", 0.15, closes_in=6),
-             _contract("CHEAP", 0.09, closes_in=5), _contract("DEAR", 0.21, closes_in=5)]  # fmt: skip
+    open_ = [
+        _contract("IN", 0.15, closes_in=5),
+        _contract("FAR", 0.15, closes_in=6),
+        _contract("CHEAP", 0.09, closes_in=5),
+        _contract("DEAR", 0.21, closes_in=5),
+    ]
     assert _orders(bars, open_, **params) == [Order("IN", YES, 0.05)]
     assert _orders(bars, open_, **{**params, "ratio": 3.01}) == []
     # With the defaults, 13 bars are too few.
