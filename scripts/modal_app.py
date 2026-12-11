@@ -70,12 +70,36 @@ image = (
 )
 
 
-def _run_tick() -> None:
-    """Run one hourly tick on the Volume, then commit what it wrote."""
+def _tick() -> list[str]:
+    """Run one hourly tick on the Volume, then commit what it wrote.
+
+    Returns:
+        The series with no passing pull for two days (``tick.stale``, #2603).
+    """
     from open_familyoffice.tick import main
 
-    main(Path(DATA))
+    report = main(Path(DATA))
     volume.commit()
+    return report.stale
+
+
+def _fail_on(holes: list[str]) -> None:
+    """Fail the Modal run when a series has had no passing pull for two days (#2603).
+
+    Args:
+        holes: The series' keys (``tick.stale``).
+
+    Raises:
+        RuntimeError: ``holes`` isn't empty. The message names at most 10 of them.
+    """
+    if holes:
+        names = ", ".join(holes[:10]) + (", ..." if len(holes) > 10 else "")
+        raise RuntimeError(f"{len(holes)} series had no passing pull for two days: {names}")
+
+
+def _run_tick() -> None:
+    """Run one hourly tick, and fail when a series has had no passing pull for two days."""
+    _fail_on(_tick())
 
 
 def _evaluate_new() -> None:
@@ -222,10 +246,14 @@ def _evaluate(strategy: str, venue: str, regime: str) -> None:
 
 
 def _scheduled() -> None:
-    """Run the scheduled work: hourly tick, auto-evaluation, and GDELT (#1512)."""
-    _run_tick()
+    """Run the scheduled work: hourly tick, auto-evaluation, and GDELT (#1512).
+
+    A series with no passing pull for two days fails the run, after all the work (#2603).
+    """
+    holes = _tick()
     _evaluate_new()
     _pull_gdelt()  # last, so GDELT being down can't stop the rest; it reads 4 batches an hour
+    _fail_on(holes)
 
 
 @app.function(

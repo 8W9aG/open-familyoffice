@@ -2,7 +2,7 @@
 
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -324,15 +324,56 @@ def test_a_ticker_with_no_price_is_left_out_of_the_prices(root, tmp_path):  # no
 
 
 def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsys, monkeypatch):
-    def offline(symbol, horizon, last):
+    def offline(symbol, horizon, last, **rooted):  # a rooted dataset's fetcher gets the root too
         raise FetchSkipped("offline in this test")
 
     for dataset in list(tick.FETCHERS):  # no network, whatever keys the environment holds
         monkeypatch.setitem(tick.FETCHERS, dataset, offline)
     report = tick.main(tmp_path, T0)
     out = capsys.readouterr().out
-    assert json.loads(out) == {"pulls": report.pulls, "actions": report.actions}
+    assert json.loads(out) == {"pulls": report.pulls, "actions": report.actions, "stale": []}
     assert out.startswith('{"actions": ')  # keys in order, so logs compare line by line
+
+
+def test_main_reports_a_series_whose_pulls_all_failed_for_two_days(tmp_path, capsys, monkeypatch):
+    store = Store(tmp_path)
+    store.log_pull(Source("sec-insiders", "320193"), T0 - timedelta(hours=1), "error: 403")
+    monkeypatch.setattr(tick, "run", lambda reg, store, now: tick.Report())
+    report = tick.main(tmp_path, T0)
+    assert report.stale == ["sec-insiders/320193"]
+    assert json.loads(capsys.readouterr().out)["stale"] == ["sec-insiders/320193"]
+
+
+def _pull(dataset, status, hours, symbol="X", horizon="daily"):
+    at = (T0 - timedelta(hours=hours)).isoformat()
+    return {"at": at, "dataset": dataset, "symbol": symbol, "horizon": horizon, "status": status}
+
+
+def test_stale_lists_each_series_that_failed_with_no_pass_in_two_days():
+    pulls = [
+        _pull("sec-insiders", "error: HTTPError: HTTP Error 403: Forbidden", 1),
+        _pull("sec-insiders", "error: HTTPError: HTTP Error 403: Forbidden", 2),
+        _pull("coinbase", "no fetcher for coinbase", 3, "BTC-USD", "hourly"),
+        _pull("fred", "ok", 47.9),  # one pass in the window clears the failures
+        _pull("fred", "error: timeout", 1),
+        _pull("sec-xbrl", "no bars", 5),  # an empty first pull passes
+        _pull("sec-xbrl", "error: IncompleteRead", 1),
+        _pull("alpha-vantage", "no key: set ALPHA_VANTAGE_API_KEY", 1),  # a skip doesn't fail
+        _pull("sec-text", "ok", 48.1),  # a pass before the window doesn't count
+        _pull("sec-text", "error: 403", 1),
+        _pull("cot", "error: 500", 48.1),  # a failure before the window doesn't count
+        _pull("cot", "error: 500", 48),  # the window's first instant counts
+    ]
+    assert tick.stale(pulls, T0) == ["coinbase/BTC-USD@hourly", "cot/X", "sec-insiders/X",
+                                     "sec-text/X"]  # fmt: skip
+    assert tick.stale([], T0) == []
+    assert timedelta(hours=48) == tick.STALE_AFTER
+
+
+def test_stale_reads_a_record_with_no_horizon_as_daily():
+    record = _pull("fred", "error: 500", 1)
+    del record["horizon"]
+    assert tick.stale([record], T0) == ["fred/X"]
 
 
 def test_main_takes_the_clocks_time_by_default(tmp_path, monkeypatch):
