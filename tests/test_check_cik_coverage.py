@@ -69,3 +69,25 @@ def test_a_ticker_whose_ciks_cover_its_membership_passes_and_a_gap_at_either_end
     assert coverage.problems(Registry({}, {"GONE": tickers["GONE"]}, {}, {}), store, TODAY) == [
         "GONE: ends early: last assets 2025-12-31, a member to 2028-01-01, "
         "under 34088@..2026-06-30"]  # fmt: skip
+
+
+def test_two_tickers_that_share_an_index_symbol_each_check_their_own_window(tmp_path):
+    from open_familyoffice import membership
+
+    # DuPont's DD: E. I. du Pont's to 2017, DuPont de Nemours' from 2019 (#2615).
+    store = Store(tmp_path)
+    changes = (("2008-12-02", 1.0), ("2017-09-05", 0.0), ("2019-06-05", 1.0), ("2022-09-19", 0.0))
+    shared = [Bar(f"{d}T12:00:00+00:00", {"member": m, "known": 0.0}) for d, m in changes]
+    old, new = "DD@..2017-09-05", "DD@2019-06-03.."
+    for symbol in (old, new):
+        store.record(Source("index-history", f"sp100.{symbol}"),
+                     membership.within(shared, symbol), datetime.now(UTC))  # fmt: skip
+    _assets(store, "30554", "2009-03-31", "2019-03-31")
+    _assets(store, "1666700", "2015-12-31", "2022-09-30")
+    tickers = {"DD.OLD": Ticker("DD.OLD", "DD.OLD", "equities", "NYSE", True, "USD",
+                                (Source("prices", "DD.OLD"), Source("sec-xbrl", "30554"),
+                                 Source("index-history", old))),
+               "DD": Ticker("DD", "DD", "equities", "NYSE", True, "USD",
+                            (Source("prices", "DD"), Source("sec-xbrl", "1666700"),
+                             Source("index-history", new)))}  # fmt: skip
+    assert coverage.problems(Registry({}, tickers, {}, {}), store, TODAY) == []
