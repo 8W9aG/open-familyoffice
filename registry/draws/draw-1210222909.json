@@ -1,0 +1,28 @@
+{
+  "id": "draw-1210222909",
+  "drawn_at": "2026-12-10T22:29:09.197195+00:00",
+  "seed": 197195,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in crypto has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "crypto-real-yield-or-trend",
+      "fx-dollar-industrial-production",
+      "ief-macro-momentum"
+    ],
+    "weighting": [
+      "shared_pool"
+    ]
+  },
+  "branch": "experiment/draw-1210222909"
+}
