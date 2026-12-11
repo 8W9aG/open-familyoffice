@@ -10,6 +10,11 @@ The groups are the usable edges, the discoveries that are not usable, and a cont
 is a random sample of the other edges. When it is given the latest build of the Volume, the
 script also counts the early build's usable edges that are still usable there.
 
+With ``--refit pcmci`` it refits the build's PCMCI edges with PCMCI itself (#2598), not with
+the bivariate regression. Each frequency's run has the members of the build's run at that
+frequency, so the conditioning set is the same. PC1 finds the parents again on the window
+after the build, and MCI tests each edge given them.
+
 It writes only counts and rates to ``papers/graph-edges-out-of-time/results.jsonl``, never a
 value of a series. Run it as ``papers/graph-edges-out-of-time/README.md`` (Appendix A) says.
 """
@@ -17,6 +22,7 @@ value of a series. Run it as ``papers/graph-edges-out-of-time/README.md`` (Appen
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import random
 import statistics
@@ -33,8 +39,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from labinacan.progress import Progress, Stages  # noqa: E402
 
-from open_familyoffice import units  # noqa: E402
-from open_familyoffice.graph import FDR, LAGS, Edge, _fit  # noqa: E402
+from open_familyoffice import pcmci_parallel, units  # noqa: E402
+from open_familyoffice.graph import (  # noqa: E402
+    FDR,
+    LAGS,
+    MISSING,
+    Edge,
+    _fit,
+    _mci,
+    _sign_of,
+    _spread,
+)
 from open_familyoffice.graphs import NAME, changes, events, graph, grid  # noqa: E402
 from open_familyoffice.panel import FREQUENCIES, Member  # noqa: E402
 from open_familyoffice.research.suggested_edges import tradable_keys  # noqa: E402
@@ -48,6 +63,8 @@ MIN_ROWS = 3 * LAGS + 1  # the fewest dates a refit needs, as graph._split asks 
 # The q-value bins of the build, as (low, high]: the first bin starts at 0, included.
 BINS = ((0.0, 0.001), (0.001, 0.01), (0.01, FDR), (FDR, 0.5), (0.5, 1.0))
 GROUPS = ("usable", "discovery", "control")  # the groups, in the order of the figures
+EDGE_YEAR = 365  # days: a PCMCI refit leaves out a member with no change this near an end
+REFITS = ("bivariate", "pcmci")  # how an edge is refitted after the build (#2598)
 
 
 def group(edge: Edge) -> str:
@@ -83,6 +100,20 @@ def pick(edges: Sequence[Edge], control: int, seed: int) -> list[Edge]:
     return chosen
 
 
+def grids(start: date, until: datetime) -> dict[str, list[date]]:
+    """Each frequency's dates in the window after the build.
+
+    Args:
+        start: The first date of the window.
+        until: The time of the reading. The window ends on the day before it.
+
+    Returns:
+        The dates, by frequency.
+    """
+    last = (until - timedelta(days=1)).date()
+    return {f: grid(f, start, last) for f in FREQUENCIES}
+
+
 def series_after(store: Store, members: Iterable[Member], start: date,
                  until: datetime) -> dict[tuple[str, str], list[float | None]]:  # fmt: skip
     """Each member's changes from ``start`` to ``until``, on each frequency it can be read at.
@@ -96,8 +127,7 @@ def series_after(store: Store, members: Iterable[Member], start: date,
     Returns:
         The changes, keyed by the member's key and the frequency.
     """
-    last = (until - timedelta(days=1)).date()
-    dates = {f: grid(f, start, last) for f in FREQUENCIES}
+    dates = grids(start, until)
     out = {}
     for m in members:
         found = events(store, m, until)
@@ -128,6 +158,115 @@ def refit(edge: Edge, moved: dict[tuple[str, str], list[float | None]]) -> dict[
     size, _error, p = _fit(np.array([x for x, _ in both]), np.array([y for _, y in both]),
                            edge.lag)  # fmt: skip
     return {"sign": 1 if size > 0 else -1, "p": p, "size": size, "dates": len(both)}
+
+
+def _shared(read: dict[str, list[float | None]], days: Sequence[date]
+            ) -> tuple[dict[str, list[float | None]], list[date], list[str]]:  # fmt: skip
+    """The members of one PCMCI refit, cut to the dates that they share.
+
+    A member with no change in the first or the last :data:`EDGE_YEAR` days would cut the
+    window short, so it is left out. A member with no spread is
+    left out too, because PCMCI can't test it. The rest are cut from the latest first change
+    to the earliest last change.
+
+    Args:
+        read: Each member's changes on the frequency's dates, None where it has none.
+        days: The frequency's dates in the window.
+
+    Returns:
+        The kept members' changes on the shared dates, those dates, and the members left out.
+    """
+    kept, out, ends = {}, [], {}
+    for key, values in read.items():
+        have = [i for i, v in enumerate(values) if v is not None]
+        if (not have or (days[have[0]] - days[0]).days > EDGE_YEAR
+                or (days[-1] - days[have[-1]]).days > EDGE_YEAR):  # fmt: skip
+            out.append(key)
+            continue
+        kept[key], ends[key] = values, (have[0], have[-1])
+    first = max((a for a, _ in ends.values()), default=0)
+    last = min((b for _, b in ends.values()), default=-1)
+    cut = {k: v[first : last + 1] for k, v in kept.items()}
+    dull = [k for k, v in cut.items()
+            if not _spread(np.array([MISSING if x is None else x for x in v]))]  # fmt: skip
+    return ({k: v for k, v in cut.items() if k not in dull}, list(days[first : last + 1]),
+            sorted(out + dull))  # fmt: skip
+
+
+def _run(series: dict[str, list[float | None]], jobs: int | None) -> dict[str, Any] | None:
+    """One PCMCI run, PC1 and then MCI, over every member at once.
+
+    Args:
+        series: Each member's changes on the shared dates (:func:`_shared`).
+        jobs: Worker processes for target-parallel PCMCI, or None for automatic.
+
+    Returns:
+        Tigramite's results, or None when fewer than two members are left or the run fails.
+    """
+    names = list(series)
+    if len(names) < 2:  # pragma: no mutate, equivalent: Tigramite refuses one series
+        return None
+    data = np.array([[MISSING if v is None else v for v in series[n]] for n in names]).T
+    count = pcmci_parallel.workers(len(names), jobs)
+    pool = pcmci_parallel.make_pool(count) if count > 1 else contextlib.nullcontext()
+    with pool as active:
+        try:
+            return _mci(data, names, LAGS, pool=active)[0]
+        except ValueError:  # Tigramite: too few dates for the lags and the parents
+            return None
+
+
+def pcmci_after(edges: Sequence[Edge], moved: dict[tuple[str, str], list[float | None]],
+                dates: dict[str, list[date]], jobs: int | None = None
+                ) -> tuple[dict[tuple[str, str, int, str], dict[str, Any] | None],
+                           list[dict[str, Any]]]:  # fmt: skip
+    """Refit the build's PCMCI edges with PCMCI on the window after the build (#2598).
+
+    For each frequency, one run takes the members of the build's PCMCI edges at that
+    frequency, left out and cut by :func:`_shared`. PC1 finds each member's parents on the
+    window, and MCI tests every link from lag 1 to :data:`LAGS`, as the build does. An edge's
+    refit is its partial correlation and p-value there.
+
+    Args:
+        edges: The build's edges. Only the PCMCI ones are refitted.
+        moved: The members' changes after the build (:func:`series_after`).
+        dates: Each frequency's dates in the window (:func:`grids`).
+        jobs: Worker processes for target-parallel PCMCI, or None for automatic.
+
+    Returns:
+        Each PCMCI edge's refit, keyed by source, target, lag and frequency, or None when
+        the run left out an end or couldn't run. Then one line per frequency on its run.
+    """
+    found: dict[tuple[str, str, int, str], dict[str, Any] | None] = {}
+    runs = []
+    mine = [e for e in edges if e.method == "pcmci"]
+    frequencies = sorted({e.frequency for e in mine}, key=FREQUENCIES.index)
+    bar = Progress("pcmci runs", len(frequencies))  # one run a frequency (#1120)
+    for f in frequencies:
+        at = [e for e in mine if e.frequency == f]
+        members = sorted({k for e in at for k in (e.source, e.target)})
+        read = {k: moved[k, f] for k in members if (k, f) in moved}
+        series, days, _out = _shared(read, dates[f])
+        names = list(series)
+        print(f"pcmci {f}: {len(names)} of {len(members)} members on {len(days)} dates",
+              flush=True)  # fmt: skip
+        line = {"experiment": "pcmci_run", "frequency": f, "members": len(members),
+                "kept": len(names), "left_out": len(members) - len(names), "dates": len(days),
+                "first": days[0].isoformat() if days else None,
+                "last": days[-1].isoformat() if days else None, "ran": False}  # fmt: skip
+        result = _run(series, jobs)
+        line["ran"] = result is not None
+        runs.append(line)
+        bar.step()
+        index = {n: i for i, n in enumerate(names)}
+        for e in at:
+            i, j = index.get(e.source), index.get(e.target)
+            value = (np.nan if result is None or i is None or j is None
+                     else float(result["val_matrix"][i, j, e.lag]))  # fmt: skip
+            found[e.source, e.target, e.lag, f] = (None if np.isnan(value) else {
+                "sign": _sign_of(value), "p": float(result["p_matrix"][i, j, e.lag]),
+                "size": value, "dates": len(days)})  # fmt: skip
+    return found, runs
 
 
 def rates(rows: Sequence[tuple[Edge, dict[str, Any]]]) -> dict[str, Any]:
@@ -247,6 +386,11 @@ def summarise(edges: Sequence[Edge], tested: Sequence[tuple[Edge, dict[str, Any]
                    **rates([(e, r) for e, r in done if e.method == method
                             and (low < e.q <= high or (low == 0.0 and e.q == 0.0))])}
                   for low, high in BINS]  # fmt: skip
+        lines += [{"experiment": "frequency_group", "method": method, "frequency": f,
+                   "group": name, **rates([(e, r) for e, r in done if e.method == method
+                                           and e.frequency == f and group(e) == name])}
+                  for f in sorted({e.frequency for e in mine}, key=FREQUENCIES.index)
+                  for name in GROUPS]  # fmt: skip
         lines += _usable_lines(method, done, tradable)
         if latest is not None:
             lines.append(persistence(method, mine, latest))
@@ -276,6 +420,12 @@ def _parser() -> argparse.ArgumentParser:
         default=None,
         help="graphs/all.jsonl from the Volume, for the latest build",
     )
+    parser.add_argument(
+        "--refit",
+        choices=REFITS,
+        default=REFITS[0],
+        help="bivariate: each edge's own regression; pcmci: the build's PCMCI edges, with PCMCI",
+    )
     parser.add_argument("--out", type=Path, default=PAPER / "results.jsonl")
     return parser  # fmt: skip
 
@@ -301,20 +451,29 @@ def main(argv: Sequence[str] | None = None) -> None:
     registry = units.load()
     stages.next("Reading the members' changes after the build")
     moved = series_after(store, graph(registry).members, as_of.date(), until)
-    chosen = pick(edges, CONTROL, SEED)
-    stages.next(f"Refitting {len(chosen)} edges")
-    bar = Progress("edges refit", len(chosen))  # (#1120)
-    tested = []
-    for edge in chosen:
-        tested.append((edge, refit(edge, moved)))
-        bar.step()
+    runs: list[dict[str, Any]] = []
+    chosen = pick(edges, CONTROL, SEED)  # both refits draw the same control (#2598)
+    if args.refit == "pcmci":
+        edges = [e for e in edges if e.method == "pcmci"]
+        chosen = [e for e in chosen if e.method == "pcmci"]
+    stages.next(f"Refitting {len(chosen)} edges ({args.refit})")
+    if args.refit == "pcmci":
+        found, runs = pcmci_after(edges, moved, grids(as_of.date(), until))
+        tested = [(e, found[e.source, e.target, e.lag, e.frequency]) for e in chosen]
+    else:
+        bar = Progress("edges refit", len(chosen))  # (#1120)
+        tested = []
+        for edge in chosen:
+            tested.append((edge, refit(edge, moved)))
+            bar.step()
     latest = None
     if args.latest is not None:
         stages.next("Reading the latest build")
         rows = [json.loads(line) for line in args.latest.read_text().splitlines()]
         top = max(r["as_of"] for r in rows)
         latest = [Edge.from_dict(r) for r in rows if r["as_of"] == top]
-    lines = summarise(edges, tested, at, until, tradable_keys(registry), latest)
+    lines = summarise(edges, tested, at, until, tradable_keys(registry), latest) + runs
+    lines = [{"build": at.date().isoformat(), "refit": args.refit, **line} for line in lines]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("".join(json.dumps(line, sort_keys=True) + "\n" for line in lines))
     print(f"wrote {len(lines)} lines to {args.out}")

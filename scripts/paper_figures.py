@@ -22,6 +22,8 @@ import bab_figures  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
+import cpi_easing_figures as cpi  # noqa: E402
+import crypto_lowskew_figures as lowskew  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
@@ -37,15 +39,18 @@ import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
+import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
+import level_or_easing_figures as level_or_easing  # noqa: E402
 import market_psychology_figures as market_psych  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
 import newsvol_figures as newsvol  # noqa: E402
 import order_book_depth_figures as depth  # noqa: E402
 import purge_figures  # noqa: E402
+import regime_random_figures as regime_random  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
 import taker_flow_fade_figures as taker  # noqa: E402
@@ -406,11 +411,22 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     lowvol.PAPER / "media" / "wealth.svg": lowvol.wealth,
     lowvol.PAPER / "media" / "ranking.svg": lowvol.ranking,
     lowvol.PAPER / "media" / "placebo.svg": lowvol.placebo,
+    lowskew.PAPER / "media" / "wealth.svg": lowskew.wealth,
+    lowskew.PAPER / "media" / "ranking.svg": lowskew.ranking,
+    lowskew.PAPER / "media" / "placebo.svg": lowskew.placebo,
     hourly.PAPER / "media" / "grid.svg": hourly.grid,
     hourly.PAPER / "media" / "forecasts.svg": hourly.forecasts,
     lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
     lending_figures.LENDING / "media" / "cycles.svg": lending_figures.cycles,
     lending_figures.LENDING / "media" / "timing.svg": lending_figures.timing,
+    cpi.PAPER / "media" / "wealth.svg": cpi.wealth,
+    cpi.PAPER / "media" / "cycles.svg": cpi.cycles,
+    cpi.PAPER / "media" / "years.svg": cpi.years,
+    cpi.PAPER / "media" / "timing.svg": cpi.timing,
+    level_or_easing.PAPER / "media" / "wealth.svg": level_or_easing.wealth,
+    level_or_easing.PAPER / "media" / "cycles.svg": level_or_easing.cycles,
+    level_or_easing.PAPER / "media" / "classes.svg": level_or_easing.classes,
+    level_or_easing.PAPER / "media" / "timing.svg": level_or_easing.timing,
     fomc_overlay_figures.OVERLAY / "media" / "eves.svg": fomc_overlay_figures.eves,
     fomc_overlay_figures.OVERLAY / "media" / "placebo.svg": fomc_overlay_figures.placebo,
     fomc_overlay_figures.OVERLAY / "media" / "periods.svg": fomc_overlay_figures.periods,
@@ -459,12 +475,17 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     graph_oot.PAPER / "media" / "groups.svg": graph_oot.groups,
     graph_oot.PAPER / "media" / "bins.svg": graph_oot.bins,
     graph_oot.PAPER / "media" / "kinds.svg": graph_oot.kinds,
+    graph_pcmci.PAPER / "media" / "groups.svg": graph_pcmci.groups,
+    graph_pcmci.PAPER / "media" / "lifts.svg": graph_pcmci.lifts,
     edges.PAPER / "media" / "deciles.svg": edges.deciles,
     edges.PAPER / "media" / "groups.svg": edges.groups,
     edges.PAPER / "media" / "baskets.svg": edges.baskets,
     depth.PAPER / "media" / "markets.svg": depth.markets,
     depth.PAPER / "media" / "today.svg": depth.today,
     depth.PAPER / "media" / "curve.svg": depth.curve,
+    regime_random.PAPER / "media" / "gates.svg": regime_random.gates,
+    regime_random.PAPER / "media" / "conditions.svg": regime_random.conditions,
+    regime_random.PAPER / "media" / "forecast.svg": regime_random.forecast,
 }
 
 

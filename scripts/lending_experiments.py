@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -151,19 +151,21 @@ class Lab:  # pragma: no cover (harness and local store)
         return simulate(market or self.m, pol, model, self.settings.capital, when)
 
 
-def lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and local store)
+def lab(recorded: dict[str, Any],  # pragma: no cover (harness and local store)
+        unit_id: str = UNIT) -> Lab:  # fmt: skip
     """Load the unit and its market, as of its recorded run.
 
     Args:
         recorded: The recorded backtest.
+        unit_id: The strategy. ``scripts/cpi_easing_experiments.py`` gives another one.
 
     Returns:
         The lab.
     """
     registry = units.load()
-    unit = registry.strategies[UNIT]
+    unit = registry.strategies[unit_id]
     settings = Settings(VENUES["ibkr-us-stocks"], "uk")
-    data = records(registry, Store(CACHE / UNIT), [unit])
+    data = records(registry, Store(CACHE / unit_id), [unit])
     at = datetime.fromisoformat(recorded["run"])
     m = strategy_market(registry, data, unit, at, settings)
     return Lab(unit, settings, m, strategy_policy(registry, unit, data, targets_for(unit),
@@ -171,12 +173,14 @@ def lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and local
 
 
 def all_runs(lab_: Lab,  # pragma: no cover (harness and local store)
-             recorded: dict[str, Any]) -> tuple[dict[str, Run], list[str]]:  # fmt: skip
+             recorded: dict[str, Any],
+             fund: str = FUND) -> tuple[dict[str, Run], list[str]]:  # fmt: skip
     """The rule net and gross, the fund held, the fund at the rule's mean exposure, and late.
 
     Args:
         lab_: The lab.
         recorded: The recorded backtest, which the net run must match.
+        fund: The one ticker that the rule holds.
 
     Returns:
         Each run by its name, and the day of each of the rule's decisions.
@@ -202,14 +206,14 @@ def all_runs(lab_: Lab,  # pragma: no cover (harness and local store)
     m = lab_.m
     runs = {"rule-net": lab_.run(spy),
             "rule-gross": lab_.run(lab_.policy, own_fees_off(unspread(m)), gross=True),
-            "hold": lab_.run(buy_and_hold([FUND], m), horizon=None),
+            "hold": lab_.run(buy_and_hold([fund], m), horizon=None),
             "late-net": lab_.run(late(lab_.policy))}  # fmt: skip
     worst = max(abs(a - b[1]) for a, b in zip(runs["rule-net"].returns, recorded["series"],
                                               strict=True))  # fmt: skip
     if worst > TOLERANCE:
         raise SystemExit(f"the net run differs from the recorded backtest by {worst:.2e}")
     exp = exposure(runs["rule-net"])
-    runs["matched"] = lab_.run(scaled([FUND], m, sum(exp) / len(exp)))
+    runs["matched"] = lab_.run(scaled([fund], m, sum(exp) / len(exp)))
     for name, run in runs.items():
         if run.times != runs["rule-net"].times:
             raise SystemExit(f"{name} runs on other days than the rule")
@@ -323,48 +327,65 @@ def timing_lines(runs: dict[str, Run], decided: list[str], ann: float) -> list[d
              **lm.null_summary(rule, perms)}]  # fmt: skip
 
 
-def window_lines(runs: dict[str, Run], ann: float) -> list[dict[str, Any]]:
+Window = tuple[str, str, str]  # a label, the first day and the last day
+
+
+def window_lines(runs: dict[str, Run], ann: float, cycles: Sequence[Window] = CYCLES,
+                 spans: Sequence[Window] = SPANS,
+                 left_out: Sequence[Window] = (("without the crisis", *CRISIS),),
+                 names: Sequence[str] = NAMES) -> list[dict[str, Any]]:  # fmt: skip
     """The cycles' returns and drawdowns, and the spans' Sharpe ratios.
 
     Args:
         runs: The runs (:func:`all_runs`).
         ann: The periods in a year.
+        cycles: The windows that give each run's return and drawdown.
+        spans: The windows that give each run's Sharpe ratio over bills.
+        left_out: The windows that the whole span leaves out, one line each.
+        names: The runs that each line reports.
 
     Returns:
-        A line for each cycle, each span, and the whole span without the crisis.
+        A line for each cycle, each span, and each window left out of the whole span.
     """
     times, bills = runs["rule-net"].times, list(runs["rule-net"].bills)
     out: list[dict[str, Any]] = []
     # The cycles give each run's return and drawdown, since a crisis is a fall, not a ratio.
-    for label, start, end in CYCLES:
+    for label, start, end in cycles:
         row: dict[str, Any] = {"experiment": "cycle", "window": label}
-        for name in NAMES:
+        for name in names:
             row[name] = cm.window_return(times, runs[name].returns, start, end)
         out.append(row)
     # The spans give Sharpe ratios over bills, on the bills of the same days.
-    for label, start, end in SPANS:
+    for label, start, end in spans:
         row = {"experiment": "span", "window": label}
         b = lm.inside(times, bills, start, end)
-        for name in NAMES:
+        for name in names:
             r = lm.inside(times, runs[name].returns, start, end)
             row[name] = {"excess_sharpe": lm.excess_sharpe(r, b, ann), "days": len(r)}
         out.append(row)
-    # The thesis's own test: the whole span with the financial crisis left out.
-    row = {"experiment": "span", "window": "without the crisis", "left_out": list(CRISIS)}
-    b = lm.outside(times, bills, *CRISIS)
-    for name in NAMES:
-        r = lm.outside(times, runs[name].returns, *CRISIS)
-        row[name] = {"excess_sharpe": lm.excess_sharpe(r, b, ann), "days": len(r)}
-    out.append(row)
+    # The whole span with one window left out, such as the thesis's test without the crisis.
+    for label, start, end in left_out:
+        row = {"experiment": "span", "window": label, "left_out": [start, end]}
+        b = lm.outside(times, bills, start, end)
+        for name in names:
+            r = lm.outside(times, runs[name].returns, start, end)
+            row[name] = {"excess_sharpe": lm.excess_sharpe(r, b, ann), "days": len(r)}
+        out.append(row)
     return out
 
 
-def curve_line(runs: dict[str, Run], decided: list[str]) -> dict[str, Any]:
-    """The weekly wealth and drawdown of the rule, the fund and the matched fund, and states.
+CURVES = ("rule-net", "hold", "matched")  # the runs that the wealth figure draws
+
+
+def curve_line(runs: dict[str, Run], decided: list[str], every: int = 5,
+               keys: Sequence[str] = CURVES) -> dict[str, Any]:  # fmt: skip
+    """The wealth and drawdown of each run in ``keys``, and the rule's states.
 
     Args:
         runs: The runs (:func:`all_runs`).
         decided: The day of each of the rule's decisions.
+        every: The step between the points of each path, in trading days.
+        keys: The runs to give a path. The rule's states come from ``rule-net``.
 
     Returns:
         The line. ``states`` gives each decision's first day and whether it holds the fund.
@@ -372,8 +393,8 @@ def curve_line(runs: dict[str, Run], decided: list[str]) -> dict[str, Any]:
     times = runs["rule-net"].times
     segs = lm.segments(times, decided)
     states = [[times[s][:10], bool(runs["rule-net"].held[s])] for s, _ in segs]
-    paths = {k: cm.weekly(times, runs[k].returns, every=5) for k in ("rule-net", "hold",
-                                                                       "matched")}  # fmt: skip
+    paths = {k: cm.weekly(times, runs[k].returns, every=every)
+             for k in keys}  # fmt: skip
     return {"experiment": "curves", "states": states, **paths}
 
 

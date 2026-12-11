@@ -1,0 +1,9 @@
+name: Three quarterly football betting rules under hierarchical risk parity
+description: "A revision of football-three-rules-hrp, whose HRP weights put the bankroll on the sleeve that bet least and lost, rebalanced each week. This unit keeps its three ideas with members that each act each quarter and bet hundreds of times or more: football-promoted-away-start (promoted teams away in the first nine matches, D1 and I1), football-flb-calibration-margin-free (the best price above a margin-free favourite-longshot curve, I1, SP1 and G1) and football-leader-back-run-in (the league leader in the run-in, F2, D2, E1, E2 and E3). Hierarchical risk parity over each sleeve's last 500 match-date returns less the bill rate sets the weights, once each quarter. The claim is that the mix's Sharpe ratio over cash is higher than its best member's. The benchmark is cash."
+status: prelive
+weighting: hrp
+window: 500
+strategies:
+  - strategy: football-flb-calibration-margin-free
+  - strategy: football-leader-back-run-in
+  - strategy: football-promoted-away-start

@@ -60,6 +60,9 @@ def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float
     """A fill's quantity, at most :data:`stress.PARTICIPATION` of its bar's volume (#383).
 
     A future's volume counts contracts, so its quantity is compared in contracts (#652).
+    ``Market.reported`` gives the ticker's first volume above 0. From that time, a bar of volume
+    0 is a bar in which nothing traded, so nothing fills in it (#2646). Before that time, the
+    source reports no volume, so nothing is capped. A spot currency pair reports no volume.
 
     Args:
         m: The market.
@@ -69,12 +72,15 @@ def capped(m: Market, ticker: str, at: datetime, quantity: float) -> tuple[float
 
     Returns:
         The quantity to fill, in points, and the wanted quantity's share of the bar's volume.
-        The share is None when the bar has no volume, or a volume of 0, and then nothing is
-        capped.
+        The share is None when the bar has no volume or a volume of 0. Then the quantity is 0
+        when the ticker reports volume by ``at``, and the whole quantity when it doesn't.
     """
     volume = m.volumes.get(ticker, {}).get(at)
-    if not volume or volume < 0:
+    if volume is None or volume < 0:
         return quantity, None
+    if not volume:  # a bar of 0: nothing traded, if the ticker reports volume by now
+        first = m.reported.get(ticker)
+        return (0.0 if first is not None and first <= at else quantity), None
     # Futures bar volume is in contracts while quantity is in underlying units (#652).
     capacity = volume * m.multipliers.get(ticker, 1.0)
     return min(quantity, PARTICIPATION * capacity), quantity / capacity

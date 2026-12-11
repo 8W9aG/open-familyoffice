@@ -237,3 +237,54 @@ def test_a_price_below_1_but_above_0_still_trades():
     m = _market({"A": [0.5] * 40}, {"A": [1e9] * 40})
     run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, CAPITAL, "monthly")
     assert run.trades and run.trades[0].price == 0.5
+
+
+# A bar of volume 0 in a ticker that reports volume fills nothing (#2646)
+
+
+def test_capped_fills_nothing_on_a_bar_of_0_once_the_ticker_reports_volume():
+    m = _market({"A": [100.0] * 4, "FX": [1.0] * 4},
+                {"A": [0.0, 50.0, 0.0, 50.0], "FX": [0.0] * 4})  # fmt: skip
+    t0, t1, t2, _ = m.times
+    assert m.reported == {"A": t1}
+    assert fills.capped(m, "A", t0, 10.0) == (10.0, None)  # no volume reported yet
+    assert fills.capped(m, "A", t2, 10.0) == (0.0, None)  # nothing traded in the bar
+    assert fills.capped(m, "FX", t2, 10.0) == (10.0, None)  # a pair reports no volume
+    assert fills.capped(replace(m, volumes={}), "A", t2, 10.0) == (10.0, None)
+
+
+def test_an_entry_on_a_bar_of_0_makes_no_trade_and_trades_at_the_next_bar():
+    m = _market({"A": [100.0] * 5}, {"A": [1000.0, 0.0, 1000.0, 1000.0, 1000.0]})
+    run = simulate(m, lambda n, _w: {"A": 1.0} if n != m.times[0] else {}, FREE, 1000.0)
+    assert run.held[1] == {} and run.held[2] == {"A": pytest.approx(1.0)}
+    assert [t.day for t in run.trades] == [m.times[2].date()]
+    assert (run.capped, run.unvolumed) == (1, 0)
+
+
+def test_a_bar_of_0_before_the_first_volume_still_fills_in_full():
+    m = _market({"A": [100.0] * 3}, {"A": [0.0, 1000.0, 1000.0]})
+    run = simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0)
+    assert [t.quantity for t in run.trades] == [pytest.approx(10.0)]
+    assert (run.capped, run.unvolumed) == (0, 1)
+
+
+def test_an_exit_on_a_bar_of_0_waits_for_the_next_bar_with_volume():
+    m0 = _market({"A": [100.0] * 40})
+    october = m0.times.index(next(t for t in m0.times if t.month == 10))
+    volumes = [1000.0] * 40
+    volumes[october] = 0.0
+    m = _market({"A": [100.0] * 40}, {"A": volumes})
+    run = simulate(m, lambda n, _w: {"A": 1.0} if n.month == 9 else {}, FREE, 1000.0, "monthly")
+    assert run.held[october] == {"A": pytest.approx(1.0)}
+    assert run.held[october + 1] == {} and run.held[-1] == {}
+    assert [t.quantity for t in run.trades] == [pytest.approx(10.0), pytest.approx(-10.0)]
+    assert run.trades[-1].day == m.times[october + 1].date()
+
+
+def test_a_bar_of_0_in_one_ticker_still_lets_the_others_trade():
+    m = _market({"A": [100.0] * 4, "B": [100.0] * 4},
+                {"A": [1000.0, 0.0, 1000.0, 1000.0], "B": [1000.0] * 4})  # fmt: skip
+    run = simulate(m, lambda n, _w: {"A": 0.5, "B": 0.5} if n != m.times[0] else {}, FREE, 1000.0)
+    assert run.held[1] == {"B": pytest.approx(0.5)}
+    assert [(t.asset, t.day) for t in run.trades] == [("B", m.times[1].date()),
+                                                        ("A", m.times[2].date())]  # fmt: skip

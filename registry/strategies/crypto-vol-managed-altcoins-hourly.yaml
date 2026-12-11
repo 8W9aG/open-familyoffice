@@ -1,0 +1,24 @@
+name: Volatility-managed XRP and Stellar, measured and rebalanced hourly
+description: "crypto-vol-managed-hourly's rule (Moreira and Muir, 2017) on XRP-USD and XLM-USD from Coinbase Exchange, coins where Baur and Dimpfl (2018) find that gains raise the volatility more than losses. Each hour it weights the two coins by the inverse of the volatility of their hourly returns over the last 168 bars (one week), and scales the book down to 40% a year on the same bars, never up. The rest is in three-month US Treasury bills. It keeps a held position while its target is within 25% of it. Coinbase suspended XRP from January 2021 to July 2023, and the rule holds no coin without bars. Both coins are regulated Coinbase pairs with coinbase-advanced-us fees and range-estimated spreads. The benchmark is cash, as for the family. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: crypto-vol-managed
+tickers: [XRP-USD, XLM-USD]
+parameters:
+  vol_window: 168
+  target_vol: 0.40
+  buffer: 0.25
+rule:
+  score:
+    price: {}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    target_volatility: target_vol
+    buffer: buffer
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

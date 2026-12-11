@@ -1,0 +1,29 @@
+name: High-yield bonds while inflation slows
+description: "At the start of each quarter, holds VWEHX (Vanguard High-Yield Corporate Fund) when the rise of the US consumer price index (FRED CPIAUCSL, read as it was public then) over its last three monthly values is less than a quarter of its rise over the last twelve, so inflation is slowing. Holds three-month Treasury bills otherwise. It rests on the dependency graph's edge from CPIAUCSL to VWEHX, at a lag of three months with a negative sign, in the build as of 2020-01-01, so the span from 2020 is out of sample. The benchmark is VWEHX bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [VWEHX]
+datasets:
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  quarter: 3
+  year: 12
+  four: 4
+rule:
+  score: price
+  when: return(series(fred.CPIAUCSL), quarter) < ratio(return(series(fred.CPIAUCSL), year), $four)
+  sizing:
+    weights: equal
+    side: long
+edges:
+  - {graph: all, source: fred/CPIAUCSL, target: yahoo-finance/VWEHX, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: fred
+    provider: Federal Reserve Bank of Cleveland, through FRED (EXPINF1YR)
+    access: key
+    adds: "The Cleveland Fed's one-year expected inflation each month from 1982, from a model of Treasury yields, inflation swaps and surveys."
+    expected: "Steps out of high yield when expected inflation rises, before the CPI shows it, so the rule reacts sooner than three months of past prices."
+    impact: medium

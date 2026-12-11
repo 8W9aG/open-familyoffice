@@ -20,8 +20,8 @@ from __future__ import annotations
 import math
 import statistics
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field, replace
-from datetime import date, datetime, timedelta
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Any
 
@@ -57,6 +57,7 @@ from open_familyoffice.fetchers import backfill
 from open_familyoffice.fragility import for_strategy as _fragility
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.harness_checks import with_checks as _report
+from open_familyoffice.market_setup import Market as Market
 from open_familyoffice.market_setup import prepared
 from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.one_over_n import BenchmarkRuns, pair_runs
@@ -88,48 +89,6 @@ Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
 STAGES = ("running the strategy", "its search and its benchmarks", "the look-ahead oracle",
           "its reports", "the verdict and its checks")  # fmt: skip
 CAPITAL = 100_000.0  # the starting capital, in the venue's currency, for costs and tax
-
-
-@dataclass(frozen=True)
-class Market:
-    """The prices that a run trades at, on the share basis of the run's end.
-
-    Attributes:
-        times: The times when every ticker has a close, in order.
-        closes: Each ticker's close at each of those times.
-        dividends: Each ticker's dividends that went ex in each period, by its end time.
-        spreads: Each ticker's estimated proportional spread, by month ("YYYY-MM").
-        volumes: Each ticker's traded volume at each time it has one (#219).
-        cash: The bill return of each period with a known rate, by its end (#461).
-        pay_lags: Each ticker's days from ex-date to pay date, by ex-date, where known (#432).
-        dividend_sources: Where each ticker's dividends come from (``withholding.source_of``).
-        multipliers: Each futures ticker's multiplier, so a fill is charged in contracts (#391).
-        rolls: Each futures ticker's estimated roll days, each charged as two fills.
-        roll_events: Each futures ticker's contract-level roll events, by bar time (#898).
-        highs: Each ticker's bar high at each time it has one (#439).
-        lows: Each ticker's bar low at each time it has one (#439).
-        carry: Each currency pair's carry a period, long, by the period's end, where both its
-            rates were known (#1081). Every pair has an entry, and none takes capital.
-        fees: Each ticker that pays its own venue's fees, with that venue (#1347).
-        fill: One of ``opens.FILLS``: with ``open``, each "close" is the day's open (#2092).
-    """
-
-    times: list[datetime]
-    closes: dict[str, dict[datetime, float]]
-    dividends: dict[str, dict[datetime, float]]
-    spreads: dict[str, dict[str, float]]
-    volumes: dict[str, dict[datetime, float]] = field(default_factory=dict)
-    cash: dict[datetime, float] = field(default_factory=dict)
-    pay_lags: dict[str, dict[date, float]] = field(default_factory=dict)
-    dividend_sources: dict[str, str] = field(default_factory=dict)
-    multipliers: dict[str, float] = field(default_factory=dict)
-    rolls: dict[str, set[date]] = field(default_factory=dict)
-    roll_events: dict[str, dict[datetime, futures.Roll]] = field(default_factory=dict)
-    highs: dict[str, dict[datetime, float]] = field(default_factory=dict)
-    lows: dict[str, dict[datetime, float]] = field(default_factory=dict)
-    carry: dict[str, dict[datetime, float]] = field(default_factory=dict)
-    fees: dict[str, str] = field(default_factory=dict)
-    fill: str = opens.AT_CLOSE
 
 
 def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
@@ -185,9 +144,11 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     policy acts at the first time of each of its periods only, as the tick does (``schedule.due``,
     #835). With ``maker`` true, each rebalance rests at the bar's close and fills only when the
     next bar trades strictly through that limit (#439). The rest of a fill that the volume cap cut
-    trades at the next bar, until the policy sets a new weight for the ticker. A policy that
-    returns the drifted weight, as buy and hold does, keeps it (#1414). A period that leaves no
-    capital ruins the run: its return is −100%, and the run holds nothing after it (#1069).
+    trades at the next bar. A bar of volume 0 in a ticker that reports volume cuts the whole fill
+    (#2646). The rest trades at the next bar, until the policy sets a new weight for the ticker. A
+    policy that returns the drifted weight, as buy and hold does, keeps it (#1414). A period that
+    leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
+    (#1069).
 
     Args:
         m: The market.
@@ -241,13 +202,16 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                 quantity = owned
             if end in m.closes[ticker]:  # a ticker that stops trading leaves in full
                 wanted, (quantity, share) = quantity, fills.capped(m, ticker, start, quantity)
-                unvolumed += share is None
+                unvolumed += share is None and quantity == wanted
                 worst = max(worst, share or 0.0)
                 if quantity < wanted:  # the rest trades at the next bar, as a desk works it
                     aim = target.get(ticker, 0.0)
                     capped, retry[ticker] = capped + 1, aim
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
+                if not quantity:  # nothing traded in the bar, so the order makes no trade (#2646)
+                    fills.hold(target, weights, ticker)
+                    continue
             units[ticker] = owned + math.copysign(quantity, change)
             fill = futures.fill(fills.payer(m, ticker, model), price, quantity, spread,
                                 m.multipliers.get(ticker, 1.0), maker=maker)  # fmt: skip

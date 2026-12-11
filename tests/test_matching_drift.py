@@ -79,3 +79,22 @@ def test_the_rest_of_a_lot_partly_sold_is_not_its_own_replacement():
     trades = [_trade(date(2020, 1, 5), 2, 10.0), _trade(date(2020, 1, 10), -1, 5.0)]
     (gain,) = first_in(trades, wash=True)
     assert gain.deferred == 0.0 and gain.amount == pytest.approx(-5.0)
+
+
+def test_a_large_sell_that_the_30_day_rule_mostly_matches_closes_the_pool():
+    # A pair priced near 0.006, such as JPYUSD, trades millions of units. The same-day
+    # rule takes almost all of a sell, and the rest is 3e-8 units over a pool of 6e-9.
+    # That is drift of the sums, about 1e-15 of the sell, so the sell closes the pool.
+    day = date(2026, 12, 10)
+    big = 6_727_941.416653972
+    parts = [3237.1918400211403, -5617.515723856972, -1145.9495832709, -1256.7357277798221,
+             -3202.131663095056]  # fmt: skip
+    trades = [_trade(day, big, 0.006184), *(_trade(day, u, 0.00619) for u in parts)]
+    held = big + sum(parts)
+    trades.append(_trade(day, -(held + 3e-8), 0.006189))
+    gains = uk_matching(trades)
+    assert len(gains) == 5
+    # A real oversell, of a millionth of the sell, is still refused.
+    trades[-1] = _trade(day, -held * (1 + 1e-6), 0.006189)
+    with pytest.raises(ValueError, match="exceeds the units held"):
+        uk_matching(trades)

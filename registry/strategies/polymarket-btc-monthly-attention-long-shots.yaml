@@ -1,0 +1,29 @@
+name: Buy the long shots of Polymarket's monthly Bitcoin markets while attention to Bitcoin runs high
+description: "Da, Engelberg and Gao (2011) find that abnormal search attention comes before larger moves. Polymarket's monthly markets on the price that Bitcoin hits are one-touch barriers, whose chance of a touch rises with Bitcoin's moves. Each day, it reads the daily views of English Wikipedia's Bitcoin article. When the mean of the last 7 days is 1.25 times the median of the 56 days before them or more, for each market that closes within 31 days, it buys yes at a last traded price from 5c to 35c, with 2% of the bankroll, as a taker who pays Polymarket's fee. It holds each contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [POLYMARKET-BTC-MONTHLY]
+datasets:
+  - {dataset: wikipedia-pageviews, symbol: Bitcoin}
+benchmark: cash
+parameters:
+  recent: 7
+  base: 56
+  ratio: 1.25
+  days_to_close: 31
+  low: 0.05
+  high: 0.35
+  stake: 0.02
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each decision, in place of the last trade, so a yes order fills at the quoted ask."
+    expected: "Fills on the first day of each order, in place of 130 fills from 752 orders at later taker trades."
+    impact: medium
+  - dataset: Polymarket's market metadata with each market's strike and direction
+    provider: Polymarket's Gamma API
+    access: free
+    adds: "The strike of each market and whether it is a 'reach' or a 'dip to' strike, beside Bitcoin's price at the decision."
+    expected: "A test of attention on the strikes on the side of Bitcoin's last move only, and of how far each strike is, in place of a price band."
+    impact: high

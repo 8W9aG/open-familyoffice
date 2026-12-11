@@ -1,0 +1,25 @@
+name: The four of the 14 coins Coinbase listed by 2019 nearest their 52-week high, monthly
+description: "George and Hwang's 52-week-high rule (2004) on the 14 coins of crypto-low-volatility-monthly: each Coinbase Exchange coin quoted in US dollars that traded in the 300 days to 2019-12-31, delisted ones too, less stablecoins and XRP. At the start of each month it holds, in equal shares and long only, the four coins whose close is nearest the highest close of the last 365 daily bars (52 weeks). Until more than four coins can be ranked it holds every coin that can. The source is on US stocks to December 2001, holds for six months and is long-short; this rule holds a month and is long only. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+parameters:
+  lookback: 365
+  top: 4
+rule:
+  score: ratio(price, max(price, lookback))
+  sizing:
+    weights: equal
+    side: long
+    top: top
+source:
+  cite: George and Hwang (2004)
+  sample_end: 2001-12-31
+  published: 2004
+wanted:
+  - dataset: crypto-market-values
+    provider: CoinGecko
+    access: key
+    adds: "Each coin's daily market value, as known each day, for the coins Coinbase lists."
+    expected: "Lets the rule rank coins on their nearness to the 52-week high within size groups, so that the test separates the anchor from a tilt to the largest coins."
+    impact: medium

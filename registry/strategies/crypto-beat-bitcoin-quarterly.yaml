@@ -1,0 +1,21 @@
+name: Bitcoin, and each of the 14 coins Coinbase listed by 2019 that beat bitcoin over the last quarter
+description: "An 'altcoin season' rule: a coin that rose more than bitcoin over the last quarter keeps beating bitcoin over the next one. The universe is crypto-momentum-cross-section-3w's 14 Coinbase Exchange coins quoted in US dollars that traded in the 300 days to 2019-12-31, delisted ones too, less stablecoins and XRP, whose 2021-2023 suspension left 904 days of frozen prices. At the start of each quarter it holds, in equal shares and long only, each coin whose return over the last 91 daily bars is at or above BTC-USD's over the same bars. Bitcoin's own difference is 0, so bitcoin is always held, and in a quarter when no other coin beat it the book is bitcoin alone. One lookback and one threshold are tried. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+parameters:
+  lookback: 91
+  zero: 0
+rule:
+  score: difference(return(price, lookback), return(ticker(BTC-USD), lookback))
+  when: difference(return(price, lookback), return(ticker(BTC-USD), lookback)) >= $zero
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: crypto-market-values
+    provider: CoinGecko
+    access: key
+    adds: "Each coin's daily market value, as known each day, for the coins Coinbase lists."
+    expected: "Lets the rule measure bitcoin's share of the coin market directly, the usual measure of an altcoin season, in place of each coin's return against bitcoin's."
+    impact: medium

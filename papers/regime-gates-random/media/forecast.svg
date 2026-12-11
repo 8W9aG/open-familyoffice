@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 433" width="760" height="433" role="img">
+<title>49 bars in two sorted groups, from -0.75 to +0.49. The 26 crypto bars, on the left, lie between -0.20 and +0.11. Among the 23 others, most bars are negative, which means a higher forecast volatility when the market is less calm.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="433" rx="10"/>
+<text x="20.0" y="30.0" class="title">The market&#x27;s calm barely tracks a strategy&#x27;s own volatility forecast</text>
+<text x="20.0" y="53.0" class="title">Median rank correlation -0.07: -0.01 for 26 crypto strategies, -0.22 for 23 others</text>
+<text x="20.0" y="73.0" class="sub">Each bar is one strategy: the Spearman correlation of calm(markov) with the volatility forecast</text>
+<text x="20.0" y="91.0" class="sub">that D&#x27;s scale implies, over the periods in which A holds something and D&#x27;s cap does not bind</text>
+<path class="grid" d="M60.0 355.0L700.0 355.0"/>
+<text x="53.0" y="359.0" class="small" text-anchor="end">−1.0</text>
+<path class="grid" d="M60.0 288.3L700.0 288.3"/>
+<text x="53.0" y="292.3" class="small" text-anchor="end">−0.5</text>
+<path class="grid" d="M60.0 221.7L700.0 221.7"/>
+<text x="53.0" y="225.7" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M60.0 155.0L700.0 155.0"/>
+<text x="53.0" y="159.0" class="small" text-anchor="end">0.5</text>
+<text x="60.0" y="147.0" class="head">Rank correlation of calm with D&#x27;s forecast</text>
+<rect class="fc1" x="61.0" y="221.7" width="10.5" height="26.8" rx="1.5"/>
+<rect class="fc1" x="73.5" y="221.7" width="10.5" height="14.6" rx="1.5"/>
+<rect class="fc1" x="86.1" y="221.7" width="10.5" height="13.4" rx="1.5"/>
+<rect class="fc1" x="98.6" y="221.7" width="10.5" height="11.0" rx="1.5"/>
+<rect class="fc1" x="111.2" y="221.7" width="10.5" height="10.2" rx="1.5"/>
+<rect class="fc1" x="123.7" y="221.7" width="10.5" height="8.7" rx="1.5"/>
+<rect class="fc1" x="136.3" y="221.7" width="10.5" height="8.1" rx="1.5"/>
+<rect class="fc1" x="148.8" y="221.7" width="10.5" height="6.6" rx="1.5"/>
+<rect class="fc1" x="161.4" y="221.7" width="10.5" height="4.5" rx="1.5"/>
+<rect class="fc1" x="173.9" y="221.7" width="10.5" height="4.0" rx="1.5"/>
+<rect class="fc1" x="186.5" y="221.7" width="10.5" height="3.2" rx="1.5"/>
+<rect class="fc1" x="199.0" y="221.7" width="10.5" height="3.1" rx="1.5"/>
+<rect class="fc1" x="211.6" y="221.7" width="10.5" height="1.1" rx="1.5"/>
+<rect class="fc1" x="224.1" y="221.7" width="10.5" height="1.1" rx="1.5"/>
+<rect class="fc1" x="236.7" y="221.7" width="10.5" height="1.0" rx="1.5"/>
+<rect class="fc1" x="249.2" y="221.7" width="10.5" height="0.6" rx="1.5"/>
+<rect class="fc1" x="261.8" y="220.4" width="10.5" height="1.2" rx="1.5"/>
+<rect class="fc1" x="274.3" y="220.3" width="10.5" height="1.4" rx="1.5"/>
+<rect class="fc1" x="286.9" y="218.4" width="10.5" height="3.2" rx="1.5"/>
+<rect class="fc1" x="299.4" y="216.7" width="10.5" height="5.0" rx="1.5"/>
+<rect class="fc1" x="312.0" y="216.4" width="10.5" height="5.3" rx="1.5"/>
+<rect class="fc1" x="324.5" y="215.3" width="10.5" height="6.4" rx="1.5"/>
+<rect class="fc1" x="337.1" y="213.6" width="10.5" height="8.1" rx="1.5"/>
+<rect class="fc1" x="349.6" y="209.4" width="10.5" height="12.2" rx="1.5"/>
+<rect class="fc1" x="362.2" y="209.0" width="10.5" height="12.7" rx="1.5"/>
+<rect class="fc1" x="374.7" y="206.7" width="10.5" height="15.0" rx="1.5"/>
+<text x="223.1" y="371.0" class="small" text-anchor="middle">crypto strategies</text>
+<rect class="fc3" x="412.4" y="221.7" width="10.5" height="99.3" rx="1.5"/>
+<rect class="fc3" x="424.9" y="221.7" width="10.5" height="93.0" rx="1.5"/>
+<rect class="fc3" x="437.5" y="221.7" width="10.5" height="60.6" rx="1.5"/>
+<rect class="fc3" x="450.0" y="221.7" width="10.5" height="51.2" rx="1.5"/>
+<rect class="fc3" x="462.6" y="221.7" width="10.5" height="39.2" rx="1.5"/>
+<rect class="fc3" x="475.1" y="221.7" width="10.5" height="38.8" rx="1.5"/>
+<rect class="fc3" x="487.7" y="221.7" width="10.5" height="38.5" rx="1.5"/>
+<rect class="fc3" x="500.2" y="221.7" width="10.5" height="37.9" rx="1.5"/>
+<rect class="fc3" x="512.8" y="221.7" width="10.5" height="34.0" rx="1.5"/>
+<rect class="fc3" x="525.3" y="221.7" width="10.5" height="33.2" rx="1.5"/>
+<rect class="fc3" x="537.9" y="221.7" width="10.5" height="31.7" rx="1.5"/>
+<rect class="fc3" x="550.4" y="221.7" width="10.5" height="29.6" rx="1.5"/>
+<rect class="fc3" x="563.0" y="221.7" width="10.5" height="25.4" rx="1.5"/>
+<rect class="fc3" x="575.5" y="221.7" width="10.5" height="24.3" rx="1.5"/>
+<rect class="fc3" x="588.1" y="221.7" width="10.5" height="23.0" rx="1.5"/>
+<rect class="fc3" x="600.6" y="221.7" width="10.5" height="20.0" rx="1.5"/>
+<rect class="fc3" x="613.2" y="221.7" width="10.5" height="18.7" rx="1.5"/>
+<rect class="fc3" x="625.7" y="221.7" width="10.5" height="16.8" rx="1.5"/>
+<rect class="fc3" x="638.3" y="221.7" width="10.5" height="12.1" rx="1.5"/>
+<rect class="fc3" x="650.8" y="221.7" width="10.5" height="4.9" rx="1.5"/>
+<rect class="fc3" x="663.4" y="220.9" width="10.5" height="0.7" rx="1.5"/>
+<rect class="fc3" x="675.9" y="163.0" width="10.5" height="58.6" rx="1.5"/>
+<rect class="fc3" x="688.5" y="155.8" width="10.5" height="65.9" rx="1.5"/>
+<text x="555.7" y="371.0" class="small" text-anchor="middle">other strategies</text>
+</svg>

@@ -54,7 +54,7 @@ from open_familyoffice.records import (
     public as public,
 )
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
-from open_familyoffice.storage import false_bars, late_posts, share_counts
+from open_familyoffice.storage import false_bars, late_posts, proxy_facts, share_counts
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
 from open_familyoffice.units import ID, Source
@@ -210,7 +210,8 @@ class Store(GraphVersions, TickState):
         It leaves out the bars that are known to be false (:mod:`storage.false_bars`, #2292).
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
         vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
-        filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532).
+        filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
+        a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695).
 
         Args:
             source: The series.
@@ -221,6 +222,7 @@ class Store(GraphVersions, TickState):
         """
         lines = late_posts.corrected(source, self.raw_records(source, horizon))
         lines = share_counts.without(source, lines)
+        lines = proxy_facts.without(source, lines)
         return false_bars.without(source, lines) if horizon == DAILY else lines
 
     def raw_records(self, source: Source, horizon: str = DAILY) -> list[dict[str, Any]]:

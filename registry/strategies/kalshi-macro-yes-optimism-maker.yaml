@@ -1,0 +1,23 @@
+name: Bid for no in Kalshi's mid-priced Fed, CPI, payrolls and GDP markets as a maker, to sell yes to the takers' YES optimism
+description: "Bartlett and O'Hara (2026) find that Kalshi's takers buy yes more often than yes settles, and that the makers who sell yes to them earn a YES-optimism tax. Each day, for each Kalshi Fed, CPI, payrolls and GDP market that closes within 30 days, it reads the last traded yes price. From 30c to 70c it bids for no at the last no price, with 2% of the bankroll. The bid fills as a maker, at Kalshi's maker fee, only when a taker who buys yes trades through it. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS, KALSHI-GDP]
+benchmark: cash
+family: kalshi-macro-yes-optimism-fade
+parameters:
+  days_to_close: 30
+  low: 0.30
+  high: 0.70
+  stake: 0.02
+source:
+  cite: Bartlett and O'Hara (2026)
+  sample_end: 2026-03-11
+  published: 2026-04-16
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's last 30 days, so a maker's bid can fill at its place in the queue, not only when a trade goes through it."
+    expected: "A count of the fills that the trades can't show, and whether those fills are less adversely selected than the trades through the bid."
+    impact: high
