@@ -116,3 +116,17 @@ def describe(edge: Mapping[str, Any], graph: str, as_of: str) -> str:
     return (f"{edge['source']} -> {edge['target']}: lag {edge['lag']}, sign {edge['sign']}, "
             f"{edge['method']}, {edge['frequency']}, q {edge['q']:.1e}; graph {graph}, "
             f"built {as_of[:10]}")  # fmt: skip
+
+
+def onto(candidates: Mapping[str, Any], keys: Mapping[str, str]) -> dict[str, str]:
+    """The candidates that predict one of some tickers, each as a line of the draw.
+
+    Args:
+        candidates: The candidates (:func:`load`).
+        keys: Each member key of the tickers, such as "yahoo-finance/SPY", to its ticker.
+
+    Returns:
+        Each candidate's line (:func:`describe`) to the ticker it predicts, in the file's order.
+    """
+    return {describe(e, candidates["graph"], candidates["as_of"]): keys[e["target"]]
+            for e in candidates.get("edges", []) if e["target"] in keys}  # fmt: skip

@@ -60,10 +60,13 @@ def test_choose_keeps_the_smallest_q_per_target_up_to_the_cap():
     onto_a = [_edge(source=f"fred/S{i}", q=(i + 1) * 1e-4) for i in range(5)]
     onto_b = [_edge(source="fred/S9", target="yahoo-finance/B", q=9e-4)]
     found = se.choose([*reversed(onto_a), *onto_b], {"yahoo-finance/A", "yahoo-finance/B"})
-    assert found == [*onto_a[:se.PER_TARGET], *onto_b]  # by target, then by q
+    assert found == [*onto_a[: se.PER_TARGET], *onto_b]  # by target, then by q
     tie = [_edge(source="fred/Z", lag=2), _edge(source="fred/Z", lag=1), _edge(source="fred/Y")]
     assert [(e.source, e.lag) for e in se.choose(tie, {"yahoo-finance/A"})] == [
-        ("fred/Y", 1), ("fred/Z", 1), ("fred/Z", 2)]  # a tie in q goes by source, then lag
+        ("fred/Y", 1),
+        ("fred/Z", 1),
+        ("fred/Z", 2),
+    ]  # a tie in q goes by source, then lag
 
 
 def test_write_then_load_and_describe(tmp_path):
@@ -78,7 +81,8 @@ def test_write_then_load_and_describe(tmp_path):
     assert path.read_text().endswith("}\n")
     assert se.describe(found["edges"][0], found["graph"], found["as_of"]) == (
         "fred/X -> yahoo-finance/A: lag 1, sign -1, granger, daily, q 3.1e-05; graph "
-        "all-2020-01-01, built 2020-01-01")
+        "all-2020-01-01, built 2020-01-01"
+    )
 
 
 def test_the_committed_file_follows_the_rule():
@@ -97,8 +101,13 @@ def test_the_script_writes_the_build_s_candidates(tmp_path, monkeypatch, capsys)
     from open_familyoffice import units
 
     script = _script()
-    monkeypatch.setattr(units, "load", lambda: SimpleNamespace(tickers={
-        "A": SimpleNamespace(tradable=True, sources=(Source("yahoo-finance", "A"),))}))
+    monkeypatch.setattr(
+        units,
+        "load",
+        lambda: SimpleNamespace(
+            tickers={"A": SimpleNamespace(tradable=True, sources=(Source("yahoo-finance", "A"),))}
+        ),
+    )
     out = tmp_path / "out.json"
     with pytest.raises(SystemExit, match="no build of all-2020-01-01"):
         script.main(["--store", str(tmp_path), "--out", str(out)])

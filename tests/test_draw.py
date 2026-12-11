@@ -691,7 +691,8 @@ def test_the_steps_explain_a_suggested_edge():
                      suggestions={"edges": [AAA_EDGE]})  # fmt: skip
     assert d.steps(explore)[1].endswith(
         ". An edge is a hypothesis, not a result. A rule that rests on one names it in `edges` "
-        "with its graph, and sets `source` with `published` at its build's date")
+        "with its graph, and sets `source` with `published` at its build's date"
+    )
     empty = d.Draw("draw-1", "t", 0, "strategies", "explore", "equities", "daily",
                    suggestions={"edges": []})  # fmt: skip
     assert d.steps(empty)[1] == 'read the suggestions: {"edges": []}'

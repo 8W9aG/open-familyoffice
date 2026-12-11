@@ -34,10 +34,10 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.research import draws as research_draws
+from open_familyoffice.research import suggested_edges
 from open_familyoffice.research.draws import RESEARCH as RESEARCH
 from open_familyoffice.research.markets import markets_of, priced, strategy_horizons
 from open_familyoffice.research.reports import Report
-from open_familyoffice.research.suggested_edges import describe
 from open_familyoffice.units import (
     ECONOMIC,
     HORIZONS,
@@ -279,11 +279,12 @@ def _ingredients(rng: random.Random, registry: Registry, d: Draw,
     Returns:
         The tickers and datasets that price the market at the horizon, plus signal datasets
         (:data:`SUGGESTIONS` of each). Adds ``ideas`` when any report on the market lists them,
-        and ``edges`` when any candidate edge predicts one of the tickers (:func:`_edges`).
+        and ``edges``, the least used target first, when any candidate graph edge predicts one
+        of the tickers (:func:`research.suggested_edges.onto`).
     """
     level = HORIZONS.index(d.horizon)
     usage = Counter(t for s in registry.strategies.values() for t in s.tickers)
-    tickers, datasets, keys = [], set(), {}
+    tickers, datasets, keys = list[str](), set[str](), dict[str, str]()
     for t in registry.tickers.values():
         fine = [
             s.dataset
@@ -301,28 +302,11 @@ def _ingredients(rng: random.Random, registry: Registry, d: Draw,
     found_ideas = research_draws.market_ideas(registry, d.market, reports or {}, SUGGESTIONS)
     if found_ideas:
         out["ideas"] = found_ideas
-    found_edges = _edges(rng, edges or {}, keys, usage)
+    lines = suggested_edges.onto(edges or {}, keys)  # each line to its ticker (#2456)
+    found_edges = _least(rng, lines, Counter({line: usage[t] for line, t in lines.items()}))
     if found_edges:
         out["edges"] = found_edges
     return out
-
-
-def _edges(rng: random.Random, edges: Mapping[str, Any], keys: Mapping[str, str],
-           usage: Counter[str]) -> list[str]:  # fmt: skip
-    """The candidate graph edges onto the draw's tickers, the least used target first (#2456).
-
-    Args:
-        rng: The draw's random generator, which breaks ties.
-        edges: The candidates (:func:`research.suggested_edges.load`).
-        keys: Each member key of the draw's tickers, such as "yahoo-finance/SPY", to its ticker.
-        usage: How many strategies use each ticker.
-
-    Returns:
-        Up to :data:`SUGGESTIONS` edges, each as one line (:func:`research.suggested_edges.describe`).
-    """
-    lines = {describe(e, edges["graph"], edges["as_of"]): keys[e["target"]]
-             for e in edges.get("edges", []) if e["target"] in keys}  # fmt: skip
-    return _least(rng, lines, Counter({line: usage[t] for line, t in lines.items()}))
 
 
 def _least(rng: random.Random, ids: Iterable[str], used: Counter[str]) -> list[str]:

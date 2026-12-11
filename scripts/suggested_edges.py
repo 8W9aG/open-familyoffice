@@ -35,8 +35,8 @@ def main(argv: Sequence[str] | None = None) -> None:
                         help=f"a store with graphs/{suggested_edges.GRAPH}.jsonl")  # fmt: skip
     parser.add_argument("--out", type=Path, default=suggested_edges.FILE)
     args = parser.parse_args(argv)
-    built, edges = Store(args.store).graph(suggested_edges.GRAPH,
-                                           datetime.fromisoformat(suggested_edges.AS_OF))  # fmt: skip
+    as_of = datetime.fromisoformat(suggested_edges.AS_OF)
+    built, edges = Store(args.store).graph(suggested_edges.GRAPH, as_of)
     if built is None:
         raise SystemExit(f"no build of {suggested_edges.GRAPH} as of {suggested_edges.AS_OF} "
                          f"in {args.store}")  # fmt: skip
