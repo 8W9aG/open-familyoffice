@@ -15,6 +15,7 @@ same bookmakers, as probabilities scaled to sum to 1.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -62,7 +63,7 @@ def forecast(
         The forecast with its bet, or None when no bookmaker has all three prices.
     """
     # An infinite points gap makes the parent's forecast place no bet.
-    plain = parent.forecast(match, records, window_days, float("inf"))
+    plain = parent.forecast(match, records, window_days, math.inf)
     if plain is None:
         return None
     early = (match.played - records.start(match)).days < window_days

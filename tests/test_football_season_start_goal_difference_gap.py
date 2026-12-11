@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import date, timedelta
 
 import pytest
@@ -64,7 +65,7 @@ def test_last_seasons_better_goal_difference_is_backed_in_the_first_month(
 ) -> None:
     fixture = _match(home, away, None, day=START + timedelta(days=days))
     fc = gap.forecast(fixture, _records(), 31, 0.5)
-    plain = fss.forecast(fixture, _records(), 31, float("inf"))
+    plain = fss.forecast(fixture, _records(), 31, math.inf)
     assert fc is not None and plain is not None
     assert fc.bets == (() if bet is None else (bet,))
     assert fc.match_key == plain.match_key
