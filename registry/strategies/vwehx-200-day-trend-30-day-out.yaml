@@ -1,0 +1,30 @@
+name: High-yield mutual fund above its 200-day average, out for at least 30 days
+description: "At the start of each week, holds VWEHX (Vanguard High-Yield Corporate Fund) when its total-return level, with dividends reinvested, has been above the mean of its last 200 daily levels on each of its last 22 daily bars, and three-month Treasury bills otherwise. It leaves as vwehx-200-day-trend does, but comes back only after 22 weekdays above the average, so each spell out lasts at least 30 days and obeys Vanguard's rule of no purchase within 30 days of a redemption. The benchmark is VWEHX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: hyg-total-return-trend
+tickers: [VWEHX]
+benchmark: VWEHX
+parameters:
+  window: 200
+  wait: 22
+  zero: 0
+rule:
+  score:
+    price: {dividends: reinvested}
+  when:
+    gt:
+      a:
+        min:
+          of:
+            difference:
+              a: {price: {dividends: reinvested}}
+              b: {mean: {of: {price: {dividends: reinvested}}, window: window}}
+          window: wait
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Counterpoint Mutual Funds (2017)
+  published: 2017-08-23
