@@ -4,7 +4,7 @@
 
 - **Claim:** Measured on a week of hourly bars, a volatility target keeps a Bitcoin and Ether book nearer to 40% and beats the quarterly rule.
 - **Rule:** Each hour, hold BTC-USD and ETH-USD by inverse 168-hour volatility, scaled down to 40% volatility, keeping a position within 25% of its target, else bills.
-- **Result:** Sharpe +0.78 and +30.1% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 73%; paper trade.
+- **Result:** Sharpe +0.78 and +29.9% a year, against bills' +2.2% a year, from 2015 to 2026, with a drawdown of 73%; rejected.
 
 ## The claim
 
@@ -98,6 +98,10 @@ The second half failed: tighter risk did not pay. The hourly book earned less in
 ## The record, renewed (2026-12-09)
 
 The paper's rerun (#2404) renewed the record from another copy of the hourly bars. Two hours changed. In the first record, BTC-USD's bars of 2017-03-01 at 00:00 and 01:00 returned +79.4% and −17.0%, a bad tick that the rule sold into. In the rerun they return −4.2% and +4.4%. The verdict and the Sharpe ratio, +0.78, don't change. The yearly return falls from +33.8% to +30.2%, the volatility from 48.8% to 42.8%, and the deflated Sharpe ratio from 0.991 to 0.984. The 93.6% volatility of 2017 in the table above came from the tick: on the rerun it is 45.0%. #2414 holds the cause. The paper, [`papers/crypto-vol-managed-hourly`](../../papers/crypto-vol-managed-hourly/README.md), compares the rule with its parent on the days that both cover.
+
+## The record, renewed (2026-12-11)
+
+The family gained a seventh trial, `crypto-vol-managed-altcoins-hourly`, the same rule on XRP-USD and XLM-USD, which earned a Sharpe ratio of −0.04. The family's run renewed this record. The deflated Sharpe ratio fell from 0.964 over 6 trials to 0.764 over 7, below the level 0.95, so the verdict changes from paper trade to rejected. The rule and its Sharpe ratio, +0.78, don't change.
 
 ## What it had to do without
 

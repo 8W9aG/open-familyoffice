@@ -1,0 +1,7 @@
+name: Two football rules that bet when a price beats a reference price, with equal weights
+description: "A revision of football-three-rules-equal, in the family of football-three-rules-hrp. After #1443, each of that portfolio's three sleeves is below cash, so no weighting of them can beat cash. This portfolio changes the members and keeps equal weights. It holds two rules that bet only when the best price on offer beats a reference price: football-odds-dispersion-all-divisions (the consensus of many bookmakers less a margin, after Kaunitz, Zhong and Kreiner, 2017) and football-favourites-pinnacle-value-all-divisions (Pinnacle's fair price for the favourite). Both bet on all twelve registered divisions in each week of a season, so they don't bet in bursts. Each sleeve has half of the bankroll, set again each day. The claim is that the Sharpe ratio over cash is above 0. The benchmark is cash."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: football-favourites-pinnacle-value-all-divisions
+  - strategy: football-odds-dispersion-all-divisions

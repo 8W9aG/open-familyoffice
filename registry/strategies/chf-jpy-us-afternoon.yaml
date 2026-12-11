@@ -1,0 +1,24 @@
+name: Long the franc and the yen against the dollar in the New York afternoon
+description: "Breedon and Ranaldo's time-of-day pattern (2013): a currency weakens in its own trading hours, so the dollar falls in US hours. This unit takes the New York afternoon, when Zurich, London and Tokyo are all closed. It acts on the bars from 10:00 to 15:00 New York time, so it holds CHFUSD and JPYUSD long in equal shares from 11:00 to 17:00 New York time, and bills otherwise. The hours are chosen before the test, not tuned. The benchmark is 1/N of the two pairs bought and held. It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of currency pairs, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+tickers: [CHFUSD, JPYUSD]
+parameters:
+  start: 10
+  end: 16
+rule:
+  score: price
+  when: clock(America/New_York) >= $start and clock(America/New_York) < $end
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Breedon and Ranaldo (2013)
+  published: 2013
+wanted:
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly USDCHF and USDJPY bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
+    expected: "About twenty years of New York afternoons, so a drift of a few basis points a day can be told from noise, and the pattern can be checked after the source's 2013 publication."
+    impact: high
