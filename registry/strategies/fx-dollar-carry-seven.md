@@ -2,6 +2,12 @@
 
 Draw `draw-1211050225`: a revise draw for a quarterly strategy in the fx market. It revises `fx-dollar-carry`, and is trial 2 in the family `fx-dollar-carry`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The dollar's premium against the whole basket of the signal's currencies follows the average foreign rate less the US rate.
+- **Rule:** Each quarter, hold seven developed currencies all long against the dollar when their average 3-month rate is above the US rate, else all short.
+- **Result:** Sharpe +0.01 against the seven pairs' buy and hold's +0.01 from 2002 to 2026, with a drawdown of 30% against 30%; rejected.
+
 ## The claim
 
 The dollar as a whole earns a premium that changes with the gap between the average foreign short rate and the US short rate. `fx-dollar-carry` tested this with only four pairs, EURUSD, GBPUSD, AUDUSD and NZDUSD, and was rejected: a net Sharpe ratio of -0.05 against the buy and hold's +0.01. Its write-up gave the first cause: the grammar gives every ticker the same score, so it could not hold the yen, the Canadian dollar and the Swiss franc, which Yahoo quotes as USDJPY, USDCAD and USDCHF. The basket was the four most risk-on currencies, not the paper's whole developed basket. The registry now has `JPYUSD`, `CADUSD` and `CHFUSD`, the price of each of these currencies in dollars (#2608). So this trial holds all seven currencies whose rates make the signal, each against the dollar, with the same sign. When the average foreign 3-month rate of the seven is above the US rate, it holds all seven long against the dollar. Otherwise it holds all seven short. The net Sharpe ratio is above 0 and above that of the seven bought and held.
@@ -35,3 +41,36 @@ None of the seven tickers has a research report in `docs/tickers/`, and `registr
 Expected: a net Sharpe ratio above 0 and above the benchmark's, with less volatility than `fx-dollar-carry`'s 9.1%, since the yen and the franc offset part of the risk-on currencies' moves. From 2009 to 2015 and from 2020 to 2021, most developed rates were near 0, so the gap is small and its sign may change from noise. The signal is strongest from 2017 to 2019 and from 2022 on, when US rates were above most others, and the rule holds the dollar.
 
 Refuted if the net Sharpe ratio is at or below 0 or at or below the benchmark's, if the deflated Sharpe ratio over the family's trials is below the harness's level, or if the mean excess over the benchmark after 2010-06-30 is not above 0.
+
+## The result
+
+The harness says **rejected**. It ran on 2002-07-02 to 2026-12-10, 6,362 daily periods, with each pair's carry, its quoted spread and IBKR's FX commission. It held a position all the time, with a mean gross exposure of 94%.
+
+| | Strategy, net | Buy and hold |
+| --- | --- | --- |
+| Total return | +47.3% | +47.1% |
+| Return a year | +1.6% | +1.6% |
+| Volatility | 7.2% | 7.6% |
+| Sharpe ratio | +0.01 | +0.01 |
+| Max drawdown | -30.1% | -29.7% |
+
+- Deflated Sharpe ratio 0.486 over 2 trials, against the level 0.95: failed.
+- StepM at a family-wise error of 10% does not reject a zero alpha: failed.
+- Mean excess over the benchmark after costs: -0.000001 a period: failed.
+- The look-ahead oracle was caught. The beta to the benchmark is 0.20. The exposure-matched null puts it at the 38th percentile (p = 0.62).
+
+**After the source (split at 2010-06-30, the sample end).** Before the split, 2,079 periods: Sharpe ratio +0.15 against the benchmark's +0.57, mean excess -0.00015 a period. After the split, 4,283 periods: Sharpe ratio +0.32 against the benchmark's +0.04, mean excess +0.000072 a period. So the mean excess over the benchmark was above 0 after the source's date, and below 0 before it, as in `fx-dollar-carry`. After the split, the excess is larger than in the first trial (+0.000042 a period).
+
+**The thesis did not hold.** The full basket did what the mechanism said it would do to risk: the volatility fell from `fx-dollar-carry`'s 9.1% to 7.2%, and the Sharpe ratio rose from -0.04 to +0.01. But over the whole span the net Sharpe ratio only equals the buy and hold's, and the DSR over the family's two trials is far below the level. The span after the source again agrees with the paper's sign, and more strongly than with four pairs. The span before it lost to the benchmark, which earned a Sharpe ratio of +0.57 as the dollar fell from 2002 to 2008. This write-up did not check in which quarters the rule held the dollar then. This is weak support for the paper after its sample, not evidence of an edge.
+
+**The family.** `fx-dollar-carry` was rerun with this trial, so its record counts 2 trials. Its verdict stays rejected, with a Sharpe ratio of -0.04 and a DSR of 0.405 on data to 2026-12-10.
+
+## What it had to do without
+
+- **Seven currencies, not the paper's basket.** The paper uses about twenty developed currencies. This trial has the seven whose rates the registry has. The Scandinavian currencies are not registered as pairs, though their OECD rates are (`wanted` keeps that entry).
+- **Monthly OECD interbank rates for the signal.** These are monthly averages, published with a lag. The paper uses the forward discount.
+- **No industrial-production gate.** The paper also predicts the dollar with US industrial-production growth. This trial kept to one change, the basket.
+
+## Literature
+
+- Issue #1506 (open): Lustig, Roussanov and Verdelhan (2014). No new source was read in this unattended run, so no new issue was opened.
