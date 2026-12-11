@@ -37,6 +37,7 @@ import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
+import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
@@ -468,6 +469,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     graph_oot.PAPER / "media" / "kinds.svg": graph_oot.kinds,
     graph_pcmci.PAPER / "media" / "groups.svg": graph_pcmci.groups,
     graph_pcmci.PAPER / "media" / "lifts.svg": graph_pcmci.lifts,
+    graph_dates.PAPER / "media" / "lifts.svg": graph_dates.lifts,
+    graph_dates.PAPER / "media" / "tradables.svg": graph_dates.tradables,
     edges.PAPER / "media" / "deciles.svg": edges.deciles,
     edges.PAPER / "media" / "groups.svg": edges.groups,
     edges.PAPER / "media" / "baskets.svg": edges.baskets,

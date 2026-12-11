@@ -131,3 +131,9 @@ The thread limits change only the speed: with the default, each worker of the bu
 ### Appendix B: Who did the work
 
 The maintainer asked for this refit in the issue that followed the earlier paper. Claude Opus 5.5, as an agent of the project, added the PCMCI refit to the code, ran the builds and the refits, and wrote this paper and its figures.
+
+## Addenda
+
+### 2026-12-12
+
+**Three more build dates, and a window of one length (#2726).** The limits *Two build dates* and *Windows of different length* are answered in [Do the Graph's PCMCI Links Beat Its Granger Links at Other Build Dates?](../graph-edges-build-dates/README.md). It adds builds as of 2010, 2013 and 2016, and refits every build on the five years after it. PCMCI's daily usable links beat Granger's in lift only at the 2020 build, on both windows. The 2020 result of this paper is therefore the exception, and the project keeps Granger's links as its edge suggestions.
