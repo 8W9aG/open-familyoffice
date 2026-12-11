@@ -44,6 +44,12 @@ def test_a_team_under_the_floor_is_not_backed() -> None:
     assert low.bets == (betting.Bet(0, 1.0, "PS", PINNACLE[0]),)
 
 
+def test_a_team_exactly_at_the_floor_is_not_backed() -> None:
+    # Implied probabilities 0.5, 0.25 and 0.25 sum to 1, so the fair home probability is 0.5.
+    assert (fc := fsf.forecast(_match({"PS": (2.0, 4.0, 4.0)}), 0.5)) is not None
+    assert fc.bets == ()
+
+
 def test_the_draw_is_never_backed() -> None:
     draw = (1.0 / 0.2 / 1.02, 1.0 / 0.7 / 1.02, 1.0 / 0.1 / 1.02)
     assert (fc := fsf.forecast(_match({"PS": draw}), 0.6)) is not None

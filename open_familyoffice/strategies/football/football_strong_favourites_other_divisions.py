@@ -42,7 +42,8 @@ def forecast(match: betting.Match, min_prob: float) -> betting.Forecast | None:
         return None
     fair = pinnacle_value.fair_probs(match)
     quote = match.three_way(pinnacle_value.REFERENCE, football.PRE)
-    if fair is None or quote is None:
+    # pragma: no mutate, equivalent: both come from Pinnacle's prices, so both are None or neither
+    if fair is None or quote is None:  # pragma: no mutate
         return base
     bets = []
     if match.played < pinnacle_value.PINNACLE_STALE_FROM:
