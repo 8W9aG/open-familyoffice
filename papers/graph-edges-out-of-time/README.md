@@ -149,3 +149,31 @@ The backdated build stays in the staging store and is not added to the Volume, w
 ### Appendix B: Who did the work
 
 The maintainer asked whether the project uses its graph when it builds strategies, and asked that the graph be treated as a hypothesis. Claude Opus 5.5, as an agent of the project, chose the backdated build and the refit, wrote the code, ran the build and the refit, and wrote this paper and its figures.
+
+## Addenda
+
+### 2026-12-11
+
+**The build as of 2020 is kept, and draws suggest its edges (#2456).** A strategy that rests on an edge of the latest build has no data after the build to be judged on. So the project now keeps a build as of 1 January 2020 on its Volume, as a graph of its own name, `all-2020-01-01`. The builds of the graph `all` must grow in time, so an earlier build can't join them. A separate name also lets the evaluation find an edge that a strategy names. The strategy names `graph: all-2020-01-01` in `edges`, and sets the build's date as its source's publication date. The harness then reports the window after 2020.
+
+**This build is not the paper's build.** We ran it again on 11 December 2026 with the same code and date, because the paper's build stayed in a staging store that no longer exists. The registry has grown since, so the build read 291 members, not 285. Its Granger search kept 397,590 edges, of which 15,264 are usable, against 13,929 in the paper's build. Edges of the new members were not refitted after the build, so the paper's rates describe the old set only. The Volume's copy holds the Granger edges only. The build's PCMCI run had not ended when we uploaded it, and the candidates below use Granger alone. #2456 records whether its PCMCI edges were added later.
+
+**The edges that a draw suggests.** The draw runs offline, so `scripts/suggested_edges.py` writes the candidates to `registry/graphs/suggested-edges.json`. The rule comes from this paper's results:
+
+- **Granger only.** PCMCI's usable edges onto a tradable ticker replicated at 12%, against 10% for its control.
+- **Usable, onto a tradable ticker.** A strategy can trade only these targets.
+- **$q \le 0.001$.** Figure 2's best bin replicated at 54%, against 32% for $0.001 < q \le 0.01$ and 22% for $0.01 < q \le 0.10$.
+- **One lag for each pair, and at most three sources for each target,** the smallest q first. The file stays small, and a draw's five places go to different ideas.
+
+Of the 8,282 usable Granger edges onto a tradable ticker, 1,828 have $q \le 0.001$. The file keeps 270 of them, onto 133 of the 227 tradable targets tested. Of these, 174 are daily, 94 monthly and 2 quarterly. Their sources are 139 market prices and 131 FRED series. An explore strategy draw lists up to five of them onto its market's tickers, the least-used ticker first. The draw only suggests: the agent may use an edge or not.
+
+**Two cautions.** First, the paper did not measure the replication of edges that are both onto a tradable ticker and below $q = 0.001$. All edges onto tradable tickers replicated at 20%, so expect less than the 54% of the q bin. Second, the q cut was chosen from the refit from 2020 to 2026, which is the window that a strategy on one of these edges is judged on. This is a mild selection on the test window: it chooses a bin, not edges, and a smaller q is the usual ranking before any test. The file holds only what the build knew, with no result after the build, so a draw can't prefer the edges that happened to hold.
+
+**Reproduce.** Build as in Appendix A, then keep the build under its own name, put it on the Volume, and write the file:
+
+```bash
+mkdir -p "$STAGE/named/graphs"
+cp "$STAGE/graphs/all.jsonl" "$STAGE/named/graphs/all-2020-01-01.jsonl"
+modal volume put open-familyoffice-data "$STAGE/named/graphs/all-2020-01-01.jsonl" graphs/all-2020-01-01.jsonl
+uv run python scripts/suggested_edges.py --store "$STAGE/named"
+```

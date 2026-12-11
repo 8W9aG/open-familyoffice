@@ -37,6 +37,7 @@ from open_familyoffice import units  # noqa: E402
 from open_familyoffice.graph import FDR, LAGS, Edge, _fit  # noqa: E402
 from open_familyoffice.graphs import NAME, changes, events, graph, grid  # noqa: E402
 from open_familyoffice.panel import FREQUENCIES, Member  # noqa: E402
+from open_familyoffice.research.suggested_edges import tradable_keys  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "graph-edges-out-of-time"
@@ -165,19 +166,6 @@ def kind(edge: Edge) -> str:
         The source's dataset, an arrow, and the target's dataset.
     """
     return f"{edge.source.split('/')[0]} -> {edge.target.split('/')[0]}"
-
-
-def tradable_keys(registry: units.Registry) -> set[str]:
-    """The member keys of the registry's tradable tickers.
-
-    Args:
-        registry: The registry.
-
-    Returns:
-        Each source of a tradable ticker, as "<dataset>/<symbol>".
-    """
-    return {f"{s.dataset}/{s.symbol}" for t in registry.tickers.values() if t.tradable
-            for s in t.sources}  # fmt: skip
 
 
 def _usable_lines(method: str, done: Sequence[tuple[Edge, dict[str, Any]]],
