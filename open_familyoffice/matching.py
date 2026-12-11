@@ -208,9 +208,9 @@ def _over(sold: float, held: float, size: float = 0.0) -> bool:
     """Whether a sell's units exceed the units held by more than rounding drift (#1383).
 
     The drift grows with the units that the sums move. A pair with a small price trades
-    millions of units at a time, such as JPYUSD at about 0.006. After the 30-day rule takes
-    its part of such a sell, the rest can be some 1e-8 units over a pool that is nearly
-    empty. So the tolerance also scales with the size of the whole sell.
+    millions of units at a time, such as JPYUSD at about 0.006. The 30-day rule can take
+    most of such a sell. Then the rest can be 1e-8 units more than a nearly empty pool.
+    So the tolerance also scales with the size of the whole sell.
 
     Args:
         sold: The units the sell takes.
