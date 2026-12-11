@@ -204,18 +204,25 @@ def first_in(trades: Sequence[Trade], wash: bool = False) -> list[Gain]:
     return gains
 
 
-def _over(sold: float, held: float) -> bool:
+def _over(sold: float, held: float, size: float = 0.0) -> bool:
     """Whether a sell's units exceed the units held by more than rounding drift (#1383).
+
+    The drift grows with the units that the sums move. A pair with a small price trades
+    millions of units at a time, such as JPYUSD at about 0.006. After the 30-day rule takes
+    its part of such a sell, the rest can be some 1e-8 units over a pool that is nearly
+    empty. So the tolerance also scales with the size of the whole sell.
 
     Args:
         sold: The units the sell takes.
         held: The units held.
+        size: The sell's whole units, before other rules took part of them. By default 0,
+            when ``sold`` is the whole sell.
 
     Returns:
-        True when ``sold`` is over ``held`` by more than :data:`DRIFT` of the larger of
-        ``held`` and 1.
+        True when ``sold`` is over ``held`` by more than :data:`DRIFT` of the largest of
+        ``held``, ``size`` and 1.
     """
-    return sold > held + DRIFT * max(held, 1.0)  # pragma: no mutate, equivalent: a bound
+    return sold > held + DRIFT * max(held, size, 1.0)  # pragma: no mutate, equivalent: a bound
 
 
 def _take(lots: list[_Lot], sell: Trade) -> tuple[float, float, date, list[_Lot]]:
@@ -352,7 +359,7 @@ def uk_matching(trades: Sequence[Trade]) -> list[Gain]:
             pool[t.asset] = [units + free[id(t)],
                              cost + free[id(t)] * (t.price + t.costs / t.quantity)]  # fmt: skip
             continue
-        if _over(free[id(t)], units):
+        if _over(free[id(t)], units, -t.quantity):
             raise ValueError(f"a sell of {-t.quantity} {t.asset} exceeds the units held on "
                              f"{t.day}")  # fmt: skip
         rest = min(free[id(t)], units)  # within the drift, the sell empties the pool
