@@ -1,0 +1,23 @@
+name: Football favourite–longshot calibration in Portugal, with the margin removed
+description: "A revision of football-flb-calibration. The family tested England, Italy, Spain and Greece, but never Portugal, where Angelini and De Angelis (2019) found a significant favourite–longshot slope at the best odds and the largest margin of the leagues with a slope. This unit applies the rule of football-flb-calibration-margin-free to the Portuguese Primeira Liga (P1). It divides each side's 1 / best odds by the sum over the home, draw and away best prices, and fits the Angelini and De Angelis (2019) weighted least-squares regression of outcome minus that probability on it, with standard errors clustered by match, on every earlier match of the league. It refits every 90 days once the league has 1,000 matches. It bets one unit, 1% of the bankroll, on the home or the away team at its best price when the 95% lower edge of the curve's probability of the side is above 1 / best odds. Draws aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-flb-calibration
+horizon: quarterly
+status: prelive
+tickers: [P1]
+benchmark: cash
+parameters:
+  z_score: 1.96
+  unit_stake: 0.01
+  min_matches: 1000
+  refit_days: 90
+source:
+  cite: Angelini and De Angelis (2019)
+  sample_end: 2017
+  published: 2019
+wanted:
+  - dataset: exchange-executable-odds
+    provider: Betfair Exchange
+    access: paid
+    adds: Timestamped executable exchange quotes, depth and commission-adjusted fill prices for the Portuguese Primeira Liga
+    expected: Tests whether the short-priced favourite bets on Porto, Benfica, Sporting and Braga, which returned +6.45% per unit staked at the best bookmaker's price, could be filled at a size that meets the exposure gate
+    impact: high

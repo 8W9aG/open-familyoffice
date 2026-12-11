@@ -271,6 +271,18 @@ def test_mechanism_lines_give_the_quarters_then_three_thirds():
     assert sum(t["quarters"] for t in lines[1:]) == len(lines[0]["rows"])
 
 
+def test_mechanism_lines_give_each_quarter_the_exposure_after_its_rebalance():
+    n = 400
+    runs = _runs(n)
+    # The rule holds 1.0 over the first day of each quarter and 0.25 after it.
+    starts = {s for _, s, _ in cm.quarters(runs["rule-net"].times)}
+    held = tuple({"A": 1.0 if i in starts else 0.25} for i in range(n))
+    runs["rule-net"] = replace(runs["rule-net"], held=held)
+    quarters, *thirds = ce.mechanism_lines(runs, 30)
+    assert quarters["rows"] and {r["exposure"] for r in quarters["rows"]} == {0.25}
+    assert [t["exposure"] for t in thirds] == pytest.approx([0.25] * 3)
+
+
 def test_window_lines_give_sharpe_ratios_for_the_halves_only():
     runs = _runs(4000)
     lines = ce.window_lines(runs, list(runs["rule-net"].bills))
