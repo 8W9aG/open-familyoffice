@@ -1,7 +1,7 @@
 """The results of the paper on ``hyg-lending-standards`` (#1854), from its recorded backtest.
 
-The study reads only ``backtests/hyg-lending-standards.json`` and, for the family's second
-trial, ``backtests/vwehx-lending-standards.json``. It runs no backtest, so it adds no trial
+The study reads only ``backtests/hyg-lending-standards.json`` and, for the family's other
+trials, the records that ``FAMILY`` names. It runs no backtest, so it adds no trial
 to the family. It writes ``papers/hyg-lending-standards/results.jsonl``, one JSON object a
 line, each with a ``kind``:
 
@@ -46,7 +46,8 @@ from open_familyoffice.metrics import max_drawdown, sharpe_ratio
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORD = ROOT / "backtests" / "hyg-lending-standards.json"
-FAMILY = ("hyg-lending-standards", "vwehx-lending-standards")  # the family's trials, in order
+# The family's trials, in order.
+FAMILY = ("hyg-lending-standards", "vwehx-lending-standards", "vwehx-lending-standards-level")
 PAPER = ROOT / "papers" / "hyg-lending-standards"
 PERIODS_A_YEAR = 252  # trading days a year, as the harness annualises the Sharpe ratio
 DAYS_A_YEAR = 365.25  # calendar days a year, as the harness gives the return a year
