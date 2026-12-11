@@ -27,39 +27,39 @@ DATASET = "sec-xbrl"  # the dataset of every proxy vintage
 FIELD = "net_income"  # the only field that a proxy changed
 # Each company's proxy, by CIK: the date of its filing.
 PROXIES: dict[str, str] = {
-    "16732": "2026-10-07",  # Campbell's
-    "18230": "2026-04-30",  # Caterpillar
-    "19617": "2026-04-06",  # JPMorgan Chase
-    "63908": "2026-04-07",  # McDonald's
-    "80424": "2026-08-28",  # Procter & Gamble
-    "93410": "2026-04-07",  # Chevron
-    "97745": "2026-04-07",  # Thermo Fisher Scientific
-    "109198": "2026-04-30",  # TJX
-    "310158": "2026-04-08",  # Merck
-    "316709": "2026-04-06",  # Charles Schwab: in thousands
-    "354950": "2026-04-07",  # Home Depot
-    "731766": "2026-04-21",  # UnitedHealth
-    "732712": "2026-04-06",  # Verizon
-    "773840": "2026-04-10",  # Honeywell
-    "831259": "2026-04-23",  # Freeport-McMoRan: adjusted
-    "875045": "2026-04-28",  # Biogen
-    "899051": "2026-04-10",  # Allstate
-    "1048911": "2026-08-17",  # FedEx: in millions
-    "1065280": "2026-04-16",  # Netflix
-    "1075531": "2026-04-10",  # Booking Holdings (PRE 14A)
-    "1090012": "2026-05-28",  # Devon Energy
-    "1099219": "2026-04-29",  # MetLife: adjusted
-    "1166691": "2026-04-24",  # Comcast
-    "1318605": "2026-10-19",  # Tesla
-    "1327567": "2026-10-27",  # Palo Alto Networks
-    "1341439": "2026-09-25",  # Oracle
-    "1467858": "2026-04-20",  # General Motors
-    "1571996": "2026-05-04",  # Dell Technologies (PRE 14A)
-    "1596532": "2026-04-16",  # Arista Networks: in millions
-    "1613103": "2026-08-17",  # Medtronic: in millions
-    "1666700": "2026-04-10",  # DuPont
-    "1841666": "2026-04-09",  # APA
-    "2012383": "2026-04-10",  # BlackRock
+    "16732": "2026-10-07",  # Campbell's.
+    "18230": "2026-04-30",  # Caterpillar.
+    "19617": "2026-04-06",  # JPMorgan Chase.
+    "63908": "2026-04-07",  # McDonald's.
+    "80424": "2026-08-28",  # Procter & Gamble.
+    "93410": "2026-04-07",  # Chevron.
+    "97745": "2026-04-07",  # Thermo Fisher Scientific.
+    "109198": "2026-04-30",  # TJX.
+    "310158": "2026-04-08",  # Merck.
+    "316709": "2026-04-06",  # Charles Schwab: in thousands.
+    "354950": "2026-04-07",  # Home Depot.
+    "731766": "2026-04-21",  # UnitedHealth.
+    "732712": "2026-04-06",  # Verizon.
+    "773840": "2026-04-10",  # Honeywell.
+    "831259": "2026-04-23",  # Freeport-McMoRan: adjusted.
+    "875045": "2026-04-28",  # Biogen.
+    "899051": "2026-04-10",  # Allstate.
+    "1048911": "2026-08-17",  # FedEx: in millions.
+    "1065280": "2026-04-16",  # Netflix.
+    "1075531": "2026-04-10",  # Booking Holdings (PRE 14A).
+    "1090012": "2026-05-28",  # Devon Energy.
+    "1099219": "2026-04-29",  # MetLife: adjusted.
+    "1166691": "2026-04-24",  # Comcast.
+    "1318605": "2026-10-19",  # Tesla.
+    "1327567": "2026-10-27",  # Palo Alto Networks.
+    "1341439": "2026-09-25",  # Oracle.
+    "1467858": "2026-04-20",  # General Motors.
+    "1571996": "2026-05-04",  # Dell Technologies (PRE 14A).
+    "1596532": "2026-04-16",  # Arista Networks: in millions.
+    "1613103": "2026-08-17",  # Medtronic: in millions.
+    "1666700": "2026-04-10",  # DuPont.
+    "1841666": "2026-04-09",  # APA.
+    "2012383": "2026-04-10",  # BlackRock.
 }
 
 

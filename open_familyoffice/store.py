@@ -210,8 +210,8 @@ class Store(GraphVersions, TickState):
         It leaves out the bars that are known to be false (:mod:`storage.false_bars`, #2292).
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
         vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
-        filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532), and a net
-        income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695).
+        filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
+        a net income that a proxy statement gave (:mod:`storage.proxy_facts`, #2695).
 
         Args:
             source: The series.
