@@ -284,12 +284,12 @@ def _sec(url: str) -> bytes:
     Raises:
         FetchSkipped: SEC_USER_AGENT isn't set. The SEC asks each automated client to
             name itself and a contact.
-        ValueError: The document is larger than ``web.MAX_BYTES``.
+        ValueError: :func:`web.contact` refuses the agent, or the reply is over ``web.MAX_BYTES``.
     """
     agent = os.environ.get("SEC_USER_AGENT")
     if not agent:
         raise FetchSkipped("no contact: set SEC_USER_AGENT")
-    headers = {"User-Agent": agent}  # pragma: no mutate, equivalent: urllib normalises case
+    headers = {"User-Agent": web.contact(agent)}  # pragma: no mutate, equivalent: urllib fixes case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         return web.read(response, url)

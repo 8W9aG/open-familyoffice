@@ -9,6 +9,7 @@ from __future__ import annotations
 import gzip
 import io
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -28,6 +29,28 @@ ZIP_CODECS = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)  # codecs that honor chu
 # The project's public repository: the contact that a provider's User-Agent policy asks for.
 # It is the Repository URL in pyproject.toml, which tests/test_wikipedia.py checks.
 REPOSITORY = "https://github.com/8W9aG/open-familyoffice"
+# One well-formed e-mail address: one "@", with a dot in the domain. www.sec.gov answers 403 to
+# an agent whose contact is malformed, such as "a@@b.org", and data.sec.gov doesn't (#2603).
+CONTACT = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")
+
+
+def contact(agent: str) -> str:
+    """Check that a User-Agent holds one well-formed e-mail address as a word (#2603).
+
+    Args:
+        agent: The value of SEC_USER_AGENT.
+
+    Returns:
+        ``agent``, unchanged.
+
+    Raises:
+        ValueError: No word of ``agent`` is a well-formed address (:data:`CONTACT`). The
+            message doesn't give the value: it is a contact, and the pull log is public.
+    """
+    if not any(CONTACT.fullmatch(word) for word in agent.split()):
+        raise ValueError("SEC_USER_AGENT has no well-formed e-mail address, so www.sec.gov "
+                         "answers 403: set it to '<name> <address>' (#2603)")  # fmt: skip
+    return agent
 
 
 def read(response: Any, what: str, cap: int | None = None) -> bytes:
