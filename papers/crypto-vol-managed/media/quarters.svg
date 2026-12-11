@@ -29,7 +29,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
 <rect class="bg" width="760" height="451" rx="10"/>
-<text x="20.0" y="30.0" class="title">A quarter&#x27;s trailing volatility predicts its volatility (rank correlation 0.61),</text>
+<text x="20.0" y="30.0" class="title">A quarter&#x27;s trailing volatility predicts its volatility (rank correlation 0.60),</text>
 <text x="20.0" y="53.0" class="title">but not its return (-0.04)</text>
 <text x="20.0" y="73.0" class="sub">Each dot is one of 43 quarters of the inverse-volatility book before the target,</text>
 <text x="20.0" y="91.0" class="sub">gross; the large blue dots are the means of each third of the quarters, by trailing volatility</text>
@@ -164,10 +164,10 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <circle class="fneutral" cx="543.5" cy="318.5" r="3.0"/>
 <circle class="fneutral" cx="132.1" cy="313.6" r="3.0"/>
 <circle class="fneutral" cx="475.1" cy="277.9" r="3.0"/>
-<circle class="fneutral" cx="140.4" cy="318.2" r="3.0"/>
-<circle class="fneutral" cx="483.4" cy="326.4" r="3.0"/>
-<circle class="fc1" cx="145.6" cy="298.8" r="6.5"/>
-<circle class="fc1" cx="488.6" cy="293.7" r="6.5"/>
+<circle class="fneutral" cx="140.4" cy="283.9" r="3.0"/>
+<circle class="fneutral" cx="483.4" cy="332.6" r="3.0"/>
+<circle class="fc1" cx="145.6" cy="296.5" r="6.5"/>
+<circle class="fc1" cx="488.6" cy="294.1" r="6.5"/>
 <circle class="fc1" cx="196.5" cy="262.6" r="6.5"/>
 <circle class="fc1" cx="539.5" cy="291.9" r="6.5"/>
 <circle class="fc1" cx="292.1" cy="240.1" r="6.5"/>

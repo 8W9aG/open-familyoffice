@@ -29,7 +29,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
 <rect class="bg" width="760" height="439" rx="10"/>
-<text x="20.0" y="30.0" class="title">Across 25 windows and targets the Sharpe ratio stays between 0.88 and 1.18;</text>
+<text x="20.0" y="30.0" class="title">Across 25 windows and targets the Sharpe ratio stays between 0.87 and 1.17;</text>
 <text x="20.0" y="53.0" class="title">a lower target trades return for a smaller drawdown</text>
 <text x="20.0" y="73.0" class="sub">Net Sharpe ratio over bills (top number) and maximum drawdown (bottom) for each</text>
 <text x="20.0" y="91.0" class="sub">trailing window and target; a diagnostic, not trials. The ringed cell is the registered rule</text>
@@ -39,85 +39,85 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="500.0" y="147.0" class="small" text-anchor="middle">target 60%</text>
 <text x="600.0" y="147.0" class="small" text-anchor="middle">target 80%</text>
 <text x="140.0" y="181.0" class="small" text-anchor="end">30 days</text>
-<path class="fc1" fill-opacity="0.46" d="M151.0 156.0L249.0 156.0L249.0 198.0L151.0 198.0Z"/>
-<text x="200.0" y="174.0" class="head" text-anchor="middle">1.11</text>
-<text x="200.0" y="190.0" class="small" text-anchor="middle">DD 54%</text>
-<path class="fc1" fill-opacity="0.36" d="M251.0 156.0L349.0 156.0L349.0 198.0L251.0 198.0Z"/>
-<text x="300.0" y="174.0" class="head" text-anchor="middle">1.05</text>
-<text x="300.0" y="190.0" class="small" text-anchor="middle">DD 65%</text>
-<path class="fc1" fill-opacity="0.26" d="M351.0 156.0L449.0 156.0L449.0 198.0L351.0 198.0Z"/>
-<text x="400.0" y="174.0" class="head" text-anchor="middle">0.99</text>
-<text x="400.0" y="190.0" class="small" text-anchor="middle">DD 76%</text>
-<path class="fc1" fill-opacity="0.27" d="M451.0 156.0L549.0 156.0L549.0 198.0L451.0 198.0Z"/>
-<text x="500.0" y="174.0" class="head" text-anchor="middle">0.99</text>
-<text x="500.0" y="190.0" class="small" text-anchor="middle">DD 78%</text>
-<path class="fc1" fill-opacity="0.31" d="M551.0 156.0L649.0 156.0L649.0 198.0L551.0 198.0Z"/>
-<text x="600.0" y="174.0" class="head" text-anchor="middle">1.02</text>
-<text x="600.0" y="190.0" class="small" text-anchor="middle">DD 83%</text>
+<path class="fc1" fill-opacity="0.47" d="M151.0 156.0L249.0 156.0L249.0 198.0L151.0 198.0Z"/>
+<text x="200.0" y="174.0" class="head" text-anchor="middle">1.10</text>
+<text x="200.0" y="190.0" class="small" text-anchor="middle">DD 56%</text>
+<path class="fc1" fill-opacity="0.39" d="M251.0 156.0L349.0 156.0L349.0 198.0L251.0 198.0Z"/>
+<text x="300.0" y="174.0" class="head" text-anchor="middle">1.06</text>
+<text x="300.0" y="190.0" class="small" text-anchor="middle">DD 66%</text>
+<path class="fc1" fill-opacity="0.30" d="M351.0 156.0L449.0 156.0L449.0 198.0L351.0 198.0Z"/>
+<text x="400.0" y="174.0" class="head" text-anchor="middle">1.00</text>
+<text x="400.0" y="190.0" class="small" text-anchor="middle">DD 68%</text>
+<path class="fc1" fill-opacity="0.23" d="M451.0 156.0L549.0 156.0L549.0 198.0L451.0 198.0Z"/>
+<text x="500.0" y="174.0" class="head" text-anchor="middle">0.96</text>
+<text x="500.0" y="190.0" class="small" text-anchor="middle">DD 76%</text>
+<path class="fc1" fill-opacity="0.26" d="M551.0 156.0L649.0 156.0L649.0 198.0L551.0 198.0Z"/>
+<text x="600.0" y="174.0" class="head" text-anchor="middle">0.98</text>
+<text x="600.0" y="190.0" class="small" text-anchor="middle">DD 80%</text>
 <text x="140.0" y="225.0" class="small" text-anchor="end">60 days</text>
-<path class="fc1" fill-opacity="0.56" d="M151.0 200.0L249.0 200.0L249.0 242.0L151.0 242.0Z"/>
+<path class="fc1" fill-opacity="0.58" d="M151.0 200.0L249.0 200.0L249.0 242.0L151.0 242.0Z"/>
 <text x="200.0" y="218.0" class="head" text-anchor="middle">1.17</text>
-<text x="200.0" y="234.0" class="small" text-anchor="middle">DD 54%</text>
-<path class="fc1" fill-opacity="0.46" d="M251.0 200.0L349.0 200.0L349.0 242.0L251.0 242.0Z"/>
-<text x="300.0" y="218.0" class="head" text-anchor="middle">1.11</text>
-<text x="300.0" y="234.0" class="small" text-anchor="middle">DD 66%</text>
-<path class="fc1" fill-opacity="0.40" d="M351.0 200.0L449.0 200.0L449.0 242.0L351.0 242.0Z"/>
+<text x="200.0" y="234.0" class="small" text-anchor="middle">DD 47%</text>
+<path class="fc1" fill-opacity="0.50" d="M251.0 200.0L349.0 200.0L349.0 242.0L251.0 242.0Z"/>
+<text x="300.0" y="218.0" class="head" text-anchor="middle">1.12</text>
+<text x="300.0" y="234.0" class="small" text-anchor="middle">DD 58%</text>
+<path class="fc1" fill-opacity="0.41" d="M351.0 200.0L449.0 200.0L449.0 242.0L351.0 242.0Z"/>
 <text x="400.0" y="218.0" class="head" text-anchor="middle">1.07</text>
-<text x="400.0" y="234.0" class="small" text-anchor="middle">DD 76%</text>
-<path class="fc1" fill-opacity="0.34" d="M451.0 200.0L549.0 200.0L549.0 242.0L451.0 242.0Z"/>
-<text x="500.0" y="218.0" class="head" text-anchor="middle">1.03</text>
-<text x="500.0" y="234.0" class="small" text-anchor="middle">DD 82%</text>
-<path class="fc1" fill-opacity="0.32" d="M551.0 200.0L649.0 200.0L649.0 242.0L551.0 242.0Z"/>
-<text x="600.0" y="218.0" class="head" text-anchor="middle">1.03</text>
-<text x="600.0" y="234.0" class="small" text-anchor="middle">DD 86%</text>
+<text x="400.0" y="234.0" class="small" text-anchor="middle">DD 68%</text>
+<path class="fc1" fill-opacity="0.37" d="M451.0 200.0L549.0 200.0L549.0 242.0L451.0 242.0Z"/>
+<text x="500.0" y="218.0" class="head" text-anchor="middle">1.04</text>
+<text x="500.0" y="234.0" class="small" text-anchor="middle">DD 76%</text>
+<path class="fc1" fill-opacity="0.30" d="M551.0 200.0L649.0 200.0L649.0 242.0L551.0 242.0Z"/>
+<text x="600.0" y="218.0" class="head" text-anchor="middle">1.00</text>
+<text x="600.0" y="234.0" class="small" text-anchor="middle">DD 83%</text>
 <text x="140.0" y="269.0" class="small" text-anchor="end">90 days</text>
-<path class="fc1" fill-opacity="0.52" d="M151.0 244.0L249.0 244.0L249.0 286.0L151.0 286.0Z"/>
-<text x="200.0" y="262.0" class="head" text-anchor="middle">1.15</text>
-<text x="200.0" y="278.0" class="small" text-anchor="middle">DD 57%</text>
+<path class="fc1" fill-opacity="0.54" d="M151.0 244.0L249.0 244.0L249.0 286.0L151.0 286.0Z"/>
+<text x="200.0" y="262.0" class="head" text-anchor="middle">1.14</text>
+<text x="200.0" y="278.0" class="small" text-anchor="middle">DD 49%</text>
 <path class="fc1" fill-opacity="0.46" d="M251.0 244.0L349.0 244.0L349.0 286.0L251.0 286.0Z"/>
 <path class="curve" d="M251.0 244.0L349.0 244.0L349.0 286.0L251.0 286.0Z"/>
-<text x="300.0" y="262.0" class="head" text-anchor="middle">1.11</text>
-<text x="300.0" y="278.0" class="small" text-anchor="middle">DD 69%</text>
+<text x="300.0" y="262.0" class="head" text-anchor="middle">1.10</text>
+<text x="300.0" y="278.0" class="small" text-anchor="middle">DD 61%</text>
 <path class="fc1" fill-opacity="0.41" d="M351.0 244.0L449.0 244.0L449.0 286.0L351.0 286.0Z"/>
-<text x="400.0" y="262.0" class="head" text-anchor="middle">1.08</text>
-<text x="400.0" y="278.0" class="small" text-anchor="middle">DD 79%</text>
-<path class="fc1" fill-opacity="0.32" d="M451.0 244.0L549.0 244.0L549.0 286.0L451.0 286.0Z"/>
-<text x="500.0" y="262.0" class="head" text-anchor="middle">1.03</text>
-<text x="500.0" y="278.0" class="small" text-anchor="middle">DD 84%</text>
-<path class="fc1" fill-opacity="0.32" d="M551.0 244.0L649.0 244.0L649.0 286.0L551.0 286.0Z"/>
-<text x="600.0" y="262.0" class="head" text-anchor="middle">1.03</text>
-<text x="600.0" y="278.0" class="small" text-anchor="middle">DD 87%</text>
+<text x="400.0" y="262.0" class="head" text-anchor="middle">1.07</text>
+<text x="400.0" y="278.0" class="small" text-anchor="middle">DD 71%</text>
+<path class="fc1" fill-opacity="0.39" d="M451.0 244.0L549.0 244.0L549.0 286.0L451.0 286.0Z"/>
+<text x="500.0" y="262.0" class="head" text-anchor="middle">1.05</text>
+<text x="500.0" y="278.0" class="small" text-anchor="middle">DD 79%</text>
+<path class="fc1" fill-opacity="0.29" d="M551.0 244.0L649.0 244.0L649.0 286.0L551.0 286.0Z"/>
+<text x="600.0" y="262.0" class="head" text-anchor="middle">1.00</text>
+<text x="600.0" y="278.0" class="small" text-anchor="middle">DD 86%</text>
 <text x="140.0" y="313.0" class="small" text-anchor="end">180 days</text>
-<path class="fc1" fill-opacity="0.58" d="M151.0 288.0L249.0 288.0L249.0 330.0L151.0 330.0Z"/>
-<text x="200.0" y="306.0" class="head" text-anchor="middle">1.18</text>
-<text x="200.0" y="322.0" class="small" text-anchor="middle">DD 52%</text>
-<path class="fc1" fill-opacity="0.51" d="M251.0 288.0L349.0 288.0L349.0 330.0L251.0 330.0Z"/>
-<text x="300.0" y="306.0" class="head" text-anchor="middle">1.14</text>
+<path class="fc1" fill-opacity="0.57" d="M151.0 288.0L249.0 288.0L249.0 330.0L151.0 330.0Z"/>
+<text x="200.0" y="306.0" class="head" text-anchor="middle">1.16</text>
+<text x="200.0" y="322.0" class="small" text-anchor="middle">DD 48%</text>
+<path class="fc1" fill-opacity="0.52" d="M251.0 288.0L349.0 288.0L349.0 330.0L251.0 330.0Z"/>
+<text x="300.0" y="306.0" class="head" text-anchor="middle">1.13</text>
 <text x="300.0" y="322.0" class="small" text-anchor="middle">DD 63%</text>
-<path class="fc1" fill-opacity="0.49" d="M351.0 288.0L449.0 288.0L449.0 330.0L351.0 330.0Z"/>
-<text x="400.0" y="306.0" class="head" text-anchor="middle">1.13</text>
-<text x="400.0" y="322.0" class="small" text-anchor="middle">DD 72%</text>
-<path class="fc1" fill-opacity="0.41" d="M451.0 288.0L549.0 288.0L549.0 330.0L451.0 330.0Z"/>
-<text x="500.0" y="306.0" class="head" text-anchor="middle">1.08</text>
-<text x="500.0" y="322.0" class="small" text-anchor="middle">DD 80%</text>
-<path class="fc1" fill-opacity="0.41" d="M551.0 288.0L649.0 288.0L649.0 330.0L551.0 330.0Z"/>
-<text x="600.0" y="306.0" class="head" text-anchor="middle">1.08</text>
-<text x="600.0" y="322.0" class="small" text-anchor="middle">DD 86%</text>
+<path class="fc1" fill-opacity="0.47" d="M351.0 288.0L449.0 288.0L449.0 330.0L351.0 330.0Z"/>
+<text x="400.0" y="306.0" class="head" text-anchor="middle">1.10</text>
+<text x="400.0" y="322.0" class="small" text-anchor="middle">DD 68%</text>
+<path class="fc1" fill-opacity="0.46" d="M451.0 288.0L549.0 288.0L549.0 330.0L451.0 330.0Z"/>
+<text x="500.0" y="306.0" class="head" text-anchor="middle">1.10</text>
+<text x="500.0" y="322.0" class="small" text-anchor="middle">DD 72%</text>
+<path class="fc1" fill-opacity="0.38" d="M551.0 288.0L649.0 288.0L649.0 330.0L551.0 330.0Z"/>
+<text x="600.0" y="306.0" class="head" text-anchor="middle">1.05</text>
+<text x="600.0" y="322.0" class="small" text-anchor="middle">DD 83%</text>
 <text x="140.0" y="357.0" class="small" text-anchor="end">365 days</text>
-<path class="fc1" fill-opacity="0.21" d="M151.0 332.0L249.0 332.0L249.0 374.0L151.0 374.0Z"/>
-<text x="200.0" y="350.0" class="head" text-anchor="middle">0.95</text>
-<text x="200.0" y="366.0" class="small" text-anchor="middle">DD 51%</text>
-<path class="fc1" fill-opacity="0.18" d="M251.0 332.0L349.0 332.0L349.0 374.0L251.0 374.0Z"/>
-<text x="300.0" y="350.0" class="head" text-anchor="middle">0.94</text>
-<text x="300.0" y="366.0" class="small" text-anchor="middle">DD 62%</text>
-<path class="fc1" fill-opacity="0.18" d="M351.0 332.0L449.0 332.0L449.0 374.0L351.0 374.0Z"/>
-<text x="400.0" y="350.0" class="head" text-anchor="middle">0.94</text>
-<text x="400.0" y="366.0" class="small" text-anchor="middle">DD 70%</text>
-<path class="fc1" fill-opacity="0.15" d="M451.0 332.0L549.0 332.0L549.0 374.0L451.0 374.0Z"/>
-<text x="500.0" y="350.0" class="head" text-anchor="middle">0.92</text>
-<text x="500.0" y="366.0" class="small" text-anchor="middle">DD 77%</text>
+<path class="fc1" fill-opacity="0.18" d="M151.0 332.0L249.0 332.0L249.0 374.0L151.0 374.0Z"/>
+<text x="200.0" y="350.0" class="head" text-anchor="middle">0.93</text>
+<text x="200.0" y="366.0" class="small" text-anchor="middle">DD 45%</text>
+<path class="fc1" fill-opacity="0.16" d="M251.0 332.0L349.0 332.0L349.0 374.0L251.0 374.0Z"/>
+<text x="300.0" y="350.0" class="head" text-anchor="middle">0.92</text>
+<text x="300.0" y="366.0" class="small" text-anchor="middle">DD 55%</text>
+<path class="fc1" fill-opacity="0.13" d="M351.0 332.0L449.0 332.0L449.0 374.0L351.0 374.0Z"/>
+<text x="400.0" y="350.0" class="head" text-anchor="middle">0.90</text>
+<text x="400.0" y="366.0" class="small" text-anchor="middle">DD 66%</text>
+<path class="fc1" fill-opacity="0.14" d="M451.0 332.0L549.0 332.0L549.0 374.0L451.0 374.0Z"/>
+<text x="500.0" y="350.0" class="head" text-anchor="middle">0.91</text>
+<text x="500.0" y="366.0" class="small" text-anchor="middle">DD 70%</text>
 <path class="fc1" fill-opacity="0.08" d="M551.0 332.0L649.0 332.0L649.0 374.0L551.0 374.0Z"/>
-<text x="600.0" y="350.0" class="head" text-anchor="middle">0.88</text>
-<text x="600.0" y="366.0" class="small" text-anchor="middle">DD 87%</text>
+<text x="600.0" y="350.0" class="head" text-anchor="middle">0.87</text>
+<text x="600.0" y="366.0" class="small" text-anchor="middle">DD 82%</text>
 <text x="140.0" y="147.0" class="small" text-anchor="end">window</text>
 </svg>
