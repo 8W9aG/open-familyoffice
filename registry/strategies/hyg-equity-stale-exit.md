@@ -2,6 +2,12 @@
 
 Draw `draw-1211223851`: a revise draw of `hyg-equity-crash-exit`, a weekly strategy. This thesis was written before any test. It is a new trial in the family `hyg-equity-lead`, the family of `hyg-equity-crash-exit`.
 
+## In brief
+
+- **Claim:** Stock returns lead high-yield bond returns only while the bonds have not yet followed the stocks.
+- **Rule:** Hold HYG, except hold bills when SPY fell over 2% in 5 days and HYG fell under 1%.
+- **Result:** Sharpe +0.18 against HYG's +0.25 from 2007 to 2026, with a drawdown of 38% against 35%; rejected.
+
 ## What failed in hyg-equity-crash-exit
 
 `hyg-equity-crash-exit` held HYG at all times, except in a week after SPY's 5-day return fell below -2%. It was rejected: its net Sharpe ratio was -0.08 against HYG's +0.25. Trading less than `hyg-equity-lead` cut the costs from 171% to 66% of its Sharpe ratio before costs, but the edge before costs shrank with them. Its write-up left one question open: did the weeks out also miss the rebounds?
@@ -41,3 +47,34 @@ The graph's members include HYG and SPY, but there is no research report for HYG
 Expected: a net Sharpe ratio above HYG's, and above `hyg-equity-crash-exit`'s -0.08. The rule is out of HYG fewer weeks than `hyg-equity-crash-exit`'s 15%, so costs should take less than a third of its Sharpe ratio before costs.
 
 Refuted if the net Sharpe ratio over HYG's listed span is at or below HYG's, or the deflated Sharpe ratio (over the family's trials) is below the harness's level, or costs take more than a third of its Sharpe ratio before costs.
+
+## The result
+
+**Rejected.** Run on 2007-04-17 to 2026-12-10, 4,946 daily periods, from HYG's first bar. Five trials in the family `hyg-equity-lead`.
+
+| Metric | Strategy, net | HYG bought and held |
+| --- | --- | --- |
+| A year | +2.9% | +3.7% |
+| Volatility | 10.3% | 10.8% |
+| Sharpe ratio | +0.18 | +0.25 |
+| Max drawdown | -38.1% | -35.2% |
+
+- The deflated Sharpe ratio is 0.000 over 5 trials, below the level of 0.95. StepM does not reject zero alpha. Its mean excess over HYG held is -0.000030 a period after costs and UK tax.
+- It is in HYG 93% of the time, against 85% for `hyg-equity-crash-exit`, with a turnover of 2.6% a rebalance, against 5%.
+- **Costs did not kill it.** Costs summed to 17% of capital, against 34% for `hyg-equity-crash-exit`, and took 19% of its Sharpe ratio before costs, within Carver's limit of a third. So the revision fixed the costs.
+- **The timing has no edge.** Its Sharpe ratio before costs, about +0.22, is still below HYG's +0.25. Against weeks out chosen at random with the same exposure, its excess is at the 11th percentile (p = 0.89). So the weeks in which HYG had not followed a fall in SPY were not followed by a fall in HYG.
+- The drawdown is deeper than HYG's, -38.1% against -35.2%, and deeper than `hyg-equity-crash-exit`'s -27.2%. The rule stays in HYG after the weeks when HYG had already fallen with SPY. The weeks were not broken down, but the deeper drawdown suggests that those falls went on.
+- **After the source** (Kwan 1996, split at 1996-12-31): the whole run is after it. On the harness's out-of-sample measure, its Sharpe ratio there is +0.33 against HYG's +0.39, and its mean excess is below 0.
+- The rerun of the family gives each earlier member 5 trials. Each verdict stays rejected. `hyg-equity-crash-exit` now runs to 2026-12-10, with a Sharpe ratio of -0.09 in place of -0.08.
+
+The thesis is refuted: the net Sharpe ratio is below HYG's, and the deflated Sharpe ratio is below the level. Costs took less than a third of the Sharpe ratio before costs, as expected, but the lead that the rule assumes was not there. Together with `hyg-equity-crash-exit`, this suggests that after a large fall in stocks, a fall in HYG already made tends to go on, and HYG's lack of a fall does not predict one. At the weekly horizon, HYG's price is not stale enough to trade on.
+
+## What it had to do without
+
+- Neither source was read, so the size of the lag after a fall in stocks, which this revision assumes, was not checked against them. The levels of -2% and -1% are my choice.
+- HYG's return without dividends: a coupon's ex-date in the 5 days moves the condition by about 0.4%.
+- HYG's quoted spread before 2024. The `wanted` entry asks for it.
+
+## Literature issues opened
+
+None. Kwan (1996) and Downing, Underwood and Xing (2009) already have open issues, 1483 and 1484.
