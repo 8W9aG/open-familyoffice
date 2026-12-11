@@ -3,17 +3,31 @@ market: equities
 venue: NASDAQ
 regulated: true
 currency: USD
+# Google Inc (CIK 1288776) filed until Alphabet (CIK 1652044) became its holding company on
+# 2015-10-02. Alphabet filed the 10-Q for 2015-09-30 (#2558).
+# sec-edgar, sec-text and sec-insiders are windowed by filing day, at the takeover. sec-xbrl
+# is windowed by period end, after the old CIK's last report of its own.
 sources:
   - dataset: yahoo-finance
     symbol: GOOG
   - dataset: sec-edgar
-    symbol: "1652044"
+    symbol: "1288776@..2015-10-01"
+  - dataset: sec-edgar
+    symbol: "1652044@2015-10-02.."
   - dataset: sec-xbrl
-    symbol: "1652044"
+    symbol: "1288776@..2015-06-30"
+  - dataset: sec-xbrl
+    symbol: "1652044@2015-07-01.."
+  - dataset: sec-text
+    symbol: "1288776@..2015-10-01"
+  - dataset: sec-text
+    symbol: "1652044@2015-10-02.."
   - dataset: index-history
     symbol: "GOOG"
   - dataset: sec-insiders
-    symbol: "1652044"
+    symbol: "1288776@..2015-10-01"
+  - dataset: sec-insiders
+    symbol: "1652044@2015-10-02.."
 wikipedia: "Alphabet_Inc."
 spread:
   bps: 3.71
