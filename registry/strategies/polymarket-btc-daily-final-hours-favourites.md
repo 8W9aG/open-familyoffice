@@ -91,3 +91,7 @@ The spec's `wanted` names a historical order book, for the quote at each decisio
 ## Literature issues
 
 None. The sources are reviewed in `docs/literature/kalshi-makers-takers.md`, `docs/literature/favourite-longshot-bias.md` and `docs/literature/prediction-market-calibration.md`.
+
+## Note, 2026-12-11 (draw-1211034751)
+
+`polymarket-btc-weekend-fresh-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.040 against the level 0.95, over 4 trial(s). The verdict stays rejected.

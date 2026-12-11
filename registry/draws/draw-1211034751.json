@@ -1,0 +1,17 @@
+{
+  "id": "draw-1211034751",
+  "drawn_at": "2026-12-11T03:47:51.116232+00:00",
+  "seed": 116232,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "weekly",
+  "unit": "polymarket-btc-weekend-favourites",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211034751"
+}
