@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from figure_motion import counter, reveal  # noqa: E402
-from figure_svg import Figure, columns  # noqa: E402
+from figure_svg import Figure, Panel, columns  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "gold-real-yield-shock-exit"
 CYCLE = "9s"  # the animated figure's loop
@@ -30,6 +30,28 @@ def _year(month: str) -> float:
     return int(month[:4]) + (int(month[5:]) - 0.5) / 12
 
 
+def _steps(fig: Figure, x: float, y: float, starts: list[float]) -> list[str]:
+    """Name the last year that each step of Figure 1's animation shows.
+
+    Args:
+        fig: The figure.
+        x: The left of the label.
+        y: Its baseline.
+        starts: The share of the cycle, in percent, at which each step starts.
+
+    Returns:
+        The CSS of each label.
+    """
+    styles = []
+    labels = [f"to {high - 1}" for high in STEPS[1:]]
+    for (cls, css), label in zip(counter("gc", starts, CYCLE), labels, strict=True):
+        styles.append(css)
+        fig.marks.append(f'<g class="{cls}">')
+        fig.text(x, y, f"showing: {label}", "head")
+        fig.marks.append("</g>")
+    return styles
+
+
 def ratio(lines: list[dict]) -> str:
     """Figure 1, animated: the rule's wealth over GLD's, built up one cluster of spells at a time.
 
@@ -40,7 +62,6 @@ def ratio(lines: list[dict]) -> str:
         The SVG.
     """
     months = [r for r in lines if r["kind"] == "path"]
-    spells = [r for r in lines if r["kind"] == "spell"]
     xs = [_year(m["month"]) for m in months]
     ys = [m["rule"] / m["gld"] for m in months]
     fig = Figure(
@@ -61,9 +82,8 @@ def ratio(lines: list[dict]) -> str:
     panel.head("the rule's wealth over GLD's")
     panel.horizontal(1.0, "dip")
     bottom = panel.top + panel.height
-    for s in spells:
-        left = panel.x(_year(s["start"][:7]))
-        fig.line(left, bottom - 4, left, bottom - 16, "line sc1")
+    for x in (panel.x(_year(r["start"][:7])) for r in lines if r["kind"] == "spell"):
+        fig.line(x, bottom - 4, x, bottom - 16, "line sc1")
     starts = [100 * k / (len(STEPS) - 1) * 0.8 for k in range(len(STEPS) - 1)]
     styles = [reveal(f"g{k}", at, CYCLE) for k, at in enumerate(starts)]
     for k, (low, high) in enumerate(zip(STEPS, STEPS[1:], strict=False)):
@@ -75,12 +95,7 @@ def ratio(lines: list[dict]) -> str:
         if high == STEPS[-1]:
             fig.text(panel.x(xs[-1]) + 4, panel.y(ys[-1]) - 6, f"{ys[-1]:.2f}", "small")
         fig.marks.append("</g>")
-    labels = [f"to {high - 1}" for high in STEPS[1:]]
-    for (cls, css), label in zip(counter("gc", starts, CYCLE), labels, strict=True):
-        styles.append(css)
-        fig.marks.append(f'<g class="{cls}">')
-        fig.text(panel.left, bottom + 40, f"showing: {label}", "head")
-        fig.marks.append("</g>")
+    styles += _steps(fig, panel.left, bottom + 40, starts)
     fig.motion = "".join(styles)
     fig.legend(bottom + 64, [("fc1", "the rule over GLD; ticks: the start of each spell")])
     fig.bottom += 60
@@ -130,6 +145,31 @@ def spells(lines: list[dict]) -> str:
     return fig.render()
 
 
+def _leave_out(fig: Figure, bars: Panel, lines: list[dict]) -> None:
+    """Draw Figure 3's right panel: the edge left when spells go back in gold.
+
+    Args:
+        fig: The figure.
+        bars: The panel.
+        lines: The paper's results.
+    """
+    names = {"none": "recorded", "2008": "2008", "2013": "2013", "2022": "2022",
+             "2008 and 2013": "2008, 2013"}  # fmt: skip
+    left_out = [r for r in lines if r["kind"] == "leave out" and r["spells"] in names]
+    step = (bars.x(0.14) - bars.x(-0.12)) / len(left_out)
+    scale = 0.1 / (0.9 * bars.height)  # a difference of 0.1 is 90% of the panel's height
+    base = bars.top + bars.height
+    for k, r in enumerate(left_out):
+        left = bars.left + k * step + 6
+        height = r["difference"] / scale
+        fig.bar(left, base - height, step - 12, height, "fc1")
+        fig.text(left + (step - 12) / 2, base - height - 4, f"{r['difference']:+.3f}", "small",
+                 "middle")  # fmt: skip
+        fig.text(left + (step - 12) / 2, base + 14, names[r["spells"]], "small", "middle")
+    fig.text(bars.left, bars.top - 8, "Sharpe ratio less GLD's, net", "head")
+    bars.x_title("spells put back in gold")
+
+
 def tests(lines: list[dict]) -> str:
     """Figure 3: random spells against the rule's, and the edge left when spells go back in gold.
 
@@ -140,9 +180,6 @@ def tests(lines: list[dict]) -> str:
         The SVG.
     """
     t = next(r for r in lines if r["kind"] == "timing")
-    names = {"none": "recorded", "2008": "2008", "2013": "2013", "2022": "2022",
-             "2008 and 2013": "2008, 2013"}  # fmt: skip
-    left_out = [r for r in lines if r["kind"] == "leave out" and r["spells"] in names]
     fig = Figure(
         [f"Spells placed at random match the rule in {100 * t['at or above']:.2f}% of "
          "draws, but with 2008 and 2013",
@@ -168,18 +205,7 @@ def tests(lines: list[dict]) -> str:
     fig.line(x, hist.top, x, hist.top + hist.height, "line sc1")
     fig.text(x - 4, hist.top + 12, f"the rule {t['rule, no costs']:+.3f}", "small", "end")
     hist.x_title("Sharpe ratio less GLD's, a year")
-    step = (bars.x(0.14) - bars.x(-0.12)) / len(left_out)
-    scale = 0.1 / (0.9 * bars.height)  # a difference of 0.1 is 90% of the panel's height
-    for k, r in enumerate(left_out):
-        left = bars.left + k * step + 6
-        height = r["difference"] / scale
-        base = bars.top + bars.height
-        fig.bar(left, base - height, step - 12, height, "fc1")
-        fig.text(left + (step - 12) / 2, base - height - 4, f"{r['difference']:+.3f}", "small",
-                 "middle")  # fmt: skip
-        fig.text(left + (step - 12) / 2, base + 14, names[r["spells"]], "small", "middle")
-    fig.text(bars.left, bars.top - 8, "Sharpe ratio less GLD's, net", "head")
-    bars.x_title("spells put back in gold")
+    _leave_out(fig, bars, lines)
     fig.legend(hist.top + hist.height + 56,
                [("fneutral", "random spells"), ("fc1", "the rule's spells")])  # fmt: skip
     fig.bottom += 40

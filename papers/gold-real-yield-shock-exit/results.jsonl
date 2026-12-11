@@ -29,6 +29,7 @@
 {"kind": "leave out", "spells": "2013", "count": 3, "difference": 0.04865432502074096, "mean gap": 2.7267946637822243e-05}
 {"kind": "leave out", "spells": "2022", "count": 2, "difference": 0.061192511931536964, "mean gap": 3.481721651343068e-05}
 {"kind": "leave out", "spells": "2008 and 2013", "count": 4, "difference": 0.012203458516198196, "mean gap": 6.832954750315487e-06}
+{"kind": "leave out", "spells": "2013 and 2022", "count": 5, "difference": 0.02491923248688055, "mean gap": 1.1653199927888943e-05}
 {"kind": "bootstrap", "against": "gld", "block": 63, "replicates": 5000, "seed": 0, "difference": 0.0852486688596934, "low": 0.002599948759096904, "high": 0.1795513827371507, "below zero": 0.019}
 {"kind": "timing", "draws": 10000, "seed": 0, "spells": 9, "days out": 131, "rule, no costs": 0.10452815758188483, "mean": -0.005855083112425988, "sd": 0.03062074208244971, "p95": 0.04526696581386939, "at or above": 0.0004, "bin": 0.02, "bins": [[-0.14, 4], [-0.12, 14], [-0.1, 63], [-0.08, 277], [-0.06, 936], [-0.04, 1928], [-0.02, 2626], [0.0, 2185], [0.02, 1282], [0.04, 522], [0.06, 121], [0.08, 34], [0.1, 8]]}
 {"kind": "drawdown", "series": "rule", "peak": "2011-08-22", "trough": "2015-12-17", "depth": 0.37769736279721955}

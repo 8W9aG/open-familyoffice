@@ -11,10 +11,10 @@ a line, each with a ``kind``:
 - ``full``: the rule net of costs, GLD bought and held, and the exposure-matched null, over
   the whole record.
 - ``family``: each trial of the family, from its record.
-- ``spell``: each run of days on which the rule's return differs from GLD's, with each
-  series over it and its share of the rule's summed gap over GLD.
-- ``leave out``: the rule's Sharpe ratio less GLD's when the days of some spells take GLD's
-  returns, that is, as if the rule had stayed in gold then.
+- ``spell``: each run of days on which the rule's return differs from GLD's. It gives each
+  series over the run, and the run's share of the rule's summed gap over GLD.
+- ``leave out``: the rule's Sharpe ratio less GLD's, with GLD's returns on the days of some
+  spells. That is, as if the rule had stayed in gold then.
 - ``bootstrap``: a block-bootstrap interval on the rule's Sharpe ratio less GLD's.
 - ``timing``: the rule's spells against spells of the same lengths placed at random.
 - ``drawdown``: the largest fall of the rule and of GLD, from the peak to the trough.
@@ -72,13 +72,14 @@ GROUPS = {
     "2013": ("2013",),
     "2022": ("2022",),
     "2008 and 2013": ("2008", "2013"),
+    "2013 and 2022": ("2013", "2022"),  # the episodes that the thesis named before the test
 }
 
 
 def spells(rule: np.ndarray, gld: np.ndarray) -> list[tuple[int, int]]:
     """The runs of days on which the rule's return differs from GLD's.
 
-    The rule holds GLD or bills with the whole book, so it differs from GLD only when it is
+    The rule holds GLD or bills with the whole book. So it differs from GLD only when it is
     out of gold, or on a day that it trades.
 
     Args:
@@ -200,8 +201,8 @@ def bootstrap(rule: np.ndarray, gld: np.ndarray, bills: np.ndarray) -> dict:
 def placement(lengths: list[int], n: int, rng: np.random.Generator) -> np.ndarray:
     """Spells of the given lengths, placed at random in ``n`` days, apart from each other.
 
-    The gaps between the spells, and before the first and after the last, are a random
-    split of the free days, so each arrangement in a random order is equally likely.
+    The free days are split at random into the gaps before, between and after the spells.
+    So each arrangement in a random order is equally likely.
 
     Args:
         lengths: The spells' lengths, in days.
@@ -251,6 +252,7 @@ def timing(gld: np.ndarray, bills: np.ndarray, runs: list[tuple[int, int]]) -> d
         excess = gld - bills + gap * out
         return float(excess.mean() / excess.std(ddof=1) * math.sqrt(PERIODS_A_YEAR)) - base
 
+    # The rule's own path, then the draws: each keeps the spells' lengths and moves them.
     own = np.zeros(len(gld))
     for first, last in runs:
         own[first : last + 1] = 1
@@ -280,7 +282,7 @@ def timing(gld: np.ndarray, bills: np.ndarray, runs: list[tuple[int, int]]) -> d
 def exits_line(days: list[date], runs: list[tuple[int, int]]) -> dict:
     """How often the rule left gold, and the chance that a paper trade sees no exit.
 
-    The chance treats the exits as a Poisson process at the record's rate, which is an
+    The chance treats the exits as a Poisson process at the record's rate. That is an
     assumption: shocks to the real yield come in clusters, such as the three of 2013.
 
     Args:
@@ -351,8 +353,8 @@ def study() -> list[dict]:
     after_tax = record["metrics"]["excess over competitor"]
     lines = [
         record_line(record, days),
-        # The harness takes each tax year's tax off the year's last period (#1170), so the
-        # gap before and after tax, times the periods, is the rule's extra tax as a share.
+        # The harness takes each tax year's tax off the year's last period (#1170). So the
+        # gap before tax less the gap after tax, times the periods, is the rule's extra tax.
         {"kind": "tax", "mean gap before tax": before_tax, "mean gap after tax": after_tax,
          "extra tax, summed share": (before_tax - after_tax) * len(rule),
          "kept": after_tax / before_tax},
