@@ -204,7 +204,7 @@ def first_in(trades: Sequence[Trade], wash: bool = False) -> list[Gain]:
     return gains
 
 
-def _over(sold: float, held: float, size: float = 0.0) -> bool:
+def _over(sold: float, held: float, size: float) -> bool:
     """Whether a sell's units exceed the units held by more than rounding drift (#1383).
 
     The drift grows with the units that the sums move. A pair with a small price trades
@@ -215,8 +215,7 @@ def _over(sold: float, held: float, size: float = 0.0) -> bool:
     Args:
         sold: The units the sell takes.
         held: The units held.
-        size: The sell's whole units, before other rules took part of them. By default 0,
-            when ``sold`` is the whole sell.
+        size: The sell's whole units, before other rules took part of them.
 
     Returns:
         True when ``sold`` is over ``held`` by more than :data:`DRIFT` of the largest of
@@ -240,7 +239,7 @@ def _take(lots: list[_Lot], sell: Trade) -> tuple[float, float, date, list[_Lot]
         sell: The sell.
     """
     held = sum(lot.quantity for lot in lots)
-    if _over(-sell.quantity, held):
+    if _over(-sell.quantity, held, -sell.quantity):  # pragma: no mutate, equivalent: size is sold
         raise ValueError(f"a sell of {-sell.quantity} {sell.asset} exceeds the units held on "
                          f"{sell.day}")  # fmt: skip
     left = min(-sell.quantity, held)  # within the drift, the sell closes what is held
