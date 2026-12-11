@@ -1,9 +1,11 @@
 """PCMCI, the dependency graph's second method, and its comparison with Granger (#428)."""
 
+import os
 from datetime import UTC, date, datetime, timedelta
 
 import numpy as np
 import pytest
+import threadpoolctl
 from scipy.stats import norm
 
 from open_familyoffice import graph as g
@@ -470,3 +472,20 @@ def test_parallel_pcmci_matches_single_process_bit_for_bit(monkeypatch):
     g.pcmci_edges(chain(seed=3), TIMES, "daily", lags=2, jobs=1)
     assert created == []
     assert all(c[2] is None for c in calls)
+
+
+def test_each_pool_worker_uses_one_blas_thread_and_still_runs_the_caller_s_initializer(tmp_path):
+    """Workers start one BLAS thread, not one for each core, and the initializer runs (#2720)."""
+    from open_familyoffice import pcmci_parallel
+
+    with pcmci_parallel.make_pool(1, os.chdir, (str(tmp_path),)) as pool:
+        info = pool.submit(threadpoolctl.threadpool_info).result()
+        names = pcmci_parallel.THREAD_VARIABLES
+        values = [pool.submit(os.getenv, name).result() for name in names]
+        where = pool.submit(os.getcwd).result()
+    assert info and {pool_["num_threads"] for pool_ in info} == {1}
+    assert values == ["1"] * len(names)
+    assert where == str(tmp_path)
+    with pcmci_parallel.make_pool(1) as pool:
+        info = pool.submit(threadpoolctl.threadpool_info).result()
+    assert {pool_["num_threads"] for pool_ in info} == {1}

@@ -26,6 +26,8 @@ dependencies = [
     "pypdf==7.3.0",
     # NYSE's holidays, ad hoc closures and early closes (open_familyoffice/market_calendar.py, #1394).
     "exchange-calendars==4.13.4",
+    # One BLAS thread in each graph-build pool worker (open_familyoffice/pcmci_parallel.py, #2720).
+    "threadpoolctl>=3.8",
 ]
 
 [project.urls]

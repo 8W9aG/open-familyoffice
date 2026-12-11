@@ -14,17 +14,42 @@ from concurrent.futures import ProcessPoolExecutor
 from typing import Any
 
 import numpy as np
+from threadpoolctl import threadpool_limits
 from tigramite.data_processing import DataFrame
 from tigramite.independence_tests.parcorr import ParCorr
 from tigramite.pcmci import PCMCI
 
 PARALLEL_MIN = 8  # minimum series count before auto-spawning worker processes
+# The variables that set the thread count of a BLAS or OpenMP library when it loads (#2720).
+THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
+                    "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS")  # fmt: skip
 Parents = dict[int, list[tuple[int, int]]]
+
+
+def _one_thread(initializer: Callable[..., object] | None, initargs: tuple[Any, ...]) -> None:
+    """Limit this worker to one BLAS thread, then call the caller's initializer (#2720).
+
+    Each worker runs one target chunk, and the pool has one worker for each core. With the
+    library's default, each worker starts one BLAS thread for each core, and the threads
+    compete for the cores. The worker loaded NumPy's BLAS before this function runs, so
+    ``threadpool_limits`` sets the libraries that are loaded. The variables set the libraries
+    that load later.
+
+    Args:
+        initializer: The caller's initializer, or None.
+        initargs: The arguments of ``initializer``.
+    """
+    os.environ.update(dict.fromkeys(THREAD_VARIABLES, "1"))
+    threadpool_limits(limits=1)
+    if initializer is not None:
+        initializer(*initargs)
 
 
 def make_pool(count: int, initializer: Callable[..., object] | None = None,
               initargs: tuple[Any, ...] = ()) -> ProcessPoolExecutor:  # fmt: skip
     """Create a spawn-based process pool that cleans up all workers on exit (#971).
+
+    Each worker uses one BLAS thread (:func:`_one_thread`, #2720).
 
     Args:
         count: Number of worker processes.
@@ -35,8 +60,9 @@ def make_pool(count: int, initializer: Callable[..., object] | None = None,
     Returns:
         Configured ``ProcessPoolExecutor`` using the ``spawn`` start method.
     """
-    return ProcessPoolExecutor(max_workers=count, mp_context=multiprocessing.get_context("spawn"),
-                               initializer=initializer, initargs=initargs)  # fmt: skip
+    spawn = multiprocessing.get_context("spawn")
+    return ProcessPoolExecutor(max_workers=count, mp_context=spawn, initializer=_one_thread,
+                               initargs=(initializer, initargs))  # fmt: skip
 
 
 def workers(n: int, jobs: int | None) -> int:
