@@ -22,6 +22,7 @@ import bab_figures  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
+import cpi_easing_figures as cpi  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
@@ -46,6 +47,7 @@ import news_count_figures as news  # noqa: E402
 import newsvol_figures as newsvol  # noqa: E402
 import order_book_depth_figures as depth  # noqa: E402
 import purge_figures  # noqa: E402
+import regime_random_figures as regime_random  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
 import taker_flow_fade_figures as taker  # noqa: E402
@@ -411,6 +413,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
     lending_figures.LENDING / "media" / "cycles.svg": lending_figures.cycles,
     lending_figures.LENDING / "media" / "timing.svg": lending_figures.timing,
+    cpi.PAPER / "media" / "wealth.svg": cpi.wealth,
+    cpi.PAPER / "media" / "cycles.svg": cpi.cycles,
+    cpi.PAPER / "media" / "years.svg": cpi.years,
+    cpi.PAPER / "media" / "timing.svg": cpi.timing,
     fomc_overlay_figures.OVERLAY / "media" / "eves.svg": fomc_overlay_figures.eves,
     fomc_overlay_figures.OVERLAY / "media" / "placebo.svg": fomc_overlay_figures.placebo,
     fomc_overlay_figures.OVERLAY / "media" / "periods.svg": fomc_overlay_figures.periods,
@@ -465,6 +471,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     depth.PAPER / "media" / "markets.svg": depth.markets,
     depth.PAPER / "media" / "today.svg": depth.today,
     depth.PAPER / "media" / "curve.svg": depth.curve,
+    regime_random.PAPER / "media" / "gates.svg": regime_random.gates,
+    regime_random.PAPER / "media" / "conditions.svg": regime_random.conditions,
+    regime_random.PAPER / "media" / "forecast.svg": regime_random.forecast,
 }
 
 
