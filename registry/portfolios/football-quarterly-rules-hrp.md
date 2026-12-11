@@ -2,6 +2,12 @@
 
 Draw `draw-1211142010`: a revise draw for a quarterly portfolio in the sports betting market. It names `football-three-rules-hrp`. This unit is a new trial in that unit's family, and that unit's result stays published. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Three quarterly football betting rules that bet on different matches give a higher Sharpe ratio over cash than the best member alone.
+- **Rule:** Hold `football-promoted-away-start`, `football-flb-calibration-margin-free` and `football-leader-back-run-in`, weighted by hierarchical risk parity over 500 dates, with quarterly rebalancing.
+- **Result:** Sharpe +0.16 and +2.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 15%; rejected.
+
 ## The claim
 
 Three football betting rules that act each quarter, and bet on different matches, give a portfolio whose Sharpe ratio over cash is higher than the best of its members' alone, when hierarchical risk parity sets the weights once each quarter.
@@ -58,3 +64,39 @@ Nothing. The members bet on football divisions, which have match rows and no dai
 Expected: a Sharpe ratio over cash above the best member's on the portfolio's calendar, and a deflated Sharpe ratio below the harness's level, because each member's edge is small. The mean gross exposure is expected to stay under 1%, so the position check is expected to fail again: HRP will put more of the bankroll on the two sleeves with small stakes.
 
 Refuted if the portfolio's Sharpe ratio over cash is at or below its best member's Sharpe ratio over cash on the same dates. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level and its excess over cash is above 0.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting football-quarterly-rules-hrp`, one run, through the betting-portfolio harness. Each member was replayed alone on its own leagues' matches from football-data, with idle cash at the three-month bill rate. The calendar is 5,778 match dates from 2000-08-11 to 2026-05-24, about 25.8 years. The three sleeves placed 6,666 bets: 4,838 for `football-flb-calibration-margin-free`, 1,220 for `football-leader-back-run-in` and 608 for `football-promoted-away-start`, the same counts as their own records.
+
+**Verdict label: rejected.** The look-ahead oracle was caught. The deflated Sharpe ratio is 0.791 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha. The mean excess over cash after costs and tax is +0.000036 a period, above 0. The position check failed again: the mean gross exposure is 0.27%, under the least of 1%. That is nine times the old portfolio's 0.03%, but the returns are still mostly the bill rate.
+
+| Metric | Portfolio | `football-flb-calibration-margin-free` | `football-leader-back-run-in` | `football-promoted-away-start` | Cash |
+| --- | --- | --- | --- | --- | --- |
+| Return in all | +91.9% | +107.0% | +83.9% | +20.0% | +60.9% |
+| A year | +2.56% | | | | +1.86% |
+| Volatility, a year | 5.2% | 10.8% | 7.6% | 11.4% | |
+| Max drawdown | −14.8% | −34.5% | −19.8% | −31.5% | |
+| Sharpe ratio over cash, a year | +0.157 (SE 0.20) | +0.144 | +0.106 | −0.044 | |
+| Sharpe ratio over cash, to 2016 / after 2016 | +0.35 / −0.11 | +0.14 / +0.15 | +0.16 / +0.01 | +0.08 / −0.26 | |
+
+Each member's column is its sleeve on the portfolio's calendar: cash on the dates when it has no return. The annual figures use 224 match dates a year. The correlations of the sleeves' excess returns are from −0.013 to 0.000. The mean weights were 40% for `football-flb-calibration-margin-free`, 40% for `football-leader-back-run-in` and 19% for `football-promoted-away-start`. The sleeves contributed +0.0000713, +0.0000286 and +0.0000188 a period of the mean return.
+
+**The thesis held, but only by a margin far inside the noise.** It named a Sharpe ratio over cash at or below the best member's as a refutation. The portfolio's is +0.157 a year, and the best member's, `football-flb-calibration-margin-free`, is +0.144. The difference, 0.013, is a fifteenth of one standard error. The revision did change what failed before:
+
+- **HRP no longer put the bankroll on one sleeve.** With all three sleeves betting hundreds of times or more, the mean weights were 40%, 40% and 19%, against 91% to 99% on one sleeve in the old portfolio. The portfolio's volatility, 5.2% a year, is under half of the steadiest member's (7.6%), and its drawdown, 14.8%, is under that member's 19.8%. So the diversification that the mechanism named was there.
+- **The sleeves held more.** The exposure rose from 0.03% to 0.27%, because the new members bet more often. It is still under 1%, as the thesis expected, so the position check failed.
+
+The split at 2016, López de Prado's publication year, is the weak part. To 2016, the portfolio's Sharpe ratio over cash was +0.35, above every member's. After 2016 it was −0.11, below `football-flb-calibration-margin-free`'s +0.15. HRP gave about 60% of the bankroll to the two sleeves whose edge went to about 0 or below after 2016, because their variance is small, not because they had an edge. So the first failure of the old portfolio, that HRP weighs by variance and not by edge, is still there in the second half. There was no `source` with a sample end, so there is no `after the source` check.
+
+Each member's own checks against the closing prices failed: the log score, the Brier score and the closing line value. Each beat its price-matched random-bet null, with p = 0.001 and 0.008 for the two that earned money, and p = 0.13 for `football-promoted-away-start`. So what edge there is, is in the rules' choice of bets, not in better prices than the close.
+
+## What it did without
+
+- **Its family's trials.** Portfolios have no `family` field, so the deflated Sharpe ratio counts 1 trial. This portfolio is the fourth of the three-rules idea (`football-three-rules-equal`, `-invvol` and `-hrp` came before), and the choice of the new members with their own results known is a selection that it doesn't count. With those trials counted, the DSR would be lower than 0.791.
+- **A weighting that reads edge.** HRP reads only variance and correlation. A rule that read each sleeve's mean would need many more bets than a few hundred to estimate it.
+- **Bigger stakes.** Each member stakes about 1% of its sleeve a bet, so no mix of these sleeves reaches a mean exposure of 1%. A betting portfolio passes the position check only with members that bet more, or with larger stakes.
+
+## Literature issues opened
+
+None. López de Prado (2016) is reviewed in `docs/literature/hierarchical-risk-parity.md`, and Hubáček, Šourek and Železný (2019) in `docs/literature/decorrelated-sports-betting.md`.
