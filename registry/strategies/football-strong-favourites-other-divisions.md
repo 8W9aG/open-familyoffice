@@ -98,6 +98,10 @@ The best division was P1 (+3.04%, t about 1.9), and P1 is the division that the 
 
 The `after the source` check had 2 periods after the report's `data_through` of 24 May 2026, too few to judge. The test is out of sample by league, not by date: no division here was in SP1's report.
 
+### A related unit
+
+`football-big-club-favourites` landed on main while this unit was in test. It comes from another draw and the same section of SP1's report. It bets the same favourites at the same price, but only clubs in their division's top three of the last season, in eleven divisions without P1. It was also rejected, with a Sharpe of -0.23. The two units are separate trials of one idea. Neither the big clubs nor all strong favourites beat Pinnacle's price outside Spain.
+
 ## What the unit had to do without
 
 - **Pinnacle's close.** The source's calibration is at Pinnacle's close. The harness bets only on pre-match prices, so the rule bets at Pinnacle's pre-closing price. The closing line value of -2.10% says that the pre-closing price of these favourites was usually shorter than the close. So the close might have returned more, but no bettor can take the close before it is known.
