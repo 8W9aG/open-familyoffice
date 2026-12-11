@@ -2,6 +2,12 @@
 
 Draw `draw-1211145437`: a revise draw (`strategies`, `crypto`, `monthly`) of `crypto-real-yield-falling`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A rising real yield hurts crypto only when the coin's six-month trend confirms it, so step aside only then.
+- **Rule:** At the start of each month, hold each of BTC-USD and ETH-USD unless the 10-year TIPS yield is above its value 126 days before and the coin is below its 182-day mean, else bills.
+- **Result:** Sharpe +1.22 against 1/N's +0.94 from 2016 to 2026, with a drawdown of 65% against 89%; candidate.
+
 ## What failed in the family
 
 - **`crypto-real-yield-falling`** held BTC-USD and ETH-USD only in months after the 10-year TIPS yield (`DFII10`) fell over 21 daily values. Its sign was wrong, the gate switched about every second month, and it missed most of 2017 and 2023. Rejected.
@@ -48,3 +54,53 @@ No ticker research report covers BTC-USD or ETH-USD (`docs/tickers/` has no page
 
 - **Expected:** the rule leaves the coins for most of 2018 and 2022, and holds them for most of 2023. A net Sharpe ratio above `crypto-real-yield-or-trend`'s +1.04 and above 1/N's, a maximum drawdown smaller than 1/N's, and a mean excess over 1/N above `crypto-real-yield-or-trend`'s −0.03% a period.
 - **Refuted:** a net Sharpe ratio at or below `crypto-real-yield-or-trend`'s, or a mean excess over 1/N no better than its, or a verdict of `rejected`. If the rule earns more in 2023 but loses as much in whipsaws in other years, the shorter mean adds nothing, and the write-up reports it.
+
+## The test
+
+`uv run python scripts/backtest.py crypto-real-yield-or-trend-6m`, on Coinbase Exchange's daily bars from 2016-02-02 to 2026-12-10 (3,965 periods), after the harness's estimated costs and UK tax. The real yield is read as known at each bar. It is the fourth trial in the family, so the deflated Sharpe ratio counts four trials. The test starts four months earlier than `crypto-real-yield-or-trend`'s, because the 182-bar mean needs less history than the 304-bar mean.
+
+## The result
+
+| | Strategy, net | Buy and hold of the two coins | 1/N of BTC and ETH |
+| --- | --- | --- | --- |
+| Return a year | +78.7% | +65.4% | +55.5% |
+| Sharpe ratio | +1.22 | +1.02 | +0.94 |
+| Maximum drawdown | −64.7% | −87.6% | −88.7% |
+
+The verdict is **candidate**. The deflated Sharpe ratio is 0.998, over the level of 0.95, over four trials. StepM rejects a zero alpha at a family-wise error of 10%, the first trial in the family to pass it. The rule qualifies for the shared pool (null p = 0.042). But the mean excess over the benchmark after costs and tax is −0.0086% a period, below zero, so it is not a paper trade. The rule holds a coin 77% of the time, with a mean gross exposure of 69%. Estimated costs take 4% of the Sharpe ratio before costs, within Carver's limit of a third.
+
+**The thesis held by its numbers, but not by its mechanism.** The net Sharpe ratio, +1.22, is above `crypto-real-yield-or-trend`'s +1.04, and the mean excess, −0.0086% a period, is above its −0.03%. So no refutation clause applies. But the gain does not come from 2023, the year that the thesis named. Year by year, with the net return of each rule against buy and hold of the two coins:
+
+| Year | This rule | `crypto-real-yield-or-trend` | Buy and hold |
+| --- | --- | --- | --- |
+| 2017 | +3828% | +1441% | +4468% |
+| 2018 | −46% | −61% | −76% |
+| 2022 | −29% | −36% | −65% |
+| 2023 | +23% | +46% | +122% |
+| 2024 | +102% | +80% | +80% |
+| 2025 | −17% | −11% | −6% |
+
+- **2017 is most of the gain, and it is a warm-up effect.** Coinbase's ETH-USD series starts on 2016-05-18. The 182-bar mean exists from 2016-11-15, the 304-bar mean only from 2017-03-17. So this rule holds ETH from December 2016, when it closed near $8, and `crypto-real-yield-or-trend` only from April 2017, when it closed near $51. From 2017-04-01, when both rules can hold both coins, the Sharpe ratio is +1.11 against `crypto-real-yield-or-trend`'s +1.06. That is a small gain.
+- **2023 is worse, not better.** A reconstruction of the gate from the run's observations (with the real yield's final values, not its vintages, so it is approximate) shows the rule back in both coins from February 2023, as expected. But it held bills in January 2023, when the coins rose sharply, and again in September and October 2023, when a dip took both coins below their six-month means while the real yield still rose. It missed the start of the rally in the last quarter. The shorter mean came back sooner, and it also left sooner.
+- **The bear markets are better.** The shorter mean left both coins from April 2018 and from February 2022, earlier than the 10-month mean did, so the rule lost less in 2018 and 2022.
+
+So the shorter mean helps in the falls, and it does not help in the recovery that it was chosen for. The excess over 1/N stays below zero. Like the family's other trials, this rule earns its Sharpe ratio from less risk, not from more return than the benchmark.
+
+The spec has no `source`, so there is no `after the source` check.
+
+The family's fourth trial does not change an earlier verdict. Over four trials, `crypto-real-yield-or-trend` and `crypto-real-yield-shock` stay candidates and `crypto-real-yield-falling` stays rejected.
+
+## What it had to do without
+
+- Two coins, both survivors. The test has only three tightening cycles (2018, 2022, 2023).
+- A warm-up that differs between the trials, because the windows differ. This makes the comparison with `crypto-real-yield-or-trend` over the whole test unfair to that rule. The comparison from 2017-04-01 is the fair one.
+- Spreads estimated from each bar's range (#1175), not quoted spreads. They take only 4% of the Sharpe ratio here.
+- One window of 126 values, one limit of 0 and one mean of 182 bars, fixed before the test, with no sweep.
+
+## Datasets that would make it better
+
+Quoted bid-ask spreads for BTC and ETH (`coinbase-crypto-orderbook`, under `wanted`), at low impact, because costs take little of this rule's Sharpe ratio.
+
+## Literature issues opened
+
+None. Karau (2021) is #1735 already. Faber (2013) is #1185 already. This revision cites no new source.
