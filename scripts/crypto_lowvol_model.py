@@ -15,6 +15,7 @@ from datetime import datetime
 from typing import Any
 
 Policy = Callable[[datetime, dict[str, float]], dict[str, float]]
+Measure = Callable[[Sequence[float]], float | None]  # a coin's score from its trailing closes
 Series = Mapping[datetime, float]  # one coin's closes or volumes, by time
 
 
@@ -71,18 +72,21 @@ def volatility(levels: Sequence[float]) -> float:
 
 
 def scores(closes: Mapping[str, Series], now: datetime, window: int,
-           volumes: Mapping[str, Series] | None = None) -> dict[str, float]:  # fmt: skip
-    """Each rankable coin's trailing volatility, or its mean dollar volume.
+           volumes: Mapping[str, Series] | None = None,
+           measure: Measure = volatility) -> dict[str, float]:  # fmt: skip
+    """Each rankable coin's trailing measure, or its mean dollar volume.
 
     A coin is rankable at ``now`` when it has a close at ``now`` and ``window`` + 1 closes up to
-    it, as in the rule.
+    it, as in the rule. ``measure`` must also give a value for those closes.
 
     Args:
         closes: Each coin's closes by time.
         now: The time of the decision.
         window: The trailing window, in daily changes.
         volumes: Each coin's volumes by time, to score by mean dollar volume over the closes
-            of the window. None scores by volatility.
+            of the window. None scores by ``measure``.
+        measure: The score of a coin's ``window`` + 1 closes, or None when it has none.
+            The default is :func:`volatility`.
 
     Returns:
         The score of each rankable coin.
@@ -96,7 +100,9 @@ def scores(closes: Mapping[str, Series], now: datetime, window: int,
         if not levels:
             continue
         if volumes is None:
-            out[coin] = volatility(levels)
+            value = measure(levels)
+            if value is not None:
+                out[coin] = value
         else:
             vol = volumes.get(coin, {})
             picked = times[_upto(times, now) - window - 1 : _upto(times, now)]
@@ -122,7 +128,8 @@ def choose(score: Mapping[str, float], top: int, *, lowest: bool = True) -> list
 
 
 def ranked_policy(closes: Mapping[str, Series], window: int, top: int, *, lowest: bool = True,
-                  volumes: Mapping[str, Series] | None = None) -> Policy:  # fmt: skip
+                  volumes: Mapping[str, Series] | None = None,
+                  measure: Measure = volatility) -> Policy:  # fmt: skip
     """Equal shares of the ``top`` coins by score, long only, set afresh at each call.
 
     Args:
@@ -130,7 +137,8 @@ def ranked_policy(closes: Mapping[str, Series], window: int, top: int, *, lowest
         window: The trailing window, in daily changes.
         top: The number to hold.
         lowest: Hold the lowest scores, or the highest.
-        volumes: Score by mean dollar volume instead of volatility (:func:`scores`).
+        volumes: Score by mean dollar volume instead of ``measure`` (:func:`scores`).
+        measure: The score of a coin's trailing closes (:func:`scores`).
 
     Returns:
         The policy. It holds bills when no coin is rankable.
@@ -146,14 +154,14 @@ def ranked_policy(closes: Mapping[str, Series], window: int, top: int, *, lowest
         Returns:
             The targets.
         """
-        held = choose(scores(closes, now, window, volumes), top, lowest=lowest)
+        held = choose(scores(closes, now, window, volumes, measure), top, lowest=lowest)
         return dict.fromkeys(held, 1 / len(held)) if held else {}
 
     return policy
 
 
 def random_policy(closes: Mapping[str, Series], window: int, top: int,
-                  rng: random.Random) -> Policy:  # fmt: skip
+                  rng: random.Random, measure: Measure = volatility) -> Policy:  # fmt: skip
     """Equal shares of ``top`` coins drawn at random from the rankable ones at each call.
 
     When ``top`` or fewer coins are rankable, it holds them all, as the rule does. So it differs
@@ -164,6 +172,7 @@ def random_policy(closes: Mapping[str, Series], window: int, top: int,
         window: The trailing window, in daily changes.
         top: The number to hold.
         rng: The draws.
+        measure: The rule's measure, which sets which coins are rankable (:func:`scores`).
 
     Returns:
         The policy.
@@ -179,7 +188,7 @@ def random_policy(closes: Mapping[str, Series], window: int, top: int,
         Returns:
             The targets.
         """
-        pool = sorted(scores(closes, now, window))
+        pool = sorted(scores(closes, now, window, measure=measure))
         held = pool if len(pool) <= top else rng.sample(pool, top)
         return dict.fromkeys(held, 1 / len(held)) if held else {}
 

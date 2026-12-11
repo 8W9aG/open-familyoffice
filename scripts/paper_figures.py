@@ -23,6 +23,7 @@ import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
 import cpi_easing_figures as cpi  # noqa: E402
+import crypto_lowskew_figures as lowskew  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
@@ -43,6 +44,7 @@ import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
+import level_or_easing_figures as level_or_easing  # noqa: E402
 import market_psychology_figures as market_psych  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
@@ -410,6 +412,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     lowvol.PAPER / "media" / "wealth.svg": lowvol.wealth,
     lowvol.PAPER / "media" / "ranking.svg": lowvol.ranking,
     lowvol.PAPER / "media" / "placebo.svg": lowvol.placebo,
+    lowskew.PAPER / "media" / "wealth.svg": lowskew.wealth,
+    lowskew.PAPER / "media" / "ranking.svg": lowskew.ranking,
+    lowskew.PAPER / "media" / "placebo.svg": lowskew.placebo,
     hourly.PAPER / "media" / "grid.svg": hourly.grid,
     hourly.PAPER / "media" / "forecasts.svg": hourly.forecasts,
     lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
@@ -419,6 +424,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     cpi.PAPER / "media" / "cycles.svg": cpi.cycles,
     cpi.PAPER / "media" / "years.svg": cpi.years,
     cpi.PAPER / "media" / "timing.svg": cpi.timing,
+    level_or_easing.PAPER / "media" / "wealth.svg": level_or_easing.wealth,
+    level_or_easing.PAPER / "media" / "cycles.svg": level_or_easing.cycles,
+    level_or_easing.PAPER / "media" / "classes.svg": level_or_easing.classes,
+    level_or_easing.PAPER / "media" / "timing.svg": level_or_easing.timing,
     fomc_overlay_figures.OVERLAY / "media" / "eves.svg": fomc_overlay_figures.eves,
     fomc_overlay_figures.OVERLAY / "media" / "placebo.svg": fomc_overlay_figures.placebo,
     fomc_overlay_figures.OVERLAY / "media" / "periods.svg": fomc_overlay_figures.periods,

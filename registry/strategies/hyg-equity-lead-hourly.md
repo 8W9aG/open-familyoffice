@@ -66,6 +66,8 @@ Refuted if the net Sharpe ratio is at or below HYG's, or the deflated Sharpe rat
 
 The thesis is refuted: the net Sharpe ratio is far below HYG's, the deflated Sharpe ratio is below the level, and the return before costs is not positive. HYG's own price follows SPY within the hour, so whatever lag the bonds under it have does not show in the ETF at this horizon.
 
+**Note, 2026-12-12.** The rerun for `hyg-equity-lead-daily-lag` (the family's fourth trial) ran this unit on the longer hourly store, which now holds Yahoo's hourly bars for HYG and SPY back to 2007. On 2007-04-11 to 2026-12-10 it is still rejected. It loses all its capital (Sharpe -21.42 against HYG's +0.26), mostly to the range-based spread estimate before 2024, and its return before costs is about 0.6% of capital in total. The In brief above gives the result of the first run, from 2024.
+
 ## What it had to do without
 
 - The source could not be read, so the lag it measures was not checked. The one-hour lookback is my choice, and it was not searched.
