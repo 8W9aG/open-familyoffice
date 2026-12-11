@@ -2,9 +2,9 @@
 
 Each run uses the harness's own market and simulation. It reads the bars that
 ``scripts/backtest.py crypto-low-skewness-quarterly`` pulled into the unit's local store. The
-net run must match the recorded backtest on each day. The nulls share one policy
-(``crypto_lowvol_model.ranked_policy``, with the harness's skewness as its measure), which must
-give the same run as the harness's rule. If not, the script stops. No run is recorded, so the
+net run must match the recorded backtest on each day. The nulls share one policy,
+``crypto_lowvol_model.ranked_policy``, with the harness's skewness as its measure. That policy
+must give the same run as the harness's rule. If not, the script stops. No run is recorded, so the
 script adds no trial to the family. The results go to
 ``papers/crypto-low-skewness-quarterly/results.jsonl``:
 
@@ -297,7 +297,9 @@ def _after(starts: Sequence[datetime], *cols: Sequence[Any]) -> tuple[list[Any],
     return tuple([col[k] for k in keep] for col in cols)
 
 
-def random_line(runs: Mapping[str, Run], lab: ce.Lab, choice: str) -> dict[str, Any]:  # pragma: no cover
+def random_line(
+    runs: Mapping[str, Run], lab: ce.Lab, choice: str
+) -> dict[str, Any]:  # pragma: no cover, fmt: skip
     """Where the rule falls among books that hold random coins of those it could rank.
 
     Args:

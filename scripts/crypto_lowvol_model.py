@@ -77,7 +77,7 @@ def scores(closes: Mapping[str, Series], now: datetime, window: int,
     """Each rankable coin's trailing measure, or its mean dollar volume.
 
     A coin is rankable at ``now`` when it has a close at ``now`` and ``window`` + 1 closes up to
-    it, as in the rule, and when ``measure`` gives a value for those closes.
+    it, as in the rule. ``measure`` must also give a value for those closes.
 
     Args:
         closes: Each coin's closes by time.

@@ -1,4 +1,7 @@
-"""Tests of the experiments and figures of the paper on ``crypto-low-skewness-quarterly`` (#2715)."""
+"""Tests of the experiments and figures of the paper on ``crypto-low-skewness-quarterly``.
+
+The paper is #2715.
+"""
 
 from __future__ import annotations
 
