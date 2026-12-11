@@ -631,3 +631,26 @@ def test_profile_format_exact_markdown_for_returns_and_changes():
         + "\n"
     )
     assert pf.markdown(chg_prof) == chg_expected
+
+
+def test_profile_reads_the_named_field_of_a_series_of_several_fields(tmp_path):
+    """A COT report has no value: the ticker's value_field names the field to read (#2661)."""
+    reg = _registry()
+    store = _seed_store(tmp_path)
+    cot = Source("cftc-cot", "legacy.LE")
+    days = _days(4)
+    nets = [10.0, 40.0, 25.0, 55.0]
+    bars = [
+        Bar(dt.isoformat(), {"noncomm_net": v, "comm_net": -v})
+        for dt, v in zip(days, nets, strict=True)
+    ]
+    store.record(cot, bars, AT, DAILY)
+    ctx = tp.context(reg, store, AT, first=16, step=10)
+    named = Ticker("COT", "COT", "economic", "CFTC", False, "USD", (cot,), tradable=False,
+                   value_field="noncomm_net")  # fmt: skip
+    got = tp.compute(named, ctx)
+    assert got is not None and got.periods == 3 and got.series_kind == "changes"
+    assert got.history == tuple((f"{d:%Y-%m-%d}", v) for d, v in zip(days, nets, strict=True))
+    assert got.drawdown is not None and got.drawdown.max_loss == pytest.approx(15.0)
+    unnamed = Ticker("COT", "COT", "economic", "CFTC", False, "USD", (cot,), tradable=False)
+    assert tp.compute(unnamed, ctx) is None  # no value field, and none named

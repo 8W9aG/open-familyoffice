@@ -7,3 +7,4 @@ tradable: false
 sources:
   - dataset: cftc-cot
     symbol: tff.ZN
+value_field: lev_net

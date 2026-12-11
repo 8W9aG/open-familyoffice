@@ -114,6 +114,28 @@ def team(path: Path, value: Any) -> str:
     return value.strip()
 
 
+def key(path: Path, name: str, fields: Mapping[str, Any]) -> str | None:
+    """An optional field that names a key of a series' values, such as ``noncomm_net`` (#2661).
+
+    Args:
+        path: The unit's file, for the error.
+        name: The field's name.
+        fields: The unit's fields.
+
+    Returns:
+        The key, or None when the unit has no such field.
+
+    Raises:
+        RegistryError: It isn't lower-case letters, digits and underscores, from a letter.
+    """
+    if name not in fields:
+        return None
+    value = fields[name]
+    if not isinstance(value, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", value):
+        raise RegistryError(f"{path}: {name} {value!r} must be a key such as noncomm_net")
+    return value
+
+
 def country(path: Path, name: str, fields: Mapping[str, Any]) -> str | None:
     """An optional field that names a country by its ISO 3166 code, such as "CH" (#2475).
 
