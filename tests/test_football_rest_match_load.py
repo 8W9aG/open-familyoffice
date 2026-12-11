@@ -76,6 +76,8 @@ def test_step_reads_new_history_only_and_bets_the_light_team() -> None:
     assert state[0] == 7
     assert len(state[1][("E2", "2324", "Heavy")]) == 4
     assert len(state[1][("E2", "2324", "Light")]) == 3
+    # The away team's match is counted too.
+    assert state[1][("E2", "2324", "Other3")] == [DAY - timedelta(days=3)]
     assert [fc.bets for fc in forecasts] == [(betting.Bet(frl.AWAY, 1.0, "WH", 3.8),)]
     # With a shorter window, the heavy team has 3 matches, too few.
     forecasts, _ = frl.step(history, upcoming, {"window_days": 12}, None)
