@@ -85,3 +85,26 @@ def test_its_defaults_are_the_specs_parameters():
     assert [o.market for o in _orders(_bars(125.0), [_contract("M", 0.2)])] == ["M"]
     assert _orders(_bars(124.0), [_contract("M", 0.2)]) == []
     assert _orders([], [_contract("M", 0.2)]) == []
+
+
+def test_small_counts_of_views_still_give_attention():
+    assert m.attention(_bars(1.0, usual=0.5), AT, 7, 56) == pytest.approx(math.log(2))
+
+
+def test_it_reads_each_parameter_by_its_name():
+    # 3 recent days of 300 views over a median of 100 in the 10 days before: a ratio of 3.
+    bars = _bars(100.0, count=13)
+    bars[-3:] = [Bar(b.time, {"views": 300.0}) for b in bars[-3:]]
+    params = {"recent": 3, "base": 10, "ratio": 3.0, "days_to_close": 5, "low": 0.1,
+              "high": 0.2, "stake": 0.05}  # fmt: skip
+    open_ = [_contract("IN", 0.15, closes_in=5), _contract("FAR", 0.15, closes_in=6),
+             _contract("CHEAP", 0.09, closes_in=5), _contract("DEAR", 0.21, closes_in=5)]  # fmt: skip
+    assert _orders(bars, open_, **params) == [Order("IN", YES, 0.05)]
+    assert _orders(bars, open_, **{**params, "ratio": 3.01}) == []
+    # With the defaults, 13 bars are too few.
+    assert _orders(bars, open_) == []
+
+
+def test_it_buys_nothing_without_the_signal():
+    orders, state = m.step(AT, [_contract("M", 0.2)], {}, "kept")
+    assert (orders, state) == ([], "kept")
