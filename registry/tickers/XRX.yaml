@@ -3,17 +3,31 @@ market: equities
 venue: NASDAQ
 regulated: true
 currency: USD
+# Xerox Corp (CIK 108772) filed until Xerox Holdings (CIK 1770450) became its holding company on
+# 2019-07-31 (Form 8-K12B) (#2558).
+# sec-edgar, sec-text and sec-insiders are windowed by filing day, at the takeover. sec-xbrl
+# is windowed by period end, after the old CIK's last report of its own.
 sources:
   - dataset: yahoo-finance
     symbol: XRX
   - dataset: sec-edgar
-    symbol: "1770450"
+    symbol: "108772@..2019-07-30"
+  - dataset: sec-edgar
+    symbol: "1770450@2019-07-31.."
   - dataset: sec-xbrl
-    symbol: "1770450"
+    symbol: "108772@..2019-06-30"
+  - dataset: sec-xbrl
+    symbol: "1770450@2019-07-01.."
+  - dataset: sec-text
+    symbol: "108772@..2019-07-30"
+  - dataset: sec-text
+    symbol: "1770450@2019-07-31.."
   - dataset: index-history
     symbol: "XRX"
   - dataset: sec-insiders
-    symbol: "1770450"
+    symbol: "108772@..2019-07-30"
+  - dataset: sec-insiders
+    symbol: "1770450@2019-07-31.."
 wikipedia: "Xerox"
 spread:
   bps: 10.68
