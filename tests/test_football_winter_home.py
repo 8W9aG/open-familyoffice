@@ -34,6 +34,15 @@ def test_only_winter_home_teams_are_bet_at_the_best_price(played: date, bet: boo
     assert fc is not None
     assert fc.match_key == (played.isoformat(), "Home", "Away")
     assert fc.bets == ((betting.Bet(0, 1.0, "WH", 2.1),) if bet else ())
+    assert fc.probs == pytest.approx(fwh.forecast(_match(BOOKS, date(2024, 1, 6)), {1}).probs)
+    assert sum(fc.probs) == pytest.approx(1.0)
+
+
+def test_the_bet_takes_the_best_home_price_not_the_last_book() -> None:
+    books = {"B365": (2.3, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}
+    fc = fwh.forecast(_match(books, date(2024, 1, 6)), fwh.MONTHS)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "B365", 2.3),)
 
 
 def test_the_forecast_is_the_mean_implied_probability() -> None:
@@ -61,6 +70,8 @@ def test_step_reads_the_months_or_the_default() -> None:
     assert [len(fc.bets) for fc in default] == [1, 0]
     april, _ = fwh.step([], [winter, spring], {"first_month": "4", "span": "1"})
     assert [len(fc.bets) for fc in april] == [0, 1]
+    march, _ = fwh.step([], [winter, spring], {"first_month": 3, "span": 1})
+    assert [len(fc.bets) for fc in march] == [0, 0]
 
 
 @pytest.mark.parametrize(
