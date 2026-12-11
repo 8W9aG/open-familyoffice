@@ -1,0 +1,29 @@
+name: Developed markets outside the US unless euro money-market rates have risen
+description: "At the end of each week, holds EFA (iShares MSCI EAFE ETF), with dividends reinvested, unless the euro area's three-month interbank rate (FRED IR3TIB01EZM156N, from the OECD, read as it was public then) is higher than six monthly values before. Holds three-month Treasury bills while it is higher. It rests on the dependency graph's edge from IR3TIB01EZM156N to EFA, at a lag of five months with a negative sign, in the build as of 2020-01-01, so the span from 2020 is out of sample. The benchmark is EFA bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [EFA]
+datasets:
+  - {dataset: fred, symbol: IR3TIB01EZM156N}
+parameters:
+  months: 6
+  zero: 0
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: not (difference(series(fred.IR3TIB01EZM156N), lag(series(fred.IR3TIB01EZM156N), months)) > $zero)
+  sizing:
+    weights: equal
+    side: long
+edges:
+  - {graph: all, source: fred/IR3TIB01EZM156N, target: yahoo-finance/EFA, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: ecb-estr
+    provider: European Central Bank Data Portal
+    access: free
+    adds: "The daily euro short-term rate (€STR) from 2019 and EONIA before it, and the ECB's policy rates on each decision day, where FRED's OECD series gives only a monthly average published a month later."
+    expected: "Reads a euro-area tightening on the day of the ECB's decision, not a month or more later, so the rule steps out of EFA sooner."
+    impact: medium
