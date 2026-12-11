@@ -164,3 +164,7 @@ def lifts(lines: list[dict]) -> str:
     fig.line(one, top, one, top + step * 8 - 10, "dip")
     fig.bottom = top + step * 8 + 10
     return fig.render()
+
+
+# This paper's figures, by file: each file is named after the function that draws it.
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (groups, lifts)}
