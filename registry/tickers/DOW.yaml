@@ -3,17 +3,31 @@ market: equities
 venue: NYSE
 regulated: true
 currency: USD
+# Dow Chemical (CIK 29915) was the DOW of the index until it merged into DowDuPont on 2017-08-31.
+# Dow Inc (CIK 1751788) became its parent on 2019-04-01, when DowDuPont spun it off (#2558).
+# sec-edgar, sec-text and sec-insiders are windowed by filing day, at the takeover. sec-xbrl
+# is windowed by period end, after the old CIK's last report of its own.
 sources:
   - dataset: alpha-vantage-prices
     symbol: "DOW"
   - dataset: sec-edgar
-    symbol: "1751788"
+    symbol: "29915@..2019-03-31"
+  - dataset: sec-edgar
+    symbol: "1751788@2019-04-01.."
   - dataset: sec-xbrl
-    symbol: "1751788"
+    symbol: "29915@..2018-12-31"
+  - dataset: sec-xbrl
+    symbol: "1751788@2019-01-01.."
+  - dataset: sec-text
+    symbol: "29915@..2019-03-31"
+  - dataset: sec-text
+    symbol: "1751788@2019-04-01.."
   - dataset: index-history
     symbol: "DOW"
   - dataset: sec-insiders
-    symbol: "1751788"
+    symbol: "29915@..2019-03-31"
+  - dataset: sec-insiders
+    symbol: "1751788@2019-04-01.."
 spread:
   bps: 9.13
   since: 2013-01-01
