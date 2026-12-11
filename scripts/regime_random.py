@@ -48,6 +48,7 @@ SEED = 2597
 MATCH = 0.10  # a random gate's exposure is within 10% of the real variant's
 ALPHA = 0.05 / 3  # one-sided, over B, C and E, as in the study (#1532)
 STATES = 1  # the study's gate: regime(markov) <= STATES
+GATE_CHECK = ".gate.json"  # the suffix of a strategy's check of its wrapped gate
 HELD = 1e-6  # the smallest scale that holds a ticker (``regimes.scale.HELD``)
 CONDITIONS = 4  # ``conditions.STATES``
 
@@ -131,26 +132,27 @@ def scaled(targets: Mapping[str, float], value: float | None) -> Targets:
     return {t: w * f for t, w in targets.items()} if f > 0 else {}
 
 
-def in_market(targets: Sequence[Mapping[str, float]], flags: Sequence[bool]) -> float:
-    """The share of decision times with a holding, when ``flags`` gate the targets.
+def in_market(targets: Sequence[Mapping[str, float] | None], flags: Sequence[bool]) -> float:
+    """The share of the times at which the strategy acts with a holding, when ``flags`` gate it.
 
     Args:
-        targets: The wrapped variant's targets at each time.
+        targets: The wrapped variant's targets at each decision time, None where it doesn't
+            act (its horizon is longer than a period).
         flags: The gate at each time.
 
     Returns:
-        The share, 0 with no times.
+        The share, 0 with no time at which it acts.
     """
-    if not targets:
-        return 0.0
-    return sum(bool(t) and f for t, f in zip(targets, flags, strict=True)) / len(targets)
+    acts = [(t, f) for t, f in zip(targets, flags, strict=True) if t is not None]
+    return sum(bool(t) and f for t, f in acts) / len(acts) if acts else 0.0
 
 
-def mean_scale(targets: Sequence[Mapping[str, float]], values: Sequence[float | None]) -> float:
+def mean_scale(targets: Sequence[Mapping[str, float] | None],
+               values: Sequence[float | None]) -> float:  # fmt: skip
     """The mean scale over the decision times at which the wrapped variant holds something.
 
     Args:
-        targets: The wrapped variant's targets at each time.
+        targets: The wrapped variant's targets at each time, None where it doesn't act.
         values: The ``calm`` value at each time.
 
     Returns:
@@ -414,7 +416,11 @@ def report(cache: Path) -> list[dict[str, Any]]:  # pragma: no cover (reads the 
     for base in study_ids():
         path = cache / f"{base}.json"
         saved = json.loads(path.read_text()) if path.exists() else {"error": "no run"}
-        rows.append({"strategy": base, **saved} if "error" in saved else strategy_row(base, saved))
+        row = {"strategy": base, **saved} if "error" in saved else strategy_row(base, saved)
+        check = cache / f"{base}{GATE_CHECK}"
+        if check.exists():
+            row["gate check"] = json.loads(check.read_text())
+        rows.append(row)
     ok = [r for r in rows if "error" not in r]
     RESULTS.parent.mkdir(parents=True, exist_ok=True)
     lines = [*rows, {"summary": summary(ok), "draws": DRAWS, "match": MATCH, "seed": SEED}]
@@ -436,7 +442,7 @@ def main() -> None:  # pragma: no cover (the CLI)
     from open_familyoffice.pullcache import CACHE
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("action", choices=("run", "report"))
+    parser.add_argument("action", choices=("run", "check", "report"))
     parser.add_argument("--cache", type=Path, default=Path(CACHE).parent / "regime-random")
     parser.add_argument("--shard", default="1/1", help="this process's share, such as 2/3")
     parser.add_argument("--only", nargs="*", default=(), help="these strategies only")
@@ -447,6 +453,14 @@ def main() -> None:  # pragma: no cover (the CLI)
 
         k, n = (int(x) for x in args.shard.split("/"))
         run_all(Path(CACHE), args.cache, list(args.only) or study_ids(), k - 1, n, args.draws)
+    elif args.action == "check":
+        from regime_random_run import _factors, gate_check
+
+        known, probs = _factors()
+        for base in args.only:
+            out = gate_check(base, Path(CACHE), known, probs)
+            (args.cache / f"{base}{GATE_CHECK}").write_text(json.dumps(out))
+            print(base, out, flush=True)
     else:
         rows = report(args.cache)
         print(f"{len(rows)} strategies; results at {RESULTS.relative_to(ROOT)}")

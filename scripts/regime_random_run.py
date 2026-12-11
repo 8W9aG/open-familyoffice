@@ -247,7 +247,7 @@ def run_one(base_id: str, root: Path, known: np.ndarray, probs: Sequence[Any],
         mi, ti = {t: i for i, t in enumerate(mine.times)}, index[letter]
         out["checks"][letter] = max((abs(mine.returns[mi[t]] - theirs.returns[ti[t]])
                                      for t in both), default=float("nan"))  # fmt: skip
-        targets = [w.kept.get(t, {}) for t in starts[inner]]
+        targets = [w.kept.get(t) for t in starts[inner]]
         if letter == "B":
             exposure = lambda vals, targets=targets: rr.in_market(targets, rr.gate(vals))  # noqa: E731
         else:
@@ -280,6 +280,55 @@ def run_one(base_id: str, root: Path, known: np.ndarray, probs: Sequence[Any],
              if f is not None and a_calm[t] is not None]  # fmt: skip
     out["pairs"] = [[p[0] for p in pairs], [p[1] for p in pairs]]
     return out
+
+
+def gate_check(base_id: str, root: Path, known: np.ndarray,
+               probs: Sequence[Any]) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
+    """How far the wrapped regime gate is from B's own run, period by period.
+
+    Args:
+        base_id: The strategy's id.
+        root: The backtests' local store.
+        known: When each factor row became visible (:func:`_factors`).
+        probs: The rows' probabilities.
+
+    Returns:
+        The periods that differ by more than 1e-6, the periods compared, the first and last
+        that differ, and the Sharpe ratios of B and of the wrapper on the periods compared.
+    """
+    from open_familyoffice import units
+    from open_familyoffice.costs import VENUES
+    from open_familyoffice.harness import Settings
+    from open_familyoffice.sizing import rules
+
+    registry = units.load()
+    base = registry.strategies[base_id]
+    margin = rules.margin_limit(registry.tickers[t].market for t in base.tickers)
+    now, settings = datetime.now(UTC), Settings(VENUES["ibkr-us-stocks"], "uk")
+    got = {}
+    for letter in ("A", "B"):
+        unit = rs._unit(base, letter, rs.variants(base.rule, margin)[letter], margin)
+        registry.strategies[unit.id] = unit
+        try:
+            got[letter] = (unit, *_variant(registry, unit, root, now, settings))
+        finally:
+            del registry.strategies[unit.id]
+    unit, m, data, _ = got["A"]
+    theirs = got["B"][3]
+    w = Wrapped(registry, unit, data, settings)
+    starts = list(m.times[:-1])
+    labels, _ = _values(starts, known, probs)
+    real = {t: v is not None and v <= rr.STATES for t, v in zip(starts, labels, strict=True)}
+    mine = _simulate(m, w.policy_with(rr.gated, real), unit, settings)
+    mi, ti = ({t: i for i, t in enumerate(r.times)} for r in (mine, theirs))
+    both = [t for t in theirs.times if t in mi]
+    bad = [t for t in both if abs(mine.returns[mi[t]] - theirs.returns[ti[t]]) > 1e-6]
+    bills = [theirs.bills[ti[t]] for t in both]
+    rate = per_year(both)
+    return {"periods": len(bad), "of": len(both), "first": bad[0] if bad else None,
+            "last": bad[-1] if bad else None,
+            "sharpe B": sharpe([theirs.returns[ti[t]] for t in both], bills, rate),
+            "sharpe wrapped": sharpe([mine.returns[mi[t]] for t in both], bills, rate)}  # fmt: skip
 
 
 def run_all(root: Path, cache: Path, ids: Sequence[str], shard: int = 0,
