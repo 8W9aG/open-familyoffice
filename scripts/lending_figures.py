@@ -206,7 +206,7 @@ def draw_cycles(fig: Figure, rows: list[dict[str, Any]], series: Series = SERIES
     for x, row in enumerate(rows):
         for n, (key, cls, _) in enumerate(series):
             dd = row[key]["max_dd"] * 100
-            left = panel.x(x) - 33 + 22 * n
+            left = panel.x(x) - 11 * len(series) + 22 * n  # the group centred on its cycle
             fig.bar(left, panel.y(dd), 20, panel.y(0) - panel.y(dd), f"f{cls}")
             fig.text(left + 10, panel.y(dd) - 4, f"{dd:.0f}", "small", "middle")
         fig.text(panel.x(x), panel.top + panel.height + 16, row["window"], "small", "middle")
