@@ -1,0 +1,29 @@
+name: Crypto 180-day momentum on BTC and ETH, capped, halved in a correction, and scaled to a 40% volatility
+description: "A revision of crypto-momentum-180d-correction-capped (draw-1211084854) in the same family, which scales the book down to a 40% annual volatility on the last 90 daily bars. At the start of each ISO week it holds BTC-USD and ETH-USD where the coin's return over the last 180 daily bars is above zero, in equal shares of at most half the book, and halves the share of a coin whose return over the last 30 daily bars is below zero. Then it scales the book down, never up, to a 40% volatility. The rest is in three-month Treasury bills. Both coins are survivors. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: crypto-momentum
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  lookback: 180
+  fast: 30
+  zero: 0
+  one: 1
+  two: 2
+  cap: 0.5
+  vol_window: 90
+  target_vol: 0.40
+rule:
+  score: price
+  when: return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: cap
+    window: vol_window
+    target_volatility: target_vol
+  scale: difference($one, ratio(return(price, fast) < $zero, $two))
+source:
+  cite: Harvey et al. (2018)
+  sample_end: 2017
+  published: 2018

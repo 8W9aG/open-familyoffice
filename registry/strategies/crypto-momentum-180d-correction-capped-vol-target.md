@@ -35,8 +35,8 @@ At the start of each ISO week, for each of BTC-USD and ETH-USD:
 
 - **Slow signal:** the return over the last 180 daily bars is above zero. If not, the coin isn't held. This is unchanged.
 - **Share:** each coin held has half the book, at most. This is unchanged.
-- **Correction:** if the coin's return over the last 30 daily bars is below zero, its share is halved. This is unchanged.
-- **Volatility scale:** the book of held coins is scaled down so that its annual volatility over the last 90 daily bars is 40%. It is never scaled up past its share without the scale. This is the change.
+- **Volatility scale:** the capped book is scaled down so that its annual volatility over the last 90 daily bars is 40%. It is never scaled up. This is the change.
+- **Correction:** then, if the coin's return over the last 30 daily bars is below zero, its share is halved. This is unchanged. The halving comes after the scale, so a coin in a correction holds less than the 40% target allows.
 - The rest is in three-month bills.
 
 The target of 40% and the window of 90 bars are those of `bitcoin-momentum-180d-vol-target`. No value was tuned: one value of each parameter is tested, once. The benchmark is the same as the parent's.
