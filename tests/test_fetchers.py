@@ -48,7 +48,8 @@ from open_familyoffice.fetchers import (
     yahoo,
 )
 from open_familyoffice.french_library import french, french_bars
-from open_familyoffice.store import KNOWN
+from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.units import Source
 
 
 @pytest.fixture
@@ -464,7 +465,7 @@ SUBMISSIONS = {
 
 
 def test_edgar_events_keep_only_the_forms_and_items_that_mark_an_event():
-    bars = edgar_events(SUBMISSIONS, None)
+    bars = edgar_events(SUBMISSIONS)
     assert [(b.time, b.values) for b in bars] == [
         ("2012-01-27T00:00:00+00:00", {"name change": 1.0}),
         ("2022-10-28T16:05:12+00:00", {"8-K 2.01": 1.0, "8-K 3.01": 1.0, "25-NSE": 1.0}),
@@ -473,9 +474,9 @@ def test_edgar_events_keep_only_the_forms_and_items_that_mark_an_event():
     ]  # the 10-Q and the 8-K with only Item 8.01 mark no event
 
 
-def test_edgar_events_from_a_start_date_and_with_no_former_names():
-    bars = edgar_events({"filings": SUBMISSIONS["filings"]}, "2022-11-07")
-    assert [b.time[:10] for b in bars] == ["2022-11-07", "2024-03-01"]
+def test_edgar_events_with_no_former_names():
+    bars = edgar_events({"filings": SUBMISSIONS["filings"]})
+    assert [b.time[:10] for b in bars] == ["2022-10-28", "2022-11-07", "2024-03-01"]
 
 
 @pytest.fixture
@@ -498,7 +499,21 @@ def test_sec_edgar_asks_for_the_padded_cik_with_the_contact(edgar):
     assert request.full_url == "https://data.sec.gov/submissions/CIK0000320193.json"
     assert request.get_header("User-agent") == "A client contact@example.org"
     assert timeout == 60
-    assert [b.time[:10] for b in bars] == ["2022-11-07", "2024-03-01"]  # from a week before
+    assert [b.time[:10] for b in bars] == ["2012-01-27", "2022-10-28", "2022-11-07", "2024-03-01"]
+
+
+def test_sec_edgar_returns_the_events_before_the_last_value_so_the_store_adds_missed_ones(
+    edgar, tmp_path
+):
+    store = Store(tmp_path)
+    source = Source("sec-edgar", "320193")
+    now = datetime(2024, 3, 2, tzinfo=UTC)
+    store.record(source, [Bar("2024-03-01T08:00:00+00:00", {"8-K 5.01": 1.0})], now)
+    bars = sec_edgar("320193", "daily", "2024-03-01T08:00:00+00:00")  # an older event was missed
+    assert store.record(source, bars, now) == (3, 0)
+    assert [b.time[:10] for b in store.bars(source)] == [
+        "2012-01-27", "2022-10-28", "2022-11-07", "2024-03-01",
+    ]  # fmt: skip
 
 
 def test_sec_edgar_keeps_the_filings_in_a_cik_s_window(edgar):
