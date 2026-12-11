@@ -1,0 +1,19 @@
+name: Back strong favourites at Pinnacle's price in the divisions other than La Liga
+description: "The first idea in SP1's research report (data_through 2026-05-24), tested out of league. In SP1, outcomes over 0.6 at Pinnacle's close, with the margin scaled out, won 75.1% against 72.0% priced and returned +1.9% a bet from 2012 to 2025. This unit takes the twelve other registered divisions: E0 to E3, D1, D2, I1, I2, SP2, F2, G1 and P1. Pinnacle's pre-closing home, draw and away odds, scaled to sum to 1, give the fair probabilities. When the home or the away team's fair probability is above 0.6, it backs that team with one unit, 1% of the bankroll, at Pinnacle's pre-closing price. Draws aren't bet. No bet without Pinnacle's prices, or from 23 July 2025, when football-data says Pinnacle's odds became out of date. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP2, F2, G1, P1]
+benchmark: cash
+parameters:
+  min_prob: 0.6
+  unit_stake: 0.01
+source:
+  cite: SP1's research report, docs/tickers/SP1.md (calibration at Pinnacle's close, section 4)
+  sample_end: 2026-05-24
+wanted:
+  - dataset: betfair-exchange-football-prices
+    provider: Betfair Exchange historical data
+    access: paid
+    adds: Matched exchange prices and traded volume on the home and away teams before kick-off in the twelve divisions, with the exchange commission
+    expected: Tests the strong favourites at a price with no bookmaker margin, where their 2.2 points above the fair probability could be more than the commission
+    impact: medium
