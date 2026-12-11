@@ -489,3 +489,21 @@ def test_each_pool_worker_uses_one_blas_thread_and_still_runs_the_caller_s_initi
     with pcmci_parallel.make_pool(1) as pool:
         info = pool.submit(threadpoolctl.threadpool_info).result()
     assert {pool_["num_threads"] for pool_ in info} == {1}
+
+
+def test_one_thread_sets_each_variable_limits_blas_to_one_and_calls_the_initializer(monkeypatch):
+    """The worker initializer runs in this process too, so mutation testing sees it (#2720)."""
+    from open_familyoffice import pcmci_parallel
+
+    for name in pcmci_parallel.THREAD_VARIABLES:
+        monkeypatch.setenv(name, "24")
+    limits: list[object] = []
+    monkeypatch.setattr(pcmci_parallel, "threadpool_limits", lambda **kw: limits.append(kw))
+    calls: list[tuple[object, ...]] = []
+    pcmci_parallel._one_thread(lambda *args: calls.append(args), (3, "x"))
+    assert [os.environ[name] for name in pcmci_parallel.THREAD_VARIABLES] == ["1"] * 5
+    assert limits == [{"limits": 1}] and calls == [(3, "x")]
+    pcmci_parallel._one_thread(None, ())
+    assert limits == [{"limits": 1}] * 2 and calls == [(3, "x")]
+    assert pcmci_parallel.THREAD_VARIABLES[:3] == (
+        "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS")  # fmt: skip
