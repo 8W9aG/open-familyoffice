@@ -1,0 +1,2437 @@
+{
+ "graph": "all-2020-01-01",
+ "as_of": "2020-01-01T00:00:00+00:00",
+ "rule": "usable granger edges onto a tradable ticker with q <= 0.001, one lag a pair, at most 3 sources a target, the smallest q first",
+ "edges": [
+  {
+   "source": "yahoo-finance/EURUSD=X",
+   "target": "yahoo-finance/6E=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.785472008265878e-07
+  },
+  {
+   "source": "fred/PAYEMS",
+   "target": "yahoo-finance/ABBV",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0002737562134364735
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/ABT",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 8.927142651036006e-76
+  },
+  {
+   "source": "yahoo-finance/EBAY",
+   "target": "yahoo-finance/ABT",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0007846037425707363
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/AEP",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.292730009808807e-11
+  },
+  {
+   "source": "fred/DGS2",
+   "target": "yahoo-finance/AEP",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.0870810438651387e-08
+  },
+  {
+   "source": "fred/DTB3",
+   "target": "yahoo-finance/AEP",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.130986410754565e-07
+  },
+  {
+   "source": "fred/DGS2",
+   "target": "yahoo-finance/AIG",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00024341314087992504
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/AIG",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0007584488826961435
+  },
+  {
+   "source": "yahoo-finance/HAL",
+   "target": "yahoo-finance/APA",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.710890324945745e-05
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/AUDUSD=X",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 9.759013964749229e-06
+  },
+  {
+   "source": "fred/IR3TIB01NZM156N",
+   "target": "yahoo-finance/AUDUSD=X",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.5394297363091635e-05
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/AXP",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0002163835352315607
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/AXP",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00027377089089697344
+  },
+  {
+   "source": "yahoo-finance/DUK",
+   "target": "yahoo-finance/AXP",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0003359962354392632
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/BAX",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.2239505706320598e-109
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/BIIB",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.668118768986748e-06
+  },
+  {
+   "source": "yahoo-finance/IP",
+   "target": "yahoo-finance/CAT",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.0845579394035895e-05
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/CC=F",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.966902584620252e-38
+  },
+  {
+   "source": "yahoo-finance/DBA",
+   "target": "yahoo-finance/CC=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0002523458783741204
+  },
+  {
+   "source": "fred/IR3TIB01USM156N",
+   "target": "yahoo-finance/CHFUSD=X",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.5593039265732348e-15
+  },
+  {
+   "source": "yahoo-finance/USDCHF=X",
+   "target": "yahoo-finance/CHFUSD=X",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.810413804969352e-13
+  },
+  {
+   "source": "fred/DEXSZUS",
+   "target": "yahoo-finance/CHFUSD=X",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0002421900975789895
+  },
+  {
+   "source": "fred/IR3TIB01GBM156N",
+   "target": "yahoo-finance/CHTR",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0002585303085686699
+  },
+  {
+   "source": "yahoo-finance/JNJ",
+   "target": "yahoo-finance/CI",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0008741969399970824
+  },
+  {
+   "source": "fred/DGS2",
+   "target": "yahoo-finance/CL",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0003505030964900898
+  },
+  {
+   "source": "fred/DGS3",
+   "target": "yahoo-finance/CL",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0006172902172704557
+  },
+  {
+   "source": "fred/DGS10",
+   "target": "yahoo-finance/CL",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.000668353014800323
+  },
+  {
+   "source": "yahoo-finance/NFLX",
+   "target": "yahoo-finance/CL=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0006479503354092143
+  },
+  {
+   "source": "yahoo-finance/MA",
+   "target": "yahoo-finance/COST",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0007521554107391509
+  },
+  {
+   "source": "yahoo-finance/WMB",
+   "target": "yahoo-finance/COST",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.000966091005684957
+  },
+  {
+   "source": "yahoo-finance/EBAY",
+   "target": "yahoo-finance/CPB",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.6536190046250552e-05
+  },
+  {
+   "source": "yahoo-finance/CSCO",
+   "target": "yahoo-finance/CPB",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.081875010417418e-05
+  },
+  {
+   "source": "yahoo-finance/QQQ",
+   "target": "yahoo-finance/CPB",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.225541944886693e-05
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/CT=F",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.7968163567679494e-06
+  },
+  {
+   "source": "fred/DRTSCILM",
+   "target": "yahoo-finance/CTSH",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "quarterly",
+   "q": 7.062092885202598e-08
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/CVS",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 2.4153252448172674e-20
+  },
+  {
+   "source": "yahoo-finance/PEP",
+   "target": "yahoo-finance/CVS",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.9464213940381143e-08
+  },
+  {
+   "source": "yahoo-finance/BA",
+   "target": "yahoo-finance/CVS",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.271669596997835e-06
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/DBB",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 2.125156152693727e-10
+  },
+  {
+   "source": "yahoo-finance/EZA",
+   "target": "yahoo-finance/DBB",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0008174288463129473
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/DBE",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.2749441608931983e-07
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/DHR",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 6.459907849314929e-172
+  },
+  {
+   "source": "yahoo-finance/BA",
+   "target": "yahoo-finance/DHR",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00030062937329986016
+  },
+  {
+   "source": "yahoo-finance/LOW",
+   "target": "yahoo-finance/DHR",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00046601120692171805
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/DUK",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 4.252506459767565e-26
+  },
+  {
+   "source": "yahoo-finance/CMCSA",
+   "target": "yahoo-finance/DUK",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0006580722679578766
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/EBAY",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 2.3467274106327667e-05
+  },
+  {
+   "source": "fred/IR3TIB01EZM156N",
+   "target": "yahoo-finance/EBAY",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.00016840081850617335
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/ECH",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 8.963075915435581e-18
+  },
+  {
+   "source": "fred/IR3TIB01NOM156N",
+   "target": "yahoo-finance/ECH",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0006969852068124497
+  },
+  {
+   "source": "fred/IR3TIB01CHM156N",
+   "target": "yahoo-finance/EDEN",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.4482646402986795e-06
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/EEM",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 8.658121834546217e-10
+  },
+  {
+   "source": "fred/IR3TIB01GBM156N",
+   "target": "yahoo-finance/EEM",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 7.182273045446967e-05
+  },
+  {
+   "source": "fred/IR3TIB01EZM156N",
+   "target": "yahoo-finance/EFA",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.4555118269227472e-10
+  },
+  {
+   "source": "fred/IR3TIB01NOM156N",
+   "target": "yahoo-finance/EFA",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 6.484799474388362e-08
+  },
+  {
+   "source": "fred/IR3TIB01GBM156N",
+   "target": "yahoo-finance/EFA",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 3.685520729108344e-06
+  },
+  {
+   "source": "yahoo-finance/AMAT",
+   "target": "yahoo-finance/EFNL",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 9.50711316694786e-05
+  },
+  {
+   "source": "yahoo-finance/EWY",
+   "target": "yahoo-finance/EFNL",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00016272969059667858
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/EIDO",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.7116665527418724e-10
+  },
+  {
+   "source": "fred/TRFVOLUSM227NFWA",
+   "target": "yahoo-finance/EIDO",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 9.201807404909937e-07
+  },
+  {
+   "source": "yahoo-finance/JPYUSD=X",
+   "target": "yahoo-finance/EIDO",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0006231097559257776
+  },
+  {
+   "source": "yahoo-finance/EWK",
+   "target": "yahoo-finance/EIRL",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 7.287569279739473e-05
+  },
+  {
+   "source": "yahoo-finance/EWO",
+   "target": "yahoo-finance/EIRL",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 9.203586682835093e-05
+  },
+  {
+   "source": "yahoo-finance/GREK",
+   "target": "yahoo-finance/EIRL",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0001543649904174094
+  },
+  {
+   "source": "yahoo-finance/TXN",
+   "target": "yahoo-finance/EMR",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0006133227992946542
+  },
+  {
+   "source": "yahoo-finance/MMM",
+   "target": "yahoo-finance/EMR",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0007176932946764707
+  },
+  {
+   "source": "fred/IR3TIB01CHM156N",
+   "target": "yahoo-finance/ENOR",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 7.52205110243681e-09
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/ENOR",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 8.053818337563557e-08
+  },
+  {
+   "source": "yahoo-finance/APA",
+   "target": "yahoo-finance/ENOR",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.659981702597384e-06
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/ENZL",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 4.3364772087657326e-11
+  },
+  {
+   "source": "fred/UNRATE",
+   "target": "yahoo-finance/ENZL",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.22805160349809e-05
+  },
+  {
+   "source": "fred/IR3TIB01SEM156N",
+   "target": "yahoo-finance/ENZL",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0003631593210972839
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/EPHE",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 3.606477714986262e-33
+  },
+  {
+   "source": "yahoo-finance/USB",
+   "target": "yahoo-finance/EPHE",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.6769205694309924e-05
+  },
+  {
+   "source": "yahoo-finance/WFC",
+   "target": "yahoo-finance/EPHE",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 7.837219865391935e-05
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/EPOL",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 2.3912959169285444e-15
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/EPU",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 3.318082984141078e-64
+  },
+  {
+   "source": "fred/IR3TIB01NOM156N",
+   "target": "yahoo-finance/ES=F",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0003442485605699739
+  },
+  {
+   "source": "fred/DGS2",
+   "target": "yahoo-finance/ETR",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.688495379923996e-10
+  },
+  {
+   "source": "fred/DGS3",
+   "target": "yahoo-finance/ETR",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 9.187099587152456e-10
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/ETR",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.3185358068467797e-09
+  },
+  {
+   "source": "yahoo-finance/6E=F",
+   "target": "yahoo-finance/EURUSD=X",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.558277988850203e-22
+  },
+  {
+   "source": "yahoo-finance/DX-Y.NYB",
+   "target": "yahoo-finance/EURUSD=X",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 9.793698945624365e-12
+  },
+  {
+   "source": "fred/DEXUSEU",
+   "target": "yahoo-finance/EURUSD=X",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.74256197741299e-09
+  },
+  {
+   "source": "yahoo-finance/EWG",
+   "target": "yahoo-finance/EWA",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.074845937086622e-06
+  },
+  {
+   "source": "yahoo-finance/FCX",
+   "target": "yahoo-finance/EWA",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.841578941544511e-05
+  },
+  {
+   "source": "yahoo-finance/EWP",
+   "target": "yahoo-finance/EWA",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.8454234113427503e-05
+  },
+  {
+   "source": "yahoo-finance/AMAT",
+   "target": "yahoo-finance/EWD",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.6052657339632662e-08
+  },
+  {
+   "source": "yahoo-finance/TXN",
+   "target": "yahoo-finance/EWD",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.611599541414324e-06
+  },
+  {
+   "source": "yahoo-finance/LRCX",
+   "target": "yahoo-finance/EWD",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00012187424216423653
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/EWH",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 6.804314347952146e-05
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/EWJ",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.5228302154556612e-07
+  },
+  {
+   "source": "fred/IR3TIB01GBM156N",
+   "target": "yahoo-finance/EWJ",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 3.2409621513334667e-06
+  },
+  {
+   "source": "fred/IR3TIB01EZM156N",
+   "target": "yahoo-finance/EWJ",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 5.624050009660627e-05
+  },
+  {
+   "source": "yahoo-finance/CPB",
+   "target": "yahoo-finance/EWL",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.5130082307655156e-05
+  },
+  {
+   "source": "yahoo-finance/EWG",
+   "target": "yahoo-finance/EWL",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 7.417915996323256e-05
+  },
+  {
+   "source": "yahoo-finance/HD",
+   "target": "yahoo-finance/EWL",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0004823785934252574
+  },
+  {
+   "source": "yahoo-finance/EWW",
+   "target": "yahoo-finance/EWN",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.8868175960504094e-06
+  },
+  {
+   "source": "yahoo-finance/EWG",
+   "target": "yahoo-finance/EWN",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 9.521240681389816e-05
+  },
+  {
+   "source": "yahoo-finance/LRCX",
+   "target": "yahoo-finance/EWN",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00012294259561973904
+  },
+  {
+   "source": "yahoo-finance/EWW",
+   "target": "yahoo-finance/EWO",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.05772423478225e-07
+  },
+  {
+   "source": "yahoo-finance/EWK",
+   "target": "yahoo-finance/EWO",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.20994710817912e-06
+  },
+  {
+   "source": "yahoo-finance/EWP",
+   "target": "yahoo-finance/EWO",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.9565047134114127e-05
+  },
+  {
+   "source": "yahoo-finance/TXN",
+   "target": "yahoo-finance/EWQ",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.172541627917982e-06
+  },
+  {
+   "source": "yahoo-finance/EWW",
+   "target": "yahoo-finance/EWQ",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.3620997217691007e-05
+  },
+  {
+   "source": "yahoo-finance/AMAT",
+   "target": "yahoo-finance/EWQ",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 9.516690457331235e-05
+  },
+  {
+   "source": "yahoo-finance/EWW",
+   "target": "yahoo-finance/EWU",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.352351408923104e-05
+  },
+  {
+   "source": "yahoo-finance/EWK",
+   "target": "yahoo-finance/EWU",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0004536944087581122
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/EWW",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 7.597609858937488e-15
+  },
+  {
+   "source": "fred/IR3TIB01EZM156N",
+   "target": "yahoo-finance/EWY",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.00013313904353903056
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/EWY",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0002666081150718677
+  },
+  {
+   "source": "yahoo-finance/LRCX",
+   "target": "yahoo-finance/EWY",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0007362999979109391
+  },
+  {
+   "source": "fred/DGS2",
+   "target": "yahoo-finance/EXC",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.238968665018233e-06
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/EXC",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 7.246062313940363e-06
+  },
+  {
+   "source": "fred/DGS3",
+   "target": "yahoo-finance/EXC",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.7576252915192803e-05
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/EZA",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 3.200948820287268e-23
+  },
+  {
+   "source": "fred/IR3TIB01GBM156N",
+   "target": "yahoo-finance/EZA",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 5.860015175765951e-07
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/EZA",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.0958959307091205e-05
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/F",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 2.0128621699436946e-43
+  },
+  {
+   "source": "fred/IR3TIB01GBM156N",
+   "target": "yahoo-finance/FCX",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.000553040828207085
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/FCX",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0006259764319438455
+  },
+  {
+   "source": "yahoo-finance/GLD",
+   "target": "yahoo-finance/GC=F",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.2889375996618254e-33
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/GC=F",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 2.0084335826641513e-08
+  },
+  {
+   "source": "yahoo-finance/SLV",
+   "target": "yahoo-finance/GC=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 9.362317549080746e-06
+  },
+  {
+   "source": "yahoo-finance/DIS",
+   "target": "yahoo-finance/GD",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00036291660519011614
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/GE",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.8642231935284348e-17
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/GLD",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 4.371242098050112e-08
+  },
+  {
+   "source": "fred/INDPRO",
+   "target": "yahoo-finance/GM",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.00012520382826733298
+  },
+  {
+   "source": "fred/IR3TIB01CHM156N",
+   "target": "yahoo-finance/GM",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.00036714556851464783
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/HD",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 2.994321602943398e-29
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/HE=F",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 9.986129747104671e-18
+  },
+  {
+   "source": "fred/TRFVOLUSM227NFWA",
+   "target": "yahoo-finance/HE=F",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 5.3333964634106106e-09
+  },
+  {
+   "source": "yahoo-finance/LRCX",
+   "target": "yahoo-finance/HG=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.94811640570669e-07
+  },
+  {
+   "source": "yahoo-finance/FCX",
+   "target": "yahoo-finance/HG=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 7.949875867991602e-07
+  },
+  {
+   "source": "yahoo-finance/INTU",
+   "target": "yahoo-finance/HG=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 8.600348657011574e-07
+  },
+  {
+   "source": "yahoo-finance/DBE",
+   "target": "yahoo-finance/HO=F",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.000615643399361278
+  },
+  {
+   "source": "yahoo-finance/MO",
+   "target": "yahoo-finance/HO=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0006187008963221922
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/HPQ",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.00017120560638244758
+  },
+  {
+   "source": "fred/IR3TIB01GBM156N",
+   "target": "yahoo-finance/HYG",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 9.366423848393785e-15
+  },
+  {
+   "source": "fred/IR3TIB01EZM156N",
+   "target": "yahoo-finance/HYG",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 4.4441834940004664e-05
+  },
+  {
+   "source": "yahoo-finance/VWEHX",
+   "target": "yahoo-finance/HYG",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0005552695032063135
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/IBM",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 3.567441167446489e-49
+  },
+  {
+   "source": "yahoo-finance/CI",
+   "target": "yahoo-finance/IBM",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0005119556316691143
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/INDA",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 4.424604986322904e-05
+  },
+  {
+   "source": "fred/IR3TIB01EZM156N",
+   "target": "yahoo-finance/INDA",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0005019873062258338
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/INTC",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.652738294993325e-19
+  },
+  {
+   "source": "yahoo-finance/CMCSA",
+   "target": "yahoo-finance/INTC",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.000306562081664589
+  },
+  {
+   "source": "yahoo-finance/SPY",
+   "target": "yahoo-finance/INTC",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0004689600003678718
+  },
+  {
+   "source": "yahoo-finance/HPQ",
+   "target": "yahoo-finance/IP",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.0281620091886146e-05
+  },
+  {
+   "source": "yahoo-finance/DIS",
+   "target": "yahoo-finance/IP",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0004256516068408942
+  },
+  {
+   "source": "yahoo-finance/CVX",
+   "target": "yahoo-finance/IP",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0005660493421726021
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/IVV",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 4.204631690419336e-05
+  },
+  {
+   "source": "fred/IR3TIB01NOM156N",
+   "target": "yahoo-finance/IVV",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0001282365284605299
+  },
+  {
+   "source": "fred/IR3TIB01NOM156N",
+   "target": "yahoo-finance/IWM",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 5.793291997723835e-07
+  },
+  {
+   "source": "fred/IR3TIB01EZM156N",
+   "target": "yahoo-finance/IWM",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.00034938342236904847
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/IWM",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0003551555279918325
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/JNJ",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.0712326340207687e-16
+  },
+  {
+   "source": "fred/DGS2",
+   "target": "yahoo-finance/JNJ",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00023012298817755083
+  },
+  {
+   "source": "yahoo-finance/CVS",
+   "target": "yahoo-finance/JNJ",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0004921285950365566
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/JPYUSD=X",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.393926514355977e-06
+  },
+  {
+   "source": "yahoo-finance/MO",
+   "target": "yahoo-finance/JPYUSD=X",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.766635939104424e-05
+  },
+  {
+   "source": "fred/DEXJPUS",
+   "target": "yahoo-finance/JPYUSD=X",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00014871654961387862
+  },
+  {
+   "source": "yahoo-finance/EZA",
+   "target": "yahoo-finance/KC=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.48577313925454e-08
+  },
+  {
+   "source": "yahoo-finance/EEM",
+   "target": "yahoo-finance/KC=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.1459725646777885e-07
+  },
+  {
+   "source": "yahoo-finance/EWZ",
+   "target": "yahoo-finance/KC=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.399338793457193e-05
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/KO",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 7.023843283785711e-17
+  },
+  {
+   "source": "yahoo-finance/QQQ",
+   "target": "yahoo-finance/KO",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.466359080158065e-06
+  },
+  {
+   "source": "yahoo-finance/SPY",
+   "target": "yahoo-finance/KO",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00042825333574343145
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/LLY",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0009299194391935254
+  },
+  {
+   "source": "yahoo-finance/BA",
+   "target": "yahoo-finance/LMT",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.8647886417735453e-07
+  },
+  {
+   "source": "yahoo-finance/XRX",
+   "target": "yahoo-finance/LMT",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 7.71879190231878e-06
+  },
+  {
+   "source": "yahoo-finance/GD",
+   "target": "yahoo-finance/LMT",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00026490496064193123
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/LOW",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 9.516800644021425e-05
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/MCD",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 4.4391380502254803e-20
+  },
+  {
+   "source": "fred/DGS3",
+   "target": "yahoo-finance/MCD",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.242479033860131e-05
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/MCD",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 7.08845887799904e-05
+  },
+  {
+   "source": "fred/IR3TIB01CHM156N",
+   "target": "yahoo-finance/MCHI",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 6.863309604622106e-14
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/MDLZ",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00042268537002654603
+  },
+  {
+   "source": "yahoo-finance/JNJ",
+   "target": "yahoo-finance/MDT",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.1645075322270005e-05
+  },
+  {
+   "source": "yahoo-finance/TXN",
+   "target": "yahoo-finance/MDT",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0003470547944126665
+  },
+  {
+   "source": "yahoo-finance/LLY",
+   "target": "yahoo-finance/MDT",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00048123153424025874
+  },
+  {
+   "source": "fred/IR3TIB01GBM156N",
+   "target": "yahoo-finance/MET",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 6.79435036410543e-05
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/META",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 4.870460041105118e-06
+  },
+  {
+   "source": "fred/DGS5",
+   "target": "yahoo-finance/MGC=F",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0005035769777439943
+  },
+  {
+   "source": "fred/DGS3",
+   "target": "yahoo-finance/MGC=F",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0005435916903549043
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/MMM",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0001082912573558346
+  },
+  {
+   "source": "yahoo-finance/IBM",
+   "target": "yahoo-finance/MMM",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0008438371869890655
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/MO",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.8213414372536795e-05
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/MRK",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.1587191912325383e-10
+  },
+  {
+   "source": "yahoo-finance/GS",
+   "target": "yahoo-finance/MSFT",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0007368837838379601
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/NEE",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.963862815494046e-13
+  },
+  {
+   "source": "fred/DGS3",
+   "target": "yahoo-finance/NEE",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.648269105935301e-13
+  },
+  {
+   "source": "fred/DGS2",
+   "target": "yahoo-finance/NEE",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 7.01964756828895e-13
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/NG=F",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.084821590622319e-15
+  },
+  {
+   "source": "fred/INDPRO",
+   "target": "yahoo-finance/NOW",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 5.5782196479592655e-05
+  },
+  {
+   "source": "yahoo-finance/ENZL",
+   "target": "yahoo-finance/NZDUSD=X",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00018375413045931778
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/ORCL",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 5.228657461827619e-67
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/ORCL",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0009324929213282601
+  },
+  {
+   "source": "fred/IR3TIB01NZM156N",
+   "target": "yahoo-finance/PANW",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.5739070861052767e-05
+  },
+  {
+   "source": "yahoo-finance/BKNG",
+   "target": "yahoo-finance/PEP",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0006641235384659043
+  },
+  {
+   "source": "yahoo-finance/QQQ",
+   "target": "yahoo-finance/PEP",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0006960137608112498
+  },
+  {
+   "source": "fred/DGS2",
+   "target": "yahoo-finance/PG",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.4908032686068245e-05
+  },
+  {
+   "source": "yahoo-finance/GS",
+   "target": "yahoo-finance/PG",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00011720954442698923
+  },
+  {
+   "source": "fred/DGS5",
+   "target": "yahoo-finance/PG",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0001535413650041169
+  },
+  {
+   "source": "yahoo-finance/EPU",
+   "target": "yahoo-finance/PL=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.745515116435037e-05
+  },
+  {
+   "source": "yahoo-finance/ENZL",
+   "target": "yahoo-finance/PL=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00013172840711870445
+  },
+  {
+   "source": "yahoo-finance/EZA",
+   "target": "yahoo-finance/PL=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00021892275727184444
+  },
+  {
+   "source": "yahoo-finance/UAE",
+   "target": "yahoo-finance/QAT",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00023597790861898204
+  },
+  {
+   "source": "yahoo-finance/SPY",
+   "target": "yahoo-finance/QCOM",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.995269505309142e-05
+  },
+  {
+   "source": "yahoo-finance/IVV",
+   "target": "yahoo-finance/QCOM",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00015108183578894333
+  },
+  {
+   "source": "yahoo-finance/EWU",
+   "target": "yahoo-finance/QCOM",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00015614903043026344
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/RF",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 2.9499339755986972e-05
+  },
+  {
+   "source": "yahoo-finance/BA",
+   "target": "yahoo-finance/RTX",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.850213242384993e-11
+  },
+  {
+   "source": "yahoo-finance/LMT",
+   "target": "yahoo-finance/RTX",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.0941649508157204e-06
+  },
+  {
+   "source": "yahoo-finance/GD",
+   "target": "yahoo-finance/RTX",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.141358346063705e-06
+  },
+  {
+   "source": "fred/IR3TIB01SEM156N",
+   "target": "yahoo-finance/SBUX",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0008187955140518112
+  },
+  {
+   "source": "yahoo-finance/SLV",
+   "target": "yahoo-finance/SI=F",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.042481387378918e-31
+  },
+  {
+   "source": "yahoo-finance/FCX",
+   "target": "yahoo-finance/SI=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 7.888061256101377e-10
+  },
+  {
+   "source": "yahoo-finance/EWZ",
+   "target": "yahoo-finance/SI=F",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.3034216295278562e-09
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/SLB",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.1603309533149737e-34
+  },
+  {
+   "source": "yahoo-finance/NQ=F",
+   "target": "yahoo-finance/SLV",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0002159413068382316
+  },
+  {
+   "source": "yahoo-finance/EEM",
+   "target": "yahoo-finance/SLV",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00027252788307446777
+  },
+  {
+   "source": "yahoo-finance/QQQ",
+   "target": "yahoo-finance/SLV",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.000698985398797171
+  },
+  {
+   "source": "fred/IR3TIB01DKM156N",
+   "target": "yahoo-finance/SMH",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.00024479144546371475
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/SO",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 7.049301918397986e-56
+  },
+  {
+   "source": "yahoo-finance/SPY",
+   "target": "yahoo-finance/SO",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 6.998386336351407e-10
+  },
+  {
+   "source": "yahoo-finance/MS",
+   "target": "yahoo-finance/SO",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.515508211393865e-08
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/T",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.000174479727451181
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/T",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0005596744499583855
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/TGT",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 8.290638696944732e-23
+  },
+  {
+   "source": "yahoo-finance/JNJ",
+   "target": "yahoo-finance/TGT",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.1633606588430583e-08
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/TGT",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.28468007924023e-07
+  },
+  {
+   "source": "fred/IR3TIB01NZM156N",
+   "target": "yahoo-finance/THD",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0001560650255904813
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/TJX",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.747178823900561e-07
+  },
+  {
+   "source": "yahoo-finance/AMAT",
+   "target": "yahoo-finance/TMO",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.382252427361573e-05
+  },
+  {
+   "source": "yahoo-finance/LMT",
+   "target": "yahoo-finance/TMO",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 6.58501315701619e-05
+  },
+  {
+   "source": "yahoo-finance/LRCX",
+   "target": "yahoo-finance/TMO",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00012310588218199676
+  },
+  {
+   "source": "fred/IR3TIB01CHM156N",
+   "target": "yahoo-finance/TSLA",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 6.338161783454148e-10
+  },
+  {
+   "source": "fred/IR3TIB01GBM156N",
+   "target": "yahoo-finance/TUR",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 7.564254356183375e-40
+  },
+  {
+   "source": "fred/IR3TIB01NOM156N",
+   "target": "yahoo-finance/TUR",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 3.0435685895386905e-11
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/TUR",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.78599853409138e-10
+  },
+  {
+   "source": "fred/IR3TIB01NOM156N",
+   "target": "yahoo-finance/UPS",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 6.448188136601885e-09
+  },
+  {
+   "source": "fred/IR3TIB01EZM156N",
+   "target": "yahoo-finance/UPS",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 5.613243925075428e-08
+  },
+  {
+   "source": "yahoo-finance/SPG",
+   "target": "yahoo-finance/USB",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0005938996175925906
+  },
+  {
+   "source": "fred/IR3TIB01USM156N",
+   "target": "yahoo-finance/USDCHF=X",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.5593039265732348e-15
+  },
+  {
+   "source": "fred/DEXSZUS",
+   "target": "yahoo-finance/USDCHF=X",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.0097306186581703e-07
+  },
+  {
+   "source": "fred/IR3TIB01AUM156N",
+   "target": "yahoo-finance/USDCHF=X",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.0004139220936127474
+  },
+  {
+   "source": "fred/DEXJPUS",
+   "target": "yahoo-finance/USDJPY=X",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 2.3100269577999165e-08
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/USDJPY=X",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.393926514355977e-06
+  },
+  {
+   "source": "yahoo-finance/MO",
+   "target": "yahoo-finance/USDJPY=X",
+   "lag": 2,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.776617548750388e-05
+  },
+  {
+   "source": "fred/CP0000EZ19M086NEST",
+   "target": "yahoo-finance/USO",
+   "lag": 5,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 3.23436189422483e-09
+  },
+  {
+   "source": "yahoo-finance/CI",
+   "target": "yahoo-finance/VNM",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 3.619527065102904e-05
+  },
+  {
+   "source": "yahoo-finance/MO",
+   "target": "yahoo-finance/VNM",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00019207591984872482
+  },
+  {
+   "source": "yahoo-finance/AEP",
+   "target": "yahoo-finance/VNM",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.0004439821209593029
+  },
+  {
+   "source": "yahoo-finance/^IRX",
+   "target": "yahoo-finance/VNQ",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00040352679665193645
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/VWEHX",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 1.5925117784662504e-55
+  },
+  {
+   "source": "yahoo-finance/SPY",
+   "target": "yahoo-finance/VWEHX",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 4.977505710697203e-38
+  },
+  {
+   "source": "yahoo-finance/IVV",
+   "target": "yahoo-finance/VWEHX",
+   "lag": 2,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.4674425558030028e-33
+  },
+  {
+   "source": "fred/DGS1",
+   "target": "yahoo-finance/WFC",
+   "lag": 4,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00022477837891525784
+  },
+  {
+   "source": "yahoo-finance/^IRX",
+   "target": "yahoo-finance/WFC",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00033329537746748283
+  },
+  {
+   "source": "fred/DRTSCILM",
+   "target": "yahoo-finance/WMT",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "quarterly",
+   "q": 0.00010399784509353023
+  },
+  {
+   "source": "fred/CPIAUCSL",
+   "target": "yahoo-finance/WY",
+   "lag": 3,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 6.5525523437939095e-84
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/WY",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.376935746634866e-12
+  },
+  {
+   "source": "fred/TRFVOLUSM227NFWA",
+   "target": "yahoo-finance/WY",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "monthly",
+   "q": 0.00022227179494748218
+  },
+  {
+   "source": "yahoo-finance/GS",
+   "target": "yahoo-finance/XOM",
+   "lag": 1,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00017954342123713862
+  },
+  {
+   "source": "yahoo-finance/MSFT",
+   "target": "yahoo-finance/XRX",
+   "lag": 1,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.1759222036906489e-05
+  },
+  {
+   "source": "yahoo-finance/NQ=F",
+   "target": "yahoo-finance/XRX",
+   "lag": 5,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 1.863273934636571e-05
+  },
+  {
+   "source": "yahoo-finance/NVDA",
+   "target": "yahoo-finance/XRX",
+   "lag": 4,
+   "sign": 1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 0.00010497279910028232
+  },
+  {
+   "source": "yahoo-finance/MGC=F",
+   "target": "yahoo-finance/ZC=F",
+   "lag": 3,
+   "sign": -1,
+   "method": "granger",
+   "frequency": "daily",
+   "q": 5.772649443350664e-10
+  }
+ ]
+}

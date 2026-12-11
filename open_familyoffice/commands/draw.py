@@ -15,7 +15,8 @@ def command(seed: int | None, steps: bool, dry_run: bool, registry_root: Path) -
     """Draw the next strategy, portfolio or ticker to research, and add it to the ledger (#610).
 
     Accept the draw: drawing again for a better one is cherry-picking. The research reports
-    are read from ``docs/tickers/`` beside the registry folder (#1706).
+    are read from ``docs/tickers/`` beside the registry folder (#1706). The candidate graph edges
+    are read from ``graphs/suggested-edges.json`` in the registry folder (#2456).
 
     Args:
         seed: The seed, or None for the clock's.
@@ -30,13 +31,16 @@ def command(seed: int | None, steps: bool, dry_run: bool, registry_root: Path) -
 
     from open_familyoffice import draw, units
     from open_familyoffice.research import reports as ticker_reports
+    from open_familyoffice.research import suggested_edges
 
     now = datetime.now(UTC)
     ledger = registry_root / draw.LEDGER.name  # registry/draws/, one file per draw (#1076)
     drawn = draw.entries(ledger)
     reports = ticker_reports.load(registry_root.parent / ticker_reports.REPORTS)
+    edges = suggested_edges.load(registry_root / suggested_edges.IN_REGISTRY)  # (#2456)
     chosen = draw.draw(units.load(registry_root), now.microsecond if seed is None else seed, now,
-                       draw.held(drawn, now), reports, draw.held_tickers(drawn, now))  # fmt: skip
+                       draw.held(drawn, now), reports, draw.held_tickers(drawn, now),
+                       edges)  # fmt: skip
     if not dry_run:  # scripts/provider.py sets draw.DRIVER for a model that isn't Claude
         draw.record(ledger, chosen, os.environ.get(draw.DRIVER) or None)
     click.echo(json.dumps(asdict(chosen) | {"branch": chosen.branch}, indent=2))
