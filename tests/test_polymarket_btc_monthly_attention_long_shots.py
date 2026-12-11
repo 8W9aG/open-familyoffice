@@ -19,7 +19,7 @@ DAY = timedelta(days=1)
 
 
 def _bars(recent: float, usual: float = 100.0, count: int = 63, last: datetime = AT) -> list[Bar]:
-    """``count`` daily bars: ``usual`` views a day, then 7 days of ``recent``, the last at ``last``."""
+    """``count`` daily bars: ``usual`` views a day, then 7 of ``recent``, the last at ``last``."""
     views = [usual] * (count - 7) + [recent] * 7
     return [Bar((last - (count - 1 - k) * DAY).isoformat(), {"views": v})
             for k, v in enumerate(views)]  # fmt: skip

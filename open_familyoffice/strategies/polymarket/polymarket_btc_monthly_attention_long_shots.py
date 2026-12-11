@@ -2,12 +2,12 @@
 
 Each market asks whether Bitcoin touches one strike in one month. Each day, the rule reads the
 daily views of English Wikipedia's Bitcoin article, as known then (``params["signals"]``, from
-the spec's ``datasets``). Abnormal attention is log(the mean of the last ``recent`` days) less
-log(the median of the ``base`` days before them), as in Da, Engelberg and Gao (2011). When it is
-log(``ratio``) or more, the rule buys yes in each open market that closes within ``days_to_close``
-days, when the last traded yes price is from ``low`` to ``high``. Each order spends ``stake`` of
-the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its
-payout. The replay buys a market at most once.
+the spec's ``datasets``). It takes the mean of the last ``recent`` days and the median of the
+``base`` days before them. The log of their ratio is the abnormal attention of Da, Engelberg and
+Gao (2011). When it is log(``ratio``) or more, the rule buys yes in each open market that closes
+within ``days_to_close`` days. It buys only when the last traded yes price is from ``low`` to
+``high``. Each order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay`
+fills it as a taker and holds it to its payout. The replay buys a market at most once.
 """
 
 from __future__ import annotations
