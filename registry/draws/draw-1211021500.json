@@ -1,0 +1,19 @@
+{
+  "id": "draw-1211021500",
+  "drawn_at": "2026-12-11T02:15:00.194191+00:00",
+  "seed": 194191,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": "metals-fomc-statement",
+  "notes": [
+    "horizon hourly: no ticker in futures has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211021500"
+}
