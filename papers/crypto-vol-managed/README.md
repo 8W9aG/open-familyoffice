@@ -146,15 +146,15 @@ The mechanism of Moreira and Muir (2017) has two parts: volatility persists, and
 
 The first part holds. The rank correlation of the trailing volatility with the next quarter's volatility is 0.61. In the third of quarters with the lowest trailing volatility, the mean trailing volatility is 46% and the next quarter's is 52%. In the highest third, they are 96% and 81% (Table 4). The second part also holds, in the sense that matters for the rule. The rank correlation of the trailing volatility with the next quarter's return is $-0.04$. The mean quarterly return rises a little from the low third to the high third, from 26% to 31%, but the volatility rises more, so the return per unit of risk falls, from 0.46 to 0.37.
 
-**Table 4.** The 43 quarters in thirds by trailing 90-day volatility of the inverse-volatility book, before costs. The quarterly Sharpe ratio is the mean return over its standard deviation across the third's quarters, not yearly. The exposure is the rule's at the quarter's start.
+**Table 4.** The 43 quarters in thirds by trailing 90-day volatility of the inverse-volatility book, before costs. The quarterly Sharpe ratio is the mean return over its standard deviation across the third's quarters, not yearly. The exposure is the rule's mean over the third's quarters, after the rebalance at the close of each quarter's first day.
 
 | Third | Quarters | Trailing volatility range | Mean trailing volatility | Next volatility | Mean return | Median return | Quarterly Sharpe ratio | Rising quarters | Rule's exposure |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Low | 15 | 31%–58% | 46% | 52% | 26.0% | 26.4% | 0.46 | 60% | 88% |
-| Middle | 14 | 59%–73% | 64% | 70% | 29.3% | 4.6% | 0.43 | 50% | 72% |
-| High | 14 | 74%–127% | 96% | 81% | 31.3% | 5.9% | 0.37 | 57% | 66% |
+| Low | 15 | 31%–58% | 46% | 52% | 26.0% | 26.4% | 0.46 | 60% | 95% |
+| Middle | 14 | 59%–73% | 64% | 70% | 29.3% | 4.6% | 0.43 | 50% | 76% |
+| High | 14 | 74%–127% | 96% | 81% | 31.3% | 5.9% | 0.37 | 57% | 54% |
 
-The fall in the return per unit of risk is small. With 14 or 15 quarters in each third, it is well within the noise. The medians tell a more useful story: the median quarter in the low third rose 26.4%, while the medians of the other two thirds were 4.6% and 5.9%. The mean of the high third rests on a few very large quarters, such as the end of 2017 and the start of 2021. The rule holds 66% in those quarters, so it keeps most of their gain. This is why the rule's return is only 11 points a year below 1/N's, although its volatility is 21 points lower.
+The fall in the return per unit of risk is small. With 14 or 15 quarters in each third, it is well within the noise. The medians tell a more useful story: the median quarter in the low third rose 26.4%, while the medians of the other two thirds were 4.6% and 5.9%. The mean of the high third rests on two very large quarters, the second and the fourth of 2017, which give 98% of the third's summed return. The rule holds 58% and 42% in those quarters, so it keeps about half of their gain. This is why the rule's return is only 11 points a year below 1/N's, although its volatility is 21 points lower.
 
 ## What do costs take?
 
@@ -200,7 +200,7 @@ The rule does what volatility management does in the equity literature, and no m
 
 **The claim and who loses.** The claim is not that the rule earns more than crypto held. It is that it earns about the same return per unit of risk with a smaller worst loss. The investors on the other side are those who hold or add to crypto exposure after it becomes volatile, often with leverage. When such holders must sell in a crash, the rule has already cut its exposure at the quarter's start. The rule does not need anyone to lose for it to work, however. If the return per unit of risk is the same in calm and volatile quarters, the rule loses nothing by its timing. It still has a smaller drawdown, because it holds less.
 
-**What could make it fail.** Four things could break it. First, the mechanism could weaken. If crypto's volatility became less persistent, for example as exchange-traded funds bring in slower money, the rule would scale by a volatility that no longer forecasts the next quarter. Second, the high-volatility quarters could become the best ones, as they were in 2017 and 2020. The rule holds 66% in them, so a market whose gains come mostly in volatile bursts would cost it return without a matching gain in drawdown. Third, a crash inside one quarter is out of the rule's reach. The rule acts only four times a year, so a crash in the middle of a calm quarter, such as March 2020, hits it at full weight. Fourth, capacity and crowding are small risks: Bitcoin and Ether are the two most liquid coins, and four rebalances a year at the sizes of a family office do not move them. A change in the rules for crypto, such as a ban on a venue or a tax change, is a larger risk than crowding.
+**What could make it fail.** Four things could break it. First, the mechanism could weaken. If crypto's volatility became less persistent, for example as exchange-traded funds bring in slower money, the rule would scale by a volatility that no longer forecasts the next quarter. Second, the high-volatility quarters could become the best ones, as they were in 2017 and 2020. The rule holds 54% in them on average, so a market whose gains come mostly in volatile bursts would cost it return without a matching gain in drawdown. Third, a crash inside one quarter is out of the rule's reach. The rule acts only four times a year, so a crash in the middle of a calm quarter, such as March 2020, hits it at full weight. Fourth, capacity and crowding are small risks: Bitcoin and Ether are the two most liquid coins, and four rebalances a year at the sizes of a family office do not move them. A change in the rules for crypto, such as a ban on a venue or a tax change, is a larger risk than crowding.
 
 **What would refute it.** The paper trade refutes the claim if the rule's drawdown in a crypto bear market is not clearly smaller than that of 1/N at the same mean exposure. It is also refuted if trailing volatility stops predicting the next quarter's volatility, which the paper trade can measure each quarter. A Sharpe ratio below that of 1/N in full would not alone refute it, because the measured gap is far inside the noise.
 
@@ -283,3 +283,37 @@ The experiments stop if the rebuilt net run differs from `backtests/crypto-vol-m
 | 365 days | 80% | 0.88 | 47.3% | 87.0% | 92.9% |
 
 Table 6 gives the numbers behind Figure 4.
+
+## Addenda
+
+### 2026-12-11
+
+**The volatility target now counts 365 days a year (#2401, #2415).** The harness used to annualise the 40% target as if crypto traded on weekdays only. So the rule's daily target was too high, and it held more of the coins than its rule says. #2401 counts 365 days a year for a series that trades every day. We reran the backtest and `scripts/cryptovol_experiments.py` on 2026-12-11. The rebuilt net run matches the new record to within $10^{-6}$ on every day. The rerun also adds the days up to 10 December 2026, so the sample now has 3,996 days. `results.jsonl` and Figures 1 to 4 now give the rerun. The tables and the text above give the run of 2026-12-03.
+
+| | Before #2401 | After #2401 |
+| --- | --- | --- |
+| Mean exposure | 77% | 66% |
+| Sharpe ratio over bills | 1.11 $\pm$ 0.30 | 1.10 $\pm$ 0.30 |
+| Yearly return | 59.9% | 53.1% |
+| Maximum drawdown | 69.0% | 61.0% |
+| DSR | 1.000 over 1 trial | 0.998 over 6 trials |
+| 1/N: Sharpe ratio, drawdown | 1.07, 88.0% | 1.04, 88.0% |
+| 1/N at the rule's mean exposure: Sharpe ratio, drawdown | 1.10, 77.7% | 1.10, 71.7% |
+| Timing alpha over the unscaled book | 4.5% a year, $t = 1.19$ | 5.2% a year, $t = 1.34$ |
+| Rank correlation of trailing volatility with the next quarter's volatility, return | 0.61, $-0.04$ | 0.60, $-0.04$ |
+| Share of the Sharpe ratio that costs take | 2.3% | 2.5% |
+| Years of paper trade at the measured Sharpe ratio, at half of it | 5.0, 20.1 | 5.1, 20.5 |
+
+The DSR is lower because the family now counts six trials, not because of the fix. The verdict is still "paper trade".
+
+**No conclusion changes.** The gain is still a smaller drawdown and not a higher Sharpe ratio. The rule's Sharpe ratio is now 0.06 above that of 1/N, and within 0.16 of every null's, which is less than one standard error. The timing alpha is still not significant. With the fixed target, the rule holds less, so it saves more of the drawdown of 1/N: 27.0 points, not 19.0. Holding 1/N at the rule's mean exposure saves 16.3 of these points, which is about 60% of the saving, not about half. So most of the saving still comes from holding less crypto at all times. In the high third of quarters by trailing volatility, the rule now holds 45% on average, not 54%. The paper trade must still judge the drawdown claim against 1/N at the same mean exposure.
+
+**Table 4's exposure column gave each quarter the last quarter's exposure (#2506).** The harness rebalances at the close of a quarter's first day, so the book held over that day is still the last quarter's. `scripts/cryptovol_experiments.py` read the exposure on that day. It now reads the exposure after the rebalance, as the paper on `crypto-vol-managed-variance` does (#2501). We reran the script on the run of 2026-12-03 and on the run after #2401. Table 4 and the text above now give the exposures after the rebalance in the run of 2026-12-03, and `results.jsonl` gives those of the run after #2401. Nothing else in either run changes.
+
+| Third by trailing volatility | Before #2401, first table | Before #2401, after the rebalance | After #2401, after the rebalance |
+| --- | --- | --- | --- |
+| Low | 88% | 95% | 85% |
+| Middle | 72% | 76% | 63% |
+| High | 66% | 54% | 45% |
+
+The new exposures are close to $\min(1, \text{target}/\sigma)$ at each third's mean trailing volatility $\sigma$. The rule now cuts its exposure more steeply from the low to the high third than the first table showed. So it keeps less of the gain of the most volatile quarters, about half and not two thirds. The rule's return, Sharpe ratio and drawdown do not change, so no conclusion changes.

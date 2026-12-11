@@ -25,6 +25,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import cryptovol_model as cm  # noqa: E402
+import cryptovol_variance_model as vm  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
 from open_familyoffice.benchmarks import buy_and_hold, listed, one_over_n  # noqa: E402
@@ -394,8 +395,10 @@ def mechanism_lines(runs: dict[str, Run], window: int) -> list[dict[str, Any]]:
     Returns:
         The quarters' line, then one line for each third.
     """
+    # The harness rebalances at the close of a quarter's first day. So a quarter's exposure
+    # is the exposure held over its second day (#2506).
     rows = cm.quarter_rows(runs["rule-net"].times, runs["book-gross"].returns,
-                           exposure(runs["rule-net"]), window)  # fmt: skip
+                           vm.rebalanced(exposure(runs["rule-net"])), window)  # fmt: skip
     prior = [r["prior_vol"] for r in rows]
     vol = cm.rank_correlation(prior, [r["next_vol"] for r in rows])
     ret = cm.rank_correlation(prior, [r["next_return"] for r in rows])
