@@ -250,3 +250,23 @@ The study stops if its replay differs from the recorded backtest by more than $1
 | 2026-11-05 | Will Bitcoin dip to \$77,500 in November? | no | 12.0c | −1.0% | yes | lost | −100% |
 | 2026-11-16 | Will Bitcoin dip to \$62,500 in November? | no | 32.5c | −13.5% | yes | lost | −100% |
 | 2026-12-04 | Will Bitcoin reach \$55,000 in December? | no | 19.1c | −13.7% | no | open | — |
+
+## Addenda
+
+### 2026-12-11
+
+**The DSR now counts the Kalshi trial, and the verdict holds by 0.002 (#2596).** The section *Limitations* called the trial count of one generous. The strategy now names `kalshi-taker-flow-fade` as its family, so the harness counts both units as trials of one rule. On the rerun of 2026-12-11 (3 October 2024 to 11 December 2026, 800 days), the DSR is 0.952 over 2 trials, against the level of 0.95. The other checks and the returns did not change, so the verdict stays "paper trade".
+
+The harness takes the Kalshi unit's Sharpe ratio on this unit's days only. On those days the Kalshi rule earned a Sharpe ratio of 0.71 over bills, not the 0.40 of its whole span from 2021. So the best of two trials by luck is a Sharpe ratio of 0.20 a year. Other counts put the DSR under the level:
+
+**Table 5.** The DSR of the recorded run under each trial count. $SR_0$ is the best Sharpe ratio a year that the trials would give by chance. The grid runs are the 14 runs of *How sensitive is the result to the edge and the lookback?*, with the rule's own run.
+
+| Trials | $SR_0$ a year | DSR |
+| --- | --- | --- |
+| 1, the first record | 0 | 0.976 |
+| 2, with the Kalshi unit on the same days (the harness) | 0.20 | 0.952 |
+| 2, with the Kalshi unit's whole span | 0.31 | 0.930 |
+| 15, the rule and its grid runs | 0.50 | 0.879 |
+| 16, the grid runs and the Kalshi unit | 0.50 | 0.881 |
+
+The DSR is 0.95 when $SR_0$ is 0.21 a year. So the verdict rests on the protocol's choice to compare trials on the same days, and on the paper's choice not to count the grid runs as trials. This agrees with the paper's Discussion: the evidence is thin, and the verdict is a reason to run the rule forward, not proof of an edge. The text above did not change. Its statements about one trial describe the record that it read.
