@@ -2,6 +2,12 @@
 
 Draw `draw-1211145747`: a revise draw for a quarterly strategy in the commodities market. It revises `commodities-in-inflation-trend`, and it is the third trial of the family `commodities-in-inflation`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** High inflation favours commodities only while inflation is still speeding up, as CPI's 3-month pace shows.
+- **Rule:** At the start of each quarter, hold DBA, DBB, DBE, GLD and SLV, a fifth each, while CPI rose over 3% in a year and its 3-month rise beats a quarter of that, else bills.
+- **Result:** Sharpe -0.05 against the equal-weight book's +0.28 from 2005 to 2026, with a drawdown of 53% against 59%; rejected.
+
 ## The claim
 
 High inflation favours commodities while inflation is still speeding up, and not after it has started to slow. At the start of each quarter, hold DBA, DBB, DBE, GLD and SLV, a fifth of the book each, while two tests on US CPI (CPIAUCSL, as known then) pass. CPI has risen more than 3% over its last 12 monthly values, and its rise over the last 3 monthly values is more than a quarter of that 12-month rise. When either test fails, hold bills. The book earns a higher Sharpe ratio than the family's two earlier trials and than 1/N of the five held throughout.
@@ -45,3 +51,36 @@ The CPIAUCSL report (`docs/tickers/CPIAUCSL.md`, section 4) says that the latest
 Expected: the 2008 drawdown is about half the parent's, as in `commodities-in-inflation-trend`. From 2021 to 2026, the rule holds the five in 2021 and early 2022, when inflation sped up, and leaves in late 2022, when it slowed. It doesn't leave and reenter on each quarter's price noise. A net Sharpe ratio above the parent's +0.14 and above 1/N's +0.50.
 
 Refuted if the net Sharpe ratio is at or below 1/N's, or the deflated Sharpe ratio, over the family's 3 trials, is below the harness's level. The book is in the market less than the parent's 32.7% of the time, so the test has little power.
+
+## The result
+
+The test: `scripts/backtest.py commodities-in-inflation-accelerating --family`, on Yahoo's daily prices from 2005-01-04 to 2026-12-10 (5,519 periods), with CPI from FRED's vintages, idle cash at the three-month bill rate and UK tax. The two earlier members were rerun beside it, so all three are judged over the family's 3 trials. Sharpe ratios are a year's and over the bill rate.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.263 over 3 trials. The mean excess over 1/N after costs and tax is −0.000388 a period.
+
+| Metric | This revision, net | `commodities-in-inflation`, net | `commodities-in-inflation-trend`, net | 1/N of the five |
+| --- | --- | --- | --- | --- |
+| A year | +0.9% | +2.8% | +1.3% | +5.4% |
+| Sharpe ratio, over bills | −0.05 | +0.14 | −0.04 | +0.28 |
+| Max drawdown | −52.9% | −47.4% | −24.6% | −58.7% |
+| Deflated Sharpe ratio, 3 trials | 0.263 | 0.589 | 0.278 | — |
+| Time in the market | 19.4% | 32.8% | 30.8% | 100% |
+
+- **The 2008 exit didn't happen.** The thesis expected the rule to hold bills from 2008-10-01. It held the five in the first, third and fourth quarters of 2008, and lost 39.9% from 2008-07-01 to the end of the year, against the parent's 38.7%. Its worst drawdown, −52.9%, ran from 2008-03-13 to 2008-12-05. The thesis's figures for August 2008 CPI were from memory, and they were wrong for CPI as known then: the 3-month rise to August was still above a quarter of the 12-month rise. Headline CPI turned down only in the October and November releases, after the commodity crash. So CPI's 3-month pace lags the commodity peak too, by less than the 12-month change but still by a quarter.
+- **It did better after 2020.** It held in the third quarter of 2021 to the third quarter of 2022, then left, and earned +0.7% in 2022 against the trend member's −3.0%. Its 2026, +33.2%, was the family's best year, against the parent's +14.3% and the trend member's −8.5%. So a test on CPI changes direction less often than a fund's own quarter, as the thesis said.
+- **It is in the market less.** It held commodities 19.4% of the time, against the parent's 32.8%, and missed 2006 (+5.5% against the parent's +28.5%) and 2024 (+8.5% against +20.9%), when inflation was high but slowing.
+- From 2013 to 2020, CPI's 12-month rise was below 3%, so all three members held bills and earned the same.
+- The earlier members' verdicts didn't change: both are still rejected. Their deflated Sharpe ratios are now 0.589 and 0.278 over 3 trials.
+- The `after the source` check: the whole run is after Gorton and Rouwenhorst's sample end, 2004. The Sharpe ratio after it, 0.15, is below 1/N's 0.44, and the mean excess over 1/N is below 0. So the edge didn't hold after the source's date.
+
+**The thesis did not hold.** It named a net Sharpe ratio at or below 1/N's as a refutation, and the revision's is below 1/N's and the parent's. The exit on CPI's own pace didn't whipsaw after 2020, as the price trend did. But it didn't see the 2008 peak either, and that one episode decides the family's result. In this family, every exit tried so far either lags the 2008 peak or whipsaws after 2020. With 3 inflation regimes in the sample, the data can't separate those two errors.
+
+## What it did without
+
+- **A longer history.** The DB funds start in 2007, so the test has 3 inflation regimes. Futures from before 2007 would add the 1970s and 1980s, each with a rise and a slowdown, and are recorded under `wanted`.
+- **Futures.** The DB funds and GLD and SLV carry their own fees and roll costs.
+- **Power.** The book is in commodities 19.4% of the time, with a mean gross exposure of 16.0%.
+
+## Literature issues opened
+
+- #2704: Neville, Draaisma, Funnell, Harvey and Van Hemert (2021), "The Best Strategies for Inflationary Times". Gorton and Rouwenhorst (2006) is reviewed already in `docs/literature/`.
