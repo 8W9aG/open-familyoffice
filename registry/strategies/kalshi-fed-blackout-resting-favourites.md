@@ -2,6 +2,12 @@
 
 Draw `draw-1211220210`: a revise draw for a weekly strategy in the prediction markets market, of `kalshi-fed-blackout-favourites`. This thesis was written before any test. This unit is the fifth trial of the family `kalshi-fed-final-week-favourites`, after the parent `kalshi-fed-final-week-favourites`, `kalshi-fed-final-week-maker`, `kalshi-fed-blackout-favourites` and `kalshi-fed-blackout-deep-favourites`.
 
+## In brief
+
+- **Claim:** In the FOMC blackout, Kalshi's Fed favourites pay more than bills when each order fills to its full stake.
+- **Rule:** In each Fed market's last 11 days, buy yes at 80c to 97c or no at 3c to 20c with 10%, as a taker whose order rests until the close.
+- **Result:** Sharpe +0.22 and +4.9% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 10.0%; rejected.
+
 ## The claim
 
 From the start of the FOMC's blackout to the decision, the outcome that Kalshi's Fed markets favour wins more often than its price says. A taker who buys the favourite side, and who keeps the unfilled part of the order until the market closes, holds the full stake on the winners as on the losers. Then the favourites' edge pays for their losses, and the bankroll earns more than bills after Kalshi's taker fee.
@@ -52,3 +58,39 @@ The step is the `step` of `kalshi-macro-favourites`, with this spec's parameters
 Expected: about the same number of markets bought as the parent's 48, but a larger mean cost for each winning position, a mean gross exposure above the parent's 0.40%, a win rate near 95%, and a mean excess return over bills above 0.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. If the exposure rises but the win rate falls, the orders that rest bought the favourites that turned, and the resting order adds losses, not size.
+
+## The test
+
+`scripts/backtest.py kalshi-fed-blackout-resting-favourites --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 11 December 2026, 1,987 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi_fed_blackout_resting_favourites.py`: the `step` of `kalshi-macro-favourites`, with each order's `until` set to its contract's close. The run was the unit's only run. The family's four other trials ran again with it, so that each record counts the family's 5 trials. The counts of fills, wins and positions below come from the same replay, read again after the run.
+
+## The result
+
+**Rejected.** The bankroll earned +4.9% a year against bills' +3.7% a year, with a Sharpe ratio of +0.22, a volatility of 6.1% a year and a largest drawdown of 10.0% (`backtests/kalshi-fed-blackout-resting-favourites.json`). It passed the excess check and the position check: the mean gross exposure was 1.57%, the first time in the family above the harness's least of 1%. It failed the deflated Sharpe ratio, 0.45 over the family's 5 trials against the level of 0.95, and StepM does not reject. The rule held a position on 15.0% of days. Kalshi's taker fees came to 2.27% of the starting capital.
+
+Of 712 daily orders, 50 filled, against the parent's 48 of 712 over the same span. By 11 December 2026, 48 positions had settled. Their favourites won 46 times, and the mean of the positions' returns on their cost was +1.8% after the fee, against the parent's +1.5%. The rule spent 4.7 times as much money on contracts as the parent did. The two losses were the parent's two losses, and each still lost the whole position.
+
+**The thesis held in part.** The resting order did what it was for:
+
+- **The winners grew to the stake.** The orders found few more markets (50 fills against 48), but they bought much more in each one. The money staked rose 4.7 times, and the mean exposure from 0.40% to 1.57%. So the parent's partial fills, not its window, kept its winners small.
+- **The win rate did not fall.** The favourites won 46 of 48, against the parent's 44 of 46. The orders that rested did not buy favourites that turned. So the extra size came from the same outcomes that the committee had signalled.
+- **The excess over bills turned positive,** at about +1.3% a year, because the winners now pay for the two losses. But the edge is small against its noise: five years give about 48 positions and two losses, and a third loss at 10% of the bankroll would take most of the excess. With 5 trials in the family, the deflated Sharpe ratio is far from the level. So the harness rejects it, and the refutation clause, "the harness rejects it", applies.
+
+**After the source.** The main source's sample ends in April 2025. The bankroll's excess over bills was −0.84% a year before May 2025, with a Sharpe ratio of the excess of −0.12, and +6.51% a year after it, with a Sharpe ratio of +1.95. Both losses were before May 2025. The span after April 2025 has about 19 months and about 13 FOMC meetings, and no loss. So the gain after it shows that the rule pays when the favourites hold, not that they hold more often than their price says. The spec gives no `source` dates, because the paper states months only, so the harness's split doesn't run.
+
+The family's four other trials keep their verdicts, rejected. With 5 trials, their records count the new trial.
+
+## What it had to do without
+
+- **No order book.** A taker order fills only at later trades in which another taker bought the same side. 662 of 712 orders found none on their first day, and the orders that rested found few new markets. A quoted ask in the blackout would probably fill most of them.
+- **No limit on the resting order.** The order buys at any later taker price on its side, also above 97c or after the favourite falls. A limit would make it a maker's order in the replay, which `kalshi-fed-final-week-maker` showed fills less often.
+- **No independent view of the decision.** The rule reads the favourite from Kalshi's own price.
+- **No calendar of the blackout.** The window is 11 days before each market's close, the blackout's start for a meeting on a Tuesday and a Wednesday.
+- **A short sample.** About five years of FOMC meetings, eight a year, with a few thresholds each, and two losses.
+
+## Datasets wanted
+
+The family's two wanted datasets apply here too, and are in the spec: Kalshi's historical order book, for fills at the quoted ask in the blackout, and CME's 30-day Fed funds futures, for a probability of each decision from a deeper market.
+
+## Literature
+
+`docs/literature/kalshi-makers-takers.md` and `favourite-longshot-bias.md` cover the sources. The FOMC's blackout rule is a policy, not a study. No new source was read, so no new literature issue was opened.
