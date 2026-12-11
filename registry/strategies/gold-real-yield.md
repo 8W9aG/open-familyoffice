@@ -6,7 +6,7 @@ Draw `draw-1201220519`: an explore draw for a weekly strategy in the commodities
 
 - **Claim:** Gold gains when the real yield falls, and real yields move in long trends.
 - **Rule:** Each week, hold GLD if the 10-year TIPS yield is below its level 20 days before, else bills.
-- **Result:** Sharpe +0.45 against GLD's +0.49 from 2004 to 2026, with a drawdown of 39% against 46%; candidate.
+- **Result:** Sharpe +0.47 against GLD's +0.49 from 2004 to 2026, with a drawdown of 39% against 46%; rejected.
 
 ## The claim
 
@@ -70,3 +70,7 @@ Mean gross exposure was 48.2%, near the half that the thesis expected. Turnover 
 
 - #1066: Barsky, Epstein, Lafont-Mueller & Yoo (2021), *Chicago Fed Letter* No. 464.
 - Erb & Harvey (2013) has no issue: its abstract is about inflation hedging, and this thesis doesn't rest on it.
+
+## Update, 2026-12-11: a third trial in the family
+
+`gold-real-yield-shock-exit` (`draw-1211060659`) is the family's third trial. Over 3 trials, the DSR fell from 0.964 to 0.935, under the level 0.95. **The verdict changed from candidate to rejected.** The returns did not change. StepM and the excess after costs and tax failed before this change too.
