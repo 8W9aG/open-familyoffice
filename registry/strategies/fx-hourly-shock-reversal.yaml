@@ -1,0 +1,30 @@
+name: The franc, the yen and the Canadian dollar held against a large hourly move
+description: "Borgards, Czudaj and Hoang's intraday overreaction (2021), carried from commodity futures to currencies, on hourly CHFUSD, JPYUSD and CADUSD. Each hour, for each currency, it reads the bar's return over the standard deviation of the last 120 one-bar returns (5 trading days of 24 bars). A bar above 3 is an up shock and a bar below -3 a down shock. It holds the currency long against the dollar for the 4 bars after a down shock and short for the 4 bars after an up shock, each currency capped at a third of the book, and bills otherwise. The thresholds are this unit's own and were not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of currency pairs, so it waits for a longer one (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [CHFUSD, JPYUSD, CADUSD]
+parameters:
+  one: 1
+  window: 120
+  high: 3
+  low: -3
+  hold: 4
+  cap: 0.3333
+rule:
+  score: difference(sum(lt(ratio(return(price, one), volatility(price, window)), $low), hold), sum(gt(ratio(return(price, one), volatility(price, window)), $high), hold))
+  sizing:
+    weights: equal
+    side: sign
+    cap: cap
+source:
+  cite: Borgards, Czudaj and Hoang (2021)
+  sample_end: 2020-06-03
+  published: 2021-01-15
+wanted:
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly USDCHF, USDJPY and USDCAD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which keeps about 730 days."
+    expected: "About twenty years of hourly shocks, with the 2008 crisis and the 2015 franc floor removal, so a reversal of a few basis points after a shock can be told from noise and from its cost."
+    impact: high
