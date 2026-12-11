@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 461" width="760" height="461" role="img">
+<title>A bar chart of 47 years. Most bars are small. The largest positive bars are 2008 at +22.9%, 2022 at +14.7%, 1984 at +11.7%. The largest negative bar is 2009 at -18.6%.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="461" rx="10"/>
+<text x="20.0" y="30.0" class="title">The rule beat the fund by most in 2008, 2022, 1984,</text>
+<text x="20.0" y="53.0" class="title">and trailed it by 19% in 2009, when it stayed out of the recovery</text>
+<text x="20.0" y="73.0" class="sub">Each calendar year&#x27;s compound return of the rule, net of costs, less that of</text>
+<text x="20.0" y="91.0" class="sub">VWEHX held, %; 1980 (from April) to 2026 (to December 9)</text>
+<path class="grid" d="M68.0 363.0L658.0 363.0"/>
+<path class="grid" d="M68.0 338.6L658.0 338.6"/>
+<path class="grid" d="M68.0 314.1L658.0 314.1"/>
+<path class="grid" d="M68.0 289.7L658.0 289.7"/>
+<path class="grid" d="M68.0 265.2L658.0 265.2"/>
+<path class="grid" d="M68.0 240.8L658.0 240.8"/>
+<path class="grid" d="M68.0 216.3L658.0 216.3"/>
+<path class="grid" d="M68.0 191.9L658.0 191.9"/>
+<path class="grid" d="M68.0 167.4L658.0 167.4"/>
+<path class="grid" d="M68.0 143.0L658.0 143.0"/>
+<text x="60.0" y="367.0" class="small" text-anchor="end">-20</text>
+<text x="60.0" y="342.6" class="small" text-anchor="end">-15</text>
+<text x="60.0" y="318.1" class="small" text-anchor="end">-10</text>
+<text x="60.0" y="293.7" class="small" text-anchor="end">-5</text>
+<text x="60.0" y="269.2" class="small" text-anchor="end">+0</text>
+<text x="60.0" y="244.8" class="small" text-anchor="end">+5</text>
+<text x="60.0" y="220.3" class="small" text-anchor="end">+10</text>
+<text x="60.0" y="195.9" class="small" text-anchor="end">+15</text>
+<text x="60.0" y="171.4" class="small" text-anchor="end">+20</text>
+<text x="60.0" y="147.0" class="small" text-anchor="end">+25</text>
+<text x="68.0" y="135.0" class="head">Rule less VWEHX held, percentage points</text>
+<rect class="fc2" x="69.0" y="265.2" width="10.6" height="48.3" rx="1.5"/>
+<rect class="fc2" x="81.6" y="265.2" width="10.6" height="43.3" rx="1.5"/>
+<rect class="fc2" x="94.1" y="265.2" width="10.6" height="20.7" rx="1.5"/>
+<rect class="fc1" x="106.7" y="262.1" width="10.6" height="3.1" rx="1.5"/>
+<rect class="fc1" x="119.2" y="208.1" width="10.6" height="57.2" rx="1.5"/>
+<rect class="fc2" x="131.8" y="265.2" width="10.6" height="2.4" rx="1.5"/>
+<rect class="fc2" x="144.3" y="265.2" width="10.6" height="33.4" rx="1.5"/>
+<rect class="fc1" x="156.9" y="235.4" width="10.6" height="29.8" rx="1.5"/>
+<rect class="fc1" x="169.4" y="262.9" width="10.6" height="2.3" rx="1.5"/>
+<rect class="fc1" x="182.0" y="252.9" width="10.6" height="12.3" rx="1.5"/>
+<rect class="fc2" x="194.5" y="265.2" width="10.6" height="3.6" rx="1.5"/>
+<rect class="fc2" x="207.1" y="265.2" width="10.6" height="44.5" rx="1.5"/>
+<rect class="fc2" x="219.6" y="265.2" width="10.6" height="38.3" rx="1.5"/>
+<rect class="fc2" x="232.2" y="265.2" width="10.6" height="47.2" rx="1.5"/>
+<rect class="fc1" x="244.7" y="261.5" width="10.6" height="3.7" rx="1.5"/>
+<rect class="fc2" x="257.3" y="265.2" width="10.6" height="29.3" rx="1.5"/>
+<rect class="fc2" x="269.9" y="265.2" width="10.6" height="9.3" rx="1.5"/>
+<rect class="fc1" x="282.4" y="258.6" width="10.6" height="6.6" rx="1.5"/>
+<rect class="fc1" x="295.0" y="263.6" width="10.6" height="1.6" rx="1.5"/>
+<rect class="fc1" x="307.5" y="260.1" width="10.6" height="5.1" rx="1.5"/>
+<rect class="fc1" x="320.1" y="250.4" width="10.6" height="14.9" rx="1.5"/>
+<rect class="fc1" x="332.6" y="260.8" width="10.6" height="4.4" rx="1.5"/>
+<rect class="fc2" x="345.2" y="265.2" width="10.6" height="2.8" rx="1.5"/>
+<rect class="fc2" x="357.7" y="265.2" width="10.6" height="48.2" rx="1.5"/>
+<rect class="fc2" x="370.3" y="265.2" width="10.6" height="11.6" rx="1.5"/>
+<rect class="fc1" x="382.8" y="251.2" width="10.6" height="14.1" rx="1.5"/>
+<rect class="fc2" x="395.4" y="265.2" width="10.6" height="12.2" rx="1.5"/>
+<rect class="fc1" x="407.9" y="255.5" width="10.6" height="9.7" rx="1.5"/>
+<rect class="fc1" x="420.5" y="153.5" width="10.6" height="111.7" rx="1.5"/>
+<rect class="fc2" x="433.0" y="265.2" width="10.6" height="91.1" rx="1.5"/>
+<rect class="fc2" x="445.6" y="265.2" width="10.6" height="25.1" rx="1.5"/>
+<rect class="fc1" x="458.1" y="262.9" width="10.6" height="2.4" rx="1.5"/>
+<rect class="fc2" x="470.7" y="265.2" width="10.6" height="14.6" rx="1.5"/>
+<rect class="fc2" x="483.3" y="265.2" width="10.6" height="5.5" rx="1.5"/>
+<rect class="fc2" x="495.8" y="265.2" width="10.6" height="3.7" rx="1.5"/>
+<rect class="fc1" x="508.4" y="246.5" width="10.6" height="18.7" rx="1.5"/>
+<rect class="fc2" x="520.9" y="265.2" width="10.6" height="20.6" rx="1.5"/>
+<rect class="fc2" x="533.5" y="265.2" width="10.6" height="19.8" rx="1.5"/>
+<rect class="fc1" x="546.0" y="252.4" width="10.6" height="12.8" rx="1.5"/>
+<rect class="fc2" x="558.6" y="265.2" width="10.6" height="16.1" rx="1.5"/>
+<rect class="fc1" x="571.1" y="220.9" width="10.6" height="44.4" rx="1.5"/>
+<rect class="fc2" x="583.7" y="265.2" width="10.6" height="14.7" rx="1.5"/>
+<rect class="fc1" x="596.2" y="193.3" width="10.6" height="71.9" rx="1.5"/>
+<rect class="fc2" x="608.8" y="265.2" width="10.6" height="32.4" rx="1.5"/>
+<rect class="fc1" x="621.3" y="262.5" width="10.6" height="2.7" rx="1.5"/>
+<rect class="fc2" x="633.9" y="265.2" width="10.6" height="16.5" rx="1.5"/>
+<rect class="fc1" x="646.4" y="245.5" width="10.6" height="19.7" rx="1.5"/>
+<text x="425.8" y="149.5" class="small" text-anchor="middle">2008</text>
+<text x="601.5" y="189.3" class="small" text-anchor="middle">2022</text>
+<text x="124.5" y="204.1" class="small" text-anchor="middle">1984</text>
+<text x="438.3" y="368.3" class="small" text-anchor="middle">2009</text>
+<text x="74.3" y="379.0" class="small" text-anchor="middle">1980</text>
+<text x="137.0" y="379.0" class="small" text-anchor="middle">1985</text>
+<text x="199.8" y="379.0" class="small" text-anchor="middle">1990</text>
+<text x="262.6" y="379.0" class="small" text-anchor="middle">1995</text>
+<text x="325.3" y="379.0" class="small" text-anchor="middle">2000</text>
+<text x="388.1" y="379.0" class="small" text-anchor="middle">2005</text>
+<text x="450.9" y="379.0" class="small" text-anchor="middle">2010</text>
+<text x="513.6" y="379.0" class="small" text-anchor="middle">2015</text>
+<text x="576.4" y="379.0" class="small" text-anchor="middle">2020</text>
+<text x="639.2" y="379.0" class="small" text-anchor="middle">2025</text>
+<circle class="fc1" cx="25.0" cy="399.0" r="5"/>
+<text x="35.0" y="403.0">Rule ahead</text>
+<circle class="fc2" cx="117.0" cy="399.0" r="5"/>
+<text x="127.0" y="403.0">Fund ahead</text>
+</svg>

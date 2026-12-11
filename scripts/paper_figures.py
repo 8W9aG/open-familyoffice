@@ -22,6 +22,7 @@ import bab_figures  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
+import cpi_easing_figures as cpi  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
@@ -411,6 +412,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
     lending_figures.LENDING / "media" / "cycles.svg": lending_figures.cycles,
     lending_figures.LENDING / "media" / "timing.svg": lending_figures.timing,
+    cpi.PAPER / "media" / "wealth.svg": cpi.wealth,
+    cpi.PAPER / "media" / "cycles.svg": cpi.cycles,
+    cpi.PAPER / "media" / "years.svg": cpi.years,
+    cpi.PAPER / "media" / "timing.svg": cpi.timing,
     fomc_overlay_figures.OVERLAY / "media" / "eves.svg": fomc_overlay_figures.eves,
     fomc_overlay_figures.OVERLAY / "media" / "placebo.svg": fomc_overlay_figures.placebo,
     fomc_overlay_figures.OVERLAY / "media" / "periods.svg": fomc_overlay_figures.periods,
