@@ -2,6 +2,12 @@
 
 Draw `draw-1211200849`: a revise draw for `time-series-momentum-etf` (monthly, equities). It is a new trial in the `time-series-momentum` family, and every earlier member stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Each country equity fund's own 12-month return predicts its next month, so holding only funds that trend up beats holding all of them.
+- **Rule:** Each month, hold each of 39 country funds long if its 252-day return is positive, weighted by inverse volatility with a 5% cap, else bills.
+- **Result:** Sharpe +0.30 against 1/N's +0.22 from 1997 to 2026, with a drawdown of 31% against 63%; rejected.
+
 ## What failed in `time-series-momentum-etf`
 
 `time-series-momentum-etf` holds SPY, TLT, GLD, USO, EURUSD and BTC-USD long or short on the sign of each one's 252-bar return. It is rejected:
@@ -26,7 +32,7 @@ Long or bills, not long or short, addresses the parent's failed shorts. The 5% c
 ## The sources
 
 - **Main source:** Moskowitz, Ooi and Pedersen (2012), "Time series momentum", reviewed in `docs/literature/time-series-momentum.md`. Their 58 futures include equity index futures of several countries. The family's specs give its sample end as 2009 and its publication as 2012.
-- Georgopoulou and Wang (2017), "The Trend Is Your Friend: Time-Series Momentum Strategies across Equity and Commodity Markets", Review of Finance 21(4). Its abstract reports a time-series momentum effect across developed and emerging markets from 1969 to 2015, and says that it captures a large part of international mutual funds' performance, mostly in its long side. Not yet reviewed: a literature issue is opened with this PR.
+- Georgopoulou and Wang (2017), "The Trend Is Your Friend: Time-Series Momentum Strategies across Equity and Commodity Markets", Review of Finance 21(4). Its abstract reports a time-series momentum effect across developed and emerging markets from 1969 to 2015, and says that it captures a large part of international mutual funds' performance, mostly in its long side. Not yet reviewed: #2731.
 - Asness, Moskowitz and Pedersen (2013), the source of `country-etf-momentum-12-1`, which tests the cross-sectional rule on the same 39 funds. That unit is rejected (Sharpe +0.28 against 1/N's +0.30). This unit asks a different question: whether each fund's own trend, not its rank among the others, predicts it.
 
 ## What the dependency graph says
@@ -46,3 +52,38 @@ The rule uses no edge from the graph. It rests on each fund's own past return. T
 Expected: a Sharpe ratio above 1/N's, with a maximum drawdown well under 1/N's (about 63% in `country-etf-momentum-12-1`'s run), and costs under a third of the Sharpe ratio before costs. A pass of the deflated Sharpe ratio is not likely, because the family has more than twenty trials.
 
 Refuted if the net Sharpe ratio is at or below 1/N's on the same span, or the maximum drawdown is not smaller than 1/N's.
+
+## The result
+
+The test: `scripts/backtest.py time-series-momentum-countries`, on Yahoo Finance daily bars of the 39 funds from 1997-04-02 to 2026-12-10 (7,471 periods). Each fund enters when its series starts: 15 funds trade from 1997, and the other 24 join later. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs and UK tax.
+
+**Verdict label: rejected.** Three gating checks failed. The deflated Sharpe ratio is 0.284 against the level 0.95, over the family's 23 trials. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000119 a period. The look-ahead oracle, position, UK tax and trading speed passed.
+
+| Metric | Strategy, net | 1/N of the 39 | Buy and hold (the 15 funds listed on the first day, #1184) |
+| --- | --- | --- | --- |
+| A year | +5.1% | +4.8% | +6.9% |
+| Volatility | 11.6% | | 20.7% |
+| Sharpe ratio | +0.30 | +0.22 | +0.32 |
+| Max drawdown | −30.8% | −62.9% | −61.9% |
+
+The mean gross exposure was 64%, and the book held some fund 96% of the time. Costs took 10% of the Sharpe ratio before costs, well inside Carver's third. The beta to the benchmark was 0.42, and to the US market 0.36. In the Carhart model, the alpha was −1.2% a year (standard error 1.6%), with a momentum loading of +0.18 (standard error 0.01).
+
+**The thesis held on its own test, but the unit adds no return.** The net Sharpe ratio (+0.30) is above 1/N's (+0.22), and the maximum drawdown (−30.8%) is half of 1/N's (−62.9%). So neither refutation applies. But the gain is in risk, not return. The book earned +5.1% a year against 1/N's +4.8% at a little over half of 1/N's volatility, and its arithmetic mean a period is below 1/N's, so the excess check fails. Its Carhart alpha isn't different from zero: the momentum loading and a beta near 0.4 explain its return.
+
+Against the parent, on its record rerun with this PR's 23 trials, the change did little. The parent's net Sharpe ratio is now +0.29, its drawdown −29.0%, and its costs 7% of its Sharpe ratio before costs. The 35% that its write-up and this thesis cite came from an earlier run of the harness. So the parent's costs were no longer a failure to fix, and this unit's Sharpe ratio (+0.30) and drawdown (−30.8%) are about the same as the parent's. Country equity funds alone have no bond, gold or currency leg to earn in an equity bear market.
+
+**After the source.** In the 4,261 periods after Moskowitz, Ooi and Pedersen's sample end (2009-12-31), the Sharpe ratio, from returns not in excess of bills, was +0.23 against the benchmark's +0.39, with a mean excess of −0.016% a period. Before it, the Sharpe ratio was +0.92 against the benchmark's +0.48. So the edge did not hold after the source's date. Most of its result comes from 1997 to 2009, which holds two global bear markets in which the rule moved into bills.
+
+## What it did without
+
+- **A long history.** The iShares country funds start in 1996, and 24 of the 39 start later. The first years run on 15 markets only.
+- **Index futures.** Moskowitz, Ooi and Pedersen trade equity index futures, which cost less and have no fund fee. The funds carry their fees and pay their dividends, which the price return in the signal leaves out.
+- **Tax on a loss carried forward.** The UK tax rules apply as the harness sets them. They don't change the verdict.
+
+## Datasets wanted
+
+- **MSCI country index total returns** (paid), already wanted by `country-etf-momentum-12-1`. They give monthly returns from about 1970, which would test the rule over Georgopoulou and Wang's span and over the bear markets of 1973 to 1974 and 1990.
+
+## Literature issues opened
+
+- #2731: Georgopoulou and Wang (2017), "The Trend Is Your Friend".

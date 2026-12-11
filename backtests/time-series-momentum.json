@@ -2,7 +2,7 @@
   "strategy": "time-series-momentum",
   "fingerprint": "9327947d42799168702cad2cb6c4d30ffd856484b681e30985adf8e6becb686f",
   "context": "ed008e2100a3c8602c9f810a5f36105e3721853e0e46dc6b9549d5754949f035",
-  "run": "2026-12-11T08:00:15.776199+00:00",
+  "run": "2026-12-11T20:17:45.426731+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-10T05:00:00+00:00",
   "periods": 9924,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.256 against the level 0.95, over 22 trial(s)"
+      "reason": "DSR 0.280 against the level 0.95, over 23 trial(s)"
     },
     {
       "name": "StepM",
@@ -96,32 +96,32 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8525 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8525 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6132 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6132 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6598 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6598 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL, 6605 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL, 6605 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4162 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4162 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -1006,13 +1006,13 @@
     "mean gross exposure": 0.9999128810957689,
     "time in market": 1.0,
     "capital efficiency": 0.03410724416043332,
-    "dsr": 0.256377609429279,
+    "dsr": 0.2801975312501564,
     "sharpe": 0.029081431384149238,
     "sharpe, excess": 0.016726296315718897,
-    "beta, benchmark": 0.08192907677888814,
-    "beta, market": 0.08985813525224996,
-    "beta, market down": 0.10398891167010718,
-    "beta, market up": 0.07479463773302832,
+    "beta, benchmark": 0.08192907677888811,
+    "beta, market": 0.0898581352522497,
+    "beta, market down": 0.1039889116701073,
+    "beta, market up": 0.0747946377330284,
     "excess over exposure-matched buy and hold": -0.00018179534937742072,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
@@ -1020,7 +1020,7 @@
     "in-market return": 0.00011289556109624771,
     "in-market excess over benchmark": -0.0004961533284236066,
     "in-market sharpe": 0.016726296315718897,
-    "in-market psr": 0.9518613146950091
+    "in-market psr": 0.951861314695009
   },
   "factors": {
     "FF5 + momentum": {
