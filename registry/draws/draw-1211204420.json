@@ -1,0 +1,53 @@
+{
+  "id": "draw-1211204420",
+  "drawn_at": "2026-12-11T20:44:20.124626+00:00",
+  "seed": 124626,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "EFA",
+      "SPINCO-2091349",
+      "UAE",
+      "SPINCO-1944013",
+      "SPINCO-1781335"
+    ],
+    "datasets": [
+      "index-history",
+      "spinco-prices-av",
+      "alpha-vantage",
+      "spinco-prices",
+      "sec-insiders"
+    ],
+    "signals": [
+      "orats",
+      "databento-cme",
+      "gdelt",
+      "football-data",
+      "alpha-vantage-intraday"
+    ],
+    "ideas": [
+      "AAPL (data_through 2026-12-09): **Hold the S&P 100 members that shrink their share count the most.** Each quarter, rank the members by the fall in `shares_diluted` over the last four quarters, as filed in `sec-xbrl`. Hold the top third in equal shares. No strategy ranks on this yet. Source: Ikenberry, Lakonishok and Vermaelen (1995, #1368), and the fall of 6.9% in `AAPL`'s diluted shares in section 5. Refuted if it does not beat 1/N in the same universe after costs and tax, or if it fails StepM. `data_through: 2026-12-09`.",
+      "AAPL (data_through 2026-12-09): **Hold S&P 100 members only in the calm market conditions.** Hold 1/N of the members on days in conditions 1 and 2 of `conditions.py`, and bills otherwise. The conditions read the VIX and the 10-year less 2-year spread, fitted on the past only. Source: the condition means in section 4 and `docs/literature/regime-modeling-gmm.md`. `AAPL`'s means were described on the whole sample, so this is in-sample for it. Refuted if its Sharpe ratio over bills does not beat 1/N held at all times after costs and tax. `data_through: 2026-12-09`.",
+      "AAPL (data_through 2026-12-09): **Drop the planned insider sales from the insider signal.** Rank S&P 100 members by unplanned insider sales over the last 90 days, as a share of their value, from the `planned` field of `sec-insiders`. Hold the third with the fewest unplanned sales. Planned sales are set in advance, so they should carry less news. Source: `insider-net-buyers` (rejected) and `insider-open-market-buyers` (candidate), which count all trades. `AAPL`'s insiders have not bought on the open market since 2015. Refuted if it does not beat both 1/N and `insider-net-buyers` after costs. It shares that strategy's mechanism, so it counts as a trial in the same family. `data_through: 2026-12-09`.",
+      "ABBV (data_through 2026-12-09): **Short after an earlier results filing.** `ABBV` files an Item 2.02 about four weeks before its results, and other members may do the same. For `ABBV`, nine of the ten sessions after such a filing were falls (section 4). Rule: a member may file an Item 2.02 after the close in the first ten days of the month after a quarter ends. Then hold it short for the next session against the 1/N of the members. Source: the [event studies](../literature/event-studies.md) review, and the `ABBV` events of section 4, which the project observed. Count the events of one day as one. Refuted if the mean return of the short is not positive after costs and borrow fees, or if it fails StepM. `data_through: 2026-12-09`.",
+      "ABBV (data_through 2026-12-09): **Hold S&P 100 members in the month of their results.** Each month, hold in equal shares the members whose results filing a year before fell in the next month. Results days move `ABBV` three times as much as other days (section 4). Source: Frazzini and Lamont (2007, #1365). Refuted if it does not beat 1/N of the members after costs and tax, or if the DSR is under 0.95. `data_through: 2026-12-09`."
+    ],
+    "edges": [
+      "fred/IR3TIB01GBM156N -> yahoo-finance/EFA: lag 5, sign -1, granger, monthly, q 3.7e-06; graph all-2020-01-01, built 2020-01-01",
+      "fred/IR3TIB01NOM156N -> yahoo-finance/EFA: lag 5, sign -1, granger, monthly, q 6.5e-08; graph all-2020-01-01, built 2020-01-01",
+      "fred/IR3TIB01EZM156N -> yahoo-finance/EFA: lag 5, sign -1, granger, monthly, q 1.5e-10; graph all-2020-01-01, built 2020-01-01",
+      "fred/UNRATE -> yahoo-finance/ENZL: lag 4, sign -1, granger, monthly, q 1.2e-05; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/AEP -> yahoo-finance/VNM: lag 3, sign -1, granger, daily, q 4.4e-04; graph all-2020-01-01, built 2020-01-01"
+    ]
+  },
+  "branch": "experiment/draw-1211204420"
+}
