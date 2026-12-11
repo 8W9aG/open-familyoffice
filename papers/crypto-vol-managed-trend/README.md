@@ -312,3 +312,28 @@ Claude models, working as agents in this repository, wrote the strategy's thesis
 | January (registered) | 0.81 | 31.6% | 67.3% | 1.07 | 57.2% | 69.0% |
 | February | 0.91 | 40.1% | 68.0% | 0.99 | 50.9% | 72.9% |
 | March | 1.12 | 54.2% | 59.8% | 1.07 | 56.5% | 68.6% |
+
+## Addenda
+
+### 2026-12-11
+
+**The volatility target now counts 365 days a year (#2401, #2415).** The harness used to annualise the 40% target as if crypto traded on weekdays only. So the rule and its parent held more of the coins than their rule says. #2401 counts 365 days a year for a series that trades every day. We reran the backtests and `scripts/cryptovol_trend_experiments.py` on 2026-12-11. The rebuilt runs of the rule and of its parent match their new records to within $10^{-6}$ on every day. The rerun also adds the days up to 10 December 2026, so the sample now has 3,996 days. `results.jsonl` and Figures 1 to 4 now give the rerun. The tables and the text above give the earlier run.
+
+| | Before #2401 | After #2401 |
+| --- | --- | --- |
+| Rule: Sharpe ratio over bills | 0.81 $\pm$ 0.30 | 0.79 $\pm$ 0.30 |
+| Rule: yearly return | 31.6% | 28.0% |
+| Rule: maximum drawdown | 67.3% | 63.2% |
+| Rule: DSR | 0.990 over 2 trials | 0.965 over 6 trials |
+| Parent: Sharpe ratio, drawdown | 1.07, 69.0% | 1.10, 61.0% |
+| Parent at the rule's exposure (63%): Sharpe ratio, drawdown | 1.12, 49.8% | 1.13, 43.2% |
+| Gap to the parent (Ledoit–Wolf $p$) | $-0.27$ ($p = 0.20$) | $-0.31$ ($p = 0.13$) |
+| Random gates with a Sharpe ratio at least as high | 36% | 44% |
+| Random gates that reach a DSR of 0.95 | 62% | 65% |
+| Settings of Figure 4 that beat their parent after costs, before costs | 3, 13 of 20 | 3, 13 of 20 |
+| Since 2018: rule, parent Sharpe ratio | 0.57, 0.56 | 0.56, 0.58 |
+| Years of paper trade at the rule's Sharpe ratio, at that since 2018 | 9.5, 18.7 | 10.0, 19.9 |
+
+The DSR is lower mainly because the family now counts six trials. It is still above 0.95, and the verdict is still "paper trade".
+
+**The conclusion is stronger.** The thesis named two refutations: a Sharpe ratio that is not above the parent's, and a drawdown that is not smaller. Before the fix, only the first occurred, and the rule's drawdown was 1.7 points below the parent's. After the fix, both occur: the rule's drawdown of 63.2% is 2.2 points above the parent's 61.0%. The shortfall of the Sharpe ratio is still not significant, and it still comes from 2016 and 2017. Random gates still match the condition. The best of the 20 faster settings now has the parent's Sharpe ratio, 1.10, not a ratio 0.02 above it. Moving the quarter's start now moves the rule's Sharpe ratio from 0.79 to 1.13, a spread of 0.34, which is still larger than the gap to the parent. The rule's drawdown on 2 December 2026 was 53.9%, not 59.2%, so it met the expected 60% until then, as before. The rule should still be judged against its parent, and the parent at the same exposure is still the better holding.
