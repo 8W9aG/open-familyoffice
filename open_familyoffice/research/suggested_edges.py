@@ -1,8 +1,8 @@
 """The dependency-graph edges that an explore strategy draw suggests (#2456).
 
-The latest build of the graph saw every day up to its date, so a strategy that rests on one of
+The latest build of the graph saw every day up to its date. So a strategy that rests on one of
 its edges has no window after the build to be judged on (``docs/soundness.md`` O10). The
-suggestions therefore come from an earlier build, as of :data:`AS_OF`, kept on the Volume as a
+suggestions therefore come from an earlier build, as of :data:`AS_OF`. The Volume keeps it as a
 graph of its own name, :data:`GRAPH`. A separate name keeps the rule that the builds of one
 graph only grow in time (``Store.save_graph``). It also lets the evaluation find a named edge
 (``edges.check``), because a strategy names the graph in ``edges``.
@@ -35,8 +35,8 @@ METHOD = "granger"  # PCMCI's usable edges onto tradables replicated near its co
 MAX_Q = 0.001  # the paper's best q bin: 54% replicated, against 22% for 0.01 to 0.10
 PER_TARGET = 3  # the most candidates onto one target, so the file stays small
 KEYS = ("source", "target", "lag", "sign", "method", "frequency", "q")  # each candidate's fields
-RULE = (f"usable {METHOD} edges onto a tradable ticker with q <= {MAX_Q}, at most {PER_TARGET} "
-        "a target, the smallest q first")  # fmt: skip
+RULE = (f"usable {METHOD} edges onto a tradable ticker with q <= {MAX_Q}, one lag a pair, at "
+        f"most {PER_TARGET} sources a target, the smallest q first")  # fmt: skip
 
 
 def tradable_keys(registry: Registry) -> set[str]:
@@ -60,17 +60,20 @@ def choose(edges: Iterable[Edge], tradable: set[str]) -> list[Edge]:
         tradable: The member keys of the tradable tickers, such as "yahoo-finance/SPY".
 
     Returns:
-        The candidates, by target, then by q, then by source and lag.
+        The candidates, by target, then by q, then by source and lag. Each pair of source and
+        target keeps only its lag with the smallest q, so the targets' places go to sources.
     """
     fit = sorted((e for e in edges if e.method == METHOD and e.usable and e.q <= MAX_Q
                   and e.target in tradable),
                  key=lambda e: (e.target, e.q, e.source, e.lag))  # fmt: skip
     kept: list[Edge] = []
     onto: Counter[str] = Counter()
+    pairs: set[tuple[str, str]] = set()
     for edge in fit:
-        if onto[edge.target] < PER_TARGET:
+        if onto[edge.target] < PER_TARGET and (edge.source, edge.target) not in pairs:
             kept.append(edge)
             onto[edge.target] += 1
+            pairs.add((edge.source, edge.target))
     return kept
 
 
