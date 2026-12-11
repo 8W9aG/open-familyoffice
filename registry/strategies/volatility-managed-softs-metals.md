@@ -67,7 +67,7 @@ These three values are set before the test, and no other value is tried in this 
 
 **What it had to do without.**
 
-- Correct MGC bars before 2012-04-27. Issue: "MGC=F daily bars are quoted at a tenth of their scale before 2012-04-27".
+- Correct MGC bars before 2012-04-27. Issue #2625.
 - Back-adjusted series with a stated roll. All six are Yahoo's front months with unadjusted rolls (#464), so each roll is a jump in the returns. A jump also adds to the variance that the rule divides by.
 - PL has half its daily bars missing from 2006 to 2009 (#2219).
 
