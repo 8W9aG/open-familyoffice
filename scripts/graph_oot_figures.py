@@ -196,3 +196,7 @@ def kinds(lines: list[dict]) -> str:
                 fig.text(left - 8, y + 14, f"{label} ({row['n']:,})", "", "end")
     fig.bottom = top + height
     return fig.render()
+
+
+# This paper's figures, by file: each file is named after the function that draws it.
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (groups, bins, kinds)}
