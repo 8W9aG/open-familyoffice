@@ -1,0 +1,37 @@
+name: Back the draw on the last day when a draw keeps both teams up
+description: "On twelve registered divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and P1. Before each match date, it builds each division's table for the season from the earlier results, with no point deductions. A match is bet when it is the last match of the season for both teams, both teams can still be relegated and can still stay up, and a draw keeps each of them up for certain. It bets one unit, 1% of the bankroll, on the draw, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). G1 is left out because its play-off format since 2019/20 doesn't decide relegation on the table's last day. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, P1]
+benchmark: cash
+parameters:
+  rounds_left: 1
+  E0_relegated: 3
+  E1_relegated: 3
+  E2_relegated: 4
+  E3_relegated: 2
+  D1_relegated: 3
+  D2_relegated: 3
+  I1_relegated: 3
+  I1_18_relegated: 4
+  I2_relegated: 4
+  I2_19_relegated: 3
+  SP1_relegated: 3
+  SP2_relegated: 4
+  F2_relegated: 3
+  P1_relegated: 3
+  P1_16_relegated: 2
+  unit_stake: 0.01
+wanted:
+  - dataset: league-point-deductions
+    provider: rsssf.com league tables
+    access: free
+    adds: Each season's point deductions, relegation places and tie-breaks, to build the true table
+    expected: Removes false mutual draws, and finds the matches where a draw is enough on goal difference
+    impact: medium
+  - dataset: betfair-exchange-football-prices
+    provider: Betfair Exchange historical data
+    access: paid
+    adds: Matched exchange prices and traded volume on the draw before kick-off, with the exchange commission
+    expected: Shows whether the market moved the draw price before kick-off in these matches, and gives a price with no bookmaker margin
+    impact: low
