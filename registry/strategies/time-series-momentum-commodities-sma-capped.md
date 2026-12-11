@@ -2,6 +2,12 @@
 
 A new trial in the `time-series-momentum` family, from `draw-1211210751`, a revise draw on `time-series-momentum-long-capped-trend` in the commodities market at the monthly horizon. Every earlier unit stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** On six commodity funds, a 10-month moving-average filter with capped inverse-volatility weights beats 1/N and the family's 252-day-return commodity rule.
+- **Rule:** Each month, hold each of GLD, SLV, USO, DBA, DBB and DBE above its 210-day mean, weighted by inverse volatility, capped at a third, else bills.
+- **Result:** Sharpe +0.27 against buy and hold's +0.22 from 2005 to 2026, with a drawdown of 53% against 65%; rejected.
+
 ## What failed in `time-series-momentum-long-capped-trend`
 
 That unit held those of SPY, TLT, GLD, USO, EURUSD and BTC-USD whose 252-day return was above zero, weighted inverse to their 252-bar volatility and each capped at a third. Its write-up records a net Sharpe ratio of +0.54 against 1/N's +0.66 from each listing, a negative mean excess over its benchmark, and a deflated Sharpe ratio below the level. After the source's sample end in 2009, its Sharpe ratio was 0.75 against the benchmark's 0.79, so the edge didn't hold out of sample. Its verdict is rejected.
@@ -44,3 +50,35 @@ None of the six funds has a research report in `docs/tickers/`, and `registry/gr
 Expected: a net Sharpe ratio above 1/N's over the same span, above `time-series-momentum-long-commodities`'s +0.26, and a drawdown shallower than 1/N's.
 
 Refuted if the net Sharpe ratio is at or below 1/N's, or at or below +0.26.
+
+## The result
+
+The test: `uv run python scripts/backtest.py time-series-momentum-commodities-sma-capped --family`, on Yahoo's prices from 2005-12-02 to 2026-12-10 (5,288 periods), with idle cash at the three-month bill rate and UK tax. GLD alone is held until the other five list, in 2006 and 2007.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.248 against the level 0.95, over the family's 24 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs and tax is −0.000023 a period.
+
+| Metric | This trial, net | `time-series-momentum-long-commodities`, net | Buy and hold (GLD only until the others list, #1184) | 1/N, from each listing |
+| --- | --- | --- | --- | --- |
+| Total | +167.0% | | +134.0% | |
+| A year | +4.8% | +4.2% | +4.1% | +2.6% |
+| Volatility | 14.4% | | 18.8% | |
+| Sharpe ratio | +0.27 | +0.26 | +0.22 | +0.14 |
+| Max drawdown | −53.2% | −38.2% | −64.6% | −71.1% |
+
+Time in market was 90.5%, and the mean gross exposure was 70.5%. Costs came to 26.7% of capital, 13% of the Sharpe ratio before costs. Turnover was 1.29% a rebalance. Capital efficiency was 0.056. Against GLD alone, the competitor check, the mean excess is −0.000227 a period: gold held without a filter did better.
+
+**After the source.** Moskowitz, Ooi and Pedersen's sample ends in 2009. After it, over 4,261 periods, the Sharpe ratio was +0.32 against the benchmark's +0.30, with a mean excess of −0.002% a period: no edge over the benchmark after the source.
+
+**The thesis held only by its letter.** Its refutations were a net Sharpe ratio at or below 1/N's (+0.14) or at or below +0.26. The Sharpe ratio of +0.27 clears both, and the drawdown of 53% is shallower than 1/N's 71%. But the margin over the 252-day-return rule is 0.01, well inside the error of a 21-year sample. The drawdown is deeper than that rule's 38%, so the earlier exit didn't avoid more of the falls. The mean excess over the benchmark is negative, and the DSR, 0.248 over 24 trials, is far below the level. The moving-average filter is no better than the 252-day return on these funds.
+
+The family's records were rerun with this trial, so each counts 24 trials. No member's verdict changed: all stay rejected.
+
+## What it did without
+
+- **Commodity futures.** Six funds stand in for the 24 or more back-adjusted futures that Moskowitz, Ooi and Pedersen used. Five of them list in 2006 and 2007, so the sample has only one full commodity cycle after the first listings, and the funds move together in 2008 and 2020.
+- **Faber's paper.** SSRN refused the fetch, so the 10-month window comes from the description of the rule, not from the paper.
+- **A roll-free oil series.** USO pays the roll of front-month crude, and the filter can't tell that cost from a trend.
+
+## Literature issues opened
+
+None. #1185 already asks for the review of Faber (2007), and the other sources are reviewed.
