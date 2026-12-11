@@ -2,6 +2,12 @@
 
 Draw `draw-1211134251`: an explore draw for a monthly strategy in the crypto market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Among the coins Coinbase listed by 2019, the coins nearest their 52-week high earn more next month than the average coin (George and Hwang).
+- **Rule:** At the start of each month, hold in equal shares the four of 14 coins whose close is nearest their 365-day high, long only.
+- **Result:** Sharpe +0.67 against buy and hold's +0.70 from 2016 to 2026, with a drawdown of 89% against 92%; candidate.
+
 ## The claim
 
 A coin whose price is near its 52-week high keeps beating a coin whose price is far below its own 52-week high. So, at the start of each month, hold the four coins of the 14 that are nearest their 52-week high, in equal shares and long only. This book earns more than 1/N of the listed coins.
@@ -36,3 +42,36 @@ The graph (`registry/graphs/all.json`, built 2026-12-08) has members for Yahoo's
 Expected: a Sharpe ratio above 1/N's, with a smaller drawdown, because a coin far below its high, such as a coin in a long fall to delisting, is never held. A candidate verdict is possible but not likely, with 14 coins and about eight years of ranked months.
 
 Refuted: a mean return at or below 1/N's over the whole sample.
+
+## The test
+
+`uv run python scripts/backtest.py crypto-52-week-high-monthly`, one trial, from 2016-08-02 to 2026-12-10 (3,783 daily periods), after costs and UK tax. The benchmark is the default buy and hold of the listed coins in equal shares, which shares the book again when a coin lists.
+
+| | Strategy | Buy and hold | 1/N, rebalanced |
+| --- | --- | --- | --- |
+| Return a year | +26.6% | +29.9% | +17.7% |
+| Sharpe ratio | +0.67 | +0.70 | +0.59 |
+| Maximum drawdown | −88.8% | −92.4% | −93.6% |
+
+The verdict is **candidate**. The deflated Sharpe ratio is 0.984, over 1 trial, above the level of 0.95. The check of excess after costs and tax fails: the mean excess over buy and hold is −0.0099% a day. StepM does not reject a zero alpha. The book is not a shared-pool candidate: against random books of the same exposure, its null p-value is 0.996. Its beta to buy and hold is 0.91. Costs take 13% of its Sharpe ratio before costs.
+
+## Did the thesis hold
+
+No. The claim was that the book beats 1/N of the listed coins, and it doesn't beat the verdict's benchmark, buy and hold: its mean return is lower, and its Sharpe ratio is 0.03 lower. It beats 1/N rebalanced each month, but buy and hold lets the coins that rose keep their larger share, and that is a form of momentum too. The drawdown is 4 points smaller than buy and hold's, as expected, but a drawdown of 89% is not protection.
+
+The source's sample ends in December 2001, before any coin traded, so the whole test is after the source. The `after the source` check gives a Sharpe ratio of +0.70 against the benchmark's +0.73, with a mean excess below 0. The anchor that George and Hwang found in US stocks does not show here, at a one-month holding and long only.
+
+## What it did without
+
+- **No short side.** The source holds the bottom 30% short. Coinbase's spot market can't short a coin, so this book holds only the top four, and keeps the market's whole beta.
+- **A one-month holding,** where the source holds six months. The draw is monthly.
+- **Fourteen coins,** where the source ranks every US stock. The top four of 14 is about the source's top 30%, but the ranks of 14 coins are noisy.
+- **No market values.** The source weights equally, as this rule does, so this matters less here than for a size test. But a coin near its high is often a large coin, and a test within size groups needs each coin's market value.
+
+## Wanted
+
+`crypto-market-values` from CoinGecko (in the YAML): each coin's daily market value, to test the anchor within size groups.
+
+## Literature
+
+George and Hwang (2004) has no page in `docs/literature/`. #2698 asks for its review.
