@@ -187,6 +187,19 @@ def test_the_image_installs_the_locked_versions_with_their_hashes():
     )
 
 
+def test_the_image_trusts_certifis_bundle():
+    """OpenSSL's default CA file in the image is certifi's bundle, and the build fails without it.
+
+    Debian 12's CA store has no Sectigo R46 root, so TreasuryDirect failed TLS on Modal (#2604).
+    """
+    modal_app = _app()
+    command = modal_app.CERTIFI
+    assert '"$(python -m certifi)"' in command
+    assert 'test -s "$bundle" && ln -sf "$bundle" /usr/lib/ssl/cert.pem' in command
+    text = SCRIPT.read_text()
+    assert text.index(".run_commands(CERTIFI)") > text.index(".pip_install_from_requirements(")
+
+
 def test_one_off_modal_task_runner_has_no_schedule_and_calls_deployed_function(monkeypatch, capsys):
     """One-off tasks invoke the deployed function with no second app or cron (#1156)."""
     from types import SimpleNamespace

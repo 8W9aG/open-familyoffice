@@ -57,6 +57,10 @@ TASKS = (
 # Read only when Modal builds the image. Modal imports this file again in the container,
 # where the file isn't (ROOT is "/" there), and the image is built by then.
 REQUIREMENTS = ROOT / "scripts" / "modal-requirements.txt"
+# The image command that makes certifi's bundle OpenSSL's default CA file (#2604).
+CERTIFI = (
+    'bundle="$(python -m certifi)" && test -s "$bundle" && ln -sf "$bundle" /usr/lib/ssl/cert.pem'
+)
 
 app = modal.App("open-familyoffice")
 # The name is store.VOLUME, written out: `modal deploy` may not find the package (a test checks).
@@ -64,6 +68,10 @@ volume = modal.Volume.from_name("open-familyoffice-data", create_if_missing=True
 image = (
     modal.Image.debian_slim(python_version="3.12")
     .pip_install_from_requirements(str(REQUIREMENTS), extra_options="--require-hashes")
+    # Debian 12's CA store (2023) has no Sectigo R46 root, which www.treasurydirect.gov uses
+    # since 2026. So OpenSSL's default CA file is certifi's current bundle (#2604).
+    # /etc/ssl/certs stays trusted too. The build fails if certifi is missing.
+    .run_commands(CERTIFI)
     .add_local_python_source("open_familyoffice")
     .add_local_dir(str(ROOT / "registry"), remote_path="/root/registry")
     .add_local_file(str(ROOT / "pyproject.toml"), remote_path="/root/pyproject.toml")
