@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 425" width="760" height="425" role="img">
+<title>Left, a bar for each of the rule&#x27;s exits: 1989–91 +16.9%; 1998–00 +2.6%; 2000–02 +6.8%; 2006–08 +14.5%; 2017–18 +1.6%; 2019–21 -8.6%; 2023–26 -3.8%. Right, a dot for each exit: the rule&#x27;s Sharpe ratio before costs with that exit filled in, against lines at the rule&#x27;s 0.78 and the fund&#x27;s 0.48. 1989–91 0.65; 1998–00 0.75; 2000–02 0.70; 2006–08 0.67; 2017–18 0.76; 2019–21 0.76; 2023–26 0.76.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="425" rx="10"/>
+<text x="20.0" y="30.0" class="title">Two exits, 1989–91 and 2006–08, carry most of the edge: with one of them</text>
+<text x="20.0" y="53.0" class="title">filled in, the rule&#x27;s Sharpe ratio falls from 0.78 to 0.65 or 0.67</text>
+<text x="20.0" y="73.0" class="sub">Left: each exit&#x27;s gain, bills&#x27; growth over the fund&#x27;s less 1, %. Right: the rule&#x27;s</text>
+<text x="20.0" y="91.0" class="sub">Sharpe ratio over bills, before costs, when it holds the fund through that exit</text>
+<path class="grid" d="M52.0 353.0L374.0 353.0"/>
+<text x="45.0" y="357.0" class="small" text-anchor="end">−10</text>
+<path class="grid" d="M52.0 318.0L374.0 318.0"/>
+<text x="45.0" y="322.0" class="small" text-anchor="end">−5</text>
+<path class="grid" d="M52.0 283.0L374.0 283.0"/>
+<text x="45.0" y="287.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M52.0 248.0L374.0 248.0"/>
+<text x="45.0" y="252.0" class="small" text-anchor="end">5</text>
+<path class="grid" d="M52.0 213.0L374.0 213.0"/>
+<text x="45.0" y="217.0" class="small" text-anchor="end">10</text>
+<path class="grid" d="M52.0 178.0L374.0 178.0"/>
+<text x="45.0" y="182.0" class="small" text-anchor="end">15</text>
+<path class="grid" d="M52.0 143.0L374.0 143.0"/>
+<text x="45.0" y="147.0" class="small" text-anchor="end">20</text>
+<path class="axis" d="M52.0 283.0L374.0 283.0"/>
+<text x="52.0" y="135.0" class="head">Gain of the exit, %</text>
+<rect class="fc1" x="64.0" y="164.8" width="22.0" height="118.2" rx="1.5"/>
+<text x="75.0" y="369.0" class="small" text-anchor="middle">1989–91</text>
+<rect class="fc1" x="110.0" y="264.5" width="22.0" height="18.5" rx="1.5"/>
+<text x="121.0" y="369.0" class="small" text-anchor="middle">1998–00</text>
+<rect class="fc1" x="156.0" y="235.2" width="22.0" height="47.8" rx="1.5"/>
+<text x="167.0" y="369.0" class="small" text-anchor="middle">2000–02</text>
+<rect class="fc1" x="202.0" y="181.4" width="22.0" height="101.6" rx="1.5"/>
+<text x="213.0" y="369.0" class="small" text-anchor="middle">2006–08</text>
+<rect class="fc1" x="248.0" y="271.6" width="22.0" height="11.4" rx="1.5"/>
+<text x="259.0" y="369.0" class="small" text-anchor="middle">2017–18</text>
+<rect class="fc2" x="294.0" y="283.0" width="22.0" height="60.5" rx="1.5"/>
+<text x="305.0" y="369.0" class="small" text-anchor="middle">2019–21</text>
+<rect class="fc2" x="340.0" y="283.0" width="22.0" height="26.5" rx="1.5"/>
+<text x="351.0" y="369.0" class="small" text-anchor="middle">2023–26</text>
+<path class="grid" d="M414.0 353.0L736.0 353.0"/>
+<text x="407.0" y="357.0" class="small" text-anchor="end">0.4</text>
+<path class="grid" d="M414.0 300.5L736.0 300.5"/>
+<text x="407.0" y="304.5" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M414.0 248.0L736.0 248.0"/>
+<text x="407.0" y="252.0" class="small" text-anchor="end">0.6</text>
+<path class="grid" d="M414.0 195.5L736.0 195.5"/>
+<text x="407.0" y="199.5" class="small" text-anchor="end">0.7</text>
+<path class="grid" d="M414.0 143.0L736.0 143.0"/>
+<text x="407.0" y="147.0" class="small" text-anchor="end">0.8</text>
+<text x="414.0" y="135.0" class="head">Sharpe ratio with the exit filled in</text>
+<path class="line sc1" d="M414.0 155.5L736.0 155.5"/>
+<path class="line sc2" d="M414.0 308.8L736.0 308.8"/>
+<text x="736.0" y="151.5" class="small" text-anchor="end">Rule 0.78</text>
+<text x="736.0" y="304.8" class="small" text-anchor="end">VWEHX held 0.48</text>
+<circle class="fneutral" cx="437.0" cy="222.1" r="4"/>
+<text x="437.0" y="369.0" class="small" text-anchor="middle">1989</text>
+<circle class="fneutral" cx="483.0" cy="169.0" r="4"/>
+<text x="483.0" y="369.0" class="small" text-anchor="middle">1998</text>
+<circle class="fneutral" cx="529.0" cy="195.4" r="4"/>
+<text x="529.0" y="369.0" class="small" text-anchor="middle">2000</text>
+<circle class="fneutral" cx="575.0" cy="211.0" r="4"/>
+<text x="575.0" y="369.0" class="small" text-anchor="middle">2006</text>
+<circle class="fneutral" cx="621.0" cy="163.6" r="4"/>
+<text x="621.0" y="369.0" class="small" text-anchor="middle">2017</text>
+<circle class="fneutral" cx="667.0" cy="163.0" r="4"/>
+<text x="667.0" y="369.0" class="small" text-anchor="middle">2019</text>
+<circle class="fneutral" cx="713.0" cy="162.6" r="4"/>
+<text x="713.0" y="369.0" class="small" text-anchor="middle">2023</text>
+</svg>

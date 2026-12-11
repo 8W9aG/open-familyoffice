@@ -29,6 +29,7 @@ import cryptovol_trend12_figures as trend12  # noqa: E402
 import cryptovol_trend_figures as trend  # noqa: E402
 import cryptovol_variance_figures as variance  # noqa: E402
 import cryptovol_window_figures as window30  # noqa: E402
+import curve_exit_figures as curve_exit  # noqa: E402
 import dollar_rising_half_figures as dollar_half  # noqa: E402
 import edge_diversity_figures as edges  # noqa: E402
 import emotion_volatility_figures as emotion_vol  # noqa: E402
@@ -409,6 +410,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
     lending_figures.LENDING / "media" / "cycles.svg": lending_figures.cycles,
     lending_figures.LENDING / "media" / "timing.svg": lending_figures.timing,
+    curve_exit.PAPER / "media" / "spread.svg": curve_exit.spread,
+    curve_exit.PAPER / "media" / "wealth.svg": curve_exit.wealth,
+    curve_exit.PAPER / "media" / "exits.svg": curve_exit.exits,
+    curve_exit.PAPER / "media" / "timing.svg": curve_exit.timing,
     fomc_overlay_figures.OVERLAY / "media" / "eves.svg": fomc_overlay_figures.eves,
     fomc_overlay_figures.OVERLAY / "media" / "placebo.svg": fomc_overlay_figures.placebo,
     fomc_overlay_figures.OVERLAY / "media" / "periods.svg": fomc_overlay_figures.periods,
