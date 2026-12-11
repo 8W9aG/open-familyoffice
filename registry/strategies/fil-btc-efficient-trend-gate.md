@@ -2,6 +2,12 @@
 
 Draw `draw-1211032016`: a revise draw for a daily strategy in the crypto market, on `fil-btc-own-trend-gate`. This is a new trial in the family `fil-btc-trend-gate`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A gate on Filecoin's efficiency ratio keeps the book out of the coin's noisy rallies that fade.
+- **Rule:** Each day, hold FIL-USD while BTC-USD and FIL-USD close above their 50-day means and FIL-USD's 50-day efficiency ratio is above 0.28, else bills.
+- **Result:** Sharpe +0.11 against FIL-USD's -0.11 from 2021 to 2026, with a drawdown of 66.5% against 99.8%; rejected.
+
 ## The claim
 
 Each day, hold FIL-USD only while three conditions are true: BTC-USD's close is above the mean of its last 50 daily closes, FIL-USD's close is above the mean of its last 50 daily closes, and Kaufman's efficiency ratio of FIL-USD over its last 50 daily closes is above 0.28. Hold bills otherwise. This rule earns more after costs than holding FIL-USD and than `fil-btc-own-trend-gate`, and its drawdown is clearly smaller than the coin's.
@@ -44,3 +50,34 @@ FIL-USD is not a member of the dependency graph (build of 2026-12-08), and it ha
 Expected: a Sharpe ratio above FIL-USD's -0.10 and above `fil-btc-own-trend-gate`'s +0.08, with fewer days in the coin and fewer switches, so that costs take less than the revised unit's 80%. The drawdown should be clearly smaller than the coin's 99.8%.
 
 Refuted if the rule's Sharpe ratio after costs isn't above both FIL-USD's and `fil-btc-own-trend-gate`'s, or if its largest drawdown isn't below 90%.
+
+## The result
+
+`uv run python scripts/backtest.py fil-btc-efficient-trend-gate`, from 2021-01-30 to 2026-12-10 (2,141 daily bars), after Coinbase's costs and UK tax. Verdict: **rejected**.
+
+| | The rule | `fil-btc-own-trend-gate` | FIL-USD bought and held |
+| --- | --- | --- | --- |
+| Return a year | +0.5% | -15.1% | -50.1% |
+| Volatility a year | 39% | 75% | 113% |
+| Sharpe ratio | +0.11 | +0.08 | -0.11 |
+| Largest drawdown | -66.5% | -97.4% | -99.8% |
+
+- It was in FIL-USD on 101 days, 4.7% of days, against 32% for the revised unit. Its mean excess over the benchmark is positive, so the "excess after costs and tax" check passed.
+- It failed the deflated Sharpe ratio (DSR 0.57 against 0.95, over 3 trials in the family) and StepM, which doesn't reject a zero alpha.
+- Costs took 55% of its Sharpe ratio before costs. That is less than the revised unit's 80%, but still over Carver's limit of a third.
+- On its 101 days in the market, it earned 0.26% a day less than the coin did on the same days (in-market excess -0.26% a day, in-market PSR 0.71). An exposure-matched random holding of the coin did as well as the rule in 27% of draws (null p-value 0.27). So the rule's edge over the coin comes from being out of the coin on almost every day of its decline, not from the days it chose to hold it. Its excess over BTC-USD, the market's competitor, is negative.
+- **After the source.** The backtest is split at Detzel et al.'s publication (2021-12-31). Before it, over 336 bars, the rule's Sharpe ratio was +1.03 against the coin's +1.01. After it, over 1,805 bars, it was -0.32 against the coin's -0.39. The edge didn't hold after the source: the rule lost money there, though less than the coin.
+- The family rerun recounts `fil-btc-trend-gate` and `fil-btc-own-trend-gate` over 3 trials. Both verdicts stay rejected.
+
+**Did the thesis hold?** On its stated tests, yes: the Sharpe ratio of +0.11 is above the coin's -0.11 and the revised unit's +0.08, the drawdown of 66.5% is below 90%, and costs took less of the Sharpe ratio. But the mechanism didn't hold. The efficiency gate didn't pick better days in the coin: on the days it held Filecoin, it still earned less than the coin. It cut the drawdown and the costs because it kept the book in bills on 95% of days. The harness rejects it, because over 101 days in the market its Sharpe ratio is not distinguishable from zero, or from a random holding of the same size.
+
+## What it did without
+
+- **One survivor.** Filecoin is one altcoin, the family's coin. A test across many altcoins, with the dead ones, would say whether an efficiency gate works for the class. That needs a survivor-free crypto dataset (#663), as `fil-btc-trend-gate` records under `wanted`.
+- **A short sample with no crisis window.** Filecoin's Coinbase series starts in 2021, so the sample covers one crypto bear market and none of the harness's crisis windows. With 101 days in the market, the test has little power.
+- **The papers.** Detzel et al. (2021) is paywalled (#1064), so its sample end wasn't read, and the split is at its publication. Kaufman's claim that trend rules do better at low noise is stated, not shown, in the book's open text.
+- **Bad ticks.** The data check flagged 21 moves over 4σ, the largest +78% on 2025-11-07. They are likely real moves in a thin altcoin.
+
+## Literature issues opened
+
+None. Kaufman (2019) has a review in `docs/literature/kaufman-trading-systems.md`, Detzel et al. (2021) is #1064, and Liu, Tsyvinski and Wu (2022) has a review in `docs/literature/crypto-risk-factors.md`.
