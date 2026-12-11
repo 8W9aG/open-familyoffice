@@ -48,8 +48,10 @@ def test_step_fades_a_mid_priced_away_team_with_home_and_draw() -> None:
     ],
 )
 def test_step_places_no_bet_unless_exactly_one_outcome_is_mid_priced(label, prices) -> None:
-    (fc,), _ = fmp.step([], [_fixture("X", {"B365": prices})], {})
+    fixture = _fixture("X", {"B365": prices})
+    (fc,), _ = fmp.step([], [fixture], {})
     assert fc.bets == (), label
+    assert fc.match_key == fixture.key
     assert sum(fc.probs) == pytest.approx(1.0)
 
 

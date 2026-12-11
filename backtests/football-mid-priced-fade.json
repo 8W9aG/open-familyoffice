@@ -1,8 +1,8 @@
 {
   "strategy": "football-mid-priced-fade",
-  "fingerprint": "a3fb6d4139f123839ddea7d99010e96dd3e963cf7ad0f6f3813cba3430059cef",
+  "fingerprint": "d67e8483b352c2beadf35ae9edb03c88be0c006b4b7bc033758b76f1e8b4719f",
   "context": "4b18f83c337e78c9bc55397a0b4783be4ae8768df8ac6e33b74a1adb530b83d6",
-  "run": "2026-12-11T12:25:44.651407+00:00",
+  "run": "2026-12-11T12:36:27.772442+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6342,
@@ -46,7 +46,7 @@
     {
       "name": "betting margin",
       "passed": true,
-      "reason": "Shin bookmaker margin paid is 137.76% of starting capital across 155430 bets"
+      "reason": "Shin bookmaker margin paid is 137.04% of starting capital across 155430 bets"
     },
     {
       "name": "log score vs closing",
@@ -101,7 +101,7 @@
     "max drawdown": -6.666650000486385e-06
   },
   "metrics": {
-    "costs": 1.3775812786974886,
+    "costs": 1.3703710164066367,
     "mean gross exposure": 0.12254020813623462,
     "time in market": 0.9470198675496688,
     "capital efficiency": -12.396346479576712,
