@@ -1,0 +1,17 @@
+{
+  "id": "draw-1211145437",
+  "drawn_at": "2026-12-11T14:54:37.322224+00:00",
+  "seed": 322224,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": "crypto-real-yield-falling",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211145437"
+}
