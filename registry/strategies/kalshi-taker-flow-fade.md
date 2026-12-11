@@ -45,7 +45,7 @@ Refuted: a return a dollar staked at or below zero after fees, or a return a yea
 
 ## The result
 
-**Rejected.** The bankroll earned +5.4% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.40 and its drawdown 3.6% (`backtests/kalshi-taker-flow-fade.json`). The deflated Sharpe ratio is 0.84 against the level of 0.95, over 1 trial, and StepM doesn't reject. The mean excess over bills is above 0. The position check fails: the mean gross exposure was 0.93%, under the least of 1%, so most of the return is the bill rate. Of 2,490 orders, 381 filled at later taker trades. Fees were 2.9% of the starting capital.
+**Rejected.** The bankroll earned +5.4% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.40 and its drawdown 3.6% (`backtests/kalshi-taker-flow-fade.json`). The deflated Sharpe ratio is 0.84 against the level of 0.95, over 1 trial, and StepM doesn't reject. The mean excess over bills is above 0. The position check fails: the mean gross exposure was 0.93%, under the least of 1%, so most of the return is the bill rate. Of 2,490 orders, 381 filled at later taker trades. Fees were 2.9% of the starting capital. Since #2596, `polymarket-btc-monthly-taker-flow-fade` is in this unit's family, so the DSR counts 2 trials. On the rerun of 2026-12-11 it is 0.58, and the verdict stays rejected.
 
 The thesis held only in part. 372 positions settled, and 9 are still open. Their side won 48.1% of the time at a mean cost of 46.5c a contract with the fee, and they earned +8.5% on each dollar staked. The two directions of the rule differ (wins are positions that paid anything; the return is on the dollars staked):
 
