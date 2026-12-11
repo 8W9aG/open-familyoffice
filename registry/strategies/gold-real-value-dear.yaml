@@ -1,0 +1,27 @@
+name: Gold unless its real price is dear
+description: "A revision of gold-real-value and gold-real-value-zscore, which held GLD only when gold was cheap in real terms and missed most of its rises. Erb and Harvey (2013) say a high real price comes before below-average returns, not losses. So at the start of each quarter it holds GLD unless GLD's price divided by FRED's CPI (CPIAUCSL, read on GLD's bars as known at each bar, #1074) is more than one standard deviation above its mean over the last 1,260 daily bars (about 5 years), by its z-score, and holds bills then. The line of one standard deviation is chosen before the test, not tuned. The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: gold-real-value
+tickers: [GLD]
+datasets:
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  window: 1260
+  dear: 1
+rule:
+  score: price
+  when: zscore(ratio(price, series(fred.CPIAUCSL)), window) < $dear
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Erb and Harvey (2013)
+  published: 2013
+wanted:
+  - dataset: A century of monthly gold prices
+    provider: LBMA or the World Gold Council, or a long futures history from Norgate Data
+    access: paid
+    adds: gold's real price against its long-run mean, the golden constant itself, in place of a 5-year mean that tracks gold's own trend
+    expected: tests Erb and Harvey's claim over its own horizon of 10 years against a long average, which GLD's history from 2004 can't
+    impact: medium
