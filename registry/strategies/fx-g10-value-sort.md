@@ -2,6 +2,12 @@
 
 Draw `draw-1211035304`: a revise draw for a quarterly strategy in the fx market, on `fx-five-year-value`. This unit is a new trial in the family `fx-five-year-value`, whose seven members are all rejected. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The G10 currencies that fell most against the dollar over five years beat those that rose most over the next quarter.
+- **Rule:** Each quarter, hold the two of seven dollar-quoted G10 currencies with the largest five-year fall long and the two with the largest rise short.
+- **Result:** Sharpe +0.28 and +2.9% a year, against bills' +1.5% a year, from 2008 to 2026, with a drawdown of 10%; rejected.
+
 ## The claim
 
 Across seven G10 currencies, each quoted in US dollars, the two whose dollar price fell most over five years beat the two whose price rose most over the next quarter. So at the start of each quarter, hold the two cheapest long and the two dearest short. This dollar-neutral book earns more than bills after costs and carry.
@@ -39,3 +45,35 @@ It uses the nominal change, not AMP's real one, because a rule can't read a CPI 
 Expected: a small positive excess return over bills after costs, with a Sharpe ratio well below the paper's 0.44: seven currencies are fewer than ten, the change is nominal, and the span after 2011 is out of sample.
 
 Refuted if the mean return after costs is at or below the bill rate, or the deflated Sharpe ratio is below the harness's level.
+
+## The result
+
+The test: `scripts/backtest.py fx-g10-value-sort`, on Yahoo's daily FX, with each pair's OECD three-month short-rate gap as carry (#1081, #1415), quoted spreads of 1 bp, idle cash at the three-month bill rate, and UK tax. The score needs five years of prices for all seven currencies, so the book trades from 2008-10-02 to 2026-12-10 (4,738 periods).
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.561 against the level 0.95, over the family's 8 trials. StepM does not reject a zero alpha at a family-wise error of 10%.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | +67.9% | +30.1% |
+| A year | +2.9% | +1.5% |
+| Volatility | 5.7% | 0.1% |
+| Sharpe ratio | +0.28 | — |
+| Max drawdown | −9.5% | 0.0% |
+
+Mean gross exposure was 99.6%, and costs came to 1.6% of capital, 2% of the Sharpe ratio before costs. Its beta to the stock market is 0.01, and the Fama–French five factors with momentum explain 1% of its variance. The dollar-neutral form did what it was meant to do. The book's drawdown is a quarter of `fx-five-year-value`'s, and it has the highest Sharpe ratio of the family's eight trials.
+
+**After the source.** In the 737 periods to AMP's sample end, 2011-07-31, the mean excess over bills was about 0.027% a period, near 7% a year. In the 4,001 periods after it, the mean excess was about 0.002% a period, near 0.6% a year. So most of the excess came in the three years before the paper's sample end, and little of the edge held after it.
+
+**The thesis did not hold.** The mean return after costs is above the bill rate, but the deflated Sharpe ratio is under the level, a stated refutation. Which currencies the legs held most, and how much of the return was carry and how much spot, were not measured. The nominal sort's lean against the yen and the franc, the low-rate currencies, makes part of the return carry.
+
+The family rerun gave each earlier member's record 8 trials. No member's verdict changed.
+
+## What it did without
+
+- **The real exchange rate.** It uses the nominal five-year change. A rule can't read a CPI bound to each ticker, so the rank can't deflate by each currency's inflation. This is the main gap against AMP's measure. It is recorded under `wanted`.
+- **Three of the ten currencies.** It has seven G10 currencies, not the paper's ten. SEK, NOK and DKK are not registered.
+- **The years before 2008.** Five years of prices for all seven currencies are needed first.
+
+## Literature issues opened
+
+None. Its source is reviewed already (`docs/literature/value-momentum-everywhere.md`).
