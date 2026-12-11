@@ -1,0 +1,663 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 616" width="760" height="616" role="img">
+<title>Three panels, one for each regime variant, with 49 rows each. In most rows the dot is left of the tick, and often left of the bar. Mean gaps to the median random gate: -0.14, -0.26 and -0.26.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="616" rx="10"/>
+<text x="20.0" y="30.0" class="title">Random gates that hold as much often beat the regime variants</text>
+<text x="20.0" y="53.0" class="title">B, C and E fall below their median random gate in 36, 39 and 38 of 49 strategies</text>
+<text x="20.0" y="73.0" class="sub">Each row is one strategy. Bar: the 5th to 95th percentile of the net Sharpe ratio of its matched random</text>
+<text x="20.0" y="91.0" class="sub">gates; tick: their median; dot: the regime variant; ring: the volatility target D</text>
+<text x="30.0" y="137.0" class="head">B: regime gate</text>
+<path class="grid" d="M30.0 145.0L30.0 512.5"/>
+<text x="30.0" y="527.5" class="small" text-anchor="middle">−1</text>
+<path class="grid" d="M104.0 145.0L104.0 512.5"/>
+<text x="104.0" y="527.5" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M178.0 145.0L178.0 512.5"/>
+<text x="178.0" y="527.5" class="small" text-anchor="middle">1</text>
+<path class="grid" d="M252.0 145.0L252.0 512.5"/>
+<text x="252.0" y="527.5" class="small" text-anchor="middle">2</text>
+<path class="grid" d="M104.0 145.0L104.0 512.5"/>
+<path class="line sneutral" d="M105.7 148.8L126.1 148.8"/>
+<path class="line sneutral" d="M107.8 145.8L107.8 151.8"/>
+<circle class="open sc2" cx="132.9" cy="148.8" r="2.2"/>
+<circle class="fc1" cx="133.9" cy="148.8" r="2.2"/>
+<path class="line sneutral" d="M75.7 156.2L135.9 156.2"/>
+<path class="line sneutral" d="M109.1 153.2L109.1 159.2"/>
+<circle class="open sc2" cx="113.7" cy="156.2" r="2.2"/>
+<circle class="fc1" cx="97.0" cy="156.2" r="2.2"/>
+<path class="line sneutral" d="M100.1 163.8L133.3 163.8"/>
+<path class="line sneutral" d="M117.8 160.8L117.8 166.8"/>
+<circle class="open sc2" cx="129.2" cy="163.8" r="2.2"/>
+<circle class="fc1" cx="123.8" cy="163.8" r="2.2"/>
+<path class="line sneutral" d="M103.7 171.2L131.6 171.2"/>
+<path class="line sneutral" d="M118.2 168.2L118.2 174.2"/>
+<circle class="open sc2" cx="142.5" cy="171.2" r="2.2"/>
+<circle class="fc1" cx="125.2" cy="171.2" r="2.2"/>
+<path class="line sneutral" d="M97.9 178.8L148.2 178.8"/>
+<path class="line sneutral" d="M121.5 175.8L121.5 181.8"/>
+<circle class="open sc2" cx="133.8" cy="178.8" r="2.2"/>
+<circle class="fc1" cx="121.9" cy="178.8" r="2.2"/>
+<path class="line sneutral" d="M109.0 186.2L140.1 186.2"/>
+<path class="line sneutral" d="M122.9 183.2L122.9 189.2"/>
+<circle class="open sc2" cx="143.4" cy="186.2" r="2.2"/>
+<circle class="fc1" cx="138.1" cy="186.2" r="2.2"/>
+<path class="line sneutral" d="M107.9 193.8L139.8 193.8"/>
+<path class="line sneutral" d="M123.2 190.8L123.2 196.8"/>
+<circle class="open sc2" cx="144.7" cy="193.8" r="2.2"/>
+<circle class="fc1" cx="142.7" cy="193.8" r="2.2"/>
+<path class="line sneutral" d="M100.4 201.2L144.9 201.2"/>
+<path class="line sneutral" d="M124.4 198.2L124.4 204.2"/>
+<circle class="open sc2" cx="141.9" cy="201.2" r="2.2"/>
+<circle class="fc1" cx="124.1" cy="201.2" r="2.2"/>
+<path class="line sneutral" d="M111.2 208.8L150.0 208.8"/>
+<path class="line sneutral" d="M126.1 205.8L126.1 211.8"/>
+<circle class="open sc2" cx="129.3" cy="208.8" r="2.2"/>
+<circle class="fc1" cx="121.5" cy="208.8" r="2.2"/>
+<path class="line sneutral" d="M111.6 216.2L139.6 216.2"/>
+<path class="line sneutral" d="M126.4 213.2L126.4 219.2"/>
+<circle class="open sc2" cx="142.3" cy="216.2" r="2.2"/>
+<circle class="fc1" cx="131.2" cy="216.2" r="2.2"/>
+<path class="line sneutral" d="M118.6 223.8L133.8 223.8"/>
+<path class="line sneutral" d="M126.5 220.8L126.5 226.8"/>
+<circle class="open sc2" cx="133.4" cy="223.8" r="2.2"/>
+<circle class="fc1" cx="128.2" cy="223.8" r="2.2"/>
+<path class="line sneutral" d="M119.8 231.2L135.7 231.2"/>
+<path class="line sneutral" d="M126.8 228.2L126.8 234.2"/>
+<circle class="open sc2" cx="138.5" cy="231.2" r="2.2"/>
+<circle class="fc1" cx="135.3" cy="231.2" r="2.2"/>
+<path class="line sneutral" d="M98.4 238.8L143.9 238.8"/>
+<path class="line sneutral" d="M128.2 235.8L128.2 241.8"/>
+<circle class="open sc2" cx="136.6" cy="238.8" r="2.2"/>
+<circle class="fc1" cx="131.5" cy="238.8" r="2.2"/>
+<path class="line sneutral" d="M110.5 246.2L145.9 246.2"/>
+<path class="line sneutral" d="M129.3 243.2L129.3 249.2"/>
+<circle class="open sc2" cx="146.2" cy="246.2" r="2.2"/>
+<circle class="fc1" cx="136.6" cy="246.2" r="2.2"/>
+<path class="line sneutral" d="M113.4 253.8L144.0 253.8"/>
+<path class="line sneutral" d="M130.4 250.8L130.4 256.8"/>
+<circle class="open sc2" cx="149.1" cy="253.8" r="2.2"/>
+<circle class="fc1" cx="125.4" cy="253.8" r="2.2"/>
+<path class="line sneutral" d="M112.8 261.2L151.9 261.2"/>
+<path class="line sneutral" d="M131.1 258.2L131.1 264.2"/>
+<circle class="open sc2" cx="135.0" cy="261.2" r="2.2"/>
+<circle class="fc1" cx="115.1" cy="261.2" r="2.2"/>
+<path class="line sneutral" d="M111.7 268.8L158.1 268.8"/>
+<path class="line sneutral" d="M131.3 265.8L131.3 271.8"/>
+<circle class="open sc2" cx="132.8" cy="268.8" r="2.2"/>
+<circle class="fc1" cx="122.7" cy="268.8" r="2.2"/>
+<path class="line sneutral" d="M114.7 276.2L148.6 276.2"/>
+<path class="line sneutral" d="M131.4 273.2L131.4 279.2"/>
+<circle class="open sc2" cx="139.6" cy="276.2" r="2.2"/>
+<circle class="fc1" cx="118.7" cy="276.2" r="2.2"/>
+<path class="line sneutral" d="M121.0 283.8L153.0 283.8"/>
+<path class="line sneutral" d="M133.8 280.8L133.8 286.8"/>
+<circle class="open sc2" cx="129.2" cy="283.8" r="2.2"/>
+<circle class="fc1" cx="125.2" cy="283.8" r="2.2"/>
+<path class="line sneutral" d="M119.7 291.2L163.8 291.2"/>
+<path class="line sneutral" d="M134.8 288.2L134.8 294.2"/>
+<circle class="open sc2" cx="140.7" cy="291.2" r="2.2"/>
+<circle class="fc1" cx="119.8" cy="291.2" r="2.2"/>
+<path class="line sneutral" d="M121.4 298.8L160.2 298.8"/>
+<path class="line sneutral" d="M137.4 295.8L137.4 301.8"/>
+<circle class="open sc2" cx="144.0" cy="298.8" r="2.2"/>
+<circle class="fc1" cx="148.3" cy="298.8" r="2.2"/>
+<path class="line sneutral" d="M131.2 306.2L160.4 306.2"/>
+<path class="line sneutral" d="M137.5 303.2L137.5 309.2"/>
+<circle class="open sc2" cx="119.6" cy="306.2" r="2.2"/>
+<circle class="fc1" cx="94.9" cy="306.2" r="2.2"/>
+<path class="line sneutral" d="M124.5 313.8L165.4 313.8"/>
+<path class="line sneutral" d="M140.4 310.8L140.4 316.8"/>
+<circle class="open sc2" cx="157.8" cy="313.8" r="2.2"/>
+<circle class="fc1" cx="124.7" cy="313.8" r="2.2"/>
+<path class="line sneutral" d="M121.0 321.2L171.5 321.2"/>
+<path class="line sneutral" d="M143.5 318.2L143.5 324.2"/>
+<circle class="open sc2" cx="162.2" cy="321.2" r="2.2"/>
+<circle class="fc1" cx="144.2" cy="321.2" r="2.2"/>
+<path class="line sneutral" d="M117.5 328.8L167.6 328.8"/>
+<path class="line sneutral" d="M147.2 325.8L147.2 331.8"/>
+<circle class="open sc2" cx="155.2" cy="328.8" r="2.2"/>
+<circle class="fc1" cx="104.6" cy="328.8" r="2.2"/>
+<path class="line sneutral" d="M126.6 336.2L178.5 336.2"/>
+<path class="line sneutral" d="M147.3 333.2L147.3 339.2"/>
+<circle class="open sc2" cx="173.6" cy="336.2" r="2.2"/>
+<circle class="fc1" cx="137.5" cy="336.2" r="2.2"/>
+<path class="line sneutral" d="M125.0 343.8L168.1 343.8"/>
+<path class="line sneutral" d="M149.6 340.8L149.6 346.8"/>
+<circle class="open sc2" cx="162.1" cy="343.8" r="2.2"/>
+<circle class="fc1" cx="143.3" cy="343.8" r="2.2"/>
+<path class="line sneutral" d="M127.7 351.2L177.6 351.2"/>
+<path class="line sneutral" d="M151.8 348.2L151.8 354.2"/>
+<circle class="open sc2" cx="179.2" cy="351.2" r="2.2"/>
+<circle class="fc1" cx="151.6" cy="351.2" r="2.2"/>
+<path class="line sneutral" d="M121.8 358.8L172.6 358.8"/>
+<path class="line sneutral" d="M152.0 355.8L152.0 361.8"/>
+<circle class="open sc2" cx="162.1" cy="358.8" r="2.2"/>
+<circle class="fc1" cx="125.3" cy="358.8" r="2.2"/>
+<path class="line sneutral" d="M111.2 366.2L176.5 366.2"/>
+<path class="line sneutral" d="M152.4 363.2L152.4 369.2"/>
+<circle class="open sc2" cx="156.2" cy="366.2" r="2.2"/>
+<circle class="fc1" cx="101.6" cy="366.2" r="2.2"/>
+<path class="line sneutral" d="M121.4 373.8L168.2 373.8"/>
+<path class="line sneutral" d="M152.5 370.8L152.5 376.8"/>
+<circle class="open sc2" cx="160.2" cy="373.8" r="2.2"/>
+<circle class="fc1" cx="142.7" cy="373.8" r="2.2"/>
+<path class="line sneutral" d="M124.3 381.2L189.5 381.2"/>
+<path class="line sneutral" d="M154.1 378.2L154.1 384.2"/>
+<circle class="open sc2" cx="185.5" cy="381.2" r="2.2"/>
+<circle class="fc1" cx="146.6" cy="381.2" r="2.2"/>
+<path class="line sneutral" d="M126.5 388.8L175.9 388.8"/>
+<path class="line sneutral" d="M154.9 385.8L154.9 391.8"/>
+<circle class="open sc2" cx="173.1" cy="388.8" r="2.2"/>
+<circle class="fc1" cx="140.3" cy="388.8" r="2.2"/>
+<path class="line sneutral" d="M136.0 396.2L178.0 396.2"/>
+<path class="line sneutral" d="M155.6 393.2L155.6 399.2"/>
+<circle class="open sc2" cx="170.3" cy="396.2" r="2.2"/>
+<circle class="fc1" cx="146.0" cy="396.2" r="2.2"/>
+<path class="line sneutral" d="M143.6 403.8L178.8 403.8"/>
+<path class="line sneutral" d="M155.7 400.8L155.7 406.8"/>
+<circle class="open sc2" cx="164.1" cy="403.8" r="2.2"/>
+<circle class="fc1" cx="118.1" cy="403.8" r="2.2"/>
+<path class="line sneutral" d="M130.6 411.2L180.6 411.2"/>
+<path class="line sneutral" d="M156.5 408.2L156.5 414.2"/>
+<circle class="open sc2" cx="173.5" cy="411.2" r="2.2"/>
+<circle class="fc1" cx="132.2" cy="411.2" r="2.2"/>
+<path class="line sneutral" d="M137.1 418.8L178.3 418.8"/>
+<path class="line sneutral" d="M156.5 415.8L156.5 421.8"/>
+<circle class="open sc2" cx="180.7" cy="418.8" r="2.2"/>
+<circle class="fc1" cx="145.9" cy="418.8" r="2.2"/>
+<path class="line sneutral" d="M123.7 426.2L182.1 426.2"/>
+<path class="line sneutral" d="M156.8 423.2L156.8 429.2"/>
+<circle class="open sc2" cx="186.1" cy="426.2" r="2.2"/>
+<circle class="fc1" cx="132.5" cy="426.2" r="2.2"/>
+<path class="line sneutral" d="M123.1 433.8L178.0 433.8"/>
+<path class="line sneutral" d="M157.3 430.8L157.3 436.8"/>
+<circle class="open sc2" cx="155.6" cy="433.8" r="2.2"/>
+<circle class="fc1" cx="147.0" cy="433.8" r="2.2"/>
+<path class="line sneutral" d="M134.9 441.2L175.3 441.2"/>
+<path class="line sneutral" d="M157.5 438.2L157.5 444.2"/>
+<circle class="open sc2" cx="173.8" cy="441.2" r="2.2"/>
+<circle class="fc1" cx="140.5" cy="441.2" r="2.2"/>
+<path class="line sneutral" d="M127.9 448.8L186.9 448.8"/>
+<path class="line sneutral" d="M158.3 445.8L158.3 451.8"/>
+<circle class="open sc2" cx="185.5" cy="448.8" r="2.2"/>
+<circle class="fc1" cx="133.3" cy="448.8" r="2.2"/>
+<path class="line sneutral" d="M133.1 456.2L177.3 456.2"/>
+<path class="line sneutral" d="M158.3 453.2L158.3 459.2"/>
+<circle class="open sc2" cx="180.2" cy="456.2" r="2.2"/>
+<circle class="fc1" cx="144.2" cy="456.2" r="2.2"/>
+<path class="line sneutral" d="M134.6 463.8L182.5 463.8"/>
+<path class="line sneutral" d="M160.2 460.8L160.2 466.8"/>
+<circle class="open sc2" cx="186.7" cy="463.8" r="2.2"/>
+<circle class="fc1" cx="139.5" cy="463.8" r="2.2"/>
+<path class="line sneutral" d="M129.5 471.2L182.6 471.2"/>
+<path class="line sneutral" d="M160.5 468.2L160.5 474.2"/>
+<circle class="open sc2" cx="173.3" cy="471.2" r="2.2"/>
+<circle class="fc1" cx="138.8" cy="471.2" r="2.2"/>
+<path class="line sneutral" d="M140.7 478.8L184.5 478.8"/>
+<path class="line sneutral" d="M162.1 475.8L162.1 481.8"/>
+<circle class="open sc2" cx="185.3" cy="478.8" r="2.2"/>
+<circle class="fc1" cx="137.3" cy="478.8" r="2.2"/>
+<path class="line sneutral" d="M137.0 486.2L189.3 486.2"/>
+<path class="line sneutral" d="M162.6 483.2L162.6 489.2"/>
+<circle class="open sc2" cx="193.0" cy="486.2" r="2.2"/>
+<circle class="fc1" cx="143.2" cy="486.2" r="2.2"/>
+<path class="line sneutral" d="M135.5 493.8L199.2 493.8"/>
+<path class="line sneutral" d="M170.6 490.8L170.6 496.8"/>
+<circle class="open sc2" cx="187.6" cy="493.8" r="2.2"/>
+<circle class="fc1" cx="153.1" cy="493.8" r="2.2"/>
+<path class="line sneutral" d="M141.6 501.2L195.1 501.2"/>
+<path class="line sneutral" d="M176.2 498.2L176.2 504.2"/>
+<circle class="open sc2" cx="189.8" cy="501.2" r="2.2"/>
+<circle class="fc1" cx="150.0" cy="501.2" r="2.2"/>
+<path class="line sneutral" d="M160.6 508.8L208.6 508.8"/>
+<path class="line sneutral" d="M188.2 505.8L188.2 511.8"/>
+<circle class="open sc2" cx="196.5" cy="508.8" r="2.2"/>
+<circle class="fc1" cx="178.9" cy="508.8" r="2.2"/>
+<text x="141.0" y="543.5" class="small" text-anchor="middle">Sharpe ratio over bills</text>
+<text x="274.0" y="137.0" class="head">C: scaled by calm</text>
+<path class="grid" d="M274.0 145.0L274.0 512.5"/>
+<text x="274.0" y="527.5" class="small" text-anchor="middle">−1</text>
+<path class="grid" d="M348.0 145.0L348.0 512.5"/>
+<text x="348.0" y="527.5" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M422.0 145.0L422.0 512.5"/>
+<text x="422.0" y="527.5" class="small" text-anchor="middle">1</text>
+<path class="grid" d="M496.0 145.0L496.0 512.5"/>
+<text x="496.0" y="527.5" class="small" text-anchor="middle">2</text>
+<path class="grid" d="M348.0 145.0L348.0 512.5"/>
+<path class="line sneutral" d="M349.9 148.8L372.7 148.8"/>
+<path class="line sneutral" d="M365.0 145.8L365.0 151.8"/>
+<circle class="open sc2" cx="376.9" cy="148.8" r="2.2"/>
+<circle class="fc1" cx="380.1" cy="148.8" r="2.2"/>
+<path class="line sneutral" d="M318.9 156.2L378.6 156.2"/>
+<path class="line sneutral" d="M354.9 153.2L354.9 159.2"/>
+<circle class="open sc2" cx="357.7" cy="156.2" r="2.2"/>
+<circle class="fc1" cx="340.0" cy="156.2" r="2.2"/>
+<path class="line sneutral" d="M334.6 163.8L370.3 163.8"/>
+<path class="line sneutral" d="M354.9 160.8L354.9 166.8"/>
+<circle class="open sc2" cx="373.2" cy="163.8" r="2.2"/>
+<circle class="fc1" cx="359.7" cy="163.8" r="2.2"/>
+<path class="line sneutral" d="M341.8 171.2L376.6 171.2"/>
+<path class="line sneutral" d="M357.8 168.2L357.8 174.2"/>
+<circle class="open sc2" cx="386.5" cy="171.2" r="2.2"/>
+<circle class="fc1" cx="366.2" cy="171.2" r="2.2"/>
+<path class="line sneutral" d="M329.6 178.8L380.7 178.8"/>
+<path class="line sneutral" d="M363.7 175.8L363.7 181.8"/>
+<circle class="open sc2" cx="377.8" cy="178.8" r="2.2"/>
+<circle class="fc1" cx="354.3" cy="178.8" r="2.2"/>
+<path class="line sneutral" d="M333.4 186.2L383.4 186.2"/>
+<path class="line sneutral" d="M358.1 183.2L358.1 189.2"/>
+<circle class="open sc2" cx="387.4" cy="186.2" r="2.2"/>
+<circle class="fc1" cx="359.9" cy="186.2" r="2.2"/>
+<path class="line sneutral" d="M339.2 193.8L382.5 193.8"/>
+<path class="line sneutral" d="M359.4 190.8L359.4 196.8"/>
+<circle class="open sc2" cx="388.7" cy="193.8" r="2.2"/>
+<circle class="fc1" cx="363.7" cy="193.8" r="2.2"/>
+<path class="line sneutral" d="M335.9 201.2L381.1 201.2"/>
+<path class="line sneutral" d="M364.2 198.2L364.2 204.2"/>
+<circle class="open sc2" cx="385.9" cy="201.2" r="2.2"/>
+<circle class="fc1" cx="339.1" cy="201.2" r="2.2"/>
+<path class="line sneutral" d="M352.4 208.8L398.3 208.8"/>
+<path class="line sneutral" d="M366.1 205.8L366.1 211.8"/>
+<circle class="open sc2" cx="373.3" cy="208.8" r="2.2"/>
+<circle class="fc1" cx="347.1" cy="208.8" r="2.2"/>
+<path class="line sneutral" d="M345.9 216.2L382.1 216.2"/>
+<path class="line sneutral" d="M366.1 213.2L366.1 219.2"/>
+<circle class="open sc2" cx="386.3" cy="216.2" r="2.2"/>
+<circle class="fc1" cx="372.2" cy="216.2" r="2.2"/>
+<path class="line sneutral" d="M354.6 223.8L371.8 223.8"/>
+<path class="line sneutral" d="M362.4 220.8L362.4 226.8"/>
+<circle class="open sc2" cx="377.4" cy="223.8" r="2.2"/>
+<circle class="fc1" cx="363.9" cy="223.8" r="2.2"/>
+<path class="line sneutral" d="M354.2 231.2L383.7 231.2"/>
+<path class="line sneutral" d="M366.8 228.2L366.8 234.2"/>
+<circle class="open sc2" cx="382.5" cy="231.2" r="2.2"/>
+<circle class="fc1" cx="363.0" cy="231.2" r="2.2"/>
+<path class="line sneutral" d="M338.8 238.8L387.2 238.8"/>
+<path class="line sneutral" d="M364.3 235.8L364.3 241.8"/>
+<circle class="open sc2" cx="380.6" cy="238.8" r="2.2"/>
+<circle class="fc1" cx="358.9" cy="238.8" r="2.2"/>
+<path class="line sneutral" d="M353.0 246.2L384.9 246.2"/>
+<path class="line sneutral" d="M366.0 243.2L366.0 249.2"/>
+<circle class="open sc2" cx="390.2" cy="246.2" r="2.2"/>
+<circle class="fc1" cx="373.5" cy="246.2" r="2.2"/>
+<path class="line sneutral" d="M354.6 253.8L388.1 253.8"/>
+<path class="line sneutral" d="M368.8 250.8L368.8 256.8"/>
+<circle class="open sc2" cx="393.1" cy="253.8" r="2.2"/>
+<circle class="fc1" cx="368.9" cy="253.8" r="2.2"/>
+<path class="line sneutral" d="M352.7 261.2L387.7 261.2"/>
+<path class="line sneutral" d="M372.6 258.2L372.6 264.2"/>
+<circle class="open sc2" cx="379.0" cy="261.2" r="2.2"/>
+<circle class="fc1" cx="347.5" cy="261.2" r="2.2"/>
+<path class="line sneutral" d="M349.8 268.8L398.2 268.8"/>
+<path class="line sneutral" d="M371.7 265.8L371.7 271.8"/>
+<circle class="open sc2" cx="376.8" cy="268.8" r="2.2"/>
+<circle class="fc1" cx="337.2" cy="268.8" r="2.2"/>
+<path class="line sneutral" d="M353.3 276.2L390.6 276.2"/>
+<path class="line sneutral" d="M366.5 273.2L366.5 279.2"/>
+<circle class="open sc2" cx="383.6" cy="276.2" r="2.2"/>
+<circle class="fc1" cx="346.1" cy="276.2" r="2.2"/>
+<path class="line sneutral" d="M359.9 283.8L399.6 283.8"/>
+<path class="line sneutral" d="M370.8 280.8L370.8 286.8"/>
+<circle class="open sc2" cx="373.2" cy="283.8" r="2.2"/>
+<circle class="fc1" cx="349.0" cy="283.8" r="2.2"/>
+<path class="line sneutral" d="M354.2 291.2L402.9 291.2"/>
+<path class="line sneutral" d="M373.5 288.2L373.5 294.2"/>
+<circle class="open sc2" cx="384.7" cy="291.2" r="2.2"/>
+<circle class="fc1" cx="346.7" cy="291.2" r="2.2"/>
+<path class="line sneutral" d="M351.8 298.8L401.0 298.8"/>
+<path class="line sneutral" d="M373.2 295.8L373.2 301.8"/>
+<circle class="open sc2" cx="388.0" cy="298.8" r="2.2"/>
+<circle class="fc1" cx="362.1" cy="298.8" r="2.2"/>
+<path class="line sneutral" d="M357.9 306.2L398.4 306.2"/>
+<path class="line sneutral" d="M378.8 303.2L378.8 309.2"/>
+<circle class="open sc2" cx="363.6" cy="306.2" r="2.2"/>
+<circle class="fc1" cx="330.2" cy="306.2" r="2.2"/>
+<path class="line sneutral" d="M356.7 313.8L399.1 313.8"/>
+<path class="line sneutral" d="M378.9 310.8L378.9 316.8"/>
+<circle class="open sc2" cx="401.8" cy="313.8" r="2.2"/>
+<circle class="fc1" cx="342.6" cy="313.8" r="2.2"/>
+<path class="line sneutral" d="M354.3 321.2L412.1 321.2"/>
+<path class="line sneutral" d="M383.6 318.2L383.6 324.2"/>
+<circle class="open sc2" cx="406.2" cy="321.2" r="2.2"/>
+<circle class="fc1" cx="360.0" cy="321.2" r="2.2"/>
+<path class="line sneutral" d="M350.0 328.8L410.9 328.8"/>
+<path class="line sneutral" d="M374.5 325.8L374.5 331.8"/>
+<circle class="open sc2" cx="399.2" cy="328.8" r="2.2"/>
+<circle class="fc1" cx="329.5" cy="328.8" r="2.2"/>
+<path class="line sneutral" d="M363.3 336.2L400.1 336.2"/>
+<path class="line sneutral" d="M379.8 333.2L379.8 339.2"/>
+<circle class="open sc2" cx="417.6" cy="336.2" r="2.2"/>
+<circle class="fc1" cx="366.8" cy="336.2" r="2.2"/>
+<path class="line sneutral" d="M360.3 343.8L411.6 343.8"/>
+<path class="line sneutral" d="M382.1 340.8L382.1 346.8"/>
+<circle class="open sc2" cx="406.1" cy="343.8" r="2.2"/>
+<circle class="fc1" cx="364.0" cy="343.8" r="2.2"/>
+<path class="line sneutral" d="M355.1 351.2L416.9 351.2"/>
+<path class="line sneutral" d="M387.3 348.2L387.3 354.2"/>
+<circle class="open sc2" cx="423.2" cy="351.2" r="2.2"/>
+<circle class="fc1" cx="364.4" cy="351.2" r="2.2"/>
+<path class="line sneutral" d="M348.5 358.8L413.4 358.8"/>
+<path class="line sneutral" d="M382.9 355.8L382.9 361.8"/>
+<circle class="open sc2" cx="406.1" cy="358.8" r="2.2"/>
+<circle class="fc1" cx="371.7" cy="358.8" r="2.2"/>
+<path class="line sneutral" d="M359.0 366.2L419.6 366.2"/>
+<path class="line sneutral" d="M383.0 363.2L383.0 369.2"/>
+<circle class="open sc2" cx="400.2" cy="366.2" r="2.2"/>
+<circle class="fc1" cx="336.4" cy="366.2" r="2.2"/>
+<path class="line sneutral" d="M363.1 373.8L415.1 373.8"/>
+<path class="line sneutral" d="M391.2 370.8L391.2 376.8"/>
+<circle class="open sc2" cx="404.2" cy="373.8" r="2.2"/>
+<circle class="fc1" cx="369.3" cy="373.8" r="2.2"/>
+<path class="line sneutral" d="M356.1 381.2L417.6 381.2"/>
+<path class="line sneutral" d="M390.5 378.2L390.5 384.2"/>
+<circle class="open sc2" cx="429.5" cy="381.2" r="2.2"/>
+<circle class="fc1" cx="350.6" cy="381.2" r="2.2"/>
+<path class="line sneutral" d="M353.9 388.8L417.6 388.8"/>
+<path class="line sneutral" d="M390.3 385.8L390.3 391.8"/>
+<circle class="open sc2" cx="417.1" cy="388.8" r="2.2"/>
+<circle class="fc1" cx="375.2" cy="388.8" r="2.2"/>
+<path class="line sneutral" d="M357.0 396.2L419.8 396.2"/>
+<path class="line sneutral" d="M391.8 393.2L391.8 399.2"/>
+<circle class="open sc2" cx="414.3" cy="396.2" r="2.2"/>
+<circle class="fc1" cx="395.6" cy="396.2" r="2.2"/>
+<path class="line sneutral" d="M371.7 403.8L421.4 403.8"/>
+<path class="line sneutral" d="M400.0 400.8L400.0 406.8"/>
+<circle class="open sc2" cx="408.1" cy="403.8" r="2.2"/>
+<circle class="fc1" cx="342.0" cy="403.8" r="2.2"/>
+<path class="line sneutral" d="M346.8 411.2L413.8 411.2"/>
+<path class="line sneutral" d="M381.5 408.2L381.5 414.2"/>
+<circle class="open sc2" cx="417.5" cy="411.2" r="2.2"/>
+<circle class="fc1" cx="365.7" cy="411.2" r="2.2"/>
+<path class="line sneutral" d="M358.9 418.8L411.1 418.8"/>
+<path class="line sneutral" d="M388.2 415.8L388.2 421.8"/>
+<circle class="open sc2" cx="424.7" cy="418.8" r="2.2"/>
+<circle class="fc1" cx="368.7" cy="418.8" r="2.2"/>
+<path class="line sneutral" d="M343.3 426.2L421.1 426.2"/>
+<path class="line sneutral" d="M391.0 423.2L391.0 429.2"/>
+<circle class="open sc2" cx="430.1" cy="426.2" r="2.2"/>
+<circle class="fc1" cx="349.1" cy="426.2" r="2.2"/>
+<path class="line sneutral" d="M357.9 433.8L418.9 433.8"/>
+<path class="line sneutral" d="M388.4 430.8L388.4 436.8"/>
+<circle class="open sc2" cx="399.6" cy="433.8" r="2.2"/>
+<circle class="fc1" cx="375.2" cy="433.8" r="2.2"/>
+<path class="line sneutral" d="M367.8 441.2L421.4 441.2"/>
+<path class="line sneutral" d="M398.8 438.2L398.8 444.2"/>
+<circle class="open sc2" cx="417.8" cy="441.2" r="2.2"/>
+<circle class="fc1" cx="360.9" cy="441.2" r="2.2"/>
+<path class="line sneutral" d="M343.9 448.8L418.8 448.8"/>
+<path class="line sneutral" d="M391.8 445.8L391.8 451.8"/>
+<circle class="open sc2" cx="429.5" cy="448.8" r="2.2"/>
+<circle class="fc1" cx="349.8" cy="448.8" r="2.2"/>
+<path class="line sneutral" d="M364.3 456.2L422.9 456.2"/>
+<path class="line sneutral" d="M387.5 453.2L387.5 459.2"/>
+<circle class="open sc2" cx="424.2" cy="456.2" r="2.2"/>
+<circle class="fc1" cx="378.9" cy="456.2" r="2.2"/>
+<path class="line sneutral" d="M352.6 463.8L420.0 463.8"/>
+<path class="line sneutral" d="M388.4 460.8L388.4 466.8"/>
+<circle class="open sc2" cx="430.7" cy="463.8" r="2.2"/>
+<circle class="fc1" cx="356.0" cy="463.8" r="2.2"/>
+<path class="line sneutral" d="M360.7 471.2L423.2 471.2"/>
+<path class="line sneutral" d="M400.4 468.2L400.4 474.2"/>
+<circle class="open sc2" cx="417.3" cy="471.2" r="2.2"/>
+<circle class="fc1" cx="365.6" cy="471.2" r="2.2"/>
+<path class="line sneutral" d="M364.3 478.8L428.4 478.8"/>
+<path class="line sneutral" d="M395.8 475.8L395.8 481.8"/>
+<circle class="open sc2" cx="429.3" cy="478.8" r="2.2"/>
+<circle class="fc1" cx="354.5" cy="478.8" r="2.2"/>
+<path class="line sneutral" d="M366.9 486.2L422.1 486.2"/>
+<path class="line sneutral" d="M396.6 483.2L396.6 489.2"/>
+<circle class="open sc2" cx="437.0" cy="486.2" r="2.2"/>
+<circle class="fc1" cx="362.0" cy="486.2" r="2.2"/>
+<path class="line sneutral" d="M364.6 493.8L422.6 493.8"/>
+<path class="line sneutral" d="M396.8 490.8L396.8 496.8"/>
+<circle class="open sc2" cx="431.6" cy="493.8" r="2.2"/>
+<circle class="fc1" cx="390.2" cy="493.8" r="2.2"/>
+<path class="line sneutral" d="M392.9 501.2L432.5 501.2"/>
+<path class="line sneutral" d="M415.3 498.2L415.3 504.2"/>
+<circle class="open sc2" cx="433.8" cy="501.2" r="2.2"/>
+<circle class="fc1" cx="385.0" cy="501.2" r="2.2"/>
+<path class="line sneutral" d="M396.0 508.8L446.0 508.8"/>
+<path class="line sneutral" d="M421.3 505.8L421.3 511.8"/>
+<circle class="open sc2" cx="440.5" cy="508.8" r="2.2"/>
+<circle class="fc1" cx="394.6" cy="508.8" r="2.2"/>
+<text x="385.0" y="543.5" class="small" text-anchor="middle">Sharpe ratio over bills</text>
+<text x="518.0" y="137.0" class="head">E: target, scaled by calm</text>
+<path class="grid" d="M518.0 145.0L518.0 512.5"/>
+<text x="518.0" y="527.5" class="small" text-anchor="middle">−1</text>
+<path class="grid" d="M592.0 145.0L592.0 512.5"/>
+<text x="592.0" y="527.5" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M666.0 145.0L666.0 512.5"/>
+<text x="666.0" y="527.5" class="small" text-anchor="middle">1</text>
+<path class="grid" d="M740.0 145.0L740.0 512.5"/>
+<text x="740.0" y="527.5" class="small" text-anchor="middle">2</text>
+<path class="grid" d="M592.0 145.0L592.0 512.5"/>
+<path class="line sneutral" d="M592.2 148.8L616.9 148.8"/>
+<path class="line sneutral" d="M603.8 145.8L603.8 151.8"/>
+<circle class="open sc2" cx="620.9" cy="148.8" r="2.2"/>
+<circle class="fc1" cx="622.0" cy="148.8" r="2.2"/>
+<path class="line sneutral" d="M567.0 156.2L624.5 156.2"/>
+<path class="line sneutral" d="M594.5 153.2L594.5 159.2"/>
+<circle class="open sc2" cx="601.7" cy="156.2" r="2.2"/>
+<circle class="fc1" cx="578.5" cy="156.2" r="2.2"/>
+<path class="line sneutral" d="M579.8 163.8L613.2 163.8"/>
+<path class="line sneutral" d="M597.9 160.8L597.9 166.8"/>
+<circle class="open sc2" cx="617.2" cy="163.8" r="2.2"/>
+<circle class="fc1" cx="604.0" cy="163.8" r="2.2"/>
+<path class="line sneutral" d="M590.3 171.2L623.9 171.2"/>
+<path class="line sneutral" d="M607.3 168.2L607.3 174.2"/>
+<circle class="open sc2" cx="630.5" cy="171.2" r="2.2"/>
+<circle class="fc1" cx="608.8" cy="171.2" r="2.2"/>
+<path class="line sneutral" d="M589.1 178.8L630.2 178.8"/>
+<path class="line sneutral" d="M611.2 175.8L611.2 181.8"/>
+<circle class="open sc2" cx="621.8" cy="178.8" r="2.2"/>
+<circle class="fc1" cx="590.6" cy="178.8" r="2.2"/>
+<path class="line sneutral" d="M581.9 186.2L625.3 186.2"/>
+<path class="line sneutral" d="M602.3 183.2L602.3 189.2"/>
+<circle class="open sc2" cx="631.4" cy="186.2" r="2.2"/>
+<circle class="fc1" cx="606.2" cy="186.2" r="2.2"/>
+<path class="line sneutral" d="M583.2 193.8L626.5 193.8"/>
+<path class="line sneutral" d="M603.4 190.8L603.4 196.8"/>
+<circle class="open sc2" cx="632.7" cy="193.8" r="2.2"/>
+<circle class="fc1" cx="607.7" cy="193.8" r="2.2"/>
+<path class="line sneutral" d="M585.9 201.2L614.4 201.2"/>
+<path class="line sneutral" d="M598.9 198.2L598.9 204.2"/>
+<circle class="open sc2" cx="629.9" cy="201.2" r="2.2"/>
+<circle class="fc1" cx="583.8" cy="201.2" r="2.2"/>
+<path class="line sneutral" d="M592.3 208.8L629.6 208.8"/>
+<path class="line sneutral" d="M605.9 205.8L605.9 211.8"/>
+<circle class="open sc2" cx="617.3" cy="208.8" r="2.2"/>
+<circle class="fc1" cx="587.2" cy="208.8" r="2.2"/>
+<path class="line sneutral" d="M591.5 216.2L623.1 216.2"/>
+<path class="line sneutral" d="M609.6 213.2L609.6 219.2"/>
+<circle class="open sc2" cx="630.3" cy="216.2" r="2.2"/>
+<circle class="fc1" cx="615.0" cy="216.2" r="2.2"/>
+<path class="line sneutral" d="M594.4 223.8L614.1 223.8"/>
+<path class="line sneutral" d="M604.9 220.8L604.9 226.8"/>
+<circle class="open sc2" cx="621.4" cy="223.8" r="2.2"/>
+<circle class="fc1" cx="606.2" cy="223.8" r="2.2"/>
+<path class="line sneutral" d="M596.1 231.2L624.5 231.2"/>
+<path class="line sneutral" d="M609.9 228.2L609.9 234.2"/>
+<circle class="open sc2" cx="626.5" cy="231.2" r="2.2"/>
+<circle class="fc1" cx="603.1" cy="231.2" r="2.2"/>
+<path class="line sneutral" d="M579.5 238.8L630.6 238.8"/>
+<path class="line sneutral" d="M606.2 235.8L606.2 241.8"/>
+<circle class="open sc2" cx="624.6" cy="238.8" r="2.2"/>
+<circle class="fc1" cx="603.5" cy="238.8" r="2.2"/>
+<path class="line sneutral" d="M598.7 246.2L633.5 246.2"/>
+<path class="line sneutral" d="M613.0 243.2L613.0 249.2"/>
+<circle class="open sc2" cx="634.2" cy="246.2" r="2.2"/>
+<circle class="fc1" cx="620.0" cy="246.2" r="2.2"/>
+<path class="line sneutral" d="M596.0 253.8L629.6 253.8"/>
+<path class="line sneutral" d="M614.4 250.8L614.4 256.8"/>
+<circle class="open sc2" cx="637.1" cy="253.8" r="2.2"/>
+<circle class="fc1" cx="619.1" cy="253.8" r="2.2"/>
+<path class="line sneutral" d="M596.2 261.2L631.5 261.2"/>
+<path class="line sneutral" d="M615.7 258.2L615.7 264.2"/>
+<circle class="open sc2" cx="623.0" cy="261.2" r="2.2"/>
+<circle class="fc1" cx="591.9" cy="261.2" r="2.2"/>
+<path class="line sneutral" d="M581.1 268.8L640.4 268.8"/>
+<path class="line sneutral" d="M607.1 265.8L607.1 271.8"/>
+<circle class="open sc2" cx="620.8" cy="268.8" r="2.2"/>
+<circle class="fc1" cx="577.4" cy="268.8" r="2.2"/>
+<path class="line sneutral" d="M588.3 276.2L627.8 276.2"/>
+<path class="line sneutral" d="M604.8 273.2L604.8 279.2"/>
+<circle class="open sc2" cx="627.6" cy="276.2" r="2.2"/>
+<circle class="fc1" cx="588.0" cy="276.2" r="2.2"/>
+<path class="line sneutral" d="M595.6 283.8L630.2 283.8"/>
+<path class="line sneutral" d="M607.8 280.8L607.8 286.8"/>
+<circle class="open sc2" cx="617.2" cy="283.8" r="2.2"/>
+<circle class="fc1" cx="588.6" cy="283.8" r="2.2"/>
+<path class="line sneutral" d="M587.7 291.2L643.2 291.2"/>
+<path class="line sneutral" d="M610.0 288.2L610.0 294.2"/>
+<circle class="open sc2" cx="628.7" cy="291.2" r="2.2"/>
+<circle class="fc1" cx="589.2" cy="291.2" r="2.2"/>
+<path class="line sneutral" d="M561.4 298.8L624.5 298.8"/>
+<path class="line sneutral" d="M599.4 295.8L599.4 301.8"/>
+<circle class="open sc2" cx="632.0" cy="298.8" r="2.2"/>
+<circle class="fc1" cx="599.9" cy="298.8" r="2.2"/>
+<path class="line sneutral" d="M587.5 306.2L630.8 306.2"/>
+<path class="line sneutral" d="M602.4 303.2L602.4 309.2"/>
+<circle class="open sc2" cx="607.6" cy="306.2" r="2.2"/>
+<circle class="fc1" cx="569.2" cy="306.2" r="2.2"/>
+<path class="line sneutral" d="M599.8 313.8L641.7 313.8"/>
+<path class="line sneutral" d="M620.8 310.8L620.8 316.8"/>
+<circle class="open sc2" cx="645.8" cy="313.8" r="2.2"/>
+<circle class="fc1" cx="586.4" cy="313.8" r="2.2"/>
+<path class="line sneutral" d="M598.3 321.2L656.1 321.2"/>
+<path class="line sneutral" d="M627.6 318.2L627.6 324.2"/>
+<circle class="open sc2" cx="650.2" cy="321.2" r="2.2"/>
+<circle class="fc1" cx="604.0" cy="321.2" r="2.2"/>
+<path class="line sneutral" d="M583.3 328.8L654.5 328.8"/>
+<path class="line sneutral" d="M612.8 325.8L612.8 331.8"/>
+<circle class="open sc2" cx="643.2" cy="328.8" r="2.2"/>
+<circle class="fc1" cx="564.4" cy="328.8" r="2.2"/>
+<path class="line sneutral" d="M585.1 336.2L642.9 336.2"/>
+<path class="line sneutral" d="M616.7 333.2L616.7 339.2"/>
+<circle class="open sc2" cx="661.6" cy="336.2" r="2.2"/>
+<circle class="fc1" cx="602.6" cy="336.2" r="2.2"/>
+<path class="line sneutral" d="M587.6 343.8L646.0 343.8"/>
+<path class="line sneutral" d="M620.1 340.8L620.1 346.8"/>
+<circle class="open sc2" cx="650.1" cy="343.8" r="2.2"/>
+<circle class="fc1" cx="605.1" cy="343.8" r="2.2"/>
+<path class="line sneutral" d="M604.5 351.2L665.3 351.2"/>
+<path class="line sneutral" d="M633.6 348.2L633.6 354.2"/>
+<circle class="open sc2" cx="667.2" cy="351.2" r="2.2"/>
+<circle class="fc1" cx="601.9" cy="351.2" r="2.2"/>
+<path class="line sneutral" d="M593.8 358.8L650.4 358.8"/>
+<path class="line sneutral" d="M622.6 355.8L622.6 361.8"/>
+<circle class="open sc2" cx="650.1" cy="358.8" r="2.2"/>
+<circle class="fc1" cx="606.9" cy="358.8" r="2.2"/>
+<path class="line sneutral" d="M596.4 366.2L655.2 366.2"/>
+<path class="line sneutral" d="M620.4 363.2L620.4 369.2"/>
+<circle class="open sc2" cx="644.2" cy="366.2" r="2.2"/>
+<circle class="fc1" cx="575.6" cy="366.2" r="2.2"/>
+<path class="line sneutral" d="M602.3 373.8L664.2 373.8"/>
+<path class="line sneutral" d="M629.7 370.8L629.7 376.8"/>
+<circle class="open sc2" cx="648.2" cy="373.8" r="2.2"/>
+<circle class="fc1" cx="614.9" cy="373.8" r="2.2"/>
+<path class="line sneutral" d="M605.6 381.2L665.0 381.2"/>
+<path class="line sneutral" d="M632.5 378.2L632.5 384.2"/>
+<circle class="open sc2" cx="673.5" cy="381.2" r="2.2"/>
+<circle class="fc1" cx="590.5" cy="381.2" r="2.2"/>
+<path class="line sneutral" d="M594.9 388.8L660.0 388.8"/>
+<path class="line sneutral" d="M635.8 385.8L635.8 391.8"/>
+<circle class="open sc2" cx="661.1" cy="388.8" r="2.2"/>
+<circle class="fc1" cx="620.1" cy="388.8" r="2.2"/>
+<path class="line sneutral" d="M593.3 396.2L668.3 396.2"/>
+<path class="line sneutral" d="M632.8 393.2L632.8 399.2"/>
+<circle class="open sc2" cx="658.3" cy="396.2" r="2.2"/>
+<circle class="fc1" cx="634.6" cy="396.2" r="2.2"/>
+<path class="line sneutral" d="M608.4 403.8L662.2 403.8"/>
+<path class="line sneutral" d="M642.9 400.8L642.9 406.8"/>
+<circle class="open sc2" cx="652.1" cy="403.8" r="2.2"/>
+<circle class="fc1" cx="587.9" cy="403.8" r="2.2"/>
+<path class="line sneutral" d="M585.0 411.2L650.8 411.2"/>
+<path class="line sneutral" d="M624.7 408.2L624.7 414.2"/>
+<circle class="open sc2" cx="661.5" cy="411.2" r="2.2"/>
+<circle class="fc1" cx="600.7" cy="411.2" r="2.2"/>
+<path class="line sneutral" d="M602.9 418.8L655.1 418.8"/>
+<path class="line sneutral" d="M632.2 415.8L632.2 421.8"/>
+<circle class="open sc2" cx="668.7" cy="418.8" r="2.2"/>
+<circle class="fc1" cx="612.7" cy="418.8" r="2.2"/>
+<path class="line sneutral" d="M593.7 426.2L667.4 426.2"/>
+<path class="line sneutral" d="M640.2 423.2L640.2 429.2"/>
+<circle class="open sc2" cx="674.1" cy="426.2" r="2.2"/>
+<circle class="fc1" cx="593.3" cy="426.2" r="2.2"/>
+<path class="line sneutral" d="M592.6 433.8L653.6 433.8"/>
+<path class="line sneutral" d="M617.0 430.8L617.0 436.8"/>
+<circle class="open sc2" cx="643.6" cy="433.8" r="2.2"/>
+<circle class="fc1" cx="605.8" cy="433.8" r="2.2"/>
+<path class="line sneutral" d="M611.2 441.2L658.5 441.2"/>
+<path class="line sneutral" d="M640.3 438.2L640.3 444.2"/>
+<circle class="open sc2" cx="661.8" cy="441.2" r="2.2"/>
+<circle class="fc1" cx="607.5" cy="441.2" r="2.2"/>
+<path class="line sneutral" d="M590.3 448.8L666.9 448.8"/>
+<path class="line sneutral" d="M640.2 445.8L640.2 451.8"/>
+<circle class="open sc2" cx="673.5" cy="448.8" r="2.2"/>
+<circle class="fc1" cx="594.3" cy="448.8" r="2.2"/>
+<path class="line sneutral" d="M603.0 456.2L660.2 456.2"/>
+<path class="line sneutral" d="M632.4 453.2L632.4 459.2"/>
+<circle class="open sc2" cx="668.2" cy="456.2" r="2.2"/>
+<circle class="fc1" cx="620.8" cy="456.2" r="2.2"/>
+<path class="line sneutral" d="M592.9 463.8L662.5 463.8"/>
+<path class="line sneutral" d="M634.9 460.8L634.9 466.8"/>
+<circle class="open sc2" cx="674.7" cy="463.8" r="2.2"/>
+<circle class="fc1" cx="603.3" cy="463.8" r="2.2"/>
+<path class="line sneutral" d="M593.9 471.2L660.4 471.2"/>
+<path class="line sneutral" d="M638.2 468.2L638.2 474.2"/>
+<circle class="open sc2" cx="661.3" cy="471.2" r="2.2"/>
+<circle class="fc1" cx="603.7" cy="471.2" r="2.2"/>
+<path class="line sneutral" d="M608.3 478.8L672.4 478.8"/>
+<path class="line sneutral" d="M639.8 475.8L639.8 481.8"/>
+<circle class="open sc2" cx="673.3" cy="478.8" r="2.2"/>
+<circle class="fc1" cx="598.5" cy="478.8" r="2.2"/>
+<path class="line sneutral" d="M612.9 486.2L672.8 486.2"/>
+<path class="line sneutral" d="M650.2 483.2L650.2 489.2"/>
+<circle class="open sc2" cx="681.0" cy="486.2" r="2.2"/>
+<circle class="fc1" cx="612.9" cy="486.2" r="2.2"/>
+<path class="line sneutral" d="M613.0 493.8L665.9 493.8"/>
+<path class="line sneutral" d="M635.4 490.8L635.4 496.8"/>
+<circle class="open sc2" cx="675.6" cy="493.8" r="2.2"/>
+<circle class="fc1" cx="625.6" cy="493.8" r="2.2"/>
+<path class="line sneutral" d="M640.3 501.2L669.0 501.2"/>
+<path class="line sneutral" d="M655.2 498.2L655.2 504.2"/>
+<circle class="open sc2" cx="677.8" cy="501.2" r="2.2"/>
+<circle class="fc1" cx="622.7" cy="501.2" r="2.2"/>
+<path class="line sneutral" d="M634.9 508.8L673.3 508.8"/>
+<path class="line sneutral" d="M656.0 505.8L656.0 511.8"/>
+<circle class="open sc2" cx="684.5" cy="508.8" r="2.2"/>
+<circle class="fc1" cx="628.2" cy="508.8" r="2.2"/>
+<text x="629.0" y="543.5" class="small" text-anchor="middle">Sharpe ratio over bills</text>
+<circle class="fc1" cx="25.0" cy="554.5" r="5"/>
+<text x="35.0" y="558.5">regime variant</text>
+<circle class="fneutral" cx="143.4" cy="554.5" r="5"/>
+<text x="153.4" y="558.5">random gates</text>
+<circle class="fc2" cx="248.6" cy="554.5" r="5"/>
+<text x="258.6" y="558.5">volatility target D</text>
+</svg>
