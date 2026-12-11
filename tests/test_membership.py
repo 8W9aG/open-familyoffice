@@ -80,7 +80,7 @@ def test_the_fetcher_reads_the_history_once_an_hour_for_every_symbol(monkeypatch
     monkeypatch.setattr(membership, "revisions",
                         lambda article: calls.append(article) or revisions)  # fmt: skip
     monkeypatch.setattr(membership, "_kept", {})
-    assert fetchers.FETCHERS["index-history"] is membership.fetch
+    assert fetchers.FETCHERS["index-history"].__wrapped__ is membership.fetch
     assert [b.values["member"] for b in membership.fetch("sp100.NEW", "daily", None)] == [0.0, 1.0]
     membership.fetch(f"sp100.{NAMES[0]}", "daily", None)
     assert calls == ["S&P 100"]
@@ -214,3 +214,79 @@ def test_revisions_cap_pages_and_ignore_non_continuation_keys(monkeypatch):
     assert seen[1]["titles"] == "S&P 100"
     assert seen[1]["rvcontinue"] == "next" and seen[1]["continue"] == "||"
     assert "extra" not in seen[1]
+
+
+def _changes(*rows):
+    """Membership bars at noon UTC on each day, each known at its own time."""
+    out = []
+    for day, member in rows:
+        at = datetime.fromisoformat(f"{day}T12:00:00+00:00")
+        out.append(_bar(at, member))
+    return out
+
+
+def _bar(at, member, known=None):
+    """A membership bar at ``at``, known then unless ``known`` says otherwise."""
+    return membership.Bar(at.isoformat(), {"member": member, KNOWN: known or at.timestamp()})
+
+
+DD = _changes(("2008-12-02", 1.0), ("2017-09-05", 0.0), ("2019-06-05", 1.0), ("2022-09-19", 0.0))
+
+
+def _day(text):
+    return datetime.fromisoformat(f"{text}T00:00:00+00:00")
+
+
+def test_a_symbol_without_a_window_keeps_its_whole_membership():
+    assert membership.within(DD, "DD") == DD
+
+
+def test_a_window_that_ends_on_the_leave_keeps_the_old_company_s_membership_only():
+    assert membership.within(DD, "DD@..2017-09-05") == DD[:2]
+
+
+def test_a_window_that_starts_later_says_the_state_on_its_first_day():
+    found = membership.within(DD, "DD@2019-06-03..")
+    assert found == [_bar(_day("2019-06-03"), 0.0), *DD[2:]]
+
+
+def test_the_carried_state_is_known_no_earlier_than_when_it_was_known():
+    late = [membership.Bar("2019-01-01T12:00:00+00:00", {"member": 1.0, KNOWN: 2e9})]
+    found = membership.within(late, "DD@2019-01-01..")
+    assert found == late  # a bar on the first day is the state itself
+    found = membership.within(late, "DD@2018-12-31..2019-06-30")
+    assert found == [*late, _bar(_day("2019-07-01"), 0.0)]
+    found = membership.within(late, "DD@2019-01-02..")
+    assert found == [_bar(_day("2019-01-02"), 1.0, known=2e9)]
+
+
+def test_a_window_that_starts_on_a_change_keeps_that_change_as_its_first_bar():
+    assert membership.within(DD, "DD@2019-06-05..") == DD[2:]
+    assert membership.within(DD, "DD@2017-09-05..2017-09-05") == [DD[1]]
+
+
+def test_a_window_that_ends_while_a_member_adds_a_leave_on_the_next_day():
+    found = membership.within(DD, "DD@..2017-09-04")
+    assert found == [DD[0], _bar(_day("2017-09-05"), 0.0)]
+
+
+def test_a_window_with_no_bars_in_it_or_before_it_is_empty():
+    assert membership.within(DD, "DD@..2008-12-01") == []
+    assert membership.within([], "DD@2019-06-03..") == []
+
+
+def test_the_windowed_fetcher_reads_the_bare_symbol_and_keeps_the_window():
+    asked = []
+
+    def fetch(symbol, horizon, last):
+        asked.append((symbol, horizon, last))
+        return DD
+
+    run = membership.windowed(fetch)
+    assert run.__wrapped__ is fetch
+    assert run("sp100.DD", "daily", None) is DD
+    assert run("sp100.DD@..2017-09-05", "daily", "x") == DD[:2]
+    assert asked == [("sp100.DD", "daily", None), ("sp100.DD", "daily", "x")]
+    with pytest.raises(ValueError, match="is not a date"):
+        run("sp100.DD@2019-6-3..", "daily", None)
+    assert len(asked) == 2  # a bad window is refused before any request

@@ -16,6 +16,7 @@ and pure renames of one company to its current symbol, such as FB to META.
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import sys
@@ -23,14 +24,15 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from labinacan.progress import quiet
 
 from open_familyoffice import web
+from open_familyoffice.storage import symbol_windows
 from open_familyoffice.store import KNOWN, Bar
 
 API = "https://en.wikipedia.org/w/api.php"
@@ -232,6 +234,79 @@ def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         names = ", ".join(ARTICLES)
         raise ValueError(f"{symbol!r} is not <index>.<symbol> with an index of {names}")
     return bars(_history(index, datetime.now(UTC)), member)
+
+
+def windowed(fetch: Callable[..., list[Bar]]) -> Callable[..., list[Bar]]:
+    """An ``index-history`` fetcher that also reads a symbol with a window of dates (#2615).
+
+    Two tickers can share one index symbol, when a new company took over the old company's
+    symbol. DuPont's ``DD`` is E. I. du Pont's until 2017 and DuPont de Nemours' from 2019.
+    So each ticker names the symbol with its window, ``sp100.DD@..2017-09-05`` and
+    ``sp100.DD@2019-06-03..``. The fetcher reads the symbol without the window, and keeps
+    only the window's membership (:func:`within`).
+
+    Args:
+        fetch: The fetcher, which takes ``<index>.<symbol>``, the horizon and the last bar's time.
+
+    Returns:
+        The fetcher of windowed symbols. Its ``__wrapped__`` is ``fetch``.
+    """
+
+    @functools.wraps(fetch)
+    def run(symbol: str, horizon: str, last: str | None) -> list[Bar]:
+        """The membership of the symbol without its window, then only that in its window.
+
+        Args:
+            symbol: ``<index>.<symbol>``, with or without a window.
+            horizon: The horizon, for ``fetch``.
+            last: The time of the series' last bar, or None, for ``fetch``.
+
+        Returns:
+            The bars of the window (:func:`within`).
+        """
+        bare, dated = symbol_windows.split(symbol)
+        if bare == symbol:
+            return fetch(symbol, horizon, last)
+        symbol_windows.window(dated)  # a bad window is refused before any request
+        return within(fetch(bare, horizon, last), dated)
+
+    return run
+
+
+def within(bars: Sequence[Bar], symbol: str) -> list[Bar]:
+    """A membership kept to a symbol's window of dates.
+
+    The bars are changes only. A plain clip would lose the state at the window's start. It
+    would also never say that the ticker left at the window's end. So:
+
+    - The bars before the first date are dropped. If there are any, a bar at the first date,
+      00:00 UTC, carries the state in force then. It is known at the later of that time and
+      when the state was known.
+    - The bars after the last date are dropped. If the ticker is a member at the last date, a
+      bar at 00:00 UTC on the next day says 0. It is known at that time.
+
+    Args:
+        bars: The membership, in time order (:func:`bars`).
+        symbol: The symbol, with or without a window (:func:`symbol_windows.window`).
+
+    Returns:
+        The bars of the window, in time order.
+    """
+    _, first, last = symbol_windows.window(symbol)
+    kept = [b for b in bars if b.time[:10] <= last]
+    day = date.fromisoformat(first) if first else date.min
+    cut = next((i for i, b in enumerate(kept) if date.fromisoformat(b.time[:10]) >= day),
+               len(kept))  # fmt: skip
+    out = kept[cut:]
+    if cut and not (out and out[0].time.startswith(first)):
+        state = kept[cut - 1].values
+        start = datetime.fromisoformat(first).replace(tzinfo=UTC)
+        known = max(start.timestamp(), state[KNOWN])
+        out.insert(0, Bar(start.isoformat(), {FIELD: state[FIELD], KNOWN: known}))
+    if out and out[-1].values[FIELD] == 1.0 and last != symbol_windows.LAST:
+        end = datetime.fromisoformat(last).replace(tzinfo=UTC) + timedelta(days=1)
+        out.append(Bar(end.isoformat(), {FIELD: 0.0, KNOWN: end.timestamp()}))
+    return out
 
 
 def _history(index: str, now: datetime) -> list[Revision]:
