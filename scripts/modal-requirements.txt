@@ -1025,9 +1025,9 @@ phonenumbers==9.0.44 \
     --hash=sha256:8fddbbf98e6b7c4be02f96c132df6b9b1ff6a6976e6a338155bc79c04e5a509e \
     --hash=sha256:91f44c4085afcb86418b6339502a0957cd643238fad23dee314ea2008c0eaaa4
     # via presidio-analyzer
-platformdirs==4.14.8 \
-    --hash=sha256:1e34af590de4d978631b751eb2202f2fee4497537a17c1720b12fcf57b331392 \
-    --hash=sha256:96893d686e84e9e6f358a9ea41a8de544df66dbf2ba6cda250e7dc73acf85b9b
+platformdirs==4.14.9 \
+    --hash=sha256:c6b188e03ffd4dfe1bf8c4bcb47cd94711af244a9852dbff60297bd753684d5d \
+    --hash=sha256:d0d3a23e7ff282cfa94b77f5a22b81030dcb68ba0430f90c74f4bd8d090782ea
     # via yfinance
 preshed==3.0.13 \
     --hash=sha256:04d8f13f2986e5d11af5ac51f55ce3106c70c41b483d20ea392e6180bdd0f870 \
@@ -1824,6 +1824,10 @@ thinc==8.3.14 \
     --hash=sha256:f333b5df12f69356736787ef53295d01ced93e9a86fe65f5dd1ce467454d85a9 \
     --hash=sha256:ff371a8a87cca88059311670fa9e18e3a67932be2d1fb122ada52a569a827c4e
     # via spacy
+threadpoolctl==3.8.0 \
+    --hash=sha256:01080674ad7ac6182429c918a79de92da789bb448acc02fc0b620b1abd6b6137 \
+    --hash=sha256:f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da
+    # via open-familyoffice
 tigramite==5.2.10.1 \
     --hash=sha256:1bba99ba05c3ba90bdc235b92e9d65d10b1744af73f9e0070c1d7204e6c81ddc \
     --hash=sha256:376bff91e8461bd082cfb97bd6c635999efc554913afe2470369a2716a344724
