@@ -283,3 +283,27 @@ The experiments stop if the rebuilt net run differs from `backtests/crypto-vol-m
 | 365 days | 80% | 0.88 | 47.3% | 87.0% | 92.9% |
 
 Table 6 gives the numbers behind Figure 4.
+
+## Addenda
+
+### 2026-12-11
+
+**The volatility target now counts 365 days a year (#2401, #2415).** The harness used to annualise the 40% target as if crypto traded on weekdays only. So the rule's daily target was too high, and it held more of the coins than its rule says. #2401 counts 365 days a year for a series that trades every day. We reran the backtest and `scripts/cryptovol_experiments.py` on 2026-12-11. The rebuilt net run matches the new record to within $10^{-6}$ on every day. The rerun also adds the days up to 10 December 2026, so the sample now has 3,996 days. `results.jsonl` and Figures 1 to 4 now give the rerun. The tables and the text above give the run of 2026-12-03.
+
+| | Before #2401 | After #2401 |
+| --- | --- | --- |
+| Mean exposure | 77% | 66% |
+| Sharpe ratio over bills | 1.11 $\pm$ 0.30 | 1.10 $\pm$ 0.30 |
+| Yearly return | 59.9% | 53.1% |
+| Maximum drawdown | 69.0% | 61.0% |
+| DSR | 1.000 over 1 trial | 0.998 over 6 trials |
+| 1/N: Sharpe ratio, drawdown | 1.07, 88.0% | 1.04, 88.0% |
+| 1/N at the rule's mean exposure: Sharpe ratio, drawdown | 1.10, 77.7% | 1.10, 71.7% |
+| Timing alpha over the unscaled book | 4.5% a year, $t = 1.19$ | 5.2% a year, $t = 1.34$ |
+| Rank correlation of trailing volatility with the next quarter's volatility, return | 0.61, $-0.04$ | 0.60, $-0.04$ |
+| Share of the Sharpe ratio that costs take | 2.3% | 2.5% |
+| Years of paper trade at the measured Sharpe ratio, at half of it | 5.0, 20.1 | 5.1, 20.5 |
+
+The DSR is lower because the family now counts six trials, not because of the fix. The verdict is still "paper trade".
+
+**No conclusion changes.** The gain is still a smaller drawdown and not a higher Sharpe ratio. The rule's Sharpe ratio is now 0.06 above that of 1/N, and within 0.16 of every null's, which is less than one standard error. The timing alpha is still not significant. With the fixed target, the rule holds less, so it saves more of the drawdown of 1/N: 27.0 points, not 19.0. Holding 1/N at the rule's mean exposure saves 16.3 of these points, which is about 60% of the saving, not about half. So most of the saving still comes from holding less crypto at all times. In the high third of quarters by trailing volatility, the rule now holds 57% on average, not 66%. The paper trade must still judge the drawdown claim against 1/N at the same mean exposure.
