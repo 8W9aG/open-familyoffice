@@ -1,0 +1,8 @@
+name: Three margin-free favourite–longshot rules on separate leagues, with equal weights
+description: "A revision of football-three-rules-equal, in the family of football-three-rules-hrp. After #1443, each of that portfolio's three sleeves is below cash, so no weighting of them can beat cash. This quarterly portfolio changes the members and keeps equal weights. It holds every rule of the football-flb-calibration family that removes the margin and bets at the best price, one for each set of leagues, so no two sleeves bet on the same match: football-flb-calibration-margin-free (I1, SP1 and G1), football-flb-calibration-margin-free-england (E0 to E3) and football-flb-calibration-portugal (P1). Each bets when the best price beats a favourite–longshot curve fitted on earlier matches (Angelini and De Angelis, 2019). Each sleeve has a third of the bankroll, set again each quarter. The claim is that the Sharpe ratio over cash is above 0 and above each member's. The benchmark is cash."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: football-flb-calibration-margin-free
+  - strategy: football-flb-calibration-margin-free-england
+  - strategy: football-flb-calibration-portugal
