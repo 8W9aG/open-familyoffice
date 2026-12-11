@@ -1,5 +1,11 @@
 # Illiquid minus liquid currencies, by volatility, weekly
 
+## In brief
+
+- **Claim:** The two most volatile G10 currencies against the dollar earn a liquidity premium over the two calmest.
+- **Rule:** Each week, hold the two currencies of highest 63-day volatility long and the two of lowest volatility short, at equal weights.
+- **Result:** +2.3% a year against bills' +1.8% a year from 2003 to 2026, with a Sharpe of +0.12 and a drawdown of 7.3%; rejected.
+
 ## The claim
 
 Among seven G10 currencies against the US dollar, the currencies whose prices move the most each day are the least liquid. A weekly book that holds the two most volatile long and the two least volatile short earns a liquidity premium over cash.
@@ -30,3 +36,35 @@ No ticker report exists for these seven pairs in `docs/tickers/`. The draw sugge
 ## The result expected, and what refutes it
 
 I expect a small positive mean over cash, with a Sharpe ratio from 0 to 0.3, and large losses in 2008 and in March 2020, as for carry. The thesis is refuted if the book's mean return is not above cash's over the full sample, or if its mean excess after 2009 is not above 0.
+
+## The test
+
+`uv run python scripts/backtest.py fx-illiquid-minus-liquid` ran one trial on daily bars from 2003-12-23 to 2026-12-10 (5,977 periods). The book rebalances each week, at unit gross, and each pair earns or pays its carry.
+
+| Measure | The book | Cash |
+| --- | --- | --- |
+| Return a year | +2.3% | +1.8% |
+| Volatility a year | 4.3% | — |
+| Sharpe ratio | +0.12 | — |
+| Maximum drawdown | 7.3% | 0.0% |
+| Deflated Sharpe ratio, 1 trial | 0.72 | — |
+
+The verdict is **rejected**. The mean excess over cash is above 0, but the deflated Sharpe ratio is 0.72, under the level of 0.95, and StepM does not reject a zero alpha. Costs take 23% of the Sharpe ratio before costs. The book's beta to the US stock market is 0.05, and its alpha on the Carhart factors isn't significant.
+
+**After the source.** The harness splits the run at the paper's sample end, 2009-12-31. Before it, the mean excess over cash was about −0.4% a year, from 2004 to 2009. After it, the mean excess was about +0.8% a year. So the edge held in sign after the source's date, but it is small.
+
+**Did the thesis hold?** The test did not refute it as I stated it: the mean is above cash over the full sample, and after 2009. But the premium is too small to tell from 0. The sort lost money over cash from 2004 to 2009, a span that holds the paper's sample and the crisis of 2008. That agrees with the paper's point that the illiquid currencies fall when liquidity dries up, but the book earned too little in calm years to pay for that loss. The book's volatility, 4.3% a year, is low for a long-short book of currencies. The record doesn't say which currencies it held each week, so I don't know why.
+
+## What it had to do without
+
+- **The paper's measure of liquidity.** Mancini, Ranaldo and Wrampelmeyer measure liquidity from one-second EBS quotes and trades. Yahoo gives only daily closes, with no high or low after 2010-08-04, so the rule sorts on the volatility of daily closes. That is the paper's price-dispersion measure in its crudest form, and it may sort on carry or on risk more than on liquidity.
+- **A small universe.** Seven currencies, with two on each side. The paper used nine, also with two on each side.
+- **Spreads.** Each pair's spread is the tastyfx minimum from 2024 on, and an estimate before then. The paper finds that spreads rose about twentyfold in October 2008, so the costs in the crisis are too low here.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: daily quoted and effective spreads for the G10 dollar pairs from EBS or LSEG, which would let the rule sort on IML's own measure, and daily highs and lows after 2010, for a range-based spread estimate such as Abdi and Ranaldo's (`docs/literature/abdi-ranaldo-chl-spread.md`).
+
+## Literature
+
+The main source has a page, `docs/literature/fx-liquidity.md`, and Abdi and Ranaldo has one too. So I opened no literature issue.

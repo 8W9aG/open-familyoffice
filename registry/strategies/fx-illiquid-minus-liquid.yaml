@@ -1,0 +1,32 @@
+name: The two most volatile G10 currencies against the dollar long, the two calmest short, weekly
+description: "Mancini, Ranaldo and Wrampelmeyer's IML factor (2013), with the volatility of daily closes as the proxy for illiquidity. Each week it ranks seven currencies priced in US dollars (AUDUSD, EURUSD, GBPUSD, NZDUSD, CADUSD, CHFUSD, JPYUSD) on the volatility of their daily closes over the last 63 bars. It holds the two most volatile long and the two least volatile short, at equal weights and unit gross. Each pair earns or pays its OECD three-month carry, and pays its spread and IBKR's FX commission. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [AUDUSD, EURUSD, GBPUSD, NZDUSD, CADUSD, CHFUSD, JPYUSD]
+parameters:
+  window: 63
+  holdings: 2
+rule:
+  score: volatility(price, window)
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+source:
+  cite: Mancini, Ranaldo and Wrampelmeyer (2013)
+  sample_end: 2009-12-31
+  published: 2013
+wanted:
+  - dataset: daily quoted and effective spreads for G10 dollar pairs
+    provider: EBS (CME Group) or LSEG
+    access: paid
+    adds: "Each currency's own illiquidity, the measure that Mancini, Ranaldo and Wrampelmeyer sort on, in place of the volatility of daily closes."
+    expected: "A test of IML itself, not of a volatility sort that may only be carry under another name."
+    impact: high
+  - dataset: daily high and low of G10 dollar pairs after 2010
+    provider: a broker's or a vendor's FX bars
+    access: free
+    adds: "The ranges that Yahoo drops after 2010-08-04, so the rule can read a range-based spread estimate such as Abdi and Ranaldo's."
+    expected: "A second illiquidity proxy that is less a measure of volatility than closes give."
+    impact: medium
