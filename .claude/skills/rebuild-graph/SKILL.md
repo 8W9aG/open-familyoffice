@@ -24,7 +24,7 @@ The `all` dependency graph is rebuilt locally when `registry/graphs/all.json` is
 
    ```bash
    mkdir -p logs
-   OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1 \
+   PYTHONUNBUFFERED=1 \
      uv run open-familyoffice graph \
      --store "$STAGE" \
      --record registry/graphs/all.json \
