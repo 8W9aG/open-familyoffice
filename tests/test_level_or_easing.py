@@ -78,6 +78,7 @@ def test_class_line_summarises_each_class_and_counts_the_fits():
     assert [got[c]["quarters"] for c in lx.CLASSES] == [2, 2, 2, 2]
     assert got["level"]["mean"] == pytest.approx((0.02 + 0.06) / 2)
     assert (got["fits"], got["quarters"], len(got["rows"])) == (7, 8, 8)
+    assert got["all"]["mean"] == pytest.approx(0.035)
 
 
 def test_increment_line_measures_the_rule_less_the_change_rule():

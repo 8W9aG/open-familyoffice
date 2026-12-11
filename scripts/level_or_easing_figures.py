@@ -134,8 +134,9 @@ def classes(lines: list[dict[str, Any]]) -> str:
         fig.text(panel.x(x) + 34, panel.y(mean) + 4, f"{mean:.2f}", "small")
         fig.text(panel.x(x), panel.top + panel.height + 16,
                  f"{label} ({line[key]['quarters']})", "small", "middle")  # fmt: skip
-    fig.legend(panel.top + panel.height + 40, [("fc1", "Only the rule holds the fund"),
-                                               ("fneutral", "The rule and the change rule agree")])  # fmt: skip
+    keys = [("fc1", "Only the rule holds the fund"),
+            ("fneutral", "The rule and the change rule agree")]  # fmt: skip
+    fig.legend(panel.top + panel.height + 40, keys)
     fig.bottom = panel.top + panel.height + 50
     return fig.render()
 

@@ -1,13 +1,13 @@
 """Run the experiments of the paper on ``vwehx-lending-standards-level-or-easing`` (#2711).
 
-The strategy holds VWEHX when either of two earlier trials of its family holds it: the
-change rule (``vwehx-lending-standards``) or the level rule (``vwehx-lending-standards-level``).
-So this script runs ``scripts/lending_experiments.py``'s experiments, and also runs both
-earlier rules on the same market and days. Each quarter gets a class from the earlier rules'
-states. The quarters in which only the level rule holds the fund are the only quarters in
-which this rule differs from the change rule. The net run must match
-``backtests/vwehx-lending-standards-level-or-easing.json`` on each day, and each earlier rule
-must match its own record. The results go to
+The strategy holds VWEHX when either of two earlier trials of its family holds it. These are
+the change rule (``vwehx-lending-standards``) and the level rule
+(``vwehx-lending-standards-level``). This script runs the experiments of
+``scripts/lending_experiments.py``. It also runs both earlier rules on the same market and
+days. Each quarter gets a class from the states of the earlier rules. This rule differs from
+the change rule only in the quarters that the level rule alone holds. The net run must match
+``backtests/vwehx-lending-standards-level-or-easing.json`` on each day. Each earlier rule must
+match its own record. The results go to
 ``papers/vwehx-lending-standards-level-or-easing/results.jsonl``:
 
     uv run python scripts/backtest.py vwehx-lending-standards-level-or-easing --family
@@ -123,21 +123,22 @@ def class_line(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         rows: The classed rows (:func:`classed_rows`).
 
     Returns:
-        The line: a summary for each class, the count of rows whose state fits their class,
-        and the rows themselves.
+        The line: a summary for each class and for all the quarters, the count of rows whose
+        state fits their class, and the rows themselves.
     """
     by = {c: class_summary([r["excess"] for r in rows if r["class"] == c]) for c in CLASSES}
+    by["all"] = class_summary([r["excess"] for r in rows])
     return {"experiment": "classes", **by, "fits": sum(bool(r["fits"]) for r in rows),
             "quarters": len(rows), "rows": [dict(r) for r in rows]}  # fmt: skip
 
 
-def class_window_line(rows: Sequence[Mapping[str, Any]], cls: str,
+def class_window_line(rows: Sequence[Mapping[str, Any]], kind: str,
                       window: tuple[str, str, str]) -> dict[str, Any]:  # fmt: skip
     """The quarters of one class, split into those that start in a window and the others.
 
     Args:
         rows: The classed rows (:func:`classed_rows`).
-        cls: The class.
+        kind: The class.
         window: A label, the first day and the last day.
 
     Returns:
@@ -145,10 +146,10 @@ def class_window_line(rows: Sequence[Mapping[str, Any]], cls: str,
         one of the quarters outside it.
     """
     label, start, end = window
-    mine = [r for r in rows if r["class"] == cls]
+    mine = [r for r in rows if r["class"] == kind]
     inside = [r["excess"] for r in mine if start <= r["start"] <= end]
     outside = [r["excess"] for r in mine if not start <= r["start"] <= end]
-    return {"experiment": "class_window", "class": cls, "window": label,
+    return {"experiment": "class_window", "class": kind, "window": label,
             "inside": class_summary(inside), "outside": class_summary(outside)}  # fmt: skip
 
 
@@ -156,8 +157,8 @@ def increment_line(runs: Mapping[str, Run], bills: Sequence[float], ann: float,
                    lags: int = le.SPAN_LAGS) -> dict[str, Any]:  # fmt: skip
     """What the rule adds to the change rule: the daily difference, and a regression.
 
-    The difference of the two net runs is the fund's return less the bills' in the
-    quarters that only the level rule holds, less any extra fees. The regression asks
+    The difference of the two net runs comes from the quarters that the level rule alone
+    holds, and from the fees. The regression asks
     whether the rule's excess return over bills has an alpha over the change rule's.
 
     Args:
@@ -178,7 +179,8 @@ def increment_line(runs: Mapping[str, Run], bills: Sequence[float], ann: float,
     return {"experiment": "increment", "mean_a_year": mean * ann,
             "volatility": sd * math.sqrt(ann), "ir": mean / sd * math.sqrt(ann) if sd else 0.0,
             "active": sum(abs(d) > 1e-12 for d in diff) / len(diff),
-            "spanning": cm.spanning(ex["rule-net"], ex["change-net"], lags=lags, ann=ann)}  # fmt: skip
+            "spanning": cm.spanning(ex["rule-net"], ex["change-net"], lags=lags,
+                                    ann=ann)}  # fmt: skip
 
 
 def year_lines(runs: Mapping[str, Run],
