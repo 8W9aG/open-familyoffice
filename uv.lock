@@ -3058,6 +3058,7 @@ dependencies = [
     { name = "labinacan", extra = ["pii", "r2"] },
     { name = "pypdf" },
     { name = "statsmodels" },
+    { name = "threadpoolctl" },
     { name = "tigramite" },
     { name = "yfinance" },
 ]
@@ -3100,6 +3101,7 @@ requires-dist = [
     { name = "labinacan", extras = ["pii", "r2"], specifier = "==0.1.19" },
     { name = "pypdf", specifier = "==7.3.0" },
     { name = "statsmodels", specifier = "==0.15.0" },
+    { name = "threadpoolctl", specifier = ">=3.8" },
     { name = "tigramite", specifier = ">=5.2.10" },
     { name = "yfinance", specifier = "==1.8.0" },
 ]
