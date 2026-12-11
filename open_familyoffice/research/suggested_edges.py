@@ -101,7 +101,8 @@ def load(path: Path = FILE) -> dict[str, Any]:
     """
     if not path.exists():
         return {"edges": []}
-    return dict(json.loads(path.read_text(encoding="utf-8")))
+    text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
+    return dict(json.loads(text))
 
 
 def describe(edge: Mapping[str, Any], graph: str, as_of: str) -> str:
