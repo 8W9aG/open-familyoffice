@@ -19,3 +19,16 @@ parameters:
 source:
   cite: Ottaviani and Sørensen (2015)
   published: 2015
+wanted:
+  - dataset: CPI seasonal factors for motor fuel
+    provider: Bureau of Labor Statistics
+    access: free
+    adds: "The seasonal factor of the CPI gasoline index for each month, as published, in place of a 10-year mean of past changes."
+    expected: "An adjusted gasoline change closer to the number that the CPI reports. The 10-year mean gave +57.8% on each dollar, and +33.4% without its largest position."
+    impact: medium
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "Fills on more of the 432 of 558 orders that found no later taker trade on their side within a day, and a check of the fill at 5c that makes almost half of the profit."
+    impact: medium
