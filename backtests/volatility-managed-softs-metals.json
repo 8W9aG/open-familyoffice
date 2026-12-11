@@ -2,7 +2,7 @@
   "strategy": "volatility-managed-softs-metals",
   "fingerprint": "817b16ca5a6f9fab617e55b084c1cabf0b940bd490c04b8cb052b18faf8cf174",
   "context": "f8a4f195fb302caa3378be5c8eca45bd9d922a6b9e1a5caaa7da92e11e88a586",
-  "run": "2026-12-11T00:58:05.091662+00:00",
+  "run": "2026-12-11T01:00:34.569033+00:00",
   "start": "1998-01-05T05:00:00+00:00",
   "end": "2026-12-10T05:00:00+00:00",
   "periods": 7267,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.999 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.999 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -881,7 +881,7 @@
     "mean gross exposure": 1.0473926147937478,
     "time in market": 0.9954589239025733,
     "capital efficiency": 0.11478738089103387,
-    "dsr": 0.9994944376058692,
+    "dsr": 0.9990495182152257,
     "sharpe": 0.02317209682048152,
     "sharpe, excess": 0.019617213340563548,
     "beta, benchmark": 0.5879784367827738,
