@@ -3,7 +3,7 @@
   "fingerprint": "41ed91b12be1c92b5a0e307cf05d9681dae6dd2878d365f4f8229c9d04fa84cf",
   "family": "time-series-momentum",
   "context": "8127b8561a225c3a786aa6cdca9c584da35d41167795319c519bf17bcb879bdd",
-  "run": "2026-12-11T21:15:51.980507+00:00",
+  "run": "2026-12-11T23:36:36.493477+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-10T05:00:00+00:00",
   "periods": 9923,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.293 against the level 0.95, over 24 trial(s)"
+      "reason": "DSR 0.301 against the level 0.95, over 25 trial(s)"
     },
     {
       "name": "StepM",
@@ -97,27 +97,27 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6132 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6132 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5550 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5550 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USO, 5201 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USO, 5201 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4162 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4162 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -942,18 +942,18 @@
     "max drawdown": -0.46726110612128735
   },
   "metrics": {
-    "costs": 0.5482770511344079,
+    "costs": 0.5482770511344078,
     "turnover": 0.012203299433930228,
     "mean gross exposure": 1.0006961814162196,
     "time in market": 1.0,
     "capital efficiency": 0.03637087102027496,
-    "dsr": 0.29291932313136604,
+    "dsr": 0.3006824073224047,
     "sharpe": 0.028563395366626405,
     "sharpe, excess": 0.0168808965143747,
-    "beta, benchmark": 0.059878250064836006,
-    "beta, market": 0.04332126789178323,
-    "beta, market down": 0.06401394581170942,
-    "beta, market up": 0.02126274164414238,
+    "beta, benchmark": 0.05987825006483598,
+    "beta, market": 0.043321267891783366,
+    "beta, market down": 0.0640139458117093,
+    "beta, market up": 0.02126274164414244,
     "excess over exposure-matched buy and hold": -0.00017443629626146014,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
