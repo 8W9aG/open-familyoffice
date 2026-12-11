@@ -387,3 +387,42 @@ def test_a_failed_xbrl_pull_leaves_the_cache_unchanged(sec, monkeypatch):
     with pytest.raises(FetchSkipped):
         sec_xbrl("789019.revenue", "quarterly", None)
     assert list(fetchers._xbrl_cache) == [320193]
+
+
+# A proxy statement's pay-versus-performance table (#2695): Schwab's DEF 14A of 2026 tagged
+# net income in thousands. A 10-K/A and an 8-K that recasts a year are kept.
+def _form(fact, form):
+    return {**fact, "form": form}
+
+
+PROXY = {"facts": {"us-gaap": {"NetIncomeLoss": {"units": {"USD": [
+    _fact("2024-12-31", "2025-02-27", 5_942e6, "2024-01-01"),
+    _form(_fact("2024-12-31", "2026-04-06", 5_942e3, "2024-01-01"), "DEF 14A"),
+    _form(_fact("2025-12-31", "2026-04-06", 8_852e3, "2025-01-01"), "DEFA14A"),
+    _form(_fact("2025-12-31", "2026-04-07", 8_852e3, "2025-01-01"), "DEF 14C"),
+    _form(_fact("2025-12-31", "2026-02-26", 8_852e6, "2025-01-01"), "10-K/A"),
+    _form(_fact("2025-12-31", "2026-05-01", 8_800e6, "2025-01-01"), "8-K"),
+    {"start": "2025-01-01", "end": "2025-12-31", "filed": "2026-06-01", "val": 8_700e6},
+]}}}}}  # fmt: skip
+
+
+def test_a_proxy_statement_s_fact_is_left_out_and_other_forms_are_kept():
+    assert xbrl.facts(PROXY, "net_income") == [
+        ("2024-12-31", "2025-02-27", 5_942e6),
+        ("2025-12-31", "2026-02-26", 8_852e6),  # the 10-K/A
+        ("2025-12-31", "2026-05-01", 8_800e6),  # an 8-K's recast
+        ("2025-12-31", "2026-06-01", 8_700e6),  # a fact with no form
+    ]
+
+
+def test_a_proxy_statement_s_quarter_and_balance_are_left_out():
+    rows = [_flow("2023-01-01", "2023-03-31", "2023-05-01", 10.0),
+            _form(_flow("2023-01-01", "2023-03-31", "2024-04-01", 0.01), "PRE 14A"),
+            _form(_flow("2023-01-01", "2023-06-30", "2024-04-01", 25.0), "DEF 14A")]  # fmt: skip
+    doc = {"facts": {"us-gaap": {
+        "Revenues": {"units": {"USD": rows}},
+        "Assets": {"units": {"USD": [_fact("2023-12-31", "2024-02-01", 9.0),
+                                     _form(_fact("2023-12-31", "2024-04-01", 0.009), "DEF 14A")]}},
+    }}}  # fmt: skip
+    assert xbrl.quarters(doc, "revenue_q") == [("2023-03-31", "2023-05-01", 10.0)]
+    assert xbrl.facts(doc, "assets") == [("2023-12-31", "2024-02-01", 9.0)]
