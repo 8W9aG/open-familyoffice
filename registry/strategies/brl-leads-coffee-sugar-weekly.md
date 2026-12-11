@@ -27,7 +27,7 @@ Who loses: the futures traders who trade coffee and sugar on their own news and 
 
 ## What the dependency graph says
 
-No ticker report covers `KC` or `SB` (`docs/tickers/` has neither), so no report's section 3 lists edges into them. `DEXBZUS` is registered in this PR, so the graph's build of 2026-12-08 does not hold it, and no edge from it was tested. The rule uses no graph edge.
+No ticker report covers `KC` or `SB` (`docs/tickers/` has neither), so no report's section 4 lists edges into them. `DEXBZUS` is registered in this PR, so the graph's build of 2026-12-08 does not hold it, and no edge from it was tested. The rule uses no graph edge.
 
 ## The exact rule
 

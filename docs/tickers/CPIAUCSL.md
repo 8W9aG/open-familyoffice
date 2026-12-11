@@ -17,7 +17,7 @@ sources:
   - registry/README.md
   - open_familyoffice/vintages.py
   - open_familyoffice/panel.py
-  - "backtests/*.json for the strategies in section 5"
+  - "backtests/*.json for the strategies in section 6"
   - docs/literature/bls.md
   - docs/literature/fred-api-point-in-time.md
   - docs/literature/truflation.md
@@ -32,15 +32,19 @@ sources:
 
 `CPIAUCSL` is the US consumer price index for all urban consumers, all items (`registry/tickers/CPIAUCSL.yaml`). It is the price of a fixed basket of consumer goods and services, as an index. The Bureau of Labor Statistics (BLS) makes it, and FRED, the database of the Federal Reserve Bank of St. Louis, republishes it. The repo reads BLS data only through FRED (`docs/literature/bls.md`). The index is a number, not an asset, so nobody can trade it. It has no venue, cost or tax.
 
-**Units.** The value is an index level: 337.476 for October 2026. A change of one point is a different share of the level in each decade. The level was 21.48 in January 1947. So a change of 0.33 points was 1.5% in 1947 and 0.1% in 2026. Section 3 gives the changes in percent where it matters.
+**Units.** The value is an index level: 337.476 for October 2026. A change of one point is a different share of the level in each decade. The level was 21.48 in January 1947. So a change of 0.33 points was 1.5% in 1947 and 0.1% in 2026. Section 4 gives the changes in percent where it matters.
 
 **Seasonal adjustment.** The store's vintages show the pattern of a seasonally adjusted series. Each February from 2010 to 2026, one vintage changed the values of the past five calendar years, about 60 of them. `docs/literature/bls.md` says that the BLS revises seasonally adjusted CPI each February. The repo has no file that gives the method of the adjustment.
 
-**Release.** One value a month. FRED dates each value on the first day of its month. Since 2010, each value became known 38 to 60 days after that date, with a median of 44 days. So the October 2026 value, dated 2026-10-01, became known on 2026-11-11. These lags come from the store's vintages (section 2). The repo has no copy of the BLS release calendar.
+**Release.** One value a month. FRED dates each value on the first day of its month. Since 2010, each value became known 38 to 60 days after that date, with a median of 44 days. So the October 2026 value, dated 2026-10-01, became known on 2026-11-11. These lags come from the store's vintages (section 3). The repo has no copy of the BLS release calendar.
 
-**Revisions.** The store shows three kinds. The February revision of five years, above. Two changes of the index base, which section 2 describes. And small changes to single months, such as four values in the vintage of 2016-10-19.
+**Revisions.** The store shows three kinds. The February revision of five years, above. Two changes of the index base, which section 3 describes. And small changes to single months, such as four values in the vintage of 2016-10-19.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The one registered source is `fred`, symbol `CPIAUCSL`: 957 monthly values from 1947-01-01 to 2026-10-01. The fetcher asks ALFRED, FRED's archive, for every vintage, and marks each value as known from the day after its vintage date (`registry/datasets/fred.yaml`). The store holds 671 vintages, from 1972-07-21 to 2026-11-10. 656 of the 957 values have more than one version.
 
@@ -59,7 +63,7 @@ The one registered source is `fred`, symbol `CPIAUCSL`: 957 monthly values from 
 - **A nowcast of the next release** (Cleveland Fed inflation nowcasting, free, medium): #1991 and #2296 review the method. It would show how much of each release the market already expected.
 - **A daily private index** (Truflation, paid): `../literature/truflation.md` rejects it. The licence forbids publication, and its history before the index started is back-cast. Its "lead" over CPI may be only the release delay.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py CPIAUCSL` through 2026-10-01. They describe the past and test nothing. The numbers block gives changes in index points from one value to the next. Because the level rose about sixteen times, a point is a smaller share of the level each decade. So the block's means and spreads mix the size of inflation with the size of the level. The percentages below come from the same store.
 
@@ -94,14 +98,14 @@ This report read no source on the causes of these moves, so it names none, with 
 
 **The spread of monthly changes.** In percent, the standard deviation of the monthly change was 0.40% before 1984, 0.25% from 1984 to 2019 and 0.32% from 2020.
 
-**2025 to 2026.** The 12-month rise fell from 3.02% in September 2025 to 2.39% in January 2026. Then it rose to 4.17% in May 2026, after monthly rises of 0.87% in March and 0.64% in April. June 2026 fell by 0.42%. September 2026 was 3.72%, higher than 67% of the history. October 2026 has no 12-month value, because October 2025 is missing (section 2). Over the three months to October 2026, the rise was 5.7% a year. Over six months it was 3.1% a year.
+**2025 to 2026.** The 12-month rise fell from 3.02% in September 2025 to 2.39% in January 2026. Then it rose to 4.17% in May 2026, after monthly rises of 0.87% in March and 0.64% in April. June 2026 fell by 0.42%. September 2026 was 3.72%, higher than 67% of the history. October 2026 has no 12-month value, because October 2025 is missing (section 3). Over the three months to October 2026, the rise was 5.7% a year. Over six months it was 3.1% a year.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Money and demand.** Prices rise when spending grows faster than what the economy can make. Policy rates and the money supply act on spending.
 2. **Costs and supply.** Energy, food and goods in short supply move the index directly. The heavy lower tail of late 2008, a fall of the level, shows how large a fast fall in a cost can be. The FOMC's six stories of 2021 to 2023 above are mostly about supply.
 3. **Expectations.** Households and firms set prices and wages from the inflation that they expect. `../literature/inflation-narratives-fomc-media.md` finds that each FOMC story repeated by the press "raises household inflation expectations by about half a percentage point through the media channel".
-4. **Measurement.** The basket's weights, the seasonal factors and the base change the published number with no change in prices (section 2).
+4. **Measurement.** The basket's weights, the seasonal factors and the base change the published number with no change in prices (section 3).
 
 These four are a general frame, and this report read no source that tests them.
 
@@ -113,7 +117,7 @@ These four are a general frame, and this report read no source that tests them.
 - **The inflation factor.** `../literature/expected-returns-ilmanen.md` reviews Ilmanen (2011), who treats inflation as one of four factors behind asset returns.
 - **Data.** `../literature/fred-api-point-in-time.md` explains ALFRED's vintages, and `../literature/bls.md` why the repo reads BLS data through FRED.
 
-**Literature still to review.** Each source behind a strategy in section 5 has an open review issue:
+**Literature still to review.** Each source behind a strategy in section 6 has an open review issue:
 
 - **#1075:** Erb and Harvey (2013), on gold's real value.
 - **#1541:** Brooks (2017), on macro momentum.
@@ -122,7 +126,7 @@ These four are a general frame, and this report read no source that tests them.
 
 Knotek and Zaman on inflation nowcasts are #1991 and #2296. This report opened no new issue.
 
-## 5. What the project knows
+## 6. What the project knows
 
 Twelve strategies read this series. The numbers are from the records in `backtests/` on 2026-12-10. Each strategy reads CPI as the store knew it at the time.
 
@@ -150,16 +154,16 @@ What they found:
 
 **Earlier draws.** `draw-1202102132` led to `commodities-in-inflation` and `draw-1203001156` revised it. `draw-1201222437` led to `gold-real-value`. `draw-1202044253`, `draw-1202063549`, `draw-1204102834` and `draw-1209080927` built the EURUSD real-value family, and `draw-1207193941` led to `eurusd-carry-real-value`. `draw-1203221027` led to `ief-real-yield-cpi`, `draw-1203021607` to `ief-macro-momentum` and `draw-1204060537` to `equity-premium-combination`. This draw, `draw-1210072631`, is the first research draw for the series.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). This run read no release calendar, so each date below is a pattern of the store's past dates, not a date that the BLS set.
 
 - **Monthly values.** In 2026, each value became known in the store from the 11th to the 15th of the month after its own month. So the November 2026 value should come in mid-December 2026, and the December value in mid-January 2027. The January 2027 value should come in mid-February, and the February value in mid-March.
 - **The February revision.** Each February from 2010 to 2026, one vintage changed about 60 values, the five calendar years before it. So the vintage of February 2027 should change the values of 2022 to 2026. A rule that reads 12-month inflation can then see a slightly different history than before.
-- **The quarterly rules.** The strategies in section 5 that act each quarter act at the start of January 2027. Then they read the October 2026 value, or November 2026 if it is public by then. The October value's 12-value change spans 13 months (section 2).
+- **The quarterly rules.** The strategies in section 6 that act each quarter act at the start of January 2027. Then they read the October 2026 value, or November 2026 if it is public by then. The October value's 12-value change spans 13 months (section 3).
 - **The missing month.** The store shows no sign that a value for October 2025 will come. If one comes, the 12-value rules change back to 12 months at once.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial in its family and splits at `data_through`. The project has already tried CPI as a gate on commodities, gold, bonds and EURUSD, and each one lost to the asset or to bills. A new rule on this series adds to that search.
 

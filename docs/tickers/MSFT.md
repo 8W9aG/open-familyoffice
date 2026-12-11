@@ -46,7 +46,11 @@ sources:
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE).
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `yahoo-finance`, symbol `MSFT`: 10,263 daily bars from 1986-03-13 to 2026-12-07. Four more datasets cover the company.
 
@@ -72,7 +76,7 @@ The price source is `yahoo-finance`, symbol `MSFT`: 10,263 daily bars from 1986-
 - **Earnings release times before the EDGAR window** (SEC filing indexes, free, medium): Item 2.02 began in August 2004, and our copy holds recent filings only.
 - **Quotes** (paid, low): they would replace the estimated spread.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py MSFT` through 2026-12-07. They describe the past and test nothing.
 
@@ -108,7 +112,7 @@ On each large fall in the table since 1993, except 2020-03-16, SPY moved by less
 
 The total return for 2026 through 2026-12-07 was −4.4%. The stock lost 17.3% from its high on 2026-11-04 to 2026-12-07.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Azure's growth.** Azure revenue was $33.2 billion in the quarter to 2026-09-30, up 48%. The two large moves of 2026 both came on the day after results, and the press named Azure's growth each time.
 2. **Capital spending.** Cash paid for property and equipment was $39.4 billion in that quarter, against an operating income of $45.9 billion. The spending comes before the revenue, and later depreciation lowers the margin.
@@ -129,7 +133,7 @@ Three papers have open issues and no review yet:
 - **#1653:** Cooper, Gulen and Schill (2008) report a similar effect for growth in total assets.
 - **#1365:** Frazzini and Lamont (2007) study a return premium in the months of earnings announcements.
 
-## 5. What the project knows
+## 6. What the project knows
 
 29 strategies have `MSFT` in their universe. None trades it alone, so no verdict below is about `MSFT` itself. Six are candidates and 23 are rejected.
 
@@ -161,7 +165,7 @@ The table gives the net results in `backtests/` against equal weights in the sam
 
 **Earlier draws.** No earlier draw names `MSFT`. `draw-1208205633`, this one, is its first research draw.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-08 to the end of 2027Q1 (2027-03-31):
 
@@ -173,10 +177,10 @@ Known events from 2026-12-08 to the end of 2027Q1 (2027-03-31):
 
 **Company risk.** This report found no announced split, merger or spin-off, and no sign of a delisting risk. The share repurchase programme had $40.6 billion left on 2026-06-30.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`. Each idea uses many stocks, because one company gives too few events to test.
 
 - **Avoid the S&P 100 members that raise capital spending the most.** Each quarter, rank the members by annual `capex` over revenue, against the company's own mean of the three years before. Hold the lowest third in equal shares. `sec-xbrl` has both fields, and no strategy uses `capex` yet. Source: Titman, Wei and Xie (2004, #2277). Refuted if it does not beat 1/N in the same universe after costs and tax, or if it fails StepM. `asset-growth-sp100` is close to it and did not beat 1/N. `data_through: 2026-12-07`.
 - **Hold S&P 100 members over their expected earnings dates.** Predict each date from the same quarter of last year, and hold the stock from five sessions before to one session after. Source: Frazzini and Lamont (2007, #1365). It needs a longer history of 8-K Item 2.02 dates than `sec-edgar` has now. Refuted if the mean excess return over SPY is not positive after costs, with events on the same dates counted as one. `data_through: 2026-12-07`.
-- **Use the price reaction as the earnings surprise.** Rank S&P 100 members by their return less SPY's on the first session after results. Hold the top ten for 60 sessions. The reaction includes news on guidance and Azure that earnings per share leaves out. Source: the post-earnings drift review (`docs/literature/post-earnings-drift.md`) and the 2026 moves in section 3. Refuted if it does not beat both 1/N and `pead-sp100-sue` after costs. It shares that strategy's mechanism, so it counts as a trial in the same family. `data_through: 2026-12-07`.
+- **Use the price reaction as the earnings surprise.** Rank S&P 100 members by their return less SPY's on the first session after results. Hold the top ten for 60 sessions. The reaction includes news on guidance and Azure that earnings per share leaves out. Source: the post-earnings drift review (`docs/literature/post-earnings-drift.md`) and the 2026 moves in section 4. Refuted if it does not beat both 1/N and `pead-sp100-sue` after costs. It shares that strategy's mechanism, so it counts as a trial in the same family. `data_through: 2026-12-07`.

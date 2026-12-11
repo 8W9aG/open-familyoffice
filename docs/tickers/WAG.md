@@ -32,7 +32,7 @@ sources:
 
 **The end of the successor.** Sycamore Partners bought Walgreens Boots Alliance on 2025-08-28. Holders received $11.45 in cash a share, plus a right to up to $3.00 more from future sales of the VillageMD stakes. `WBA` stopped trading on the Nasdaq that day. So no listed share continues the Walgreen line now.
 
-**Business, at the end.** The `sec-xbrl` figures for the fiscal year to 2014-08-31 are revenue of $76.4 billion, diluted EPS of $2.00 and dividends of $1.28 a share. The company had 945.6 million shares outstanding on 2014-11-30. At the last close of $76.05, that count was worth about $71.9 billion. Most of the revenue came from prescriptions. So the payments of the pharmacy benefit managers (PBMs) and of Medicare, and the timing of new generic drugs, drove the margin (section 4).
+**Business, at the end.** The `sec-xbrl` figures for the fiscal year to 2014-08-31 are revenue of $76.4 billion, diluted EPS of $2.00 and dividends of $1.28 a share. The company had 945.6 million shares outstanding on 2014-11-30. At the last close of $76.05, that count was worth about $71.9 billion. Most of the revenue came from prescriptions. So the payments of the pharmacy benefit managers (PBMs) and of Medicare, and the timing of new generic drugs, drove the margin (section 5).
 
 **Venue, liquidity and costs.** The regular NYSE session was 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 5.5 million shares, or $357 million. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), a backtest pays $0.005 a share, with a $1.00 minimum: about 0.7 basis points at $76. The registry has no quoted spread for `WAG`, so the harness estimates one from daily ranges.
 
@@ -46,7 +46,11 @@ sources:
 
 Dividends pay the model's US withholding. This report did not check the tax treatment of the exchange for `WBA` in 2014. The harness does not model the exchange: the `WAG` series ends, and the position has no price after 2014-12-30.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `alpha-vantage-prices`, symbol `WAG`: 3,803 daily bars from 1999-11-01 to 2014-12-30. Four more datasets cover the company.
 
@@ -74,9 +78,9 @@ The price source is `alpha-vantage-prices`, symbol `WAG`: 3,803 daily bars from 
 - **The sessions missing in 2014** (any other daily source, free, medium).
 - **Earlier results dates** (SEC EDGAR full-text search, free, medium): the dates before December 2007.
 
-## 3. How it behaves
+## 4. How it behaves
 
-These numbers come from `scripts/ticker_profile.py WAG`, through 2014-12-30. They describe the past and test nothing. The dividends missing in section 2 make the return too low.
+These numbers come from `scripts/ticker_profile.py WAG`, through 2014-12-30. They describe the past and test nothing. The dividends missing in section 3 make the return too low.
 
 - **Return and risk:** the stock returned 8.85% a year, at a volatility of 28.52%. Its Sharpe ratio over bills was 0.37 ± 0.26.
 - **Largest loss:** 57.67%, from 2006-09-11 to 2008-10-27. The recovery took 1,605 days from that low, into 2013.
@@ -114,9 +118,9 @@ These numbers come from `scripts/ticker_profile.py WAG`, through 2014-12-30. The
 
 The two largest falls were about the company, not the market. Four of the best days were results days, or days with a market rally. The calendar returns were +58.9% in 2013 and +33.0% in 2014, after −13.3% in 2011 and +15.3% in 2012. The high of the last 252 bars was $76.67 on 2014-12-24. The low, on the adjusted close, was $55.31 on 2014-02-03.
 
-## 4. What drives it
+## 5. What drives it
 
-1. **Payments for prescriptions.** Most of the revenue came from prescriptions, paid by PBMs, insurers and Medicare. A PBM can drop a chain from its network. Walgreen left Express Scripts' network in January 2012, and its shares rose 11.8% on the day that it came back (section 3).
+1. **Payments for prescriptions.** Most of the revenue came from prescriptions, paid by PBMs, insurers and Medicare. A PBM can drop a chain from its network. Walgreen left Express Scripts' network in January 2012, and its shares rose 11.8% on the day that it came back (section 4).
 2. **Generic drugs.** A new generic drug pays a pharmacy well in its first months and less after that. The fall of 2007-10-01 came when the payments on generic simvastatin went down.
 3. **Deals and structure.** The two stages of the Alliance Boots purchase, in 2012 and 2014, changed what the stock was. The choice not to move the tax home abroad moved the stock by −14.3% in one day.
 4. **The economy.** Drugstore sales fall less than other sales in a recession. The beta to SPY was 0.66. But the stock still lost 57.67% from 2006 to 2008, partly before the crisis, from the generic drug margins.
@@ -125,7 +129,7 @@ The two largest falls were about the company, not the market. Four of the best d
 **Literature.** Reviews that the project has:
 
 - [Post-earnings drift](../literature/post-earnings-drift.md): prices move in the direction of an earnings surprise for weeks after it.
-- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the results days in section 3.
+- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the results days in section 4.
 - [Merger arbitrage risk](../literature/merger-arbitrage-risk.md): the returns of targets in announced deals. The Sycamore purchase of `WBA` in 2025 was one such deal.
 
 Papers with open issues and no review yet:
@@ -134,7 +138,7 @@ Papers with open issues and no review yet:
 - **#1365:** Frazzini and Lamont (2007) report that stocks earn more in the months when they are expected to announce results.
 - **#1366:** Petajisto (2011) on the price effects when a stock joins or leaves an index.
 
-## 5. What the project knows
+## 6. What the project knows
 
 Eleven strategies have `WAG` in their universe. None trades it alone, so no verdict below is about `WAG` itself. All of them hold a stock only while it is an S&P 100 member as known then. `index-history` shows `WAG` as a member from 2009-05-17 to 2015-01-16. So only the seven strategies that start before 2015 could hold it. The table gives their net results in `backtests/`, against equal weights in the same universe (1/N) where the record has them.
 
@@ -150,7 +154,7 @@ Eleven strategies have `WAG` in their universe. None trades it alone, so no verd
 
 - **The four Graham strategies** (`graham-defensive`, `graham-defensive-count`, `graham-defensive-eight` and `graham-record-yield-momentum`) start in 2016. They are all **rejected**, and none of them can hold `WAG`.
 - **`greenwald-epv-sp100`** needs five years of filings, so its window opens about 2014. It had at most a few months to hold `WAG`.
-- **`pead-sp100-sue`** pairs Item 2.02 events with quarterly EPS. For Walgreen from 2011, each quarter has two Item 2.02 events (section 2). Its record does not show which one it used.
+- **`pead-sp100-sue`** pairs Item 2.02 events with quarterly EPS. For Walgreen from 2011, each quarter has two Item 2.02 events (section 3). Its record does not show which one it used.
 - **`sp100-momentum-12-1`** reads the adjusted close. The dividends missing in 2014 make Walgreen's 12-month return in 2014 a little too low.
 - **The records do not show** if any of these strategies held `WAG`. They also do not show what happened to a position at the end of the series.
 
@@ -158,19 +162,19 @@ Eleven strategies have `WAG` in their universe. None trades it alone, so no verd
 
 **Earlier draws.** No earlier draw names `WAG`. `draw-1209055525`, this one, is its first research draw. `WBA`, its successor, and `CVS`, its rival, are in the registry. Neither has a report.
 
-## 6. This quarter
+## 7. This quarter
 
 `WAG` stopped trading on 2014-12-30. Its successor `WBA` stopped trading on 2025-08-28. So no market event can change the series from 2026-12-09 to the end of 2027Q1 (2027-03-31).
 
 - **The series is final.** Alpha Vantage can still change the old bars. A new pull that fills the 12 missing sessions of 2014, or adds the missing dividends, changes the numbers block.
-- **`index-history` can change.** A new revision of the Wikipedia article can move the dates of membership in section 2.
+- **`index-history` can change.** A new revision of the Wikipedia article can move the dates of membership in section 3.
 - **The VillageMD right.** Former `WBA` holders have a right to up to $3.00 a share from future sales of the VillageMD stakes. It does not trade, and it is not in the registry. This report found no payment date.
-- **The next report.** This report goes stale after 2026Q4. A renewal should check only the data faults of section 2, and whether a source with all of Walgreen's dividends is in the registry.
+- **The next report.** This report goes stale after 2026Q4. A renewal should check only the data faults of section 3, and whether a source with all of Walgreen's dividends is in the registry.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`. The history of `WAG` ends on 2014-12-30, so a split at that date leaves the test only the other members' later data.
 
-- **Follow a drugstore's results into its rival.** Take the session of a results release by Walgreen (`WAG`, then `WBA`) or CVS. If the reporting stock beats SPY by more than 5%, hold the other chain long for the next 21 sessions. If it trails SPY by more than 5%, hold the other chain short. Otherwise hold bills. The 2012-07-19 move, when Walgreen rose 11.8% and CVS fell 4.4%, shows that news about one chain can be news about the other. But the sign can go both ways, as it did that day. Source: Cohen and Frazzini (2008, #2320). Their links run from customers to suppliers, and this rule uses rivals, so it is an extension and not a replication. It needs the results dates before December 2007, which our `sec-edgar` copy lacks. It also needs the Item 2.02 pairs of section 2 sorted into sales and results. Refuted if the rival's mean excess return over SPY in the 21 sessions is not positive after costs. Also refuted if it has opposite signs for the two chains. `data_through: 2014-12-30`.
-- **Hold S&P 100 members in the month that they announce results.** Each day, hold in equal shares the members with a results release expected in the next 21 sessions. Take the expected date from the date of the same quarter's release a year before. Hold bills when none qualify. Source: Frazzini and Lamont (2007, #1365). Walgreen's results came in the same weeks of each quarter from 2008 to 2014 (section 2), so its dates were easy to expect. The rule must drop the sales releases of the Item 2.02 pairs. Refuted if the net return a year does not beat 1/N of the same members after costs, or if it fails StepM. `data_through: 2014-12-30`.
-- **Join a delisted member to its successor.** This is a fix to the data before it is a strategy. Join `WAG` to `WBA` at 2014-12-31, with one `WBA` share for each `WAG` share, so that a member that changes its symbol keeps one price series. Then rerun the S&P 100 strategies that start before 2015, as new trials. Source: section 2 of this report, and the README of the registry (#1352). Refuted, as a cause of bias, if no strategy's net Sharpe ratio moves by more than its standard error. `data_through: 2014-12-30`.
+- **Follow a drugstore's results into its rival.** Take the session of a results release by Walgreen (`WAG`, then `WBA`) or CVS. If the reporting stock beats SPY by more than 5%, hold the other chain long for the next 21 sessions. If it trails SPY by more than 5%, hold the other chain short. Otherwise hold bills. The 2012-07-19 move, when Walgreen rose 11.8% and CVS fell 4.4%, shows that news about one chain can be news about the other. But the sign can go both ways, as it did that day. Source: Cohen and Frazzini (2008, #2320). Their links run from customers to suppliers, and this rule uses rivals, so it is an extension and not a replication. It needs the results dates before December 2007, which our `sec-edgar` copy lacks. It also needs the Item 2.02 pairs of section 3 sorted into sales and results. Refuted if the rival's mean excess return over SPY in the 21 sessions is not positive after costs. Also refuted if it has opposite signs for the two chains. `data_through: 2014-12-30`.
+- **Hold S&P 100 members in the month that they announce results.** Each day, hold in equal shares the members with a results release expected in the next 21 sessions. Take the expected date from the date of the same quarter's release a year before. Hold bills when none qualify. Source: Frazzini and Lamont (2007, #1365). Walgreen's results came in the same weeks of each quarter from 2008 to 2014 (section 3), so its dates were easy to expect. The rule must drop the sales releases of the Item 2.02 pairs. Refuted if the net return a year does not beat 1/N of the same members after costs, or if it fails StepM. `data_through: 2014-12-30`.
+- **Join a delisted member to its successor.** This is a fix to the data before it is a strategy. Join `WAG` to `WBA` at 2014-12-31, with one `WBA` share for each `WAG` share, so that a member that changes its symbol keeps one price series. Then rerun the S&P 100 strategies that start before 2015, as new trials. Source: section 3 of this report, and the README of the registry (#1352). Refuted, as a cause of bias, if no strategy's net Sharpe ratio moves by more than its standard error. `data_through: 2014-12-30`.

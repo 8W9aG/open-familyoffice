@@ -46,13 +46,17 @@ sources:
 
 **Terms.** The series is copyrighted. FRED's page says that reproduction needs ICE's written permission, and that the data are for internal use. So this report quotes only a few values.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The one registered source is `fred`, symbol `BAMLH0A0HYM2`: 793 values from 2023-11-28 to 2026-12-07. No gap is longer than 7 days, and the longest is 4.
 
 - **The history is short, by licence.** FRED says that from April 2026 the series has only three years of observations. FRED's copy now starts on 2023-12-11. Ours starts two weeks earlier, because the store keeps what it pulled. The store will grow past three years, but only forward.
-- **There is no credit crisis in it.** The sample misses 2008, 2020 and 2022. Every number in section 3 comes from a time of mostly low spreads.
-- **Known time (#2297).** The store reads each value as known from the end of the next business day. FRED posts a value in the afternoon of the next business day. ALFRED, FRED's archive, dates each vintage on the observation's own day, so the archive alone gives a time that is too early. The tick's log showed this for each of the 7 values that it saw come in. Before #2297 the store used 00:00 UTC on the next day, about 17 hours too early. The records of the strategies in section 5 were run again after the fix.
+- **There is no credit crisis in it.** The sample misses 2008, 2020 and 2022. Every number in section 4 comes from a time of mostly low spreads.
+- **Known time (#2297).** The store reads each value as known from the end of the next business day. FRED posts a value in the afternoon of the next business day. ALFRED, FRED's archive, dates each vintage on the observation's own day, so the archive alone gives a time that is too early. The tick's log showed this for each of the 7 values that it saw come in. Before #2297 the store used 00:00 UTC on the next day, about 17 hours too early. The records of the strategies in section 6 were run again after the fix.
 - **Weekend values.** Eleven values fall on a Saturday or Sunday. All are month ends.
 - **Survivorship.** The index drops defaulted bonds. That is right for a spread, but the spread is not a return: it leaves out the losses from default.
 
@@ -60,10 +64,10 @@ The one registered source is `fred`, symbol `BAMLH0A0HYM2`: 793 values from 2023
 
 - **The full history** (`ice-bofa-hy-oas-history`, ICE Data Indices, paid, high): daily values from 1996, with several credit crises. `crypto-credit-calm` already lists it under `wanted`.
 - **The excess bond premium** (Federal Reserve Board, free, high): monthly from 1973. It is the part of corporate spreads that expected default does not explain. The Fed warns that the whole history can be revised each month, so a backtest would need saved vintages.
-- **Spreads by rating** (FRED, key, medium): BB, B and CCC separately, with the same three-year limit and copyright. #1716 asks for them. Section 4 shows why they matter now.
+- **Spreads by rating** (FRED, key, medium): BB, B and CCC separately, with the same three-year limit and copyright. #1716 asks for them. Section 5 shows why they matter now.
 - **`BAA10Y`** (FRED, already registered): Moody's Baa yield less the 10-year Treasury yield, daily from 1986. It is the project's free stand-in. But Baa is investment grade, so it measures safer companies.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py BAMLH0A0HYM2` through 2026-12-07. They describe the past and test nothing. Changes are in percentage points. A rise is bad news for holders of junk bonds.
 
@@ -93,7 +97,7 @@ These numbers come from `scripts/ticker_profile.py BAMLH0A0HYM2` through 2026-12
 
 **Autumn 2026.** The spread was 2.60 on 2026-08-28, close to the lowest in the sample. It reached 3.77 on 2026-11-25, its highest since May 2025, and then eased.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Expected defaults.** A lender asks for more when more borrowers may fail. A search extract of Moody's October update gives a baseline for the global default rate of junk-rated companies. It is 3.9% at the end of 2026, and 2.4% by October 2027. Its severe case is 7.4%. The page itself did not load its text. Longbridge reports that Goldman Sachs expects a 4% default rate for high yield in 2027, and Morgan Stanley 4.5%.
 2. **Equity prices and volatility.** A company's shares absorb losses before its bonds do, so a fall in shares makes the bonds riskier. Huang and Kong (2003) studied the same family of indexes, then run by Merrill Lynch, from January 1997 to July 2002. The return and volatility of the Russell 2000 explained 41% to 47% of the monthly changes for the BB and B indexes. This was in the same month, so it is not a forecast.
@@ -115,9 +119,9 @@ Reviews that are still open:
 - **#1896:** Gilchrist and Zakrajšek (2012), the source of the excess bond premium. The paper's page did not load.
 - **#1141, #1142 and #1143:** Fama and French (1989), Greenwood and Hanson (2013), and Asvanunt and Richardson (2017), on what credit spreads say about later returns. This report did not read them.
 
-## 5. What the project knows
+## 6. What the project knows
 
-Three strategies read this series. No portfolio does. The numbers are from the records in `backtests/` on 2026-12-10, which use the known times of section 2.
+Three strategies read this series. No portfolio does. The numbers are from the records in `backtests/` on 2026-12-10, which use the known times of section 3.
 
 | Strategy | Rule | Net return a year | Net Sharpe | Largest loss | Verdict |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -144,7 +148,7 @@ The last two decide at 00:00 UTC. With the early known time that the store used 
 
 **Earlier draws.** `draw-1202004725`, `draw-1204045433` and `draw-1207161600` led to the three strategies. `draw-1208223841`, this one, is the first research draw for the series.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
@@ -157,10 +161,10 @@ Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
 This report found no notice of a benchmark revision, or of an end to the series on FRED. FRED's notes say that access may end if its agreement with ICE does.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial and splits at `data_through`. Three years of this series cannot test a rule about credit cycles. So the first two ideas use longer series. A rule that reads this series reads each value from the end of the next business day (#2297).
 
 - **Hold high yield by the excess bond premium, not by the whole spread.** Each month, hold HYG while the premium is below its own past mean, and bills otherwise. Source: the Fed's note on the excess bond premium, and Gilchrist and Zakrajšek (2012, #1896), which needs its review first. It needs the data registered, with saved vintages, because the history is revised. Refuted if the net Sharpe ratio is not above HYG's, or if the largest loss is not smaller. `data_through: 2026-12-07`.
 - **Use small-company shares as the early sign for high yield.** Each week, hold a high-yield fund while the volatility of `IWM` is below its one-year mean, and bills otherwise. Source: Huang and Kong (2003, #2298), who tie high-yield spreads to the Russell 2000's volatility in the same month. A lead is a further claim that they do not make. `hyg-equity-lead` already failed with a daily signal from equity returns, so costs matter. Refuted if the net Sharpe ratio is not above the fund's own, or if it fails the deflated Sharpe ratio. `data_through: 2026-12-07`.
-- **Separate broad credit stress from a few weak companies.** Compare the change in the BB spread with the change in the CCC spread. Cut equity risk only when both widen. Source: the split between ratings in November 2026 (section 4). It needs the rating series of #1716, and more than three years of them. Refuted if SPY's volatility after both widen is not higher than after CCC widens alone. `data_through: 2026-12-07`.
+- **Separate broad credit stress from a few weak companies.** Compare the change in the BB spread with the change in the CCC spread. Cut equity risk only when both widen. Source: the split between ratings in November 2026 (section 5). It needs the rating series of #1716, and more than three years of them. Refuted if SPY's volatility after both widen is not higher than after CCC widens alone. `data_through: 2026-12-07`.

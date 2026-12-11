@@ -17,7 +17,7 @@ sources:
   - registry/README.md
   - registry/tickers/DD.yaml
   - registry/tickers/SPINCO-1755672.yaml
-  - "backtests/*.json and backtests/portfolios/*.json for the units in section 5"
+  - "backtests/*.json and backtests/portfolios/*.json for the units in section 6"
   - docs/literature/spinoff-returns.md
   - docs/literature/post-earnings-drift.md
   - docs/literature/event-studies.md
@@ -31,16 +31,16 @@ An unattended run wrote this report. It reads only the project's registered data
 
 **One CIK, three tickers.** `registry/README.md` lists three tickers for the du Pont line: `DD.OLD` (E. I. du Pont, CIK 30554, to 2017-08-31), `DWDP` (DowDuPont) and `DD` (DuPont de Nemours from 2019-06-03). `DWDP` and `DD` share CIK 1666700 (`registry/tickers/DWDP.yaml`, `registry/tickers/DD.yaml`). The `sec-edgar` series for that CIK has a name change on 2019-05-31. The `DWDP` price series ends on that day, and the `DD` series starts on the next session.
 
-**Changes to the company.** The `sec-edgar` series has five 8-K filings under Item 2.01, "completion of acquisition or disposition of assets": 2019-04-02, 2019-06-03, 2021-02-04, 2022-11-02 and 2025-11-03. The store does not say what each one bought or sold. Two of them show in the prices (section 2):
+**Changes to the company.** The `sec-edgar` series has five 8-K filings under Item 2.01, "completion of acquisition or disposition of assets": 2019-04-02, 2019-06-03, 2021-02-04, 2022-11-02 and 2025-11-03. The store does not say what each one bought or sold. Two of them show in the prices (section 3):
 
 - **June 2019.** The registry has `SPINCO-1755672`, Corteva, Inc., with a distribution on 2019-06-01. Its Form 10 in the `sec-edgar` series `spin-offs` gives a ratio of one share for three and a record date of 2019-05-24. The store does not record Corteva's parent, so this report does not state that CIK 1666700 was the parent. The first `DD` bar, on the next session, has a distribution and a one-for-three split.
 - **November 2025.** The first bar after the Item 2.01 filing of 2025-11-03 has a distribution of 58% of the price. The revenue that the company filed for 2024 went from $12,386 million in its first filing to $6,719 million in the filing of February 2026. So about half of the business left the company. The store does not name the business.
 
 **Size.** The 10-Q for the quarter to 2026-09-30 gives 132,532,338 shares on 2026-10-30. At the close of $159.39 on 2026-12-09, that count is worth about $21.1 billion. Stockholders' equity was $13,573 million on 2026-09-30, so the price is about 1.6 times book value. Total assets were $20,809 million and cash $1,652 million.
 
-**Results, as filed.** `sec-xbrl` gives revenue of $6,849 million for 2025, against $6,719 million for 2024 as restated. Diluted EPS was −$1.86 for 2025. Quarterly diluted EPS was $0.39, $1.05 and $0.91 for the first three quarters of 2026. Those quarters are after the reverse split of June 2026, so they are not on the same scale as the EPS of 2025 (section 2).
+**Results, as filed.** `sec-xbrl` gives revenue of $6,849 million for 2025, against $6,719 million for 2024 as restated. Diluted EPS was −$1.86 for 2025. Quarterly diluted EPS was $0.39, $1.05 and $0.91 for the first three quarters of 2026. Those quarters are after the reverse split of June 2026, so they are not on the same scale as the EPS of 2025 (section 3).
 
-**Payouts.** These amounts are on the shares of the time, before the split of 2026. The store's dividends give $0.30 a quarter from 2019 to 2021 and $0.33 in 2022. They give $0.36 in 2023, $0.38 in 2024 and $0.41 in 2025. After the separation, the dividend was $0.20, which is $0.60 on the shares after the split. `sec-xbrl` gives $1.43 a share for 2025, which agrees: three payments of $0.41 and one of $0.20. Four payments of $0.60 are about 1.5% a year at $159.39. The store also has a second, unexplained payment each quarter from August 2026 (section 2).
+**Payouts.** These amounts are on the shares of the time, before the split of 2026. The store's dividends give $0.30 a quarter from 2019 to 2021 and $0.33 in 2022. They give $0.36 in 2023, $0.38 in 2024 and $0.41 in 2025. After the separation, the dividend was $0.20, which is $0.60 on the shares after the split. `sec-xbrl` gives $1.43 a share for 2025, which agrees: three payments of $0.41 and one of $0.20. Four payments of $0.60 are about 1.5% a year at $159.39. The store also has a second, unexplained payment each quarter from August 2026 (section 3).
 
 **Venue, hours and costs.** The regular session is 09:30 to 16:00 Eastern Time. The median day of the last 252 bars traded 1.19 million shares, or $169 million. The median daily range was 2.2% of the close. Under `ibkr-us-stocks` (`open_familyoffice/costs.py`), an order pays $0.005 a share, with a $1.00 minimum: about 0.3 basis points at $159. The registry gives `DD` a quoted spread of 9.13 basis points since 2013 (`registry/tickers/DD.yaml`). The model's default borrow fee is 0.20% a year.
 
@@ -53,7 +53,11 @@ An unattended run wrote this report. It reads only the project's registered data
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE) (`open_familyoffice/withholding/`). This report did not check how the model taxes the two distributions in the `Dividends` field, which were not cash dividends.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `alpha-vantage-prices`, symbol `DD@2019-06-03..`: 1,892 daily bars from 2019-06-03 to 2026-12-09. The window keeps the bars of this company only, because the symbol `DD` named E. I. du Pont before 2017 (`registry/README.md`, #1352). The dataset's terms let the site show results derived from these prices, but not the prices.
 
@@ -86,7 +90,7 @@ The price source is `alpha-vantage-prices`, symbol `DD@2019-06-03..`: 1,892 dail
 - **Prices with a code for each distribution** (CRSP, paid, medium): with the code, a rule can tell a spin-off from a cash dividend.
 - **Analysts' consensus** (paid, medium): the project's earnings surprise is a proxy from past earnings.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py DD` through 2026-12-09. They describe the past and test nothing.
 
@@ -128,12 +132,12 @@ Six of the 20 largest moves came on a results day, and none of the six came with
 
 The return was −14.9% from the first bar to the end of 2019. The calendar returns were +13.3% in 2020, +15.4% in 2021, −13.4% in 2022 and +14.3% in 2023. They were +1.0% in 2024, +27.6% in 2025 and +35.0% in 2026 through 2026-12-09. These include the two distributions as paid. The high close of the last 252 bars was $160.72 on 2026-12-04, and the low was $120.60 on 2025-12-31.
 
-## 4. What drives it
+## 5. What drives it
 
 This run read no filing text and no outside source. So this section gives the drivers that the store shows, and it does not describe the company's markets.
 
 1. **Changes to the company.** Five Item 2.01 filings in seven years, and two distributions that the price series shows, changed what one `DD` share holds. After November 2025, the revenue was about half of what it was before. So the stock's history before a separation is partly the history of businesses that it no longer holds. The return of 2025 includes the value that left on 2025-11-03.
-2. **Results.** Results days moved the stock about three times as much as other days (section 3). The largest single fall, on 2024-01-24, came on a results filing outside the usual calendar.
+2. **Results.** Results days moved the stock about three times as much as other days (section 4). The largest single fall, on 2024-01-24, came on a results filing outside the usual calendar.
 3. **The market.** The beta to SPY is 1.12, and the worst and best days of 2020 and 2025 were market days. In the store's turbulent conditions 3 and 4, the daily standard deviation was three times the calm one.
 4. **Earnings and their scale.** EPS swung from −$1.86 for 2025 to a positive EPS in each quarter of 2026. The reverse split of June 2026 multiplies each EPS by three, so a reader of `sec-xbrl` must adjust before a comparison.
 5. **Cash returned to holders.** The dividend rose each year from 2022 to 2025, then fell with the separation. The share count fell from 459.1 million on 2023-07-31 to 417.6 million on 2024-02-13, and from 419.0 million on 2025-11-04 to 408.9 million on 2026-02-12. So the company bought back shares in those periods. This report did not read the filings that would show the buybacks.
@@ -142,7 +146,7 @@ This run read no filing text and no outside source. So this section gives the dr
 
 - [Restructuring through Spinoffs](../literature/spinoff-returns.md): Cusatis, Miles and Woolridge (1993) report positive matched-firm returns for parents as well as for spun-off firms, for up to three years. `DD`'s company was the parent of at least one spin-off in the store.
 - [Post-earnings drift](../literature/post-earnings-drift.md): prices move in the direction of an earnings surprise for weeks after it.
-- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the results days in section 3.
+- [Event studies](../literature/event-studies.md): the method to measure a return around a dated event, such as the results days in section 4.
 
 Papers with open issues and no review yet:
 
@@ -151,9 +155,9 @@ Papers with open issues and no review yet:
 - **#1365:** Frazzini and Lamont (2007), on the higher returns of stocks in the months when they announce results.
 - **#1366:** Petajisto (2011), on the price effects when a stock joins or leaves an index.
 
-## 5. What the project knows
+## 6. What the project knows
 
-Fifteen strategies have `DD` in their universe. None trades it alone, so no verdict below is about `DD` itself. All of them hold a stock only while it is an S&P 100 member as known then. `index-history` shows `DD` as a member from 2019-06-05 to 2022-09-19, with the gaps in section 2. So each strategy could hold `DD` only in those three years. This report did not check which of them held it.
+Fifteen strategies have `DD` in their universe. None trades it alone, so no verdict below is about `DD` itself. All of them hold a stock only while it is an S&P 100 member as known then. `index-history` shows `DD` as a member from 2019-06-05 to 2022-09-19, with the gaps in section 3. So each strategy could hold `DD` only in those three years. This report did not check which of them held it.
 
 The table gives the net results in `backtests/`, against equal weights in the same universe (1/N) where the record has them.
 
@@ -175,26 +179,26 @@ The table gives the net results in `backtests/`, against equal weights in the sa
 | `piotroski-f-score-long-short-sp100` | 2010 | 1.6% | none | none | **rejected** |
 | `sp100-weekly-reversal` | 2008 | −45.0% | −3.59 | none | **rejected** |
 
-- **Data faults that touch these strategies.** The rules that read `sec-xbrl` see DowDuPont's figures for 2019 and the restated revenue of later filings (section 2). `graham-defensive` and its family read the dividend record. This report did not check whether they read the `Dividends` field of the prices, which has the two distributions. `DD` left the index before the reverse split of 2026, so no strategy that holds only members mixes its two EPS scales.
+- **Data faults that touch these strategies.** The rules that read `sec-xbrl` see DowDuPont's figures for 2019 and the restated revenue of later filings (section 3). `graham-defensive` and its family read the dividend record. This report did not check whether they read the `Dividends` field of the prices, which has the two distributions. `DD` left the index before the reverse split of 2026, so no strategy that holds only members mixes its two EPS scales.
 
 **Portfolios.** Two hold one of these strategies. `equities-quarterly-invvol` holds `graham-defensive` and is a candidate. `equities-daily-four-rules-hrp` holds `pead-sp100-sue` and is **rejected**.
 
 **Earlier draws.** No earlier draw names `DD`, `DD.OLD` or `DWDP`. `draw-1210065202`, this one, is the first research draw on `DD`.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31). This run read no announcement, so each date below is a pattern of the store's past dates, not a date that the company set.
 
 - **Results for the fourth quarter of 2026:** the last three results for a fourth quarter came on 2024-02-06, 2025-02-11 and 2026-02-10, each before the open. So the next ones will probably come in early or mid February 2027.
-- **Dividends:** in the last two years, the first ex-date of each year was in late February or early March (2025-03-03, 2026-03-02). The others were in mid or late May, late August and late November. So the next ex-date will probably be in late February or early March 2027. Whether the second payment of $0.35 comes again is a test of whether it is real (section 2).
+- **Dividends:** in the last two years, the first ex-date of each year was in late February or early March (2025-03-03, 2026-03-02). The others were in mid or late May, late August and late November. So the next ex-date will probably be in late February or early March 2027. Whether the second payment of $0.35 comes again is a test of whether it is real (section 3).
 - **Index:** `DD` is not an S&P 100 member as `index-history` knows it, so no strategy that holds only members can buy it this quarter.
 
 **Company risk.** The store shows no announced split, merger or spin-off after the Item 2.01 filing of 2025-11-03. Since 2019, the company filed under Item 2.01 about once every 18 months. So a reader should check the 8-K filings before each use of the series. This report read no filing text, so it does not know the company's legal cases or debt terms.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`. One company gives too few events to test, so each idea uses many stocks.
 
 - **Hold the parent after a large spin-off.** Hold each S&P 500 or S&P 100 parent for 12 months from the first session after a spin-off's distribution date, in equal shares, against SPY. Keep only spin-offs whose `relative size` in the `sec-edgar` series `spin-offs` is at least 0.3, because a large separation changes the parent most. Source: Cusatis, Miles and Woolridge (1993, [review](../literature/spinoff-returns.md)), whose parents earned 12.5% more than matched firms in 12 months, and #2197. The project's spin-off strategies hold the spun-off firm only. Refuted if the mean excess return over SPY is not positive after costs and tax, or if it fails StepM. The store has a `parent` field for few spin-offs, so the test needs that field filled first. `data_through: 2026-12-09`.
-- **Sell after a results filing outside the calendar.** An S&P 100 member can file an 8-K Item 2.02 more than 21 sessions from its usual results date. When the stock falls on that day, hold it short for 21 sessions against the 1/N of the members. The `DD` fall of 2024-01-24 came on such a filing, and the drift after a surprise can last weeks. Source: the post-earnings drift review ([post-earnings drift](../literature/post-earnings-drift.md)) and the `DD` event of section 3, which is the project's own observation. Refuted if the mean return of the short is not positive after costs and borrow fees, with the events of one day counted as one. `data_through: 2026-12-09`.
-- **Hold S&P 100 members in the month of their results.** Each month, hold in equal shares the members whose Item 2.02 filing a year before fell in the next month. Section 3 shows that results days move `DD` much more than other days. Frazzini and Lamont (2007, #1365) report that stocks also earn more in those months. Refuted if it does not beat 1/N of the members after costs and tax, or if it fails StepM. `data_through: 2026-12-09`.
+- **Sell after a results filing outside the calendar.** An S&P 100 member can file an 8-K Item 2.02 more than 21 sessions from its usual results date. When the stock falls on that day, hold it short for 21 sessions against the 1/N of the members. The `DD` fall of 2024-01-24 came on such a filing, and the drift after a surprise can last weeks. Source: the post-earnings drift review ([post-earnings drift](../literature/post-earnings-drift.md)) and the `DD` event of section 4, which is the project's own observation. Refuted if the mean return of the short is not positive after costs and borrow fees, with the events of one day counted as one. `data_through: 2026-12-09`.
+- **Hold S&P 100 members in the month of their results.** Each month, hold in equal shares the members whose Item 2.02 filing a year before fell in the next month. Section 4 shows that results days move `DD` much more than other days. Frazzini and Lamont (2007, #1365) report that stocks also earn more in those months. Refuted if it does not beat 1/N of the members after costs and tax, or if it fails StepM. `data_through: 2026-12-09`.

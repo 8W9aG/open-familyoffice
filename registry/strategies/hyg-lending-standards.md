@@ -6,7 +6,7 @@ Draw `draw-1203090846`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** Banks that tighten their lending standards less than before mark a better time to hold high-yield bonds.
 - **Rule:** Each quarter, hold HYG while the Fed survey's net tightening of business-loan standards fell, else bills.
-- **Result:** Sharpe +0.58 against HYG's +0.26 from 2007 to 2026, with a drawdown of 10% against 35%; paper trade.
+- **Result:** Sharpe +0.58 against HYG's +0.26 from 2007 to 2026, with a drawdown of 10% against 35%; rejected.
 
 ## The claim
 
@@ -82,3 +82,7 @@ Lown and Morgan (2006) is not in `docs/literature/` and no open issue covers it,
 ## Note, 2026-12-03
 
 The family has a second trial, `vwehx-lending-standards`: the same rule on the Vanguard High-Yield Corporate Fund from 1990. This record now counts 2 trials. Its deflated Sharpe ratio is 0.964, still above 0.95, so the verdict is still `paper trade`. Over 1990–2026, the revision found the same as this unit: outside 2007–2009, the rule's Sharpe ratio equals the fund's.
+
+## Note, 2026-12-10
+
+The family has a third trial, `vwehx-lending-standards-level` (`draw-1210235313`), which reads the level of net tightening in place of its change. This record now counts 3 trials. Its deflated Sharpe ratio falls from 0.964 to 0.907, under the level of 0.95, so the verdict changed from `paper trade` to `rejected`. The rule and the data are unchanged: its Sharpe ratio is still +0.58 against HYG's +0.26.

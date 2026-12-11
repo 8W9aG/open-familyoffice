@@ -35,7 +35,7 @@ A known cost of this design: with one weight per contract, 15 commodity contract
 
 ## What the dependency graph says
 
-Of the contracts, only HO has a ticker report (`docs/tickers/HO.md`, data through 2026-12-07). Its section 3 says that the latest build has no usable edge for HO. The rule uses no edge from the graph.
+Of the contracts, only HO has a ticker report (`docs/tickers/HO.md`, data through 2026-12-07). Its section 4 says that the latest build has no usable edge for HO. The rule uses no edge from the graph.
 
 ## The exact rule
 

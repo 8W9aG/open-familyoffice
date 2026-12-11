@@ -1,0 +1,49 @@
+name: The pre-FOMC drift as an hourly overlay on SPY
+description: "A revision of pre-fomc-drift-hourly (draw-1211003415) that keeps SPY's premium at all times: it holds SPY always, and a second unit of SPY from about 24 hours before each scheduled FOMC statement to the close of the 12:30 New York bar on its day, before the statement. The dates come from the macro calendar's fomc.statement, known from 1 January of each year. The second unit is borrowed, at the bill rate plus the margin spread. The hourly bars come from Alpha Vantage. The benchmark is SPY bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: pre-fomc-drift
+benchmark: SPY
+leverage: 2
+tickers: [SPY]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  lead_hours: 24
+  cutoff_hours: 2
+  scale: 2
+  two: 2
+rule:
+  score:
+    price: {}
+  sizing:
+    weights: equal
+    side: long
+    gross: scale
+  scale:
+    ratio:
+      a:
+        difference:
+          a: {value: {name: two}}
+          b:
+            not:
+              of:
+                and:
+                  of:
+                    - before:
+                        dataset: macro-calendar
+                        symbol: fomc.statement
+                        hours: lead_hours
+                        field: scheduled
+                    - not:
+                        of:
+                          before:
+                            dataset: macro-calendar
+                            symbol: fomc.statement
+                            hours: cutoff_hours
+                            field: scheduled
+      b: {value: {name: two}}
+source:
+  cite: Lucca and Moench (2015)
+  sample_end: 2011-03-31
+  published: 2015

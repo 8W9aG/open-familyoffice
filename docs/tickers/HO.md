@@ -46,7 +46,11 @@ sources:
 
 The harness does not cover tax on short positions, so a long-short result is before tax.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The one registered source is `yahoo-finance`, symbol `HO=F`: 6,596 daily bars from 2000-09-01 to 2026-12-07. No gap is longer than 7 days, and the longest is 5.
 
@@ -63,9 +67,9 @@ The one registered source is `yahoo-finance`, symbol `HO=F`: 6,596 daily bars fr
 - **Positions of traders in this contract** (CFTC Commitments of Traders, free, medium): `cftc-cot` covers 13 futures, and `HO` is not one of them. It is the cheapest gap to close.
 - **Gasoline futures** (`RB=F`, Yahoo, free, medium): the registry has crude but not gasoline. The usual refining margin needs all three.
 
-## 3. How it behaves
+## 4. How it behaves
 
-These numbers come from `scripts/ticker_profile.py HO` through 2026-12-07. They describe the past and test nothing. They all include the roll jumps of section 2, so they are not the returns of a trader who held the contract.
+These numbers come from `scripts/ticker_profile.py HO` through 2026-12-07. They describe the past and test nothing. They all include the roll jumps of section 3, so they are not the returns of a trader who held the contract.
 
 - **Return and risk:** the series rose 4.80% a year, at a volatility of 37.61%. Its Sharpe ratio over bills was 0.26 ± 0.20.
 - **Largest loss:** 85.13%, from 2008-07-03 to 2020-04-27. It recovered 680 days after the low.
@@ -92,7 +96,7 @@ These numbers come from `scripts/ticker_profile.py HO` through 2026-12-07. They 
 
 **2026.** The year's lowest close was $2.0567 on 2026-01-07. The highest was $5.2620 on 2026-09-15, which is also the highest in the whole series. FreightWaves reports the same figure as the record settlement. The last close is 37% below it. Six of the 28 largest daily moves that this report listed (14 up and 14 down) came in March and April 2026 alone.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Crude oil.** Crude is the raw material, so its price sets most of the level. The large moves of March 2020 and April 2026 came in both.
 2. **The refining margin, or crack spread.** This is the price of the fuel less the price of crude. It moves on its own when refineries or fuel trade are short. TAC Energy reports that the margin over WTI passed $104 a barrel on 2026-08-19, a record. A market page showed about $60 on 2026-12-08.
@@ -113,7 +117,7 @@ Two papers have no review yet:
 - **#2274:** Suenaga and Smith (2011) model crude, gasoline and heating oil contracts together. This report read the abstract, introduction and data section of a draft, whose data run from 1984-12-01 to 2006-12-31. The short-horizon variance of the crack spread is twice as large late in the season of peak demand as in the season of low demand. The authors also warn that a spliced front-month series distorts the price dynamics. Ours is such a series.
 - **#1486:** Gorton, Hayashi and Rouwenhorst (2013) study the fundamentals of commodity futures returns. The issue was already open, and this report did not read the paper.
 
-## 5. What the project knows
+## 6. What the project knows
 
 Three strategies use `HO`, as one of 16 commodity futures. All compare with cash, which earned 1.8% a year. No portfolio uses it. The numbers are from the records of 2026-12-08 in `backtests/`.
 
@@ -132,7 +136,7 @@ Two lessons matter for `HO`:
 
 **Earlier draws.** `draw-1207205142` and `draw-1208172640` listed `HO` among their suggested tickers. The first led to `commodity-futures-value-momentum`. `draw-1208203240`, this one, is the first research draw for `HO`.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-08 to the end of 2027Q1 (2027-03-31):
 
@@ -145,10 +149,10 @@ Known events from 2026-12-08 to the end of 2027Q1 (2027-03-31):
 
 This report found no notice of a change to the contract or of a delisting.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`. Each one also needs an answer to the roll jumps first, because a spread between two spliced series keeps the jumps of both.
 
 - **Fade a wide refining margin.** Each month, compare the price of `HO` in dollars a barrel, less `CL`, with its own mean over the past year. Short `HO` and buy `CL` when the margin is far above the mean, and do the reverse when it is far below. Source: Suenaga and Smith (2011, #2274), whose long-horizon shocks to the margin are much smaller than the short-horizon ones. That suggests that part of a shock fades, but the futures curve may already price it. Test it on single contracts with a stated roll. Refuted if the net Sharpe ratio is not above zero after 2006, or if it fails the deflated Sharpe ratio. `data_through: 2026-12-07`.
-- **Hold heating oil against crude when distillate stocks are low.** Each week, compare `WPSR-DISTILLATE` with its mean for the same week in the past five years. Hold `HO` long and `CL` short while stocks are well below it. Source: the EIA's link between low stocks and high margins (section 4), and the paper in #1486, which needs its review first. Refuted if the spread's mean return in low-stock weeks is not above its mean in other weeks after costs. `data_through: 2026-12-07`.
+- **Hold heating oil against crude when distillate stocks are low.** Each week, compare `WPSR-DISTILLATE` with its mean for the same week in the past five years. Hold `HO` long and `CL` short while stocks are well below it. Source: the EIA's link between low stocks and high margins (section 5), and the paper in #1486, which needs its review first. Refuted if the spread's mean return in low-stock weeks is not above its mean in other weeks after costs. `data_through: 2026-12-07`.
 - **Cut the size of a heating oil position late in winter.** Hold the same position as a rule with a fixed size, but scale it down in the months when the paper's variance is highest. Source: Suenaga and Smith (2011, #2274). This is an idea about risk, not return. Refuted if the scaled rule's largest loss and volatility, at the same mean exposure, are not lower than the fixed rule's after 2006. `data_through: 2026-12-07`.

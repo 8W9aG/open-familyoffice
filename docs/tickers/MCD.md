@@ -60,7 +60,11 @@ By segment, revenue in the quarter was $2,785 million in the U.S. (39%). It was 
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE). The dividend is $1.93 a quarter from December 2026, against $1.86 before. That is $7.72 a year, about 2.7% at $282.30. September 2026 was the 50th year in a row that McDonald's raised its dividend.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `yahoo-finance`, symbol `MCD`: 15,209 daily bars from 1966-07-05 to 2026-12-09. Four more datasets cover the company.
 
@@ -72,13 +76,13 @@ The price source is `yahoo-finance`, symbol `MCD`: 15,209 daily bars from 1966-0
 | `index-history` | S&P 100 membership | Starts in December 2008, and can lag the index by weeks |
 | `sec-insiders` | Daily sums of insider trades on Form 4 | This report did not read it |
 
-- **Two splits are missing, and they break the profile.** McDonald's split its shares two for one in May 1968 and in June 1969 (the company's stock information page, as a search extract quoted it). Yahoo records none of them. Its first split is the 3-for-2 of 1971-06-14, and it has nine in all. The company's own count is twelve to 1999: its 8-K of 1999 calls that year's split the twelfth since 1965. With the 3-for-2 split of April 1966, which came before the first bar, the two missing splits make up the twelve. So the store shows a fall of 50.72% on 1968-05-21 and of 50.10% on 1969-06-13. `actions.suspect_splits` flags both days. The profile in section 3 reads them as losses. Its largest loss (77.41%, 1968 to 1969), its skew (−2.72) and its kurtosis (87.64) come mostly from these two bars. Section 3 gives the numbers after 1970 as well.
+- **Two splits are missing, and they break the profile.** McDonald's split its shares two for one in May 1968 and in June 1969 (the company's stock information page, as a search extract quoted it). Yahoo records none of them. Its first split is the 3-for-2 of 1971-06-14, and it has nine in all. The company's own count is twelve to 1999: its 8-K of 1999 calls that year's split the twelfth since 1965. With the 3-for-2 split of April 1966, which came before the first bar, the two missing splits make up the twelve. So the store shows a fall of 50.72% on 1968-05-21 and of 50.10% on 1969-06-13. `actions.suspect_splits` flags both days. The profile in section 4 reads them as losses. Its largest loss (77.41%, 1968 to 1969), its skew (−2.72) and its kurtosis (87.64) come mostly from these two bars. Section 4 gives the numbers after 1970 as well.
 - **Gaps:** none is longer than 7 days. The longest is from 2001-09-10 to 2001-09-17, when the US exchanges closed after the attacks of 11 September.
 - **Dividends:** the store has 180. One, of $0.001235, is on 1968-05-24. The next is on 1976-05-10. This report did not check the 1968 entry. The last is $1.93 on 2026-12-01, the ex-date. The pay date is 2026-12-15, which Yahoo does not give.
 - **Earnings events:** `sec-edgar` has Item 2.02 events from 2017-04-25. Each has a time: McDonald's releases results before the market opens (12:01 UTC on 2026-11-04), so the same session shows the reaction. A rule that trades on results dates cannot use this copy before 2017.
 - **Fundamentals:** `sec-xbrl` has quarterly diluted EPS for March, June and September quarters only. The December quarter is in the 10-K as part of a year, so a quarterly series has a hole each year. **Book equity is negative.** Total equity was below zero in 46 of 79 quarter ends, from 2016-09-30 on. It was −$5.18 billion on 2024-09-30 and −$0.34 billion on 2026-09-30. Long-term debt was $39.8 billion. McDonald's borrowed to buy back shares and pay dividends. A rule that divides by book equity (book-to-market, return on equity, a Graham test of book value) gets a negative or huge number for `MCD`.
 - **Index membership:** `index-history` shows `MCD` in the S&P 100 from its first page (2008-12-02) to now, with no change.
-- **News:** the GDELT emotion series could not match McDonald's under its first name. Its alias `mcdonalds` was added in #2007, and its back-fill is tracked apart. So the emotion strategies leave `MCD` out (section 5).
+- **News:** the GDELT emotion series could not match McDonald's under its first name. Its alias `mcdonalds` was added in #2007, and its back-fill is tracked apart. So the emotion strategies leave `MCD` out (section 6).
 - **Survivorship:** `MCD` is in the registry because it is an S&P 100 member.
 
 **What our copy cannot show, and better sources:**
@@ -89,12 +93,12 @@ The price source is `yahoo-finance`, symbol `MCD`: 15,209 daily bars from 1966-0
 - **Restaurant traffic data** (paid, medium): card-spend or foot-traffic panels show US visits before the results.
 - **Beef and chicken prices** (USDA, free, low): they drive company-operated margins and franchisees' costs.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py MCD` through 2026-12-09. They describe the past and test nothing.
 
 - **Return and risk:** the stock returned 13.87% a year, at a volatility of 28.80%. Its Sharpe ratio over bills was 0.45 ± 0.13.
-- **Largest loss:** 77.41%, from 1968-05-07 to 1969-07-22, with a recovery of 899 days. This loss is the two missing splits of section 2, not a fall in value.
+- **Largest loss:** 77.41%, from 1968-05-07 to 1969-07-22, with a recovery of 899 days. This loss is the two missing splits of section 3, not a fall in value.
 - **Shape:** the skew is −2.72 and the kurtosis 87.64, against 3 for a normal distribution. The tail exponents are 2.81 ± 0.10 for losses and 2.72 ± 0.10 for gains. The two false falls of about 50% make the skew and kurtosis.
 - **The same series from 1970.** This report computed these from the store's total returns from 1970-01-01, which leaves out the two split days. They are not in the numbers block. The volatility is 26.4% a year, the skew 0.06 and the kurtosis 12.3. The largest loss is 73.6%, from 1999-11-12 to 2003-03-12. It is a real fall, in the bear market of 2000 to 2003.
 - **Autocorrelation:** returns show little at lags 1, 5 and 21 (0.021, −0.005 and −0.001, standard error 0.008). Absolute returns show more (0.185, 0.150 and 0.120), so volatility clusters.
@@ -137,19 +141,19 @@ Many of the largest moves are in 1974, the bear market of 1973 to 1974, when the
 - On 2026-09-23, at its investor day, McDonald's promised franchisees about $8.5 billion of rent relief and capital to 2036. It also gave capital spending of about $3 billion a year. The stock fell 4.81% (SPY −0.72%), its worst day since March 2020.
 - On 2026-11-04, results for the September quarter beat the estimates, and US sales turned positive in September. The stock rose 6.53% (SPY +1.65%).
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Franchisees' sales.** Rent and royalties are shares of franchisees' sales, so comparable sales drive revenue. In the US they rise when checks rise and fall when visits fall. In 2026 visits fell and checks rose.
 2. **Price and value.** A news report named high prices among the causes of the fall in US visits in 2026. Value menus bring visits back but cost franchisees margin. The 2026-09-23 plan pays franchisees for part of that cost.
 3. **The dollar.** About 61% of revenue in the September quarter came from outside the US, so a strong dollar cuts reported results.
 4. **Interest rates and leverage.** McDonald's has about $40 billion of long-term debt and negative book equity. It is a stable payer, so investors compare its dividend yield of about 2.7% with bond yields.
 5. **Cash returned to holders.** A $15.0 billion buyback programme runs from 2025, with about $11.2 billion left on 2026-09-30. The share count fell from 710.5 million on 2026-03-31 to 705.8 million on 2026-09-30.
-6. **The market.** The beta to SPY is 0.60. In the calm conditions of section 3, the stock earned most of its mean.
+6. **The market.** The beta to SPY is 0.60. In the calm conditions of section 4, the stock earned most of its mean.
 
 **Literature.** Reviews that the project has:
 
 - [Betting against beta](../literature/betting-against-beta.md): low-beta stocks have earned more than the CAPM predicts. `MCD`'s beta is 0.60.
-- [Quality minus junk](../literature/quality-minus-junk.md): profitable, stable firms earn more. Its measures that use book equity cannot read `MCD` (section 2).
+- [Quality minus junk](../literature/quality-minus-junk.md): profitable, stable firms earn more. Its measures that use book equity cannot read `MCD` (section 3).
 - [Post-earnings drift](../literature/post-earnings-drift.md): prices move in the direction of an earnings surprise for weeks after it.
 - [Piotroski F-score](../literature/piotroski-f-score.md): its sample is high book-to-market firms. `MCD` has negative book equity and never fits it.
 
@@ -159,7 +163,7 @@ Papers with open issues and no review yet:
 - **#1371:** Hartzmark and Solomon (2013) report that stocks earn more in the months when they are expected to pay a dividend.
 - **#1368:** Ikenberry, Lakonishok and Vermaelen (1995) study returns after companies announce share repurchases.
 
-## 5. What the project knows
+## 6. What the project knows
 
 19 strategies have `MCD` in their universe. None trades it alone, so no verdict below is about `MCD` itself. One is a paper trade, eight are candidates and ten are rejected. Each holds S&P 100 members, as known at the time, and `MCD` is a member for all of `index-history`. The table gives their net results in `backtests/`, against equal weights in the same universe (1/N) where the record has them.
 
@@ -185,7 +189,7 @@ Papers with open issues and no review yet:
 | `piotroski-f-score-long-short-sp100` | 2010 | 1.6% | none | none | **rejected** |
 | `sp100-weekly-reversal` | 2008 | −45.0% | −3.59 | none | **rejected** |
 
-- **Rules that read book equity:** the Graham, Piotroski and EPV strategies read fundamentals from `sec-xbrl`. From 2016, `MCD`'s book equity is negative (section 2). Their records do not show how each rule ranked or screened `MCD` then.
+- **Rules that read book equity:** the Graham, Piotroski and EPV strategies read fundamentals from `sec-xbrl`. From 2016, `MCD`'s book equity is negative (section 3). Their records do not show how each rule ranked or screened `MCD` then.
 - **`pead-sp100-sue`** trades on results dates, which our copy has for `MCD` from 2017. Its surprise needs a December quarter, which `sec-xbrl` gives only as a year.
 - **The emotion strategies** (`emotion-<name>-jump-5d` and `-21d`) and the HAR strategies leave `MCD` out. The emotion universe drops the seven tickers of #2007, `MCD` among them, whose GDELT back-fill is tracked apart.
 
@@ -193,7 +197,7 @@ Papers with open issues and no review yet:
 
 **Earlier draws.** No earlier draw names `MCD`. `draw-1210004403`, this one, is its first research draw. No other restaurant company has a report.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31):
 
@@ -206,10 +210,10 @@ Known events from 2026-12-10 to the end of 2027Q1 (2027-03-31):
 
 **Company risk.** This report found no announced split, merger or spin-off, and no sign of a delisting risk. The notes to the 10-Q, with their legal cases, were not read.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`.
 
 - **Hold the S&P 100 members with results due this month.** At each month's start, hold in equal shares the members whose results came in the same month a year before. `sec-edgar` gives each member's Item 2.02 dates. `MCD`'s come in February, May, August and November each year. In a month with no such member, hold bills. Investors take on news risk at a known date, and demand a premium for it. Source: Frazzini and Lamont (2007, #1365). Our copy of the dates starts in 2017, so the test is short. Refuted if the held stocks' mean excess return over 1/N in the S&P 100 is not positive after costs. Also refuted if the DSR is under 0.95. `data_through: 2026-12-09`.
 - **Hold the S&P 100 members due to go ex-dividend this month.** At each month's start, hold in equal shares the members that went ex-dividend in the same month a year before. For `MCD`, those months are March, June, September and December. Investors who want income buy before the dividend and push prices up. Source: Hartzmark and Solomon (2013, #1371). The rule needs only `yahoo-finance` dividends. Refuted if the mean excess return over 1/N in the S&P 100 is not positive after costs. Also refuted if the excess comes all from the dividend itself and not from the price. `data_through: 2026-12-09`.
-- **Hold the S&P 100 members whose share count fell most.** Each quarter, rank members by the change in `sec-xbrl` shares outstanding over four quarters, as known then. Hold the fifth whose count fell most, in equal shares, for a quarter. Firms that buy back steadily, like McDonald's, signal that they think their stock is cheap, and the market is slow to believe them. Source: Ikenberry, Lakonishok and Vermaelen (1995, #1368). Share counts are clean where book equity is not (section 2). Refuted if the net Sharpe ratio does not beat 1/N in the S&P 100, or if the DSR is under 0.95. `data_through: 2026-12-09`.
+- **Hold the S&P 100 members whose share count fell most.** Each quarter, rank members by the change in `sec-xbrl` shares outstanding over four quarters, as known then. Hold the fifth whose count fell most, in equal shares, for a quarter. Firms that buy back steadily, like McDonald's, signal that they think their stock is cheap, and the market is slow to believe them. Source: Ikenberry, Lakonishok and Vermaelen (1995, #1368). Share counts are clean where book equity is not (section 3). Refuted if the net Sharpe ratio does not beat 1/N in the S&P 100, or if the DSR is under 0.95. `data_through: 2026-12-09`.

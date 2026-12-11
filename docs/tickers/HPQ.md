@@ -48,7 +48,11 @@ Printing made about a quarter of the revenue, but about three fifths of the two 
 - **UAE (2026):** no personal tax on gains.
 - **Dividends:** the model withholds US tax at 0% (US), 15% (UK, Australia, New Zealand) or 30% (UAE). The new dividend of $0.31 a quarter is about 4.0% a year at $31.19, so this tax matters more here than for most technology stocks.
 
-## 2. The data
+## 2. Who runs it
+
+Not yet researched, see #2434. The next renewal of this report fills in this section.
+
+## 3. The data
 
 The price source is `yahoo-finance`, symbol `HPQ`: 16,343 daily bars from 1962-01-02 to 2026-12-08. Four more datasets cover the company.
 
@@ -76,7 +80,7 @@ The price source is `yahoo-finance`, symbol `HPQ`: 16,343 daily bars from 1962-0
 - **Analysts' consensus** (paid, medium): the project's earnings surprise is a proxy from past earnings.
 - **Segment revenue and margin** (HP's releases, free, medium): `sec-xbrl` has company totals only.
 
-## 3. How it behaves
+## 4. How it behaves
 
 These numbers come from `scripts/ticker_profile.py HPQ` through 2026-12-08. They describe the past and test nothing.
 
@@ -113,7 +117,7 @@ Six of the 20 largest moves since February 2017 came on the session after an Ite
 
 The total return was −28.7% in 2025, and +45.3% in 2026 through 2026-12-08. The closing price was $18.20 on 2026-02-24 and $35.48 on 2026-09-11, the low and the high of the last 252 bars.
 
-## 4. What drives it
+## 5. What drives it
 
 1. **Memory and storage costs.** The finance chief gave their share of the cost of a PC's parts on the November call. It was 15% to 18% at the start of fiscal 2026, and closer to 40% by the fourth quarter. The company expects them to rise further in fiscal 2027, but more slowly. The Personal Systems margin was 3.0% in the fourth quarter, against 5.8% a year before.
 2. **PC demand and prices.** Personal Systems revenue rose 14% in the fourth quarter while its units fell 29%, so prices and mix made the growth. HP expects PC units in the market to fall by a high single-digit to low double-digit percentage in calendar 2027, with market revenue about flat. It also said that the Windows 11 refresh is mostly over.
@@ -133,7 +137,7 @@ Two papers have open issues and no review yet:
 - **#2320:** Cohen and Frazzini (2008) report that prices are slow to include news about a firm's customers. This report opened the issue, and read only a search extract of the abstract.
 - **#1368:** Ikenberry, Lakonishok and Vermaelen (1995) study returns after companies announce share repurchases.
 
-## 5. What the project knows
+## 6. What the project knows
 
 31 strategies have `HPQ` in their universe. None trades it alone, so no verdict below is about `HPQ` itself. Six are candidates and 25 are rejected.
 
@@ -168,7 +172,7 @@ The table gives the net results of those 17 in `backtests/`, against equal weigh
 
 **Earlier draws.** No earlier draw names `HPQ`. `draw-1209012934`, this one, is its first research draw.
 
-## 6. This quarter
+## 7. This quarter
 
 Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
@@ -180,10 +184,10 @@ Known events from 2026-12-09 to the end of 2027Q1 (2027-03-31):
 
 **Company risk.** This report found no announced split, merger or spin-off, and no sign of a delisting risk. Stockholders' equity was only $527 million on 2026-10-31, after a deficit a year before. So ratios to book value say little about this company. The notes to the 10-K, with its legal cases, were not read.
 
-## 7. Ideas
+## 8. Ideas
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history. So a test counts as a trial and splits at `data_through`. One company gives too few events to test, so each idea uses more than one stock.
 
-- **Trade PC makers on the past returns of memory makers.** Each month, hold `HPQ` and `DELL` in equal shares when `MU` returned less than SPY in the month before, and bills otherwise. A fall in memory makers can mean lower costs for PC makers. Source: Cohen and Frazzini (2008, #2320) and the cost share in section 4. The paper's links run from customers to suppliers, and this rule reverses them, so it is an extension and not a replication. Refuted if it does not beat equal shares of `HPQ` and `DELL` after costs and tax, or if the sign changes between the two stocks. `data_through: 2026-12-08`.
-- **Hold the S&P 100 members that return the most cash.** Each quarter, rank the members by dividend yield plus the fall in `shares_diluted` over the year, and hold the top 20 in equal shares. `sec-xbrl` has both fields. Adjust the share count for splits first, because section 2 shows how a spin-off can look like one. Source: Ikenberry, Lakonishok and Vermaelen (1995, #1368) and HP's repurchases in section 4. Refuted if it does not beat 1/N in the same universe after costs and tax, or if it fails StepM. `data_through: 2026-12-08`.
-- **Hold stocks for a year after they leave the S&P 100.** Buy each departed member at the first close after `index-history` shows the change, and hold it for 252 sessions in equal shares. Funds that track the index must sell, whatever the price. Source: the membership record of `HPQ` in section 2, so this is the project's own observation and not a published rule. Refuted if the mean excess return over SPY is not positive after costs, with removals on the same date counted as one. Departed members with no prices bias the result upward, so the test must count them. `data_through: 2026-12-08`.
+- **Trade PC makers on the past returns of memory makers.** Each month, hold `HPQ` and `DELL` in equal shares when `MU` returned less than SPY in the month before, and bills otherwise. A fall in memory makers can mean lower costs for PC makers. Source: Cohen and Frazzini (2008, #2320) and the cost share in section 5. The paper's links run from customers to suppliers, and this rule reverses them, so it is an extension and not a replication. Refuted if it does not beat equal shares of `HPQ` and `DELL` after costs and tax, or if the sign changes between the two stocks. `data_through: 2026-12-08`.
+- **Hold the S&P 100 members that return the most cash.** Each quarter, rank the members by dividend yield plus the fall in `shares_diluted` over the year, and hold the top 20 in equal shares. `sec-xbrl` has both fields. Adjust the share count for splits first, because section 3 shows how a spin-off can look like one. Source: Ikenberry, Lakonishok and Vermaelen (1995, #1368) and HP's repurchases in section 5. Refuted if it does not beat 1/N in the same universe after costs and tax, or if it fails StepM. `data_through: 2026-12-08`.
+- **Hold stocks for a year after they leave the S&P 100.** Buy each departed member at the first close after `index-history` shows the change, and hold it for 252 sessions in equal shares. Funds that track the index must sell, whatever the price. Source: the membership record of `HPQ` in section 3, so this is the project's own observation and not a published rule. Refuted if the mean excess return over SPY is not positive after costs, with removals on the same date counted as one. Departed members with no prices bias the result upward, so the test must count them. `data_through: 2026-12-08`.
