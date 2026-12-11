@@ -164,9 +164,10 @@ def _shared(read: dict[str, list[float | None]], days: Sequence[date]
             ) -> tuple[dict[str, list[float | None]], list[date], list[str]]:  # fmt: skip
     """The members of one PCMCI refit, cut to the dates that they share.
 
-    A member is left out when it has no change in the first or the last :data:`EDGE_YEAR`
-    days of the window, or no spread, because it would cut the window short or can't be
-    tested. The rest are cut from the latest first change to the earliest last change.
+    A member with no change in the first or the last :data:`EDGE_YEAR` days would cut the
+    window short, so it is left out. A member with no spread is
+    left out too, because PCMCI can't test it. The rest are cut from the latest first change
+    to the earliest last change.
 
     Args:
         read: Each member's changes on the frequency's dates, None where it has none.
@@ -190,6 +191,29 @@ def _shared(read: dict[str, list[float | None]], days: Sequence[date]
             if not _spread(np.array([MISSING if x is None else x for x in v]))]  # fmt: skip
     return ({k: v for k, v in cut.items() if k not in dull}, list(days[first : last + 1]),
             sorted(out + dull))  # fmt: skip
+
+
+def _run(series: dict[str, list[float | None]], jobs: int | None) -> dict[str, Any] | None:
+    """One PCMCI run, PC1 and then MCI, over every member at once.
+
+    Args:
+        series: Each member's changes on the shared dates (:func:`_shared`).
+        jobs: Worker processes for target-parallel PCMCI, or None for automatic.
+
+    Returns:
+        Tigramite's results, or None when fewer than two members are left or the run fails.
+    """
+    names = list(series)
+    if len(names) < 2:  # pragma: no mutate, equivalent: Tigramite refuses one series
+        return None
+    data = np.array([[MISSING if v is None else v for v in series[n]] for n in names]).T
+    count = pcmci_parallel.workers(len(names), jobs)
+    pool = pcmci_parallel.make_pool(count) if count > 1 else contextlib.nullcontext()
+    with pool as active:
+        try:
+            return _mci(data, names, LAGS, pool=active)[0]
+        except ValueError:  # Tigramite: too few dates for the lags and the parents
+            return None
 
 
 def pcmci_after(edges: Sequence[Edge], moved: dict[tuple[str, str], list[float | None]],
@@ -230,17 +254,7 @@ def pcmci_after(edges: Sequence[Edge], moved: dict[tuple[str, str], list[float |
                 "kept": len(names), "left_out": len(members) - len(names), "dates": len(days),
                 "first": days[0].isoformat() if days else None,
                 "last": days[-1].isoformat() if days else None, "ran": False}  # fmt: skip
-        result = None
-        if len(names) >= 2:  # pragma: no mutate, equivalent: Tigramite refuses one series
-            data = np.array([[MISSING if v is None else v for v in series[n]]
-                             for n in names]).T  # fmt: skip
-            count = pcmci_parallel.workers(len(names), jobs)
-            pool = pcmci_parallel.make_pool(count) if count > 1 else contextlib.nullcontext()
-            with pool as active:
-                try:
-                    result, _ = _mci(data, names, LAGS, pool=active)
-                except ValueError:  # Tigramite: too few dates for the lags and the parents
-                    result = None
+        result = _run(series, jobs)
         line["ran"] = result is not None
         runs.append(line)
         bar.step()
@@ -372,6 +386,11 @@ def summarise(edges: Sequence[Edge], tested: Sequence[tuple[Edge, dict[str, Any]
                    **rates([(e, r) for e, r in done if e.method == method
                             and (low < e.q <= high or (low == 0.0 and e.q == 0.0))])}
                   for low, high in BINS]  # fmt: skip
+        lines += [{"experiment": "frequency_group", "method": method, "frequency": f,
+                   "group": name, **rates([(e, r) for e, r in done if e.method == method
+                                           and e.frequency == f and group(e) == name])}
+                  for f in sorted({e.frequency for e in mine}, key=FREQUENCIES.index)
+                  for name in GROUPS]  # fmt: skip
         lines += _usable_lines(method, done, tradable)
         if latest is not None:
             lines.append(persistence(method, mine, latest))
@@ -433,9 +452,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     stages.next("Reading the members' changes after the build")
     moved = series_after(store, graph(registry).members, as_of.date(), until)
     runs: list[dict[str, Any]] = []
+    chosen = pick(edges, CONTROL, SEED)  # both refits draw the same control (#2598)
     if args.refit == "pcmci":
         edges = [e for e in edges if e.method == "pcmci"]
-    chosen = pick(edges, CONTROL, SEED)
+        chosen = [e for e in chosen if e.method == "pcmci"]
     stages.next(f"Refitting {len(chosen)} edges ({args.refit})")
     if args.refit == "pcmci":
         found, runs = pcmci_after(edges, moved, grids(as_of.date(), until))
@@ -453,7 +473,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         top = max(r["as_of"] for r in rows)
         latest = [Edge.from_dict(r) for r in rows if r["as_of"] == top]
     lines = summarise(edges, tested, at, until, tradable_keys(registry), latest) + runs
-    lines = [{"refit": args.refit, **line} for line in lines]
+    lines = [{"build": at.date().isoformat(), "refit": args.refit, **line} for line in lines]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("".join(json.dumps(line, sort_keys=True) + "\n" for line in lines))
     print(f"wrote {len(lines)} lines to {args.out}")

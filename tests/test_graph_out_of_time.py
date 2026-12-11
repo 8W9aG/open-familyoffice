@@ -123,6 +123,9 @@ def test_summarise_writes_each_experiment_and_the_persistence_in_the_latest_buil
     assert first["replication", "granger", "usable", None]["replicated"] == 1
     assert first["q_bin", "granger", None, 0.0]["n"] == 1  # q of 0 is in the first bin
     assert first["q_bin", "granger", None, 0.001]["n"] == 2
+    by = {(x["frequency"], x["group"]): x["n"] for x in lines
+          if x["experiment"] == "frequency_group" and x["method"] == "granger"}  # fmt: skip
+    assert by == {("daily", "usable"): 2, ("daily", "discovery"): 1, ("daily", "control"): 0}
     kinds = [x for x in lines if x["experiment"] == "usable_kind"]
     assert [x["kind"] for x in kinds] == ["yahoo-finance -> yahoo-finance"]
     assert [x for x in lines if x["experiment"] == "usable_tradable"][0]["n"] == 2
@@ -230,10 +233,13 @@ def test_main_refits_pcmci_edges_with_pcmci_and_marks_each_line(tmp_path, monkey
     monkeypatch.setattr(oot.units, "load", lambda: SimpleNamespace(tickers={}))
     monkeypatch.setattr(oot, "graph", lambda _: Graph(NAME, tuple(members)))
     out = tmp_path / "results.jsonl"
+    drawn, pick = [], oot.pick
+    monkeypatch.setattr(oot, "pick", lambda e, n, seed: drawn.append(e) or pick(e, n, seed))
     oot.main(["--store", str(tmp_path / "store"), "--as-of", as_of.isoformat(),
               "--until", UNTIL.isoformat(), "--out", str(out), "--refit", "pcmci"])  # fmt: skip
+    assert {e.method for e in drawn[0]} == {"granger", "pcmci"}  # the bivariate refit's draw
     lines = [json.loads(x) for x in out.read_text().splitlines()]
-    assert {x["refit"] for x in lines} == {"pcmci"}
+    assert {(x["build"], x["refit"]) for x in lines} == {("2020-01-01", "pcmci")}
     assert {x["method"] for x in lines if "method" in x} == {"pcmci"}  # no Granger line
     use = next(x for x in lines if x["experiment"] == "replication" and x["group"] == "usable")
     assert use["n"] == 1 and use["replicated"] == 1

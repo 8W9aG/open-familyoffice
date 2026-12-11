@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 473" width="760" height="473" role="img">
+<title>Two panels, one for each build, each with four pairs of bars: the control, the discoveries that are not usable, the usable edges, and the usable edges onto a tradable ticker. In each pair, the first bar is the refit with one regression and the second the refit with PCMCI.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes g20200{0%{opacity:0}15.0%{opacity:1}100%{opacity:1}}.g20200{animation:g20200 9s step-end infinite;opacity:1}@keyframes g20201{0%{opacity:0}35.0%{opacity:1}100%{opacity:1}}.g20201{animation:g20201 9s step-end infinite;opacity:1}@keyframes g20202{0%{opacity:0}55.0%{opacity:1}100%{opacity:1}}.g20202{animation:g20202 9s step-end infinite;opacity:1}@keyframes g20203{0%{opacity:0}75.0%{opacity:1}100%{opacity:1}}.g20203{animation:g20203 9s step-end infinite;opacity:1}@keyframes g20070{0%{opacity:0}15.0%{opacity:1}100%{opacity:1}}.g20070{animation:g20070 9s step-end infinite;opacity:1}@keyframes g20071{0%{opacity:0}35.0%{opacity:1}100%{opacity:1}}.g20071{animation:g20071 9s step-end infinite;opacity:1}@keyframes g20072{0%{opacity:0}55.0%{opacity:1}100%{opacity:1}}.g20072{animation:g20072 9s step-end infinite;opacity:1}@keyframes g20073{0%{opacity:0}75.0%{opacity:1}100%{opacity:1}}.g20073{animation:g20073 9s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="473" rx="10"/>
+<text x="20.0" y="30.0" class="title">Refitted with PCMCI itself, 29% of usable PCMCI edges of 2020 replicate, against</text>
+<text x="20.0" y="53.0" class="title">4% of edges that were not discoveries</text>
+<text x="20.0" y="73.0" class="sub">PCMCI edges of builds as of 2020-01-01 and 2007-01-01, refitted on the data after each build. The share</text>
+<text x="20.0" y="91.0" class="sub">with the build&#x27;s sign and p &lt; 0.05, refitted with one regression per edge or with PCMCI</text>
+<path class="grid" d="M50.0 405.0L368.0 405.0"/>
+<text x="43.0" y="409.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M50.0 340.0L368.0 340.0"/>
+<text x="43.0" y="344.0" class="small" text-anchor="end">0.10</text>
+<path class="grid" d="M50.0 275.0L368.0 275.0"/>
+<text x="43.0" y="279.0" class="small" text-anchor="end">0.20</text>
+<path class="grid" d="M50.0 210.0L368.0 210.0"/>
+<text x="43.0" y="214.0" class="small" text-anchor="end">0.30</text>
+<path class="grid" d="M50.0 145.0L368.0 145.0"/>
+<text x="43.0" y="149.0" class="small" text-anchor="end">0.40</text>
+<text x="50.0" y="137.0" class="head">build as of 2020-01-01</text>
+<g class="g20200">
+<rect class="fc1" x="64.3" y="339.5" width="21.8" height="65.5" rx="1.5"/>
+<text x="75.2" y="335.5" class="small" text-anchor="middle">10%</text>
+<rect class="fc2" x="88.2" y="376.5" width="21.8" height="28.5" rx="1.5"/>
+<text x="99.1" y="372.5" class="small" text-anchor="middle">4%</text>
+<text x="89.8" y="420.0" class="small" text-anchor="middle">control</text>
+<text x="89.8" y="434.0" class="small" text-anchor="middle">n = 20,000</text>
+</g>
+<g class="g20201">
+<rect class="fc1" x="143.8" y="313.4" width="21.8" height="91.6" rx="1.5"/>
+<text x="154.7" y="309.4" class="small" text-anchor="middle">14%</text>
+<rect class="fc2" x="167.7" y="364.8" width="21.8" height="40.2" rx="1.5"/>
+<text x="178.6" y="360.8" class="small" text-anchor="middle">6%</text>
+<text x="169.2" y="420.0" class="small" text-anchor="middle">other discovery</text>
+<text x="169.2" y="434.0" class="small" text-anchor="middle">n = 291</text>
+</g>
+<g class="g20202">
+<rect class="fc1" x="223.3" y="255.3" width="21.8" height="149.7" rx="1.5"/>
+<text x="234.2" y="251.3" class="small" text-anchor="middle">23%</text>
+<rect class="fc2" x="247.2" y="217.9" width="21.8" height="187.1" rx="1.5"/>
+<text x="258.1" y="213.9" class="small" text-anchor="middle">29%</text>
+<text x="248.8" y="420.0" class="small" text-anchor="middle">usable</text>
+<text x="248.8" y="434.0" class="small" text-anchor="middle">n = 330</text>
+</g>
+<g class="g20203">
+<rect class="fc1" x="302.8" y="316.5" width="21.8" height="88.5" rx="1.5"/>
+<text x="313.7" y="312.5" class="small" text-anchor="middle">14%</text>
+<rect class="fc2" x="326.7" y="286.0" width="21.8" height="119.0" rx="1.5"/>
+<text x="337.6" y="282.0" class="small" text-anchor="middle">18%</text>
+<text x="328.2" y="420.0" class="small" text-anchor="middle">usable, tradable</text>
+<text x="328.2" y="434.0" class="small" text-anchor="middle">n = 213</text>
+</g>
+<path class="grid" d="M418.0 405.0L736.0 405.0"/>
+<text x="411.0" y="409.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M418.0 340.0L736.0 340.0"/>
+<text x="411.0" y="344.0" class="small" text-anchor="end">0.10</text>
+<path class="grid" d="M418.0 275.0L736.0 275.0"/>
+<text x="411.0" y="279.0" class="small" text-anchor="end">0.20</text>
+<path class="grid" d="M418.0 210.0L736.0 210.0"/>
+<text x="411.0" y="214.0" class="small" text-anchor="end">0.30</text>
+<path class="grid" d="M418.0 145.0L736.0 145.0"/>
+<text x="411.0" y="149.0" class="small" text-anchor="end">0.40</text>
+<text x="418.0" y="137.0" class="head">build as of 2007-01-01</text>
+<g class="g20070">
+<rect class="fc1" x="432.3" y="335.0" width="21.8" height="70.0" rx="1.5"/>
+<text x="443.2" y="331.0" class="small" text-anchor="middle">11%</text>
+<rect class="fc2" x="456.2" y="350.5" width="21.8" height="54.5" rx="1.5"/>
+<text x="467.1" y="346.5" class="small" text-anchor="middle">8%</text>
+<text x="457.8" y="420.0" class="small" text-anchor="middle">control</text>
+<text x="457.8" y="434.0" class="small" text-anchor="middle">n = 20,000</text>
+</g>
+<g class="g20071">
+<rect class="fc1" x="511.8" y="328.2" width="21.8" height="76.8" rx="1.5"/>
+<text x="522.7" y="324.2" class="small" text-anchor="middle">12%</text>
+<rect class="fc2" x="535.7" y="328.2" width="21.8" height="76.8" rx="1.5"/>
+<text x="546.6" y="324.2" class="small" text-anchor="middle">12%</text>
+<text x="537.2" y="420.0" class="small" text-anchor="middle">other discovery</text>
+<text x="537.2" y="434.0" class="small" text-anchor="middle">n = 220</text>
+</g>
+<g class="g20072">
+<rect class="fc1" x="591.3" y="282.9" width="21.8" height="122.1" rx="1.5"/>
+<text x="602.2" y="278.9" class="small" text-anchor="middle">19%</text>
+<rect class="fc2" x="615.2" y="298.7" width="21.8" height="106.3" rx="1.5"/>
+<text x="626.1" y="294.7" class="small" text-anchor="middle">16%</text>
+<text x="616.8" y="420.0" class="small" text-anchor="middle">usable</text>
+<text x="616.8" y="434.0" class="small" text-anchor="middle">n = 165</text>
+</g>
+<g class="g20073">
+<rect class="fc1" x="670.8" y="323.8" width="21.8" height="81.2" rx="1.5"/>
+<text x="681.7" y="319.8" class="small" text-anchor="middle">12%</text>
+<rect class="fc2" x="694.7" y="359.9" width="21.8" height="45.1" rx="1.5"/>
+<text x="705.6" y="355.9" class="small" text-anchor="middle">7%</text>
+<text x="696.2" y="420.0" class="small" text-anchor="middle">usable, tradable</text>
+<text x="696.2" y="434.0" class="small" text-anchor="middle">n = 144</text>
+</g>
+<circle class="fc1" cx="25.0" cy="115.0" r="5"/>
+<text x="35.0" y="119.0">refit with one regression</text>
+<circle class="fc2" cx="216.0" cy="115.0" r="5"/>
+<text x="226.0" y="119.0">refit with PCMCI</text>
+</svg>
