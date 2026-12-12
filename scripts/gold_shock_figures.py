@@ -210,3 +210,6 @@ def tests(lines: list[dict]) -> str:
                [("fneutral", "random spells"), ("fc1", "the rule's spells")])  # fmt: skip
     fig.bottom += 40
     return fig.render()
+
+
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (ratio, spells, tests)}

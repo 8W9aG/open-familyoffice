@@ -1,0 +1,315 @@
+{"kind": "record", "run": "2026-12-12T10:47:52.313846+00:00", "start": "2004-01-05", "end": "2026-12-11", "periods": 5768, "verdict": "paper trade", "dsr": 0.9837491913494043, "trials": 1, "costs": 3.523932474092388, "turnover": 0.005042437196963578, "exposure": 0.552061032372368, "beta": 0.6642305901276427, "beta, market": 0.038345866982976554, "capital efficiency": 0.2525124717947844, "exposure null p": 0.000999000999000999, "factors": {"FF5 + momentum": {"alpha": [0.13103, 0.0656958], "loadings": {"Mkt-RF": [0.0345799, 0.0273574], "SMB": [0.077263, 0.0522966], "HML": [0.0770497, 0.0462522], "RMW": [0.102302, 0.0604984], "CMA": [-0.0444787, 0.0811036], "Mom": [0.0145094, 0.0297948]}, "r2": 0.00271226, "periods": 5736, "left out": 29}, "Carhart": {"alpha": [0.134668, 0.0658373], "loadings": {"Mkt-RF": [0.0271667, 0.0253607], "SMB": [0.0547147, 0.0485107], "HML": [0.0856299, 0.0389584], "Mom": [0.00934372, 0.0282726]}, "r2": 0.00201846, "periods": 5736, "left out": 29}}, "split": "2005-12-31", "before": {"periods": 500, "sharpe": 17.448279372658998, "benchmark sharpe": -0.2946301074366758, "mean excess": 0.00027146000000000006}, "after": {"periods": 5268, "sharpe": 0.5214301197610726, "benchmark sharpe": 0.10737588576628938, "mean excess": 0.0005088222665148065}, "checks failed": ["bad tick", "data quality", "futures roll", "tail exponent"], "suspect ticks": 104}
+{"kind": "rolls", "hog rolls": 207, "corn rolls": 132, "suspect moves": 104, "suspect moves on rolls": 92, "rows with a roll": 183, "held rows with a roll": 101, "rule log return": 2.6289262523975614, "rule log return on held rolls": 1.8019365035571728, "hogs log return on rolls": -0.13167279632126483}
+{"kind": "roll month", "month": 2, "rolls": 26, "mean gap": 0.05543825119779146, "median gap": 0.0646997883231919, "share up": 0.8461538461538461}
+{"kind": "roll month", "month": 4, "rolls": 26, "mean gap": 0.0794835513126423, "median gap": 0.08547319665770703, "share up": 0.9230769230769231}
+{"kind": "roll month", "month": 5, "rolls": 26, "mean gap": 0.03502217817592258, "median gap": 0.0491706715445277, "share up": 0.7307692307692307}
+{"kind": "roll month", "month": 6, "rolls": 26, "mean gap": 0.01971874303676329, "median gap": 0.013445556969544414, "share up": 0.6923076923076923}
+{"kind": "roll month", "month": 7, "rolls": 26, "mean gap": -0.012947121627709697, "median gap": -0.021620697921981125, "share up": 0.4230769230769231}
+{"kind": "roll month", "month": 8, "rolls": 26, "mean gap": -0.13654094596622637, "median gap": -0.14725502209929026, "share up": 0.038461538461538464}
+{"kind": "roll month", "month": 10, "rolls": 26, "mean gap": -0.06594289005103547, "median gap": -0.06384004266639709, "share up": 0.23076923076923078}
+{"kind": "roll month", "month": 12, "rolls": 25, "mean gap": 0.04679889760562023, "median gap": 0.04085363992830593, "share up": 0.84}
+{"kind": "variant", "name": "raw", "rule": {"total": 12.858880969868714, "a year": 0.12145303997423107, "volatility": 0.29415616109446463, "sharpe": 0.4747996046833465, "max drawdown": 0.5825850857987349, "days": 5768}, "hogs": {"total": -0.5077982318936312, "a year": -0.030434905944237367, "volatility": 0.3610220833994635, "sharpe": 0.04605779278573759, "max drawdown": 0.7776137098406106, "days": 5768}, "rule after split": 0.4968381762283835, "hogs after split": 0.0659448102249948, "mean excess": 0.0004882464805825243, "verdict": "paper trade", "dsr": 0.9837491913494043, "exposure null p": 0.000999000999000999, "time in market": 0.5530513176144244, "spells": 15, "checks failed": ["bad tick", "data quality", "futures roll", "tail exponent"]}
+{"kind": "variant", "name": "returns adjusted", "rule": {"total": 1.230775804516162, "a year": 0.035602787604856356, "volatility": 0.2050596606571667, "sharpe": 0.1852043910800052, "max drawdown": 0.6640012604048957, "days": 5768}, "hogs": {"total": -0.4301807369611774, "a year": -0.024224823659588224, "volatility": 0.24647360993656006, "sharpe": -0.0499278981472605, "max drawdown": 0.8763731403464042, "days": 5768}, "rule after split": 0.19379396750060718, "hogs after split": -0.07577157763574079, "mean excess": 0.00019953706657420254}
+{"kind": "variant", "name": "hogs adjusted", "rule": {"total": 0.9935765758444925, "a year": 0.03053905043952332, "volatility": 0.20033474675800478, "sharpe": 0.1605362041227813, "max drawdown": 0.7398740999413502, "days": 5768}, "hogs": {"total": -0.3933811005875828, "a year": -0.02155863881374187, "volatility": 0.2464513572847268, "sharpe": -0.03886229837819782, "max drawdown": 0.8715448643263582, "days": 5768}, "rule after split": 0.16798142725198364, "hogs after split": -0.06436074592888988, "mean excess": 0.00016563209084604719, "verdict": "rejected", "dsr": 0.7509482574444899, "exposure null p": 0.11488511488511488, "time in market": 0.5097087378640777, "spells": 8, "checks failed": ["bad tick", "data quality", "deflated Sharpe ratio", "futures roll", "pool candidate", "tail exponent"]}
+{"kind": "variant", "name": "both adjusted", "rule": {"total": 0.7368817416660871, "a year": 0.024364098912036836, "volatility": 0.18328847011692337, "sharpe": 0.12529210289054474, "max drawdown": 0.701567983326338, "days": 5768}, "hogs": {"total": -0.3933811005875828, "a year": -0.02155863881374187, "volatility": 0.2464513572847268, "sharpe": -0.03886229837819782, "max drawdown": 0.8715448643263582, "days": 5768}, "rule after split": 0.13110255376615748, "hogs after split": -0.06436074592888988, "mean excess": 0.00012914297850208045, "verdict": "rejected", "dsr": 0.7002122015499945, "exposure null p": 0.2037962037962038, "time in market": 0.46757975034674065, "spells": 9, "checks failed": ["StepM", "bad tick", "data quality", "deflated Sharpe ratio", "futures roll", "pool candidate", "tail exponent", "trading speed"]}
+{"kind": "run", "start": "2006-04-04", "end": "2006-07-03", "days": 63, "rolls": 3, "raw": 0.24592511815783963, "adjusted": 0.241640489239524, "share of log return": 0.08363807108401922}
+{"kind": "run", "start": "2006-10-03", "end": "2009-07-01", "days": 692, "rolls": 22, "raw": -0.10384224430108108, "adjusted": -0.608440968876193, "share of log return": -0.04170478908522777}
+{"kind": "run", "start": "2009-10-02", "end": "2010-01-04", "days": 64, "rolls": 2, "raw": 0.31924903438548946, "adjusted": 0.20822166612143134, "share of log return": 0.10539004702344644}
+{"kind": "run", "start": "2010-10-04", "end": "2013-07-01", "days": 690, "rolls": 22, "raw": 0.1987321779491755, "adjusted": 0.19336288369961874, "share of log return": 0.06895000563214682}
+{"kind": "run", "start": "2015-04-02", "end": "2016-07-01", "days": 316, "rolls": 11, "raw": 0.23074186955774767, "adjusted": 0.1103787326109154, "share of log return": 0.0789741185616969}
+{"kind": "run", "start": "2016-10-04", "end": "2017-07-03", "days": 186, "rolls": 6, "raw": 0.7866689194801022, "adjusted": 0.474544212867454, "share of log return": 0.22075664799937642}
+{"kind": "run", "start": "2017-10-03", "end": "2018-01-02", "days": 63, "rolls": 2, "raw": 0.22378748364280765, "adjusted": 0.12151766241937179, "share of log return": 0.07681864196709685}
+{"kind": "run", "start": "2018-04-03", "end": "2018-07-02", "days": 64, "rolls": 3, "raw": 0.5006021168058769, "adjusted": -0.004080740712401689, "share of log return": 0.15438487040022944}
+{"kind": "run", "start": "2018-10-02", "end": "2019-04-01", "days": 124, "rolls": 3, "raw": 0.1806908389399385, "adjusted": 0.3828355433937018, "share of log return": 0.06318158363777737}
+{"kind": "run", "start": "2019-07-02", "end": "2020-10-01", "days": 317, "rolls": 10, "raw": -0.06497294234134224, "adjusted": -0.18617637388915154, "share of log return": -0.025554087482878844}
+{"kind": "run", "start": "2021-01-05", "end": "2021-04-01", "days": 61, "rolls": 1, "raw": 0.4074576351426052, "adjusted": 0.21249178162780974, "share of log return": 0.13000934541286038}
+{"kind": "run", "start": "2021-07-02", "end": "2021-10-01", "days": 64, "rolls": 2, "raw": -0.15128404970029402, "adjusted": 0.1413397249702977, "share of log return": -0.06239456821262024}
+{"kind": "run", "start": "2022-01-04", "end": "2023-07-03", "days": 375, "rolls": 12, "raw": 0.16266821369944268, "adjusted": -0.12901761021162747, "share of log return": 0.0573304587111951}
+{"kind": "run", "start": "2024-01-03", "end": "2024-04-01", "days": 61, "rolls": 1, "raw": 0.3299178819266961, "adjusted": 0.17600070505848533, "share of log return": 0.1084538591203184}
+{"kind": "run", "start": "2026-10-02", "end": "2026-12-11", "days": 50, "rolls": 1, "raw": -0.20814187382096586, "adjusted": -0.09376913800439007, "share of log return": -0.08877123753986982}
+{"kind": "season", "quarter": 1, "quarters": 21, "held": 14, "raw mean": 0.05709786070411499, "raw held mean": 0.07391931280156161, "raw out mean": 0.023454956509221768, "adjusted mean": -0.008919612532471546, "adjusted held mean": -0.0005807655534386351, "adjusted out mean": -0.025597306490537364}
+{"kind": "season", "quarter": 2, "quarters": 21, "held": 14, "raw mean": 0.13256138938584044, "raw held mean": 0.1750391257335365, "raw out mean": 0.047605916690448245, "adjusted mean": -0.006192673284234311, "adjusted held mean": 0.016597267633167725, "adjusted out mean": -0.05177255511903838}
+{"kind": "season", "quarter": 3, "quarters": 22, "held": 9, "raw mean": -0.11462788502792355, "raw held mean": -0.043764323807657705, "raw out mean": -0.16368727356503068, "adjusted mean": 0.03543896993257332, "adjusted held mean": 0.09005626162423842, "adjusted out mean": -0.0023730012385794422}
+{"kind": "season", "quarter": 4, "quarters": 22, "held": 14, "raw mean": -0.020507468057639394, "raw held mean": 0.028522066451237844, "raw out mean": -0.10630915344817454, "adjusted mean": 0.005779728751386871, "adjusted held mean": 0.02130495548830139, "adjusted out mean": -0.021389418038213537}
+{"kind": "null", "series": "raw", "draws": "any", "count": 10000, "quarters": 86, "held": 51, "rule": 0.4810672551429865, "median": 0.05351301231686029, "at or above": 0.0003, "bin": 0.05, "bins": [[-0.55, 3], [-0.5, 5], [-0.45, 15], [-0.4, 18], [-0.35, 53], [-0.3, 113], [-0.25, 215], [-0.2, 406], [-0.15, 563], [-0.1, 876], [-0.05, 1217], [0.0, 1403], [0.05, 1478], [0.1, 1272], [0.15, 993], [0.2, 669], [0.25, 377], [0.3, 187], [0.35, 97], [0.4, 30], [0.45, 7], [0.5, 3], [0.55, 0]]}
+{"kind": "null", "series": "raw", "draws": "season", "count": 10000, "quarters": 86, "held": 51, "rule": 0.4810672551429865, "median": 0.16876157949052734, "at or above": 0.0018, "bin": 0.05, "bins": [[-0.3, 3], [-0.25, 12], [-0.2, 34], [-0.15, 104], [-0.1, 253], [-0.05, 446], [0.0, 780], [0.05, 1212], [0.1, 1569], [0.15, 1618], [0.2, 1483], [0.25, 1171], [0.3, 740], [0.35, 358], [0.4, 157], [0.45, 49], [0.5, 9], [0.55, 2], [0.6, 0]]}
+{"kind": "null", "series": "adjusted", "draws": "any", "count": 10000, "quarters": 86, "held": 51, "rule": 0.21131766744958216, "median": 0.02061952801551105, "at or above": 0.088, "bin": 0.05, "bins": [[-0.5, 3], [-0.45, 12], [-0.4, 33], [-0.35, 77], [-0.3, 157], [-0.25, 292], [-0.2, 525], [-0.15, 823], [-0.1, 1075], [-0.05, 1439], [0.0, 1396], [0.05, 1308], [0.1, 1048], [0.15, 810], [0.2, 470], [0.25, 269], [0.3, 169], [0.35, 61], [0.4, 23], [0.45, 7], [0.5, 3], [0.55, 0]]}
+{"kind": "null", "series": "adjusted", "draws": "season", "count": 10000, "quarters": 86, "held": 51, "rule": 0.21131766744958216, "median": -0.010808418771318551, "at or above": 0.0607, "bin": 0.05, "bins": [[-0.65, 1], [-0.6, 0], [-0.55, 2], [-0.5, 2], [-0.45, 14], [-0.4, 45], [-0.35, 111], [-0.3, 252], [-0.25, 442], [-0.2, 738], [-0.15, 1038], [-0.1, 1251], [-0.05, 1422], [0.0, 1366], [0.05, 1116], [0.1, 908], [0.15, 584], [0.2, 366], [0.25, 195], [0.3, 89], [0.35, 41], [0.4, 13], [0.45, 3], [0.5, 0], [0.55, 1], [0.6, 0]]}
+{"kind": "paper trade", "series": "raw", "sharpe": 0.4747996046833465, "years": 27.42505125724625}
+{"kind": "paper trade", "series": "returns adjusted", "sharpe": 0.1852043910800052, "years": 180.245979665411}
+{"kind": "path", "month": "2004-01", "rule": 1.0006877189081715, "hogs": 1.0006877189081715, "returns adjusted": 1.0006877189081715, "hogs adjusted": 1.0006877189081715}
+{"kind": "path", "month": "2004-02", "rule": 1.0014039482935913, "hogs": 1.0014039482935913, "returns adjusted": 1.0014039482935913, "hogs adjusted": 1.0014039482935913}
+{"kind": "path", "month": "2004-03", "rule": 1.0022641016253044, "hogs": 1.0022641016253044, "returns adjusted": 1.0022641016253044, "hogs adjusted": 1.0022641016253044}
+{"kind": "path", "month": "2004-04", "rule": 1.00304896071545, "hogs": 1.00304896071545, "returns adjusted": 1.00304896071545, "hogs adjusted": 1.00304896071545}
+{"kind": "path", "month": "2004-05", "rule": 1.0038344320718, "hogs": 1.0038344320718, "returns adjusted": 1.0038344320718, "hogs adjusted": 1.0038344320718}
+{"kind": "path", "month": "2004-06", "rule": 1.0049531864887296, "hogs": 1.0049531864887296, "returns adjusted": 1.0049531864887296, "hogs adjusted": 1.0049531864887296}
+{"kind": "path", "month": "2004-07", "rule": 1.0060599071324854, "hogs": 1.0060599071324854, "returns adjusted": 1.0060599071324854, "hogs adjusted": 1.0060599071324854}
+{"kind": "path", "month": "2004-08", "rule": 1.0073659650309301, "hogs": 1.0073659650309301, "returns adjusted": 1.0073659650309301, "hogs adjusted": 1.0073659650309301}
+{"kind": "path", "month": "2004-09", "rule": 1.00873614735425, "hogs": 1.00873614735425, "returns adjusted": 1.00873614735425, "hogs adjusted": 1.00873614735425}
+{"kind": "path", "month": "2004-10", "rule": 1.0101382953264673, "hogs": 1.0101382953264673, "returns adjusted": 1.0101382953264673, "hogs adjusted": 1.0101382953264673}
+{"kind": "path", "month": "2004-11", "rule": 1.0119596978890042, "hogs": 1.0119596978890042, "returns adjusted": 1.0119596978890042, "hogs adjusted": 1.0119596978890042}
+{"kind": "path", "month": "2004-12", "rule": 1.013865581592007, "hogs": 1.013865581592007, "returns adjusted": 1.013865581592007, "hogs adjusted": 1.013865581592007}
+{"kind": "path", "month": "2005-01", "rule": 1.015873158529858, "hogs": 1.015873158529858, "returns adjusted": 1.015873158529858, "hogs adjusted": 1.015873158529858}
+{"kind": "path", "month": "2005-02", "rule": 1.0178560982969085, "hogs": 1.0178560982969085, "returns adjusted": 1.0178560982969085, "hogs adjusted": 1.0178560982969085}
+{"kind": "path", "month": "2005-03", "rule": 1.0202550790389886, "hogs": 1.0202550790389886, "returns adjusted": 1.0202550790389886, "hogs adjusted": 1.0202550790389886}
+{"kind": "path", "month": "2005-04", "rule": 1.0225273108824378, "hogs": 1.0641277997703489, "returns adjusted": 1.0225273108824378, "hogs adjusted": 1.0641277997703489}
+{"kind": "path", "month": "2005-05", "rule": 1.0251042426737536, "hogs": 0.9808046951111627, "returns adjusted": 1.0251042426737536, "hogs adjusted": 0.9963793705808199}
+{"kind": "path", "month": "2005-06", "rule": 1.0276259305155937, "hogs": 0.8916550832115497, "returns adjusted": 1.0276259305155937, "hogs adjusted": 0.9069482435361166}
+{"kind": "path", "month": "2005-07", "rule": 1.0302256927027087, "hogs": 0.9195575718578588, "returns adjusted": 1.0302256927027087, "hogs adjusted": 0.9746568556853593}
+{"kind": "path", "month": "2005-08", "rule": 1.0334397662421118, "hogs": 0.8659206701702727, "returns adjusted": 1.0334397662421118, "hogs adjusted": 1.0788513973085267}
+{"kind": "path", "month": "2005-09", "rule": 1.0363878492752723, "hogs": 0.9121239019150271, "returns adjusted": 1.0363878492752723, "hogs adjusted": 1.1364160482576677}
+{"kind": "path", "month": "2005-10", "rule": 1.03958307530153, "hogs": 0.8396725796630572, "returns adjusted": 1.03958307530153, "hogs adjusted": 1.1477973990217518}
+{"kind": "path", "month": "2005-11", "rule": 1.0429391361232616, "hogs": 0.8492555990476274, "returns adjusted": 1.0429391361232616, "hogs adjusted": 1.1608969868739578}
+{"kind": "path", "month": "2005-12", "rule": 1.0463013009368989, "hogs": 0.8895277642558177, "returns adjusted": 1.0463013009368989, "hogs adjusted": 1.1709546655822887}
+{"kind": "path", "month": "2006-01", "rule": 1.0501163825356667, "hogs": 0.7634141753976599, "returns adjusted": 1.0501163825356667, "hogs adjusted": 1.0049415278244913}
+{"kind": "path", "month": "2006-02", "rule": 1.0537060974175807, "hogs": 0.8413104661634675, "returns adjusted": 1.0537060974175807, "hogs adjusted": 1.034557178692009}
+{"kind": "path", "month": "2006-03", "rule": 1.0578056644432008, "hogs": 0.785652673380913, "returns adjusted": 1.0578056644432008, "hogs adjusted": 0.9661149431687486}
+{"kind": "path", "month": "2006-04", "rule": 1.2290925145877682, "hogs": 0.9282538067253575, "returns adjusted": 1.2242729202983635, "hogs adjusted": 1.1369951587417497}
+{"kind": "path", "month": "2006-05", "rule": 1.231315410089493, "hogs": 0.9299275443724543, "returns adjusted": 1.2283030875700462, "hogs adjusted": 1.1407317969354593}
+{"kind": "path", "month": "2006-06", "rule": 1.3120836849602235, "hogs": 0.9909214267853984, "returns adjusted": 1.3075715424422665, "hogs adjusted": 1.2143429366291196}
+{"kind": "path", "month": "2006-07", "rule": 1.3203150822208054, "hogs": 0.9357457740564736, "returns adjusted": 1.315774632638301, "hogs adjusted": 1.1721275596423022}
+{"kind": "path", "month": "2006-08", "rule": 1.32597466137831, "hogs": 0.9172923034435936, "returns adjusted": 1.3214147489916854, "hogs adjusted": 1.2763371772798529}
+{"kind": "path", "month": "2006-09", "rule": 1.3311620001937405, "hogs": 0.8709948372616354, "returns adjusted": 1.326584248996762, "hogs adjusted": 1.2119180416563917}
+{"kind": "path", "month": "2006-10", "rule": 1.3479643525604121, "hogs": 0.8927406990188891, "returns adjusted": 1.4228964281975085, "hogs adjusted": 1.3157517651169968}
+{"kind": "path", "month": "2006-11", "rule": 1.2810009707814713, "hogs": 0.8483850423411958, "returns adjusted": 1.3522106147542257, "hogs adjusted": 1.2503788817806194}
+{"kind": "path", "month": "2006-12", "rule": 1.2865658120798353, "hogs": 0.8520705415939048, "returns adjusted": 1.3343008428736003, "hogs adjusted": 1.2338178517955734}
+{"kind": "path", "month": "2007-01", "rule": 1.346891264950285, "hogs": 0.8920125236823715, "returns adjusted": 1.396864531303694, "hogs adjusted": 1.291654765679091}
+{"kind": "path", "month": "2007-02", "rule": 1.4193986307806625, "hogs": 0.9400323453732511, "returns adjusted": 1.432277534096164, "hogs adjusted": 1.3244005136015546}
+{"kind": "path", "month": "2007-03", "rule": 1.3419666248582385, "hogs": 0.8887443190929154, "returns adjusted": 1.354142949422307, "hogs adjusted": 1.2521414166868465}
+{"kind": "path", "month": "2007-04", "rule": 1.5906500796898757, "hogs": 1.0534293240990216, "returns adjusted": 1.3766340834776207, "hogs adjusted": 1.2729255832386486}
+{"kind": "path", "month": "2007-05", "rule": 1.580779361687082, "hogs": 1.0468856075877484, "returns adjusted": 1.3538892964143947, "hogs adjusted": 1.251886257409642}
+{"kind": "path", "month": "2007-06", "rule": 1.5017080019091082, "hogs": 0.9945134009359994, "returns adjusted": 1.2252535058855627, "hogs adjusted": 1.1329346084560679}
+{"kind": "path", "month": "2007-07", "rule": 1.5493794096071842, "hogs": 1.0260737960337727, "returns adjusted": 1.2001086812616444, "hogs adjusted": 1.1096733064353703}
+{"kind": "path", "month": "2007-08", "rule": 1.4182165605941202, "hogs": 0.9392114293655854, "returns adjusted": 1.1650359927493406, "hogs adjusted": 1.0772435550014323}
+{"kind": "path", "month": "2007-09", "rule": 1.2496573580699715, "hogs": 0.8275769363168067, "returns adjusted": 1.0265680441255478, "hogs adjusted": 0.9492025895780453}
+{"kind": "path", "month": "2007-10", "rule": 1.1474819396721856, "hogs": 0.7599087839986002, "returns adjusted": 0.9261834085746252, "hogs adjusted": 0.856379668104341}
+{"kind": "path", "month": "2007-11", "rule": 1.1681757133024073, "hogs": 0.7736063587668179, "returns adjusted": 0.9428862682314721, "hogs adjusted": 0.8718161583527049}
+{"kind": "path", "month": "2007-12", "rule": 1.2341669955463912, "hogs": 0.8173080681807215, "returns adjusted": 0.9199346299349225, "hogs adjusted": 0.8505945011902456}
+{"kind": "path", "month": "2008-01", "rule": 1.2447471301517787, "hogs": 0.8243041899125895, "returns adjusted": 0.9278209469795295, "hogs adjusted": 0.8578755533497213}
+{"kind": "path", "month": "2008-02", "rule": 1.2783586396932825, "hogs": 0.8465626129072825, "returns adjusted": 0.8646532329133747, "hogs adjusted": 0.7994698471250968}
+{"kind": "path", "month": "2008-03", "rule": 1.2121495241638094, "hogs": 0.8027106091885178, "returns adjusted": 0.8198708658894934, "hogs adjusted": 0.7580572520321338}
+{"kind": "path", "month": "2008-04", "rule": 1.5539342373161618, "hogs": 1.0290363692431408, "returns adjusted": 0.8813180509202909, "hogs adjusted": 0.8148628139397425}
+{"kind": "path", "month": "2008-05", "rule": 1.6329849262859928, "hogs": 1.081378107421635, "returns adjusted": 0.977758531988631, "hogs adjusted": 0.9040256576881104}
+{"kind": "path", "month": "2008-06", "rule": 1.532502666155936, "hogs": 1.0148311864901, "returns adjusted": 0.9147992294007081, "hogs adjusted": 0.8458086093639335}
+{"kind": "path", "month": "2008-07", "rule": 1.6619624001605597, "hogs": 1.1005494315470452, "returns adjusted": 0.9802641603903505, "hogs adjusted": 0.9063276497355945}
+{"kind": "path", "month": "2008-08", "rule": 1.430817422745572, "hogs": 0.9474855153751487, "returns adjusted": 0.9755774025521979, "hogs adjusted": 0.9019943910202692}
+{"kind": "path", "month": "2008-09", "rule": 1.4262662290863568, "hogs": 0.9444650026262258, "returns adjusted": 0.9724742521306369, "hogs adjusted": 0.8991189005633466}
+{"kind": "path", "month": "2008-10", "rule": 1.1406194645640961, "hogs": 0.7553087016139606, "returns adjusted": 0.8470681195221053, "hogs adjusted": 0.7831695463997045}
+{"kind": "path", "month": "2008-11", "rule": 1.2303078468849544, "hogs": 0.8146925895062663, "returns adjusted": 0.9136741802774705, "hogs adjusted": 0.8447439098946425}
+{"kind": "path", "month": "2008-12", "rule": 1.2587593825436527, "hogs": 0.8335327971176396, "returns adjusted": 0.838376076100343, "hogs adjusted": 0.7751265164044114}
+{"kind": "path", "month": "2009-01", "rule": 1.205299839960241, "hogs": 0.7981251461226424, "returns adjusted": 0.8027702230971815, "hogs adjusted": 0.7421999066000683}
+{"kind": "path", "month": "2009-02", "rule": 1.2539293558974836, "hogs": 0.8303266268052961, "returns adjusted": 0.7767430563041041, "hogs adjusted": 0.718136531792321}
+{"kind": "path", "month": "2009-03", "rule": 1.2351366582025636, "hogs": 0.8178758200791919, "returns adjusted": 0.765101971919965, "hogs adjusted": 0.7073680235069696}
+{"kind": "path", "month": "2009-04", "rule": 1.1823843896051793, "hogs": 0.7829389399973208, "returns adjusted": 0.5866655694887983, "hogs adjusted": 0.5423923459040707}
+{"kind": "path", "month": "2009-05", "rule": 1.296139314472195, "hogs": 0.8582574841824068, "returns adjusted": 0.5945489607313382, "hogs adjusted": 0.5496766451394843}
+{"kind": "path", "month": "2009-06", "rule": 1.1818221744960278, "hogs": 0.7825538467402793, "returns adjusted": 0.5145988801148411, "hogs adjusted": 0.47575644263191114}
+{"kind": "path", "month": "2009-07", "rule": 1.1897128583470244, "hogs": 0.7429404571695448, "returns adjusted": 0.5180347075689965, "hogs adjusted": 0.40804499138525735}
+{"kind": "path", "month": "2009-08", "rule": 1.189895849354911, "hogs": 0.6386293453006112, "returns adjusted": 0.5181143870417306, "hogs adjusted": 0.3880695733649946}
+{"kind": "path", "month": "2009-09", "rule": 1.19002495957759, "hogs": 0.6565235209661615, "returns adjusted": 0.5181706052930343, "hogs adjusted": 0.3989431499823979}
+{"kind": "path", "month": "2009-10", "rule": 1.3589144972095597, "hogs": 0.743430992236513, "returns adjusted": 0.5542886997407698, "hogs adjusted": 0.423183352813639}
+{"kind": "path", "month": "2009-11", "rule": 1.3970352670208936, "hogs": 0.7642768957336887, "returns adjusted": 0.5698378104281826, "hogs adjusted": 0.4350494700813972}
+{"kind": "path", "month": "2009-12", "rule": 1.5639651052395487, "hogs": 0.8555992993771842, "returns adjusted": 0.6236825537459614, "hogs adjusted": 0.4761578813141771}
+{"kind": "path", "month": "2010-01", "rule": 1.566647763403123, "hogs": 0.8636973168503169, "returns adjusted": 0.6247523519714335, "hogs adjusted": 0.48066458771945214}
+{"kind": "path", "month": "2010-02", "rule": 1.56676714615139, "hogs": 0.9455851921449975, "returns adjusted": 0.6247999597710339, "hogs adjusted": 0.5196882424107198}
+{"kind": "path", "month": "2010-03", "rule": 1.566975225845, "hogs": 0.9468598634056201, "returns adjusted": 0.6248829383964897, "hogs adjusted": 0.5203887944842797}
+{"kind": "path", "month": "2010-04", "rule": 1.567183489743934, "hogs": 1.1529491094757003, "returns adjusted": 0.6249659904798804, "hogs adjusted": 0.6331049660454254}
+{"kind": "path", "month": "2010-05", "rule": 1.5673778317301819, "hogs": 1.0497970773375227, "returns adjusted": 0.6250434907424354, "hogs adjusted": 0.6099987351119525}
+{"kind": "path", "month": "2010-06", "rule": 1.5675634194558925, "hogs": 1.0103306080555003, "returns adjusted": 0.6251174999555099, "hogs adjusted": 0.5750780685277889}
+{"kind": "path", "month": "2010-07", "rule": 1.5677698802550588, "hogs": 1.0915024572157852, "returns adjusted": 0.6251998329935305, "hogs adjusted": 0.5967531586504328}
+{"kind": "path", "month": "2010-08", "rule": 1.5679875008906947, "hogs": 0.9558982151175495, "returns adjusted": 0.6252866163835992, "hogs adjusted": 0.5778624686808108}
+{"kind": "path", "month": "2010-09", "rule": 1.5681827266781319, "hogs": 0.984064700486727, "returns adjusted": 0.6253644690909634, "hogs adjusted": 0.5948897572687423}
+{"kind": "path", "month": "2010-10", "rule": 1.3558757962680168, "hogs": 0.837713628373777, "returns adjusted": 0.5714221594538827, "hogs adjusted": 0.535191308500061}
+{"kind": "path", "month": "2010-11", "rule": 1.4085110470776925, "hogs": 0.8702262503285256, "returns adjusted": 0.5936048319109373, "hogs adjusted": 0.5559626939680384}
+{"kind": "path", "month": "2010-12", "rule": 1.6275024095848862, "hogs": 1.0055265964950393, "returns adjusted": 0.620837806047988, "hogs adjusted": 0.581468749262865}
+{"kind": "path", "month": "2011-01", "rule": 1.7694787005643036, "hogs": 1.093236267651337, "returns adjusted": 0.6749970186447758, "hogs adjusted": 0.6321888723936524}
+{"kind": "path", "month": "2011-02", "rule": 1.801099387610949, "hogs": 1.112772463185322, "returns adjusted": 0.6363735403903785, "hogs adjusted": 0.5960148857076193}
+{"kind": "path", "month": "2011-03", "rule": 1.890117159623998, "hogs": 1.1677625334420794, "returns adjusted": 0.6678257495928638, "hogs adjusted": 0.6254682569254122}
+{"kind": "path", "month": "2011-04", "rule": 1.9104413069544508, "hogs": 1.1803122079680402, "returns adjusted": 0.614045281755161, "hogs adjusted": 0.5750954070422789}
+{"kind": "path", "month": "2011-05", "rule": 1.800807774382925, "hogs": 1.1125703613085498, "returns adjusted": 0.5679507691826949, "hogs adjusted": 0.5319209830033077}
+{"kind": "path", "month": "2011-06", "rule": 1.8732855534573192, "hogs": 1.1573409117221802, "returns adjusted": 0.5743953885114597, "hogs adjusted": 0.5379532893890343}
+{"kind": "path", "month": "2011-07", "rule": 2.0306632318455384, "hogs": 1.2545632291863122, "returns adjusted": 0.5952805970516708, "hogs adjusted": 0.5575100200565138}
+{"kind": "path", "month": "2011-08", "rule": 1.689411924817822, "hogs": 1.0437348973414258, "returns adjusted": 0.5935696403683552, "hogs adjusted": 0.5559076236411841}
+{"kind": "path", "month": "2011-09", "rule": 1.8373324112828244, "hogs": 1.1351135870469176, "returns adjusted": 0.6455410445382485, "hogs adjusted": 0.6045771760102928}
+{"kind": "path", "month": "2011-10", "rule": 1.721265644120289, "hogs": 1.0634069303734976, "returns adjusted": 0.6275633611233576, "hogs adjusted": 0.5877402960595283}
+{"kind": "path", "month": "2011-11", "rule": 1.728211444806701, "hogs": 1.0676903863924716, "returns adjusted": 0.6300957593265911, "hogs adjusted": 0.5901077432115469}
+{"kind": "path", "month": "2011-12", "rule": 1.6522808295544458, "hogs": 1.0207803927216652, "returns adjusted": 0.5977043108798991, "hogs adjusted": 0.5597719660549779}
+{"kind": "path", "month": "2012-01", "rule": 1.706675958423669, "hogs": 1.0543780551392017, "returns adjusted": 0.6173814761864589, "hogs adjusted": 0.5781961341526543}
+{"kind": "path", "month": "2012-02", "rule": 1.743842224998729, "hogs": 1.0773392363023744, "returns adjusted": 0.6130547646617993, "hogs adjusted": 0.5741440399877873}
+{"kind": "path", "month": "2012-03", "rule": 1.619945774700992, "hogs": 1.0007890193210054, "returns adjusted": 0.5694984680594696, "hogs adjusted": 0.5333483004856484}
+{"kind": "path", "month": "2012-04", "rule": 1.619885576899937, "hogs": 1.0007444458670383, "returns adjusted": 0.5261645406382076, "hogs adjusted": 0.49276145367527435}
+{"kind": "path", "month": "2012-05", "rule": 1.7226315765384028, "hogs": 1.064211546938497, "returns adjusted": 0.5171776138701042, "hogs adjusted": 0.484341388348093}
+{"kind": "path", "month": "2012-06", "rule": 1.849684288853296, "hogs": 1.1426947966685712, "returns adjusted": 0.5566437872732791, "hogs adjusted": 0.5212983010438994}
+{"kind": "path", "month": "2012-07", "rule": 1.772016481329912, "hogs": 1.094705716512303, "returns adjusted": 0.5731202192581741, "hogs adjusted": 0.5367247971774066}
+{"kind": "path", "month": "2012-08", "rule": 1.4142546033405876, "hogs": 0.8736897287314453, "returns adjusted": 0.541447600859584, "hogs adjusted": 0.5070635164986965}
+{"kind": "path", "month": "2012-09", "rule": 1.4659971520117991, "hogs": 0.9056471801456203, "returns adjusted": 0.5612572438858193, "hogs adjusted": 0.5256106702072972}
+{"kind": "path", "month": "2012-10", "rule": 1.4870288942913767, "hogs": 0.9186399325959985, "returns adjusted": 0.6035904067242595, "hogs adjusted": 0.5652551689356445}
+{"kind": "path", "month": "2012-11", "rule": 1.5891659714450692, "hogs": 0.9817292282330186, "returns adjusted": 0.6450482157671714, "hogs adjusted": 0.604075112634976}
+{"kind": "path", "month": "2012-12", "rule": 1.6204556846791138, "hogs": 1.001058880753176, "returns adjusted": 0.6319372583399446, "hogs adjusted": 0.5917969559158152}
+{"kind": "path", "month": "2013-01", "rule": 1.6492569574375657, "hogs": 1.0188435211667006, "returns adjusted": 0.6431690356207167, "hogs adjusted": 0.6023107191530612}
+{"kind": "path", "month": "2013-02", "rule": 1.5251174541874177, "hogs": 0.9421552112966761, "returns adjusted": 0.6180172784778999, "hogs adjusted": 0.5787567666248076}
+{"kind": "path", "month": "2013-03", "rule": 1.5119055957245189, "hogs": 0.9339855986699355, "returns adjusted": 0.6126634896346491, "hogs adjusted": 0.5737382531869608}
+{"kind": "path", "month": "2013-04", "rule": 1.6849243564160667, "hogs": 1.040860817291169, "returns adjusted": 0.6454874013654026, "hogs adjusted": 0.6044721872342376}
+{"kind": "path", "month": "2013-05", "rule": 1.7846739798938362, "hogs": 1.102473328590412, "returns adjusted": 0.678904753853646, "hogs adjusted": 0.6357616845972276}
+{"kind": "path", "month": "2013-06", "rule": 1.8835492051444225, "hogs": 1.1635453487777958, "returns adjusted": 0.7477628235165539, "hogs adjusted": 0.7002393545170702}
+{"kind": "path", "month": "2013-07", "rule": 1.8759109559257183, "hogs": 1.116769529594279, "returns adjusted": 0.7447304637635399, "hogs adjusted": 0.7205095061811534}
+{"kind": "path", "month": "2013-08", "rule": 1.8759813038242854, "hogs": 1.0029328047264598, "returns adjusted": 0.7447583916473021, "hogs adjusted": 0.7512058384399524}
+{"kind": "path", "month": "2013-09", "rule": 1.8760130081532105, "hogs": 1.0486219835344313, "returns adjusted": 0.7447709781613417, "hogs adjusted": 0.785427451006944}
+{"kind": "path", "month": "2013-10", "rule": 1.876087487218689, "hogs": 1.0167394316841185, "returns adjusted": 0.7448005461047451, "hogs adjusted": 0.7998883749097485}
+{"kind": "path", "month": "2013-11", "rule": 1.8761833575647113, "hogs": 0.9743574026818599, "returns adjusted": 0.7448386063159876, "hogs adjusted": 0.7665456213511094}
+{"kind": "path", "month": "2013-12", "rule": 1.8762938678098156, "hogs": 0.9715712503024421, "returns adjusted": 0.7448824785188911, "hogs adjusted": 0.7142526330437938}
+{"kind": "path", "month": "2014-01", "rule": 1.8763736118757912, "hogs": 0.9778675967785496, "returns adjusted": 0.7449141366501304, "hogs adjusted": 0.7188814053008117}
+{"kind": "path", "month": "2014-02", "rule": 1.876448292908518, "hogs": 1.2118048416611298, "returns adjusted": 0.7449437847738651, "hogs adjusted": 0.7987797936041505}
+{"kind": "path", "month": "2014-03", "rule": 1.8765342360804025, "hogs": 1.424957876041087, "returns adjusted": 0.7449779039297095, "hogs adjusted": 0.939282893570913}
+{"kind": "path", "month": "2014-04", "rule": 1.8765843401651736, "hogs": 1.3259077533770944, "returns adjusted": 0.7449977950861475, "hogs adjusted": 0.896439035151168}
+{"kind": "path", "month": "2014-05", "rule": 1.8766325689559413, "hogs": 1.2674163595314165, "returns adjusted": 0.7450169417570495, "hogs adjusted": 0.7973102331167614}
+{"kind": "path", "month": "2014-06", "rule": 1.8766905577403572, "hogs": 1.4774837953370392, "returns adjusted": 0.7450399631132469, "hogs adjusted": 0.8467294426089838}
+{"kind": "path", "month": "2014-07", "rule": 1.8767333467430252, "hogs": 1.3111045395818395, "returns adjusted": 0.745056950206211, "hogs adjusted": 0.7496590671343679}
+{"kind": "path", "month": "2014-08", "rule": 1.8767836438223495, "hogs": 1.0900786332625838, "returns adjusted": 0.7450769179808503, "hogs adjusted": 0.7478344579982058}
+{"kind": "path", "month": "2014-09", "rule": 1.8768243704311744, "hogs": 1.1963383266377694, "returns adjusted": 0.745093086310259, "hogs adjusted": 0.8207325570687755}
+{"kind": "path", "month": "2014-10", "rule": 1.8768527106797428, "hogs": 0.9753118182076118, "returns adjusted": 0.7451043372954899, "hogs adjusted": 0.7767156865598623}
+{"kind": "path", "month": "2014-11", "rule": 1.8768848051140388, "hogs": 0.9926823431528417, "returns adjusted": 0.7451170786800753, "hogs adjusted": 0.7905491693054468}
+{"kind": "path", "month": "2014-12", "rule": 1.8769322908621136, "hogs": 0.8924242507882881, "returns adjusted": 0.7451359303654788, "hogs adjusted": 0.744294449640367}
+{"kind": "path", "month": "2015-01", "rule": 1.8769788393136888, "hogs": 0.7377413871901028, "returns adjusted": 0.7451544099472627, "hogs adjusted": 0.6152867532124492}
+{"kind": "path", "month": "2015-02", "rule": 1.877004929488895, "hogs": 0.737750982180441, "returns adjusted": 0.7451647676607884, "hogs adjusted": 0.5741378201268488}
+{"kind": "path", "month": "2015-03", "rule": 1.8770499781108994, "hogs": 0.6753197730056808, "returns adjusted": 0.7451826518151781, "hogs adjusted": 0.5255521601829716}
+{"kind": "path", "month": "2015-04", "rule": 2.2708778498000832, "hogs": 0.8262778764882168, "returns adjusted": 0.8170641486392883, "hogs adjusted": 0.5827844636973909}
+{"kind": "path", "month": "2015-05", "rule": 2.459926237377394, "hogs": 0.8950520267577691, "returns adjusted": 0.859826516455514, "hogs adjusted": 0.6132767354971141}
+{"kind": "path", "month": "2015-06", "rule": 2.2252594944000297, "hogs": 0.8096548320034359, "returns adjusted": 0.8127249800229123, "hogs adjusted": 0.5796719932932599}
+{"kind": "path", "month": "2015-07", "rule": 2.2785236096672628, "hogs": 0.8290219705818143, "returns adjusted": 0.8873075016038652, "hogs adjusted": 0.6328577759225849}
+{"kind": "path", "month": "2015-08", "rule": 1.9746160541436575, "hogs": 0.7184477200074815, "returns adjusted": 0.9204635846179867, "hogs adjusted": 0.6565058177983645}
+{"kind": "path", "month": "2015-09", "rule": 2.1153362348939244, "hogs": 0.7696345887174807, "returns adjusted": 0.986060033978192, "hogs adjusted": 0.703279544218772}
+{"kind": "path", "month": "2015-10", "rule": 1.7032075216024614, "hogs": 0.619687498736939, "returns adjusted": 0.8905963843418033, "hogs adjusted": 0.6351927851044433}
+{"kind": "path", "month": "2015-11", "rule": 1.673912460914077, "hogs": 0.6090159369616662, "returns adjusted": 0.875278183360867, "hogs adjusted": 0.6242542087102678}
+{"kind": "path", "month": "2015-12", "rule": 1.713627400100451, "hogs": 0.6234653370735197, "returns adjusted": 0.8330707615333163, "hogs adjusted": 0.5941515953748284}
+{"kind": "path", "month": "2016-01", "rule": 1.865507766070827, "hogs": 0.6787104954443846, "returns adjusted": 0.9069065861317573, "hogs adjusted": 0.6467992680375249}
+{"kind": "path", "month": "2016-02", "rule": 1.9843726453509332, "hogs": 0.7219560088506658, "returns adjusted": 0.9066280214242659, "hogs adjusted": 0.6466005976875004}
+{"kind": "path", "month": "2016-03", "rule": 1.9306856507405639, "hogs": 0.7024110627417501, "returns adjusted": 0.8820992950210623, "hogs adjusted": 0.629095689243129}
+{"kind": "path", "month": "2016-04", "rule": 2.190721527682529, "hogs": 0.7970012929461502, "returns adjusted": 0.9106027186238522, "hogs adjusted": 0.6494119152668449}
+{"kind": "path", "month": "2016-05", "rule": 2.2608624497861567, "hogs": 0.8225062952642065, "returns adjusted": 0.8791431676693757, "hogs adjusted": 0.6269662387118945}
+{"kind": "path", "month": "2016-06", "rule": 2.3150366831643097, "hogs": 0.8422024208697861, "returns adjusted": 0.8291802251041955, "hogs adjusted": 0.5913260405959369}
+{"kind": "path", "month": "2016-07", "rule": 2.3081668741344252, "hogs": 0.6998934883887542, "returns adjusted": 0.8267196551101009, "hogs adjusted": 0.5023967632905191}
+{"kind": "path", "month": "2016-08", "rule": 2.308785310014566, "hogs": 0.6379339793974974, "returns adjusted": 0.8269411612339719, "hogs adjusted": 0.5071853679676466}
+{"kind": "path", "month": "2016-09", "rule": 2.309367653959718, "hogs": 0.4946101155081772, "returns adjusted": 0.8271497402543562, "hogs adjusted": 0.39323663817290483}
+{"kind": "path", "month": "2016-10", "rule": 2.2526238755732972, "hogs": 0.48389019107585235, "returns adjusted": 0.8048911644015101, "hogs adjusted": 0.38379138084714814}
+{"kind": "path", "month": "2016-11", "rule": 2.373006589747922, "hogs": 0.5097337056619194, "returns adjusted": 0.8479054394593774, "hogs adjusted": 0.4042888373607381}
+{"kind": "path", "month": "2016-12", "rule": 3.0771811859971567, "hogs": 0.6609939372726704, "returns adjusted": 1.030951858640598, "hogs adjusted": 0.49156699427527173}
+{"kind": "path", "month": "2017-01", "rule": 3.19129827723764, "hogs": 0.6854868111204345, "returns adjusted": 1.0691846503437328, "hogs adjusted": 0.5097818184961815}
+{"kind": "path", "month": "2017-02", "rule": 3.1245065680386066, "hogs": 0.6711400369330464, "returns adjusted": 1.096365888840856, "hogs adjusted": 0.5227416951513386}
+{"kind": "path", "month": "2017-03", "rule": 3.0269748909855463, "hogs": 0.6501750472225487, "returns adjusted": 1.0621427558520384, "hogs adjusted": 0.5064123545413264}
+{"kind": "path", "month": "2017-04", "rule": 3.0739288863495973, "hogs": 0.6602361620563819, "returns adjusted": 0.9845265773130351, "hogs adjusted": 0.4693889453950388}
+{"kind": "path", "month": "2017-05", "rule": 3.742196165248818, "hogs": 0.8037545501300553, "returns adjusted": 1.1041969934100615, "hogs adjusted": 0.5264333286925026}
+{"kind": "path", "month": "2017-06", "rule": 4.122419319550061, "hogs": 0.885402798865239, "returns adjusted": 1.218588121178889, "hogs adjusted": 0.5809591383759501}
+{"kind": "path", "month": "2017-07", "rule": 4.120870233460497, "hogs": 0.7820843561876784, "returns adjusted": 1.2181302109661964, "hogs adjusted": 0.5857160641446831}
+{"kind": "path", "month": "2017-08", "rule": 4.12449810400231, "hogs": 0.5988044487566218, "returns adjusted": 1.2192026103522708, "hogs adjusted": 0.5449693592129954}
+{"kind": "path", "month": "2017-09", "rule": 4.127900056699663, "hogs": 0.5385901889882265, "returns adjusted": 1.2202082283703477, "hogs adjusted": 0.49016861979029197}
+{"kind": "path", "month": "2017-10", "rule": 4.883782038112833, "hogs": 0.6615684119326836, "returns adjusted": 1.3951591996177424, "hogs adjusted": 0.581868096409424}
+{"kind": "path", "month": "2017-11", "rule": 4.586848834539269, "hogs": 0.6213275439927527, "returns adjusted": 1.3103337329190472, "hogs adjusted": 0.5464751169325663}
+{"kind": "path", "month": "2017-12", "rule": 5.126099957754773, "hogs": 0.6943736782930292, "returns adjusted": 1.3886473078502235, "hogs adjusted": 0.5791358192733232}
+{"kind": "path", "month": "2018-01", "rule": 5.047236143030087, "hogs": 0.7063585357993545, "returns adjusted": 1.3672833030694425, "hogs adjusted": 0.589131676673711}
+{"kind": "path", "month": "2018-02", "rule": 5.053270927119566, "hogs": 0.6493747936455337, "returns adjusted": 1.3689181105738564, "hogs adjusted": 0.5628167594692906}
+{"kind": "path", "month": "2018-03", "rule": 5.060127012442197, "hogs": 0.5515408595811921, "returns adjusted": 1.3707754064721274, "hogs adjusted": 0.47802354255505153}
+{"kind": "path", "month": "2018-04", "rule": 6.144207489832842, "hogs": 0.6366039127984956, "returns adjusted": 1.2948297152783212, "hogs adjusted": 0.42922281277050306}
+{"kind": "path", "month": "2018-05", "rule": 7.040233590172096, "hogs": 0.7294230634546844, "returns adjusted": 1.270422181870975, "hogs adjusted": 0.4211212905869024}
+{"kind": "path", "month": "2018-06", "rule": 7.563965124681938, "hogs": 0.7836670799300135, "returns adjusted": 1.3599188070401564, "hogs adjusted": 0.4507770260482868}
+{"kind": "path", "month": "2018-07", "rule": 7.57903076015078, "hogs": 0.5750337110543006, "returns adjusted": 1.362627444729037, "hogs adjusted": 0.3782799139757374}
+{"kind": "path", "month": "2018-08", "rule": 7.592238964519996, "hogs": 0.475470808533446, "returns adjusted": 1.3650021364724338, "hogs adjusted": 0.33188713448451496}
+{"kind": "path", "month": "2018-09", "rule": 7.604717947384298, "hogs": 0.5809177112059336, "returns adjusted": 1.367245722106445, "hogs adjusted": 0.40549095987220474}
+{"kind": "path", "month": "2018-10", "rule": 6.861785950616757, "hogs": 0.5471527910090017, "returns adjusted": 1.5348078724374765, "hogs adjusted": 0.4751476299186879}
+{"kind": "path", "month": "2018-11", "rule": 6.759036432927142, "hogs": 0.5389415949615995, "returns adjusted": 1.5118254055149987, "hogs adjusted": 0.4680170250769835}
+{"kind": "path", "month": "2018-12", "rule": 7.133502315771415, "hogs": 0.5688001764563875, "returns adjusted": 1.599945988944709, "hogs adjusted": 0.4952965860331459}
+{"kind": "path", "month": "2019-01", "rule": 6.555544321169626, "hogs": 0.5226897681100476, "returns adjusted": 1.4703179977688672, "hogs adjusted": 0.4551448266282552}
+{"kind": "path", "month": "2019-02", "rule": 6.524058099839082, "hogs": 0.5201792937818094, "returns adjusted": 1.373775042978431, "hogs adjusted": 0.4252594368779081}
+{"kind": "path", "month": "2019-03", "rule": 8.975762423874801, "hogs": 0.7156416140794971, "returns adjusted": 1.890031974106259, "hogs adjusted": 0.5850547175710876}
+{"kind": "path", "month": "2019-04", "rule": 8.965054309120063, "hogs": 0.7757373361581823, "returns adjusted": 1.8877771596054846, "hogs adjusted": 0.5580737132089687}
+{"kind": "path", "month": "2019-05", "rule": 8.983299423426747, "hogs": 0.7508890231111324, "returns adjusted": 1.89161904487187, "hogs adjusted": 0.5042386384284233}
+{"kind": "path", "month": "2019-06", "rule": 8.998775698914669, "hogs": 0.6586198195782256, "returns adjusted": 1.8948778939958666, "hogs adjusted": 0.43318031144578634}
+{"kind": "path", "month": "2019-07", "rule": 9.763201003489748, "hogs": 0.721434297643292, "returns adjusted": 1.8054438704237548, "hogs adjusted": 0.4167011096557346}
+{"kind": "path", "month": "2019-08", "rule": 7.836121597002752, "hogs": 0.5790362073422868, "returns adjusted": 1.7037642096509527, "hogs adjusted": 0.3932331812600982}
+{"kind": "path", "month": "2019-09", "rule": 7.981789254078496, "hogs": 0.5897804940709421, "returns adjusted": 1.73543591580777, "hogs adjusted": 0.40052980623295115}
+{"kind": "path", "month": "2019-10", "rule": 8.061967540262756, "hogs": 0.5956951642151505, "returns adjusted": 1.5995413882268075, "hogs adjusted": 0.3691599873804925}
+{"kind": "path", "month": "2019-11", "rule": 7.514607469030399, "hogs": 0.555232192092291, "returns adjusted": 1.4909419571541305, "hogs adjusted": 0.34408456092821876}
+{"kind": "path", "month": "2019-12", "rule": 8.661260085085594, "hogs": 0.6399549734490707, "returns adjusted": 1.4954302326542206, "hogs adjusted": 0.3451203801278616}
+{"kind": "path", "month": "2020-01", "rule": 6.887338474857867, "hogs": 0.5088620282647737, "returns adjusted": 1.189149624494076, "hogs adjusted": 0.2744234577643288}
+{"kind": "path", "month": "2020-02", "rule": 7.5160018108057205, "hogs": 0.5553099996246719, "returns adjusted": 1.1254356636542977, "hogs adjusted": 0.25972000490914093}
+{"kind": "path", "month": "2020-03", "rule": 6.252219982572492, "hogs": 0.46192244570299035, "returns adjusted": 0.9361987293939747, "hogs adjusted": 0.2160423906407408}
+{"kind": "path", "month": "2020-04", "rule": 7.007266897409954, "hogs": 0.5176744752076355, "returns adjusted": 1.2174482459291056, "hogs adjusted": 0.28092779593561323}
+{"kind": "path", "month": "2020-05", "rule": 6.639113373254662, "hogs": 0.4904585278746544, "returns adjusted": 1.3604788706643267, "hogs adjusted": 0.3139208182330321}
+{"kind": "path", "month": "2020-06", "rule": 5.20977940659536, "hogs": 0.38484953079059386, "returns adjusted": 1.0009421367998335, "hogs adjusted": 0.2309493318022696}
+{"kind": "path", "month": "2020-07", "rule": 5.947739724948835, "hogs": 0.43934432829966896, "returns adjusted": 1.0698247230327353, "hogs adjusted": 0.24683219769361112}
+{"kind": "path", "month": "2020-08", "rule": 6.131260725764346, "hogs": 0.4529005554650846, "returns adjusted": 1.1237085931295954, "hogs adjusted": 0.25926439690334857}
+{"kind": "path", "month": "2020-09", "rule": 8.262363870786949, "hogs": 0.6103002784820623, "returns adjusted": 1.5142871419824284, "hogs adjusted": 0.34936838058878417}
+{"kind": "path", "month": "2020-10", "rule": 8.391887898093824, "hogs": 0.5497787095254949, "returns adjusted": 1.5380256957662988, "hogs adjusted": 0.3619060068821858}
+{"kind": "path", "month": "2020-11", "rule": 8.392564309690027, "hogs": 0.5631929630829277, "returns adjusted": 1.5381496652983646, "hogs adjusted": 0.37073628505804623}
+{"kind": "path", "month": "2020-12", "rule": 8.393192934779547, "hogs": 0.5857333335140495, "returns adjusted": 1.5382648767445168, "hogs adjusted": 0.3832127120725849}
+{"kind": "path", "month": "2021-01", "rule": 8.147576212907513, "hogs": 0.5780946355452686, "returns adjusted": 1.4932494005922585, "hogs adjusted": 0.37821513724146166}
+{"kind": "path", "month": "2021-02", "rule": 10.173016762624096, "hogs": 0.7218056344742589, "returns adjusted": 1.6061908587169167, "hogs adjusted": 0.4068213225631676}
+{"kind": "path", "month": "2021-03", "rule": 11.72904108034182, "hogs": 0.8321913764641213, "returns adjusted": 1.8518674454538835, "hogs adjusted": 0.4690365109790097}
+{"kind": "path", "month": "2021-04", "rule": 11.79176748529531, "hogs": 0.9036505970904853, "returns adjusted": 1.8617711525436655, "hogs adjusted": 0.5063738080614972}
+{"kind": "path", "month": "2021-05", "rule": 11.791924316774733, "hogs": 0.9575329126189253, "returns adjusted": 1.8617959142534404, "hogs adjusted": 0.5487871668856817}
+{"kind": "path", "month": "2021-06", "rule": 11.792267466420167, "hogs": 0.8756261184324002, "returns adjusted": 1.8618500932483766, "hogs adjusted": 0.5265926193972087}
+{"kind": "path", "month": "2021-07", "rule": 11.601533912515677, "hogs": 0.8617756072348616, "returns adjusted": 1.9574272303036915, "hogs adjusted": 0.5538256674726971}
+{"kind": "path", "month": "2021-08", "rule": 9.701334323700381, "hogs": 0.7206265430794605, "returns adjusted": 2.0598302433406617, "hogs adjusted": 0.582799115971018}
+{"kind": "path", "month": "2021-09", "rule": 9.932396129330433, "hogs": 0.7377706767684232, "returns adjusted": 2.1088903086303343, "hogs adjusted": 0.5966642532657382}
+{"kind": "path", "month": "2021-10", "rule": 9.982645330661493, "hogs": 0.6127522132474101, "returns adjusted": 2.119559441468337, "hogs adjusted": 0.5614388804559418}
+{"kind": "path", "month": "2021-11", "rule": 9.98310254561543, "hogs": 0.5876801466314778, "returns adjusted": 2.1196565193710675, "hogs adjusted": 0.5384664085378648}
+{"kind": "path", "month": "2021-12", "rule": 9.983637653276569, "hogs": 0.6525827253455091, "returns adjusted": 2.1197701357981567, "hogs adjusted": 0.5418248737527386}
+{"kind": "path", "month": "2022-01", "rule": 10.8099057955591, "hogs": 0.7052533626289255, "returns adjusted": 2.295207044968944, "hogs adjusted": 0.585556128485928}
+{"kind": "path", "month": "2022-02", "rule": 12.64839820618396, "hogs": 0.825199177077522, "returns adjusted": 2.398341322608758, "hogs adjusted": 0.6118678760301584}
+{"kind": "path", "month": "2022-03", "rule": 12.373691343815738, "hogs": 0.8072591618560315, "returns adjusted": 2.346252448675315, "hogs adjusted": 0.5985657311487284}
+{"kind": "path", "month": "2022-04", "rule": 12.192238002721568, "hogs": 0.795399341045527, "returns adjusted": 2.0479242773913326, "hogs adjusted": 0.522443217665914}
+{"kind": "path", "month": "2022-05", "rule": 12.989787396113393, "hogs": 0.8474115288959942, "returns adjusted": 2.150731057716081, "hogs adjusted": 0.5486581539674671}
+{"kind": "path", "month": "2022-06", "rule": 13.053414792183744, "hogs": 0.8515439883951897, "returns adjusted": 2.2111250112638037, "hogs adjusted": 0.5640526604877523}
+{"kind": "path", "month": "2022-07", "rule": 14.40839967091916, "hogs": 0.9399075152217692, "returns adjusted": 2.508819784898517, "hogs adjusted": 0.6399738776862615}
+{"kind": "path", "month": "2022-08", "rule": 10.965660266555703, "hogs": 0.7153262492229963, "returns adjusted": 2.326875346814565, "hogs adjusted": 0.5935617406866545}
+{"kind": "path", "month": "2022-09", "rule": 10.648167486352122, "hogs": 0.6945971649899225, "returns adjusted": 2.2595044721851094, "hogs adjusted": 0.5763612096931552}
+{"kind": "path", "month": "2022-10", "rule": 10.168129151834133, "hogs": 0.663274555632075, "returns adjusted": 2.4423920824144845, "hogs adjusted": 0.6230043414224117}
+{"kind": "path", "month": "2022-11", "rule": 9.907171723562938, "hogs": 0.6462336229620179, "returns adjusted": 2.379709916684729, "hogs adjusted": 0.6069980361221651}
+{"kind": "path", "month": "2022-12", "rule": 10.512909447135986, "hogs": 0.6857452105868062, "returns adjusted": 2.5018477906576315, "hogs adjusted": 0.6381520222100878}
+{"kind": "path", "month": "2023-01", "rule": 8.937749382785583, "hogs": 0.5829729250311165, "returns adjusted": 2.1269933560462126, "hogs adjusted": 0.5425125035638049}
+{"kind": "path", "month": "2023-02", "rule": 10.19732576334003, "hogs": 0.6651299530952753, "returns adjusted": 2.120257015284185, "hogs adjusted": 0.5407943274908621}
+{"kind": "path", "month": "2023-03", "rule": 8.995065971091831, "hogs": 0.5866932489281858, "returns adjusted": 1.870279735174873, "hogs adjusted": 0.47702013647263736}
+{"kind": "path", "month": "2023-04", "rule": 9.499081241298665, "hogs": 0.619537969181846, "returns adjusted": 1.7562331155252007, "hogs adjusted": 0.44791117092457794}
+{"kind": "path", "month": "2023-05", "rule": 9.836726997625103, "hogs": 0.6415396263216444, "returns adjusted": 1.65880504713851, "hogs adjusted": 0.4230499252562386}
+{"kind": "path", "month": "2023-06", "rule": 11.347491898256957, "hogs": 0.7400502516815148, "returns adjusted": 1.8049011229645646, "hogs adjusted": 0.4602970066021902}
+{"kind": "path", "month": "2023-07", "rule": 11.596467659887571, "hogs": 0.8013073060469245, "returns adjusted": 1.8445025287895007, "hogs adjusted": 0.5368706174126096}
+{"kind": "path", "month": "2023-08", "rule": 11.649403145021715, "hogs": 0.6391208022584356, "returns adjusted": 1.8529223027289703, "hogs adjusted": 0.553211081211826}
+{"kind": "path", "month": "2023-09", "rule": 11.699415728675259, "hogs": 0.6181353672364797, "returns adjusted": 1.8608771679280816, "hogs adjusted": 0.5350464789063255}
+{"kind": "path", "month": "2023-10", "rule": 11.755026331384029, "hogs": 0.5555354004445132, "returns adjusted": 1.8697224387753963, "hogs adjusted": 0.5707125065971396}
+{"kind": "path", "month": "2023-11", "rule": 11.806922565011392, "hogs": 0.532787828997613, "returns adjusted": 1.8779769122036651, "hogs adjusted": 0.5473434764523994}
+{"kind": "path", "month": "2023-12", "rule": 11.856909662879886, "hogs": 0.5289229751270835, "returns adjusted": 1.8859277237032919, "hogs adjusted": 0.5176634559938623}
+{"kind": "path", "month": "2024-01", "rule": 13.781340007167605, "hogs": 0.5930720232935734, "returns adjusted": 2.1920223674020916, "hogs adjusted": 0.580446922650048}
+{"kind": "path", "month": "2024-02", "rule": 15.689707591413342, "hogs": 0.6751975222499773, "returns adjusted": 2.2067398622464203, "hogs adjusted": 0.5843441112547579}
+{"kind": "path", "month": "2024-03", "rule": 15.710511206947512, "hogs": 0.6760733684553941, "returns adjusted": 2.209665867553441, "hogs adjusted": 0.5851021051093482}
+{"kind": "path", "month": "2024-04", "rule": 15.801442470859929, "hogs": 0.7341940696857332, "returns adjusted": 2.222455248338955, "hogs adjusted": 0.613667640605139}
+{"kind": "path", "month": "2024-05", "rule": 15.87304809564983, "hogs": 0.7366886450887619, "returns adjusted": 2.2325264995502523, "hogs adjusted": 0.5737001693346239}
+{"kind": "path", "month": "2024-06", "rule": 15.937971529731835, "hogs": 0.7004762919611622, "returns adjusted": 2.241657908096139, "hogs adjusted": 0.5267881465086909}
+{"kind": "path", "month": "2024-07", "rule": 16.014316867798026, "hogs": 0.7215053593459015, "returns adjusted": 2.252395794689995, "hogs adjusted": 0.5430614086330763}
+{"kind": "path", "month": "2024-08", "rule": 16.082168140252296, "hogs": 0.6460694806537739, "returns adjusted": 2.2619390004353295, "hogs adjusted": 0.580362997805983}
+{"kind": "path", "month": "2024-09", "rule": 16.148737777775988, "hogs": 0.6450407477987312, "returns adjusted": 2.2713019456580454, "hogs adjusted": 0.5794388890195878}
+{"kind": "path", "month": "2024-10", "rule": 16.211647382186733, "hogs": 0.6595296787825063, "returns adjusted": 2.280150111308203, "hogs adjusted": 0.6572000389802258}
+{"kind": "path", "month": "2024-11", "rule": 16.269686291348066, "hogs": 0.6455171968806098, "returns adjusted": 2.288313219107466, "hogs adjusted": 0.6432370530094714}
+{"kind": "path", "month": "2024-12", "rule": 16.33194952647068, "hogs": 0.6419813633118777, "returns adjusted": 2.297070473638628, "hogs adjusted": 0.6242013356653746}
+{"kind": "path", "month": "2025-01", "rule": 16.39130074152294, "hogs": 0.6641649484757808, "returns adjusted": 2.3054181557968496, "hogs adjusted": 0.6457705342130088}
+{"kind": "path", "month": "2025-02", "rule": 16.445136062739248, "hogs": 0.6625013751958653, "returns adjusted": 2.3129900336430547, "hogs adjusted": 0.617546207098356}
+{"kind": "path", "month": "2025-03", "rule": 16.50464802223528, "hogs": 0.6932934456595773, "returns adjusted": 2.3213603243278955, "hogs adjusted": 0.6462488287615168}
+{"kind": "path", "month": "2025-04", "rule": 16.562699149900652, "hogs": 0.7247107943215044, "returns adjusted": 2.329525150646114, "hogs adjusted": 0.6584231860711647}
+{"kind": "path", "month": "2025-05", "rule": 16.62131506827011, "hogs": 0.7995124428466646, "returns adjusted": 2.3377694141465284, "hogs adjusted": 0.671327983253298}
+{"kind": "path", "month": "2025-06", "rule": 16.682063093326953, "hogs": 0.8691909579413742, "returns adjusted": 2.3463135560729884, "hogs adjusted": 0.6874163870835448}
+{"kind": "path", "month": "2025-07", "rule": 16.74314886866284, "hogs": 0.8457188796525521, "returns adjusted": 2.3549052021992507, "hogs adjusted": 0.6835403502535584}
+{"kind": "path", "month": "2025-08", "rule": 16.799215674187366, "hogs": 0.7531829049936767, "returns adjusted": 2.362790935822961, "hogs adjusted": 0.7480589353882832}
+{"kind": "path", "month": "2025-09", "rule": 16.858371967428255, "hogs": 0.7920402320518318, "returns adjusted": 2.371111202445957, "hogs adjusted": 0.7866519126298496}
+{"kind": "path", "month": "2025-10", "rule": 16.914148709053027, "hogs": 0.6471116850936539, "returns adjusted": 2.3789561389058913, "hogs adjusted": 0.7514356534833933}
+{"kind": "path", "month": "2025-11", "rule": 16.964032610701018, "hogs": 0.6405468173908949, "returns adjusted": 2.3859722539997916, "hogs adjusted": 0.7438124320737213}
+{"kind": "path", "month": "2025-12", "rule": 17.020303354816473, "hogs": 0.6782699507164385, "returns adjusted": 2.3938866713587115, "hogs adjusted": 0.7781201714139906}
+{"kind": "path", "month": "2026-01", "rule": 17.07088606415607, "hogs": 0.6948463832777666, "returns adjusted": 2.4010010729745317, "hogs adjusted": 0.7971368719657824}
+{"kind": "path", "month": "2026-02", "rule": 17.118760249943822, "hogs": 0.7641577689985747, "returns adjusted": 2.4077345237756314, "hogs adjusted": 0.8332459834083618}
+{"kind": "path", "month": "2026-03", "rule": 17.173711992532745, "hogs": 0.722079980403426, "returns adjusted": 2.4154634250419154, "hogs adjusted": 0.7873639028223575}
+{"kind": "path", "month": "2026-04", "rule": 17.22547926558946, "hogs": 0.7465111859863673, "returns adjusted": 2.4227444342225177, "hogs adjusted": 0.7890306784650929}
+{"kind": "path", "month": "2026-05", "rule": 17.275471209388908, "hogs": 0.764972730050394, "returns adjusted": 2.429775745324441, "hogs adjusted": 0.7351213116314321}
+{"kind": "path", "month": "2026-06", "rule": 17.331499017825855, "hogs": 0.7509248940764883, "returns adjusted": 2.4376559940513065, "hogs adjusted": 0.6854194858290256}
+{"kind": "path", "month": "2026-07", "rule": 17.387298537905973, "hogs": 0.7876136222029315, "returns adjusted": 2.445504134275564, "hogs adjusted": 0.6820577729418729}
+{"kind": "path", "month": "2026-08", "rule": 17.44303878762012, "hogs": 0.6693627529946309, "returns adjusted": 2.4533439381889965, "hogs adjusted": 0.6771174858782403}
+{"kind": "path", "month": "2026-09", "rule": 17.499729010758294, "hogs": 0.6293004699344988, "returns adjusted": 2.4613173548043004, "hogs adjusted": 0.6365910713700275}
+{"kind": "path", "month": "2026-10", "rule": 13.305870518179153, "hogs": 0.47258347106703796, "returns adjusted": 2.141761234151083, "hogs adjusted": 0.5471072691261707}
+{"kind": "path", "month": "2026-11", "rule": 11.881535357136656, "hogs": 0.42197582353984214, "returns adjusted": 1.9124950746622094, "hogs adjusted": 0.4885190756521417}
+{"kind": "path", "month": "2026-12", "rule": 13.858880969868714, "hogs": 0.4922017681063688, "returns adjusted": 2.230775804516162, "hogs adjusted": 0.5698192630388226}
