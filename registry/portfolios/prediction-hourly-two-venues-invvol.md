@@ -2,6 +2,12 @@
 
 Draw `draw-1212111015`: an explore draw for a portfolio in prediction markets, at the hourly horizon. The draw suggested `inverse_volatility`. This thesis was written before any test of the portfolio.
 
+## In brief
+
+- **Claim:** Inverse-volatility weights on two Kalshi and three Polymarket hourly rules beat the best member's Sharpe ratio over cash.
+- **Rule:** Hold the newest revision in each of the five hourly prediction-market families, each weighted by the inverse of its last 250 days' volatility, set again each day.
+- **Result:** Sharpe +0.01 and +3.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 9.5%; rejected.
+
 ## The claim
 
 Inverse-volatility weights on five hourly prediction-market rules, two on Kalshi and three on Polymarket, give a Sharpe ratio over cash above that of the best member alone.
@@ -75,3 +81,44 @@ Expected: rejected, for two reasons.
 The Sharpe ratio over cash should be near that of the two Kalshi sleeves together until 2025, near −0.1, and above it after. Over the whole run it should be below that of `polymarket-btc-daily-quiet-flow-fade` alone.
 
 The claim is refuted if the Sharpe ratio over cash is at or below that of the best member alone. It is also not useful if the mean gross exposure is under 1%, whatever the Sharpe ratio.
+
+## The test
+
+`scripts/backtest_portfolios.py --betting prediction-hourly-two-venues-invvol`, on a store of the staged Kalshi and Polymarket series, FRED's `DTB3` and Coinbase's BTC-USD. The run is one trial. It records `backtests/portfolios/prediction-hourly-two-venues-invvol.json`.
+
+## The result
+
+**Rejected.** From 2 July 2021 to 12 December 2026 (1,990 daily periods), the portfolio made +3.6% a year against bills' +3.7% a year. Its Sharpe ratio over cash was +0.01, and its largest drawdown 9.5%. The deflated Sharpe ratio was 0.51, under the level of 0.95, and StepM didn't reject a zero alpha. The mean gross exposure was 1.20%, so the position check passed.
+
+**The thesis didn't hold.** The best member alone on the same calendar was `polymarket-btc-daily-quiet-flow-fade`, with a Sharpe ratio over cash of +0.57 (cash before March 2025). The portfolio's +0.01 is far below it.
+
+The run has two parts:
+
+| Span | Portfolio Sharpe over cash | A year | Bills a year | Best member's Sharpe over cash |
+| --- | --- | --- | --- | --- |
+| July 2021 to March 2025 | −0.55 | +1.2% | +3.6% | −0.48 (`kalshi-jump-fade-maker`) |
+| March 2025 to December 2026 | +0.61 | +9.0% | +4.0% | +1.05 (`kalshi-quiet-dip-maker`) |
+
+(The two spans are computed from the record's daily series, at 365 periods a year, as the harness does.)
+
+- **Before March 2025,** only the two Kalshi makers bet, and both lost to bills. Those 3.7 years take the whole run's result to about 0.
+- **After March 2025,** the five sleeves together had a Sharpe ratio of +0.61, but two members alone did better: `kalshi-quiet-dip-maker` (+1.05) and `polymarket-btc-daily-quiet-flow-fade` (+1.00). The losing sleeves, `kalshi-jump-fade-maker` (−0.42) and `polymarket-btc-daily-fair-value-hourly-vol` (+0.03), had about 31% of the bankroll in that span.
+
+**The correlations were near 0, as the mechanism said.** After March 2025, the correlation of the sleeves' daily excess returns was at most +0.20 (between the two Kalshi sleeves). Between a Kalshi sleeve and a Polymarket sleeve, it was from −0.03 to +0.05. The diversification was there. What failed is that two of the five sleeves have no edge, and inverse-volatility weights give them as much risk as the others.
+
+**The clock that the thesis expected didn't come.** `polymarket-btc-daily-quiet-flow-fade` has the smallest exposure, but its bets are 5% of its bankroll on binary payouts, so the days on which it bets have large returns. Its volatility wasn't small, and its mean weight after March 2025 was about 25%, not most of the bankroll. Over the whole run, the mean weights were 43% `kalshi-jump-fade-maker`, 35% `kalshi-quiet-dip-maker`, 10% `polymarket-btc-daily-quiet-flow-fade`, 7% `polymarket-btc-weekend-fresh-favourites` and 5% `polymarket-btc-daily-fair-value-hourly-vol`. The exposure was 1.20%, not under 1% as expected.
+
+There is no check after a source's date, because a portfolio spec has no `source`.
+
+## What the portfolio had to do without
+
+- **A long Polymarket history.** The Polymarket data starts in March 2025, so three of the five sleeves are cash for 3.7 of the 5.4 years. For that time, the portfolio is a pair of Kalshi rules.
+- **Quotes.** All five members fill from trades alone, so a resting bid fills only when a later trade crosses it, and a taker pays the last trade's price, not the ask. The members' write-ups give the details.
+
+## Datasets that would make it better
+
+Recorded under `wanted` in the spec: Kalshi's and Polymarket's historical order books. With quotes, each member's fills would be at the prices that the venue showed.
+
+## Literature issues
+
+None. Each source that the thesis cites has a page in `docs/literature/`.
