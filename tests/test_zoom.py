@@ -10,6 +10,7 @@ from labinacan.figures.svg import Figure, Panel
 
 from open_familyoffice.charts import zoom
 from open_familyoffice.tearsheet import Part, equity, part
+from open_familyoffice.tearsheet_members import MEMBER_CSS
 from tests.test_tearsheet import _build, _record, _series
 from tests.test_units import root  # noqa: F401  (root is a fixture)
 
@@ -122,9 +123,15 @@ def test_the_page_carries_the_data_and_the_script(root, tmp_path):  # noqa: F811
     assert f'<script src="../{zoom.SERVED}" defer></script>' in page
 
 
-def test_the_section_copies_the_script_to_the_site(tmp_path):
-    zoom.section(SimpleNamespace(output_dir=tmp_path))
-    assert (tmp_path / zoom.SERVED).read_text() == zoom.SCRIPT.read_text()
+def test_the_section_copies_the_script_to_the_site_and_makes_its_folders(tmp_path):
+    site = tmp_path / "not" / "yet"
+    zoom.section(SimpleNamespace(output_dir=site))
+    assert (site / zoom.SERVED).read_text() == zoom.SCRIPT.read_text()
+
+
+def test_a_portfolio_s_chart_keeps_the_zoom_css_beside_its_members_css():
+    svg, _ = equity("T", [0.01, 0.0, 0.02], [0.0] * 3, {"m": [0.0, 0.01, 0.0]})
+    assert zoom.CSS in svg and MEMBER_CSS in svg
 
 
 def test_the_script_names_the_chart_s_groups():
