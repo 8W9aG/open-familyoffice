@@ -4,7 +4,7 @@
 
 - **Claim:** DBB earns more for its risk unless Danish money-market rates rose over the last three months.
 - **Rule:** Each month, hold DBB unless Denmark's three-month interbank rate is above its value three months before, else bills.
-- **Result:** Sharpe +0.41 against DBB's +0.09 from 2007 to 2026, with a drawdown of 31% against 61%; candidate.
+- **Result:** Sharpe +0.44 against DBB's +0.09 from 2007 to 2026, with a drawdown of 31% against 61%; candidate.
 
 ## The claim
 
@@ -40,22 +40,22 @@ Refuted if the net Sharpe ratio is not above DBB's, or if the largest loss is no
 
 ## The test
 
-`uv run python scripts/backtest.py dbb-danish-rate-easing`, on 2026-12-12. It ran on daily bars from 2007-02-02 to 2026-12-11 (4,997 bars), as the first trial of its family. The spec states the signal as `not (difference(...) > $zero)`, which holds DBB when the rate is not higher than three monthly values before. This is the rule of the thesis, written as the condition to hold. DBB's distributions are reinvested.
+`uv run python scripts/backtest.py dbb-danish-rate-easing`, on 2026-12-12, and again under protocol version 9 (#2745, Sharpe ratios annualised with Lo's η(q)) after main was merged in. It ran on daily bars from 2007-02-02 to 2026-12-11 (4,997 bars), as the first trial of its family. The spec states the signal as `not (difference(...) > $zero)`, which holds DBB when the rate is not higher than three monthly values before. This is the rule of the thesis, written as the condition to hold. DBB's distributions are reinvested.
 
 ## The result
 
-**Verdict under protocol version 8: `candidate`.** The DSR, StepM and the excess check read only the 1,746 days after the graph's build of 2020-01-01 (#2744). On that window, the deflated Sharpe ratio is 0.973 over 1 trial, above the level of 0.95, and StepM rejects a zero alpha at a family-wise error of 10%. The look-ahead oracle was caught. The mean excess over DBB after costs and UK tax is slightly below zero (−0.0009% a day), so that check fails, but it does not set the label.
+**Verdict under protocol version 9: `candidate`.** The DSR, StepM and the excess check read only the 1,746 days after the graph's build of 2020-01-01 (#2744). On that window, the deflated Sharpe ratio is 0.981 over 1 trial, above the level of 0.95, and StepM rejects a zero alpha at a family-wise error of 10%. The look-ahead oracle was caught. The mean excess over DBB after costs and UK tax is slightly below zero (−0.0009% a day), so that check fails, but it does not set the label.
 
 | | The rule, net | DBB bought and held |
 | --- | --- | --- |
 | Return a year | +7.0% | +1.0% |
 | Volatility | 15.8% | 22.6% |
-| Sharpe ratio | +0.41 | +0.09 |
+| Sharpe ratio | +0.44 | +0.09 |
 | Max drawdown | −31.5% | −60.6% |
 
-**After the source.** Before 2020-01-01, the Sharpe ratio was +0.33 against DBB's +0.01. After it, the Sharpe ratio was +0.98 against DBB's +0.48, with a mean excess before tax of +0.011% a day. So the edge held after the build that found it.
+**After the source.** Before 2020-01-01, the Sharpe ratio was +0.36 against DBB's +0.02. After it, the Sharpe ratio was +1.04 against DBB's +0.49, with a mean excess before tax of +0.011% a day. So the edge held after the build that found it.
 
-The rule was in DBB for 56% of the time, with a beta of 0.49 to it. Its costs took 7% of its Sharpe ratio before costs. In the market, its return was +0.047% a day, its in-market PSR 0.969, and the exposure null's p-value 0.016, so it qualifies for the shared pool. The FF5 and momentum alpha is +0.047 ± 0.032, not distinct from zero at two standard errors.
+The rule was in DBB for 56% of the time, with a beta of 0.49 to it. Its costs took 7% of its Sharpe ratio before costs. In the market, its return was +0.047% a day, its in-market PSR 0.977, and the exposure null's p-value 0.016, so it qualifies for the shared pool. The FF5 and momentum alpha is +0.047 ± 0.032, not distinct from zero at two standard errors.
 
 **Did the thesis hold?** Yes on its three tests: the Sharpe ratio is above DBB's, the largest loss is about half of DBB's, and the mean excess after 2020 is above zero before tax. The rule was out of DBB from June 2008 to February 2009, from April 2022 to February 2024 and from November 2025, as expected. Two cautions:
 
