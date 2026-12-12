@@ -206,6 +206,10 @@ The speed of US inflation timed high-yield bonds well from 2020 to 2022, and not
 
 **What paper trading must show.** The paper-trading-length paper of this project gives the set length of a forward test as $6.18/S^2$ years, for a one-sided test at 5% with 80% power, where $S$ is the live yearly Sharpe ratio. At the measured daily 0.46, that is 29.0 years, and at half of it, 116.0 years. At the monthly 0.37, which allows for the stale prices, it is 45.2 years. So a paper trade cannot settle the Sharpe ratio. It can check two things. First, in quiet times, the rule should track the fund at 48%, and fall short of it by no more than it did from 1990 to 2019. Second, the paper trade must run until the CPI's three-month rise stays above a quarter of its twelve-month rise for four quarters or more. The rule must then hold bills, and the fund must earn less than bills over that run. That is the one claim of the thesis that the sample supports, and it supports it once.
 
+## Addendum: the verdict on the window after the build
+
+From protocol version 8 (#2744, 11 December 2026), the harness judges a strategy that names a graph edge on the periods after the build only. The build saw every day before 1 January 2020, so only the later days are evidence. The rerun reads 1,745 days from 2 January 2020 to 10 December 2026. The verdict stays *paper trade*. The DSR over the one trial falls from 0.999 to 0.963, still above the level of 0.95. StepM still rejects a zero alpha at a family-wise error of 10%. The mean excess return over the fund after costs and tax is $+0.0080\%$ a day. The rule held the fund 38.9% of those days. The whole span stays in the record as a report, and the sections above describe it. The verdict now rests on seven years of out-of-sample data, which is short for a quarterly rule, so the case for a long paper trade in the discussion still holds.
+
 ## References
 
 - Bailey, D. H., & López de Prado, M. (2014). *The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality*. Journal of Portfolio Management, 40(5), 94–107. [doi.org/10.3905/jpm.2014.40.5.094](https://doi.org/10.3905/jpm.2014.40.5.094).

@@ -24,7 +24,7 @@ from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
 from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.units import HOURLY, REGISTRY
-from open_familyoffice.verdict import PROTOCOL_VERSION, over_bills
+from open_familyoffice.verdict import PROTOCOL_VERSION, applies, over_bills
 
 BACKTESTS = REGISTRY.parent / "backtests"  # each strategy's recorded backtest, <id>.json
 PORTFOLIO_BACKTESTS = BACKTESTS / "portfolios"  # each portfolio's recorded backtest, <id>.json
@@ -127,7 +127,8 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
 
     Returns:
         The hash of the protocol's version and each ticker's spread and contract, and, for an
-        hourly strategy, each ticker's hourly source.
+        hourly strategy, each ticker's hourly source. The version hashed is the newest one up
+        to ``protocol`` that changed the rule for this strategy (:func:`verdict.applies`).
     """
     tickers: dict[str, dict[str, Any]] = {}
     # Only cost and roll metadata affect a backtest; display fields like name do not.
@@ -152,7 +153,7 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
         if unit.horizon == HOURLY and ticker.hourly is not None:
             tickers[name]["hourly"] = f"{ticker.hourly.dataset}/{ticker.hourly.symbol}"
     what: dict[str, Any] = {
-        "protocol": PROTOCOL_VERSION if protocol is None else protocol,
+        "protocol": applies(bool(unit.edges), PROTOCOL_VERSION if protocol is None else protocol),
         "tickers": tickers,
     }
     # Read-only tickers are never costed, so only an hourly source affects the run (#1411).

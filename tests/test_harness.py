@@ -368,6 +368,27 @@ def test_each_tax_year_is_charged_at_its_last_period_s_equity():
     )
 
 
+def test_from_a_first_period_only_the_later_periods_and_their_tax_years_count():
+    # The same run as above, judged from its third period (#2744). The 2020/21 tax goes to
+    # the second period, so it drops out. The 2021/22 tax stays.
+    times = ("2020-05-01", "2021-01-01", "2021-05-01", "2021-07-01")
+    returns = (0.5, 1.0, -0.5, 0.25)
+    trades = (
+        Trade("A", date(2020, 5, 1), 100, 100.0),
+        Trade("A", date(2020, 6, 1), -100, 500.0),
+        Trade("B", date(2021, 5, 1), 100, 100.0),
+        Trade("B", date(2021, 6, 1), -100, 600.0),
+    )
+    run = Run(times, returns, 0.0, 0.0, trades, False)
+    flat = Run(times, (0.0,) * 4, 0.0, 0.0, (), False)
+    second = tax.yearly_tax("uk", trades)[date(2021, 4, 6)]
+    assert _excess(run, flat, Settings(FREE, capital=10_000.0), 2) == pytest.approx(
+        statistics.fmean(returns[2:]) - second / 18_750.0 / 2
+    )
+    short = Run(times, returns, 0.0, 0.0, (), True)
+    assert _excess(short, flat, Settings(FREE), 3) == pytest.approx(0.25)
+
+
 def test_a_tax_year_that_ends_before_the_first_period_is_charged_at_the_first():
     # The trades fall in 2020/21, which ends before the first period does.
     times = ("2021-05-01", "2021-06-01")

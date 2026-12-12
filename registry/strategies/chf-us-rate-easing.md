@@ -47,6 +47,8 @@ Refuted if the net Sharpe ratio is not above CHFUSD's, or if the largest loss is
 
 **Verdict: `rejected`.** The deflated Sharpe ratio is 0.613 over 1 trial, below the level of 0.95. StepM does not reject a zero alpha at a family-wise error of 10%. The look-ahead oracle was caught. The mean excess over CHFUSD after costs and tax is about zero.
 
+**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,806 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.619 over 1 trial, below the level of 0.95. StepM does not reject a zero alpha. The mean excess after costs and tax is +0.0075% a day. The verdict is `rejected`. The numbers below are for the whole span, as a report.
+
 | | The rule, net | CHFUSD bought and held |
 | --- | --- | --- |
 | Return a year | +2.0% | +1.7% |

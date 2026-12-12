@@ -367,7 +367,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     choice(path, "horizon", f["horizon"], HORIZONS),
                     choice(path, "status", f["status"], STATUSES), tickers,
                     _sources(path, "datasets", f.get("datasets", []), 0), named, rule=rule,
-                    edges=reliance.parse(path, f.get("edges", [])),
+                    edges=reliance.parse(path, f.get("edges", []), "source" in f),
                     search=search.parse(path, f.get("search", {}), named),
                     benchmark=benchmark, leverage=leverage, fill=opens.parse(path, f, rule),
                     family=families.parse(path, f.get("family")),

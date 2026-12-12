@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 import statistics
 from collections.abc import Mapping, Sequence
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from open_familyoffice.evaluation import WARNING, Check
@@ -76,6 +76,26 @@ def _side(rows: Sequence[Sequence[Any]], scale: float) -> dict[str, Any]:
             "mean excess": statistics.fmean(gaps) if gaps else None}  # fmt: skip
 
 
+def first_after(day: date, times: Sequence[str]) -> int:
+    """The index of the first period that ends on a day after ``day``.
+
+    Args:
+        day: The date, such as a source's split date.
+        times: The periods' end times, as ISO 8601 times, in time order.
+
+    Returns:
+        The index, or ``len(times)`` when no period ends after the day.
+
+    Examples:
+        >>> first_after(date(2015, 12, 31), ["2015-06-30", "2015-12-31", "2016-06-30"])
+        2
+        >>> first_after(date(2016, 12, 31), ["2015-06-30"])
+        1
+    """
+    later = (k for k, t in enumerate(times) if datetime.fromisoformat(str(t)).date() > day)
+    return next(later, len(times))
+
+
 def split(source: Source, series: Sequence[Sequence[Any]]) -> dict[str, Any]:
     """A backtest's numbers before and after its source's date.
 
@@ -104,8 +124,8 @@ def split(source: Source, series: Sequence[Sequence[Any]]) -> dict[str, Any]:
     first, last = (datetime.fromisoformat(str(series[i][0])) for i in (0, -1))
     years = (last - first).days / YEAR
     scale = math.sqrt(len(series) / years) if years > 0 else 1.0
-    after = [r for r in series if datetime.fromisoformat(str(r[0])).date() > day]
-    before = list(series[: len(series) - len(after)])
+    cut = first_after(day, [r[0] for r in series])
+    before, after = list(series[:cut]), list(series[cut:])
     return {"cite": source.cite, "split": day.isoformat(), "at": at, "minimum": MIN_PERIODS,
             "before": _side(before, scale), "after": _side(after, scale),
             "too short": len(after) < MIN_PERIODS}  # fmt: skip

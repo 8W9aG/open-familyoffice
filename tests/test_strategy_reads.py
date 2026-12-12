@@ -131,9 +131,10 @@ def test_registry_rejects_reads_overlap_unknown_duplicate_and_bad_type(tmp_path)
     overlap = _mini_registry(
         tmp_path / "overlap",
         "name: S\ndescription: D\nhorizon: daily\nstatus: prelive\n"
-        "tickers: [ZN]\nreads: [ZN, GC]\n",
+        "tickers: [ZN, GC]\nreads: [ZN, GC]\n",
     )
-    with pytest.raises(RegistryError, match=r"reads repeats ticker\(s\) already in tickers: ZN"):
+    repeated = r"reads repeats ticker\(s\) already in tickers: ZN, GC$"
+    with pytest.raises(RegistryError, match=repeated):
         units.load(overlap)
 
     unknown = _mini_registry(

@@ -203,7 +203,7 @@ def speed(run: Run) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
             (Check("trading speed", within, reason),))  # fmt: skip
 
 
-def _tax_drag(run: Run, settings: Settings) -> float:
+def _tax_drag(run: Run, settings: Settings, first: int) -> float:
     """The sum of the run's tax of each tax year, as a share of its own equity then (#1170).
 
     The harness computes the tax only by tax year (``dividend_tax.yearly``). Each year's tax
@@ -215,42 +215,46 @@ def _tax_drag(run: Run, settings: Settings) -> float:
     Args:
         run: The run, with no short position.
         settings: The tax regime and the starting capital.
+        first: The first period whose tax counts. The tax is still computed on the whole run,
+            so the cost of a position bought before that period is right (#2744).
 
     Returns:
-        The summed shares. A year whose period has no equity left (a ruin, #1069) adds 0,
-        because there is no wealth to pay the tax from.
+        The summed shares, of the tax charged to a period from ``first`` on. A year whose
+        period has no equity left (a ruin, #1069) adds 0, because there is no wealth to pay
+        the tax from.
     """
     rules = REGIMES[settings.regime]
     years = [rules.year_of(datetime.fromisoformat(t).date()) for t in run.times]
     wealth = list(itertools.accumulate(run.returns, lambda w, r: w * (1 + r),
                                        initial=settings.capital))[1:]  # fmt: skip
     taxes = dividend_tax.yearly(settings.regime, run.trades, run.dividends)
-    return math.fsum(
-        tax / w
-        for start, tax in taxes.items()
-        if (w := wealth[max(bisect.bisect_right(years, start) - 1, 0)]) > 0
-    )
+    charged = ((max(bisect.bisect_right(years, start) - 1, 0), tax)
+               for start, tax in taxes.items())  # fmt: skip
+    return math.fsum(tax / wealth[k] for k, tax in charged if k >= first and wealth[k] > 0)
 
 
-def _excess(run: Run, benchmark: Run, settings: Settings) -> float:
+def _excess(run: Run, benchmark: Run, settings: Settings, first: int = 0) -> float:
     """The run's mean excess over a benchmark per period, after costs and, if it can, tax.
 
     Args:
         run: The strategy's run.
         benchmark: The benchmark's run, on the same times.
         settings: The tax regime and the capital.
+        first: The first period that the mean is over. A strategy that names graph edges is
+            judged from the first period after the graph's build (#2744). 0 is the whole run.
 
     Returns:
-        The mean gap of the two runs' returns after tax: the mean excess, less the difference
-        of each run's tax as a share of its own equity (:func:`_tax_drag`), over the periods.
+        The mean gap of the two runs' returns after tax, over the periods from ``first``: the
+        mean excess, less the difference of each run's tax as a share of its own equity
+        (:func:`_tax_drag`), over those periods.
 
     Raises:
         ValueError: The benchmark's times differ from the run's.
     """
     if benchmark.times != run.times:
         raise ValueError("the benchmark's times differ from the strategy's")
-    gap = statistics.fmean(map(operator.sub, run.returns, benchmark.returns))
+    gap = statistics.fmean(map(operator.sub, run.returns[first:], benchmark.returns[first:]))
     if run.short:
         return gap
-    extra = _tax_drag(run, settings) - _tax_drag(benchmark, settings)
-    return gap - extra / len(run.returns)
+    extra = _tax_drag(run, settings, first) - _tax_drag(benchmark, settings, first)
+    return gap - extra / len(run.returns[first:])

@@ -2,9 +2,9 @@
 
 The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324).
 Version 3 came on 2026-11-30 (#882) and version 4 the same day (#861). Version 5 came on
-2026-12-01 (#961), version 6 on 2026-12-03 (#1562), and version 7 on 2026-12-04 (#1903). It
-is :data:`PROTOCOL_VERSION`. Any change to it bumps that number, which ``scripts/changelog.py``
-counts as breaking.
+2026-12-01 (#961), version 6 on 2026-12-03 (#1562), and version 7 on 2026-12-04 (#1903).
+Version 8 came on 2026-12-11 (#2744). It is :data:`PROTOCOL_VERSION`. Any change to it bumps that
+number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
@@ -21,6 +21,12 @@ counts as breaking.
   trial's alpha against zero (:func:`alphas`). Its mean excess return over the benchmark
   after costs and tax must be positive too. Version 1 tested the returns against the
   benchmark's, which passed a trial for holding more of the benchmark (#324).
+
+- **After the graph build** from version 8 (#2744). A strategy that names dependency-graph
+  edges is judged on the periods after its source's date, which is the build's date. The
+  build saw every day before it, so only the window after it is evidence. The DSR, StepM and
+  the excess check read that window only. The harness keeps the whole span as a report.
+  Version 8 changes the rule only for such a strategy (:data:`EDGES_ONLY`).
 
 Other parts of the rule:
 
@@ -53,7 +59,9 @@ from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 7  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 8  # the decision rule's version: a change to the rule bumps it
+# The versions that changed the rule only for a strategy that names graph edges (#2744).
+EDGES_ONLY = frozenset({8})
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
@@ -61,6 +69,27 @@ LEAKAGE = (
     "it calls a language model, so its backtest has a large amount of leakage: the model may "
     "have seen the outcomes. Its paper test should run longer than other strategies'."
 )
+
+
+def applies(edged: bool, version: int = PROTOCOL_VERSION) -> int:
+    """The newest version, up to ``version``, that changed the rule for a unit (#2744).
+
+    A record made under an older version is still current for a unit that no later version
+    changed. So a bump that changes the rule only for strategies with graph edges doesn't make
+    every other record stale.
+
+    Args:
+        edged: Whether the unit is a strategy that names graph edges.
+        version: The newest version to consider.
+
+    Returns:
+        The version.
+
+    Examples:
+        >>> applies(True, 8), applies(False, 8), applies(False, 7)
+        (8, 7, 7)
+    """
+    return max(v for v in range(1, version + 1) if edged or v not in EDGES_ONLY)
 
 
 @dataclass(frozen=True)
