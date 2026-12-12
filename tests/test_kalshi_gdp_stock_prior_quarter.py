@@ -83,8 +83,14 @@ def test_step_skips_small_moves_missing_signals_and_far_markets():
     assert m.step(AT, [c], _params(104.0))[0] == []
     assert m.step(AT, [c], {})[0] == []
     assert m.step(AT, [c], {SIGNALS: {m.SIGNAL: [_bar("2025-03-31", 110.0)]}})[0] == []
+    edge = _contract("KXGDP-25JUL30-T2.0", 0.50, AT + timedelta(days=90))  # exactly 90 days
     far = _contract("KXGDP-25JUL30-T2.5", 0.50, AT + timedelta(days=90, seconds=1))
-    assert m.step(AT, [far], _params(110.0))[0] == []
+    assert m.step(AT, [edge, far], _params(110.0))[0] == [Order(edge.market, YES, m.STAKE)]
+
+
+def test_step_buys_at_the_top_of_the_band():
+    top = _contract("KXGDP-25JUL30-T2.0", 0.85)  # yes at 85c: band top
+    assert m.step(AT, [top], _params(110.0))[0] == [Order(top.market, YES, m.STAKE)]
 
 
 def test_step_honours_each_parameter():
