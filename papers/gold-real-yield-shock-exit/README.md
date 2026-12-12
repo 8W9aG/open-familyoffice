@@ -160,7 +160,7 @@ What could make the rule fail is clear. The rule trades one large exchange-trade
 - **Hindsight in the level.** The thesis's author knew of the 2013 and 2022 episodes when choosing 0.5 point. No test on this record can remove that knowledge. Only shocks after December 2026 are free of it.
 - **No other levels.** The study tests no other level or window, because each would be a new trial of the family. So it cannot say whether 0.5 point sits on a plateau of good levels or on a peak.
 - **The source read in its web text.** We read the letter's web page, not its PDF, and the project's review of it is open (#1066). The step from a relation in the same period to a forecast over weeks is ours.
-- **The tax model.** The UK tax regime decides whether the excess is above zero. The harness treats GLD's gains under the regime that it models, and we did not check how HMRC would treat a US-listed bullion fund.
+- **The tax model.** The UK tax regime decides whether the excess is above zero. When we wrote this paper, the harness taxed GLD's gains as capital gains. HMRC's list of approved reporting funds shows that SPDR Gold Trust has been a reporting fund only since 1 October 2011. So a gain on a holding bought before that day is an offshore income gain, taxed as income (#2746). Under that rule, the evaluator's excess after tax falls to zero and the verdict is "candidate". #2772 revises this paper's numbers.
 - **GLD, not gold.** GLD charges 0.40% a year, which both the rule and the benchmark pay when they hold it.
 - **Serial correlation.** The Sharpe ratios scale daily ratios by $\sqrt{252}$, which assumes independent returns. Lo (2002) shows that serial correlation can bias the scaled ratio.
 
