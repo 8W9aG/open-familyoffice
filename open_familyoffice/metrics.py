@@ -4,9 +4,11 @@ Each metric takes per-period returns and gives an :class:`Estimate`: its value, 
 standard error, or None where none is known. The formulas and their sources are in
 ``docs/soundness.md`` (M1 to M5), with the reviews that support them:
 
-- The Sharpe ratio, with Lo's (2002) IID error.
-- The probabilistic Sharpe ratio and its minimum track record length (Bailey & López de
-  Prado 2012), and the deflated Sharpe ratio (2014). The last reads its trial count and
+- The Sharpe ratio, with Lo's (2002) IID error, and Lo's η(q), which annualises it for
+  returns with lag-1 autocorrelation (#2745).
+- The probabilistic Sharpe ratio and its minimum track record length, in the 2026 form
+  (López de Prado et al.). This form allows for lag-1 autocorrelation. Also the deflated Sharpe
+  ratio (2014), a PSR against the expected best of the trials. It reads its trial count and
   the trials' variance from the ledger (#7).
 - The Sortino ratio at a stated target, with De Capitani's (2011) error.
 - The maximum drawdown, CVaR and capital efficiency. No formula gives their error, so it
@@ -25,6 +27,10 @@ from statistics import NormalDist
 
 import numpy as np
 
+from open_familyoffice.autocorrelation import MAX_RHO as MAX_RHO
+from open_familyoffice.autocorrelation import annual as annual
+from open_familyoffice.autocorrelation import eta as eta
+from open_familyoffice.autocorrelation import lag1, sr_variance
 from open_familyoffice.bootstrap import circular
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.tails import TailIndex as TailIndex
@@ -112,56 +118,59 @@ def sharpe(values: Sequence[float]) -> Estimate:
     return Estimate(sr, math.sqrt((1 + sr * sr / 2) / len(values)))
 
 
-def psr_from(sr: float, n: int, skew: float, kurt: float, threshold: float = 0.0) -> float:
-    """The probabilistic Sharpe ratio from its inputs (Bailey & López de Prado 2012).
+def psr_from(sr: float, n: int, skew: float, kurt: float, threshold: float = 0.0,
+             rho: float = 0.0) -> float:  # fmt: skip
+    """The probabilistic Sharpe ratio from its inputs, in the 2026 form (#2745).
 
-    PSR = Z[(SR − SR*)√(n − 1)/√(1 − γ₃SR + (γ₄ − 1)/4·SR²)], all at the returns' own period.
+    PSR = Z[(SR − SR₀)/√(V(SR₀)/T)], with V of :func:`sr_variance` taken at the threshold SR₀
+    (López de Prado et al. 2026), all at the returns' own period.
 
     Args:
         sr: The Sharpe ratio, per period.
-        n: The number of returns.
+        n: The number of returns, T.
         skew: Their skewness, γ₃.
         kurt: Their raw kurtosis, γ₄.
-        threshold: The Sharpe ratio to beat, SR*, per period.
+        threshold: The Sharpe ratio to beat, SR₀, per period.
+        rho: Their lag-1 autocorrelation.
 
     Returns:
         The probability that the true Sharpe ratio exceeds the threshold.
 
     Examples:
-        >>> round(psr_from(0.458, 24, -2.448, 10.164), 3)
-        0.913
+        >>> round(psr_from(0.456, 24, -2.448, 10.164, rho=0.2), 3)
+        0.966
     """
-    var = 1 - skew * sr + (kurt - 1) / 4 * sr * sr
-    return Z.cdf((sr - threshold) * math.sqrt(n - 1) / math.sqrt(var))
+    var = sr_variance(threshold, skew, kurt, rho)
+    return Z.cdf((sr - threshold) * math.sqrt(n) / math.sqrt(var))
 
 
 def psr(values: Sequence[float], threshold: float = 0.0) -> float:
-    """The probabilistic Sharpe ratio of ``values`` against ``threshold``.
+    """The probabilistic Sharpe ratio of ``values`` against ``threshold``, with their ρ̂₁.
 
     Args:
-        values: The returns.
+        values: The returns, in time order.
         threshold: The Sharpe ratio to beat, per period.
 
     Returns:
         The probability that the true Sharpe ratio exceeds the threshold.
     """
-    return psr_from(_ratio(values, "PSR"), len(values), *moments(values), threshold)
+    return psr_from(_ratio(values, "PSR"), len(values), *moments(values), threshold, lag1(values))
 
 
-def min_track_record(
-    sr: float, skew: float, kurt: float, threshold: float = 0.0, confidence: float = 0.95
-) -> float:
+def min_track_record(sr: float, skew: float, kurt: float, threshold: float = 0.0,
+                     confidence: float = 0.95, rho: float = 0.0) -> float:  # fmt: skip
     """MinTRL: the returns needed to show that the true Sharpe ratio exceeds ``threshold``.
 
-    n* = 1 + (1 − γ₃SR + (γ₄ − 1)/4·SR²)(Z_c/(SR − SR*))² (Bailey & López de Prado 2012), in
-    periods of the returns' own frequency.
+    T* = V(SR₀)·(Z_c/(SR − SR₀))², with V of :func:`sr_variance` taken at the threshold
+    (López de Prado et al. 2026, #2745), in periods of the returns' own frequency.
 
     Args:
         sr: The observed Sharpe ratio, per period.
         skew: The returns' skewness, γ₃.
         kurt: Their raw kurtosis, γ₄.
-        threshold: The Sharpe ratio to beat, SR*, per period.
+        threshold: The Sharpe ratio to beat, SR₀, per period.
         confidence: The confidence, in (0, 1).
+        rho: The returns' lag-1 autocorrelation.
 
     Returns:
         The number of returns.
@@ -171,15 +180,15 @@ def min_track_record(
             in (0, 1).
 
     Examples:
-        >>> round(min_track_record(2 / 12**0.5, -0.72, 5.78, 1 / 12**0.5), 2)
-        59.9
+        >>> round(min_track_record(0.456, -2.448, 10.164, rho=0.2), 1)
+        19.5
     """
     if sr <= threshold:
         raise ValueError(f"the Sharpe ratio {sr} doesn't exceed the threshold {threshold}")
     if not 0 < confidence < 1:
         raise ValueError(f"confidence {confidence} is not in (0, 1)")
-    var = 1 - skew * sr + (kurt - 1) / 4 * sr * sr
-    return 1 + var * (Z.inv_cdf(confidence) / (sr - threshold)) ** 2
+    var = sr_variance(threshold, skew, kurt, rho)
+    return var * (Z.inv_cdf(confidence) / (sr - threshold)) ** 2
 
 
 def expected_max(trials: int, variance: float) -> float:
@@ -212,8 +221,10 @@ def expected_max(trials: int, variance: float) -> float:
 def dsr(values: Sequence[float], trials: int, variance: float) -> float:
     """The deflated Sharpe ratio: the PSR against SR₀ of the trials (2014).
 
+    The PSR is the 2026 form, with the returns' ρ̂₁ (:func:`psr`, #2745).
+
     Args:
-        values: The returns of the selected trial.
+        values: The returns of the selected trial, in time order.
         trials: The number of trials, from ``Ledger.count`` (#7).
         variance: The variance of the trials' Sharpe ratios, from ``Ledger.sharpes``.
 

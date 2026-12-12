@@ -51,7 +51,7 @@ def test_the_rule_is_version_8_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), and named benchmarks (#961).
     # Statistics over bills (#1562) and the harder of buy-and-hold and reset (#1903). The
     # window after the graph build for a strategy on edges (#2744).
-    assert v.PROTOCOL_VERSION == 8
+    assert v.PROTOCOL_VERSION == 9
     assert {8} == v.EDGES_ONLY
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE) == (0.95, 0.10, 0.01)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)

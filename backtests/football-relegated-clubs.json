@@ -1,8 +1,8 @@
 {
   "strategy": "football-relegated-clubs",
   "fingerprint": "ba63a4ce2b671c3986945080be49ace448279094e20d65dd88cb2de71e2cc42e",
-  "context": "03c48cbfc14547c06f96acfa7ebddf2b4801632be9864806957d08cf019f85c0",
-  "run": "2026-12-10T00:08:48.087647+00:00",
+  "context": "e50f2c890e252197b5659974d9db339b68d679e863177eb77d761cc915e512cf",
+  "run": "2026-12-12T05:56:35.432691+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5879,
@@ -76,15 +76,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 4010 periods after the publication of Forrest and Simmons (2008), 2008-12-31: Sharpe ratio -0.57 against the benchmark's +3.69, mean excess -0.068% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 4010 periods after the publication of Forrest and Simmons (2008), 2008-12-31: Sharpe ratio -0.56 against the benchmark's +3.30, mean excess -0.068% a period"
     }
   ],
   "strategy, net": {
     "total": -0.9926663663131596,
     "a year": -0.1734573592344566,
     "volatility": 0.2545255708393962,
-    "sharpe": -0.694174253823935,
-    "sortino": -1.000221761551123,
+    "sharpe": -0.6939956942325938,
+    "sortino": -0.9999644786167454,
     "max drawdown": -0.9932523371949491
   },
   "buy and hold": {
@@ -100,16 +100,18 @@
     "mean gross exposure": 0.01870216023133186,
     "time in market": 0.6951862561660146,
     "capital efficiency": -9.446744364990423,
-    "dsr": 7.697895520125675e-05,
+    "dsr": 6.11506127585204e-05,
     "sharpe": -0.041167585354341306,
     "sharpe, excess": -0.045983535472549304,
+    "autocorrelation": 0.00025839299966603943,
+    "ljung-box p": 0.14960235282903675,
     "exposure null percentile": 0.999,
     "exposure null p-value": 0.001998001998001998,
     "in-market periods": 4087.0,
     "in-market return": -0.0011153581674958532,
     "in-market excess over benchmark": -0.0011153581674958532,
     "in-market sharpe": -0.05517432416797777,
-    "in-market psr": 0.0002569171729639441,
+    "in-market psr": 0.0002008891145071079,
     "bets": 10995.0,
     "roi": -0.04139108685766257,
     "log score": 1.0427577023221901,
@@ -140,7 +142,7 @@
       -0.0551743,
       0.0156541
     ],
-    "psr": 0.000256917,
+    "psr": 0.000200889,
     "null_percentile": 0.999,
     "null_p_value": 0.001998,
     "pool_candidate": {
@@ -155,14 +157,14 @@
     "minimum": 36,
     "before": {
       "periods": 1869,
-      "sharpe": -0.7354964635069376,
-      "benchmark sharpe": 6.622409347247516,
+      "sharpe": -0.7565809801779231,
+      "benchmark sharpe": 6.403552249570229,
       "mean excess": -0.0009749116104868914
     },
     "after": {
       "periods": 4010,
-      "sharpe": -0.565960909286352,
-      "benchmark sharpe": 3.689184275383394,
+      "sharpe": -0.5578283967599432,
+      "benchmark sharpe": 3.2984696554294453,
       "mean excess": -0.000682384289276808
     },
     "too short": false

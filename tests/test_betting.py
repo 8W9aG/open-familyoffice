@@ -165,6 +165,19 @@ def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
     assert "clv" in ev.metrics and "clv beat rate" in ev.metrics
     assert "random null roi" in ev.metrics and "favourite roi" in ev.metrics
     assert "mean margin" in ev.metrics
+    # ρ̂₁ of the excess beside the Sharpe ratio, and in MinTRL's error (#2745).
+    from open_familyoffice import cash
+    from open_familyoffice.metrics import lag1, min_track_record, moments, sharpe_ratio
+
+    returns = [r[1] for r in ev.series]
+    assert ev.metrics["autocorrelation"].value == pytest.approx(
+        lag1(cash.excess(returns, ev.bills))
+    )
+    rho = lag1(returns)
+    assert rho != 0.0
+    assert ev.metrics["min track record"].value == pytest.approx(
+        min_track_record(sharpe_ratio(returns), *moments(returns), rho=rho)
+    )
     names = {c.name: c for c in ev.checks}
     assert names["look-ahead oracle"].passed is True
     assert "log score vs closing" in names and "brier score vs closing" in names
@@ -646,3 +659,26 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
     assert rep_state.bets == 2
     # On day 2, 100% of equity is staked, so idle cash is 0 and bill rate adds nothing.
     assert rep_state.returns[1] == pytest.approx(1.0)
+
+
+def test_the_extra_reports_use_the_seed_and_charge_capital_efficiency_over_the_bills():
+    from open_familyoffice import exposure_benchmark
+
+    n = 30
+    times = tuple(f"2025-01-{d:02d}T00:00:00+00:00" for d in range(1, n + 1))
+    returns = tuple(0.004 if i % 3 else -0.002 for i in range(n))
+    exposures = tuple(0.5 if i % 2 else 0.0 for i in range(n))
+    bills = (0.001,) * n
+    outcomes = tuple((2.0 + 0.1 * (i % 5), 1.0 if i % 2 else -1.0) for i in range(40))
+    rep = betting.Replay(times, returns, bills, (0, 0), exposures, 0.0, 10, 10.0,
+                         (0.1,) * 10, (), (), (), (), (), (), (), (), True,
+                         (2.2,) * 10, (1.0,) * 10, outcomes)  # fmt: skip
+    seeded, _ = betting_checks.extra_reports(rep, 1000.0, 0.25, seed=7)
+    other, _ = betting_checks.extra_reports(rep, 1000.0, 0.25, seed=8)
+    scored, _ = betting_checks.score_reports(rep, seed=7)
+    assert seeded[exposure_benchmark.NULL_P] == scored[exposure_benchmark.NULL_P]
+    assert seeded[exposure_benchmark.NULL_P] != other[exposure_benchmark.NULL_P]
+    efficiency = exposure_benchmark.capital_efficiency_metric(returns, exposures, bills, times)
+    over_zero = exposure_benchmark.capital_efficiency_metric(returns, exposures, (), times)
+    assert seeded["capital efficiency"] == efficiency["capital efficiency"]
+    assert efficiency != over_zero  # the bills change it, so the test sees them passed

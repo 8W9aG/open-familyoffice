@@ -201,6 +201,8 @@ def test_a_leaky_feed_is_caught_and_rejected():
 
     e = evaluate(reg, {Source("prices", "AAA"): lines}, s, _hold, AT, Settings(FREE, feed=leaky))
     assert not e.checks[0].passed and e.verdict == "rejected"
+    pool = next(c for c in e.checks if c.name == "pool candidate")
+    assert not pool.passed and pool.reason == "planted look-ahead oracle was not caught"
 
 
 def test_the_oracle_goes_long_when_it_sees_the_future():

@@ -14,6 +14,8 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from open_familyoffice import cash, scoring, stress, tails
+from open_familyoffice.autocorrelation import lag1
+from open_familyoffice.econometrics import serial
 from open_familyoffice.evaluation import Check, Estimate
 from open_familyoffice.exposure_benchmark import (
     NULL_P,
@@ -25,7 +27,12 @@ from open_familyoffice.exposure_benchmark import (
     pool_candidate,
 )
 from open_familyoffice.harness_checks import averages
-from open_familyoffice.metrics import long_run_variance, min_track_record, moments, sharpe_ratio
+from open_familyoffice.metrics import (
+    long_run_variance,
+    min_track_record,
+    moments,
+    sharpe_ratio,
+)
 
 if TYPE_CHECKING:
     from open_familyoffice.betting import Replay
@@ -272,6 +279,7 @@ def extra_reports(
         "mean gross exposure": Estimate(mean_exp),
         "time in market": Estimate(sum(e > 0 for e in rep.exposures) / len(rep.exposures)),
         "sharpe, excess": cash.excess_sharpe(rep.returns, rep.bills),
+        **serial(cash.excess(rep.returns, rep.bills)),
         **averages(rep.returns),
         **capital_efficiency_metric(rep.returns, rep.exposures, rep.bills, rep.times),
         **in_market(rep.returns, bench, rep.exposures, rep.bills),
@@ -280,7 +288,8 @@ def extra_reports(
     # MinTRL is defined only for positive Sharpe ratios.
     sr = sharpe_ratio(rep.returns)
     if sr is not None and sr > 0:
-        extra["min track record"] = Estimate(min_track_record(sr, *moments(rep.returns)))
+        found = min_track_record(sr, *moments(rep.returns), rho=lag1(rep.returns))
+        extra["min track record"] = Estimate(found)
     tail_m, tail_c = tails.report(rep.returns)
     margin_check = Check(
         "betting margin",
