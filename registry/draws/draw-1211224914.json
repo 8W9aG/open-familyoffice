@@ -1,0 +1,18 @@
+{
+  "id": "draw-1211224914",
+  "drawn_at": "2026-12-11T22:49:14.652985+00:00",
+  "seed": 652985,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": "football-reverse-fixture-revenge",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211224914"
+}

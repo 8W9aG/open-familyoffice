@@ -631,3 +631,41 @@ def test_profile_format_exact_markdown_for_returns_and_changes():
         + "\n"
     )
     assert pf.markdown(chg_prof) == chg_expected
+
+
+def test_profile_reads_the_named_field_of_a_series_of_several_fields(tmp_path):
+    """A COT report has no value: the ticker's value_field names the field to read (#2661)."""
+    reg = _registry()
+    store = _seed_store(tmp_path)
+    cot = Source("cftc-cot", "legacy.LE")
+    days = _days(4)
+    nets = [10.0, 40.0, 25.0, 55.0]
+    bars = [
+        Bar(dt.isoformat(), {"noncomm_net": v, "comm_net": -v})
+        for dt, v in zip(days, nets, strict=True)
+    ]
+    store.record(cot, bars, AT, DAILY)
+    ctx = tp.context(reg, store, AT, first=16, step=10)
+    named = Ticker("COT", "COT", "economic", "CFTC", False, "USD", (cot,), tradable=False,
+                   value_field="noncomm_net")  # fmt: skip
+    got = tp.compute(named, ctx)
+    assert got is not None and got.periods == 3 and got.series_kind == "changes"
+    assert got.history == tuple((f"{d:%Y-%m-%d}", v) for d, v in zip(days, nets, strict=True))
+    assert got.drawdown is not None and got.drawdown.max_loss == pytest.approx(15.0)
+    assert got.mean_period == pytest.approx(15.0)  # the changes 30, -15 and 30
+    # A COT bar is known at its release, before the tick saw it: no back-fill delay (#1398)
+    early = tp.context(reg, store, days[-1] + timedelta(hours=1), first=16, step=10)
+    before = tp.compute(named, early)
+    assert before is not None and before.periods == 3
+    unnamed = Ticker("COT", "COT", "economic", "CFTC", False, "USD", (cot,), tradable=False)
+    assert tp.compute(unnamed, ctx) is None  # no value field, and none named
+
+
+def test_profile_reads_back_filled_prices_before_the_tick_saw_them(tmp_path):
+    """Yahoo's bars count as known a day after their time, not when the tick saw them."""
+    reg = _registry()
+    store = _seed_store(tmp_path)
+    last = _days(60, gap_at=30, gap_days=14)[-1]
+    early = tp.context(reg, store, last + timedelta(days=2), first=16, step=10)
+    got = tp.compute(reg.tickers["AAA"], early)
+    assert got is not None and got.series_kind == "returns" and got.periods == 59

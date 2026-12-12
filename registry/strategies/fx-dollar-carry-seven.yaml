@@ -1,0 +1,39 @@
+name: The dollar carry trade on seven developed currencies, quarterly
+description: "Revision of fx-dollar-carry (Lustig, Roussanov and Verdelhan 2014), trial 2 in its family. At the start of each quarter, it holds EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD and CHFUSD all long when the average 3-month interbank rate of those seven currencies is above the US rate, and all short otherwise, in equal shares. Each ticker is the price of one foreign currency in dollars, so a long position is long the foreign currency against the dollar. Each rate is the OECD series on FRED, read as known at the bar. The score is the sum of the seven rate gaps, which is above 0 exactly when their average is. Each pair earns its own carry and pays its quoted spread and IBKR's FX commission. The benchmark is the seven pairs bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: fx-dollar-carry
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD]
+datasets:
+  - {dataset: fred, symbol: IR3TIB01USM156N}
+  - {dataset: fred, symbol: IR3TIB01EZM156N}
+  - {dataset: fred, symbol: IR3TIB01GBM156N}
+  - {dataset: fred, symbol: IR3TIB01AUM156N}
+  - {dataset: fred, symbol: IR3TIB01NZM156N}
+  - {dataset: fred, symbol: IR3TIB01JPM156N}
+  - {dataset: fred, symbol: IR3TIB01CAM156N}
+  - {dataset: fred, symbol: IR3TIB01CHM156N}
+parameters:
+  zero: 0
+rule:
+  score: difference(difference(difference(difference(difference(difference(difference(series(fred.IR3TIB01EZM156N), series(fred.IR3TIB01USM156N)), difference(value(zero), difference(series(fred.IR3TIB01GBM156N), series(fred.IR3TIB01USM156N)))), difference(value(zero), difference(series(fred.IR3TIB01AUM156N), series(fred.IR3TIB01USM156N)))), difference(value(zero), difference(series(fred.IR3TIB01NZM156N), series(fred.IR3TIB01USM156N)))), difference(value(zero), difference(series(fred.IR3TIB01JPM156N), series(fred.IR3TIB01USM156N)))), difference(value(zero), difference(series(fred.IR3TIB01CAM156N), series(fred.IR3TIB01USM156N)))), difference(value(zero), difference(series(fred.IR3TIB01CHM156N), series(fred.IR3TIB01USM156N))))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Lustig, Roussanov and Verdelhan (2014)
+  sample_end: 2010-06-30
+  published: 2014
+wanted:
+  - dataset: daily 1-month FX forward points for G10 pairs
+    provider: LSEG or Bloomberg
+    access: paid
+    adds: the forward discount of each currency against the dollar, as the paper measures it, each day
+    expected: a timelier and closer average forward discount than monthly OECD interbank averages
+    impact: medium
+  - dataset: daily spot rates for SEK, NOK and DKK against the dollar
+    provider: yahoo-finance
+    access: free
+    adds: the Scandinavian currencies of the paper's developed basket, with their OECD rates
+    expected: a basket closer to the paper's, less tied to risk-on currencies
+    impact: low

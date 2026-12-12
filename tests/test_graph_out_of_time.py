@@ -123,6 +123,9 @@ def test_summarise_writes_each_experiment_and_the_persistence_in_the_latest_buil
     assert first["replication", "granger", "usable", None]["replicated"] == 1
     assert first["q_bin", "granger", None, 0.0]["n"] == 1  # q of 0 is in the first bin
     assert first["q_bin", "granger", None, 0.001]["n"] == 2
+    by = {(x["frequency"], x["group"]): x["n"] for x in lines
+          if x["experiment"] == "frequency_group" and x["method"] == "granger"}  # fmt: skip
+    assert by == {("daily", "usable"): 2, ("daily", "discovery"): 1, ("daily", "control"): 0}
     kinds = [x for x in lines if x["experiment"] == "usable_kind"]
     assert [x["kind"] for x in kinds] == ["yahoo-finance -> yahoo-finance"]
     assert [x for x in lines if x["experiment"] == "usable_tradable"][0]["n"] == 2
@@ -161,3 +164,90 @@ def test_main_refits_a_stored_build_and_refuses_a_store_with_none(tmp_path, monk
     oot.main(args[:4] + ["--out", str(out)])
     with pytest.raises(SystemExit, match="no build"):
         oot.main(["--store", str(tmp_path / "empty"), "--as-of", as_of.isoformat()])
+
+
+def test_shared_leaves_out_late_early_ending_and_flat_members_and_cuts_to_shared_dates():
+    days = [START + timedelta(days=i) for i in range(800)]
+    full = [float(i % 7) for i in range(800)]
+    late = [None] * 400 + full[400:]  # starts more than a year into the window
+    ends = full[:300] + [None] * 500  # ends more than a year before its end
+    flat = [1.0] * 800  # no spread
+    near = [None] * 10 + full[10:790] + [None] * 10  # starts and ends within a year
+    got, cut, out = oot._shared({"a": full, "late": late, "ends": ends, "flat": flat,
+                                 "near": near}, days)  # fmt: skip
+    assert sorted(got) == ["a", "near"] and out == ["ends", "flat", "late"]
+    assert cut == days[10:790] and got["a"] == full[10:790] and got["near"][0] == 3.0
+    assert oot._shared({"a": [None] * 800}, days) == ({}, [], ["a"])
+    edge = [None] * 365 + full[365:]  # starts exactly a year in, so it stays
+    assert list(oot._shared({"e": edge}, days)[0]) == ["e"]
+
+
+def test_pcmci_after_refits_the_build_s_pcmci_edges_with_pcmci(tmp_path):
+    store = Store(tmp_path)
+    members = _walks(store)
+    moved = oot.series_after(store, members, START, UNTIL)
+    dates = oot.grids(START, UNTIL)
+    lead = _edge(method="pcmci")
+    back = _edge(source="yahoo-finance/B", target="yahoo-finance/A", method="pcmci", lag=3)
+    gone = _edge(target="fred/NONE", method="pcmci")
+    edges = [lead, back, gone, _edge()]  # the Granger edge isn't refitted
+    found, runs = oot.pcmci_after(edges, moved, dates, jobs=1)
+    assert set(found) == {(e.source, e.target, e.lag, e.frequency) for e in edges[:3]}
+    got = found[lead.source, lead.target, 1, "daily"]
+    assert got["sign"] == 1 and got["p"] < 0.01 and got["size"] > 0.3 and got["dates"] > 600
+    assert found[back.source, back.target, 3, "daily"]["p"] > 0.001
+    assert found[gone.source, gone.target, 1, "daily"] is None  # not a member after the build
+    assert runs == [{"experiment": "pcmci_run", "frequency": "daily", "members": 3, "kept": 2,
+                     "left_out": 1, "dates": got["dates"], "first": runs[0]["first"],
+                     "last": runs[0]["last"], "ran": True}]  # fmt: skip
+    assert runs[0]["first"] <= "2020-01-03" and runs[0]["last"] >= "2022-09-01"
+
+
+def test_pcmci_after_skips_a_frequency_that_has_too_few_members_or_dates(tmp_path, monkeypatch):
+    store = Store(tmp_path)
+    members = _walks(store)
+    moved = oot.series_after(store, members, START, UNTIL)
+    dates = oot.grids(START, UNTIL)
+    alone = _edge(target="fred/NONE", method="pcmci")
+    found, runs = oot.pcmci_after([alone], moved, dates)
+    assert found == {(alone.source, alone.target, 1, "daily"): None}
+    assert runs[0]["kept"] == 1 and runs[0]["ran"] is False and runs[0]["dates"] > 600
+
+    def refuse(*_args, **_kwargs):
+        raise ValueError("too few dates")
+
+    monkeypatch.setattr(oot, "_mci", refuse)
+    found, runs = oot.pcmci_after([_edge(method="pcmci")], moved, dates, jobs=1)
+    assert list(found.values()) == [None] and runs[0]["ran"] is False and runs[0]["kept"] == 2
+    empty = {k: [None] * len(v) for k, v in moved.items()}
+    found, runs = oot.pcmci_after([_edge(method="pcmci")], empty, dates)
+    assert runs[0]["dates"] == 0 and runs[0]["first"] is None and runs[0]["last"] is None
+
+
+def test_main_refits_pcmci_edges_with_pcmci_and_marks_each_line(tmp_path, monkeypatch):
+    store = Store(tmp_path / "store")
+    members = _walks(store)
+    as_of = datetime(2020, 1, 1, tzinfo=UTC)
+    store.save_graph(NAME, as_of, [_edge(), _edge(method="pcmci"),
+                                   _edge(method="pcmci", q=0.8, lag=2)])  # fmt: skip
+    monkeypatch.setattr(oot.units, "load", lambda: SimpleNamespace(tickers={}))
+    monkeypatch.setattr(oot, "graph", lambda _: Graph(NAME, tuple(members)))
+    out = tmp_path / "results.jsonl"
+    drawn, pick = [], oot.pick
+    monkeypatch.setattr(oot, "pick", lambda e, n, seed: drawn.append(e) or pick(e, n, seed))
+    oot.main(["--store", str(tmp_path / "store"), "--as-of", as_of.isoformat(),
+              "--until", UNTIL.isoformat(), "--out", str(out), "--refit", "pcmci"])  # fmt: skip
+    assert {e.method for e in drawn[0]} == {"granger", "pcmci"}  # the bivariate refit's draw
+    lines = [json.loads(x) for x in out.read_text().splitlines()]
+    assert {(x["build"], x["refit"]) for x in lines} == {("2020-01-01", "pcmci")}
+    assert {x["until"] for x in lines} == {UNTIL.isoformat()}  # every line, not only "build"
+    assert {x["method"] for x in lines if "method" in x} == {"pcmci"}  # no Granger line
+    use = next(x for x in lines if x["experiment"] == "replication" and x["group"] == "usable")
+    assert use["n"] == 1 and use["replicated"] == 1
+    control = next(x for x in lines if x["experiment"] == "replication"
+                   and x["group"] == "control")  # fmt: skip
+    assert control["n"] == 1
+    assert [x["frequency"] for x in lines if x["experiment"] == "pcmci_run"] == ["daily"]
+    oot.main(["--store", str(tmp_path / "store"), "--as-of", as_of.isoformat(),
+              "--until", UNTIL.isoformat(), "--out", str(out)])  # fmt: skip
+    assert {json.loads(x)["refit"] for x in out.read_text().splitlines()} == {"bivariate"}

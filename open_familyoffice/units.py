@@ -126,9 +126,7 @@ class Ticker:
     sources: tuple[Source, ...]
     contract: Contract | None = None  # a future's, and only a future's
     chain: Chain | None = None  # an option's or a futures option's, and only theirs
-    # False for a series that no one can buy, such as an index or FRED's CPI. Its venue is
-    # then its publisher, and no strategy may hold it (#560).
-    tradable: bool = True
+    tradable: bool = True  # False for an index or FRED's CPI: its venue is its publisher (#560)
     spread: Spread | None = None  # its quoted spread, for a liquid fund (#841)
     wikipedia: str | None = None  # its article on English Wikipedia, for page views (#964)
     aliases: tuple[str, ...] = ()  # other names that news gives it, in lower case (#963)
@@ -138,6 +136,7 @@ class Ticker:
     hourly: Source | None = None
     team: str | None = None  # its country's national team, as cups names it (#1912)
     dividend_source: str | None = None  # its dividends' country, if not its currency's (#2475)
+    value_field: str | None = None  # the field its research profile reads, if not "value"
     strategies: list[str] = field(default_factory=list)  # the strategies that trade it
     portfolios: list[str] = field(default_factory=list)  # the portfolios that hold them
 
@@ -291,7 +290,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees",
-                "hourly", "team", "dividend_source"}  # fmt: skip
+                "hourly", "team", "dividend_source", "value_field"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -321,10 +320,10 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   fields.title(path, f["wikipedia"]) if "wikipedia" in f else None,
                   aliases=fields.aliases(path, f.get("aliases", [])),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
-                  fees=str(f["fees"]) if "fees" in f else None,
-                  hourly=hourly,
+                  fees=str(f["fees"]) if "fees" in f else None, hourly=hourly,
                   team=fields.team(path, f["team"]) if "team" in f else None,
-                  dividend_source=fields.country(path, "dividend_source", f))  # fmt: skip
+                  dividend_source=fields.country(path, "dividend_source", f),
+                  value_field=fields.key(path, "value_field", f))  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:

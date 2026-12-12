@@ -1,0 +1,19 @@
+name: Filecoin while bitcoin and Filecoin trend up and Filecoin's trend is efficient
+description: "Each day this holds FIL-USD while BTC-USD's close is above the mean of its last 50 daily closes, FIL-USD's close is above the mean of its own last 50, and Kaufman's efficiency ratio of FIL-USD over its last 50 closes is above 0.28, and bills otherwise. It revises fil-btc-own-trend-gate, whose gate on the coin's own trend had many false starts and lost 80% of its Sharpe ratio to costs. Kaufman (2019) states that trend rules do better at low noise, and Detzel, Liu, Strauss, Zhou and Zhu (2021) find that bitcoin's price over its moving average forecasts its returns. The 50-day window is kept from the revised units, and the threshold 0.28 is twice a random walk's expected ratio over 50 steps, 1/√50, set before the test. Both coins trade on Coinbase Exchange. FIL-USD is a survivor of the coins listed in 2020. The benchmark is FIL-USD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: fil-btc-trend-gate
+tickers: [FIL-USD]
+reads: [BTC-USD]
+parameters:
+  window: 50
+  min_efficiency: 0.28
+rule:
+  score: price
+  when: ticker(BTC-USD) > mean(ticker(BTC-USD), window) and price > mean(price, window) and efficiency(price, window) > $min_efficiency
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Detzel, Liu, Strauss, Zhou and Zhu (2021)
+  published: 2021

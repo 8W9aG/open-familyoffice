@@ -1,0 +1,22 @@
+name: Equity index futures as a VIX spike fades
+description: "A revision of index-futures-vix-spike, which bought E-mini S&P 500 (ES) and E-mini Nasdaq-100 (NQ) futures into each VIX spike and lost while VIX stayed high in 2008. At the start of each week this rule holds ES and NQ long in equal halves only when the Cboe VIX close (FRED VIXCLS) was more than one standard deviation above its 252-value mean at some time in its last 20 values, and is now below 0.8 of its highest value in those 20. Otherwise it holds three-month Treasury bills. The mechanism is that volatility-targeted and leveraged sellers stop selling, and start to buy back, once volatility falls. Yahoo's continuous front months carry unadjusted roll jumps (#464), and the futures' spreads are range-estimated. The benchmark is 1/N of the two held all the time. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: index-futures-vix-spike
+tickers: [ES, NQ]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  window: 252
+  entry: 1
+  recent: 20
+  fade: 0.8
+rule:
+  score: price
+  when: max(zscore(series(fred.VIXCLS), window), recent) > $entry and ratio(series(fred.VIXCLS), max(series(fred.VIXCLS), recent)) < $fade
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Banerjee, Doran and Peterson (2007)
+  published: 2007

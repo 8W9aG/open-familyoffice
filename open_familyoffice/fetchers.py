@@ -284,12 +284,12 @@ def _sec(url: str) -> bytes:
     Raises:
         FetchSkipped: SEC_USER_AGENT isn't set. The SEC asks each automated client to
             name itself and a contact.
-        ValueError: The document is larger than ``web.MAX_BYTES``.
+        ValueError: :func:`web.contact` refuses the agent, or the reply is over ``web.MAX_BYTES``.
     """
     agent = os.environ.get("SEC_USER_AGENT")
     if not agent:
         raise FetchSkipped("no contact: set SEC_USER_AGENT")
-    headers = {"User-Agent": agent}  # pragma: no mutate, equivalent: urllib normalises case
+    headers = {"User-Agent": web.contact(agent)}  # pragma: no mutate, equivalent: urllib fixes case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         return web.read(response, url)
@@ -486,9 +486,9 @@ FETCHERS: dict[str, Fetcher] = {
     "sec-insiders": windowed(functools.partial(insiders.fetch, get=_sec_paced)),  # #2531
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), kalshi.DATASET: kalshi.fetch,
     polymarket.DATASET: polymarket.fetch, polymarket_prices.DATASET: polymarket_prices.fetch,
-    "macro-calendar": macro_calendar, "index-history": membership.fetch, "french-library": french,
+    "macro-calendar": macro_calendar, "index-history": membership.windowed(membership.fetch),
     "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices, "fred": fred,
-    wikipedia.DATASET: wikipedia.fetch, "aqr-data-library": aqr.fetch,
+    wikipedia.DATASET: wikipedia.fetch, "aqr-data-library": aqr.fetch, "french-library": french,
     spincos.DATASET: functools.partial(spincos.fetch, get=_sec_paced, history=yahoo),
     spincos.DELISTED: functools.partial(spincos.fetch, get=_sec_paced,
                                         history=alpha_vantage_prices),  # fmt: skip

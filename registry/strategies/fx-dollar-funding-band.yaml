@@ -1,0 +1,29 @@
+name: The dollar on large stretches of financial commercial paper, four majors, quarterly
+description: "A revision of fx-dollar-funding (trial 2 of its family). Adrian, Etula and Shin's funding-liquidity signal for the dollar (2015), traded only on large stretches. The stretch is the fraction by which US financial commercial paper outstanding (FRED's FINCP, weekly, seasonally adjusted) is below its mean over the last 156 weekly values. At the start of each quarter, it holds EURUSD, GBPUSD, AUDUSD and NZDUSD all long after the stretch rises above 5%, until funding is back at or above its mean, all short after it falls below -5%, until funding is back at or below its mean, and cash otherwise. The series is read as known at the bar. Each pair earns its own carry and pays its quoted spread and IBKR's FX commission. The benchmark is the four pairs bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: fx-dollar-funding
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD]
+datasets:
+  - {dataset: fred, symbol: FINCP}
+parameters:
+  trend: 156
+  open: 0.05
+  close: 0
+  hold: 156
+rule:
+  score: band(ratio(difference(mean(series(fred.FINCP), trend), series(fred.FINCP)), mean(series(fred.FINCP), trend)), open, close, hold)
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Adrian, Etula and Shin (2015)
+  sample_end: 2014-12-31
+  published: 2015
+wanted:
+  - dataset: financial commercial paper outstanding, as first published each week before 2010
+    provider: Federal Reserve Board
+    access: free
+    adds: the values that a trader saw from 2001 to January 2010, before ALFRED's first vintage of FINCP
+    expected: a test of the band's first years with no revised values in the signal, where the band lost its excess over the benchmark
+    impact: medium

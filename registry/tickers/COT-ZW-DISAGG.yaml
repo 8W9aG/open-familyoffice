@@ -7,3 +7,4 @@ tradable: false
 sources:
   - dataset: cftc-cot
     symbol: disagg.ZW
+value_field: mm_net

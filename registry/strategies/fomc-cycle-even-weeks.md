@@ -6,7 +6,7 @@ Draw `draw-1202095527`: a revise draw for `pre-fomc-drift` (daily, equities), in
 
 - **Claim:** The US equity premium is earned in the even weeks of the FOMC cycle, so holding SPY then beats holding it always.
 - **Rule:** Hold SPY in weeks 0, 2, 4 and 6 from the day before each scheduled FOMC meeting, else bills.
-- **Result:** Sharpe +0.53 against SPY's +0.48 from 1994 to 2026, with a drawdown of 32% against 49% (DSR 0.949 over 6 family trials); rejected.
+- **Result:** Sharpe +0.53 against SPY's +0.48 from 1994 to 2026, with a drawdown of 32% against 55% (DSR 0.951 over 7 family trials); candidate.
 
 ## What failed so far
 
@@ -42,6 +42,8 @@ Expected: SPY held about half the time, a mean return a year close to SPY's, and
 Refuted if the net Sharpe ratio is at or below SPY's, or the deflated Sharpe ratio, over its family's trials, is below the harness's level. The paper's sample ends in 2016. The cycle may have faded since it was published, as `pre-fomc-drift`'s source note suggests for the eve.
 
 ## The result
+
+**2026-12-11 (draw-1211003415):** `pre-fomc-drift-hourly-overlay` makes 7 trials in the family. On the family's rerun, with SPY's bars to 2026-12-10, two days more than the run before, the deflated Sharpe ratio went from 0.949 to 0.951, against the level of 0.95. So the verdict changed from rejected to candidate. The rule is unchanged, and the change is within the noise of two days of data: the Sharpe ratio is +0.53 against SPY's +0.48, and StepM still does not reject a zero alpha. The verdict stays at the level's edge, and the split after the paper below still says that the cycle hasn't paid since it was published. The summary above gives the current record.
 
 The test: `scripts/backtest.py fomc-cycle-even-weeks`, on Yahoo's daily SPY from 1993-02-01 to 2026-12-01 (8,517 periods), with the macro calendar's FOMC dates, SPY's quoted spread, idle cash at the three-month bill rate and UK tax.
 

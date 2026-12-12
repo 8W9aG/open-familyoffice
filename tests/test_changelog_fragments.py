@@ -101,3 +101,37 @@ def test_a_protocol_change_bumps_the_minor(tmp_path, monkeypatch):
     monkeypatch.setattr(changelog, "marker_changed", lambda since: "PROTOCOL_VERSION")
     version, reasons = changelog.propose("0.0.21", "v0.0.21", folder)
     assert version == "0.1.0" and any("PROTOCOL_VERSION" in r for r in reasons)
+
+
+def test_collect_moves_relative_links_to_the_changelogs_folder(tmp_path):
+    fragment = (
+        "- **Reads.** [reads](../open_familyoffice/regimes/reads.py), "
+        "[a section](../docs/PROTOCOL.md#6-versions), ![fig](../papers/p/fig.svg), "
+        "[web](https://example.com/a/b), [here](#top), [root](/abs/path.md) (#2607).\n"
+        "  [ref]: ../docs/development.md\n"
+    )
+    log, folder = _setup(tmp_path, **{"2607__fixed__md": fragment})
+    changelog.collect("0.0.2", "2026-12-11", "", log, folder)
+    text = log.read_text()
+    assert "[reads](open_familyoffice/regimes/reads.py)" in text
+    assert "[a section](docs/PROTOCOL.md#6-versions)" in text
+    assert "![fig](papers/p/fig.svg)" in text
+    assert "[ref]: docs/development.md" in text
+    assert "[web](https://example.com/a/b)" in text
+    assert "[here](#top)" in text
+    assert "[root](/abs/path.md)" in text
+    assert "../" not in text
+
+
+def test_collect_leaves_one_blank_line_before_the_previous_version(tmp_path):
+    log, folder = _setup(tmp_path, **{"1__added__md": "- **New.**\n"})
+    changelog.collect("0.0.2", "2026-12-11", "", log, folder)
+    text = log.read_text()
+    assert "\n\n\n" not in text
+    assert "- **New.**\n\n## [0.0.1]" in text
+
+
+def test_relink_keeps_a_link_already_in_the_target_folder(tmp_path):
+    assert changelog.relink("[x](a.md?raw=1)", tmp_path, tmp_path) == "[x](a.md?raw=1)"
+    sub = tmp_path / "changelog.d"
+    assert changelog.relink("[x](README.md)", sub, tmp_path) == "[x](changelog.d/README.md)"

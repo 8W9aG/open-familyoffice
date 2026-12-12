@@ -1,0 +1,52 @@
+name: Metal futures held across FOMC statements when uncertainty is high
+description: "A revision of metals-fomc-statement (draw-1211021500), the ninth trial in the family metals-macro-announcement. It holds COMEX gold (GC), silver (SI) and copper (HG) in equal shares from one hour before each scheduled FOMC statement (fomc.statement, 14:00 ET) to two hours after it, as before(2) or after(1), only when the last known VIX close (FRED VIXCLS) is above the mean of its last 20 closes. Ai and Bansal (2018) and Hu, Pan, Wang and Zhu (2022) put the announcement premium in proportion to the uncertainty that the news resolves, and take the VIX as its gauge. Bills otherwise. Yahoo keeps about 730 days of hourly continuous futures bars with unadjusted rolls and range-estimated spreads. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: metals-macro-announcement
+tickers: [GC, SI, HG]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  lead_hours: 2
+  lag_hours: 1
+  vix_window: 20
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - or:
+            of:
+              - before:
+                  dataset: macro-calendar
+                  symbol: fomc.statement
+                  hours: lead_hours
+                  field: scheduled
+              - after:
+                  dataset: macro-calendar
+                  symbol: fomc.statement
+                  hours: lag_hours
+                  field: scheduled
+        - gt:
+            a: {series: {dataset: fred, symbol: VIXCLS}}
+            b:
+              mean:
+                of: {series: {dataset: fred, symbol: VIXCLS}}
+                window: vix_window
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hu, Pan, Wang and Zhu (2022)
+  published: 2019
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Multi-year hourly COMEX gold, silver and copper (GC, SI, HG) bars and top-of-book quotes, for roll-adjusted continuous series and quoted spreads (#464, #1175)."
+    expected: "About 100 or more FOMC statements in place of 19, enough power to tell an FOMC announcement premium in the metals from noise, and real spreads in place of the range estimate."
+    impact: high

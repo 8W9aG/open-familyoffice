@@ -8,6 +8,10 @@ When banks tighten their standards on business loans, firms that depend on credi
 
 The family has a third trial, `vwehx-lending-standards-level` (`draw-1210235313`). It holds VWEHX while the survey's net tightening is zero or less, in place of its fall. It was rejected, with a Sharpe ratio of 0.45 against the fund's 0.59 and, outside July 2007 to December 2009, 0.47 against 0.65. It cut the drawdowns of 1990–1992 and 1998–2002 that this rule did not, but it missed most of each recovery. With three trials, this rule's deflated Sharpe ratio is still 1.000, so its verdict is still *paper trade*. The text below counts two trials, as at its writing.
 
+## Note of 11 December 2026
+
+The family has a fourth trial, `vwehx-lending-standards-level-or-easing` (`draw-1211160735`). It holds VWEHX while the survey's net tightening is zero or less, or while this rule holds. So it is back in the fund for the rebounds that the third trial missed. Its verdict is *paper trade*, with a Sharpe ratio of 0.85 against the fund's 0.67 and, outside July 2007 to December 2009, 0.68 against 0.74. Its drawdowns by cycle are those of this rule in 1990–1992 and 1998–2002, and those of the fund in 2022. With four trials, this rule's deflated Sharpe ratio is still 1.000, so its verdict is still *paper trade*, and it stays the best member of the family. [Does the Level of Bank Tightening Add to Its Change?](../vwehx-lending-standards-level-or-easing/README.md) compares the two rules quarter by quarter, and finds that the level adds no timing.
+
 ## Introduction
 
 The supply of bank credit moves with the business cycle. The Federal Reserve's Senior Loan Officer Opinion Survey asks banks, usually each quarter, whether they tightened or eased their standards for commercial and industrial loans. Lown and Morgan (2006) find that shocks to these standards are "significantly correlated with innovations in commercial loans at banks and in real output". Their measure is the survey's index of bank lending standards. They also find that standards explain business loans and output better than loan rates do. Their work is about loans and output. It does not test a trade.

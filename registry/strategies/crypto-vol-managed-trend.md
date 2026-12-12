@@ -6,7 +6,7 @@ Draw `draw-1208174942`: a revise draw for `crypto-vol-managed` (quarterly, crypt
 
 - **Claim:** Holding each coin only after a quarter in which it rose cuts the drawdown of a volatility-managed crypto book and lifts its Sharpe ratio.
 - **Rule:** Each quarter, hold BTC-USD and ETH-USD if their 90-day return is above zero, by inverse volatility, scaled to 40% volatility, else bills.
-- **Result:** Sharpe +0.80 and +28.6% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 63%; paper trade.
+- **Result:** Sharpe +0.79 and +28.0% a year, against bills' +2.4% a year, from 2016 to 2026, with a drawdown of 63%; rejected.
 
 ## What failed in `crypto-vol-managed`
 
@@ -91,6 +91,10 @@ The last row says that the condition's timing did not pay: the book earned less 
 **After the source.** From 2018 on, after Harvey et al.'s sample, the Sharpe ratio is +0.64 (3,263 periods), against +1.62 in 2016 and 2017 (730 periods). The mean excess over bills after the source is above zero, at +0.062% a period, so the `after the source` check passes.
 
 **Warnings that don't change the verdict:** the mean excess over BTC-USD held is −0.000911 a period, the lower tail exponent is 2.27 ± 0.16, and the data have suspect moves and bad ticks.
+
+## The record, renewed (2026-12-11)
+
+The family gained a seventh trial, `crypto-vol-managed-altcoins-hourly`, the same volatility target on XRP-USD and XLM-USD, hourly, which earned a Sharpe ratio of −0.04. The family's run renewed this record. The deflated Sharpe ratio fell from 0.965 over 6 trials to 0.789 over 7, below the level 0.95, so the verdict changes from paper trade to rejected. The rule doesn't change, and the Sharpe ratio is +0.79.
 
 ## What this does not show
 

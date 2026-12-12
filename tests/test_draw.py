@@ -611,8 +611,8 @@ def test_the_command_reads_the_reports_and_the_held_tickers(tmp_path, monkeypatc
     monkeypatch.setattr(units, "load", lambda root: _registry())
     seen = {}
 
-    def spy(registry, seed, now, recent=None, reports=None, taken=None):
-        seen.update(recent=recent, reports=reports, taken=taken)
+    def spy(registry, seed, now, recent=None, reports=None, taken=None, edges=None):
+        seen.update(recent=recent, reports=reports, taken=taken, edges=edges)
         return d.Draw("draw-1", now.isoformat(), seed, d.RESEARCH, unit="AAA")
 
     monkeypatch.setattr(d, "draw", spy)
@@ -631,3 +631,71 @@ def test_the_command_reads_the_reports_and_the_held_tickers(tmp_path, monkeypatc
     assert result.exit_code == 0, result.output
     assert set(seen["reports"]) == {"AAA"} and seen["taken"] == {"BBB"}
     assert seen["recent"] == set()
+    assert seen["edges"] == {"edges": []}  # no candidates' file in this registry
+    graphs = tmp_path / "registry" / "graphs"
+    graphs.mkdir()
+    (graphs / "suggested-edges.json").write_text(json.dumps(EDGES))
+    assert CliRunner().invoke(cli.main, args).exit_code == 0
+    assert seen["edges"] == EDGES  # read from the registry folder given (#2456)
+
+
+# Graph edges (#2456)
+
+EDGES = {"graph": "all-2020-01-01", "as_of": "2020-01-01T00:00:00+00:00", "rule": "r",
+         "edges": [{"source": "fred/X", "target": "prices/AAA", "lag": 2, "sign": -1,
+                    "method": "granger", "frequency": "daily", "q": 3.1e-05},
+                   {"source": "prices/BBB", "target": "prices/BBB", "lag": 1, "sign": 1,
+                    "method": "granger", "frequency": "weekly", "q": 0.0004},
+                   {"source": "fred/X", "target": "monthly/GLD", "lag": 1, "sign": 1,
+                    "method": "granger", "frequency": "monthly", "q": 1e-06}]}  # fmt: skip
+AAA_EDGE = ("fred/X -> prices/AAA: lag 2, sign -1, granger, daily, q 3.1e-05; graph "
+            "all-2020-01-01, built 2020-01-01")  # fmt: skip
+BBB_EDGE = ("prices/BBB -> prices/BBB: lag 1, sign 1, granger, weekly, q 4.0e-04; graph "
+            "all-2020-01-01, built 2020-01-01")  # fmt: skip
+
+
+def test_an_explore_strategy_gets_the_edges_onto_its_market_least_used_target_first():
+    stub = d.Draw("x", "t", 0, "strategies", "explore", "equities", "daily")
+    d._suggest(random.Random(0), _registry(), stub, [], None, EDGES)
+    assert stub.suggestions["edges"] == [BBB_EDGE, AAA_EDGE]  # AAA is s1's, so it is last
+    for seed in range(10):  # the order is by use, not by chance
+        again = d._ingredients(random.Random(seed), _registry(), stub, {}, EDGES)
+        assert again["edges"] == [BBB_EDGE, AAA_EDGE]
+    gold = d.Draw("x", "t", 0, "strategies", "explore", "commodities", "monthly")
+    d._suggest(random.Random(0), _registry(), gold, [], None, EDGES)
+    assert gold.suggestions["edges"] == ["fred/X -> monthly/GLD: lag 1, sign 1, granger, "
+                                         "monthly, q 1.0e-06; graph all-2020-01-01, built "
+                                         "2020-01-01"]  # fmt: skip
+
+
+def test_no_edges_key_without_a_candidate_onto_the_market():
+    stub = d.Draw("x", "t", 0, "strategies", "explore", "bonds", "daily")
+    assert "edges" not in d._ingredients(random.Random(0), _registry(), stub, {}, EDGES)
+    equities = d.Draw("x", "t", 0, "strategies", "explore", "equities", "daily")
+    assert "edges" not in d._ingredients(random.Random(0), _registry(), equities, {}, None)
+    assert "edges" not in d._ingredients(random.Random(0), _registry(), equities, {},
+                                         {"edges": []})  # fmt: skip
+
+
+def test_a_draw_passes_the_edges_to_its_suggestions():
+    for seed in range(40):
+        found = d.draw(_registry(), seed, NOW, edges=EDGES)
+        if found.kind == "strategies" and found.mode == "explore" and found.market == "equities":
+            assert found.suggestions["edges"] == [BBB_EDGE, AAA_EDGE]
+            return
+    pytest.fail("no explore draw on equities in 40 seeds")
+
+
+def test_the_steps_explain_a_suggested_edge():
+    explore = d.Draw("draw-1", "t", 0, "strategies", "explore", "equities", "daily",
+                     suggestions={"edges": [AAA_EDGE]})  # fmt: skip
+    assert d.steps(explore)[1].endswith(
+        ". An edge is a hypothesis, not a result. A rule that rests on one names it in `edges` "
+        "with its graph, and sets `source` with `published` at its build's date"
+    )
+    empty = d.Draw("draw-1", "t", 0, "strategies", "explore", "equities", "daily",
+                   suggestions={"edges": []})  # fmt: skip
+    assert d.steps(empty)[1] == 'read the suggestions: {"edges": []}'
+    revise = d.Draw("draw-2", "t", 0, "strategies", "revise", "equities", "daily", unit="s1",
+                    suggestions={"edges": [AAA_EDGE]})  # fmt: skip
+    assert "hypothesis" not in d.steps(revise)[1]

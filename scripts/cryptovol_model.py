@@ -113,7 +113,8 @@ def quarter_rows(times: Sequence[str], book: Sequence[float], exposure: Sequence
     Args:
         times: The days' times.
         book: The book's daily returns before the target, on the same days.
-        exposure: The rule's gross exposure on each day.
+        exposure: The rule's gross exposure after each day's rebalance, which
+            ``cryptovol_variance_model.rebalanced`` gives (#2506).
         window: The trailing window, in days.
 
     Returns:

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 589" width="760" height="589" role="img">
-<title>Bars for 44 quarters and a line of their running sum, built up one year at a time. The largest bars point down, in 2016 and in the first quarter of 2017. The running sum falls to -1.89 by the end of 2017 and ends at -1.94.</title>
+<title>Bars for 44 quarters and a line of their running sum, built up one year at a time. The largest bars point down, in 2016 and in the first quarter of 2017. The running sum falls to -1.75 by the end of 2017 and ends at -1.96.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -29,8 +29,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 @keyframes g0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.g0{animation:g0 10s step-end infinite;opacity:1}@keyframes g1{0%{opacity:0}7.3%{opacity:1}100%{opacity:1}}.g1{animation:g1 10s step-end infinite;opacity:1}@keyframes g2{0%{opacity:0}14.5%{opacity:1}100%{opacity:1}}.g2{animation:g2 10s step-end infinite;opacity:1}@keyframes g3{0%{opacity:0}21.8%{opacity:1}100%{opacity:1}}.g3{animation:g3 10s step-end infinite;opacity:1}@keyframes g4{0%{opacity:0}29.1%{opacity:1}100%{opacity:1}}.g4{animation:g4 10s step-end infinite;opacity:1}@keyframes g5{0%{opacity:0}36.4%{opacity:1}100%{opacity:1}}.g5{animation:g5 10s step-end infinite;opacity:1}@keyframes g6{0%{opacity:0}43.6%{opacity:1}100%{opacity:1}}.g6{animation:g6 10s step-end infinite;opacity:1}@keyframes g7{0%{opacity:0}50.9%{opacity:1}100%{opacity:1}}.g7{animation:g7 10s step-end infinite;opacity:1}@keyframes g8{0%{opacity:0}58.2%{opacity:1}100%{opacity:1}}.g8{animation:g8 10s step-end infinite;opacity:1}@keyframes g9{0%{opacity:0}65.5%{opacity:1}100%{opacity:1}}.g9{animation:g9 10s step-end infinite;opacity:1}@keyframes g10{0%{opacity:0}72.7%{opacity:1}100%{opacity:1}}.g10{animation:g10 10s step-end infinite;opacity:1}@keyframes n0{0%{opacity:0}0.0%{opacity:1}7.3%{opacity:0}100%{opacity:0}}.n0{animation:n0 10s step-end infinite;opacity:0}@keyframes n1{0%{opacity:0}7.3%{opacity:1}14.5%{opacity:0}100%{opacity:0}}.n1{animation:n1 10s step-end infinite;opacity:0}@keyframes n2{0%{opacity:0}14.5%{opacity:1}21.8%{opacity:0}100%{opacity:0}}.n2{animation:n2 10s step-end infinite;opacity:0}@keyframes n3{0%{opacity:0}21.8%{opacity:1}29.1%{opacity:0}100%{opacity:0}}.n3{animation:n3 10s step-end infinite;opacity:0}@keyframes n4{0%{opacity:0}29.1%{opacity:1}36.4%{opacity:0}100%{opacity:0}}.n4{animation:n4 10s step-end infinite;opacity:0}@keyframes n5{0%{opacity:0}36.4%{opacity:1}43.6%{opacity:0}100%{opacity:0}}.n5{animation:n5 10s step-end infinite;opacity:0}@keyframes n6{0%{opacity:0}43.6%{opacity:1}50.9%{opacity:0}100%{opacity:0}}.n6{animation:n6 10s step-end infinite;opacity:0}@keyframes n7{0%{opacity:0}50.9%{opacity:1}58.2%{opacity:0}100%{opacity:0}}.n7{animation:n7 10s step-end infinite;opacity:0}@keyframes n8{0%{opacity:0}58.2%{opacity:1}65.5%{opacity:0}100%{opacity:0}}.n8{animation:n8 10s step-end infinite;opacity:0}@keyframes n9{0%{opacity:0}65.5%{opacity:1}72.7%{opacity:0}100%{opacity:0}}.n9{animation:n9 10s step-end infinite;opacity:0}@keyframes n10{0%{opacity:0}72.7%{opacity:1}100%{opacity:1}}.n10{animation:n10 10s step-end infinite;opacity:1}</style>
 <rect class="bg" width="760" height="589" rx="10"/>
-<text x="20.0" y="30.0" class="title">The condition lost 1.89 of log wealth against its parent in 2016 and 2017.</text>
-<text x="20.0" y="53.0" class="title">Since then, the losses it avoided (1.76) and the gains it missed (1.82) cancel</text>
+<text x="20.0" y="30.0" class="title">The condition lost 1.75 of log wealth against its parent in 2016 and 2017.</text>
+<text x="20.0" y="53.0" class="title">Since then, the losses it avoided (1.42) and the gains it missed (1.64) cancel</text>
 <text x="20.0" y="73.0" class="sub">Top: each quarter&#x27;s log return of the rule less its parent&#x27;s, net of costs; up is a loss avoided,</text>
 <text x="20.0" y="91.0" class="sub">down is a gain missed. Bottom: their running sum, from 2016 to December 2026</text>
 <path class="grid" d="M60.0 319.0L680.0 319.0"/>
@@ -63,112 +63,112 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <g class="g0">
 <rect class="fc2" x="61.5" y="219.0" width="11.1" height="0.0" rx="1.5"/>
 <path class="line sc3" d="M60.0 377.9L74.1 377.9"/>
-<rect class="fc2" x="75.6" y="219.0" width="11.1" height="41.5" rx="1.5"/>
-<path class="line sc3" d="M74.1 377.9L88.2 396.3"/>
-<rect class="fc2" x="89.7" y="219.0" width="11.1" height="1.8" rx="1.5"/>
-<path class="line sc3" d="M88.2 396.3L102.3 397.1"/>
-<rect class="fc2" x="103.8" y="219.0" width="11.1" height="46.7" rx="1.5"/>
-<path class="line sc3" d="M102.3 397.1L116.4 417.9"/>
+<rect class="fc2" x="75.6" y="219.0" width="11.1" height="35.5" rx="1.5"/>
+<path class="line sc3" d="M74.1 377.9L88.2 393.7"/>
+<rect class="fc2" x="89.7" y="219.0" width="11.1" height="1.4" rx="1.5"/>
+<path class="line sc3" d="M88.2 393.7L102.3 394.3"/>
+<rect class="fc2" x="103.8" y="219.0" width="11.1" height="39.0" rx="1.5"/>
+<path class="line sc3" d="M102.3 394.3L116.4 411.7"/>
 </g>
 <g class="g1">
-<rect class="fc2" x="117.9" y="219.0" width="11.1" height="97.8" rx="1.5"/>
-<path class="line sc3" d="M116.4 417.9L130.5 461.4"/>
-<rect class="fc2" x="132.0" y="219.0" width="11.1" height="0.8" rx="1.5"/>
-<path class="line sc3" d="M130.5 461.4L144.5 461.7"/>
+<rect class="fc2" x="117.9" y="219.0" width="11.1" height="97.6" rx="1.5"/>
+<path class="line sc3" d="M116.4 411.7L130.5 455.0"/>
+<rect class="fc2" x="132.0" y="219.0" width="11.1" height="0.9" rx="1.5"/>
+<path class="line sc3" d="M130.5 455.0L144.5 455.5"/>
 <rect class="fc2" x="146.0" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M144.5 461.7L158.6 461.7"/>
-<rect class="fc1" x="160.1" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M158.6 461.7L172.7 461.7"/>
+<path class="line sc3" d="M144.5 455.5L158.6 455.5"/>
+<rect class="fc2" x="160.1" y="219.0" width="11.1" height="0.0" rx="1.5"/>
+<path class="line sc3" d="M158.6 455.5L172.7 455.5"/>
 </g>
 <g class="g2">
 <rect class="fc2" x="174.2" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M172.7 461.7L186.8 461.7"/>
-<rect class="fc2" x="188.3" y="219.0" width="11.1" height="3.1" rx="1.5"/>
-<path class="line sc3" d="M186.8 461.7L200.9 463.1"/>
-<rect class="fc2" x="202.4" y="219.0" width="11.1" height="15.5" rx="1.5"/>
-<path class="line sc3" d="M200.9 463.1L215.0 470.0"/>
-<rect class="fc1" x="216.5" y="180.5" width="11.1" height="38.5" rx="1.5"/>
-<path class="line sc3" d="M215.0 470.0L229.1 452.8"/>
+<path class="line sc3" d="M172.7 455.5L186.8 455.5"/>
+<rect class="fc2" x="188.3" y="219.0" width="11.1" height="2.5" rx="1.5"/>
+<path class="line sc3" d="M186.8 455.5L200.9 456.6"/>
+<rect class="fc2" x="202.4" y="219.0" width="11.1" height="12.4" rx="1.5"/>
+<path class="line sc3" d="M200.9 456.6L215.0 462.1"/>
+<rect class="fc1" x="216.5" y="188.1" width="11.1" height="30.9" rx="1.5"/>
+<path class="line sc3" d="M215.0 462.1L229.1 448.3"/>
 </g>
 <g class="g3">
-<rect class="fc2" x="230.6" y="219.0" width="11.1" height="4.8" rx="1.5"/>
-<path class="line sc3" d="M229.1 452.8L243.2 455.0"/>
-<rect class="fc2" x="244.7" y="219.0" width="11.1" height="1.0" rx="1.5"/>
-<path class="line sc3" d="M243.2 455.0L257.3 455.4"/>
-<rect class="fc1" x="258.8" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M257.3 455.4L271.4 455.4"/>
-<rect class="fc1" x="272.9" y="205.7" width="11.1" height="13.3" rx="1.5"/>
-<path class="line sc3" d="M271.4 455.4L285.5 449.5"/>
+<rect class="fc2" x="230.6" y="219.0" width="11.1" height="3.9" rx="1.5"/>
+<path class="line sc3" d="M229.1 448.3L243.2 450.1"/>
+<rect class="fc2" x="244.7" y="219.0" width="11.1" height="0.8" rx="1.5"/>
+<path class="line sc3" d="M243.2 450.1L257.3 450.4"/>
+<rect class="fc2" x="258.8" y="219.0" width="11.1" height="0.0" rx="1.5"/>
+<path class="line sc3" d="M257.3 450.4L271.4 450.4"/>
+<rect class="fc1" x="272.9" y="208.0" width="11.1" height="11.0" rx="1.5"/>
+<path class="line sc3" d="M271.4 450.4L285.5 445.6"/>
 </g>
 <g class="g4">
-<rect class="fc1" x="287.0" y="215.4" width="11.1" height="3.6" rx="1.5"/>
-<path class="line sc3" d="M285.5 449.5L299.5 447.9"/>
+<rect class="fc1" x="287.0" y="216.0" width="11.1" height="3.0" rx="1.5"/>
+<path class="line sc3" d="M285.5 445.6L299.5 444.2"/>
 <rect class="fc1" x="301.0" y="218.7" width="11.1" height="0.3" rx="1.5"/>
-<path class="line sc3" d="M299.5 447.9L313.6 447.8"/>
+<path class="line sc3" d="M299.5 444.2L313.6 444.1"/>
 <rect class="fc2" x="315.1" y="219.0" width="11.1" height="0.3" rx="1.5"/>
-<path class="line sc3" d="M313.6 447.8L327.7 447.9"/>
+<path class="line sc3" d="M313.6 444.1L327.7 444.2"/>
 <rect class="fc1" x="329.2" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M327.7 447.9L341.8 447.9"/>
+<path class="line sc3" d="M327.7 444.2L341.8 444.2"/>
 </g>
 <g class="g5">
-<rect class="fc1" x="343.3" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M341.8 447.9L355.9 447.9"/>
-<rect class="fc1" x="357.4" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M355.9 447.9L370.0 447.9"/>
-<rect class="fc2" x="371.5" y="219.0" width="11.1" height="1.4" rx="1.5"/>
-<path class="line sc3" d="M370.0 447.9L384.1 448.5"/>
-<rect class="fc2" x="385.6" y="219.0" width="11.1" height="1.6" rx="1.5"/>
-<path class="line sc3" d="M384.1 448.5L398.2 449.2"/>
+<rect class="fc2" x="343.3" y="219.0" width="11.1" height="0.0" rx="1.5"/>
+<path class="line sc3" d="M341.8 444.2L355.9 444.2"/>
+<rect class="fc2" x="357.4" y="219.0" width="11.1" height="0.0" rx="1.5"/>
+<path class="line sc3" d="M355.9 444.2L370.0 444.2"/>
+<rect class="fc2" x="371.5" y="219.0" width="11.1" height="1.2" rx="1.5"/>
+<path class="line sc3" d="M370.0 444.2L384.1 444.8"/>
+<rect class="fc2" x="385.6" y="219.0" width="11.1" height="1.4" rx="1.5"/>
+<path class="line sc3" d="M384.1 444.8L398.2 445.4"/>
 </g>
 <g class="g6">
-<rect class="fc2" x="399.7" y="219.0" width="11.1" height="3.3" rx="1.5"/>
-<path class="line sc3" d="M398.2 449.2L412.3 450.7"/>
-<rect class="fc1" x="413.8" y="163.7" width="11.1" height="55.3" rx="1.5"/>
-<path class="line sc3" d="M412.3 450.7L426.4 426.1"/>
-<rect class="fc2" x="427.9" y="219.0" width="11.1" height="4.8" rx="1.5"/>
-<path class="line sc3" d="M426.4 426.1L440.5 428.3"/>
-<rect class="fc2" x="442.0" y="219.0" width="11.1" height="0.4" rx="1.5"/>
-<path class="line sc3" d="M440.5 428.3L454.5 428.4"/>
+<rect class="fc2" x="399.7" y="219.0" width="11.1" height="2.7" rx="1.5"/>
+<path class="line sc3" d="M398.2 445.4L412.3 446.6"/>
+<rect class="fc1" x="413.8" y="175.5" width="11.1" height="43.5" rx="1.5"/>
+<path class="line sc3" d="M412.3 446.6L426.4 427.2"/>
+<rect class="fc2" x="427.9" y="219.0" width="11.1" height="4.1" rx="1.5"/>
+<path class="line sc3" d="M426.4 427.2L440.5 429.1"/>
+<rect class="fc2" x="442.0" y="219.0" width="11.1" height="0.3" rx="1.5"/>
+<path class="line sc3" d="M440.5 429.1L454.5 429.2"/>
 </g>
 <g class="g7">
-<rect class="fc2" x="456.0" y="219.0" width="11.1" height="39.7" rx="1.5"/>
-<path class="line sc3" d="M454.5 428.4L468.6 446.1"/>
-<rect class="fc2" x="470.1" y="219.0" width="11.1" height="0.9" rx="1.5"/>
-<path class="line sc3" d="M468.6 446.1L482.7 446.5"/>
+<rect class="fc2" x="456.0" y="219.0" width="11.1" height="33.9" rx="1.5"/>
+<path class="line sc3" d="M454.5 429.2L468.6 444.3"/>
+<rect class="fc2" x="470.1" y="219.0" width="11.1" height="0.7" rx="1.5"/>
+<path class="line sc3" d="M468.6 444.3L482.7 444.6"/>
 <rect class="fc2" x="484.2" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M482.7 446.5L496.8 446.5"/>
+<path class="line sc3" d="M482.7 444.6L496.8 444.6"/>
 <rect class="fc2" x="498.3" y="219.0" width="11.1" height="34.5" rx="1.5"/>
-<path class="line sc3" d="M496.8 446.5L510.9 461.8"/>
+<path class="line sc3" d="M496.8 444.6L510.9 459.9"/>
 </g>
 <g class="g8">
-<rect class="fc2" x="512.4" y="219.0" width="11.1" height="5.2" rx="1.5"/>
-<path class="line sc3" d="M510.9 461.8L525.0 464.1"/>
+<rect class="fc2" x="512.4" y="219.0" width="11.1" height="5.0" rx="1.5"/>
+<path class="line sc3" d="M510.9 459.9L525.0 462.2"/>
 <rect class="fc2" x="526.5" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M525.0 464.1L539.1 464.1"/>
-<rect class="fc1" x="540.6" y="208.9" width="11.1" height="10.1" rx="1.5"/>
-<path class="line sc3" d="M539.1 464.1L553.2 459.6"/>
-<rect class="fc1" x="554.7" y="208.9" width="11.1" height="10.1" rx="1.5"/>
-<path class="line sc3" d="M553.2 459.6L567.3 455.1"/>
+<path class="line sc3" d="M525.0 462.2L539.1 462.2"/>
+<rect class="fc1" x="540.6" y="210.7" width="11.1" height="8.3" rx="1.5"/>
+<path class="line sc3" d="M539.1 462.2L553.2 458.5"/>
+<rect class="fc1" x="554.7" y="210.4" width="11.1" height="8.6" rx="1.5"/>
+<path class="line sc3" d="M553.2 458.5L567.3 454.6"/>
 </g>
 <g class="g9">
 <rect class="fc2" x="568.8" y="219.0" width="11.1" height="0.8" rx="1.5"/>
-<path class="line sc3" d="M567.3 455.1L581.4 455.5"/>
-<rect class="fc2" x="582.9" y="219.0" width="11.1" height="20.6" rx="1.5"/>
-<path class="line sc3" d="M581.4 455.5L595.5 464.7"/>
-<rect class="fc1" x="597.0" y="218.1" width="11.1" height="0.9" rx="1.5"/>
-<path class="line sc3" d="M595.5 464.7L609.5 464.3"/>
-<rect class="fc1" x="611.0" y="219.0" width="11.1" height="0.0" rx="1.5"/>
-<path class="line sc3" d="M609.5 464.3L623.6 464.3"/>
+<path class="line sc3" d="M567.3 454.6L581.4 455.0"/>
+<rect class="fc2" x="582.9" y="219.0" width="11.1" height="17.3" rx="1.5"/>
+<path class="line sc3" d="M581.4 455.0L595.5 462.7"/>
+<rect class="fc1" x="597.0" y="218.2" width="11.1" height="0.8" rx="1.5"/>
+<path class="line sc3" d="M595.5 462.7L609.5 462.3"/>
+<rect class="fc2" x="611.0" y="219.0" width="11.1" height="0.0" rx="1.5"/>
+<path class="line sc3" d="M609.5 462.3L623.6 462.3"/>
 </g>
 <g class="g10">
-<rect class="fc1" x="625.1" y="190.6" width="11.1" height="28.4" rx="1.5"/>
-<path class="line sc3" d="M623.6 464.3L637.7 451.6"/>
-<rect class="fc1" x="639.2" y="203.2" width="11.1" height="15.8" rx="1.5"/>
-<path class="line sc3" d="M637.7 451.6L651.8 444.6"/>
-<rect class="fc2" x="653.3" y="219.0" width="11.1" height="41.5" rx="1.5"/>
-<path class="line sc3" d="M651.8 444.6L665.9 463.1"/>
-<rect class="fc2" x="667.4" y="219.0" width="11.1" height="2.3" rx="1.5"/>
-<path class="line sc3" d="M665.9 463.1L680.0 464.1"/>
+<rect class="fc1" x="625.1" y="196.2" width="11.1" height="22.8" rx="1.5"/>
+<path class="line sc3" d="M623.6 462.3L637.7 452.2"/>
+<rect class="fc1" x="639.2" y="206.1" width="11.1" height="12.9" rx="1.5"/>
+<path class="line sc3" d="M637.7 452.2L651.8 446.5"/>
+<rect class="fc2" x="653.3" y="219.0" width="11.1" height="39.6" rx="1.5"/>
+<path class="line sc3" d="M651.8 446.5L665.9 464.1"/>
+<rect class="fc2" x="667.4" y="219.0" width="11.1" height="2.2" rx="1.5"/>
+<path class="line sc3" d="M665.9 464.1L680.0 465.0"/>
 </g>
 <g class="n0">
 <text x="674.0" y="385.0" class="head" text-anchor="end">to the end of 2016</text>

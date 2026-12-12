@@ -1,0 +1,11 @@
+name: Back the favourite that lost the reverse fixture heavily
+description: "On Ligue 2 (F2), the 2. Bundesliga (D2), the Premier League (E0), League One (E2) and League Two (E3). The reverse fixture is the last earlier league match of the same two teams, at either ground, in the same division and season before the match date. When one team lost the reverse fixture by 2 goals or more, and that team's best pre-match price is 2.0 or less, it bets one unit, 1% of the bankroll, on that team to win, at that price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws and the other team aren't bet. A revision of football-reverse-fixture-revenge, whose bets were often on the weaker team and lost. The rule is this unit's own. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-reverse-fixture-revenge
+horizon: weekly
+status: prelive
+tickers: [F2, D2, E0, E2, E3]
+benchmark: cash
+parameters:
+  min_margin: 2
+  max_odds: 2.0
+  unit_stake: 0.01

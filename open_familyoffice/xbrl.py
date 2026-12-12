@@ -8,7 +8,7 @@ one public from the day after its filing, as for FRED (#295). A backtest then re
 what was filed by then (``Store.as_of``).
 
 XBRL filing began in about 2009, so a series has at most that much history. Only
-US-dollar values are read.
+US-dollar values are read. A proxy statement's values are not read (:data:`PROXY_FORMS`, #2695).
 """
 
 from __future__ import annotations
@@ -98,6 +98,12 @@ SHARE_COUNTS = ("shares_outstanding", "shares_diluted")
 # the count in thousands or millions, such as McDonald's 721.9 for 2024. Others give a
 # placeholder of 0, 100 or 1,000. No S&P 100 company has fewer shares.
 MIN_SHARES = 1e6
+# The ends of the form types of a proxy or information statement, such as DEF 14A, DEFA14A,
+# PRE 14A and DEF 14C (#2695). Their pay-versus-performance table tags net income for five
+# years, and Schwab's of 2026 tagged it in thousands. A proxy only copies the 10-K's values, so
+# its facts are left out. Other forms stay: an 8-K can recast past years, and a spin-off's first
+# values come from its Form 10.
+PROXY_FORMS = ("14A", "14C")
 NAMES = (*FIELDS, *QUARTERLY)  # every field that a symbol may name
 # Each longer period with the shorter one, of the same start, that a quarter is the rest of.
 STEPS = ((HALF, QUARTER), (NINE, HALF), (YEAR, NINE))
@@ -121,6 +127,18 @@ def _units(document: Mapping[str, Any], concept: str) -> Mapping[str, Any]:
     return units
 
 
+def _proxy(fact: Mapping[str, Any]) -> bool:
+    """Whether a fact comes from a proxy or information statement (:data:`PROXY_FORMS`).
+
+    Args:
+        fact: One fact of the company-facts file.
+
+    Returns:
+        True when its form ends in one of :data:`PROXY_FORMS`. A fact with no form is not.
+    """
+    return str(fact.get("form")).endswith(PROXY_FORMS)
+
+
 def _flows(document: Mapping[str, Any], field: str) -> list[Flow]:
     """Every flow of a field, whatever its period. The first concept wins a tie.
 
@@ -136,7 +154,7 @@ def _flows(document: Mapping[str, Any], field: str) -> list[Flow]:
         units = _units(document, concept)
         for unit in UNITS:
             for fact in units.get(unit, []):
-                if "start" in fact:
+                if "start" in fact and not _proxy(fact):
                     key = (fact["start"], fact["end"], fact["filed"])
                     found.setdefault(key, float(fact["val"]))
     return [(start, end, filed, v) for (start, end, filed), v in found.items()]
@@ -181,7 +199,8 @@ def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float
     field's concepts give a value for the same period end and filing, the first concept in
     :data:`FIELDS` wins. A later filing that repeats a period's value unchanged, as each
     10-K repeats last year's, is left out. So each value after a period's first is a
-    restatement. A share count below :data:`MIN_SHARES` is left out (#2532).
+    restatement. A share count below :data:`MIN_SHARES` is left out (#2532), and so is a
+    proxy statement's fact (:data:`PROXY_FORMS`, #2695).
 
     Args:
         document: The parsed JSON of ``data.sec.gov/api/xbrl/companyfacts/CIK##########.json``.
@@ -202,7 +221,7 @@ def facts(document: Mapping[str, Any], field: str) -> list[tuple[str, str, float
         units = _units(document, concept)
         for unit in UNITS:
             for fact in units.get(unit, []):
-                if flow != ("start" in fact):
+                if flow != ("start" in fact) or _proxy(fact):
                     continue  # a flow needs a period, a balance a single date
                 if flow:
                     days = (

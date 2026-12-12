@@ -19,6 +19,7 @@ the release step. It writes the version's section from the fragments, then delet
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -60,11 +61,54 @@ def problems(changelog: Path = CHANGELOG, folder: Path = FRAGMENTS) -> list[str]
     return out
 
 
-def section(version: str, date: str, intro: str, folder: Path = FRAGMENTS) -> str:
-    """The version's CHANGELOG section, built from the fragments."""
+# An inline link or image target, ``](target)``, or a reference definition, ``[x]: target``.
+LINK = re.compile(r"(\]\(|^\s*\[[^\]]+\]:\s+)([^)\s]+)", re.MULTILINE)
+# A target that does not name a file relative to the fragment: a URL, an absolute path, an anchor.
+NOT_RELATIVE = re.compile(r"^([a-zA-Z][a-zA-Z0-9+.-]*:|/|#)")
+
+
+def relink(text: str, source: Path, target: Path) -> str:
+    """``text`` with each relative link moved from the folder ``source`` to the folder ``target``.
+
+    A fragment links relative to ``changelog.d/``, but its text goes into CHANGELOG.md, one
+    folder up (#2607). A ``#anchor`` or ``?query`` after the path is kept. A URL, an absolute
+    path or a bare anchor is not changed.
+
+    Args:
+        text: The fragment's Markdown.
+        source: The folder that the links in ``text`` are relative to.
+        target: The folder that the links must be relative to.
+
+    Returns:
+        ``text`` with its relative links rewritten.
+    """
+
+    def move(match: re.Match) -> str:
+        """The matched link with its target rewritten, or unchanged when it is not relative.
+
+        Args:
+            match: A :data:`LINK` match: the opening in group 1, the target in group 2.
+
+        Returns:
+            The text to put in place of the match.
+        """
+        link = match.group(2)
+        if NOT_RELATIVE.match(link):
+            return match.group(0)
+        path, tail = re.match(r"([^#?]*)(.*)", link).groups()
+        moved = Path(os.path.relpath(source / path, target)).as_posix()
+        return match.group(1) + moved + tail
+
+    return LINK.sub(move, text)
+
+
+def section(version: str, date: str, intro: str, folder: Path = FRAGMENTS,
+            into: Path = ROOT) -> str:  # fmt: skip
+    """The version's CHANGELOG section from the fragments, links relative to ``into``."""
     by_type: dict[str, list[str]] = {t: [] for t in TYPES}
     for path in fragments(folder):
-        by_type[path.name.split(".")[-2]].append(path.read_text().strip())
+        text = relink(path.read_text().strip(), folder, into)
+        by_type[path.name.split(".")[-2]].append(text)
     parts = [f"## [{version}] - {date}", ""]
     if intro:
         parts += [intro, ""]
@@ -81,7 +125,8 @@ def collect(version: str, date: str, intro: str = "", changelog: Path = CHANGELO
     text = changelog.read_text()
     at = text.index(UNRELEASED) + len(UNRELEASED)
     rest = text[at:].lstrip("\n")
-    changelog.write_text(text[:at] + "\n" + section(version, date, intro, folder) + "\n" + rest)
+    new = section(version, date, intro, folder, changelog.parent)
+    changelog.write_text(text[:at] + "\n" + new + rest)  # one blank line before ``rest`` (MD012)
     for path in found:
         path.unlink()
     return len(found)

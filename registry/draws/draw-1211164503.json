@@ -1,0 +1,44 @@
+{
+  "id": "draw-1211164503",
+  "drawn_at": "2026-12-11T16:45:03.744717+00:00",
+  "seed": 744717,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in fx has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CADUSD",
+      "CHFUSD",
+      "JPYUSD",
+      "USDCHF",
+      "USDCAD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "index-history",
+      "football-data",
+      "sec-insiders",
+      "norgate-futures",
+      "sec-narrative"
+    ],
+    "edges": [
+      "yahoo-finance/USDCHF=X -> yahoo-finance/CHFUSD=X: lag 4, sign -1, granger, daily, q 2.8e-13; graph all-2020-01-01, built 2020-01-01",
+      "fred/IR3TIB01USM156N -> yahoo-finance/CHFUSD=X: lag 2, sign -1, granger, monthly, q 1.6e-15; graph all-2020-01-01, built 2020-01-01",
+      "fred/DEXSZUS -> yahoo-finance/CHFUSD=X: lag 4, sign -1, granger, daily, q 2.4e-04; graph all-2020-01-01, built 2020-01-01",
+      "fred/DEXJPUS -> yahoo-finance/JPYUSD=X: lag 5, sign -1, granger, daily, q 1.5e-04; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/MO -> yahoo-finance/JPYUSD=X: lag 2, sign 1, granger, daily, q 2.8e-05; graph all-2020-01-01, built 2020-01-01"
+    ]
+  },
+  "branch": "experiment/draw-1211164503"
+}

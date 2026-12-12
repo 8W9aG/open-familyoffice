@@ -358,7 +358,8 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
         fred("DGS10", "daily", None)
 
 
-SEC = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text")  # read through windowed (#2531)
+# Read through windowed (#2531), and index-history through membership.windowed (#2615).
+WINDOWED = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text", "index-history")
 
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
@@ -374,7 +375,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             "cleveland-fed-nowcast": cleveland_nowcast.fetch,
-            } == {k: f.__wrapped__ if k in SEC else f for k, f in FETCHERS.items()} | {
+            } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {
                 "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
                 "sec-text": None, "sec-narrative": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
@@ -520,6 +521,31 @@ def test_sec_edgar_is_skipped_with_no_contact(monkeypatch, agent):
         monkeypatch.setenv("SEC_USER_AGENT", agent)
     with pytest.raises(FetchSkipped, match="^no contact: set SEC_USER_AGENT$"):
         sec_edgar("320193", "daily", None)
+
+
+@pytest.mark.parametrize("agent", ["A client contact@@example.org", "A client contact",
+                                   "A client @example.org", "A client contact@example",
+                                   "A client contact@.org"])  # fmt: skip
+def test_sec_refuses_an_agent_with_no_well_formed_address(monkeypatch, agent):
+    def no_request(request, timeout):
+        raise AssertionError("a pull with a malformed contact made a request")
+
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", no_request)
+    monkeypatch.setenv("SEC_USER_AGENT", agent)
+    with pytest.raises(
+        ValueError,
+        match=r"^SEC_USER_AGENT has no well-formed e-mail address, "
+        r"so www\.sec\.gov answers 403: set it to '<name> <address>' \(#2603\)$",
+    ):
+        fetchers._sec("https://www.sec.gov/x.zip")
+
+
+@pytest.mark.parametrize("agent", ["contact@example.org", "A client contact@example.org",
+                                   "contact@sub.example.org A client"])  # fmt: skip
+def test_sec_takes_an_agent_with_one_well_formed_address(monkeypatch, agent):
+    monkeypatch.setattr(fetchers.urllib.request, "urlopen", lambda request, timeout: _Reply(b"x"))
+    monkeypatch.setenv("SEC_USER_AGENT", agent)
+    assert fetchers._sec("https://www.sec.gov/x.zip") == b"x"
 
 
 def test_fred_pulls_every_series_without_reading_its_notes(monkeypatch):
@@ -712,7 +738,7 @@ def test_read_keeps_a_reply_at_the_cap_and_refuses_one_over_it():
 
 def test_each_fetcher_refuses_a_reply_over_its_cap(monkeypatch):
     monkeypatch.setattr(web, "MAX_BYTES", 4)
-    monkeypatch.setenv("SEC_USER_AGENT", "test contact")
+    monkeypatch.setenv("SEC_USER_AGENT", "test contact@example.org")
 
     def big(request, timeout):
         return _Reply(b'{"a": 12345}')

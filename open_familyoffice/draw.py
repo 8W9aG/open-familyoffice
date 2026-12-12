@@ -34,6 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.research import draws as research_draws
+from open_familyoffice.research import suggested_edges
 from open_familyoffice.research.draws import RESEARCH as RESEARCH
 from open_familyoffice.research.markets import markets_of, priced, strategy_horizons
 from open_familyoffice.research.reports import Report
@@ -78,8 +79,8 @@ class Draw:
         unit: The unit to revise, or the ticker to research.
         notes: Each stage that changed, and why.
         redraws: Each stage drawn again, and why.
-        suggestions: What an explore draw may use: datasets and tickers, or strategies and a
-            weighting for a portfolio.
+        suggestions: What an explore draw may use: datasets, tickers and graph edges, or
+            strategies and a weighting for a portfolio.
     """
 
     id: str
@@ -238,7 +239,8 @@ def _horizon(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
 
 
 def _suggest(rng: random.Random, registry: Registry, d: Draw, built: Sequence[Any],
-             reports: Mapping[str, Report] | None = None) -> None:  # fmt: skip
+             reports: Mapping[str, Report] | None = None,
+             edges: Mapping[str, Any] | None = None) -> None:  # fmt: skip
     """What the draw may build on: the unit to revise, or what to explore with.
 
     Args:
@@ -247,6 +249,7 @@ def _suggest(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
         d: The draw so far, which this sets.
         built: The units of the kind, with their markets and horizons.
         reports: Ticker research reports, whose section 8 ideas feed explore suggestions.
+        edges: The candidate graph edges (:func:`research.suggested_edges.load`).
     """
     fits = sorted(u for u, markets, horizons in built
                   if d.market in markets and d.horizon in horizons)  # fmt: skip
@@ -258,11 +261,12 @@ def _suggest(rng: random.Random, registry: Registry, d: Draw, built: Sequence[An
     elif d.kind == "portfolios":
         d.suggestions = _portfolio(rng, registry, d)
     else:
-        d.suggestions = _ingredients(rng, registry, d, reports or {})
+        d.suggestions = _ingredients(rng, registry, d, reports or {}, edges or {})
 
 
 def _ingredients(rng: random.Random, registry: Registry, d: Draw,
-                 reports: Mapping[str, Report] | None = None) -> dict[str, list[str]]:  # fmt: skip
+                 reports: Mapping[str, Report] | None = None,
+                 edges: Mapping[str, Any] | None = None) -> dict[str, list[str]]:  # fmt: skip
     """An explore strategy's datasets and tickers, the least used first.
 
     Args:
@@ -270,14 +274,17 @@ def _ingredients(rng: random.Random, registry: Registry, d: Draw,
         registry: The registry.
         d: The draw, with its market and horizon.
         reports: Ticker research reports, whose ideas on ``d.market`` are added if present.
+        edges: The candidate graph edges (:func:`research.suggested_edges.load`).
 
     Returns:
         The tickers and datasets that price the market at the horizon, plus signal datasets
-        (:data:`SUGGESTIONS` of each). Adds ``ideas`` when any report on the market lists them.
+        (:data:`SUGGESTIONS` of each). Adds ``ideas`` when any report on the market lists them,
+        and ``edges``, the least used target first, when any candidate graph edge predicts one
+        of the tickers (:func:`research.suggested_edges.onto`).
     """
     level = HORIZONS.index(d.horizon)
     usage = Counter(t for s in registry.strategies.values() for t in s.tickers)
-    tickers, datasets = [], set()
+    tickers, datasets, keys = list[str](), set[str](), dict[str, str]()
     for t in registry.tickers.values():
         fine = [
             s.dataset
@@ -287,6 +294,7 @@ def _ingredients(rng: random.Random, registry: Registry, d: Draw,
         if t.market == d.market and t.tradable and fine:
             tickers.append(t.id)
             datasets.update(fine)
+            keys |= {f"{s.dataset}/{s.symbol}": t.id for s in t.sources}
     read = Counter({ds.id: len(ds.strategies) for ds in registry.datasets.values()})
     signals = set(registry.datasets) - datasets
     out = {"tickers": _least(rng, tickers, usage), "datasets": _least(rng, datasets, read),
@@ -294,6 +302,10 @@ def _ingredients(rng: random.Random, registry: Registry, d: Draw,
     found_ideas = research_draws.market_ideas(registry, d.market, reports or {}, SUGGESTIONS)
     if found_ideas:
         out["ideas"] = found_ideas
+    lines = suggested_edges.onto(edges or {}, keys)  # each line to its ticker (#2456)
+    found_edges = _least(rng, lines, Counter({line: usage[t] for line, t in lines.items()}))
+    if found_edges:
+        out["edges"] = found_edges
     return out
 
 
@@ -388,7 +400,8 @@ def held_tickers(drawn: Iterable[dict[str, Any]], now: datetime) -> set[str]:
 def draw(registry: Registry, seed: int, now: datetime,
          recent: set[tuple[str, str]] | None = None,
          reports: Mapping[str, Report] | None = None,
-         taken: set[str] | None = None) -> Draw:  # fmt: skip
+         taken: set[str] | None = None,
+         edges: Mapping[str, Any] | None = None) -> Draw:  # fmt: skip
     """One draw, in its four stages, and what it suggests.
 
     Args:
@@ -398,6 +411,7 @@ def draw(registry: Registry, seed: int, now: datetime,
         recent: The markets and horizons that recent draws hold (:func:`held`).
         reports: The tickers' research reports (:func:`research.reports.load`).
         taken: The tickers that recent research draws hold (:func:`held_tickers`).
+        edges: The candidate graph edges (:func:`research.suggested_edges.load`), or None.
 
     Returns:
         The draw.
@@ -418,7 +432,7 @@ def draw(registry: Registry, seed: int, now: datetime,
     _mode(rng, built, d)
     _market(rng, registry, d, built, recent or set())
     _horizon(rng, registry, d, built, recent or set())
-    _suggest(rng, registry, d, built, reports)
+    _suggest(rng, registry, d, built, reports, edges)
     return d
 
 

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 441" width="760" height="441" role="img">
-<title>Two bar charts over six runs: BTC held, 1/N, the inverse-volatility book, 1/N and the book at 77% exposure, and the rule. Sharpe ratios run from 0.97 to 1.11, with intervals of about ±0.6. Drawdowns fall from 88% for 1/N to 69% for the rule.</title>
+<title>Two bar charts over six runs: BTC held, 1/N, the inverse-volatility book, 1/N and the book at 77% exposure, and the rule. Sharpe ratios run from 0.94 to 1.10, with intervals of about ±0.6. Drawdowns fall from 88% for 1/N to 61% for the rule.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -29,8 +29,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
 <rect class="bg" width="760" height="441" rx="10"/>
-<text x="20.0" y="30.0" class="title">Every null&#x27;s Sharpe ratio is within 0.14 of the rule&#x27;s,</text>
-<text x="20.0" y="53.0" class="title">and holding 77% in 1/N gives 54% of the rule&#x27;s smaller drawdown</text>
+<text x="20.0" y="30.0" class="title">Every null&#x27;s Sharpe ratio is within 0.16 of the rule&#x27;s,</text>
+<text x="20.0" y="53.0" class="title">and holding 77% in 1/N gives 60% of the rule&#x27;s smaller drawdown</text>
 <text x="20.0" y="73.0" class="sub">Left: yearly Sharpe ratio over bills, net of costs, ± 1.96 standard errors (Lo, IID).</text>
 <text x="20.0" y="91.0" class="sub">Right: maximum drawdown ± 1.96 bootstrap standard errors; 2016 to 2026</text>
 <path class="grid" d="M68.0 363.0L393.0 363.0"/>
@@ -55,40 +55,40 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <path class="grid" d="M411.0 143.0L736.0 143.0"/>
 <text x="404.0" y="147.0" class="small" text-anchor="end">100</text>
 <text x="411.0" y="135.0" class="head">Maximum drawdown, %</text>
-<rect class="fneutral" x="85.1" y="256.1" width="20.0" height="106.9" rx="1.5"/>
-<path class="dip" d="M95.1 321.3L95.1 190.8"/>
+<rect class="fneutral" x="85.1" y="259.8" width="20.0" height="103.2" rx="1.5"/>
+<path class="dip" d="M95.1 325.0L95.1 194.6"/>
 <rect class="fneutral" x="428.1" y="178.6" width="20.0" height="184.4" rx="1.5"/>
-<path class="dip" d="M438.1 223.1L438.1 143.0"/>
+<path class="dip" d="M438.1 221.7L438.1 143.0"/>
 <text x="95.1" y="377.0" class="small" text-anchor="middle">BTC hold</text>
 <text x="438.1" y="377.0" class="small" text-anchor="middle">BTC hold</text>
-<rect class="fc2" x="139.2" y="245.6" width="20.0" height="117.4" rx="1.5"/>
-<path class="dip" d="M149.2 310.9L149.2 180.3"/>
+<rect class="fc2" x="139.2" y="248.3" width="20.0" height="114.7" rx="1.5"/>
+<path class="dip" d="M149.2 313.5L149.2 183.1"/>
 <rect class="fc2" x="482.2" y="169.4" width="20.0" height="193.6" rx="1.5"/>
-<path class="dip" d="M492.2 209.1L492.2 143.0"/>
+<path class="dip" d="M492.2 207.8L492.2 143.0"/>
 <text x="149.2" y="390.0" class="small" text-anchor="middle">1/N</text>
 <text x="492.2" y="390.0" class="small" text-anchor="middle">1/N</text>
-<rect class="fneutral" x="193.4" y="247.1" width="20.0" height="115.9" rx="1.5"/>
-<path class="dip" d="M203.4 312.4L203.4 181.8"/>
+<rect class="fneutral" x="193.4" y="250.0" width="20.0" height="113.0" rx="1.5"/>
+<path class="dip" d="M203.4 315.2L203.4 184.8"/>
 <rect class="fneutral" x="536.4" y="171.7" width="20.0" height="191.3" rx="1.5"/>
-<path class="dip" d="M546.4 212.6L546.4 143.0"/>
+<path class="dip" d="M546.4 211.8L546.4 143.0"/>
 <text x="203.4" y="377.0" class="small" text-anchor="middle">Inverse vol</text>
 <text x="546.4" y="377.0" class="small" text-anchor="middle">Inverse vol</text>
-<rect class="fneutral" x="247.6" y="241.6" width="20.0" height="121.4" rx="1.5"/>
-<path class="dip" d="M257.6 306.9L257.6 176.3"/>
-<rect class="fneutral" x="590.6" y="192.1" width="20.0" height="170.9" rx="1.5"/>
-<path class="dip" d="M600.6 238.0L600.6 146.1"/>
+<rect class="fneutral" x="247.6" y="242.4" width="20.0" height="120.6" rx="1.5"/>
+<path class="dip" d="M257.6 307.6L257.6 177.2"/>
+<rect class="fneutral" x="590.6" y="205.3" width="20.0" height="157.7" rx="1.5"/>
+<path class="dip" d="M600.6 253.2L600.6 157.3"/>
 <text x="257.6" y="390.0" class="small" text-anchor="middle">1/N at 77%</text>
 <text x="600.6" y="390.0" class="small" text-anchor="middle">1/N at 77%</text>
-<rect class="fneutral" x="301.8" y="242.6" width="20.0" height="120.4" rx="1.5"/>
-<path class="dip" d="M311.8 307.9L311.8 177.3"/>
-<rect class="fneutral" x="644.8" y="194.8" width="20.0" height="168.2" rx="1.5"/>
-<path class="dip" d="M654.8 241.4L654.8 148.3"/>
+<rect class="fneutral" x="301.8" y="243.5" width="20.0" height="119.5" rx="1.5"/>
+<path class="dip" d="M311.8 308.7L311.8 178.3"/>
+<rect class="fneutral" x="644.8" y="208.1" width="20.0" height="154.9" rx="1.5"/>
+<path class="dip" d="M654.8 256.4L654.8 159.7"/>
 <text x="311.8" y="377.0" class="small" text-anchor="middle">Inv. vol at 77%</text>
 <text x="654.8" y="377.0" class="small" text-anchor="middle">Inv. vol at 77%</text>
-<rect class="fc1" x="355.9" y="241.0" width="20.0" height="122.0" rx="1.5"/>
-<path class="dip" d="M365.9 306.3L365.9 175.7"/>
-<rect class="fc1" x="698.9" y="211.2" width="20.0" height="151.8" rx="1.5"/>
-<path class="dip" d="M708.9 258.0L708.9 164.4"/>
+<rect class="fc1" x="355.9" y="242.2" width="20.0" height="120.8" rx="1.5"/>
+<path class="dip" d="M365.9 307.4L365.9 177.0"/>
+<rect class="fc1" x="698.9" y="228.7" width="20.0" height="134.3" rx="1.5"/>
+<path class="dip" d="M708.9 276.1L708.9 181.4"/>
 <text x="365.9" y="390.0" class="small" text-anchor="middle">Rule</text>
 <text x="708.9" y="390.0" class="small" text-anchor="middle">Rule</text>
 </svg>

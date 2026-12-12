@@ -1,4 +1,4 @@
-"""Make a strategy's market ready for its backtest: what :func:`harness.market` doesn't hold.
+"""The market that a run trades on (:class:`Market`), and its setup for a strategy's backtest.
 
 :func:`harness.strategy_market` reads the closes with :func:`harness.market`, then
 :func:`prepared` adds the rest. A strategy's own backtest (:func:`harness.evaluate`) and its
@@ -7,19 +7,74 @@ sleeve in a mixed portfolio (:func:`price_sleeves.sleeve`, #1709) trade on that 
 
 from __future__ import annotations
 
-from dataclasses import replace
-from datetime import datetime
+from dataclasses import dataclass, field, replace
+from datetime import date, datetime
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 from open_familyoffice import cash, fee_venues, futures, fxcarry, paydates
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.feed import Feed
+from open_familyoffice.overnight import opens
 from open_familyoffice.ready import first_ready
 from open_familyoffice.units import Registry, Strategy
 from open_familyoffice.withholding import source_of
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
-    from open_familyoffice.harness import Market, Records
+    from open_familyoffice.harness import Records
+
+
+@dataclass(frozen=True)
+class Market:
+    """The prices that a run trades at, on the share basis of the run's end.
+
+    Attributes:
+        times: The times when every ticker has a close, in order.
+        closes: Each ticker's close at each of those times.
+        dividends: Each ticker's dividends that went ex in each period, by its end time.
+        spreads: Each ticker's estimated proportional spread, by month ("YYYY-MM").
+        volumes: Each ticker's traded volume at each time it has one (#219).
+        cash: The bill return of each period with a known rate, by its end (#461).
+        pay_lags: Each ticker's days from ex-date to pay date, by ex-date, where known (#432).
+        dividend_sources: Where each ticker's dividends come from (``withholding.source_of``).
+        multipliers: Each futures ticker's multiplier, so a fill is charged in contracts (#391).
+        rolls: Each futures ticker's estimated roll days, each charged as two fills.
+        roll_events: Each futures ticker's contract-level roll events, by bar time (#898).
+        highs: Each ticker's bar high at each time it has one (#439).
+        lows: Each ticker's bar low at each time it has one (#439).
+        carry: Each currency pair's carry a period, long, by the period's end, where both its
+            rates were known (#1081). Every pair has an entry, and none takes capital.
+        fees: Each ticker that pays its own venue's fees, with that venue (#1347).
+        fill: One of ``opens.FILLS``: with ``open``, each "close" is the day's open (#2092).
+    """
+
+    times: list[datetime]
+    closes: dict[str, dict[datetime, float]]
+    dividends: dict[str, dict[datetime, float]]
+    spreads: dict[str, dict[str, float]]
+    volumes: dict[str, dict[datetime, float]] = field(default_factory=dict)
+    cash: dict[datetime, float] = field(default_factory=dict)
+    pay_lags: dict[str, dict[date, float]] = field(default_factory=dict)
+    dividend_sources: dict[str, str] = field(default_factory=dict)
+    multipliers: dict[str, float] = field(default_factory=dict)
+    rolls: dict[str, set[date]] = field(default_factory=dict)
+    roll_events: dict[str, dict[datetime, futures.Roll]] = field(default_factory=dict)
+    highs: dict[str, dict[datetime, float]] = field(default_factory=dict)
+    lows: dict[str, dict[datetime, float]] = field(default_factory=dict)
+    carry: dict[str, dict[datetime, float]] = field(default_factory=dict)
+    fees: dict[str, str] = field(default_factory=dict)
+    fill: str = opens.AT_CLOSE
+
+    @cached_property
+    def reported(self) -> dict[str, datetime]:
+        """Each ticker's first time with a volume above 0, from when it reports volume (#2646).
+
+        A bar of 0 from that time on means that nothing traded in it. Before that time, a 0
+        means that the source reports no volume. A ticker with no volume above 0, such as a spot
+        currency pair, has no entry. Each time is the earliest, so the map reads no future bar.
+        """
+        return {t: min(k for k, v in vs.items() if v > 0)
+                for t, vs in self.volumes.items() if any(v > 0 for v in vs.values())}  # fmt: skip
 
 
 def prepared(m: Market, registry: Registry, records: Records, strategy: Strategy, at: datetime,

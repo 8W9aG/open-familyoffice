@@ -1,0 +1,16 @@
+{
+  "id": "draw-1211142010",
+  "drawn_at": "2026-12-11T14:20:10.049350+00:00",
+  "seed": 49350,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": "football-three-rules-hrp",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211142010"
+}

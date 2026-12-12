@@ -79,7 +79,8 @@ def test_the_strategy_reads_each_field_of_each_ticker_and_the_tick_pulls_no_bare
     assert len(strategy.tickers) == 101 + 39 + 17 and strategy.horizon == "quarterly"  # #890, #1352
     series = filed(registry, strategy)
     assert Source(XBRL, "320193.eps_diluted") in series
-    assert len(series) == 157 * 7 + 6  # XOM's second CIK reads its six fields again (#2531)
+    # The second CIK of XOM (#2531) and of ten more tickers (#2558) reads six fields again.
+    assert len(series) == 157 * 7 + 11 * 6
     assert Source(INDEX, "sp100.AAPL") in series and Source(INDEX, "sp100.BRK.B") in series
     assert reads(registry, strategy)[0] == registry.tickers[strategy.tickers[0]].sources[0]
     needed = tick.needs(registry, graphs=[])

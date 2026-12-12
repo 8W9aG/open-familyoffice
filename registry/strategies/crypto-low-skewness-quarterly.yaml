@@ -1,0 +1,25 @@
+name: Quarterly low skewness, the four of the 14 coins Coinbase listed by 2019 with the least right-skewed returns
+description: "Cross-sectional skewness in crypto (Jia, Liu and Yan, 2021: the skewness of a coin's returns predicts its later return with a negative sign). The universe is crypto-reversal-quarterly's 14 Coinbase Exchange coins quoted in US dollars that traded in the 300 days to 2019-12-31, delisted ones too, less stablecoins and XRP. At the start of each quarter it holds, in equal shares and long only, the four coins whose 91 daily returns had the lowest skewness. Until more than four coins trade, it holds every listed coin. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+parameters:
+  window: 91
+  top: 4
+  zero: 0
+rule:
+  score: difference($zero, skewness(price, window))
+  sizing:
+    weights: equal
+    side: long
+    top: top
+source:
+  cite: Jia, Liu and Yan (2021)
+  published: 2021
+wanted:
+  - dataset: crypto-market-values
+    provider: CoinGecko
+    access: key
+    adds: "Each coin's daily market value, as known each day, for the coins Coinbase lists."
+    expected: "Lets the rule rank a wider universe of large coins, as the paper's 84 coins, and drop coins too small to trade."
+    impact: high

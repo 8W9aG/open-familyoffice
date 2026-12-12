@@ -11,7 +11,7 @@ sources:
   - dataset: sec-xbrl
     symbol: "1666700"
   - dataset: index-history
-    symbol: "DD"
+    symbol: "DD@2019-06-03.."
   - dataset: sec-insiders
     symbol: "1666700"
 spread:

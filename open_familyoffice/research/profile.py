@@ -265,11 +265,12 @@ def _extract_series(
             rets = actions.total_returns(records, at, delay)
             return ([b.time for b in adj], [t for t, _ in rets], [r for _, r in rets],
                     [float(b.close) for b in adj if b.close is not None], "returns")  # fmt: skip
-    bars = [b for b in actions.known_at(records, at, delay) if "value" in b.values]
+    key = ticker.value_field or "value"  # a series of several fields names the one to read
+    bars = [b for b in actions.known_at(records, at, delay) if key in b.values]
     if not bars:
-        return [], [], [], [], "changes"
+        return [], [], [], [], "changes"  # pragma: no mutate, equivalent: compute returns None
     times = [b.time for b in bars]
-    levels = [b.values["value"] for b in bars]
+    levels = [b.values[key] for b in bars]
     changes = [b - a for a, b in pairwise(levels)]
     return times, times[1:], changes, levels, "changes"
 

@@ -1,0 +1,34 @@
+name: The cheapest two G10 currencies against the dearest two, by five-year change, quarterly
+description: "Revision of fx-five-year-value in its family (Asness, Moskowitz and Pedersen 2013). Currency value as a cross-sectional, dollar-neutral sort, the paper's form, in place of the family's time-series bets on each pair. Seven G10 currencies are each quoted in US dollars (EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD), so a rank compares currencies. At the start of each quarter, each is scored on minus its spot return over the last 1,260 daily bars (about five years). The two highest scores, the currencies that fell most, are held long and the two lowest short, at equal weights, so the dollar cancels. It uses the nominal change, not the paper's real one, because a rule can't read a CPI bound to each ticker. Each pair earns or pays its OECD three-month short-rate gap (#1081, #1415), and idle cash earns three-month bills. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: fx-five-year-value
+benchmark: cash
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD]
+parameters:
+  window: 1260
+  holdings: 2
+  zero: 0
+rule:
+  score: difference(value(zero), return(price, window))
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: oecd-g10-cpi
+    provider: "OECD / FRED"
+    access: free
+    adds: "Monthly CPI for each of the seven currencies, bound to each ticker, so the rank can use the five-year real change as Asness, Moskowitz and Pedersen (2013) do."
+    expected: "Removes the nominal sort's lean against the low-inflation yen and franc, which also makes it lean toward carry."
+    impact: high
+  - dataset: daily spot rates for SEKUSD, NOKUSD and DKKUSD
+    provider: yahoo-finance
+    access: free
+    adds: "The three Scandinavian G10 currencies quoted in dollars, widening the sort from seven to ten currencies, the paper's count."
+    expected: "More dispersion in each rank, so a leg rests less on one currency."
+    impact: low

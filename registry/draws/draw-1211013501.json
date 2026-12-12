@@ -1,0 +1,40 @@
+{
+  "id": "draw-1211013501",
+  "drawn_at": "2026-12-11T01:35:01.817086+00:00",
+  "seed": 817086,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "F2",
+      "D2",
+      "I2",
+      "SP2",
+      "D1"
+    ],
+    "datasets": [
+      "football-data"
+    ],
+    "signals": [
+      "optionsdx",
+      "alpha-vantage-intraday",
+      "sec-insiders",
+      "spinco-prices-av",
+      "norgate-futures"
+    ],
+    "ideas": [
+      "D1 (data_through 2026-05-16): **The ghost-game home share, out of sample.** The home share in 2024/25 (38.6%) was below",
+      "D1 (data_through 2026-05-16): **Draws at Pinnacle's close.** Flat draws at Pinnacle's close returned +0.8% a bet from",
+      "D1 (data_through 2026-05-16): **Mid-priced sides.** Outcomes priced at 0.4 to 0.6 won 2 points less often than their"
+    ]
+  },
+  "branch": "experiment/draw-1211013501"
+}

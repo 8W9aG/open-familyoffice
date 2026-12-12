@@ -42,7 +42,7 @@ def test_the_modal_app_imports_with_one_function_and_dependencies():
 def test_scheduled_runs_tick_autoeval_and_gdelt_without_graph(monkeypatch):
     """The Modal schedule no longer builds the dependency graph (#1512)."""
     modal_app, calls = _app(), []
-    monkeypatch.setattr(modal_app, "_run_tick", lambda: calls.append("tick"))
+    monkeypatch.setattr(modal_app, "_tick", lambda: calls.append("tick") or [])
     monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
     monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
     modal_app._scheduled()
@@ -52,6 +52,38 @@ def test_scheduled_runs_tick_autoeval_and_gdelt_without_graph(monkeypatch):
     assert "build-graph" not in _task_runner().TASKS
     with pytest.raises(ValueError, match="unknown task"):
         modal_app.tick.local("build-graph")
+
+
+def test_a_hole_fails_the_scheduled_run_after_all_its_work(monkeypatch):
+    """A series with no passing pull for two days fails the run, last (#2603)."""
+    modal_app, calls = _app(), []
+    holes = [f"sec-insiders/{n}" for n in range(11)]
+    monkeypatch.setattr(modal_app, "_tick", lambda: calls.append("tick") or holes)
+    monkeypatch.setattr(modal_app, "_evaluate_new", lambda: calls.append("evaluate-new"))
+    monkeypatch.setattr(modal_app, "_pull_gdelt", lambda: calls.append("gdelt"))
+    names = ", ".join(holes[:10])
+    with pytest.raises(RuntimeError) as error:
+        modal_app._scheduled()
+    assert str(error.value) == f"11 series had no passing pull for two days: {names}, ..."
+    assert calls == ["tick", "evaluate-new", "gdelt"]
+    with pytest.raises(RuntimeError) as error:
+        modal_app.tick.local("tick-only")
+    assert str(error.value).startswith("11 series had no passing pull")
+    with pytest.raises(RuntimeError) as error:
+        modal_app._fail_on(holes[:10])
+    assert str(error.value) == f"10 series had no passing pull for two days: {names}"
+    modal_app._fail_on([])  # no hole: no error
+
+
+def test_the_tick_returns_its_holes_after_committing(monkeypatch, tmp_path):
+    modal_app, calls = _app(), []
+    from open_familyoffice import tick
+
+    report = tick.Report(stale=["fred/X"])
+    monkeypatch.setattr(tick, "main", lambda root: calls.append(str(root)) or report)
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    assert modal_app._tick() == ["fred/X"]
+    assert calls == [modal_app.DATA, "commit"]
 
 
 def test_evaluate_task_runs_the_evaluate_command_on_the_volume_then_commits(monkeypatch):
@@ -153,6 +185,19 @@ def test_the_image_installs_the_locked_versions_with_their_hashes():
         'pip_install_from_requirements(str(REQUIREMENTS), extra_options="--require-hashes")'
         in SCRIPT.read_text()
     )
+
+
+def test_the_image_trusts_certifis_bundle():
+    """OpenSSL's default CA file in the image is certifi's bundle, and the build fails without it.
+
+    Debian 12's CA store has no Sectigo R46 root, so TreasuryDirect failed TLS on Modal (#2604).
+    """
+    modal_app = _app()
+    command = modal_app.CERTIFI
+    assert '"$(python -m certifi)"' in command
+    assert 'test -s "$bundle" && ln -sf "$bundle" /usr/lib/ssl/cert.pem' in command
+    text = SCRIPT.read_text()
+    assert text.index(".run_commands(CERTIFI)") > text.index(".pip_install_from_requirements(")
 
 
 def test_one_off_modal_task_runner_has_no_schedule_and_calls_deployed_function(monkeypatch, capsys):

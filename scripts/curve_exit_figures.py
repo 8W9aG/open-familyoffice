@@ -343,3 +343,7 @@ def _quarter_bars(fig: Figure, right: Panel, q: dict[str, Any]) -> None:
         fig.text(bars.x(x), y0 - 4 if mean >= 0 else y1 + 13, f"{mean:.2f}", "small", "middle")
         fig.text(bars.x(x), bars.top + bars.height + 16, f"{label} ({q[key]['quarters']})",
                  "small", "middle")  # fmt: skip
+
+
+# This paper's figures, by file: each file is named after the function that draws it.
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (spread, wealth, exits, timing)}

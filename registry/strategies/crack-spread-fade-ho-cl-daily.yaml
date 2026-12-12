@@ -1,0 +1,50 @@
+name: Fade a wide heating oil crack spread, daily
+description: "Holds CL (WTI crude futures) long and HO (NY Harbor ULSD futures) short, in equal dollar halves, when the crack spread (42 times the HO close in dollars a gallon, less the CL close) is more than 1.5 standard deviations above its mean of the past 252 daily bars, and the reverse when it is more than 1.5 below. A position closes when the z-score comes back to 0, or 126 bars after the last bar past the open line, and the strategy holds three-month Treasury bills otherwise. A refining margin is held to a long-run level by refinery capacity, and Suenaga and Smith (2011) find that its long-horizon shocks are much smaller than its short-horizon ones, so part of a shock should fade. The idea is the first in docs/tickers/HO.md, which read the history to 2026-12-07. Both futures are Yahoo's continuous front months with unadjusted rolls. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [HO, CL]
+parameters:
+  one: 1
+  gallons: 42
+  year: 252
+  open: 1.5
+  close: 0
+  hold: 126
+  top: 1
+rule:
+  score:
+    ratio:
+      a:
+        difference:
+          a: {price: {}}
+          b: {ticker: {id: HO}}
+      b:
+        band:
+          of:
+            zscore:
+              of:
+                difference:
+                  a:
+                    ratio:
+                      a: {ticker: {id: HO}}
+                      b: {ratio: {a: {value: {name: one}}, b: {value: {name: gallons}}}}
+                  b: {ticker: {id: CL}}
+              window: year
+          open: open
+          close: close
+          window: hold
+  sizing:
+    weights: equal
+    side: long_short
+    top: top
+benchmark: cash
+source:
+  cite: Suenaga and Smith (2011), via docs/tickers/HO.md
+  sample_end: 2026-12-07
+wanted:
+  - dataset: HO and CL futures curves, each listed contract's daily settle
+    provider: Norgate Futures or Databento CME Globex
+    access: paid
+    adds: "Back-adjusted series with a stated roll for both legs, so that the margin's z-score and the pair's returns hold no roll jumps, and the margin between later contracts, which shows how much of a fade the curve already prices."
+    expected: "A cleaner test of the fade. The rule lost money before costs in every span here, so a clean series would most likely confirm the rejection."
+    impact: low

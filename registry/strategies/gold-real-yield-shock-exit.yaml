@@ -1,0 +1,34 @@
+name: Gold out only after a real-yield shock
+description: "Revision of gold-real-yield, trial 3 in its family. Both earlier trials left gold whenever the real yield rose by any amount, and gave up about half of gold's premium. This rule holds GLD every week, except when FRED's 10-year TIPS yield (DFII10, real-time ALFRED vintages) is more than 0.5 percentage point above its level 20 daily bars before; then it holds bills. The 0.5-point level is this thesis's own round number, not tuned. Based on Barsky, Epstein, Lafont-Mueller and Yoo (2021). The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: gold-real-yield
+tickers: [GLD]
+datasets:
+  - {dataset: fred, symbol: DFII10}
+parameters:
+  lookback: 20
+  shock: 0.5
+rule:
+  score:
+    price: {}
+  when:
+    lt:
+      a:
+        difference:
+          a: {series: {dataset: fred, symbol: DFII10}}
+          b: {lag: {of: {series: {dataset: fred, symbol: DFII10}}, bars: lookback}}
+      b: {value: {name: shock}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Barsky, Epstein, Lafont-Mueller and Yoo (2021)
+  published: 2021
+wanted:
+  - dataset: LBMA gold price
+    provider: LBMA through ICE Benchmark Administration
+    access: paid
+    adds: "The daily spot gold price from 1968, in place of GLD, which starts in November 2004 and charges a fee of 0.40% a year."
+    expected: "Adds the 1980s and 1990s real-rate shocks, so the rule's few exits from gold rest on more than nine episodes."
+    impact: medium

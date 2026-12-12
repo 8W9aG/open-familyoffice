@@ -3,17 +3,31 @@ market: equities
 venue: NYSE
 regulated: true
 currency: USD
+# The old Walt Disney Co (CIK 1001039, now TWDC Enterprises 18) filed until a new holding company
+# (CIK 1744489) took it over on 2019-03-20, when it bought 21st Century Fox (#2558).
+# sec-edgar, sec-text and sec-insiders are windowed by filing day, at the takeover. sec-xbrl
+# is windowed by period end, after the old CIK's last report of its own.
 sources:
   - dataset: yahoo-finance
     symbol: DIS
   - dataset: sec-edgar
-    symbol: "1744489"
+    symbol: "1001039@..2019-03-19"
+  - dataset: sec-edgar
+    symbol: "1744489@2019-03-20.."
   - dataset: sec-xbrl
-    symbol: "1744489"
+    symbol: "1001039@..2018-12-29"
+  - dataset: sec-xbrl
+    symbol: "1744489@2018-12-30.."
+  - dataset: sec-text
+    symbol: "1001039@..2019-03-19"
+  - dataset: sec-text
+    symbol: "1744489@2019-03-20.."
   - dataset: index-history
     symbol: "DIS"
   - dataset: sec-insiders
-    symbol: "1744489"
+    symbol: "1001039@..2019-03-19"
+  - dataset: sec-insiders
+    symbol: "1744489@2019-03-20.."
 wikipedia: "The_Walt_Disney_Company"
 spread:
   bps: 1.68

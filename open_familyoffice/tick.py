@@ -24,6 +24,9 @@ tick does this, in order:
    its holdings' finest horizon (:func:`act_portfolio`, #1262). Its strategies are all live
    (:func:`units.load` checks it). It combines each strategy's targets as of that bar by its
    weight, and fills at that bar's close. With no weights, each strategy gets an equal share.
+5. **Holes.** The tick lists each series that has failed for :data:`STALE_AFTER` with no
+   passing pull (:func:`stale`). The Modal app fails its run while the list isn't empty, so a
+   pull that never passes is seen (#2603).
 
 No real money moves. The ledgers are what the evaluation reads.
 """
@@ -35,8 +38,9 @@ import sys
 import time
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 from labinacan.progress import Stages, quiet
 
@@ -71,6 +75,11 @@ from open_familyoffice.web import redact
 
 ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
 Series = tuple[Source, str]  # a series and its bars' horizon, which the store keeps apart
+# A series whose pulls in this time all failed is a hole (#2603). Two days give a daily-only
+# series two pulls, and let an outage of a few hours pass.
+STALE_AFTER = timedelta(hours=48)
+PASSED = ("ok", "no bars")  # the statuses of a pull that passed (:func:`_pull_one`)
+FAILED = ("error: ", "no fetcher for ")  # how a failed pull's status starts; a skip isn't one
 
 
 @dataclass
@@ -79,6 +88,7 @@ class Report:
 
     pulls: dict[str, str] = field(default_factory=dict)
     actions: dict[str, str] = field(default_factory=dict)
+    stale: list[str] = field(default_factory=list)  # the series that :func:`stale` lists
 
 
 def _active_needs(registry: Registry) -> dict[Series, list[str]]:
@@ -344,6 +354,33 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     return "acted"
 
 
+def stale(pulls: Iterable[dict[str, Any]], now: datetime) -> list[str]:
+    """The series whose every pull failed in the last :data:`STALE_AFTER` (#2603).
+
+    A series counts when at least one of its pulls in that time failed (:data:`FAILED`) and
+    none passed (:data:`PASSED`). A skipped pull, such as one with no API key, neither passes
+    nor fails.
+
+    Args:
+        pulls: The records of ``pulls.jsonl`` (:meth:`Store.pulls`).
+        now: The tick's time.
+
+    Returns:
+        The series' keys (:func:`store.series_key`), sorted.
+    """
+    failed, passed = set(), set()
+    for record in pulls:
+        if datetime.fromisoformat(record["at"]) < now - STALE_AFTER:
+            continue
+        source = Source(record["dataset"], record["symbol"])
+        key = series_key(source, record.get("horizon", DAILY))
+        if record["status"] in PASSED:
+            passed.add(key)
+        elif record["status"].startswith(FAILED):
+            failed.add(key)
+    return sorted(failed - passed)
+
+
 def run(
     registry: Registry,
     store: Store,
@@ -395,6 +432,10 @@ def main(root: Path, now: datetime | None = None) -> Report:
     Returns:
         What the tick did.
     """
-    report = run(load(), Store(root), now or datetime.now(UTC))
-    print(json.dumps({"pulls": report.pulls, "actions": report.actions}, sort_keys=True))
+    now = now or datetime.now(UTC)
+    store = Store(root)
+    report = run(load(), store, now)
+    report.stale = stale(store.pulls(), now)
+    print(json.dumps({"pulls": report.pulls, "actions": report.actions,
+                      "stale": report.stale}, sort_keys=True))  # fmt: skip
     return report

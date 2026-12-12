@@ -1,0 +1,17 @@
+{
+  "id": "draw-1211160735",
+  "drawn_at": "2026-12-11T16:07:35.410304+00:00",
+  "seed": 410304,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "quarterly",
+  "unit": "vwehx-lending-standards-level",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1211160735"
+}

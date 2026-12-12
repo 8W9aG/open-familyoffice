@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 455" width="760" height="455" role="img">
-<title>A histogram of 5,000 Sharpe ratios from -0.11 to 1.51, with its median at 0.72. A line marks the rule at 0.81, near the middle, and another the parent at 1.07, in the right tail.</title>
+<title>A histogram of 5,000 Sharpe ratios from -0.14 to 1.51, with its median at 0.75. A line marks the rule at 0.79, near the middle, and another the parent at 1.10, in the right tail.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -29,8 +29,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
 <rect class="bg" width="760" height="455" rx="10"/>
-<text x="20.0" y="30.0" class="title">36% of random gates that close as often do at least as well as the trend condition,</text>
-<text x="20.0" y="53.0" class="title">and 62% of them reach the deflated Sharpe ratio that the verdict asks for</text>
+<text x="20.0" y="30.0" class="title">44% of random gates that close as often do at least as well as the trend condition,</text>
+<text x="20.0" y="53.0" class="title">and 65% of them reach the deflated Sharpe ratio that the verdict asks for</text>
 <text x="20.0" y="73.0" class="sub">The net Sharpe ratio over bills of 5,000 rules that hold the parent&#x27;s weights, with the</text>
 <text x="20.0" y="91.0" class="sub">condition&#x27;s states dealt to the quarters in a random order. Lines: the rule and its parent</text>
 <path class="grid" d="M60.0 363.0L670.0 363.0"/>
@@ -48,44 +48,44 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <path class="grid" d="M60.0 143.0L670.0 143.0"/>
 <text x="53.0" y="147.0" class="small" text-anchor="end">600</text>
 <text x="60.0" y="135.0" class="head">Random gates, count</text>
-<rect class="fneutral" x="61.0" y="362.3" width="15.9" height="0.7" rx="1.5"/>
+<rect class="fneutral" x="61.0" y="362.6" width="15.9" height="0.4" rx="1.5"/>
 <rect class="fneutral" x="78.9" y="361.9" width="15.9" height="1.1" rx="1.5"/>
 <rect class="fneutral" x="96.9" y="361.9" width="15.9" height="1.1" rx="1.5"/>
-<rect class="fneutral" x="114.8" y="358.2" width="15.9" height="4.8" rx="1.5"/>
+<rect class="fneutral" x="114.8" y="359.3" width="15.9" height="3.7" rx="1.5"/>
 <rect class="fneutral" x="132.8" y="355.7" width="15.9" height="7.3" rx="1.5"/>
 <rect class="fneutral" x="150.7" y="354.9" width="15.9" height="8.1" rx="1.5"/>
-<rect class="fneutral" x="168.6" y="348.7" width="15.9" height="14.3" rx="1.5"/>
-<rect class="fneutral" x="186.6" y="341.0" width="15.9" height="22.0" rx="1.5"/>
-<rect class="fneutral" x="204.5" y="337.7" width="15.9" height="25.3" rx="1.5"/>
-<rect class="fneutral" x="222.5" y="322.7" width="15.9" height="40.3" rx="1.5"/>
-<rect class="fneutral" x="240.4" y="307.6" width="15.9" height="55.4" rx="1.5"/>
-<rect class="fneutral" x="258.4" y="296.3" width="15.9" height="66.7" rx="1.5"/>
-<rect class="fneutral" x="276.3" y="286.0" width="15.9" height="77.0" rx="1.5"/>
-<rect class="fneutral" x="294.2" y="257.8" width="15.9" height="105.2" rx="1.5"/>
-<rect class="fneutral" x="312.2" y="246.8" width="15.9" height="116.2" rx="1.5"/>
-<rect class="fneutral" x="330.1" y="214.5" width="15.9" height="148.5" rx="1.5"/>
-<rect class="fneutral" x="348.1" y="211.6" width="15.9" height="151.4" rx="1.5"/>
-<rect class="fneutral" x="366.0" y="214.1" width="15.9" height="148.9" rx="1.5"/>
-<rect class="fneutral" x="383.9" y="207.5" width="15.9" height="155.5" rx="1.5"/>
-<rect class="fneutral" x="401.9" y="235.8" width="15.9" height="127.2" rx="1.5"/>
-<rect class="fneutral" x="419.8" y="232.1" width="15.9" height="130.9" rx="1.5"/>
-<rect class="fneutral" x="437.8" y="252.6" width="15.9" height="110.4" rx="1.5"/>
-<rect class="fneutral" x="455.7" y="280.5" width="15.9" height="82.5" rx="1.5"/>
-<rect class="fneutral" x="473.6" y="289.7" width="15.9" height="73.3" rx="1.5"/>
-<rect class="fneutral" x="491.6" y="314.6" width="15.9" height="48.4" rx="1.5"/>
-<rect class="fneutral" x="509.5" y="321.2" width="15.9" height="41.8" rx="1.5"/>
-<rect class="fneutral" x="527.5" y="332.6" width="15.9" height="30.4" rx="1.5"/>
-<rect class="fneutral" x="545.4" y="345.8" width="15.9" height="17.2" rx="1.5"/>
-<rect class="fneutral" x="563.4" y="353.1" width="15.9" height="9.9" rx="1.5"/>
-<rect class="fneutral" x="581.3" y="356.0" width="15.9" height="7.0" rx="1.5"/>
-<rect class="fneutral" x="599.2" y="360.1" width="15.9" height="2.9" rx="1.5"/>
-<rect class="fneutral" x="617.2" y="361.9" width="15.9" height="1.1" rx="1.5"/>
-<rect class="fneutral" x="635.1" y="363.0" width="15.9" height="0.0" rx="1.5"/>
+<rect class="fneutral" x="168.6" y="350.9" width="15.9" height="12.1" rx="1.5"/>
+<rect class="fneutral" x="186.6" y="346.5" width="15.9" height="16.5" rx="1.5"/>
+<rect class="fneutral" x="204.5" y="335.9" width="15.9" height="27.1" rx="1.5"/>
+<rect class="fneutral" x="222.5" y="330.0" width="15.9" height="33.0" rx="1.5"/>
+<rect class="fneutral" x="240.4" y="313.9" width="15.9" height="49.1" rx="1.5"/>
+<rect class="fneutral" x="258.4" y="302.9" width="15.9" height="60.1" rx="1.5"/>
+<rect class="fneutral" x="276.3" y="294.1" width="15.9" height="68.9" rx="1.5"/>
+<rect class="fneutral" x="294.2" y="268.4" width="15.9" height="94.6" rx="1.5"/>
+<rect class="fneutral" x="312.2" y="255.6" width="15.9" height="107.4" rx="1.5"/>
+<rect class="fneutral" x="330.1" y="228.4" width="15.9" height="134.6" rx="1.5"/>
+<rect class="fneutral" x="348.1" y="208.3" width="15.9" height="154.7" rx="1.5"/>
+<rect class="fneutral" x="366.0" y="211.6" width="15.9" height="151.4" rx="1.5"/>
+<rect class="fneutral" x="383.9" y="222.6" width="15.9" height="140.4" rx="1.5"/>
+<rect class="fneutral" x="401.9" y="214.5" width="15.9" height="148.5" rx="1.5"/>
+<rect class="fneutral" x="419.8" y="231.0" width="15.9" height="132.0" rx="1.5"/>
+<rect class="fneutral" x="437.8" y="246.8" width="15.9" height="116.2" rx="1.5"/>
+<rect class="fneutral" x="455.7" y="263.3" width="15.9" height="99.7" rx="1.5"/>
+<rect class="fneutral" x="473.6" y="285.3" width="15.9" height="77.7" rx="1.5"/>
+<rect class="fneutral" x="491.6" y="301.0" width="15.9" height="62.0" rx="1.5"/>
+<rect class="fneutral" x="509.5" y="316.8" width="15.9" height="46.2" rx="1.5"/>
+<rect class="fneutral" x="527.5" y="328.5" width="15.9" height="34.5" rx="1.5"/>
+<rect class="fneutral" x="545.4" y="345.0" width="15.9" height="18.0" rx="1.5"/>
+<rect class="fneutral" x="563.4" y="350.9" width="15.9" height="12.1" rx="1.5"/>
+<rect class="fneutral" x="581.3" y="354.2" width="15.9" height="8.8" rx="1.5"/>
+<rect class="fneutral" x="599.2" y="358.6" width="15.9" height="4.4" rx="1.5"/>
+<rect class="fneutral" x="617.2" y="362.3" width="15.9" height="0.7" rx="1.5"/>
+<rect class="fneutral" x="635.1" y="362.6" width="15.9" height="0.4" rx="1.5"/>
 <rect class="fneutral" x="653.1" y="362.6" width="15.9" height="0.4" rx="1.5"/>
-<path class="line sc1" d="M403.1 143.0L403.1 363.0"/>
-<text x="397.1" y="157.0" class="head" text-anchor="end">the rule, 0.81</text>
-<path class="line sc2" d="M499.1 143.0L499.1 363.0"/>
-<text x="505.1" y="157.0" class="head">its parent, 1.07</text>
+<path class="line sc1" d="M396.1 143.0L396.1 363.0"/>
+<text x="390.1" y="157.0" class="head" text-anchor="end">the rule, 0.79</text>
+<path class="line sc2" d="M507.9 143.0L507.9 363.0"/>
+<text x="513.9" y="157.0" class="head">its parent, 1.10</text>
 <text x="113.8" y="379.0" class="small" text-anchor="middle">0.00</text>
 <text x="203.5" y="379.0" class="small" text-anchor="middle">0.25</text>
 <text x="293.2" y="379.0" class="small" text-anchor="middle">0.50</text>

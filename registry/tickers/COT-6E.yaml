@@ -7,3 +7,4 @@ tradable: false
 sources:
   - dataset: cftc-cot
     symbol: legacy.6E
+value_field: noncomm_net

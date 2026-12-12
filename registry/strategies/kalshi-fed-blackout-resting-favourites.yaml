@@ -1,0 +1,25 @@
+name: Buy the favourite side of Kalshi's Fed decision markets in the blackout, and keep each order until the close
+description: "A revision of kalshi-fed-blackout-favourites, whose winning fills were often smaller than its losing ones, because an order filled for one day only and a partial fill ended it. The FOMC leads traders to its decision before its blackout, which starts about 11 days before the decision, and Bürgi, Deng and Whelan (2025) find that cheap contracts on Kalshi win too rarely. Each day, for each Kalshi Fed decision market that closes within 11 days, it reads the last traded yes price. From 80c to 97c it buys yes, and from 3c to 20c it buys no, with 10% of the bankroll, as a taker who pays Kalshi's fee. The part of the order that is not filled stays on the book until the market closes. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [KALSHI-FED]
+benchmark: cash
+family: kalshi-fed-final-week-favourites
+parameters:
+  days_to_close: 11
+  low: 0.80
+  high: 0.97
+  stake: 0.10
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each Fed market's blackout, in place of trades alone."
+    expected: "Fills at the quoted ask for the orders that found no later taker trade on their side, so that the exposure can pass the harness's least of 1%."
+    impact: high
+  - dataset: 30-day Fed funds futures
+    provider: CME, through Databento
+    access: paid
+    adds: "The futures market's probability of each FOMC decision, known by each day."
+    expected: "A favourite bought only where Kalshi's price is below the futures' probability."
+    impact: medium

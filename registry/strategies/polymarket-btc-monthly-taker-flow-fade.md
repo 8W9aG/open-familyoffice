@@ -22,7 +22,7 @@ Each market is one strike of a ladder, such as "Will Bitcoin reach $150,000 in M
 ## The sources
 
 - Bürgi, Deng and Whelan (2025), "Makers and Takers: The Economics of the Kalshi Prediction Market", UCD WP25/19, reviewed in `docs/literature/kalshi-makers-takers.md`. On Kalshi's contracts from 2021 to April 2025, takers lost much more than makers. The source states its sample end as April 2025 and its text as dated September 2025, with no day for either. So the spec gives no `source` dates. Most of the Polymarket series' months are after April 2025, and the write-up reports that span by hand.
-- The repo's `kalshi-taker-flow-fade` ran this rule, with these parameters, on Kalshi's Fed, CPI and payrolls markets. It was rejected: Sharpe +0.40 and +5.4% a year against bills' +3.7%, from 2021 to 2026. Those markets settle on a macro release that most traders read the same forecast of. This market settles on a crypto price that moves all day. So this is a test of the rule on another venue and another crowd, not a revision of that unit.
+- The repo's `kalshi-taker-flow-fade` ran this rule, with these parameters, on Kalshi's Fed, CPI and payrolls markets. It was rejected: Sharpe +0.40 and +5.4% a year against bills' +3.7%, from 2021 to 2026. Those markets settle on a macro release that most traders read the same forecast of. This market settles on a crypto price that moves all day. So this is a test of the rule on another venue and another crowd, not a revision of that unit. Since #2596 the two units are one family, so that the DSR counts both trials of the rule and its parameters.
 - `polymarket-btc-monthly-favourites` traded this series and was rejected. Its favourites lost on the downside strikes, where Bitcoin fell further than the market priced. That unit read the price only. This one reads the takers' side.
 
 ## The exact rule
@@ -71,7 +71,7 @@ The fears of the thesis did not show in this sample. If the takers had been info
 
 **After the source.** The source's sample ends in April 2025, and the spec gives no source dates, as the thesis says. From May 2025, 22 positions made about +19% on each dollar. So the edge held after the source's date, on this small sample.
 
-**The trial count.** The DSR counts 1 trial, because this unit is a family of its own. Its rule and parameters came from `kalshi-taker-flow-fade` without change, and were not tuned on this series. But that unit's rejection on Kalshi is the context: the same rule earned little there, and the difference may be the venue, or chance.
+**The trial count.** The DSR counts 1 trial, because this unit is a family of its own. Its rule and parameters came from `kalshi-taker-flow-fade` without change, and were not tuned on this series. But that unit's rejection on Kalshi is the context: the same rule earned little there, and the difference may be the venue, or chance. Since #2596, the strategy names `kalshi-taker-flow-fade` as its family, so the DSR counts both units. On the rerun of 2026-12-11 it is 0.952 over 2 trials, and the verdict stays a paper trade by 0.002. With the Kalshi unit's whole span from 2021, in place of this unit's days, it would be 0.930. With the 14 grid runs counted as trials, it would be 0.879 ([the paper's addendum](../../papers/polymarket-btc-monthly-taker-flow-fade/README.md#addenda)).
 
 ## What it had to do without
 

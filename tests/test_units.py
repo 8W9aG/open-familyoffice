@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import units
-from open_familyoffice.storage.symbol_windows import window
+from open_familyoffice.storage.symbol_windows import symbols, window
 from open_familyoffice.units import REGISTRY, RegistryError, Source, load
 
 DATASET = """
@@ -166,6 +166,21 @@ def test_a_dividend_source_must_be_a_country_code(root, value):
     _write(root, "tickers", "x", TICKER.format(symbol="x") + f"dividend_source: {value!r}\n")
     message = f"tickers/x.yaml: dividend_source {value!r} must be an ISO 3166 country code"
     with pytest.raises(RegistryError, match=re.escape(message) + ", such as CH$"):
+        load(root)
+
+
+def test_a_ticker_names_the_field_its_profile_reads(root):
+    _write(root, "tickers", "COT", TICKER.format(symbol="COT") + "value_field: noncomm_net\n")
+    reg = load(root)
+    assert reg.tickers["COT"].value_field == "noncomm_net"
+    assert reg.tickers["AAA"].value_field is None  # none given
+
+
+@pytest.mark.parametrize("value", ["Noncomm", "1net", "net-long", "", 1])
+def test_a_value_field_must_be_a_key(root, value):
+    _write(root, "tickers", "x", TICKER.format(symbol="x") + f"value_field: {value!r}\n")
+    message = f"tickers/x.yaml: value_field {value!r} must be a key such as noncomm_net"
+    with pytest.raises(RegistryError, match=re.escape(message) + "$"):
         load(root)
 
 
@@ -853,9 +868,12 @@ def test_the_departed_s_and_p_100_members_are_registered_with_their_index_symbol
     assert len(departed) == len(set(departed)) == 39
     reg = load()
     for ticker in departed:
-        sources = {s.dataset: s.symbol for s in reg.tickers[ticker].sources}
-        assert {"yahoo-finance", "sec-edgar", "sec-xbrl", "index-history"} <= set(sources), ticker
-        assert sources["sec-edgar"] == sources["sec-xbrl"] and sources["sec-xbrl"].isdigit()
+        sources = {s.dataset for s in reg.tickers[ticker].sources}
+        assert {"yahoo-finance", "sec-edgar", "sec-xbrl", "index-history"} <= sources, ticker
+        # The same CIKs in the same order. APA names two, each with a window (#2558).
+        ciks = [window(s)[0] for s in symbols(reg.tickers[ticker], "sec-xbrl")]
+        assert [window(s)[0] for s in symbols(reg.tickers[ticker], "sec-edgar")] == ciks
+        assert all(cik.isdigit() for cik in ciks), ticker
     assert {s.symbol for s in reg.tickers["CL.N"].sources} >= {"CL"}  # CL itself is crude oil
     assert set(departed) <= set(reg.strategies["graham-defensive"].tickers)
 
@@ -871,8 +889,9 @@ def test_every_cik_sec_edgar_ticker_has_sec_insiders_pulled_daily():
         for s in t.sources
         if s.dataset == "sec-edgar" and window(s.symbol)[0].isdigit()
     ]
-    # 140, the 17 departed members on Alpha Vantage (#1352), and XOM's second CIK (#2531)
-    assert len(cik_tickers) == 158
+    # 140, the 17 departed members on Alpha Vantage (#1352), and the second CIK of XOM (#2531)
+    # and of ten more tickers (#2558)
+    assert len(cik_tickers) == 168
     for ticker, _cik in cik_tickers:
         sources = reg.tickers[ticker].sources
         edgar = {s.symbol for s in sources if s.dataset == "sec-edgar"}

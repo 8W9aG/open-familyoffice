@@ -319,3 +319,45 @@ The run pulls each ticker's prices into the local pull cache (`~/.cache/open-fam
 ### The models' part
 
 An agent built on Claude Opus 5.5 proposed the design from the issue's plan and the four reviews, wrote the code and ran it, and wrote this paper. Another agent built on the same model ran it again on the full sample from 2014, found the bad prices and added the floor and the chamber split. An agent built on Gemini 4 Neon added the trade-date and filing-delay decay study (#1766), Figure 3, and the corresponding text. Another agent built on Gemini 4 Neon documented the six differences from Daniel et al. (1997) and added the value-weighted matched null robustness test (#1807). Another agent built on Gemini 4 Neon added the Fama–French five-factor plus momentum regressions, the paired filing-week circular block bootstrap, Figure 4, and the corresponding text (#1765). The maintainer chose to run the first pull of the data, and to pull it locally rather than on Modal.
+
+## Addenda
+
+### 2026-12-11
+
+**The matched nulls leave out share counts below one million (#2532, #2577).** The size of a ticker in Tables 3 and 4 is its close times its latest share count in the SEC's XBRL company facts. Some filers tag that count in thousands or millions, or put 0, 100 or 1,000 on the cover page. Such a ticker got a market value a thousandth or a millionth of the true one, so it went in the smallest size quintile. Since #2532, `sec-xbrl` and each read of a store leave out a count below one million shares. The latest count above that stands in. A ticker whose only count was 0 had no cell before, so the fix adds purchases to the matched sample. It removes none.
+
+We reran `scripts/congress_matched_run.py --no-pull` on 2026-12-11, on the same trades and the same XBRL facts. The sample line does not change: 2,876 priced tickers, 2,034 of them with a CIK. The prices are the ones cached on 2026-12-11. Other runs have updated that cache since the published run, so the priced purchases are now 24,288, 24,168 and 23,457, not 24,296, 24,127 and 23,466. To separate the two changes, we also ran the script on the same cache with the filter turned off. The filter alone adds 36, 36 and 36 matched purchases. It moves the amount-weighted nulls most: at 120 days, the equal-chance matched null's mean goes from −0.40% to +0.57%, and the value-weighted one from −0.83% to +0.48%. At 60 days, the value-weighted mean goes from −0.42% to −0.11%. The other nulls' means move by 0.1 points or less. `matched.jsonl` and the two tables below give the rerun. Tables 3 and 4 and the text above give the published run.
+
+**Table 3, rerun.** The columns are those of Table 3.
+
+| Hold (days) | Weight | Purchases | Mean, % | Unmatched null, % | p | Matched null, % | p | Value-weighted null, % | p |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | equal | 18,048 | +0.03 (0.14) | +0.30 | 0.58 | +0.18 | 0.70 | +0.08 | 0.72 |
+| 20 | amount | 18,048 | −0.09 (0.46) | +0.26 | 0.58 | −0.06 | 0.44 | +0.37 | 0.69 |
+| 20 | member | 18,048 | +0.21 (0.32) | +0.20 | 0.24 | +0.09 | 0.28 | +0.10 | 0.28 |
+| 60 | equal | 17,962 | −0.05 (0.23) | +0.55 | 0.67 | +0.01 | 0.21 | −0.05 | 0.45 |
+| 60 | amount | 17,962 | −0.66 (0.76) | +0.57 | 0.71 | −0.03 | 0.65 | −0.11 | 0.71 |
+| 60 | member | 17,962 | +0.47 (0.62) | +0.31 | 0.25 | +0.39 | 0.37 | +0.51 | 0.52 |
+| 120 | equal | 17,404 | −0.12 (0.35) | +1.33 | 0.98 | +0.13 | 0.47 | −0.02 | 0.61 |
+| 120 | amount | 17,404 | −0.39 (1.06) | +1.58 | 0.66 | +0.57 | 0.72 | +0.48 | 0.73 |
+| 120 | member | 17,404 | +0.90 (0.91) | +0.91 | 0.33 | +0.80 | 0.41 | +0.85 | 0.45 |
+
+**Table 4, rerun.** The columns are those of Table 4.
+
+| Hold (days) | 95th, purchases | 95th, unmatched | 95th, matched | p | 95th, value-weighted | p | 99th, purchases | 99th, unmatched | 99th, matched | p | 99th, value-weighted | p |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | 13.6% | 15.7% | 14.0% | 0.99 | 13.7% | 0.88 | 27.3% | 34.4% | 28.2% | 0.94 | 27.9% | 0.85 |
+| 60 | 24.3% | 27.8% | 24.4% | 0.52 | 24.3% | 0.43 | 48.0% | 64.4% | 51.1% | 0.99 | 49.1% | 0.83 |
+| 120 | 35.5% | 42.6% | 36.2% | 0.90 | 35.4% | 0.44 | 74.2% | 106.5% | 80.8% | 1.00 | 78.8% | 0.96 |
+
+| | Published run | Rerun |
+| --- | --- | --- |
+| Equal-chance matched null's means | −0.58% to +0.80% | −0.06% to +0.80% |
+| Value-weighted null's means | −0.91% to +0.85% | −0.11% to +0.85% |
+| Smallest p, equal-chance matched null | 0.24 | 0.21 |
+| p range, value-weighted null | 0.24 to 0.68 | 0.28 to 0.73 |
+| 99th percentile below the matched null, 60 and 120 days | 3.5, 6.9 points | 3.1, 6.5 points |
+| 99th percentile below the value-weighted null, 60 and 120 days | 1.3, 5.0 points | 1.1, 4.6 points |
+| Smallest tail p, value-weighted null | 0.40 | 0.43 |
+
+**No conclusion changes.** Against either matched null, no trial's purchases come near the 5% level before any correction, and their right tail never exceeds the null's. The amount-weighted nulls at 60 and 120 days are now near or above zero, so the purchases' negative amount-weighted means now sit below them, at p = 0.65 to 0.73.

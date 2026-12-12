@@ -150,6 +150,12 @@ def steps(draw_id: str, branch: str, ledger_file: Path, mode: str, ticker: str) 
     ]
 
 
+EDGE_STEP = (
+    "A rule that rests on one names it in `edges` with its graph, and sets `source` with "
+    "`published` at its build's date"
+)  # an explore draw's step on graph edges (#2456)
+
+
 def unit_steps(
     draw_id: str,
     branch: str,
@@ -178,6 +184,8 @@ def unit_steps(
     read = (f"registry/{kind}/{unit_name}.yaml and registry/{kind}/{unit_name}.md: address "
             "what failed there, as a new trial in the same family" if unit_name else
             f"the suggestions: {json.dumps(suggestions)}")  # fmt: skip
+    if unit_name is None and suggestions.get("edges"):  # a graph edge is optional (#2456)
+        read += ". An edge is a hypothesis, not a result. " + EDGE_STEP
     family = ("" if unit_name is None or kind != "strategies" else
               f" with `family:` naming the root of {unit_name}'s family: {unit_name}'s own "
               f"`family`, or {unit_name} when it has none")  # fmt: skip

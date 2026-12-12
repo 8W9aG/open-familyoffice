@@ -2,7 +2,7 @@
   "strategy": "football-season-start-reversion",
   "fingerprint": "c06529aa77c5142bc28582bd2d82efc90212a83217fe9ac7a965d62580a57461",
   "context": "7cf9892242ca3f7bdd9c9d5456dd1baa303569e1a8b0d7912572db0d68af6a78",
-  "run": "2026-12-10T07:57:49.808409+00:00",
+  "run": "2026-12-11T01:36:33.549465+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -100,7 +100,7 @@
     "mean gross exposure": 0.0030196451204055766,
     "time in market": 0.09014575411913815,
     "capital efficiency": -29.98477246858756,
-    "dsr": 0.00021813322283098513,
+    "dsr": 0.0001497297180331758,
     "sharpe": -0.02384163390440655,
     "sharpe, excess": -0.02996677923407208,
     "exposure null percentile": 0.185,
