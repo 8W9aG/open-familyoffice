@@ -1,8 +1,8 @@
 {
   "strategy": "jpy-follows-gold-weekly",
   "fingerprint": "24c0a12316f6c062ea1b78f899b5d4c283b478a3f19919c6ac53fb57ca26339a",
-  "context": "06b06b56a6ab959ed966d9a1f79a98ad5122853ef23a54874161dfc9db718adb",
-  "run": "2026-12-12T02:03:58.429725+00:00",
+  "context": "10568aa6105d2d3fedfdfb591e6edda41936c8d0c4348bf8a68c80c351ccb5f7",
+  "run": "2026-12-12T06:27:49.676028+00:00",
   "start": "2012-05-08T00:00:00+00:00",
   "end": "2026-12-10T00:00:00+00:00",
   "periods": 3799,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.172 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.180 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -36,7 +36,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (3,799 in-market periods, null p=0.001 vs 0.05, in-market return -0.003%, in-market PSR 0.390 vs 0.95)"
+      "reason": "does not qualify for the shared pool (3,799 in-market periods, null p=0.001 vs 0.05, in-market return -0.003%, in-market PSR 0.391 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -86,7 +86,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 7809 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 7809 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -366,15 +366,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 1806 periods after the publication of the dependency graph's build as of 2020-01-01 (all-2020-01-01), 2020-01-01: Sharpe ratio -0.04 against the benchmark's +16.13, mean excess -0.013% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 1806 periods after the publication of the dependency graph's build as of 2020-01-01 (all-2020-01-01), 2020-01-01: Sharpe ratio -0.04 against the benchmark's +10.82, mean excess -0.013% a period"
     }
   ],
   "strategy, net": {
     "total": 0.10305433247502371,
     "a year": 0.0067452624296877595,
     "volatility": 0.09225954981316149,
-    "sharpe": -0.07310838189569595,
-    "sortino": -0.10297055242953634,
+    "sharpe": -0.07271938737653685,
+    "sortino": -0.10242266750182695,
     "max drawdown": -0.34866581806413366
   },
   "buy and hold": {
@@ -391,13 +391,15 @@
     "mean gross exposure": 0.9996145804400903,
     "time in market": 1.0,
     "capital efficiency": -0.006749867116539842,
-    "dsr": 0.17239940934986542,
+    "dsr": 0.18006426087424166,
     "sharpe": -0.0026563665024215907,
     "sharpe, excess": -0.004530051155018172,
-    "beta, benchmark": 3.087682254834897e-22,
-    "beta, market": -0.007846717404930934,
-    "beta, market down": 0.012879971229045611,
-    "beta, market up": -0.030543590002602847,
+    "autocorrelation": 0.0053555157742475505,
+    "ljung-box p": 0.05451197219754287,
+    "beta, benchmark": 3.0876822548348866e-22,
+    "beta, market": -0.00784671740493091,
+    "beta, market down": 0.012879971229045602,
+    "beta, market up": -0.03054359000260283,
     "excess over competitor": -2.5912779962679107e-05,
     "excess over exposure-matched buy and hold": 0.00021445992180296617,
     "exposure null percentile": 1.0,
@@ -406,7 +408,7 @@
     "in-market return": -2.5912779962691033e-05,
     "in-market excess over benchmark": -2.5912779962679107e-05,
     "in-market sharpe": -0.004530051155018172,
-    "in-market psr": 0.39004785150703364
+    "in-market psr": 0.3906124987919693
   },
   "factors": {
     "FF5 + momentum": {
@@ -490,12 +492,12 @@
       -0.00453005,
       0.0162244
     ],
-    "psr": 0.390048,
+    "psr": 0.390612,
     "null_percentile": 1.0,
     "null_p_value": 0.000999001,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (3,799 in-market periods, null p=0.001 vs 0.05, in-market return -0.003%, in-market PSR 0.390 vs 0.95)"
+      "reason": "does not qualify for the shared pool (3,799 in-market periods, null p=0.001 vs 0.05, in-market return -0.003%, in-market PSR 0.391 vs 0.95)"
     }
   },
   "out of sample": {
@@ -505,14 +507,14 @@
     "minimum": 36,
     "before": {
       "periods": 1993,
-      "sharpe": 0.2681118397153302,
-      "benchmark sharpe": 10.933696275287137,
+      "sharpe": 0.2731862290723501,
+      "benchmark sharpe": 5.9250514617031165,
       "mean excess": 6.65644756648269e-05
     },
     "after": {
       "periods": 1806,
-      "sharpe": -0.04287385211368886,
-      "benchmark sharpe": 16.13351040465622,
+      "sharpe": -0.04158719116316985,
+      "benchmark sharpe": 10.823735646927434,
       "mean excess": -0.00012796954595791806
     },
     "too short": false

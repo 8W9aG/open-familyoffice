@@ -16,10 +16,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice import labels
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.capital import SCALED_DOWN
 from open_familyoffice.families import aligned, members, spanned
-from open_familyoffice.labels import SUMMARY, periods_a_year, yearly
+from open_familyoffice.labels import SUMMARY, periods_a_year, rho_of, yearly
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
 from open_familyoffice.overnight.opens import AT_CLOSE
@@ -50,6 +51,8 @@ KEPT = (
     "dsr",
     "sharpe",
     "sharpe, excess",
+    labels.AUTOCORRELATION,
+    labels.LJUNG_BOX,
     "beta, benchmark",
     "beta, market",
     "beta, market down",
@@ -263,11 +266,12 @@ class Recorded:
     def metrics(self) -> list[tuple[str, str]]:
         """Each kept metric's label and value (:mod:`labels`), in :data:`KEPT` order.
 
-        A per-period Sharpe ratio is shown a year, by the record's own periods (#1348).
+        A per-period Sharpe ratio is shown a year, by its periods and ρ̂₁ (#1348, #2745).
         """
         kept, r = self.record["metrics"], self.record
         per_year = periods_a_year(r["periods"], r["start"], r["end"])
-        return [yearly(name, kept[name], None, per_year) for name in KEPT if name in kept]
+        rho = rho_of(kept)
+        return [yearly(name, kept[name], None, per_year, rho) for name in KEPT if name in kept]
 
 
 def load(unit: Any, folder: Path = BACKTESTS, registry: Any = None) -> Recorded | None:

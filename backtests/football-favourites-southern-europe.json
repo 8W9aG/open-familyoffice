@@ -2,8 +2,8 @@
   "strategy": "football-favourites-southern-europe",
   "fingerprint": "da25262a50690635886944013b454a20e38fa9d38d8121898525d916c12f0492",
   "family": "football-favourites-best-price",
-  "context": "7e6a0af5cedf65582310db918d15f1806b438c7e2eda199f6eca50c3c28c819e",
-  "run": "2026-12-10T05:00:47.076410+00:00",
+  "context": "2c1d083f88a6b4ead3f940ea9c3fe737a74cb9e8b48e519f66cab4fca1d6dcf1",
+  "run": "2026-12-12T05:50:40.660047+00:00",
   "start": "2000-09-09T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3392,
@@ -37,7 +37,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (3,199 in-market periods, null p=0.001 vs 0.05, in-market return -0.064%, in-market PSR 0.033 vs 0.95)"
+      "reason": "does not qualify for the shared pool (3,199 in-market periods, null p=0.001 vs 0.05, in-market return -0.064%, in-market PSR 0.036 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -82,15 +82,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 1397 periods after the sample end of Angelini and De Angelis (2019), 2017-12-31: Sharpe ratio -0.15 against the benchmark's +3.33, mean excess -0.040% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 1397 periods after the sample end of Angelini and De Angelis (2019), 2017-12-31: Sharpe ratio -0.15 against the benchmark's +3.23, mean excess -0.040% a period"
     }
   ],
   "strategy, net": {
     "total": -0.8910998086930226,
     "a year": -0.08265100827275562,
     "volatility": 0.22082427926645584,
-    "sharpe": -0.36234416990092166,
-    "sortino": -0.48916917821483813,
+    "sharpe": -0.35465627686157575,
+    "sortino": -0.4787904260983388,
     "max drawdown": -0.923918074469424
   },
   "buy and hold": {
@@ -106,16 +106,18 @@
     "mean gross exposure": 0.05193985849056604,
     "time in market": 0.9431014150943396,
     "capital efficiency": -1.5408151028391885,
-    "dsr": 1.7125453133370883e-07,
+    "dsr": 3.8205713759342785e-07,
     "sharpe": -0.024344382978703016,
     "sharpe, excess": -0.03153702754309009,
+    "autocorrelation": 0.02160587882348205,
+    "ljung-box p": 0.5110410743443727,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 3199.0,
     "in-market return": -0.0006430132246188057,
     "in-market excess over benchmark": -0.0006430132246188057,
     "in-market sharpe": -0.03247511740214136,
-    "in-market psr": 0.03279483521842408,
+    "in-market psr": 0.03636641457885881,
     "bets": 17618.0,
     "roi": -0.011570212282892497,
     "log score": 0.952460098217304,
@@ -146,12 +148,12 @@
       -0.0324751,
       0.0176851
     ],
-    "psr": 0.0327948,
+    "psr": 0.0363664,
     "null_percentile": 1.0,
     "null_p_value": 0.000999001,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (3,199 in-market periods, null p=0.001 vs 0.05, in-market return -0.064%, in-market PSR 0.033 vs 0.95)"
+      "reason": "does not qualify for the shared pool (3,199 in-market periods, null p=0.001 vs 0.05, in-market return -0.064%, in-market PSR 0.036 vs 0.95)"
     }
   },
   "out of sample": {
@@ -161,14 +163,14 @@
     "minimum": 36,
     "before": {
       "periods": 1995,
-      "sharpe": -0.35807722091988153,
-      "benchmark sharpe": 2.9495946446932644,
+      "sharpe": -0.3498614306975772,
+      "benchmark sharpe": 2.780235684018462,
       "mean excess": -0.0007540794486215539
     },
     "after": {
       "periods": 1397,
-      "sharpe": -0.15359162362535908,
-      "benchmark sharpe": 3.328653147514988,
+      "sharpe": -0.1516897797095257,
+      "benchmark sharpe": 3.2337995012247784,
       "mean excess": -0.00039557294201861135
     },
     "too short": false

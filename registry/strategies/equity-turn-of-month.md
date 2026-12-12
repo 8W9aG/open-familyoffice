@@ -6,7 +6,7 @@ Draw `draw-1202104924`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Cash flows at the turn of the month lift SPY, so holding it then beats bills after costs and tax.
 - **Rule:** Hold SPY on the last trading day of each month and the first three of the next, else bills.
-- **Result:** Sharpe +0.28 and +4.5% a year, against bills' +2.6% a year, from 1993 to 2026, with a drawdown of 17%, under decision rule version 6 (#1562); rejected.
+- **Result:** Sharpe +0.28 and +4.5% a year, against bills' +2.6% a year, from 1993 to 2026, with a drawdown of 17%, under decision rule version 6 (#1562), and a DSR of 0.955 under protocol version 9; candidate.
 
 ## The claim
 
@@ -105,3 +105,7 @@ The weekday operators (`month_end(weekdays) <= 3 or month_start(weekdays) <= 1`)
 - **Honest caution on promotion:** Although the harness awards `paper trade` against `cash`, the 2006–2026 out-of-sample decomposition shows the calendar-timing edge over non-TOM days narrowed from +10.29 bps/day (1993–2005) to +0.99 bps/day (2006–2026). Against full-exposure `SPY`, a passive 20% `SPY` / 80% `DTB3` allocation would earn comparable volatility (~3.7%–7.7%) with lower turnover and deferred UK capital gains tax; the genuine edge rests on the `t = +1` to `+3` start-of-month inflow cluster rather than `t = −1`.
 - **Literature issues opened:** #1313 (Lakonishok & Smidt 1988) and #1314 (McConnell & Xu 2008).
 - **Next hypothesis (not tested here):** A future revision in `family: equity-turn-of-month` could test dropping the negative `t = −1` month-end day to hold strictly `[+1, +3]` (`month_end(weekdays) <= 2 or month_start(weekdays) <= 1`), or combining with `treasury-month-end` (which holds bonds at month-end before switching into equities at month-start).
+
+## Note, 2026-12-12: protocol version 9
+
+From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.022. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.955, against 0.949 before, and the level is 0.95. The old formula on the same returns stays below 0.95, so the formula moves the verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.

@@ -15,7 +15,9 @@ from open_familyoffice.metrics import (
     capital_efficiency,
     cvar,
     dsr,
+    eta,
     expected_max,
+    lag1,
     max_drawdown,
     min_track_record,
     moments,
@@ -24,7 +26,11 @@ from open_familyoffice.metrics import (
     sharpe,
     sharpe_ratio,
     sortino,
+    sr_variance,
 )
+
+# The 2026 paper's running example: 24 monthly returns, μ̂ 0.036%, σ̂ 0.079%, ρ̂ 0.2.
+EXAMPLE_SR, SKEW, KURT, RHO = 0.036 / 0.079, -2.448, 10.164, 0.2
 
 
 def _normal(n, mu, sd, seed=1):
@@ -63,31 +69,42 @@ def test_moments_are_the_population_skewness_and_raw_kurtosis():
     assert moments(big) == pytest.approx((0.0, 3.0), abs=0.03)  # a normal's kurtosis is 3
 
 
-def test_psr_matches_the_2012_paper():
-    """Figure 6: 24 monthly returns, SR 0.458. PSR(0) is 0.982 if normal, 0.913 with the moments."""
-    assert psr_from(0.458, 24, 0.0, 3.0) == pytest.approx(0.982, abs=5e-4)
-    assert psr_from(0.458, 24, -2.448, 10.164) == pytest.approx(0.913, abs=5e-4)
+def test_psr_matches_the_2026_paper():
+    """The running example: PSR 0.966 against 0 and 0.900 against 0.1 (#2745)."""
+    assert psr_from(EXAMPLE_SR, 24, SKEW, KURT, rho=RHO) == pytest.approx(0.966, abs=5e-4)
+    assert psr_from(EXAMPLE_SR, 24, SKEW, KURT, 0.1, RHO) == pytest.approx(0.900, abs=5e-4)
     assert psr_from(0.458, 24, 0.0, 3.0, threshold=0.458) == pytest.approx(0.5)
+    # Positive autocorrelation widens the error, so it lowers a PSR above 1/2.
+    assert psr_from(0.456, 24, SKEW, KURT) > psr_from(0.456, 24, SKEW, KURT, rho=RHO)
 
 
-def test_psr_of_returns_uses_their_own_ratio_and_moments():
+def test_sr_variance_is_the_2026_form():
+    """Its deviation at SR̂ is 0.379, and 0.214 under IID Normal returns (with T = 24)."""
+    assert math.sqrt(sr_variance(EXAMPLE_SR, SKEW, KURT, RHO) / 24) == pytest.approx(
+        0.379, abs=5e-4
+    )
+    assert math.sqrt(sr_variance(EXAMPLE_SR, 0.0, 3.0) / 24) == pytest.approx(0.214, abs=5e-4)
+    # With ρ = 0 it is the 2012 variance without its "1 +".
+    assert sr_variance(0.3, -1.0, 6.0) == pytest.approx(1 + 0.3 + 5 / 4 * 0.09)
+    assert sr_variance(0.0, 0.0, 3.0, 0.5) == pytest.approx(3.0)  # (1 + ρ)/(1 − ρ)
+    assert sr_variance(0.0, 0.0, 3.0, 1.0) == sr_variance(0.0, 0.0, 3.0, metrics.MAX_RHO)
+    assert sr_variance(0.0, 0.0, 3.0, -1.0) == sr_variance(0.0, 0.0, 3.0, -metrics.MAX_RHO)
+
+
+def test_psr_of_returns_uses_their_own_ratio_moments_and_autocorrelation():
     values = _normal(500, 0.05, 1.0)
-    sr, (skew, kurt) = sharpe_ratio(values), moments(values)
-    assert psr(values) == pytest.approx(psr_from(sr, 500, skew, kurt))
-    assert psr(values, threshold=0.1) == pytest.approx(psr_from(sr, 500, skew, kurt, 0.1))
+    sr, (skew, kurt), rho = sharpe_ratio(values), moments(values), lag1(values)
+    assert rho != 0.0
+    assert psr(values) == pytest.approx(psr_from(sr, 500, skew, kurt, rho=rho))
+    assert psr(values, threshold=0.1) == pytest.approx(psr_from(sr, 500, skew, kurt, 0.1, rho))
 
 
-def test_min_track_record_matches_the_2012_paper():
-    """Figure 11: annual SR 2 against 1, monthly, HFR moments: 59.895 months.
-
-    Normal and daily, it is 2.73 years.
-    """
-    month = 12**0.5
-    assert min_track_record(2 / month, -0.72, 5.78, 1 / month) == pytest.approx(59.895, abs=5e-3)
-    day = 252**0.5
-    assert min_track_record(2 / day, 0.0, 3.0, 1 / day) / 252 == pytest.approx(2.731, abs=5e-4)
+def test_min_track_record_matches_the_2026_paper():
+    """The running example at α = 0.05: 19.543 months against 0, 39.369 against 0.1."""
+    assert min_track_record(EXAMPLE_SR, SKEW, KURT, rho=RHO) == pytest.approx(19.543, abs=5e-3)
+    assert min_track_record(EXAMPLE_SR, SKEW, KURT, 0.1, rho=RHO) == pytest.approx(39.369, abs=5e-3)
     assert min_track_record(0.5, 0.0, 3.0) > min_track_record(0.5, 0.0, 3.0, confidence=0.9)
-    assert min_track_record(0.5, 0.0, 3.0, confidence=0.5) == pytest.approx(1.0)  # Z = 0
+    assert min_track_record(0.5, 0.0, 3.0, confidence=0.5) == 0.0  # Z = 0
 
 
 @pytest.mark.parametrize(("sr", "threshold", "confidence", "message"), [
@@ -101,12 +118,49 @@ def test_min_track_record_refuses_what_it_cant_compute(sr, threshold, confidence
         min_track_record(sr, 0.0, 3.0, threshold, confidence)
 
 
-def test_dsr_matches_the_2014_paper():
-    """SR 2.5 a year, T = 1,250 days, N = 100 trials, V = 1/2 a year, γ₃ = −3, γ₄ = 10."""
-    sr0 = expected_max(100, 0.5 / 250)
-    assert sr0 == pytest.approx(0.1132, abs=5e-5)
-    sr = 2.5 / math.sqrt(250)
-    assert psr_from(sr, 1250, -3.0, 10.0, threshold=sr0) == pytest.approx(0.9004, abs=5e-5)
+def test_expected_max_matches_the_papers():
+    """2014: N = 100, V = 1/2 a year, daily: 0.1132. 2026: K = 10, V = 0.1: 0.498."""
+    assert expected_max(100, 0.5 / 250) == pytest.approx(0.1132, abs=5e-5)
+    assert expected_max(10, 0.1) == pytest.approx(0.498, abs=5e-4)
+
+
+def test_lag1_is_the_sample_lag_one_autocorrelation():
+    assert lag1([1.0, 2.0, 3.0, 4.0]) == pytest.approx(0.25)
+    assert lag1([1.0, -1.0, 1.0, -1.0]) == pytest.approx(-0.75)
+    assert lag1([1.0, 2.0]) == 0.0 and lag1([0.3, 0.3, 0.3]) == 0.0
+    rng = random.Random(3)
+    ar, x = [], 0.0
+    for _ in range(50_000):
+        x = 0.4 * x + rng.gauss(0.0, 1.0)
+        ar.append(x)
+    assert lag1(ar) == pytest.approx(0.4, abs=0.02)
+    assert lag1([0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]) <= metrics.MAX_RHO
+
+
+def test_lag1_is_held_inside_max_rho(monkeypatch):
+    from open_familyoffice import autocorrelation
+
+    monkeypatch.setattr(autocorrelation, "MAX_RHO", 0.1)
+    assert lag1([1.0, 2.0, 3.0, 4.0]) == 0.1 and lag1([1.0, -1.0, 1.0, -1.0]) == -0.1
+
+
+def test_eta_matches_lo_table_2():
+    """Lo (2002), Table 2, q = 12: η 3.46 at ρ = 0, 2.88 at 0.2 and 4.17 at −0.2."""
+    assert eta(12) == pytest.approx(math.sqrt(12))
+    assert eta(12, 0.2) == pytest.approx(2.88, abs=5e-3)
+    assert eta(12, -0.2) == pytest.approx(4.17, abs=5e-3)
+    # The closed form is Eq. 20 with ρₖ = ρᵏ.
+    for q, rho in ((5, 0.3), (12, -0.4), (52, 0.6)):
+        summed = q + 2 * sum((q - k) * rho**k for k in range(1, q))
+        assert eta(q, rho) == pytest.approx(q / math.sqrt(summed))
+    assert eta(251.7, -0.3) == pytest.approx(eta(252.0, -0.3), rel=2e-3)  # round(q) in ρ^q
+    assert eta(12, 1.0) == eta(12, metrics.MAX_RHO) and eta(12, -1.0) == eta(12, -metrics.MAX_RHO)
+
+
+def test_annual_is_eta_at_the_returns_autocorrelation():
+    values = _normal(300, 0.0, 1.0, seed=5)
+    assert metrics.annual(values, 252) == pytest.approx(eta(252, lag1(values)))
+    assert metrics.annual([1.0, 2.0], 12) == pytest.approx(math.sqrt(12))
 
 
 def test_dsr_of_returns_is_their_psr_against_the_expected_maximum():

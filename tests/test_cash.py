@@ -14,8 +14,9 @@ from open_familyoffice.cash import (
     excess_sharpe,
     known_rates,
 )
+from open_familyoffice.cash import excess as cash_excess
 from open_familyoffice.harness import Market, Settings, evaluate, simulate, strategy_policy
-from open_familyoffice.metrics import sharpe
+from open_familyoffice.metrics import lag1, min_track_record, moments, sharpe, sharpe_ratio
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tick import needs
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -175,6 +176,13 @@ def test_the_excess_sharpe_ratio_is_over_the_bill_returns():
     assert excess_sharpe(returns, []) == sharpe(returns)  # a run with no rate
     with pytest.raises(ValueError, match="at least 2 returns"):
         excess_sharpe([0.01], [0.0])
+
+
+def test_the_excess_is_over_each_period_s_bill_and_needs_one_for_each_return():
+    assert cash_excess([0.03, 0.01], [0.01, 0.02]) == pytest.approx([0.02, -0.01])
+    assert cash_excess([0.03, 0.01], []) == [0.03, 0.01]
+    with pytest.raises(ValueError):
+        cash_excess([0.03, 0.01], [0.01])
     with pytest.raises(ValueError, match="shorter"):
         excess_sharpe([0.01, 0.02], [0.0])  # the bills must be on the same times
     assert excess_sharpe([0.002, 0.003], [0.002, 0.003 - TOLERANCE / 2]).value == 0.0
@@ -220,6 +228,14 @@ def test_a_strategy_in_cash_earns_the_bill_rate_and_its_excess_sharpe_is_reporte
     returns = [r[1] for r in e.series]
     assert e.metrics["growth rate"] == harness_checks.averages(returns)["growth rate"]
     assert e.metrics["sharpe"].value > e.metrics["sharpe, excess"].value
+    # ρ̂₁ and the Ljung–Box p-value of the excess over the bills, beside the ratio (#2745).
+    over = cash_excess(returns, e.bills)
+    assert e.metrics["autocorrelation"].value == pytest.approx(lag1(over))
+    assert 0.0 <= e.metrics["ljung-box p"].value <= 1.0
+    rho = lag1(returns)
+    assert e.metrics["min track record"].value == pytest.approx(
+        min_track_record(sharpe_ratio(returns), *moments(returns), rho=rho)
+    )
     assert not next(c for c in without.checks if c.name == "risk-free rate").passed
     assert all(RISK_FREE not in s for s in seen)  # the strategy didn't name the rate
     named = replace(strategy, datasets=(RISK_FREE,))

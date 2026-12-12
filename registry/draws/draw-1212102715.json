@@ -1,0 +1,18 @@
+{
+  "id": "draw-1212102715",
+  "drawn_at": "2026-12-12T10:27:15.740139+00:00",
+  "seed": 740139,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "quarterly",
+  "unit": "football-winter-home",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1212102715"
+}

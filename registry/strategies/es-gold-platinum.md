@@ -4,7 +4,7 @@
 
 - **Claim:** Stocks earn more after gold is dear against platinum, a sign of crash risk.
 - **Rule:** Hold ES futures while the gold-to-platinum ratio is above its three-year mean, else bills.
-- **Result:** Sharpe +0.33 against ES's +0.46 from 2003 to 2026, with a drawdown of 57% against 58%; rejected.
+- **Result:** Sharpe +0.33 against ES's +0.46 from 2003 to 2026, with a drawdown of 57% against 58%, and a DSR of 0.960 under protocol version 9; candidate.
 
 ## The claim
 
@@ -81,3 +81,7 @@ Two readings, made after the test from the recorded series, show that the holes 
 - Issue #2216: Huang and Kilic (2019).
 - Issue #2217: Pham and Rudolf (2021).
 - Issue #2218: Xu, Li and Singh (2022).
+
+## Note, 2026-12-12: protocol version 9
+
+From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.108. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.960, against 0.944 before, and the level is 0.95. The old formula on the same returns stays below 0.95, so the formula moves the verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.

@@ -1,0 +1,24 @@
+name: Back the draw in the winter quarter
+description: "On the thirteen registered divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2, G1 and P1. A revision of football-winter-home, which bet the home team in winter. The claim is that fewer goals are scored in winter, from cold, rain, heavy pitches and a full fixture list, so more matches end in a draw, and that the bookmakers price about the same draw rate in each month. In each league match played in December, January or February, it bets one unit, 1% of the bankroll, on the draw, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Home and away wins and matches in the other nine months aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: football-winter-home
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1, P1]
+benchmark: cash
+parameters:
+  first_month: 12
+  span: 3
+  unit_stake: 0.01
+wanted:
+  - dataset: football-data-totals
+    provider: football-data.co.uk, the over/under 2.5 goals columns of its existing files
+    access: free
+    adds: The pre-match and closing odds on over and under 2.5 goals in E0 to E3, D1, D2, I1, I2, SP1, SP2, F2, G1 and P1, from about 2017
+    expected: Bets under 2.5 goals in winter, which tests the claim that winter cuts goals more directly than a draw bet
+    impact: low
+  - dataset: match-weather
+    provider: Open-Meteo historical weather API, at each club's ground
+    access: free
+    adds: The temperature, rain and snow at each ground on each match day in E0 to E3, D1, D2, I1, I2, SP1, SP2, F2, G1 and P1
+    expected: Bets the draw only in matches played in cold, wet or snowy weather, which the month alone measures badly
+    impact: low

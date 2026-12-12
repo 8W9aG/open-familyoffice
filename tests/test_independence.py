@@ -23,7 +23,7 @@ from open_familyoffice.independence import (
     noise_edge,
     sharpe_variance,
 )
-from open_familyoffice.metrics import expected_max, psr_from
+from open_familyoffice.metrics import Z, expected_max
 
 
 def _family(sources=5, copies=8, t=250, noise=0.5, seed=1):
@@ -157,7 +157,14 @@ def test_sharpe_variance_and_exhibit_6():
     assert sr0 == pytest.approx(0.0270, abs=1e-4)
     skews, kurts = [-0.3333, -0.4520, -0.4194, 0.8058], [11.2773, 6.0953, 7.4035, 14.2807]
     ns = [2172, 2168, 2174, 2172]
-    got = [psr_from(sr, n, s, k, sr0) for sr, n, s, k in zip(srs, ns, skews, kurts, strict=True)]
+
+    # The paper's PSR is the 2012 form, with its error at SR̂ and T − 1, not the code's 2026 one.
+    def psr_2012(sr, n, skew, kurt):
+        return Z.cdf(
+            (sr - sr0) * math.sqrt(n - 1) / math.sqrt(1 - skew * sr + (kurt - 1) / 4 * sr**2)
+        )
+
+    got = [psr_2012(sr, n, s, k) for sr, n, s, k in zip(srs, ns, skews, kurts, strict=True)]
     # The paper prints 0.9558 for the last. The SRs come rounded to 4 places, so allow 1e-3.
     assert got == pytest.approx([0.9993, 0.9985, 1.0000, 0.9558], abs=1e-3)
     rows = [[0.1, 0.3, 0.2], [0.0, 0.4, 0.2]]

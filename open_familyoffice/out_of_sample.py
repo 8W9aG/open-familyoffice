@@ -11,13 +11,13 @@ predictor earns 26% less after its sample ends. It earns 58% less after publicat
 
 from __future__ import annotations
 
-import math
 import statistics
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime
 from typing import Any
 
 from open_familyoffice.evaluation import WARNING, Check
+from open_familyoffice.metrics import annual
 from open_familyoffice.one_over_n import YEAR
 from open_familyoffice.source_dates import Source
 
@@ -33,32 +33,33 @@ ROWS = {"periods": ("Periods", "{:,}"), "sharpe": ("Sharpe ratio, net", "{:+.2f}
 SIDES = ("before", "after")  # the two sides of a split, in the table's order
 
 
-def _sharpe(values: Sequence[float], scale: float) -> float | None:
+def _sharpe(values: Sequence[float], per_year: float) -> float | None:
     """The annualised Sharpe ratio of ``values``, or None.
 
     Args:
-        values: The returns.
-        scale: The factor that annualises a Sharpe ratio a period.
+        values: The returns, in time order.
+        per_year: Their periods a year. The ratio a period is multiplied by Lo's η(q) at the
+            returns' lag-1 autocorrelation (``metrics.annual``, #2745).
 
     Returns:
         The ratio, or None with under 2 returns or returns that don't vary.
 
     Examples:
-        >>> round(_sharpe([0.01, 0.03], 2.0), 6)
+        >>> round(_sharpe([0.01, 0.03], 4.0), 6)
         4.0
-        >>> _sharpe([0.01], 2.0) is None
+        >>> _sharpe([0.01], 4.0) is None
         True
     """
     sd = statistics.pstdev(values) if len(values) > 1 else 0.0
-    return statistics.fmean(values) / sd * scale if sd else None
+    return statistics.fmean(values) / sd * annual(values, per_year) if sd else None
 
 
-def _side(rows: Sequence[Sequence[Any]], scale: float) -> dict[str, Any]:
+def _side(rows: Sequence[Sequence[Any]], per_year: float) -> dict[str, Any]:
     """One side of the split: its periods, both Sharpe ratios and the mean excess.
 
     Args:
         rows: The side's (time, net return, benchmark return) rows.
-        scale: The factor that annualises a Sharpe ratio a period.
+        per_year: The periods a year, which annualise a Sharpe ratio a period.
 
     Returns:
         ``periods``, ``sharpe``, ``benchmark sharpe`` and ``mean excess`` (a period). A value
@@ -71,8 +72,8 @@ def _side(rows: Sequence[Sequence[Any]], scale: float) -> dict[str, Any]:
     """
     mine, theirs = [float(r[1]) for r in rows], [float(r[2]) for r in rows]
     gaps = [float(r[1]) - float(r[2]) for r in rows]
-    return {"periods": len(rows), "sharpe": _sharpe(mine, scale),
-            "benchmark sharpe": _sharpe(theirs, scale),
+    return {"periods": len(rows), "sharpe": _sharpe(mine, per_year),
+            "benchmark sharpe": _sharpe(theirs, per_year),
             "mean excess": statistics.fmean(gaps) if gaps else None}  # fmt: skip
 
 
@@ -123,11 +124,11 @@ def split(source: Source, series: Sequence[Sequence[Any]]) -> dict[str, Any]:
     day, at = source.split
     first, last = (datetime.fromisoformat(str(series[i][0])) for i in (0, -1))
     years = (last - first).days / YEAR
-    scale = math.sqrt(len(series) / years) if years > 0 else 1.0
+    per_year = len(series) / years if years > 0 else 1.0
     cut = first_after(day, [r[0] for r in series])
     before, after = list(series[:cut]), list(series[cut:])
     return {"cite": source.cite, "split": day.isoformat(), "at": at, "minimum": MIN_PERIODS,
-            "before": _side(before, scale), "after": _side(after, scale),
+            "before": _side(before, per_year), "after": _side(after, per_year),
             "too short": len(after) < MIN_PERIODS}  # fmt: skip
 
 

@@ -29,6 +29,8 @@ from open_familyoffice import (
     stress,
     tails,
 )
+from open_familyoffice.autocorrelation import lag1
+from open_familyoffice.econometrics import serial
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.tax import REGIMES
@@ -119,8 +121,10 @@ def with_checks(e: Evaluation, run: Run, registry: Registry, tickers: Sequence[s
     sr = sharpe_ratio(run.returns)
     if sr is not None and sr > 0:  # pragma: no mutate, equivalent: no float run's ratio is 0
         skew, kurt = moments(run.returns)
-        metrics["min track record"] = Estimate(min_track_record(sr, skew, kurt))
+        rho = lag1(run.returns)
+        metrics["min track record"] = Estimate(min_track_record(sr, skew, kurt, rho=rho))
     metrics["sharpe, excess"] = cash.excess_sharpe(run.returns, run.bills)
+    metrics |= serial(cash.excess(run.returns, run.bills))
     metrics |= averages(run.returns)
     loose = sorted(t for t in tickers if not registry.tickers[t].regulated)
     oracle_ok = all(c.passed for c in e.checks if c.name == "look-ahead oracle")

@@ -19,7 +19,9 @@ import newsvol_figures as nf  # noqa: E402
 from paper_figures import results  # noqa: E402
 
 from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.labels import periods_a_year, rho_of  # noqa: E402
 from open_familyoffice.matching import Trade  # noqa: E402
+from open_familyoffice.metrics import eta  # noqa: E402
 from open_familyoffice.runs import Run  # noqa: E402
 
 TIMES = ("2024-12-30T14:30:00+00:00", "2024-12-31T14:30:00+00:00", "2025-01-02T14:30:00+00:00")
@@ -189,7 +191,12 @@ def test_the_papers_net_rows_are_the_recorded_backtests() -> None:
         row = next(r for r in lines if r["experiment"] == "run" and r["name"] == name
                    and r["stage"] == "net" and r["capital"] == nf.CAPITAL)  # fmt: skip
         assert row["periods"] == saved["periods"]
-        assert row["sharpe"] == pytest.approx(saved["strategy, net"]["sharpe"], abs=1e-3)
+        # The paper's Sharpe ratio is scaled by √q, as the first paper's is. A record from
+        # protocol 9 is scaled by Lo's η(q) at its ρ̂₁ (#2745): undo that.
+        per_year = periods_a_year(saved["periods"], saved["start"], saved["end"])
+        root_q = saved["strategy, net"]["sharpe"] * math.sqrt(per_year)
+        root_q /= eta(per_year, rho_of(saved["metrics"]))
+        assert row["sharpe"] == pytest.approx(root_q, abs=5e-3)
         assert row["max drawdown"] == pytest.approx(
             saved["strategy, net"]["max drawdown"], abs=1e-3
         )

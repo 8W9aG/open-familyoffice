@@ -2,8 +2,8 @@
   "strategy": "eurusd-real-level-band",
   "fingerprint": "168931cb6e92377f7a25d4ef3007ad6ec7028f8779b31d08ca6714dfe8bf7c29",
   "family": "fx-five-year-value",
-  "context": "9482fc9118b87843449f27d4c49161d0e93ffdffefe6b6097485c1c8b26a550f",
-  "run": "2026-12-11T03:57:53.057954+00:00",
+  "context": "67c737449fca51bb72f0ee96e63420fe7d2b24470e4807ce02597a66bac6a450",
+  "run": "2026-12-12T05:43:16.041207+00:00",
   "start": "2009-01-02T00:00:00+00:00",
   "end": "2026-12-10T00:00:00+00:00",
   "periods": 4670,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.383 against the level 0.95, over 8 trial(s)"
+      "reason": "DSR 0.385 against the level 0.95, over 8 trial(s)"
     },
     {
       "name": "StepM",
@@ -37,7 +37,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (717 in-market periods, null p=0.115 vs 0.05, in-market return +0.011%, in-market PSR 0.688 vs 0.95)"
+      "reason": "does not qualify for the shared pool (717 in-market periods, null p=0.115 vs 0.05, in-market return +0.011%, in-market PSR 0.684 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -81,8 +81,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -172,15 +172,15 @@
     {
       "name": "after the source",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1342): 4670 periods after the publication of Taylor, Peel and Sarno (2001), 2001-12-31: Sharpe ratio +0.50 against the benchmark's +10.33, mean excess +0.002% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 4670 periods after the publication of Taylor, Peel and Sarno (2001), 2001-12-31: Sharpe ratio +0.48 against the benchmark's +5.47, mean excess +0.002% a period"
     }
   ],
   "strategy, net": {
     "total": 0.3897667596797061,
     "a year": 0.018520336426783857,
     "volatility": 0.03853657042827756,
-    "sharpe": 0.11595337017307249,
-    "sortino": 0.1713529920947724,
+    "sharpe": 0.11329290538503889,
+    "sortino": 0.1674214237314562,
     "max drawdown": -0.10259730040399107
   },
   "buy and hold": {
@@ -197,22 +197,24 @@
     "mean gross exposure": 0.15349720140088619,
     "time in market": 0.15353319057815845,
     "capital efficiency": 0.02908727169165373,
-    "dsr": 0.3827967041462442,
+    "dsr": 0.38529244711398153,
     "sharpe": 0.030701782798439117,
     "sharpe, excess": 0.007185171187291783,
+    "autocorrelation": 0.023296895730477364,
+    "ljung-box p": 1.6081833302030104e-15,
     "beta, benchmark": -2.5311515206755696e-22,
     "beta, market": 0.0018340301214533007,
     "beta, market down": -0.0005335457720132941,
     "beta, market up": 0.0043805616125691,
     "excess over competitor": 1.567952416060198e-05,
-    "excess over exposure-matched buy and hold": 2.7019722905533046e-05,
+    "excess over exposure-matched buy and hold": 2.7043374286645936e-05,
     "exposure null percentile": 0.886,
     "exposure null p-value": 0.11488511488511488,
     "in-market periods": 717.0,
     "in-market return": 0.00011174243645987226,
     "in-market excess over benchmark": 0.00011174243645988077,
     "in-market sharpe": 0.018338246037609352,
-    "in-market psr": 0.6884788631630163
+    "in-market psr": 0.6843265929266985
   },
   "factors": {
     "FF5 + momentum": {
@@ -296,12 +298,12 @@
       0.0183382,
       0.0373488
     ],
-    "psr": 0.688479,
+    "psr": 0.684327,
     "null_percentile": 0.886,
     "null_p_value": 0.114885,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (717 in-market periods, null p=0.115 vs 0.05, in-market return +0.011%, in-market PSR 0.688 vs 0.95)"
+      "reason": "does not qualify for the shared pool (717 in-market periods, null p=0.115 vs 0.05, in-market return +0.011%, in-market PSR 0.684 vs 0.95)"
     }
   },
   "out of sample": {
@@ -317,8 +319,8 @@
     },
     "after": {
       "periods": 4670,
-      "sharpe": 0.4954741342989868,
-      "benchmark sharpe": 10.327315102079947,
+      "sharpe": 0.48364083506268873,
+      "benchmark sharpe": 5.4748806214481105,
       "mean excess": 1.7147002141327626e-05
     },
     "too short": false
