@@ -1,0 +1,25 @@
+name: Buy the side of Kalshi's GDP markets that the stock market's move in the quarter before favours
+description: "A new trial in the kalshi-gdp-stock-quarter family, which read the stock market's move in the same quarter that a GDP market resolves on. Stock prices lead output, and Wolfers and Zitzewitz (2004) find that a prediction market lagged deeper financial markets in taking in news. Each day, it reads the close of the SPDR S&P 500 ETF (SPY) as known then. For each Kalshi GDP market that closes within 90 days, it reads the fund's log change over the quarter before the quarter that the market resolves on. After a rise of 5% or more it buys yes, and after a fall of 5% or more it buys no, if that side's last traded price is from 15c to 85c. Each order is 3% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-GDP]
+datasets:
+  - {dataset: yahoo-finance, symbol: SPY}
+family: kalshi-gdp-stock-quarter
+benchmark: cash
+parameters:
+  days_to_close: 90
+  move: 0.05
+  low: 0.15
+  high: 0.85
+  stake: 0.03
+source:
+  cite: Wolfers and Zitzewitz (2004)
+  published: 2004
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
+    expected: "Fills on the 4,516 of 4,611 orders that found no later taker trade on their side, so that the exposure passes the harness's least of 1% and the test has power."
+    impact: high

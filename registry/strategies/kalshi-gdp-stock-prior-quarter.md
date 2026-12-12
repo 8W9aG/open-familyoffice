@@ -4,6 +4,12 @@ Draw `draw-1212113309`: an explore draw for a quarterly strategy in the predicti
 
 This unit is a new trial in the `kalshi-gdp-stock-quarter` family. That unit read the stock market's move in the same quarter that a GDP market resolves on. This unit reads the move in the quarter before it, which is fully known before the resolved quarter starts. The mechanism is close to the first unit's, so the deflated Sharpe ratio must count both trials, and the spec names the family.
 
+## In brief
+
+- **Claim:** Kalshi's GDP markets give too little weight to the stock market's move in the quarter before the quarter that they resolve on.
+- **Rule:** After SPY moves 5% in a quarter, buy the next quarter's GDP markets on the side of the move, at 15c to 85c, within 90 days of the close, with 3% each.
+- **Result:** +2.8% a year against bills' +3.7% a year (Sharpe −0.31) from 2021 to 2026, with a drawdown of 7.9% and 0.50% exposure; rejected.
+
 ## The claim
 
 When the S&P 500 rose 5% or more in a quarter, the next quarter's real GDP growth is more likely to beat Kalshi's thresholds than the GDP markets price. When it fell 5% or more, the next quarter's growth is more likely to fall short. So buying yes after a rise and no after a fall, in each Kalshi GDP market on the next quarter that closes within 90 days, at 15c to 85c as a taker, and holding to the payout, earns more than Treasury bills after Kalshi's fees.
@@ -41,3 +47,29 @@ Each day at the replay's decision time, read `yahoo-finance`'s `SPY` daily bars 
 
 - **Expected:** a mean excess over bills above 0 after fees, and the side bought winning more often than its mean price.
 - **Refuted by:** a return a year at or below bills', a `rejected` verdict, or a Sharpe ratio over bills at or below 0. As for the other Kalshi GDP units, few fills would also leave the test without power: an exposure below the harness's least would say that the replay can't judge the claim, not that the claim is false.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-gdp-stock-prior-quarter --family`, on 2026-12-12. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-12 (1,990 days). The parameters are the thesis's, fixed before the run. The family run also reran `kalshi-gdp-stock-quarter`, so each record counts the family's 2 trials.
+
+## The result
+
+- **Verdict:** `rejected`. A return of +2.8% a year against bills' +3.7% a year, a Sharpe ratio over bills of −0.31, and a drawdown of 7.9% (`backtests/kalshi-gdp-stock-prior-quarter.json`).
+- **The checks that failed:** the deflated Sharpe ratio (0.055 against the level 0.95, over 2 trials), StepM, the excess after costs (−0.002% a day), and the position check (a mean gross exposure of 0.50%, under the least of 1%). In the market, the Sharpe ratio was −0.003 a day, with a PSR of 0.45 over 1,265 days.
+- **Fills:** 95 of 4,611 orders filled at a later taker trade. The fees were 0.43% of the starting capital. A market with no fill on a day was ordered again the next day, so the orders count market-days, not markets.
+- **The signal, quarter by quarter** (my own reading of `SPY`'s closes with the rule's `quarter_move`, not a harness check): the S&P 500 moved 5% or more in 17 of the 24 quarters from 2021 to 2026, up in 13 and down in 4. Three of the 4 falls were in a row: the first three quarters of 2022, when the index fell as the Federal Reserve raised rates. The BEA's advance estimates for the third and fourth quarters of 2022 were positive, so the no side bought on those two quarters bet against growth that came. The fall of the first quarter of 2025 (−4.7%), when the lead might have paid, was just short of the level.
+- **After the source:** all 1,990 days are after Wolfers and Zitzewitz's publication, 2004-12-31, and the mean excess after that date is −0.002% a day, below 0. So the edge did not hold after the source.
+
+**Did the thesis hold?** No. Each test of refutation is met: the return a year is below bills', the Sharpe ratio over bills is below 0, and the verdict is `rejected`. Unlike the family's first unit, the result fails on its returns, not only on the position check. The stock market's move in the quarter before gave the wrong side in 2022, when stocks fell on interest rates rather than on output. With the same rule on the same quarter's move, `kalshi-gdp-stock-quarter` earned +6.0% a year. So whatever edge the family has is in the shocks that hit stocks and output in the same quarter, not in a lead of one quarter.
+
+## What the unit had to do without
+
+- **Fills.** Kalshi's GDP markets trade little, and the replay fills an order only at a later taker trade on its side. 4,516 of 4,611 orders found none. The historical order book, in `wanted`, would fill at the quotes.
+- **A long sample.** Kalshi's GDP markets start in 2021, so the sample holds about 20 quarters, and 4 falls of the signal, 3 of them in one year.
+- **The index itself.** The rule reads `SPY`'s close, which isn't adjusted for dividends (#2527). That takes about 0.3% from each quarter's move, small against the 5% level.
+- **A review of Fama (1990).** The lead of stock returns over output is the thesis's own step, as no page in `docs/literature/` reviews the paper yet.
+
+## Literature
+
+- #2526, already open: a review of Fama (1990), *Stock returns, expected returns, and real activity*. No new issue is needed.
+- Wolfers and Zitzewitz (2004) is reviewed in `docs/literature/prediction-markets-survey.md`.
