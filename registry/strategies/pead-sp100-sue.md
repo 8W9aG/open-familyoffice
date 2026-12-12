@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.65 against buy-and-hold's +0.89 from 2011 to 2026, with a drawdown of 28% against 34%; candidate.
+- **Result:** Sharpe +0.61 against buy-and-hold's +0.90 from 2011 to 2026, with a drawdown of 33% against 36%; rejected.
 
 ## The claim
 
@@ -50,6 +50,8 @@ Expected: if post-earnings announcement drift persists in modern post-2009 US me
 Refuted if mean excess return over `1/N` after costs and tax is at or below zero, if net Sharpe trails `1/N`, if `DSR` fails 0.95, if daily rebalancing turnover pushes costs above Carver's one-third limit, or if top-decile SUE stocks fail to outperform the rest of the S&P 100 universe even before trading costs and tax (confirming post-publication decay of PEAD in mega-cap US equities).
 
 ## The result
+
+**Note, 2026-12-12 (#2722): rerun with every Item 2.02 release in EDGAR's recent filings, now rejected, not a candidate.** The tick first pulled 118 of the 176 `sec-edgar` series before Item 2.02 was read, and later pulls kept only new events. So 30 companies held one release or none, such as Charter with 1 of its 34. With the missing releases, the rule trades more members on their results days. The return a year is 11.8%, against 15.6%, and the Sharpe ratio is +0.61, against +0.78. Buy-and-hold has a Sharpe ratio of +0.90 and 1/N +0.74. The drawdown is 33%, against 29%. The DSR is 0.949 over 2 trials, against 0.980, just below the 0.95 that it needs. So the verdict changes to `rejected`. StepM and the excess after costs and tax failed before and still fail. The costs are 40.7% of the starting capital, and turnover is 3.9% a day. The test runs from 2011-11-08 to 2026-12-11. Five banks still hold only 4 releases each (#2762). The numbers below are from the earlier runs.
 
 **Note, 2026-12-09 (#2363): the verdict holds up to 4.5 times the quoted spreads, on a thin DSR margin.** `scripts/spread_breakeven.py` multiplied every S&P 100 stock's quoted spread by k, from 2013 on, and ran the test again at each k ([the study of spreads](../../docs/analyses/spread-breakeven.md)). The Sharpe ratio falls slowly: +0.65 at k = 1, +0.63 at 4.5 and +0.61 at 8. But the DSR starts at 0.956, close to the 0.95 that it needs. It is 0.951 at k = 4.5 (candidate) and 0.950 at k = 5 (rejected). The median quote of its stocks is 2.77 bp, so the verdict changes at about 12 to 14 bp a stock, in every month. That is well above the 4 bp mean of S&P 500 stocks in January to April 2020 (Baig and others, 2020, Table 1). So the spread is unlikely to change this verdict. Any small change to the DSR, such as a third trial in the family, would.
 
