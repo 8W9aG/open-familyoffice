@@ -1,0 +1,9 @@
+name: The broadest rule of each of three football families, with inverse-volatility weights
+description: "A revision of football-three-rules-invvol, whose three sleeves all fell below cash after its 2026-12-06 rerun, with few bets in bursts. It keeps the same three families and the same weights, but in each family it holds the member with the most bets: football-odds-dispersion-all-divisions (the best price above the bookmakers' consensus, twelve divisions), football-relegation-desired-result (the result a team fighting relegation needs on the last day, five second divisions) and football-promoted-away-start (promoted teams away in their first nine matches). Each sleeve's weight is in inverse proportion to the volatility of its last 500 match-date returns less the bill rate, set again once each ISO week. The claim is that the Sharpe ratio over cash is above 0 and above football-three-rules-invvol's. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 500
+strategies:
+  - strategy: football-odds-dispersion-all-divisions
+  - strategy: football-promoted-away-start
+  - strategy: football-relegation-desired-result
