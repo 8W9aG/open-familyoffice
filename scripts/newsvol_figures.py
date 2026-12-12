@@ -199,3 +199,7 @@ def running(lines: list[dict[str, Any]]) -> str:
     fig.legend(panel.top + panel.height + 42, [(f"f{cls}", name) for _, cls, name in LINES])
     fig.bottom = panel.top + panel.height + 50
     return fig.render()
+
+
+# Each figure's file, with the function that draws it (``scripts/paper_figures.py``).
+FIGURES = {PAPER / "media" / f"{draw.__name__}.svg": draw for draw in (stages, breakeven, running)}

@@ -347,40 +347,65 @@ def across(runs: Mapping[tuple[str, str, float], Run], stage: str,
     return out
 
 
-def main() -> None:  # pragma: no cover (the local stores and the harness)
-    """Replay both pairs' strategies at every stage and capital, and write the rows."""
-    from open_familyoffice import units
-    from open_familyoffice.costs import VENUES
+def replay(
+    registry: Any, venue: Any, name: str
+) -> dict[tuple[str, str, float], Run]:  # pragma: no cover
+    """Replay one strategy at its record's time, at every cost stage and capital.
+
+    Args:
+        registry: The registry (``units.Registry``).
+        venue: The venue's whole cost model.
+        name: The strategy's id.
+
+    Returns:
+        Each run, by the strategy, the stage and the capital.
+
+    Raises:
+        SystemExit: The net replay differs from the record, so the rows would describe another
+            run.
+    """
     from open_familyoffice.harness import Settings, simulate, strategy_market, strategy_policy
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import records, targets_for
 
+    # The record's own time decides which bars the replay sees, as it did for the record.
+    saved = json.loads((ROOT / "backtests" / f"{name}.json").read_text())
+    unit, at = registry.strategies[name], datetime.fromisoformat(saved["run"])
+    settings = Settings(venue)
+    data = records(registry, Store(CACHE / name), [unit])
+    whole = strategy_market(registry, data, unit, at, settings)
+    rule = targets_for(unit)
+    if rule is None:
+        raise SystemExit(f"{name} has no rule")
+    policy = strategy_policy(registry, unit, data, remembered(rule), settings.feed)
+    # The rule's shares don't depend on the costs, so every stage reads them once.
+    plan = [(s, CAPITALS[0]) for s in STAGES] + [("net", c) for c in CAPITALS[1:]]
+    plan += [(f"flat {bp}", CAPITALS[0]) for bp in FLATS]
+    runs = {}
+    for stage, capital in plan:
+        market, model = setup(stage, whole, venue)
+        print(name, stage, capital, flush=True)
+        runs[(name, stage, capital)] = simulate(market, policy, model, capital, unit.horizon)
+    # The net replay must give the record's own returns, or the rows describe another run.
+    net = runs[(name, "net", CAPITALS[0])].returns
+    worst = max(abs(x - r[1]) for x, r in zip(net, saved["series"], strict=True))
+    if worst > 1e-6:
+        raise SystemExit(f"{name}: the replay differs from its record by {worst}")
+    return runs
+
+
+def main() -> None:  # pragma: no cover (the local stores and the harness)
+    """Replay both pairs' strategies at every stage and capital, and write the rows."""
+    from open_familyoffice import units
+    from open_familyoffice.costs import VENUES
+
     registry, venue = units.load(), VENUES["ibkr-us-stocks"]
     runs: dict[tuple[str, str, float], Run] = {}
     rows: list[dict[str, Any]] = []
     for pair, (baseline, news) in PAIRS.items():
-        for name in (baseline, news):
-            saved = json.loads((ROOT / "backtests" / f"{name}.json").read_text())
-            unit, at = registry.strategies[name], datetime.fromisoformat(saved["run"])
-            settings = Settings(venue)
-            data = records(registry, Store(CACHE / name), [unit])
-            whole = strategy_market(registry, data, unit, at, settings)
-            policy = strategy_policy(registry, unit, data, remembered(targets_for(unit)),
-                                     settings.feed)  # fmt: skip
-            plan = [(s, CAPITALS[0]) for s in STAGES] + [("net", c) for c in CAPITALS[1:]]
-            plan += [(f"flat {bp}", CAPITALS[0]) for bp in FLATS]
-            for stage, capital in plan:
-                market, model = setup(stage, whole, venue)
-                print(name, stage, capital, flush=True)
-                runs[(name, stage, capital)] = simulate(market, policy, model, capital,
-                                                        unit.horizon)  # fmt: skip
-            # The replay must give the record's own returns, or the rows describe another run.
-            net = runs[(name, "net", CAPITALS[0])].returns
-            worst = max(abs(x - r[1]) for x, r in zip(net, saved["series"], strict=True))
-            if worst > 1e-6:
-                raise SystemExit(f"{name}: the replay differs from its record by {worst}")
-        mine = {k: v for k, v in runs.items() if k[0] in (baseline, news)}
+        mine = {**replay(registry, venue, baseline), **replay(registry, venue, news)}
+        runs.update(mine)
         found = [row(*key, run) for key, run in mine.items()] + compare(mine, baseline, news)
         gaps = [[y - x for x, y in zip(runs[(baseline, stage, CAPITALS[0])].returns,
                                        runs[(news, stage, CAPITALS[0])].returns, strict=True)]

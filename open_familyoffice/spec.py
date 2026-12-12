@@ -20,9 +20,10 @@ A node is a mapping with one key, its operator. ``price`` is the ticker's close 
 read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334), ``emotion`` (#1986)
 and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915), ``greenwald`` (#806),
 ``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read the market's condition
-from :mod:`conditions` (#1532). ``log_range``, ``log_hold``, ``overnight_news``, ``gap`` and ``panel_forecast``
-are in :mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a child in a block of
-calendar months (:mod:`grammar.periods`, #2470). Each other node reads children at offset ``back``.
+from :mod:`conditions` (#1532). ``log_range``, ``log_hold``, ``overnight_news``, ``gap`` and
+``panel_forecast`` are in :mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a
+child in a block of calendar months (:mod:`grammar.periods`, #2470). Each other node reads
+children at offset ``back``.
 :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
