@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 455" width="760" height="455" role="img">
+<title>A falling line of 8 points, from 0.17 bp a day at no cost to −0.05 bp a day at 40 bp. It crosses zero near 31 bp.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="455" rx="10"/>
+<text x="20.0" y="30.0" class="title">The news count pays for its trades while a trade costs under 31 bp,</text>
+<text x="20.0" y="53.0" class="title">and the harness charges about 2 bp for the spread alone</text>
+<text x="20.0" y="73.0" class="sub">The mean daily return of the book with the news count less that of the book without it, when every</text>
+<text x="20.0" y="91.0" class="sub">trade pays one flat cost. The thin vertical line is the harness&#x27;s spread</text>
+<path class="grid" d="M78.0 363.0L698.0 363.0"/>
+<text x="71.0" y="367.0" class="small" text-anchor="end">−0.1</text>
+<path class="grid" d="M78.0 289.7L698.0 289.7"/>
+<text x="71.0" y="293.7" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M78.0 216.3L698.0 216.3"/>
+<text x="71.0" y="220.3" class="small" text-anchor="end">0.1</text>
+<path class="grid" d="M78.0 143.0L698.0 143.0"/>
+<text x="71.0" y="147.0" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M78.0 143.0L78.0 363.0"/>
+<text x="78.0" y="378.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M233.0 143.0L233.0 363.0"/>
+<text x="233.0" y="378.0" class="small" text-anchor="middle">10</text>
+<path class="grid" d="M388.0 143.0L388.0 363.0"/>
+<text x="388.0" y="378.0" class="small" text-anchor="middle">20</text>
+<path class="grid" d="M543.0 143.0L543.0 363.0"/>
+<text x="543.0" y="378.0" class="small" text-anchor="middle">30</text>
+<path class="grid" d="M698.0 143.0L698.0 363.0"/>
+<text x="698.0" y="378.0" class="small" text-anchor="middle">40</text>
+<path class="line sneutral" d="M78.0 289.7L698.0 289.7"/>
+<path class="dip" d="M105.2 143.0L105.2 363.0"/>
+<text x="78.0" y="135.0" class="head">Gain from the news count, bp a day</text>
+<path class="line sc1" d="M78.0 163.5L93.5 167.5L109.0 171.6L155.5 183.8L233.0 204.2L388.0 244.9L543.0 285.8L698.0 326.8"/>
+<circle class="fc1" cx="78.0" cy="163.5" r="4"/>
+<circle class="fc1" cx="93.5" cy="167.5" r="4"/>
+<circle class="fc1" cx="109.0" cy="171.6" r="4"/>
+<circle class="fc1" cx="155.5" cy="183.8" r="4"/>
+<circle class="fc1" cx="233.0" cy="204.2" r="4"/>
+<circle class="fc1" cx="388.0" cy="244.9" r="4"/>
+<circle class="fc1" cx="543.0" cy="285.8" r="4"/>
+<circle class="fc1" cx="698.0" cy="326.8" r="4"/>
+<text x="388.0" y="394.0" class="small" text-anchor="middle">Flat cost of each trade, bp of its value</text>
+</svg>

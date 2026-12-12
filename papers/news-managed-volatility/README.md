@@ -192,3 +192,11 @@ The strategies are [`har-vol-managed-open`](../../registry/strategies/har-vol-ma
 ### Appendix B: The factor regressions
 
 The recorded backtests include a regression on the five factors of Kenneth French's library and momentum. We do not interpret them here. The factors run from close to close, whereas the strategies' returns run from open to open, so the two cover different hours. The reported market loading, 0.16 for the baseline, is therefore probably too low. The beta of the same portfolio to SPY, with both measured from open to open, is 0.46.
+
+## Addenda
+
+### 2026-12-12
+
+**Two more trials, and a rerun of both records (#2600).** The *Limitations* section said that a forecast of the variance from one open to the next could give a different result. Issue #2600 tested this with two more pre-registered strategies. They use the same rule, but their forecast is of the session's range variance plus the squared gap to the next open. The paper [Does Forecasting the Whole Holding Period Rescue the News Count?](../news-volatility-open-to-open/README.md) reports them. The family `har-vol-managed-open` now has four trials, so the deflated Sharpe ratio of each strategy counts four.
+
+To count four trials, both records of this paper were rerun, at the time of their first run, 2026-12-09 03:05 UTC. The rerun read the project's local store of prices on 2026-12-12. That store's bars differ slightly from those of the first run, although the code of the strategies did not change. The returns therefore changed by about $10^{-6}$ on most days, and by 0.57% on 8 December 2026. The rerun has the same 736 daily returns. Its net Sharpe ratio is 0.419 without the news count and 0.405 with it, against 0.401 and 0.406 in Table 1. The maximum drawdowns are −11.5% and −11.6%, as before. Under protocol 9 (#2745), the deflated Sharpe ratios are 0.754 and 0.747 over four trials, and both strategies are still rejected. The Sharpe ratios in this paragraph are scaled by $\sqrt{252}$, as in Table 1. With these bars, the count lowers the net Sharpe ratio, which reverses the small net gain reported above. The text and the results above describe the first records, and they do not change. The second paper replays both pairs on the same bars, so its comparisons do not mix the two sets of bars.

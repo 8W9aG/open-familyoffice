@@ -1,0 +1,13 @@
+type: article
+title: Does Forecasting the Whole Holding Period Rescue the News Count? An Open-to-Open Target for a Volatility-Managed S&P 100 Book
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-12'
+version: '1.0'
+url: https://open-familyoffice.com/research/news-volatility-open-to-open/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:aa502867c7474c33b8ae41d63e5c4f49cfaa756011b95205b9661dc0b0e798ca
+  description: SHA-256 of the published text above its addenda, and of its results files
