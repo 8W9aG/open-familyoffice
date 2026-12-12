@@ -1,0 +1,12 @@
+name: Two high-yield rules and four other sleeves, rebalanced weekly, with inverse volatility
+description: "The draw's six rules as sleeves of one bankroll: hyg-uk-rate-easing (HYG unless the UK three-month rate rose over six months) and hyg-financial-conditions-easing (HYG while the Chicago Fed's NFCI fell over four weeks), volatility-managed-spy (SPY scaled down in volatile months), eurusd-carry-calm-fx (the euro-dollar carry while EURUSD is calm), eurusd-carry-real-value (the carry when the euro's real value agrees) and football-cod-overreaction-deciles (bets on teams whose recent points fell short of their prices). Each sleeve's weight is in inverse proportion to the volatility of its last 252 daily returns less the bill rate, set again each week. The claim, after Asness, Frazzini and Pedersen (2012), is that equal risk across separate premia gives a Sharpe ratio over cash above the best sleeve's. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: eurusd-carry-calm-fx
+  - strategy: eurusd-carry-real-value
+  - strategy: football-cod-overreaction-deciles
+  - strategy: hyg-financial-conditions-easing
+  - strategy: hyg-uk-rate-easing
+  - strategy: volatility-managed-spy
