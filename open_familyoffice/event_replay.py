@@ -53,8 +53,8 @@ from typing import Any
 from open_familyoffice import cash, exposure_benchmark, stress, tails
 from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
 from open_familyoffice.contract_fills import Fill as Fill
+from open_familyoffice.contract_fills import Pending, fill, sell, venue_fee
 from open_familyoffice.contract_fills import Sale as Sale
-from open_familyoffice.contract_fills import fill, sell, venue_fee
 from open_familyoffice.costs import Fee
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
@@ -68,7 +68,6 @@ from open_familyoffice.event_contracts import SignalFeed, Signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
 from open_familyoffice.event_contracts import event_times as event_times
-from open_familyoffice.event_contracts import events_of as events_of
 from open_familyoffice.event_contracts import is_contracts as is_contracts
 from open_familyoffice.event_contracts import load as load
 from open_familyoffice.event_contracts import series_of as series_of
@@ -175,26 +174,6 @@ class _Position:
         return self.quantity * (payout if self.side == YES else 1.0 - payout)
 
 
-@dataclass
-class _Pending:
-    """An order with ``until`` whose part that is not filled stays on the book.
-
-    Attributes:
-        order: The order.
-        contract: Its contract.
-        until: The order's ``until``.
-        left: The budget that is left to spend, before fees.
-        since: None before its first step. Else the end of its last step, from which it
-            fills next.
-    """
-
-    order: Order
-    contract: Contract
-    until: datetime
-    left: float
-    since: datetime | None = None
-
-
 def _add(held: dict[str, _Position], order: Order, contract: Contract, got: Fill,
          when: datetime) -> None:  # fmt: skip
     """Add a fill to the position of the order's market, or open the position.
@@ -219,23 +198,6 @@ def _add(held: dict[str, _Position], order: Order, contract: Contract, got: Fill
     p.quantity, p.cost = p.quantity + got.quantity, p.cost + got.cost
     if exit_ is not None and (p.exit is None or p.exit > when):
         p.exit = exit_
-
-
-def _until(until: datetime, limit: float | None, contract: Contract, when: datetime) -> datetime:
-    """The time at which an order with ``until`` leaves the book.
-
-    Args:
-        until: The order's ``until``.
-        limit: The order's limit, or None for a taker's order.
-        contract: Its contract.
-        when: The time of its decision.
-
-    Returns:
-        ``until``. For a taker's order, the first scheduled event of the series after
-        ``when``, when that is earlier (#2852).
-    """
-    cut = None if limit is not None else contract.next_event(when)
-    return until if cut is None else min(until, cut)
 
 
 def _days(contracts: Sequence[Contract], at: datetime) -> list[datetime]:
@@ -343,7 +305,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     state: Any = None
     money, equity, caught = capital, capital, True
     held: dict[str, _Position] = {}
-    pending: dict[str, _Pending] = {}
+    pending: dict[str, Pending] = {}
     bought: set[str] = set()
     times, returns, bills, exposures, settled_returns = [], [], [], [], []
     fees = staked = 0.0
@@ -381,8 +343,9 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                     continue
                 budget = min(order.stake * equity, money)
                 if order.until is not None:
-                    until = _until(order.until, order.limit, contract, when)
-                    pending[order.market] = _Pending(order, contract, until, budget)
+                    # A taker's order also leaves the book at the next event (#2852).
+                    until = contract.cut(when, order.until) if order.limit is None else order.until
+                    pending[order.market] = Pending(order, contract, until, budget)
                     continue
                 pays, start = venue_fee(contract, fee)
                 got = fill(contract, order.side, when, budget, pays, order.limit, every,

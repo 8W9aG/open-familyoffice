@@ -140,21 +140,16 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
     for name in [*unit.tickers, *benchmark_tickers(registry, unit)]:
         ticker = registry.tickers[name]
         spread, contract = ticker.spread, ticker.contract
-        tickers[name] = {
-            "spread": None
-            if spread is None
-            else {"bps": spread.bps, "since": spread.since.isoformat()},
-            "contract": None
-            if contract is None
-            else {
-                "multiplier": contract.multiplier,
-                "months": list(contract.months),
-                "trigger": contract.trigger,
-                "adjustment": contract.adjustment,
-            },
-        }
-        # The scheduled events that cancel a taker's contract order change the fills. Only a
-        # ticker that names them hashes them, so the other records keep their hash (#2852).
+        tickers[name] = {"spread": None, "contract": None}
+        if spread is not None:
+            tickers[name]["spread"] = {"bps": spread.bps, "since": spread.since.isoformat()}
+        if contract is not None:
+            tickers[name]["contract"] = {"multiplier": contract.multiplier,
+                                         "months": list(contract.months),
+                                         "trigger": contract.trigger,
+                                         "adjustment": contract.adjustment}  # fmt: skip
+        # The events that cancel a taker's contract order change the fills. Only a ticker that
+        # names them hashes them, so the other records keep their hash (#2852).
         if ticker.events is not None:
             tickers[name]["events"] = ticker.events
         # An hourly strategy's bars come from a ticker's hourly source, when it has one. Only

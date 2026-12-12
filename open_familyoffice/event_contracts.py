@@ -27,8 +27,8 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import kalshi, polymarket
-from open_familyoffice.fomc import SCHEDULED
 from open_familyoffice.fetchers import backfill
+from open_familyoffice.fomc import SCHEDULED
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.records import known_times
 from open_familyoffice.schedule import DAILY
@@ -125,17 +125,18 @@ class Contract:
         kept = bisect.bisect_right(self.times, at)
         return replace(self, trades=self.trades[:kept], payout=None, settled=None)
 
-    def next_event(self, after: datetime) -> datetime | None:
-        """The first scheduled event of the contract's series after ``after``.
+    def cut(self, after: datetime, end: datetime) -> datetime:
+        """When a taker's order made at ``after`` stops: ``end``, or an earlier event (#2852).
 
         Args:
-            after: The time.
+            after: The time of the decision.
+            end: When the order stops if no event comes first.
 
         Returns:
-            The event's time, or None when no event is after ``after``.
+            ``end``, or the first scheduled event after ``after`` when that is earlier.
         """
         i = bisect.bisect_right(self.events, after)
-        return self.events[i] if i < len(self.events) else None
+        return min(end, self.events[i]) if i < len(self.events) else end
 
     def last(self, at: datetime) -> Trade | None:
         """The last trade at or before ``at``.
@@ -371,8 +372,7 @@ def events_of(registry: Registry, strategies: Sequence[Strategy]) -> dict[Source
         strategies: The contract strategies.
 
     Returns:
-        Each series' event series: the first source of the ticker that its ticker's ``events``
-        names. A series whose ticker names none is not in it.
+        Each series' event series: the first source of the ticker that its ``events`` names.
     """
     tickers = [registry.tickers[t] for s in strategies for t in s.tickers]
     return {t.sources[0]: registry.tickers[t.events].sources[0] for t in tickers if t.events}
@@ -382,8 +382,7 @@ def event_times(store: Store, registry: Registry,
                 strategies: Sequence[Strategy]) -> dict[Source, tuple[datetime, ...]]:  # fmt: skip
     """The times of the scheduled events of each series that the strategies trade (#2852).
 
-    A bar whose :data:`~open_familyoffice.fomc.SCHEDULED` value is 0, such as an FOMC
-    statement after a meeting that was not on the calendar, is not a scheduled event.
+    A bar whose :data:`~open_familyoffice.fomc.SCHEDULED` value is 0 is not scheduled.
 
     Args:
         store: The store with each event series, from :func:`events_of`.
@@ -394,15 +393,12 @@ def event_times(store: Store, registry: Registry,
         Each series' event times, in order. A series with no event series is not in it.
 
     Raises:
-        ValueError: The store holds no bars of an event series. Without them no event would
-            cancel an order, and the fills would be wrong without a sign.
+        ValueError: The store holds no bars of an event series, so no event would cut a fill.
     """
     found = {}
     for series, events in events_of(registry, strategies).items():
-        bars = store.bars(events)
-        if not bars:
-            raise ValueError(f"no bars in {store.root} for {events.dataset}/{events.symbol}, "
-                             f"the scheduled events of {series.symbol}")  # fmt: skip
+        if not (bars := store.bars(events)):
+            raise ValueError(f"no bars in {store.root} for {events.dataset}/{events.symbol}")
         found[series] = tuple(_when(b.time) for b in bars if b.values.get(SCHEDULED, 1.0))
     return found
 

@@ -24,12 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
-from open_familyoffice.betting_portfolios import (  # noqa: E402
-    CONTRACTS,
-    PRICES,
-    held_kind,
-    kind_of,
-)
+from open_familyoffice.betting_portfolios import PRICES, held_kind, kind_of  # noqa: E402
 from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
@@ -440,10 +435,10 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
         store_root: The local store.
         extra: More strategies to pull for, by id, such as a study's own portfolio (#1427).
     """
+    from open_familyoffice.event_contracts import events_of
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.pullcache import CACHE, SHARED, pull_through
     from open_familyoffice.schedule import DAILY, bar_horizon
-    from open_familyoffice.event_contracts import events_of
     from open_familyoffice.strategies import harness_series, reads
 
     reg = units.load()
@@ -454,10 +449,8 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
         bars = bar_horizon(unit.horizon)
         plan |= {(source, bars): bars for source in reads(reg, unit)}
         plan |= {(rate, DAILY): DAILY for rate in harness_series(reg, unit)}  # #461, #1081
-    contract = [reg.strategies[h.strategy] for p in reg.portfolios.values() for h in p.holdings
-                if kind_of(reg, reg.strategies[h.strategy]) == CONTRACTS]  # fmt: skip
-    # The scheduled events that cancel a contract strategy's taker orders (#2852).
-    plan |= {(source, DAILY): DAILY for source in events_of(reg, contract).values()}
+    others = [reg.strategies[h.strategy] for p in reg.portfolios.values() for h in p.holdings]
+    plan |= {(s, DAILY): DAILY for s in events_of(reg, others).values()}  # (#2852)
     bt.seed_cache(Store(CACHE / SHARED), plan)  # from the Modal Volume, when it can be read (#1108)
     print(pull_through(Store(store_root), Store(CACHE / SHARED), FETCHERS, plan,
                        datetime.now(UTC)))  # fmt: skip

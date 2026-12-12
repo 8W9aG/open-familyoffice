@@ -1004,3 +1004,12 @@ def test_a_tickers_hourly_source_in_its_first_dataset_is_listed_once(root):
         root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="prices")
     )
     assert load(root).datasets["prices"].tickers.count("AAA") == 1
+
+
+def test_a_tickers_events_name_a_ticker_in_the_registry(root):
+    _write(root, "tickers", "AAA", TICKER.format(symbol="AAA") + "events: BBB\n")
+    assert load(root).tickers["AAA"].events == "BBB"
+    assert load(root).tickers["BBB"].events is None
+    _write(root, "tickers", "AAA", TICKER.format(symbol="AAA") + "events: NOPE\n")
+    with pytest.raises(RegistryError, match="^tickers/AAA: events 'NOPE' is not in the registry$"):
+        load(root)
