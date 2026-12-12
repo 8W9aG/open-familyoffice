@@ -1,0 +1,36 @@
+{
+  "id": "draw-1212123757",
+  "drawn_at": "2026-12-12T12:37:57.439002+00:00",
+  "seed": 439002,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "XRP-USD",
+      "BITO",
+      "FIL-USD",
+      "EOS-USD",
+      "OXT-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-narrative",
+      "sec-13f",
+      "index-history",
+      "alpha-vantage",
+      "spinco-prices"
+    ]
+  },
+  "branch": "experiment/draw-1212123757"
+}
