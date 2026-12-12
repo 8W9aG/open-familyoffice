@@ -113,7 +113,7 @@ def pull_strategy(
         unit: The strategy (``units.Strategy``).
         root: Local store root containing ``<strategy>`` and ``shared``.
         fetchers: Fetchers keyed by dataset id.
-        now: Pull timestamp.
+        now: The time at which the pull runs, not a pinned evaluation time (#2834).
 
     Returns:
         Per-series pull statuses from :func:`pullcache.pull_through`.
@@ -289,7 +289,7 @@ def _run_betting(
     store = Store(root / unit.id)
     plan = {(RISK_FREE, DAILY): DAILY}
     seed_cache(Store(root / SHARED), plan)
-    pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
+    pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC))  # (#2834)
     divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
     # Look for match tables in the strategy store, the root store, or the local staging folder.
     staging = Path.home() / ".cache/open-familyoffice/volume-staging/football-data"
@@ -366,7 +366,8 @@ def run(
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")
     store = Store(root / strategy)
-    statuses = pull_strategy(registry, unit, root, FETCHERS, now)
+    # The pull runs now, whatever ``at`` is, or its bars look known at ``at`` (#2834).
+    statuses = pull_strategy(registry, unit, root, FETCHERS, datetime.now(UTC))
     if verbose:
         print(statuses)
     failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)])

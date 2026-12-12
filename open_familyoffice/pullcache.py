@@ -78,11 +78,23 @@ def pull_through(store: Store, shared: Store, fetchers: Mapping[str, Fetcher],
         shared: The shared cache (:data:`SHARED`).
         fetchers: The fetcher of each dataset.
         needed: Each series' horizon, with its bars', as ``tick.pull`` takes them.
-        now: The time of the run. Each copied bar is recorded as seen then.
+        now: The time at which the pull runs, not a pinned evaluation time. Each pulled or
+            copied bar is recorded as seen then.
 
     Returns:
         Each series' status from the shared pull: "ok", "not due", or why it failed.
+
+    Raises:
+        ValueError: ``now`` is before a series' last pull in the shared cache. A rerun pinned to
+            an earlier time once pulled at that time. Then the bars that it fetched were
+            recorded as seen before they came out, and the rerun read them (#2834).
     """
+    for source, bars in needed:
+        last = shared.last_pull(source, bars)
+        if last is not None and now < last:
+            key = f"{source.dataset}/{source.symbol}"
+            raise ValueError(f"{key}: a pull at {now.isoformat()} is before its last pull at "
+                             f"{last.isoformat()}; pull at the real time")  # fmt: skip
     statuses = pull(shared, fetchers, needed, now)
     for source, bars in needed:
         cached = _cached(shared, source, bars)
