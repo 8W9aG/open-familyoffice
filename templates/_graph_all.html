@@ -21,10 +21,15 @@
   </form>
   <p id="graph-status" class="mt-3 text-sm text-slate-600 dark:text-slate-400" aria-live="polite"></p>
   <div class="relative mt-3">
-    <div id="graph-canvas" class="h-[42rem] w-full rounded-lg border border-slate-200 dark:border-slate-800" role="img" aria-label="The dependency graph: each ticker is a dot on a circle, and each usable edge an arrow. The table below lists the same edges."></div>
+    <div id="graph-canvas" class="h-[42rem] w-full rounded-lg border border-slate-200 dark:border-slate-800" role="img" aria-label="The dependency graph: each ticker is a dot, with the tickers that have the most edges in the centre and those with the fewest at the edge, and each usable edge an arrow. The table below lists the same edges."></div>
     <div id="graph-tip" class="pointer-events-none absolute left-2 top-2 hidden max-w-xs rounded border border-slate-200 bg-white px-2 py-1 text-xs shadow dark:border-slate-700 dark:bg-slate-900"></div>
   </div>
-  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Each dot is a ticker, and each arrow runs from the ticker that moves to the ticker it moves. A <span id="graph-pos" class="text-brand-600 dark:text-brand-400">solid arrow</span> has a positive sign, and a <span id="graph-neg" class="text-amber-700 dark:text-amber-400">dashed arrow</span> a negative sign. A <span id="graph-ink" class="text-slate-600 dark:text-slate-300">filled dot</span> is a ticker a strategy may trade, and a hollow diamond an economic series that no one can trade. Hover over a dot or an arrow for its details. Click a dot to show only its edges, and click the background to show them all again. Double-click a dot to open its ticker's page.</p>
+  <div class="mt-2 flex flex-wrap gap-2 text-sm" role="group" aria-label="Zoom the drawing">
+    <button type="button" id="graph-zoom-in" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900">Zoom in</button>
+    <button type="button" id="graph-zoom-out" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900">Zoom out</button>
+    <button type="button" id="graph-fit" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900">Fit</button>
+  </div>
+  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Each dot is a ticker, and each arrow runs from the ticker that moves to the ticker it moves. A <span id="graph-pos" class="text-brand-600 dark:text-brand-400">solid arrow</span> has a positive sign, and a <span id="graph-neg" class="text-amber-700 dark:text-amber-400">dashed arrow</span> a negative sign. A <span id="graph-ink" class="text-slate-600 dark:text-slate-300">filled dot</span> is a ticker a strategy may trade, and a hollow diamond an economic series that no one can trade. The tickers with the most edges shown are in the centre, and those with the fewest are at the edge. When you change a filter, the dots move to agree with the edges that it shows. Hover over a dot to see its details and to highlight its edges and the tickers at their other ends. Hover over an arrow for its details. Zoom with the wheel, a pinch or the buttons, and drag the background to pan. Click a dot to show only its edges, and click the background to show them all again. Double-click a dot to open its ticker's page.</p>
 </div>
 <h2 class="mt-8 text-lg font-semibold">The usable edges</h2>
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">With the lowest q first. The filters above also apply to this table.</p>
@@ -62,15 +67,55 @@
   var ink = function (id) { return getComputedStyle(field(id)).color; };
   var focus = null;
   var cy = null;
+  var layout = null;
+  // The layout (#2759): a sunflower spiral, with the tickers in order of their shown edges,
+  // the most first. Ticker i sits at radius SPACING * sqrt(i + 0.5) and angle i * GOLDEN, so
+  // the most connected are in the centre, the least at the edge, and the dots spread evenly.
+  var SPACING = 16;  // the spiral's scale, in the drawing's units
+  var GOLDEN = Math.PI * (3 - Math.sqrt(5));  // the golden angle, about 137.5 degrees
+  var STEP = 1.25;  // how much one press of a zoom button zooms
+  var PAD = 20;  // the space round the dots when the drawing fits them, in pixels
 
-  function wanted(f, m, g, q, s, t) {
+  // Whether the filters show an edge, with no regard to a focused ticker.
+  function filtered(f, m, g, q) {
     var want = {f: field("graph-frequency").value, m: field("graph-method").value,
                 g: field("graph-sign").value, q: parseFloat(field("graph-q").value)};
     if (want.f && f !== want.f) { return false; }
     if (want.m && m !== want.m) { return false; }
     if (want.g && String(g) !== want.g) { return false; }
-    if (!isNaN(want.q) && q > want.q) { return false; }
-    return !focus || s === focus || t === focus;
+    return isNaN(want.q) || q <= want.q;
+  }
+
+  function wanted(f, m, g, q, s, t) {
+    return filtered(f, m, g, q) && (!focus || s === focus || t === focus);
+  }
+
+  // Put each ticker on the spiral by its number of edges that the filters show.
+  function place(animate) {
+    var count = {};
+    cy.edges().forEach(function (e) {
+      var d = e.data();
+      if (!filtered(d.frequency, d.method, d.sign, d.q)) { return; }
+      count[d.source] = (count[d.source] || 0) + 1;
+      count[d.target] = (count[d.target] || 0) + 1;
+    });
+    var order = cy.nodes().toArray().sort(function (a, b) {
+      return (count[b.id()] || 0) - (count[a.id()] || 0) ||
+             a.data("label").localeCompare(b.data("label"));
+    });
+    var at = {};
+    order.forEach(function (n, i) {
+      var r = SPACING * Math.sqrt(i + 0.5);
+      at[n.id()] = {x: r * Math.cos(i * GOLDEN), y: r * Math.sin(i * GOLDEN)};
+    });
+    if (layout) { layout.stop(); }  // a new filter stops the move that the last one started
+    layout = cy.layout({name: "preset", positions: function (n) { return at[n.id()]; }, fit: true,
+                        padding: PAD, animate: animate, animationDuration: 400});
+    layout.run();
+  }
+
+  function zoom(by) {
+    cy.zoom({level: cy.zoom() * by, renderedPosition: {x: cy.width() / 2, y: cy.height() / 2}});
   }
 
   function apply() {
@@ -112,7 +157,9 @@
     cy = cytoscape({
       container: field("graph-canvas"),
       elements: elements,
-      layout: {name: "circle", sort: function (a, b) { return a.data("label").localeCompare(b.data("label")); }},
+      layout: {name: "null"},
+      minZoom: 0.2,
+      maxZoom: 8,
       style: [
         {selector: "node", style: {"background-color": dot, "label": "data(label)", "color": dot,
                                    "font-size": 7, "width": 7, "height": 7}},
@@ -124,6 +171,8 @@
         {selector: "edge[sign < 0]", style: {"line-color": neg, "target-arrow-color": neg,
                                              "line-style": "dashed"}},
         {selector: ".near", style: {"opacity": 0.9, "width": 1.5}},
+        {selector: "edge.lit", style: {"opacity": 0.9, "width": 1.5}},
+        {selector: ".faded", style: {"opacity": 0.12}},
         {selector: ".off", style: {"display": "none"}}
       ]
     });
@@ -134,20 +183,33 @@
            ", " + e.frequency);
     });
     cy.on("mouseover", "node", function (ev) {
+      var lit = ev.target.connectedEdges(":visible");
+      var near = lit.union(lit.connectedNodes()).union(ev.target);
+      cy.batch(function () {
+        cy.elements().not(near).addClass("faded");
+        lit.addClass("lit");
+      });
       var n = ev.target.data();
       var out = ev.target.outgoers("edge:visible").length, inn = ev.target.incomers("edge:visible").length;
       show(ev, n.label + " (" + n.key + "), " + n.frequency + (n.tradable ? "" : ", not tradable") +
            ": " + out + " edges out and " + inn + " in, as shown");
     });
-    cy.on("mouseout", function () { tip.classList.add("hidden"); });
+    cy.on("mouseout", function () {
+      tip.classList.add("hidden");
+      cy.batch(function () { cy.elements().removeClass("faded lit"); });
+    });
     cy.on("tap", "node", function (ev) { focus = ev.target.data("key"); apply(); });
     cy.on("tap", function (ev) { if (ev.target === cy) { focus = null; apply(); } });
     cy.on("dbltap", "node", function (ev) {
       var t = ev.target.data("ticker");
       if (t) { window.location.href = root + "tickers/" + t + ".html"; }
     });
-    field("graph-filters").addEventListener("input", apply);
+    field("graph-filters").addEventListener("input", function () { place(true); apply(); });
     field("graph-filters").addEventListener("submit", function (ev) { ev.preventDefault(); });
+    field("graph-zoom-in").addEventListener("click", function () { zoom(STEP); });
+    field("graph-zoom-out").addEventListener("click", function () { zoom(1 / STEP); });
+    field("graph-fit").addEventListener("click", function () { cy.fit(undefined, PAD); });
+    place(false);
     apply();
   }
 
