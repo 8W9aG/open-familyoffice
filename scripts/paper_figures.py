@@ -31,6 +31,7 @@ import cryptovol_trend12_figures as trend12  # noqa: E402
 import cryptovol_trend_figures as trend  # noqa: E402
 import cryptovol_variance_figures as variance  # noqa: E402
 import cryptovol_window_figures as window30  # noqa: E402
+import curve_exit_figures as curve_exit  # noqa: E402
 import dollar_rising_half_figures as dollar_half  # noqa: E402
 import edge_diversity_figures as edges  # noqa: E402
 import emotion_volatility_figures as emotion_vol  # noqa: E402
@@ -417,9 +418,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     lowskew.PAPER / "media" / "placebo.svg": lowskew.placebo,
     hourly.PAPER / "media" / "grid.svg": hourly.grid,
     hourly.PAPER / "media" / "forecasts.svg": hourly.forecasts,
-    lending_figures.LENDING / "media" / "wealth.svg": lending_figures.wealth,
-    lending_figures.LENDING / "media" / "cycles.svg": lending_figures.cycles,
-    lending_figures.LENDING / "media" / "timing.svg": lending_figures.timing,
+    **lending_figures.FIGURES,
+    **curve_exit.FIGURES,
     cpi.PAPER / "media" / "wealth.svg": cpi.wealth,
     cpi.PAPER / "media" / "cycles.svg": cpi.cycles,
     cpi.PAPER / "media" / "years.svg": cpi.years,
