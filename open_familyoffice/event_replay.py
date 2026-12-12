@@ -31,7 +31,9 @@ bet on. This module replays such a strategy day by day:
 - **Exit.** A :class:`Sell` order, or an order's ``hold`` days after its last fill, starts a
   sale. The sale is a taker's. It sells only at the prices of later trades in which a taker
   sold the same side, that is, bought the other side. So it gets a price that someone bid.
-  The exit stays in force each step until the position is sold, or it settles.
+  Like a taker's buy, each step's sale stops at the first scheduled event of its series after
+  it starts (#2856). The exit stays in force each step until the position is sold, or it
+  settles.
 - **Settle.** A yes contract pays the payout, and a no contract pays 1 less the payout. It
   pays at the first 00:00 UTC at or after the contract's payout bar. The money is tied up
   until then. Polymarket's payout bar is at UMA's resolution, which can be 4 to 6 days after

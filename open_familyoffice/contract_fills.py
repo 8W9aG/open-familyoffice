@@ -161,14 +161,17 @@ def sell(contract: Contract, side: str, quantity: float, after: datetime, end: d
     Each trade in which a taker bought the other side sold this side at its price. So it
     fills the sale at that price, up to its size, and pays the taker fee if the trade is at or
     after ``charged_from``. Only trades after
-    ``after`` and before ``end`` and the close can fill.
+    ``after`` and before ``end`` and the close can fill. A real taker's sale fills at once, at
+    the bid on the book. So it never gets a price from after a scheduled event of its series.
+    Only trades before the first such event after ``after`` can fill it (:meth:`Contract.cut`,
+    #2856). The replay offers the rest again at its next step, after the event.
 
     Args:
         contract: The contract, with its trades.
         side: :data:`YES` or :data:`NO`, the side held.
         quantity: The contracts to sell.
         after: The time from which the sale can fill.
-        end: The time at which the sale stops for now.
+        end: The time at which the sale stops for now, if no event comes first.
         fee: The venue's fee.
         charged_from: The time from which a fill pays ``fee``. Earlier fills pay none.
 
@@ -176,7 +179,7 @@ def sell(contract: Contract, side: str, quantity: float, after: datetime, end: d
         What it sold. Nothing is sold when no trade fits.
     """
     sold = proceeds = fees = 0.0
-    end = min(end, contract.closes)
+    end = contract.cut(after, min(end, contract.closes))
     for t in contract.trades[bisect.bisect_right(contract.times, after) :]:
         if t.yes_taker == (side == YES):
             continue
