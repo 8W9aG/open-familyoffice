@@ -1,0 +1,49 @@
+{
+  "id": "draw-1212094748",
+  "drawn_at": "2026-12-12T09:47:48.399605+00:00",
+  "seed": 399605,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "MGC",
+      "6E",
+      "HE",
+      "PL",
+      "NG"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-insiders",
+      "spinco-prices-av",
+      "norgate-futures",
+      "football-data",
+      "sec-text"
+    ],
+    "ideas": [
+      "HO (data_through 2026-12-07): **Fade a wide refining margin.** Each month, compare the price of `HO` in dollars a barrel, less `CL`, with its own mean over the past year. Short `HO` and buy `CL` when the margin is far above the mean, and do the reverse when it is far below. Source: Suenaga and Smith (2011, #2274), whose long-horizon shocks to the margin are much smaller than the short-horizon ones. That suggests that part of a shock fades, but the futures curve may already price it. Test it on single contracts with a stated roll. Refuted if the net Sharpe ratio is not above zero after 2006, or if it fails the deflated Sharpe ratio. `data_through: 2026-12-07`.",
+      "HO (data_through 2026-12-07): **Hold heating oil against crude when distillate stocks are low.** Each week, compare `WPSR-DISTILLATE` with its mean for the same week in the past five years. Hold `HO` long and `CL` short while stocks are well below it. Source: the EIA's link between low stocks and high margins (section 5), and the paper in #1486, which needs its review first. Refuted if the spread's mean return in low-stock weeks is not above its mean in other weeks after costs. `data_through: 2026-12-07`.",
+      "HO (data_through 2026-12-07): **Cut the size of a heating oil position late in winter.** Hold the same position as a rule with a fixed size, but scale it down in the months when the paper's variance is highest. Source: Suenaga and Smith (2011, #2274). This is an idea about risk, not return. Refuted if the scaled rule's largest loss and volatility, at the same mean exposure, are not lower than the fixed rule's after 2006. `data_through: 2026-12-07`.",
+      "NQ (data_through 2026-12-10): **Register the quoted spread first.** Give `NQ` and `ES` a `spread` in the registry, from a quote source, so that the harness stops charging a range estimate (section 3). Then rerun `index-futures-overnight` and `nasdaq-futures-after-oil-falls`. This is a fix to costs, not a strategy. Refuted if the rerun's costs do not fall. `data_through: 2026-12-10`.",
+      "NQ (data_through 2026-12-10): **Leveraged funds' positions.** Each week, after the release, hold `NQ` when leveraged funds' net position in `tff.NQ` is below its mean over the past three years. Hold bills otherwise. A crowded short may unwind. Source: Wang (2003, #1830), on S&P 500 futures, which needs its review first. Test it from June 2006. Refuted if `NQ`'s mean weekly return in the weeks held is not above its mean in the other weeks. Also refuted if the rule fails the deflated Sharpe ratio. `data_through: 2026-12-10`."
+    ],
+    "edges": [
+      "fred/DGS5 -> yahoo-finance/MGC=F: lag 3, sign -1, granger, daily, q 5.0e-04; graph all-2020-01-01, built 2020-01-01",
+      "fred/DGS3 -> yahoo-finance/MGC=F: lag 3, sign -1, granger, daily, q 5.4e-04; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/EURUSD=X -> yahoo-finance/6E=F: lag 1, sign 1, granger, daily, q 2.8e-07; graph all-2020-01-01, built 2020-01-01",
+      "fred/TRFVOLUSM227NFWA -> yahoo-finance/HE=F: lag 5, sign -1, granger, monthly, q 5.3e-09; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/MGC=F -> yahoo-finance/HE=F: lag 3, sign -1, granger, daily, q 1.0e-17; graph all-2020-01-01, built 2020-01-01"
+    ]
+  },
+  "branch": "experiment/draw-1212094748"
+}
