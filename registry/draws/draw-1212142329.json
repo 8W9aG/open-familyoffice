@@ -1,0 +1,16 @@
+{
+  "id": "draw-1212142329",
+  "drawn_at": "2026-12-12T14:23:29.622512+00:00",
+  "seed": 622512,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": "equities-hourly-clock-hrp",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1212142329"
+}
