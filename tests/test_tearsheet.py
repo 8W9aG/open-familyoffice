@@ -734,3 +734,12 @@ def test_each_part_draws_the_trades_of_its_record():
     assert "It made 1 trade(s): 0 gained" in recorded(kept).equity
     p = paper(_ledger([100.0, 110.0, 99.0, 108.9]), FREE)  # always holds AAA
     assert "It holds a position in every period." in p.equity
+
+
+def test_a_recorded_part_reads_its_bills_and_its_whole_span():
+    times = [T0, T0 + timedelta(days=1), T0 + timedelta(days=30)]  # uneven, so the span counts
+    rows = [[t.isoformat(), r, 0.0] for t, r in zip(times, [0.01, -0.02, 0.03], strict=True)]
+    bills = [0.001, 0.002, 0.0005]
+    kept = backtests.Recorded({backtests.SERIES: rows, backtests.BILLS: bills}, True)
+    per_year = periods_a_year(3, rows[0][0], rows[-1][0])
+    assert recorded(kept).numbers == tuple(numbers([0.01, -0.02, 0.03], per_year, bills))
