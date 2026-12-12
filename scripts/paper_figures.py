@@ -1,8 +1,7 @@
 """Draw the papers' figures from their recorded results (``papers/<slug>/media/*.svg``).
 
-Each figure reads its paper's ``results.jsonl``, so a figure never shows a value that wasn't
-measured. ``tests/test_paper_figures.py`` draws each figure again and fails if the file
-differs. Run this after each change to a paper's results:
+Each figure reads only its paper's ``results.jsonl``. ``tests/test_paper_figures.py`` draws each
+figure again and fails if the file differs. Run this after each change to a paper's results:
 
     uv run python scripts/paper_figures.py
 """
@@ -23,6 +22,7 @@ import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
 import cpi_easing_figures as cpi  # noqa: E402
+import cpi_nowcast_value_figures as cpi_nowcast  # noqa: E402
 import crypto_lowskew_figures as lowskew  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
 import cryptovol_figures  # noqa: E402
@@ -485,6 +485,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     depth.PAPER / "media" / "today.svg": depth.today,
     depth.PAPER / "media" / "curve.svg": depth.curve,
     **regime_random.FIGURES,
+    **cpi_nowcast.FIGURES,
 }
 
 

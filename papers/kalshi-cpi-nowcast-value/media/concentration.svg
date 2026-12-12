@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 455" width="760" height="455" role="img">
+<title>A curve that jumps to $37,592 at the first position, climbs to a peak of $91,698, and then falls with the losing positions to $58,439 at position 222.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="455" rx="10"/>
+<text x="20.0" y="30.0" class="title">The best position made $37,592 of the $58,439; without the five best, the other 217</text>
+<text x="20.0" y="53.0" class="title">made $203, or +0.2% on each dollar staked</text>
+<text x="20.0" y="73.0" class="sub">The profit after fees summed over the 222 settled positions of the recorded</text>
+<text x="20.0" y="91.0" class="sub">run, from the position that made the most to the one that lost the most</text>
+<path class="grid" d="M78.0 363.0L638.0 363.0"/>
+<text x="71.0" y="367.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M78.0 319.0L638.0 319.0"/>
+<text x="71.0" y="323.0" class="small" text-anchor="end">20</text>
+<path class="grid" d="M78.0 275.0L638.0 275.0"/>
+<text x="71.0" y="279.0" class="small" text-anchor="end">40</text>
+<path class="grid" d="M78.0 231.0L638.0 231.0"/>
+<text x="71.0" y="235.0" class="small" text-anchor="end">60</text>
+<path class="grid" d="M78.0 187.0L638.0 187.0"/>
+<text x="71.0" y="191.0" class="small" text-anchor="end">80</text>
+<path class="grid" d="M78.0 143.0L638.0 143.0"/>
+<text x="71.0" y="147.0" class="small" text-anchor="end">100</text>
+<path class="grid" d="M78.0 143.0L78.0 363.0"/>
+<text x="78.0" y="378.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M204.1 143.0L204.1 363.0"/>
+<text x="204.1" y="378.0" class="small" text-anchor="middle">50</text>
+<path class="grid" d="M330.3 143.0L330.3 363.0"/>
+<text x="330.3" y="378.0" class="small" text-anchor="middle">100</text>
+<path class="grid" d="M456.4 143.0L456.4 363.0"/>
+<text x="456.4" y="378.0" class="small" text-anchor="middle">150</text>
+<path class="grid" d="M582.5 143.0L582.5 363.0"/>
+<text x="582.5" y="378.0" class="small" text-anchor="middle">200</text>
+<text x="78.0" y="135.0" class="head">Profit summed, thousands of $</text>
+<path class="line sneutral" d="M78.0 234.4L638.0 234.4"/>
+<text x="634.0" y="228.4" class="small" text-anchor="end">All: $58,439</text>
+<path class="line sc1" d="M78.0 363.0L80.5 280.3L83.0 258.6L85.6 245.5L88.1 240.2L90.6 234.9L93.1 230.0L95.7 226.0L98.2 222.5L100.7 219.2L103.2 216.1L105.7 213.5L108.3 210.9L110.8 208.5L113.3 206.1L115.8 203.9L118.4 201.8L120.9 199.7L123.4 198.1L125.9 196.5L128.5 195.3L131.0 194.1L133.5 192.9L136.0 191.7L138.5 190.6L141.1 189.4L143.6 188.3L146.1 187.2L148.6 186.2L151.2 185.1L153.7 184.2L156.2 183.3L158.7 182.4L161.2 181.6L163.8 180.8L166.3 180.0L168.8 179.2L171.3 178.5L173.9 177.9L176.4 177.2L178.9 176.6L181.4 176.0L183.9 175.4L186.5 174.9L189.0 174.3L191.5 173.9L194.0 173.4L196.6 172.9L199.1 172.4L201.6 171.9L204.1 171.5L206.6 171.0L209.2 170.6L211.7 170.1L214.2 169.7L216.7 169.3L219.3 168.9L221.8 168.6L224.3 168.2L226.8 167.9L229.4 167.5L231.9 167.2L234.4 167.0L236.9 166.7L239.4 166.4L242.0 166.2L244.5 165.9L247.0 165.7L249.5 165.5L252.1 165.3L254.6 165.1L257.1 164.9L259.6 164.7L262.1 164.6L264.7 164.4L267.2 164.2L269.7 164.1L272.2 163.9L274.8 163.8L277.3 163.6L279.8 163.5L282.3 163.4L284.8 163.3L287.4 163.1L289.9 163.0L292.4 162.9L294.9 162.8L297.5 162.7L300.0 162.6L302.5 162.5L305.0 162.4L307.5 162.3L310.1 162.2L312.6 162.1L315.1 162.1L317.6 162.0L320.2 162.0L322.7 161.9L325.2 161.9L327.7 161.8L330.3 161.8L332.8 161.7L335.3 161.7L337.8 161.6L340.3 161.6L342.9 161.6L345.4 161.5L347.9 161.5L350.4 161.5L353.0 161.5L355.5 161.4L358.0 161.4L360.5 161.4L363.0 161.4L365.6 161.4L368.1 161.4L370.6 161.3L373.1 161.3L375.7 161.3L378.2 161.3L380.7 161.3L383.2 161.3L385.7 161.3L388.3 161.3L390.8 161.3L393.3 161.3L395.8 161.3L398.4 161.3L400.9 161.3L403.4 161.3L405.9 161.3L408.5 161.3L411.0 161.3L413.5 161.3L416.0 161.3L418.5 161.3L421.1 161.3L423.6 161.3L426.1 161.4L428.6 161.4L431.2 161.4L433.7 161.4L436.2 161.5L438.7 161.5L441.2 161.6L443.8 161.6L446.3 161.7L448.8 161.7L451.3 161.8L453.9 161.9L456.4 161.9L458.9 162.0L461.4 162.1L463.9 162.2L466.5 162.3L469.0 162.4L471.5 162.5L474.0 162.6L476.6 162.7L479.1 162.8L481.6 162.9L484.1 163.0L486.6 163.1L489.2 163.2L491.7 163.4L494.2 163.5L496.7 163.7L499.3 163.8L501.8 164.0L504.3 164.2L506.8 164.3L509.4 164.5L511.9 164.7L514.4 164.9L516.9 165.2L519.4 165.4L522.0 165.7L524.5 166.0L527.0 166.4L529.5 166.7L532.1 167.0L534.6 167.4L537.1 167.8L539.6 168.1L542.1 168.5L544.7 168.9L547.2 169.3L549.7 169.8L552.2 170.2L554.8 170.7L557.3 171.2L559.8 171.7L562.3 172.2L564.8 172.8L567.4 173.4L569.9 174.0L572.4 174.6L574.9 175.3L577.5 176.0L580.0 176.8L582.5 177.7L585.0 178.6L587.5 179.6L590.1 180.6L592.6 181.6L595.1 182.6L597.6 183.8L600.2 184.9L602.7 186.1L605.2 187.4L607.7 188.7L610.3 190.3L612.8 192.2L615.3 194.2L617.8 196.6L620.3 199.5L622.9 202.4L625.4 205.4L627.9 209.1L630.4 213.1L633.0 218.0L635.5 224.9L638.0 234.4"/>
+<circle class="fc1 ring" cx="80.5" cy="280.3" r="5"/>
+<text x="89.5" y="284.3" class="small">The October 2026 fill</text>
+<text x="358.0" y="394.0" class="small" text-anchor="middle">Positions, ranked by profit</text>
+</svg>
