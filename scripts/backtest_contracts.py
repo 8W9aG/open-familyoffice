@@ -9,7 +9,7 @@ from typing import Any
 
 
 def run_contracts(
-    registry: Any, unit: Any, root: Path, now: datetime
+    registry: Any, unit: Any, root: Path, now: datetime, lone: bool = False
 ) -> tuple[Any, Any]:  # pragma: no cover (network and contract replay)
     """Pull bills and signals, then replay a prediction-market strategy on its contracts (#1496).
 
@@ -21,6 +21,7 @@ def run_contracts(
         unit: The prediction-market strategy.
         root: Local store root containing ``<strategy>`` and ``shared``.
         now: Evaluation timestamp, UTC.
+        lone: Run with no family statistics, as ``backtest.run`` does (#1352, #2852).
 
     Returns:
         The strategy unit and its :class:`Evaluation`.
@@ -61,7 +62,7 @@ def run_contracts(
     )
     result = contracts.evaluate(unit, contracts.load(found, sources, now, venues, cuts), step, now,
                                 bill_records=store.records(RISK_FREE, DAILY),
-                                family=recorded_family(registry, unit),
+                                family=None if lone else recorded_family(registry, unit),
                                 signals=contracts.signal_records(store, unit))  # fmt: skip
     store.evaluate(result)
     return unit, result

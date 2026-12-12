@@ -101,7 +101,7 @@ def fill(
 
     Only trades after ``after``, within ``window`` and before the close, can fill.
     With no ``limit``, the order is a taker's. A real taker's order fills at once, at the ask
-    on the book, so it never gets a price from after a scheduled event of its series. So only
+    on the book. So it never gets a price from after a scheduled event of its series. Only
     trades before the first such event after ``after`` can fill it (:attr:`Contract.events`,
     #2852). Each trade in which a taker bought the same side fills at its price, up to its
     size, and pays the taker fee. With a ``limit``, the order is a maker's. Each trade in which
