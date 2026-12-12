@@ -270,3 +270,7 @@ The harness takes the Kalshi unit's Sharpe ratio on this unit's days only. On th
 | 16, the grid runs and the Kalshi unit | 0.50 | 0.881 |
 
 The DSR is 0.95 when $SR_0$ is 0.21 a year. So the verdict rests on the protocol's choice to compare trials on the same days, and on the paper's choice not to count the grid runs as trials. This agrees with the paper's Discussion: the evidence is thin, and the verdict is a reason to run the rule forward, not proof of an edge. The text above did not change. Its statements about one trial describe the record that it read.
+
+### 2026-12-12
+
+**A third trial puts the DSR under the level, and the verdict is now "rejected".** The family has a third trial: `kalshi-taker-flow-fade-maker` (draw-1212032227) bids as a maker against the same flow on Kalshi's Fed, CPI and payrolls markets. It was rejected. On the rerun of 2026-12-12 (3 October 2024 to 12 December 2026), this unit's DSR is 0.919 over 3 trials, against the level of 0.95. The returns did not change: 14.0% a year, with a Sharpe ratio of 1.24. StepM still rejects a zero alpha. So the trial count alone moves the verdict from "paper trade" to "rejected", as the addendum of 2026-12-11 said a third trial could. The text above did not change. Its statements about the verdict describe the records that it read.

@@ -1,0 +1,22 @@
+name: Bid as a maker against a week of one-sided taker buying in Kalshi's Fed, CPI and payrolls markets
+description: "A revision of kalshi-taker-flow-fade, whose taker orders rarely filled. Bürgi, Deng and Whelan (2025) find that takers on Kalshi lose much more than makers. Each day, for each Kalshi Fed, CPI and payrolls market that closes within 30 days, it adds the contracts that takers bought on each side over the last 7 days. With at least 500 contracts, when 85% or more bought one side, it bids for the other side at that side's last price, with 2% of the bankroll, but only at a yes price from 15c to 85c. The bid fills as a maker, at Kalshi's maker fee, only when a taker who buys the crowded side trades through it within a day. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: kalshi-taker-flow-fade
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+benchmark: cash
+parameters:
+  days_to_close: 30
+  lookback: 7
+  min_volume: 500
+  imbalance: 0.7
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's last 30 days, so a maker's bid can fill at its place in the queue, not only when a trade goes through it."
+    expected: "A count of the fills at the bid that the trades can't show, beside the 354 of 2,492 bids that filled through it, and whether those fills are less adversely selected."
+    impact: high
