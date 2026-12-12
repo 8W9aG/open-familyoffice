@@ -1,0 +1,31 @@
+name: Buy the side of Kalshi's payrolls markets that a month's move in the 2-year Treasury yield favours
+description: "Wolfers and Zitzewitz (2004) list some lag on thin markets among a prediction market's faults. The 2-year Treasury yield moves on each piece of news about the labour market. Each day, it reads the 2-year yield (FRED's DGS2) as known then, and its change over 28 days. After a rise of 0.10 points or more it buys yes, and after a fall of 0.10 points or more it buys no, in each Kalshi payrolls market that closes within 7 days, if that side's last traded price is from 15c to 85c. Each order is 5% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [KALSHI-PAYROLLS]
+datasets:
+  - {dataset: fred, symbol: DGS2}
+benchmark: cash
+parameters:
+  days_to_close: 7
+  lookback: 28
+  move: 0.10
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: Wolfers and Zitzewitz (2004)
+  published: 2004
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each payrolls market each day, in place of trades alone."
+    expected: "Fills at the stake on the day of the signal. Here 226 of 909 orders filled, at later trades, so the mean gross exposure was 0.38% and the harness rejected the rule on that alone."
+    impact: high
+  - dataset: economic consensus forecasts
+    provider: a survey such as Bloomberg's or Trading Economics'
+    access: paid
+    adds: "The economists' median forecast of each payrolls release, known before it."
+    expected: "A trade only where the yield's move and the consensus disagree with the price, which may separate the yield's news about jobs from its news about inflation and the Fed."
+    impact: medium
