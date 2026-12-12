@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from open_familyoffice.labels import FLAT
 from open_familyoffice.metrics import eta, lag1
 
 ROOT = Path(__file__).parents[1]
@@ -33,6 +34,7 @@ def test_the_sortino_ratio_charges_only_the_losses():
     got = backtest.summary(returns, years=2.0)
     assert got["sortino"] == pytest.approx(0.015 / down * eta(2, lag1(returns)))
     assert math.isnan(backtest.summary([0.01, 0.02], years=1.0)["sortino"])  # no loss
+    assert math.isnan(backtest.summary([-FLAT], years=1.0)["sortino"])  # a downside of FLAT is none
 
 
 def test_a_flat_series_has_no_sharpe_ratio_and_no_drawdown():

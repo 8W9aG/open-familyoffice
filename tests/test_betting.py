@@ -659,3 +659,26 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
     assert rep_state.bets == 2
     # On day 2, 100% of equity is staked, so idle cash is 0 and bill rate adds nothing.
     assert rep_state.returns[1] == pytest.approx(1.0)
+
+
+def test_the_extra_reports_use_the_seed_and_charge_capital_efficiency_over_the_bills():
+    from open_familyoffice import exposure_benchmark
+
+    n = 30
+    times = tuple(f"2025-01-{d:02d}T00:00:00+00:00" for d in range(1, n + 1))
+    returns = tuple(0.004 if i % 3 else -0.002 for i in range(n))
+    exposures = tuple(0.5 if i % 2 else 0.0 for i in range(n))
+    bills = (0.001,) * n
+    outcomes = tuple((2.0 + 0.1 * (i % 5), 1.0 if i % 2 else -1.0) for i in range(40))
+    rep = betting.Replay(times, returns, bills, (0, 0), exposures, 0.0, 10, 10.0,
+                         (0.1,) * 10, (), (), (), (), (), (), (), (), True,
+                         (2.2,) * 10, (1.0,) * 10, outcomes)  # fmt: skip
+    seeded, _ = betting_checks.extra_reports(rep, 1000.0, 0.25, seed=7)
+    other, _ = betting_checks.extra_reports(rep, 1000.0, 0.25, seed=8)
+    scored, _ = betting_checks.score_reports(rep, seed=7)
+    assert seeded[exposure_benchmark.NULL_P] == scored[exposure_benchmark.NULL_P]
+    assert seeded[exposure_benchmark.NULL_P] != other[exposure_benchmark.NULL_P]
+    efficiency = exposure_benchmark.capital_efficiency_metric(returns, exposures, bills, times)
+    over_zero = exposure_benchmark.capital_efficiency_metric(returns, exposures, (), times)
+    assert seeded["capital efficiency"] == efficiency["capital efficiency"]
+    assert efficiency != over_zero  # the bills change it, so the test sees them passed
