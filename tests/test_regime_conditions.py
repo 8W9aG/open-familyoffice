@@ -1,5 +1,6 @@
 """A strategy's recorded returns, split by the market's condition (#2345)."""
 
+import math
 import sys
 from pathlib import Path
 
@@ -34,13 +35,41 @@ def test_a_row_needs_every_factor_and_is_visible_with_its_last_value():
     assert known == [_t("2024-01-04"), _t("2024-01-05")]
 
 
-def test_a_day_reads_the_last_row_visible_at_its_start():
+def test_a_late_row_starts_a_new_set_of_rows():
+    # Row 1 is visible after rows 2 and 3, so it is late. Row 4 is visible after row 1, but
+    # no later row comes before it, so it is not late: it is in the last set.
+    known = [1.0, 9.0, 3.0, 4.0, 10.0]
+    assert rc.row_sets(known) == [(-math.inf, [0, 2, 3]), (9.0, [0, 1, 2, 3, 4])]
+    # Two late rows at one time start one set.
+    assert rc.row_sets([5.0, 5.0, 1.0]) == [(-math.inf, [2]), (5.0, [0, 1, 2])]
+    # In order, there is one set of every row; with none, one empty set.
+    assert rc.row_sets([1.0, 2.0, 2.0]) == [(-math.inf, [0, 1, 2])]
+    assert rc.row_sets([]) == [(-math.inf, [])]
+
+
+def test_each_set_is_fitted_from_its_first_row():
+    known = [1.0, 9.0, 3.0, 4.0]
+    rows = [[10.0], [11.0], [12.0], [13.0]]
+    # The fit labels each row with the sum of the rows up to it, as a filter would.
+    fit = lambda kept: [sum(r[0] for r in kept[: i + 1]) for i in range(len(kept))]  # noqa: E731
+    first, second = rc.readings(known, rows, fit)
+    assert first[0] == -math.inf and first[1].tolist() == [1.0, 3.0, 4.0]
+    assert first[2] == [10.0, 22.0, 35.0]
+    assert second[0] == 9.0 and second[1].tolist() == [1.0, 9.0, 9.0, 9.0]
+    assert second[2] == [10.0, 21.0, 33.0, 46.0]
+    sets = [first, second]
+    # Before any row; then rows 0, 2 and 3 as each is visible; from 9, the refit's last row.
+    assert [rc.read_at(sets, t) for t in (0.5, 1.0, 3.5, 8.0, 9.0, 20.0)] == [
+        None, 10.0, 22.0, 35.0, 46.0, 46.0]  # fmt: skip
+
+
+def test_a_day_reads_the_last_row_that_the_rule_reads_at_its_start():
     known = [_t("2024-01-02"), _t("2024-01-05"), _t("2024-01-04")]
-    labels = [None, 2, 1]
+    sets = rc.readings(known, [[1.0], [2.0], [3.0]], lambda kept: [int(r[0]) for r in kept])
     days = ["2024-01-01", "2024-01-02", "2024-01-04", "2024-01-05", "2024-01-06"]
-    got = rc.day_labels([f"{d}T00:00:00+00:00" for d in days], known, labels)
-    # Before any row: None. The third row waits for the second, which is visible later.
-    assert got == [None, None, None, 1, 1]
+    got = rc.day_labels([f"{d}T00:00:00+00:00" for d in days], sets)
+    # Before any row: None. The third row is read before the second, which is late (#2679).
+    assert got == [None, 1, 3, 3, 3]
 
 
 def test_the_split_gives_each_condition_and_the_days_with_none():

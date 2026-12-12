@@ -8,13 +8,19 @@ fitted on earlier factor rows only. A day takes the condition of the last factor
 visible at the start of the day. The visibility is ``vintages.released``, as the harness
 reads it. So the split uses no later data. It describes the strategy's result in each
 condition. It is not a gate.
+
+The rows at a time are those whose values are all visible then, as the rule's own
+``regime(<model>)`` reads them (``regimes.reads``). A row that becomes visible after a later
+row did is left out until it is visible. Then the model is fitted again on the rows with it,
+as the rule's reading builds its rows again when a bar comes in before the bars that it has
+(#2679). FRED's ``VIXCLS`` of 2021-04-16 is such a row: it was first published on 2021-06-04.
 """
 
 from __future__ import annotations
 
 import json
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -27,6 +33,9 @@ from open_familyoffice import conditions
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = True  # the hidden Markov model, as ``regime(markov)`` in the study
 VALUE = "value"  # the field that a factor is read from
+# One reading of the rows: from when it holds, when each of its rows can be read (rising), and
+# the model's output on each row.
+Reading = tuple[float, np.ndarray, list[Any]]
 
 
 def _seconds(time: str) -> float:
@@ -69,28 +78,85 @@ def factor_rows(
     return known, rows
 
 
-def day_labels(days: Sequence[str], known: Sequence[float],
-               labels: Sequence[int | None]) -> list[int | None]:  # fmt: skip
-    """Each day's condition: the label of the last row visible at the start of the day.
+def row_sets(known: Sequence[float]) -> list[tuple[float, list[int]]]:
+    """The sets of rows that a rule reads over time, each from the time that it holds.
 
-    The rows are read in time order, as ``regimes.reads.factors`` reads them. A row counts
-    only when it and every earlier row are visible. So a row that became visible after a
-    newer row holds that newer row back until it is visible too.
+    A row is late when it becomes visible after a later row. Up to the time a late row is
+    visible, the rule reads the rows that are visible without it. From that time, it reads a
+    new set, which has the late row, and its model is fitted again from the first row. So each
+    late row's time starts a set. A set has the rows visible before the next set starts, in row
+    order. The last set has every row.
+
+    Args:
+        known: When each row became visible, in seconds since 1970, in row order.
+
+    Returns:
+        One item per set, oldest first: the time from which it holds (minus infinity for the
+        first), and its rows' indices, in row order.
+
+    Examples:
+        >>> row_sets([1.0, 9.0, 3.0, 4.0])
+        [(-inf, [0, 2, 3]), (9.0, [0, 1, 2, 3])]
+    """
+    ahead = np.minimum.accumulate(np.asarray(known, dtype=float)[::-1])[::-1]
+    late = sorted({known[i] for i in range(len(known) - 1) if known[i] > ahead[i + 1]})
+    starts = [-np.inf, *late]
+    ends = [*late, np.inf]
+    return [(start, [i for i, k in enumerate(known) if k < end])
+            for start, end in zip(starts, ends, strict=True)]  # fmt: skip
+
+
+def readings(known: Sequence[float], rows: Sequence[Sequence[float]],
+             fit: Callable[[list[list[float]]], list[Any]]) -> list[Reading]:  # fmt: skip
+    """The model's output on each set of rows of :func:`row_sets`.
+
+    In a set, a row can be read when it and every earlier row of the set are visible, as
+    ``regimes.reads.factors`` adds them.
+
+    Args:
+        known: When each row became visible, in seconds since 1970, in row order.
+        rows: The rows.
+        fit: The model on a list of rows, with one output for each row
+            (``conditions.labels`` or ``conditions.probabilities``).
+
+    Returns:
+        One reading per set: the time from which it holds, when each of its rows can be read,
+        and the model's output on each row.
+    """
+    out: list[Reading] = []
+    for start, kept in row_sets(known):
+        seen = np.maximum.accumulate(np.asarray([known[i] for i in kept], dtype=float))
+        out.append((start, seen, fit([list(rows[i]) for i in kept])))
+    return out
+
+
+def read_at(sets: Sequence[Reading], time: float) -> Any:
+    """The model's output on the last row that the rule reads at a time.
+
+    Args:
+        sets: The readings of :func:`readings`, oldest first.
+        time: The time, in seconds since 1970.
+
+    Returns:
+        The output, or None when no row is visible then.
+    """
+    starts = [start for start, _, _ in sets]
+    _, seen, outputs = sets[int(np.searchsorted(starts, time, side="right")) - 1]
+    i = int(np.searchsorted(seen, time, side="right")) - 1
+    return outputs[i] if i >= 0 else None
+
+
+def day_labels(days: Sequence[str], sets: Sequence[Reading]) -> list[int | None]:
+    """Each day's condition: the label of the last row that the rule reads at its start.
 
     Args:
         days: The days, as ISO times at the start of each day.
-        known: When each row became visible, in seconds since 1970, in row order.
-        labels: Each row's label (``conditions.labels``), or None before the first fit.
+        sets: The readings of :func:`readings`, with ``conditions.labels`` as the model.
 
     Returns:
         One label per day, or None when no row with a label was visible.
     """
-    seen = np.maximum.accumulate(np.asarray(known, dtype=float))
-    out: list[int | None] = []
-    for day in days:
-        i = int(np.searchsorted(seen, _seconds(day), side="right")) - 1
-        out.append(labels[i] if i >= 0 else None)
-    return out
+    return [read_at(sets, _seconds(day)) for day in days]
 
 
 def split(series: Sequence[Sequence[Any]], labels: Sequence[int | None],
@@ -152,8 +218,8 @@ def by_condition(unit: str) -> dict[str, Any]:  # pragma: no cover (reads the lo
                                   s.dataset in vintages.ESTIMATED)
                 for ls, s in zip(lines, conditions.FACTORS, strict=True)]  # fmt: skip
     known, rows = factor_rows(lines, released)
-    labels = conditions.labels(rows, MODEL)
+    sets = readings(known, rows, lambda rs: conditions.labels(rs, MODEL))
     series = record["series"]
-    days = day_labels([str(p[0]) for p in series], known, labels)
+    days = day_labels([str(p[0]) for p in series], sets)
     return {"strategy": unit, "start": series[0][0], "end": series[-1][0],
             "periods": len(series), "conditions": split(series, days)}  # fmt: skip
