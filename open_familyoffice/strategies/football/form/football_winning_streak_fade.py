@@ -1,13 +1,13 @@
 """Back the opponent of the team that won each of its last league matches.
 
-The claim is that the odds overreact to a winning streak, so the team on the streak is too
-short in its next match and its opponent is too long. A team's streak is the number of league
+The claim is that the odds overreact to a winning streak. Then the team on the streak is too
+short in its next match, and its opponent is too long. A team's streak is the number of league
 matches that it won in a row. It counts only matches before the match date, in the same
-division and season. When exactly one team of a fixture has a streak of at least ``min_wins``
-matches, the rule bets one unit on the other team to win. The bet is at the best price among
-the individual bookmakers. The forecast for the scoring checks is the mean odds across the same
-bookmakers, as probabilities scaled to sum to 1. This is a trial in the family of
-``football-losing-streak``, which backed the team on a losing streak.
+division and season. The rule bets only when exactly one team of a fixture has a streak of at
+least ``min_wins`` matches. It then bets one unit on the other team to win. The bet is at the
+best price among the individual bookmakers. The forecast for the scoring checks is the mean
+odds across the same bookmakers, as probabilities scaled to sum to 1. This is a trial in the
+family of ``football-losing-streak``, which backed the team on a losing streak.
 """
 
 from __future__ import annotations

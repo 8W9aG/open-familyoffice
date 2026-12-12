@@ -1,9 +1,9 @@
 {
   "strategy": "football-winning-streak-fade",
-  "fingerprint": "9fc4e5e12885185ddec6795892c24de1709b1dc122b4751e187e442414e3ccf7",
+  "fingerprint": "d1f211c8e1084fb2afc4af80bc2c4ad2e6f17277c2a11f25d71f474955ebf07a",
   "family": "football-losing-streak",
   "context": "1ed7f6adeefa557c4d3990e68d15a11f2d84903036afd495fc67181c4d37fe37",
-  "run": "2026-12-12T19:32:53.202782+00:00",
+  "run": "2026-12-12T19:56:16.761122+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4930,
