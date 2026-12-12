@@ -87,7 +87,9 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
 
 
 def _extend(found: Rows, args: Mapping[str, Any], ctx: Context, cutoff: float, read: Read) -> None:
-    """Add a ticker's samples whose ``y`` is at or before ``cutoff``.
+    """Add a ticker's samples whose ``y`` is known at ``cutoff``.
+
+    A ``y`` is known at the time of its bar, or one bar later for ``log_hold``.
 
     Args:
         found: The ticker's samples.
@@ -96,9 +98,15 @@ def _extend(found: Rows, args: Mapping[str, Any], ctx: Context, cutoff: float, r
         cutoff: The time of the last day that the fit reads.
         read: The interpreter's ``value``.
     """
+    from open_familyoffice.overnight.reads import HOLD
+    from open_familyoffice.spec import uses
+
     stamps = ctx.priced_stamps()
     newest = len(stamps) - 1
-    while found.next < newest and stamps[found.next + 1] <= cutoff:
+    # log_hold's y needs the open of the bar after it (#2600). So its sample is fitted only
+    # when that bar is at or before the cutoff, whenever the run started.
+    lead = 1 if uses(args["y"], HOLD) else 0
+    while found.next + lead < newest and stamps[found.next + 1 + lead] <= cutoff:
         back = newest - found.next
         found.next += 1
         try:

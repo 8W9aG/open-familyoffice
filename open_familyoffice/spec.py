@@ -20,7 +20,7 @@ A node is a mapping with one key, its operator. ``price`` is the ticker's close 
 read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334), ``emotion`` (#1986)
 and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915), ``greenwald`` (#806),
 ``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read the market's condition
-from :mod:`conditions` (#1532). ``log_range``, ``overnight_news``, ``gap`` and ``panel_forecast``
+from :mod:`conditions` (#1532). ``log_range``, ``log_hold``, ``overnight_news``, ``gap`` and ``panel_forecast``
 are in :mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a child in a block of
 calendar months (:mod:`grammar.periods`, #2470). Each other node reads children at offset ``back``.
 :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
@@ -113,6 +113,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     **{op: {"of": "node", "months": "param"} for op in PERIODS},  # grammar/periods.py
     "gap": {"hours": "param", "hold": "param"},  # the change across a break in the bars
     "log_range": {},  # the log of the variance that the bar's high and low give (#2092)
+    "log_hold": {},  # the log of the variance from the bar's open to the next open (#2600)
     "overnight_news": {},  # the night's news about the ticker, against its normal nights (#2092)
     "panel_forecast": {
         "y": "node",
