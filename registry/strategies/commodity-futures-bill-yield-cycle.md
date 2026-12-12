@@ -2,6 +2,12 @@
 
 Draw `draw-1212215502`: a revise draw for a quarterly strategy in the futures market, on `commodity-futures-rising-bill-yield`, which was rejected. This is the third trial in the family of `commodity-futures-restrictive-policy`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Commodity futures earn more than bills from the start of a tightening cycle to the first cut, and the bill yield's place in its range shows the cycle.
+- **Rule:** Each quarter, hold eight CME commodity futures in equal shares while the bill yield is 0.25 points above its two-year low and within 0.25 of its one-year high, else bills.
+- **Result:** Sharpe +0.04 against the eight futures' +0.30 from 2000 to 2026, with a drawdown of 22% against 59%; rejected.
+
 ## What failed in the earlier unit
 
 `commodity-futures-rising-bill-yield` held eight commodity futures while the three-month bill yield was more than 0.125 points above its value a quarter earlier. Its Sharpe ratio was −0.13, against +0.30 for the futures bought and held and +0.27 for the first unit. Its write-up found two causes, after the test:
@@ -63,3 +69,42 @@ The thesis uses no edge from the graph. Of the eight futures, only `ZC` has a re
 Expected: a net Sharpe ratio above the futures' and above both earlier units' on the same run, with a maximum drawdown far below the futures'. The sample has about 105 quarters and four tightening cycles, so the deflated Sharpe ratio may stay below 0.95 even if the claim is true.
 
 Refuted if the net Sharpe ratio is not above both the benchmark's and the first unit's, or if the basket's mean quarterly return in the quarters that the rule holds it is not above its mean in the other quarters.
+
+## The result
+
+The harness ran the spec from October 2000 to December 2026 (`backtests/commodity-futures-bill-yield-cycle.json`), with costs and UK tax taken off. The verdict is **rejected**. The two earlier units ran again on the same data, so that each record counts the family's three trials. Their verdicts did not change.
+
+| | This rule | The first unit | The second unit | The futures bought and held |
+| --- | --- | --- | --- | --- |
+| Return a year, net | +1.9% | +3.8% | +0.5% | +5.8% |
+| Volatility | 7.9% | 8.0% | 7.7% | 17.9% |
+| Sharpe ratio | +0.04 | +0.27 | −0.14 | +0.30 |
+| Maximum drawdown | −22.0% | −13.4% | −29.6% | −59.1% |
+
+- The deflated Sharpe ratio is 0.246, against the level of 0.95, over 3 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs and tax is negative (−0.000176 a day). These checks make the verdict.
+- It held the futures 34% of the time, in five spans: October 2000 to January 2001, July 2004 to July 2007, July 2016 to July 2019, April 2022 to October 2024, and from October 2026. Costs took 40% of its Sharpe ratio before costs.
+
+**Did the thesis hold?** No. Both refutation tests refute it.
+
+- Its net Sharpe ratio is below the benchmark's and below the first unit's.
+- From the record's daily series, the basket's mean quarterly return was +1.0% in the 36 quarters that the rule held it, and +2.3% in the 69 other quarters. The standard deviation of a quarter is 9.2%, so the difference is not strong evidence either way, but it has the wrong sign.
+
+**What the change did.** The two failures that the second unit's write-up named are gone. The rule held the futures through the pause of 2006 and early 2007, and it held bills in the second half of 2008, when the basket fell 43.7%. But the gain is smaller than the first unit's, for three reasons:
+
+- **It left in July 2007, one quarter before the first unit.** The bill yield fell more than 0.25 points below its one-year high at the end of the second quarter of 2007, before the Fed's first cut in September. That was a flight to quality, a risk that the thesis named. The basket rose 62.9% from July 2007 to July 2008, and the rule held bills all that time. The first unit held the third quarter of 2007 (+19.7%).
+- **It entered in April 2022, one quarter before the first unit,** as the second unit did. The basket fell 9.6% in that quarter, and 14.5% over the whole span to October 2024.
+- **The pause of 2016 to 2019 earned little.** The basket rose 3.8% in three years, against the bills that the rule would otherwise hold.
+
+So across the four cycles in the sample, the basket's return in a tightening cycle was not above its return elsewhere. The best years of the basket, from mid-2007 to mid-2008 and from 2024 to 2026 (+44.9%), came after the bill yield had turned down. That is the opposite of the family's claim. Three trials in this family on the same 105 quarters, with three readings of the cycle, have now failed. A fourth reading of the cycle on these data would be a search, not a test.
+
+**After the source.** The source's sample ends in 1997, before the first bar, so the whole test is out of sample. The edge did not hold: the mean excess over the benchmark is negative (−0.020% a day).
+
+## What it did without
+
+- **The policy rate itself.** The bill yield moves on flights to quality as well as on policy, and in June 2007 that took the rule out early. The Fed's target range (`DFEDTARU`, `DFEDTARL`) is not registered. It is under `wanted`.
+- **Adjusted futures prices.** Yahoo's continuous series join one contract to the next with no adjustment, so each roll is a price jump that no one could trade (#464). Norgate's back-adjusted series is under `wanted`.
+- **A long sample.** The futures start in 2000, so the test has 105 quarters and four tightening cycles. The source's own sample, 1973 to 1997, would add the cycles of the 1970s and 1980s, which Norgate's history would partly give.
+
+## Literature issues
+
+No new source was read. Jensen, Johnson and Mercer (2000) is open as #1957, and Conover, Jensen, Johnson and Mercer (2010) as #2262.
