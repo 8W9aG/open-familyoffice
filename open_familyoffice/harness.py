@@ -131,6 +131,35 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
                   lows=by_day(lows), fill=fill)  # fmt: skip
 
 
+def spells(held: Sequence[Mapping[str, float]]) -> tuple[tuple[int, int], ...]:
+    """Each spell in the market of a run: its first and last period that holds a position (#2757).
+
+    A period holds a position when its gross exposure is above 0, as for the time in market
+    (:func:`stress.leverage`, #1057).
+
+    Args:
+        held: The weights held over each period.
+
+    Returns:
+        Each spell's first and last period, as indexes into ``held``, in time order.
+
+    Examples:
+        >>> spells([{}, {"A": 0.5}, {"A": -1.0}, {}, {"B": 1.0}])
+        ((1, 2), (4, 4))
+    """
+    found, first = [], None
+    for i, h in enumerate(held):
+        inside = sum(abs(w) for w in h.values()) > 0
+        if inside and first is None:
+            first = i
+        elif not inside and first is not None:
+            found.append((first, i - 1))
+            first = None
+    if first is not None:  # still held at the end
+        found.append((first, len(held) - 1))
+    return tuple(found)
+
+
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
              horizon: str | None = None, *, maker: bool = False) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
@@ -459,8 +488,8 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
              | _fragility(run, m, records, registry, strategy, targets, settings))  # fmt: skip
     stages.next(f"{strategy.id}: {STAGES[4]}")
     survivor = survivorship.of(registry, records, tickers, [strategy.rule], run.times, at)
-    e = _report(replace(judge(case), series=series, bills=run.bills), run, registry, tickers,
-                settings, extra, survivor, strategy.leverage)  # fmt: skip
+    judged = replace(judge(case), series=series, bills=run.bills, trades=spells(run.held))
+    e = _report(judged, run, registry, tickers, settings, extra, survivor, strategy.leverage)
     extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + bad_prints.checks(dropped)
                + pointintime.checks(settings.features, m)

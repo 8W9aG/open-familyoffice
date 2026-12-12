@@ -25,7 +25,7 @@ from open_familyoffice.bootstrap import alternative_paths
 from open_familyoffice.charts.time_axis import draw_time_axis, span_prefix
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
-from open_familyoffice.harness import CAPITAL, Market, simulate
+from open_familyoffice.harness import CAPITAL, Market, simulate, spells
 from open_familyoffice.labels import ANNUAL, FLAT, METRICS, periods_a_year, yearly
 from open_familyoffice.metrics import (
     cvar,
@@ -49,6 +49,8 @@ MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
 PAPER_TITLE = "The paper record, net of costs"  # the paper part's equity chart title
 SORTINO = "Sortino ratio, a year"  # the label of a series' Sortino ratio, over the bills (#1348)
 CVAR = "CVaR, worst 5% of periods"  # the label of a series' conditional value at risk
+MARKED = 60  # the most trades whose entry and exit the equity chart marks on the line (#2757)
+SHADE = 0.18  # the strength of a trade's band behind the lines
 
 
 @dataclass(frozen=True)
@@ -167,9 +169,64 @@ def _wealth(returns: Sequence[float]) -> list[float]:
     return wealth
 
 
+def _trades_alt(trades: Sequence[tuple[int, int]], ours: Sequence[float], marked: bool) -> str:
+    """The alt text's sentence on the trades (#2757).
+
+    Args:
+        trades: Each spell in the market, as its first and last period.
+        ours: The unit's growth of 1, one more value than its returns.
+        marked: True when the chart marks each entry and exit on the line.
+
+    Returns:
+        The sentence, with a space first.
+    """
+    gained = sum(ours[last + 1] >= ours[first] for first, last in trades)
+    said = (f" It made {len(trades)} trade(s): {gained} gained, shaded green, and "
+            f"{len(trades) - gained} lost, shaded orange.")  # fmt: skip
+    if not marked:
+        said += f" With more than {MARKED} trades, it doesn't mark each entry and exit."
+    return said
+
+
+def _draw_trades(panel: Panel, trades: Sequence[tuple[int, int]], ours: Sequence[float]) -> None:
+    """Shade each trade over the panel's height: green when it gained, orange when it lost (#2757).
+
+    Period ``i`` spans ``x = i`` to ``x = i + 1``, so a trade over periods ``first`` to
+    ``last`` moves the growth of 1 from ``ours[first]`` to ``ours[last + 1]``.
+
+    Args:
+        panel: The equity chart's panel, on a log scale.
+        trades: Each spell in the market, as its first and last period.
+        ours: The unit's growth of 1, one more value than its returns.
+    """
+    top, bottom = panel.top, panel.top + panel.height
+    for first, last in trades:
+        x0, x1 = panel.x(first), panel.x(last + 1)
+        fill = "fc3" if ours[last + 1] >= ours[first] else "fc2"
+        panel.figure.shaded([(x0, top), (x1, top), (x1, bottom), (x0, bottom)], fill, SHADE)
+
+
+def _mark_trades(panel: Panel, trades: Sequence[tuple[int, int]], ours: Sequence[float]) -> None:
+    """Mark each trade's entry with a dot and its exit with a ring, on the unit's line (#2757).
+
+    A trade still open at the end has no ring.
+
+    Args:
+        panel: The equity chart's panel, on a log scale.
+        trades: Each spell in the market, as its first and last period.
+        ours: The unit's growth of 1, one more value than its returns.
+    """
+    for first, last in trades:
+        panel.figure.dot(panel.x(first), panel.y(math.log10(max(ours[first], 1e-12))), 3, "fc1")
+        if last + 1 < len(ours) - 1:  # else it is still open at the end
+            end = math.log10(max(ours[last + 1], 1e-12))
+            panel.figure.dot(panel.x(last + 1), panel.y(end), 3, "open sc1")
+
+
 def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float],
                  members: Mapping[str, Sequence[float]] | None = None,
-                 times: Sequence[str] = ()) -> Markup:  # fmt: skip
+                 times: Sequence[str] = (),
+                 trades: Sequence[tuple[int, int]] = ()) -> Markup:  # fmt: skip
     """The growth of 1 against the benchmark, on a log scale, as SVG.
 
     Args:
@@ -180,11 +237,18 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
             the portfolio's order, or none (#1351). Each is a thinner line in its own colour
             (:func:`colours`), and the alt text names the best and the worst.
         times: Each period's end time, as ISO 8601, or empty for no x-axis labels (#1349).
+        trades: Each spell in the market, as its first and last period, or none (#2757).
+            A band behind the lines shows each one, green when it gained and orange when
+            it lost. With no more than :data:`MARKED` of them, a dot marks each entry and a
+            ring each exit. One spell over every period draws nothing: the unit always
+            holds a position, and the alt text says so.
 
     Returns:
         The SVG document.
     """
     ours, theirs = _wealth(returns), _wealth(benchmark)
+    always = list(trades) == [(0, len(returns) - 1)]
+    shown = () if always else tuple(trades)
     grown = {sid: _wealth(rs) for sid, rs in (members or {}).items()}
     logs = [math.log10(w) for w in [*ours, *theirs, *(w for g in grown.values() for w in g)]
             if w > 0]  # fmt: skip
@@ -197,8 +261,14 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
         best, worst = max(ends, key=ends.__getitem__), min(ends, key=ends.__getitem__)
         alt += (f" Its best strategy alone, {best}, ends at {ends[best]:.2f}, and its worst, "
                 f"{worst}, at {ends[worst]:.2f}.")  # fmt: skip
+    if always:
+        alt += " It holds a position in every period."
+    elif shown:
+        alt += _trades_alt(shown, ours, len(shown) <= MARKED)
     fig = Figure([title], ["Growth of 1, log scale"], alt)
     entries = [("fc1", "This unit"), ("fneutral", "Buy-and-hold")]
+    if shown:
+        entries += [("fc3", "Trade gained"), ("fc2", "Trade lost")]
     lines = colours(ends)
     entries += [("f" + cls[1:], sid) for sid, cls in lines.items()]
     rows = legend_rows(entries)
@@ -207,6 +277,7 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
                   (low - span * 0.05, high + span * 0.05))  # fmt: skip
     panel.grid_y([low, high], places=2)
     draw_time_axis(panel, times)
+    _draw_trades(panel, shown, ours)  # behind every line
     xs = list(range(len(ours)))
     panel.curve(xs, [math.log10(max(w, 1e-12)) for w in theirs], "line sneutral")
     # Grey members first, so that the coloured ones and the portfolio draw over them.
@@ -217,6 +288,8 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
     panel.curve(
         xs, [math.log10(max(w, 1e-12)) for w in ours], "line sc1" + (" strong" if grown else "")
     )
+    if len(shown) <= MARKED:
+        _mark_trades(panel, shown, ours)  # over the unit's line
     for i, row in enumerate(rows):
         fig.legend(fig.body_top + 12 + 18 * i, row)
     if grown:
@@ -281,7 +354,8 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
          members: Mapping[str, Sequence[float]] | None = None,
          weights: Mapping[str, float | None] | None = None,
          means: Mapping[str, float] | None = None,
-         shares: Mapping[str, float] | None = None) -> Part | None:  # fmt: skip
+         shares: Mapping[str, float] | None = None,
+         trades: Sequence[tuple[int, int]] = ()) -> Part | None:  # fmt: skip
     """One part of the tearsheet, or None when it has too few returns to say anything.
 
     Args:
@@ -296,6 +370,8 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
         means: Each member's mean weight over the run, from the record (#1519).
         shares: Each member's contribution to the mean return a period, from the
             record (#1519).
+        trades: Each spell in the market, as its first and last row of the series, or
+            none (#2757). The equity chart marks them.
 
     Returns:
         The part, or None with fewer than :data:`MIN_RETURNS` returns.
@@ -308,7 +384,7 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
     per_year = periods_a_year(len(times), times[0], times[-1])
     found = table(times, returns, bills, members, weights or {}, means, shares) if members else None
     return Part(times[0], times[-1], (*extra, *numbers(returns, per_year, bills)),
-                equity_chart(title, returns, benchmark, members, times),
+                equity_chart(title, returns, benchmark, members, times, trades),
                 underwater_chart(returns, times),
                 tuple(years(times, returns)), found)  # fmt: skip
 
@@ -332,7 +408,7 @@ def backtest(record: Evaluation | None,
     named = {sid: f"contribution {sid} return" for sid in record.members}
     shares = {sid: record.metrics[k].value for sid, k in named.items() if k in record.metrics}
     return part("The backtest, net of costs", record.series, (), record.bills,
-                record.members, weights, record.weights, shares)  # fmt: skip
+                record.members, weights, record.weights, shares, record.trades)  # fmt: skip
 
 
 def recorded(kept: Any, weights: Mapping[str, float | None] | None = None) -> Part | None:
@@ -348,7 +424,7 @@ def recorded(kept: Any, weights: Mapping[str, float | None] | None = None) -> Pa
     if kept is None:
         return None
     return part("The backtest in the repo, net of costs", kept.series, (), kept.bills,
-                kept.members, weights, kept.weights, kept.contributions)  # fmt: skip
+                kept.members, weights, kept.weights, kept.contributions, kept.trades)  # fmt: skip
 
 
 def paper_market(ledger: Sequence[dict[str, Any]]) -> tuple[Market, Policy] | None:
@@ -433,4 +509,4 @@ def paper(ledger: Sequence[dict[str, Any]], model: CostModel,
         excess = cash.excess_sharpe(run.returns, run.bills)
         per_year = periods_a_year(len(run.times), run.times[0], run.times[-1])
         extra = (yearly("sharpe, excess", excess.value, excess.se, per_year),)
-    return part(PAPER_TITLE, series, extra)
+    return part(PAPER_TITLE, series, extra, trades=spells(run.held))
