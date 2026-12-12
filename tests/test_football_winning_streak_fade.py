@@ -56,10 +56,13 @@ def test_a_draw_or_a_loss_ends_the_streak() -> None:
             _match("Drew", "X", (1, 1), _ago(14)),
             _match("Lost", "X", (2, 0), _ago(21)),
             _match("X", "Lost", (1, 0), _ago(14)),
+            _match("Y", "AwayDrew", (0, 1), _ago(21)),
+            _match("Y", "AwayDrew", (2, 2), _ago(14)),
         ]
     )
     assert records.streaks[("P1", "2324", "Drew")] == 0
     assert records.streaks[("P1", "2324", "Lost")] == 0
+    assert records.streaks[("P1", "2324", "AwayDrew")] == 0
 
 
 def test_unplayed_matches_are_skipped_and_history_is_read_once() -> None:
