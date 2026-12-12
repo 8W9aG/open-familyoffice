@@ -1,0 +1,16 @@
+{
+  "id": "draw-1212133117",
+  "drawn_at": "2026-12-12T13:31:17.247106+00:00",
+  "seed": 247106,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "weekly",
+  "unit": "sp100-attention",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1212133117"
+}
