@@ -1,8 +1,8 @@
 {
   "strategy": "jpy-follows-gold-weekly",
   "fingerprint": "24c0a12316f6c062ea1b78f899b5d4c283b478a3f19919c6ac53fb57ca26339a",
-  "context": "57eb3af6f04b5c0af38be1bbc7694eda03ff621dc77b865a5f2fd7f0ff4f9797",
-  "run": "2026-12-11T15:34:21.872831+00:00",
+  "context": "06b06b56a6ab959ed966d9a1f79a98ad5122853ef23a54874161dfc9db718adb",
+  "run": "2026-12-12T01:09:52.675289+00:00",
   "start": "2010-10-26T00:00:00+00:00",
   "end": "2026-12-10T00:00:00+00:00",
   "periods": 4198,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.488 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.173 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,12 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000003 a period"
+      "reason": "its mean excess over the benchmark is -0.000128 a period"
     },
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 99.84%, at least the least of 1%"
+      "reason": "its mean gross exposure is 100.00%, at least the least of 1%"
     },
     {
       "name": "pool candidate",
@@ -86,7 +86,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 7809 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 7809 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -359,17 +359,22 @@
       "reason": "a warning that doesn't change the verdict (#1081): each pair held earns its base rate less its quote rate"
     },
     {
+      "name": "edge window",
+      "passed": true,
+      "reason": "the DSR, StepM and the excess check read only the 1,806 periods after the graph's build of 2020-01-01, of 4,198: the build saw every day before it (#2744)"
+    },
+    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 1806 periods after the publication of the dependency graph's build as of 2020-01-01 (all-2020-01-01), 2020-01-01: Sharpe ratio -0.04 against the benchmark's +16.13, mean excess -0.013% a period"
     }
   ],
   "strategy, net": {
-    "total": 0.19770415112258588,
-    "a year": 0.011252081567855399,
-    "volatility": 0.09214670904952665,
-    "sharpe": -0.007290349456435752,
-    "sortino": -0.010294390802849808,
+    "total": 0.1976225329762591,
+    "a year": 0.011247807325423853,
+    "volatility": 0.09214683981411308,
+    "sharpe": -0.007336063659163717,
+    "sortino": -0.010358926958849752,
     "max drawdown": -0.3484692707944411
   },
   "buy and hold": {
@@ -385,23 +390,23 @@
     "turnover": 0.19689150493328836,
     "mean gross exposure": 0.9984367522828415,
     "time in market": 0.9988089566460219,
-    "capital efficiency": -0.000673068042840998,
-    "dsr": 0.4883259631956786,
-    "sharpe": 0.01037990872517449,
-    "sharpe, excess": -0.00045175301690295684,
-    "beta, benchmark": 3.736130317866666e-23,
+    "capital efficiency": -0.0006772895015758082,
+    "dsr": 0.1726871730491945,
+    "sharpe": -0.0026299262107087793,
+    "sharpe, excess": -0.00045458573831378595,
+    "beta, benchmark": 3.7595631938329254e-23,
     "beta, market": -0.003980176924485172,
     "beta, market down": 0.014267266198555834,
     "beta, market up": -0.024069784102047454,
-    "excess over competitor": -2.5810025000534348e-06,
-    "excess over exposure-matched buy and hold": 0.0002106715240751636,
+    "excess over competitor": -2.597190455586859e-06,
+    "excess over exposure-matched buy and hold": 0.00021067149864586953,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 4193.0,
-    "in-market return": -2.579169849935663e-06,
-    "in-market excess over benchmark": -2.57916984992119e-06,
-    "in-market sharpe": -0.0004511632667428213,
-    "in-market psr": 0.48834814389686887
+    "in-market return": -2.5953771090173024e-06,
+    "in-market excess over benchmark": -2.595377109002829e-06,
+    "in-market sharpe": -0.00045399767745177684,
+    "in-market psr": 0.48827496232191187
   },
   "factors": {
     "FF5 + momentum": {
@@ -470,22 +475,22 @@
   "in_market": {
     "periods": 4193,
     "return": [
-      -2.57917e-06,
-      8.79469e-05
+      -2.59538e-06,
+      8.79473e-05
     ],
     "benchmark_return": [
       -1.44598e-17,
       1.58909e-18
     ],
     "excess": [
-      -2.57917e-06,
-      8.79469e-05
+      -2.59538e-06,
+      8.79473e-05
     ],
     "sharpe": [
-      -0.000451163,
+      -0.000453998,
       0.0154432
     ],
-    "psr": 0.488348,
+    "psr": 0.488275,
     "null_percentile": 1.0,
     "null_p_value": 0.000999001,
     "pool_candidate": {
@@ -506,9 +511,9 @@
     },
     "after": {
       "periods": 1806,
-      "sharpe": -0.04234094500063415,
+      "sharpe": -0.0424460318302454,
       "benchmark sharpe": 16.133088894333948,
-      "mean excess": -0.00012777945736434107
+      "mean excess": -0.00012781705426356588
     },
     "too short": false
   },
@@ -4711,6 +4716,6 @@
     ["2026-12-07T00:00:00+00:00", -0.0023226, 0.0001172],
     ["2026-12-08T00:00:00+00:00", -0.0025904, 0.0001172],
     ["2026-12-09T00:00:00+00:00", -0.0021849, 0.0001175],
-    ["2026-12-10T00:00:00+00:00", -0.0027656, 0.0001183]
+    ["2026-12-10T00:00:00+00:00", -0.0028335, 0.0001183]
   ]
 }

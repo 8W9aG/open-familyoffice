@@ -219,15 +219,17 @@ def _tax_drag(run: Run, settings: Settings, first: int = 0) -> float:
             so the cost of a position bought before that period is right (#2744).
 
     Returns:
-        The summed shares, of the tax charged to a period from ``first`` on. A year whose period has no equity left (a ruin, #1069) adds 0,
-        because there is no wealth to pay the tax from.
+        The summed shares, of the tax charged to a period from ``first`` on. A year whose
+        period has no equity left (a ruin, #1069) adds 0, because there is no wealth to pay
+        the tax from.
     """
     rules = REGIMES[settings.regime]
     years = [rules.year_of(datetime.fromisoformat(t).date()) for t in run.times]
     wealth = list(itertools.accumulate(run.returns, lambda w, r: w * (1 + r),
                                        initial=settings.capital))[1:]  # fmt: skip
     taxes = dividend_tax.yearly(settings.regime, run.trades, run.dividends)
-    charged = ((max(bisect.bisect_right(years, start) - 1, 0), tax) for start, tax in taxes.items())
+    charged = ((max(bisect.bisect_right(years, start) - 1, 0), tax)
+               for start, tax in taxes.items())  # fmt: skip
     return math.fsum(tax / wealth[k] for k, tax in charged if k >= first and wealth[k] > 0)
 
 

@@ -337,8 +337,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
         The strategy.
 
     Raises:
-        RegistryError: The strategy names no ticker, its rule breaks the grammar, or it names
-            graph edges with no source to give the build's date.
+        RegistryError: The strategy names no ticker, or its rule breaks the grammar.
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"reads", "datasets", "parameters", "rule", "edges", "search", "benchmark",
@@ -354,8 +353,6 @@ def _strategy(path: Path, data: Any) -> Strategy:
     benchmark = f.get("benchmark")
     if benchmark is not None and (not isinstance(benchmark, str) or not benchmark):
         raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
-    if f.get("edges") and "source" not in f:  # the verdict reads after the build (#2744)
-        raise RegistryError(f"{path}: edges need a source whose date is the graph build's")
     named = parameters(path, f.get("parameters", {}))
     try:
         rule = (
@@ -370,7 +367,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     choice(path, "horizon", f["horizon"], HORIZONS),
                     choice(path, "status", f["status"], STATUSES), tickers,
                     _sources(path, "datasets", f.get("datasets", []), 0), named, rule=rule,
-                    edges=reliance.parse(path, f.get("edges", [])),
+                    edges=reliance.parse(path, f.get("edges", []), "source" in f),
                     search=search.parse(path, f.get("search", {}), named),
                     benchmark=benchmark, leverage=leverage, fill=opens.parse(path, f, rule),
                     family=families.parse(path, f.get("family")),

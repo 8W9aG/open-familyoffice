@@ -2,9 +2,9 @@
 
 The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324).
 Version 3 came on 2026-11-30 (#882) and version 4 the same day (#861). Version 5 came on
-2026-12-01 (#961), version 6 on 2026-12-03 (#1562), version 7 on 2026-12-04 (#1903), and
-version 8 on 2026-12-11 (#2744). It is :data:`PROTOCOL_VERSION`. Any change to it bumps that number, which ``scripts/changelog.py``
-counts as breaking.
+2026-12-01 (#961), version 6 on 2026-12-03 (#1562), and version 7 on 2026-12-04 (#1903).
+Version 8 came on 2026-12-11 (#2744). It is :data:`PROTOCOL_VERSION`. Any change to it bumps that
+number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so

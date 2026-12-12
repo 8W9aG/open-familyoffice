@@ -27,22 +27,26 @@ class Reliance:
     method: str | None = None  # one of graph.METHODS, or None for any method's edge
 
 
-def parse(path: Path, items: Any) -> tuple[Reliance, ...]:
+def parse(path: Path, items: Any, dated: bool = True) -> tuple[Reliance, ...]:
     """A strategy's ``edges``: a list of ``{graph, source, target}``, each maybe with a method.
 
     Args:
         path: The strategy's file, for the error.
         items: The parsed ``edges`` value.
+        dated: Whether the strategy names a ``source``, whose date is the graph build's. The
+            verdict reads only the periods after that date (#2744).
 
     Returns:
         The edges, in the file's order.
 
     Raises:
-        RegistryError: The value isn't a list of such entries, or a method isn't one of
-            ``graph.METHODS``.
+        RegistryError: The value isn't a list of such entries, a method isn't one of
+            ``graph.METHODS``, or the list names an edge and the strategy has no source.
     """
     if not isinstance(items, list):
         raise RegistryError(f"{path}: edges is not a list")
+    if items and not dated:
+        raise RegistryError(f"{path}: edges need a source whose date is the graph build's")
     found = []
     for item in items:
         if (not isinstance(item, dict) or not {"graph", "source", "target"} <= item.keys()

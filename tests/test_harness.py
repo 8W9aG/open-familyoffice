@@ -369,8 +369,8 @@ def test_each_tax_year_is_charged_at_its_last_period_s_equity():
 
 
 def test_from_a_first_period_only_the_later_periods_and_their_tax_years_count():
-    # The same run as above, judged from its third period (#2744): 2020/21's tax is charged
-    # to the second period, so it drops out, and 2021/22's stays.
+    # The same run as above, judged from its third period (#2744). The 2020/21 tax goes to
+    # the second period, so it drops out. The 2021/22 tax stays.
     times = ("2020-05-01", "2021-01-01", "2021-05-01", "2021-07-01")
     returns = (0.5, 1.0, -0.5, 0.25)
     trades = (

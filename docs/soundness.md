@@ -318,7 +318,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
 **S1. Score every strategy, and keep the verdict's label (#598).**
 
 - The maintainer decided on 2026-11-28 that the score covers every strategy, whatever its verdict label. A rejected strategy is scored, can join the pool, and is published with its label.
-- The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade. `PROTOCOL_VERSION` stayed at 2 for this. It moved to 3 for flat runs (#882), 4 for empty runs (#861) and 5 for named benchmarks (#961). It moved to 6 for statistics over the bills (#1562), 7 for the harder of buy-and-hold and the horizon-reset benchmark (#1903), and 8 for the window after the graph build (#2744).
+- The verdict stays as it is. It labels each evaluation rejected, candidate or paper trade. `PROTOCOL_VERSION` stayed at 2 for this. It moved to 3 for flat runs (#882), 4 for empty runs (#861) and 5 for named benchmarks (#961). It moved to 6 for statistics over the bills (#1562) and 7 for the harder of buy-and-hold and the horizon-reset benchmark (#1903). It moved to 8 for the window after the graph build (#2744).
 - Any part that should also become a gate in the verdict, such as a cap on beta, is a decision for the maintainer (below).
 
 **S2. The score: the pool's achievable return (#596).**
