@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 425" width="760" height="425" role="img">
-<title>Left, a bar for each of the rule&#x27;s exits: 1989–91 +16.9%; 1998–00 +2.6%; 2000–02 +6.8%; 2006–08 +14.5%; 2017–18 +1.6%; 2019–21 -8.6%; 2023–26 -3.8%. Right, a dot for each exit: the rule&#x27;s Sharpe ratio before costs with that exit filled in, against lines at the rule&#x27;s 0.78 and the fund&#x27;s 0.48. 1989–91 0.65; 1998–00 0.75; 2000–02 0.70; 2006–08 0.67; 2017–18 0.76; 2019–21 0.76; 2023–26 0.76.</title>
+<title>Left, a bar for each of the rule&#x27;s exits: 1989–91 +16.9%; 1998–00 +2.6%; 2000–02 +6.8%; 2006–08 +14.5%; 2017–18 +1.6%; 2019–21 -8.6%; 2023–26 -3.6%. Right, a dot for each exit: the rule&#x27;s Sharpe ratio before costs with that exit filled in, against lines at the rule&#x27;s 0.78 and the fund&#x27;s 0.48. 1989–91 0.65; 1998–00 0.75; 2000–02 0.70; 2006–08 0.67; 2017–18 0.76; 2019–21 0.76; 2023–26 0.76.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -61,7 +61,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="259.0" y="369.0" class="small" text-anchor="middle">2017–18</text>
 <rect class="fc2" x="294.0" y="283.0" width="22.0" height="60.5" rx="1.5"/>
 <text x="305.0" y="369.0" class="small" text-anchor="middle">2019–21</text>
-<rect class="fc2" x="340.0" y="283.0" width="22.0" height="26.5" rx="1.5"/>
+<rect class="fc2" x="340.0" y="283.0" width="22.0" height="25.0" rx="1.5"/>
 <text x="351.0" y="369.0" class="small" text-anchor="middle">2023–26</text>
 <path class="grid" d="M414.0 353.0L736.0 353.0"/>
 <text x="407.0" y="357.0" class="small" text-anchor="end">0.4</text>
@@ -75,21 +75,21 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="407.0" y="147.0" class="small" text-anchor="end">0.8</text>
 <text x="414.0" y="135.0" class="head">Sharpe ratio with the exit filled in</text>
 <path class="line sc1" d="M414.0 155.5L736.0 155.5"/>
-<path class="line sc2" d="M414.0 308.8L736.0 308.8"/>
+<path class="line sc2" d="M414.0 309.4L736.0 309.4"/>
 <text x="736.0" y="151.5" class="small" text-anchor="end">Rule 0.78</text>
-<text x="736.0" y="304.8" class="small" text-anchor="end">VWEHX held 0.48</text>
+<text x="736.0" y="305.4" class="small" text-anchor="end">VWEHX held 0.48</text>
 <circle class="fneutral" cx="437.0" cy="222.1" r="4"/>
 <text x="437.0" y="369.0" class="small" text-anchor="middle">1989</text>
-<circle class="fneutral" cx="483.0" cy="169.0" r="4"/>
+<circle class="fneutral" cx="483.0" cy="169.1" r="4"/>
 <text x="483.0" y="369.0" class="small" text-anchor="middle">1998</text>
 <circle class="fneutral" cx="529.0" cy="195.4" r="4"/>
 <text x="529.0" y="369.0" class="small" text-anchor="middle">2000</text>
 <circle class="fneutral" cx="575.0" cy="211.0" r="4"/>
 <text x="575.0" y="369.0" class="small" text-anchor="middle">2006</text>
-<circle class="fneutral" cx="621.0" cy="163.6" r="4"/>
+<circle class="fneutral" cx="621.0" cy="163.7" r="4"/>
 <text x="621.0" y="369.0" class="small" text-anchor="middle">2017</text>
-<circle class="fneutral" cx="667.0" cy="163.0" r="4"/>
+<circle class="fneutral" cx="667.0" cy="163.1" r="4"/>
 <text x="667.0" y="369.0" class="small" text-anchor="middle">2019</text>
-<circle class="fneutral" cx="713.0" cy="162.6" r="4"/>
+<circle class="fneutral" cx="713.0" cy="163.3" r="4"/>
 <text x="713.0" y="369.0" class="small" text-anchor="middle">2023</text>
 </svg>
