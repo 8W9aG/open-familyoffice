@@ -28,12 +28,12 @@ def test_the_driver_variable_has_one_name():
 
 def test_the_profiles_load_and_name_their_driver():
     known = provider.profiles()
-    assert {"anthropic", "deepseek", "muse", "zai"} <= set(known)
+    assert {"anthropic", "deepseek", "zai"} <= set(known)
     deepseek = known["deepseek"]
     assert deepseek.driver == "deepseek/deepseek-flash[1m]"
     assert deepseek.small_model == "deepseek-flash"
     assert deepseek.env["ENABLE_TOOL_SEARCH"] == "false"
-    assert known["muse"].key_keychain[-1] == "openinterpretability-muse"
+    assert known["zai"].key_keychain[-1] == "openinterpretability-zai"
     assert known["anthropic"].driver == "anthropic" and not known["anthropic"].key_required
     assert provider.load("zai").base_url.startswith("https://")
     with pytest.raises(ValueError, match="unknown provider 'nope'"):
@@ -113,17 +113,17 @@ def test_claude_env_points_claude_code_at_the_provider_and_drops_the_anthropic_k
     assert env["PATH"] == "/usr/bin"  # PRs land as usual: no gh in front of the real one
     assert base["ANTHROPIC_API_KEY"] == "sk-ant"  # the caller's environment is unchanged
 
-    muse = provider.claude_env(provider.load("muse"), {"MUSE_API_KEY": "k"}, [])
-    assert muse["CLAUDE_CODE_SUBAGENT_MODEL"] == "muse-spark-1.3-contributor"  # no small model
+    zai = provider.claude_env(provider.load("zai"), {"ZAI_API_KEY": "k"}, [])
+    assert zai["CLAUDE_CODE_SUBAGENT_MODEL"] == "glm-5.3-flash[1m]"  # no small model
 
     assert provider.claude_env(provider.load("anthropic"), base, []) == base
 
 
 def test_claude_env_says_where_to_put_a_missing_key(monkeypatch):
     monkeypatch.setattr(provider, "keychain_value", lambda service: None)
-    where = r"\$MUSE_API_KEY .* keychain entry 'open-familyoffice-muse'"
+    where = r"\$ZAI_API_KEY .* keychain entry 'open-familyoffice-zai'"
     with pytest.raises(ValueError, match=where):
-        provider.claude_env(provider.load("muse"), {}, [])
+        provider.claude_env(provider.load("zai"), {}, [])
     loose = provider.Provider("x", "m", base_url="http://x", key_env="X", key_required=False)
     assert provider.claude_env(loose, {}, [])["ANTHROPIC_AUTH_TOKEN"] == ""
     bare = provider.Provider("x", "m", base_url="http://x", key_env="X")
@@ -135,18 +135,18 @@ def test_main_lists_prints_the_driver_and_refuses_bad_input(monkeypatch, capsys)
     monkeypatch.setattr(provider, "keychain_value", lambda service: None)
     monkeypatch.setattr(provider, "dotenv_paths", lambda: [])
     monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
-    monkeypatch.delenv("MUSE_API_KEY", raising=False)
+    monkeypatch.delenv("ZAI_API_KEY", raising=False)
     assert provider.main(["list"]) == 0
     shown = capsys.readouterr().out.splitlines()
     assert any(line.startswith("deepseek") and line.endswith("key found") for line in shown)
-    assert any(line.startswith("muse") and line.endswith("key missing") for line in shown)
+    assert any(line.startswith("zai") and line.endswith("key missing") for line in shown)
     assert any(line.startswith("anthropic") and line.endswith("key found") for line in shown)
-    assert provider.main(["driver", "muse"]) == 0
-    assert capsys.readouterr().out.strip() == "muse/muse-spark-1.3-contributor"
+    assert provider.main(["driver", "zai"]) == 0
+    assert capsys.readouterr().out.strip() == "zai/glm-5.3-flash[1m]"
     assert provider.main(["driver", "nope"]) == 2
     assert "unknown provider" in capsys.readouterr().err
-    assert provider.main(["exec", "muse", "--", "true"]) == 2  # no key
-    assert "no API key for muse" in capsys.readouterr().err
+    assert provider.main(["exec", "zai", "--", "true"]) == 2  # no key
+    assert "no API key for zai" in capsys.readouterr().err
     with pytest.raises(SystemExit):
         provider.main(["exec", "deepseek", "--"])
 

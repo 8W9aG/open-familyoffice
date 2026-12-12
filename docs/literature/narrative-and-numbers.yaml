@@ -2,4 +2,4 @@ credit: Damodaran, 2017
 section: 'Evaluation: Sharpe inference and overfitting'
 status: used
 why: 'Reviewed from the author''s two open slide decks, not the book. Implemented in #800 as
-  narrative-dcf-sp100: Muse Spark reads dated 10-Ks and 8-K earnings releases to feed a fixed DCF.'
+  narrative-dcf-sp100: Claude Haiku 5.5 reads dated 10-Ks and 8-K earnings releases to feed a fixed DCF.'

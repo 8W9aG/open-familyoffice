@@ -168,8 +168,8 @@ def test_unattended_land_experiment_disables_web_search():
 
 
 def test_agent_loop_refuses_what_agy_cant_do():
-    assert _dry("--provider", "muse").returncode == 2
-    assert "--provider works only with --cli claude" in _dry("--provider", "muse").stderr
+    assert _dry("--provider", "zai").returncode == 2
+    assert "--provider works only with --cli claude" in _dry("--provider", "zai").stderr
     assert _dry("--provider", "anthropic").returncode == 0
     budget = _dry("--max-budget-usd", "5")
     assert budget.returncode == 2 and "agy has no spending cap" in budget.stderr

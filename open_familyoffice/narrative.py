@@ -1,4 +1,4 @@
-"""Dated 10-K and 8-K Item 2.02 narrative-to-numbers readings through Muse Spark (#800).
+"""Dated 10-K and 8-K Item 2.02 narrative-to-numbers readings through Claude Haiku (#800, #2872).
 
 Reads each company's dated 10-K sections (Item 1A and Item 7, #568) and point-in-time
 ``sec-xbrl`` base-year numbers (#589). Calls the language model with a frozen prompt and
@@ -47,12 +47,15 @@ from open_familyoffice.store import Bar
 
 DATASET = dcf.DATASET
 FOLDER = "narratives"
-API_URL = "https://api.meta.ai/v1/chat/completions"
-API_KEY_ENV = "MUSE_API_KEY"
-DEFAULT_MODEL = "muse-spark-1.3-contributor"
+API_URL = "https://api.anthropic.com/v1/messages"
+API_VERSION = "2026-10-21"  # the anthropic-version header; it refuses sampling parameters
+API_KEY_ENV = "ANTHROPIC_API_KEY"
+DEFAULT_MODEL = "claude-haiku-5-5"
 DEFAULT_PROMPT = "v1"
+# The thinking effort, set because the default can change. Each artifact records it.
+EFFORT = "medium"
 MIN_YEAR = 2020  # earliest 10-K acceptance year pulled for the initial historical sample
-MAX_TOKENS = 16_384  # generous ceiling so reasoning tokens never truncate JSON output
+MAX_TOKENS = 16_384  # generous ceiling so thinking tokens never truncate JSON output
 TIMEOUT_SECONDS = 120
 SAFE_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 XBRL_URL = "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json"
@@ -72,8 +75,8 @@ def symbol_for(cik: str | int, model_id: str, prompt_version: str) -> str:
         Formatted series symbol.
 
     Examples:
-        >>> symbol_for(320193, "muse-spark-1.3-contributor", "v1")
-        '320193.muse-spark-1.3-contributor.v1'
+        >>> symbol_for(320193, "claude-haiku-5-5", "v1")
+        '320193.claude-haiku-5-5.v1'
     """
     return f"{int(cik)}.{model_id}.{prompt_version}"
 
@@ -91,8 +94,8 @@ def parse_symbol(symbol: str) -> tuple[int, str, str]:
         ValueError: ``symbol`` does not match the required format or names an unknown prompt.
 
     Examples:
-        >>> parse_symbol("320193.muse-spark-1.3-contributor.v1")
-        (320193, 'muse-spark-1.3-contributor', 'v1')
+        >>> parse_symbol("320193.claude-haiku-5-5.v1")
+        (320193, 'claude-haiku-5-5', 'v1')
     """
     cik_text, sep1, rest = symbol.partition(".")
     model_id, sep2, prompt_version = rest.rpartition(".")
@@ -152,21 +155,24 @@ def call_llm(
     api_key: str | None = None,
     endpoint: str = API_URL,
 ) -> tuple[dict[str, Any], str]:
-    """Call Muse Spark's OpenAI-compatible endpoint with strict JSON Schema enforcement.
+    """Call the Claude Messages API with a strict JSON Schema for the reply (#2872).
+
+    The API constrains the reply to :data:`RESPONSE_SCHEMA` as it decodes. The request sends
+    no temperature, because API version :data:`API_VERSION` refuses sampling parameters.
 
     Args:
         system_prompt: Frozen instruction prompt.
         user_content: Dated filing text and base-year XBRL summary.
         model_id: Exact API model identifier.
-        api_key: Bearer API key; defaults to ``MUSE_API_KEY`` from the environment.
-        endpoint: HTTPS chat-completions URL.
+        api_key: API key; defaults to ``ANTHROPIC_API_KEY`` from the environment.
+        endpoint: HTTPS Messages API URL.
 
     Returns:
         Tuple of ``(parsed_json_payload, returned_model_id)``.
 
     Raises:
-        FetchSkipped: ``MUSE_API_KEY`` is not configured.
-        ValueError: The API response does not contain valid JSON content.
+        FetchSkipped: ``ANTHROPIC_API_KEY`` is not configured.
+        ValueError: The model refused, stopped at the token limit, or gave no JSON text.
     """
     from open_familyoffice.fetchers import FetchSkipped
 
@@ -175,28 +181,32 @@ def call_llm(
         raise FetchSkipped(f"no key: set {API_KEY_ENV}")
     body = {
         "model": model_id,
-        "temperature": 0,
         "max_tokens": MAX_TOKENS,
-        "response_format": {"type": "json_schema", "json_schema": RESPONSE_SCHEMA},
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_content},
-        ],
+        "system": system_prompt,
+        "output_config": {
+            "effort": EFFORT,
+            "format": {"type": "json_schema", "schema": RESPONSE_SCHEMA["schema"]},
+        },
+        "messages": [{"role": "user", "content": user_content}],
     }
     request = urllib.request.Request(  # noqa: S310 (fixed https endpoint)
         endpoint,
-        data=json.dumps(body).encode("utf-8"),
+        data=json.dumps(body).encode("utf-8"),  # pragma: no mutate, codec names fold case
         headers={
-            "Authorization": f"Bearer {key}",
-            "Content-Type": "application/json",
+            "x-api-key": key,  # pragma: no mutate, urllib capitalizes header names
+            "anthropic-version": API_VERSION,
+            "content-type": "application/json",  # pragma: no mutate, as above
         },
     )
     with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310
         raw = web.read(response, endpoint)
     reply = json.loads(raw)
-    choices = reply.get("choices") or []
-    content = choices[0].get("message", {}).get("content") if choices else None
-    if not isinstance(content, str) or not content.strip():
+    stop = reply.get("stop_reason")
+    if stop in ("refusal", "max_tokens"):
+        raise ValueError(f"LLM stopped with {stop!r}: no complete reading")
+    texts = [b.get("text") for b in reply.get("content") or [] if b.get("type") == "text"]
+    content = "".join(t for t in texts if isinstance(t, str))
+    if not content.strip():
         raise ValueError("empty LLM completion content")
     return json.loads(content), str(reply.get("model", model_id))
 
@@ -335,6 +345,7 @@ def read_or_call(
         "accepted": filing.accepted,
         "model_requested": model_id,
         "model_returned": returned_model,
+        "effort": EFFORT,
         "prompt_version": prompt_version,
         "prompt_hash": _sha256(system_prompt),
         "prompt_text": system_prompt,
@@ -343,7 +354,10 @@ def read_or_call(
         "stories": payload["stories"],
     }
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(artifact, indent=2, sort_keys=True), encoding="utf-8")
+    target.write_text(
+        json.dumps(artifact, indent=2, sort_keys=True),
+        encoding="utf-8",  # pragma: no mutate, equivalent on UTF-8 hosts
+    )
     return stories
 
 
