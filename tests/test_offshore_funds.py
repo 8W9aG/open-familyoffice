@@ -229,3 +229,38 @@ def test_a_residual_at_the_drift_bound_counts_as_flat():
         trade("GLD", D(2012, 6, 1), -11.0, 1.2),
     ]
     assert [g.kind for g in relabelled(trades, uk_matching(trades))] == [OFFSHORE, SECURITY]
+
+
+def test_a_tiny_buy_and_sell_on_one_day_after_a_drift_residual_has_a_start():
+    # This copies crude-overnight-uso on 2024-04-29 (#2807). A sell over by drift leaves -4e-13
+    # units. The next day's trades are too small to change that sum.
+    trades = [
+        trade("USO", D(2024, 4, 26), 1.0, 80.0),
+        trade("USO", D(2024, 4, 26), -(1.0 + 4e-13), 79.0),
+        trade("USO", D(2024, 4, 29), 2.4e-29, 79.0),
+        trade("USO", D(2024, 4, 29), -2.48e-29, 80.0),
+    ]
+    assert [g.kind for g in relabelled(trades, uk_matching(trades))] == [SECURITY, OFFSHORE]
+
+
+def test_a_sell_too_small_to_change_the_units_held_has_a_start():
+    trades = [
+        trade("GLD", D(2011, 9, 1), 100.0, 100.0),
+        trade("GLD", D(2012, 3, 1), -1e-20, 110.0),
+        trade("GLD", D(2012, 6, 1), -100.0, 120.0),
+    ]
+    assert [g.kind for g in relabelled(trades, uk_matching(trades))] == [OFFSHORE, OFFSHORE]
+
+
+def test_a_drift_residual_does_not_carry_into_the_next_holding():
+    # Without the reset, -4e-13 units would absorb the 1e-20 units bought on 2011-09-05. Then
+    # that holding would seem to start on its sale, after GLD became a reporting fund.
+    trades = [
+        trade("GLD", D(2011, 9, 1), 1.0, 100.0),
+        trade("GLD", D(2011, 9, 2), -(1.0 + 4e-13), 99.0),
+        trade("GLD", D(2011, 9, 5), 1e-20, 100.0),
+        trade("GLD", D(2011, 11, 1), -1e-20, 110.0),
+        *round_trip("GLD", D(2012, 1, 3), D(2012, 6, 1), 100.0),
+    ]
+    kinds = [g.kind for g in relabelled(trades, uk_matching(trades))]
+    assert kinds == [SECURITY, OFFSHORE, SECURITY]
