@@ -2,6 +2,12 @@
 
 Draw `draw-1212090723`: a revise draw for a daily strategy in the sports betting market, on `football-goal-difference-table`. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates.
 
+## In brief
+
+- **Claim:** Goal difference shrunk toward last season's measures strength better than points, so the odds follow the table too closely when the two disagree.
+- **Rule:** Bet one unit on the team with the better shrunk goal difference and the fewer points per match, at the best pre-match price.
+- **Result:** Sharpe +0.15 and +2.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 30%; rejected.
+
 ## What failed before
 
 `football-goal-difference-table` backed the team with the better goal difference per match and the fewer points per match. Its return per unit staked was +1.26%, but its deflated Sharpe ratio was 0.91, below the level of 0.95, and its mean closing line value was -1.18%. `football-massey-rating-table` adjusted the goal difference for the opponents played, and was also rejected, with a Sharpe ratio of +0.01.
@@ -42,3 +48,33 @@ The dependency graph's edges are between price and economic series. The football
 Expected: a return per unit staked above 0, and a mean closing line value above 0, since the closing odds should move toward the team that the shrunk goal difference favours.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio is below the harness's level, which now counts three trials in the family. It is weakened if the return is above 0 to 2008, the source's sample end, but not after it. Bookmakers price matches with goal-based models that already read last season, so a loss close to the random-bet margin is the likely result if the market already reads the shrunk goal difference.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 4,820 match dates, with 969 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +3.10% | Random bets at matched prices: -8.5%; the favourite at the average price: -5.4% |
+| Mean closing line value | -0.42% | 48.0% of 546 bets with a closing price beat it |
+| Bankroll Sharpe ratio | +0.15 | `football-goal-difference-table`: +0.06; `football-massey-rating-table`: +0.01 |
+| Max drawdown | -30.1% | `football-goal-difference-table`: -38.8% |
+| Deflated Sharpe ratio | 0.68 | Level 0.95, over 3 trials |
+| Sharpe ratio to 2008 / after 2008 | +0.38 / +0.39 | Cash: +6.38 / +2.94 |
+
+The deflated Sharpe ratio, StepM, the position check (a mean gross exposure of 0.20%), the closing line value and the log and Brier scores against the closing odds failed. The look-ahead oracle, the excess after costs, the betting margin and the betting benchmarks passed.
+
+The thesis did not hold on its own terms. Every measure moved the way the thesis expected against the raw goal difference: the return per unit staked rose from +1.26% to +3.10%, the closing line value rose from -1.18% to -0.42%, and the drawdown fell. But the closing line value is still below 0, so the closing odds still moved away from the team that the rule backed. The deflated Sharpe ratio fell from 0.91 to 0.68, because the family now counts three trials and the Sharpe ratio is small. After the source's sample end (the `after the source` check), the Sharpe ratio was the same as before it, so the edge did not decay after publication, but it was small in both spans.
+
+The rerun of the family with three trials left both earlier verdicts unchanged: `football-goal-difference-table` has a deflated Sharpe ratio of 0.50 and `football-massey-rating-table` 0.40, both rejected.
+
+## What the unit did without
+
+- The weight of last season, 14 matches, is the paper's crossover for the Bundesliga. It was not fitted to these divisions, and no other value was run.
+- Promoted and relegated teams have no record last season in the same division, so their fixtures are not bet. This leaves out the teams whose strength changed most over the summer.
+- Only league matches are in football-data's files, so a record leaves out cup and European matches.
+- No expected-goals or shots data for these divisions, which would measure strength with less luck than goals, and need less of last season.
+
+## The literature issues opened
+
+None. The one source, Heuer and Rubner (2009), is already open as #1596.

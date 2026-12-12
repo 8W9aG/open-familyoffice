@@ -3,7 +3,7 @@
   "fingerprint": "c6efa032fbd7855444654d8c3cb2bc82f564e94b32f1b66bbf17cd015c5cc94f",
   "family": "football-goal-difference-table",
   "context": "7d7e208346806671c7f64ed02fca84d23f4450958f93850f4105a25af5bf5ec8",
-  "run": "2026-12-10T06:05:52.945725+00:00",
+  "run": "2026-12-12T09:11:54.934093+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4820,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.486 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.402 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -101,7 +101,7 @@
     "mean gross exposure": 0.002537344398340249,
     "time in market": 0.1908713692946058,
     "capital efficiency": 0.38682772963748474,
-    "dsr": 0.48558803795581884,
+    "dsr": 0.4017500583746098,
     "sharpe": 0.01572560305319759,
     "sharpe, excess": 0.0007945232864885241,
     "exposure null percentile": 0.988,
