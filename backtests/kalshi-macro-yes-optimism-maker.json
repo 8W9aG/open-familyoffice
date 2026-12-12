@@ -3,7 +3,7 @@
   "fingerprint": "dbe147f2d908a6156de0856ad60479fcb8fb19955cd6dd61f95cb8897751b434",
   "family": "kalshi-macro-yes-optimism-fade",
   "context": "65cfe6837fc39ad5d43a9e612eb5d0e637054a02b548278049a3e71c9bd0bb5d",
-  "run": "2026-12-12T17:56:32.803699+00:00",
+  "run": "2026-12-12T21:24:52.710569+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 1990,
@@ -42,7 +42,7 @@
     {
       "name": "contract fills",
       "passed": true,
-      "reason": "420 of 7058 orders filled at later trades; 0 sales before settlement; fees 1.22% of starting capital"
+      "reason": "420 of 7061 orders filled at later trades; 0 sales before settlement; fees 1.22% of starting capital"
     },
     {
       "name": "crisis windows",
@@ -61,11 +61,11 @@
     }
   ],
   "strategy, net": {
-    "total": 0.2654267538291122,
-    "a year": 0.0441774090705922,
-    "volatility": 0.059954683215016416,
-    "sharpe": 0.13624074125993305,
-    "sortino": 0.23232754082736748,
+    "total": 0.26542685382911224,
+    "a year": 0.044177424223385664,
+    "volatility": 0.059954683159742686,
+    "sharpe": 0.1362409781544226,
+    "sortino": 0.23232794517372019,
     "max drawdown": -0.05845302612402181
   },
   "buy and hold": {
@@ -78,34 +78,34 @@
   },
   "metrics": {
     "costs": 0.012191199999999984,
-    "mean gross exposure": 0.012956586069681855,
+    "mean gross exposure": 0.012956586415375122,
     "time in market": 0.9824120603015075,
-    "capital efficiency": 0.6450283390803606,
-    "dsr": 0.5270163747395833,
-    "sharpe": 0.03926493617306734,
-    "sharpe, excess": 0.007292238652211357,
+    "capital efficiency": 0.6450294417778509,
+    "dsr": 0.52701588495099,
+    "sharpe": 0.03926494886642465,
+    "sharpe, excess": 0.007292251320325711,
     "in-market periods": 1955.0,
-    "in-market return": 7.123598628811009e-06,
-    "in-market excess over benchmark": 7.123598628811009e-06,
-    "in-market sharpe": 0.0022877632509582958,
-    "in-market psr": 0.5393097902117749
+    "in-market return": 7.123639046410427e-06,
+    "in-market excess over benchmark": 7.123639046410427e-06,
+    "in-market sharpe": 0.0022877762333716263,
+    "in-market psr": 0.5393100126197261
   },
   "in_market": {
     "periods": 1955,
     "return": [
-      7.1236e-06,
-      7.12131e-05
+      7.12364e-06,
+      7.1213e-05
     ],
     "benchmark_return": [
       0.0,
       0.0
     ],
     "excess": [
-      7.1236e-06,
-      7.12131e-05
+      7.12364e-06,
+      7.1213e-05
     ],
     "sharpe": [
-      0.00228776,
+      0.00228778,
       0.0226166
     ],
     "psr": 0.53931

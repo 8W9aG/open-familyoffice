@@ -1090,6 +1090,13 @@ def test_fill_and_sell_charge_only_the_trades_from_charged_from():
     sale = event_replay.sell(c, YES, 200, _at(1), _at(2), _flat,
                              charged_from=_at(1) + timedelta(hours=6))  # fmt: skip
     assert sale.quantity == 200 and sale.fees == pytest.approx(1.0)
+    # A trade at charged_from itself pays the fee.
+    at_start = event_replay.sell(c, YES, 200, _at(1), _at(2), _flat,
+                                 charged_from=_bid(1.4, 0.5).time)  # fmt: skip
+    assert at_start.fees == pytest.approx(1.0)
+    # Once the sale is done, a later trade is not an order, so it pays no fee for each order.
+    done = event_replay.sell(c, YES, 100, _at(1), _at(2), lambda _p, _q, _m: 1.0)
+    assert done == event_replay.Sale(100, pytest.approx(49.0), pytest.approx(1.0))
 
 
 def _polymarket(venue: str, opened: datetime) -> Contract:
@@ -1184,6 +1191,36 @@ def test_a_taker_order_with_until_leaves_the_book_at_the_first_event():
     limit = _once_at(_at(1), Order(m.market, YES, 0.1, limit=0.7, until=_at(1) + 5 * HOUR))
     rep = event_replay.replay([m], limit, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
     assert rep.staked == pytest.approx(84.0)  # 3 × 40 at 0.7
+
+
+def test_a_sale_does_not_sell_at_or_after_the_first_event_after_it():
+    # Taker sales of yes (taker buys of no) at 01:00, at 12:30 (the release) and at 13:00.
+    release = _at(1) + 12.5 * HOUR
+    bids = [Trade(_at(1) + h * HOUR, 0.6, 10, False) for h in (1, 12.5, 13)]
+    c = replace(_contract(trades=bids), events=(_at(0.5), release, _at(3)))
+    assert event_replay.sell(c, YES, 30, _at(1), _at(2), _free).quantity == 10  # 01:00 only
+    # With no event, the sale sells all day, also at the prices after the release.
+    assert event_replay.sell(replace(c, events=()), YES, 30, _at(1), _at(2), _free).quantity == 30
+    # A sale that starts at the release sells after it (13:00), until the next event.
+    assert event_replay.sell(c, YES, 30, release, _at(2), _free).quantity == 10
+
+
+def test_a_replay_sale_through_an_event_sells_the_rest_at_the_next_step():
+    # Bought 200 at 0.5 on day 1; a Sell on day 3; the release is at 12:00 on day 3.
+    release = _at(3) + 12 * HOUR
+    c = replace(_contract(closes=9, settled=10, payout=0.0, trades=[
+        *_book(1, 0.5), _bid(3, 0.8, 50), Trade(release + HOUR, 0.2, 1e6, False), _bid(4, 0.6),
+    ]), events=(release,))  # fmt: skip
+
+    def step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        if at == _at(3):
+            return [Sell(c.market)], state
+        return ([Order(c.market, YES, 0.1)] if at < _at(2) else []), state
+
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free)
+    # 50 at 0.8 before the release; the other 150 at 0.6 on day 4, not at 0.2 after it.
+    assert rep.sales == 2
+    assert rep.position_returns == (pytest.approx(0.6), pytest.approx(0.2))
 
 
 def _events_registry() -> Registry:
