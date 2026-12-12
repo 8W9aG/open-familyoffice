@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** Shrunk minimum variance over three weekly futures sleeves, with no quiet low-return sleeve, beats its best member's Sharpe ratio of +0.55.
+- **Rule:** Hold futures risk parity, ES under speculator sentiment and ES and NQ after VIX spikes, with Ledoit-Wolf shrunk minimum-variance weights over 120 bars.
+- **Result:** Sharpe +0.48 against buy and hold's +0.43 from 2000 to 2026, with a drawdown of 28% against 51%; candidate.
+
 ## The draw
 
 Draw `draw-1212093608`: a revise draw for a portfolio in the futures market at the weekly horizon, on `shrunk-min-variance`. This thesis is committed before any test.
@@ -54,3 +60,42 @@ The tickers are ES, NQ, ZN, ZB, GC and HG. `docs/tickers/NQ.md`, section 4, says
 Expected: a Sharpe ratio over cash from +0.45 to +0.60, with a drawdown at or below the risk-parity sleeve's 30%. The risk-parity sleeve holds the capital in most weeks, so the portfolio will track it closely. The gated sleeves add return in the weeks after a sell-off, when they are open, but those are also weeks of high volatility, so minimum variance gives them little weight.
 
 Refuted if the Sharpe ratio over cash is at or below +0.55, the best member's. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level and it passes StepM and the excess after costs and tax.
+
+## The test
+
+`uv run python scripts/backtest_portfolios.py --pull --only futures-weekly-three-families-minvar` ran the portfolio and `1/N` of the same three sleeves through the harness, from 2000-08-31 to 2026-12-11 (6,643 periods). The record is `backtests/portfolios/futures-weekly-three-families-minvar.json`.
+
+| | Sharpe over cash (SE) | A year | Volatility | Max drawdown | Mean gross |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **This portfolio** | **+0.48** (0.20) | +6.7% | 10.7% | −28.5% | 146% |
+| `1/N` of the same three | +0.31 (0.20) | +4.6% | 10.0% | −37.5% | 73% |
+| Buy and hold (ES, NQ, ZN, ZB, GC, HG) | +0.43 | +8.6% | 19.2% | −51.2% | — |
+| Best member alone, `futures-risk-parity-commodities-vol-target` (own record, from 2001-09-05) | +0.55 | +7.2% | — | −30.0% | — |
+
+**Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (**DSR 0.993** against 0.95, over 1 trial), **StepM** (it rejects zero alpha at a family-wise error of 10%) and position (146% mean gross exposure) passed. The **excess after costs and tax** failed: the mean excess over buy and hold is **−0.000149** a period. `trading speed` passed: costs take 27% of the Sharpe ratio before costs. Warnings: every contract is Yahoo's continuous front month with unadjusted roll jumps (#464), the lower tail exponent is 2.78 ± 0.15 (#455), and the run doesn't cover LTCM and Russia (#557).
+
+**The weights.** The mean weights were 88.6% on `futures-risk-parity-commodities-vol-target`, 9.4% on `es-speculator-sentiment` and 2.0% on `index-futures-vix-spike`. The risk-parity sleeve gave 89% of the return a period (0.000264 of 0.000296). The `#596` climb also chose only the risk-parity sleeve: adding either equity gate after it raised the pool score by less than one standard error.
+
+## Did the thesis hold?
+
+**No. The Sharpe ratio over cash was +0.48, under the best member's +0.55, so the claim is refuted.** It is inside the range of +0.45 to +0.60 that the thesis expected, and the drawdown of 28.5% is under the risk-parity sleeve's 30%, as expected.
+
+The change addressed what failed in the first trial in part:
+
+- **It beat `1/N` this time.** In the first trial, minimum variance trailed `1/N` of its pool on Sharpe (+0.42 against +0.60). Here it led `1/N` by +0.48 against +0.31, with a smaller drawdown (28% against 37%). With no quiet, low-return sleeve in the pool, the lowest-variance sleeve was also the one with the best return, so a rule that reads no means put the capital in the right place.
+- **It did not diversify.** Minimum variance put nearly 90% of the capital in one sleeve, and the gated equity sleeves added little. Their weeks in the market are weeks of high volatility, and they hold ES and NQ, which the risk-parity sleeve holds too. So the portfolio is the risk-parity sleeve with a small, costly equity overlay, and its Sharpe ratio is lower than that sleeve's alone.
+- **The windows differ.** The portfolio starts on 2000-08-31, and the risk-parity sleeve's own record starts on 2001-09-05, after its 252-day window fills. In the first year only the two equity gates trade, through the end of the dot-com fall. So part of the gap to +0.55 is a year that the best member's own record does not have. This run did not measure that part.
+
+There is no `source` with a sample end, so no `after the source` check applies.
+
+This is the second trial of the `shrunk-min-variance` family. A portfolio spec can't name its family yet (#1554), so the DSR counts 1 trial, not 2. The sleeves were also chosen by their own records on this sample (above). So the candidate label is more generous than the evidence.
+
+## What it had to do without
+
+- **Continuous front months with roll jumps.** All six contracts come from Yahoo, one contract after another, unadjusted (#464). Each roll is a jump that no one could trade, and the risk-parity sleeve's volatility estimates read them.
+- **No fourth premium.** Of the 22 weekly futures strategies, only three families pass a Sharpe ratio of +0.10. All three hold US equity index futures, so the pool has no sleeve with a separate source of return, such as carry or a commodity curve.
+- **Range-estimated spreads.** The futures' costs come from bar ranges, not quotes.
+
+## Literature issues opened
+
+None. The method sources are reviewed in `docs/literature/` (`honey-shrunk-covariance.md`, `jagannathan-ma-constraints.md`, `minimum-variance-us-equity.md`, `leverage-aversion-risk-parity.md`), and the members' write-ups cover their own sources.
