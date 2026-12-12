@@ -12,8 +12,10 @@ There are two kinds:
   no bar on the August day, except on 8 August, where both dates are the same. The bar's range
   holds FRED's rate of its August day, and not that of the day it is filed on. A weekend day
   has no rate, so its bar has FRED's rate of the trading day before.
-- **False closes.** The close is also the low of its bar. It is more than 3% below FRED's rates
-  around it, and the next bar opens near those rates again.
+- **False closes.** The close is more than 3% away from FRED's rates around it, and the next bar
+  opens near those rates again. Most are below those rates, and the close is also the low of its
+  bar. The holiday close of CADUSD on 2021-01-01 is above them (#2859). Only the date is matched,
+  so the direction does not matter.
 
 The evidence is FRED's H.10 rate, the noon buying rate in New York, read on 2026-12-09. The list
 holds no price from Yahoo, because Yahoo's values stay out of the repository (#340).
@@ -70,7 +72,8 @@ def _swapped(month: int, rate: float, august: float) -> FalseBar:
     return FalseBar(date(2008, month, 8), rate, f"the bar of {true}, when FRED had {august}")
 
 
-# FRED's series: DEXUSEU, DEXJPUS, DEXSZUS and DEXCAUS, in that order.
+# FRED's series: DEXUSEU, DEXJPUS, DEXSZUS and DEXCAUS, in that order. CADUSD's rate is the inverse
+# of DEXCAUS, which gives Canadian dollars to the US dollar.
 FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
     "EURUSD=X": (
         _swapped(1, 1.4717, 1.5567),
@@ -96,6 +99,11 @@ FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
     ),
     "USDCAD=X": (
         FalseBar(date(2021, 1, 1), 1.2753, "a false holiday close: FRED had 1.2781 on 2021-01-04"),
+    ),
+    "CADUSD=X": (  # the mirror of USDCAD's bar, and 3.3% above FRED's rate (#2859)
+        FalseBar(
+            date(2021, 1, 1), 0.7841, "a false holiday close: FRED had 1.2753 and then 1.2781 CAD"
+        ),
     ),
 }
 _DAYS = {symbol: frozenset(b.day for b in bars) for symbol, bars in FALSE_BARS.items()}
