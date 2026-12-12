@@ -1,0 +1,37 @@
+name: Commodity futures through the bill yield's tightening cycle
+description: "The direction of the monetary cycle as a signal for commodities, after Jensen, Johnson and Mercer (2000). At the start of each quarter it holds eight CME Group commodity futures (CL, ZC, ZW, ZS, LE, GC, SI, HG) in equal shares while FRED's three-month Treasury bill yield (DTB3, as known then) is more than 0.25 percentage points above its low of the last 504 daily values (about two years) and less than 0.25 points below its high of the last 252 (about one year), and bills otherwise. So it holds through a pause, and stays out after a rebound from a crash. It revises commodity-futures-rising-bill-yield, whose change over one quarter read a pause as the end of a tightening. Yahoo's continuous front months carry roll jumps (#464). The benchmark is 1/N of the eight futures. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: commodity-futures-restrictive-policy
+tickers: [CL, ZC, ZW, ZS, LE, GC, SI, HG]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  cycle: 504
+  year: 252
+  rise: 0.25
+  fall: 0.25
+rule:
+  score: price
+  when: difference(series(fred.DTB3), min(series(fred.DTB3), cycle)) > $rise and difference(max(series(fred.DTB3), year), series(fred.DTB3)) < $fall
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Jensen, Johnson and Mercer (2000)
+  sample_end: 1997
+  published: 2000
+wanted:
+  - dataset: fred
+    provider: Federal Reserve Bank of St. Louis
+    access: key
+    adds: the Fed's daily target range (DFEDTARU, DFEDTARL), so the rule reads the direction of the last policy change itself, as the source does, not a stand-in from the bill yield
+    expected: removes the bill yield's moves on supply, debt-ceiling dates and flights to quality from the signal
+    impact: medium
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted continuous series with a stated roll for the eight commodity futures, and history before 2000
+    expected: removes the roll jumps of Yahoo's front months, and adds the tightening cycles of 1994 and 1999 to 2000 to a sample that has only four
+    impact: medium
