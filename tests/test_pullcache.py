@@ -290,3 +290,16 @@ def test_a_pull_before_the_series_last_pull_is_refused(tmp_path):
     # A pull at the last pull's own time is allowed: it is not due, so it fetches nothing.
     assert pullcache.pull_through(store, shared, {"prices": prices}, plan, first) == {
         "prices/TLT": "ok", "prices/SPY": "not due"}  # fmt: skip
+
+
+def test_the_refusal_reads_the_last_pull_of_the_series_own_horizon(tmp_path):
+    prices = Prices()
+    store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
+    first = DAY0 + timedelta(days=4, hours=12)
+    pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, HOURLY): HOURLY}, first)
+    early = first - timedelta(hours=1)
+    with pytest.raises(ValueError, match="^prices/SPY: a pull at "):  # the hourly bars' pull
+        pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, HOURLY): HOURLY}, early)
+    # The daily bars have no pull yet, so the same time is allowed for them.
+    assert pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, DAILY): DAILY},
+                                  early) == {"prices/SPY": "ok"}  # fmt: skip
