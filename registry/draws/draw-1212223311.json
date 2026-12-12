@@ -1,0 +1,17 @@
+{
+  "id": "draw-1212223311",
+  "drawn_at": "2026-12-12T22:33:11.963447+00:00",
+  "seed": 963447,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "monthly",
+  "unit": "kalshi-taker-flow-fade",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1212223311"
+}
