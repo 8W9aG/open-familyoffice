@@ -49,6 +49,8 @@ Refuted if the net Sharpe ratio over bills is not above zero, or if the mean ret
 
 **Verdict: `rejected`.** The deflated Sharpe ratio is 0.488 over 1 trial, below the level of 0.95. StepM does not reject a zero alpha, and the mean excess over bills after costs is below zero.
 
+**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,806 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.173 over 1 trial, below the level of 0.95. StepM does not reject a zero alpha. The mean excess after costs and tax is -0.0128% a day. The verdict is `rejected`. The numbers below are for the whole span, as a report.
+
 | | The rule, net | Bills |
 | --- | --- | --- |
 | Return a year | +1.1% | +1.6% |

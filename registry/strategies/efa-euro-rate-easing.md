@@ -4,7 +4,7 @@
 
 - **Claim:** EFA earns more for its risk unless euro-area money-market rates rose over the last six months.
 - **Rule:** Each week, hold EFA unless the euro area's three-month interbank rate is above its value six months before, else bills.
-- **Result:** Sharpe +0.36 against EFA's +0.30 from 2001 to 2026, with a drawdown of 34% against 61%; candidate.
+- **Result:** Sharpe +0.36 against EFA's +0.30 from 2001 to 2026, with a drawdown of 34% against 61%; rejected.
 
 ## The claim
 
@@ -45,7 +45,9 @@ Refuted if the net Sharpe ratio is not above EFA's, or if the largest loss is no
 
 ## The result
 
-**Verdict: `candidate`.** The deflated Sharpe ratio is 0.963 over 1 trial, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%. The look-ahead oracle was caught. The mean excess over EFA after costs and tax is below zero (−0.007% a period), so that check fails, but it does not set the label.
+**Verdict under protocol version 7: `candidate`.** The deflated Sharpe ratio was 0.963 over 1 trial, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%. The look-ahead oracle was caught. The mean excess over EFA after costs and tax is below zero (−0.007% a period), so that check fails, but it does not set the label.
+
+**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,746 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.654 over 1 trial, below the level of 0.95. StepM does not reject a zero alpha. The mean excess after costs and tax is -0.0166% a day. The verdict is `rejected`. The numbers below are for the whole span, as a report.
 
 | | The rule, net | EFA bought and held |
 | --- | --- | --- |
@@ -58,7 +60,7 @@ The rule was in EFA for 40% of the time, with a beta of 0.40 to it. Its costs to
 
 **After the source.** From 2020-01-01, the edge's out-of-sample span (1,745 bars), the rule's Sharpe ratio is +0.35 against EFA's +0.48, with a mean excess of −0.016% a period. Before 2020 it is +0.56 against +0.35. The edge did not hold after the build that found it. The rule held EFA in the first months of 2022 and lost 10% that year, because the monthly rate showed the ECB's tightening only from the spring. It then held bills through 2023, while EFA rose, and through most of 2026.
 
-**Did the thesis hold?** Not in full. The net Sharpe ratio is above EFA's, and the largest loss is much smaller, so two of its three tests pass. The third fails: the mean excess over EFA after 2020-01-01 is below zero. So the thesis is refuted by its own test, though the harness labels the unit a candidate on its whole history. Most of the gain is before 2020, when the build saw the data, and comes from the years 2006 to 2008, when the rule held bills while the ECB tightened and then while the crisis began. From 2014 to 2018 the rule also held bills for almost all of the time: the rate was near or below zero, and a rise of a few hundredths of a percent over six months was enough to keep the rule out. A threshold above zero might stop this, but it would be a second trial, fitted after this test. The largest loss, from 2020-01-17 to 2020-03-23, came while the rule held EFA: the euro rate was flat and negative before Covid, so the rule could not see that crash.
+**Did the thesis hold?** Not in full. The net Sharpe ratio is above EFA's, and the largest loss is much smaller, so two of its three tests pass. The third fails: the mean excess over EFA after 2020-01-01 is below zero. So the thesis is refuted by its own test. Protocol version 7 labelled the unit a candidate on its whole history, and version 8 rejects it on the window after 2020-01-01. Most of the gain is before 2020, when the build saw the data, and comes from the years 2006 to 2008, when the rule held bills while the ECB tightened and then while the crisis began. From 2014 to 2018 the rule also held bills for almost all of the time: the rate was near or below zero, and a rise of a few hundredths of a percent over six months was enough to keep the rule out. A threshold above zero might stop this, but it would be a second trial, fitted after this test. The largest loss, from 2020-01-17 to 2020-03-23, came while the rule held EFA: the euro rate was flat and negative before Covid, so the rule could not see that crash.
 
 ## What it had to do without
 

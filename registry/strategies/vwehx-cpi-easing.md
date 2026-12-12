@@ -48,6 +48,8 @@ Refuted if the net Sharpe ratio is not above VWEHX's, or if the mean excess over
 
 **Verdict: `paper trade`.** The deflated Sharpe ratio is 0.999 over 1 trial, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over VWEHX after costs and tax is above 0. Every gating check passed. The pool-candidate check did not pass: the null p-value of its exposure is 0.166, above 0.05. That check is a warning.
 
+**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,745 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.963 over 1 trial, above the level of 0.95. StepM rejects a zero alpha. The mean excess after costs and tax is +0.0096% a day. The verdict is `paper trade`. The numbers below are for the whole span, as a report.
+
 | | The rule, net | VWEHX bought and held |
 | --- | --- | --- |
 | Return a year | +5.8% | +6.4% |
