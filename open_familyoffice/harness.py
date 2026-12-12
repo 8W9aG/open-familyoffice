@@ -456,7 +456,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     run = simulate(m, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker)
     stages.next(f"{strategy.id}: {STAGES[1]}")
     found = searched(registry, records, strategy, m, settings, run.bills)  # #435, #485
-    # A strategy on graph edges is judged after the build only (#2744): k is the first period.
+    # On graph edges the verdict reads from k, after the build (#2744); the record from 0 (#2789).
     k, window = edges.judged(strategy.edges, strategy.source, run.times)
     if callable(family):  # it aligns the other trials on the window's times itself
         given = family(run.times[k:], run.returns[k:], run.bills[k:])
@@ -474,7 +474,7 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     # With no family there is one trial, whose DSR is its PSR, which takes no variance.
     others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
     n = len(run.returns) - k  # the periods that the verdict reads
-    case = Case("strategies", strategy.id, at.isoformat(), run.times[k], run.times[-1],
+    case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1],
                 [*others, list(run.returns[k:])], len(others), variance, held.returns[k:],
                 excess, not oracle.saw_future, strategy.model is not None, min(5, n),
                 min(5, n - 1), settings.seed, exposure=mean_gross(run.held[k:]),
