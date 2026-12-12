@@ -203,7 +203,7 @@ def speed(run: Run) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
             (Check("trading speed", within, reason),))  # fmt: skip
 
 
-def _tax_drag(run: Run, settings: Settings, first: int = 0) -> float:
+def _tax_drag(run: Run, settings: Settings, first: int) -> float:
     """The sum of the run's tax of each tax year, as a share of its own equity then (#1170).
 
     The harness computes the tax only by tax year (``dividend_tax.yearly``). Each year's tax

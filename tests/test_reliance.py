@@ -153,6 +153,7 @@ def test_a_strategy_on_edges_is_judged_after_the_build_only():
     assert window.passed
     assert f"only the {len(after):,} periods after the graph's build of 2020-01-31" in window.reason
     assert f"of {len(e.series):,}" in window.reason
+    assert window.reason.endswith(": the build saw every day before it (#2744)")
     assert not [c for c in whole.checks if c.name == edges.WINDOW]
 
 
