@@ -1,0 +1,40 @@
+name: Crude oil after the weekly EIA report, fading its reaction
+description: "Revises crude-eia-report-drift-hourly, which followed WTI crude futures' reaction to EIA's Weekly Petroleum Status Report and lost a little before costs. On each report day, at each of the four hours after the release (usually Wednesday 10:30 ET), it takes the sign of CL's return over the last four hourly bars, which always hold the release, and holds CL against that sign: short after a rise, long after a fall. So it holds CL from 12:00 to 16:00 ET on a report day, and bills at every other hour. The side was chosen after the parent's result, so the family counts both trials. Release times come from macro-calendar's wpsr.release, known from the day before. Yahoo keeps about 730 days of hourly continuous futures bars with unadjusted rolls and range-estimated spreads, so the test has little power. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted. No free source has long hourly bars of CME futures, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+family: crude-eia-report-drift-hourly
+tickers: [CL]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: wpsr.release}
+parameters:
+  hold: 4
+  window: 4
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b:
+        return:
+          of: {price: {}}
+          window: window
+  when:
+    after:
+      dataset: macro-calendar
+      symbol: wpsr.release
+      hours: hold
+      field: released
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Ye and Karali (2016)
+  published: 2016
+wanted:
+  - dataset: CL minute or tick bars with quotes
+    provider: CME DataMine or Databento
+    access: paid
+    adds: "Prices in the minutes after each 10:30 release, and CL's real bid/ask spread, so that the rule can fade the first move minutes after the release and pay the real cost."
+    expected: "A test of the overshoot where it is most likely, in the first minutes. The hours from noon show at most a small reversal before costs, so the gain may be small."
+    impact: low
