@@ -252,8 +252,11 @@ def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     Each filing that marks an event is a bar at its acceptance time. The bar has a field of 1
     for each event: the form (:data:`EDGAR_FORMS`), or ``8-K <item>`` (:data:`EDGAR_ITEMS`).
     The end of a former name is a bar with :data:`NAME_CHANGE`. Only the recent filings
-    count: at least a year's, or the last 1,000. The symbol ``spin-offs`` reads every
-    spinco's Form 10 filings instead (:func:`spinoffs.bars`), from the quarter of ``last``.
+    count: at least a year's, or the last 1,000. Each pull returns all of them, whatever
+    ``last`` is, because the one document holds them all. So the store adds an event that an
+    earlier pull missed, such as an item added to :data:`EDGAR_ITEMS` later (#2722). The
+    symbol ``spin-offs`` reads every spinco's Form 10 filings instead
+    (:func:`spinoffs.bars`), from the quarter of ``last``.
 
     Args:
         symbol: The company's central index key (CIK), such as "320193", or ``spin-offs``.
@@ -261,15 +264,15 @@ def sec_edgar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
         last: The time of the series' last known value, or None.
 
     Returns:
-        The events from a week before ``last``, or all of them, merged by time.
-        :func:`_sec` raises FetchSkipped when SEC_USER_AGENT isn't set.
+        A company's events, merged by time. The spin-offs from a week before ``last``, or
+        all of them. :func:`_sec` raises FetchSkipped when SEC_USER_AGENT isn't set.
     """
     del horizon  # a filing has no horizon
-    start = _start(last)
     if symbol == spinoffs.SYMBOL:
+        start = _start(last)
         first = date.fromisoformat(start) if start else spinoffs.FIRST
         return spinoffs.bars(spinoffs.paced(_sec), first, datetime.now(UTC).date())
-    return edgar_events(json.loads(_sec(EDGAR_URL.format(cik=int(symbol)))), start)
+    return edgar_events(json.loads(_sec(EDGAR_URL.format(cik=int(symbol)))))
 
 
 def _sec(url: str) -> bytes:
@@ -326,12 +329,11 @@ def sec_xbrl(symbol: str, horizon: str, last: str | None) -> list[Bar]:
             for end, filed, value in xbrl.series(_xbrl_cache[number], field)]  # fmt: skip
 
 
-def edgar_events(submissions: dict[str, Any], start: str | None) -> list[Bar]:
+def edgar_events(submissions: dict[str, Any]) -> list[Bar]:
     """The events in an EDGAR submissions document, as bars merged by time.
 
     Args:
         submissions: The parsed JSON of ``data.sec.gov/submissions/CIK##########.json``.
-        start: The first date (YYYY-MM-DD) to keep, or None for all.
 
     Returns:
         The bars, in time order.
@@ -353,9 +355,7 @@ def edgar_events(submissions: dict[str, Any], start: str | None) -> list[Bar]:
             events[when][EARNINGS_CLOSE] = earnings.first_close(datetime.fromisoformat(when))
     for former in submissions.get("formerNames", []):
         events.setdefault(_utc_text(former["to"]), {})[NAME_CHANGE] = 1.0
-    first = None if start is None else date.fromisoformat(start)
-    return [Bar(time, events[time]) for time in sorted(events)
-            if first is None or datetime.fromisoformat(time).date() >= first]  # fmt: skip
+    return [Bar(time, events[time]) for time in sorted(events)]
 
 
 def _utc_text(stamp: str) -> str:
