@@ -272,7 +272,9 @@ jobs:
       ${{ !cancelled() && !github.event.pull_request.draft
       && needs.code-changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # With a cold cache, the build took 14.5 min on a slow runner (#2799). Playwright and the
+    # check take about 5 min more. The limit leaves room for a cold run on a slow runner.
+    timeout-minutes: 30
     env:
       PLAYWRIGHT_VERSION: 1.65.2
     steps:
@@ -285,10 +287,31 @@ jobs:
         run: |
           ./scripts/ci-install.sh
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: The project's cache folder
+        id: dirs
+        env:
+          UV_NO_SYNC: "1"  # keep the packages that ci-install.sh put in .venv
+        run: echo "cache=$(make -s cache-dir)" >> "$GITHUB_OUTPUT"
+      # What earlier builds kept in the project's cache folder, as in deploy.yml. With a
+      # cold cache, the build does all its work again, and took 10 to 15 min (#2799).
+      - name: Restore the project's cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ steps.dirs.outputs.cache }}
+          key: a11y-cache-${{ github.run_id }}
+          restore-keys: a11y-cache-
       - name: Build the sample site
         env:
           UV_NO_SYNC: "1"  # keep the packages that ci-install.sh put in .venv
         run: make sample-run
+      # Saved even when the build fails, so that the work of a slow cold run is kept.
+      - name: Save the project's cache
+        if: ${{ always() }}
+        continue-on-error: true  # a rerun of this run finds its key taken
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ${{ steps.dirs.outputs.cache }}
+          key: a11y-cache-${{ github.run_id }}
       - name: Install Playwright and Chromium
         run: |
           uv pip install --python .venv/bin/python "playwright==$PLAYWRIGHT_VERSION"
