@@ -3,7 +3,7 @@
   "fingerprint": "8416ae9754fd58663a0cbfd3d491d42069e670271e83261bad7529543151a94a",
   "family": "time-series-momentum",
   "context": "072121d741d9d1ef9ed4e5c12b2051d9e857775152063aca0aae671749386b38",
-  "run": "2026-12-11T21:17:18.996495+00:00",
+  "run": "2026-12-11T23:39:36.727274+00:00",
   "start": "1997-12-02T00:00:00+00:00",
   "end": "2026-12-10T00:00:00+00:00",
   "periods": 7559,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.004 against the level 0.95, over 24 trial(s)"
+      "reason": "DSR 0.005 against the level 0.95, over 25 trial(s)"
     },
     {
       "name": "StepM",
@@ -92,37 +92,37 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5988 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5988 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5352 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5352 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5977 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5977 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7803 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7803 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDCAD, 6044 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDCAD, 6044 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDCHF, 6040 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDCHF, 6040 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -787,13 +787,13 @@
     "mean gross exposure": 0.7069917233132418,
     "time in market": 0.8674427834369626,
     "capital efficiency": -0.00678740705527016,
-    "dsr": 0.004304618856388942,
+    "dsr": 0.00462579749362968,
     "sharpe": 0.019298541877724593,
     "sharpe, excess": -0.00542868578390161,
-    "beta, benchmark": 0.17079997889583912,
-    "beta, market": 0.03191417514991035,
-    "beta, market down": 0.046524340750967966,
-    "beta, market up": 0.01638518513236161,
+    "beta, benchmark": 0.17079997889583914,
+    "beta, market": 0.031914175149910344,
+    "beta, market down": 0.04652434075096793,
+    "beta, market up": 0.016385185132361584,
     "excess over competitor": -1.8423388929674456e-05,
     "excess over exposure-matched buy and hold": -9.366827144499917e-05,
     "exposure null percentile": 0.0,

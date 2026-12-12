@@ -2,7 +2,7 @@
   "strategy": "hyg-uk-rate-easing",
   "fingerprint": "cb346923633be39c0c45c3cdc45531ffdbfe1744576463a88e7656b7889763c0",
   "context": "0161c8d47f842f396e5bd4af06ed9be469456d9cb66f2f6c3fa4d29af79a67b3",
-  "run": "2026-12-11T17:27:07.745480+00:00",
+  "run": "2026-12-11T23:56:56.815064+00:00",
   "start": "2007-07-03T04:00:00+00:00",
   "end": "2026-12-10T05:00:00+00:00",
   "periods": 4892,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.921 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.921 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -301,13 +301,13 @@
     "mean gross exposure": 0.5120605069501226,
     "time in market": 0.5120605069501226,
     "capital efficiency": 0.04863163557510315,
-    "dsr": 0.921465310444,
+    "dsr": 0.9206364701801864,
     "sharpe": 0.03285737559430778,
     "sharpe, excess": 0.02036929473067838,
-    "beta, benchmark": 0.5080436627908417,
-    "beta, market": 0.1866668247530292,
-    "beta, market down": 0.20639499595910155,
-    "beta, market up": 0.16509460206885035,
+    "beta, benchmark": 0.508043662790841,
+    "beta, market": 0.18666682475302918,
+    "beta, market down": 0.20639499595910168,
+    "beta, market up": 0.1650946020688504,
     "excess over competitor": 5.3206901598995866e-05,
     "excess over exposure-matched buy and hold": 4.169449158628747e-05,
     "exposure null percentile": 0.765,

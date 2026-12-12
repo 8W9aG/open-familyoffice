@@ -3,7 +3,7 @@
   "fingerprint": "328c1c3bb15b3deb6adac091d02e30fcb1eb0fe51b21fd09d0ee18cab5b70883",
   "family": "time-series-momentum",
   "context": "a2fb2069c4901f2ac5d5bae2c0b0b0ac94f494847db03ed01b46ff55c7f9a16f",
-  "run": "2026-12-11T21:18:22.748584+00:00",
+  "run": "2026-12-11T23:40:55.162680+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-10T05:00:00+00:00",
   "periods": 9373,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.827 against the level 0.95, over 24 trial(s)"
+      "reason": "DSR 0.833 against the level 0.95, over 25 trial(s)"
     },
     {
       "name": "StepM",
@@ -82,27 +82,27 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8525 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8525 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): QQQ, 6983 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): QQQ, 6983 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IWM, 6675 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IWM, 6675 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EEM, 5954 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EEM, 5954 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6132 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6132 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
@@ -112,17 +112,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5550 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5550 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7803 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7803 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -1387,13 +1387,13 @@
     "mean gross exposure": 0.428413090453598,
     "time in market": 0.9627653899498559,
     "capital efficiency": 0.05594756172835994,
-    "dsr": 0.8272637783191706,
+    "dsr": 0.8329908937986259,
     "sharpe": 0.06806848376627934,
     "sharpe, excess": 0.033189063615941795,
-    "beta, benchmark": -7.044952405148901e-22,
-    "beta, market": 0.109398573658562,
-    "beta, market down": 0.12334688822878147,
-    "beta, market up": 0.09452958162920005,
+    "beta, benchmark": -7.044952405148897e-22,
+    "beta, market": 0.10939857365856218,
+    "beta, market down": 0.12334688822878134,
+    "beta, market up": 0.09452958162920001,
     "excess over exposure-matched buy and hold": -4.643808588234767e-05,
     "exposure null percentile": 0.082,
     "exposure null p-value": 0.9180819180819181,

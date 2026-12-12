@@ -1,0 +1,13 @@
+type: article
+title: Do the Graph's PCMCI Links Beat Its Granger Links at Other Build Dates?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-11'
+version: '1.0'
+url: https://open-familyoffice.com/research/graph-edges-build-dates/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:ffe785b689dd9f8638286810e309d75355bbe4126620ab558013644bcaf0b658
+  description: SHA-256 of the published text above its addenda, and of its results files

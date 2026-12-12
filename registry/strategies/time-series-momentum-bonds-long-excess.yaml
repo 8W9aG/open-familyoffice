@@ -1,0 +1,49 @@
+name: Long-only time-series momentum in bond ETFs, on total return in excess of bills
+description: "A revision of time-series-momentum-long-nofut (draw-1211232253) in bonds alone, with the excess-return signal of time-series-momentum-bonds. At the start of each month, each of TLT, IEF, AGG and HYG is held long if its total return over the last 252 bars, with dividends reinvested, less the mean of the three-month bill rate (DTB3) over its last 252 values, is above zero. Weights are inverse to each one's volatility over the last 63 bars, capped at 25% per fund, so a fund that is out leaves its slot in bills. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [TLT, IEF, AGG, HYG]
+benchmark: cash
+datasets:
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  lookback: 252
+  vol_window: 63
+  percent: 100
+  zero: 0
+  max_weight: 0.25
+rule:
+  score:
+    difference:
+      a: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+      b:
+        ratio:
+          a: {mean: {of: {series: {dataset: fred, symbol: DTB3}}, window: lookback}}
+          b: {value: {name: percent}}
+  when:
+    gt:
+      a:
+        difference:
+          a: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+          b:
+            ratio:
+              a: {mean: {of: {series: {dataset: fred, symbol: DTB3}}, window: lookback}}
+              b: {value: {name: percent}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    cap: max_weight
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009-12-31
+  published: 2012
+wanted:
+  - dataset: fred
+    provider: Federal Reserve Bank of St. Louis
+    access: key
+    adds: ICE BofA total-return indices for US Treasuries, investment-grade corporates and high yield (such as BAMLCC0A0CMTRIV and BAMLHYH0A0HYM2TRIV), which start decades before TLT and IEF list in 2002, as the signal's input for the years before the funds
+    expected: a sample that holds the bond bear market to 1981 and the rate rises of 1994 and 1999, not only 2022, so the bills-when-out leg is tested in more than one bear market
+    impact: medium

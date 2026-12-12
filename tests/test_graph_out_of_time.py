@@ -240,6 +240,7 @@ def test_main_refits_pcmci_edges_with_pcmci_and_marks_each_line(tmp_path, monkey
     assert {e.method for e in drawn[0]} == {"granger", "pcmci"}  # the bivariate refit's draw
     lines = [json.loads(x) for x in out.read_text().splitlines()]
     assert {(x["build"], x["refit"]) for x in lines} == {("2020-01-01", "pcmci")}
+    assert {x["until"] for x in lines} == {UNTIL.isoformat()}  # every line, not only "build"
     assert {x["method"] for x in lines if "method" in x} == {"pcmci"}  # no Granger line
     use = next(x for x in lines if x["experiment"] == "replication" and x["group"] == "usable")
     assert use["n"] == 1 and use["replicated"] == 1

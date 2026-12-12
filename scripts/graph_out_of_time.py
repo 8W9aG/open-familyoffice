@@ -473,7 +473,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         top = max(r["as_of"] for r in rows)
         latest = [Edge.from_dict(r) for r in rows if r["as_of"] == top]
     lines = summarise(edges, tested, at, until, tradable_keys(registry), latest) + runs
-    lines = [{"build": at.date().isoformat(), "refit": args.refit, **line} for line in lines]
+    head = {"build": at.date().isoformat(), "refit": args.refit, "until": until.isoformat()}
+    lines = [{**head, **line} for line in lines]  # "until" tells two windows apart (#2726)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("".join(json.dumps(line, sort_keys=True) + "\n" for line in lines))
     print(f"wrote {len(lines)} lines to {args.out}")
