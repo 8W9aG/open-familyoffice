@@ -44,20 +44,20 @@ sources:
 
 **Method.** The yield is not the yield of one note. The H.15 release says that yields at constant maturity "are interpolated by the U.S. Treasury from the daily yield curve" (https://www.federalreserve.gov/releases/h15/). The Treasury fits a par yield curve "using a monotone convex method". Its inputs are "indicative, bid-side market price quotations (not actual transactions)" for the most recently auctioned bills, notes and bonds. The Federal Reserve Bank of New York collects them "at or near 3:30 PM each trading day". The monotone convex method replaced a quasi-cubic Hermite spline as of 6 December 2021 (https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology). So each value is the yield that a new ten-year note would pay at par, at about 3:30 p.m. Eastern Time.
 
-**Release.** The Treasury usually posts the curve by 6:00 p.m. Eastern Time each trading day (the methodology page above). The Fed posts the H.15 release "daily Monday through Friday at 4:15pm", and not on holidays or when the Board is closed (https://www.federalreserve.gov/releases/h15/). FRED then republishes it. In the store, 2,838 of the values since 2010 became known two days after their date, and nearly all the rest within three to seven days (section 3).
+**Release.** The Treasury usually posts the curve by 6:00 p.m. Eastern Time each trading day (the methodology page above). The Fed posts the H.15 release "daily Monday through Friday at 4:15pm". It does not post it on holidays or when the Board is closed (https://www.federalreserve.gov/releases/h15/). FRED then republishes it. In the store, 2,838 of the values since 2010 became known two days after their date. Nearly all the rest became known within three to seven days (section 3).
 
 **Revisions.** FRED says that "All data are subject to revision", and the Treasury "reserves the option to make changes to the yield curve". The store holds only five revised values in 64 years (section 3). The series is not seasonally adjusted.
 
 ## 2. Who runs it
 
-Not applicable. The series is untradable. The US Treasury fits the yield curve, and the Board of Governors of the Federal Reserve System publishes the value on its H.15 release (section 1). FRED, of the Federal Reserve Bank of St. Louis, republishes it.
+Not applicable. The series is untradable. The US Treasury fits the yield curve. The Board of Governors of the Federal Reserve System publishes the value on its H.15 release (section 1). FRED, of the Federal Reserve Bank of St. Louis, republishes it.
 
 ## 3. The data
 
 The one registered source is `fred`, symbol `DGS10`: 16,220 daily values from 1962-01-02 to 2026-12-10. The fetcher asks ALFRED for every vintage, and marks each value as known from the day after its vintage date (`registry/datasets/fred.yaml`, `../literature/fred-api-point-in-time.md`).
 
-- **Point in time before 2005.** ALFRED's first vintage of the series is 2005-06-29. It holds 10,830 values, every value from 1962 up to then. So the store marks each value before mid-2005 as known only from 2005-06-29. A rule that reads the series as known at each date sees no value before then, unless the harness estimates an earlier release. No strategy in section 6 starts before 2000. The values before 2005 had no revision that the store can see, so a backtest that reads them as known on their own date reads what the H.15 release said then, to the extent that ALFRED's first vintage kept it.
-- **Release lag.** Since 2010, 2,838 values became known two days after their date, 377 after three days, 658 after four, 310 after five, and 52 after six or seven. Four to seven days are weekends and holidays. A daily rule that reads the yield at a close sees the yield of two days before, not of that day.
+- **Point in time before 2005.** ALFRED's first vintage of the series is 2005-06-29. It holds 10,830 values, every value from 1962 up to then. So the store marks each value before mid-2005 as known only from 2005-06-29. A rule that reads the series as known at each date sees no value before then, unless the harness estimates an earlier release. No strategy in section 6 starts before 2000. The store shows no revision of the values before 2005. So a backtest that reads them as known on their own date probably reads what the H.15 release said then. That holds only if ALFRED's first vintage kept the values as first published.
+- **Release lag.** Since 2010, 2,838 values became known two days after their date. 377 became known after three days, 658 after four, 310 after five, and 52 after six or seven. Four to seven days are weekends and holidays. A daily rule that reads the yield at a close sees the yield of two days before, not of that day.
 - **Revisions.** Only five dates have more than one value. Two are from the first vintages of 2005 (1982-12-31 with no change, and 1991-01-29 from 8.05 to 8.03 in 2020). Three are corrections within days: 2014-01-14 from 2.77 to 2.88, 2022-04-01 from 2.38 to 2.39, and 2022-05-18 from 2.88 to 2.89. The 2014 correction of 11 basis points is the one large one.
 - **Gaps.** The numbers block finds no gap over seven days. The longest spacing is five days, from 1971-02-11 to 1971-02-16. Federal holidays have no value, such as 2026-11-11.
 - **A quote, not a trade.** The inputs are indicative bid-side quotes (section 1). A yield at 3:30 p.m. differs from a futures or ETF close at 4:00 p.m. The changes are in percentage points of yield, not returns. A bond's return is roughly minus its duration times the change, plus its carry. So a rule that trades `IEF` from these changes needs a duration model or the ETF's own prices.
@@ -67,7 +67,7 @@ The one registered source is `fred`, symbol `DGS10`: 16,220 daily values from 19
 
 - **Zero-coupon yields and forward rates** (Fed, Gürkaynak, Sack and Wright curve, free, high): `../literature/bond-risk-premia.md` needs forward rates at one to five years. `registry/portfolios/inverse-volatility.md` names the same need.
 - **The 30-year yield** (FRED `DGS30`, free, medium): it would extend the curve past ten years, for rules on `TLT` and `ZB`.
-- **Intraday Treasury futures** (CME `ZN` ticks, paid, medium): they would show how the yield moved in the minutes after a release, which a daily quote at 3:30 p.m. hides.
+- **Intraday Treasury futures** (CME `ZN` ticks, paid, medium): they would show how the yield moved in the minutes after a release. A daily quote at 3:30 p.m. hides that.
 
 ## 4. How it behaves
 
@@ -83,7 +83,7 @@ These numbers come from `scripts/ticker_profile.py DGS10` through 2026-12-10. Th
 - **Benchmarks:** the change has a correlation of −0.756 with `AGG`'s return on the same day, with a beta of −13.24 ± 1.44. A rise of one point in the yield goes with a fall of about 13% in `AGG`. The correlation is +0.181 with `SPY` and −0.188 with `GLD`, and −0.009 with `BTC-USD`. So since 1993 the yield has tended to rise on days when stocks rose.
 - **Dependency graph:** the latest build has no usable edge. The build as of 2020-01-01 suggests one edge from `DGS10`: it predicts `CL` at a lag of two days, with a negative sign and q = 0.00067 (`registry/graphs/suggested-edges.json`). That build saw no data after 2019.
 
-**The spread of the daily change** was 0.035 points from 1962 to 1978, 0.116 from 1979 to 1987, 0.058 from 1988 to 2007, 0.057 from 2008 to 2019, and 0.059 from 2020. Each spread is computed from the store, by date.
+**The spread of the daily change** was 0.035 points from 1962 to 1978 and 0.116 from 1979 to 1987. It was 0.058 from 1988 to 2007, 0.057 from 2008 to 2019, and 0.059 from 2020. This report computed each spread from the store, by date.
 
 **Regimes behind the chart.** This report read no source on the causes of these moves, so it gives their dates, not their causes.
 
@@ -94,10 +94,10 @@ These numbers come from `scripts/ticker_profile.py DGS10` through 2026-12-10. Th
 
 ## 5. What drives it
 
-A ten-year yield can be read as the mean of the short rates that investors expect over ten years, plus a term premium for holding duration. So three things can move it. This is a general frame, and this report read no source that tests it.
+One reading of a ten-year yield has two parts. The first is the mean of the short rates that investors expect over ten years. The second is a term premium for holding duration. So three things can move it. This is a general frame, and this report read no source that tests it.
 
 1. **The expected path of the policy rate.** News on inflation, jobs and the Fed's decisions changes the expected short rates. Section 7 shows the daily changes on the quarter's releases.
-2. **The term premium.** `../literature/bond-risk-premia.md` reviews Cochrane and Piazzesi (2005). One tent-shaped combination of forward rates forecasts the excess return of Treasuries over a year, with an R² up to 0.44, and the factor is countercyclical. So the extra pay for duration changes over time, and a yield is not only a forecast of rates.
+2. **The term premium.** `../literature/bond-risk-premia.md` reviews Cochrane and Piazzesi (2005). One tent-shaped combination of forward rates forecasts the excess return of Treasuries over a year, with an R² up to 0.44. The factor is countercyclical. So the extra pay for duration changes over time, and a yield is not only a forecast of rates.
 3. **Supply and the Fed's holdings.** The Treasury's auctions add duration, and the Fed's purchases take it away. `AUCTION-BOND-30Y.md` covers the 30-year auction calendar. #1767 asks for a review of D'Amico and King (2013) on the Fed's purchases.
 
 **What the reviews in the repo say about the yield as a signal.**
@@ -136,7 +136,7 @@ Six strategies read this series, and one more names it as a wanted dataset. The 
 
 What they found:
 
-- **The yield as a gate on Treasuries did not pay.** Each of the three Treasury rules was rejected. `treasury-curve-carry` had a higher Sharpe ratio than holding IEF and TLT, and was rejected even so. DGS10 was above DTB3 on 86% of the days from August 2002, so the rule held duration 86% of the time and differed little from holding it.
+- **The yield as a gate on Treasuries did not pay.** Each of the three Treasury rules was rejected. `treasury-curve-carry` had a higher Sharpe ratio than holding IEF and TLT, and was rejected even so. DGS10 was above DTB3 on 86% of the days from August 2002. So the rule held duration 86% of the time and differed little from holding it.
 - **The term spread as a gate on SPY is a candidate, but not better than SPY.** The three SPY rules give net Sharpe ratios of +0.45 to +0.55, against +0.57 for SPY. Their labels come from their own scores, not from an excess over SPY. `equity-premium-timing` also lost less in its worst fall than SPY did.
 - **Portfolios.** `equity-premium-timing` is a sleeve of seven portfolios. Six are candidates: `inverse-volatility`, `inverse-volatility-four-assets`, `hierarchical-risk-parity`, `hrp-long-trend-four-sleeves`, `shrunk-min-variance` and `equities-quarterly-invvol`. `fx-daily-cross-asset-invvol` is rejected.
 - **Families.** `equity-premium-timing-sized` and `equity-premium-combination` belong to `equity-premium-timing`. `ief-real-yield-cpi` belongs to `ief-real-yield-value`.
@@ -157,13 +157,13 @@ The yield is quoted at about 3:30 p.m. Eastern Time (section 1). So news at 8:30
 | 2026-10-28 | FOMC holds the range at 3-3/4 to 4%, 2:00 p.m. | +0.06 | −0.27% | −0.62% |
 | 2026-11-06 | October payrolls, 8:30 a.m. | +0.02 | −0.12% | −0.43% |
 | 2026-11-10 | October CPI, 8:30 a.m. | +0.10 | −0.86% | −0.49% |
-| 2026-11-12 | New 30-year bond auction; the store has no value for 11 November | +0.12 | −0.80% | −0.45% |
+| 2026-11-12 | New 30-year bond auction, with no value in the store for 11 November | +0.12 | −0.80% | −0.45% |
 | 2026-12-04 | November payrolls, 8:30 a.m. | −0.07 | +0.54% | +2.04% |
 | 2026-12-09 | FOMC raises the range to 4 to 4-1/4%, 2:00 p.m. | −0.09 | +0.43% | +0.38% |
 | 2026-12-10 | November CPI, 8:30 a.m. | +0.01 | +0.28% | +3.22% |
 
-- **The Fed.** On 2026-10-28 the FOMC kept the target range at 3-3/4 to 4%, by 10 votes to 2. Cook and Hammack dissented, for a rise of 1/4 point (https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm). On 2026-12-09 it raised the range "by 1/4 percentage point to 4 to 4-1/4 percent", by 12 votes to 0 (https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm). Both implementation notes kept the rollover of all maturing Treasuries and the purchases of bills (https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a1.htm, https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm). The yield rose 6 basis points on the hold, and fell 9 on the rise.
-- **Data.** The release dates are from the BLS schedules (https://www.bls.gov/schedule/news_release/empsit.htm, https://www.bls.gov/schedule/news_release/cpi.htm). This report did not read the releases themselves, so it gives no figure from them.
+- **The Fed.** On 2026-10-28 the FOMC kept the target range at 3-3/4 to 4%, by 10 votes to 2. Cook and Hammack dissented, for a rise of 1/4 point (https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a.htm). On 2026-12-09 it raised the range "by 1/4 percentage point to 4 to 4-1/4 percent", by 12 votes to 0 (https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm). The implementation note of October kept the rollover of all maturing Treasuries and the purchases of bills (https://www.federalreserve.gov/newsevents/pressreleases/monetary20261028a1.htm). The note of December kept them too (https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm). The yield rose 6 basis points on the hold, and fell 9 on the rise.
+- **Data.** The payroll dates are from the BLS schedule (https://www.bls.gov/schedule/news_release/empsit.htm). The CPI dates are from its CPI schedule (https://www.bls.gov/schedule/news_release/cpi.htm). This report did not read the releases themselves, so it gives no figure from them.
 - **The largest day.** The fall of 17 basis points on 2026-10-22 was the largest daily change of 2026. No source that this report read gives its cause.
 - **Sentiment:** not applicable. `gdelt` has no series for `DGS10` or for `IEF`.
 
