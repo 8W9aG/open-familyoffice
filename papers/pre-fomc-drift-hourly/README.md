@@ -247,3 +247,9 @@ The code lives in [`scripts/fomc_hourly_model.py`](../../scripts/fomc_hourly_mod
 ### Appendix C: Who did the work
 
 An explore draw of the repository's experiment loop (`draw-1204232817`) proposed `pre-fomc-drift-hourly`, wrote its pre-test thesis, and recorded its backtest. Gemini, a model of Google, ran the replication and placebo experiments, generated the figures, and wrote this paper. A separate research subagent audited its citations against the repository's literature reviews and its numbers against `results.jsonl`. The maintainer set the evaluation protocol and the rule that every strategy with the verdict "paper trade" gets a paper.
+
+## Addenda
+
+### 2026-12-11
+
+**UK tax now treats a gain on SPY as income (#2746).** SPY is not on HMRC's list of reporting funds. So the harness now taxes each gain on a sale of SPY as an offshore income gain, at the income rate, with no annual exempt amount and no offset from capital losses. The rule sells SPY at the end of each window before a statement, so the tax on each of its gains rises. The rerun of 12 December 2026 has data to 10 December 2026 and seven trials in the family. It gives the mean excess over bills after costs and tax as $+0.0003\%$ a bar, against $+0.0009\%$ in the record that the text describes. That is still above zero, and the DSR over seven trials is 0.999, so the verdict stays *paper trade*. The text, the tables and `results.jsonl` give the earlier record.

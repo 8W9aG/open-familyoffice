@@ -1,6 +1,6 @@
 # Leaving High-Yield Bonds for a Year After the Yield Curve Inverts: Seven Exits in 44 Years
 
-The slope of the Treasury yield curve is a well-known leading indicator of US recessions, and high-yield bonds tend to lose in recessions, which suggests a timing rule for them. We test one such rule. At the start of each quarter, it holds the Vanguard High-Yield Corporate Fund (VWEHX) unless the 10-year less three-month Treasury spread was at or below zero on any of its last 252 daily values, and Treasury bills otherwise. From 1983 to 2026, net of costs, it earns 6.44% a year with a Sharpe ratio over bills of 0.77 $\pm$ 0.15 and a 21.7% maximum drawdown. The fund held earns 5.81% with 0.48 and 31.4%. The repository's harness gives the rule the verdict "paper trade" (deflated Sharpe ratio 1.000 over one trial), and its alpha over the fund is 1.41% a year (t = 2.61). But the whole edge comes from seven exits, and two of them, in 1989 to 1991 and 2006 to 2008, carry most of it. Five exits beat the fund, a count that a fair coin gives 23% of the time. The two exits since 2019 lost. On HYG, an exchange-traded fund whose price is not stale, the rule's Sharpe ratio from 2007 is 0.30 against HYG's 0.26, much less of a lead than on VWEHX over the same years (0.78 against 0.58). A paper trade at the monthly Sharpe ratio needs 23.5 years. So it can check only whether the rule leaves before the next recession, not its Sharpe ratio.
+The slope of the Treasury yield curve is a well-known leading indicator of US recessions, and high-yield bonds tend to lose in recessions, which suggests a timing rule for them. We test one such rule. At the start of each quarter, it holds the Vanguard High-Yield Corporate Fund (VWEHX) unless the 10-year less three-month Treasury spread was at or below zero on any of its last 252 daily values, and Treasury bills otherwise. From 1983 to 2026, net of costs, it earns 6.44% a year with a Sharpe ratio over bills of 0.77 $\pm$ 0.15 and a 21.7% maximum drawdown. The fund held earns 5.80% with 0.48 and 31.4%. The repository's harness gives the rule the verdict "paper trade" (deflated Sharpe ratio 1.000 over one trial), and its alpha over the fund is 1.41% a year (t = 2.62). But the whole edge comes from seven exits, and two of them, in 1989 to 1991 and 2006 to 2008, carry most of it. Five exits beat the fund, a count that a fair coin gives 23% of the time. The two exits since 2019 lost. On HYG, an exchange-traded fund whose price is not stale, the rule's Sharpe ratio from 2007 is 0.30 against HYG's 0.26, much less of a lead than on VWEHX over the same years (0.78 against 0.58). A paper trade at the monthly Sharpe ratio needs 23.5 years. So it can check only whether the rule leaves before the next recession, not its Sharpe ratio.
 
 **Status:** Preprint. Work left: #1802 (a review of the source).
 
@@ -12,11 +12,11 @@ A high-yield bond pays a spread over Treasuries for the risk that its issuer def
 
 This paper reports the evidence on one strategy of this repository, [`vwehx-curve-inversion-exit`](https://open-familyoffice.com/strategies/vwehx-curve-inversion-exit.html). Its recorded backtest gives it the verdict "paper trade", the verdict that the evaluation protocol gives to a strategy that may run forward on live data with no money at risk. The project's rule is that each strategy with that verdict gets a paper. The paper states the claim, the test and what paper trading must show before any capital goes in. This paper is that record.
 
-The question that matters is how much evidence the backtest holds. The test spans 44 years and 11,007 trading days, but the rule changes its holding only 13 times. The protocol's deflated Sharpe ratio counts days, so it sees far more evidence than seven decisions to leave can give. This paper therefore studies the rule exit by exit.
+The question that matters is how much evidence the backtest holds. The test spans 44 years and 11,009 trading days, but the rule changes its holding only 13 times. The protocol's deflated Sharpe ratio counts days, so it sees far more evidence than seven decisions to leave can give. This paper therefore studies the rule exit by exit.
 
 The contributions are these:
 
-- A replication of the recorded backtest from the harness's own functions, to within $10^{-6}$ on each of 11,007 days, so that every other run in the paper is of the same rule on the same days.
+- A replication of the recorded backtest from the harness's own functions, to within $10^{-6}$ on each of 11,009 days, so that every other run in the paper is of the same rule on the same days.
 - A decomposition of the rule's whole gain over the fund into its seven exits, with a sign test over them and the rule's Sharpe ratio with each exit filled in.
 - Three tests of the timing: a regression on the fund held, the circular shifts of the rule's quarters, and random orders of them.
 - Two checks of named weaknesses: the rule with a spread of exactly zero counted as not inverted, and the same rule on HYG, whose market price is not stale.
@@ -56,9 +56,9 @@ $$
 
 where $R_{\text{bills}}$ and $R_{\text{fund}}$ are the compound returns over the exit. The product of the exits' $1 + g$ is the rule's wealth over the fund's, before costs, because the rule holds the fund in every other quarter.
 
-**Data, venue and costs.** The fund's prices are daily closes of VWEHX from Yahoo Finance, adjusted for distributions, from 1980. The spread starts in 1982, and the first year of it fills the rule's window, so the backtest runs from 5 April 1983 to 8 December 2026, 11,007 days. ALFRED's record of when FRED published each value of the spread starts in 2014. Each value from before then counts from an estimated first release. The spread is computed from market yields and is seldom revised, so this matters little. Each fill pays the fixed fee of Interactive Brokers for US stocks. The fund is an open-end mutual fund that trades once a day at its net asset value, so it has no bid-ask spread. The harness models no redemption fee and no limit on round trips. The tax regime is the United Kingdom's, with open positions not sold at the end.
+**Data, venue and costs.** The fund's prices are daily closes of VWEHX from Yahoo Finance, adjusted for distributions, from 1980. The spread starts in 1982, and the first year of it fills the rule's window, so the backtest runs from 5 April 1983 to 10 December 2026, 11,009 days. ALFRED's record of when FRED published each value of the spread starts in 2014. Each value from before then counts from an estimated first release. The spread is computed from market yields and is seldom revised, so this matters little. Each fill pays the fixed fee of Interactive Brokers for US stocks. The fund is an open-end mutual fund that trades once a day at its net asset value, so it has no bid-ask spread. The harness models no redemption fee and no limit on round trips. The tax regime is the United Kingdom's, with open positions not sold at the end.
 
-**The replication.** The script `scripts/curve_exit_experiments.py` rebuilds the strategy's market, its policy and its simulation with the harness's own functions. Its net daily returns match the recorded backtest to within $10^{-6}$ on every one of the 11,007 days. The gross run takes the fee away from the same market. So the comparisons in this paper are of the same rule, on the same days, under the same costs.
+**The replication.** The script `scripts/curve_exit_experiments.py` rebuilds the strategy's market, its policy and its simulation with the harness's own functions. Its net daily returns match the recorded backtest to within $10^{-6}$ on every one of the 11,009 days. The gross run takes the fee away from the same market. So the comparisons in this paper are of the same rule, on the same days, under the same costs.
 
 **The nulls.** A null holds the same fund without some part of the rule.
 
@@ -81,11 +81,11 @@ with Newey–West standard errors (Newey & West, 1987, [review](../../docs/liter
 
 ## Does the rule pass the harness?
 
-The recorded backtest of 10 December 2026 gives the verdict *paper trade*. The DSR is 1.000 over one trial, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess return over the fund, after costs and tax, is above zero, at 0.0039% a day. The rule held the fund 67.1% of the time. The look-ahead oracle was caught. The universe is one named fund, so no asset can leave it.
+The recorded backtest of 12 December 2026 gives the verdict *paper trade*. The DSR is 1.000 over one trial, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess return over the fund, after costs and tax, is above zero, at 0.0034% a day. It was 0.0039% before the harness taxed gains on funds that are not HMRC reporting funds as income (#2746). The rule held the fund 67.1% of the time. The look-ahead oracle was caught. The universe is one named fund, so no asset can leave it.
 
 Four warnings do not change the verdict. The lower tail exponent of the returns is 1.52 $\pm$ 0.06. An exponent below 4 means that the standard errors that assume a finite kurtosis may be too small, and one below 2 suggests that even the variance may not be finite. The data-quality check counts 363 runs of five or more equal closes in the fund's history, the longest 42 days. The harness also gives 131 warnings of a day's move above four standard deviations, 21 of which fall before the test starts. The trading-speed check reports that costs take none of the Sharpe ratio, since the rule trades about once in three years.
 
-The harness splits the test at the end of 1998, the year of the source's publication. Before the split (3,981 days), the rule's mean excess over the fund is $+0.0035\%$ a day. After it (7,026 days), it is $+0.0015\%$ a day. So the edge held after the source, at less than half its size before.
+The harness splits the test at the end of 1998, the year of the source's publication. Before the split (3,981 days), the rule's mean excess over the fund is $+0.0035\%$ a day. After it (7,028 days), it is $+0.0015\%$ a day. So the edge held after the source, at less than half its size before.
 
 On the Fama–French five factors with momentum, the harness's regression gives the rule an alpha of 2.58% a year (standard error 0.73%), with a market beta of 0.04 and an $R^2$ of 0.04. Equity factors explain little of a high-yield fund, so this alpha is mostly the fund's own return over bills. The regression on the fund, below, is the test of the timing.
 
@@ -93,16 +93,16 @@ On the Fama–French five factors with momentum, the harness's regression gives 
 
 Table 1 sets the rule beside the fund held, the fund at the rule's mean exposure and the late rule. The rule earns 0.63 percentage points a year more than the fund, with 79% of its volatility and about two thirds of its drawdown. Its Sharpe ratio over bills is 0.77, against 0.48 for the fund and 0.50 for the fund at 67%. The standard errors are 0.15 each, so the difference from either null is less than two standalone standard errors. The two runs share most of their days, however, so the regression below is the sharper test.
 
-**Table 1.** The rule and three comparisons, net of costs, 5 April 1983 to 8 December 2026 (11,007 days). The Sharpe ratio is over bills, $\pm$ one standard error. The drawdown's standard error is from the block bootstrap.
+**Table 1.** The rule and three comparisons, net of costs, 5 April 1983 to 10 December 2026 (11,009 days). The Sharpe ratio is over bills, $\pm$ one standard error. The drawdown's standard error is from the block bootstrap.
 
 | | The rule | VWEHX held | VWEHX at 67% | The late rule |
 | --- | --- | --- | --- | --- |
-| Return a year | 6.44% | 5.81% | 5.12% | 6.85% |
+| Return a year | 6.44% | 5.80% | 5.12% | 6.85% |
 | Volatility | 3.62% | 4.61% | 3.07% | 3.43% |
 | Sharpe ratio over bills | 0.77 $\pm$ 0.15 | 0.48 $\pm$ 0.15 | 0.50 $\pm$ 0.15 | 0.92 $\pm$ 0.15 |
 | Sharpe ratio, monthly returns | 0.51 | 0.34 | 0.34 | 0.65 |
 | Sortino ratio | 2.67 | 1.83 | 2.44 | 3.11 |
-| Maximum drawdown | 21.7% $\pm$ 4.5% | 31.4% $\pm$ 6.3% | 20.9% $\pm$ 4.1% | 14.4% $\pm$ 2.4% |
+| Maximum drawdown | 21.7% $\pm$ 4.5% | 31.4% $\pm$ 6.2% | 20.9% $\pm$ 4.1% | 14.4% $\pm$ 2.5% |
 | Mean exposure | 67.1% | 100% | 67.1% | 67.0% |
 
 The daily ratios assume independent returns, and the fund's are not independent. The daily excess returns of the fund and of the rule both have a first-order autocorrelation of 0.26. We read this as a sign of stale prices in the fund's net asset value, since high-yield bonds trade seldom, but this paper does not test that cause. Lo (2002) shows that positive autocorrelation inflates a Sharpe ratio scaled up from short periods. On returns over blocks of 21 trading days, the autocorrelation falls to 0.13 and 0.14, and the Sharpe ratios fall to 0.51 for the rule and 0.34 for the fund. The levels in Table 1 are too high, but the rule's lead over the fund is about the same in proportion.
@@ -133,7 +133,7 @@ Table 2 lists the exits. Five of the seven gained, and two lost. Under the null 
 | April 2006 to September 2008 | 10 | 17 January to 20 March 2006 | −4.0% | +9.9% | +14.5% |
 | July 2017 to June 2018 | 4 | 14 April 2017 (0.00) | −0.2% | +1.4% | +1.6% |
 | April 2019 to March 2021 | 8 | 22 to 28 March 2019 | +11.6% | +1.9% | −8.6% |
-| January 2023 to December 2026 | 16 | 18 October 2022 to 3 January 2023 | +24.2% | +19.5% | −3.8% |
+| January 2023 to December 2026 | 16 | 18 October 2022 to 3 January 2023 | +24.0% | +19.6% | −3.6% |
 
 The product of the seven exits' $1 + g$ is 1.311, and the rule's gross wealth over the fund's is 1.312. So the exits account for the whole gain, as the method requires, and the quarters in the fund add nothing. Most of it comes from two exits. The exit of 1989 to 1991 gained 16.9%, since bills grew 16.4% while the fund lost 0.4%, and the exit of 2006 to 2008 gained 14.5% before the fund's worst quarter.
 
@@ -145,9 +145,9 @@ Figure 3 fills in one exit at a time. With the exit of 1989 to 1991 filled in, t
 
 ## Is the gain timing, or only less exposure?
 
-The regression of the rule's daily excess return on the fund's gives a yearly alpha of 1.41% $\pm$ 0.54%, a t-statistic of 2.61, a beta of 0.62 and an $R^2$ of 0.62. So the rule earns more than its mean exposure to the fund explains. The regression counts days, however, and its errors allow for autocorrelation over 10 days only. The alpha comes from seven exits, as Table 2 shows, so its t-statistic overstates the evidence in the way that the DSR does.
+The regression of the rule's daily excess return on the fund's gives a yearly alpha of 1.41% $\pm$ 0.54%, a t-statistic of 2.62, a beta of 0.62 and an $R^2$ of 0.62. So the rule earns more than its mean exposure to the fund explains. The regression counts days, however, and its errors allow for autocorrelation over 10 days only. The alpha comes from seven exits, as Table 2 shows, so its t-statistic overstates the evidence in the way that the DSR does.
 
-The two timing nulls agree with the regression (Figure 4). Before costs, the rule's Sharpe ratio is 0.78. Of the 174 circular shifts of its quarters, 2.9% reach it. Their mean is 0.40, and their 95th percentile is 0.72. Of the 10,000 random orders, 0.6% reach it, with a mean of 0.40. The fund beat bills by a mean of 1.10% in the 117 quarters that the rule held it, and fell short of bills by 0.41% in the 58 quarters that it did not (Welch's t = 2.62). The shifts are the fairer null, because they keep the long runs in bills. With 174 shifts, their p-value can only be a multiple of 1/174, and five shifts reach the rule.
+The two timing nulls agree with the regression (Figure 4). Before costs, the rule's Sharpe ratio is 0.78. Of the 174 circular shifts of its quarters, 2.9% reach it. Their mean is 0.40, and their 95th percentile is 0.72. Of the 10,000 random orders, 0.6% reach it, with a mean of 0.40. The fund beat bills by a mean of 1.10% in the 117 quarters that the rule held it, and fell short of bills by 0.41% in the 58 quarters that it did not (Welch's t = 2.63). The shifts are the fairer null, because they keep the long runs in bills. With 174 shifts, their p-value can only be a multiple of 1/174, and five shifts reach the rule.
 
 ![Figure 4](media/timing.svg)
 
@@ -168,11 +168,11 @@ The test spans four recessions, by the peak and trough months of the NBER's busi
 
 The rule held bills through the whole of three recessions. In the fourth, from 2007 to 2009, it held bills until the end of September 2008 and then held the fund through its fall of the last quarter of 2008. The late rule, which held bills one quarter longer, avoided that fall and then held the fund for its rebound in 2009. So the late rule's lead in Table 1 comes mostly from one quarter. It does not show that a longer window is better in general, since one quarter more in bills would also have cost more in 2019 to 2021 and from 2023.
 
-In the `T10Y3M` data, the inversion of 2022 to 2025 was the longest since the series starts in 1982, and no recession followed it by the end of the test. The rule has held bills since January 2023, and the fund gained 24.2% while bills gained 19.5%. This is the case that the thesis named as the one that could refute it. The exit had cost 3.8% by December 2026, which is less than the cost of the exit of 2019 to 2021.
+In the `T10Y3M` data, the inversion of 2022 to 2025 was the longest since the series starts in 1982, and no recession followed it by the end of the test. The rule has held bills since January 2023, and the fund gained 24.0% while bills gained 19.6%. This is the case that the thesis named as the one that could refute it. The exit had cost 3.6% by December 2026, which is less than the cost of the exit of 2019 to 2021.
 
 ## Do the results hold apart from the fund's stale prices and one data point?
 
-**The spread at exactly zero.** On 14 April 2017, Good Friday, `T10Y3M` is exactly 0.00. The rule needs a value above zero, so it held bills from July 2017 to June 2018 with no inversion. With the level set to $-0.005$, that exit goes away. The rule's Sharpe ratio becomes 0.76, against 0.77, and its return 6.40% a year, against 6.44%. So the artefact helped by chance, and only a little. The rule was not changed after the test.
+**The spread at exactly zero.** On 14 April 2017, Good Friday, `T10Y3M` is exactly 0.00. The rule needs a value above zero, so it held bills from July 2017 to June 2018 with no inversion. With the level set to $-0.005$, that exit goes away. The rule's Sharpe ratio becomes 0.75, against 0.77, and its return 6.40% a year, against 6.44%. So the artefact helped by chance, and only a little. The rule was not changed after the test.
 
 **Before and after the source, and over recent years.** Table 4 gives the Sharpe ratio over bills on four spans. The rule leads the fund in each. Before 1999 it leads by 0.30. From 1999 it leads by 0.27, and from July 2009, after the last recession in the sample in which an exit gained, it leads by 0.12.
 
@@ -181,17 +181,17 @@ In the `T10Y3M` data, the inversion of 2022 to 2025 was the longest since the se
 | Span | Days | Rule | VWEHX held | VWEHX at 67% | Late rule |
 | --- | --- | --- | --- | --- | --- |
 | April 1983 to December 1998 | 3,981 | 0.84 | 0.54 | 0.55 | 0.84 |
-| January 1999 to December 2026 | 7,026 | 0.72 | 0.45 | 0.47 | 0.98 |
-| July 2007 to December 2026 | 4,890 | 0.78 | 0.58 | 0.60 | 1.07 |
-| July 2009 to December 2026 | 4,387 | 0.95 | 0.83 | 0.85 | 0.93 |
+| January 1999 to December 2026 | 7,028 | 0.72 | 0.45 | 0.47 | 0.98 |
+| July 2007 to December 2026 | 4,892 | 0.78 | 0.58 | 0.59 | 1.07 |
+| July 2009 to December 2026 | 4,389 | 0.95 | 0.83 | 0.85 | 0.93 |
 
-**On HYG.** VWEHX's net asset value is stale, and a stale price could flatter a rule that leaves when the market is calm and comes back after a fall. HYG trades on an exchange at market prices. Its daily excess returns have an autocorrelation of 0.00, and the rule's on HYG 0.03, against 0.26 on VWEHX. Table 5 sets the rule on HYG beside HYG held, from 3 July 2007 to 9 December 2026.
+**On HYG.** VWEHX's net asset value is stale, and a stale price could flatter a rule that leaves when the market is calm and comes back after a fall. HYG trades on an exchange at market prices. Its daily excess returns have an autocorrelation of 0.00, and the rule's on HYG 0.03, against 0.26 on VWEHX. Table 5 sets the rule on HYG beside HYG held, from 3 July 2007 to 10 December 2026.
 
 **Table 5.** The rule on HYG and HYG held, net of costs, July 2007 to December 2026. Neither run is a trial of the verdict.
 
 | | Rule on HYG | HYG held |
 | --- | --- | --- |
-| Return a year | 3.87% | 3.83% |
+| Return a year | 3.87% | 3.80% |
 | Volatility | 8.79% | 10.82% |
 | Sharpe ratio over bills | 0.30 $\pm$ 0.23 | 0.26 $\pm$ 0.23 |
 | Sharpe ratio, monthly returns | 0.30 | 0.28 |
@@ -203,9 +203,11 @@ On HYG the rule cuts the drawdown by about 10 percentage points, as on VWEHX. Bu
 
 Costs take little. The rule changes its holding 13 times in 44 years. The fee takes 0.025% a year and 0.4% of the Sharpe ratio before costs. The fund pays the costs of its own bond trades inside its net asset value, so the rule pays them too, but so does the fund held.
 
+UK tax takes a little more since #2746. VWEHX has never been an HMRC reporting fund, so the harness taxes each gain on a sale of the fund as income, not as a capital gain. The rule sells the fund on each of its seven exits, and the fund held sells nothing. The rule's mean excess over the fund after costs and tax fell from 0.0039% to 0.0034% a day, which is still above zero, so the verdict holds.
+
 ## Discussion
 
-The results fit together, and they are thinner than the verdict suggests. The rule beats the fund held on its Sharpe ratio and its alpha, and few wrong timings match it. But the whole gain is seven exits, and three of them, all before 2009, make most of it. The DSR of 1.000 and the alpha's t-statistic of 2.61 count 11,007 days. The evidence is closer to seven events, of which five gained, a result that chance gives 23% of the time.
+The results fit together, and they are thinner than the verdict suggests. The rule beats the fund held on its Sharpe ratio and its alpha, and few wrong timings match it. But the whole gain is seven exits, and three of them, all before 2009, make most of it. The DSR of 1.000 and the alpha's t-statistic of 2.62 count 11,009 days. The evidence is closer to seven events, of which five gained, a result that chance gives 23% of the time.
 
 The mechanism fits the three exits that gained most. Each one followed an inversion that came before a recession, and each held bills while the fund fell or lagged bills. It fits the two exits that lost less well. The inversion of 2019 came before the recession of 2020, but that recession came from a pandemic, and the fund recovered within the year. The inversion of 2022 to 2025 has had no recession after it by the end of the test. One reading, which this paper does not test, is that the signal has weakened since 2019. Another is that a signal of this kind gives some false alarms, and that two in seven is not unusual. Estrella and Mishkin (1998), in the parts that we read, give no rate of false alarms, and seven events cannot separate the two readings.
 
@@ -226,7 +228,7 @@ The paper's step from recessions to bond returns is its own. Estrella and Mishki
 
 ## Conclusion
 
-Leaving high-yield bonds for a year after the yield curve inverts beat holding them from 1983 to 2026. The rule's Sharpe ratio over bills is 0.77 against the fund's 0.48, or 0.51 against 0.34 on monthly returns, with an alpha over the fund that has a t-statistic of 2.61. But the evidence is seven exits, not 11,007 days. Five exits gained, and two exits from before 2009 carry most of the edge. The two exits since 2019 lost, and on HYG, whose price is not stale, the rule's lead was small. The rule is best read as an exit before recessions that worked in 1990, 2001 and most of 2008, and that has cost a little since.
+Leaving high-yield bonds for a year after the yield curve inverts beat holding them from 1983 to 2026. The rule's Sharpe ratio over bills is 0.77 against the fund's 0.48, or 0.51 against 0.34 on monthly returns, with an alpha over the fund that has a t-statistic of 2.62. But the evidence is seven exits, not 11,009 days. Five exits gained, and two exits from before 2009 carry most of the edge. The two exits since 2019 lost, and on HYG, whose price is not stale, the rule's lead was small. The rule is best read as an exit before recessions that worked in 1990, 2001 and most of 2008, and that has cost a little since.
 
 **What could make it fail.** Capacity is a small concern: the rule trades a large public fund about once in three years. Crowding is possible, since the signal is public. If many investors sold high yield after an inversion, prices would move before the rule acts. A change of the market's rules would matter more. If the curve stays flat or inverted for long spans with no recession, the rule will hold bills for long spans and lose the coupon, as it did from 2023. The result that would refute the claim is a recession with a fall in high yield of more than 15% while the rule holds the fund. A second is a further inversion with no recession, in which the rule holds bills for two years or more while the fund gains.
 
