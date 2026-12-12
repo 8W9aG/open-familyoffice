@@ -132,6 +132,7 @@ class Ticker:
     aliases: tuple[str, ...] = ()  # other names that news gives it, in lower case (#963)
     rates: Rates | None = None  # a tradable currency pair's, and only a pair's (#1081)
     fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
+    events: str | None = None  # the ticker of the events that cancel a taker's order (#2852)
     # The series of its hourly bars, when not its first source: a longer history (#1360)
     hourly: Source | None = None
     team: str | None = None  # its country's national team, as cups names it (#1912)
@@ -290,7 +291,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees",
-                "hourly", "team", "dividend_source", "value_field"}  # fmt: skip
+                "hourly", "team", "dividend_source", "value_field", "events"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -320,8 +321,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   fields.title(path, f["wikipedia"]) if "wikipedia" in f else None,
                   aliases=fields.aliases(path, f.get("aliases", [])),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
-                  fees=str(f["fees"]) if "fees" in f else None, hourly=hourly,
-                  team=fields.team(path, f["team"]) if "team" in f else None,
+                  fees=str(f["fees"]) if "fees" in f else None, events=f.get("events"),
+                  team=fields.team(path, f["team"]) if "team" in f else None, hourly=hourly,
                   dividend_source=fields.country(path, "dividend_source", f),
                   value_field=fields.key(path, "value_field", f))  # fmt: skip
 

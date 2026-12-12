@@ -247,6 +247,15 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
         )
         assert backtests.context_fingerprint(reg, tsm_unit) != base_tsm
 
+    # A ticker's events flip the hash; only a ticker that names them hashes them (#2852).
+    kx_unit = REGISTRY.strategies["kalshi-cpi-nowcast-value"]
+    kx = REGISTRY.tickers["KALSHI-CPI"]
+    assert kx.events == "CPI-RELEASE"
+    reg = replace(REGISTRY, tickers={**REGISTRY.tickers, "KALSHI-CPI": replace(kx, events=None)})
+    assert backtests.context_fingerprint(reg, kx_unit) != backtests.context_fingerprint(
+        REGISTRY, kx_unit
+    )
+
     # backtests.load checks context only when registry is supplied.
     rec = {
         "strategy": spy_unit.id,

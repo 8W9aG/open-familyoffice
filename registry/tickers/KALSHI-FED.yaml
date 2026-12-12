@@ -4,6 +4,7 @@ venue: Kalshi
 regulated: true
 currency: USD
 fees: kalshi
+events: FOMC-STATEMENT
 sources:
   - dataset: kalshi
     symbol: KXFED

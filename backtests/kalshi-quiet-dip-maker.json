@@ -2,8 +2,8 @@
   "strategy": "kalshi-quiet-dip-maker",
   "fingerprint": "a0d02f1e15e12fdb9a002f78f0058ab4b489ab89e2df52682b56714eed21c7a0",
   "family": "kalshi-hourly-dip-buy",
-  "context": "27a142da48a7d134657103ed70dc03e37e7f80b34ce8c179b9c497555b650dd9",
-  "run": "2026-12-12T06:32:29.920682+00:00",
+  "context": "b889f84ebf2b7b5971508567f0958bf0995cf5e39757717c173d7e0bf7af1144",
+  "run": "2026-12-12T17:50:05.543273+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 1990,
@@ -81,14 +81,14 @@
     "mean gross exposure": 0.023584063690889796,
     "time in market": 0.8854271356783919,
     "capital efficiency": 0.5610551591914329,
-    "dsr": 0.20601850947060302,
+    "dsr": 0.20600257855376197,
     "sharpe": 0.035046094289300896,
     "sharpe, excess": 0.009298444355195693,
     "in-market periods": 1762.0,
     "in-market return": 5.39836142918013e-05,
     "in-market excess over benchmark": 5.39836142918013e-05,
     "in-market sharpe": 0.013927276723632347,
-    "in-market psr": 0.7379090411272433
+    "in-market psr": 0.7379090411272434
   },
   "in_market": {
     "periods": 1762,

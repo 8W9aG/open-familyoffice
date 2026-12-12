@@ -17,12 +17,15 @@ bet on. This module replays such a strategy day by day:
   filled the order first. A trade at the limit doesn't fill it, because the queue ahead of
   it is unknown. Each fill takes at most that trade's size. Fills stop one step after the
   decision: a day, or an hour for an hourly strategy. An order with ``until`` keeps the part
-  that is not filled on the book, step by step, until that time or the close. There is no
-  historical order book, so the trades are the only evidence of a price. Each fill pays the
-  taker or maker fee of its contract's venue (``costs.VENUES``), from its ticker's ``fees``.
-  A fill before the venue began to charge pays none (``CostModel.charged_from``, #2507).
-  At Polymarket, a share of each matched trade reverts on-chain (#1490), so a haircut cuts
-  the size that each trade can fill (``polymarket.REVERT_HAIRCUT``).
+  that is not filled on the book, step by step, until that time or the close. A taker's order
+  is cancelled at the first scheduled event of its series after its decision, such as a CPI
+  release (``Contract.events``, #2852). A real taker's order fills at once, at the decision.
+  There is no historical order book, so the trades are the only evidence of a price. Each
+  fill pays the taker or maker fee of its contract's venue (``costs.VENUES``), from its
+  ticker's ``fees``. A fill before the venue began to charge pays none
+  (``CostModel.charged_from``, #2507). At Polymarket, a share of each matched trade reverts
+  on-chain (#1490), so a haircut cuts the size that each trade can fill
+  (``polymarket.REVERT_HAIRCUT``).
 - **Hold.** A position is marked at its side's last traded price each day, so the returns
   are daily at every horizon.
 - **Exit.** A :class:`Sell` order, or an order's ``hold`` days after its last fill, starts a
@@ -50,8 +53,8 @@ from typing import Any
 from open_familyoffice import cash, exposure_benchmark, stress, tails
 from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
 from open_familyoffice.contract_fills import Fill as Fill
+from open_familyoffice.contract_fills import Pending, fill, sell, venue_fee
 from open_familyoffice.contract_fills import Sale as Sale
-from open_familyoffice.contract_fills import fill, sell, venue_fee
 from open_familyoffice.costs import Fee
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
@@ -64,6 +67,7 @@ from open_familyoffice.event_contracts import Sell as Sell
 from open_familyoffice.event_contracts import SignalFeed, Signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
+from open_familyoffice.event_contracts import event_times as event_times
 from open_familyoffice.event_contracts import is_contracts as is_contracts
 from open_familyoffice.event_contracts import load as load
 from open_familyoffice.event_contracts import series_of as series_of
@@ -168,26 +172,6 @@ class _Position:
         """
         payout = self.contract.payout or 0.0
         return self.quantity * (payout if self.side == YES else 1.0 - payout)
-
-
-@dataclass
-class _Pending:
-    """An order with ``until`` whose part that is not filled stays on the book.
-
-    Attributes:
-        order: The order.
-        contract: Its contract.
-        until: The order's ``until``.
-        left: The budget that is left to spend, before fees.
-        since: None before its first step. Else the end of its last step, from which it
-            fills next.
-    """
-
-    order: Order
-    contract: Contract
-    until: datetime
-    left: float
-    since: datetime | None = None
 
 
 def _add(held: dict[str, _Position], order: Order, contract: Contract, got: Fill,
@@ -321,7 +305,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     state: Any = None
     money, equity, caught = capital, capital, True
     held: dict[str, _Position] = {}
-    pending: dict[str, _Pending] = {}
+    pending: dict[str, Pending] = {}
     bought: set[str] = set()
     times, returns, bills, exposures, settled_returns = [], [], [], [], []
     fees = staked = 0.0
@@ -359,7 +343,9 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                     continue
                 budget = min(order.stake * equity, money)
                 if order.until is not None:
-                    pending[order.market] = _Pending(order, contract, order.until, budget)
+                    # A taker's order also leaves the book at the next event (#2852).
+                    until = contract.cut(when, order.until) if order.limit is None else order.until
+                    pending[order.market] = Pending(order, contract, until, budget)
                     continue
                 pays, start = venue_fee(contract, fee)
                 got = fill(contract, order.side, when, budget, pays, order.limit, every,

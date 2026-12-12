@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from open_familyoffice.costs import ALWAYS, VENUES, Fee
-from open_familyoffice.event_contracts import YES, Contract
+from open_familyoffice.event_contracts import YES, Contract, Order
 
 FILL_WINDOW = timedelta(days=1)  # how long after a daily decision an order can still fill
 
@@ -49,6 +49,26 @@ class Sale:
     fees: float
 
 
+@dataclass
+class Pending:
+    """An order with ``until`` whose part that is not filled stays on the book.
+
+    Attributes:
+        order: The order.
+        contract: Its contract.
+        until: When it leaves the book: its ``until``, or the next event for a taker (#2852).
+        left: The budget that is left to spend, before fees.
+        since: None before its first step. Else the end of its last step, from which it
+            fills next.
+    """
+
+    order: Order
+    contract: Contract
+    until: datetime
+    left: float
+    since: datetime | None = None
+
+
 def venue_fee(contract: Contract, fee: Fee | None) -> tuple[Fee, datetime]:
     """The fee on a contract's fills, and the time from which its fills pay it (#2507).
 
@@ -80,10 +100,13 @@ def fill(
     """Buy one side of a contract as a taker or as a maker, at the trades after a decision.
 
     Only trades after ``after``, within ``window`` and before the close, can fill.
-    With no ``limit``, the order is a taker's. Each trade in which a taker bought the same side
-    fills at its price, up to its size, and pays the taker fee. With a ``limit``, the order is
-    a maker's. Each trade in which a taker bought the other side can fill it. The trade's
-    price for this side must be strictly below the limit. It fills at the limit, up to the
+    With no ``limit``, the order is a taker's. A real taker's order fills at once, at the ask
+    on the book. So it never gets a price from after a scheduled event of its series. Only
+    trades before the first such event after ``after`` can fill it (:attr:`Contract.events`,
+    #2852). Each trade in which a taker bought the same side fills at its price, up to its
+    size, and pays the taker fee. With a ``limit``, the order is a maker's. Each trade in which
+    a taker bought the other side can fill it. The trade's price for this side must be
+    strictly below the limit. It fills at the limit, up to the
     trade's size, and pays the maker fee. The contract's ``haircut`` cuts each trade's size,
     because that share of a match reverts on-chain at Polymarket (#1752). The fills stop
     when the budget can't buy one more contract. Each fill pays the fee as one order, if its
@@ -107,6 +130,7 @@ def fill(
     quantity = cost = fees = 0.0
     last = None
     end = min(after + window, contract.closes)
+    end = end if maker else contract.cut(after, end)
     for t in contract.trades:
         # A taker order matches a taker of the same side; a maker order, of the other side.
         if t.time <= after or t.yes_taker == ((side == YES) == maker):

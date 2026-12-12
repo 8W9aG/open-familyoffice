@@ -9,7 +9,7 @@ from typing import Any
 
 
 def run_contracts(
-    registry: Any, unit: Any, root: Path, now: datetime
+    registry: Any, unit: Any, root: Path, now: datetime, lone: bool = False
 ) -> tuple[Any, Any]:  # pragma: no cover (network and contract replay)
     """Pull bills and signals, then replay a prediction-market strategy on its contracts (#1496).
 
@@ -21,6 +21,7 @@ def run_contracts(
         unit: The prediction-market strategy.
         root: Local store root containing ``<strategy>`` and ``shared``.
         now: Evaluation timestamp, UTC.
+        lone: Run with no family statistics, as ``backtest.run`` does (#1352, #2852).
 
     Returns:
         The strategy unit and its :class:`Evaluation`.
@@ -33,18 +34,19 @@ def run_contracts(
     from open_familyoffice import event_replay as contracts
     from open_familyoffice.backtests import recorded_family
     from open_familyoffice.cash import RISK_FREE
+    from open_familyoffice.event_contracts import events_of
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.pullcache import SHARED, pull_through
     from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import bars_of
 
-    step = contracts.step_for(unit)
-    if step is None:
+    if (step := contracts.step_for(unit)) is None:
         raise SystemExit(f"{unit.id} has no contract step() in strategies/")
     store = Store(root / unit.id)
     signals = {s: bars_of(s, unit.horizon) for s in unit.datasets}
-    plan = {(RISK_FREE, DAILY): DAILY, **{(s, bars): bars for s, bars in signals.items()}}
+    events = {(s, DAILY): DAILY for s in events_of(registry, [unit]).values()}  # (#2852)
+    plan = {(RISK_FREE, DAILY): DAILY, **{(s, b): b for s, b in signals.items()}, **events}
     seed_cache(Store(root / SHARED), plan)
     pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC))  # (#2834)
     sources = contracts.series_of(registry, unit)
@@ -54,14 +56,13 @@ def run_contracts(
     if found is None:
         raise SystemExit(f"{unit.id}: no store holds {', '.join(s.symbol for s in sources)}")
     print(f"running the contract replay on {unit.id}", file=sys.stderr, flush=True)
-    result = contracts.evaluate(
-        unit,
-        contracts.load(found, sources, now, contracts.venues_of(registry, [unit])),
-        step,
-        now,
-        bill_records=store.records(RISK_FREE, DAILY),
-        family=recorded_family(registry, unit),
-        signals=contracts.signal_records(store, unit),
+    venues, cuts = (
+        contracts.venues_of(registry, [unit]),
+        contracts.event_times(store, registry, [unit]),
     )
+    result = contracts.evaluate(unit, contracts.load(found, sources, now, venues, cuts), step, now,
+                                bill_records=store.records(RISK_FREE, DAILY),
+                                family=None if lone else recorded_family(registry, unit),
+                                signals=contracts.signal_records(store, unit))  # fmt: skip
     store.evaluate(result)
     return unit, result

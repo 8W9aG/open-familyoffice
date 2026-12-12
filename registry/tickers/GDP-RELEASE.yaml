@@ -1,0 +1,9 @@
+name: US Gross Domestic Product (GDP) release dates
+market: economic
+venue: Bureau of Economic Analysis, via FRED release calendar
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: release.53

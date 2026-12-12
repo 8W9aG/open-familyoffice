@@ -26,7 +26,7 @@ from open_familyoffice.units import (
 
 
 def tickers(reg: Registry) -> None:
-    """Check each ticker's datasets, underlying and rates, and list it on its datasets.
+    """Check each ticker's datasets, underlying, rates and events, and list it on its datasets.
 
     The checks that this calls raise ``RegistryError`` and stop the load. They do this when a
     ticker names a unit that doesn't exist, or one that doesn't suit it.
@@ -39,6 +39,7 @@ def tickers(reg: Registry) -> None:
         if t.chain is not None:
             underlying(reg, t, t.chain)
         check_ids("tickers", t.id, "rate", astuple(t.rates) if t.rates else (), reg.tickers)
+        check_ids("tickers", t.id, "events", [t.events] if t.events else [], reg.tickers)
         for dataset in dict.fromkeys(s.dataset for s in t.sources):
             reg.datasets[dataset].tickers.append(t.id)
         if t.hourly is not None:

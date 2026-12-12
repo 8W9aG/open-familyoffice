@@ -14,7 +14,7 @@ import pytest
 
 from open_familyoffice import autoeval, event_replay, kalshi
 from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.event_contracts import SignalFeed, daily_closes, with_signals
+from open_familyoffice.event_contracts import SignalFeed, daily_closes, events_of, with_signals
 from open_familyoffice.event_replay import NO, SIGNALS, YES, Contract, Order, Sell, Trade
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.records import KNOWN
@@ -1142,3 +1142,81 @@ def test_a_resting_order_and_a_sale_pay_the_fee_only_on_a_market_listed_from_the
     rep = event_replay.replay([c], step, {}, opened + timedelta(days=12), capital=1000.0)
     assert rep.filled == 1 and rep.sales == 1
     assert (rep.fees > 0) is pays
+
+
+RELEASE = Source("macro-calendar", "release.10")
+
+
+def test_a_taker_order_does_not_fill_at_or_after_the_first_event_after_it():
+    # A taker buy of yes at 01:00, at 12:30 (the release) and at 13:00.
+    release = _at(1) + 12.5 * HOUR
+    trades = [_yes(1, price=0.38), _yes(12.5, price=0.10), _yes(13, price=0.10)]
+    c = replace(_contract(trades=trades), events=(_at(0.5), release, _at(3)))
+    got = event_replay.fill(c, YES, _at(1), 1000.0, _free)
+    assert got.quantity == 40 and got.last == _at(1) + HOUR  # only the 01:00 trade
+    # With no event, the order fills all day, also at the prices after the release.
+    assert event_replay.fill(replace(c, events=()), YES, _at(1), 1000.0, _free).quantity == 120
+    # A decision after the release fills until the next event.
+    assert event_replay.fill(c, YES, release, 1000.0, _free).quantity == 40
+    # An event at the decision itself does not cut: only one after it does.
+    at_event = replace(c, events=(_at(1),))
+    assert event_replay.fill(at_event, YES, _at(1), 1000.0, _free).quantity == 120
+    # A maker's order is not cut: its limit stays on the book through the release.
+    other = [Trade(_at(1) + 13 * HOUR, 0.10, 40, False)]  # a taker of no, through a 0.5 limit
+    maker = replace(_contract(trades=other), events=(release,))
+    assert event_replay.fill(maker, YES, _at(1), 1000.0, _free, limit=0.5).quantity == 40
+
+
+def test_a_taker_order_with_until_leaves_the_book_at_the_first_event():
+    # Taker buys of yes at 00:30, 02:00 and 03:30; the release is at 03:00.
+    c = replace(_contract(closes=3, settled=4, trades=[_yes(0.5), _yes(2), _yes(3.5)]),
+                events=(_at(1) + 3 * HOUR,))  # fmt: skip
+    step = _once_at(_at(1), Order(c.market, YES, 0.1, until=_at(1) + 5 * HOUR))
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.staked == pytest.approx(40.0)  # 00:30 and 02:00, not 03:30
+    # An until before the event ends the order first.
+    early = _once_at(_at(1), Order(c.market, YES, 0.1, until=_at(1) + 1 * HOUR))
+    rep = event_replay.replay([c], early, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.staked == pytest.approx(20.0)  # 00:30 only
+    # A maker's order with until rests through the event: each taker of no goes through it.
+    nos = [Trade(_at(1) + h * HOUR, 0.4, 40, False) for h in (0.5, 2, 3.5)]
+    m = replace(_contract(closes=3, settled=4, trades=nos), events=c.events)
+    limit = _once_at(_at(1), Order(m.market, YES, 0.1, limit=0.7, until=_at(1) + 5 * HOUR))
+    rep = event_replay.replay([m], limit, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.staked == pytest.approx(84.0)  # 3 × 40 at 0.7
+
+
+def _events_registry() -> Registry:
+    strategy = _strategy()
+    reg = _registry(strategy)
+    kx = replace(reg.tickers["KXCPI"], events="CPI-RELEASE")
+    cpi = Ticker("CPI-RELEASE", "CPI", "economic", "BLS", False, "USD", (RELEASE,),
+                 tradable=False)  # fmt: skip
+    return replace(reg, tickers={"KXCPI": kx, "CPI-RELEASE": cpi})
+
+
+def test_events_of_and_event_times_read_each_series_scheduled_events(tmp_path: Path):
+    reg = _events_registry()
+    strategy = reg.strategies["test-contracts"]
+    series = Source("kalshi", "KXCPI")
+    assert events_of(reg, [strategy]) == {series: RELEASE}
+    plain = _registry(strategy)  # its ticker names no events
+    assert events_of(plain, [strategy]) == {}
+    assert event_replay.event_times(Store(tmp_path), plain, [strategy]) == {}
+    store = Store(tmp_path)
+    with pytest.raises(ValueError, match="no bars .* macro-calendar/release.10$"):
+        event_replay.event_times(store, reg, [strategy])
+    store.record(RELEASE, [
+        Bar(_at(2).isoformat(), {"released": 1.0}),
+        Bar(_at(3).isoformat(), {"scheduled": 0.0, "statement": 1.0}),  # not on the calendar
+        Bar(_at(4).isoformat(), {"scheduled": 1.0, "statement": 1.0}),
+    ], datetime(2024, 6, 1, tzinfo=UTC))  # fmt: skip
+    times = event_replay.event_times(store, reg, [strategy])
+    assert times == {series: (_at(2), _at(4))}
+    _record(store)
+    a = event_replay.load(store, [series], NOW, events=times)[0]
+    assert a.events == (_at(2), _at(4))
+    assert a.cut(_at(1), _at(9)) == _at(2) and a.cut(_at(2), _at(9)) == _at(4)
+    assert a.cut(_at(1), _at(1.5)) == _at(1.5)  # the end comes before the event
+    assert a.cut(_at(4), _at(9)) == _at(9)  # no event after the decision
+    assert event_replay.load(store, [series], NOW)[0].events == ()

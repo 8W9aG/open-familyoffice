@@ -2,7 +2,7 @@
 
 Kalshi lists contracts that pay one dollar if a month's published change in the US consumer price index (CPI) is above a threshold. The Federal Reserve Bank of Cleveland publishes a free nowcast of that change each business day. We test a rule that turns the nowcast into a chance for each threshold and buys the side whose chance is 10c or more above its last price, in a market's last 30 days. From July 2021 to December 2026, a replay of the rule earned 11.3% a year against 3.7% for bills, with a Sharpe ratio over bills of 0.81 $\pm$ 0.43 and a drawdown of 6.1%. The repository's harness gives it the verdict "paper trade", with a deflated Sharpe ratio of 0.970 over one trial. But the result does not rest on the nowcast. One position, bought at 10.1c in the hour after the September 2026 CPI release, made \$37,592 of the \$58,439 profit. The replay can fill a daily order at trades up to a day after the decision, so the order took a price that came after the release. When each order is cancelled at the next release, the rule earns 6.4% a year, and the harness rejects it (deflated Sharpe ratio 0.908). The nowcast's chances were also too confident: the sides bought had a mean chance of 73.6% and won 57.7% of the time, a little more than the prices implied (p = 0.037 before the fee, 0.092 with it). The verdict is a reason to fix the replay's fills and to run the rule forward, not evidence of an edge.
 
-**Status:** Preprint. Work left: #1991 (a review of Knotek and Zaman, 2014), #2296 (a review of Knotek and Zaman, 2023), #2852 (fills after a scheduled release).
+**Status:** Preprint. Work left: #1991 (a review of Knotek and Zaman, 2014), #2296 (a review of Knotek and Zaman, 2023).
 
 ## Introduction
 
@@ -167,6 +167,10 @@ The finding about fills applies beyond this rule. Any daily contract strategy th
 ## Conclusion
 
 A rule that buys the side of Kalshi's CPI markets that the Cleveland Fed's nowcast calls cheap earned 11.3% a year from 2021 to 2026, against 3.7% for bills, with a Sharpe ratio of 0.81 and the verdict "paper trade". But the nowcast was too confident, the prices were nearer to the outcomes, and one fill at a price after a CPI release made most of the profit. When orders stop at the release, the rule earns 6.4% a year and the harness rejects it. So the result does not show that Kalshi's prices miss the nowcast. It shows that the replay's fills need a rule for scheduled releases (#2852), and the verdict should be read again once that rule is in place.
+
+## Addendum: the replay cancels a taker's order at the release
+
+From #2852 (12 December 2026), the harness's contract replay cancels a taker's order at the first scheduled event of its series after the decision. For Kalshi's CPI markets, the events are the CPI release times from FRED's release calendar. This is the rule of the "until the release" run in Table 1. The rerun of the record (`backtests/kalshi-cpi-nowcast-value.json`) reads the same days, from 2 July 2021 to 12 December 2026. It earns 6.4% a year, with a Sharpe ratio over bills of 0.57 and a drawdown of 6.1%. Its DSR over the one trial is 0.908, below the level of 0.95, so **the verdict changes from *paper trade* to *rejected***. StepM still rejects a zero alpha, and the mean excess after costs and tax is still positive. These figures are the same as those of the "until the release" run, so the paper's findings hold. The rule is not a paper trade now. The tests in *What must a paper trade show?* apply again only if a later run passes the harness.
 
 ## References
 
