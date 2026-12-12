@@ -1,0 +1,26 @@
+name: Altcoins held each week, less the ones after an abnormal rise
+description: "Baur and Dimpfl (2018) find that in most large coins other than bitcoin and ether, a gain raises volatility by more than a loss, and read it as uninformed buyers who chase rises. This unit tests whether such a rise reverses. At the start of each week it holds, in equal shares and long only, each of 12 Coinbase altcoins whose 7-day return is at most 2 standard deviations above its last 365 daily readings, and leaves out the rest. With none left, it holds bills. The 12 coins are crypto-momentum-cross-section-3w's universe less BTC-USD and ETH-USD, delisted coins too. The threshold and windows are this unit's own, and no other is tried. The benchmark is 1/N of the 12 coins. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+parameters:
+  lookback: 7
+  year: 365
+  entry: 2
+rule:
+  score: zscore(return(price, lookback), year)
+  when: zscore(return(price, lookback), year) <= $entry
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Baur and Dimpfl (2018)
+  sample_end: 2018-08-08
+  published: 2018-10-04
+wanted:
+  - dataset: crypto-market-values
+    provider: CoinGecko
+    access: key
+    adds: "Each coin's daily market value, as known each day, for the coins Coinbase lists."
+    expected: "Lets the universe be the largest coins by market value each week, as in Baur and Dimpfl, in place of a fixed 2019 list."
+    impact: low
