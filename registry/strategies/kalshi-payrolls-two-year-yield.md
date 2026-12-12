@@ -2,6 +2,12 @@
 
 Draw `draw-1212154958`: an explore draw for a daily strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series have fourteen strategies already. This unit uses `KALSHI-PAYROLLS`, one of the draw's suggestions, and it decides each day. It reads a signal that no payrolls strategy reads yet: the 2-year Treasury yield (FRED's `DGS2`), which is registered already. This thesis was committed before any code was written or any test was run. Only the write-ups of `kalshi-payrolls-claims`, `kalshi-payrolls-adp-bridge`, `kalshi-payrolls-base-rate` and `kalshi-fed-bill-lead` were read first, never a price, a payout or a yield of this test.
 
+## In brief
+
+- **Claim:** Kalshi's payrolls prices lag the month's move in the 2-year Treasury yield, the bond market's running forecast of the labour market.
+- **Rule:** In a market's last 7 days, buy yes after a 0.10-point rise of the 2-year yield over 28 days or no after a like fall, at 15c to 85c, with 5% of the bankroll, and hold it.
+- **Result:** Sharpe +0.92 and +12.1% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 6.7%; rejected.
+
 ## The claim
 
 In the last week before a payrolls report, the side of a Kalshi payrolls market that the last 28 days' move in the 2-year Treasury yield favours earns more than Treasury bills after Kalshi's fee. A rise of the yield favours yes (payrolls above the threshold), and a fall favours no.
@@ -41,3 +47,28 @@ The parameters were chosen before the test and are not searched. The price band 
 Expected, if the claim holds: a return above bills after fees, with gains on both sides and from many reports, not from one.
 
 Refuted if the mean excess over bills is at or below 0 after fees, or if the harness's verdict is `rejected`. The markets of one report share one outcome, so the sample is about one independent bet for each month since 2023, and the test has little power.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-payrolls-two-year-yield`, one trial, from 2023-03-12 to 2026-12-12 (1,372 daily periods). The rule is `open_familyoffice/strategies/kalshi/kalshi_payrolls_two_year_yield.py`. It used the parameters above, with no other run.
+
+## The result
+
+**Rejected.** The net return was +12.1% a year, with a Sharpe ratio of +0.92 and a drawdown of 6.7%, against bills' +4.6% a year (`backtests/kalshi-payrolls-two-year-yield.json`).
+
+- **It passed the tests of skill.** The deflated Sharpe ratio is 0.963 against the level 0.95, over one trial. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess over bills after costs is +0.020% a day. No earlier payrolls rule passed these: `kalshi-payrolls-claims`, `kalshi-payrolls-adp-bridge` and `kalshi-payrolls-base-rate` all failed the DSR and StepM.
+- **It failed the position check, and only that check.** Its mean gross exposure was 0.38%, under the least of 1%. So most of its days held only bills. 226 of 909 orders filled, each at later trades, and the fees came to 3.72% of the starting capital. The verdict is therefore `rejected`, and the thesis's own test of refutation is met by the verdict, though not by the mean excess, which is above 0.
+- **The gain is lumpy.** The daily excess over bills sums to 27.0 points, and the five best days give 25.0 of them. Each is the bar at 00:00 UTC the day after a report (5 September 2026, 8 February 2025, 6 June 2026, 9 May 2026, 4 April 2026). The worst day lost 5.9 points (2 August 2025). Of the 34 months with a trade, 20 gained and 14 lost. By year, the excess sums to 2.4 points in 2023, 0.6 in 2024, 2.4 in 2025 and 21.6 in 2026, so most of the gain is in one year. The lower tail exponent is 0.48, so errors that rest on kurtosis may not hold.
+- **After the source.** All 1,372 days are after Wolfers and Zitzewitz's publication (taken as 31 December 2004), so the check has no before side. The mean excess after it is +0.020% a day.
+
+**Did the thesis hold?** Not by the harness's standard. The sign of the edge is the one the thesis gave, and it passed the DSR, which the thesis did not expect. But the rule bought too little to count as a strategy, and its gain comes from a few reports. With about one independent bet a month, five good reports could be luck. A revision that holds more, such as a larger stake or a longer window, would be a new trial in this unit's family, and it must count this run.
+
+## What it had to do without
+
+- **Trades only, no order book.** The replay fills an order only at later trades, so most orders didn't fill, and the size held in each report followed the trades, not the stake.
+- **No consensus forecast.** The rule can't tell a yield move that the consensus already holds from one that it doesn't.
+- **A yield that moves on more than jobs.** The 2-year yield moves on inflation and the Fed's words too. The rule can't separate them.
+
+## Literature
+
+The thesis cites one source, Wolfers and Zitzewitz (2004), which `docs/literature/prediction-markets-survey.md` covers. No new issue was opened.
