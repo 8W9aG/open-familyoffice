@@ -16,7 +16,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import newsvol_experiments as nx  # noqa: E402
 import newsvol_figures as nf  # noqa: E402
-from paper_figures import results  # noqa: E402
 
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.labels import periods_a_year, rho_of  # noqa: E402
@@ -178,14 +177,14 @@ def test_crossing_is_on_the_line_between_the_two_points() -> None:
 
 
 def test_the_papers_net_rows_are_the_recorded_backtests() -> None:
-    """The second paper's results describe the four runs in ``backtests/``.
+    """The second paper's rerun describes the four runs in ``backtests/``.
 
-    The first paper is frozen. Its rows describe the records of 2026-12-09, which a rerun on
-    2026-12-12 changed (#2600). Its addendum says so.
+    Both papers are frozen. Their results files describe records with three leaked prices on
+    2026-12-08 (#2842). The rerun replaces those records, and the addenda say so.
     """
     import json
 
-    lines = results(nx.SECOND.parent)
+    lines = [json.loads(line) for line in nx.RERUN.read_text().splitlines()]
     for name in (*nx.PAIRS["range"], *nx.PAIRS["hold"]):
         saved = json.loads((ROOT / "backtests" / f"{name}.json").read_text())
         row = next(r for r in lines if r["experiment"] == "run" and r["name"] == name
@@ -196,7 +195,9 @@ def test_the_papers_net_rows_are_the_recorded_backtests() -> None:
         per_year = periods_a_year(saved["periods"], saved["start"], saved["end"])
         root_q = saved["strategy, net"]["sharpe"] * math.sqrt(per_year)
         root_q /= eta(per_year, rho_of(saved["metrics"]))
-        assert row["sharpe"] == pytest.approx(root_q, abs=5e-3)
+        # The record has about 251.6 periods a year, and the row counts 252: that leaves a gap
+        # below 1e-4. The old 5e-3 also allowed the leaked bars of #2842.
+        assert row["sharpe"] == pytest.approx(root_q, abs=2e-4)
         assert row["max drawdown"] == pytest.approx(
             saved["strategy, net"]["max drawdown"], abs=1e-3
         )

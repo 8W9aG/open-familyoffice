@@ -5,9 +5,10 @@ script replays each at the time of its record, and changes only what a fill cost
 starting capital. So no row here is a new trial. It reads the local stores that
 ``scripts/backtest.py`` fills.
 
-The first paper, ``papers/news-managed-volatility/``, is published, so its results file is
-frozen. This version writes both pairs to the second paper,
-``papers/news-volatility-open-to-open/results.jsonl``, each row with its pair (:data:`PAIRS`).
+Both papers, ``papers/news-managed-volatility/`` and ``papers/news-volatility-open-to-open/``,
+are published, so their results files are frozen. This version writes both pairs to the
+second paper's ``rerun.jsonl``, each row with its pair (:data:`PAIRS`). That file holds the
+rerun of its addendum of 2026-12-12 (#2842), and the paper's hash does not include it.
 The pair ``range`` forecasts the session's range variance, and ``hold`` the variance from one
 open to the next. Rows of the experiment ``target`` compare the two pairs' strategies.
 
@@ -41,7 +42,8 @@ BASELINE, NEWS = "har-vol-managed-open", "har-news-vol-managed-open"
 # Each pair's baseline and its strategy with the news count (#2600).
 PAIRS = {"range": (BASELINE, NEWS),
          "hold": ("har-hold-vol-managed-open", "har-news-hold-vol-managed-open")}  # fmt: skip
-SECOND = ROOT / "papers" / "news-volatility-open-to-open" / "results.jsonl"  # both pairs' rows
+SECOND = ROOT / "papers" / "news-volatility-open-to-open" / "results.jsonl"  # frozen
+RERUN = SECOND.with_name("rerun.jsonl")  # both pairs' rows, after the leaked bars (#2842)
 YEAR = 252  # trading days
 BLOCK, REPS, SEED = 22, 10_000, 2092
 TEST_REPS = 999  # the Sharpe ratio test's own samples, which are slower
@@ -413,8 +415,7 @@ def main() -> None:  # pragma: no cover (the local stores and the harness)
         found.append({"experiment": "breakeven", **breakeven(gaps[0], gaps[1], FLATS[-1])})
         rows += [{"pair": pair, **r} for r in found]
     rows += [r for stage in ("free", "net") for r in across(runs, stage, CAPITALS[0])]
-    SECOND.parent.mkdir(parents=True, exist_ok=True)
-    SECOND.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    RERUN.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
 if __name__ == "__main__":  # pragma: no cover

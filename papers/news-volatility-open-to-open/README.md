@@ -200,3 +200,30 @@ The new strategies are [`har-hold-vol-managed-open`](../../registry/strategies/h
 ### Appendix B: Models
 
 Claude Opus 5.5, a language model, proposed the design of the two strategies from the issue, wrote the code and ran the backtests, and wrote this paper. The maintainer opened the issue.
+
+## Addenda
+
+### 2026-12-12
+
+**A rerun without three leaked prices changes the main result (#2842).** The four records above were made at the pinned time 2026-12-09 03:05 UTC, on 12 December. Before #2834, such a rerun stamped the bars that it pulled on 12 December as seen at the pinned time. So three stocks (BKNG, WMB and WMT) had a bar for 8 December 2026 that the backtest could not have seen. The other stocks were carried flat on that day. Only `har-vol-managed-open` read those bars. Its return on 8 December was −0.11%, against −0.67% with the real bars. Its twin `har-news-vol-managed-open` did not read them. So the paired test of the session target had one false gap of −0.57% on one day. Both records of the open-to-open pair read the leaked bars, so in that pair the error cancelled.
+
+We reran all four strategies on 12 December 2026 at the present time, from new stores. #2834 removed the leaked lines from the store, and a pull now refuses a time earlier than the last pull. The new records run from 3 January 2024 to 11 December 2026 (739 daily returns). On the days before 8 December, their returns differ from the records above by less than 0.011 percentage points. The replays of the new records are in [`rerun.jsonl`](rerun.jsonl). The text, tables and figures above, and `results.jsonl`, describe the first records and do not change.
+
+**The news count gives the same gain before costs with both targets.** With the session target, the count now adds 0.165 bp a day before costs (standard error 0.068, $t = 2.42$). Its Sharpe ratio is higher by 0.040 (95% interval 0.004 to 0.074, $p = 0.023$). With the open-to-open target, it adds 0.171 bp a day ($t = 2.55$), and the Sharpe ratio is higher by 0.040 (0.007 to 0.078, $p = 0.022$). The paper reported 0.077 bp a day ($t = 0.67$) for the session target. That value came from the false gap. The new value agrees with the result of the earlier paper, 0.160 bp a day ($t = 2.36$). So the open-to-open target does not rescue the count. The count did not need a rescue, and its gain is the same with either target.
+
+After all costs with USD 100,000, the count adds 0.029 bp a day with the session target ($t = 0.43$, $p = 0.70$), and 0.026 with the open-to-open target ($t = 0.38$, $p = 0.79$). The paper reported −0.050 for the session target. With the session target, the gain reaches zero at a flat cost of 34 bp of the value traded (95% interval 5 to 66 bp), not 21 bp (−130 to 66). With the open-to-open target, the break-even cost is 31 bp (7 to 61), as before. With USD 1 million, the count adds 0.144 bp a day with the session target ($t = 2.12$) and 0.148 with the open-to-open target ($t = 2.21$). With USD 10 million, it adds 0.153 ($t = 2.25$) and 0.158 ($t = 2.35$).
+
+**The target by itself.** Without the count, the open-to-open target adds 0.000 bp a day before costs ($t = 0.01$) and 0.144 after all costs ($t = 2.73$). Its net Sharpe ratio is higher by 0.036 ($p = 0.012$). It lowers the turnover from 6.46% to 5.89% a rebalance, and the costs from 16.5% to 15.2% of the capital. With the count, the target adds 0.006 bp a day before costs ($t = 0.11$), not 0.090, and 0.141 after all costs ($t = 2.43$), not 0.216. So the target's gain after costs comes from fewer trades, with and without the count, and the target adds nothing before costs.
+
+**The new records.** All four strategies are still rejected. The deflated Sharpe ratios are 0.709, 0.714, 0.731 and 0.734 over four trials. Over the same days, SPY returned 15.56% a year, with a drawdown of −19.8%. The gain of the count before costs with the open-to-open target is 0.151 bp a day in 2024, 0.036 in 2025 and 0.333 in 2026. Table A1 replaces Table 1. The three days to 11 December lowered every return, so each Sharpe ratio is lower than in Table 1.
+
+**Table A1.** The four rerun backtests from 3 January 2024 to 11 December 2026 (739 daily returns), after all trading costs and margin interest, with USD 100,000. The Sharpe ratios are scaled by $\sqrt{252}$, as in Table 1. The values before any cost are in brackets.
+
+| Strategy | Return a year | Volatility | Sharpe ratio | Maximum drawdown | Costs | Turnover |
+| --- | --- | --- | --- | --- | --- | --- |
+| `har-vol-managed-open` | 7.47% (12.82%) | 9.97% | 0.336 (0.824) | −11.5% | 16.5% | 6.46% |
+| `har-news-vol-managed-open` | 7.55% (13.29%) | 10.00% | 0.343 (0.863) | −11.6% | 17.6% | 6.95% |
+| `har-hold-vol-managed-open` | 7.86% (12.82%) | 9.98% | 0.372 (0.823) | −11.2% | 15.2% | 5.89% |
+| `har-news-hold-vol-managed-open` | 7.93% (13.31%) | 10.03% | 0.377 (0.862) | −11.5% | 16.5% | 6.44% |
+
+To reproduce the rerun, run `uv run python scripts/backtest.py har-vol-managed-open --family` and then `uv run python scripts/newsvol_experiments.py`, which writes `rerun.jsonl`.
