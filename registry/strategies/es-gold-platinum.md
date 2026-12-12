@@ -4,7 +4,7 @@
 
 - **Claim:** Stocks earn more after gold is dear against platinum, a sign of crash risk.
 - **Rule:** Hold ES futures while the gold-to-platinum ratio is above its three-year mean, else bills.
-- **Result:** Sharpe +0.33 against ES's +0.46 from 2003 to 2026, with a drawdown of 57% against 58%; candidate under protocol version 9 (DSR 0.960 over 1 trial).
+- **Result:** Sharpe +0.33 against ES's +0.46 from 2003 to 2026, with a drawdown of 57% against 58%, and a DSR of 0.960 under protocol version 9; candidate.
 
 ## The claim
 

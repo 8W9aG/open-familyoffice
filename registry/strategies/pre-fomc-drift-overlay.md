@@ -6,7 +6,7 @@ A revision of `pre-fomc-drift` (draw-1203213305), in its family. It is the famil
 
 - **Claim:** Holding a second unit of the S&P 500 on each FOMC eve adds the pre-FOMC drift to SPY's return, not in place of it.
 - **Rule:** Hold SPY always, and add IVV at one more unit of capital from the close before each scheduled FOMC statement to the close on its day.
-- **Result:** Sharpe +0.51 against SPY's +0.48 from 1994 to 2026, with a drawdown of 52% against 55% (DSR 0.958 over 7 family trials under protocol version 9); candidate.
+- **Result:** Sharpe +0.51 against SPY's +0.48 from 1994 to 2026, with a drawdown of 52% against 55%, and a DSR of 0.958 over 7 family trials under protocol version 9; candidate.
 
 ## What failed so far
 

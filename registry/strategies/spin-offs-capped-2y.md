@@ -6,7 +6,7 @@ Draw `draw-1202021744`: a revision draw for a monthly strategy in the equities m
 
 - **Claim:** Spun-off companies gain most in their second year, and a cap on each position cuts the trading that hurt the first test.
 - **Rule:** Hold each spinco from 60 to 730 days after its Form 10 distribution, in equal shares capped at 20%, with idle capital in bills.
-- **Result:** Sharpe +0.39 against 1/N's +0.46 from 2001 to 2026, with a drawdown of 66% against 58%; candidate under protocol version 9 (DSR 0.952 over 3 trials).
+- **Result:** Sharpe +0.39 against 1/N's +0.46 from 2001 to 2026, with a drawdown of 66% against 58%, and a DSR of 0.952 under protocol version 9; candidate.
 
 ## The claim
 

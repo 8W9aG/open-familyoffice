@@ -6,7 +6,7 @@ Draw `draw-1211110926`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** High-yield bonds earn more for their risk while US inflation is slowing than while it speeds up.
 - **Rule:** Each quarter, hold VWEHX while the CPI's three-month rise is below a quarter of its 12-month rise, else bills.
-- **Result:** Sharpe +0.46 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 13% against 31%; rejected under protocol version 9 (DSR 0.921 after 2020).
+- **Result:** Sharpe +0.46 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 13% against 31%, and a DSR of 0.921 after 2020 under protocol version 9; rejected.
 
 ## The claim
 
