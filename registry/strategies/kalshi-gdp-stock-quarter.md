@@ -81,3 +81,7 @@ The breakdown below comes from the same rule and the same fills, read again with
 
 - #2526: a review of Fama (1990), *Stock returns, expected returns, and real activity*, for the link from stock returns to output.
 - Wolfers and Zitzewitz (2004) is reviewed in `docs/literature/prediction-markets-survey.md`, so no issue is needed for it.
+
+## A note on 2026-12-12
+
+`kalshi-gdp-stock-prior-quarter` (draw-1212113309) is a second trial in this family. It reads the stock market's move in the quarter before the resolved quarter, and it was `rejected` with a Sharpe ratio over bills of −0.31. The family run on 2026-12-12 reran this unit through 2026-12-12, so its record now counts 2 trials. The verdict stays `rejected`: the Sharpe ratio is +1.07, the deflated Sharpe ratio is 0.937 against the level 0.95 over 2 trials, and the exposure is 0.81%. The In brief above gives the first run's numbers.

@@ -1,9 +1,15 @@
-"""Run the experiments of the open-sized news and volatility paper (#2092).
+"""Run the experiments of the papers on the news count in a volatility-managed book (#2092, #2600).
 
-The two strategies are registered, and each has one recorded backtest. This script replays
-both at the time of the record, and changes only what a fill costs or the starting capital.
-So no row here is a new trial. It reads the local stores that ``scripts/backtest.py`` fills,
-and writes derived rows to ``papers/news-managed-volatility/results.jsonl``.
+Each pair of strategies is registered, and each strategy has one recorded backtest. This
+script replays each at the time of its record, and changes only what a fill costs or the
+starting capital. So no row here is a new trial. It reads the local stores that
+``scripts/backtest.py`` fills.
+
+The first paper, ``papers/news-managed-volatility/``, is published, so its results file is
+frozen. This version writes both pairs to the second paper,
+``papers/news-volatility-open-to-open/results.jsonl``, each row with its pair (:data:`PAIRS`).
+The pair ``range`` forecasts the session's range variance, and ``hold`` the variance from one
+open to the next. Rows of the experiment ``target`` compare the two pairs' strategies.
 
 Usage::
 
@@ -32,6 +38,10 @@ from open_familyoffice.scoring import default_lags
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "news-managed-volatility" / "results.jsonl"
 BASELINE, NEWS = "har-vol-managed-open", "har-news-vol-managed-open"
+# Each pair's baseline and its strategy with the news count (#2600).
+PAIRS = {"range": (BASELINE, NEWS),
+         "hold": ("har-hold-vol-managed-open", "har-news-hold-vol-managed-open")}  # fmt: skip
+SECOND = ROOT / "papers" / "news-volatility-open-to-open" / "results.jsonl"  # both pairs' rows
 YEAR = 252  # trading days
 BLOCK, REPS, SEED = 22, 10_000, 2092
 TEST_REPS = 999  # the Sharpe ratio test's own samples, which are slower
@@ -290,20 +300,23 @@ def row(name: str, stage: str, capital: float, run: Run) -> dict[str, Any]:
             **measures(run.returns, run.bills)}  # fmt: skip
 
 
-def compare(runs: Mapping[tuple[str, str, float], Run]) -> list[dict[str, Any]]:
+def compare(runs: Mapping[tuple[str, str, float], Run], baseline: str = BASELINE,
+            news: str = NEWS) -> list[dict[str, Any]]:  # fmt: skip
     """The rows that compare the two strategies, at each stage and each capital.
 
     Args:
         runs: Each run, by its name, stage and capital.
+        baseline: The baseline's id.
+        news: The id of the strategy with the news count.
 
     Returns:
         The rows.
     """
     out: list[dict[str, Any]] = []
     for (name, stage, capital), a in runs.items():
-        if name != BASELINE:
+        if name != baseline:
             continue
-        b = runs[(NEWS, stage, capital)]
+        b = runs[(news, stage, capital)]
         key = {"stage": stage, "capital": capital}
         out += [
             {"experiment": "paired", **key, **paired(a.returns, b.returns, a.bills)},
@@ -314,42 +327,94 @@ def compare(runs: Mapping[tuple[str, str, float], Run]) -> list[dict[str, Any]]:
     return out
 
 
-def main() -> None:  # pragma: no cover (the local stores and the harness)
-    """Replay both strategies at every stage and capital, and write the rows."""
-    from open_familyoffice import units
-    from open_familyoffice.costs import VENUES
+def across(runs: Mapping[tuple[str, str, float], Run], stage: str,
+           capital: float) -> list[dict[str, Any]]:  # fmt: skip
+    """The rows that compare each strategy of the pair ``hold`` with its twin of ``range``.
+
+    Args:
+        runs: Each run, by its name, stage and capital.
+        stage: The cost stage.
+        capital: The starting capital.
+
+    Returns:
+        One row for the baselines and one for the strategies with the news count.
+    """
+    out = []
+    for role, old, new in zip(("baseline", "news"), PAIRS["range"], PAIRS["hold"], strict=True):
+        a, b = runs[(old, stage, capital)], runs[(new, stage, capital)]
+        out.append({"experiment": "target", "role": role, "stage": stage, "capital": capital,
+                    **paired(a.returns, b.returns, a.bills)})  # fmt: skip
+    return out
+
+
+def replay(
+    registry: Any, venue: Any, name: str
+) -> dict[tuple[str, str, float], Run]:  # pragma: no cover
+    """Replay one strategy at its record's time, at every cost stage and capital.
+
+    Args:
+        registry: The registry (``units.Registry``).
+        venue: The venue's whole cost model.
+        name: The strategy's id.
+
+    Returns:
+        Each run, by the strategy, the stage and the capital.
+
+    Raises:
+        SystemExit: The net replay differs from the record, so the rows would describe another
+            run.
+    """
     from open_familyoffice.harness import Settings, simulate, strategy_market, strategy_policy
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import records, targets_for
 
+    # The record's own time decides which bars the replay sees, as it did for the record.
+    saved = json.loads((ROOT / "backtests" / f"{name}.json").read_text())
+    unit, at = registry.strategies[name], datetime.fromisoformat(saved["run"])
+    settings = Settings(venue)
+    data = records(registry, Store(CACHE / name), [unit])
+    whole = strategy_market(registry, data, unit, at, settings)
+    rule = targets_for(unit)
+    if rule is None:
+        raise SystemExit(f"{name} has no rule")
+    policy = strategy_policy(registry, unit, data, remembered(rule), settings.feed)
+    # The rule's shares don't depend on the costs, so every stage reads them once.
+    plan = [(s, CAPITALS[0]) for s in STAGES] + [("net", c) for c in CAPITALS[1:]]
+    plan += [(f"flat {bp}", CAPITALS[0]) for bp in FLATS]
+    runs = {}
+    for stage, capital in plan:
+        market, model = setup(stage, whole, venue)
+        print(name, stage, capital, flush=True)
+        runs[(name, stage, capital)] = simulate(market, policy, model, capital, unit.horizon)
+    # The net replay must give the record's own returns, or the rows describe another run.
+    net = runs[(name, "net", CAPITALS[0])].returns
+    worst = max(abs(x - r[1]) for x, r in zip(net, saved["series"], strict=True))
+    if worst > 1e-6:
+        raise SystemExit(f"{name}: the replay differs from its record by {worst}")
+    return runs
+
+
+def main() -> None:  # pragma: no cover (the local stores and the harness)
+    """Replay both pairs' strategies at every stage and capital, and write the rows."""
+    from open_familyoffice import units
+    from open_familyoffice.costs import VENUES
+
     registry, venue = units.load(), VENUES["ibkr-us-stocks"]
     runs: dict[tuple[str, str, float], Run] = {}
-    for name in (BASELINE, NEWS):
-        saved = json.loads((ROOT / "backtests" / f"{name}.json").read_text())
-        unit, at = registry.strategies[name], datetime.fromisoformat(saved["run"])
-        settings = Settings(venue)
-        data = records(registry, Store(CACHE / name), [unit])
-        whole = strategy_market(registry, data, unit, at, settings)
-        policy = strategy_policy(registry, unit, data, remembered(targets_for(unit)), settings.feed)
-        plan = [(s, CAPITALS[0]) for s in STAGES] + [("net", c) for c in CAPITALS[1:]]
-        plan += [(f"flat {bp}", CAPITALS[0]) for bp in FLATS]
-        for stage, capital in plan:
-            market, model = setup(stage, whole, venue)
-            print(name, stage, capital, flush=True)
-            runs[(name, stage, capital)] = simulate(market, policy, model, capital, unit.horizon)
-        # The replay must give the record's own returns, or the rows describe another run.
-        net = runs[(name, "net", CAPITALS[0])].returns
-        worst = max(abs(x - r[1]) for x, r in zip(net, saved["series"], strict=True))
-        if worst > 1e-6:
-            raise SystemExit(f"{name}: the replay differs from its record by {worst}")
-    rows = [row(*key, run) for key, run in runs.items()] + compare(runs)
-    gaps = [[y - x for x, y in zip(runs[(BASELINE, stage, CAPITALS[0])].returns,
-                                   runs[(NEWS, stage, CAPITALS[0])].returns, strict=True)]
-            for stage in ("free", f"flat {FLATS[-1]}")]  # fmt: skip
-    rows.append({"experiment": "breakeven", **breakeven(gaps[0], gaps[1], FLATS[-1])})
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    rows: list[dict[str, Any]] = []
+    for pair, (baseline, news) in PAIRS.items():
+        mine = {**replay(registry, venue, baseline), **replay(registry, venue, news)}
+        runs.update(mine)
+        found = [row(*key, run) for key, run in mine.items()] + compare(mine, baseline, news)
+        gaps = [[y - x for x, y in zip(runs[(baseline, stage, CAPITALS[0])].returns,
+                                       runs[(news, stage, CAPITALS[0])].returns, strict=True)]
+                for stage in ("free", f"flat {FLATS[-1]}")]  # fmt: skip
+        found.append({"experiment": "breakeven", **breakeven(gaps[0], gaps[1], FLATS[-1])})
+        rows += [{"pair": pair, **r} for r in found]
+    rows += [r for stage in ("free", "net") for r in across(runs, stage, CAPITALS[0])]
+    SECOND.parent.mkdir(parents=True, exist_ok=True)
+    SECOND.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
 if __name__ == "__main__":  # pragma: no cover

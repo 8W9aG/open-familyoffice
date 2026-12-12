@@ -361,6 +361,55 @@ def test_each_ticker_keeps_its_own_log_ranges_across_readings():
     assert reads.read(ctx, "log_range") is first  # B's reading didn't make A start again
 
 
+def test_log_hold_adds_the_squared_gap_to_the_next_open():
+    var = math.log(1.1) ** 2 / (4 * math.log(2))
+    bars = [Bar("2024-01-02T05:00:00+00:00", {"Close": 100.0, "High": 11.0, "Low": 10.0}),
+            Bar("2024-01-03T05:00:00+00:00", {"Open": 1.0}),  # no close: not a bar of price
+            Bar("2024-01-04T05:00:00+00:00", {"Close": 99.0, "High": 11.0, "Low": 10.0,
+                                              "Open": 102.0}),
+            Bar("2024-01-05T05:00:00+00:00", {"Close": 99.0, "High": 11.0, "Low": 10.0,
+                                              "Open": 98.0, "Dividends": 1.0}),
+            Bar("2024-01-08T05:00:00+00:00", {"Close": 99.0, "High": 11.0, "Low": 10.0}),
+            Bar("2024-01-09T05:00:00+00:00", {"Close": 99.0, "High": 11.0,
+                                              "Low": 10.0})]  # fmt: skip
+    ctx = Context(strategies.Data(_registry(), {PX["A"]: bars}), ("A",), {}, "A")
+    out = reads.read(ctx, "log_hold")
+    assert out[0] == pytest.approx(math.log(var + math.log(1.02) ** 2))
+    assert out[1] == pytest.approx(math.log(var))  # the dividend is added back to the open
+    assert len(out) == 5 and math.isnan(out[2]) and math.isnan(out[3]) and math.isnan(out[4])
+    assert value({"log_hold": {}}, ctx, 4) == out[0]
+
+
+def test_log_hold_works_out_the_newest_value_again_when_the_next_bar_comes():
+    def bar(day, open_):
+        return Bar(f"2024-01-{day:02d}T05:00:00+00:00",
+                   {"Close": 100.0, "High": 11.0, "Low": 10.0, "Open": open_})  # fmt: skip
+
+    bars = [bar(2, 100.0), bar(3, 101.0)]
+    data, history = strategies.Data(_registry(), {PX["A"]: bars}), {}
+    ctx = Context(data, ("A",), {}, "A", history=history)
+    first = reads.read(ctx, "log_hold")
+    assert len(first) == 2 and math.isnan(first[1])
+    bars.append(bar(4, 99.0))
+    after = reads.read(ctx, "log_hold")
+    fresh = reads.read(replace(ctx, history={}), "log_hold")
+    assert after is first and after[:2] == fresh[:2] and math.isnan(after[2])
+    assert after[1] == pytest.approx(reads.hold(math.log(math.log(1.1) ** 2 / (4 * math.log(2))),
+                                                100.0, 99.0))  # fmt: skip
+
+
+def test_hold_needs_positive_prices_and_shares_the_log_range_track():
+    low = math.log(0.0001)
+    assert reads.hold(low, 0.5, 0.5) == pytest.approx(low)  # a price under 1 is a price
+    assert math.isnan(reads.hold(low, 0.0, 1.0)) and math.isnan(reads.hold(low, 1.0, 0.0))
+    bars = [Bar(f"2024-01-0{d}T05:00:00+00:00", {"Close": 1.0, "High": 1.1, "Low": 1.0,
+                                                 "Open": 1.0}) for d in (2, 3)]  # fmt: skip
+    ctx = Context(strategies.Data(_registry(), {PX["A"]: bars}), ("A",), {}, "A", history={})
+    ranges = reads.read(ctx, "log_range")
+    reads.read(ctx, "log_hold")
+    assert ctx.history[("A", "log_hold")][0] is ranges  # log_hold reads the same track
+
+
 def test_a_rule_that_reads_overnight_news_reads_the_gdelt_series_once():
     rule = {"score": {"overnight_news": {}}, "sizing": SIZING}
     s = _strategy(tickers=("A", "B"), rule=rule)
@@ -475,6 +524,36 @@ def test_a_growing_feed_gives_the_same_forecasts_as_a_fresh_one():
             assert mine == (1 if (n - 35) % 5 == 0 else 0)
             assert found == pytest.approx([_at(days, logs, n, ticker=t) for t in ("A", "B")])
             fits = 0
+
+
+def test_a_log_hold_panel_fits_the_same_whenever_the_run_starts():
+    days, logs = _panel()
+    rng = np.random.default_rng(1)
+    gaps = {t: rng.normal(0, 0.01, len(days)) for t in logs}
+    node = {"panel_forecast": {**NODE["panel_forecast"], "y": {"log_hold": {}}}}
+
+    def bars(t, start, n):
+        """The ticker's bars, each with an open that gaps from the close before."""
+        out = _ranges(days[start:n], logs[t][start:n])
+        return [Bar(b.time, {**b.values, "Open": math.exp(gaps[t][start + i])})
+                for i, b in enumerate(out)]  # fmt: skip
+
+    def fresh(n, ticker):
+        """The forecast of a run that starts at day n."""
+        series = {PX[t]: bars(t, s, n) for t, s in (("A", 0), ("B", 20))}
+        data = strategies.Data(_registry(), series)
+        now = opens.opening(_midnight(days[n - 1] + DAY))
+        return value(node, Context(data, ("A", "B"), PARAMETERS, ticker, now, history={}))
+
+    series = {PX["A"]: [], PX["B"]: []}
+    data, history = strategies.Data(_registry(), series), {}
+    for n in range(35, 52):
+        for t, start in (("A", 0), ("B", 20)):
+            series[PX[t]].extend(bars(t, start, n)[len(series[PX[t]]) :])
+        now = opens.opening(_midnight(days[n - 1] + DAY))
+        ctx = Context(data, ("A", "B"), PARAMETERS, "A", now, history=history)
+        found = [value(node, replace(ctx, ticker=t)) for t in ("A", "B")]
+        assert found == pytest.approx([fresh(n, t) for t in ("A", "B")])
 
 
 def test_a_sample_with_no_value_is_left_out_and_a_forecast_with_none_is_short():

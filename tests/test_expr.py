@@ -27,6 +27,7 @@ PARAMS = {
 OPERATOR_CASES = [
     ("exp(log_range)", {"exp": {"of": {"log_range": {}}}}),
     ("log_range", {"log_range": {}}),
+    ("log_hold", {"log_hold": {}}),
     ("gap(days, n)", {"gap": {"hours": "days", "hold": "n"}}),
     ("overnight_news", {"overnight_news": {}}),
     (

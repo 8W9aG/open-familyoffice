@@ -1929,6 +1929,27 @@
         {
           "type": "object",
           "properties": {
+            "log_hold": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {},
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "log_hold"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "overnight_news": {
               "anyOf": [
                 {

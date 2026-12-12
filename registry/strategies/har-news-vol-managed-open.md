@@ -6,7 +6,7 @@ One of a family of two pre-registered trials. It is `har-vol-managed-open` with 
 
 - **Claim:** The overnight count of news about a stock improves its variance forecast enough to raise the net Sharpe ratio.
 - **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.0000825 over its forecast variance).
-- **Result:** Sharpe +0.41 against buy-and-hold's +0.77 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
+- **Result:** Sharpe +0.42 against buy-and-hold's +0.93 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
 
 ## The claim
 
@@ -36,6 +36,8 @@ Volatility clusters, so past ranges predict the next day's range. Moreira and Mu
 Expected: a higher net Sharpe ratio or a smaller drawdown than `har-vol-managed-open`. Refuted if neither holds, or if it fails the verdict's tests against SPY.
 
 ## The result
+
+**Note, 2026-12-12 (#2600): rerun with 4 trials in the family, still rejected.** Two strategies with an open-to-open target joined the family, so the DSR now counts 4 trials: 0.747 under protocol 9. The rerun was evaluated at the time of the 2026-12-09 run, on this machine's store, whose bars differ slightly from that run's. The Sharpe ratio is now +0.416, scaled by Lo's η(q), and the return a year 8.22%. The paper *Does Forecasting the Whole Holding Period Rescue the News Count?* (`papers/news-volatility-open-to-open/`) compares the four strategies.
 
 **Note, 2026-12-09 (#2302): rerun with quoted spreads, still rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 17.5% of the starting capital, against 34.2% before. The Sharpe ratio is +0.41, against −0.15, and the return a year is 8.2%, against 2.4%. Buy-and-hold has a Sharpe ratio of +0.77. The DSR is 0.754 over 2 trials, against 0.391. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
 
