@@ -6,7 +6,7 @@ Draw `draw-1212102715`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** Fewer goals are scored in winter, so the draw is too long in December, January and February.
 - **Rule:** Bet one unit at the best pre-match price on the draw of every match in December, January and February, in thirteen divisions.
-- **Result:** Sharpe -1.02 and -58.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
+- **Result:** Sharpe -1.00 and -58.0% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100%; rejected.
 
 ## The claim
 
@@ -48,7 +48,7 @@ Refuted: if the winter draw bets return 0 or less a unit. The thesis is also ref
 
 `uv run python scripts/backtest.py football-winter-draw --family`, run with the parameters above, on the same match files as `football-winter-home`. The records are `backtests/football-winter-draw.json` and, with two trials in the family now, `backtests/football-winter-home.json`, whose verdict stays rejected.
 
-- **Verdict:** rejected. From August 2000 to May 2026 (6,353 match dates), the bankroll returned −58.0% a year with a Sharpe of −1.02, and it lost all of it (drawdown 100%). Bills returned +1.9% a year. The deflated Sharpe ratio is 0.000 over the family's 2 trials.
+- **Verdict:** rejected. From August 2000 to May 2026 (6,353 match dates), the bankroll returned −58.0% a year with a Sharpe of −1.00, and it lost all of it (drawdown 100%). Bills returned +1.9% a year. The deflated Sharpe ratio is 0.000 over the family's 2 trials.
 - **Bets:** 41,243 draw bets, on 31% of the match dates: the same matches that `football-winter-home` bet.
 - **Return per unit staked:** −4.15%. A price-matched random bet returned −9.87% (p = 0.001), and a bet on the favourite −5.56%. The mean margin paid was 7.52%. The draw lost less than a random bet at the same prices, but it lost much more than 0.
 - **Closing line value:** −1.94%, and 33.3% of bets beat the close. The draw price lengthened before kick-off more often than it shortened, so the market did not move toward the rule's view.
