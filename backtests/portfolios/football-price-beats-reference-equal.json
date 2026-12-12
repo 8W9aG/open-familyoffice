@@ -1,7 +1,7 @@
 {
   "portfolio": "football-price-beats-reference-equal",
   "fingerprint": "ef3b154d48fb44be38aebdeff4f487bd3ef13b61c5f309e195e575e8cf6e76d1",
-  "run": "2026-12-11T09:36:17.035139+00:00",
+  "run": "2026-12-12T08:22:21.282450+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -15,7 +15,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.998 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.997 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -82,8 +82,8 @@
     "total": 5.768237156714998,
     "a year": 0.07692906177390957,
     "volatility": 0.11175859149694396,
-    "sharpe": 0.5535907266474174,
-    "sortino": 0.8493062626633402,
+    "sharpe": 0.5401806060648878,
+    "sortino": 0.8287327616172023,
     "max drawdown": -0.33008983470196773
   },
   "buy and hold": {
@@ -96,7 +96,7 @@
   },
   "metrics": {
     "sharpe": 0.0459646666175917,
-    "dsr": 0.9977120066316032,
+    "dsr": 0.9969593348362487,
     "bets": 10246.0
   },
   "weights": {

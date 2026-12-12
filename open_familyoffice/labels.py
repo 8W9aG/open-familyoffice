@@ -9,7 +9,10 @@ from __future__ import annotations
 
 import math
 import statistics
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
+
+from open_familyoffice.autocorrelation import eta, lag1
 
 # How each kind of value is written.
 FORMATS = {
@@ -23,7 +26,11 @@ FORMATS = {
 }
 
 # Each metric that a record can keep: its label and its kind of value (:data:`FORMATS`).
+AUTOCORRELATION = "autocorrelation"  # ρ̂₁ of a run's excess over the bills (#2745)
+LJUNG_BOX = "ljung-box p"  # the Ljung–Box p-value of the same excess (#2745)
 METRICS = {
+    AUTOCORRELATION: ("Lag-1 autocorrelation over the bill rate", "ratio"),
+    LJUNG_BOX: ("Ljung–Box p-value, no autocorrelation", "p-value"),
     "dsr": ("Deflated Sharpe ratio", "ratio"),
     "psr": ("Probabilistic Sharpe ratio, against 0", "ratio"),
     "sharpe": ("Sharpe ratio, a period", "ratio"),
@@ -141,26 +148,45 @@ def periods_a_year(periods: int, start: str, end: str) -> float | None:
     return periods / (days / 365.25) if days > 0 else None
 
 
-def yearly(name: str, value: float, se: float | None,
-           per_year: float | None) -> tuple[str, str]:  # fmt: skip
+def yearly(name: str, value: float, se: float | None, per_year: float | None,
+           rho: float = 0.0) -> tuple[str, str]:  # fmt: skip
     """A metric's label and text, annualised when it is a per-period ratio (:data:`ANNUAL`).
 
-    A ratio of a period's mean to its spread grows with the root of the periods a year, and
-    so does its error.
+    A ratio of a period's mean to its spread is multiplied by Lo's η(q), and so is its
+    error. η is at the returns' lag-1 autocorrelation (``metrics.eta``, #2745). With no
+    autocorrelation, it is the root of the periods a year.
 
     Args:
         name: The metric's code name.
         value: Its value, per period when it is in :data:`ANNUAL`.
         se: Its standard error, or None.
         per_year: The record's periods a year, or None to show it as it is.
+        rho: The lag-1 autocorrelation of the returns that the ratio is of.
 
     Returns:
         The label and the text (:func:`label`, :func:`text`).
     """
     if name not in ANNUAL or per_year is None:
         return label(name), text(name, value, se)
-    scale = math.sqrt(per_year)
+    scale = eta(per_year, rho)
     return ANNUAL[name], text(name, value * scale, None if se is None else se * scale)
+
+
+def rho_of(metrics: Mapping[str, Any]) -> float:
+    """The lag-1 autocorrelation that a record's metrics keep (:data:`AUTOCORRELATION`).
+
+    Args:
+        metrics: The metrics by name, each a number or an ``Estimate``.
+
+    Returns:
+        ρ̂₁, or 0 for a record from before #2745, which keeps none.
+
+    Examples:
+        >>> rho_of({"autocorrelation": 0.2}), rho_of({})
+        (0.2, 0.0)
+    """
+    found = metrics.get(AUTOCORRELATION, 0.0)
+    return float(getattr(found, "value", found))
 
 
 def label(name: str) -> str:
@@ -213,7 +239,8 @@ def summary(returns: Sequence[float], years: float,
 
     Returns:
         ``total`` and ``a year`` (compounded returns), ``volatility``, ``sharpe`` and
-        ``sortino`` (annualised by the periods a year), and ``max drawdown`` (the worst fall
+        ``sortino`` (annualised by Lo's η(q) at the excess's lag-1 autocorrelation, #2745),
+        and ``max drawdown`` (the worst fall
         from a peak). Each is a fraction. The Sharpe ratio divides the mean excess over the
         bills by its standard deviation. The Sortino ratio, at a target of the bills,
         divides by the root mean square of the excess's losses over all the periods
@@ -235,11 +262,12 @@ def summary(returns: Sequence[float], years: float,
     excess = [r - b for r, b in zip(returns, bills, strict=True)] if bills else list(returns)
     sd, mean = statistics.pstdev(excess), statistics.fmean(excess)
     down = math.sqrt(sum(min(x, 0.0) ** 2 for x in excess) / len(excess))
+    scale = eta(per_year, lag1(excess))
     return {
         "total": equity - 1,
         "a year": equity ** (1 / years) - 1,
         "volatility": statistics.pstdev(returns) * math.sqrt(per_year),
-        "sharpe": mean / sd * math.sqrt(per_year) if sd > FLAT else math.nan,
-        "sortino": mean / down * math.sqrt(per_year) if down > FLAT else math.nan,
+        "sharpe": mean / sd * scale if sd > FLAT else math.nan,
+        "sortino": mean / down * scale if down > FLAT else math.nan,
         "max drawdown": drawdown,
     }

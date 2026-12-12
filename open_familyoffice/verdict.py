@@ -3,8 +3,9 @@
 The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324).
 Version 3 came on 2026-11-30 (#882) and version 4 the same day (#861). Version 5 came on
 2026-12-01 (#961), version 6 on 2026-12-03 (#1562), and version 7 on 2026-12-04 (#1903).
-Version 8 came on 2026-12-11 (#2744). It is :data:`PROTOCOL_VERSION`. Any change to it bumps that
-number, which ``scripts/changelog.py`` counts as breaking.
+Version 8 came on 2026-12-11 (#2744), and version 9 on 2026-12-12 (#2745). It is
+:data:`PROTOCOL_VERSION`. Any change to it bumps that number, which ``scripts/changelog.py``
+counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
@@ -21,6 +22,13 @@ number, which ``scripts/changelog.py`` counts as breaking.
   trial's alpha against zero (:func:`alphas`). Its mean excess return over the benchmark
   after costs and tax must be positive too. Version 1 tested the returns against the
   benchmark's, which passed a trial for holding more of the benchmark (#324).
+
+- **Autocorrelation** from version 9 (#2745). The PSR and the DSR take the 2026 variance
+  (``metrics.sr_variance``) at the threshold, with the judged returns' lag-1
+  autocorrelation. Positive autocorrelation, such as a stale-priced fund's, widens the error,
+  so such a fund no longer passes the DSR as easily. The DSR's threshold is still the 2014
+  expected maximum. The 2026 paper's revised DSR takes its error from the trials' spread
+  only, so it would drop the selected trial's autocorrelation.
 
 - **After the graph build** from version 8 (#2744). A strategy that names dependency-graph
   edges is judged on the periods after its source's date, which is the build's date. The
@@ -59,7 +67,7 @@ from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 8  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 9  # the decision rule's version: a change to the rule bumps it
 # The versions that changed the rule only for a strategy that names graph edges (#2744).
 EDGES_ONLY = frozenset({8})
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"

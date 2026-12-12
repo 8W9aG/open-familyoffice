@@ -2,8 +2,8 @@
   "strategy": "football-favourites-pinnacle-value-kelly",
   "fingerprint": "0ef248a8a7811a2434b3182f807d2d63de9256697042432901669ea4d9960465",
   "family": "football-favourites-best-price",
-  "context": "7cf9892242ca3f7bdd9c9d5456dd1baa303569e1a8b0d7912572db0d68af6a78",
-  "run": "2026-12-10T05:00:01.682943+00:00",
+  "context": "f45ac0aa06e4f73378e22ba606c8d1f938db09e6988aae5723ce746134ffadba",
+  "run": "2026-12-12T05:50:29.321510+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.838 against the level 0.95, over 7 trial(s)"
+      "reason": "DSR 0.823 against the level 0.95, over 7 trial(s)"
     },
     {
       "name": "StepM",
@@ -84,8 +84,8 @@
     "total": 107.37516042658189,
     "a year": 0.19913655687744636,
     "volatility": 0.2243572504574396,
-    "sharpe": 0.8374001710160711,
-    "sortino": 1.4147443113058238,
+    "sharpe": 0.7960850962445485,
+    "sortino": 1.3449446276811299,
     "max drawdown": -0.4274478386527868
   },
   "buy and hold": {
@@ -101,16 +101,18 @@
     "mean gross exposure": 0.011488974970074098,
     "time in market": 0.28247782002534855,
     "capital efficiency": 16.353863758056807,
-    "dsr": 0.8381899378534661,
+    "dsr": 0.8233686734259906,
     "sharpe": 0.058810698908785,
     "sharpe, excess": 0.05353498330212327,
+    "autocorrelation": 0.050760380701491296,
+    "ljung-box p": 2.6480308886801574e-06,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 1783.0,
     "in-market return": 0.002718913357507352,
     "in-market excess over benchmark": 0.002718913357507352,
     "in-market sharpe": 0.10107527377266864,
-    "in-market psr": 0.9999952911132286,
+    "in-market psr": 0.9999768781520431,
     "bets": 8284.0,
     "roi": 0.06687026615160034,
     "log score": 1.0127856846280203,
@@ -141,7 +143,7 @@
       0.101075,
       0.0237427
     ],
-    "psr": 0.999995,
+    "psr": 0.999977,
     "null_percentile": 1.0,
     "null_p_value": 0.000999001,
     "pool_candidate": {

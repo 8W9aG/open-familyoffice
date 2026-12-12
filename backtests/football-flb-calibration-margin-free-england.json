@@ -2,8 +2,8 @@
   "strategy": "football-flb-calibration-margin-free-england",
   "fingerprint": "4dc7eba24eb3582cb6b46aa37b78392b86b478016baf96161d75baaec044432d",
   "family": "football-flb-calibration",
-  "context": "3aaa6ce143119ad40567b3e16b8dc3240eae2de0be9a574b563186a20cd2d704",
-  "run": "2026-12-11T03:04:51.299887+00:00",
+  "context": "7b53de7166e562d24c2e4c4b9d51afb4167ac1d5c8ea642a1b6890d67a4c8671",
+  "run": "2026-12-12T05:51:32.071835+00:00",
   "start": "2002-03-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4425,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.134 against the level 0.95, over 8 trial(s)"
+      "reason": "DSR 0.144 against the level 0.95, over 8 trial(s)"
     },
     {
       "name": "StepM",
@@ -37,7 +37,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (788 in-market periods, null p=0.003 vs 0.05, in-market return +0.049%, in-market PSR 0.897 vs 0.95)"
+      "reason": "does not qualify for the shared pool (788 in-market periods, null p=0.003 vs 0.05, in-market return +0.049%, in-market PSR 0.892 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -82,15 +82,15 @@
     {
       "name": "after the source",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1342): 1642 periods after the sample end of Angelini and De Angelis (2019), 2017-12-31: Sharpe ratio +0.85 against the benchmark's +3.84, mean excess +0.006% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 1642 periods after the sample end of Angelini and De Angelis (2019), 2017-12-31: Sharpe ratio +0.82 against the benchmark's +3.60, mean excess +0.006% a period"
     }
   ],
   "strategy, net": {
     "total": 1.1217317411019803,
     "a year": 0.03157232577573854,
     "volatility": 0.061357775990903196,
-    "sharpe": 0.2600179991551236,
-    "sortino": 0.35716288926635287,
+    "sharpe": 0.2511508082820634,
+    "sortino": 0.34498284203043433,
     "max drawdown": -0.32422099253100356
   },
   "buy and hold": {
@@ -106,16 +106,18 @@
     "mean gross exposure": 0.003249717514124294,
     "time in market": 0.17807909604519773,
     "capital efficiency": 4.884183381428289,
-    "dsr": 0.13434204624037133,
+    "dsr": 0.14431624868349097,
     "sharpe": 0.03973641725037265,
     "sharpe, excess": 0.01922667347684282,
+    "autocorrelation": 0.034874110877566145,
+    "ljung-box p": 0.1504732453575956,
     "exposure null percentile": 0.998,
     "exposure null p-value": 0.002997002997002997,
     "in-market periods": 788.0,
     "in-market return": 0.00048744347856739844,
     "in-market excess over benchmark": 0.00048744347856739844,
     "in-market sharpe": 0.04557659838672063,
-    "in-market psr": 0.8973568724607848,
+    "in-market psr": 0.8918303767316645,
     "bets": 1438.0,
     "roi": 0.02674547983310153,
     "log score": 1.0251377815176135,
@@ -146,12 +148,12 @@
       0.0455766,
       0.035642
     ],
-    "psr": 0.897357,
+    "psr": 0.89183,
     "null_percentile": 0.998,
     "null_p_value": 0.002997,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (788 in-market periods, null p=0.003 vs 0.05, in-market return +0.049%, in-market PSR 0.897 vs 0.95)"
+      "reason": "does not qualify for the shared pool (788 in-market periods, null p=0.003 vs 0.05, in-market return +0.049%, in-market PSR 0.892 vs 0.95)"
     }
   },
   "out of sample": {
@@ -161,14 +163,14 @@
     "minimum": 36,
     "before": {
       "periods": 2783,
-      "sharpe": 0.4504740370626599,
-      "benchmark sharpe": 2.4923051321414893,
+      "sharpe": 0.4333219048110285,
+      "benchmark sharpe": 2.368093479681595,
       "mean excess": 0.0001052782968020122
     },
     "after": {
       "periods": 1642,
-      "sharpe": 0.8512455740425261,
-      "benchmark sharpe": 3.840204602996655,
+      "sharpe": 0.820263143550326,
+      "benchmark sharpe": 3.600092406654305,
       "mean excess": 5.548873325213155e-05
     },
     "too short": false

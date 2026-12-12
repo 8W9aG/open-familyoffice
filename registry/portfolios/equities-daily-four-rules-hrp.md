@@ -15,7 +15,7 @@ As in `equities-hourly-clock-hrp`, the `pre-fomc-drift` member is the family's l
 
 - **Claim:** Four daily equity rules give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `equity-turn-of-month`, `fomc-cycle-even-weeks`, `pead-sp100-sue` and `vnq-real-yield`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.20 against buy-and-hold's +0.50 from 1962 to 2026, with a drawdown of 58% against 56%; rejected.
+- **Result:** Sharpe +0.20 against buy-and-hold's +0.50 from 1962 to 2026, with a drawdown of 58% against 56%, and a DSR of 0.965 under protocol version 9; candidate.
 
 ## The claim
 
@@ -139,3 +139,7 @@ There is no `source` in the spec, so the harness has no `after the source` check
 ## Literature issues opened
 
 None. López de Prado (2016) is in `docs/literature/hierarchical-risk-parity.md`. Bernard and Thomas (1989) is in `docs/literature/post-earnings-drift.md`. McConnell and Xu (2008) is #1314, Lakonishok and Smidt (1988) is #1313, Cieslak, Morse and Vissing-Jorgensen (2019) is #1298, and Banati, van Hofwegen, Wander and Tremblay (2015) is #1635, all open.
+
+## Note, 2026-12-12: protocol version 9
+
+From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). Its $\hat\rho_1$ is −0.099. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.965, against 0.949 before, and the level is 0.95. The old formula on the same returns gives 0.949, so the formula moves the verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.

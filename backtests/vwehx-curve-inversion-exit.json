@@ -1,8 +1,8 @@
 {
   "strategy": "vwehx-curve-inversion-exit",
   "fingerprint": "7c2c6e39d0f69d89b211e6955a521c540d043c264bc8d1586e6a613cb18ec56d",
-  "context": "bb8fbe70d3e0dedc9cb650d134bc978fe40af60faa74c28060ecc8d422317973",
-  "run": "2026-12-12T00:48:54.709908+00:00",
+  "context": "202d4a7c5775bff5a7c80f77d4909818ca960a76cf2c10417638a6590a788ed5",
+  "run": "2026-12-12T07:28:22.239598+00:00",
   "start": "1983-04-05T05:00:00+00:00",
   "end": "2026-12-10T05:00:00+00:00",
   "periods": 11009,
@@ -746,23 +746,23 @@
     {
       "name": "after the source",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1342): 7028 periods after the publication of Estrella and Mishkin (1998), 1998-12-31: Sharpe ratio +1.32 against the benchmark's +0.89, mean excess +0.001% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 7028 periods after the publication of Estrella and Mishkin (1998), 1998-12-31: Sharpe ratio +0.87 against the benchmark's +0.63, mean excess +0.001% a period"
     }
   ],
   "strategy, net": {
     "total": 14.261022825216038,
     "a year": 0.06437631184883408,
     "volatility": 0.03622397078387948,
-    "sharpe": 0.7694590712697482,
-    "sortino": 1.1555158907211978,
+    "sharpe": 0.5873255606911097,
+    "sortino": 0.8820014523779606,
     "max drawdown": -0.21713562332331182
   },
   "buy and hold": {
     "total": 10.737699672599568,
     "a year": 0.05799944423644576,
     "volatility": 0.04606250991997631,
-    "sharpe": 0.4830788608321282,
-    "sortino": 0.6927465585372636,
+    "sharpe": 0.36874087226994634,
+    "sortino": 0.5287831676530383,
     "max drawdown": -0.3137050148101894
   },
   "metrics": {
@@ -771,9 +771,11 @@
     "mean gross exposure": 0.6705422835861568,
     "time in market": 0.6705422835861568,
     "capital efficiency": 0.041617190255110174,
-    "dsr": 0.9999997431994276,
+    "dsr": 0.9999471731365498,
     "sharpe": 0.10963974570884298,
     "sharpe, excess": 0.048466890183657275,
+    "autocorrelation": 0.2647778834085808,
+    "ljung-box p": 0.0,
     "beta, benchmark": 0.6171710166754313,
     "beta, market": 0.039370436412310875,
     "beta, market down": 0.06457822191619694,
@@ -786,7 +788,7 @@
     "in-market return": 0.00016586888286876584,
     "in-market excess over benchmark": -6.694991843805743e-07,
     "in-market sharpe": 0.05948806109644221,
-    "in-market psr": 0.9999997645494895
+    "in-market psr": 0.9999518480201832
   },
   "factors": {
     "FF5 + momentum": {
@@ -878,7 +880,7 @@
       -0.000253818,
       9.88081e-05
     ],
-    "psr": 1.0,
+    "psr": 0.999952,
     "null_percentile": 0.984,
     "null_p_value": 0.016983,
     "pool_candidate": {
@@ -893,14 +895,14 @@
     "minimum": 36,
     "before": {
       "periods": 3981,
-      "sharpe": 2.439222273787826,
-      "benchmark sharpe": 1.9630542208286756,
+      "sharpe": 2.2719558565098135,
+      "benchmark sharpe": 1.744043245481337,
       "mean excess": 3.5176011052499366e-05
     },
     "after": {
       "periods": 7028,
-      "sharpe": 1.3180711419457063,
-      "benchmark sharpe": 0.8899602840459763,
+      "sharpe": 0.8709402752297267,
+      "benchmark sharpe": 0.6309022784230396,
       "mean excess": 1.4907214001138302e-05
     },
     "too short": false

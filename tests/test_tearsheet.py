@@ -16,7 +16,7 @@ from open_familyoffice.costs import CHECKED, VENUES, CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.harness import Settings, evaluate
 from open_familyoffice.labels import periods_a_year
-from open_familyoffice.metrics import cvar, max_drawdown, psr, sharpe, sortino
+from open_familyoffice.metrics import cvar, eta, lag1, max_drawdown, psr, sharpe, sortino
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import (
     SORTINO,
@@ -313,7 +313,8 @@ def test_the_ratios_are_a_year_s_and_over_the_bills():
     excess = [r - b for r, b in zip(returns, bills, strict=True)]
     rows = dict(numbers(returns, 252.0, bills))
     sr, so = sharpe(excess), sortino(excess)
-    k = math.sqrt(252.0)
+    k = eta(252.0, lag1(excess))  # Lo's η(q), not √252 (#2745)
+    assert k != pytest.approx(math.sqrt(252.0))
     assert rows["Sharpe ratio over the bill rate, a year"] == (
         f"{sr.value * k:.3f} ± {sr.se * k:.3f}")  # fmt: skip
     assert rows[SORTINO] == f"{so.value * k:.3f} ± {so.se * k:.3f}"
@@ -339,7 +340,9 @@ def test_the_paper_s_excess_ratio_is_a_year_s_over_its_whole_span():
     returns = [b / a - 1 for a, b in zip(prices, prices[1:], strict=False)]
     bills = [5.0 / 100 / 360] * len(returns)
     excess = cash.excess_sharpe(returns, bills)
-    assert found == yearly("sharpe, excess", excess.value, excess.se, per_year)
+    rho = lag1(cash.excess(returns, bills))
+    assert rho != 0.0
+    assert found == yearly("sharpe, excess", excess.value, excess.se, per_year, rho)
 
 
 def test_a_series_that_earns_only_the_bills_has_no_ratio():
@@ -436,7 +439,7 @@ def test_the_member_table_gives_each_member_s_numbers_then_the_portfolio_s():
     assert first.weight == "50.0%" and whole.weight == "100.0%"
     growth = math.prod(1 + r for r in a)
     assert first.a_year == f"{growth ** (per_year / 366) - 1:.1%}"
-    assert first.sharpe == f"{sharpe(a).value * math.sqrt(per_year):.2f}"
+    assert first.sharpe == f"{sharpe(a).value * eta(per_year, lag1(a)):.2f}"
     assert first.drawdown == f"{max_drawdown(a):.1%}"
     import statistics
 

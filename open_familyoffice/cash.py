@@ -103,6 +103,25 @@ def bill_returns(
             for start, end in pairwise(times) if end in rates}  # fmt: skip
 
 
+def excess(returns: Sequence[float], bills: Sequence[float]) -> list[float]:
+    """The returns less each period's bill return.
+
+    Args:
+        returns: The run's returns.
+        bills: The bill return of each period, on the same times, or none for a run that
+            earned nothing on cash.
+
+    Returns:
+        The excess returns, the returns themselves with no bills. ``zip`` raises ValueError
+        when there are bills, but not one for each return.
+
+    Examples:
+        >>> excess([0.03, 0.01], [0.01, 0.01]), excess([0.02], [])
+        ([0.019999999999999997, 0.0], [0.02])
+    """
+    return [r - b for r, b in zip(returns, bills or [0.0] * len(returns), strict=True)]
+
+
 def excess_sharpe(returns: Sequence[float], bills: Sequence[float]) -> Estimate:
     """The Sharpe ratio of the returns less each period's bill return.
 
@@ -115,10 +134,10 @@ def excess_sharpe(returns: Sequence[float], bills: Sequence[float]) -> Estimate:
         The estimate, 0 when the excess returns are all equal within :data:`TOLERANCE`.
         With fewer than 2 returns, ``metrics.sharpe`` raises ValueError.
     """
-    excess = [r - b for r, b in zip(returns, bills or [0.0] * len(returns), strict=True)]
-    if len(excess) >= 2 and max(excess) - min(excess) < TOLERANCE:
+    over = excess(returns, bills)
+    if len(over) >= 2 and max(over) - min(over) < TOLERANCE:
         return Estimate(0.0)
-    return sharpe(excess)
+    return sharpe(over)
 
 
 def gaps(rates: Mapping[datetime, float], ends: Sequence[datetime]) -> tuple[int, int]:

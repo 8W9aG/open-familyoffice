@@ -2,8 +2,8 @@
   "strategy": "metals-fomc-statement-high-vix",
   "fingerprint": "292fc9b54e239a187249ea269b65aa342872efba1e02f458eedc3f6419c2b73d",
   "family": "metals-macro-announcement",
-  "context": "30ebf7cea08e1836ecf75a139ae01eb529718300e80c99e515c4bc6f24256c82",
-  "run": "2026-12-12T01:43:03.895151+00:00",
+  "context": "1858a9c502281af776b1902754d5ff2302e5826b8e791fc49f5b60a09bc40447",
+  "run": "2026-12-12T06:34:14.937247+00:00",
   "start": "2024-07-11T06:00:00+00:00",
   "end": "2026-12-11T21:00:00+00:00",
   "periods": 13863,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.009 against the level 0.95, over 10 trial(s)"
+      "reason": "DSR 0.012 against the level 0.95, over 10 trial(s)"
     },
     {
       "name": "StepM",
@@ -37,7 +37,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (33 in-market periods, null p=0.975 vs 0.05, in-market return -0.104%, in-market PSR 0.225 vs 0.95)"
+      "reason": "does not qualify for the shared pool (33 in-market periods, null p=0.975 vs 0.05, in-market return -0.104%, in-market PSR 0.177 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -77,17 +77,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 13860 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 13860 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SI, 13852 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SI, 13852 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 13849 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2024-09-29T22:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 13849 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2024-09-29T22:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -667,7 +667,7 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): GC bar 2026-12-04T13:00:00+00:00 moved +1.63% (4.2\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): GC bar 2026-12-04T13:00:00+00:00 moved +1.66% (4.2\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -1347,12 +1347,12 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-04T13:00:00+00:00 moved +3.28% (4.1\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-04T13:00:00+00:00 moved +3.27% (4.0\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-09T20:00:00+00:00 moved +2.28% (4.5\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-09T20:00:00+00:00 moved +2.29% (4.6\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -1807,15 +1807,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 13863 periods after the publication of Hu, Pan, Wang and Zhu (2022), 2019-12-31: Sharpe ratio +0.81 against the benchmark's +23.18, mean excess -0.000% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 13863 periods after the publication of Hu, Pan, Wang and Zhu (2022), 2019-12-31: Sharpe ratio +0.91 against the benchmark's +23.36, mean excess -0.000% a period"
     }
   ],
   "strategy, net": {
     "total": 0.05751505778458044,
     "a year": 0.023401512249466183,
     "volatility": 0.02916159098166744,
-    "sharpe": -0.6099441545892644,
-    "sortino": -0.7591386673667815,
+    "sharpe": -0.6870302329815569,
+    "sortino": -0.8550802751073504,
     "max drawdown": -0.032930875931078796
   },
   "buy and hold": {
@@ -1827,26 +1827,28 @@
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.018273655339606256,
+    "costs": 0.018273655339606253,
     "turnover": 0.0015901354540528033,
     "mean gross exposure": 0.0023804371348193033,
     "time in market": 0.0023804371348193033,
     "capital efficiency": -7.452458513194769,
-    "dsr": 0.008901072639568686,
+    "dsr": 0.012002181867988071,
     "sharpe": 0.010668026210616162,
     "sharpe, excess": -0.008054360000749246,
-    "beta, benchmark": 1.1842499454566406e-23,
+    "autocorrelation": -0.11847284623094168,
+    "ljung-box p": 7.032166475668809e-51,
+    "beta, benchmark": 1.184249945456642e-23,
     "beta, market": 4.988565392029574e-16,
-    "beta, market down": -6.423473823731766e-16,
-    "beta, market up": 1.6057578420913415e-15,
-    "excess over exposure-matched buy and hold": -3.1105470627979626e-06,
+    "beta, market down": -6.423473823731739e-16,
+    "beta, market up": 1.6057578420913396e-15,
+    "excess over exposure-matched buy and hold": -3.11054687437862e-06,
     "exposure null percentile": 0.025,
     "exposure null p-value": 0.975024975024975,
     "in-market periods": 33.0,
     "in-market return": -0.0010381987210064047,
     "in-market excess over benchmark": -0.001038198721006398,
     "in-market sharpe": -0.13118284721718212,
-    "in-market psr": 0.22481666162048836
+    "in-market psr": 0.17672644466314702
   },
   "factors": {
     "FF5 + momentum": {
@@ -1930,12 +1932,12 @@
       -0.131183,
       0.174825
     ],
-    "psr": 0.224817,
+    "psr": 0.176726,
     "null_percentile": 0.025,
     "null_p_value": 0.975025,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (33 in-market periods, null p=0.975 vs 0.05, in-market return -0.104%, in-market PSR 0.225 vs 0.95)"
+      "reason": "does not qualify for the shared pool (33 in-market periods, null p=0.975 vs 0.05, in-market return -0.104%, in-market PSR 0.177 vs 0.95)"
     }
   },
   "out of sample": {
@@ -1951,8 +1953,8 @@
     },
     "after": {
       "periods": 13863,
-      "sharpe": 0.8086144134093737,
-      "benchmark sharpe": 23.180156918314456,
+      "sharpe": 0.9103298762397546,
+      "benchmark sharpe": 23.35716723780082,
       "mean excess": -3.095845055182861e-06
     },
     "too short": false

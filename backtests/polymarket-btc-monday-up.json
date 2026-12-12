@@ -1,8 +1,8 @@
 {
   "strategy": "polymarket-btc-monday-up",
   "fingerprint": "11d1f39b493c2376c417d87d10f9ed999ac76daa83b1d14dd8a67651081af14a",
-  "context": "60040ad2ed430675b18d85b454051352b74c2519b06fa4180bb321e3a9b3057a",
-  "run": "2026-12-10T08:14:41.660735+00:00",
+  "context": "7c29cb66e766b534f5f37add1df5cb9f267a3b165505228378450f0cb249900a",
+  "run": "2026-12-12T06:58:18.567044+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-05T00:00:00+00:00",
   "periods": 630,
@@ -51,15 +51,15 @@
     {
       "name": "after the source",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1342): 630 periods after the publication of Caporale and Plastun (2017), 2017-12-31: Sharpe ratio +0.19 against the benchmark's +289.57, mean excess +0.014% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 630 periods after the publication of Caporale and Plastun (2017), 2017-12-31: Sharpe ratio +0.19 against the benchmark's +23.95, mean excess +0.014% a period"
     }
   ],
   "strategy, net": {
     "total": -0.042102147456446026,
     "a year": -0.024668243066483075,
     "volatility": 0.47932512966371243,
-    "sharpe": 0.10408911055922217,
-    "sortino": 0.150726786083655,
+    "sharpe": 0.1040921897899077,
+    "sortino": 0.15073124497990598,
     "max drawdown": -0.31748084980387326
   },
   "buy and hold": {
@@ -74,7 +74,7 @@
     "costs": 0.0069960673,
     "mean gross exposure": 0.0,
     "time in market": 0.0,
-    "dsr": 0.5543312171409209,
+    "dsr": 0.5542833588492445,
     "sharpe": 0.009735051496211709,
     "sharpe, excess": 0.005437763073456504
   },
@@ -91,8 +91,8 @@
     },
     "after": {
       "periods": 630,
-      "sharpe": 0.18634908465527855,
-      "benchmark sharpe": 289.57085952306534,
+      "sharpe": 0.1863561487453258,
+      "benchmark sharpe": 23.9450617782356,
       "mean excess": 0.0001363811111111112
     },
     "too short": false
