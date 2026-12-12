@@ -12,7 +12,7 @@ summary: >-
   or as one of the G10 currencies, was rejected. A long position pays carry now, because the
   Canadian short rate is below the US rate.
 sources:
-  - "Registry dataset yahoo-finance, series CADUSD=X (6,044 daily bars, 2003-09-17 to 2026-12-11)"
+  - "Registry dataset yahoo-finance, series CADUSD=X (6,043 daily bars, 2003-09-17 to 2026-12-11)"
   - "Registry dataset fred, series DEXCAUS (the H.10 noon buying rate, read on 2026-12-12)"
   - "Registry dataset fred, series IR3TIB01CAM156N and IR3TIB01USM156N (OECD three-month interbank rates)"
   - "Registry dataset macro-calendar, series boc.decision, boc.ahead and fomc.statement"
@@ -63,14 +63,14 @@ Not applicable. An exchange rate has no manager, issuer or index provider. Trade
 
 | Dataset | What it gives | Main limit |
 | --- | --- | --- |
-| `yahoo-finance` (`CADUSD=X`) | Daily bars from 2003-09-17, and hourly bars for about 730 days | No high or low from 2010-08-04, and one false close (below) |
+| `yahoo-finance` (`CADUSD=X`) | Daily bars from 2003-09-17, and hourly bars for about 730 days | No high or low from 2010-08-04, and one false close, left out of each read (below) |
 | `fred` (`DEXCAUS`) | The H.10 noon buying rate in New York, Canadian dollars to the US dollar | Not tradable, with one value a business day at noon |
 | `fred` (`IR3TIB01CAM156N`, `IR3TIB01USM156N`) | The two monthly short rates that set the carry | Monthly, with ALFRED's vintages only from 2013-06-04 |
 | `gdelt` | No series for `CADUSD` | `gdelt` matches the names of companies only |
 
-- **History:** 6,044 daily bars from 2003-09-17 to 2026-12-11, with no gap over 7 days. The longest gap is 5 days, from 2025-04-16 to 2025-04-21.
+- **History:** 6,043 daily bars from 2003-09-17 to 2026-12-11, with no gap over 7 days. The longest gap is 5 days, from 2025-04-16 to 2025-04-21.
 - **The weekday of a bar changes in 2010.** To mid-2010 the store has bars dated Monday to Friday. From August 2010 it has bars dated Sunday to Thursday, with no bar dated Friday. So the "Fri" row of the day-of-week table in section 4 is the bars before 2010, and the "Sun" row the bars after. The two rows are not a weekday effect.
-- **A false close on 2020-12-31.** The bar dated 2020-12-31 closes about 3.3% above the bars on each side. The next bar, dated 2021-01-03, gives the move back. FRED's `DEXCAUS` gives 1.2753 Canadian dollars to the US dollar on 2020-12-31 and 1.2781 on 2021-01-04. Those rates put the Canadian dollar near 0.784 USD, close to the bars around it. `open_familyoffice/storage/false_bars.py` lists the mirror bar of `USDCAD=X` on 2021-01-01, but not this one. #2859 asks for the fix. Until then the profile counts the false bar as the best day (+3.25%) and the next bar as the fourth worst (−2.93%). Both raise the kurtosis. The harness pays them as returns in every backtest that holds `CADUSD` over that new year.
+- **A false close on 2020-12-31.** The bar dated 2020-12-31 closes about 3.3% above the bars on each side. The next bar, dated 2021-01-03, gives the move back. FRED's `DEXCAUS` gives 1.2753 Canadian dollars to the US dollar on 2020-12-31 and 1.2781 on 2021-01-04. Those rates put the Canadian dollar near 0.784 USD, close to the bars around it. Yahoo dates the bar 2021-01-01, the same day as the mirror bar of `USDCAD=X`. `open_familyoffice/storage/false_bars.py` now lists both, so each read of the store leaves the bar out (#2859). The file keeps it as Yahoo sent it. Before #2859, the profile counted it as the best day (+3.25%) and the next bar as the fourth worst (−2.93%). The harness paid both as returns. The numbers in section 4 are without it.
 - **No range from 2010-08-04.** The bars have a close but no high or low, so a rule or a spread estimate that needs the range has none (#933).
 - **Prices:** a currency has no splits or dividends, so the close is the adjusted close. The pair's return to a holder also has the carry of section 1, which the harness adds from the rates.
 - **Survivorship:** the pair exists for the whole sample.
@@ -86,13 +86,13 @@ Not applicable. An exchange rate has no manager, issuer or index provider. Trade
 
 These numbers come from `scripts/ticker_profile.py CADUSD` through 2026-12-11, and the yearly returns and largest days from the same store. They describe the past and test nothing.
 
-- **Return and risk:** the price fell 0.22% a year, at a volatility of 8.56%. The Sharpe ratio over bills was −0.19 ± 0.21. From 2003-09-17 to 2026-12-11 the price went from 0.732 to 0.695 USD.
+- **Return and risk:** the price fell 0.22% a year, at a volatility of 8.51%. The Sharpe ratio over bills was −0.19 ± 0.21. From 2003-09-17 to 2026-12-11 the price went from 0.732 to 0.695 USD.
 - **Largest loss:** 37.58%, from the peak of 1.088 USD on 2007-11-06 to the low of 0.679 on 2025-02-02. The price has not recovered: it is about 36% below the peak.
-- **Shape:** the skew is −0.10 and the kurtosis 6.51, against 3 for a normal distribution. The tail exponents are 2.96 ± 0.17 for losses and 3.11 ± 0.18 for gains, so the two tails are about as heavy. The false bar of section 3 adds to both.
-- **Autocorrelation:** at lags 1, 5 and 21 the daily return shows −0.020, −0.043 and +0.001, against a standard error of 0.013. Absolute returns show 0.212, 0.187 and 0.167, so volatility clusters strongly.
-- **Calendar:** the day-of-week rows mix two eras (section 3). April has the highest monthly mean (+0.048% ± 0.022%) and January the lowest (−0.030% ± 0.025%). These are the extremes of 12 means, so they are not evidence of a pattern.
+- **Shape:** the skew is −0.11 and the kurtosis 6.26, against 3 for a normal distribution. The tail exponents are 2.98 ± 0.17 for losses and 3.14 ± 0.18 for gains, so the two tails are about as heavy. Before the false bar of section 3 was left out, the kurtosis was 6.51.
+- **Autocorrelation:** at lags 1, 5 and 21 the daily return shows −0.017, −0.044 and +0.001, against a standard error of 0.013. Absolute returns show 0.206, 0.194 and 0.172, so volatility clusters strongly.
+- **Calendar:** the day-of-week rows mix two eras (section 3). April has the highest monthly mean (+0.048% ± 0.022%) and January the lowest (−0.024% ± 0.024%). These are the extremes of 12 means, so they are not evidence of a pattern.
 - **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y` (`open_familyoffice/conditions.py`). The daily mean was +0.007% ± 0.010% in condition 1 (44% of days) and +0.002% ± 0.009% in condition 2 (47%). It was −0.110% ± 0.065% in condition 3 (95 days) and −0.022% ± 0.040% in condition 4 (452 days). The daily volatility in condition 4 was 0.84%, against about 0.49% in the calm conditions. So the Canadian dollar tended to fall against the US dollar in the turbulent days, but neither mean is reliably below zero.
-- **Benchmarks:** the correlation with `SPY` is 0.467, with a beta of 0.21 ± 0.01. With `GLD` it is 0.308 (beta 0.14), with `AGG` only 0.063, and with `BTC-USD` 0.128. So the Canadian dollar moves with US stocks, as a currency that rises when investors take risk, and almost not with US bonds.
+- **Benchmarks:** the correlation with `SPY` is 0.468, with a beta of 0.21 ± 0.01. With `GLD` it is 0.309 (beta 0.14), with `AGG` only 0.063, and with `BTC-USD` 0.132. So the Canadian dollar moves with US stocks, as a currency that rises when investors take risk, and almost not with US bonds.
 - **Dependency graph:** the latest build has no usable edge into `CADUSD`.
 
 **Regimes and the largest moves.** The yearly returns split into five regimes:
@@ -155,7 +155,6 @@ The returns of these sessions come from `uv run python scripts/ticker_news.py CA
 - **The FOMC:** the next scheduled statements are on 2027-01-27 and 2027-03-17 (`fomc.statement`).
 - **The Bank of Canada:** `macro-calendar` knows a year's scheduled decisions from 1 January of that year, so our copy does not yet hold the 2027 dates.
 - **The carry:** the OECD rates for November and December 2026 come out monthly. Each new value changes the carry that a held pair earns or pays.
-- **The data:** #2859 would drop the false bar of 2020-12-31. The profile's best day and the backtests that hold `CADUSD` over that new year would then change.
 - **The report:** this report goes stale after 2026Q4, and a later research draw renews it.
 
 ## 8. Ideas
