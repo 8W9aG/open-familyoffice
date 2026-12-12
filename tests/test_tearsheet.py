@@ -21,7 +21,7 @@ from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import (
     SORTINO,
     backtest,
-    equity_chart,
+    equity,
     numbers,
     paper,
     paper_benchmark,
@@ -37,6 +37,11 @@ from tests.test_units import STRATEGY, _write, root  # noqa: F401  (root is a fi
 TEMPLATES = Path(__file__).parents[1] / "templates"
 FREE = CostModel("free", lambda _p, _q, _m: 0.0, "https://example.org/", "2026-01-01", CHECKED)
 T0 = datetime(2026, 1, 30, tzinfo=UTC)
+
+
+def equity_chart(*args, **kwargs):
+    """The equity chart's SVG alone, without the data for the site's script (#2758)."""
+    return equity(*args, **kwargs)[0]
 
 
 def _series(returns, bench=None):

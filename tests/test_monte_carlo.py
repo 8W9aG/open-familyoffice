@@ -16,10 +16,15 @@ from open_familyoffice.charts import monte_carlo as mc_charts
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.metrics import max_drawdown
 from open_familyoffice.store import Store
-from open_familyoffice.tearsheet import equity_chart, underwater_chart
+from open_familyoffice.tearsheet import equity, underwater_chart
 from tests.test_backtests_site import _portfolio_record
 from tests.test_tearsheet import TEMPLATES, _monthly_times, _record, _series
 from tests.test_units import root  # noqa: F401  (pytest fixture)
+
+
+def equity_chart(*args, **kwargs):
+    """The equity chart's SVG alone, without the data for the site's script (#2758)."""
+    return equity(*args, **kwargs)[0]
 
 
 def test_politis_white_block_handles_short_constant_white_noise_and_autocorrelated():
