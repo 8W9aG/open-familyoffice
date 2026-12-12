@@ -173,7 +173,7 @@ def variant_lines(lab_: Lab, step: Callable[[], None]) -> list[dict[str, Any]]: 
                   {**cm.described(f"{name}, without the best", sorted(
                       settled, key=lambda p: p.profit or 0.0, reverse=True)[1:]),
                    "experiment": "variant group"},
-                  verdict_line(lab_, name, fill)]  # fmt: skip
+                  verdict_line(lab_, name, fill), {**tm.curve_line(rep), "run": name}]  # fmt: skip
         step()
     lines.append(tm.run_line("before fees", *lab_.run(fee=tm.no_fee)))
     step()
@@ -219,7 +219,7 @@ def main() -> None:  # pragma: no cover (local store)
         *variant_lines(lab_, progress.step),
         tn.paper_trade([p.ret or 0.0 for p in settled], len(settled) / years,
                        recorded["strategy, net"]["sharpe"]),
-        fits, tm.curve_line(rep),
+        fits, {**tm.curve_line(rep), "run": "rule"},
     ]  # fmt: skip
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))

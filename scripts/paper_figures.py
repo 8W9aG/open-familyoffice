@@ -23,6 +23,7 @@ import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
 import cpi_easing_figures as cpi  # noqa: E402
+import cpi_nowcast_value_figures as cpi_nowcast  # noqa: E402
 import crypto_lowskew_figures as lowskew  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
 import cryptovol_figures  # noqa: E402
@@ -485,6 +486,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     depth.PAPER / "media" / "today.svg": depth.today,
     depth.PAPER / "media" / "curve.svg": depth.curve,
     **regime_random.FIGURES,
+    **cpi_nowcast.FIGURES,
 }
 
 
