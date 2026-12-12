@@ -1,8 +1,8 @@
 {
   "strategy": "kalshi-gdp-favourites",
   "fingerprint": "7bf3370b24d214ba1490f1179c7f171253f5e6f10e9b2d2b34bae129d70c55e4",
-  "context": "239ad59526ea94bcabc0c98a6ae3c51bcc01d8e5455b4776ecb65f3824f5e9ac",
-  "run": "2026-12-12T06:30:11.728099+00:00",
+  "context": "c222e09faf32c7e102b2ae2cdd256a0a30ee55ad31c265381d28ab28ae9d3a67",
+  "run": "2026-12-12T17:52:23.453649+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 1990,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.285 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.349 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -70,7 +70,7 @@
     "mean gross exposure": 0.004860669188558669,
     "time in market": 0.22261306532663316,
     "capital efficiency": -0.2499462688800359,
-    "dsr": 0.28499537868157376,
+    "dsr": 0.34896311178007483,
     "sharpe": 0.08198520378501678,
     "sharpe, excess": -0.0028129502052640825,
     "in-market periods": 443.0,
