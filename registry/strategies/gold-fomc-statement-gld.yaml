@@ -1,0 +1,42 @@
+name: Gold fund held across scheduled FOMC statements, on 22 years of hourly bars
+description: "A revision of gold-fomc-statement (draw-1212010240), the tenth trial in the family metals-macro-announcement. It keeps that unit's rule and changes its record. It holds the SPDR Gold Shares fund (GLD) alone from one hour before each scheduled FOMC statement (fomc.statement, 14:15 ET to 2012 and 14:00 from 2013) to two hours after it, as before(2) or after(1). On the fund's hourly bars from Alpha Vantage, that holds it from 13:30 ET to the close, across the statement and the press conference, with no position overnight. Yahoo keeps about 730 days of hourly futures bars, about 20 statements, too few to judge; GLD's hourly bars go back to November 2004, about 170 statements. Bills otherwise. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: metals-macro-announcement
+tickers: [GLD]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  lead_hours: 2
+  lag_hours: 1
+rule:
+  score:
+    price: {}
+  when:
+    or:
+      of:
+        - before:
+            dataset: macro-calendar
+            symbol: fomc.statement
+            hours: lead_hours
+            field: scheduled
+        - after:
+            dataset: macro-calendar
+            symbol: fomc.statement
+            hours: lag_hours
+            field: scheduled
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Brusa, Savor and Wilson (2020)
+  published: 2019-07-30
+wanted:
+  - dataset: databento-cme-globex
+    provider: Databento
+    access: paid
+    cost: "$179/month"
+    adds: "Hourly COMEX gold (GC) bars and top-of-book quotes from 2010, for a roll-adjusted continuous series and quoted spreads (#464, #1175)."
+    expected: "About 130 FOMC statements on the futures themselves, in the hours outside the fund's session too, with real spreads in place of the range estimate."
+    impact: medium
