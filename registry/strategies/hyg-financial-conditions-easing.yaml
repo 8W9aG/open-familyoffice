@@ -1,0 +1,24 @@
+name: High-yield bonds while financial conditions loosen
+description: "Each week it holds HYG (iShares high-yield corporate bond ETF) when the Chicago Fed's National Financial Conditions Index (FRED NFCI, as known then from its vintages) fell over its last 4 weekly values, and holds three-month Treasury bills when it rose or was flat. A fall in the NFCI is a loosening of financial conditions, so high-yield issuers can refinance and their bonds should do well. It takes the rule and parameters of commodity-etfs-financial-conditions unchanged. No reviewed source tests this rule on high-yield bonds. The benchmark is HYG bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [HYG]
+benchmark: HYG
+datasets:
+  - {dataset: fred, symbol: NFCI}
+parameters:
+  weeks: 4
+  zero: 0
+rule:
+  score: price
+  when: difference(series(fred.NFCI), lag(series(fred.NFCI), weeks)) < $zero
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: hyg-quoted-spreads-pre-2024
+    provider: "NYSE TAQ / iShares"
+    access: paid
+    adds: "HYG's daily quoted bid/ask spread from its listing in 2007 to 2024, where the registry's quoted 1 bp starts."
+    expected: "Replaces the range-based spread estimate in 2008 and 2020, when this weekly rule switches most, so its costs are measured and not estimated."
+    impact: low
