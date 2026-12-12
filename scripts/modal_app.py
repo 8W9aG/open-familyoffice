@@ -49,6 +49,7 @@ TASKS = (
     "evaluate",
     "split-hourly",
     "restamp-fx",
+    "evaluation-starts",
     "pull-matches",
     "pull-filings",
     "pull-congress",
@@ -135,6 +136,22 @@ def _restamp_fx(apply: bool) -> None:
     from open_familyoffice.store import Store
 
     print(json.dumps(restamp_fx(Store(Path(DATA)), units.load(), apply), sort_keys=True))
+    if apply:
+        volume.commit()
+
+
+def _evaluation_starts(apply: bool) -> None:
+    """Set the start of each evaluation whose series starts before it to the series' (#2789).
+
+    Args:
+        apply: Whether to rewrite the files, or only count them.
+    """
+    import json
+
+    from open_familyoffice.migrations import evaluation_starts
+    from open_familyoffice.store import Store
+
+    print(json.dumps(evaluation_starts(Store(Path(DATA)), apply), sort_keys=True))
     if apply:
         volume.commit()
 
@@ -285,12 +302,13 @@ def tick(
 
     Args:
         task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``evaluate``,
-            ``split-hourly``, ``restamp-fx``, ``import-optionsdx``, ``pull-matches``,
-            ``pull-filings``, ``pull-congress``, ``pull-spinco-prices`` or ``pull-gdelt``.
+            ``split-hourly``, ``restamp-fx``, ``evaluation-starts``, ``import-optionsdx``,
+            ``pull-matches``, ``pull-filings``, ``pull-congress``, ``pull-spinco-prices`` or
+            ``pull-gdelt``.
         arg: Task argument (strategy id, CIKs, year, or ``division:seasons``).
         venue: Cost model venue for ``evaluate``.
         regime: Tax regime code for ``evaluate``.
-        apply: Apply flag for ``split-hourly`` and ``restamp-fx``.
+        apply: Apply flag for ``split-hourly``, ``restamp-fx`` and ``evaluation-starts``.
         dictionary_url: Optional HTTPS URL of the Loughran-McDonald dictionary for
             ``pull-filings`` (#1147).
         dictionary_version: Optional version label for ``pull-filings`` (#1147).
@@ -316,6 +334,8 @@ def tick(
         _split_hourly(apply)
     elif task == "restamp-fx":
         _restamp_fx(apply)
+    elif task == "evaluation-starts":
+        _evaluation_starts(apply)
     elif task == "pull-matches":
         _pull_matches(arg)
     elif task == "pull-filings":

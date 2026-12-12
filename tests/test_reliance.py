@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import edges, graphs, units
+from open_familyoffice import edges, graphs, harness, units, verdict
+from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.graph import Edge
 from open_familyoffice.harness import Settings, evaluate
@@ -145,8 +146,9 @@ def test_a_strategy_on_edges_is_judged_after_the_build_only():
     whole = evaluate(reg, records, plain, _hold, AT, Settings(FREE))
     after = [r for t, r, _ in e.series if datetime.fromisoformat(t).date() > BUILD]
     assert e.series == whole.series  # the whole span stays as the report
-    assert e.start == next(t for t, *_ in e.series if datetime.fromisoformat(t).date() > BUILD)
-    assert whole.start == e.series[0][0]
+    # The record starts where its series does, or the store can't load it again (#2789).
+    assert e.start == whole.start == e.series[0][0]
+    assert Evaluation.from_dict(e.to_dict()).series == e.series
     assert e.metrics["psr"].value == pytest.approx(psr(after))
     assert e.metrics["psr"].value != pytest.approx(whole.metrics["psr"].value)
     (window,) = [c for c in e.checks if c.name == edges.WINDOW]
@@ -155,6 +157,18 @@ def test_a_strategy_on_edges_is_judged_after_the_build_only():
     assert f"of {len(e.series):,}" in window.reason
     assert window.reason.endswith(": the build saw every day before it (#2744)")
     assert not [c for c in whole.checks if c.name == edges.WINDOW]
+
+
+def test_a_short_window_sets_stepms_block_and_lags_from_its_own_periods(monkeypatch):
+    # StepM's block and lags are at most the window's periods, not the whole run's (#2744).
+    reg, records, _plain, edged = _edged(34)
+    cases = []
+    monkeypatch.setattr(harness, "Case", lambda *a, **k: cases.append(verdict.Case(*a, **k))
+                        or cases[-1])  # fmt: skip
+    e = evaluate(reg, records, edged, _hold, AT, Settings(FREE))
+    after = [t for t, *_ in e.series if datetime.fromisoformat(t).date() > BUILD]
+    assert len(after) == 3 < len(e.series)
+    assert (cases[0].block, cases[0].lags) == (3, 2)
 
 
 def test_the_family_is_cut_to_the_window_too():
@@ -167,7 +181,8 @@ def test_the_family_is_cut_to_the_window_too():
 
     e = evaluate(reg, records, edged, _hold, AT, Settings(FREE), family)
     ((times, n, _bills),) = seen
-    assert times[0] == e.start and times[-1] == e.series[-1][0] and n == len(times)
+    first = next(t for t, *_ in e.series if datetime.fromisoformat(t).date() > BUILD)
+    assert times[0] == first and times[-1] == e.series[-1][0] and n == len(times)
     assert e.trials == 2
     # A family of rows on the whole run's times is cut, or StepM would refuse its lengths.
     rows = [[r for _, r, _ in e.series]]
