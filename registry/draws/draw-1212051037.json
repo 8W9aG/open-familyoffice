@@ -1,0 +1,29 @@
+{
+  "id": "draw-1212051037",
+  "drawn_at": "2026-12-12T05:10:37.264293+00:00",
+  "seed": 264293,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "eurusd-carry-calm-fx",
+      "eurusd-carry-real-value",
+      "football-cod-overreaction-deciles",
+      "hyg-financial-conditions-easing",
+      "hyg-uk-rate-easing",
+      "volatility-managed-spy"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1212051037"
+}
