@@ -1,0 +1,9 @@
+name: ADP's total nonfarm private payroll employment, monthly, seasonally adjusted
+market: economic
+venue: FRED, Federal Reserve Bank of St. Louis
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: fred
+    symbol: ADPMNUSNERSA
