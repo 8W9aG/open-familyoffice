@@ -151,3 +151,39 @@ def test_step_bets_when_the_table_disagrees_and_keeps_its_state() -> None:
 def test_step_skips_a_fixture_with_no_full_prices() -> None:
     forecasts, _ = sgd.step([], [_match("A", "B", books={})], {})
     assert forecasts == []
+
+
+def test_favoured_backs_the_away_team_at_exactly_the_gap() -> None:
+    assert sgd.favoured(LUCKY, GOOD, 10, 0.5, 14) == sgd.AWAY
+
+
+def _disagreement() -> list[betting.Match]:
+    """Last season G beat L 3-0 twice; this season G draws 0-0 ten times and L wins half."""
+    history = [
+        _match("G", "L", (3, 0), date(2023, 3, 1), season="2223"),
+        _match("L", "G", (0, 3), date(2023, 3, 8), season="2223"),
+    ]
+    start = date(2023, 9, 1)
+    for i in range(10):
+        day = start + timedelta(days=7 * i)
+        history.append(_match("G", f"X{i}", (0, 0), day))
+        history.append(_match("L", f"Y{i}", (1, 0) if i % 2 else (0, 1), day))
+    return history
+
+
+def test_step_takes_the_best_price_whichever_book_offers_it() -> None:
+    books = {"B365": (2.0, 3.4, 4.0), "WH": (2.1, 3.3, 3.8)}
+    forecasts, _ = sgd.step(_disagreement(), [_match("L", "G", books=books)], {})
+    [bet] = forecasts[0].bets
+    assert (bet.outcome, bet.bookmaker, bet.odds) == (sgd.AWAY, "B365", 4.0)
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{"min_matches": 11}, {"min_gd_gap": 4.0}, {"prior_matches": 0}],
+)
+def test_step_reads_each_parameter(params: dict[str, float]) -> None:
+    # G's shrunk goal difference is 1.75 and L's -1.75 with the defaults. With no prior
+    # matches both are 0, so no team is favoured.
+    forecasts, _ = sgd.step(_disagreement(), [_match("L", "G")], params)
+    assert forecasts[0].bets == ()
