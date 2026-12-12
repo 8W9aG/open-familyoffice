@@ -52,6 +52,7 @@ import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
 import newsvol_figures as newsvol  # noqa: E402
 import order_book_depth_figures as depth  # noqa: E402
+import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import purge_figures  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
@@ -479,12 +480,11 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **graph_dates.FIGURES,
     **edges.FIGURES,
     **strategy_edges.FIGURES,
+    **pcmci_weighting.FIGURES,
     depth.PAPER / "media" / "markets.svg": depth.markets,
     depth.PAPER / "media" / "today.svg": depth.today,
     depth.PAPER / "media" / "curve.svg": depth.curve,
-    regime_random.PAPER / "media" / "gates.svg": regime_random.gates,
-    regime_random.PAPER / "media" / "conditions.svg": regime_random.conditions,
-    regime_random.PAPER / "media" / "forecast.svg": regime_random.forecast,
+    **regime_random.FIGURES,
 }
 
 
