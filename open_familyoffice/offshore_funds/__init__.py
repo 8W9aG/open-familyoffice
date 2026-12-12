@@ -163,10 +163,11 @@ def _holdings(trades: Sequence[Trade]) -> dict[tuple[str, date], date]:
             units = held + sold
             if start is None:  # no short sales, so a day's first trade from flat is a buy
                 start = day
-            if units < held:  # pragma: no mutate, equivalent: only a sell day's key is read
+            # Each sell makes a gain, even a sell too small to change the float sum (#2807).
+            if sold < 0:  # pragma: no mutate, equivalent: only a sell day's key is read
                 starts[asset, day] = start
             if units <= DRIFT * held:  # flat, but for drift: the next buy opens a new holding
-                start = None
+                units, start = 0.0, None  # the drift does not carry into the next holding
     return starts
 
 
