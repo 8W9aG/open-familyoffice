@@ -3,7 +3,7 @@
   "fingerprint": "cbb87c381ad01442946fcd5bde807a82254d91a989fecc74beb3ac464a0e7ec2",
   "family": "time-series-momentum",
   "context": "0cd2a10374e57eaec0b6bd3681777486e6496da7303ff6e022ff45368e37a047",
-  "run": "2026-12-11T21:15:39.696176+00:00",
+  "run": "2026-12-11T23:36:17.938045+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-10T05:00:00+00:00",
   "periods": 8269,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.618 against the level 0.95, over 24 trial(s)"
+      "reason": "DSR 0.627 against the level 0.95, over 25 trial(s)"
     },
     {
       "name": "StepM",
@@ -87,22 +87,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): QQQ, 6983 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): QQQ, 6983 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IWM, 6675 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IWM, 6675 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EFA, 6360 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EFA, 6360 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EEM, 5954 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EEM, 5954 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -792,13 +792,13 @@
     "mean gross exposure": 0.6147428473791136,
     "time in market": 0.8391583020921514,
     "capital efficiency": 0.08921277535196906,
-    "dsr": 0.6180470579403673,
+    "dsr": 0.6269954965355027,
     "sharpe": 0.041691810535854544,
     "sharpe, excess": 0.02856042794237054,
-    "beta, benchmark": -1.7456723832698517e-21,
-    "beta, market": 0.4556956559069401,
-    "beta, market down": 0.47543290877526073,
-    "beta, market up": 0.43465561883987053,
+    "beta, benchmark": -1.7456723832698513e-21,
+    "beta, market": 0.4556956559069404,
+    "beta, market down": 0.4754329087752605,
+    "beta, market up": 0.4346556188398704,
     "excess over competitor": -0.00015978185883182177,
     "excess over exposure-matched buy and hold": -1.2660034321229307e-05,
     "exposure null percentile": 0.171,
