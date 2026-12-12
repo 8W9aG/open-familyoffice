@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import edges, graphs, units
+from open_familyoffice import edges, graphs, harness, units, verdict
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.graph import Edge
@@ -157,6 +157,18 @@ def test_a_strategy_on_edges_is_judged_after_the_build_only():
     assert f"of {len(e.series):,}" in window.reason
     assert window.reason.endswith(": the build saw every day before it (#2744)")
     assert not [c for c in whole.checks if c.name == edges.WINDOW]
+
+
+def test_a_short_window_sets_stepms_block_and_lags_from_its_own_periods(monkeypatch):
+    # StepM's block and lags are at most the window's periods, not the whole run's (#2744).
+    reg, records, _plain, edged = _edged(34)
+    cases = []
+    monkeypatch.setattr(harness, "Case", lambda *a, **k: cases.append(verdict.Case(*a, **k))
+                        or cases[-1])  # fmt: skip
+    e = evaluate(reg, records, edged, _hold, AT, Settings(FREE))
+    after = [t for t, *_ in e.series if datetime.fromisoformat(t).date() > BUILD]
+    assert len(after) == 3 < len(e.series)
+    assert (cases[0].block, cases[0].lags) == (3, 2)
 
 
 def test_the_family_is_cut_to_the_window_too():

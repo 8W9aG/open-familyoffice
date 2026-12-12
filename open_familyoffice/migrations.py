@@ -155,7 +155,8 @@ def evaluation_starts(store: Store, apply: bool = False) -> dict[str, str]:
     """
     found = {}
     for path in sorted((store.root / EVALUATIONS).glob("*/*.jsonl")):
-        lines = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: ASCII lines
+        lines = [json.loads(line) for line in text.splitlines()]
         early = [k for k, line in enumerate(lines)
                  if line.get("series") and line["series"][0][0] < line["start"]]  # fmt: skip
         if not early:
@@ -168,7 +169,8 @@ def evaluation_starts(store: Store, apply: bool = False) -> dict[str, str]:
         for k in early:
             lines[k]["start"] = lines[k]["series"][0][0]
         temporary = path.with_suffix(".jsonl.tmp")  # pragma: no mutate, equivalent: any free name
-        temporary.write_text("".join(map(line_text, lines)), encoding="utf-8")
+        # JSON escapes every character outside ASCII, so any encoding writes the same bytes.
+        temporary.write_text("".join(map(line_text, lines)), encoding="utf-8")  # pragma: no mutate
         os.replace(temporary, path)  # one step, so the file is never half written
         found[name] += f": rewrote {len(early)}"
     return found

@@ -111,7 +111,7 @@ def _evaluations(tmp_path):
     bare = {"unit": "g", "start": WINDOW, "end": LAST}  # an old record with no series
     bad = {"unit": "g", "start": WINDOW, "end": LAST, "series": series}
     (folder / "g.jsonl").write_text("".join(map(line_text, [good, bad, bare])), encoding="utf-8")
-    (folder / "h.jsonl").write_text(line_text(good), encoding="utf-8")
+    (folder / "a.jsonl").write_text(line_text(good), encoding="utf-8")  # first, and clean
     return folder
 
 
