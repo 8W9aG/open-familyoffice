@@ -216,3 +216,17 @@ def test_site_graph_reads_last_build_from_repo_record_without_a_store(tmp_path):
     graph_versions.write_record(record, JUNE, [A, B, R], {})
     with_record = render_section(record)
     assert "The last recorded build was on 2026-06-30." in with_record
+
+
+def test_the_drawing_puts_hubs_in_the_centre_and_zooms(tmp_path, monkeypatch, root):  # noqa: F811
+    """The drawing lays the tickers out by their shown edges, not on a circle (#2759)."""
+    out = _build(tmp_path, monkeypatch, root, [edge(A, B, q=0.004)])
+    page = (out / "graph" / "index.html").read_text()
+    assert 'name: "circle"' not in page and "on a circle" not in page
+    assert 'layout: {name: "null"}' in page and 'cy.layout({name: "preset"' in page
+    assert "SPACING * Math.sqrt(i + 0.5)" in page
+    assert 'addEventListener("input", function () { place(true); apply(); })' in page
+    for button, name in (("graph-zoom-in", "Zoom in"), ("graph-zoom-out", "Zoom out"),
+                         ("graph-fit", "Fit")):  # fmt: skip
+        assert f'<button type="button" id="{button}"' in page and f">{name}</button>" in page
+        assert f'field("{button}").addEventListener("click"' in page
