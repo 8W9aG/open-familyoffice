@@ -2,7 +2,7 @@
 
 A weekly rule holds GLD, a fund that holds gold bullion, and moves to Treasury bills only after a shock to the real yield. A shock is a rise of more than 0.5 percentage point in the 10-year yield on Treasury inflation-protected securities over 20 trading days. We test it from November 2004 to December 2026, net of trading costs and with UK tax in the evaluator's excess test, as the third trial of its family. Before tax, the rule earned 11.09% a year against GLD's 9.58%, with a Sharpe ratio over bills of 0.58 against 0.49 and a maximum drawdown of 37.8% against 45.6%. Its deflated Sharpe ratio over three trials was 0.977, so the evaluator gave it the verdict "paper trade". The rule held GLD on 97.8% of days and left it in only nine spells, 131 days in all. Spells of the same lengths placed at random matched the rule in 4 of 10,000 draws, so the timing of the exits is unlikely to be chance on this path. But the edge rests on few events. With the spells of October 2008 and of 2013 put back in gold, the rule's Sharpe ratio less GLD's falls from 0.085 to 0.012. UK tax on the gains that each exit realises takes 76% of the mean daily gap over GLD. The 0.5-point level was set by an author who knew of the 2013 and 2022 episodes, and those two years give 77% of the gap. The rule leaves gold about 0.41 times a year, so a paper trade of one year has a 66% chance to see no exit at all. A paper trade can check that the rule runs as specified, but it cannot test the edge in any useful time.
 
-**Status:** Preprint. Work left: #1066 (the review of the source, Barsky et al., 2021).
+**Status:** Preprint. Work left: #1066 (the review of the source, Barsky et al., 2021), and #2772 (the numbers and the verdict under the UK offshore-fund tax, which this text predates).
 
 ## Introduction
 
@@ -160,7 +160,7 @@ What could make the rule fail is clear. The rule trades one large exchange-trade
 - **Hindsight in the level.** The thesis's author knew of the 2013 and 2022 episodes when choosing 0.5 point. No test on this record can remove that knowledge. Only shocks after December 2026 are free of it.
 - **No other levels.** The study tests no other level or window, because each would be a new trial of the family. So it cannot say whether 0.5 point sits on a plateau of good levels or on a peak.
 - **The source read in its web text.** We read the letter's web page, not its PDF, and the project's review of it is open (#1066). The step from a relation in the same period to a forecast over weeks is ours.
-- **The tax model.** The UK tax regime decides whether the excess is above zero. The harness treats GLD's gains under the regime that it models, and we did not check how HMRC would treat a US-listed bullion fund.
+- **The tax model.** The UK tax regime decides whether the excess is above zero. When we wrote this paper, the harness taxed GLD's gains as capital gains. HMRC's list of approved reporting funds shows that SPDR Gold Trust has been a reporting fund only since 1 October 2011. So a gain on a holding bought before that day is an offshore income gain, taxed as income (#2746). Under that rule, the evaluator's excess after tax falls to zero and the verdict is "candidate". #2772 revises this paper's numbers.
 - **GLD, not gold.** GLD charges 0.40% a year, which both the rule and the benchmark pay when they hold it.
 - **Serial correlation.** The Sharpe ratios scale daily ratios by $\sqrt{252}$, which assumes independent returns. Lo (2002) shows that serial correlation can bias the scaled ratio.
 

@@ -84,3 +84,33 @@ def test_retain_drops_a_false_bar_that_the_caller_drops(tmp_path):
     store.record(EURUSD, [_old(date(2008, 12, 8)), _old(date(2008, 12, 9))], NOW)
     assert store.retain(EURUSD, lambda line: line["time"] > "2008-12-08T12") == 1
     assert len(store.raw_records(EURUSD)) == 1
+
+
+MGC = Source("yahoo-finance", "MGC=F")
+
+
+def _us(day, close):
+    """A US daily bar as Yahoo stamps it: New York's midnight, in UTC."""
+    return Bar(f"{day.isoformat()}T04:00:00+00:00", {"Close": close})
+
+
+def test_a_read_leaves_out_the_bars_before_the_first_true_day(tmp_path):
+    store, first = Store(tmp_path), false_bars.FIRST_DAYS["MGC=F"]
+    assert first == date(2012, 4, 27)
+    bars = [_us(date(2012, 4, 25), 164.1), _us(first, 1664.8), _us(date(2012, 4, 30), 1664.2)]
+    store.record(MGC, bars, NOW)
+    assert store.bars(MGC) == bars[1:]
+    assert [line["time"] for line in store.records(MGC)] == [b.time for b in bars[1:]]
+    assert store.as_of(MGC, NOW) == bars[1:]
+    assert len(store.raw_records(MGC)) == 3  # the file keeps them as Yahoo sent them
+
+
+@pytest.mark.parametrize(("source", "horizon"), [
+    (Source("yahoo-finance", "GC=F"), "daily"),
+    (Source("another", "MGC=F"), "daily"),
+    (MGC, "hourly"),
+])  # fmt: skip
+def test_another_series_keeps_its_bars_before_the_day(tmp_path, source, horizon):
+    store, bar = Store(tmp_path), _us(date(2012, 4, 25), 164.1)
+    store.record(source, [bar], NOW, horizon)
+    assert store.bars(source, horizon) == [bar]

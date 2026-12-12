@@ -20,6 +20,9 @@ has a default profile, which its docstring states.
 - The wash-sale rule. The US defers a loss when the same asset is bought within 30 days
   before or after. The UK's 30-day matching is that rule. Australia has no mechanical rule,
   only Part IVA, so the result notes it.
+- Offshore funds, in the UK only. Some US-listed funds were not HMRC reporting funds for the
+  whole holding. A gain on one is an offshore income gain, taxed as income
+  (:mod:`open_familyoffice.offshore_funds`, #2746).
 - Betting winnings, and prediction-market contracts. No government has guidance on
   prediction markets, so each regime takes the reading that charges tax, and says so.
 
@@ -37,7 +40,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 
-from open_familyoffice import withholding
+from open_familyoffice import offshore_funds, withholding
 from open_familyoffice.costs import CHECKED, EXTRACT
 from open_familyoffice.matching import (
     BET,
@@ -107,7 +110,8 @@ class Regime:
         profile: The default taxpayer.
         tax: The rule: from the year's gains and payoffs, the profile and the losses
             carried in, the tax, the losses carried out and the notes.
-        matching: How sells are matched with buys: :func:`first_in` or :func:`uk_matching`.
+        matching: How sells are matched with buys: :func:`first_in`, or for the UK
+            :func:`uk_matching` with offshore income gains marked (#2746).
         sources: The URLs of the rules.
         sourcing: :data:`CHECKED` or :data:`EXTRACT`.
     """
@@ -181,6 +185,9 @@ def _uk(gains: list[Gain], payoffs: list[Payoff], p: Profile,
     The year's losses offset its gains. Losses carried in then offset the rest, but only
     down to the exemption.
 
+    An offshore income gain (:data:`offshore_funds.OFFSHORE`) is taxed at the income rate. It
+    gets no exemption, and no capital loss offsets it (#2746).
+
     Spread bets and bets are exempt, and their losses give no relief. Prediction-market
     contracts are taken as chargeable, like a contract for difference: HMRC has no guidance.
 
@@ -190,22 +197,21 @@ def _uk(gains: list[Gain], payoffs: list[Payoff], p: Profile,
         p: The taxpayer's rates.
         carried: The capital losses carried in.
     """
-    net = sum(g.amount for g in gains if g.kind != SPREAD_BET)
+    income = sum(g.amount for g in gains if g.kind == offshore_funds.OFFSHORE)
+    net = sum(g.amount for g in gains if g.kind not in (SPREAD_BET, offshore_funds.OFFSHORE))
     net += sum(x.amount for x in payoffs if x.kind == PREDICTION)
-    exempt = 3000.0
+    notes = ["Bets and spread bets are exempt."]
+    if income:
+        notes.append("A gain on a fund that was not an HMRC reporting fund for the whole "
+                     "holding is an offshore income gain, taxed as income.")  # fmt: skip
     if net <= 0:
-        return 0.0, carried - net, ("Bets and spread bets are exempt.",)
+        return income * p.income, carried - net, tuple(notes)
+    exempt = 3000.0
     used = min(carried, max(net - exempt, 0.0))
     taxable = max(net - used - exempt, 0.0)
     rate = p.income if p.gains is None else p.gains
-    return (
-        taxable * rate,
-        carried - used,
-        (
-            "Bets and spread bets are exempt.",
-            "Prediction-market contracts are taxed as chargeable gains: HMRC has no guidance.",
-        ),
-    )
+    notes.append("Prediction-market contracts are taxed as chargeable gains: HMRC has no guidance.")
+    return taxable * rate + income * p.income, carried - used, tuple(notes)
 
 
 def _au(gains: list[Gain], payoffs: list[Payoff], p: Profile,
@@ -307,13 +313,15 @@ REGIMES: dict[str, Regime] = {
             (4, 6),
             Profile(0.40, 0.24),
             _uk,
-            uk_matching,
+            lambda trades: offshore_funds.relabelled(trades, uk_matching(trades)),
             (
                 "https://www.gov.uk/capital-gains-tax/rates",
                 "https://www.gov.uk/capital-gains-tax/losses",
                 "https://www.gov.uk/government/publications/shares-and-capital-gains-tax-hs284"
                 "-self-assessment-helpsheet/hs284-shares-and-capital-gains-tax-2025",
                 "https://www.gov.uk/hmrc-internal-manuals/capital-gains-manual/cg56105",
+                offshore_funds.HMRC_LIST,
+                *offshore_funds.LAW,
             ),
         ),
         Regime(

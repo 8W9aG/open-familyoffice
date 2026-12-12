@@ -207,7 +207,8 @@ class Store(GraphVersions, TickState):
     def records(self, source: Source, horizon: str = DAILY) -> list[dict[str, Any]]:
         """Every line of a series, in the order the tick wrote them, with its ``seen_at``.
 
-        It leaves out the bars that are known to be false (:mod:`storage.false_bars`, #2292).
+        It leaves out the bars that are known to be false (:mod:`storage.false_bars`, #2292,
+        #2625).
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
         vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out

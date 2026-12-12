@@ -6,7 +6,7 @@ Draw `draw-1211110926`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** High-yield bonds earn more for their risk while US inflation is slowing than while it speeds up.
 - **Rule:** Each quarter, hold VWEHX while the CPI's three-month rise is below a quarter of its 12-month rise, else bills.
-- **Result:** Sharpe +0.46 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 13% against 31%; paper trade.
+- **Result:** Sharpe +0.46 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 13% against 31%; candidate.
 
 ## The claim
 
@@ -45,6 +45,8 @@ Refuted if the net Sharpe ratio is not above VWEHX's, or if the mean excess over
 `uv run python scripts/backtest.py vwehx-cpi-easing`, on 2026-12-11. It ran on daily bars from 1980-04-02 to 2026-12-09 (11,767 bars), as the first trial of its family. The thesis said "from 1990", but the harness starts where VWEHX and the CPI both have values, in 1980. So the test covers ten more years than the thesis named. The tables below give 1990 on too.
 
 ## The result
+
+**Update 2026-12-12 (#2746): `candidate`.** UK tax now treats a gain on a fund that was not an HMRC reporting fund for the whole holding as income. VWEHX was never a reporting fund. StepM also no longer rejects a zero alpha on the rerun, which has one more day of data. On the rerun, the mean excess after costs and tax is -0.000022 a period, not above 0, so the verdict is `candidate`. The paragraph below is the earlier record.
 
 **Verdict: `paper trade`.** The deflated Sharpe ratio is 0.999 over 1 trial, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over VWEHX after costs and tax is above 0. Every gating check passed. The pool-candidate check did not pass: the null p-value of its exposure is 0.166, above 0.05. That check is a warning.
 
