@@ -2,7 +2,7 @@
   "strategy": "kalshi-taker-flow-fade",
   "fingerprint": "e228d81cdb06b2b5443acc4f68752a10b7f342f24ac6313abf3017dc793ca289",
   "context": "b889f84ebf2b7b5971508567f0958bf0995cf5e39757717c173d7e0bf7af1144",
-  "run": "2026-12-12T21:26:59.480962+00:00",
+  "run": "2026-12-12T22:36:21.936437+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 1990,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.226 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.221 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -75,7 +75,7 @@
     "mean gross exposure": 0.007510134372920806,
     "time in market": 0.8562814070351759,
     "capital efficiency": 1.505118318761292,
-    "dsr": 0.22598158786023992,
+    "dsr": 0.22139254125391222,
     "sharpe": 0.054789963317836664,
     "sharpe, excess": 0.012916381279093279,
     "in-market periods": 1704.0,
