@@ -1,0 +1,24 @@
+name: Five hourly prediction-market rules on two venues, under inverse-volatility weights
+description: "The newest revision in each family of hourly prediction-market rules, as sleeves of one bankroll: on Kalshi, kalshi-quiet-dip-maker (bid for a Fed, CPI or payrolls favourite at its five-day low) and kalshi-jump-fade-maker (bid for the side that fell 10c or more in one hour); on Polymarket, polymarket-btc-daily-fair-value-hourly-vol (buy a daily Bitcoin side 5c below its chance from Bitcoin's move), polymarket-btc-daily-quiet-flow-fade (buy the side that the takers didn't buy while Bitcoin is quiet) and polymarket-btc-weekend-fresh-favourites (buy a weekend favourite at 70c to 95c). Each sleeve's weight is in inverse proportion to the volatility of its last 250 daily returns less the bill rate, set again each day. The claim is that macro releases and Bitcoin's daily move are nearly unrelated, so equal risk on the two venues' rules gives a Sharpe ratio over cash above that of the best member alone. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 250
+strategies:
+  - strategy: kalshi-jump-fade-maker
+  - strategy: kalshi-quiet-dip-maker
+  - strategy: polymarket-btc-daily-fair-value-hourly-vol
+  - strategy: polymarket-btc-daily-quiet-flow-fade
+  - strategy: polymarket-btc-weekend-fresh-favourites
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes, and the queue at each price, in each Fed, CPI and payrolls market."
+    expected: "Fills for the two Kalshi maker sleeves when the queue ahead of a bid clears, not only when a later trade goes below it. Those sleeves held 78% of the bankroll on average, so the portfolio's result moves with theirs."
+    impact: high
+  - dataset: Polymarket historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes in each daily Bitcoin up-or-down market, at each hour."
+    expected: "Taker fills at the ask, not at the last trade, for the three Polymarket sleeves, whose edges are of the size of that gap."
+    impact: medium

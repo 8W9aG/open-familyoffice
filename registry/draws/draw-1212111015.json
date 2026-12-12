@@ -1,0 +1,28 @@
+{
+  "id": "draw-1212111015",
+  "drawn_at": "2026-12-12T11:10:15.686140+00:00",
+  "seed": 686140,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in prediction markets has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "ief-real-yield-value",
+      "kalshi-fed-final-week-favourites",
+      "time-series-momentum-long-capped-fx-both"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1212111015"
+}
