@@ -2,7 +2,7 @@
   "strategy": "kalshi-gdp-stock-quarter",
   "fingerprint": "be38630c29c82b77ec2e525318bfd2a9054966bdb778ba7f178911880ee5b12d",
   "context": "239ad59526ea94bcabc0c98a6ae3c51bcc01d8e5455b4776ecb65f3824f5e9ac",
-  "run": "2026-12-12T06:30:30.039977+00:00",
+  "run": "2026-12-12T11:36:27.691131+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 1990,
@@ -15,8 +15,8 @@
     },
     {
       "name": "deflated Sharpe ratio",
-      "passed": true,
-      "reason": "DSR 0.994 against the level 0.95, over 1 trial(s)"
+      "passed": false,
+      "reason": "DSR 0.937 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -80,7 +80,7 @@
     "mean gross exposure": 0.008093839693791674,
     "time in market": 0.6417085427135678,
     "capital efficiency": 2.7216016194031933,
-    "dsr": 0.9939267657079466,
+    "dsr": 0.9366333799182767,
     "sharpe": 0.15177270626332992,
     "sharpe, excess": 0.056966830594552306,
     "in-market periods": 1277.0,
