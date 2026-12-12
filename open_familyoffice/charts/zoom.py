@@ -153,3 +153,12 @@ def write(output_dir: str | Path) -> None:
     target = Path(output_dir) / SERVED
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(SCRIPT, target)
+
+
+def section(render: Any) -> None:
+    """The site's section that copies the script, with labinacan's renderer.
+
+    Args:
+        render: labinacan's renderer, with the site's folder as ``output_dir``.
+    """
+    write(render.output_dir)

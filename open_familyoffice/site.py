@@ -108,7 +108,6 @@ def units_section(  # long-function: one pass over the facts writes the units an
             render: labinacan's renderer.
         """
         registry = load(root)
-        zoom.write(render.output_dir)  # the equity charts' script (#2758)
         as_of = _as_of(store, now)
         found = site_graph.nodes(registry, graph(registry))
         edges = merged(_builds(store, NAME, now))[1]
@@ -492,7 +491,8 @@ def main(argv: list[str] | None = None) -> None:
         paper_index.write_index()
     folder = Path(store) if (store := os.environ.get(STORE_ENV)) else None
     with monte_carlo.disk_cache():
-        build.main(argv, sections=(units_section(store=folder), graphs_section(store=folder)))
+        build.main(argv, sections=(units_section(store=folder), graphs_section(store=folder),
+                                   zoom.section))  # fmt: skip
     literature.patch_source_link(_output_dir(argv))
 
 

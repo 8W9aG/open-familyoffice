@@ -7,8 +7,8 @@
  *
  * - Hover (mouse, pen or a tap): a guide line, a dot on the unit's and buy-and-hold's lines,
  *   and a box with the date and each growth of 1.
- * - Zoom: drag across the chart, or Ctrl or Cmd with the wheel (a trackpad pinch). A plain
- *   wheel still scrolls the page.
+ * - Zoom, to at most 20 times: drag across the chart, or Ctrl or Cmd with the wheel (a
+ *   trackpad pinch). A plain wheel still scrolls the page.
  * - Pan: a horizontal wheel, or Shift with the wheel, when zoomed.
  * - The buttons under the chart do the same from a keyboard. A double-click resets.
  */
@@ -18,6 +18,9 @@
   window.ofoEquityZoom = true;
   var NS = "http://www.w3.org/2000/svg";
   var MIN_POINTS = 5;  // the fewest periods a zoom shows
+  // The most a zoom scales each axis. The SVG keeps its points to 0.1 px, so a deeper zoom
+  // would show that rounding as steps in the lines.
+  var MAX_ZOOM = 20;
   var DRAG_PX = 6;  // a shorter drag is a tap, which shows the hover
   var PAD = 0.05;  // the y range's room above and below the lines, as tearsheet.equity
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -169,7 +172,7 @@
     }
 
     function show(from, to) {
-      var width = Math.max(to - from, Math.min(MIN_POINTS, x1 - x0));
+      var width = Math.max(to - from, Math.min(MIN_POINTS, x1 - x0), (x1 - x0) / MAX_ZOOM);
       var centre = (from + to) / 2;
       a = Math.max(x0, centre - width / 2);
       b = Math.min(x1, a + width);
@@ -205,7 +208,13 @@
           m0 = Math.min(m0, d.lo[k]);
           m1 = Math.max(m1, d.hi[k]);
         }
-        var span = m1 - m0 || 0.01;
+        var least = (yhi - ylo) / MAX_ZOOM / (1 + 2 * PAD);
+        if (m1 - m0 < least) {
+          var mid = (m0 + m1) / 2;
+          m0 = mid - least / 2;
+          m1 = mid + least / 2;
+        }
+        var span = m1 - m0;
         var lo = m0 - span * PAD, hi = m1 + span * PAD;
         var kx = (x1 - x0) / (b - a);
         var tx = L - kx * (L + (a - x0) / (x1 - x0) * W);

@@ -4,6 +4,7 @@ import json
 import math
 import re
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 from labinacan.figures.svg import Figure, Panel
 
@@ -119,7 +120,11 @@ def test_the_page_carries_the_data_and_the_script(root, tmp_path):  # noqa: F811
     data = json.loads(found.group(1).replace("&#34;", '"').replace("&#39;", "'"))
     assert data["t"][0] == zoom.START and len(data["u"]) == 5
     assert f'<script src="../{zoom.SERVED}" defer></script>' in page
-    assert (tmp_path / "dist" / zoom.SERVED).read_text() == zoom.SCRIPT.read_text()
+
+
+def test_the_section_copies_the_script_to_the_site(tmp_path):
+    zoom.section(SimpleNamespace(output_dir=tmp_path))
+    assert (tmp_path / zoom.SERVED).read_text() == zoom.SCRIPT.read_text()
 
 
 def test_the_script_names_the_chart_s_groups():
