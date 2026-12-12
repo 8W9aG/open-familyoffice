@@ -2,7 +2,7 @@
 
 Two earlier rules time the Vanguard High-Yield Corporate Fund (VWEHX) with the Federal Reserve's survey of bank lending standards. The change rule holds the fund when the survey shows less net tightening than the survey before, and the level rule holds it when banks do not tighten on net. This paper tests a rule that holds the fund when either earlier rule holds it, and Treasury bills otherwise. From 1990 to 2026, net of costs, it earns 5.69% a year with a Sharpe ratio over bills of 0.85 $\pm$ 0.17 and a 14.4% maximum drawdown. The fund held earns 5.76% with 0.67 and 31.4%, and the repository's harness gives the rule the verdict "paper trade" (deflated Sharpe ratio 1.000 over four trials). But the rule adds nothing measurable to the change rule, which earns 0.94 with a 9.3% drawdown. It differs from the change rule only in the 32 quarters that the level rule alone holds. In those quarters the fund earns 0.20% a quarter over bills (t = 0.39), and the rule's alpha over the change rule is 0.20% a year (t = 0.47). Three of those quarters fall in 2022, when the rule lost 12.5% and the change rule gained 1.9%. The rule is best read as the change rule with more exposure, and the paper trade should expect that.
 
-**Status:** Preprint. Work left: #1628 (a review of the source), #1919 (credit and term factors).
+**Status:** Preprint. Work left: #1628 (a review of the source), #1919 (credit and term factors), #2772 (the numbers and the verdict under the UK offshore-fund tax).
 
 ## Introduction
 

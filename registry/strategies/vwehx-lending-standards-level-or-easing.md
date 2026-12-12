@@ -6,7 +6,7 @@ Draw `draw-1211160735`: a revise draw for a quarterly strategy in the bonds mark
 
 - **Claim:** Banks that tighten on net and more than before mark the only time to be out of high-yield bonds.
 - **Rule:** Each quarter, hold VWEHX while the Fed survey's net tightening is zero or less or fell, else bills.
-- **Result:** Sharpe +0.85 against VWEHX's +0.67 from 1990 to 2026, with a drawdown of 14% against 31%; paper trade.
+- **Result:** Sharpe +0.85 against VWEHX's +0.67 from 1990 to 2026, with a drawdown of 14% against 31%; candidate.
 
 ## What failed in the unit that this revises
 
@@ -56,6 +56,8 @@ Refuted:
 `uv run python scripts/backtest.py vwehx-lending-standards-level-or-easing --family`, on 2026-12-11. It ran on daily bars from 1990-10-02 to 2026-12-09 (9,113 bars), as the fourth trial of the family `hyg-lending-standards`, and reran the other three members. No earlier member's verdict changed. The rule needs two surveys, so its first decision is 1990Q4, as in `vwehx-lending-standards`.
 
 ## The result
+
+**Update 2026-12-12 (#2746): `candidate`.** UK tax now treats a gain on a fund that was not an HMRC reporting fund for the whole holding as income. VWEHX was never a reporting fund. On the rerun, the mean excess after costs and tax is -0.000010 a period, not above 0, so the verdict is `candidate`. The paragraph below is the earlier record.
 
 **Verdict: `paper trade`.** The deflated Sharpe ratio is 1.000 over 4 trials, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over VWEHX after costs and tax is above 0 (+0.0004% a bar). Every gating check passed.
 
