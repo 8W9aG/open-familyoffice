@@ -177,7 +177,7 @@ uv run python scripts/edge_strategy_study.py --store "$STAGE"
 uv run python scripts/paper_figures.py
 ```
 
-The permutation tests and the baskets use seed 2599. The study took about 20 minutes, most of it in the baskets. `scripts/edge_strategy_model.py` holds its new pure functions, and `tests/test_edge_strategy.py` tests them. The tests of a link and the weightings are those of the earlier paper, in `scripts/edge_diversity_model.py`. The code of the builds is the project's at the commit of this paper, and the records are those committed at the same commit, so a rerun with later code or records may give other numbers.
+The permutation tests and the baskets use seed 2599. The study took about 20 minutes, most of it in the baskets. `scripts/edge_strategy_model.py` holds its new pure functions, and `tests/test_edge_strategy.py` tests them. The tests of a link and the weightings are those of the earlier paper, in `scripts/edge_diversity_model.py`. The code of the builds is the project's at the commit of this paper. The study read the strategies' records as committed at `4b46b42d`, and later commits add and change records, so a rerun with later code or records may give other numbers.
 
 ### Appendix B: The gap by decile
 
