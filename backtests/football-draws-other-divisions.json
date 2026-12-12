@@ -1,8 +1,8 @@
 {
   "strategy": "football-draws-other-divisions",
   "fingerprint": "b2b194a66f0623ef032a4bfc1203c19380eef1344de0f3f756ff71b3528188be",
-  "context": "a6a5133e3f8c8e217edad813959ca3fb8bcfd26c3f10bd4f2c25194ba4f1de33",
-  "run": "2026-12-11T02:21:34.885184+00:00",
+  "context": "d8c077f6e750b256c7200072c73da5ef4f84ab51de495374d8eecc185259039d",
+  "run": "2026-12-12T05:48:19.288748+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6300,
@@ -88,8 +88,8 @@
     "total": -1.0,
     "a year": -0.9183666673146046,
     "volatility": 1.0688332723192926,
-    "sharpe": -1.8012180247823677,
-    "sortino": -2.310645133363897,
+    "sharpe": -1.7942169782207709,
+    "sortino": -2.3016640250563882,
     "max drawdown": -1.0
   },
   "buy and hold": {
@@ -108,6 +108,8 @@
     "dsr": 0.0,
     "sharpe": -0.11415341864925609,
     "sharpe, excess": -0.11526144646756169,
+    "autocorrelation": 0.0039104091177922535,
+    "ljung-box p": 0.677593534693063,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 6293.0,
@@ -160,14 +162,14 @@
     "minimum": 36,
     "before": {
       "periods": 6291,
-      "sharpe": -1.7808703918211253,
-      "benchmark sharpe": 4.988726951537688,
+      "sharpe": -1.7739731021849328,
+      "benchmark sharpe": 4.450502736383543,
       "mean excess": -0.007875331171514862
     },
     "after": {
       "periods": 9,
-      "sharpe": -6.413144061480996,
-      "benchmark sharpe": 16.671667069140764,
+      "sharpe": -8.368990249793265,
+      "benchmark sharpe": 20.442036074790792,
       "mean excess": -0.014390966666666668
     },
     "too short": true

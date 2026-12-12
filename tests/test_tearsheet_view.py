@@ -13,6 +13,7 @@ from open_familyoffice import labels
 from open_familyoffice import tearsheet_view as v
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
+from open_familyoffice.metrics import eta, lag1
 from open_familyoffice.overnight.opens import AT_CLOSE
 from open_familyoffice.tearsheet import CVAR, SORTINO, part
 from tests.test_tearsheet import _record, _series
@@ -289,7 +290,7 @@ def test_the_summary_s_sortino_ratio_charges_only_the_losses():
     returns = [0.1, -0.05, 0.02, -0.01]
     down = math.sqrt((0.05**2 + 0.01**2) / 4)  # over all four periods
     got = labels.summary(returns, 2.0)
-    assert got["sortino"] == pytest.approx(0.015 / down * math.sqrt(2))
+    assert got["sortino"] == pytest.approx(0.015 / down * eta(2, lag1(returns)))  # #2745
     assert got["volatility"] == pytest.approx(statistics.pstdev(returns) * math.sqrt(2))
     assert math.isnan(labels.summary([0.01, 0.02], 1.0)["sortino"])  # no loss, no ratio
     assert labels.summary([0.01, 0.02], 1.0)["max drawdown"] == 0.0  # no fall from a peak
@@ -318,7 +319,7 @@ def test_the_ratios_are_over_the_bills_and_cash_has_none():
     noise = [0.001, -0.002, 0.0015, -0.0005, 0.002, -0.001]
     paid = [b + 0.0004 + n for b, n in zip(bills, noise, strict=True)]
     excess = [0.0004 + n for n in noise]
-    want = statistics.fmean(excess) / statistics.pstdev(excess) * math.sqrt(6)
+    want = statistics.fmean(excess) / statistics.pstdev(excess) * eta(6, lag1(excess))
     assert labels.summary(paid, 1.0, bills)["sharpe"] == pytest.approx(want)
     assert labels.summary(paid, 1.0)["sharpe"] > want  # over 0, it counts the bills as edge
     assert labels.summary(paid, 1.0, bills)["volatility"] == pytest.approx(
@@ -375,8 +376,9 @@ def test_a_cash_benchmark_s_strategy_shows_its_sharpe_ratio_over_the_bills():
     unit = registry.strategies["time-series-momentum-long-nofut"]
     kept = backtests.load(unit, registry=registry)
     shown = {t.label: t for t in v.view(None, kept, None, None, unit)["tiles"]}
-    # +0.79 before #1348, +0.45 before #2292, +0.46 before #2314, +0.50 before #2729
-    assert shown["Sharpe ratio"].value == "+0.49"
+    # +0.79 before #1348, +0.45 before #2292, +0.46 before #2314, +0.50 before #2729,
+    # +0.49 before #2745
+    assert shown["Sharpe ratio"].value == "+0.51"
     assert shown["Sharpe ratio"].note == "Cash: —"  # +14.43 before
 
 
@@ -592,3 +594,14 @@ def test_in_market_serialization_view_and_site_rendering():
     html_fail = tmpl.render(**base_ctx, in_market=not_pool)
     assert "Pool candidate</span>" not in html_fail
     assert "Not a pool candidate." in html_fail
+
+
+def test_a_record_s_ratios_are_annualised_at_its_own_autocorrelation():
+    """η(q) at the record's ρ̂₁, and √q for a record from before #2745 (#2745)."""
+    per_year = labels.periods_a_year(4, RECORD.start, RECORD.end)
+    with_rho = Evaluation("strategies", "s", RECORD.at, RECORD.start, RECORD.end, 2,
+                          {"sharpe": Estimate(0.05, 0.01), "autocorrelation": Estimate(0.3)},
+                          (), "rejected", RECORD.series)  # fmt: skip
+    assert v.metrics(with_rho, None)[0] == labels.yearly("sharpe", 0.05, 0.01, per_year, 0.3)
+    assert v.metrics(with_rho, None)[0] != labels.yearly("sharpe", 0.05, 0.01, per_year)
+    assert labels.yearly("sharpe", 0.05, None, 252.0, 0.3)[1] == f"{0.05 * eta(252.0, 0.3):.2f}"

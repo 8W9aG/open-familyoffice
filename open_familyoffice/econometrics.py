@@ -11,6 +11,8 @@ refits on the data up to each time only (``docs/literature/statsmodels.md``).
   use the whole series, so a backtest must never read them.
 - :func:`diagnostics` tests a strategy's returns for autocorrelation, clustered volatility
   and fat tails, before the harness trusts a formula that assumes i.i.d. returns.
+- :func:`serial` gives the lag-1 autocorrelation and the Ljung–Box p-value that M1 asks for
+  beside every Sharpe ratio (``docs/soundness.md``, #2745).
 
 Two-sided smoothers (:data:`TWO_SIDED`) use data after t by design. A test fails if any
 module of the package imports one. HAC errors are :func:`metrics.long_run_variance`'s.
@@ -29,8 +31,13 @@ from statsmodels.stats.stattools import jarque_bera
 from statsmodels.tsa.regime_switching.markov_regression import MarkovRegression
 from statsmodels.tsa.stattools import grangercausalitytests
 
+from open_familyoffice.autocorrelation import lag1
+from open_familyoffice.evaluation import Estimate
+from open_familyoffice.labels import AUTOCORRELATION, LJUNG_BOX
+
 T = TypeVar("T")
 
+BOX_LAGS = 10  # the lags of the Ljung–Box test that the harness reports (#2745)
 # statsmodels' smoothers whose value at t uses data after t. No module may import them.
 TWO_SIDED = ("hpfilter", "STL", "lowess", "bkfilter", "cffilter")
 
@@ -146,3 +153,29 @@ def diagnostics(returns: Sequence[float], lags: int) -> Diagnostics:
     # The tuple form. The other changes only the return type and a warning, which a test checks.
     arch = het_arch(r, nlags=lags, result_object=False)  # pragma: no mutate, equivalent: above
     return Diagnostics(float(box["lb_pvalue"].iloc[0]), float(arch[1]), float(jarque_bera(r)[1]))
+
+
+def serial(values: Sequence[float], lags: int = BOX_LAGS) -> dict[str, Estimate]:
+    """The lag-1 autocorrelation of ``values`` and the Ljung–Box p-value, by metric name.
+
+    M1 asks for both beside every Sharpe ratio (``docs/soundness.md``, #2745). A Ljung–Box
+    p-value under 5% says the returns are autocorrelated, so a √q Sharpe ratio and an IID
+    error mislead.
+
+    Args:
+        values: The returns, in time order. The harness passes the excess over the bills.
+        lags: The Ljung–Box test's lags, from 1.
+
+    Returns:
+        ``autocorrelation``, and ``ljung-box p`` when there are more than twice ``lags``
+        returns and they vary. Otherwise the test has too few returns to mean anything.
+
+    Examples:
+        >>> serial([0.01, 0.02])
+        {'autocorrelation': Estimate(value=0.0, se=None)}
+    """
+    found = {AUTOCORRELATION: Estimate(lag1(values))}
+    if len(values) > 2 * lags and max(values) > min(values):
+        box = acorr_ljungbox(np.asarray(values), lags=[lags])
+        found[LJUNG_BOX] = Estimate(float(box["lb_pvalue"].iloc[0]))
+    return found

@@ -2,8 +2,8 @@
   "strategy": "metals-fomc-statement",
   "fingerprint": "fbbe227dffc78d6f5996366f76445f28c5593964f430aa2fdac36adbd31a063b",
   "family": "metals-macro-announcement",
-  "context": "30ebf7cea08e1836ecf75a139ae01eb529718300e80c99e515c4bc6f24256c82",
-  "run": "2026-12-12T01:42:09.871646+00:00",
+  "context": "1858a9c502281af776b1902754d5ff2302e5826b8e791fc49f5b60a09bc40447",
+  "run": "2026-12-12T06:34:14.936893+00:00",
   "start": "2024-07-11T06:00:00+00:00",
   "end": "2026-12-11T21:00:00+00:00",
   "periods": 13863,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 10 trial(s)"
+      "reason": "DSR 0.012 against the level 0.95, over 10 trial(s)"
     },
     {
       "name": "StepM",
@@ -37,7 +37,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (60 in-market periods, null p=1.000 vs 0.05, in-market return -0.245%, in-market PSR 0.014 vs 0.95)"
+      "reason": "does not qualify for the shared pool (60 in-market periods, null p=1.000 vs 0.05, in-market return -0.245%, in-market PSR 0.051 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -77,17 +77,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 13860 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 104 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 13860 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 77 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SI, 13852 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 22 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SI, 13852 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 43 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 13849 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2024-09-29T22:00:00+00:00, 22 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 13849 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2024-09-29T22:00:00+00:00, 42 times revised"
     },
     {
       "name": "bad tick",
@@ -667,7 +667,7 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): GC bar 2026-12-04T13:00:00+00:00 moved +1.63% (4.2\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): GC bar 2026-12-04T13:00:00+00:00 moved +1.66% (4.2\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -1347,12 +1347,12 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-04T13:00:00+00:00 moved +3.28% (4.1\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-04T13:00:00+00:00 moved +3.27% (4.0\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-09T20:00:00+00:00 moved +2.28% (4.5\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-09T20:00:00+00:00 moved +2.29% (4.6\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -1807,15 +1807,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 13863 periods after the publication of Brusa, Savor and Wilson (2020), 2019-07-30: Sharpe ratio -0.45 against the benchmark's +23.18, mean excess -0.001% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 13863 periods after the publication of Brusa, Savor and Wilson (2020), 2019-07-30: Sharpe ratio -0.42 against the benchmark's +23.36, mean excess -0.001% a period"
     }
   ],
   "strategy, net": {
-    "total": -0.06538713648059946,
-    "a year": -0.02758438700173771,
-    "volatility": 0.057706060323555255,
-    "sharpe": -1.171632569905767,
-    "sortino": -1.2697159438587744,
+    "total": -0.0653545031619952,
+    "a year": -0.027570342495170985,
+    "volatility": 0.057713172208355715,
+    "sharpe": -1.0813740442188347,
+    "sortino": -1.1720460061616373,
     "max drawdown": -0.11215848372160264
   },
   "buy and hold": {
@@ -1827,26 +1827,28 @@
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.03228275866367973,
-    "turnover": 0.0028960766002020005,
+    "costs": 0.03228318895348891,
+    "turnover": 0.002896079437222151,
     "mean gross exposure": 0.004328067517853278,
     "time in market": 0.004328067517853278,
-    "capital efficiency": -15.60205831392065,
-    "dsr": 2.9372632365243234e-06,
-    "sharpe": -0.006009860086297506,
-    "sharpe, excess": -0.015471499211233114,
-    "beta, benchmark": 4.507783127006342e-23,
+    "capital efficiency": -15.598630419378052,
+    "dsr": 0.011647905878219622,
+    "sharpe": -0.00600572250856533,
+    "sharpe, excess": -0.015466191723488962,
+    "autocorrelation": 0.07966732194360471,
+    "ljung-box p": 1.9210337835281434e-15,
+    "beta, benchmark": 4.5067927317092007e-23,
     "beta, market": 4.988565392029574e-16,
-    "beta, market down": -6.423473823731766e-16,
-    "beta, market up": 1.6057578420913415e-15,
-    "excess over exposure-matched buy and hold": -1.1838634909103166e-05,
+    "beta, market down": -6.423473823731739e-16,
+    "beta, market up": 1.6057578420913396e-15,
+    "excess over exposure-matched buy and hold": -1.1836045510252642e-05,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 60.0,
-    "in-market return": -0.0024477809430699955,
-    "in-market excess over benchmark": -0.0024477809430699807,
-    "in-market sharpe": -0.21470710679908026,
-    "in-market psr": 0.014382792704682346
+    "in-market return": -0.0024471825900055292,
+    "in-market excess over benchmark": -0.0024471825900055145,
+    "in-market sharpe": -0.21462440476853084,
+    "in-market psr": 0.05089002948075283
   },
   "factors": {
     "FF5 + momentum": {
@@ -1915,27 +1917,27 @@
   "in_market": {
     "periods": 60,
     "return": [
-      -0.00244778,
-      0.00143214
+      -0.00244718,
+      0.00143235
     ],
     "benchmark_return": [
       -1.48982e-17,
       1.30301e-17
     ],
     "excess": [
-      -0.00244778,
-      0.00143214
+      -0.00244718,
+      0.00143235
     ],
     "sharpe": [
-      -0.214707,
-      0.130579
+      -0.214624,
+      0.130578
     ],
-    "psr": 0.0143828,
+    "psr": 0.05089,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (60 in-market periods, null p=1.000 vs 0.05, in-market return -0.245%, in-market PSR 0.014 vs 0.95)"
+      "reason": "does not qualify for the shared pool (60 in-market periods, null p=1.000 vs 0.05, in-market return -0.245%, in-market PSR 0.051 vs 0.95)"
     }
   },
   "out of sample": {
@@ -1951,9 +1953,9 @@
     },
     "after": {
       "periods": 13863,
-      "sharpe": -0.45474703482905554,
-      "benchmark sharpe": 23.180156918314456,
-      "mean excess": -1.1784159272884657e-05
+      "sharpe": -0.4195702960446051,
+      "benchmark sharpe": 23.35716723780082,
+      "mean excess": -1.1781584072711535e-05
     },
     "too short": false
   },
@@ -15773,9 +15775,9 @@
     ["2026-12-09T16:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-09T17:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-09T18:00:00+00:00", 0.0001292, 4.9e-06],
-    ["2026-12-09T19:00:00+00:00", 0.0010414, 4.9e-06],
-    ["2026-12-09T20:00:00+00:00", 0.0156019, 4.9e-06],
-    ["2026-12-09T21:00:00+00:00", -0.0009046, 4.9e-06],
+    ["2026-12-09T19:00:00+00:00", 0.0010119, 4.9e-06],
+    ["2026-12-09T20:00:00+00:00", 0.0156672, 4.9e-06],
+    ["2026-12-09T21:00:00+00:00", -0.0009047, 4.9e-06],
     ["2026-12-09T23:00:00+00:00", 9.9e-06, 9.9e-06],
     ["2026-12-10T00:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-10T01:00:00+00:00", 4.9e-06, 4.9e-06],

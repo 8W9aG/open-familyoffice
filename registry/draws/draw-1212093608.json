@@ -1,0 +1,17 @@
+{
+  "id": "draw-1212093608",
+  "drawn_at": "2026-12-12T09:36:08.671679+00:00",
+  "seed": 671679,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": "shrunk-min-variance",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1212093608"
+}

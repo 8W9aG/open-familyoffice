@@ -1,8 +1,8 @@
 {
   "strategy": "polymarket-btc-daily-fair-value",
   "fingerprint": "ab0f9041041644e600645e8837ade67f7e01540e30098c9cae8ae626cd26ea4f",
-  "context": "60040ad2ed430675b18d85b454051352b74c2519b06fa4180bb321e3a9b3057a",
-  "run": "2026-12-10T08:13:50.410363+00:00",
+  "context": "7c29cb66e766b534f5f37add1df5cb9f267a3b165505228378450f0cb249900a",
+  "run": "2026-12-12T06:50:15.047205+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-05T00:00:00+00:00",
   "periods": 630,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.011 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.006 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -51,15 +51,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 171 periods after the publication of Portnaya (2026), 2026-06-17: Sharpe ratio -1.15 against the benchmark's +412.48, mean excess -0.200% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 171 periods after the publication of Portnaya (2026), 2026-06-17: Sharpe ratio -1.27 against the benchmark's +47.38, mean excess -0.200% a period"
     }
   ],
   "strategy, net": {
     "total": -0.8031996407198454,
     "a year": -0.6109079180098316,
     "volatility": 0.6094752651591816,
-    "sharpe": -1.310431909501049,
-    "sortino": -1.861743634171743,
+    "sharpe": -1.3669342339098323,
+    "sortino": -1.9420170478617467,
     "max drawdown": -0.8182526034299645
   },
   "buy and hold": {
@@ -75,14 +75,14 @@
     "mean gross exposure": 0.012705205608169498,
     "time in market": 0.44761904761904764,
     "capital efficiency": -62.861878561091,
-    "dsr": 0.01092411628758011,
+    "dsr": 0.006380246579406168,
     "sharpe": -0.06507898112406635,
     "sharpe, excess": -0.06845882541872254,
     "in-market periods": 282.0,
     "in-market return": -0.001473101839506062,
     "in-market excess over benchmark": -0.001473101839506062,
     "in-market sharpe": -0.04274498170034137,
-    "in-market psr": 0.2402851371477701
+    "in-market psr": 0.21371689640267955
   },
   "in_market": {
     "periods": 282,
@@ -102,7 +102,7 @@
       -0.042745,
       0.0595763
     ],
-    "psr": 0.240285
+    "psr": 0.213717
   },
   "out of sample": {
     "cite": "Portnaya (2026)",
@@ -111,14 +111,14 @@
     "minimum": 36,
     "before": {
       "periods": 459,
-      "sharpe": -1.2814072359385837,
-      "benchmark sharpe": 265.5036029204596,
+      "sharpe": -1.3087915793510816,
+      "benchmark sharpe": 21.954903144417205,
       "mean excess": -0.0022505004357298475
     },
     "after": {
       "periods": 171,
-      "sharpe": -1.1487589109735334,
-      "benchmark sharpe": 412.4796365647321,
+      "sharpe": -1.2708052976250803,
+      "benchmark sharpe": 47.38320373634319,
       "mean excess": -0.0020024795321637425
     },
     "too short": false

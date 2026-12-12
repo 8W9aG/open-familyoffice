@@ -15,6 +15,7 @@ from open_familyoffice import backtests, out_of_sample, units
 from open_familyoffice.evaluation import WARNING
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.metrics import eta, lag1
 from open_familyoffice.out_of_sample import MIN_PERIODS, NAME, SECTION, check, heading, split, table
 from open_familyoffice.source_dates import PUBLICATION, SAMPLE_END, Source, parse
 from open_familyoffice.units import Source as Series
@@ -96,9 +97,11 @@ def test_the_split_counts_each_side_and_reads_both_sharpe_ratios():
     assert (found["cite"], found["split"], found["at"]) == ("A", "2004-12-31", PUBLICATION)
     assert found["before"]["periods"] == 5 and found["after"]["periods"] == 5
     assert found["minimum"] == MIN_PERIODS and found["too short"] is True
-    # Yearly rows over 9 years: 10 periods in 9 years, so each ratio is scaled by √(10/9).
-    scale = math.sqrt(10 / ((datetime(2009, 6, 30) - datetime(2000, 6, 30)).days / 365.25))
+    # Yearly rows: 10 periods in 9 years. Each ratio is scaled by η(10/9) at the side's own
+    # lag-1 autocorrelation (#2745).
     after = [0.02, 0.0, 0.02, 0.0, 0.02]
+    scale = eta(10 / ((datetime(2009, 6, 30) - datetime(2000, 6, 30)).days / 365.25), lag1(after))
+    assert lag1(after) < 0 and scale > math.sqrt(10 / 9)
     assert found["after"]["sharpe"] == pytest.approx(
         sum(after) / 5 / math.sqrt(sum((a - 0.012) ** 2 for a in after) / 5) * scale
     )
@@ -151,7 +154,7 @@ def test_the_check_passes_on_a_positive_excess_after_the_date():
     c = check(_judged(0.001))
     assert c.name == NAME and c.passed
     assert c.reason == (f"{WARNING} (#1342): {MIN_PERIODS} periods after the publication of "
-                        "A (1901), 1901-12-31: Sharpe ratio +1.01 against the benchmark's —, "
+                        "A (1901), 1901-12-31: Sharpe ratio +1.03 against the benchmark's —, "
                         "mean excess +0.100% a period")  # fmt: skip
 
 

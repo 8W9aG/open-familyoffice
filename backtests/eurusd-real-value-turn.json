@@ -2,8 +2,8 @@
   "strategy": "eurusd-real-value-turn",
   "fingerprint": "c4bb1fa3ff72a90666e1e993ad6220004ee29b16cbbfed1b184eb32ab85db9f4",
   "family": "fx-five-year-value",
-  "context": "9482fc9118b87843449f27d4c49161d0e93ffdffefe6b6097485c1c8b26a550f",
-  "run": "2026-12-11T03:58:19.455505+00:00",
+  "context": "67c737449fca51bb72f0ee96e63420fe7d2b24470e4807ce02597a66bac6a450",
+  "run": "2026-12-12T05:43:36.918715+00:00",
   "start": "2009-01-02T00:00:00+00:00",
   "end": "2026-12-10T00:00:00+00:00",
   "periods": 4670,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.437 against the level 0.95, over 8 trial(s)"
+      "reason": "DSR 0.434 against the level 0.95, over 8 trial(s)"
     },
     {
       "name": "StepM",
@@ -37,7 +37,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (714 in-market periods, null p=0.126 vs 0.05, in-market return +0.014%, in-market PSR 0.740 vs 0.95)"
+      "reason": "does not qualify for the shared pool (714 in-market periods, null p=0.126 vs 0.05, in-market return +0.014%, in-market PSR 0.748 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -86,8 +86,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5967 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -177,15 +177,15 @@
     {
       "name": "after the source",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1342): 3999 periods after the sample end of Asness, Moskowitz and Pedersen (2013), 2011-07-31: Sharpe ratio +0.70 against the benchmark's +11.34, mean excess +0.001% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 3999 periods after the sample end of Asness, Moskowitz and Pedersen (2013), 2011-07-31: Sharpe ratio +0.78 against the benchmark's +6.24, mean excess +0.001% a period"
     }
   ],
   "strategy, net": {
     "total": 0.41547160838865094,
     "a year": 0.019561602372076603,
     "volatility": 0.036443476463275476,
-    "sharpe": 0.14850204785172713,
-    "sortino": 0.2136191791817852,
+    "sharpe": 0.15505647105494183,
+    "sortino": 0.2230476720876794,
     "max drawdown": -0.10630279618314653
   },
   "buy and hold": {
@@ -202,22 +202,24 @@
     "mean gross exposure": 0.15119600613849066,
     "time in market": 0.15289079229122055,
     "capital efficiency": 0.035773682900838544,
-    "dsr": 0.4365361288414481,
+    "dsr": 0.43371397782065985,
     "sharpe": 0.03407026205300438,
     "sharpe, excess": 0.009202083853927042,
+    "autocorrelation": -0.043330183112187524,
+    "ljung-box p": 1.8907001822501292e-07,
     "beta, benchmark": -3.06632841155899e-22,
     "beta, market": -0.014770305906548235,
     "beta, market down": -0.012717304097857157,
     "beta, market up": -0.01697848591529747,
     "excess over competitor": 2.0773250906755455e-05,
-    "excess over exposure-matched buy and hold": 3.1947905487516426e-05,
+    "excess over exposure-matched buy and hold": 3.197120038916557e-05,
     "exposure null percentile": 0.875,
     "exposure null p-value": 0.1258741258741259,
     "in-market periods": 714.0,
     "in-market return": 0.00013885928636007687,
     "in-market excess over benchmark": 0.00013885928636009348,
     "in-market sharpe": 0.024044771947214043,
-    "in-market psr": 0.7395203103031758
+    "in-market psr": 0.748466462248154
   },
   "factors": {
     "FF5 + momentum": {
@@ -301,12 +303,12 @@
       0.0240448,
       0.0374295
     ],
-    "psr": 0.73952,
+    "psr": 0.748466,
     "null_percentile": 0.875,
     "null_p_value": 0.125874,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (714 in-market periods, null p=0.126 vs 0.05, in-market return +0.014%, in-market PSR 0.740 vs 0.95)"
+      "reason": "does not qualify for the shared pool (714 in-market periods, null p=0.126 vs 0.05, in-market return +0.014%, in-market PSR 0.748 vs 0.95)"
     }
   },
   "out of sample": {
@@ -316,14 +318,14 @@
     "minimum": 36,
     "before": {
       "periods": 671,
-      "sharpe": 0.30221628963429314,
-      "benchmark sharpe": 20.166939954312134,
+      "sharpe": 0.2934826914694766,
+      "benchmark sharpe": 17.12966190732138,
       "mean excess": 7.205514157973176e-05
     },
     "after": {
       "periods": 3999,
-      "sharpe": 0.7038304161993306,
-      "benchmark sharpe": 11.344148766723398,
+      "sharpe": 0.7845293044534025,
+      "benchmark sharpe": 6.242590642845258,
       "mean excess": 1.216831707926982e-05
     },
     "too short": false

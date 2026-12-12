@@ -1,8 +1,8 @@
 {
   "strategy": "crude-eia-report-drift-hourly",
   "fingerprint": "cf220d6131c93bda00eba1e65b1c35dc99533eada39132df1254bac94c74383e",
-  "context": "c5d609dbcfddb3562b8cdbe7f35ff28affceb32e20c2e4397c85c0296f7e8ffc",
-  "run": "2026-12-12T06:45:29.494801+00:00",
+  "context": "b3a1d8de7c09f84b6b983c1b757ad4d34a79a63d2a5b78cbdca77087a151eb4d",
+  "run": "2026-12-12T08:52:36.471987+00:00",
   "start": "2024-07-15T04:00:00+00:00",
   "end": "2026-12-11T21:00:00+00:00",
   "periods": 13716,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.003 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -36,7 +36,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (492 in-market periods, null p=0.999 vs 0.05, in-market return -0.062%, in-market PSR 0.031 vs 0.95)"
+      "reason": "does not qualify for the shared pool (492 in-market periods, null p=0.999 vs 0.05, in-market return -0.062%, in-market PSR 0.010 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -706,15 +706,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 13716 periods after the publication of Ye and Karali (2016), 2016-12-31: Sharpe ratio -1.56 against the benchmark's +23.46, mean excess -0.003% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 13716 periods after the publication of Ye and Karali (2016), 2016-12-31: Sharpe ratio -1.54 against the benchmark's +23.64, mean excess -0.003% a period"
     }
   ],
   "strategy, net": {
     "total": -0.2841575446585761,
     "a year": -0.12969307430806964,
     "volatility": 0.08672884382972107,
-    "sharpe": -2.034989413327334,
-    "sortino": -2.997377285383474,
+    "sharpe": -2.0056216582473017,
+    "sortino": -2.9541209217763207,
     "max drawdown": -0.3212557780551729
   },
   "buy and hold": {
@@ -731,9 +731,11 @@
     "mean gross exposure": 0.03587055541507446,
     "time in market": 0.03587051618547681,
     "capital efficiency": -4.915280621393117,
-    "dsr": 0.003339052843767787,
+    "dsr": 0.0001464424525048913,
     "sharpe": -0.020647167687463133,
     "sharpe, excess": -0.026954539027445865,
+    "autocorrelation": 0.014538076885418203,
+    "ljung-box p": 6.399394786019009e-28,
     "beta, benchmark": 1.201033495025182e-22,
     "beta, market": 0.0015015468586677203,
     "beta, market down": 0.004423178753157221,
@@ -745,7 +747,7 @@
     "in-market return": -0.0006244972845938815,
     "in-market excess over benchmark": -0.0006244972845938774,
     "in-market sharpe": -0.10376486862333643,
-    "in-market psr": 0.03142218172722416
+    "in-market psr": 0.010035445313485436
   },
   "factors": {
     "FF5 + momentum": {
@@ -829,12 +831,12 @@
       -0.103765,
       0.0452047
     ],
-    "psr": 0.0314222,
+    "psr": 0.0100354,
     "null_percentile": 0.001,
     "null_p_value": 0.999001,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (492 in-market periods, null p=0.999 vs 0.05, in-market return -0.062%, in-market PSR 0.031 vs 0.95)"
+      "reason": "does not qualify for the shared pool (492 in-market periods, null p=0.999 vs 0.05, in-market return -0.062%, in-market PSR 0.010 vs 0.95)"
     }
   },
   "out of sample": {
@@ -850,8 +852,8 @@
     },
     "after": {
       "periods": 13716,
-      "sharpe": -1.5585595961388723,
-      "benchmark sharpe": 23.462775340986767,
+      "sharpe": -1.5359527051552453,
+      "benchmark sharpe": 23.641534717785518,
       "mean excess": -3.096055701370662e-05
     },
     "too short": false

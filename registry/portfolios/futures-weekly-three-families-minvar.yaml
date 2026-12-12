@@ -1,0 +1,16 @@
+name: Three weekly futures families, shrunk minimum variance
+description: "Revision of shrunk-min-variance (#1554: a portfolio can't name its family yet). Long-only Ledoit and Wolf (2004) constant-correlation shrunk minimum-variance weights over each sleeve's last 120 bars, across one member of each weekly futures family whose recorded Sharpe ratio over cash is at least +0.10: futures-risk-parity-commodities-vol-target (ES, NQ, ZN, ZB, GC and HG by inverse volatility at a 10% volatility target), es-speculator-sentiment (ES while large speculators' net long share is above its three-year mean) and index-futures-vix-spike (ES and NQ for a week after a VIX spike). The rule keeps out the quiet, low-return sleeve that took the first trial's capital. The claim is a Sharpe ratio over cash above the best member's."
+status: prelive
+weighting: shrunk_min_variance
+window: 120
+strategies:
+  - strategy: futures-risk-parity-commodities-vol-target
+  - strategy: es-speculator-sentiment
+  - strategy: index-futures-vix-spike
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: "Back-adjusted continuous futures for ES, NQ, ZN, ZB, GC and HG, and for currency and commodity-curve contracts, from the 1980s, with each contract's own roll."
+    expected: "Removes the roll jumps from the risk-parity sleeve's volatility estimates and from the minimum-variance covariance, and lets carry and curve sleeves join the pool, so that minimum variance has a sleeve with a separate source of return to weight."
+    impact: high
