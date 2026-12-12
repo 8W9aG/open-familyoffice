@@ -1,0 +1,39 @@
+name: Buy the side of Kalshi's CPI markets that the Cleveland Fed's nowcast says is too cheap
+description: "Knotek and Zaman (2014) build the Cleveland Fed's daily nowcast of each month's CPI change from oil prices, retail gasoline prices and the monthly price indexes, and it is free. Each day, for each Kalshi CPI market that closes within 30 days, it reads the newest nowcast of the market's month, as known then. With the nowcast's error of 0.14 points, measured before the first Kalshi CPI market, it gives a chance for the market's threshold. It buys the side whose chance is 10c or more above its last traded price, when that price is from 15c to 85c and at most a day old. Each order is 3% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [KALSHI-CPI]
+benchmark: cash
+datasets:
+  - dataset: cleveland-fed-nowcast
+    symbol: CPI
+parameters:
+  days_to_close: 30
+  fresh: 1
+  error: 0.14
+  gap: 0.10
+  low: 0.15
+  high: 0.85
+  stake: 0.03
+source:
+  cite: Knotek and Zaman (2014)
+  published: 2014
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each CPI market at each decision, in place of fills at later taker trades."
+    expected: "Fills at the decision's own price. Here 2,546 of 2,770 orders found no later taker trade, and the position that made 64% of the profit filled at 10.7c, in a dislocation 13 hours after a decision at a last price of 38c."
+    impact: high
+  - dataset: Cleveland Fed nowcast's error against the first-published CPI change, by days to the release
+    provider: Federal Reserve Bank of Cleveland, from its nowcast vintages and the BLS's releases
+    access: free
+    adds: "An error that grows with the days left to the release, in place of one 0.14-point error for every day."
+    expected: "Less confident chances early in the month. Here the sides bought had a mean chance of 73.8% and won 57.7%."
+    impact: medium
+  - dataset: economists' consensus forecast of each month's CPI change, with its dates
+    provider: Bloomberg
+    access: paid
+    adds: "The median forecast of the month-on-month CPI change before each release, as it was known then."
+    expected: "A chance that knows of shelter and core goods, which the nowcast reads only through the past CPI readings."
+    impact: medium
