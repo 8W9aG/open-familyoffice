@@ -179,6 +179,13 @@ def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():
     assert json.loads(text) == kept
     assert backtests.Recorded(json.loads(text), True).bills == [0.0123457, 0.01, 0.02]
     assert backtests.Recorded({}, True).bills == []
+    assert backtests.TRADES not in kept and backtests.Recorded({}, True).trades == []  # #2757
+    kept = backtest.record(unit, result | {"trades": [[0, 0], [2, 2]]}, datetime(2026, 12, 2,
+                           tzinfo=UTC))  # fmt: skip
+    text = backtests.dumps(kept)
+    assert '  "bills": [0.0123457, 0.01, 0.02],\n  "trades": [[0, 0], [2, 2]],\n' in text
+    assert json.loads(text) == kept
+    assert backtests.Recorded(json.loads(text), True).trades == [(0, 0), (2, 2)]
 
 
 def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, tmp_path):

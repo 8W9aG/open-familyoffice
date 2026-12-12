@@ -1,8 +1,8 @@
 {
   "strategy": "metals-etf-weekly-reversal",
   "fingerprint": "588c407b82aa9bdc1ef08012349dca20a7d6d7becff757bb63d808b1d04825c8",
-  "context": "d5889bf89d8d8fad2d7b4b8f056a0a87a48e412aa99136f79eaa095a488202e1",
-  "run": "2026-12-12T06:33:33.037111+00:00",
+  "context": "2d5880cf464fea9d83e2916c8ea48ce98032dbb378ef26cc0555b96641c9dae4",
+  "run": "2026-12-12T02:28:16.003015+00:00",
   "start": "2004-11-30T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5544,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -36,7 +36,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (3,665 in-market periods, null p=1.000 vs 0.05, in-market return -0.059%, in-market PSR 0.018 vs 0.95)"
+      "reason": "does not qualify for the shared pool (3,665 in-market periods, null p=1.000 vs 0.05, in-market return -0.059%, in-market PSR 0.021 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -441,28 +441,28 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 1493 periods after the publication of Kang, Rouwenhorst and Tang (2020), 2020-12-31: Sharpe ratio -0.13 against the benchmark's +0.53, mean excess -0.060% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 1493 periods after the publication of Kang, Rouwenhorst and Tang (2020), 2020-12-31: Sharpe ratio -0.13 against the benchmark's +0.52, mean excess -0.060% a period"
     }
   ],
   "strategy, net": {
     "total": -0.9477689254657918,
     "a year": -0.12541888850065408,
     "volatility": 0.23010472095536155,
-    "sharpe": -0.5676989599419638,
-    "sortino": -0.7528833776716284,
+    "sharpe": -0.5453154012034717,
+    "sortino": -0.7231982619739175,
     "max drawdown": -0.9538963811404984
   },
   "buy and hold": {
     "total": 3.3283925746174,
     "a year": 0.06877476903765944,
     "volatility": 0.2167257895343953,
-    "sharpe": 0.33639584772622083,
-    "sortino": 0.4561885299740051,
+    "sharpe": 0.3320382844617321,
+    "sortino": 0.4502792109579343,
     "max drawdown": -0.5693403290418917
   },
   "1/N": {
     "a year": 0.06308591447597478,
-    "sharpe": 0.31758451167132784,
+    "sharpe": 0.3111084527451733,
     "max drawdown": -0.559409969278893
   },
   "metrics": {
@@ -471,11 +471,9 @@
     "mean gross exposure": 0.6599225001341624,
     "time in market": 0.661075036075036,
     "capital efficiency": -0.19011912182004878,
-    "dsr": 0.00012476217584955762,
+    "dsr": 4.8582104204664134e-05,
     "sharpe": -0.029359078452976264,
     "sharpe, excess": -0.03437097746209154,
-    "autocorrelation": -0.040365614184190046,
-    "ljung-box p": 0.003459344042443097,
     "beta, benchmark": 0.6946660293444129,
     "beta, market": 0.2784471983825204,
     "beta, market down": 0.25876401226311097,
@@ -488,7 +486,7 @@
     "in-market return": -0.0005912307711590425,
     "in-market excess over benchmark": -0.0007278232707660037,
     "in-market sharpe": -0.03316891578296839,
-    "in-market psr": 0.018342252201939857
+    "in-market psr": 0.021164443276345146
   },
   "factors": {
     "FF5 + momentum": {
@@ -580,12 +578,12 @@
       -0.0429961,
       0.0106819
     ],
-    "psr": 0.0183423,
+    "psr": 0.0211644,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (3,665 in-market periods, null p=1.000 vs 0.05, in-market return -0.059%, in-market PSR 0.018 vs 0.95)"
+      "reason": "does not qualify for the shared pool (3,665 in-market periods, null p=1.000 vs 0.05, in-market return -0.059%, in-market PSR 0.021 vs 0.95)"
     }
   },
   "out of sample": {
@@ -595,14 +593,14 @@
     "minimum": 36,
     "before": {
       "periods": 4051,
-      "sharpe": -0.6157959766310115,
-      "benchmark sharpe": 0.3787945684016345,
+      "sharpe": -0.5945060909995705,
+      "benchmark sharpe": 0.3756308262650803,
       "mean excess": -0.0008516129350777586
     },
     "after": {
       "periods": 1493,
-      "sharpe": -0.13437295572306468,
-      "benchmark sharpe": 0.5286076693993584,
+      "sharpe": -0.1274523019438682,
+      "benchmark sharpe": 0.5168344258734304,
       "mean excess": -0.0006021831212324179
     },
     "too short": false

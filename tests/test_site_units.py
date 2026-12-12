@@ -133,7 +133,8 @@ def test_the_command_line_builds_with_the_units_section(monkeypatch, tmp_path):
     monkeypatch.setattr(site.paper_index, "write_index", lambda: written.append("papers"))
     monkeypatch.setattr(site.build, "main", lambda argv, sections: seen.update(a=argv, s=sections))
     site.main(["--output-dir", str(out)])
-    assert seen["a"] == ["--output-dir", str(out)] and len(seen["s"]) == 2
+    assert seen["a"] == ["--output-dir", str(out)] and len(seen["s"]) == 3
+    assert seen["s"][-1] is site.zoom.section
     assert written == ["lit", "papers"]
     assert index.read_text(encoding="utf-8") == "tree/main/docs/literature"
     assert site._output_dir(None) == Path("dist")
@@ -169,7 +170,7 @@ def test_the_module_runs_as_a_script(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["site"])
     monkeypatch.delitem(sys.modules, "open_familyoffice.site", raising=False)
     runpy.run_module("open_familyoffice.site", run_name="__main__")
-    assert len(seen["s"]) == 2
+    assert len(seen["s"]) == 3
 
 
 def test_every_page_carries_fred_s_notice_and_terms(root, tmp_path):  # noqa: F811

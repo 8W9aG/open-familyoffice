@@ -27,16 +27,22 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
 .sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
-</style>
+.eq-plot path{vector-effect:non-scaling-stroke}</style>
 <rect class="bg" width="760" height="366" rx="10"/>
 <text x="20.0" y="30.0" class="title">Flat</text>
 <text x="20.0" y="50.0" class="sub">Growth of 1, log scale</text>
+<g class="eq-ygrid">
 <path class="grid" d="M60.0 208.0L720.0 208.0"/>
 <text x="53.0" y="212.0" class="small" text-anchor="end">0.00</text>
 <path class="grid" d="M60.0 208.0L720.0 208.0"/>
 <text x="53.0" y="212.0" class="small" text-anchor="end">0.00</text>
+</g>
+<g class="eq-time">
+</g>
+<g class="eq-plot">
 <path class="line sneutral" d="M60.0 208.0L280.0 208.0L500.0 208.0L720.0 208.0"/>
 <path class="line sc1" d="M60.0 208.0L280.0 208.0L500.0 208.0L720.0 208.0"/>
+</g>
 <circle class="fc1" cx="25.0" cy="82.0" r="5"/>
 <text x="35.0" y="86.0">This unit</text>
 <circle class="fneutral" cx="110.4" cy="82.0" r="5"/>

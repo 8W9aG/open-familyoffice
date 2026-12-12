@@ -1,0 +1,54 @@
+name: Metal ETFs held from a stretch below their mean to its return, in an uptrend only
+description: "Revision of metals-etf-weekly-shock-uptrend (Lehmann 1990; Kang, Rouwenhorst & Tang 2020; Connors & Alvarez). Each week it holds, with equal weights, each of GLD, SLV and DBB whose price is above the mean of its last 200 daily prices and whose band is long: the band opens when the price is more than 1.5 standard deviations below its 20-day mean, and closes when the price is back at that mean or 20 bars after the last stretch. It holds bills otherwise. The family's earlier rules sold after one week whatever the price did. This rule holds until the reversion is complete. The benchmark is 1/N of the three held long. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: metals-etf-weekly-reversal
+tickers: [GLD, SLV, DBB]
+parameters:
+  stretch: 20
+  open: 1.5
+  close: 0
+  hold: 20
+  trend: 200
+  zero: 0
+rule:
+  score:
+    band:
+      of:
+        difference:
+          a: {value: {name: zero}}
+          b: {zscore: {of: {price: {}}, window: stretch}}
+      open: open
+      close: close
+      window: hold
+  when:
+    and:
+      of:
+        - gt:
+            a:
+              band:
+                of:
+                  difference:
+                    a: {value: {name: zero}}
+                    b: {zscore: {of: {price: {}}, window: stretch}}
+                open: open
+                close: close
+                window: hold
+            b: {value: {name: zero}}
+        - gt:
+            a: {price: {}}
+            b: {mean: {of: {price: {}}, window: trend}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Kang, Rouwenhorst and Tang (2020)
+  sample_end: 2014-11-01
+  published: 2020
+wanted:
+  - dataset: daily quoted bid/ask spreads of US ETFs
+    provider: NYSE TAQ or the issuers' daily spread histories
+    access: paid
+    adds: "The quoted spreads of GLD, SLV and DBB on each day since 2005, in place of the estimate from daily ranges (#1175)."
+    expected: "A cost per trade nearer to what a fill pays. The costs take 54% of this unit's Sharpe ratio before costs, so a lower cost would raise its return over bills, though not above 1/N's."
+    impact: medium

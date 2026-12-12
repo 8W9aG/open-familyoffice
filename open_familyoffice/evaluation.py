@@ -80,6 +80,11 @@ class Evaluation:
         weights: Each held strategy's mean weight over the run, by its id (#1519). A rule
             such as ``hrp`` sets the weights again at each rebalance, so the mean is what
             the tearsheet shows. A strategy's record and records before #1519 have none.
+        trades: Each spell in the market as its first and last row of ``series``, in time
+            order (#2757). A spell starts in a period that holds a position after a flat
+            one, and ends in the last period before the unit is flat again. The tearsheet
+            marks them on the equity chart. A portfolio's record and records before #2757
+            have none.
     """
 
     kind: str
@@ -96,6 +101,7 @@ class Evaluation:
     bills: tuple[float, ...] = ()
     members: dict[str, tuple[float, ...]] = field(default_factory=dict)
     weights: dict[str, float] = field(default_factory=dict)
+    trades: tuple[tuple[int, int], ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """The record as a mapping that ``json.dumps`` can write.
@@ -139,6 +145,8 @@ class Evaluation:
             record["members"] = {k: list(v) for k, v in self.members.items()}
         if self.weights:  # and one with no weights, before #1519
             record["weights"] = dict(self.weights)
+        if self.trades:  # and one with no trades, before #2757
+            record["trades"] = [list(t) for t in self.trades]
         return record
 
     @classmethod
@@ -188,8 +196,9 @@ class Evaluation:
         bills = _bills(f.get("bills", []), len(series))
         members = _members(f.get("members", {}), len(series))
         weights = _weights(f.get("weights", {}))
+        trades = _trades(f.get("trades", []), len(series))
         return cls(f["kind"], f["unit"], at, start, end, trials, metrics, checks, f["verdict"],
-                   series, fingerprint, bills, members, weights)  # fmt: skip
+                   series, fingerprint, bills, members, weights, trades)  # fmt: skip
 
 
 def _bills(value: Any, rows: int) -> tuple[float, ...]:
@@ -259,6 +268,35 @@ def _weights(value: Any) -> dict[str, float]:
     return {sid: _number(w, f"the weight of {sid}") for sid, w in value.items()}
 
 
+def _trades(value: Any, rows: int) -> tuple[tuple[int, int], ...]:
+    """``value`` as a record's spells in the market, after a check (#2757).
+
+    Args:
+        value: The field's value: a list of [first row, last row], or empty.
+        rows: The number of the series' rows, which each spell must be inside.
+
+    Returns:
+        Each spell's first and last row, or none.
+
+    Raises:
+        EvaluationError: A spell isn't two whole numbers, it ends before it starts, it is
+            outside the series, or no flat row comes between it and the spell before it.
+    """
+    if not isinstance(value, list):
+        raise EvaluationError("trades is not a list of [first row, last row]")
+    spells, after = [], 0
+    for spell in value:
+        if (not isinstance(spell, list) or len(spell) != 2
+                or any(isinstance(i, bool) or not isinstance(i, int) for i in spell)):  # fmt: skip
+            raise EvaluationError(f"trade {spell!r} is not [first row, last row]")
+        first, last = spell
+        if first < after or last < first or last >= rows:
+            raise EvaluationError(f"trade {spell!r} is not in order inside the {rows} rows")
+        spells.append((first, last))
+        after = last + 2  # a flat row between: two spells that touch are one
+    return tuple(spells)
+
+
 def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float], ...]:
     """``value`` as a record's series, after a check of each row.
 
@@ -292,7 +330,7 @@ def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float],
 FIELDS = frozenset(("kind", "unit", "at", "start", "end", "trials", "metrics", "checks",
                     "verdict"))  # fmt: skip
 OPTIONAL = frozenset(
-    ("series", "fingerprint", "bills", "members", "weights")
+    ("series", "fingerprint", "bills", "members", "weights", "trades")
 )  # fields that older records lack
 # Liquidity metrics that can be positive infinity when a held ticker has zero average volume.
 UNBOUNDED = frozenset(("max share of daily volume", "days to exit"))

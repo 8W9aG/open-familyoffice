@@ -169,6 +169,29 @@ def test_the_oracle_sees_nothing_after_now_from_a_sound_feed():
     assert e.checks[0].passed and e.checks[0].name == "look-ahead oracle"
 
 
+def test_the_record_keeps_each_spell_in_the_market():
+    reg, s = _registry(["AAA"])
+    records = {Source("prices", "AAA"): _walk(60, seed=1)}
+    e = evaluate(reg, records, s, _hold, AT, Settings(FREE))
+    assert e.trades == ((0, len(e.series) - 1),)  # always held: one spell over every row
+
+    def weekly(data, _now):  # in for 3 bars of each 5, flat for the other 2
+        return {"AAA": 1.0} if len(data.ticker("AAA")) % 5 < 3 else {}
+
+    e = evaluate(reg, records, s, weekly, AT, Settings(FREE))
+    assert len(e.trades) > 5
+    assert all(last - first == 2 for first, last in e.trades[1:-1])
+    assert all(b[0] - a[1] == 3 for a, b in pairwise(e.trades))  # two flat rows between
+
+
+def test_spells_are_the_runs_of_periods_that_hold_a_position():
+    assert harness.spells([]) == ()
+    assert harness.spells([{}, {"A": 0.0}]) == ()  # a weight of 0 holds nothing
+    assert harness.spells([{"A": 1.0}, {"A": 1.0}]) == ((0, 1),)
+    assert harness.spells([{"A": 1.0}, {}, {"A": -0.5, "B": 0.5}]) == ((0, 0), (2, 2))
+    assert harness.spells([{}, {"A": 0.1}, {"A": 0.2}, {}]) == ((1, 2),)
+
+
 def test_a_leaky_feed_is_caught_and_rejected():
     reg, s = _registry(["AAA"])
     lines = _walk(60, seed=1)

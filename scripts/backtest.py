@@ -31,6 +31,7 @@ from open_familyoffice.backtests import (
     NET,
     ONE_OVER_N,
     SERIES,
+    TRADES,
     compact,
     context_fingerprint,
     dumps,
@@ -208,6 +209,7 @@ def record(
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
         SERIES: compact(series),  # the page's charts are drawn from it (#878)
         **({BILLS: [round(b, DIGITS) for b in bills]} if bills else {}),  # #1348
+        **({TRADES: trades} if (trades := result.get(TRADES)) else {}),  # the chart's marks (#2757)
         **factor_fits(result["metrics"]),  # the factor fits (#1842)
         **in_market_kept(result["metrics"], result.get("checks", ())),  # in-market figures (#1535)
     }

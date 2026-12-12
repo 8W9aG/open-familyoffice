@@ -1,0 +1,26 @@
+name: The yen, franc and Canadian dollar while the Fed's Treasury holdings grow, checked weekly
+description: "At the start of each ISO week it holds JPYUSD, CHFUSD and CADUSD in equal shares while the Federal Reserve's holdings of Treasury securities (FRED's TREAST, the Wednesday level of the H.4.1 release, as known then) are larger than 13 weekly values earlier, and three-month Treasury bills otherwise. Neely (2015) finds that the Fed's asset purchase announcements of 2008 and 2009 lowered the dollar's value. It measures announcements, not holdings, and doesn't test this rule. Each pair earns its short-rate gap as carry (#1081). The benchmark is 1/N of the three pairs. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [JPYUSD, CHFUSD, CADUSD]
+datasets:
+  - {dataset: fred, symbol: TREAST}
+parameters:
+  weeks: 13
+  zero: 0
+rule:
+  score: price
+  when: return(series(fred.TREAST), weeks) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Neely (2015)
+  published: 2015
+wanted:
+  - dataset: fed-lsap-announcements
+    provider: Board of Governors of the Federal Reserve System
+    access: free
+    adds: "The dates and sizes of the Fed's announcements of large-scale asset purchases, tapering and runoff, from the FOMC's statements and implementation notes."
+    expected: "Lets the gate change at each announcement, when Neely (2015) finds the dollar moves, in place of months later when the holdings move."
+    impact: medium
