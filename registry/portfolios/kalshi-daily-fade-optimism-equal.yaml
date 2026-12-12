@@ -1,0 +1,15 @@
+name: Fade a day's Kalshi move, sell yes to takers' optimism as a maker, and hold GDP favourites, with equal weights
+description: "A revision of kalshi-daily-fade-follow-invvol. It holds three Kalshi rules that bet against takers' errors as sleeves of one bankroll: kalshi-daily-reversal (fade a day's 10c move in Fed, CPI and payrolls markets), kalshi-macro-yes-optimism-maker (bid for no at mid prices as a maker, to sell yes to takers' YES optimism) and kalshi-gdp-favourites (buy the 85c to 97c side of GDP markets in their last three weeks). Each sleeve has a third of the bankroll, set again each day. The claim is that the three rules bet on different takers' errors in different contracts, so equal shares give a Sharpe ratio over cash above that of the best member alone. The benchmark is cash."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: kalshi-daily-reversal
+  - strategy: kalshi-gdp-favourites
+  - strategy: kalshi-macro-yes-optimism-maker
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed, CPI, payrolls and GDP market, at each time, in place of trades alone."
+    expected: "Fills at the quoted prices for the fade rule's orders that found no later taker trade, and a check of the maker rule's fills against the queue at its bid. The members' edges are of the size of the gap between a last trade and the quotes, so the excess over cash could change sign either way."
+    impact: high
