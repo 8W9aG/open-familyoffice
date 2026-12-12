@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 467" width="760" height="467" role="img">
+<title>6 bars, one per group of pairs, each with a tick for its null. all linked pairs: weekly less daily: gap 0.002, null 0.002, 11287 pairs. all linked pairs: weekly: gap -0.010, null 0.004, 11287 pairs. one or two tickers each: weekly less daily: gap 0.006, null 0.004, 1314 pairs. one or two tickers each: weekly: gap -0.025, null 0.010, 1314 pairs. linked by a PCMCI edge: gap 0.029, null 0.008, 2335 pairs. a common ticker, no edge: gap 0.062, null 0.010, 2047 pairs.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="467" rx="10"/>
+<text x="20.0" y="30.0" class="title">A common ticker or a PCMCI edge raises two strategies&#x27; later correlation, but the</text>
+<text x="20.0" y="53.0" class="title">persistent edges as a whole do not: linked pairs fall below unlinked ones</text>
+<text x="20.0" y="73.0" class="sub">Bars: the gap from 2020 to 2026, linked less unlinked, within deciles of the earlier</text>
+<text x="20.0" y="91.0" class="sub">weekly correlation. Ticks: the 95th percentile of the gap when the links are shuffled</text>
+<path class="grid" d="M292.0 143.0L292.0 359.0"/>
+<text x="292.0" y="374.0" class="small" text-anchor="middle">−0.04</text>
+<path class="grid" d="M368.0 143.0L368.0 359.0"/>
+<text x="368.0" y="374.0" class="small" text-anchor="middle">−0.02</text>
+<path class="grid" d="M444.0 143.0L444.0 359.0"/>
+<text x="444.0" y="374.0" class="small" text-anchor="middle">0.00</text>
+<path class="grid" d="M520.0 143.0L520.0 359.0"/>
+<text x="520.0" y="374.0" class="small" text-anchor="middle">0.02</text>
+<path class="grid" d="M596.0 143.0L596.0 359.0"/>
+<text x="596.0" y="374.0" class="small" text-anchor="middle">0.04</text>
+<path class="grid" d="M672.0 143.0L672.0 359.0"/>
+<text x="672.0" y="374.0" class="small" text-anchor="middle">0.06</text>
+<path class="grid" d="M748.0 143.0L748.0 359.0"/>
+<text x="748.0" y="374.0" class="small" text-anchor="middle">0.08</text>
+<path class="axis" d="M444.0 143.0L444.0 359.0"/>
+<text x="520.0" y="390.0" class="small" text-anchor="middle">Gap in correlation, linked less unlinked</text>
+<text x="320.0" y="163.0" text-anchor="end">all linked pairs: weekly less daily</text>
+<text x="320.0" y="176.0" class="small" text-anchor="end">11287 pairs, p = 0.0255</text>
+<rect class="fc3" x="444.0" y="151.0" width="7.6" height="20.0" rx="1.5"/>
+<path class="curve" d="M450.5 148.0L450.5 174.0"/>
+<text x="320.0" y="199.0" text-anchor="end">all linked pairs: weekly</text>
+<text x="320.0" y="212.0" class="small" text-anchor="end">11287 pairs, p = 1.0000</text>
+<rect class="fc1" x="405.4" y="187.0" width="38.6" height="20.0" rx="1.5"/>
+<path class="curve" d="M459.8 184.0L459.8 210.0"/>
+<text x="320.0" y="235.0" text-anchor="end">one or two tickers each: weekly less daily</text>
+<text x="320.0" y="248.0" class="small" text-anchor="end">1314 pairs, p = 0.0060</text>
+<rect class="fc3" x="444.0" y="223.0" width="23.4" height="20.0" rx="1.5"/>
+<path class="curve" d="M459.6 220.0L459.6 246.0"/>
+<text x="320.0" y="271.0" text-anchor="end">one or two tickers each: weekly</text>
+<text x="320.0" y="284.0" class="small" text-anchor="end">1314 pairs, p = 1.0000</text>
+<rect class="fc1" x="348.1" y="259.0" width="95.9" height="20.0" rx="1.5"/>
+<path class="curve" d="M481.2 256.0L481.2 282.0"/>
+<text x="320.0" y="307.0" text-anchor="end">linked by a PCMCI edge</text>
+<text x="320.0" y="320.0" class="small" text-anchor="end">2335 pairs, p = 0.0005</text>
+<rect class="fc1" x="444.0" y="295.0" width="108.4" height="20.0" rx="1.5"/>
+<path class="curve" d="M472.8 292.0L472.8 318.0"/>
+<text x="320.0" y="343.0" text-anchor="end">a common ticker, no edge</text>
+<text x="320.0" y="356.0" class="small" text-anchor="end">2047 pairs, p = 0.0005</text>
+<rect class="fc1" x="444.0" y="331.0" width="237.2" height="20.0" rx="1.5"/>
+<path class="curve" d="M482.6 328.0L482.6 354.0"/>
+<circle class="fc3" cx="25.0" cy="407.0" r="5"/>
+<text x="35.0" y="411.0">weekly less daily correlation</text>
+<circle class="fc1" cx="242.4" cy="407.0" r="5"/>
+<text x="252.4" y="411.0">weekly correlation</text>
+</svg>
