@@ -181,7 +181,7 @@ def _page(tmp_path, trade, parts, papers=None):
 def _parts(paper=None):
     tile = SimpleNamespace(label="Sharpe ratio", value="+1.23", note="Buy and hold: +0.40")
     ran = SimpleNamespace(
-        start="2020-01-01", end="2026-12-01", equity=Markup("<svg id='growth'></svg>")
+        start="2020-01-01", end="2026-12-01", equity=Markup("<svg id='growth'></svg>"), zoom=None
     )
     return {"tiles": [tile], "backtest": ran, "paper": paper}
 
@@ -210,7 +210,7 @@ def test_the_home_page_with_the_live_portfolio_as_the_best(tmp_path):
     live.unit.description = "Live."
     trade = home.PaperTrade(live, "2026-10-01T00:00:00+00:00", live, None, False)
     paper = SimpleNamespace(start="2026-10-01", end="2026-12-01", numbers=[("Return", "+2.0%")],
-                            equity=Markup("<svg id='paper'></svg>"))  # fmt: skip
+                            equity=Markup("<svg id='paper'></svg>"), zoom=None)  # fmt: skip
     page = _page(tmp_path, trade, {"live": _parts(paper)})
     assert "We paper trade Live, live since 1 Oct 2026." in page
     assert "The best backtest is" not in page and "Not paper traded yet." not in page

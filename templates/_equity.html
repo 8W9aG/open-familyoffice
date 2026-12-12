@@ -1,0 +1,6 @@
+{# The equity chart: its static SVG, with the data and the script that add hover, zoom and pan (#2758).
+   The script makes the chart's buttons itself, so a page with no script shows none. #}
+{% macro equity_figure(part, root, margin="mt-4") %}
+<figure class="{{ margin }} overflow-x-auto"{% if part.zoom %} data-equity='{{ part.zoom | tojson }}'{% endif %}>{{ part.equity }}</figure>
+{% if part.zoom %}<script src="{{ root }}{{ part.script }}" defer></script>{% endif %}
+{% endmacro %}

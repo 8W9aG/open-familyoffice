@@ -35,7 +35,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.capital import used_by
-from open_familyoffice.charts import monte_carlo
+from open_familyoffice.charts import monte_carlo, zoom
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
@@ -491,7 +491,8 @@ def main(argv: list[str] | None = None) -> None:
         paper_index.write_index()
     folder = Path(store) if (store := os.environ.get(STORE_ENV)) else None
     with monte_carlo.disk_cache():
-        build.main(argv, sections=(units_section(store=folder), graphs_section(store=folder)))
+        build.main(argv, sections=(units_section(store=folder), graphs_section(store=folder),
+                                   zoom.section))  # fmt: skip
     literature.patch_source_link(_output_dir(argv))
 
 
