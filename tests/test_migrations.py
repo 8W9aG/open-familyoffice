@@ -112,6 +112,7 @@ def _evaluations(tmp_path):
     bad = {"unit": "g", "start": WINDOW, "end": LAST, "series": series}
     (folder / "g.jsonl").write_text("".join(map(line_text, [good, bad, bare])), encoding="utf-8")
     (folder / "a.jsonl").write_text(line_text(good), encoding="utf-8")  # first, and clean
+    (folder / "z.jsonl").write_text(line_text(bad), encoding="utf-8")  # last, and early
     return folder
 
 
@@ -119,15 +120,16 @@ def test_a_dry_run_counts_the_early_series_and_changes_nothing(tmp_path):
     folder = _evaluations(tmp_path)
     before = (folder / "g.jsonl").read_text(encoding="utf-8")
     found = migrations.evaluation_starts(Store(tmp_path))
-    dry = "1 of 3 records start after their series: dry run, none rewritten"
-    assert found == {"strategies/g": dry}
+    dry = "records start after their series: dry run, none rewritten"
+    assert found == {"strategies/g": f"1 of 3 {dry}", "strategies/z": f"1 of 1 {dry}"}
     assert (folder / "g.jsonl").read_text(encoding="utf-8") == before
 
 
 def test_apply_moves_only_the_early_records_start_and_once(tmp_path):
     folder = _evaluations(tmp_path)
     found = migrations.evaluation_starts(Store(tmp_path), apply=True)
-    assert found == {"strategies/g": "1 of 3 records start after their series: rewrote 1"}
+    assert found == {"strategies/g": "1 of 3 records start after their series: rewrote 1",
+                     "strategies/z": "1 of 1 records start after their series: rewrote 1"}
     lines = [json.loads(x) for x in (folder / "g.jsonl").read_text(encoding="utf-8").splitlines()]
     assert [line.get("start") for line in lines] == [EARLY, EARLY, WINDOW]
     assert lines[1]["series"][0][0] == EARLY and lines[1]["end"] == LAST
