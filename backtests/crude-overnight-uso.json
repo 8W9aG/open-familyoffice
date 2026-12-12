@@ -1,8 +1,8 @@
 {
   "strategy": "crude-overnight-uso",
   "fingerprint": "dcfa39ee86f96c845e861c207f77ff33fd4b7cc5b83ec36daea694bac25ef9ec",
-  "context": "7b92b5aa6c12aafa8509bf05d9f3d9f2c2887cf04f7e64c3adb31b792618c6c6",
-  "run": "2026-12-12T07:16:19.881126+00:00",
+  "context": "192b178ca4190e53cfca643793e8d37992d8ff13d2cb1fb987e9aff7d16f0adb",
+  "run": "2026-12-12T08:52:36.456585+00:00",
   "start": "2006-04-10T15:30:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 36386,
@@ -2136,15 +2136,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 5180 periods after the publication of Boyarchenko, Larsen and Whelan (2023), 2023-12-31: Sharpe ratio -13.79 against the benchmark's +16.44, mean excess -0.315% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 5180 periods after the publication of Boyarchenko, Larsen and Whelan (2023), 2023-12-31: Sharpe ratio -12.70 against the benchmark's +18.11, mean excess -0.315% a period"
     }
   ],
   "strategy, net": {
     "total": -1.0,
     "a year": -0.985673399928186,
     "volatility": 0.3357628008621831,
-    "sharpe": -12.500176917494834,
-    "sortino": -12.968531738734914,
+    "sharpe": -11.225023162962804,
+    "sortino": -11.645600707713173,
     "max drawdown": -1.0
   },
   "buy and hold": {
@@ -2156,20 +2156,22 @@
     "max drawdown": -4.722216299657411e-06
   },
   "metrics": {
-    "costs": 0.7807598859093166,
+    "costs": 0.780759885909317,
     "turnover": 0.28502511241167705,
     "mean gross exposure": 0.14251261187344202,
     "time in market": 0.1426922442697741,
     "capital efficiency": -29.47238959053254,
     "dsr": 0.0,
     "sharpe": -0.29693631429482964,
-    "sharpe, excess": -0.2979349125923083,
-    "beta, benchmark": 6.33288030447051e-21,
-    "beta, market": 0.35071572104200266,
-    "beta, market down": 0.45743639064724606,
-    "beta, market up": 0.2340692552283674,
-    "excess over competitor": -0.432703791088951,
-    "excess over exposure-matched buy and hold": -0.4326509876406382,
+    "sharpe, excess": -0.29793491259230825,
+    "autocorrelation": 0.10724491960690637,
+    "ljung-box p": 0.0,
+    "beta, benchmark": 6.332880304470509e-21,
+    "beta, market": 0.35071572104200255,
+    "beta, market down": 0.4574363906472459,
+    "beta, market up": 0.23406925522836788,
+    "excess over competitor": -0.4327037910889508,
+    "excess over exposure-matched buy and hold": -0.432650987640638,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 5192.0,
@@ -2275,14 +2277,14 @@
     "minimum": 36,
     "before": {
       "periods": 31206,
-      "sharpe": -12.241917270479371,
-      "benchmark sharpe": 9.417816433601773,
+      "sharpe": -10.945504518289715,
+      "benchmark sharpe": 9.410574728268026,
       "mean excess": -0.0022596514067807476
     },
     "after": {
       "periods": 5180,
-      "sharpe": -13.794189855245184,
-      "benchmark sharpe": 16.43690164394683,
+      "sharpe": -12.701090663267,
+      "benchmark sharpe": 18.108571599516495,
       "mean excess": -0.0031484222200772196
     },
     "too short": false
