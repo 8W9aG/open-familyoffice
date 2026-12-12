@@ -22,6 +22,7 @@ from markupsafe import Markup
 from open_familyoffice import cash
 from open_familyoffice.benchmarks import Policy, buy_and_hold
 from open_familyoffice.bootstrap import alternative_paths
+from open_familyoffice.charts import trades as trade_marks
 from open_familyoffice.charts.time_axis import draw_time_axis, span_prefix
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
@@ -49,8 +50,6 @@ MIN_RETURNS = 3  # the fewest returns a part needs for its numbers and charts
 PAPER_TITLE = "The paper record, net of costs"  # the paper part's equity chart title
 SORTINO = "Sortino ratio, a year"  # the label of a series' Sortino ratio, over the bills (#1348)
 CVAR = "CVaR, worst 5% of periods"  # the label of a series' conditional value at risk
-MARKED = 60  # the most trades whose entry and exit the equity chart marks on the line (#2757)
-SHADE = 0.18  # the strength of a trade's band behind the lines
 
 
 @dataclass(frozen=True)
@@ -169,58 +168,27 @@ def _wealth(returns: Sequence[float]) -> list[float]:
     return wealth
 
 
-def _trades_alt(trades: Sequence[tuple[int, int]], ours: Sequence[float], marked: bool) -> str:
-    """The alt text's sentence on the trades (#2757).
+def _equity_alt(title: str, ours: Sequence[float], theirs: float, ends: Mapping[str, float],
+                trades: Sequence[tuple[int, int]]) -> str:  # fmt: skip
+    """The equity chart's alt text.
 
     Args:
-        trades: Each spell in the market, as its first and last period.
-        ours: The unit's growth of 1, one more value than its returns.
-        marked: True when the chart marks each entry and exit on the line.
+        title: The chart's title, after the span that it covers.
+        ours: The unit's growth of 1.
+        theirs: Where buy-and-hold's growth of 1 ends.
+        ends: Where each member's growth of 1 ends, by its id, or none.
+        trades: Each spell in the market, as its first and last period, or none (#2757).
 
     Returns:
-        The sentence, with a space first.
+        The text: where the unit and buy-and-hold end, the best and the worst member, and
+        the trades.
     """
-    gained = sum(ours[last + 1] >= ours[first] for first, last in trades)
-    said = (f" It made {len(trades)} trade(s): {gained} gained, shaded green, and "
-            f"{len(trades) - gained} lost, shaded orange.")  # fmt: skip
-    if not marked:
-        said += f" With more than {MARKED} trades, it doesn't mark each entry and exit."
-    return said
-
-
-def _draw_trades(panel: Panel, trades: Sequence[tuple[int, int]], ours: Sequence[float]) -> None:
-    """Shade each trade over the panel's height: green when it gained, orange when it lost (#2757).
-
-    Period ``i`` spans ``x = i`` to ``x = i + 1``, so a trade over periods ``first`` to
-    ``last`` moves the growth of 1 from ``ours[first]`` to ``ours[last + 1]``.
-
-    Args:
-        panel: The equity chart's panel, on a log scale.
-        trades: Each spell in the market, as its first and last period.
-        ours: The unit's growth of 1, one more value than its returns.
-    """
-    top, bottom = panel.top, panel.top + panel.height
-    for first, last in trades:
-        x0, x1 = panel.x(first), panel.x(last + 1)
-        fill = "fc3" if ours[last + 1] >= ours[first] else "fc2"
-        panel.figure.shaded([(x0, top), (x1, top), (x1, bottom), (x0, bottom)], fill, SHADE)
-
-
-def _mark_trades(panel: Panel, trades: Sequence[tuple[int, int]], ours: Sequence[float]) -> None:
-    """Mark each trade's entry with a dot and its exit with a ring, on the unit's line (#2757).
-
-    A trade still open at the end has no ring.
-
-    Args:
-        panel: The equity chart's panel, on a log scale.
-        trades: Each spell in the market, as its first and last period.
-        ours: The unit's growth of 1, one more value than its returns.
-    """
-    for first, last in trades:
-        panel.figure.dot(panel.x(first), panel.y(math.log10(max(ours[first], 1e-12))), 3, "fc1")
-        if last + 1 < len(ours) - 1:  # else it is still open at the end
-            end = math.log10(max(ours[last + 1], 1e-12))
-            panel.figure.dot(panel.x(last + 1), panel.y(end), 3, "open sc1")
+    alt = f"{title}. It ends at {ours[-1]:.2f}, and buy-and-hold at {theirs:.2f}."
+    if ends:
+        best, worst = max(ends, key=ends.__getitem__), min(ends, key=ends.__getitem__)
+        alt += (f" Its best strategy alone, {best}, ends at {ends[best]:.2f}, and its worst, "
+                f"{worst}, at {ends[worst]:.2f}.")  # fmt: skip
+    return alt + trade_marks.alt(trades, ours)
 
 
 def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float],
@@ -238,37 +206,24 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
             (:func:`colours`), and the alt text names the best and the worst.
         times: Each period's end time, as ISO 8601, or empty for no x-axis labels (#1349).
         trades: Each spell in the market, as its first and last period, or none (#2757).
-            A band behind the lines shows each one, green when it gained and orange when
-            it lost. With no more than :data:`MARKED` of them, a dot marks each entry and a
-            ring each exit. One spell over every period draws nothing: the unit always
-            holds a position, and the alt text says so.
+            :mod:`charts.trades` draws them. One spell over every period draws nothing:
+            the unit always holds a position, and the alt text says so.
 
     Returns:
         The SVG document.
     """
     ours, theirs = _wealth(returns), _wealth(benchmark)
-    always = list(trades) == [(0, len(returns) - 1)]
-    shown = () if always else tuple(trades)
+    shown = trade_marks.shown(trades, len(returns))
     grown = {sid: _wealth(rs) for sid, rs in (members or {}).items()}
     logs = [math.log10(w) for w in [*ours, *theirs, *(w for g in grown.values() for w in g)]
             if w > 0]  # fmt: skip
     low, high = min(logs), max(logs)
     span = high - low or 0.01  # pragma: no mutate, equivalent: a flat line sits mid-panel
-    alt = (f"{span_prefix(times)}{title}. It ends at {ours[-1]:.2f}, and buy-and-hold "
-           f"at {theirs[-1]:.2f}.")  # fmt: skip
     ends = {sid: g[-1] for sid, g in grown.items()}
-    if ends:
-        best, worst = max(ends, key=ends.__getitem__), min(ends, key=ends.__getitem__)
-        alt += (f" Its best strategy alone, {best}, ends at {ends[best]:.2f}, and its worst, "
-                f"{worst}, at {ends[worst]:.2f}.")  # fmt: skip
-    if always:
-        alt += " It holds a position in every period."
-    elif shown:
-        alt += _trades_alt(shown, ours, len(shown) <= MARKED)
+    alt = _equity_alt(f"{span_prefix(times)}{title}", ours, theirs[-1], ends, trades)
     fig = Figure([title], ["Growth of 1, log scale"], alt)
     entries = [("fc1", "This unit"), ("fneutral", "Buy-and-hold")]
-    if shown:
-        entries += [("fc3", "Trade gained"), ("fc2", "Trade lost")]
+    entries += trade_marks.LEGEND if shown else ()
     lines = colours(ends)
     entries += [("f" + cls[1:], sid) for sid, cls in lines.items()]
     rows = legend_rows(entries)
@@ -277,7 +232,7 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
                   (low - span * 0.05, high + span * 0.05))  # fmt: skip
     panel.grid_y([low, high], places=2)
     draw_time_axis(panel, times)
-    _draw_trades(panel, shown, ours)  # behind every line
+    trade_marks.draw(panel, shown, ours)  # behind every line
     xs = list(range(len(ours)))
     panel.curve(xs, [math.log10(max(w, 1e-12)) for w in theirs], "line sneutral")
     # Grey members first, so that the coloured ones and the portfolio draw over them.
@@ -288,8 +243,7 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
     panel.curve(
         xs, [math.log10(max(w, 1e-12)) for w in ours], "line sc1" + (" strong" if grown else "")
     )
-    if len(shown) <= MARKED:
-        _mark_trades(panel, shown, ours)  # over the unit's line
+    trade_marks.mark(panel, shown, ours)  # over the unit's line
     for i, row in enumerate(rows):
         fig.legend(fig.body_top + 12 + 18 * i, row)
     if grown:

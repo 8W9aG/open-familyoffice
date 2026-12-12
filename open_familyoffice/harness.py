@@ -134,8 +134,8 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
 def spells(held: Sequence[Mapping[str, float]]) -> tuple[tuple[int, int], ...]:
     """Each spell in the market of a run: its first and last period that holds a position (#2757).
 
-    A period holds a position when its gross exposure is above 0, as for the time in market
-    (:func:`stress.leverage`, #1057).
+    A period holds a position when its gross exposure is above 0. The time in market counts
+    the same periods (#1057).
 
     Args:
         held: The weights held over each period.
