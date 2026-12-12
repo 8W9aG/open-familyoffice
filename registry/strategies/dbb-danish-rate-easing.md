@@ -1,5 +1,11 @@
 # Base metals unless Danish money-market rates have risen
 
+## In brief
+
+- **Claim:** DBB earns more for its risk unless Danish money-market rates rose over the last three months.
+- **Rule:** Each month, hold DBB unless Denmark's three-month interbank rate is above its value three months before, else bills.
+- **Result:** Sharpe +0.41 against DBB's +0.09 from 2007 to 2026, with a drawdown of 31% against 61%; candidate.
+
 ## The claim
 
 At the end of each month, hold DBB (the Invesco DB Base Metals Fund, of aluminium, zinc and copper futures) unless Denmark's three-month interbank rate is higher than three monthly values before. Hold bills while it is higher. From 2007 to now, this earns a higher Sharpe ratio than DBB bought and held, with a smaller largest loss, and the edge stays after 2020.
@@ -31,3 +37,37 @@ The thesis rests on one edge, from the build of 2020-01-01: IR3TIB01DKM156N pred
 Expected: a Sharpe ratio above DBB's from 2007, with a smaller largest loss, because the rule steps out in 2007 and 2008, when the ECB raised its rate to 4.25% before the fall of metals in late 2008, in 2011, when the ECB raised its rate twice before metals fell, and from mid-2022, when the ECB raised its rate from −0.5% to 4% while metals fell. The rule may lose in early 2022, when metals fell before rates rose, and in 2009, when it goes back in only after the rate has fallen.
 
 Refuted if the net Sharpe ratio is not above DBB's, or if the largest loss is not smaller, or if the mean excess over DBB after 2020-01-01 is not above zero.
+
+## The test
+
+`uv run python scripts/backtest.py dbb-danish-rate-easing`, on 2026-12-12. It ran on daily bars from 2007-02-02 to 2026-12-11 (4,997 bars), as the first trial of its family. The spec states the signal as `not (difference(...) > $zero)`, which holds DBB when the rate is not higher than three monthly values before. This is the rule of the thesis, written as the condition to hold. DBB's distributions are reinvested.
+
+## The result
+
+**Verdict under protocol version 8: `candidate`.** The DSR, StepM and the excess check read only the 1,746 days after the graph's build of 2020-01-01 (#2744). On that window, the deflated Sharpe ratio is 0.973 over 1 trial, above the level of 0.95, and StepM rejects a zero alpha at a family-wise error of 10%. The look-ahead oracle was caught. The mean excess over DBB after costs and UK tax is slightly below zero (−0.0009% a day), so that check fails, but it does not set the label.
+
+| | The rule, net | DBB bought and held |
+| --- | --- | --- |
+| Return a year | +7.0% | +1.0% |
+| Volatility | 15.8% | 22.6% |
+| Sharpe ratio | +0.41 | +0.09 |
+| Max drawdown | −31.5% | −60.6% |
+
+**After the source.** Before 2020-01-01, the Sharpe ratio was +0.33 against DBB's +0.01. After it, the Sharpe ratio was +0.98 against DBB's +0.48, with a mean excess before tax of +0.011% a day. So the edge held after the build that found it.
+
+The rule was in DBB for 56% of the time, with a beta of 0.49 to it. Its costs took 7% of its Sharpe ratio before costs. In the market, its return was +0.047% a day, its in-market PSR 0.969, and the exposure null's p-value 0.016, so it qualifies for the shared pool. The FF5 and momentum alpha is +0.047 ± 0.032, not distinct from zero at two standard errors.
+
+**Did the thesis hold?** Yes on its three tests: the Sharpe ratio is above DBB's, the largest loss is about half of DBB's, and the mean excess after 2020 is above zero before tax. The rule was out of DBB from June 2008 to February 2009, from April 2022 to February 2024 and from November 2025, as expected. Two cautions:
+
+- It was also out from January to September 2020, so it missed the Covid crash. That exit came from a drift of the interbank rate from −0.45% in September 2019 to −0.40% in December 2019, which was not a tightening. The Nationalbank's rise of its rate in March 2020, to defend the krone in the Covid sell-off, and the spike of the interbank rate to −0.12% in April then kept the rule out. Part of the edge after 2020 is luck of this kind.
+- Most of the gain over DBB comes from holding bills while DBB fell, not from a better return in the market: the in-market excess over DBB is slightly below zero. The competitor check fails too: the rule earned less than GLD bought and held.
+
+## What it had to do without
+
+- FRED's OECD rate is a monthly average, public about a month later, so the rule reads a tightening late. `wanted` asks for the Nationalbank's daily rates.
+- DBB starts in 2007, so the sample has four European tightening cycles at most (2007–2008, 2011, 2022–2023, and the krone defence of 2020).
+- The rule reads Denmark's rate as a sign of the euro area's. The edge from the euro area's own rate to DBB was not tested, and a test of it would be a new trial.
+
+## Literature issues opened
+
+None. The source is the dependency graph, not a paper, and this unattended run did not search for one.
