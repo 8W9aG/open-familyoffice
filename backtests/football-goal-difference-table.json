@@ -1,8 +1,8 @@
 {
   "strategy": "football-goal-difference-table",
   "fingerprint": "0d5a11d03b1661773951ee8672429b6ff7348cd9c1d22f8ba421399141e85edb",
-  "context": "7d7e208346806671c7f64ed02fca84d23f4450958f93850f4105a25af5bf5ec8",
-  "run": "2026-12-12T09:11:39.097121+00:00",
+  "context": "3ef94d1d9abb5bdb8230ef229a7cf1bee54199f92d16d7374eb07f012a513b99",
+  "run": "2026-12-12T10:06:44.192575+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4820,
@@ -36,7 +36,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (892 in-market periods, null p=0.011 vs 0.05, in-market return +0.016%, in-market PSR 0.620 vs 0.95)"
+      "reason": "does not qualify for the shared pool (892 in-market periods, null p=0.011 vs 0.05, in-market return +0.016%, in-market PSR 0.614 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -76,15 +76,15 @@
     {
       "name": "after the source",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1342): 3450 periods after the sample end of Heuer and Rubner (2009), 2008-12-31: Sharpe ratio +0.19 against the benchmark's +2.94, mean excess +0.002% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 3450 periods after the sample end of Heuer and Rubner (2009), 2008-12-31: Sharpe ratio +0.18 against the benchmark's +2.71, mean excess +0.002% a period"
     }
   ],
   "strategy, net": {
     "total": 0.6632723163772309,
     "a year": 0.019914982155191385,
     "volatility": 0.0932403016032594,
-    "sharpe": 0.05975782108991358,
-    "sortino": 0.0991194996963333,
+    "sharpe": 0.05876781221292185,
+    "sortino": 0.09747738519495781,
     "max drawdown": -0.3880631614306821
   },
   "buy and hold": {
@@ -100,16 +100,18 @@
     "mean gross exposure": 0.0023817427385892116,
     "time in market": 0.18506224066390042,
     "capital efficiency": 2.33685053367829,
-    "dsr": 0.4998580356149881,
+    "dsr": 0.4998603939588333,
     "sharpe": 0.018855965449158543,
     "sharpe, excess": 0.004371683425057852,
+    "autocorrelation": 0.016794138950101123,
+    "ljung-box p": 0.01327363624787895,
     "exposure null percentile": 0.99,
     "exposure null p-value": 0.01098901098901099,
     "in-market periods": 892.0,
     "in-market return": 0.00016099262580966924,
     "in-market excess over benchmark": 0.00016099262580966924,
     "in-market sharpe": 0.010158031549720354,
-    "in-market psr": 0.6195838582628231,
+    "in-market psr": 0.6144978858213056,
     "bets": 1148.0,
     "roi": 0.01256533101045296,
     "log score": 0.9924510498442435,
@@ -140,12 +142,12 @@
       0.010158,
       0.0334833
     ],
-    "psr": 0.619584,
+    "psr": 0.614498,
     "null_percentile": 0.99,
     "null_p_value": 0.010989,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (892 in-market periods, null p=0.011 vs 0.05, in-market return +0.016%, in-market PSR 0.620 vs 0.95)"
+      "reason": "does not qualify for the shared pool (892 in-market periods, null p=0.011 vs 0.05, in-market return +0.016%, in-market PSR 0.614 vs 0.95)"
     }
   },
   "out of sample": {
@@ -155,14 +157,14 @@
     "minimum": 36,
     "before": {
       "periods": 1370,
-      "sharpe": 0.42233379964635237,
-      "benchmark sharpe": 6.377453456206387,
+      "sharpe": 0.4104712278412738,
+      "benchmark sharpe": 6.433802760934831,
       "mean excess": 5.415715328467154e-05
     },
     "after": {
       "periods": 3450,
-      "sharpe": 0.18568873076732098,
-      "benchmark sharpe": 2.935837193375612,
+      "sharpe": 0.18387773196683613,
+      "benchmark sharpe": 2.7114054823302824,
       "mean excess": 2.0118579710144915e-05
     },
     "too short": false
