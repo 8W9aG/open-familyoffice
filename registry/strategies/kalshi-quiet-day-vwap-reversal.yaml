@@ -1,0 +1,34 @@
+name: Fade a quiet day's large move in Kalshi's Fed, CPI and payrolls markets, read from each day's volume-weighted price
+description: "A revision of kalshi-daily-vwap-reversal. Each day, for each Kalshi Fed, CPI and payrolls market that closes within 30 days, it compares the volume-weighted yes price of the last day's trades with that of the day before, when each day traded at least 100 contracts and neither day held a CPI release, an Employment Situation release or an FOMC statement (macro-calendar). After a rise of 10c or more it buys no, and after a fall of 10c or more it buys yes, when the yes price is from 15c to 85c, with 5% of the bankroll, as a taker who pays Kalshi's fee. It holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+datasets:
+  - {dataset: macro-calendar, symbol: release.10}
+  - {dataset: macro-calendar, symbol: release.50}
+  - {dataset: macro-calendar, symbol: fomc.statement}
+benchmark: cash
+family: kalshi-daily-reversal
+parameters:
+  days_to_close: 30
+  lookback: 1
+  min_contracts: 100
+  move: 0.10
+  cap: 0.85
+  stake: 0.05
+source:
+  cite: Sung et al. (2019)
+  published: 2019
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "Fills on the 49 of 134 orders that found no later taker trade on their side, and a fill that the stake can scale, which would lift the mean exposure of 0.62% over the harness's least of 1%."
+    impact: high
+  - dataset: news events
+    provider: GDELT
+    access: free
+    adds: "A count of news on the Fed, CPI or payrolls on each day, known by the decision."
+    expected: "A quiet day read from news as well as from the release calendar, which would leave out the unscheduled news that may explain why CPI and Fed positions still lost on quiet days."
+    impact: medium
