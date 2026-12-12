@@ -1,0 +1,38 @@
+name: EEM held overnight after a deep daytime selloff
+description: "A revision of equity-etf-overnight-daytime-selloff (draw-1212121948, trial 4 of family equity-etf-overnight), on intraday-to-overnight reversal and liquidity provision (Lou, Polk and Skouras 2019; Nagel 2012). At the 15:30 New York decision bar, it buys the iShares MSCI Emerging Markets ETF (EEM) with all capital only when its five-hour daytime return from 10:30 to 15:30 is below minus 1.5 standard deviations of its last 140 one-hour returns (20 sessions). Most of EEM's holdings trade in Asia, which is closed during the US session, so a deep US-day selloff should partly revert when those markets reopen. The position fills at the 16:00 close and holds across the night and the 09:30 to 10:30 bar; all other hours earn three-month Treasury bills (DTB3). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: equity-etf-overnight
+tickers: [EEM]
+parameters:
+  close_hour: 15.5
+  day_bars: 5
+  vol_window: 140
+  threshold: -1.5
+  max_weight: 1.0
+rule:
+  score: price
+  when: clock(America/New_York) >= $close_hour and ratio(return(price, day_bars), volatility(price, vol_window)) < $threshold
+  sizing:
+    weights: equal
+    side: long
+    cap: max_weight
+source:
+  cite: Lou, Polk and Skouras (2019)
+  sample_end: 2013
+  published: 2019
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Official 09:30 opening prints and sub-hourly bars for EEM, in place of Alpha Vantage's hourly grid whose first bar ends at 10:30."
+    expected: "Tests the hold from the 16:00 close to the 09:30 open only, which keeps the hours when Asian markets trade and skips the first US trading hour."
+    impact: high
+  - dataset: ishares-eem-nav
+    provider: iShares (BlackRock)
+    access: free
+    adds: "Daily net asset value of EEM, to measure its close-to-NAV discount after a US-day selloff."
+    expected: "A rule that buys only when EEM closes at a discount to its basket would test the stale-price mechanism directly and might pick fewer, larger rebounds."
+    impact: medium
