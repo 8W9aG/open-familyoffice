@@ -1,0 +1,15 @@
+name: Kalshi favourites on the Fed and GDP calendars, with inverse volatility over two years
+description: "A revision of kalshi-weekly-fed-gdp-favourites-invvol, in the family of kalshi-weekly-favourites-equal: the Fed and GDP favourite-longshot rules as sleeves of one bankroll, kalshi-fed-final-week-favourites (the favourite in each Fed decision market's last week) and kalshi-gdp-favourites (the favourite in each GDP market's last 21 days). Each sleeve's weight is in inverse proportion to the volatility of its last 730 daily returns less the bill rate, in place of 250, set again each week. In the last trial, the GDP sleeve gave two thirds of the risk, because eight months of returns seldom hold its rare losses. The claim is that two years of returns hold more of them, so the weights give a Sharpe ratio over cash above the last trial's +0.14. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 730
+strategies:
+  - strategy: kalshi-fed-final-week-favourites
+  - strategy: kalshi-gdp-favourites
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed and GDP market, at each time, in place of trades alone."
+    expected: "Each member's favourite bought at the ask that a taker could pay, not at a stale last trade. The small excess over cash could change sign either way."
+    impact: high
