@@ -1,0 +1,9 @@
+name: The yen carry rule, crypto and equity timing, daily, under inverse volatility, without the commodity sleeve
+description: "A revision of fx-daily-cross-asset-invvol, in its family (#2884). That portfolio was rejected because inverse volatility gave 41% of its weight to commodity-hedging-pressure, a low-volatility long-short sleeve with a negative Sharpe ratio. This revision removes that sleeve and keeps inverse-volatility weighting (1/sigma over a trailing 252-bar window) across the other three: yen-stress-trend-exit (USDJPY long while the VIX is calm and USDJPY is above its level of a year before), crypto-vix-calm (BTC-USD and ETH-USD while the VIX is below its one-year median) and equity-premium-timing (SPY when a term-spread forecast beats bills). The claim is that with every sleeve earning and their correlations near zero, the mix's Sharpe ratio is above its best sleeve's. Orders are netted across sleeves before costs."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: crypto-vix-calm
+  - strategy: equity-premium-timing
+  - strategy: yen-stress-trend-exit
