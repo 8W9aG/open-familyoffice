@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
+from itertools import pairwise
 from statistics import NormalDist
 from typing import Any
 
@@ -49,7 +50,7 @@ def changes(bars: Sequence[Bar], scale: float) -> dict[tuple[int, int], float]:
         A month whose bar before it isn't the month before has no change.
     """
     found = {}
-    for old, new in zip(bars, bars[1:], strict=False):
+    for old, new in pairwise(bars):
         before, month = _month(old), _month(new)
         if before == _previous(month):
             found[month] = scale * (new.values["value"] - old.values["value"])
