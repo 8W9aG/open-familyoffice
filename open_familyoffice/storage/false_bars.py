@@ -18,6 +18,10 @@ There are two kinds:
 The evidence is FRED's H.10 rate, the noon buying rate in New York, read on 2026-12-09. The list
 holds no price from Yahoo, because Yahoo's values stay out of the repository (#340).
 
+A series can also have a first true day (:data:`FIRST_DAYS`, #2625). Each daily bar before it is
+false. Yahoo quotes MGC=F (micro gold futures) at a tenth of its scale up to 2012-04-25. So
+its bar of 2012-04-27 shows a gain of about 900%, which no one could trade.
+
 The store's files keep these bars as Yahoo sent them. ``Store.records`` leaves them out.
 """
 
@@ -25,7 +29,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import yahoo_fx
@@ -95,6 +99,8 @@ FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
     ),
 }
 _DAYS = {symbol: frozenset(b.day for b in bars) for symbol, bars in FALSE_BARS.items()}
+# The first true daily bar of a series whose earlier bars are all false, by Yahoo symbol.
+FIRST_DAYS: Mapping[str, date] = {"MGC=F": date(2012, 4, 27)}  # a tenth of the scale before
 
 
 def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -107,7 +113,12 @@ def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]
     Returns:
         The other lines, in the same order. A series with no false bar gives ``lines`` itself.
     """
-    days = _DAYS.get(source.symbol) if source.dataset == DATASET else None
+    if source.dataset != DATASET:
+        return lines
+    first = FIRST_DAYS.get(source.symbol)
+    if first is not None:  # a US bar's time is New York's midnight, on the same date in UTC
+        return [line for line in lines if datetime.fromisoformat(line["time"]).date() >= first]
+    days = _DAYS.get(source.symbol)
     if days is None:
         return lines
     return [line for line in lines if yahoo_fx.yahoo_date(line) not in days]

@@ -6,7 +6,7 @@ Draw `draw-1211005553`: an explore draw in futures at the monthly horizon. It is
 
 - **Claim:** A long basket of softs and metals futures, scaled by the inverse of its past month's variance, beats the same basket held at a fixed weight.
 - **Rule:** Each month hold CT, KC, CC, SB, PL and MGC equally, scaled to 15% volatility over the past 21 days, at a gross of at most 2.
-- **Result:** Sharpe +0.31 against buy and hold's +0.38 from 1998 to 2026, with a drawdown of 53% against 79%, inflated by a bad MGC bar; candidate.
+- **Result:** Sharpe +0.30 against buy and hold's +0.37 from 1998 to 2026, with a drawdown of 67% against 58%, after MGC's bad bars left the read; rejected.
 
 ## Thesis
 
@@ -43,6 +43,8 @@ These three values are set before the test, and no other value is tried in this 
 **What would refute it.** A Sharpe ratio at or below the benchmark's, or a mean excess over the benchmark at or below 0 after costs. Also a mean excess at or below 0 after the end of 2015, the paper's sample end.
 
 ## Result
+
+**Note, 2026-12-12: the verdict is now `rejected`.** #2625 removed MGC's daily bars before 2012-04-27 from each read of the store, because Yahoo quotes them at a tenth of their scale. The rerun on 2026-12-12 has a Sharpe ratio of +0.30 against buy and hold's +0.37, a volatility of 17.6% a year against 17.4%, and a drawdown of 66.7% against 58.1%. The DSR is 0.940 over the family's 2 trials, below the level of 0.95. The mean excess over the benchmark is −0.000306 a period, and the place in the null of random exposure is the 32nd percentile. After the paper's sample end, the Sharpe ratio is +0.49 against the benchmark's +0.60. So the thesis did not hold, as the second trial found. The text below is the first run's, with the bad bar.
 
 **The test.** `scripts/backtest.py volatility-managed-softs-metals`, the first trial in its family, on Yahoo's continuous front months of CT, KC, CC, SB, PL and MGC, from 1998-01-05 to 2026-12-10 (7,267 daily periods, rebalanced monthly). The benchmark is buy and hold of the same six.
 
