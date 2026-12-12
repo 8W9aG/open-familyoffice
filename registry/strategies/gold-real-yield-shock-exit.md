@@ -6,7 +6,7 @@ Draw `draw-1211060659`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** Gold falls in the weeks after a sharp rise in the real yield, so a rule that leaves gold only then beats holding it.
 - **Rule:** Each week, hold GLD unless the 10-year TIPS yield rose over 0.5 point in 20 days, else bills.
-- **Result:** Sharpe +0.58 against GLD's +0.49 from 2004 to 2026, with a drawdown of 38% against 46%; paper trade.
+- **Result:** Sharpe +0.58 against GLD's +0.49 from 2004 to 2026, with a drawdown of 38% against 46%; candidate.
 
 ## What failed in the family
 
@@ -52,6 +52,8 @@ Refuted if the mean excess return over GLD after costs and tax is at or below ze
 ## The result
 
 The test: `scripts/backtest.py gold-real-yield-shock-exit`, on Yahoo Finance's daily bars of GLD from 2004-11-23 to 2026-12-10 (5,547 periods), trading once each week. FRED's `DFII10` was read as known at each time. Idle cash earned FRED's three-month bill rate (`DTB3`), and UK tax applied. The family was then rerun with `scripts/backtest.py gold-real-yield --family`, so each member counts 3 trials.
+
+**Update 2026-12-12 (#2746): `candidate`.** UK tax now treats a gain on a fund that was not an HMRC reporting fund for the whole holding as income. GLD has been a reporting fund only since 1 October 2011. On the rerun, the mean excess after costs and tax is -0.000000 a period, not above 0, so the verdict is `candidate`. The paragraph below is the earlier record.
 
 **Verdict label: paper trade.** The deflated Sharpe ratio is 0.977 against the level 0.95, over 3 trials. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess over GLD after costs and tax is +0.000012 a period.
 

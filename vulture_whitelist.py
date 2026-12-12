@@ -185,4 +185,4 @@ _.spinco  # unused function (open_familyoffice/spinoffs.py)
 # rates rest on (#2475). The tests read them, and the reclaim is statutory less borne.
 _.statutory  # unused variable (open_familyoffice/withholding/__init__.py)
 _.refund  # unused variable (open_familyoffice/withholding/__init__.py)
-_.isin  # unused variable (open_familyoffice/offshore_funds.py): the record of HMRC's ISIN
+_.isin  # unused variable (open_familyoffice/offshore_funds/__init__.py): the record of HMRC's ISIN
