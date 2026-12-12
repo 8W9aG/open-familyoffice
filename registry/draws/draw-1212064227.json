@@ -1,0 +1,18 @@
+{
+  "id": "draw-1212064227",
+  "drawn_at": "2026-12-12T06:42:27.722336+00:00",
+  "seed": 722336,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "hourly",
+  "unit": "crude-eia-report-drift-hourly",
+  "notes": [
+    "horizon hourly: no ticker in futures has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1212064227"
+}
