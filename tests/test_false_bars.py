@@ -42,8 +42,8 @@ def test_a_read_leaves_out_only_the_false_bar(tmp_path, symbol, bar, stamp):
     assert store.as_of(source, NOW) == [near[0], near[2]]
 
 
-def test_the_list_is_17_dated_bars_each_with_its_evidence():
-    assert [len(bars) for bars in false_bars.FALSE_BARS.values()] == [8, 7, 1, 1]
+def test_the_list_is_18_dated_bars_each_with_its_evidence():
+    assert [len(bars) for bars in false_bars.FALSE_BARS.values()] == [8, 7, 1, 1, 1]
     first, last = false_bars.FALSE_BARS["EURUSD=X"][0], false_bars.FALSE_BARS["EURUSD=X"][-1]
     assert first == false_bars.FalseBar(
         date(2008, 1, 8), 1.4717, "the bar of 2008-08-01, when FRED had 1.5567")  # fmt: skip
@@ -53,6 +53,10 @@ def test_the_list_is_17_dated_bars_each_with_its_evidence():
     real = date(2008, 9, 8)  # false in EURUSD, and real in USDJPY
     assert real in {b.day for b in false_bars.FALSE_BARS["EURUSD=X"]}
     assert real not in {b.day for b in false_bars.FALSE_BARS["USDJPY=X"]}
+    # CADUSD's holiday close is above FRED's rate, and is the mirror of USDCAD's (#2859).
+    cad, usd = false_bars.FALSE_BARS["CADUSD=X"][0], false_bars.FALSE_BARS["USDCAD=X"][0]
+    assert cad.day == usd.day == date(2021, 1, 1)
+    assert cad.rate == pytest.approx(1 / usd.rate, abs=1e-4)
 
 
 @pytest.mark.parametrize(("source", "horizon"), [
