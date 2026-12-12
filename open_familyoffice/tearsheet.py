@@ -14,7 +14,7 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Any
+from typing import Any, ClassVar
 
 from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
@@ -23,6 +23,7 @@ from open_familyoffice import cash
 from open_familyoffice.benchmarks import Policy, buy_and_hold
 from open_familyoffice.bootstrap import alternative_paths
 from open_familyoffice.charts import trades as trade_marks
+from open_familyoffice.charts import zoom as chart_zoom
 from open_familyoffice.charts.time_axis import draw_time_axis, span_prefix
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Estimate, Evaluation
@@ -66,6 +67,8 @@ class Part:
         years: Each year's returns by month (None where it has none) and the whole year's.
         members: A portfolio's table of its strategies and itself, under the equity chart
             (#1351). None for a strategy's part and for a record with no members.
+        zoom: The equity chart's data for the site's script, which adds hover, zoom and
+            pan (:func:`charts.zoom.data`, #2758). None for a part made by hand.
     """
 
     start: str
@@ -75,6 +78,8 @@ class Part:
     underwater: Markup
     years: tuple[tuple[int, tuple[float | None, ...], float], ...]
     members: Members | None = None
+    zoom: dict[str, Any] | None = None
+    script: ClassVar[str] = chart_zoom.SERVED  # the script's path from the site's root (#2758)
 
 
 def _estimate(e: Estimate, places: int = 3) -> str:
@@ -191,11 +196,12 @@ def _equity_alt(title: str, ours: Sequence[float], theirs: float, ends: Mapping[
     return alt + trade_marks.alt(trades, ours)
 
 
-def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float],
-                 members: Mapping[str, Sequence[float]] | None = None,
-                 times: Sequence[str] = (),
-                 trades: Sequence[tuple[int, int]] = ()) -> Markup:  # fmt: skip
-    """The growth of 1 against the benchmark, on a log scale, as SVG.
+def equity(  # long-function: draws every layer of one chart
+           title: str, returns: Sequence[float], benchmark: Sequence[float],
+           members: Mapping[str, Sequence[float]] | None = None,
+           times: Sequence[str] = (),
+           trades: Sequence[tuple[int, int]] = ()) -> tuple[Markup, dict[str, Any]]:  # fmt: skip
+    """The growth of 1 against the benchmark, on a log scale, as SVG, with its data (#2758).
 
     Args:
         title: The chart's finding, as its title.
@@ -210,7 +216,9 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
             the unit always holds a position, and the alt text says so.
 
     Returns:
-        The SVG document.
+        The SVG document, and the data that makes it interactive
+        (:func:`charts.zoom.data`). The SVG puts its marks in the groups that the site's
+        script finds (:mod:`charts.zoom`).
     """
     ours, theirs = _wealth(returns), _wealth(benchmark)
     shown = trade_marks.shown(trades, len(returns))
@@ -230,25 +238,29 @@ def equity_chart(title: str, returns: Sequence[float], benchmark: Sequence[float
     room = 18 * (len(rows) - 1)  # each more row of the legend moves the panel down
     panel = Panel(fig, (60, fig.body_top + 24 + room, 660, 220), (0, len(ours) - 1),
                   (low - span * 0.05, high + span * 0.05))  # fmt: skip
-    panel.grid_y([low, high], places=2)
-    draw_time_axis(panel, times)
-    trade_marks.draw(panel, shown, ours)  # behind every line
-    xs = list(range(len(ours)))
-    panel.curve(xs, [math.log10(max(w, 1e-12)) for w in theirs], "line sneutral")
-    # Grey members first, so that the coloured ones and the portfolio draw over them.
-    for sid in sorted(grown, key=lambda k: lines[k] != GREY):
-        panel.curve(
-            xs, [math.log10(max(w, 1e-12)) for w in grown[sid]], f"line member {lines[sid]}"
-        )
-    panel.curve(
-        xs, [math.log10(max(w, 1e-12)) for w in ours], "line sc1" + (" strong" if grown else "")
-    )
-    trade_marks.mark(panel, shown, ours)  # over the unit's line
+    with chart_zoom.group(fig, chart_zoom.YGRID):
+        panel.grid_y([low, high], places=2)
+    with chart_zoom.group(fig, chart_zoom.TIME):
+        draw_time_axis(panel, times)
+    with chart_zoom.group(fig, chart_zoom.PLOT):
+        trade_marks.draw(panel, shown, ours)  # behind every line
+        xs = list(range(len(ours)))
+        panel.curve(xs, [math.log10(max(w, 1e-12)) for w in theirs], "line sneutral")
+        # Grey members first, so that the coloured ones and the portfolio draw over them.
+        for sid in sorted(grown, key=lambda k: lines[k] != GREY):
+            panel.curve(
+                xs, [math.log10(max(w, 1e-12)) for w in grown[sid]], f"line member {lines[sid]}"
+            )
+        strong = " strong" if grown else ""
+        panel.curve(xs, [math.log10(max(w, 1e-12)) for w in ours], "line sc1" + strong)
+        trade_marks.mark(panel, shown, ours)  # over the unit's line
     for i, row in enumerate(rows):
         fig.legend(fig.body_top + 12 + 18 * i, row)
+    fig.motion += chart_zoom.CSS
     if grown:
         fig.motion += MEMBER_CSS
-    return Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
+    svg = Markup(fig.render())  # noqa: S704 (Figure escapes every text it draws)
+    return svg, chart_zoom.data(panel, times, ours, theirs, grown)
 
 
 def underwater_chart(returns: Sequence[float], times: Sequence[str] = ()) -> Markup:
@@ -337,10 +349,10 @@ def part(title: str, series: Sequence[tuple[str, float, float]],
     benchmark = [row[2] for row in series]
     per_year = periods_a_year(len(times), times[0], times[-1])
     found = table(times, returns, bills, members, weights or {}, means, shares) if members else None
-    return Part(times[0], times[-1], (*extra, *numbers(returns, per_year, bills)),
-                equity_chart(title, returns, benchmark, members, times, trades),
-                underwater_chart(returns, times),
-                tuple(years(times, returns)), found)  # fmt: skip
+    svg, data = equity(title, returns, benchmark, members, times, trades)
+    return Part(times[0], times[-1], (*extra, *numbers(returns, per_year, bills)), svg,
+                underwater_chart(returns, times), tuple(years(times, returns)), found,
+                data)  # fmt: skip
 
 
 def backtest(record: Evaluation | None,

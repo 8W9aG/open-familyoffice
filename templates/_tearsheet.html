@@ -1,6 +1,7 @@
 {# The tearsheet of a strategy or a portfolio (#236, #960): the verdict and its numbers first, then the evidence.
    Import it "with context": the macros read the page's variables, which site._tearsheet and tearsheet_view.view give. #}
 {% from "_units.html" import unit_link %}
+{% from "_equity.html" import equity_figure %}
 {% set months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] %}
 {% set verdict_style = {"rejected": "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100",
                         "candidate": "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
@@ -130,7 +131,7 @@
 
 {# One part's charts: the growth of 1 against buy and hold, then the fall from each peak. #}
 {% macro charts(part) %}
-<figure class="mt-4 overflow-x-auto">{{ part.equity }}</figure>
+{{ equity_figure(part, root) }}
 {% if part.members %}{{ member_table(part.members) }}{% endif %}
 <figure class="mt-4 overflow-x-auto">{{ part.underwater }}</figure>
 {% endmacro %}

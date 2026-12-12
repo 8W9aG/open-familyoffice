@@ -35,7 +35,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.capital import used_by
-from open_familyoffice.charts import monte_carlo
+from open_familyoffice.charts import monte_carlo, zoom
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
@@ -108,6 +108,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
             render: labinacan's renderer.
         """
         registry = load(root)
+        zoom.write(render.output_dir)  # the equity charts' script (#2758)
         as_of = _as_of(store, now)
         found = site_graph.nodes(registry, graph(registry))
         edges = merged(_builds(store, NAME, now))[1]
