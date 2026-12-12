@@ -2,6 +2,12 @@
 
 Draw `draw-1212032227`: a revise draw for a monthly strategy in the prediction markets market, on `kalshi-taker-flow-fade`. This thesis was written before any test. It is a new trial in the family `kalshi-taker-flow-fade`, which also holds `polymarket-btc-monthly-taker-flow-fade`.
 
+## In brief
+
+- **Claim:** A maker's bid against a week of one-sided taker buying in Kalshi's Fed, CPI and payrolls markets earns more than bills.
+- **Rule:** In a market's last 30 days, after 85% of a week's 500 or more taker contracts bought one side, bid for the other side at its last price for a day with 2% of the bankroll.
+- **Result:** Sharpe +0.20 and +5.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.7%; rejected.
+
 ## What failed in the unit it revises
 
 `kalshi-taker-flow-fade` bought the side against a week of one-sided taker buying, as a taker, and held it to its payout. It was rejected: a Sharpe ratio of +0.40, a deflated Sharpe ratio of 0.58 over the family's 2 trials, and no StepM rejection. It had two problems:
@@ -43,3 +49,43 @@ The risk is adverse selection. A maker's bid fills most often when the takers wh
 Expected: many more fills than the first test's 381, a mean gross exposure above 1%, a positive return on each dollar staked after fees, and a return a year above bills'.
 
 Refuted: a return on each dollar staked at or below zero after fees, or a return a year at or below bills'. Such a result would say that the takers' flow carries information that a maker's bid pays for, so that the first test's positive return on its few fills came from the fills that the takers didn't trade through.
+
+## The test
+
+`scripts/backtest.py kalshi-taker-flow-fade-maker` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 12 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_taker_flow_fade_maker.py`, which calls the first unit's `step` and adds the limit, with its tests in `tests/test_kalshi_taker_flow_fade_maker.py`. The breakdown below comes from the same replay, with each fill recorded. It is not a second trial.
+
+`scripts/backtest.py kalshi-taker-flow-fade-maker --family` then reran the family's other members, so that each record counts 3 trials. `kalshi-taker-flow-fade` stays rejected, with a DSR of 0.42. `polymarket-btc-monthly-taker-flow-fade` falls from paper trade to rejected: its DSR is 0.919 over 3 trials, under the level of 0.95, and its returns did not change. Its write-up and its paper have a dated note.
+
+## The result
+
+**Rejected.** The bankroll earned +5.0% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.20 and its drawdown 6.7% (`backtests/kalshi-taker-flow-fade-maker.json`). The deflated Sharpe ratio is 0.25 against the level of 0.95, over the family's 3 trials, and StepM doesn't reject. The mean excess over bills is above 0. The position check fails again: the mean gross exposure was 0.85%, under the least of 1%.
+
+The thesis did not hold. The maker's bid did not fill more often. 354 of 2,492 bids filled, against 381 of 2,490 taker orders in the first test. The replay fills a bid only at a later trade whose price for this side is strictly below the bid. So the crowded side must trade above its last price. A week of one-sided buying often ends at a price that holds for the next day, and a trade at the bid doesn't fill it, because the queue ahead of it is unknown. The maker's fee did cut the costs: fees were 1.01% of the starting capital, against 2.9%.
+
+345 positions settled, and 9 are still open. They earned +7.1% on each dollar staked, against +8.5% for the first test. The two directions of the rule swapped places (wins are positions that paid anything; the return is on the dollars staked):
+
+| Series and side bought | Positions | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| CPI, no (after yes buying) | 85 | 50.7c | 38.8% | -6.4% |
+| CPI, yes (after no buying) | 51 | 52.8c | 37.3% | -44.8% |
+| Payrolls, no | 113 | 41.2c | 40.7% | +22.2% |
+| Payrolls, yes | 87 | 38.6c | 63.2% | +36.3% |
+| Fed, no | 6 | 58.7c | 83.3% | +69.1% |
+| Fed, yes | 3 | 20.5c | 33.3% | -94.4% |
+| All, no | 204 | 46.6c | 41.2% | +14.7% |
+| All, yes | 141 | 41.0c | 53.2% | -4.2% |
+
+In the first test, the no side on payrolls lost 37.0% on each dollar, and here it earned +22.2%. The CPI yes side earned +0.6% there and lost 44.8% here. The signal is the same, so only the fills differ: a bid fills when the crowded side's price rises through it. Such a large swing between two fill rules on the same signals says that the sign of each cell is noise at these counts, not a property of the series. The maker's fills are adversely selected where the takers kept pushing the price, as on CPI, which the mechanism warned of.
+
+**After the source.** The paper's sample ends in April 2025. The positions bought before May 2025 lost 8.6% on each dollar staked (178 positions), and those bought after it earned +21.2% (167 positions). The first test showed the same split, -1.6% and +16.9%. So both fill rules did better out of sample, but the Sharpe ratio stays far from the level that the family's 3 trials need. The spec gives no `source` dates, because the paper states months only, so the harness's split doesn't run.
+
+## What it had to do without
+
+- Trades alone, not the order book. With no queue, a bid at the last price fills only when a trade goes through it, not at it. So this test counts the fewest fills that a maker's bid could get. A bid one cent above the last price would fill more often, at a worse price; that would be a new trial in this family.
+- No trader data, so the rule can't tell one large trader from many small ones.
+- No consensus forecasts, which could tell whether a week of one-sided buying followed news.
+- A short sample with no crisis, and few Fed positions.
+
+## Literature
+
+The thesis rests on Bürgi, Deng and Whelan (2025), which `docs/literature/kalshi-makers-takers.md` already reviews. No new source was cited, so no literature issue was opened.

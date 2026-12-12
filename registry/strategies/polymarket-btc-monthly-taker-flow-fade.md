@@ -6,7 +6,7 @@ Draw `draw-1204122459`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** In Polymarket's monthly Bitcoin markets, the side that takers crowd into for a week is too dear.
 - **Rule:** In a market's last 30 days, after 85% of a week's 500 or more taker contracts bought one side, buy the other side at 15c to 85c with 2% of the bankroll.
-- **Result:** Sharpe +1.24 and +14.0% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 4.7%; paper trade.
+- **Result:** Sharpe +1.24 and +14.0% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 4.7%; rejected.
 
 ## The claim
 
@@ -72,6 +72,8 @@ The fears of the thesis did not show in this sample. If the takers had been info
 **After the source.** The source's sample ends in April 2025, and the spec gives no source dates, as the thesis says. From May 2025, 22 positions made about +19% on each dollar. So the edge held after the source's date, on this small sample.
 
 **The trial count.** The DSR counts 1 trial, because this unit is a family of its own. Its rule and parameters came from `kalshi-taker-flow-fade` without change, and were not tuned on this series. But that unit's rejection on Kalshi is the context: the same rule earned little there, and the difference may be the venue, or chance. Since #2596, the strategy names `kalshi-taker-flow-fade` as its family, so the DSR counts both units. On the rerun of 2026-12-11 it is 0.952 over 2 trials, and the verdict stays a paper trade by 0.002. With the Kalshi unit's whole span from 2021, in place of this unit's days, it would be 0.930. With the 14 grid runs counted as trials, it would be 0.879 ([the paper's addendum](../../papers/polymarket-btc-monthly-taker-flow-fade/README.md#addenda)).
+
+**2026-12-12: the verdict is now rejected.** `kalshi-taker-flow-fade-maker` (draw-1212032227) is a third trial in this family. It bids as a maker against the same flow on Kalshi, and it was rejected. On the rerun of 2026-12-12 (3 October 2024 to 12 December 2026), the DSR is 0.919 over 3 trials, under the level of 0.95. The returns did not change: Sharpe +1.24 and +14.0% a year. StepM still rejects a zero alpha. Only the trial count changed the verdict, from paper trade to rejected. The text above describes the records that it read.
 
 ## What it had to do without
 
