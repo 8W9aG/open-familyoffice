@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -46,7 +46,7 @@ def run_contracts(
     signals = {s: bars_of(s, unit.horizon) for s in unit.datasets}
     plan = {(RISK_FREE, DAILY): DAILY, **{(s, bars): bars for s, bars in signals.items()}}
     seed_cache(Store(root / SHARED), plan)
-    pull_through(store, Store(root / SHARED), FETCHERS, plan, now)
+    pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC))  # (#2834)
     sources = contracts.series_of(registry, unit)
     staging = Path.home() / ".cache/open-familyoffice/volume-staging/prediction-markets"
     found = next((Store(c) for c in (store.root, root, staging)
