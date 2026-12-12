@@ -427,8 +427,13 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     run = simulate(m, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker)
     stages.next(f"{strategy.id}: {STAGES[1]}")
     found = searched(registry, records, strategy, m, settings, run.bills)  # #435, #485
-    given = family(run.times, run.returns, run.bills) if callable(family) else family
-    family = given or ((found[0], found[1]) if found else None)  # #956, #435
+    # A strategy on graph edges is judged after the build only (#2744): k is the first period.
+    k, window = edges.judged(strategy.edges, strategy.source, run.times)
+    if callable(family):  # it aligns the other trials on the window's times itself
+        given = family(run.times[k:], run.returns[k:], run.bills[k:])
+    else:
+        given = ([row[k:] for row in family[0]], family[1]) if family else None
+    family = given or (([row[k:] for row in found[0]], found[1]) if found else None)  # #956, #435
     pm, pc = (found[2], found[3]) if found else ({}, ())
     # The benchmarks, on the same times and costs. StepM takes the primary benchmark (#961).
     held = (runs := named_runs(registry, records, strategy, m, at, settings))[0]
@@ -436,14 +441,15 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     oracle = Oracle(tickers[0])
     probe = strategy_policy(registry, strategy, records, oracle, settings.feed)
     any(probe(t, {}) and oracle.saw_future for t in m.times[:-1])  # pragma: no mutate, equivalent
-    excess = min(_excess(run, b, settings) for b in runs)
+    excess = min(_excess(run, b, settings, k) for b in runs)
     # With no family there is one trial, whose DSR is its PSR, which takes no variance.
     others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
-    case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1],
-                [*others, list(run.returns)], len(others), variance, held.returns, excess,
-                not oracle.saw_future, strategy.model is not None, min(5, len(run.returns)),
-                min(5, len(run.returns) - 1), settings.seed, exposure=mean_gross(run.held),
-                cash_benchmark=strategy.benchmark == CASH, bills=run.bills)  # fmt: skip
+    n = len(run.returns) - k  # the periods that the verdict reads
+    case = Case("strategies", strategy.id, at.isoformat(), run.times[k], run.times[-1],
+                [*others, list(run.returns[k:])], len(others), variance, held.returns[k:],
+                excess, not oracle.saw_future, strategy.model is not None, min(5, n),
+                min(5, n - 1), settings.seed, exposure=mean_gross(run.held[k:]),
+                cash_benchmark=strategy.benchmark == CASH, bills=run.bills[k:])  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     stages.next(f"{strategy.id}: {STAGES[3]}")
     cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
@@ -461,4 +467,5 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
                + fxcarry.check(m, run))  # fmt: skip
     if strategy.source is not None:  # only a strategy that names its paper is split (#1342)
         extra_c += (out_of_sample.check(out_of_sample.split(strategy.source, series)),)
-    return replace(e, checks=e.checks + extra_c + edges.check(strategy.edges, settings.graphs, at))
+    return replace(e, checks=e.checks + extra_c + window
+                   + edges.check(strategy.edges, settings.graphs, at))  # fmt: skip

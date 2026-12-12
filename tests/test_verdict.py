@@ -47,10 +47,12 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_7_with_the_maintainers_levels():
+def test_the_rule_is_version_8_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), and named benchmarks (#961).
-    # Statistics over bills (#1562) and harder of buy-and-hold and reset benchmark (#1903).
-    assert v.PROTOCOL_VERSION == 7
+    # Statistics over bills (#1562), the harder of buy-and-hold and reset (#1903), and the
+    # window after the graph build for a strategy on edges (#2744).
+    assert v.PROTOCOL_VERSION == 8
+    assert v.EDGES_ONLY == {8}
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE) == (0.95, 0.10, 0.01)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)

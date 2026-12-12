@@ -1,7 +1,7 @@
 """The graph edges a strategy rests on, and how its verdict shows them (#430)."""
 
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
@@ -10,12 +10,16 @@ from open_familyoffice import edges, graphs, units
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.graph import Edge
 from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.metrics import psr
 from open_familyoffice.reliance import Reliance, parse
+from open_familyoffice.source_dates import Source
 from open_familyoffice.store import Store
 from tests.test_harness import AT, FREE, _hold, _registry, _walk
 
 HERE = Path("registry/strategies/s.yaml")
 V1 = datetime(2022, 1, 1, tzinfo=UTC)
+EDGE = (Reliance("macro", "fred/DGS10", "prices/AAA"),)
+BUILD = date(2020, 1, 31)  # the build's date: the walks start on 2020-01-01
 
 
 def _edge(**kw):
@@ -107,7 +111,7 @@ def test_the_evaluation_reads_the_graph_as_of_its_time_from_the_store(tmp_path):
     store.save_graph("macro", V1, [_edge(target="prices/AAA")])
     store.save_graph("macro", datetime(2023, 1, 1, tzinfo=UTC), [])  # after AT: not seen
     reg, s = _registry(["AAA"])
-    s = replace(s, edges=(Reliance("macro", "fred/DGS10", "prices/AAA"),))
+    s = replace(s, edges=EDGE, source=Source("the build", published=date(2019, 12, 31)))
     records = {units.Source("prices", "AAA"): _walk(60, seed=1)}
     e = evaluate(reg, records, s, _hold, AT, Settings(FREE, graphs=store.graph))
     (got,) = [c for c in e.checks if c.name == "edges"]
@@ -119,5 +123,63 @@ def test_the_evaluation_reads_the_graph_as_of_its_time_from_the_store(tmp_path):
 def test_a_strategy_file_with_edges_loads_them():
     edge = {"graph": "macro", "source": "a", "target": "b"}
     data = {"name": "S", "description": "D", "horizon": "daily", "status": "prelive",
-            "tickers": ["AAA"], "edges": [edge]}  # fmt: skip
+            "tickers": ["AAA"], "edges": [edge],
+            "source": {"cite": "the build", "published": "2020-01-01"}}  # fmt: skip
     assert units._strategy(HERE, data).edges == (Reliance("macro", "a", "b"),)
+    with pytest.raises(RegistryError, match="edges need a source whose date is the graph build"):
+        units._strategy(HERE, {k: v for k, v in data.items() if k != "source"})
+
+
+# The verdict on the window after the build (#2744)
+
+
+def _edged(n=200):
+    reg, s = _registry(["AAA"])
+    records = {units.Source("prices", "AAA"): _walk(n, seed=3, pattern=0.004)}
+    return reg, records, s, replace(s, edges=EDGE, source=Source("the build", published=BUILD))
+
+
+def test_a_strategy_on_edges_is_judged_after_the_build_only():
+    reg, records, plain, edged = _edged()
+    e = evaluate(reg, records, edged, _hold, AT, Settings(FREE))
+    whole = evaluate(reg, records, plain, _hold, AT, Settings(FREE))
+    after = [r for t, r, _ in e.series if datetime.fromisoformat(t).date() > BUILD]
+    assert e.series == whole.series  # the whole span stays as the report
+    assert e.start == next(t for t, *_ in e.series if datetime.fromisoformat(t).date() > BUILD)
+    assert whole.start == e.series[0][0]
+    assert e.metrics["psr"].value == pytest.approx(psr(after))
+    assert e.metrics["psr"].value != pytest.approx(whole.metrics["psr"].value)
+    (window,) = [c for c in e.checks if c.name == edges.WINDOW]
+    assert window.passed
+    assert f"only the {len(after):,} periods after the graph's build of 2020-01-31" in window.reason
+    assert f"of {len(e.series):,}" in window.reason
+    assert not [c for c in whole.checks if c.name == edges.WINDOW]
+
+
+def test_the_family_is_cut_to_the_window_too():
+    reg, records, _plain, edged = _edged()
+    seen = []
+
+    def family(times, returns, bills):
+        seen.append((tuple(times), len(returns), len(bills)))
+        return [list(returns)], 0.1
+
+    e = evaluate(reg, records, edged, _hold, AT, Settings(FREE), family)
+    ((times, n, _bills),) = seen
+    assert times[0] == e.start and times[-1] == e.series[-1][0] and n == len(times)
+    assert e.trials == 2
+    # A family of rows on the whole run's times is cut, or StepM would refuse its lengths.
+    rows = [[r for _, r, _ in e.series]]
+    assert evaluate(reg, records, edged, _hold, AT, Settings(FREE), (rows, 0.1)).trials == 2
+
+
+def test_a_window_with_under_2_periods_or_no_source_is_refused():
+    times = ["2020-01-30", "2020-01-31", "2020-02-01"]
+    with pytest.raises(ValueError, match="^under 2 periods end after the build of 2020-01-31"):
+        edges.judged(EDGE, Source("the build", published=BUILD), times)
+    with pytest.raises(ValueError, match="needs a source with the build's date$"):
+        edges.judged(EDGE, None, times)
+    assert edges.judged((), None, times) == (0, ())
+    later = [*times, "2020-02-02"]
+    first, (check,) = edges.judged(EDGE, Source("b", published=date(2020, 1, 31)), later)
+    assert first == 2 and "only the 2 periods" in check.reason and "of 4" in check.reason
