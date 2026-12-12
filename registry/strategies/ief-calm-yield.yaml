@@ -1,0 +1,27 @@
+name: Intermediate Treasuries while the ten-year yield is calm
+description: "At the start of each month, holds IEF (7-10 year Treasury ETF) while the standard deviation of the last 63 daily changes of the US ten-year Treasury yield (FRED DGS10, read as it was public then) is below its own mean over the last 252 values, and three-month Treasury bills otherwise. The rule reads the volatility of exp(DGS10), whose one-day ratio less 1 is close to the change in points of yield. The idea comes from the quarterly report on DGS10 (data_through 2026-12-10), which found that the size of the yield's daily change persists. Harvey et al. (2018) found that volatility scaling does not help bonds, so a null result is likely. The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [IEF]
+benchmark: IEF
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  vol_window: 63
+  mean_window: 252
+rule:
+  score: price
+  when: volatility(exp(series(fred.DGS10)), vol_window) < mean(volatility(exp(series(fred.DGS10)), vol_window), mean_window)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: docs/tickers/DGS10.md, section 4, and Harvey et al. (2018), The Impact of Volatility Targeting
+  sample_end: 2026-12-10
+wanted:
+  - dataset: ice-bofa-move-index
+    provider: ICE Data Indices
+    access: paid
+    adds: "The implied volatility of one-month Treasury options from 1988, the bond market's own forecast of its turbulence."
+    expected: "Gates on the turbulence that the market expects, not on the last three months of changes, so the rule steps out before a rate shock and not after it."
+    impact: medium

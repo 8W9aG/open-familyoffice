@@ -34,6 +34,7 @@ import cryptovol_window_figures as window30  # noqa: E402
 import curve_exit_figures as curve_exit  # noqa: E402
 import dollar_rising_half_figures as dollar_half  # noqa: E402
 import edge_diversity_figures as edges  # noqa: E402
+import edge_strategy_figures as strategy_edges  # noqa: E402
 import emotion_volatility_figures as emotion_vol  # noqa: E402
 import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
@@ -476,9 +477,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **graph_oot.FIGURES,
     **graph_pcmci.FIGURES,
     **graph_dates.FIGURES,
-    edges.PAPER / "media" / "deciles.svg": edges.deciles,
-    edges.PAPER / "media" / "groups.svg": edges.groups,
-    edges.PAPER / "media" / "baskets.svg": edges.baskets,
+    **edges.FIGURES,
+    **strategy_edges.FIGURES,
     depth.PAPER / "media" / "markets.svg": depth.markets,
     depth.PAPER / "media" / "today.svg": depth.today,
     depth.PAPER / "media" / "curve.svg": depth.curve,

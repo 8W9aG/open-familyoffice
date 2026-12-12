@@ -1,0 +1,17 @@
+{
+  "id": "draw-1212090723",
+  "drawn_at": "2026-12-12T09:07:23.126060+00:00",
+  "seed": 126060,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": "football-goal-difference-table",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1212090723"
+}

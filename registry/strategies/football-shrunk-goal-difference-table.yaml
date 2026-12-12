@@ -1,0 +1,23 @@
+name: Back the team that a shrunk goal difference favours when the table favours its opponent
+description: "On the Bundesliga (D1), Serie A (I1), Serie B (I2), La Liga (SP1), the Segunda División (SP2) and the Greek Super League (G1). It revises football-goal-difference-table, which compared this season's raw goal difference per match, so that a short run counts for less. Heuer and Rubner (2009) find that near 14 matches, the noise in a team's goal difference is as large as the true spread between teams, and that much of a team's strength carries over between seasons. Before each match date, it shrinks each team's goal difference per match this season toward its goal difference per match last season in the division, with last season weighted as 14 matches. When both teams played last season in the division and have played at least 10 matches this season, one team's shrunk goal difference is at least 0.2 more than its opponent's, and its points per match are fewer, it bets one unit, 1% of the bankroll, on that team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, and matches where the records agree, aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-goal-difference-table
+horizon: daily
+status: prelive
+tickers: [D1, I1, I2, SP1, SP2, G1]
+benchmark: cash
+parameters:
+  min_matches: 10
+  min_gd_gap: 0.2
+  prior_matches: 14
+  unit_stake: 0.01
+source:
+  cite: Heuer and Rubner (2009)
+  sample_end: 2008
+  published: 2009
+wanted:
+  - dataset: understat-xg
+    provider: Understat
+    access: free
+    adds: Each team's expected goals for and against in each league match of D1, I1, SP1 and the other top leagues since 2014/15
+    expected: Measures a team's strength with less luck than goal difference, so the shrunk estimate needs less of last season
+    impact: medium

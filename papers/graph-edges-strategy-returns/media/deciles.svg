@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 501" width="760" height="501" role="img">
+<title>Ten deciles, each with a dot for 11287 linked pairs of strategies and one for the other 7955 pairs. Both rise with the decile, and the two dots lie close together in most deciles, in both halves.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes w0{0%{opacity:0}0.0%{opacity:1}50.0%{opacity:0}100%{opacity:0}}.w0{animation:w0 8s step-end infinite;opacity:0}@keyframes w1{0%{opacity:0}50.0%{opacity:1}100%{opacity:1}}.w1{animation:w1 8s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="501" rx="10"/>
+<text x="20.0" y="30.0" class="title">Strategies whose tickers share a persistent edge do not move together more than</text>
+<text x="20.0" y="53.0" class="title">their earlier correlation says: the gaps are -0.009 and -0.016 of weekly correlation</text>
+<text x="20.0" y="73.0" class="sub">Mean weekly correlation of two strategies after the builds, by decile of their weekly</text>
+<text x="20.0" y="91.0" class="sub">correlation from 2017 to 2019. The dots step from the first half after the builds to the second</text>
+<path class="grid" d="M64.0 393.0L716.0 393.0"/>
+<text x="57.0" y="397.0" class="small" text-anchor="end">−0.2</text>
+<path class="grid" d="M64.0 357.3L716.0 357.3"/>
+<text x="57.0" y="361.3" class="small" text-anchor="end">−0.1</text>
+<path class="grid" d="M64.0 321.6L716.0 321.6"/>
+<text x="57.0" y="325.6" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M64.0 285.9L716.0 285.9"/>
+<text x="57.0" y="289.9" class="small" text-anchor="end">0.1</text>
+<path class="grid" d="M64.0 250.1L716.0 250.1"/>
+<text x="57.0" y="254.1" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M64.0 214.4L716.0 214.4"/>
+<text x="57.0" y="218.4" class="small" text-anchor="end">0.3</text>
+<path class="grid" d="M64.0 178.7L716.0 178.7"/>
+<text x="57.0" y="182.7" class="small" text-anchor="end">0.4</text>
+<path class="grid" d="M64.0 143.0L716.0 143.0"/>
+<text x="57.0" y="147.0" class="small" text-anchor="end">0.5</text>
+<text x="96.6" y="408.0" class="small" text-anchor="middle">1</text>
+<text x="161.8" y="408.0" class="small" text-anchor="middle">2</text>
+<text x="227.0" y="408.0" class="small" text-anchor="middle">3</text>
+<text x="292.2" y="408.0" class="small" text-anchor="middle">4</text>
+<text x="357.4" y="408.0" class="small" text-anchor="middle">5</text>
+<text x="422.6" y="408.0" class="small" text-anchor="middle">6</text>
+<text x="487.8" y="408.0" class="small" text-anchor="middle">7</text>
+<text x="553.0" y="408.0" class="small" text-anchor="middle">8</text>
+<text x="618.2" y="408.0" class="small" text-anchor="middle">9</text>
+<text x="683.4" y="408.0" class="small" text-anchor="middle">10</text>
+<text x="390.0" y="424.0" class="small" text-anchor="middle">Decile of the weekly correlation from 2017 to 2019 (1 is the lowest)</text>
+<text x="64.0" y="135.0" class="head">Mean weekly correlation after the builds</text>
+<g class="w0">
+<path class="dip" d="M96.6 344.6L96.6 361.6"/>
+<circle class="fneutral" cx="96.6" cy="344.6" r="5"/>
+<circle class="fc1" cx="96.6" cy="361.6" r="5"/>
+<path class="dip" d="M161.8 321.2L161.8 337.0"/>
+<circle class="fneutral" cx="161.8" cy="321.2" r="5"/>
+<circle class="fc1" cx="161.8" cy="337.0" r="5"/>
+<path class="dip" d="M227.0 310.7L227.0 325.7"/>
+<circle class="fneutral" cx="227.0" cy="310.7" r="5"/>
+<circle class="fc1" cx="227.0" cy="325.7" r="5"/>
+<path class="dip" d="M292.2 307.8L292.2 322.3"/>
+<circle class="fneutral" cx="292.2" cy="307.8" r="5"/>
+<circle class="fc1" cx="292.2" cy="322.3" r="5"/>
+<path class="dip" d="M357.4 307.5L357.4 316.6"/>
+<circle class="fneutral" cx="357.4" cy="307.5" r="5"/>
+<circle class="fc1" cx="357.4" cy="316.6" r="5"/>
+<path class="dip" d="M422.6 299.7L422.6 311.4"/>
+<circle class="fneutral" cx="422.6" cy="299.7" r="5"/>
+<circle class="fc1" cx="422.6" cy="311.4" r="5"/>
+<path class="dip" d="M487.8 298.4L487.8 299.6"/>
+<circle class="fneutral" cx="487.8" cy="298.4" r="5"/>
+<circle class="fc1" cx="487.8" cy="299.6" r="5"/>
+<path class="dip" d="M553.0 289.6L553.0 275.5"/>
+<circle class="fneutral" cx="553.0" cy="289.6" r="5"/>
+<circle class="fc1" cx="553.0" cy="275.5" r="5"/>
+<path class="dip" d="M618.2 255.4L618.2 251.6"/>
+<circle class="fneutral" cx="618.2" cy="255.4" r="5"/>
+<circle class="fc1" cx="618.2" cy="251.6" r="5"/>
+<path class="dip" d="M683.4 195.1L683.4 174.9"/>
+<circle class="fneutral" cx="683.4" cy="195.1" r="5"/>
+<circle class="fc1" cx="683.4" cy="174.9" r="5"/>
+<text x="72.0" y="159.0" class="head">2020 to 2022</text>
+<text x="72.0" y="175.0" class="small">linked mean 0.083, unlinked 0.063</text>
+</g>
+<g class="w1">
+<path class="dip" d="M96.6 324.3L96.6 352.8"/>
+<circle class="fneutral" cx="96.6" cy="324.3" r="5"/>
+<circle class="fc1" cx="96.6" cy="352.8" r="5"/>
+<path class="dip" d="M161.8 306.7L161.8 329.2"/>
+<circle class="fneutral" cx="161.8" cy="306.7" r="5"/>
+<circle class="fc1" cx="161.8" cy="329.2" r="5"/>
+<path class="dip" d="M227.0 304.1L227.0 319.3"/>
+<circle class="fneutral" cx="227.0" cy="304.1" r="5"/>
+<circle class="fc1" cx="227.0" cy="319.3" r="5"/>
+<path class="dip" d="M292.2 303.4L292.2 314.4"/>
+<circle class="fneutral" cx="292.2" cy="303.4" r="5"/>
+<circle class="fc1" cx="292.2" cy="314.4" r="5"/>
+<path class="dip" d="M357.4 303.4L357.4 311.4"/>
+<circle class="fneutral" cx="357.4" cy="303.4" r="5"/>
+<circle class="fc1" cx="357.4" cy="311.4" r="5"/>
+<path class="dip" d="M422.6 302.7L422.6 308.7"/>
+<circle class="fneutral" cx="422.6" cy="302.7" r="5"/>
+<circle class="fc1" cx="422.6" cy="308.7" r="5"/>
+<path class="dip" d="M487.8 304.4L487.8 296.0"/>
+<circle class="fneutral" cx="487.8" cy="304.4" r="5"/>
+<circle class="fc1" cx="487.8" cy="296.0" r="5"/>
+<path class="dip" d="M553.0 300.5L553.0 289.5"/>
+<circle class="fneutral" cx="553.0" cy="300.5" r="5"/>
+<circle class="fc1" cx="553.0" cy="289.5" r="5"/>
+<path class="dip" d="M618.2 267.9L618.2 268.6"/>
+<circle class="fneutral" cx="618.2" cy="267.9" r="5"/>
+<circle class="fc1" cx="618.2" cy="268.6" r="5"/>
+<path class="dip" d="M683.4 185.2L683.4 174.0"/>
+<circle class="fneutral" cx="683.4" cy="185.2" r="5"/>
+<circle class="fc1" cx="683.4" cy="174.0" r="5"/>
+<text x="72.0" y="159.0" class="head">2023 to 2026</text>
+<text x="72.0" y="175.0" class="small">linked mean 0.085, unlinked 0.069</text>
+</g>
+<circle class="fc1" cx="25.0" cy="441.0" r="5"/>
+<text x="35.0" y="445.0">linked by a persistent edge</text>
+<circle class="fneutral" cx="229.2" cy="441.0" r="5"/>
+<text x="239.2" y="445.0">not linked</text>
+</svg>

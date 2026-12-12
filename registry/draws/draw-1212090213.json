@@ -1,0 +1,49 @@
+{
+  "id": "draw-1212090213",
+  "drawn_at": "2026-12-12T09:02:13.925311+00:00",
+  "seed": 925311,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "AGG",
+      "VWEHX",
+      "IEF",
+      "HYG",
+      "TLT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-insiders",
+      "alpha-vantage",
+      "sec-text",
+      "spinco-prices",
+      "alpha-vantage-intraday"
+    ],
+    "ideas": [
+      "BAMLH0A0HYM2 (data_through 2026-12-07): **Hold high yield by the excess bond premium, not by the whole spread.** Each month, hold HYG while the premium is below its own past mean, and bills otherwise. Source: the Fed's note on the excess bond premium, and Gilchrist and Zakraj\u0161ek (2012, #1896), which needs its review first. It needs the data registered, with saved vintages, because the history is revised. Refuted if the net Sharpe ratio is not above HYG's, or if the largest loss is not smaller. `data_through: 2026-12-07`.",
+      "BAMLH0A0HYM2 (data_through 2026-12-07): **Use small-company shares as the early sign for high yield.** Each week, hold a high-yield fund while the volatility of `IWM` is below its one-year mean, and bills otherwise. Source: Huang and Kong (2003, #2298), who tie high-yield spreads to the Russell 2000's volatility in the same month. A lead is a further claim that they do not make. `hyg-equity-lead` already failed with a daily signal from equity returns, so costs matter. Refuted if the net Sharpe ratio is not above the fund's own, or if it fails the deflated Sharpe ratio. `data_through: 2026-12-07`.",
+      "BAMLH0A0HYM2 (data_through 2026-12-07): **Separate broad credit stress from a few weak companies.** Compare the change in the BB spread with the change in the CCC spread. Cut equity risk only when both widen. Source: the split between ratings in November 2026 (section 5). It needs the rating series of #1716, and more than three years of them. Refuted if SPY's volatility after both widen is not higher than after CCC widens alone. `data_through: 2026-12-07`.",
+      "DGS10 (data_through 2026-12-10): **Time Treasuries with the Cochrane\u2013Piazzesi factor.** `../literature/bond-risk-premia.md` gives the rule, and #659 plans it. The registry has `DGS1`, `DGS2`, `DGS3`, `DGS5` and `DGS10`, which give par yields, not the forward rates of the paper. Fit the factor on the last ten years each quarter, and hold `IEF` while its forecast of the excess return is above zero, else bills. Refuted if the net Sharpe ratio is not above that of `IEF` over the same span, or if the deflated Sharpe ratio fails. `data_through: 2026-12-10`.",
+      "DGS10 (data_through 2026-12-10): **Hold duration only when the yield is calm.** The size of the daily change has an autocorrelation of 0.278, and on average the yield fell in the most turbulent condition (section 4). Size `IEF` to a volatility target from the yield's own 63-day spread of changes, times its duration. This is a description, not a finding, and `../literature/expected-returns-ilmanen.md` treats volatility timing as its own premium. Refuted if the net Sharpe ratio is not above that of `IEF`. `data_through: 2026-12-10`."
+    ],
+    "edges": [
+      "fred/CPIAUCSL -> yahoo-finance/VWEHX: lag 3, sign -1, granger, monthly, q 1.6e-55; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/IVV -> yahoo-finance/VWEHX: lag 2, sign 1, granger, daily, q 1.5e-33; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/SPY -> yahoo-finance/VWEHX: lag 2, sign 1, granger, daily, q 5.0e-38; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/VWEHX -> yahoo-finance/HYG: lag 5, sign 1, granger, daily, q 5.6e-04; graph all-2020-01-01, built 2020-01-01",
+      "fred/IR3TIB01GBM156N -> yahoo-finance/HYG: lag 5, sign -1, granger, monthly, q 9.4e-15; graph all-2020-01-01, built 2020-01-01"
+    ]
+  },
+  "branch": "experiment/draw-1212090213"
+}
