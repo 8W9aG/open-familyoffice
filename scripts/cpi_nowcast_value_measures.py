@@ -12,6 +12,7 @@ can jump. :func:`until_release` and :func:`without_hour` give two fills that ref
 from __future__ import annotations
 
 import bisect
+import math
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -347,6 +348,7 @@ def groups(positions: Sequence[Position]) -> list[dict[str, Any]]:
     Returns:
         One line a group.
     """
+    # Only settled positions have a profit, so every group reads these.
     s = [p for p in positions if p.payout is not None]
     out = [
         described("all", s),
@@ -356,10 +358,15 @@ def groups(positions: Sequence[Position]) -> list[dict[str, Any]]:
         described("filled at or after the release", [p for p in s if p.after_release]),
     ]
     for low, high in DAY_BANDS:
-        out.append(described(f"days {low}-{high - 1}",
-                             [p for p in s if p.days is not None and low <= p.days < high]))
+        out.append(
+            described(
+                f"days {low}-{high - 1}",
+                [p for p in s if p.days is not None and low <= p.days < high],
+            )
+        )
     for year in sorted({p.decided.year for p in s}):
         out.append(described(f"year {year}", [p for p in s if p.decided.year == year]))
+    # The concentration groups leave out the positions that made the most.
     best = sorted(s, key=lambda p: p.profit or 0.0, reverse=True)
     out += [described(f"without the {n} best", best[n:]) for n in BEST]
     return out
@@ -435,3 +442,18 @@ def position_rows(positions: Sequence[Position]) -> list[dict[str, Any]]:
         "payout": p.payout, "ret": p.ret, "profit": p.profit, "cost": p.cost,
         "days": p.days, "after_release": p.after_release,
     } for p in sorted(positions, key=lambda p: (p.decided, p.market))]  # fmt: skip
+
+
+def sharpe_se(sharpe: float, periods: int, per_year: float) -> float:
+    """Lo's (2002) standard error of a yearly Sharpe ratio, for independent returns.
+
+    Args:
+        sharpe: The yearly Sharpe ratio.
+        periods: The periods of the sample.
+        per_year: The periods a year.
+
+    Returns:
+        The standard error, in the same yearly units.
+    """
+    period = sharpe / math.sqrt(per_year)
+    return math.sqrt((1.0 + period**2 / 2.0) / periods) * math.sqrt(per_year)

@@ -70,8 +70,30 @@ def wealth(lines: list[dict[str, Any]]) -> str:
     panel.head("Wealth, from 1")
     for year in range(2022, 2027):
         fig.text(panel.x(year), panel.top + panel.height + 16, str(year), "small", "middle")
+    fig.motion = _stages(fig, panel, rule, cut, big)
+    fig.legend(panel.top + panel.height + 44, [("fc1", "Recorded run"),
+                                               ("fc2", "Orders stop at the release"),
+                                               ("fneutral", "Bills")])  # fmt: skip
+    fig.bottom = panel.top + panel.height + 52
+    return fig.render()
+
+
+def _stages(fig: Figure, panel: Panel, rule: list[list[Any]], cut: list[list[Any]],
+            big: dict[str, Any]) -> str:  # fmt: skip
+    """Draw Figure 1's three stages, each in a group that the motion reveals in turn.
+
+    Args:
+        fig: The figure.
+        panel: The wealth panel.
+        rule: The recorded run's daily rows of the bankroll's and the bills' wealth.
+        cut: The same rows of the run whose orders stop at the release.
+        big: The row of the position that made the most.
+
+    Returns:
+        The motion's CSS.
+    """
     styles = [reveal(f"s{i}", at, CYCLE) for i, at in enumerate(STAGES)]
-    end = panel.x(x1) + 6
+    end = panel.x(_year(rule[-1][0])) + 6
     fig.marks.append('<g class="s0">')
     panel.curve([_year(d) for d, _, _ in rule], [b for _, _, b in rule], "line sneutral")
     panel.curve([_year(d) for d, _, _ in rule], [w for _, w, _ in rule], "line sc1")
@@ -94,12 +116,7 @@ def wealth(lines: list[dict[str, Any]]) -> str:
         fig.marks.append(f'<g class="{cls}">')
         fig.text(panel.left, panel.top - 24, label, "small")
         fig.marks.append("</g>")
-    fig.motion = "".join(styles)
-    fig.legend(panel.top + panel.height + 44, [("fc1", "Recorded run"),
-                                               ("fc2", "Orders stop at the release"),
-                                               ("fneutral", "Bills")])  # fmt: skip
-    fig.bottom = panel.top + panel.height + 52
-    return fig.render()
+    return "".join(styles)
 
 
 def calibration(lines: list[dict[str, Any]]) -> str:

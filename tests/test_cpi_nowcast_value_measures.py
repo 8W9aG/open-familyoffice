@@ -234,6 +234,26 @@ def test_position_rows_sort_by_decision():
     assert [r["decided"] for r in rows] == [AT.isoformat(), late.decided.isoformat()]
     first = rows[0]
     assert first["days"] == 2 and first["profit"] == 50.0 and first["after_release"] is False
-    assert set(first) == {"decided", "market", "side", "chance", "last", "price", "unit_cost",
-                          "payout", "ret", "profit", "cost", "days", "after_release"}
+    assert set(first) == {
+        "decided",
+        "market",
+        "side",
+        "chance",
+        "last",
+        "price",
+        "unit_cost",
+        "payout",
+        "ret",
+        "profit",
+        "cost",
+        "days",
+        "after_release",
+    }
     assert rows[1]["profit"] is None
+
+
+def test_sharpe_se_is_lo_error_in_yearly_units():
+    # A daily Sharpe ratio of 0.1 over 400 days: sqrt((1 + 0.005) / 400) a day, times sqrt(365).
+    got = cm.sharpe_se(0.1 * 365**0.5, 400, 365.0)
+    assert got == pytest.approx((1.005 / 400) ** 0.5 * 365**0.5)
+    assert cm.sharpe_se(0.0, 100, 1.0) == pytest.approx(0.1)

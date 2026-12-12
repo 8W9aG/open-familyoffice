@@ -1,8 +1,8 @@
 """Run the experiments of the paper on ``kalshi-cpi-nowcast-value`` (#2845).
 
 Each run is the harness's own contract replay (``event_replay.replay``) on the series that
-``scripts/backtest.py`` read. The study wraps the rule's ``step`` and the replay's ``fill``, so
-that each position comes from the replay itself, with the chance that the rule read
+``scripts/backtest.py`` read. The study wraps the rule's ``step`` and the replay's ``fill``.
+So each position comes from the replay itself, with the chance that the rule read
 (``cpi_nowcast_value_measures``). The first run must match the recorded backtest
 (``backtests/kalshi-cpi-nowcast-value.json``) on each day. The results go to
 ``papers/kalshi-cpi-nowcast-value/results.jsonl``:
@@ -128,7 +128,9 @@ def lab(recorded: Mapping[str, Any]) -> Lab:  # pragma: no cover (local store)
     return Lab(unit, contracts, signals, shared.records(RISK_FREE, DAILY), releases, at)
 
 
-def verdict_line(lab_: Lab, name: str, fill: Callable[..., Any]) -> dict[str, Any]:  # pragma: no cover
+def verdict_line(
+    lab_: Lab, name: str, fill: Callable[..., Any]
+) -> dict[str, Any]:  # pragma: no cover (local store)
     """The harness's verdict on the rule when its fills follow one of the study's fills.
 
     Args:
@@ -210,7 +212,9 @@ def main() -> None:  # pragma: no cover (local store)
     lines = [
         tm.record_line(recorded),
         {"experiment": "replication", "max_diff": diff, "days": len(rep.returns)},
-        tm.run_line("rule", rep, positions),
+        {**tm.run_line("rule", rep, positions), "fill_share": tm.filled(positions),
+         "sharpe_se": cm.sharpe_se(recorded["strategy, net"]["sharpe"], len(rep.returns),
+                                   len(rep.returns) / years)},
         {"experiment": "positions", "rows": cm.position_rows(positions)},
         *cm.groups(positions), *cm.calibration(settled), cm.wins_line(settled),
         cm.releases_line(settled),
