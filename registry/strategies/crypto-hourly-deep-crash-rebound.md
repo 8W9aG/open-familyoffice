@@ -2,6 +2,12 @@
 
 Draw `draw-1212170408`: a revise draw for an hourly strategy in the crypto market. It revises `crypto-hourly-shock-rebound`, so it is a new trial in that family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** After an hourly crash of 5% or more, bitcoin and ether recover more than a round trip's fees over the next day.
+- **Rule:** Hold BTC-USD and ETH-USD long for the 24 hours after an hourly fall of 5% that is also below −4 standard deviations, else bills.
+- **Result:** Sharpe −0.10 against 1/N's +0.82 from 2015 to 2026, with a drawdown of 85% against 90%; rejected.
+
 ## The claim
 
 After an hour in which a coin falls by 5% or more, and also by more than 4 standard deviations of its last 720 hourly returns, the coin recovers more than the cost of a round trip over the next day. So hold BTC-USD and ETH-USD long, in equal shares, for the 24 hours after such a crash in that coin, and hold bills otherwise. This rule earns more a unit of risk, after costs, than holding the two coins.
@@ -44,3 +50,40 @@ Expected: the book is in a coin in far fewer hours than the predecessor's 11.9%,
 Refuted if the mean return after costs in the hours that it holds a coin is at or below the bill rate, or if its deflated Sharpe ratio, counted over both trials of the family, is below the harness's level. The book is out of the market most of the time, so it can earn less in total than the coins. That alone doesn't refute the rebound, but it fails the harness's test against the benchmark.
 
 The main risk is that falls of 5% in an hour are too rare after the early years. Then most of the record comes from 2015 to 2018, when the coins were small, and the span after the source has too few trades to judge.
+
+## The result
+
+The test: `scripts/backtest.py crypto-hourly-deep-crash-rebound`, on Coinbase Exchange's hourly bars from 2015-02-01 to 2026-12-12 (103,984 hours), with idle cash at FRED's three-month bill rate. The rule holds only long positions, so the result is after UK tax. The run ended with a segmentation fault after it wrote its record, so the record is complete. Segmentation faults on this machine come from its CPU (#1793), not from the repo's code.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.020 against the level 0.95, over the family's 2 trials. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark is −0.000086 an hour.
+
+| Metric | Strategy, net | BTC-USD bought and held |
+| --- | --- | --- |
+| Total | −58.4% | +17,602% |
+| A year | −7.1% | +54.7% |
+| Volatility | 35.3% | 77.5% |
+| Sharpe ratio | −0.10 | +0.96 |
+| Max drawdown | −85.4% | −90.5% |
+
+1/N of the two coins earned +39.0% a year, with a Sharpe ratio of +0.82 and a drawdown of 90.2%.
+
+**The floor did what it was for, but not enough.** The rule made 125 trades. It was in a coin in 3.7% of hours, against the predecessor's 11.9%. Its turnover was 0.26% of the book an hour, about 272 times the book over the run, against the predecessor's 950 times. The net loss fell from −99.98% to −58.4%. But the rule still lost money.
+
+**The rebound is about equal to the fees.** At a taker fee of 0.9% of each fill, 272 turnovers of the book cost about 2.4 in log return. The net log return was −0.88. So before the fees, the rule's log return was about +1.6. This is an estimate from the turnover, not a separate run. In the 3,832 hours that it held a coin, its mean net return was +0.017% an hour. The fees were about 0.064% of each such hour. So its return before fees was about +0.08% an hour, or about 1.9% over a 24-hour hold. That is about the 1.8% that a round trip pays in fees. 1/N's mean return in the same hours was +0.057% an hour. So the rule buys hours that are better than the coins' average hours, but the fees take all of that and more.
+
+**After the source.** The record splits at the paper's publication year, 2022. Before it, over 69,383 hours, the Sharpe ratio was −0.14 against the benchmark's +1.15. After it, over 34,601 hours, the Sharpe ratio was +0.67 against +0.52, but the mean excess over the benchmark was still negative, −0.000022 an hour. Only 17 of the 125 trades were after the split, so the span after the source is too thin to show that the edge held.
+
+**The thesis did not hold.** Its mean return after costs in the hours that it held a coin, +0.017% an hour, was above the bill rate, so the first test of refutation passed. But its deflated Sharpe ratio, 0.020, is far below the level of 0.95, which refutes it. The pool check also refused it: a null p-value of 0.93 against 0.05, and an in-market PSR of 0.71 against 0.95.
+
+**The family.** This is the family's second trial. The predecessor's record was run again so that it counts 2 trials. Its verdict stays rejected.
+
+## What it did without
+
+- **A lower fee tier.** The harness charges the Intro tier of Coinbase Advanced, 0.9% for a taker fill. A trader with more volume pays far less, and a maker order pays 0.5% at this tier. The rule's return before fees was about equal to the round trip at the Intro tier. So the result depends mostly on the fee, not on the signal. A revision that rests on a lower tier must say who can trade at it.
+- **The paper's full text** (#1790). The floor of 5% and the 24-hour hold are this family's own.
+- **Quoted spreads.** The spread is the monthly range-based estimate, lagged by a month. The predecessor's `wanted` entry for quoted crypto spreads still applies.
+- **Survivors.** BTC and ETH are the two coins that survived and grew most.
+
+## Literature
+
+- Miralles-Quirós and Miralles-Quirós (2022): #1790, already open. This unit cites no new source.
