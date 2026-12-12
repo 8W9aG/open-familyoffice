@@ -25,7 +25,7 @@ The paper bears on research question 8 in [`docs/research-questions.md`](../../d
 
 ## Related work
 
-A companion paper of this project, [Do Bank Lending Standards Time High-Yield Bonds Over Five Credit Cycles?](../vwehx-lending-standards/README.md), tests a rule of the same form on the same fund. Its signal is the Federal Reserve's survey of lending standards, in place of the CPI. That rule earns a Sharpe ratio of 0.94 against the fund's 0.67 from 1990, and an alpha with a t-statistic of 2.46. Outside July 2007 to December 2009, however, its Sharpe ratio is the fund's. This paper uses the same harness, the same nulls and the same code, so the two results compare directly. The two signals differ in kind. The survey measures the supply of credit, and the CPI measures the prices that the issuers pay and that the Federal Reserve targets.
+A companion paper of this project, [Do Bank Lending Standards Time High-Yield Bonds Over Five Credit Cycles?](../vwehx-lending-standards/README.md), tests a rule of the same form on the same fund. Its signal is the Federal Reserve's survey of lending standards, in place of the CPI. That rule earns a Sharpe ratio of 0.94 against the fund's 0.66 from 1990, and an alpha with a t-statistic of 2.46. Outside July 2007 to December 2009, however, its Sharpe ratio is the fund's. This paper uses the same harness, the same nulls and the same code, so the two results compare directly. The two signals differ in kind. The survey measures the supply of credit, and the CPI measures the prices that the issuers pay and that the Federal Reserve targets.
 
 Cochrane and Piazzesi (2005, [review](../../docs/literature/bond-risk-premia.md)) show that a single combination of forward rates forecasts the one-year excess return of Treasury bonds, with an $R^2$ of up to 0.44 from 1964 to 2003. Their single factor has an $R^2$ of 0.35, and the 0.44 comes with lagged forward rates. Their result shows that bond returns are in part predictable from public data, in sample, and they show no out-of-sample test. It differs from this test in three ways: their signal is the yield curve and not inflation, their bonds are Treasuries and not high yield, and their horizon is a year and not a quarter. This paper does not test their factor. Welch and Goyal (2008, [review](../../docs/literature/welch-goyal-equity-premium.md)) test inflation, lagged by its release, among the popular predictors of the equity premium. They find that none of these predictors would have helped an investor beat the historical mean out of sample. Their result is for stocks, not high-yield bonds, but it is the closest prior on a rule that times an asset with the CPI.
 
@@ -82,7 +82,7 @@ The harness splits the test at the build's date, 1 January 2020. Before the spli
 
 ## Does the rule beat holding the fund?
 
-Table 1 sets the rule beside the fund held and the fund at the rule's mean exposure. The rule earns 0.63 percentage points a year less than the fund, with 65% of its volatility and two fifths of its drawdown. Its Sharpe ratio over bills is 0.46, against 0.43 for the fund and 0.44 for the fund at 48%. The standard errors are 0.15 each, so the differences are a fifth of a standard error or less. Holding the fund at 48% gets almost all of the rule's Sharpe ratio, and its drawdown is 15.0% against the rule's 12.7%.
+Table 1 sets the rule beside the fund held and the fund at the rule's mean exposure. The rule earns 0.63 percentage points a year less than the fund, with 66% of its volatility and two fifths of its drawdown. Its Sharpe ratio over bills is 0.46, against 0.43 for the fund and 0.44 for the fund at 48%. The standard errors are 0.15 each, so the differences are a fifth of a standard error or less. Holding the fund at 48% gets almost all of the rule's Sharpe ratio, and its drawdown is 15.0% against the rule's 12.7%.
 
 These daily ratios assume independent returns, and the fund's are not independent. A high-yield fund's net asset value uses bond prices that are often stale, so the fund's daily excess returns have a first-order autocorrelation of 0.18, and the rule's have 0.14. Lo (2002) shows that positive autocorrelation inflates a Sharpe ratio that one scales up from short periods. On returns over blocks of 21 trading days, the Sharpe ratios fall to 0.37 for the rule, 0.31 for the fund, and 0.31 for the fund at 48%. So the levels in Table 1 are too high. The rule's lead is a little larger on monthly returns, but it is still well inside one standard error.
 
@@ -138,7 +138,7 @@ Figure 3 gives each year's return of the rule less the fund's. Three years stand
 
 ![Figure 3](media/years.svg)
 
-**Figure 3.** Each calendar year's compound return of the rule, net of costs, less that of the fund held, in percentage points. The first year starts in April 1980 and the last ends on 9 December 2026.
+**Figure 3.** Each calendar year's compound return of the rule, net of costs, less that of the fund held, in percentage points. The first year starts in April 1980 and the last ends on 10 December 2026.
 
 ## How many inflation cycles does the sample hold?
 

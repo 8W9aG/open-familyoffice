@@ -250,6 +250,6 @@ An explore draw of the repository's experiment loop (`draw-1204232817`) proposed
 
 ## Addenda
 
-### 2026-12-11
+### 2026-12-12
 
 **UK tax now treats a gain on SPY as income (#2746).** SPY is not on HMRC's list of reporting funds. So the harness now taxes each gain on a sale of SPY as an offshore income gain, at the income rate, with no annual exempt amount and no offset from capital losses. The rule sells SPY at the end of each window before a statement, so the tax on each of its gains rises. The rerun of 12 December 2026 has data to 10 December 2026 and seven trials in the family. It gives the mean excess over bills after costs and tax as $+0.0003\%$ a bar, against $+0.0009\%$ in the record that the text describes. That is still above zero, and the DSR over seven trials is 0.999, so the verdict stays *paper trade*. The text, the tables and `results.jsonl` give the earlier record.

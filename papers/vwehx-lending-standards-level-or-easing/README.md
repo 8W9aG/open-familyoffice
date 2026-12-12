@@ -117,7 +117,7 @@ The rebounds that the level rule missed do not count in the rule's favour either
 
 ## Is the gain over the fund timing, or only less exposure?
 
-The rule's choice of quarters adds return that its share of time in the fund does not explain. Before costs, its Sharpe ratio is 0.87. Of the 144 circular shifts of its quarters, 3.5% reach it, with a mean of 0.58 and a 95th percentile of 0.83. Of the 10,000 random orders, 3.1% reach it, with a mean of 0.58 (Figure 4). The fund earns a mean of 1.04% over bills in the 108 quarters that the rule holds it, and 0.09% in the 37 quarters that it does not. Welch's t-statistic of that difference is 1.19, lower than the change rule's 2.13, because the rule's held quarters include the level rule's weak ones.
+The rule's choice of quarters adds return that its share of time in the fund does not explain. Before costs, its Sharpe ratio is 0.87. Of the 144 circular shifts of its quarters, 3.5% reach it, with a mean of 0.58 and a 95th percentile of 0.83. Of the 10,000 random orders, 3.1% reach it, with a mean of 0.58 (Figure 4). The fund earns a mean of 1.04% over bills in the 108 quarters that the rule holds it, and 0.09% in the 37 quarters that it does not. Welch's t-statistic of that difference is 1.19, lower than the change rule's 2.12, because the rule's held quarters include the level rule's weak ones.
 
 ![Figure 4](media/timing.svg)
 
@@ -133,7 +133,7 @@ The thesis set one test before the run: with the days from July 2007 to December
 
 | Span | Days | The rule | VWEHX held | VWEHX at 75% | The change rule | The level rule | The late rule |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1990 to 2006 | 4,097 | 0.85 | 0.86 | 0.87 | 0.81 | 0.55 | 1.22 |
+| 1990 to 2006 | 4,097 | 0.85 | 0.86 | 0.87 | 0.81 | 0.55 | 1.21 |
 | 2007 to 2026 | 5,017 | 0.85 | 0.55 | 0.57 | 1.05 | 0.39 | 0.44 |
 | 2010 to 2026 | 4,261 | 0.55 | 0.67 | 0.68 | 0.67 | 0.46 | 0.35 |
 | All but July 2007 to December 2009 | 8,482 | 0.67 | 0.74 | 0.74 | 0.74 | 0.47 | 0.67 |
@@ -148,7 +148,7 @@ Figure 3 shows the drawdowns by cycle. A rule that holds the fund whenever eithe
 
 ## Does the result rest on the estimated release dates?
 
-Before 2010, the rule reads each survey from an estimated release date. If the estimate were too early, the rule would read some surveys before they were public. A decision one quarter late reads each survey at least three months after the estimate. The late rule's Sharpe ratio is 0.72 over the whole span, against the rule's 0.85, with a drawdown of 19.9%. Before 2007 it does better than the rule (1.22 against 0.85), as the late change rule did in the earlier paper. After 2007 it does worse (0.44 against 0.85), because a decision one quarter late holds the fund through the falls of early 2020 and of 2022, as its drawdowns of 19.7% and 14.3% in those cycles show. So the result before 2010 does not come from surveys read too early. The late rule is a single diagnostic, chosen after the earlier paper, and it is not a new trial.
+Before 2010, the rule reads each survey from an estimated release date. If the estimate were too early, the rule would read some surveys before they were public. A decision one quarter late reads each survey at least three months after the estimate. The late rule's Sharpe ratio is 0.72 over the whole span, against the rule's 0.85, with a drawdown of 19.9%. Before 2007 it does better than the rule (1.21 against 0.85), as the late change rule did in the earlier paper. After 2007 it does worse (0.44 against 0.85), because a decision one quarter late holds the fund through the falls of early 2020 and of 2022, as its drawdowns of 19.7% and 14.3% in those cycles show. So the result before 2010 does not come from surveys read too early. The late rule is a single diagnostic, chosen after the earlier paper, and it is not a new trial.
 
 ## What do costs, tax and the factors take?
 
@@ -178,7 +178,7 @@ Other explanations remain. The first is that the level rule's quarters are few a
 
 ## Conclusion
 
-Joining the level of bank tightening with its change does not improve on the change alone. The joined rule beats VWEHX held over 36 years, with a Sharpe ratio of 0.85 against 0.67 and a drawdown of 14.4% against 31.4%, but after UK tax its mean return is below the fund's, and its verdict is *candidate*. It also trails the change rule, at 0.94 with a 9.3% drawdown. The 32 quarters that only the level adds earn 0.20% a quarter over bills (t = 0.39), and the rule's alpha over the change rule is 0.20% a year (t = 0.47). The rule is the change rule with more time in the fund. That time earned the fund's quiet-time premium and lost 14.1% over bills in 2022.
+Joining the level of bank tightening with its change does not improve on the change alone. The joined rule beats VWEHX held over 36 years, with a Sharpe ratio of 0.85 against 0.66 and a drawdown of 14.4% against 31.4%, but after UK tax its mean return is below the fund's, and its verdict is *candidate*. It also trails the change rule, at 0.94 with a 9.3% drawdown. The 32 quarters that only the level adds earn 0.20% a quarter over bills (t = 0.39), and the rule's alpha over the change rule is 0.20% a year (t = 0.47). The rule is the change rule with more time in the fund. That time earned the fund's quiet-time premium and lost 14.1% over bills in 2022.
 
 **What could make it fail.** Capacity is a small concern, since the rule trades a large public fund at most four times a year. A change of the market's rules matters more: if Vanguard enforced its frequent-trading policy against the rule's round trips, or if the Federal Reserve changed the survey's questions or timing, the rule could not run as tested. The result that would refute the rule's claim over the fund is a credit crisis in which high-yield bonds fall more than 15% while the rule holds the fund. Two results would refute this paper's reading. One is a span of years in which the rule's extra quarters earn well above the fund's mean premium. The other is a fall that the rule avoids and the change rule does not.
 

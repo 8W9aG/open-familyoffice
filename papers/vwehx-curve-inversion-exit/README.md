@@ -91,7 +91,7 @@ On the Fama–French five factors with momentum, the harness's regression gives 
 
 ## Does the rule beat holding the fund?
 
-Table 1 sets the rule beside the fund held, the fund at the rule's mean exposure and the late rule. The rule earns 0.63 percentage points a year more than the fund, with 79% of its volatility and about two thirds of its drawdown. Its Sharpe ratio over bills is 0.77, against 0.48 for the fund and 0.50 for the fund at 67%. The standard errors are 0.15 each, so the difference from either null is less than two standalone standard errors. The two runs share most of their days, however, so the regression below is the sharper test.
+Table 1 sets the rule beside the fund held, the fund at the rule's mean exposure and the late rule. The rule earns 0.64 percentage points a year more than the fund, with 79% of its volatility and about two thirds of its drawdown. Its Sharpe ratio over bills is 0.77, against 0.48 for the fund and 0.50 for the fund at 67%. The standard errors are 0.15 each, so the difference from either null is less than two standalone standard errors. The two runs share most of their days, however, so the regression below is the sharper test.
 
 **Table 1.** The rule and three comparisons, net of costs, 5 April 1983 to 10 December 2026 (11,009 days). The Sharpe ratio is over bills, $\pm$ one standard error. The drawdown's standard error is from the block bootstrap.
 
@@ -135,7 +135,7 @@ Table 2 lists the exits. Five of the seven gained, and two lost. Under the null 
 | April 2019 to March 2021 | 8 | 22 to 28 March 2019 | +11.6% | +1.9% | −8.6% |
 | January 2023 to December 2026 | 16 | 18 October 2022 to 3 January 2023 | +24.0% | +19.6% | −3.6% |
 
-The product of the seven exits' $1 + g$ is 1.311, and the rule's gross wealth over the fund's is 1.312. So the exits account for the whole gain, as the method requires, and the quarters in the fund add nothing. Most of it comes from two exits. The exit of 1989 to 1991 gained 16.9%, since bills grew 16.4% while the fund lost 0.4%, and the exit of 2006 to 2008 gained 14.5% before the fund's worst quarter.
+The product of the seven exits' $1 + g$ is 1.314, and the rule's gross wealth over the fund's is 1.314. So the exits account for the whole gain, as the method requires, and the quarters in the fund add nothing. Most of it comes from two exits. The exit of 1989 to 1991 gained 16.9%, since bills grew 16.4% while the fund lost 0.4%, and the exit of 2006 to 2008 gained 14.5% before the fund's worst quarter.
 
 ![Figure 3](media/exits.svg)
 
