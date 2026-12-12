@@ -1,5 +1,11 @@
 # Fade a large weekend gap in micro gold futures
 
+## In brief
+
+- **Claim:** Micro gold futures that open after the weekend more than 0.4% from their Friday close move back toward it over the next day.
+- **Rule:** For the first 24 hourly bars after a weekend gap of more than 0.4%, hold MGC against the gap, else bills.
+- **Result:** −3.7% a year against bills' +4.2% a year from 2024 to 2026, with a drawdown of 17%; rejected.
+
 ## The claim
 
 When COMEX micro gold futures (`MGC`) open after the weekend more than 0.4% away from their Friday close, they move back toward the Friday close over the next day. A rule that holds `MGC` against such a gap for the first 24 hourly bars of the week, and bills at other times, earns more than bills after costs over Yahoo's hourly sample.
@@ -39,3 +45,36 @@ A roll of Yahoo's continuous series on a weekend would show as a false gap. Yaho
 Expected: a positive return before costs, of a part of the gap. Each trade makes two fills, at about 1 bp of spread each, against a gap of at least 40 bp, so if a fifth of the gap reverses, the net return is positive. Yahoo keeps about two years of hourly bars, so the sample has about 100 weekends, and gold gaps by more than 0.4% on only some of them. So the verdict is likely `inconclusive` or `rejected` on the deflated Sharpe ratio, whatever the sign.
 
 Refuted: a return before costs that is not positive, which says that large weekend gaps in gold didn't reverse in the first day over this sample. A positive return before costs that the costs remove refutes the rule as a trade, not the pattern.
+
+## The result
+
+The test: `scripts/backtest.py gold-futures-weekend-gap-reversal`, on Yahoo's hourly bars of `MGC` from 2024-07-22 to 2026-12-11 (13,765 periods). Idle cash earned the three-month bill rate, and costs came from `MGC`'s quoted spread of 1 bp and the fee per contract.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.018 against the level 0.95, over the family's 2 trials. StepM doesn't reject a zero alpha, and the mean excess over bills is −0.0013% a period.
+
+| Metric | Strategy, net |
+| --- | --- |
+| Total | −8.7% |
+| A year | −3.7% |
+| Volatility | 6.8% |
+| Sharpe ratio | −1.20 |
+| Max drawdown | −16.7% |
+
+Bills earned about 4.2% a year over the same span. The book was in the market 8.8% of the hours, 1,205 hourly periods in all. Costs came to 1.1% of capital, so most of the loss came before costs. The harness's trading-speed check agrees: the return before costs isn't positive.
+
+**The large gaps carried on, and didn't reverse.** A count from the same cached bars, after the test, shows this. The bars have 137 breaks of 24 hours or more: the weekends and some holidays. In 55 of them the gap was more than 0.4%, with a mean size of 110 bp, 30 up and 25 down. From the close of the second bar after the break, where the rule fills, to the close of the 24th, gold moved further in the gap's direction by a mean of 41 bp (standard error 21 bp). The rule's side was right in only 45% of them. Over all 137 breaks, the mean move against the gap was −7 bp (standard error 12 bp). So the result is the opposite of the thesis, at about two standard errors, and over a sample in which gold rose fast and swung widely, as on 30 January to 2 February 2026.
+
+The thesis is refuted: the return before costs is not positive. The weekend overreaction that the FX unit found in a weak form doesn't appear in gold. A haven that gaps on weekend news seems to keep moving with the news on Monday, when the rest of the market reacts too.
+
+**After the source.** The source states no sample end, so the split is at its publication, 2016-12-31, and all 13,765 periods are after it. The harness's out-of-sample report gives a Sharpe ratio of −0.56 after the date, and the mean excess over bills is below 0.
+
+## What it had to do without
+
+- **A long sample.** Yahoo keeps hourly bars of `MGC` only from July 2024, so the test has about 125 weekends and 55 large gaps. The YAML's `wanted` names Databento's CME data, which would give hourly bars of each gold contract from 2010.
+- **The roll dates.** Yahoo's continuous series doesn't state the day of each roll (#464), so a roll on a weekend can show as a false gap. The harness's futures-roll check warns about it.
+- **The source's own rule, and a source on gold.** The paper is on spot FX, and only its abstract has been read, so the threshold (0.4%), the hold (24 bars) and the market are this unit's choices.
+- **The first price after the weekend.** The gap is measured to the close of the first hourly bar after the break, and the rule can trade only at the close of the next bar.
+
+## Literature
+
+- Issue #2482 already asks for the review of Dao, McGroarty and Urquhart (2016). This unit cites no other source, so it opens no new literature issue.
