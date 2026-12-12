@@ -14,8 +14,9 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 from open_familyoffice import yahoo_fx
+from open_familyoffice.records import line_text
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import Store
+from open_familyoffice.store import EVALUATIONS, Store
 from open_familyoffice.strategies import reads
 from open_familyoffice.units import Registry, Source
 
@@ -133,3 +134,43 @@ def _restamp(store: Store, source: Source, apply: bool) -> str:
     os.replace(temporary, path)  # one step, so the file is never half written
     dropped = len(lines) - len(migrated)
     return f"{found}: restamped {old - dropped}, dropped {dropped}"
+
+
+def evaluation_starts(store: Store, apply: bool = False) -> dict[str, str]:
+    """Set each stored evaluation's start to its series' first time, when the series starts earlier.
+
+    Under protocol v8 (#2744), the harness gave a strategy with graph edges the start of its
+    verdict's window, after the graph's build. But it kept the series of its whole run. The store
+    can't load such a record, and the site's build failed (#2789). The harness now records the
+    whole run's start. This rewrites the records made before that. The other lines, and the
+    order of the lines, stay as they are.
+
+    Args:
+        store: The store.
+        apply: False for a dry run, which only counts. True rewrites the files.
+
+    Returns:
+        For each file with such a record, by ``<kind>/<unit>``, how many records it has and
+        what was done.
+    """
+    found = {}
+    for path in sorted((store.root / EVALUATIONS).glob("*/*.jsonl")):
+        text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: ASCII lines
+        lines = [json.loads(line) for line in text.splitlines()]
+        early = [k for k, line in enumerate(lines)
+                 if line.get("series") and line["series"][0][0] < line["start"]]  # fmt: skip
+        if not early:
+            continue
+        name = f"{path.parent.name}/{path.stem}"
+        found[name] = f"{len(early)} of {len(lines)} records start after their series"
+        if not apply:
+            found[name] += ": dry run, none rewritten"
+            continue
+        for k in early:
+            lines[k]["start"] = lines[k]["series"][0][0]
+        temporary = path.with_suffix(".jsonl.tmp")  # pragma: no mutate, equivalent: any free name
+        # JSON escapes every character outside ASCII, so any encoding writes the same bytes.
+        temporary.write_text("".join(map(line_text, lines)), encoding="utf-8")  # pragma: no mutate
+        os.replace(temporary, path)  # one step, so the file is never half written
+        found[name] += f": rewrote {len(early)}"
+    return found

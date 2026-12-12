@@ -1,6 +1,7 @@
 """PCMCI, the dependency graph's second method, and its comparison with Granger (#428)."""
 
 import os
+import sys
 from datetime import UTC, date, datetime, timedelta
 
 import numpy as np
@@ -474,6 +475,9 @@ def test_parallel_pcmci_matches_single_process_bit_for_bit(monkeypatch):
     assert all(c[2] is None for c in calls)
 
 
+# On macOS numpy uses Apple's Accelerate, which threadpoolctl doesn't find, so the workers report
+# no BLAS pool at all. The Linux runners use OpenBLAS, which it finds.
+@pytest.mark.skipif(sys.platform == "darwin", reason="threadpoolctl can't see Accelerate's threads")
 def test_each_pool_worker_uses_one_blas_thread_and_still_runs_the_caller_s_initializer(tmp_path):
     """Workers start one BLAS thread, not one for each core, and the initializer runs (#2720)."""
     from open_familyoffice import pcmci_parallel

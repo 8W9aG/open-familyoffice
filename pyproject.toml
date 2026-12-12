@@ -95,7 +95,7 @@ a11y_pages = ["datasets/index.html", "datasets/*.html", "tickers/index.html", "t
               "strategies/index.html", "strategies/*.html", "portfolios/index.html",
               "portfolios/*.html", "about.html"]
 data_only = []
-automatic_issue_workflows = []
+automatic_issue_workflows = ["deploy.yml"]
 # The workflows that auto-merge starts on main after its merge (#104): a push would.
 main_runs = ["labinacan-ci.yml", "deploy.yml", "modal.yml"]
 
