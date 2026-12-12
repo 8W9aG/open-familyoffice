@@ -1,0 +1,25 @@
+name: Silver held long or short with emerging-market stocks' last session
+description: "Each hour, it reads the return of EEM (emerging-market stocks) over the last 7 hourly bars, one regular session on Alpha Vantage's grid. It holds SLV long for the next bar when that return is above 0, and short when it is below 0. EEM is only read, never held. It rests on the dependency graph's edge from EEM to SLV, a daily Granger edge at a lag of one day with a positive sign, in the build as of 2020-01-01, so the span from 2020 is out of sample. The hourly bars come from Alpha Vantage back to 2006 (#1360). The benchmark is SLV bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [SLV]
+reads: [EEM]
+parameters:
+  session: 7
+rule:
+  score: return(ticker(EEM), session)
+  sizing:
+    weights: equal
+    side: sign
+edges:
+  - {graph: all, source: yahoo-finance/EEM, target: yahoo-finance/SLV, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: SLV NBBO quotes, 2006 to 2023
+    provider: NYSE TAQ or Databento
+    access: paid
+    adds: "SLV's real quoted spread in each hour before 2024, in place of the range estimate of about 8 to 36 basis points, which is mostly the bars' volatility (#1175)."
+    expected: "A much smaller cost for each flip, so the rule would beat SLV before 2020 (a Sharpe ratio of about +0.62 against +0.20 at a 2 bp spread). It would still not beat SLV after 2020, where the gross edge was about 0."
+    impact: low

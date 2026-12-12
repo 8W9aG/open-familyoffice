@@ -2,7 +2,7 @@
   "strategy": "kalshi-macro-yes-optimism-fade",
   "fingerprint": "129bb7b14605d393274b2cc0a9668784b11f56055cbe106892950fda9c59527d",
   "context": "65cfe6837fc39ad5d43a9e612eb5d0e637054a02b548278049a3e71c9bd0bb5d",
-  "run": "2026-12-12T17:56:28.805700+00:00",
+  "run": "2026-12-12T21:24:39.486387+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 1990,
@@ -41,7 +41,7 @@
     {
       "name": "contract fills",
       "passed": true,
-      "reason": "416 of 7058 orders filled at later trades; 0 sales before settlement; fees 6.27% of starting capital"
+      "reason": "416 of 7061 orders filled at later trades; 0 sales before settlement; fees 6.27% of starting capital"
     },
     {
       "name": "crisis windows",
@@ -60,11 +60,11 @@
     }
   ],
   "strategy, net": {
-    "total": 0.42444186802742956,
-    "a year": 0.06712316806837437,
-    "volatility": 0.07005037755608752,
-    "sharpe": 0.45223132598587235,
-    "sortino": 0.8126682881249211,
+    "total": 0.4244430870274303,
+    "a year": 0.0671233357667338,
+    "volatility": 0.07005037758993007,
+    "sharpe": 0.45223364088368184,
+    "sortino": 0.812672447992373,
     "max drawdown": -0.06767700284848821
   },
   "buy and hold": {
@@ -77,22 +77,22 @@
   },
   "metrics": {
     "costs": 0.06271599999999998,
-    "mean gross exposure": 0.020489002716952445,
+    "mean gross exposure": 0.020489006486735354,
     "time in market": 0.978894472361809,
-    "capital efficiency": 1.5004945998087575,
-    "dsr": 0.7884221636546553,
-    "sharpe": 0.0503191889175417,
-    "sharpe, excess": 0.022953473176872522,
+    "capital efficiency": 1.5005019952263925,
+    "dsr": 0.7884231880414201,
+    "sharpe": 0.05031930624158145,
+    "sharpe, excess": 0.02295359053117287,
     "in-market periods": 1948.0,
-    "in-market return": 6.335426368720299e-05,
-    "in-market excess over benchmark": 6.335426368720299e-05,
-    "in-market sharpe": 0.017423742049116217,
-    "in-market psr": 0.7858586547170039
+    "in-market return": 6.335470308358743e-05,
+    "in-market excess over benchmark": 6.335470308358743e-05,
+    "in-market sharpe": 0.01742386288129818,
+    "in-market psr": 0.7858602572410887
   },
   "in_market": {
     "periods": 1948,
     "return": [
-      6.33543e-05,
+      6.33547e-05,
       7.86134e-05
     ],
     "benchmark_return": [
@@ -100,14 +100,14 @@
       0.0
     ],
     "excess": [
-      6.33543e-05,
+      6.33547e-05,
       7.86134e-05
     ],
     "sharpe": [
-      0.0174237,
+      0.0174239,
       0.0226589
     ],
-    "psr": 0.785859
+    "psr": 0.78586
   },
   "out of sample": {
     "cite": "Bartlett and O'Hara (2026)",
@@ -122,9 +122,9 @@
     },
     "after": {
       "periods": 276,
-      "sharpe": 1.236375487155589,
+      "sharpe": 1.2363865050134233,
       "benchmark sharpe": 33.21966142477534,
-      "mean excess": 0.00026295362318840584
+      "mean excess": 0.00026295688405797104
     },
     "too short": false
   },
@@ -2111,7 +2111,7 @@
     ["2026-12-01T00:00:00+00:00", -0.0003733, 0.0001156],
     ["2026-12-02T00:00:00+00:00", 0.0004862, 0.0001158],
     ["2026-12-03T00:00:00+00:00", 9.68e-05, 0.0001169],
-    ["2026-12-04T00:00:00+00:00", 0.000199, 0.0001172],
+    ["2026-12-04T00:00:00+00:00", 0.0001999, 0.0001172],
     ["2026-12-05T00:00:00+00:00", 0.0001141, 0.0001172],
     ["2026-12-06T00:00:00+00:00", 0.0001141, 0.0001172],
     ["2026-12-07T00:00:00+00:00", 0.0001141, 0.0001172],
