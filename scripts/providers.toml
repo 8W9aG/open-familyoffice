@@ -29,13 +29,6 @@ key_keychain = ["open-familyoffice-deepseek", "openinterpretability-deepseek"]
 # Tool search gives a 422 error on `tool_definition`. The context limit is 1M tokens.
 env = { ENABLE_TOOL_SEARCH = "false", ENABLE_CLAUDEAI_MCP_SERVERS = "false", CLAUDE_CODE_AUTO_COMPACT_WINDOW = "800000" }
 
-[muse]
-base_url = "https://api.meta.ai"
-model = "muse-spark-1.3-contributor"
-key_env = "MUSE_API_KEY"
-key_keychain = ["open-familyoffice-muse", "openinterpretability-muse"]
-env = { ENABLE_TOOL_SEARCH = "false" }
-
 [zai]
 base_url = "https://api.z.ai/api/anthropic"
 model = "glm-5.3-flash[1m]"

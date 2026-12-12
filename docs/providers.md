@@ -4,7 +4,7 @@
 
 ```bash
 python3 scripts/provider.py list                              # each profile, its model, and whether its key is found
-scripts/agent_loop.sh land-experiment --provider deepseek     # or muse, or zai
+scripts/agent_loop.sh land-experiment --provider deepseek     # or zai
 ```
 
 ## How it works
@@ -12,12 +12,11 @@ scripts/agent_loop.sh land-experiment --provider deepseek     # or muse, or zai
 Each provider has an Anthropic-compatible API. So Claude Code needs only environment variables, and the skills, the tools and `context: fork` work as with Claude. `scripts/provider.py exec <name> -- claude ...` sets them for one run:
 
 - the API's address, the key and the model names, from `scripts/providers.toml`.
-- the profile's own settings, such as tool search off for DeepSeek and Muse.
+- the profile's own settings, such as tool search off for DeepSeek.
 
 | Profile | Model | API | Key |
 | --- | --- | --- | --- |
 | `deepseek` | `deepseek-flash[1m]`, with `deepseek-flash` for subagents | `https://api.deepseek.com/anthropic` | `DEEPSEEK_API_KEY` |
-| `muse` | `muse-spark-1.3-contributor` | `https://api.meta.ai` | `MUSE_API_KEY` |
 | `zai` | `glm-5.3-flash[1m]` | `https://api.z.ai/api/anthropic` | `ZAI_API_KEY` |
 
 ## Keys
