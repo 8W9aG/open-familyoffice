@@ -11,6 +11,7 @@ import pytest
 from labinacan.site import build as site_build
 
 from open_familyoffice import backtests, site
+from open_familyoffice.charts.trades import MARKED
 from open_familyoffice.costs import CHECKED, VENUES, CostModel
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.harness import Settings, evaluate
@@ -679,3 +680,66 @@ def test_equity_and_underwater_charts_share_aligned_x_axis_and_alt_span():
         assert eq.index(f'd="M{x} 98.0L{x} 318.0"') < eq.index('<path class="line ')
         assert f'<path class="grid" d="M{x} 84.0L{x} 204.0"/>' in uw
         assert uw.index(f'd="M{x} 84.0L{x} 204.0"') < uw.index('<path class="line ')
+
+
+BAND = 'fill-opacity="0.18"'  # a trade's band (#2757)
+
+
+def test_each_trade_is_a_band_with_its_entry_and_exit_marked():
+    returns = [0.0, 0.1, 0.1, 0.0, -0.1, 0.0, 0.05]
+    svg = equity_chart("T", returns, [0.0] * 7, None, (), [(1, 2), (4, 4), (6, 6)])
+    assert "It made 3 trade(s): 2 gained, shaded green, and 1 lost, shaded orange." in svg
+    assert svg.count(BAND) == 3
+    assert svg.count('class="fc3" fill-opacity') == 2 and svg.count('class="fc2" fill-opacity') == 1
+    assert svg.count('class="fc1" cx=') - 1 == 3  # an entry dot each, beside the legend's dot
+    assert svg.count('class="open sc1"') == 2  # the last trade is still open: no ring
+    assert "Trade gained" in svg and "Trade lost" in svg
+    # The first band runs from the start of period 1 to the end of period 2.
+    x = [float(v) for v in re.findall(r'<path class="fc3" fill-opacity="0.18" d="M([\d.]+) ', svg)]
+    assert x[0] == pytest.approx(60 + 660 * 1 / 7, abs=0.1)
+    assert re.search(r'class="fc3" fill-opacity="0.18" d="M[\d.]+ [\d.]+L([\d.]+) ', svg)[1] == (
+        f"{60 + 660 * 3 / 7:.1f}")  # fmt: skip
+
+
+def test_a_trade_that_ends_flat_counts_as_gained():
+    svg = equity_chart("T", [0.0, 0.0, 0.0], [0.0] * 3, None, (), [(1, 1)])
+    assert "1 gained, shaded green, and 0 lost" in svg
+    assert svg.count('class="open sc1"') == 1  # it closed before the end
+
+
+def test_a_unit_always_in_the_market_draws_no_trade():
+    svg = equity_chart("T", [0.01, 0.02, 0.0], [0.0] * 3, None, (), [(0, 2)])
+    assert "It holds a position in every period." in svg
+    assert BAND not in svg and "Trade gained" not in svg and "trade(s)" not in svg
+    plain = equity_chart("T", [0.01, 0.02, 0.0], [0.0] * 3)
+    assert "every period" not in plain and BAND not in plain
+
+
+def test_too_many_trades_keep_their_bands_but_drop_their_marks():
+    many = [(2 * i, 2 * i) for i in range(MARKED + 1)]
+    svg = equity_chart("T", [0.01] * (2 * MARKED + 2), [0.0] * (2 * MARKED + 2), None, (), many)
+    assert svg.count(BAND) == MARKED + 1
+    assert 'class="open sc1"' not in svg and svg.count('class="fc1" cx=') == 1  # the legend's
+    assert f"With more than {MARKED} trades, it marks no entry or exit on the line." in svg
+    marked = equity_chart("T", [0.01] * (2 * MARKED), [0.0] * (2 * MARKED), None, (), many[:-1])
+    assert marked.count('class="open sc1"') == MARKED and "marks no entry" not in marked
+
+
+def test_each_part_draws_the_trades_of_its_record():
+    rows = _series([0.01, 0.0, -0.02, 0.0])
+    p = backtest(replace(_record(rows), trades=((0, 0), (2, 2))))
+    assert "It made 2 trade(s): 1 gained" in p.equity and BAND in p.equity
+    kept = backtests.Recorded({backtests.SERIES: [list(r) for r in rows],
+                               backtests.TRADES: [[2, 3]]}, True)  # fmt: skip
+    assert "It made 1 trade(s): 0 gained" in recorded(kept).equity
+    p = paper(_ledger([100.0, 110.0, 99.0, 108.9]), FREE)  # always holds AAA
+    assert "It holds a position in every period." in p.equity
+
+
+def test_a_recorded_part_reads_its_bills_and_its_whole_span():
+    times = [T0, T0 + timedelta(days=1), T0 + timedelta(days=30)]  # uneven, so the span counts
+    rows = [[t.isoformat(), r, 0.0] for t, r in zip(times, [0.01, -0.02, 0.03], strict=True)]
+    bills = [0.001, 0.002, 0.0005]
+    kept = backtests.Recorded({backtests.SERIES: rows, backtests.BILLS: bills}, True)
+    per_year = periods_a_year(3, rows[0][0], rows[-1][0])
+    assert recorded(kept).numbers == tuple(numbers([0.01, -0.02, 0.03], per_year, bills))
