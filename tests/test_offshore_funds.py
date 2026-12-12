@@ -173,3 +173,59 @@ def test_yearly_tax_applies_the_rule_and_other_regimes_do_not():
 def test_the_uk_regime_cites_the_list_and_the_law():
     assert offshore_funds.HMRC_LIST in REGIMES["uk"].sources
     assert set(offshore_funds.LAW) <= set(REGIMES["uk"].sources)
+
+
+OFFSHORE_NOTE = (
+    "A gain on a fund that was not an HMRC reporting fund for the whole holding is an "
+    "offshore income gain, taxed as income."
+)
+
+
+def test_the_notes_name_the_offshore_income_gain_exactly():
+    trades = round_trip("SPY", D(2020, 4, 7), D(2020, 6, 1), 2000.0)
+    assert after_tax("uk", trades, [], D(2020, 6, 1)).notes == (
+        "Bets and spread bets are exempt.",
+        OFFSHORE_NOTE,
+    )
+
+
+def test_a_net_gain_under_one_keeps_the_losses_carried_in():
+    trades = round_trip("AAPL", D(2020, 4, 7), D(2020, 6, 1), 0.5)
+    result = after_tax("uk", trades, [], D(2020, 6, 1), carried=100.0)
+    assert (result.tax, result.carried) == (0.0, 100.0)
+    assert len(result.notes) == 2  # the gain is above 0, so the contracts' note is there
+
+
+def test_carried_losses_are_not_used_below_the_exemption():
+    trades = round_trip("AAPL", D(2020, 4, 7), D(2020, 6, 1), 1000.0)
+    result = after_tax("uk", trades, [], D(2020, 6, 1), carried=500.0)
+    assert (result.tax, result.carried) == (0.0, 500.0)
+
+
+def test_a_gain_of_zero_is_not_an_offshore_income_gain():
+    trades = round_trip("SPY", D(2020, 1, 2), D(2020, 6, 1), 0.0)
+    assert [g.kind for g in relabelled(trades, uk_matching(trades))] == [SECURITY]
+
+
+def test_a_gain_under_one_is_still_an_offshore_income_gain():
+    trades = round_trip("SPY", D(2020, 1, 2), D(2020, 6, 1), 0.5)
+    assert [g.kind for g in relabelled(trades, uk_matching(trades))] == [OFFSHORE]
+
+
+def test_a_sale_after_the_status_ceased_is_income(monkeypatch):
+    monkeypatch.setitem(FUNDS, "SPY", Fund(((D(2019, 1, 1), D(2020, 3, 1)),)))
+    inside = round_trip("SPY", D(2019, 6, 3), D(2020, 2, 3), 100.0)
+    after = round_trip("SPY", D(2019, 6, 3), D(2020, 6, 1), 100.0)
+    assert [g.kind for g in relabelled(inside, uk_matching(inside))] == [SECURITY]
+    assert [g.kind for g in relabelled(after, uk_matching(after))] == [OFFSHORE]
+
+
+def test_a_residual_at_the_drift_bound_counts_as_flat():
+    # 1e9 units less 1 sold leaves 1 unit, which is DRIFT times the units held exactly.
+    trades = [
+        trade("GLD", D(2011, 9, 1), 1e9, 1.0),
+        trade("GLD", D(2011, 9, 2), -(1e9 - 1), 1.1),
+        trade("GLD", D(2012, 1, 3), 10.0, 1.0),
+        trade("GLD", D(2012, 6, 1), -11.0, 1.2),
+    ]
+    assert [g.kind for g in relabelled(trades, uk_matching(trades))] == [OFFSHORE, SECURITY]

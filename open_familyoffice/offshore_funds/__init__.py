@@ -70,30 +70,25 @@ class Fund:
         return any(s <= start and (e is None or end <= e) for s, e in self.reporting)
 
 
-def _since(year: int, month: int, day: int) -> tuple[tuple[date, date | None], ...]:
-    """One reporting period that started on a day and has not ceased."""
-    return ((date(year, month, day), None),)
-
-
 # Each US-listed fund that the registry trades. A fund with no periods is not on HMRC's list
 # of 2026-12-04 (HMRC_LIST), searched by ISIN and by name.
 FUNDS: dict[str, Fund] = {
     # Reporting funds, with HMRC's "with effect from" date.
-    "AGG": Fund(_since(2021, 3, 1), "US4642872265"),
-    "EEM": Fund(_since(2024, 9, 1), "US4642872349"),
-    "EWG": Fund(_since(2026, 9, 1), "US4642868065"),
-    "EWJ": Fund(_since(2024, 9, 1), "US46434G8226"),
-    "EWU": Fund(_since(2023, 9, 1), "US46435G3341"),
-    "EWZ": Fund(_since(2024, 9, 1), "US4642864007"),
-    "GLD": Fund(_since(2011, 10, 1), "US78463V1070"),
-    "GREK": Fund(_since(2018, 11, 1), "US37950E3669"),
-    "IEF": Fund(_since(2024, 3, 1), "US4642874402"),
-    "IVV": Fund(_since(2022, 4, 1), "US4642872000"),
-    "IWM": Fund(_since(2024, 4, 1), "US4642876555"),
-    "QQQ": Fund(_since(2024, 10, 1), "US46090E1038"),
-    "SMH": Fund(_since(2011, 12, 20), "US92189F6768"),
-    "VNM": Fund(_since(2011, 1, 1), "US92189F8178"),
-    "VNQ": Fund(_since(2011, 2, 1), "US9229085538"),
+    "AGG": Fund(((date(2021, 3, 1), None),), "US4642872265"),
+    "EEM": Fund(((date(2024, 9, 1), None),), "US4642872349"),
+    "EWG": Fund(((date(2026, 9, 1), None),), "US4642868065"),
+    "EWJ": Fund(((date(2024, 9, 1), None),), "US46434G8226"),
+    "EWU": Fund(((date(2023, 9, 1), None),), "US46435G3341"),
+    "EWZ": Fund(((date(2024, 9, 1), None),), "US4642864007"),
+    "GLD": Fund(((date(2011, 10, 1), None),), "US78463V1070"),
+    "GREK": Fund(((date(2018, 11, 1), None),), "US37950E3669"),
+    "IEF": Fund(((date(2024, 3, 1), None),), "US4642874402"),
+    "IVV": Fund(((date(2022, 4, 1), None),), "US4642872000"),
+    "IWM": Fund(((date(2024, 4, 1), None),), "US4642876555"),
+    "QQQ": Fund(((date(2024, 10, 1), None),), "US46090E1038"),
+    "SMH": Fund(((date(2011, 12, 20), None),), "US92189F6768"),
+    "VNM": Fund(((date(2011, 1, 1), None),), "US92189F8178"),
+    "VNQ": Fund(((date(2011, 2, 1), None),), "US9229085538"),
     # Not reporting funds: on 2026-12-04 HMRC's list had no entry under the fund's name.
     "ARGT": Fund(),
     "BITO": Fund(),
@@ -156,22 +151,22 @@ def _holdings(trades: Sequence[Trade]) -> dict[tuple[str, date], date]:
         flat.
     """
     starts: dict[tuple[str, date], date] = {}
-    held = sorted((t for t in trades if t.asset in FUNDS), key=lambda t: (t.asset, t.day))
-    for asset, of_asset in groupby(held, key=lambda t: t.asset):
-        units, peak, start = 0.0, 0.0, None
+    funds = sorted((t for t in trades if t.asset in FUNDS), key=lambda t: (t.asset, t.day))
+    for asset, of_asset in groupby(funds, key=lambda t: t.asset):
+        units, start = 0.0, None
         for day, of_day in groupby(of_asset, key=lambda t: t.day):
-            day_trades = list(of_day)
-            bought = sum(t.quantity for t in day_trades if t.quantity > 0)
-            sold = sum(t.quantity for t in day_trades if t.quantity < 0)
-            if start is None and bought > 0:
-                start, peak = day, 0.0
-            units += bought
-            peak = max(peak, units)
-            if sold < 0 and start is not None:
+            quantities = [t.quantity for t in of_day]
+            # No trade has 0 units, so the tests > 0 and >= 0 select the same trades.
+            bought = sum(q for q in quantities if q > 0)  # pragma: no mutate, equivalent: no 0s
+            sold = sum(q for q in quantities if q < 0)  # pragma: no mutate, equivalent: no 0s
+            held = units + bought  # the units before the day's sells
+            units = held + sold
+            if start is None:  # no short sales, so a day's first trade from flat is a buy
+                start = day
+            if units < held:  # pragma: no mutate, equivalent: only a sell day's key is read
                 starts[asset, day] = start
-            units += sold
-            if units <= DRIFT * max(peak, 1.0):  # flat: the next buy opens a new holding
-                units, start = 0.0, None
+            if units <= DRIFT * held:  # flat, but for drift: the next buy opens a new holding
+                start = None
     return starts
 
 
@@ -193,7 +188,7 @@ def relabelled(trades: Sequence[Trade], gains: list[Gain]) -> list[Gain]:
     return [
         replace(g, kind=OFFSHORE)
         if g.kind == SECURITY and g.amount > 0 and g.asset in FUNDS
-        and not FUNDS[g.asset].reported(starts.get((g.asset, g.day), g.day), g.day)
+        and not FUNDS[g.asset].reported(starts[g.asset, g.day], g.day)
         else g
         for g in gains
     ]  # fmt: skip
