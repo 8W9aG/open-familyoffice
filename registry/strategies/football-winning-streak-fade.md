@@ -4,6 +4,12 @@ Draw: `draw-1212193017` (explore, sports betting, daily). The draw suggested the
 
 This unit is the other half of the test that `football-losing-streak` started. That unit backed a team that lost each of its last four league matches, after Camerer (1989), and it was rejected. Camerer's finding has two sides: the market priced teams on a losing streak slightly too low, and teams on a winning streak slightly too high. This unit bets the second side. It reads the same streak with the opposite sign, from the same source, so it is a new trial in the family of `football-losing-streak` (`family: football-losing-streak`), not a separate idea. The family's deflated Sharpe ratio counts both trials.
 
+## In brief
+
+- **Claim:** The odds overrate a team that won each of its last four league matches, so its opponent is too long.
+- **Rule:** Bet one unit at the best pre-match price on the opponent of the only team in a match that won each of its last four league matches of the season.
+- **Result:** Sharpe -0.38 and -6.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 90.0%; rejected.
+
 ## The claim
 
 A team that won each of its last four league matches is too short in its next match, so its opponent is too long. In a match where exactly one team won each of its last `min_wins: 4` league matches of the season, back the other team to win, one unit, at the best pre-match price among the individual bookmakers. On the five divisions of the draw (P1, F2, D1, D2 and SP2), the return per unit staked is above 0.
@@ -42,3 +48,32 @@ The dependency graph has no edge between football divisions or from any series t
 Expected: a return per unit staked above 0 after the best-price margin, and a verdict of at least `candidate`.
 
 Refuted: a return per unit staked at or below 0, or a `rejected` verdict. A return per unit below the random-bet return would say that the market prices a winning streak correctly or too generously, and that the longshot side the rule backs pays the favourite-longshot bias.
+
+## The result
+
+Rejected. `uv run python scripts/backtest.py football-winning-streak-fade --family`, with the parameters above, ran on 2000-08-11 to 2026-05-31: 4,930 match dates and 1,951 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -9.5% | Random bets: -9.3%; the favourite: -5.7% |
+| Mean margin at the best price | 7.9% | — |
+| Mean closing line value | -3.9% | 37.2% of the bets beat the closing line |
+| Bankroll Sharpe ratio | -0.38 | -6.8% a year, against bills' +1.9% a year |
+| Max drawdown | -90.0% | — |
+| Deflated Sharpe ratio | 0.025 | Level 0.95, over the family's 2 trials |
+| Exposure null p-value | 0.52 | The bets did no better than random bets at the same times |
+
+The thesis did not hold. Both refutation tests failed: the return per unit staked is below 0, and the verdict is `rejected`. The bets lost 9.5% a unit, about what random bets on the same dates lost (9.3%), and more than flat bets on the favourite (5.7%). So the winning streak added nothing to the price: the opponent of a team in form was not too long. The mean closing line value is -3.9%, so the price of the opponent lengthened further before kickoff. The market moved toward the team on the streak, not away from it. The loss beyond the favourite's is what the favourite-longshot bias predicts for a rule that backs the weaker side.
+
+The rule has no `source`, so the harness reports no after-the-source check.
+
+With `football-losing-streak`, the family has now bet both sides of Camerer's (1989) finding in football: the team on a losing streak, and the opponent of the team on a winning streak. Each lost about what random bets lose. The 1X2 price holds a four-match run of results in either direction. The rerun of the family gives `football-losing-streak` two trials; its deflated Sharpe ratio falls from 0.036 to 0.032, and its verdict stays rejected.
+
+## What the unit did without
+
+- No team news: a streak that comes with a new manager or a signing is real information, and the rule can't tell it from luck.
+- Only goals and odds: football-data's files for these divisions have no shots or expected goals, which would separate a streak earned by play from one earned by luck.
+
+## Literature
+
+Camerer (1989) is issue #2573, which is open. No new source was read: this was an unattended run, built from the registry and `docs/literature/` only.
