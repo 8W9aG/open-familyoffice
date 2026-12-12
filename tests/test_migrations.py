@@ -1,12 +1,14 @@
-"""Moving the hourly bars that the tick wrote into daily series before #840 (#891)."""
+"""The one-off fixes to the store's files: hourly bars (#891) and evaluations' starts (#2789)."""
 
 import importlib.util
+import json
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
 from open_familyoffice import migrations
-from open_familyoffice.store import Bar, Store
+from open_familyoffice.records import line_text
+from open_familyoffice.store import EVALUATIONS, Bar, Store
 from open_familyoffice.units import Registry, Source
 from tests.test_harness import _registry
 
@@ -91,4 +93,62 @@ def test_the_modal_function_commits_only_when_it_applies(monkeypatch):
     modal_app.tick.local("split-hourly")
     assert calls == [(Path("/data"), False)]
     modal_app.tick.local("split-hourly", apply=True)
+    assert calls[1:] == [(Path("/data"), True), "commit"]
+
+
+# Evaluations whose start is after their series' first time (#2789)
+
+EARLY = "2012-05-01T04:00:00+00:00"
+WINDOW = "2020-01-02T05:00:00+00:00"
+LAST = "2026-12-11T05:00:00+00:00"
+
+
+def _evaluations(tmp_path):
+    folder = tmp_path / EVALUATIONS / "strategies"
+    folder.mkdir(parents=True)
+    series = [[EARLY, 0.1, 0.0], [LAST, 0.2, 0.0]]
+    good = {"unit": "g", "start": EARLY, "end": LAST, "series": series}
+    bare = {"unit": "g", "start": WINDOW, "end": LAST}  # an old record with no series
+    bad = {"unit": "g", "start": WINDOW, "end": LAST, "series": series}
+    (folder / "g.jsonl").write_text("".join(map(line_text, [good, bad, bare])), encoding="utf-8")
+    (folder / "h.jsonl").write_text(line_text(good), encoding="utf-8")
+    return folder
+
+
+def test_a_dry_run_counts_the_early_series_and_changes_nothing(tmp_path):
+    folder = _evaluations(tmp_path)
+    before = (folder / "g.jsonl").read_text(encoding="utf-8")
+    found = migrations.evaluation_starts(Store(tmp_path))
+    dry = "1 of 3 records start after their series: dry run, none rewritten"
+    assert found == {"strategies/g": dry}
+    assert (folder / "g.jsonl").read_text(encoding="utf-8") == before
+
+
+def test_apply_moves_only_the_early_records_start_and_once(tmp_path):
+    folder = _evaluations(tmp_path)
+    found = migrations.evaluation_starts(Store(tmp_path), apply=True)
+    assert found == {"strategies/g": "1 of 3 records start after their series: rewrote 1"}
+    lines = [json.loads(x) for x in (folder / "g.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert [line.get("start") for line in lines] == [EARLY, EARLY, WINDOW]
+    assert lines[1]["series"][0][0] == EARLY and lines[1]["end"] == LAST
+    assert not list(folder.glob("*.tmp"))
+    assert migrations.evaluation_starts(Store(tmp_path), apply=True) == {}
+
+
+def test_the_modal_evaluation_starts_task_commits_only_when_it_applies(monkeypatch):
+    path = Path(__file__).resolve().parents[1] / "scripts" / "modal_app.py"
+    spec = importlib.util.spec_from_file_location("modal_app", path)
+    modal_app = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modal_app)
+    calls = []
+
+    def starts(store, apply):
+        calls.append((store.root, apply))
+        return {}
+
+    monkeypatch.setattr(migrations, "evaluation_starts", starts)
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    modal_app.tick.local("evaluation-starts")
+    assert calls == [(Path("/data"), False)]
+    modal_app.tick.local("evaluation-starts", apply=True)
     assert calls[1:] == [(Path("/data"), True), "commit"]
