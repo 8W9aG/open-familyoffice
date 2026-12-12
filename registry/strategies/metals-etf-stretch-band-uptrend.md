@@ -2,6 +2,12 @@
 
 Draw `draw-1212022545`: a revise draw for a weekly strategy in the commodities market, of `metals-etf-weekly-shock-uptrend`. It is the fourth trial of the family `metals-etf-weekly-reversal`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A metal ETF in an uptrend, stretched far below its 20-day mean, returns to that mean by enough to pay for the trade.
+- **Rule:** Each week, hold equally each of GLD, SLV and DBB above its 200-day mean from a stretch 1.5 standard deviations below its 20-day mean until it is back at the mean, else bills.
+- **Result:** Sharpe +0.06 against buy and hold's +0.35 from 2005 to 2026, with a drawdown of 33% against 57%; rejected.
+
 ## The claim
 
 A metal ETF that is in an uptrend and stretched far below its recent mean returns to that mean. Holding it from the stretch until it gets back to the mean earns more than bills after costs. The family's earlier rules held a fall for one week and then sold, whether the price had recovered or not. This rule holds until the reversion is complete, so each trade can earn the full rebound for the cost of one round trip.
@@ -44,3 +50,37 @@ The stretch is the price's z-score over its last 20 daily prices: how many stand
 Expected: a metal is held more of the time than the shock unit's 7.1%, perhaps 10% to 25%, with fewer trades for each week in the market than the uptrend unit. The return before costs is larger than the shock unit's, and the mean return after costs is above bills.
 
 Refuted if the mean return after costs is at or below bills' return, which would say that holding to the reversion does not pay for the trade either. It is also rejected, as any unit is, if the deflated Sharpe ratio over the family's four trials is below the harness's level. It holds bills most of the time, so it will very likely earn less than 1/N's return.
+
+## The result
+
+The test: `scripts/backtest.py metals-etf-stretch-band-uptrend`, on Yahoo's daily prices from 2005-09-07 to 2026-12-11 (5,350 periods), with idle cash at the three-month bill rate and UK tax. GLD trades from 2004, SLV from 2006 and DBB from 2007.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.168 against the level 0.95, over the family's 4 trials. StepM doesn't reject a zero alpha, and the mean excess over the benchmark after costs and tax is −0.041% a period.
+
+| Metric | Strategy, net | `metals-etf-weekly-shock-uptrend`, net (rerun) | Buy and hold | 1/N |
+| --- | --- | --- | --- | --- |
+| Total | +49.0% | +19.4% | +343.4% | |
+| A year | +1.9% | +0.8% | +7.3% | +6.7% |
+| Volatility | 11.3% | 7.9% | 22.0% | |
+| Sharpe ratio | +0.06 | −0.08 | +0.35 | +0.33 |
+| Max drawdown | −32.9% | −36.1% | −56.9% | −55.9% |
+
+Bills returned 1.8% a year over the same span, so the strategy, at +1.9% a year, earned about as much as bills, and a little more. It held a metal 22.3% of the time, against the shock unit's 7.1% and the uptrend unit's 40.9%. Its costs came to 69.6% of capital, about 3.3% a year, against the shock unit's 33.1% and the uptrend unit's 109.9%. The harness reports that the costs take 54% of its Sharpe ratio before costs, over Carver's limit of a third.
+
+In its 1,193 weeks in the market, the strategy earned +0.032% a period against the benchmark's +0.031% in those weeks. That excess is very small, but it is the first in the family that is not below the benchmark in its weeks in the market: the shock unit's was −0.056% a period. The in-market PSR is 0.77, under the pool's 0.95, and the exposure null puts it at the 34th percentile of random holdings with the same exposure, so the timing is not distinct from chance.
+
+**After the source.** The `after the source` check splits at Kang, Rouwenhorst and Tang's sample end, 1 November 2014. Before it, over 2,305 periods, the Sharpe ratio is +0.04 against the benchmark's +0.37. After it, over 3,045 periods, it is +0.39 against +0.49. As in the shock unit, the rule did better after the source's sample end than before it, but under the benchmark in both spans.
+
+**The thesis held only at its limit.** Holding to the reversion did what the thesis expected on the way: the unit held a metal 22% of the time, inside the 10% to 25% expected, and its return before costs, about 5% a year, is the largest in the family. The return after costs, +1.9% a year, is above bills' 1.8% by less than 0.1% a year, so the refutation, a return at or below bills, is missed by a margin that no test could tell from zero. The claim that the reversion pays for the trade is not shown. The costs are still too large for the edge, and the rule holds bills most of the time, so it earns much less than 1/N.
+
+The rerun of the family updated the records of `metals-etf-weekly-reversal`, `metals-etf-weekly-reversal-uptrend` and `metals-etf-weekly-shock-uptrend` to count 4 trials. Their verdicts stay rejected.
+
+## What it did without
+
+- **Copper.** DBB, a base metals fund, stands in for copper futures, as in the family.
+- **A quoted spread.** The ETFs' spreads are estimated from daily ranges for most of the sample (#1175). The costs take 54% of the Sharpe ratio before costs, so a better cost estimate matters more here than in any earlier member. A history of quoted spreads is under `wanted` in the spec.
+- **A daily exit.** The strategy acts once a week, so a position that gets back to its mean on a Tuesday is held to the next week's start. A daily horizon would close it nearer the mean, but would cost more trades.
+
+## Literature issues opened
+
+None. Kang, Rouwenhorst and Tang (2020) is open as #1107, and Connors and Alvarez as #1772. Lehmann (1990) is reviewed in `docs/literature/weekly-reversal-lehmann.md`.
