@@ -2,6 +2,12 @@
 
 Draw `draw-1212121948`: a revise draw for an hourly strategy in the equities market. It revises `equity-etf-overnight-daytime-selloff`, and it is trial 4 of `family: equity-etf-overnight`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Holding EEM overnight only after a deep US-day selloff earns a rebound above bills after costs and tax.
+- **Rule:** Hold EEM with all capital from 16:00 to 10:30 New York time when its 10:30–15:30 return falls below −1.5 hourly standard deviations, else bills.
+- **Result:** Sharpe +0.09 and +2.2% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 30%; rejected.
+
 ## What failed, and what this changes
 
 `equity-etf-overnight-daytime-selloff` (trial 3) held `IWM` and `EEM` at 50% each from the 16:00 close to 10:30, only after a daytime return from 10:30 to 15:30 below minus one hourly standard deviation. It returned +1.0% a year against bills' +1.9% (Sharpe −0.08, DSR 0.037 over 3 trials), and costs took 59% of its pre-cost Sharpe ratio. Its write-up split the signal by ticker:
@@ -56,3 +62,51 @@ Refuted if any of these holds:
 - The mean excess return over bills after costs and tax is at or below zero.
 - Nights that qualify earn no higher mean return from 16:00 to 10:30 than other nights.
 - Trading costs take more than one third of the pre-cost Sharpe ratio (`trading speed` failure).
+
+## The result
+
+The test: `scripts/backtest.py eem-overnight-deep-daytime-selloff`, on Alpha Vantage's hourly `EEM` bars from 2003-05-20 to 2026-12-11 (41,430 hourly periods after the 140-bar warm-up), with idle cash at FRED's three-month bill rate (`DTB3`), a quoted spread of 2 bps, IBKR US-stock commissions, and UK tax. The three earlier members of `family: equity-etf-overnight` were rerun, one per call, so that each record counts four trials. All stayed rejected.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.220 against the level 0.95 over 4 trials. StepM does not reject zero alpha at 10% family-wise error. The excess-return gate fails: the mean excess over exposure-matched buy and hold of `EEM` is −0.000077 a period. The mean excess over bills is positive, +0.000004 a period both before and after 2014.
+
+| Metric | Strategy, net | Bills (the benchmark) |
+| --- | --- | --- |
+| Total | +67.4% | +52.3% |
+| A year | +2.2% | +1.8% |
+| Volatility | 7.7% | 0.2% |
+| Sharpe ratio | +0.09 | — |
+| Sortino ratio | +0.13 | — |
+| Max drawdown | −30.2% | 0.0% |
+
+- **It traded less, and costs took less, but still too much.** It held `EEM` on 695 bars (`time in market` 1.7%, above the 1% minimum), fewer than the 3% to 5% expected. Turnover fell to 0.033 a period, against trial 3's 0.061. Costs took 36.8% of starting capital and 36% of the pre-cost Sharpe ratio, just over Carver's limit of a third (`trading speed`).
+- **Qualifying nights beat other nights, but not by more than at −1.** A replication outside the harness, on the same bars, measured the return from the 16:00 close to the 10:30 close:
+
+  | Threshold | Qualifying nights | Other nights |
+  | --- | --- | --- |
+  | −1.5 (this unit) | +7.8 bps (570 nights, t = +1.35) | +0.5 bps (5,327 nights, t = +0.31) |
+  | −1 (trial 3's threshold, `EEM` only) | +7.8 bps (1,033 nights, t = +1.81) | −0.2 bps (4,864 nights, t = −0.09) |
+
+  The deeper threshold halved the nights with no larger rebound a night, so the expected +8 to +12 bps did not come. The spread between qualifying and other nights held in both halves at −1.5: +7.1 against +2.1 bps before 2014, and +9.0 against −0.6 bps after 2013. At −1, all of the rebound came before 2014 (+15.2 bps, t = +2.41), and none after (−1.0 bps). The harness's in-market return was +4.7 bps a bar after costs and +5.4 bps before.
+- **Drawdown and years.** The max drawdown of −30.2% ran from 2011-06-14 to 2020-05-14. The worst years were 2020 (−18.8%), 2013 (−9.0%) and 2006 (−6.7%). The best were 2026 (+35.1%), 2007 (+21.1%) and 2009 (+18.7%).
+- **Factors and competitor.** In FF5 + momentum over 5,899 daily periods, alpha was −0.6% ± 1.5% a year, with market beta +0.085 ± 0.016 and `Mom` +0.028 ± 0.009 (`R²` 0.048). `SPY` bought and held beat the rule by 0.000132 a period.
+- **After the source (passed).** Split at Lou, Polk and Skouras's sample end (2013-12-31), the Sharpe ratio was +0.25 before (18,661 periods) and +0.41 after (22,769 periods). The mean excess over bills was +0.000004 a period in each half.
+- **The thesis is refuted, narrowly.** Two of the three refutation checks passed: the excess over bills was positive, and qualifying nights earned more than other nights. The third failed: costs took 36% of the pre-cost Sharpe ratio, against the limit of a third. Of the four trials of the family, this one has the highest net Sharpe ratio after trial 2 (+0.20), and the smallest cost share. But the edge a night, about 8 bps before costs, is too small and too uncertain (t = +1.35) to pass the DSR over four trials.
+
+Comparison across `family: equity-etf-overnight` (four trials):
+
+| Unit | Return / yr | Sharpe | Max drawdown | DSR (4 trials) |
+| --- | --- | --- | --- | --- |
+| `equity-etf-overnight` | −6.5% | −0.45 | −86.0% | 0.000 |
+| `equity-etf-overnight-turn-of-month` | +3.1% | +0.20 | −16.2% | 0.303 |
+| `equity-etf-overnight-daytime-selloff` | +1.0% | −0.08 | −31.4% | 0.027 |
+| `eem-overnight-deep-daytime-selloff` | +2.2% | +0.09 | −30.2% | 0.220 |
+
+## What it had to do without
+
+- **Official 09:30 opening prints.** Alpha Vantage's hourly grid closes its first bar at 10:30 New York time, so the hold still includes the first US trading hour. The mechanism ends when Asian markets close, hours before the US open. A sell at the 09:30 opening auction would keep the overnight part and skip that hour.
+- **Auction execution.** The harness charges a static half-spread (2 bps on `EEM`) plus IBKR commissions. A buy in the closing auction and a sell in the opening auction could pay less.
+- **`EEM`'s net asset value.** A test that buys only when `EEM` closes at a discount to the value of its basket would measure the stale-price mechanism directly.
+
+## Literature issues
+
+No new issue. Nagel (2012) has #2178 open, and Bogousslavsky (2021) has #2179 open. Lou, Polk and Skouras (2019) is reviewed in `docs/literature/overnight-intraday-tug-of-war.md`.
