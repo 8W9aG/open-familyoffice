@@ -149,6 +149,23 @@ def test_compare_pairs_each_baseline_run_with_the_news_run(monkeypatch: pytest.M
     assert [r["experiment"] for r in rows] == ["paired", "books", "monthly", "yearly"]
     assert rows[0]["mean bp"] == pytest.approx(0.03)
     assert all(r["stage"] == "net" and r["capital"] == 1.0 for r in rows)
+    baseline, news = nx.PAIRS["hold"]
+    rows = nx.compare({(baseline, "net", 1.0): A, (news, "net", 1.0): B, **runs}, baseline, news)
+    assert len(rows) == 4 and rows[0]["mean bp"] == pytest.approx(0.03)
+
+
+def test_across_pairs_each_strategy_with_its_twin_of_the_other_target(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The baselines are compared, and so are the strategies with the news count."""
+    monkeypatch.setattr(nx, "paired", lambda a, b, bills: {"mean bp": sum(b) - sum(a)})
+    (old, old_news), (new, new_news) = nx.PAIRS["range"], nx.PAIRS["hold"]
+    runs = {(old, "net", 1.0): A, (new, "net", 1.0): B, (old_news, "net", 1.0): B,
+            (new_news, "net", 1.0): A}  # fmt: skip
+    rows = nx.across(runs, "net", 1.0)
+    assert [r["role"] for r in rows] == ["baseline", "news"]
+    assert rows[0]["mean bp"] == pytest.approx(0.03) and rows[1]["mean bp"] == pytest.approx(-0.03)
+    assert all(r["experiment"] == "target" and r["stage"] == "net" for r in rows)
 
 
 def test_crossing_is_on_the_line_between_the_two_points() -> None:
@@ -159,11 +176,15 @@ def test_crossing_is_on_the_line_between_the_two_points() -> None:
 
 
 def test_the_papers_net_rows_are_the_recorded_backtests() -> None:
-    """The results describe the same two runs as ``backtests/``."""
+    """The second paper's results describe the four runs in ``backtests/``.
+
+    The first paper is frozen. Its rows describe the records of 2026-12-09, which a rerun on
+    2026-12-12 changed (#2600). Its addendum says so.
+    """
     import json
 
-    lines = results(nf.PAPER)
-    for name in (nx.BASELINE, nx.NEWS):
+    lines = results(nx.SECOND.parent)
+    for name in (*nx.PAIRS["range"], *nx.PAIRS["hold"]):
         saved = json.loads((ROOT / "backtests" / f"{name}.json").read_text())
         row = next(r for r in lines if r["experiment"] == "run" and r["name"] == name
                    and r["stage"] == "net" and r["capital"] == nf.CAPITAL)  # fmt: skip

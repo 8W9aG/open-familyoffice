@@ -1,4 +1,6 @@
-"""The inputs ``overnight_news``, ``log_range``, ``log_hold`` and ``gap`` on a ticker's bars (#2092).
+"""The inputs ``overnight_news``, ``log_range``, ``log_hold`` and ``gap`` on a ticker's bars.
+
+``overnight_news`` and ``log_range`` are from #2092, ``gap`` from #2481 and ``log_hold`` from #2600.
 
 A backtest reads a rule again at each bar, on a feed that only grows (:mod:`tracks`). So each
 ticker keeps the counts of the nights that are over, and a reading adds only the new ones.
@@ -139,6 +141,7 @@ def log_holds(ctx: Any) -> list[float]:
         later = opens[i + 1] if i + 1 < len(opens) else math.nan
         values.append(hold(ranges[i], closes[i], later))
     return values
+
 
 def _add(state: Nights, count: float | None, end: float) -> None:
     """Add one night's count, and its value once the trailing window is full.

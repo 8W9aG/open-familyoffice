@@ -370,7 +370,8 @@ def test_log_hold_adds_the_squared_gap_to_the_next_open():
             Bar("2024-01-05T05:00:00+00:00", {"Close": 99.0, "High": 11.0, "Low": 10.0,
                                               "Open": 98.0, "Dividends": 1.0}),
             Bar("2024-01-08T05:00:00+00:00", {"Close": 99.0, "High": 11.0, "Low": 10.0}),
-            Bar("2024-01-09T05:00:00+00:00", {"Close": 99.0, "High": 11.0, "Low": 10.0})]  # fmt: skip
+            Bar("2024-01-09T05:00:00+00:00", {"Close": 99.0, "High": 11.0,
+                                              "Low": 10.0})]  # fmt: skip
     ctx = Context(strategies.Data(_registry(), {PX["A"]: bars}), ("A",), {}, "A")
     out = reads.read(ctx, "log_hold")
     assert out[0] == pytest.approx(math.log(var + math.log(1.02) ** 2))
@@ -527,7 +528,8 @@ def test_a_log_hold_panel_fits_the_same_whenever_the_run_starts():
 
     def fresh(n, ticker):
         """The forecast of a run that starts at day n."""
-        data = strategies.Data(_registry(), {PX[t]: bars(t, s, n) for t, s in (("A", 0), ("B", 20))})
+        series = {PX[t]: bars(t, s, n) for t, s in (("A", 0), ("B", 20))}
+        data = strategies.Data(_registry(), series)
         now = opens.opening(_midnight(days[n - 1] + DAY))
         return value(node, Context(data, ("A", "B"), PARAMETERS, ticker, now, history={}))
 
