@@ -43,6 +43,7 @@ import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
+import hog_corn_figures as hog_corn  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
@@ -442,6 +443,9 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     gold_shock.PAPER / "media" / "ratio.svg": gold_shock.ratio,
     gold_shock.PAPER / "media" / "spells.svg": gold_shock.spells,
     gold_shock.PAPER / "media" / "tests.svg": gold_shock.tests,
+    hog_corn.PAPER / "media" / "growth.svg": hog_corn.growth,
+    hog_corn.PAPER / "media" / "season.svg": hog_corn.season,
+    hog_corn.PAPER / "media" / "nulls.svg": hog_corn.nulls,
     taker.PAPER / "media" / "wealth.svg": taker.wealth,
     taker.PAPER / "media" / "positions.svg": taker.positions,
     taker.PAPER / "media" / "nulls.svg": taker.nulls,
