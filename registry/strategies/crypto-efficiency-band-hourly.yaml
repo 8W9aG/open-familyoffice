@@ -1,0 +1,30 @@
+name: Crypto efficiency trend with an exit band, hourly
+description: "Revises crypto-efficiency-trend-hourly to stop its chatter at one line. Each hour each of spot BTC-USD and ETH-USD opens a half sleeve long when its 504-hour efficiency ratio, signed by its 504-hour return, is above 0.07. It stays long until that signed ratio is at or below 0, that is until the 504-hour return turns down, or until no hour of the last 504 was above 0.07. Otherwise that half earns three-month US Treasury bills. Both coins are regulated Coinbase Exchange pairs with coinbase-advanced-us fees and range-estimated spreads (#1175). The benchmark is 1/N of the two coins held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: crypto-efficiency-trend-hourly
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  window: 504
+  zero: 0
+  open: 0.07
+  close: 0
+  hold: 504
+  half: 0.5
+rule:
+  score: price
+  when: band(ratio(efficiency(price, window), difference(gt(return(price, window), $zero), lt(return(price, window), $zero))), open, close, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Kaufman (2019)
+  published: 2019
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical hourly quoted bid-ask spreads for BTC-USD and ETH-USD on Coinbase Exchange, replacing the range-based spread estimate (#1175)."
+    expected: "Shows whether the range estimate overcharges the band's entries, which come in fast-moving hours when the bar's range is wide."
+    impact: medium
