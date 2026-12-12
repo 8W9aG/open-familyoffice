@@ -40,7 +40,7 @@ RECENT = {
 
 
 def test_edgar_events_date_each_earnings_8_k_with_the_close_that_can_react():
-    bars = edgar_events({"filings": {"recent": RECENT}}, None)
+    bars = edgar_events({"filings": {"recent": RECENT}})
     assert [(b.time, b.values) for b in bars] == [
         (
             "2026-07-31T20:30:00+00:00",

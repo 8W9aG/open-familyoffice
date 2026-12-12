@@ -276,6 +276,23 @@ def test_sec_edgar_reads_the_spin_offs_from_the_quarter_of_the_last_bar(monkeypa
     assert seen["start"] == spinoffs.FIRST == date(1993, 1, 1)
 
 
+def test_sec_edgar_reads_the_spin_offs_to_today_in_utc(monkeypatch):
+    seen = {}
+
+    class Clock(datetime):
+        """A clock at 02:00 UTC, when the date west of UTC is still the day before."""
+
+        @classmethod
+        def now(cls, tz=None):
+            utc = datetime(2025, 1, 8, 2, tzinfo=UTC)
+            return utc.astimezone(tz) if tz else datetime(2025, 1, 7, 21)
+
+    monkeypatch.setattr(spinoffs, "bars", lambda get, start, end: seen.update(end=end) or [])
+    monkeypatch.setattr(fetchers, "datetime", Clock)
+    fetchers.sec_edgar("spin-offs", "daily", None)
+    assert seen["end"] == date(2025, 1, 8)
+
+
 def test_the_paced_reader_asks_the_sec_with_the_contact(monkeypatch):
     asked = []
 

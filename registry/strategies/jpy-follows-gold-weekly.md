@@ -6,7 +6,7 @@ Draw `draw-1211153227`: an explore draw for a weekly strategy in the FX market. 
 
 - **Claim:** A week of rising gold predicts a stronger yen against the dollar in the next week.
 - **Rule:** Each week, hold JPYUSD long after gold's five-day return was above zero, and short after it was below.
-- **Result:** Return +1.1% a year against bills' +1.6% from 2010 to 2026, with a drawdown of 35%; rejected.
+- **Result:** Return +0.7% a year against bills' +1.8% from 2012 to 2026, with a drawdown of 35%; rejected.
 
 ## The claim
 
@@ -46,6 +46,8 @@ Refuted if the net Sharpe ratio over bills is not above zero, or if the mean ret
 `uv run python scripts/backtest.py jpy-follows-gold-weekly`, on 2026-12-11. It ran on daily bars from 2010-10-26 to 2026-12-10 (4,198 bars), as the first trial of its family. The sample starts when Yahoo's MGC=F series starts.
 
 ## The result
+
+**Note, 2026-12-12: rerun on correct gold bars, still `rejected`.** #2625 removed MGC's daily bars before 2012-04-27 from each read of the store, because Yahoo quotes them at a tenth of their scale. So the rerun starts on 2012-05-08. It returns +0.7% a year against bills' +1.8%, with a Sharpe ratio of −0.07, a drawdown of 34.9% and a DSR of 0.390. Before 2020-01-01 its Sharpe ratio is +0.27, and after it −0.04. The verdict and the reading below do not change. The figures below are the first run's.
 
 **Verdict: `rejected`.** The deflated Sharpe ratio is 0.488 over 1 trial, below the level of 0.95. StepM does not reject a zero alpha, and the mean excess over bills after costs is below zero.
 
