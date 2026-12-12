@@ -196,6 +196,17 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
     assert backtests.context_fingerprint(REGISTRY, spy_unit) != base
     monkeypatch.undo()
 
+    # Version 8 changed the rule only for a strategy on graph edges (#2744), so it changes
+    # only that strategy's hash.
+    edged = REGISTRY.strategies["vwehx-cpi-easing"]
+    assert edged.edges and not spy_unit.edges
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 8) == base
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 7) == base
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 6) != base
+    assert backtests.context_fingerprint(REGISTRY, edged, 8) != backtests.context_fingerprint(
+        REGISTRY, edged, 7
+    )
+
     # Spread bps or since change flips the hash; ticker name / checked date does not.
     spy = REGISTRY.tickers["SPY"]
     assert spy.spread is not None

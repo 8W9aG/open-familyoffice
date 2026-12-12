@@ -1,12 +1,12 @@
 {
   "strategy": "vwehx-cpi-easing",
   "fingerprint": "e0f46d3c9ecbec0beac1c357a7071216bd2f0a8818ad346fda48e89b6d8ecb65",
-  "context": "bb8fbe70d3e0dedc9cb650d134bc978fe40af60faa74c28060ecc8d422317973",
-  "run": "2026-12-12T00:48:08.840121+00:00",
+  "context": "e3b7a346bcb1f387ad47d39aec19bc6bcd3d7f044b8bf263e5b6e0d3994b509d",
+  "run": "2026-12-12T02:03:14.412222+00:00",
   "start": "1980-04-02T05:00:00+00:00",
   "end": "2026-12-10T05:00:00+00:00",
   "periods": 11768,
-  "verdict": "candidate",
+  "verdict": "paper trade",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -16,22 +16,22 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.999 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.963 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
-      "passed": false,
-      "reason": "StepM on alpha at a family-wise error of 10% does not reject it against zero"
+      "passed": true,
+      "reason": "StepM on alpha at a family-wise error of 10% rejects it against zero"
     },
     {
       "name": "excess after costs and tax",
-      "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000022 a period"
+      "passed": true,
+      "reason": "its mean excess over the benchmark is 0.000080 a period"
     },
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 48.05%, at least the least of 1%"
+      "reason": "its mean gross exposure is 38.91%, at least the least of 1%"
     },
     {
       "name": "pool candidate",
@@ -744,6 +744,11 @@
       "reason": "a warning that doesn't change the verdict (#439): VWEHX bar 2026-03-12T04:00:00+00:00 moved -0.54% (4.4\u03c3, over 4\u03c3)"
     },
     {
+      "name": "edge window",
+      "passed": true,
+      "reason": "the DSR, StepM and the excess check read only the 1,745 periods after the graph's build of 2020-01-01, of 11,768: the build saw every day before it (#2744)"
+    },
+    {
       "name": "after the source",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#1342): 1745 periods after the publication of the dependency graph's build as of 2020-01-01 (all-2020-01-01), 2020-01-01: Sharpe ratio +1.58 against the benchmark's +0.50, mean excess +0.008% a period"
@@ -771,13 +776,13 @@
     "mean gross exposure": 0.48045547246770903,
     "time in market": 0.48045547246770903,
     "capital efficiency": 0.03413730391116125,
-    "dsr": 0.9994727401516829,
-    "sharpe": 0.1008819840065756,
+    "dsr": 0.9634302777879411,
+    "sharpe": 0.09940668524496837,
     "sharpe, excess": 0.02900009755385368,
-    "beta, benchmark": 0.4298144100217466,
+    "beta, benchmark": 0.42981441002174625,
     "beta, market": 0.028720191236739873,
-    "beta, market down": 0.033360527581187974,
-    "beta, market up": 0.023622953713849752,
+    "beta, market down": 0.03336052758118797,
+    "beta, market up": 0.023622953713849745,
     "excess over competitor": 7.400884225035751e-07,
     "excess over exposure-matched buy and hold": -1.0557245141479016e-05,
     "exposure null percentile": 0.84,
