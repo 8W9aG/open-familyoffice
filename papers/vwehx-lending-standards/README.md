@@ -1,16 +1,20 @@
 # Do Bank Lending Standards Time High-Yield Bonds Over Five Credit Cycles?
 
-When banks tighten their standards on business loans, firms that depend on credit find it harder to refinance, which suggests a signal for high-yield bonds. We test one such rule over five credit cycles. At the start of each quarter, it holds the Vanguard High-Yield Corporate Fund (VWEHX) when the Federal Reserve's survey shows less net tightening than the survey before, and Treasury bills otherwise. From 1990 to 2026, net of costs, it earns 5.49% a year with a Sharpe ratio over bills of 0.94 $\pm$ 0.17 and a 9.3% maximum drawdown. The fund held earns 5.76% with 0.67 and 31.4%. The fund's stale prices inflate both daily ratios: on monthly returns they are 0.66 and 0.45. The repository's harness gives the rule the verdict "paper trade" (deflated Sharpe ratio 1.000 over two trials). The timing is real: the rule's alpha over the fund is 1.50% a year (t = 2.46), and only 3.5% of the circular shifts of its quarters, and 0.9% of random orders, beat its Sharpe ratio. The edge is not spread over the cycles, however. Outside July 2007 to December 2009, the rule's Sharpe ratio is 0.74, the same as the fund's. The rule cut the drawdowns of 2008, 2020 and 2022 deeply, but those of 1990 and 1998 to 2002 little or not at all. A decision one quarter late does better, not worse (1.15), so the result does not rest on the estimated release dates of the early surveys. A paper trade at the monthly Sharpe ratio needs 14.1 years, so its outcome will turn on whether a credit crisis falls inside it.
+When banks tighten their standards on business loans, firms that depend on credit find it harder to refinance, which suggests a signal for high-yield bonds. We test one such rule over five credit cycles. At the start of each quarter, it holds the Vanguard High-Yield Corporate Fund (VWEHX) when the Federal Reserve's survey shows less net tightening than the survey before, and Treasury bills otherwise. From 1990 to 2026, net of costs, it earns 5.48% a year with a Sharpe ratio over bills of 0.94 $\pm$ 0.17 and a 9.3% maximum drawdown. The fund held earns 5.76% with 0.66 and 31.4%. The fund's stale prices inflate both daily ratios: on monthly returns they are 0.65 and 0.44. The deflated Sharpe ratio is 1.000 over four trials, but the repository's harness gives the rule the verdict "candidate". The fund is not an HMRC reporting fund, so UK tax treats each gain on a sale as income, and the rule's mean return over the fund after tax falls below zero. The timing is real: the rule's alpha over the fund is 1.49% a year (t = 2.46), and only 3.5% of the circular shifts of its quarters, and 0.9% of random orders, beat its Sharpe ratio. The edge is not spread over the cycles, however. Outside July 2007 to December 2009, the rule's Sharpe ratio is 0.74, the same as the fund's. The rule cut the drawdowns of 2008, 2020 and 2022 deeply, but those of 1990 and 1998 to 2002 little or not at all. A decision one quarter late does better, not worse (1.15), so the result does not rest on the estimated release dates of the early surveys. A paper trade at the monthly Sharpe ratio would need 14.7 years, so its outcome will turn on whether a credit crisis falls inside it.
 
-**Status:** Preprint. Work left: #1628 (a review of the source), #1919 (credit and term factors), #2772 (the numbers and the verdict under the UK offshore-fund tax).
+**Status:** Preprint. Work left: #1628 (a review of the source), #1919 (credit and term factors).
 
 ## Note of 10 December 2026
 
-The family has a third trial, `vwehx-lending-standards-level` (`draw-1210235313`). It holds VWEHX while the survey's net tightening is zero or less, in place of its fall. It was rejected, with a Sharpe ratio of 0.45 against the fund's 0.59 and, outside July 2007 to December 2009, 0.47 against 0.65. It cut the drawdowns of 1990–1992 and 1998–2002 that this rule did not, but it missed most of each recovery. With three trials, this rule's deflated Sharpe ratio is still 1.000, so its verdict is still *paper trade*. The text below counts two trials, as at its writing.
+The family has a third trial, `vwehx-lending-standards-level` (`draw-1210235313`). It holds VWEHX while the survey's net tightening is zero or less, in place of its fall. It was rejected, with a Sharpe ratio of 0.45 against the fund's 0.59 and, outside July 2007 to December 2009, 0.47 against 0.65. It cut the drawdowns of 1990–1992 and 1998–2002 that this rule did not, but it missed most of each recovery. With three trials, this rule's deflated Sharpe ratio is still 1.000, so its verdict is still *paper trade*.
 
 ## Note of 11 December 2026
 
 The family has a fourth trial, `vwehx-lending-standards-level-or-easing` (`draw-1211160735`). It holds VWEHX while the survey's net tightening is zero or less, or while this rule holds. So it is back in the fund for the rebounds that the third trial missed. Its verdict is *paper trade*, with a Sharpe ratio of 0.85 against the fund's 0.67 and, outside July 2007 to December 2009, 0.68 against 0.74. Its drawdowns by cycle are those of this rule in 1990–1992 and 1998–2002, and those of the fund in 2022. With four trials, this rule's deflated Sharpe ratio is still 1.000, so its verdict is still *paper trade*, and it stays the best member of the family. [Does the Level of Bank Tightening Add to Its Change?](../vwehx-lending-standards-level-or-easing/README.md) compares the two rules quarter by quarter, and finds that the level adds no timing.
+
+## Note of 12 December 2026
+
+The harness now taxes a gain on a US-listed fund that is not an HMRC reporting fund as income (#2746), and VWEHX has never been one. Under that rule, the rule's mean excess over the fund after costs and tax falls from $+0.0009\%$ to $-0.0010\%$ a day, so its verdict is now *candidate*. The text below gives the record of 12 December 2026, with four trials and data to 10 December 2026. The section on costs and tax gives the cause.
 
 ## Introduction
 
@@ -18,13 +22,13 @@ The supply of bank credit moves with the business cycle. The Federal Reserve's S
 
 A firm that issues high-yield bonds depends on credit that it can refinance. When banks tighten, such a firm finds new credit harder to get, and the risk that it defaults rises. So the change in the survey may tell an investor when to hold high-yield bonds. That mechanism, and the step from loans and output to bond returns, is this paper's own reasoning and not Lown and Morgan's. If the step holds, the holders of high-yield bonds who stay in through a tightening lose to an investor who leaves.
 
-This paper reports the evidence on one strategy of this repository, [`vwehx-lending-standards`](https://open-familyoffice.com/strategies/vwehx-lending-standards.html). The strategy's recorded backtest gives it the verdict "paper trade", the verdict that the evaluation protocol gives to a strategy that may run forward on live data with no money at risk. The project's rule is that each strategy with that verdict gets a paper, which states the claim, the test and what paper trading must show before any capital goes in. This paper is that record.
+This paper reports the evidence on one strategy of this repository, [`vwehx-lending-standards`](https://open-familyoffice.com/strategies/vwehx-lending-standards.html). The strategy's recorded backtest gave it the verdict "paper trade", the verdict that the evaluation protocol gives to a strategy that may run forward on live data with no money at risk. The project's rule is that each strategy with that verdict gets a paper, which states the claim, the test and what paper trading must show before any capital goes in. This paper is that record. A rerun under the UK tax rules for offshore funds (#2746) has since lowered the verdict to "candidate", and the paper reports that rerun.
 
 The strategy revises an earlier one, `hyg-lending-standards`, which applies the same rule to the iShares high-yield ETF (HYG) from 2007. That first trial also got the verdict "paper trade", with a Sharpe ratio of 0.58 against HYG's 0.26. Its write-up found that most of its excess came from 2008. HYG starts in 2007, so its test held about three credit cycles. The revision moves the rule to a mutual fund whose price history on Yahoo Finance starts in 1980. Its test from 1990 holds five cycles: 1990 to 1992, 1998 to 2002, 2007 to 2009, 2020, and 2022 to 2023. The question is whether the edge is a property of the credit cycle in general, or of 2008 alone.
 
 The contributions are these:
 
-- A replication of the recorded backtest from the harness's own functions, to within $10^{-6}$ on each of 9,108 days, so that every other run in the paper is of the same rule on the same days.
+- A replication of the recorded backtest from the harness's own functions, to within $10^{-6}$ on each of 9,114 days, so that every other run in the paper is of the same rule on the same days.
 - Three tests of the timing: a regression on the fund held, the circular shifts of the rule's quarters, and random orders of them. Each one asks whether the rule's choice of quarters adds return over the same time in the fund.
 - The result by credit cycle, and with the financial crisis left out. These show that the edge comes from three of the five cycles, and mostly from one.
 - The rule with its decision one quarter late, to test the estimate of when each early survey became public.
@@ -52,9 +56,9 @@ $$
 
 that is, when the latest survey shows less net tightening than the survey before. Otherwise it holds bills. It is long only, holds the whole book in the fund or none of it, and acts on the first trading day of each quarter. Its one parameter, the number of surveys back, is 1. The thesis of `hyg-lending-standards` set the rule before any test, and the revision kept it unchanged. So the family `hyg-lending-standards` has two trials: the first on HYG and this one on VWEHX.
 
-**Data, venue and costs.** The fund's prices are daily closes of VWEHX from Yahoo Finance, adjusted for distributions, from 1980. The series `DRTSCILM` starts in 1990, and the rule needs two surveys, so the first decision is at the start of the fourth quarter of 1990. The backtest runs from 2 October 1990 to 2 December 2026, 9,108 days. The harness reads each survey as it was public at the time. ALFRED's record of when the Federal Reserve published each value starts on 20 April 2010. Each survey from before then counts from an estimated release: its own date plus the median lag of the surveys from 2010 on. Each fill pays the fixed fee of Interactive Brokers for US stocks. The fund is an open-end mutual fund that trades once a day at its net asset value, so it has no bid-ask spread. The fund pays the costs of its own bond trades inside that value. The harness models no redemption fee and no limit on round trips. The tax regime is the United Kingdom's, with open positions not sold at the end.
+**Data, venue and costs.** The fund's prices are daily closes of VWEHX from Yahoo Finance, adjusted for distributions, from 1980. The series `DRTSCILM` starts in 1990, and the rule needs two surveys, so the first decision is at the start of the fourth quarter of 1990. The backtest runs from 2 October 1990 to 10 December 2026, 9,114 days. The harness reads each survey as it was public at the time. ALFRED's record of when the Federal Reserve published each value starts on 20 April 2010. Each survey from before then counts from an estimated release: its own date plus the median lag of the surveys from 2010 on. Each fill pays the fixed fee of Interactive Brokers for US stocks. The fund is an open-end mutual fund that trades once a day at its net asset value, so it has no bid-ask spread. The fund pays the costs of its own bond trades inside that value. The harness models no redemption fee and no limit on round trips. The tax regime is the United Kingdom's, with open positions not sold at the end.
 
-**The replication.** The script `scripts/lending_experiments.py` rebuilds the strategy's market, its policy and its simulation with the harness's own functions. Its net daily returns match the recorded backtest to within $10^{-6}$ on every one of the 9,108 days. The gross run takes the fee away from the same market. So the comparisons in this paper are of the same rule, on the same days, under the same costs.
+**The replication.** The script `scripts/lending_experiments.py` rebuilds the strategy's market, its policy and its simulation with the harness's own functions. Its net daily returns match the recorded backtest to within $10^{-6}$ on every one of the 9,114 days. The gross run takes the fee away from the same market. So the comparisons in this paper are of the same rule, on the same days, under the same costs.
 
 **The nulls.** A null holds the same fund without some part of the rule.
 
@@ -69,7 +73,7 @@ $$
 r^{\text{rule}}_t - r^f_t = \alpha + \beta\,(r^{\text{fund}}_t - r^f_t) + \varepsilon_t,
 $$
 
-with Newey–West standard errors (Newey & West, 1987, [review](../../docs/literature/newey-west-hac.md)) at 10 lags. The lag count is the rule $\lfloor 4(T/100)^{2/9} \rfloor$ at $T$ = 9,108, which comes from later work and not from Newey and West. A positive $\alpha$ is return that the rule's exposure to the fund does not explain.
+with Newey–West standard errors (Newey & West, 1987, [review](../../docs/literature/newey-west-hac.md)) at 10 lags. The lag count is the rule $\lfloor 4(T/100)^{2/9} \rfloor$ at $T$ = 9,114, which comes from later work and not from Newey and West. A positive $\alpha$ is return that the rule's exposure to the fund does not explain.
 
 **The late rule.** The same rule, with each decision moved one quarter later: the rule holds in quarter $q$ what it would have chosen for quarter $q-1$. It is a diagnostic of the estimated release dates. It is not a trial, it is not recorded, and the verdict does not read it.
 
@@ -77,28 +81,28 @@ with Newey–West standard errors (Newey & West, 1987, [review](../../docs/liter
 
 ## Does the rule pass the harness?
 
-The recorded backtest of 3 December 2026 gives the verdict *paper trade*. The DSR is 1.000 over the family's two trials, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess return over the fund, after costs and tax, is above zero, at 0.0009% a day. The rule held the fund 52.4% of the time. The look-ahead oracle was caught. The universe is one named fund, so no asset can leave it, and the survivorship check does not apply.
+The recorded backtest of 12 December 2026 gives the verdict *candidate*. The DSR is 1.000 over the family's four trials, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%. But the mean excess return over the fund, after costs and tax, is below zero, at $-0.0010\%$ a day, so that check fails. Under the earlier tax model it was $+0.0009\%$, and the verdict was *paper trade*. The rule held the fund 52.4% of the time. The look-ahead oracle was caught. The universe is one named fund, so no asset can leave it, and the survivorship check does not apply.
 
-Four warnings do not change the verdict. The lower tail exponent of the returns is 1.73 $\pm$ 0.08. An exponent below 4 means that the standard errors that assume a finite kurtosis may be too small. An exponent below 2 suggests that even the variance may not be finite, which makes any Sharpe ratio unstable. The flat runs of the fund's closes may cause part of this estimate. The data-quality check counts 362 runs of five or more equal closes in the fund's history. The harness also gives 131 warnings of a day's move above four standard deviations. Of these, 58 fall before the test starts. Some of the others are real, such as the fall of 4.9% on 17 September 2001. The harness's trading-speed check reports that costs take 8% of the Sharpe ratio before costs, within its limit of a third. Last, the release dates of the surveys before 2010 are estimates, which the section on the late rule tests.
+Four warnings do not change the verdict. The lower tail exponent of the returns is 1.73 $\pm$ 0.08. An exponent below 4 means that the standard errors that assume a finite kurtosis may be too small. An exponent below 2 suggests that even the variance may not be finite, which makes any Sharpe ratio unstable. The flat runs of the fund's closes may cause part of this estimate. The data-quality check counts 363 runs of five or more equal closes in the fund's history. The harness also gives 131 warnings of a day's move above four standard deviations. Of these, 58 fall before the test starts. Some of the others are real, such as the fall of 4.9% on 17 September 2001. The harness's trading-speed check reports that costs take 8% of the Sharpe ratio before costs, within its limit of a third. Last, the release dates of the surveys before 2010 are estimates, which the section on the late rule tests.
 
-The harness also splits the test at the end of 2006, the year of the source's publication. Before the split (4,097 days), the rule's mean excess over the fund is below zero, at $-0.0035\%$ a day. After it (5,011 days), it is above zero, at $+0.0006\%$ a day. So the rule's edge over the fund arose after the source, but the span after the source holds 2008.
+The harness also splits the test at the end of 2006, the year of the source's publication. Before the split (4,097 days), the rule's mean excess over the fund is below zero, at $-0.0035\%$ a day. After it (5,017 days), it is above zero, at $+0.0006\%$ a day. So the rule's edge over the fund arose after the source, but the span after the source holds 2008.
 
 ## Does the rule beat holding the fund?
 
-Table 1 sets the rule beside the fund held and the fund at the rule's mean exposure. The rule earns 0.27 percentage points a year less than the fund, with 63% of its volatility and less than a third of its drawdown. Its Sharpe ratio over bills is 0.94, against 0.67 for the fund and 0.69 for the fund at 52%. The standard errors are 0.17 each, so the difference from either null is less than two standalone standard errors. The two runs share most of their days, however, so the regression below is the sharper test.
+Table 1 sets the rule beside the fund held and the fund at the rule's mean exposure. The rule earns 0.27 percentage points a year less than the fund, with 63% of its volatility and less than a third of its drawdown. Its Sharpe ratio over bills is 0.94, against 0.66 for the fund and 0.69 for the fund at 52%. The standard errors are 0.17 each, so the difference from either null is less than two standalone standard errors. The two runs share most of their days, however, so the regression below is the sharper test.
 
-These daily ratios assume independent returns, and the fund's are not independent. A high-yield fund's net asset value uses bond prices that are often stale, so its daily excess returns have a first-order autocorrelation of 0.30, and the rule's have 0.22. Lo (2002) shows that positive autocorrelation inflates a Sharpe ratio that one scales up from short periods. On returns over blocks of 21 trading days, the autocorrelation falls to 0.11 and 0.09. The Sharpe ratios fall to 0.66 for the rule, 0.45 for the fund, and 0.45 for the fund at 52%. So the levels in Table 1 are too high, but the rule's lead over both nulls is about the same.
+These daily ratios assume independent returns, and the fund's are not independent. A high-yield fund's net asset value uses bond prices that are often stale, so its daily excess returns have a first-order autocorrelation of 0.30, and the rule's have 0.22. Lo (2002) shows that positive autocorrelation inflates a Sharpe ratio that one scales up from short periods. On returns over blocks of 21 trading days, the autocorrelation falls to 0.11 and 0.09. The Sharpe ratios fall to 0.65 for the rule, 0.44 for the fund, and 0.45 for the fund at 52%. So the levels in Table 1 are too high, but the rule's lead over both nulls is about the same.
 
-**Table 1.** The rule and two nulls, net of costs, 2 October 1990 to 2 December 2026 (9,108 days). The Sharpe ratio is over bills, $\pm$ one standard error. The drawdown's standard error is from the block bootstrap.
+**Table 1.** The rule and two nulls, net of costs, 2 October 1990 to 10 December 2026 (9,114 days). The Sharpe ratio is over bills, $\pm$ one standard error. The drawdown's standard error is from the block bootstrap.
 
 | | The rule | VWEHX held | VWEHX at 52% | The late rule |
 | --- | --- | --- | --- | --- |
-| Return a year | 5.49% | 5.76% | 4.37% | 5.76% |
+| Return a year | 5.48% | 5.76% | 4.36% | 5.76% |
 | Volatility | 2.88% | 4.54% | 2.36% | 2.57% |
-| Sharpe ratio over bills | 0.94 $\pm$ 0.17 | 0.67 $\pm$ 0.17 | 0.69 $\pm$ 0.17 | 1.15 $\pm$ 0.17 |
-| Sortino ratio | 2.91 | 1.80 | 2.67 | 3.56 |
-| Maximum drawdown | 9.3% $\pm$ 1.9% | 31.4% $\pm$ 6.6% | 16.4% $\pm$ 3.4% | 6.8% $\pm$ 1.8% |
-| Mean exposure | 52.4% | 100% | 52.5% | 51.9% |
+| Sharpe ratio over bills | 0.94 $\pm$ 0.17 | 0.66 $\pm$ 0.17 | 0.69 $\pm$ 0.17 | 1.15 $\pm$ 0.17 |
+| Sortino ratio | 2.90 | 1.80 | 2.67 | 3.56 |
+| Maximum drawdown | 9.3% $\pm$ 1.9% | 31.4% $\pm$ 6.8% | 16.4% $\pm$ 3.5% | 6.8% $\pm$ 1.8% |
+| Mean exposure | 52.4% | 100% | 52.5% | 51.8% |
 
 Holding the fund at 52% halves its drawdown, to 16.4%, but it keeps the fund's Sharpe ratio, because it cuts the return with the risk. The rule's drawdown is about half again smaller, at 9.3%. So unlike the volatility-targeted crypto rule of the earlier paper, this rule does more than hold less of its asset.
 
@@ -110,15 +114,15 @@ Figure 1 shows where the difference comes from. The rule and the fund track each
 
 ## Is the gain timing, or only less exposure?
 
-The regression of the rule's daily excess return on the fund's gives a yearly alpha of 1.50% $\pm$ 0.61%, a t-statistic of 2.46, a beta of 0.40 and an $R^2$ of 0.40. So the rule earns more than its mean exposure to the fund explains, and the difference is about 2.5 standard errors from zero.
+The regression of the rule's daily excess return on the fund's gives a yearly alpha of 1.49% $\pm$ 0.61%, a t-statistic of 2.46, a beta of 0.40 and an $R^2$ of 0.40. So the rule earns more than its mean exposure to the fund explains, and the difference is about 2.5 standard errors from zero.
 
-The two timing nulls agree (Figure 3). Before costs, the rule's Sharpe ratio is 0.99. Of the 144 circular shifts of its quarters, 5, or 3.5%, reach it. Their mean is 0.49, and their 95th percentile is 0.89. Of the 10,000 random orders, 0.9% reach it, with a mean of 0.49. The null timings earn less than the fund at 52%, because a book that moves between all in and all out has more variance than a book that holds a constant share. So the rule's choice of quarters adds return that neither its share of time in the fund nor the length of its runs explains.
+The two timing nulls agree (Figure 3). Before costs, the rule's Sharpe ratio is 0.98. Of the 144 circular shifts of its quarters, 5, or 3.5%, reach it. Their mean is 0.49, and their 95th percentile is 0.89. Of the 10,000 random orders, 0.9% reach it, with a mean of 0.49. The null timings earn less than the fund at 52%, because a book that moves between all in and all out has more variance than a book that holds a constant share. So the rule's choice of quarters adds return that neither its share of time in the fund nor the length of its runs explains.
 
 ![Figure 3](media/timing.svg)
 
 **Figure 3.** Left: the Sharpe ratio over bills, before costs, of each of the 144 circular shifts of the rule's quarters, with the rule's own ratio marked. Right: the fund's mean return over bills in a quarter, in the 76 quarters that the rule holds it and in the 69 that it holds bills.
 
-The quarters tell the same story. In the 76 quarters that the rule holds the fund, the fund earns a mean of 1.40% over bills, and it beats bills in 66% of them. In the 69 quarters that the rule holds bills, it earns 0.14%, and beats bills in 59%. Welch's t-statistic of the difference is 2.13. The fund's excess return is also less variable in the quarters that the rule holds it, with a standard deviation of 3.20% against 3.84%.
+The quarters tell the same story. In the 76 quarters that the rule holds the fund, the fund earns a mean of 1.39% over bills, and it beats bills in 66% of them. In the 69 quarters that the rule holds bills, it earns 0.14%, and beats bills in 59%. Welch's t-statistic of the difference is 2.12. The fund's excess return is also less variable in the quarters that the rule holds it, with a standard deviation of 3.20% against 3.84%.
 
 ## Does the edge hold across the credit cycles?
 
@@ -129,11 +133,11 @@ The thesis set one more test before the run: with the days from July 2007 to Dec
 | Span | Days | The rule | VWEHX held | VWEHX at 52% | The late rule |
 | --- | --- | --- | --- | --- | --- |
 | 1990 to 2006 | 4,097 | 0.81 | 0.86 | 0.87 | 1.25 |
-| 2007 to 2026 | 5,011 | 1.05 | 0.56 | 0.58 | 1.07 |
-| 2010 to 2026 | 4,255 | 0.68 | 0.68 | 0.70 | 0.95 |
-| All but July 2007 to December 2009 | 8,476 | 0.74 | 0.74 | 0.75 | 1.09 |
+| 2007 to 2026 | 5,017 | 1.05 | 0.55 | 0.58 | 1.07 |
+| 2010 to 2026 | 4,261 | 0.67 | 0.67 | 0.69 | 0.95 |
+| All but July 2007 to December 2009 | 8,482 | 0.74 | 0.74 | 0.75 | 1.09 |
 
-Before the source's publication, from 1990 to 2006, the rule's Sharpe ratio is a little below the fund's, at 0.81 against 0.86. From 2010 on, after the crisis, the two are equal at 0.68. The whole gap of Table 1 comes from the span from 2007 to 2009, which the rule's escape from 2008 fills.
+Before the source's publication, from 1990 to 2006, the rule's Sharpe ratio is a little below the fund's, at 0.81 against 0.86. From 2010 on, after the crisis, the two are equal at 0.67. The whole gap of Table 1 comes from the span from 2007 to 2009, which the rule's escape from 2008 fills.
 
 ![Figure 2](media/cycles.svg)
 
@@ -147,13 +151,15 @@ Before 2010, the rule reads each survey from an estimated release date, not a re
 
 The late rule does better, not worse (Tables 1 and 2). Its Sharpe ratio is 1.15 over the whole span, 1.25 from 1990 to 2006, and 1.09 with the crisis left out. Its drawdown is 6.8%. So the result does not come from surveys read too early. The late rule's gain also suggests that the survey's news reaches high-yield prices slowly, or that tightening comes in runs that a later reading still catches. This test cannot tell those two apart. The late rule is a single diagnostic, chosen after we knew the rule's result, so its Sharpe ratio is not evidence for a new strategy. A late variant would need its own thesis and would count as a third trial of the family.
 
-## What do costs take?
+## What do costs and tax take?
 
-Costs take little. Before costs the rule's Sharpe ratio is 0.99, and after costs it is 0.94. The fees sum to 0.13% a year of the capital, or 2.4% of the summed returns before costs. The harness's trading-speed check reports a larger share, 8%, because it sets the costs in currency against the summed returns. Either way the share is well under the check's limit of a third. The rule changes its holding at most four times a year, and the fund has no spread.
+Costs take little. Before costs the rule's Sharpe ratio is 0.98, and after costs it is 0.94. The fees sum to 0.13% a year of the capital, or 2.4% of the summed returns before costs. The harness's trading-speed check reports a larger share, 8%, because it sets the costs in currency against the summed returns. Either way the share is well under the check's limit of a third. The rule changes its holding at most four times a year, and the fund has no spread.
+
+UK tax decides the verdict. VWEHX has never been on HMRC's list of reporting funds. So the harness taxes each gain on a sale of the fund as an offshore income gain, at the income rate, with no annual exempt amount and no offset from capital losses (#2746). The fund held realises no gain, because the harness does not sell open positions at the end, but the rule sells the fund each time it moves to bills. When the harness taxed those gains as capital gains, the rule's mean excess over the fund after costs and tax was $+0.0009\%$ a day. Under the offshore-fund rules it is $-0.0010\%$ a day, and the verdict is *candidate*. Before tax, the rule earns 0.27 percentage points a year less than the fund. Its lead is in risk, not in return, and the excess test reads return.
 
 ## What do the Fama–French factors explain?
 
-We fit the rule's daily excess return over bills on the Fama–French five factors plus momentum (#1842). Over 9,063 days, the factors explain 3% of the variance. Every loading is 0.02 or less. The rule's alpha after the factors is +2.5% a year ($\pm$ 0.6%, t 3.9). Carhart's four factors give +2.4% (t 3.9). So the equity factors don't explain the rule's return. A high-yield bond fund's return comes mostly from credit and term premia, which these factors don't hold (#1919).
+We fit the rule's daily excess return over bills on the Fama–French five factors plus momentum (#1842). Over 9,086 days, the factors explain 3% of the variance. Every loading is 0.02 or less. The rule's alpha after the factors is +2.5% a year ($\pm$ 0.6%, t 4.0). Carhart's four factors give +2.5% (t 3.9). So the equity factors don't explain the rule's return. A high-yield bond fund's return comes mostly from credit and term premia, which these factors don't hold (#1919).
 
 ## Discussion
 
@@ -163,7 +169,7 @@ Other explanations remain. The first is chance: three escapes out of five cycles
 
 The paper's step from loans to bonds is its own. Lown and Morgan (2006) find that standards move with loans and output, and that standards explain them better than loan rates. They say nothing, in their abstract, about bond returns. So this paper's evidence is not a test of their claim. It is a test of a trade that their claim suggests.
 
-The first trial and this one agree. On HYG from 2007, the rule's Sharpe ratio was 0.58 against 0.26, with most of the gap from 2008. On VWEHX from 1990, it is 0.94 against 0.67, with the gap again from 2008. The longer history adds two cycles in which the rule did not help. So the answer to the revision's question is that the edge is not a property of every credit cycle. It is a property of the large ones in this sample.
+The first trial and this one agree. On HYG from 2007, the rule's Sharpe ratio was 0.58 against 0.26, with most of the gap from 2008. On VWEHX from 1990, it is 0.94 against 0.66, with the gap again from 2008. The longer history adds two cycles in which the rule did not help. So the answer to the revision's question is that the edge is not a property of every credit cycle. It is a property of the large ones in this sample.
 
 ## Limitations
 
@@ -174,16 +180,16 @@ The first trial and this one agree. On HYG from 2007, the rule's Sharpe ratio wa
 - **Equity factors only.** The factor fit uses the Fama–French equity factors (#1842), not credit and term factors (#1919).
 - **A past-only regime model doesn't help.** In [the regime study](../../docs/analyses/regimes-for-strategies.md) (#1532), a gate on the two calmest market conditions cuts the Sharpe ratio from 0.97 to −0.03 over 1991–2026. Sizing by the probability of the calmest condition cuts it to −0.16, and putting the regime gate in place of the lending-standards gate cuts it to 0.04. A 10% volatility target gives 0.71. No regime variant passes the study's paired test against that target, so the strategy stays as it is.
 - **The tail is heavy and the prices are stale.** The lower tail exponent of 1.73 suggests that the variance may not be finite. The daily returns have positive autocorrelation, so the daily Sharpe ratios and their errors are too high. The monthly ratios in the text are the safer reading.
-- **Two trials, and little unseen data.** The DSR of 1.000 deflates over two trials, so it removes little. The first trial already covered 2007 to 2026 on HYG, and its result shaped this one. Only 1990 to 2006 is new to the family, and there the rule trails the fund (0.81 against 0.86).
+- **Four trials, and little unseen data.** The DSR of 1.000 deflates over the family's four trials, so it removes little. The first trial already covered 2007 to 2026 on HYG, and its result shaped this one. Only 1990 to 2006 is new to the family, and there the rule trails the fund (0.81 against 0.86).
 - **One parameter and few cycles.** The rule has one integer parameter, which the paper does not vary. The test holds five credit cycles, and the evidence comes from three.
 
 ## Conclusion
 
-Bank lending standards timed high-yield bonds well in the large credit crises of 2008, 2020 and 2022, and not in the two cycles before 2007. Over 36 years, the rule has a higher Sharpe ratio than the fund (0.94 against 0.67, or 0.66 against 0.45 on monthly returns), a third of its drawdown, and an alpha with a t-statistic of 2.46. Few wrong timings match it. Outside the financial crisis, however, it earns the fund's Sharpe ratio and no more. Its paper trade should expect to look like the fund held half the time, until a credit crisis tests it.
+Bank lending standards timed high-yield bonds well in the large credit crises of 2008, 2020 and 2022, and not in the two cycles before 2007. Over 36 years, the rule has a higher Sharpe ratio than the fund (0.94 against 0.66, or 0.65 against 0.44 on monthly returns), a third of its drawdown, and an alpha with a t-statistic of 2.46. Few wrong timings match it. Outside the financial crisis, however, it earns the fund's Sharpe ratio and no more. After UK tax, which treats each gain on the fund as income, its mean return is below the fund's, so its verdict is *candidate*. A paper trade, if the verdict returns, should expect to look like the fund held half the time, until a credit crisis tests it.
 
 **What could make it fail.** Capacity is a small concern: the rule trades a large public fund at most four times a year. Crowding is possible, since the survey is public and well known. A change of the market's rules would matter more. If Vanguard enforced its frequent-trading policy against the rule's round trips, or if the Federal Reserve changed the survey's questions or its timing, the rule could not run as tested. The result that would refute the claim is a credit crisis in which high-yield bonds fall more than 15% while the rule holds the fund. A second is a span of many years outside crises in which the rule's Sharpe ratio falls well below the fund's.
 
-**What paper trading must show.** The paper-trading-length paper of this project gives the set length of a forward test as $6.18/S^2$ years, for a one-sided test at 5% with 80% power, where $S$ is the live yearly Sharpe ratio. At the measured daily 0.94, that is 7.0 years, and at half of it, 27.9 years. At the monthly 0.66, which allows for the stale prices, it is 14.1 years. So a paper trade cannot settle the Sharpe ratio in a useful time. It can check two things faster. First, outside crises, the rule should earn about the fund's Sharpe ratio, and its returns should track the fund at 52%. A paper trade that falls well short of that, over three years or more, would show that the rule costs more than it should in quiet times. Second, the paper trade must run until a fall in high yield of at least 10%, and the rule must hold bills through most of it. That is the claim that the evidence supports.
+**What paper trading must show.** The paper-trading-length paper of this project gives the set length of a forward test as $6.18/S^2$ years, for a one-sided test at 5% with 80% power, where $S$ is the live yearly Sharpe ratio. With the verdict *candidate*, the rule starts no paper trade, so this paragraph says what one would have to show. At the measured daily 0.94, that is 7.0 years, and at half of it, 28.1 years. At the monthly 0.65, which allows for the stale prices, it is 14.7 years. So a paper trade cannot settle the Sharpe ratio in a useful time. It can check two things faster. First, outside crises, the rule should earn about the fund's Sharpe ratio, and its returns should track the fund at 52%. A paper trade that falls well short of that, over three years or more, would show that the rule costs more than it should in quiet times. Second, the paper trade must run until a fall in high yield of at least 10%, and the rule must hold bills through most of it. That is the claim that the evidence supports.
 
 ## References
 
