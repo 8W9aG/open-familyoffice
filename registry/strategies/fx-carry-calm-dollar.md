@@ -2,6 +2,12 @@
 
 Draw `draw-1212153601`: an explore draw for a monthly strategy in the fx market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Carry loses when FX volatility rises, so hold the carry book only while the dollar is calm.
+- **Rule:** Each month, while the dollar index's 21-day volatility is below its 252-day median, hold the two highest-carry dollar pairs long and the two lowest short, else bills.
+- **Result:** Sharpe +0.17 against the seven pairs' +0.14 from 2007 to 2026, with a drawdown of 20% against 14%; rejected.
+
 ## The claim
 
 Carry loses when FX volatility rises, so hold the carry book only while FX volatility is low. At the start of each month, hold the two highest-carry dollar pairs long and the two lowest short, but only while the broad dollar index's volatility over the last 21 days is below its median of the last 252 days. Otherwise, hold bills. The gated book has a higher net Sharpe ratio than the same carry book held with no gate.
@@ -44,3 +50,37 @@ The graph's suggested edges for this draw are into CHFUSD and JPYUSD, from their
 Expected: a net Sharpe ratio above 0, and above the ungated `g10-fx-carry` book's net Sharpe ratio over the same span, with the book in bills about half the months. The 2008 loss is expected to be smaller than `g10-fx-carry-high-vix`'s 20%, since the dollar's volatility rose from August 2008, before the worst of the unwind in October.
 
 Refuted if the net Sharpe ratio is at or below 0, or at or below the net Sharpe ratio of `g10-fx-carry` over the same span.
+
+## The result
+
+The harness says **rejected**. Run on 2007-02-02 to 2026-12-11, 5,169 daily periods, with each pair's carry, quoted spread and IBKR's FX commission. DTWEXBGS starts in January 2006, and the gate needs 21 + 252 of its values, so the run starts in February 2007.
+
+| Metric | Strategy, net | Buy and hold |
+| --- | --- | --- |
+| A year | +2.3% | +2.1% |
+| Volatility | 4.7% | 4.1% |
+| Sharpe ratio | +0.17 | +0.14 |
+| Max drawdown | -20.4% | -13.9% |
+
+Bills earned +1.6% a year over the run.
+
+- The deflated Sharpe ratio is 0.78, against the level 0.95, over 1 trial. StepM doesn't reject zero alpha. The FF5 and momentum alpha is not significant.
+- The book was in the market 52% of the days, near the half that a median gate gives. Its in-market periods don't pass the pool test: the null's p-value is 0.11 against 0.05.
+- **Against the ungated book:** on the same span from 2007-02-02, `g10-fx-carry`'s record has a net Sharpe ratio of +0.07 and +1.8% a year. I calculated this from its record's daily returns less the bills, the way that the harness's Sharpe ratio gives +0.17 for this unit. The gate raised the Sharpe ratio by about 0.10. The ungated book rebalances each quarter, not each month, so the gate isn't the only difference.
+- **2008.** The book lost 4.7% in 2008, against 18.2% for the ungated book and 20.4% for `g10-fx-carry-high-vix`. It missed most of the crash, as the thesis expected. It also missed most of the recovery: it made 3.0% in 2009, against 16.4% for the ungated book.
+- **Its bad years** are 2013 (-6.9%), 2017 (-6.5%) and 2014 (-3.4%). Those losses came in calm months, so the gate didn't help there. Most of the gain came from 2023 to 2026, at +9% to +13% a year, when US rates were the highest of the seven and the dollar was calm.
+- **After the source**, whose sample ends in August 2009: before the split, 666 periods have a Sharpe ratio of -0.34, against the benchmark's +0.33. After it, 4,503 periods have a Sharpe ratio of +0.62, against the benchmark's +0.63, with a mean excess just above 0. So the gated book did no better than the seven pairs bought and held after the source's date. (These out-of-sample Sharpe ratios are on a different basis from the table's.)
+- Costs are 2.9% of capital over the run. The book was held in 28 spells, so the gate changed state far less often than each month.
+
+**The thesis held on its own terms, but the harness rejects the unit.** The net Sharpe ratio is above 0 and above the ungated book's on the same span, as the thesis said. But the margin over buying and holding the seven pairs is 0.04, and the DSR is 0.78. After the paper's sample, the gated book did the same as the benchmark. The gate cut the 2008 crash as the paper's result says, but it lost the recovery after the crash too. That is the cost that `g10-fx-carry-high-vix`'s write-up found from the other side.
+
+## What it had to do without
+
+- **Global FX volatility.** The rule reads the volatility of one dollar index, not the average across currencies that the paper uses. The grammar has no operator that averages a measure across tickers.
+- **Innovations.** The paper prices unexpected rises in volatility. The rule reads the level against its own past year.
+- **Seven pairs.** The paper sorts 48 currencies, or 15 developed ones, into five portfolios. Here the top two and bottom two of seven are held, so one pair is a quarter of the book.
+- **Monthly rates.** The carry ranking reads OECD 3-month rates, which are monthly averages published late.
+
+## Literature
+
+The source has a page, `docs/literature/carry-fx-volatility.md`, so no literature issue was opened.
