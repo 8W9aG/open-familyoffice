@@ -1,0 +1,14 @@
+{
+  "id": "draw-1212142836",
+  "drawn_at": "2026-12-12T14:28:36.324757+00:00",
+  "seed": 324757,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": "fomc-window-tlt",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1212142836"
+}
