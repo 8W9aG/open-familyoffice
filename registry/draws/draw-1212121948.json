@@ -1,0 +1,17 @@
+{
+  "id": "draw-1212121948",
+  "drawn_at": "2026-12-12T12:19:48.051456+00:00",
+  "seed": 51456,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": "equity-etf-overnight-daytime-selloff",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1212121948"
+}
