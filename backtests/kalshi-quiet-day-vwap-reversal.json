@@ -1,9 +1,9 @@
 {
   "strategy": "kalshi-quiet-day-vwap-reversal",
-  "fingerprint": "a732ab6125c3a1347de7bd1605052b7019e2969bb9ddcbdc520dc33e0b3e3623",
+  "fingerprint": "3a65f06a8ef1a7a37a57cba9cc3e2aa77a6b5574365c03526c702f17ba7e8702",
   "family": "kalshi-daily-reversal",
   "context": "27a142da48a7d134657103ed70dc03e37e7f80b34ce8c179b9c497555b650dd9",
-  "run": "2026-12-12T16:18:51.247392+00:00",
+  "run": "2026-12-12T16:31:50.518495+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 1990,

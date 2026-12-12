@@ -1,9 +1,9 @@
-"""Fade a quiet day's large move in Kalshi's Fed, CPI and payrolls markets, by volume-weighted prices.
+"""Fade a quiet day's large move in Kalshi's Fed, CPI and payrolls markets, by its daily VWAP.
 
 This revises :mod:`open_familyoffice.strategies.kalshi_daily_vwap_reversal` (draw-1212161519).
-The rule is the same, with one more condition. It skips each decision when a CPI release, an
-Employment Situation release or an FOMC statement fell in the two spans whose prices it
-compares, from 2 × ``lookback`` before the decision to the decision. The days of those
+The rule is the same, with one more condition. The two spans whose prices it compares run
+from 2 × ``lookback`` before the decision to the decision. The rule skips each decision when
+a CPI release, an Employment Situation release or an FOMC statement fell in them. The days of those
 releases come from the ``macro-calendar`` dataset, in ``params["signals"]``, by
 :data:`RELEASES`. A move on such a day is news, which the overreaction that the rule fades
 does not cover.

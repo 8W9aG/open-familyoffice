@@ -1,4 +1,4 @@
-"""Tests for the Kalshi daily reversal on volume-weighted prices between releases (draw-1212161519)."""
+"""Tests for the Kalshi daily reversal on volume-weighted prices between releases (#2848)."""
 
 from __future__ import annotations
 
@@ -56,4 +56,6 @@ def test_step_reads_the_lookback_for_the_quiet_span():
                  None, None)  # fmt: skip
     assert k.step(AT, [c], params) == ([], None)
     assert k.step(AT, [c], {**params, SIGNALS: {PAYROLLS: [_bar(4)]}}) == (
-        [Order("UP", NO, 0.02)], None)
+        [Order("UP", NO, 0.02)],
+        None,
+    )
