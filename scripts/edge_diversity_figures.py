@@ -187,3 +187,7 @@ def baskets(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, i
                [("fc1", "linked pairs raised"), ("fc2", "lag in every pair")])  # fmt: skip
     fig.bottom = top + 36 * len(rows) + 60
     return fig.render()
+
+
+# This paper's figures, by file: each file is named after the function that draws it.
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (deciles, groups, baskets)}
