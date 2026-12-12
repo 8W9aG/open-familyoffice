@@ -1,0 +1,42 @@
+name: Micro gold futures after the five-year yield falls
+description: "The dependency graph's build as of 2020-01-01 found that FRED's five-year Treasury yield (DGS5) predicts the micro gold future (Yahoo Finance MGC=F) three days later with a negative sign. Each day this holds MGC with the whole book when DGS5 is below its level 3 daily bars before, and holds bills otherwise. The lag of 3 bars is the edge's lag, not tuned. The benchmark is MGC bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [MGC]
+datasets:
+  - {dataset: fred, symbol: DGS5}
+parameters:
+  lookback: 3
+  zero: 0
+rule:
+  score:
+    price: {}
+  when:
+    lt:
+      a:
+        difference:
+          a: {series: {dataset: fred, symbol: DGS5}}
+          b: {lag: {of: {series: {dataset: fred, symbol: DGS5}}, bars: lookback}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+edges:
+  - {graph: all, source: fred/DGS5, target: yahoo-finance/MGC=F, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Daily bars of each COMEX gold and micro gold contract, so the series can be back-adjusted with a stated roll, in place of Yahoo's unadjusted front month."
+    expected: "Removes the roll jumps from the returns that the rule takes or misses by chance. The rule lost before 2020 too, so this most likely does not change the verdict."
+    impact: low
+  - dataset: intraday Treasury yields
+    provider: Federal Reserve Bank of New York or a market-data vendor
+    access: paid
+    adds: "The five-year yield at 13:30 New York time, before COMEX gold's settle, so the rule acts on the same day's change in place of FRED's close, which it reads one day late."
+    expected: "Tests whether the edge pays when the lag of one day from FRED's posting is removed."
+    impact: low
