@@ -1,6 +1,6 @@
 """A portfolio's members on its tearsheet: their colours, the legend's rows and their table (#1351).
 
-The equity chart (:func:`tearsheet.equity_chart`) draws each strategy of a portfolio alone,
+The equity chart (:func:`tearsheet.equity`) draws each strategy of a portfolio alone,
 on the portfolio's times. The table under the chart gives each strategy's numbers, then the
 portfolio's. A reader then sees which strategy carried the portfolio. The reader also sees
 whether the mix beats its best member.

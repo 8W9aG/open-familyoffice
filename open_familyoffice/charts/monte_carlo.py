@@ -32,7 +32,7 @@ FAN_CSS = (
 )
 HIST_CSS = ".fbar{fill:var(--c2);fill-opacity:.38}.dashed{stroke-dasharray:5 3}"
 HIST_TICKS = 5  # x-axis tick marks on the max-drawdown histogram
-LOG_FLOOR = 1e-12  # minimum wealth before log10, matching tearsheet.equity_chart
+LOG_FLOOR = 1e-12  # minimum wealth before log10, matching tearsheet.equity
 _ACTIVE_CACHE: list[Path | None] = [None]  # active disk cache for site builds (#1350)
 
 
