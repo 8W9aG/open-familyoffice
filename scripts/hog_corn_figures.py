@@ -69,7 +69,7 @@ def _log_axis(panel: Panel, labels: bool) -> None:
     panel.grid_x([2005, 2010, 2015, 2020, 2025], 0)
 
 
-def growth(lines: list[dict]) -> str:
+def growth(lines: list[dict]) -> str:  # long-function: two panels, each built up in steps
     """Figure 1, animated: the growth of 1 on Yahoo's prices and with the roll gaps taken out.
 
     Args:
@@ -96,8 +96,10 @@ def growth(lines: list[dict]) -> str:
     low, high = math.log10(0.2), math.log10(20)
     left, right = columns(fig, 2, 50, fig.body_top + 24, 250, (2004, 2027.2), (low, high),
                           gap=40, right=50)  # fmt: skip
-    pairs = ((left, "rule", "hogs", True, "Yahoo's prices"),
-             (right, "returns adjusted", "hogs adjusted", False, "roll gaps taken out"))  # fmt: skip
+    pairs = (
+        (left, "rule", "hogs", True, "Yahoo's prices"),
+        (right, "returns adjusted", "hogs adjusted", False, "roll gaps taken out"),
+    )
     starts = [100 * k / (len(STEPS) - 1) * 0.8 for k in range(len(STEPS) - 1)]
     styles = [reveal(f"h{k}", at, CYCLE) for k, at in enumerate(starts)]
     for panel, rule, hogs, labels, head in pairs:
@@ -123,7 +125,7 @@ def growth(lines: list[dict]) -> str:
     return fig.render()
 
 
-def _bars(fig: Figure, panel: Panel, x: float, width: float, value: float, cls: str) -> None:
+def _bars(fig: Figure, panel: Panel, x: float, width: float, value: float, fill: str) -> None:
     """Draw one bar from zero with its value, in percent.
 
     Args:
@@ -132,15 +134,15 @@ def _bars(fig: Figure, panel: Panel, x: float, width: float, value: float, cls: 
         x: The bar's left, in data units.
         width: Its width, in data units.
         value: Its height, in percent.
-        cls: Its fill class.
+        fill: Its fill class.
     """
     left, w = panel.x(x), panel.x(width) - panel.x(0) - 2
-    fig.bar(left, panel.y(max(value, 0)), w, abs(panel.y(value) - panel.y(0)), cls)
+    fig.bar(left, panel.y(max(value, 0)), w, abs(panel.y(value) - panel.y(0)), fill)
     fig.text(left + w / 2, panel.y(value) + (11 if value < 0 else -4), f"{value:+.0f}",
              "small", "middle")  # fmt: skip
 
 
-def season(lines: list[dict]) -> str:
+def season(lines: list[dict]) -> str:  # long-function: two panels of labelled bars
     """Figure 2: Yahoo's roll gaps by contract month, and HE's quarter by calendar quarter.
 
     Args:
@@ -230,7 +232,10 @@ def nulls(lines: list[dict]) -> str:
         fig.line(x, panel.top, x, panel.top + panel.height, "line sc1")
         fig.text(x - 4, panel.top + 12, f"the rule {r['rule']:.2f}", "small", "end")
         panel.x_title("Sharpe ratio over bills, a year")
-    fig.legend(panels[0].top + panels[0].height + 56,
-               [("fneutral", "random quarters, same seasons"), ("fc1", "the rule's quarters")])  # fmt: skip
+    entries = [("fneutral", "random quarters, same seasons"), ("fc1", "the rule's quarters")]
+    fig.legend(panels[0].top + panels[0].height + 56, entries)
     fig.bottom += 40
     return fig.render()
+
+
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (growth, season, nulls)}
