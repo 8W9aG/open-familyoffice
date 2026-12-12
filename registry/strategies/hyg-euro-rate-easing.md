@@ -44,7 +44,7 @@ Refuted if the net Sharpe ratio is not above HYG's, or if the largest loss is no
 
 **Verdict: `rejected`.** The deflated Sharpe ratio is 0.924 over 2 trials, below the level of 0.95. StepM does not reject a zero alpha at a family-wise error of 10%. The mean excess over HYG after costs and tax is slightly below zero. The harness caught its look-ahead oracle.
 
-**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,746 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.533 over 2 trials, below the level of 0.95. StepM does not reject a zero alpha. The mean excess after costs and tax is +0.0045% a day. The verdict is `rejected`. The numbers below are for the whole span, as a report.
+**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,746 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.533 over 2 trials, below the level of 0.95. StepM does not reject a zero alpha. The mean excess after costs and tax is +0.0038% a day. The verdict is `rejected`. The numbers below are for the whole span, as a report.
 
 | | The rule, net | HYG bought and held |
 | --- | --- | --- |

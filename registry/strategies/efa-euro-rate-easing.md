@@ -47,7 +47,7 @@ Refuted if the net Sharpe ratio is not above EFA's, or if the largest loss is no
 
 **Verdict under protocol version 7: `candidate`.** The deflated Sharpe ratio was 0.963 over 1 trial, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%. The look-ahead oracle was caught. The mean excess over EFA after costs and tax is below zero (−0.007% a period), so that check fails, but it does not set the label.
 
-**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,746 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.654 over 1 trial, below the level of 0.95. StepM does not reject a zero alpha. The mean excess after costs and tax is -0.0166% a day. The verdict is `rejected`. The numbers below are for the whole span, as a report.
+**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,746 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.654 over 1 trial, below the level of 0.95. StepM does not reject a zero alpha. The mean excess after costs and tax is -0.0238% a day. The verdict is `rejected`. The numbers below are for the whole span, as a report.
 
 | | The rule, net | EFA bought and held |
 | --- | --- | --- |

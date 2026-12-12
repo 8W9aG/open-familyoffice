@@ -3,7 +3,7 @@
   "fingerprint": "0c2e9f93d07d146550991c6360a6ee9b0e3643ef66e203a38bb94dfc477b135b",
   "family": "hyg-uk-rate-easing",
   "context": "5db62bd547e8df0155e0c0881a4e881e534fb5b10ba29f1d2430e0457c771ae2",
-  "run": "2026-12-12T01:09:42.065686+00:00",
+  "run": "2026-12-12T02:03:50.458149+00:00",
   "start": "2007-07-03T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 4893,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its mean excess over the benchmark is 0.000045 a period"
+      "reason": "its mean excess over the benchmark is 0.000038 a period"
     },
     {
       "name": "position",
@@ -82,7 +82,7 @@
     {
       "name": "competitor",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is 0.000042 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is 0.000032 a period"
     },
     {
       "name": "data quality",
@@ -314,8 +314,8 @@
     "beta, market": 0.16103578629850668,
     "beta, market down": 0.16768517573877054,
     "beta, market up": 0.15376485843495283,
-    "excess over competitor": 4.189529337078547e-05,
-    "excess over exposure-matched buy and hold": 3.847582414775704e-05,
+    "excess over competitor": 3.220499937848396e-05,
+    "excess over exposure-matched buy and hold": 2.879441156397015e-05,
     "exposure null percentile": 0.828,
     "exposure null p-value": 0.17282717282717283,
     "in-market periods": 1822.0,

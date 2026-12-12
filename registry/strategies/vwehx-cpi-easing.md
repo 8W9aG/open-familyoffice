@@ -6,7 +6,7 @@ Draw `draw-1211110926`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** High-yield bonds earn more for their risk while US inflation is slowing than while it speeds up.
 - **Rule:** Each quarter, hold VWEHX while the CPI's three-month rise is below a quarter of its 12-month rise, else bills.
-- **Result:** Sharpe +0.46 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 13% against 31%; candidate.
+- **Result:** Sharpe +0.46 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 13% against 31%; paper trade.
 
 ## The claim
 
@@ -46,11 +46,11 @@ Refuted if the net Sharpe ratio is not above VWEHX's, or if the mean excess over
 
 ## The result
 
+**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,745 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.963 over 1 trial, above the level of 0.95. StepM rejects a zero alpha. The mean excess after costs and tax is +0.0080% a day. The verdict is `paper trade`. It includes the UK offshore-fund tax (#2746). It replaces the two verdicts below, which read the whole span. The numbers below are for the whole span, as a report.
+
 **Update 2026-12-12 (#2746): `candidate`.** UK tax now treats a gain on a fund that was not an HMRC reporting fund for the whole holding as income. VWEHX was never a reporting fund. StepM also no longer rejects a zero alpha on the rerun, which has one more day of data. On the rerun, the mean excess after costs and tax is -0.000022 a period, not above 0, so the verdict is `candidate`. The paragraph below is the earlier record.
 
 **Verdict: `paper trade`.** The deflated Sharpe ratio is 0.999 over 1 trial, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over VWEHX after costs and tax is above 0. Every gating check passed. The pool-candidate check did not pass: the null p-value of its exposure is 0.166, above 0.05. That check is a warning.
-
-**Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,745 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.963 over 1 trial, above the level of 0.95. StepM rejects a zero alpha. The mean excess after costs and tax is +0.0096% a day. The verdict is `paper trade`. The numbers below are for the whole span, as a report.
 
 | | The rule, net | VWEHX bought and held |
 | --- | --- | --- |
