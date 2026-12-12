@@ -66,7 +66,7 @@ sources:
 
 ## 2. Who runs it
 
-Each role and earlier job below comes from the 10-K for the year to 2026-09-30 (officers at 2026-11-09) and the proxy statement of 2026-12-11, unless the text names an 8-K. Our copy of `sec-edgar` holds no Item 5.02 events, so each change of officer comes from EDGAR's own list of Emerson's 8-Ks.
+Each role and earlier job below comes from the 10-K for the year to 2026-09-30 and the proxy statement of 2026-12-11. The text names any 8-K that it uses. Our copy of `sec-edgar` holds no Item 5.02 events, so each change of officer comes from EDGAR's own list of Emerson's 8-Ks.
 
 | Role | Person | Since | How they got the job |
 | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ Each role and earlier job below comes from the 10-K for the year to 2026-09-30 (
 | Chief operating officer | Ram R. Krishnan | February 2021 | Promoted. President of Final Control from 2017 |
 | Independent chair of the board | James S. Turley | Director from 2013 | Elected chair by the board. The board split the two roles in 2021 |
 
-**Lal Karsanbhai** (57) has been chief executive since February 2021 and president since March 2021. He joined Emerson in 1995. He ran Automation Solutions from October 2018 to January 2021, Measurement & Analytical from 2016 to 2018, and Network Power in Europe, the Middle East and Africa from 2014 to 2016. He was vice president of planning from 2012 to 2014. He is a director of Merck & Co. and chair of the Federal Reserve Bank of St. Louis (the proxy). Under him, Emerson bought National Instruments and the rest of AspenTech (section 1). The proxy gives his total pay for fiscal 2026 as $34.05 million, 616 times the median employee's. Most of that is a special award of 350,000 stock options, granted on 2025-11-13 in five tranches. Their exercise prices run from $128.46, the close on that day, to $256.92, twice that close (the 8-K of 2025-11-14). Ram Krishnan received the same award. At the meeting of 2026-02-03, holders gave 378.0 million votes for the officers' pay and 41.3 million against (the 8-K of 2026-02-06). This report read no source that names a restatement or enforcement action in his record.
+**Lal Karsanbhai** (57) has been chief executive since February 2021 and president since March 2021. He joined Emerson in 1995. He ran Automation Solutions from October 2018 to January 2021, and Measurement & Analytical from 2016 to 2018. Before that, he ran Network Power in Europe, the Middle East and Africa. He was vice president of planning from 2012 to 2014. He is a director of Merck & Co. and chair of the Federal Reserve Bank of St. Louis (the proxy). Under him, Emerson bought National Instruments and the rest of AspenTech (section 1). The proxy gives his total pay for fiscal 2026 as $34.05 million, 616 times the median employee's. Most of that is a special award of 350,000 stock options, granted on 2025-11-13 in five tranches. Their exercise prices run from $128.46, the close on that day, to $256.92, twice that close (the 8-K of 2025-11-14). Ram Krishnan received the same award. At the meeting of 2026-02-03, holders gave 378.0 million votes for the officers' pay and 41.3 million against (the 8-K of 2026-02-06). This report read no source that names a restatement or enforcement action in his record.
 
 **Michael Baughman** (61) became chief financial officer in May 2023. He was chief accounting officer from February 2018, and keeps that job. He joined Emerson as vice president and controller in October 2017. Before that, he was a vice president of finance at Baxter International from 2013 to 2017.
 
@@ -89,14 +89,14 @@ Each role and earlier job below comes from the 10-K for the year to 2026-09-30 (
 - Peter Zornio, chief technology officer from December 2022, retires on 2026-12-31 (the 10-K).
 - Michael Tang has been chief legal officer since January 2024. He came from Agilent Technologies, where he was general counsel (the 10-K).
 - Jennifer G. Newstead, general counsel of Apple, joined the board on 2026-08-03 (the 8-K of 2026-05-05).
-- The board is classified. A proposal to declassify it got 415.2 million votes for and 5.7 million against on 2026-02-03, but it needed 85% of all shares, so it failed (the 8-K of 2026-02-06). The proxy says that management plans to put it to holders again at the meeting of 2028.
+- The board is classified. A proposal to declassify it got 415.2 million votes for and 5.7 million against on 2026-02-03. It needed 85% of all shares, so it failed (the 8-K of 2026-02-06). The proxy says that management plans to put it to holders again at the meeting of 2028.
 
 **Insiders' trades.** Our copy of `sec-insiders` holds daily sums of Form 4 filings, not names. So this report can't say which person bought or sold. The sums from 2006 to 2026-12-08:
 
 - Sales were from $1 million to $11 million a year. In 2026 they were $9.84 million, on 8 days with sales. The largest was $2.94 million on 2026-11-16, in one officer's filing.
 - Buys on the open market were rare. There were none from 2024 to 2026-12-08. The last were in November 2023: $0.98 million on 2023-11-13 by three directors, and $0.88 million on 2023-11-20. They came after the results day of 2023-11-07, when the stock fell 7.41%.
 - The store has buys of $50.0 million on 2020-07-21, in two directors' filings, for 1,000,000 shares. That is 20 times any other day's buys. This report did not check the filings, so this may be an error in a filing or in the parse.
-- The many filings with no value, such as 11 on 2026-11-04 and 11 on 2026-11-06, are grants and other filings that are not trades in the market.
+- Many filings have no value, such as 11 on 2026-11-04 and 11 on 2026-11-06. They are grants and other filings, not trades in the market.
 
 ## 3. The data
 
@@ -112,7 +112,7 @@ The price source is `yahoo-finance`, symbol `EMR`: 13,747 daily bars from 1972-0
 | `gdelt` | News mentions and emotions | From 2023Q1. Thin: 83 mentions in 2026Q4 |
 
 - **Results releases:** `sec-edgar` holds 62 Item 2.02 8-Ks, from 2014-08-05 to 2026-11-04. Two are not quarterly results: the recast of segments on 2025-11-20 and the recast for pension accounting on 2026-10-13. So this copy is more complete than for `CHTR` (#2722).
-- **Timing of results:** most releases came before the open, between 10:30 and 12:30 UTC. The three releases of fiscal 2026's first three quarters came after the close (2026-02-03, 2026-05-05 and 2026-08-04, at about 20:05 to 21:05 UTC), so the next session took them. The release of 2026-11-04 came before the open again. The field `8-K 2.02 close` gives the session that took each one.
+- **Timing of results:** most releases came before the open, between 10:30 and 12:30 UTC. The releases for fiscal 2026's first three quarters came after the close, at about 20:05 to 21:05 UTC. They came on 2026-02-03, 2026-05-05 and 2026-08-04, so the next session took them. The release of 2026-11-04 came before the open again. The field `8-K 2.02 close` gives the session that took each one.
 - **Cash (#2782):** `sec-xbrl` reads cash from one tag, which Emerson stopped using after 2021. SEC company facts give $1.806 billion on 2026-09-30 under another tag. A rule that takes the latest value sees $4.726 billion, the value of 2021-12-31. 39 of 169 `cash` series in the local store have the same fault. `greenwald-epv-sp100` reads `cash`.
 - **The pension change:** the recast of 2026-10-13 is in an 8-K exhibit, not a new 10-K or 10-Q. So `sec-xbrl` holds the old values for the quarters before fiscal 2026's fourth quarter. The difference is $0.01 a share or less in each quarter.
 - **Splits and dividends:** the adjusted close shows 218 dividends. This report did not count the splits.
@@ -176,8 +176,8 @@ Most of the twenty days are days when the market moved too, in 1974, 1987, 2008 
 1. **Industrial investment.** Emerson sells to plants in power, chemicals, energy and life sciences. About 70% of its $9.6 billion backlog becomes sales in the next 12 months (the 10-K). Underlying orders rose 14% in the fourth quarter, with "long-cycle project activity in our growth verticals" (the results release of 2026-11-04). When customers delay projects, orders fall first.
 2. **Software.** Control Systems & Software (with AspenTech) and Test & Measurement (National Instruments) make up Software & Systems, the group with the highest margin. The 10-K names the timing of software renewals as a cost of about 1% of fiscal 2026 sales growth.
 3. **Prices.** Underlying sales rose 4% in fiscal 2026, on 3% higher prices and 1% higher volume (the 10-K).
-4. **Debt and cash returned.** Interest expense rose from $175 million in 2024 to $334 million in 2026, after the borrowing for AspenTech (the 10-K). The outlook for fiscal 2027 returns about $3.8 billion: $2.5 billion of buybacks, $1.5 billion of them in the first quarter, and $1.3 billion of dividends. Emerson bought 7.2 million shares in fiscal 2026, and sold €750 million of 4.000% notes due 2032 on 2026-11-13 (the 8-Ks of 2026-11-12 and 2026-11-13).
-5. **The outlook.** For fiscal 2027, Emerson expects net sales growth of about 5%, diluted earnings per share of about $5.70 and an adjusted figure of about $7.25 (the results release of 2026-11-04).
+4. **Debt and cash returned.** Interest expense rose from $175 million in 2024 to $334 million in 2026, after the borrowing for AspenTech (the 10-K). The outlook for fiscal 2027 returns about $3.8 billion: $2.5 billion of buybacks and $1.3 billion of dividends. Of the buybacks, $1.5 billion come in the first quarter. Emerson bought 7.2 million shares in fiscal 2026. It sold €750 million of 4.000% notes due 2032 on 2026-11-13 (the 8-Ks of 2026-11-12 and 2026-11-13).
+5. **The outlook.** For fiscal 2027, Emerson expects net sales growth of about 5% (the results release of 2026-11-04). It expects diluted earnings per share of about $5.70, and about $7.25 adjusted.
 6. **The market.** The beta to SPY is 1.02 (section 4). Most of the largest moves came on days when the market moved as much.
 
 **Literature.** Reviews that the project has:
@@ -234,7 +234,7 @@ Papers with open issues and no review yet:
 | `piotroski-f-score-long-short-sp100` | 2010 | 1.6% | none | none | **rejected** |
 | `sp100-weekly-reversal` | 2008 | −45.3% | −3.54 | none | **rejected** |
 
-- **The results-day rules** (`pead-sp100-sue`, `pead-sp100-next-announcement`) enter at `8-K 2.02 close`. Our copy has Emerson's results days from 2014, so these rules saw `EMR`'s largest own moves. The two recasts of 2025-11-20 and 2026-10-13 are Item 2.02 events too, so a rule that reads every Item 2.02 event counts them as results days.
+- **The results-day rules** (`pead-sp100-sue`, `pead-sp100-next-announcement`) enter at `8-K 2.02 close`. Our copy has Emerson's results days from 2014, so these rules saw `EMR`'s largest own moves. The two recasts of 2025-11-20 and 2026-10-13 are Item 2.02 events too. So a rule that reads every Item 2.02 event counts them as results days.
 - **`greenwald-epv-sp100`** reads `cash`, which stops at 2021-12-31 for Emerson (#2782).
 - **The emotion and HAR strategies** start in 2023. They read `gdelt`, which has few mentions of Emerson (section 3).
 
@@ -280,6 +280,6 @@ Known events from 2026-12-12 to the end of 2027Q1 (2027-03-31):
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial in its family and splits at `data_through`.
 
-- **Hold the S&P 100 members whose directors buy after a results-day fall.** On each results day where a member falls more than 5% less SPY, look at its `sec-insiders` series for the next 15 sessions. When directors or officers buy on the open market on at least two days, hold the member in equal shares for six months. Emerson's insiders bought $1.86 million in the nine sessions after the −7.70% less SPY of 2023-11-07, and the stock rose 10.43% on its next results day. That is one case, picked with hindsight. Source: Lakonishok and Lee (2001, #910). It is a trial in the family of `insider-open-market-buyers`. Refuted if the net excess return over 1/N in the S&P 100 is not positive after costs, or if the DSR is under 0.95. `data_through: 2026-12-11`.
+- **Hold the S&P 100 members whose directors buy after a results-day fall.** On each results day where a member falls more than 5% less SPY, look at its `sec-insiders` series for the next 15 sessions. When directors or officers buy on the open market on at least two days, hold the member in equal shares for six months. Emerson's insiders bought $1.86 million in the nine sessions after the −7.70% less SPY of 2023-11-07. The stock then rose 10.43% on its next results day. That is one case, picked with hindsight. Source: Lakonishok and Lee (2001, #910). It is a trial in the family of `insider-open-market-buyers`. Refuted if the net excess return over 1/N in the S&P 100 is not positive after costs, or if the DSR is under 0.95. `data_through: 2026-12-11`.
 - **Hold the S&P 100 members that guide to large buybacks.** From each results release, read the buybacks that the company plans for the next year, over its market value on the day. Hold the top decile in equal shares for twelve months. Emerson guided to $2.5 billion, about 3% of its value, on 2026-11-04. The market may underreact to the plan, as it does to announcements of buybacks. Source: Ikenberry, Lakonishok and Vermaelen (1995, #1368). It needs a field for planned buybacks, which no registered dataset has. Refuted if the net excess return over 1/N is not positive after costs, or if the DSR is under 0.95. `data_through: 2026-12-11`.
 - **Read the session that took the news when a company changes the time of its releases.** Emerson moved its releases from before the open to after the close for three quarters of fiscal 2026, then back. Find each S&P 100 member whose Item 2.02 times move from one side of the session to the other. Test whether `pead-sp100-sue`'s return on those events differs from its return on the others. A rule that reads the filing day in place of `8-K 2.02 close` takes the wrong session for them. Source: [event studies](../literature/event-studies.md). Refuted if the mean difference is within two standard errors of zero. `data_through: 2026-12-11`.
