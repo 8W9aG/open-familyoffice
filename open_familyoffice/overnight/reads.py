@@ -106,6 +106,8 @@ def hold(log_range: float, close: float, opened: float) -> float:
         -8.5222
         >>> math.isnan(hold(math.log(0.0001), 100.0, 0.0))
         True
+        >>> math.isnan(hold(math.log(0.0001), 0.0, 1.0)), round(hold(math.log(0.0001), 0.5, 0.5), 4)
+        (True, -9.2103)
     """
     if not (opened > 0 and close > 0):
         return math.nan
@@ -130,13 +132,14 @@ def log_holds(ctx: Any) -> list[float]:
     """
     bars, key = ctx.data.ticker(ctx.ticker), (ctx.ticker, HOLD)
     ranges = _extend_track(ctx.history, (ctx.ticker, "log_range"), bars, log_ranges)
-    closes = _extend_track(ctx.history, (*key, CLOSE), bars, _closes)
-    opens = _extend_track(ctx.history, (*key, "Open"), bars, _opens)
+    # Equivalent mutants: any key that no other track uses gives the same values.
+    closes = _extend_track(ctx.history, (*key, CLOSE), bars, _closes)  # pragma: no mutate
+    opens = _extend_track(ctx.history, (*key, "Open"), bars, _opens)  # pragma: no mutate
     kept = ctx.history.get(key)
     if kept is None or kept[0] is not ranges:  # new, or the feed rebuilt its view
         kept = ctx.history[key] = (ranges, [])
     values: list[float] = kept[1]
-    del values[-1:]  # the newest value had no next open
+    del values[-1:]  # pragma: no mutate, equivalent: the values worked out again are the same
     for i in range(len(values), len(ranges)):
         later = opens[i + 1] if i + 1 < len(opens) else math.nan
         values.append(hold(ranges[i], closes[i], later))

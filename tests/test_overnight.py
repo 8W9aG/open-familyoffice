@@ -398,6 +398,18 @@ def test_log_hold_works_out_the_newest_value_again_when_the_next_bar_comes():
                                                 100.0, 99.0))  # fmt: skip
 
 
+def test_hold_needs_positive_prices_and_shares_the_log_range_track():
+    low = math.log(0.0001)
+    assert reads.hold(low, 0.5, 0.5) == pytest.approx(low)  # a price under 1 is a price
+    assert math.isnan(reads.hold(low, 0.0, 1.0)) and math.isnan(reads.hold(low, 1.0, 0.0))
+    bars = [Bar(f"2024-01-0{d}T05:00:00+00:00", {"Close": 1.0, "High": 1.1, "Low": 1.0,
+                                                 "Open": 1.0}) for d in (2, 3)]  # fmt: skip
+    ctx = Context(strategies.Data(_registry(), {PX["A"]: bars}), ("A",), {}, "A", history={})
+    ranges = reads.read(ctx, "log_range")
+    reads.read(ctx, "log_hold")
+    assert ctx.history[("A", "log_hold")][0] is ranges  # log_hold reads the same track
+
+
 def test_a_rule_that_reads_overnight_news_reads_the_gdelt_series_once():
     rule = {"score": {"overnight_news": {}}, "sizing": SIZING}
     s = _strategy(tickers=("A", "B"), rule=rule)
