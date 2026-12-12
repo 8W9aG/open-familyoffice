@@ -1,10 +1,11 @@
 """Run the experiments of the paper on graph edges between strategies (#2599).
 
-The store must hold the three backdated builds of the ``all`` graph that #2458 used, as of
-2019-11-01, 2019-12-01 and 2020-01-01. The paper's Appendix A gives the commands. Each
-strategy's returns come from its committed record, ``backtests/<strategy>.json``, so the
-store needs no series. The script writes only counts, rates and fitted values to
-``papers/graph-edges-strategy-returns/results.jsonl``, never a value of a series.
+The store must hold the three backdated builds of the ``all`` graph that #2458 used. They
+are as of 2019-11-01, 2019-12-01 and 2020-01-01. The paper's Appendix A gives the commands.
+Each strategy's returns come from its committed record, ``backtests/<strategy>.json``. So
+the store needs no series. The script writes to
+``papers/graph-edges-strategy-returns/results.jsonl``. It writes only counts, rates and
+fitted values, never a value of a series.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import argparse
 import json
 import random
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime, timedelta
 from itertools import combinations
 from pathlib import Path
@@ -41,11 +42,6 @@ from edge_diversity_study import PAPER as TICKER_PAPER  # noqa: E402
 from labinacan.progress import Progress, Stages  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.portfolio_weights import (  # noqa: E402
-    hrp_from_covariance,
-    ledoit_wolf_cc,
-    long_only_min_variance,
-)
 from open_familyoffice.store import Store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,8 +74,8 @@ def ticker_delta() -> float:
 def chosen(registry: units.Registry, keys: set[str]) -> dict[str, list[str]]:
     """The strategies in the study, with the graph's member keys of their tickers.
 
-    A strategy is in the study when it trades only tickers that the graph reads as tradable,
-    and its record runs from before 2017 to :data:`LAST`.
+    A strategy is in the study when two things are true. It trades only tickers that the
+    graph reads as tradable. Its record runs from before 2017 to :data:`LAST`.
 
     Args:
         registry: The registry.
@@ -280,8 +276,8 @@ def delta_line(rows: Sequence[Mapping[str, Any]], linked: set[em.Pair],
                drop: set[em.Pair]) -> dict[str, Any]:  # fmt: skip
     """The rise in correlation for a linked pair of strategies, fitted from 2020 to 2022.
 
-    As in #2458, the rise is the coefficient on a link in a fit of the weekly correlation less
-    the daily one, in the first half after the builds.
+    As in #2458, the rise is the coefficient on a link in a fit. The fit's outcome is the
+    weekly correlation less the daily one, in the first half after the builds.
 
     Args:
         rows: The pairs.
@@ -295,51 +291,6 @@ def delta_line(rows: Sequence[Mapping[str, Any]], linked: set[em.Pair],
     y = [_value(r, "gap", "half1") for r in kept]
     fit = em.ols(y, {"linked": [float(r["pair"] in linked) for r in kept]})
     return {"experiment": "delta", "fit": fit, "delta": max(0.0, fit["linked"])}
-
-
-def weighers(linked: np.ndarray, deltas: Mapping[str, float]) -> dict[str, em.Weigher]:
-    """The weightings to compare: each base, with each rise, and with one lag.
-
-    Args:
-        linked: The book's linked pairs.
-        deltas: Each rise in correlation, by the name of its variant.
-
-    Returns:
-        HRP and shrunk minimum variance, each plain, with each rise, and with one lag.
-    """
-    out: dict[str, em.Weigher] = {
-        "hrp": lambda r: hrp_from_covariance(np.cov(r, rowvar=False, ddof=1)),
-        "hrp_lag": lambda r: hrp_from_covariance(em.nearest_psd(em.lagged(r))),
-        "minvar": lambda r: long_only_min_variance(ledoit_wolf_cc(r)),
-        "minvar_lag": lambda r: long_only_min_variance(
-            em.nearest_psd(ledoit_wolf_cc(r) + em.lead(r))
-        ),
-    }
-    for name, delta in deltas.items():
-        out[f"hrp_{name}"] = _raised(hrp_from_covariance, linked, delta, sample=True)
-        out[f"minvar_{name}"] = _raised(long_only_min_variance, linked, delta, sample=False)
-    return out
-
-
-def _raised(weigh: Callable[[np.ndarray], np.ndarray], linked: np.ndarray, delta: float,
-            sample: bool) -> em.Weigher:  # fmt: skip
-    """A weighting on a covariance whose linked pairs have their correlation raised.
-
-    Args:
-        weigh: The weighting of a covariance.
-        linked: The linked pairs.
-        delta: The rise.
-        sample: True for the sample covariance (HRP), False for the shrunk one.
-
-    Returns:
-        The weighting of a window of returns.
-    """
-
-    def run(r: np.ndarray) -> np.ndarray:
-        cov = np.cov(r, rowvar=False, ddof=1) if sample else ledoit_wolf_cc(r)
-        return weigh(em.raised(cov, linked, delta))
-
-    return run
 
 
 def run_book(mat: np.ndarray, starts: Sequence[int], weeks: Sequence[int],
@@ -359,31 +310,6 @@ def run_book(mat: np.ndarray, starts: Sequence[int], weeks: Sequence[int],
     for name, w in weigh.items():
         run, turnover = em.book(mat, starts, WINDOW, w)
         out[name] = {**em.measures(run, weeks), "turnover": turnover}
-    return out
-
-
-def diffs(results: Mapping[str, Sequence[Mapping[str, float]]], names: Sequence[str],
-          has_link: Sequence[bool]) -> dict[str, dict[str, float]]:  # fmt: skip
-    """Each variant's paired difference from its base, over every book and the linked ones.
-
-    Args:
-        results: Each weighting's measures, one entry a book.
-        names: The variants' names, such as "edges", without the base.
-        has_link: Whether each book holds a linked pair.
-
-    Returns:
-        The summaries (:func:`edge_diversity_model.paired`), by variant, base and measure.
-    """
-    out = {}
-    for base in ("hrp", "minvar"):
-        for name in names:
-            other = f"{base}_{name}"
-            for m in ("vol_weekly", "vol_daily", "max_dd", "a_year", "turnover"):
-                d = [b[m] - a[m] for a, b in zip(results[base], results[other], strict=True)]
-                out[f"{other}-{base}:{m}"] = em.paired(d)
-                mine = [x for x, h in zip(d, has_link, strict=True) if h]
-                if len(mine) > 1:
-                    out[f"{other}-{base}:{m}:linked"] = em.paired(mine)
     return out
 
 
@@ -439,7 +365,7 @@ def basket_line(daily: Mapping[str, list[float | None]], days: Sequence[date],
         links = sm.matrix(linked, names)
         has_link.append(bool(links.any()))
         shares.append(float(links.sum() / (SIZE * (SIZE - 1))))
-        for name, got in run_book(mat, starts, weeks, weighers(links, deltas)).items():
+        for name, got in run_book(mat, starts, weeks, sm.weighers(links, deltas)).items():
             results.setdefault(name, []).append(got)
         bar.step()
     measures = ("vol_weekly", "vol_daily", "max_dd", "a_year", "turnover")
@@ -449,7 +375,7 @@ def basket_line(daily: Mapping[str, list[float | None]], days: Sequence[date],
             "universe": len(full), "rebalances": len(starts), "deltas": dict(deltas),
             "with_link": sum(has_link), "linked_share": float(np.mean(shares)),
             "start": str(days[first + starts[0]]), "end": str(days[-1]), "means": means,
-            "diffs": diffs(results, list(deltas) + ["lag"], has_link)}  # fmt: skip
+            "diffs": sm.diffs(results, list(deltas) + ["lag"], has_link)}  # fmt: skip
 
 
 def registry_lines(registry: units.Registry, daily: Mapping[str, list[float | None]],
@@ -482,7 +408,7 @@ def registry_lines(registry: units.Registry, daily: Mapping[str, list[float | No
             continue
         mat = np.array([daily[s][first:] for s in names], float).T
         links = sm.matrix(linked, names)
-        got = run_book(mat, starts, weeks, weighers(links, deltas))
+        got = run_book(mat, starts, weeks, sm.weighers(links, deltas))
         has_link.append(bool(links.any()))
         for name, measured in got.items():
             results.setdefault(name, []).append(measured)
@@ -492,7 +418,7 @@ def registry_lines(registry: units.Registry, daily: Mapping[str, list[float | No
                       "measures": got})  # fmt: skip
     lines.append({"experiment": "portfolios", "portfolios": len(lines),
                   "with_link": sum(has_link),
-                  "diffs": diffs(results, list(deltas) + ["lag"], has_link)})  # fmt: skip
+                  "diffs": sm.diffs(results, list(deltas) + ["lag"], has_link)})  # fmt: skip
     return lines
 
 

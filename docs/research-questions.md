@@ -74,6 +74,8 @@ Which public macro and market series help to predict which others? A link must h
 
 *So far* (2026-12-10), on edges between a portfolio's holdings: [Do Predictive Links Between Holdings Make a Portfolio Less Diverse Than Its Correlations Say?](../papers/graph-edges-portfolio-diversity/README.md) (#2458). It keeps the edges usable in three monthly builds as of late 2019, and tests them on 2020 to 2026. A linked pair's weekly correlation rose 0.011 more than an unlinked pair's with the same earlier correlation (p = 0.0005). Its weekly correlation less its daily one rose 0.017 more, which is the mark of a lead and lag. But on 1,000 random baskets from 2023, weights that raised linked pairs' correlation changed volatility by under 0.01 percentage points. So the project adds no weighting adjustment and no warning for shared edges.
 
+*So far* (2026-12-12), on those edges between strategies: [Do Predictive Links Between Tickers Carry Over to the Strategies That Trade Them?](../papers/graph-edges-strategy-returns/README.md) (#2599). It maps the same persistent edges onto 225 strategies through their tickers. From 2020 to 2026, a linked pair of strategies had a weekly correlation 0.010 lower than an unlinked pair with the same earlier correlation. The rise that a weighting would fit is zero. Pairs with a common ticker (+0.062) and pairs with a PCMCI edge (+0.029) did move together more. The tickers' rise changed the volatility of random baskets of strategies by under one basis point a year. So the rule of #967 does not change how portfolios are weighted.
+
 ## 9. Does betting against beta survive financing, borrow fees and a large-cap universe?
 
 Does Betting Against Beta pass the harness after spreads, margin interest, borrow fees and deflation? Issue #588.

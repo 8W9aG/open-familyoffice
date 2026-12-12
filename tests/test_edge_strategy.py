@@ -245,7 +245,7 @@ def test_weighers_change_only_their_own_base():
     rng = np.random.default_rng(7)
     r = rng.normal(0, 0.01, (300, 3)) + rng.normal(0, 0.01, (300, 1))
     links = sm.matrix({frozenset(("A", "B"))}, ["A", "B", "C"])
-    got = {n: w(r) for n, w in ss.weighers(links, {"edges": 0.3, "small": 0.0}).items()}
+    got = {n: w(r) for n, w in sm.weighers(links, {"edges": 0.3, "small": 0.0}).items()}
     assert set(got) == {"hrp", "hrp_lag", "hrp_edges", "hrp_small", "minvar", "minvar_lag",
                         "minvar_edges", "minvar_small"}  # fmt: skip
     for w in got.values():
@@ -265,11 +265,11 @@ def test_diffs_pair_each_variant_with_its_base():
                                         "turnover")} for k in range(3)]
                for n, v in (("hrp", 1.0), ("hrp_edges", 1.5), ("minvar", 2.0),
                             ("minvar_edges", 1.0))}  # fmt: skip
-    got = ss.diffs(results, ["edges"], [True, False, True])
+    got = sm.diffs(results, ["edges"], [True, False, True])
     assert got["hrp_edges-hrp:vol_weekly"]["mean"] == pytest.approx(0.5)
     assert got["minvar_edges-minvar:turnover"]["mean"] == pytest.approx(-1.0)
     assert got["hrp_edges-hrp:a_year:linked"]["n"] == 2
-    assert "hrp_edges-hrp:a_year:linked" not in ss.diffs(results, ["edges"], [True, False, False])
+    assert "hrp_edges-hrp:a_year:linked" not in sm.diffs(results, ["edges"], [True, False, False])
     assert len(got) == 2 * 5 * 2
 
 

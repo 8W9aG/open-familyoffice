@@ -13,13 +13,19 @@ than its earlier correlation says, as a pair of tickers does?
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import date, timedelta
 from itertools import combinations
 from typing import Any
 
 import numpy as np
-from edge_diversity_model import Pair
+from edge_diversity_model import Pair, Weigher, lagged, lead, nearest_psd, paired, raised
+
+from open_familyoffice.portfolio_weights import (
+    hrp_from_covariance,
+    ledoit_wolf_cc,
+    long_only_min_variance,
+)
 
 FRIDAY = 4  # the last weekday, as ``date.weekday`` counts
 
@@ -144,3 +150,79 @@ def varied(returns: np.ndarray, starts: Sequence[int], window: int) -> bool:
         True when every column has a positive variance in every window.
     """
     return all(bool((returns[s - window : s].std(axis=0) > 0).all()) for s in starts)
+
+
+def weighers(linked: np.ndarray, deltas: Mapping[str, float]) -> dict[str, Weigher]:
+    """The weightings to compare: each base, with each rise, and with one lag.
+
+    Args:
+        linked: The book's linked pairs.
+        deltas: Each rise in correlation, by the name of its variant.
+
+    Returns:
+        HRP and shrunk minimum variance, each plain, with each rise, and with one lag.
+    """
+    out: dict[str, Weigher] = {
+        "hrp": lambda r: hrp_from_covariance(np.cov(r, rowvar=False, ddof=1)),
+        "hrp_lag": lambda r: hrp_from_covariance(nearest_psd(lagged(r))),
+        "minvar": lambda r: long_only_min_variance(ledoit_wolf_cc(r)),
+        "minvar_lag": lambda r: long_only_min_variance(nearest_psd(ledoit_wolf_cc(r) + lead(r))),
+    }
+    for name, delta in deltas.items():
+        out[f"hrp_{name}"] = _raised(hrp_from_covariance, linked, delta, sample=True)
+        out[f"minvar_{name}"] = _raised(long_only_min_variance, linked, delta, sample=False)
+    return out
+
+
+def _raised(weigh: Callable[[np.ndarray], np.ndarray], linked: np.ndarray, delta: float,
+            sample: bool) -> Weigher:  # fmt: skip
+    """A weighting on a covariance whose linked pairs have their correlation raised.
+
+    Args:
+        weigh: The weighting of a covariance.
+        linked: The linked pairs.
+        delta: The rise.
+        sample: True for the sample covariance (HRP), False for the shrunk one.
+
+    Returns:
+        The weighting of a window of returns.
+    """
+
+    def run(r: np.ndarray) -> np.ndarray:
+        """The weights of one window, from its raised covariance.
+
+        Args:
+            r: The window's returns, one row a day and one column a strategy.
+
+        Returns:
+            The weights.
+        """
+        cov = np.cov(r, rowvar=False, ddof=1) if sample else ledoit_wolf_cc(r)
+        return weigh(raised(cov, linked, delta))
+
+    return run
+
+
+def diffs(results: Mapping[str, Sequence[Mapping[str, float]]], names: Sequence[str],
+          has_link: Sequence[bool]) -> dict[str, dict[str, float]]:  # fmt: skip
+    """Each variant's paired difference from its base, over every book and the linked ones.
+
+    Args:
+        results: Each weighting's measures, one entry a book.
+        names: The variants' names, such as "edges", without the base.
+        has_link: Whether each book holds a linked pair.
+
+    Returns:
+        The summaries (:func:`edge_diversity_model.paired`), by variant, base and measure.
+    """
+    out = {}
+    for base in ("hrp", "minvar"):
+        for name in names:
+            other = f"{base}_{name}"
+            for m in ("vol_weekly", "vol_daily", "max_dd", "a_year", "turnover"):
+                d = [b[m] - a[m] for a, b in zip(results[base], results[other], strict=True)]
+                out[f"{other}-{base}:{m}"] = paired(d)
+                mine = [x for x, h in zip(d, has_link, strict=True) if h]
+                if len(mine) > 1:
+                    out[f"{other}-{base}:{m}:linked"] = paired(mine)
+    return out
