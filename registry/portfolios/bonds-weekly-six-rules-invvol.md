@@ -2,6 +2,12 @@
 
 Draw `draw-1212051037`: an explore draw for a weekly portfolio in the bonds market. The draw named the six strategies and the weighting, and they are taken as drawn. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Six sleeves on separate premia, weighted by inverse volatility, beat the best sleeve's Sharpe ratio over cash.
+- **Rule:** Hold the six drawn rules as sleeves of one bankroll, each weighted by the inverse of the volatility of its last 252 periods' returns, set again each week.
+- **Result:** Sharpe −0.02 and +2.0% a year, against bills' +2.6% a year, from 1993 to 2026, with a drawdown of 55%; rejected.
+
 ## The claim
 
 The six drawn rules, held as sleeves of one bankroll with inverse-volatility weights over the last 252 daily periods and set again each week, give a Sharpe ratio over cash above that of the best member alone on the same calendar.
@@ -56,3 +62,54 @@ The value 252 is chosen here, before the test, as one year of daily periods, the
 Expected: a Sharpe ratio over cash from +0.2 to +0.5, below that of `volatility-managed-spy` alone. Four of the six members have a Sharpe ratio over cash near or below 0. Inverse volatility gives more weight to the calm sleeves, and the calmest are the ones that hold bills most of the time, not the ones that earn the most. The football sleeve is the most volatile, so it should get a small weight, but its losses are large. The verdict is very likely `rejected`.
 
 Refuted if the Sharpe ratio over cash is at or below that of the best member alone on the portfolio's calendar, which the run reports as each sleeve's `sharpe over cash`. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level, its excess over cash is above 0, and it passes the position check.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting bonds-weekly-six-rules-invvol`, one run, through the mixed-portfolio harness (`mixed_portfolios.evaluate_mixed`). The store was a scratch copy of the five price members' stored series, the football-data match tables of the six divisions and FRED's three-month bill rate (DTB3). The run has 17,949 periods, from 2 April 1993 to 11 December 2026: the union of the members' times, about 533 a year, because the football and FX sleeves have weekend periods. It placed 23,083 bets and 1,086 trades.
+
+| | Portfolio | `volatility-managed-spy` alone | `hyg-uk-rate-easing` alone |
+| --- | --- | --- | --- |
+| Sharpe over cash, 1993 to 2026 | −0.02 | +0.53 | +0.25 |
+| Sharpe over cash, from August 2000 | −0.36 | +0.43 | +0.26 |
+| Sharpe over cash, from July 2007 (all six trade) | −0.03 | +0.55 | +0.29 |
+| Return a year, 1993 to 2026 | +2.0% | | |
+| Volatility a year | 9.0% | | |
+| Drawdown | 55% (July 2000 to March 2009) | | |
+
+Bills returned +2.6% a year over the whole run. The members' Sharpe ratios here are on the portfolio's calendar, from the run's own `sharpe over cash` of each sleeve.
+
+| Member | Mean weight | Share of the risk |
+| --- | --- | --- |
+| `volatility-managed-spy` | 28% | 62% |
+| `hyg-financial-conditions-easing` | 23% | 5% |
+| `eurusd-carry-calm-fx` | 19% | 3% |
+| `hyg-uk-rate-easing` | 11% | 3% |
+| `eurusd-carry-real-value` | 11% | 2% |
+| `football-cod-overreaction-deciles` | 7% | 25% |
+
+The verdict is **rejected**:
+
+- The deflated Sharpe ratio is 0.46, below the level of 0.95, over 1 trial.
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- The mean excess over cash after costs and tax is below 0.
+- The position check passes: the mean gross exposure is 30%.
+
+**The thesis did not hold.** The Sharpe ratio over cash, −0.02, is far below the best member's +0.53 on the same calendar, and below 0. Inverse volatility did not give equal risk, and the risk went to the wrong sleeves:
+
+- **The members start at different times.** A sleeve before its first trade earns only bills, so its excess has no spread and its weight is 0. From 1993 to August 2000, the portfolio is `volatility-managed-spy` alone, and it earns that sleeve's return. That span holds most of the portfolio's gain.
+- **The football sleeve came in alone beside SPY.** From August 2000 to 2004, only `volatility-managed-spy` and the football sleeve trade. Inverse volatility over two sleeves gave the football sleeve a large share, and its bankroll lost heavily as SPY fell from 2000 to 2002. The drawdown of 55% runs from July 2000 to March 2009. Over the whole run, the football sleeve has 7% of the weight but 25% of the risk, and its contribution to the return is the largest loss of any member.
+- **The calm sleeves earn nothing.** `hyg-financial-conditions-easing` and the two carry sleeves hold bills or small positions much of the time, so their volatility is low and their weights are high, 53% together, while their excess over cash is near 0 or below. This is the mechanism the thesis expected to help. Here it moved capital from the one sleeve with an edge to sleeves with none.
+- **After July 2007,** when all six trade, the portfolio's Sharpe ratio over cash is still −0.03, with a drawdown of 16%. So the result is not only an effect of the staggered starts.
+
+Inverse volatility assumes that each sleeve's return for its risk is about the same (Asness, Frazzini and Pedersen 2012 make the argument across asset classes, each with a premium). Four of these six sleeves have a Sharpe ratio over cash near or below 0, so equal risk across them dilutes the one that earns.
+
+## What it had to do without
+
+- **Common start dates.** The members' runs start from 1993 to 2007, so for its first 14 years the portfolio is not the six-sleeve mix that the thesis describes. The run from July 2007 shows the mix, but the weights then still carry the earlier sleeves' windows.
+- **A calendar of trading days.** The union of the members' times has weekend periods from the football and FX sleeves, so a 252-period window is about six months, not one year.
+- **A family for portfolios.** A portfolio spec can't name its family yet (#1554). This is the first trial of its family, so that costs nothing here.
+- **A source date.** No `source`, so there is no split after a source's date.
+
+## Literature issues
+
+None opened. Asness, Frazzini and Pedersen (2012) and DeMiguel, Garlappi and Uppal (2009) are already reviewed in `docs/literature/`.
