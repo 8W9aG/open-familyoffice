@@ -330,9 +330,10 @@ def season_lines(chosen: np.ndarray, names: Sequence[str],
         line = {"kind": "season", "quarter": q, "quarters": int(mask.sum()),
                 "held": int(chosen[mask].sum())}  # fmt: skip
         for series, (held, _) in returns.items():
-            line[f"{series} mean"] = float(np.expm1(held[mask]).mean())
-            line[f"{series} held mean"] = float(np.expm1(held[mask & chosen]).mean())
-            line[f"{series} out mean"] = float(np.expm1(held[mask & ~chosen]).mean())
+            for key, part in (("mean", mask), ("held mean", mask & chosen),
+                              ("out mean", mask & ~chosen)):  # fmt: skip
+                # A season that the rule always or never held has no mean on one side.
+                line[f"{series} {key}"] = float(np.expm1(held[part]).mean()) if part.any() else None
         out.append(line)
     return out
 
@@ -371,7 +372,7 @@ def roll_lines(record: dict, raw: dict, rolls: dict[str, list[date]], hogs_lines
         i = index[d]
         gaps[d.month].append(hogs_lines[i]["values"]["Open"]
                              / hogs_lines[i - 1]["values"]["Close"] - 1)  # fmt: skip
-    for month, values in gaps.items():
+    for month, values in ((m, v) for m, v in gaps.items() if v):  # a month with no roll
         lines.append({"kind": "roll month", "month": month, "rolls": len(values),
                       "mean gap": float(np.mean(values)), "median gap": float(np.median(values)),
                       "share up": float(np.mean(np.array(values) > 0))})  # fmt: skip
