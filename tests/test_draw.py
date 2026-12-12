@@ -398,11 +398,11 @@ def test_the_ledger_records_the_driver_only_for_a_model_that_isnt_claude(tmp_pat
 
     # The command reads the driver from the environment that scripts/provider.py sets.
     monkeypatch.setattr(units, "load", lambda root: _registry())
-    monkeypatch.setenv(d.DRIVER, "muse/muse-spark-1.3-contributor")
+    monkeypatch.setenv(d.DRIVER, "zai/glm-5.3-flash[1m]")
     result = CliRunner().invoke(cli.main, ["draw", "--registry", str(tmp_path), "--seed", "5"])
     assert result.exit_code == 0, result.output
     (path,) = (tmp_path / "draws").glob("*.json")
-    assert json.loads(path.read_text())["driver"] == "muse/muse-spark-1.3-contributor"
+    assert json.loads(path.read_text())["driver"] == "zai/glm-5.3-flash[1m]"
     monkeypatch.setenv(d.DRIVER, "")  # an empty value records no driver
     args = ["draw", "--registry", str(tmp_path / "c"), "--seed", "6"]
     result = CliRunner().invoke(cli.main, args)

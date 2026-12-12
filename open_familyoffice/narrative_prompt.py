@@ -34,7 +34,7 @@ PROMPTS: dict[str, str] = {
     ),
 }
 
-# Strict OpenAI-compatible JSON Schema enforced at decoding time by api.meta.ai.
+# Strict JSON Schema for the reply. The Messages API enforces its "schema" as it decodes (#2872).
 RESPONSE_SCHEMA: dict[str, Any] = {
     "name": "damodaran_narrative_dcf",
     "strict": True,
