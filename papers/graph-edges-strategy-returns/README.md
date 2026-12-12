@@ -141,6 +141,8 @@ The comparison with the lag variant points the same way as for tickers. An allow
 - A record that trades by the hour gives its daily return on the dates of its time stamps in UTC, which can differ by a day from a daily record's close. Such an offset raises the weekly correlation of a pair more than its daily one, for linked and unlinked pairs alike.
 - The pairs share strategies, and the strategies share tickers, so the pairs are not independent. The permutation test does not allow for this, and its p-values are likely too small. The sign and the size of the gap, not its significance, carry the argument.
 - The three builds are one month apart and read nearly the same data, as in the earlier paper. The rule of #967, applied to builds that span more time, could select a different set of edges.
+- The graph adjusts its p-values by the procedure of Benjamini and Hochberg (1995), which is proved for independent tests. The graph's tests share series, lags and dates, so its edges may hold more false links than the stated rate.
+- The strategies span several asset classes, and Ledoit and Wolf (2004) warn that their constant-correlation target does not suit assets from different classes. The shrunk minimum-variance base is the project's own, and it applies that target anyway.
 - Only 3 of the 21 registered portfolios hold a linked pair, so the test on the registry has little power. The random baskets carry the test of the weightings.
 
 ## Conclusion
