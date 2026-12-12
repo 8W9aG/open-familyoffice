@@ -1,8 +1,8 @@
 {
   "strategy": "kalshi-payrolls-adp-bridge",
-  "fingerprint": "98d126f25bca3e899bcebed26021dd938a7e09387fc8296940167ef3d18306c2",
+  "fingerprint": "b4b800b72ac61c11256e38277f5ab4c3a9b58ebe988134dbb9720f3334a64aeb",
   "context": "77003f8ad652e5760110f4239249cc3f776f0090540c571e15fd8c0e8a71ad21",
-  "run": "2026-12-12T04:56:26.928218+00:00",
+  "run": "2026-12-12T05:12:25.292907+00:00",
   "start": "2023-03-12T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 1372,

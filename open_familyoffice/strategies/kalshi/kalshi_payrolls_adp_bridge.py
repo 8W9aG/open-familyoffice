@@ -1,17 +1,17 @@
 """Buy the side of Kalshi's payrolls markets that ADP's private payrolls favour.
 
 Each Kalshi payrolls market asks whether nonfarm payrolls rose by more than a threshold in one
-month. ADP publishes its count of private payrolls (FRED's ``ADPMNUSNERSA``) on the Wednesday
-before the BLS report. At each decision, the rule reads that count and nonfarm payrolls (FRED's
-``PAYEMS``), both as known then (``params["signals"]``, from the spec's ``datasets``). It
-trades a market only while ADP's value for the market's month is known and PAYEMS's isn't.
-The forecast is ADP's change in that month plus the mean gap, PAYEMS's change less ADP's, over
-the last ``months`` months in which both are known. The gap's sample standard deviation is the
-forecast's spread. The rule reads each market that closes within ``days_to_close`` days and
-last traded within ``fresh`` days. It buys the side whose chance from the forecast is above
-its price by ``gap`` or more, when that price is from ``low`` to ``high``. Each order spends
-``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and holds
-it to its payout. The replay buys a market at most once.
+month. ADP publishes its count of private payrolls (FRED's ``ADPMNUSNERSA``) on the Wednesday before
+the BLS report. At each decision, the rule reads that count and nonfarm payrolls (FRED's
+``PAYEMS``), both as known then (``params["signals"]``, from the spec's ``datasets``). It trades a
+market only while ADP's value for the market's month is known and PAYEMS's isn't. A month's gap is
+PAYEMS's change less ADP's. The forecast is ADP's change in the market's month plus the mean gap of
+the last ``months`` months in which both are known. The gaps' sample standard deviation is the
+forecast's spread. The rule reads each market that closes within ``days_to_close`` days and last
+traded within ``fresh`` days. It buys the side whose chance from the forecast is above its price by
+``gap`` or more, when that price is from ``low`` to ``high``. Each order spends ``stake`` of the
+bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
+replay buys a market at most once.
 """
 
 from __future__ import annotations
@@ -57,12 +57,26 @@ def changes(bars: Sequence[Bar], scale: float) -> dict[tuple[int, int], float]:
 
 
 def _month(bar: Bar) -> tuple[int, int]:
-    """The ``(year, month)`` of a monthly bar."""
+    """The month of a monthly bar.
+
+    Args:
+        bar: The bar, dated on the first day of its month.
+
+    Returns:
+        ``(year, month)``.
+    """
     return int(bar.time[:4]), int(bar.time[5:7])
 
 
 def _previous(month: tuple[int, int]) -> tuple[int, int]:
-    """The month before ``month``."""
+    """The month before a month.
+
+    Args:
+        month: The month, as ``(year, month)``.
+
+    Returns:
+        The month before it, as ``(year, month)``.
+    """
     year, number = month
     return (year, number - 1) if number > 1 else (year - 1, 12)
 
