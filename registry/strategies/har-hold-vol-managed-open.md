@@ -6,7 +6,7 @@ The baseline of the second pair of pre-registered trials in the family `har-vol-
 
 - **Claim:** Sizing each large US stock by the inverse of its forecast open-to-open variance beats SPY after costs.
 - **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.000112 over its forecast open-to-open variance).
-- **Result:** Sharpe +0.45 against buy-and-hold's +0.78 from 2024 to 2026, with a drawdown of 11% against 20%; rejected.
+- **Result:** Sharpe +0.47 against buy-and-hold's +0.94 from 2024 to 2026, with a drawdown of 11% against 20%; rejected.
 
 ## The claim
 
@@ -40,20 +40,20 @@ Expected: a higher net Sharpe ratio than SPY, or a smaller drawdown with a simil
 
 The test has 736 daily periods, from 2024-01-03 to 2026-12-08, with IBKR costs, quoted spreads from 2013, margin interest and UK tax. It was evaluated at 2026-12-09T03:05Z, the time of the first pair's runs, so the four strategies read the same bars.
 
-**Verdict: rejected.** It fails the deflated Sharpe ratio (DSR 0.765 against 0.95, over 4 trials), StepM on alpha, and the excess over SPY after costs and tax.
+**Verdict: rejected.** It fails the deflated Sharpe ratio (DSR 0.773 against 0.95, over 4 trials, protocol 9), StepM on alpha, and the excess over SPY after costs and tax.
 
 | Metric | Strategy (net) | SPY |
 | --- | --- | --- |
 | Total return | +27.7% | +57.8% |
 | Return a year | +8.71% | +16.84% |
 | Volatility | 9.94% | 16.01% |
-| Sharpe ratio | 0.453 | 0.781 |
-| Sortino ratio | 0.624 | 1.117 |
+| Sharpe ratio | 0.467 | 0.941 |
+| Sortino ratio | 0.643 | 1.345 |
 | Maximum drawdown | −11.22% | −19.80% |
 
 - **Costs:** 15.3% of the starting capital, with a turnover of 5.99% a rebalance.
 - **Exposure:** the mean gross exposure was 91.1%, in the market on every day.
-- **Before costs:** the return was 13.78% a year, with a Sharpe ratio of 0.908. That return is below SPY's, but the Sharpe ratio is above SPY's.
+- **Before costs:** the return was 13.78% a year, with a Sharpe ratio of 0.908, scaled by √252. That return is below SPY's.
 
 **What the result means.** Before costs, the open-to-open target changed nothing against `har-vol-managed-open` (−0.005 bp a day, t = −0.10). After costs, it added 0.139 bp a day (t = 2.62), because turnover fell from 6.56% to 5.99% a rebalance. The strategy still earns less than SPY before any cost. The paper *Does Forecasting the Whole Holding Period Rescue the News Count?* (`papers/news-volatility-open-to-open/`) compares the four strategies.
 

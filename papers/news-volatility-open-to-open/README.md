@@ -75,7 +75,7 @@ The constant $c$ is the median 2023 value of the target divided by 1.5. It is $8
 
 ## Do the four strategies beat the index?
 
-All four strategies are rejected (Table 1). Each fails the deflated Sharpe ratio, the stepwise test of the alpha and the excess return over SPY. The deflated Sharpe ratios are 0.747, 0.739, 0.765 and 0.768, far from 0.95. Over the same days, SPY returned 16.84% a year, with a drawdown of −19.8%. No strategy comes near that return, even before costs (Table 2), so the rejection does not depend on the costs.
+All four strategies are rejected (Table 1). Each fails the deflated Sharpe ratio, the stepwise test of the alpha and the excess return over SPY. Under the project's protocol, version 9, the deflated Sharpe ratios are 0.754, 0.747, 0.773 and 0.776, far from 0.95. Over the same days, SPY returned 16.84% a year, with a drawdown of −19.8%. No strategy comes near that return, even before costs (Table 2), so the rejection does not depend on the costs.
 
 **Table 1.** The four recorded backtests from 3 January 2024 to 8 December 2026 (736 daily returns), after all trading costs and margin interest, with USD 100,000. The deflated Sharpe ratio counts four trials.
 
@@ -150,7 +150,7 @@ The earlier paper's gain before costs did not survive the change of data. On the
 
 After costs, the answer to the question is no. With USD 100,000, the news-sized portfolio earns 0.03 bp a day more than the plain one, with a $t$-statistic of 0.4. The count raises turnover by 9.3%, and the minimum commission makes each extra trade cost about 29 bp. The break-even cost, 31 bp, is close to that cost. The rejection of the earlier pair therefore did not come from the target alone. It came from a small gain and from costs that are large for a small account. This resembles the argument of Gârleanu and Pedersen (2009) that a signal which decays fast is worth less to an investor who pays to trade. Their result assumes costs that grow with the square of a trade, whereas our costs are mostly a fixed minimum per order, so the link is an analogy and not a test.
 
-The verdict of the protocol does not depend on any of this. All four portfolios earn less than SPY before any cost, so they fail the test of the excess return whatever the cost of a trade. Their Sharpe ratios before costs, near 0.91 to 0.95, are above the 0.78 that the records give SPY, and their drawdowns are about half of SPY's. That is a lower-risk portfolio with a lower return, which a leverage of 1.5 did not lift above the index. Our [review](../../docs/literature/volatility-managed-portfolios.md) of Moreira and Muir (2017) notes the same problem: a scaled strategy with a large alpha and a lower mean than SPY fails the project's test of the excess return.
+The verdict of the protocol does not depend on any of this. All four portfolios earn less than SPY before any cost, so they fail the test of the excess return whatever the cost of a trade. Their Sharpe ratios before costs, near 0.91 to 0.95, are above the 0.78 of SPY on the same scale, and their drawdowns are about half of SPY's. That is a lower-risk portfolio with a lower return, which a leverage of 1.5 did not lift above the index. Our [review](../../docs/literature/volatility-managed-portfolios.md) of Moreira and Muir (2017) notes the same problem: a scaled strategy with a large alpha and a lower mean than SPY fails the project's test of the excess return.
 
 ## Limitations
 

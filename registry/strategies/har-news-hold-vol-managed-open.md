@@ -6,7 +6,7 @@ One of the second pair of pre-registered trials in the family `har-vol-managed-o
 
 - **Claim:** With a target that covers the whole hold, the overnight news count raises the net Sharpe ratio over its baseline.
 - **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.000112 over its forecast open-to-open variance).
-- **Result:** Sharpe +0.46 against buy-and-hold's +0.78 from 2024 to 2026, with a drawdown of 11% against 20%; rejected.
+- **Result:** Sharpe +0.47 against buy-and-hold's +0.94 from 2024 to 2026, with a drawdown of 11% against 20%; rejected.
 
 ## The claim
 
@@ -41,20 +41,20 @@ Expected: a higher net Sharpe ratio than `har-hold-vol-managed-open`. Refuted if
 
 The test has 736 daily periods, from 2024-01-03 to 2026-12-08, with IBKR costs, quoted spreads from 2013, margin interest and UK tax. It was evaluated at 2026-12-09T03:05Z, the time of the first pair's runs, so the four strategies read the same bars.
 
-**Verdict: rejected.** It fails the deflated Sharpe ratio (DSR 0.768 against 0.95, over 4 trials), StepM on alpha, and the excess over SPY after costs and tax.
+**Verdict: rejected.** It fails the deflated Sharpe ratio (DSR 0.776 against 0.95, over 4 trials, protocol 9), StepM on alpha, and the excess over SPY after costs and tax.
 
 | Metric | Strategy (net) | SPY |
 | --- | --- | --- |
 | Total return | +28.0% | +57.8% |
 | Return a year | +8.78% | +16.84% |
 | Volatility | 9.99% | 16.01% |
-| Sharpe ratio | 0.458 | 0.781 |
-| Sortino ratio | 0.632 | 1.117 |
+| Sharpe ratio | 0.473 | 0.941 |
+| Sortino ratio | 0.652 | 1.345 |
 | Maximum drawdown | −11.48% | −19.80% |
 
 - **Costs:** 16.6% of the starting capital, with a turnover of 6.54% a rebalance.
 - **Exposure:** the mean gross exposure was 91.6%, in the market on every day.
-- **Before costs:** the return was 14.27% a year, with a Sharpe ratio of 0.948. That return is below SPY's, but the Sharpe ratio is above SPY's.
+- **Before costs:** the return was 14.27% a year, with a Sharpe ratio of 0.948, scaled by √252. That return is below SPY's.
 
 **What the result means.** Before costs, the count added 0.172 bp a day against `har-hold-vol-managed-open` (t = 2.56), against 0.077 bp (t = 0.67) with the session target on the same bars. After all costs, it added 0.027 bp a day (t = 0.39), because turnover rose by 9.3%. The gain ends when a trade costs about 31 bp (95% interval 7 to 60). So the target was not why the first pair failed after costs. The paper *Does Forecasting the Whole Holding Period Rescue the News Count?* (`papers/news-volatility-open-to-open/`) compares the four strategies.
 
