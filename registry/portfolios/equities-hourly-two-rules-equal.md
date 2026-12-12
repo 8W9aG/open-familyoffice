@@ -2,6 +2,12 @@
 
 Draw `draw-1212142329`: a revise draw for an hourly portfolio in the equities market, on `equities-hourly-clock-hrp`. This thesis was written before the test of this unit.
 
+## In brief
+
+- **Claim:** Without the sleeve that lost all its capital, two hourly equity ETF rules with equal weights give a higher Sharpe ratio over cash than the best member.
+- **Rule:** Hold `equity-etf-overnight` and `spy-intraday-momentum-timed`, each with half of the book at each hourly bar.
+- **Result:** Sharpe -0.51 against buy and hold's +0.35 from 2000 to 2026, with a drawdown of 56% against 60%; rejected.
+
 ## What failed in the revised units
 
 The family has two trials. Both hold `equity-etf-overnight`, `etf-rod-intraday-momentum-timed` and `spy-intraday-momentum-timed`, and both are rejected.
@@ -52,3 +58,36 @@ Before this thesis, I read each member's series in the committed record of `equi
 Expected: so the book earns less than bills, with a Sharpe ratio over cash near −0.5, below its best member's (the SPY sleeve, near −0.3). Both members earn less than bills, so the diversification doesn't help. The book loses much less than the three-rule book, because it holds no sleeve that loses all of its capital. The verdict expected is rejected.
 
 Refuted if the book's Sharpe ratio over cash is at or below its best member's Sharpe ratio over cash on the same bars. The book is not a candidate unless its deflated Sharpe ratio is at or above the harness's level and its excess over the benchmark after costs is above 0.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --only equities-hourly-two-rules-equal`, one run of `portfolios.evaluate_portfolio`, with Interactive Brokers' costs (`ibkr-us-stocks`) and the UK tax regime. The members read Alpha Vantage's hourly bars for IWM, EEM and SPY, and idle cash earns FRED's `DTB3`. The run has 47,379 hourly bars from 2000-01-03 to 2026-12-09, about 26.9 years.
+
+**Verdict label: rejected.** The look-ahead oracle was caught. The deflated Sharpe ratio is 0.004 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs and tax is −0.000066 a period. The position check passed: the mean gross exposure is 14.1%. Warnings: costs take 141% of the Sharpe ratio before costs (trading speed, #391), the SPY sleeve's shorts are before tax and pay a default borrow fee (#554), a lower tail exponent of 1.32 ± 0.03 (#455), and the run covers the financial crisis and the Covid crash but not LTCM and Russia (#557).
+
+| Portfolio, sleeve or benchmark (net, 2000-01-03 to 2026-12-09) | Return in all | A year | Volatility | Sharpe ratio over cash | Max drawdown |
+| --- | --- | --- | --- | --- | --- |
+| **`equities-hourly-two-rules-equal`** | **−51.5%** | **−2.6%** | **8.6%** | **−0.51** | **−56.3%** |
+| `equity-etf-overnight` alone | −80.8% | −6.0% | 16.3% | −0.42 | −85.7% |
+| `spy-intraday-momentum-timed` alone | +8.3% | +0.3% | 5.5% | −0.28 | −36.0% |
+| Buy and hold, 1/N of EEM, IWM and SPY | +584.1% | +7.4% | 20.6% | +0.35 | −59.8% |
+| Cash (`DTB3`) | | +2.0% | | | |
+
+The book's and the benchmark's rows are the record's. Each sleeve's row is the sleeve alone on the book's bars, from the record's `members` series, with the Sharpe ratio from the mean and standard deviation of the excess over bills a bar. That simple method gives the book −0.50, against the record's −0.51, so the sleeves' figures are near the harness's.
+
+The mean contribution a period, half times each sleeve's own return, was −0.0000136 for the overnight sleeve and +0.0000013 for the SPY sleeve. So the overnight sleeve makes the loss. The mean turnover is 28.1% of the book a bar, as in the three-rule book. The book made money in 10 of the 27 calendar years. Its worst years were 2001 (−23.1%), 2000 (−14.7%) and 2022 (−13.4%), and its best was 2007 (+16.3%). On the span of the first trial's run, from 2024-01-04, it made +0.3% a year, against bills' near 4%.
+
+**The thesis did not hold.** It named a Sharpe ratio over cash at or below the best member's as a refutation. The book's is −0.51, and the best member's, `spy-intraday-momentum-timed`'s, is −0.28. The result expected held: a Sharpe ratio near −0.5, below the best member's, and a loss much smaller than the three-rule book's −96.6% a year. Both members earn less than bills, so the mix of two almost uncorrelated sleeves has a lower volatility but a worse Sharpe ratio than the better one. Dropping `etf-rod-intraday-momentum-timed` stopped the book from losing all of its capital, but left no edge. The spec has no `source`, so there is no check after a source's date.
+
+## What it had to do without
+
+- **Its family's trials.** A portfolio spec has no `family` field (#1554), so the deflated Sharpe ratio counts 1 trial. The family has 3: the HRP book, the three-rule equal book, and this one, whose member was dropped by its result. With 3 trials, the deflated Sharpe ratio would be lower still.
+- **An answer to #1871.** The dropped sleeve's loss differs by data source. If #1871 finds a data fault, the three-rule book should be rerun as a new trial.
+- **The official open.** The hourly bars' first bar ends at 10:30, so the overnight sleeve holds the first hour of trading too.
+- **Quoted spreads.** Costs take 141% of the Sharpe ratio before costs. IWM's, EEM's and SPY's spreads are small, but the overnight sleeve trades each day.
+
+The dataset that would make the unit better, Polygon.io's intraday ETF bars with the official open and quoted spreads, is under `wanted` in the spec.
+
+## Literature
+
+No new literature issues. The thesis cites only reviewed sources: `docs/literature/optimal-versus-naive-diversification.md`, `docs/literature/overnight-intraday-tug-of-war.md` and `docs/literature/market-intraday-momentum.md`.
