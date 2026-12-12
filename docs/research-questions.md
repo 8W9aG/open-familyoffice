@@ -78,6 +78,8 @@ Which public macro and market series help to predict which others? A link must h
 
 *So far* (2026-12-12), on those edges between strategies: [Do Predictive Links Between Tickers Carry Over to the Strategies That Trade Them?](../papers/graph-edges-strategy-returns/README.md) (#2599). It maps the same persistent edges onto 225 strategies through their tickers. From 2020 to 2026, a linked pair of strategies had a weekly correlation 0.010 lower than an unlinked pair with the same earlier correlation. The rise that a weighting would fit is zero. Pairs with a common ticker (+0.062) and pairs with a PCMCI edge (+0.029) did move together more. The tickers' rise changed the volatility of random baskets of strategies by under one basis point a year. So the rule of #967 does not change how portfolios are weighted.
 
+*So far* (2026-12-13), on the PCMCI edges alone: [Does a Weighting of Strategies Gain From the Graph's PCMCI Edges Alone?](../papers/pcmci-edges-strategy-weighting/README.md) (#2817). It uses 246 strategies. Pairs linked by a persistent PCMCI edge had a weekly correlation 0.032 higher than unlinked pairs with the same earlier correlation. From 2023 on, after the window that fits the rise, it was 0.029 higher. Three fitted rises in their correlation each changed the weekly volatility of random baskets by less than a basis point a year. The registry's 22 portfolios gave the same result. So the PCMCI edges do not change how the project weights portfolios either.
+
 ## 9. Does betting against beta survive financing, borrow fees and a large-cap universe?
 
 Does Betting Against Beta pass the harness after spreads, margin interest, borrow fees and deflation? Issue #588.

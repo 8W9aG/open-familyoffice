@@ -1,7 +1,10 @@
 """The cache of local backtests' pulls: a rerun fetches only what is new (#1093)."""
 
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+
+import pytest
 
 from open_familyoffice import pullcache
 from open_familyoffice.schedule import DAILY, HOURLY
@@ -266,3 +269,37 @@ def test_an_hourly_series_follows_the_shared_cache_apart_from_the_daily_one(tmp_
     assert len(prices.calls) == 2  # each horizon fetched once, on the first run
     assert store.records(SPY, HOURLY) == [line for line in hourly if line["time"] != dropped]
     assert store.records(SPY, DAILY) == daily
+
+
+def test_a_pull_before_the_series_last_pull_is_refused(tmp_path):
+    # A rerun pinned to an earlier time once pulled at that time, so the bars that it fetched
+    # looked known before they came out (#2834).
+    prices = Prices()
+    store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
+    plan = {(TLT, DAILY): DAILY, (SPY, DAILY): DAILY}
+    first = DAY0 + timedelta(days=4, hours=12)
+    pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, DAILY): DAILY}, first)
+    before = store.records(SPY)
+    pinned = first - timedelta(seconds=1)
+    with pytest.raises(ValueError, match=r"^prices/SPY: a pull at .* is before its last pull at "
+                                         + re.escape(first.isoformat())):  # fmt: skip
+        pullcache.pull_through(store, shared, {"prices": prices}, plan, pinned)
+    assert len(prices.calls) == 1  # nothing fetched: not TLT either, which has no pull yet
+    assert store.records(SPY) == before
+    assert store.records(TLT) == []
+    # A pull at the last pull's own time is allowed: it is not due, so it fetches nothing.
+    assert pullcache.pull_through(store, shared, {"prices": prices}, plan, first) == {
+        "prices/TLT": "ok", "prices/SPY": "not due"}  # fmt: skip
+
+
+def test_the_refusal_reads_the_last_pull_of_the_series_own_horizon(tmp_path):
+    prices = Prices()
+    store, shared = Store(tmp_path / "s1"), Store(tmp_path / pullcache.SHARED)
+    first = DAY0 + timedelta(days=4, hours=12)
+    pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, HOURLY): HOURLY}, first)
+    early = first - timedelta(hours=1)
+    with pytest.raises(ValueError, match="^prices/SPY: a pull at "):  # the hourly bars' pull
+        pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, HOURLY): HOURLY}, early)
+    # The daily bars have no pull yet, so the same time is allowed for them.
+    assert pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, DAILY): DAILY},
+                                  early) == {"prices/SPY": "ok"}  # fmt: skip

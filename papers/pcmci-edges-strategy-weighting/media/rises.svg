@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 351" width="760" height="351" role="img">
+<title>3 rows. weekly less daily, on a link: +0.0130, two standard errors 0.0046. weekly correlation, on a link: +0.0371, two standard errors 0.0080. weekly correlation, on exposure: +0.0133, two standard errors 0.0281.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="351" rx="10"/>
+<text x="20.0" y="30.0" class="title">A PCMCI link raises two strategies&#x27; weekly correlation by 0.037, but a fit</text>
+<text x="20.0" y="53.0" class="title">on the share of their tickers that the edges join cannot tell its rise from zero</text>
+<text x="20.0" y="73.0" class="sub">Coefficient in a least-squares fit on pairs of strategies, 2020 to 2022, with two</text>
+<text x="20.0" y="91.0" class="sub">standard errors. A weighting applies each rise floored at zero</text>
+<path class="grid" d="M330.0 143.0L330.0 263.0"/>
+<text x="330.0" y="278.0" class="small" text-anchor="middle">−0.02</text>
+<path class="grid" d="M384.3 143.0L384.3 263.0"/>
+<text x="384.3" y="278.0" class="small" text-anchor="middle">−0.01</text>
+<path class="grid" d="M438.6 143.0L438.6 263.0"/>
+<text x="438.6" y="278.0" class="small" text-anchor="middle">0.00</text>
+<path class="grid" d="M492.9 143.0L492.9 263.0"/>
+<text x="492.9" y="278.0" class="small" text-anchor="middle">0.01</text>
+<path class="grid" d="M547.1 143.0L547.1 263.0"/>
+<text x="547.1" y="278.0" class="small" text-anchor="middle">0.02</text>
+<path class="grid" d="M601.4 143.0L601.4 263.0"/>
+<text x="601.4" y="278.0" class="small" text-anchor="middle">0.03</text>
+<path class="grid" d="M655.7 143.0L655.7 263.0"/>
+<text x="655.7" y="278.0" class="small" text-anchor="middle">0.04</text>
+<path class="grid" d="M710.0 143.0L710.0 263.0"/>
+<text x="710.0" y="278.0" class="small" text-anchor="middle">0.05</text>
+<path class="axis" d="M438.6 143.0L438.6 263.0"/>
+<text x="520.0" y="294.0" class="small" text-anchor="middle">Rise in correlation</text>
+<text x="320.0" y="167.0" text-anchor="end">weekly less daily, on a link</text>
+<path class="range sc1" d="M483.9 163.0L534.1 163.0"/>
+<circle class="fc1" cx="509.0" cy="163.0" r="5"/>
+<text x="320.0" y="207.0" text-anchor="end">weekly correlation, on a link</text>
+<path class="range sc2" d="M596.5 203.0L682.9 203.0"/>
+<circle class="fc2" cx="639.7" cy="203.0" r="5"/>
+<text x="320.0" y="247.0" text-anchor="end">weekly correlation, on exposure</text>
+<path class="range sc3" d="M358.5 243.0L663.5 243.0"/>
+<circle class="fc3" cx="511.0" cy="243.0" r="5"/>
+</svg>

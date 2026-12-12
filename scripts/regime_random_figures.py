@@ -284,3 +284,7 @@ def _crypto(strategy: str) -> bool:
         True for an id that names crypto, bitcoin, BTC or ETH.
     """
     return any(word in strategy for word in ("crypto", "bitcoin", "btc", "eth-"))
+
+
+# This paper's figures, by file: each file is named after the function that draws it.
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (gates, conditions, forecast)}

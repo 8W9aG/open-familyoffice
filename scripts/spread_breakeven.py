@@ -34,7 +34,7 @@ import math
 import statistics
 import sys
 from collections.abc import Callable, Iterable
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -280,8 +280,9 @@ def main() -> None:  # pragma: no cover (network and harness)  # long-function: 
         at = datetime.fromisoformat(recorded["run"])
         unit = registry.strategies[strategy]
         # One pull serves every multiple. The family is read on the registry as it is, because
-        # the multiple changes each record's context fingerprint.
-        statuses = pull_strategy(registry, unit, CACHE, FETCHERS, at)
+        # the multiple changes each record's context fingerprint. The pull runs now, not at
+        # ``at``, or its bars look known at ``at`` (#2834).
+        statuses = pull_strategy(registry, unit, CACHE, FETCHERS, datetime.now(UTC))
         failed = failed_reads(statuses, [*unit.datasets, *filed(registry, unit)])
         if failed:
             raise SystemExit(f"{strategy}: the pull failed for {', '.join(failed)}; rerun")

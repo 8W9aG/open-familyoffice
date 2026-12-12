@@ -147,7 +147,7 @@ The comparison with the lag variant points the same way as for tickers. An allow
 
 ## Conclusion
 
-The persistent edges of the dependency graph do not carry over from tickers to strategies. From 2020 to December 2026, two strategies whose tickers share such an edge had a weekly correlation 0.010 lower than unlinked strategies with the same earlier correlation, and the rise that a weighting would fit is zero. Raising the correlation of linked strategies by the tickers' rise changed the risk of random baskets and of the registry's portfolios by less than a basis point a year. The rule of #967 should therefore not change how the project weights its portfolios. Only PCMCI's edges kept a positive effect between strategies, and a weighting that used them alone would need a test of its own.
+The persistent edges of the dependency graph do not carry over from tickers to strategies. From 2020 to December 2026, two strategies whose tickers share such an edge had a weekly correlation 0.010 lower than unlinked strategies with the same earlier correlation, and the rise that a weighting would fit is zero. Raising the correlation of linked strategies by the tickers' rise changed the risk of random baskets and of the registry's portfolios by less than a basis point a year. The rule of #967 should therefore not change how the project weights its portfolios. Only PCMCI's edges kept a positive effect between strategies, and a weighting that used them alone would need a test of its own. A later paper gives that test, and finds that such a weighting changes the volatility of a book by less than a basis point a year ([Does a Weighting of Strategies Gain From the Graph's PCMCI Edges Alone?](../pcmci-edges-strategy-weighting/README.md)).
 
 ## References
 

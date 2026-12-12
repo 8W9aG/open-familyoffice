@@ -1,0 +1,20 @@
+name: S&P 100 stocks held each week, less the ones with an attention spike
+description: "A revision of sp100-attention, which bought the ten S&P 100 members with the biggest jump in Wikipedia views and earned less than buy-and-hold. Barber, Huang, Odean and Schwarz (2022) find that stocks that retail investors herd into fall back afterwards, though only among small stocks. Each week this unit holds, in equal shares and long only, every S&P 100 member (as known then) whose article's mean daily views over the last 5 days are at most 1.5 times its mean over the last 252, and leaves out the rest. A ticker with no article isn't held. The threshold is this unit's own, and no other is tried. The universe is sp100-attention's, today's members and 39 former ones still trading, so it is survivor-biased. The benchmark is buy-and-hold of the universe. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: sp100-attention
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX]
+parameters:
+  recent: 5
+  year: 252
+  spike: 1.5
+  zero: 0
+rule:
+  score: ratio(mean(views, recent), mean(views, year))
+  when: member(sp100) > $zero and ratio(mean(views, recent), mean(views, year)) <= $spike
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Barber, Huang, Odean and Schwarz (2022)
+  sample_end: 2020-08-13
