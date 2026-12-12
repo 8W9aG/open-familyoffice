@@ -35,26 +35,26 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="20.0" y="91.0" class="sub">quarters. Right: the fund&#x27;s mean excess return over bills in a quarter, %</text>
 <path class="grid" d="M52.0 343.0L374.0 343.0"/>
 <text x="45.0" y="347.0" class="small" text-anchor="end">0</text>
-<path class="grid" d="M52.0 294.2L374.0 294.2"/>
-<text x="45.0" y="298.2" class="small" text-anchor="end">10</text>
-<path class="grid" d="M52.0 245.4L374.0 245.4"/>
-<text x="45.0" y="249.4" class="small" text-anchor="end">20</text>
-<path class="grid" d="M52.0 196.7L374.0 196.7"/>
-<text x="45.0" y="200.7" class="small" text-anchor="end">30</text>
-<path class="grid" d="M52.0 147.9L374.0 147.9"/>
-<text x="45.0" y="151.9" class="small" text-anchor="end">40</text>
+<path class="grid" d="M52.0 295.4L374.0 295.4"/>
+<text x="45.0" y="299.4" class="small" text-anchor="end">10</text>
+<path class="grid" d="M52.0 247.8L374.0 247.8"/>
+<text x="45.0" y="251.8" class="small" text-anchor="end">20</text>
+<path class="grid" d="M52.0 200.1L374.0 200.1"/>
+<text x="45.0" y="204.1" class="small" text-anchor="end">30</text>
+<path class="grid" d="M52.0 152.5L374.0 152.5"/>
+<text x="45.0" y="156.5" class="small" text-anchor="end">40</text>
 <text x="52.0" y="135.0" class="head">Shifted timings, count</text>
-<rect class="fneutral" x="53.0" y="333.2" width="24.8" height="9.8" rx="1.5"/>
-<rect class="fneutral" x="79.8" y="333.2" width="24.8" height="9.8" rx="1.5"/>
-<rect class="fneutral" x="106.7" y="260.1" width="24.8" height="82.9" rx="1.5"/>
-<rect class="fneutral" x="133.5" y="152.8" width="24.8" height="190.2" rx="1.5"/>
-<rect class="fneutral" x="160.3" y="152.8" width="24.8" height="190.2" rx="1.5"/>
-<rect class="fneutral" x="187.2" y="216.2" width="24.8" height="126.8" rx="1.5"/>
-<rect class="fneutral" x="214.0" y="230.8" width="24.8" height="112.2" rx="1.5"/>
-<rect class="fneutral" x="240.8" y="289.3" width="24.8" height="53.7" rx="1.5"/>
-<rect class="fneutral" x="267.7" y="289.3" width="24.8" height="53.7" rx="1.5"/>
+<rect class="fneutral" x="53.0" y="333.5" width="24.8" height="9.5" rx="1.5"/>
+<rect class="fneutral" x="79.8" y="333.5" width="24.8" height="9.5" rx="1.5"/>
+<rect class="fneutral" x="106.7" y="262.0" width="24.8" height="81.0" rx="1.5"/>
+<rect class="fneutral" x="133.5" y="152.5" width="24.8" height="190.5" rx="1.5"/>
+<rect class="fneutral" x="160.3" y="162.0" width="24.8" height="181.0" rx="1.5"/>
+<rect class="fneutral" x="187.2" y="219.2" width="24.8" height="123.8" rx="1.5"/>
+<rect class="fneutral" x="214.0" y="233.5" width="24.8" height="109.5" rx="1.5"/>
+<rect class="fneutral" x="240.8" y="290.6" width="24.8" height="52.4" rx="1.5"/>
+<rect class="fneutral" x="267.7" y="290.6" width="24.8" height="52.4" rx="1.5"/>
 <rect class="fneutral" x="294.5" y="343.0" width="24.8" height="0.0" rx="1.5"/>
-<rect class="fneutral" x="321.3" y="323.5" width="24.8" height="19.5" rx="1.5"/>
+<rect class="fneutral" x="321.3" y="324.0" width="24.8" height="19.0" rx="1.5"/>
 <rect class="fneutral" x="348.2" y="343.0" width="24.8" height="0.0" rx="1.5"/>
 <path class="line sc1" d="M287.2 143.0L287.2 343.0"/>
 <text x="283.2" y="155.0" class="small" text-anchor="end">Rule 0.78</text>
@@ -81,7 +81,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <rect class="fc1" x="469.5" y="203.2" width="50.0" height="73.2" rx="1.5"/>
 <text x="494.5" y="199.2" class="small" text-anchor="middle">1.10</text>
 <text x="494.5" y="359.0" class="small" text-anchor="middle">Rule holds it (117)</text>
-<rect class="fc2" x="630.5" y="276.3" width="50.0" height="27.2" rx="1.5"/>
-<text x="655.5" y="316.6" class="small" text-anchor="middle">-0.41</text>
+<rect class="fc2" x="630.5" y="276.3" width="50.0" height="27.5" rx="1.5"/>
+<text x="655.5" y="316.8" class="small" text-anchor="middle">-0.41</text>
 <text x="655.5" y="359.0" class="small" text-anchor="middle">Rule holds bills (58)</text>
 </svg>

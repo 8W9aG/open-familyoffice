@@ -69,8 +69,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="458.0" y="343.7" class="small" text-anchor="middle">3</text>
 <rect class="fc2" x="470.0" y="254.5" width="20.0" height="108.5" rx="1.5"/>
 <text x="480.0" y="250.5" class="small" text-anchor="middle">20</text>
-<rect class="fneutral" x="492.0" y="306.2" width="20.0" height="56.8" rx="1.5"/>
-<text x="502.0" y="302.2" class="small" text-anchor="middle">10</text>
+<rect class="fneutral" x="492.0" y="306.1" width="20.0" height="56.9" rx="1.5"/>
+<text x="502.0" y="302.1" class="small" text-anchor="middle">10</text>
 <text x="481.0" y="379.0" class="small" text-anchor="middle">2020</text>
 <rect class="fc1" x="566.0" y="362.5" width="20.0" height="0.5" rx="1.5"/>
 <text x="576.0" y="358.5" class="small" text-anchor="middle">0</text>
