@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import kalshi, polymarket
+from open_familyoffice.fomc import SCHEDULED
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.records import known_times
@@ -88,6 +89,8 @@ class Contract:
         venue: The ``costs.VENUES`` key of the fee that each fill pays.
         haircut: The share of each trade's size that can't fill, because so much of a
             matched trade reverts on-chain (:data:`HAIRCUTS`). 0 at Kalshi.
+        events: The times of its series' scheduled events, such as the CPI releases, in order.
+            A taker's order is cancelled at the first one after its decision (#2852).
     """
 
     market: str
@@ -99,6 +102,7 @@ class Contract:
     settled: datetime | None
     venue: str = FEE_VENUE
     haircut: float = 0.0
+    events: tuple[datetime, ...] = ()
 
     @functools.cached_property
     def times(self) -> list[datetime]:
@@ -120,6 +124,18 @@ class Contract:
         """
         kept = bisect.bisect_right(self.times, at)
         return replace(self, trades=self.trades[:kept], payout=None, settled=None)
+
+    def next_event(self, after: datetime) -> datetime | None:
+        """The first scheduled event of the contract's series after ``after``.
+
+        Args:
+            after: The time.
+
+        Returns:
+            The event's time, or None when no event is after ``after``.
+        """
+        i = bisect.bisect_right(self.events, after)
+        return self.events[i] if i < len(self.events) else None
 
     def last(self, at: datetime) -> Trade | None:
         """The last trade at or before ``at``.
@@ -347,6 +363,50 @@ def venues_of(registry: Registry, strategies: Sequence[Strategy]) -> dict[Source
     return {t.sources[0]: t.fees for t in tickers if t.fees}
 
 
+def events_of(registry: Registry, strategies: Sequence[Strategy]) -> dict[Source, Source]:
+    """The series of scheduled events of each series that the strategies trade (#2852).
+
+    Args:
+        registry: The registry.
+        strategies: The contract strategies.
+
+    Returns:
+        Each series' event series: the first source of the ticker that its ticker's ``events``
+        names. A series whose ticker names none is not in it.
+    """
+    tickers = [registry.tickers[t] for s in strategies for t in s.tickers]
+    return {t.sources[0]: registry.tickers[t.events].sources[0] for t in tickers if t.events}
+
+
+def event_times(store: Store, registry: Registry,
+                strategies: Sequence[Strategy]) -> dict[Source, tuple[datetime, ...]]:  # fmt: skip
+    """The times of the scheduled events of each series that the strategies trade (#2852).
+
+    A bar whose :data:`~open_familyoffice.fomc.SCHEDULED` value is 0, such as an FOMC
+    statement after a meeting that was not on the calendar, is not a scheduled event.
+
+    Args:
+        store: The store with each event series, from :func:`events_of`.
+        registry: The registry.
+        strategies: The contract strategies.
+
+    Returns:
+        Each series' event times, in order. A series with no event series is not in it.
+
+    Raises:
+        ValueError: The store holds no bars of an event series. Without them no event would
+            cancel an order, and the fills would be wrong without a sign.
+    """
+    found = {}
+    for series, events in events_of(registry, strategies).items():
+        bars = store.bars(events)
+        if not bars:
+            raise ValueError(f"no bars in {store.root} for {events.dataset}/{events.symbol}, "
+                             f"the scheduled events of {series.symbol}")  # fmt: skip
+        found[series] = tuple(_when(b.time) for b in bars if b.values.get(SCHEDULED, 1.0))
+    return found
+
+
 def _trade(dataset: str, bar: Bar) -> Trade:
     """A trade bar as a :class:`Trade`, in the yes price and the taker's side.
 
@@ -384,7 +444,9 @@ def _when(text: str) -> datetime:
 
 
 def load(store: Store, sources: Sequence[Source], at: datetime,
-         venues: Mapping[Source, str] | None = None) -> list[Contract]:  # fmt: skip
+         venues: Mapping[Source, str] | None = None,
+         events: Mapping[Source, tuple[datetime, ...]] | None = None
+         ) -> list[Contract]:  # fmt: skip
     """Each contract of each series that opened by ``at``, with all its bars up to ``at``.
 
     Args:
@@ -393,12 +455,15 @@ def load(store: Store, sources: Sequence[Source], at: datetime,
         at: The end of the run. No bar after it is read.
         venues: Each series' fee venue, from :func:`venues_of`. A series with none pays
             :data:`FEE_VENUE`.
+        events: Each series' scheduled event times, from :func:`event_times`. A series with
+            none has no events, so no event cancels its orders.
 
     Returns:
         The contracts, in the order that they opened.
     """
     found = []
     for source in sources:
+        cuts = (events or {}).get(source, ())
         for bar in store.bars(source):
             opened = _when(bar.time)
             if opened > at:
@@ -412,6 +477,7 @@ def load(store: Store, sources: Sequence[Source], at: datetime,
                     market, source.symbol, opened, datetime.fromtimestamp(closes, UTC), trades,
                     paid.values[PAYOUT] if paid else None, _when(paid.time) if paid else None,
                     (venues or {}).get(source, FEE_VENUE), HAIRCUTS.get(source.dataset, 0.0),
+                    cuts,
                 ))  # fmt: skip
     return sorted(found, key=lambda c: (c.opened, c.market))
 

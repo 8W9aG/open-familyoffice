@@ -169,7 +169,8 @@ def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,
     if step is None:
         raise ValueError(f"{unit.id} has no contract step() in strategies/")
     sources = event_replay.series_of(registry, unit)
-    contracts = event_replay.load(store, sources, now, event_replay.venues_of(registry, [unit]))
+    contracts = event_replay.load(store, sources, now, event_replay.venues_of(registry, [unit]),
+                                  event_replay.event_times(store, registry, [unit]))
     # DAILY is the default of records(), so a mutant that drops it is equivalent.
     bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate
     signals = event_replay.signal_records(store, unit)

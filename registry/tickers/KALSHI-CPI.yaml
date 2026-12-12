@@ -4,6 +4,7 @@ venue: Kalshi
 regulated: true
 currency: USD
 fees: kalshi
+events: CPI-RELEASE
 sources:
   - dataset: kalshi
     symbol: KXCPI

@@ -130,9 +130,10 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
             older one gives the hash of a record made under it.
 
     Returns:
-        The hash of the protocol's version and each ticker's spread and contract, and, for an
-        hourly strategy, each ticker's hourly source. The version hashed is the newest one up
-        to ``protocol`` that changed the rule for this strategy (:func:`verdict.applies`).
+        The hash of the protocol's version and each ticker's spread, contract and
+        ``events``, and, for an hourly strategy, each ticker's hourly source. The version
+        hashed is the newest one up to ``protocol`` that changed the rule for this strategy
+        (:func:`verdict.applies`).
     """
     tickers: dict[str, dict[str, Any]] = {}
     # Only cost and roll metadata affect a backtest; display fields like name do not.
@@ -152,6 +153,10 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
                 "adjustment": contract.adjustment,
             },
         }
+        # The scheduled events that cancel a taker's contract order change the fills. Only a
+        # ticker that names them hashes them, so the other records keep their hash (#2852).
+        if ticker.events is not None:
+            tickers[name]["events"] = ticker.events
         # An hourly strategy's bars come from a ticker's hourly source, when it has one. Only
         # then is it hashed, so the other records keep their hash (#1360).
         if unit.horizon == HOURLY and ticker.hourly is not None:

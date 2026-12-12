@@ -44,7 +44,9 @@ def run_contracts(
         raise SystemExit(f"{unit.id} has no contract step() in strategies/")
     store = Store(root / unit.id)
     signals = {s: bars_of(s, unit.horizon) for s in unit.datasets}
-    plan = {(RISK_FREE, DAILY): DAILY, **{(s, bars): bars for s, bars in signals.items()}}
+    events = {(s, DAILY): DAILY for s in contracts.events_of(registry, [unit]).values()}
+    plan = {(RISK_FREE, DAILY): DAILY, **{(s, bars): bars for s, bars in signals.items()},
+            **events}  # the scheduled events that cancel a taker's order (#2852)
     seed_cache(Store(root / SHARED), plan)
     pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC))  # (#2834)
     sources = contracts.series_of(registry, unit)
@@ -56,7 +58,8 @@ def run_contracts(
     print(f"running the contract replay on {unit.id}", file=sys.stderr, flush=True)
     result = contracts.evaluate(
         unit,
-        contracts.load(found, sources, now, contracts.venues_of(registry, [unit])),
+        contracts.load(found, sources, now, contracts.venues_of(registry, [unit]),
+                       contracts.event_times(store, registry, [unit])),
         step,
         now,
         bill_records=store.records(RISK_FREE, DAILY),

@@ -188,7 +188,8 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         return "no code"
     try:
         sources = event_replay.series_of(registry, s)
-        contracts = event_replay.load(store, sources, at, event_replay.venues_of(registry, [s]))
+        contracts = event_replay.load(store, sources, at, event_replay.venues_of(registry, [s]),
+                                      event_replay.event_times(store, registry, [s]))
         visible = [c.known(at) for c in contracts if c.opened <= at < c.closes]
         signals = event_replay.signal_records(store, s)
         params = with_signals(s.parameters, signals, at, bar_horizon(s.horizon))

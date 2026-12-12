@@ -80,10 +80,13 @@ def fill(
     """Buy one side of a contract as a taker or as a maker, at the trades after a decision.
 
     Only trades after ``after``, within ``window`` and before the close, can fill.
-    With no ``limit``, the order is a taker's. Each trade in which a taker bought the same side
-    fills at its price, up to its size, and pays the taker fee. With a ``limit``, the order is
-    a maker's. Each trade in which a taker bought the other side can fill it. The trade's
-    price for this side must be strictly below the limit. It fills at the limit, up to the
+    With no ``limit``, the order is a taker's. A real taker's order fills at once, at the ask
+    on the book, so it never gets a price from after a scheduled event of its series. So only
+    trades before the first such event after ``after`` can fill it (:attr:`Contract.events`,
+    #2852). Each trade in which a taker bought the same side fills at its price, up to its
+    size, and pays the taker fee. With a ``limit``, the order is a maker's. Each trade in which
+    a taker bought the other side can fill it. The trade's price for this side must be
+    strictly below the limit. It fills at the limit, up to the
     trade's size, and pays the maker fee. The contract's ``haircut`` cuts each trade's size,
     because that share of a match reverts on-chain at Polymarket (#1752). The fills stop
     when the budget can't buy one more contract. Each fill pays the fee as one order, if its
@@ -107,6 +110,9 @@ def fill(
     quantity = cost = fees = 0.0
     last = None
     end = min(after + window, contract.closes)
+    cut = None if maker else contract.next_event(after)
+    if cut is not None:
+        end = min(end, cut)
     for t in contract.trades:
         # A taker order matches a taker of the same side; a maker order, of the other side.
         if t.time <= after or t.yes_taker == ((side == YES) == maker):

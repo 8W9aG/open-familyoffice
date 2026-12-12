@@ -17,12 +17,15 @@ bet on. This module replays such a strategy day by day:
   filled the order first. A trade at the limit doesn't fill it, because the queue ahead of
   it is unknown. Each fill takes at most that trade's size. Fills stop one step after the
   decision: a day, or an hour for an hourly strategy. An order with ``until`` keeps the part
-  that is not filled on the book, step by step, until that time or the close. There is no
-  historical order book, so the trades are the only evidence of a price. Each fill pays the
-  taker or maker fee of its contract's venue (``costs.VENUES``), from its ticker's ``fees``.
-  A fill before the venue began to charge pays none (``CostModel.charged_from``, #2507).
-  At Polymarket, a share of each matched trade reverts on-chain (#1490), so a haircut cuts
-  the size that each trade can fill (``polymarket.REVERT_HAIRCUT``).
+  that is not filled on the book, step by step, until that time or the close. A taker's order
+  is cancelled at the first scheduled event of its series after its decision, such as a CPI
+  release (``Contract.events``, #2852). A real taker's order fills at once, at the decision.
+  There is no historical order book, so the trades are the only evidence of a price. Each
+  fill pays the taker or maker fee of its contract's venue (``costs.VENUES``), from its
+  ticker's ``fees``. A fill before the venue began to charge pays none
+  (``CostModel.charged_from``, #2507). At Polymarket, a share of each matched trade reverts
+  on-chain (#1490), so a haircut cuts the size that each trade can fill
+  (``polymarket.REVERT_HAIRCUT``).
 - **Hold.** A position is marked at its side's last traded price each day, so the returns
   are daily at every horizon.
 - **Exit.** A :class:`Sell` order, or an order's ``hold`` days after its last fill, starts a
@@ -64,6 +67,8 @@ from open_familyoffice.event_contracts import Sell as Sell
 from open_familyoffice.event_contracts import SignalFeed, Signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
+from open_familyoffice.event_contracts import event_times as event_times
+from open_familyoffice.event_contracts import events_of as events_of
 from open_familyoffice.event_contracts import is_contracts as is_contracts
 from open_familyoffice.event_contracts import load as load
 from open_familyoffice.event_contracts import series_of as series_of
@@ -216,6 +221,23 @@ def _add(held: dict[str, _Position], order: Order, contract: Contract, got: Fill
         p.exit = exit_
 
 
+def _until(until: datetime, limit: float | None, contract: Contract, when: datetime) -> datetime:
+    """The time at which an order with ``until`` leaves the book.
+
+    Args:
+        until: The order's ``until``.
+        limit: The order's limit, or None for a taker's order.
+        contract: Its contract.
+        when: The time of its decision.
+
+    Returns:
+        ``until``. For a taker's order, the first scheduled event of the series after
+        ``when``, when that is earlier (#2852).
+    """
+    cut = None if limit is not None else contract.next_event(when)
+    return until if cut is None else min(until, cut)
+
+
 def _days(contracts: Sequence[Contract], at: datetime) -> list[datetime]:
     """The replay's decision times: each 00:00 UTC from the first open to the run's end.
 
@@ -359,7 +381,8 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                     continue
                 budget = min(order.stake * equity, money)
                 if order.until is not None:
-                    pending[order.market] = _Pending(order, contract, order.until, budget)
+                    until = _until(order.until, order.limit, contract, when)
+                    pending[order.market] = _Pending(order, contract, until, budget)
                     continue
                 pays, start = venue_fee(contract, fee)
                 got = fill(contract, order.side, when, budget, pays, order.limit, every,

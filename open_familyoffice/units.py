@@ -132,6 +132,8 @@ class Ticker:
     aliases: tuple[str, ...] = ()  # other names that news gives it, in lower case (#963)
     rates: Rates | None = None  # a tradable currency pair's, and only a pair's (#1081)
     fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
+    # The ticker of the scheduled events that cancel a taker's contract order (#2852)
+    events: str | None = None
     # The series of its hourly bars, when not its first source: a longer history (#1360)
     hourly: Source | None = None
     team: str | None = None  # its country's national team, as cups names it (#1912)
@@ -290,7 +292,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
     optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees",
-                "hourly", "team", "dividend_source", "value_field"}  # fmt: skip
+                "hourly", "team", "dividend_source", "value_field", "events"}  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
@@ -323,7 +325,8 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   fees=str(f["fees"]) if "fees" in f else None, hourly=hourly,
                   team=fields.team(path, f["team"]) if "team" in f else None,
                   dividend_source=fields.country(path, "dividend_source", f),
-                  value_field=fields.key(path, "value_field", f))  # fmt: skip
+                  value_field=fields.key(path, "value_field", f),
+                  events=str(f["events"]) if "events" in f else None)  # fmt: skip
 
 
 def _strategy(path: Path, data: Any) -> Strategy:
@@ -456,7 +459,7 @@ def load(root: Path = REGISTRY) -> Registry:
 
     Raises:
         RegistryError: A strategy names a ticker that can't be traded, or reads a series that
-            is no ticker's source.
+            is no ticker's source. Or a ticker's ``events`` names no ticker.
     """
     from open_familyoffice import unit_links  # it reads this module's types
     from open_familyoffice.sizing.rules import check_margin
@@ -464,6 +467,8 @@ def load(root: Path = REGISTRY) -> Registry:
     reg = Registry(*(_read(root, kind) for kind in KINDS))
     unit_links.tickers(reg)
     registered = {src for t in reg.tickers.values() for src in t.sources}
+    for t in reg.tickers.values():
+        check_ids("tickers", t.id, "events", [t.events] if t.events else [], reg.tickers)
     for s in reg.strategies.values():
         check_ids("strategies", s.id, "ticker", s.tickers, reg.tickers)
         check_ids("strategies", s.id, "read ticker", s.reads, reg.tickers)

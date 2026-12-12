@@ -40,6 +40,7 @@ STATEMENT = time(14, 0)  # the statement's time, in ET, since 2013
 EARLY = time(14, 15)  # the statement's time, in ET, from 1994 to 2012
 FIRST_ANNOUNCED = date(1994, 2, 4)  # the first decision that the FOMC announced on the day
 SERIES = ("statement", "minutes", "ahead")  # the symbols of the dataset's FOMC series
+SCHEDULED = "scheduled"  # the field that is 1 for a meeting on the calendar, 0 for one called
 NONE_KNOWN = 999  # fomc.ahead's days when no scheduled statement is known yet
 PAGE_MAX = 16 * 1024 * 1024  # the most bytes a calendar page may have: each is under 1 MB
 MONTHS = {m: n for n, m in enumerate(("January", "February", "March", "April", "May", "June",
@@ -339,7 +340,7 @@ def bars(found: list[Meeting], series: str, until: date | None = None) -> list[B
         after = _after(m.last)
         at = _et(m.last, m.announced or time(0))
         known = _et(date(m.last.year, 1, 1), time(0)).timestamp() if m.scheduled else after
-        fields = {"scheduled": float(m.scheduled), "projections": float(m.projections),
+        fields = {SCHEDULED: float(m.scheduled), "projections": float(m.projections),
                   "statement": float(m.last >= FIRST_ANNOUNCED)}  # fmt: skip
         out.append(Bar(_utc(at), fields | {KNOWN: known}))
     return sorted(out, key=lambda b: b.time)
