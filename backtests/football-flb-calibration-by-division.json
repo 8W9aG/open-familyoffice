@@ -2,8 +2,8 @@
   "strategy": "football-flb-calibration-by-division",
   "fingerprint": "9715f27539143cc60703a985c8cc6e4212d956feb955d8f37e3621365974bca9",
   "family": "football-flb-calibration",
-  "context": "3aaa6ce143119ad40567b3e16b8dc3240eae2de0be9a574b563186a20cd2d704",
-  "run": "2026-12-11T03:04:29.223365+00:00",
+  "context": "7b53de7166e562d24c2e4c4b9d51afb4167ac1d5c8ea642a1b6890d67a4c8671",
+  "run": "2026-12-12T05:51:04.513686+00:00",
   "start": "2002-03-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4425,
@@ -57,7 +57,7 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 1642 periods after the sample end of Angelini and De Angelis (2019), 2017-12-31: Sharpe ratio +3.84 against the benchmark's +3.84, mean excess +0.000% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 1642 periods after the sample end of Angelini and De Angelis (2019), 2017-12-31: Sharpe ratio +3.60 against the benchmark's +3.60, mean excess +0.000% a period"
     }
   ],
   "strategy, net": {
@@ -81,6 +81,8 @@
     "mean gross exposure": 0.0,
     "time in market": 0.0,
     "sharpe, excess": 0.0,
+    "autocorrelation": 0.04614031355190261,
+    "ljung-box p": 0.013639599967589454,
     "bets": 0.0,
     "log score": 1.0265575562542537,
     "closing log score": 1.0219661769567756,
@@ -97,14 +99,14 @@
     "minimum": 36,
     "before": {
       "periods": 2783,
-      "sharpe": 2.4923051321414893,
-      "benchmark sharpe": 2.4923051321414893,
+      "sharpe": 2.368093479681595,
+      "benchmark sharpe": 2.368093479681595,
       "mean excess": 0.0
     },
     "after": {
       "periods": 1642,
-      "sharpe": 3.840204602996655,
-      "benchmark sharpe": 3.840204602996655,
+      "sharpe": 3.600092406654305,
+      "benchmark sharpe": 3.600092406654305,
       "mean excess": 0.0
     },
     "too short": false

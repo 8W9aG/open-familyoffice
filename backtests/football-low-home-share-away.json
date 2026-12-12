@@ -1,8 +1,8 @@
 {
   "strategy": "football-low-home-share-away",
   "fingerprint": "8f9c44e3dee22b3b6d9ac235c38df69508e8f1ddfb5ace99b5bd0a0d73a5aa4d",
-  "context": "7cf9892242ca3f7bdd9c9d5456dd1baa303569e1a8b0d7912572db0d68af6a78",
-  "run": "2026-12-11T01:51:27.466108+00:00",
+  "context": "f45ac0aa06e4f73378e22ba606c8d1f938db09e6988aae5723ce746134ffadba",
+  "run": "2026-12-12T05:52:51.770139+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -88,8 +88,8 @@
     "total": -0.9999999999983623,
     "a year": -0.6506879685688978,
     "volatility": 0.6805163078666144,
-    "sharpe": -1.2296080617657317,
-    "sortino": -1.7095963211668965,
+    "sharpe": -1.2414542028173872,
+    "sortino": -1.726066706968411,
     "max drawdown": -0.9999999999988958
   },
   "buy and hold": {
@@ -105,16 +105,18 @@
     "mean gross exposure": 0.06161596958174905,
     "time in market": 0.6438529784537389,
     "capital efficiency": -13.580008359433853,
-    "dsr": 5.207007047758339e-10,
+    "dsr": 1.4341206000523243e-10,
     "sharpe": -0.07686849726656689,
     "sharpe, excess": -0.07860882924696856,
+    "autocorrelation": -0.0096270240356297,
+    "ljung-box p": 0.27131066377094487,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 4064.0,
     "in-market return": -0.005312325502378608,
     "in-market excess over benchmark": -0.005312325502378608,
     "in-market sharpe": -0.09813017231602326,
-    "in-market psr": 5.858825646853916e-10,
+    "in-market psr": 1.3559298128740238e-10,
     "bets": 38892.0,
     "roi": -0.05545549213205801,
     "log score": 1.0135648956744205,
@@ -145,7 +147,7 @@
       -0.0981302,
       0.0157241
     ],
-    "psr": 5.85883e-10,
+    "psr": 1.35593e-10,
     "null_percentile": 1.0,
     "null_p_value": 0.000999001,
     "pool_candidate": {
@@ -160,14 +162,14 @@
     "minimum": 36,
     "before": {
       "periods": 6303,
-      "sharpe": -1.2100931345586061,
-      "benchmark sharpe": 4.989544977991717,
+      "sharpe": -1.2214286255653113,
+      "benchmark sharpe": 4.450000518508067,
       "mean excess": -0.003441621751546882
     },
     "after": {
       "periods": 9,
-      "sharpe": 4.407543133105908,
-      "benchmark sharpe": 16.687537293647352,
+      "sharpe": 5.396550412908083,
+      "benchmark sharpe": 20.461528899008698,
       "mean excess": 0.011471233333333334
     },
     "too short": true

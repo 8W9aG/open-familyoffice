@@ -246,7 +246,7 @@ def test_evaluate_and_portfolio_report_exposure_matched_excess_without_changing_
     # Holding 50% of AAA trails 100% buy-and-hold, so excess after tax is negative.
     # Excess over exposure-matched buy-and-hold is 0, and the verdict does not change.
     e = evaluate(reg, recs, strat, lambda _d, _n: {"AAA": 0.5}, AT, Settings(FREE, seed=1))
-    assert PROTOCOL_VERSION == 8
+    assert PROTOCOL_VERSION == 9
     assert e.metrics["excess after tax"].value < 0
     assert exposure_benchmark.METRIC in e.metrics
     assert e.metrics[exposure_benchmark.METRIC].value == pytest.approx(0.0, abs=1e-12)

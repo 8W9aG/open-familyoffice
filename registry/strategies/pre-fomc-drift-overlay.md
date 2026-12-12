@@ -6,7 +6,7 @@ A revision of `pre-fomc-drift` (draw-1203213305), in its family. It is the famil
 
 - **Claim:** Holding a second unit of the S&P 500 on each FOMC eve adds the pre-FOMC drift to SPY's return, not in place of it.
 - **Rule:** Hold SPY always, and add IVV at one more unit of capital from the close before each scheduled FOMC statement to the close on its day.
-- **Result:** Sharpe +0.51 against SPY's +0.48 from 1994 to 2026, with a drawdown of 52% against 55% (DSR 0.944 over 7 family trials); rejected.
+- **Result:** Sharpe +0.51 against SPY's +0.48 from 1994 to 2026, with a drawdown of 52% against 55% (DSR 0.958 over 7 family trials under protocol version 9); candidate.
 
 ## What failed so far
 
@@ -93,3 +93,7 @@ None. Lucca and Moench (2015) is reviewed already (`docs/literature/pre-fomc-dri
 ## Note, 2026-12-04: the family has a fifth trial
 
 `pre-fomc-drift-hourly` (draw `draw-1204232817`) is a fifth trial in the `pre-fomc-drift` family. When the family was rerun with five trials, this unit's DSR fell from 0.988 to 0.955. StepM no longer rejects a zero alpha at a family-wise error of 10%. So the verdict is now candidate, not paper trade. Its numbers did not change: Sharpe +0.52 against SPY's +0.48, and a mean excess of +0.0073% a period. Its paper, `papers/pre-fomc-drift-overlay/`, was written while the verdict was paper trade.
+
+## Note, 2026-12-12: protocol version 9
+
+With seven trials in the family, the record before protocol version 9 was rejected, with a DSR of 0.944. From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). The overlay's $\hat\rho_1$ is −0.087, and the Ljung–Box p-value at 10 lags is below $10^{-14}$. A negative $\hat\rho_1$ makes the Sharpe ratio more certain, so the DSR over 7 trials rises to 0.958, above the level of 0.95. The old formula on the same returns gives 0.944. StepM does not reject a zero alpha, and the mean excess over SPY after costs and tax is below 0, so the verdict is candidate, not paper trade.

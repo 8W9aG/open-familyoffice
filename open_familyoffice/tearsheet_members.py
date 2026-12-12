@@ -32,7 +32,7 @@ from open_familyoffice.exposure_benchmark import (
     SECTION,
 )
 from open_familyoffice.labels import periods_a_year
-from open_familyoffice.metrics import max_drawdown
+from open_familyoffice.metrics import annual, max_drawdown
 
 # The members' line colours, light then dark: slots 2 to 7 of the dataviz skill's reference
 # categorical order. The skill validates that order on adjacent pairs in both modes. Slot 1,
@@ -185,7 +185,8 @@ def _member(sid: str | None, colour: str, weight: float | None, returns: Sequenc
     growth = math.prod(1 + r for r in returns)
     a_year = growth ** (per_year / len(returns)) - 1 if growth > 0 else -1.0
     flat = max(returns) == min(returns)
-    ratio = "—" if flat else f"{cash.excess_sharpe(returns, bills).value * math.sqrt(per_year):.2f}"
+    scale = annual(cash.excess(returns, bills), per_year)  # Lo's η(q) (#2745)
+    ratio = "—" if flat else f"{cash.excess_sharpe(returns, bills).value * scale:.2f}"
     spread = [o for o in others if max(o) != min(o)]
     together = "—" if flat or not spread else (
         f"{statistics.fmean(statistics.correlation(returns, o) for o in spread):.2f}")  # fmt: skip

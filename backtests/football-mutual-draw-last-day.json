@@ -1,8 +1,8 @@
 {
   "strategy": "football-mutual-draw-last-day",
   "fingerprint": "9bffe5dddd37819cd4355be1379e047e6cc36e90ec7c6a3de6768c5a49225368",
-  "context": "04b53102afe810ba8365b606d45dfefb26474f612dabcc1993217873808fb722",
-  "run": "2026-12-11T18:10:59.135264+00:00",
+  "context": "c31aa73b6c9353fc695f5a5b0a702d331e44fd77a8da119e0f04b5dd3e586501",
+  "run": "2026-12-12T05:54:22.329321+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6323,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.023 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -78,8 +78,8 @@
     "total": 0.5480447672949973,
     "a year": 0.01708095209631444,
     "volatility": 0.005415848908997978,
-    "sharpe": -0.39386272603629446,
-    "sortino": -0.39373812536060315,
+    "sharpe": -0.39411114593809077,
+    "sortino": -0.3939864666733745,
     "max drawdown": -0.01522812618124314
   },
   "buy and hold": {
@@ -95,9 +95,11 @@
     "mean gross exposure": 6.326111023248458e-06,
     "time in market": 0.0006326111023248458,
     "capital efficiency": -245.06878123361585,
-    "dsr": 3.196880040728933e-05,
+    "dsr": 0.022656263433563417,
     "sharpe": 0.19993127647023884,
     "sharpe, excess": -0.025157731214774354,
+    "autocorrelation": -0.0006331116649450781,
+    "ljung-box p": 0.9999999999972701,
     "exposure null percentile": 0.096,
     "exposure null p-value": 1.0,
     "in-market periods": 4.0,

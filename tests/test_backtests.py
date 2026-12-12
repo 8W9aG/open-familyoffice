@@ -196,13 +196,16 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
     assert backtests.context_fingerprint(REGISTRY, spy_unit) != base
     monkeypatch.undo()
 
+    # Version 9 changed the rule for every unit (#2745), so it changes every hash.
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 9) == base
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 8) != base
     # Version 8 changed the rule only for a strategy on graph edges (#2744), so it changes
     # only that strategy's hash.
     edged = REGISTRY.strategies["vwehx-cpi-easing"]
     assert edged.edges and not spy_unit.edges
-    assert backtests.context_fingerprint(REGISTRY, spy_unit, 8) == base
-    assert backtests.context_fingerprint(REGISTRY, spy_unit, 7) == base
-    assert backtests.context_fingerprint(REGISTRY, spy_unit, 6) != base
+    v8 = backtests.context_fingerprint(REGISTRY, spy_unit, 8)
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 7) == v8
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 6) != v8
     assert backtests.context_fingerprint(REGISTRY, edged, 8) != backtests.context_fingerprint(
         REGISTRY, edged, 7
     )
@@ -546,3 +549,17 @@ def test_every_portfolio_record_keeps_its_members_on_its_times(portfolio):
         f"{portfolio}'s backtest has no members' series: rerun backtest_portfolios.py (#1351)"
     )
     assert all(len(rs) == kept.record["periods"] for rs in kept.members.values())
+
+
+def test_a_record_s_metrics_are_annualised_at_its_kept_autocorrelation():
+    """A kept Sharpe ratio is shown a year by η(q) at the record's ρ̂₁ (#2745)."""
+    from open_familyoffice.labels import periods_a_year, yearly
+
+    base = {"periods": 500, "start": "2020-01-01T00:00:00+00:00",
+            "end": "2021-12-31T00:00:00+00:00"}  # fmt: skip
+    per_year = periods_a_year(500, base["start"], base["end"])
+    kept = backtests.Recorded(base | {"metrics": {"sharpe": 0.05, "autocorrelation": 0.2}}, True)
+    assert dict(kept.metrics)[yearly("sharpe", 0.05, None, per_year)[0]] == yearly(
+        "sharpe", 0.05, None, per_year, 0.2)[1]  # fmt: skip
+    old = backtests.Recorded(base | {"metrics": {"sharpe": 0.05}}, True)  # before #2745
+    assert old.metrics == [yearly("sharpe", 0.05, None, per_year)]

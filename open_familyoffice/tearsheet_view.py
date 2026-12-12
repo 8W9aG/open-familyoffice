@@ -21,7 +21,7 @@ from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.charts.monte_carlo import section as monte_carlo
 from open_familyoffice.evaluation import WARNING, Evaluation
 from open_familyoffice.heat_table import heat
-from open_familyoffice.labels import SUMMARY, label, periods_a_year, summary, text, yearly
+from open_familyoffice.labels import SUMMARY, label, periods_a_year, rho_of, summary, text, yearly
 from open_familyoffice.tearsheet import CVAR, SORTINO, Part
 
 REPO = "backtest in the repo"  # the badge's source for a recorded backtest (#874)
@@ -467,7 +467,7 @@ def metrics(record: Evaluation | None, kept: Recorded | None,
     if record is None:
         return kept.metrics if kept is not None else []
     per_year = periods_a_year(len(record.series), record.start, record.end)
-    found = [yearly(n, e.value, e.se, per_year if record.series else None)
+    found = [yearly(n, e.value, e.se, per_year if record.series else None, rho_of(record.metrics))
              for n, e in record.metrics.items()]  # fmt: skip
     extra = backtest.numbers if backtest is not None else ()
     return found + [(name, value) for name, value in extra if name in (SORTINO, CVAR)]

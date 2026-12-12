@@ -6,7 +6,7 @@ Draw `draw-1210011601`: explore, commodities, weekly. The draw suggested DBA, DB
 
 - **Claim:** commodity ETFs earn more per unit of risk when held only while the Chicago Fed's financial conditions index is falling.
 - **Rule:** each week, hold DBA, DBB, DBE, GLD and SLV in equal fifths when the NFCI fell over its last 4 weekly values, else bills.
-- **Result:** Sharpe +0.35 against buy and hold's +0.50 from 2004 to 2026, with a drawdown of 45% against 46%; rejected.
+- **Result:** Sharpe +0.35 against buy and hold's +0.50 from 2004 to 2026, with a drawdown of 45% against 46%; candidate under protocol version 9 (DSR 0.956 over 1 trial).
 
 ## Thesis
 
@@ -67,3 +67,7 @@ The spec records continuous commodity futures from Norgate Data under `wanted`, 
 ## Literature issues
 
 None opened. The thesis cites only pages already in `docs/literature/`, and this unattended run read no new source.
+
+## Note, 2026-12-12: protocol version 9
+
+From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.035. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.956, against 0.949 before, and the level is 0.95. The old formula on the same returns stays below 0.95, so the formula moves the verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.

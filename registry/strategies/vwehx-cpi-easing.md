@@ -6,7 +6,7 @@ Draw `draw-1211110926`: an explore draw for a quarterly strategy in the bonds ma
 
 - **Claim:** High-yield bonds earn more for their risk while US inflation is slowing than while it speeds up.
 - **Rule:** Each quarter, hold VWEHX while the CPI's three-month rise is below a quarter of its 12-month rise, else bills.
-- **Result:** Sharpe +0.46 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 13% against 31%; paper trade.
+- **Result:** Sharpe +0.46 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 13% against 31%; rejected under protocol version 9 (DSR 0.921 after 2020).
 
 ## The claim
 
@@ -45,6 +45,8 @@ Refuted if the net Sharpe ratio is not above VWEHX's, or if the mean excess over
 `uv run python scripts/backtest.py vwehx-cpi-easing`, on 2026-12-11. It ran on daily bars from 1980-04-02 to 2026-12-09 (11,767 bars), as the first trial of its family. The thesis said "from 1990", but the harness starts where VWEHX and the CPI both have values, in 1980. So the test covers ten more years than the thesis named. The tables below give 1990 on too.
 
 ## The result
+
+**Protocol version 9 (#2745): `rejected`.** From 2026-12-12, the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). On the same 1,745 days after the build, $\hat\rho_1$ is 0.206, and the Ljung–Box p-value at 10 lags is below $10^{-17}$. The DSR over 1 trial falls from 0.963 to 0.921, below the level of 0.95, so the verdict is `rejected`. The old formula on the same returns gives 0.963, so the formula alone moves the verdict. The yearly Sharpe ratios now use Lo's $\eta(252) = 12.9$, not $\sqrt{252} = 15.9$. The paragraphs below are the earlier records.
 
 **Protocol version 8 (#2744).** From 2026-12-11, the verdict reads only the 1,745 days after the graph's build of 2020-01-01. The build saw every day before it. On that window, the deflated Sharpe ratio is 0.963 over 1 trial, above the level of 0.95. StepM rejects a zero alpha. The mean excess after costs and tax is +0.0080% a day. The verdict is `paper trade`. It includes the UK offshore-fund tax (#2746). It replaces the two verdicts below, which read the whole span. The numbers below are for the whole span, as a report.
 

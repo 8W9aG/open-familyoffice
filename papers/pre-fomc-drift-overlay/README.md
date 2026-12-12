@@ -236,3 +236,11 @@ The experiments stop if the rebuilt net run differs from `backtests/pre-fomc-dri
 ### Appendix C: Who did the work
 
 A draw of the repository's experiment loop proposed the strategy. Claude Opus 5.5, a model of Anthropic, wrote the strategy's thesis before its test, ran the backtest and the experiments, and wrote this paper. The maintainer set the evaluation protocol and the rule that each strategy with the verdict "paper trade" gets a paper.
+
+## Addenda
+
+### 2026-12-12
+
+**The verdict is now "candidate" (#2745).** The family `pre-fomc-drift` now counts seven trials. The companion paper, [Does the Pre-FOMC Drift Still Pay Before the Statement on Hourly Bars?](../pre-fomc-drift-hourly/README.md), first demoted the overlay to *candidate*. With seven trials, the recorded run before protocol version 9 was *rejected*, with a DSR of 0.944 against the level of 0.95. StepM did not reject a zero alpha, and the mean excess over SPY after costs and tax was below zero.
+
+From protocol version 9 (#2745, 12 December 2026), the probabilistic and deflated Sharpe ratios allow for the serial correlation of the returns. The harness now uses the variance of López de Prado, Lipton and Zoonekynd (2026, [SSRN 5520741](https://ssrn.com/abstract=5520741)), with the lag-1 autocorrelation $\hat\rho_1$ of the excess over bills, at the threshold and not at the estimate. Each Sharpe ratio a year is now scaled by Lo's (2002) $\eta(q)$ for AR(1) returns, not $\sqrt{q}$. The overlay's daily excess over bills has a $\hat\rho_1$ of −0.087, and the Ljung–Box test at 10 lags rejects no autocorrelation with $p < 10^{-14}$. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. So the DSR over the seven trials rises to 0.958, and **the verdict changes from *rejected* to *candidate***. The old formula on the same returns gives 0.944, so the formula moves the verdict. StepM and the excess over SPY still fail, so the overlay is not a paper trade. At $\hat\rho_1 = -0.087$, $\eta(252)$ is 17.3, not 15.9, so each daily Sharpe ratio is 9% larger a year than the sections above say. The findings above stand. The eves added nothing from 2016 on, and the verdict tests the overlay against bills, not against SPY.

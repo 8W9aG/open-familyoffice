@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.61 against buy-and-hold's +0.90 from 2011 to 2026, with a drawdown of 33% against 36%; rejected.
+- **Result:** Sharpe +0.61 against buy-and-hold's +0.90 from 2011 to 2026, with a drawdown of 33% against 36%; candidate under protocol version 9 (DSR 0.979 over 2 trials).
 
 ## The claim
 
@@ -101,3 +101,7 @@ Turnover was 0.8% a trading day, mean gross exposure was 22.1%, and costs summed
 ## Literature issues opened
 
 - None: both Bernard & Thomas (1989) (`docs/literature/post-earnings-drift.md`) and McLean & Pontiff (2016) (`docs/literature/post-publication-decay.md`) are already reviewed in full in `docs/literature/`.
+
+## Note, 2026-12-12: protocol version 9
+
+From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.051. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.979, against 0.949 before, and the level is 0.95. The old formula on the new returns also gives a DSR above 0.95, so the new data, not the formula, moves this verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.

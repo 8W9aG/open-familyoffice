@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+from open_familyoffice.metrics import eta, lag1
+
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 backtest = importlib.import_module("backtest")
@@ -20,14 +22,16 @@ def test_the_summary_compounds_annualises_and_finds_the_worst_fall():
     assert got["max drawdown"] == pytest.approx(0.55 / 1.1 - 1)
     sd = math.sqrt(sum((r + 0.025) ** 2 for r in returns) / 4)  # the mean is -0.025
     assert got["volatility"] == pytest.approx(sd * math.sqrt(2))  # 4 periods over 2 years
-    assert got["sharpe"] == pytest.approx(-0.025 / sd * math.sqrt(2))
+    # Lo's η(q) at the returns' lag-1 autocorrelation annualises the ratio (#2745).
+    assert got["sharpe"] == pytest.approx(-0.025 / sd * eta(2, lag1(returns)))
+    assert got["sharpe"] != pytest.approx(-0.025 / sd * math.sqrt(2))
 
 
 def test_the_sortino_ratio_charges_only_the_losses():
     returns = [0.1, -0.05, 0.02, -0.01]
     down = math.sqrt((0.05**2 + 0.01**2) / 4)  # over all four periods
     got = backtest.summary(returns, years=2.0)
-    assert got["sortino"] == pytest.approx(0.015 / down * math.sqrt(2))
+    assert got["sortino"] == pytest.approx(0.015 / down * eta(2, lag1(returns)))
     assert math.isnan(backtest.summary([0.01, 0.02], years=1.0)["sortino"])  # no loss
 
 

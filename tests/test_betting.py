@@ -165,6 +165,19 @@ def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
     assert "clv" in ev.metrics and "clv beat rate" in ev.metrics
     assert "random null roi" in ev.metrics and "favourite roi" in ev.metrics
     assert "mean margin" in ev.metrics
+    # ρ̂₁ of the excess beside the Sharpe ratio, and in MinTRL's error (#2745).
+    from open_familyoffice import cash
+    from open_familyoffice.metrics import lag1, min_track_record, moments, sharpe_ratio
+
+    returns = [r[1] for r in ev.series]
+    assert ev.metrics["autocorrelation"].value == pytest.approx(
+        lag1(cash.excess(returns, ev.bills))
+    )
+    rho = lag1(returns)
+    assert rho != 0.0
+    assert ev.metrics["min track record"].value == pytest.approx(
+        min_track_record(sharpe_ratio(returns), *moments(returns), rho=rho)
+    )
     names = {c.name: c for c in ev.checks}
     assert names["look-ahead oracle"].passed is True
     assert "log score vs closing" in names and "brier score vs closing" in names

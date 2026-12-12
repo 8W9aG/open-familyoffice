@@ -164,3 +164,24 @@ def test_diagnostics_pass_their_lags_to_each_test():
     assert d.clustering == float(het_arch(x, nlags=3, result_object=False)[1])
     assert d.normality == float(jarque_bera(x)[1])
     assert d.autocorrelation < 1e-6 < em.diagnostics(x, 1).autocorrelation
+
+
+def test_serial_gives_the_lag_one_autocorrelation_and_the_ljung_box_p_value():
+    """M1's ρ̂₁ and Ljung–Box test beside every Sharpe ratio (#2745)."""
+    from open_familyoffice.metrics import lag1
+
+    rng = np.random.default_rng(4)
+    noise = rng.normal(size=500)
+    ar = [0.0]
+    for e in noise:
+        ar.append(0.5 * ar[-1] + e)
+    found = em.serial(ar)
+    assert found["autocorrelation"].value == pytest.approx(lag1(ar))
+    want = acorr_ljungbox(np.asarray(ar), lags=[em.BOX_LAGS])["lb_pvalue"].iloc[0]
+    assert found["ljung-box p"].value == pytest.approx(want) and want < 0.05
+    assert em.serial(list(noise))["ljung-box p"].value > 0.05
+    # Too few returns, or none that vary, give no test: 2 × lags is the least.
+    assert set(em.serial(ar[: 2 * em.BOX_LAGS])) == {"autocorrelation"}
+    assert set(em.serial(ar[: 2 * em.BOX_LAGS + 1])) == {"autocorrelation", "ljung-box p"}
+    assert set(em.serial([0.01] * 50)) == {"autocorrelation"}
+    assert set(em.serial(ar[:7], lags=3)) == {"autocorrelation", "ljung-box p"}

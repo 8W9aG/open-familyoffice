@@ -20,6 +20,7 @@ from labinacan.figures.svg import Figure, Panel
 from markupsafe import Markup
 
 from open_familyoffice import cash
+from open_familyoffice.autocorrelation import lag1
 from open_familyoffice.benchmarks import Policy, buy_and_hold
 from open_familyoffice.bootstrap import alternative_paths
 from open_familyoffice.charts.time_axis import draw_time_axis, span_prefix
@@ -29,6 +30,7 @@ from open_familyoffice.harness import CAPITAL, Market, simulate
 from open_familyoffice.labels import ANNUAL, FLAT, METRICS, periods_a_year, yearly
 from open_familyoffice.metrics import (
     cvar,
+    eta,
     max_drawdown,
     min_track_record,
     moments,
@@ -90,19 +92,20 @@ def _estimate(e: Estimate, places: int = 3) -> str:
     return text if e.se is None else f"{text} ± {e.se:.{places}f}"
 
 
-def _yearly(e: Estimate, per_year: float | None) -> Estimate:
+def _yearly(e: Estimate, per_year: float | None, rho: float) -> Estimate:
     """A per-period ratio and its error, a year's (#1348).
 
     Args:
         e: The ratio, per period.
         per_year: The periods a year, or None to keep it per period.
+        rho: The lag-1 autocorrelation of the returns that the ratio is of.
 
     Returns:
-        The ratio and its error, times the root of the periods a year.
+        The ratio and its error, times Lo's η(q) (``metrics.eta``, #2745).
     """
     if per_year is None:
         return e
-    scale = math.sqrt(per_year)
+    scale = eta(per_year, rho)
     return Estimate(e.value * scale, None if e.se is None else e.se * scale)
 
 
@@ -125,17 +128,17 @@ def numbers(returns: Sequence[float], per_year: float | None = None,
     excess = [r - b for r, b in zip(returns, bills, strict=True)] if bills else list(returns)
     if max(excess) - min(excess) <= FLAT:  # all in bills, so the excess has no spread (#1348)
         return [("Every return over the bills", f"{excess[0]:.2%}: no spread, so no ratio")]
-    sr = sharpe(excess)
+    sr, rho = sharpe(excess), lag1(excess)
     # Place bootstrapped alternative paths beside realised drawdown so tail paths stand out (#445).
     alt = alternative_paths(returns)
     try:
-        sortino_text = _estimate(_yearly(sortino(excess), per_year))
+        sortino_text = _estimate(_yearly(sortino(excess), per_year, rho))
     except ValueError:
         sortino_text = "no return below 0"
     name = "sharpe, excess" if bills else "sharpe"
     shown = ANNUAL[name] if per_year is not None else METRICS[name][0]
     rows = [
-        (shown, _estimate(_yearly(sr, per_year))),
+        (shown, _estimate(_yearly(sr, per_year, rho))),
         ("PSR, against 0", f"{psr(excess):.3f}"),
         (SORTINO if per_year is not None else "Sortino ratio, a period", sortino_text),
         ("Maximum drawdown", f"{max_drawdown(returns):.1%}"),
@@ -147,7 +150,7 @@ def numbers(returns: Sequence[float], per_year: float | None = None,
     ]
     if sr.value > 0:
         skew, kurt = moments(returns)
-        needed = min_track_record(sr.value, skew, kurt)
+        needed = min_track_record(sr.value, skew, kurt, rho=lag1(returns))
         rows.append(("Returns needed to tell it from 0 (MinTRL)", f"{math.ceil(needed)}"))
     return rows
 
@@ -432,5 +435,6 @@ def paper(ledger: Sequence[dict[str, Any]], model: CostModel,
     if run.bills and len(run.returns) >= MIN_RETURNS:
         excess = cash.excess_sharpe(run.returns, run.bills)
         per_year = periods_a_year(len(run.times), run.times[0], run.times[-1])
-        extra = (yearly("sharpe, excess", excess.value, excess.se, per_year),)
+        rho = lag1(cash.excess(run.returns, run.bills))
+        extra = (yearly("sharpe, excess", excess.value, excess.se, per_year, rho),)
     return part(PAPER_TITLE, series, extra)
