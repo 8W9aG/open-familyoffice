@@ -268,3 +268,33 @@ def test_bad_weights_are_refused(weights, message):
 def test_bad_members_are_refused(members, message):
     with pytest.raises(EvaluationError, match="^" + re.escape(message) + "$"):
         Evaluation.from_dict(_with(series=SERIES, members=members))
+
+
+ROWS = [[f"2025-0{m}-01T00:00:00+00:00", 0.01, 0.0] for m in range(1, 6)]  # five rows
+
+
+def test_a_record_carries_its_trades_and_reads_them_back():
+    e = Evaluation.from_dict(_with(series=ROWS, trades=[[0, 1], [3, 4]]))
+    assert e.trades == ((0, 1), (3, 4))
+    assert Evaluation.from_dict(e.to_dict()) == e
+    assert e.to_dict()["trades"] == [[0, 1], [3, 4]]
+    assert "trades" not in Evaluation.from_dict(_with(series=ROWS)).to_dict()  # before #2757
+    assert Evaluation.from_dict(_with(series=ROWS)).trades == ()
+    assert Evaluation.from_dict(_with(series=ROWS, trades=[[4, 4]])).trades == ((4, 4),)
+
+
+@pytest.mark.parametrize(("trades", "message"), [
+    ("x", "trades is not a list of [first row, last row]"),
+    ([[0]], "trade [0] is not [first row, last row]"),
+    ([(0, 1)], "trade (0, 1) is not [first row, last row]"),
+    ([[True, 1]], "trade [True, 1] is not [first row, last row]"),
+    ([[0, 1.0]], "trade [0, 1.0] is not [first row, last row]"),
+    ([[-1, 0]], "trade [-1, 0] is not in order inside the 5 rows"),
+    ([[2, 1]], "trade [2, 1] is not in order inside the 5 rows"),
+    ([[0, 5]], "trade [0, 5] is not in order inside the 5 rows"),
+    ([[0, 1], [2, 3]], "trade [2, 3] is not in order inside the 5 rows"),  # they touch
+    ([[3, 4], [0, 1]], "trade [0, 1] is not in order inside the 5 rows"),
+])  # fmt: skip
+def test_bad_trades_are_refused(trades, message):
+    with pytest.raises(EvaluationError, match="^" + re.escape(message) + "$"):
+        Evaluation.from_dict(_with(series=ROWS, trades=trades))
