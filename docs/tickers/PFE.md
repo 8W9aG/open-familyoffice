@@ -251,13 +251,13 @@ Papers with open issues and no review yet:
 | `graham-record-yield-momentum` | 2016 | 10.7% | 0.61 | 0.92 | **rejected** |
 | `emotion-sadness-jump-21d` | 2023 | 11.3% | 0.51 | 0.86 | **rejected** |
 | `emotion-surprise-jump-21d` | 2023 | 10.7% | 0.49 | 0.86 | **rejected** |
-| `har-news-hold-vol-managed-open` | 2024 | 8.8% | 0.47 | 0.94 | **rejected** |
-| `har-hold-vol-managed-open` | 2024 | 8.7% | 0.47 | 0.94 | **rejected** |
-| `har-vol-managed-open` | 2024 | 8.3% | 0.43 | 0.94 | **rejected** |
 | `insider-net-buyers` | 2008 | 8.9% | 0.43 | 0.99 | **rejected** |
-| `har-news-vol-managed-open` | 2024 | 8.2% | 0.42 | 0.93 | **rejected** |
+| `har-news-hold-vol-managed-open` | 2024 | 7.9% | 0.39 | 0.85 | **rejected** |
 | `emotion-fear-jump-21d` | 2023 | 9.4% | 0.39 | 0.86 | **rejected** |
+| `har-hold-vol-managed-open` | 2024 | 7.8% | 0.38 | 0.85 | **rejected** |
 | `emotion-anger-jump-5d` | 2023 | 9.0% | 0.36 | 0.94 | **rejected** |
+| `har-news-vol-managed-open` | 2024 | 7.5% | 0.35 | 0.85 | **rejected** |
+| `har-vol-managed-open` | 2024 | 7.5% | 0.34 | 0.85 | **rejected** |
 | `emotion-sadness-jump-5d` | 2023 | 8.9% | 0.34 | 0.94 | **rejected** |
 | `emotion-anger-jump-21d` | 2023 | 7.9% | 0.29 | 0.86 | **rejected** |
 | `emotion-disgust-jump-5d` | 2023 | 7.0% | 0.25 | 0.94 | **rejected** |
