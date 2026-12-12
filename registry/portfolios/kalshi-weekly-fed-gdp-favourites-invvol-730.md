@@ -4,6 +4,12 @@ Draw `draw-1212041321`: a revise draw for a weekly portfolio in the prediction m
 
 This is the fourth trial in the family of `kalshi-weekly-favourites-equal`. The earlier three are `kalshi-weekly-favourites-equal` (Sharpe ratio over cash −0.47), `kalshi-weekly-favourites-invvol` (−0.12) and `kalshi-weekly-fed-gdp-favourites-invvol` (+0.14). All three are rejected. A portfolio spec can't name its family yet (#1554), so the harness counts 1 trial, not 4.
 
+## In brief
+
+- **Claim:** Inverse-volatility weights over two years, not eight months, on Kalshi's Fed and GDP favourite rules beat the last trial's Sharpe ratio over cash of +0.14.
+- **Rule:** Hold the Fed and GDP favourite rules as sleeves of one bankroll, each weighted by the inverse of its last 730 days' volatility, set again each week.
+- **Result:** Sharpe +0.09 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.5%; rejected.
+
 ## The claim
 
 With the Fed and GDP favourite rules as sleeves, inverse-volatility weights read over the last 730 daily returns, in place of 250, give a Sharpe ratio over cash above the +0.14 of `kalshi-weekly-fed-gdp-favourites-invvol`.
@@ -50,3 +56,54 @@ The window is the only change from `kalshi-weekly-fed-gdp-favourites-invvol`. Th
 Expected: a Sharpe ratio over cash from +0.10 to +0.22. The first two years have equal weights, so the GDP sleeve has more weight there than in the last trial, and that part can do worse. After that, the weights should move toward the Fed sleeve. The verdict is very likely `rejected`: the mean gross exposure was 0.26% in the last trial, under the least of 1%, and the window does not change how much the members stake.
 
 Refuted if the Sharpe ratio over cash is at or below +0.14, the last trial's. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level, its excess over cash is above 0, and it passes the position check.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting kalshi-weekly-fed-gdp-favourites-invvol-730`, one run, through the contract-portfolio harness (`betting_portfolios.evaluate_contracts`). The store was a scratch copy of the stored Kalshi contracts and FRED's three-month bill rate (DTB3) from the last Kalshi portfolio run. The run has 1,990 daily periods, from 2 July 2021 to 12 December 2026, and 160 bets in all.
+
+The store has two more days than the last trial's record, and one bet less. So `kalshi-weekly-fed-gdp-favourites-invvol` was run again on the same store, for a fair comparison. That rerun gives a Sharpe ratio over cash of +0.12, not the recorded +0.14. Its record is not changed in this PR.
+
+| | 250 days, recorded | 250 days, same store | 730 days |
+| --- | --- | --- | --- |
+| Sharpe over cash | +0.14 | +0.12 | +0.09 |
+| Return a year | +3.9% | +3.8% | +3.8% |
+| Volatility a year | 0.9% | 0.9% | 1.0% |
+| Drawdown | 1.2% | 1.2% | 1.5% |
+| Deflated Sharpe ratio | 0.63 | 0.61 | 0.58 |
+| Mean weight: Fed, GDP | 58%, 42% | 58%, 42% | 54%, 46% |
+| Risk share: Fed, GDP | 33%, 67% | 33%, 67% | 18%, 82% |
+
+Bills returned +3.7% a year. The verdict is **rejected**:
+
+- The deflated Sharpe ratio is 0.58, below the level of 0.95, over 1 trial. The family has 4 trials (#1554), so the true deflated value is lower.
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- The mean excess over cash after costs and tax is above 0, but only just: about +0.09% a year.
+- The position check fails: the mean gross exposure is 0.30%, under the least of 1%.
+
+**The thesis did not hold.** The Sharpe ratio over cash, +0.09, is below the +0.14 that refutes it, and below the +0.12 of the 250-day weights on the same store. The longer window gave the GDP sleeve more weight, not less, and its share of the risk went from 67% to 82%.
+
+The premise was that a longer window holds more of the GDP sleeve's rare losses. In this sample, the window holds the losses of both sleeves for longer, and the losses do not come in the order that the premise needs. An estimate from the members' own recorded daily returns less bills, with the portfolio's rule, shows the Fed weight in three spans:
+
+| Span | 250 days | 730 days |
+| --- | --- | --- |
+| July 2023 to 20 September 2024 | 63% | 47% |
+| 21 September 2024 to 21 February 2026 | 59% | 51% |
+| 22 February 2026 to December 2026 | 94% | 80% |
+
+- Before September 2024, the two-year window held the GDP sleeve's calm first years, so it gave GDP more weight than the eight-month window.
+- The Fed sleeve's largest daily loss, −1.5%, came on 20 September 2024, after the Fed's 50 basis point cut. The two-year window kept that loss for two years, so the Fed weight stayed low.
+- The GDP sleeve's largest daily loss, −3.8%, came on 21 February 2026. The eight-month window gave the Fed sleeve 94% after it, and the two-year window 80%.
+
+So the shorter window reacted faster to each sleeve's last loss, and that did better here. With one or two large losses for each sleeve in five years, no window length can estimate their size well. The value 730 was the one value tried, and the result is one trial, not evidence that 250 is the right value.
+
+## What it had to do without
+
+- **A family for portfolios.** A portfolio spec can't name its family yet (#1554), so the deflated Sharpe ratio counts 1 trial, not 4.
+- **Equal weights at the start.** Until 730 daily returns are known, the weights are equal, so the first two years test no window.
+- **Enough losses.** Each sleeve has one or two large losses in the sample, too few for a good estimate of their size from any window.
+- **Order books.** Each member reads last trades, not quotes. See `wanted` in the spec.
+- **A source date.** No `source`, so there is no split after a source's date.
+
+## Literature issues
+
+None opened. Bürgi, Deng and Whelan (2025) and DeMiguel, Garlappi and Uppal (2009) are already reviewed in `docs/literature/`.
