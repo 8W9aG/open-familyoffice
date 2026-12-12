@@ -6,7 +6,7 @@ Draw `draw-1212150450`: an explore draw for a monthly strategy in the prediction
 
 - **Claim:** Kalshi's CPI prices don't take in the Cleveland Fed's free daily nowcast, so the side that the nowcast says is cheap earns more than its cost.
 - **Rule:** In a market's last 30 days, buy the side whose nowcast chance is 10c or more above its last price, at 15c to 85c, with 3% of the bankroll, and hold it.
-- **Result:** Sharpe +0.81 and +11.3% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.1%; paper trade.
+- **Result:** With orders cancelled at the next release (#2852), Sharpe +0.57 and +6.4% a year, against bills' +3.7%, 2021 to 2026; rejected.
 
 ## The claim
 
