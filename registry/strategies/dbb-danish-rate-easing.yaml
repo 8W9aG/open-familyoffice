@@ -1,0 +1,29 @@
+name: Base metals unless Danish money-market rates have risen
+description: "At the end of each month, holds DBB (Invesco DB Base Metals Fund), with distributions reinvested, unless Denmark's three-month interbank rate (FRED IR3TIB01DKM156N, from the OECD, read as it was public then) is higher than three monthly values before. Holds three-month Treasury bills while it is higher. It rests on the dependency graph's edge from IR3TIB01DKM156N to DBB, at a lag of three months with a negative sign, in the build as of 2020-01-01, so the span from 2020 is out of sample. The benchmark is DBB bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [DBB]
+datasets:
+  - {dataset: fred, symbol: IR3TIB01DKM156N}
+parameters:
+  months: 3
+  zero: 0
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: not (difference(series(fred.IR3TIB01DKM156N), lag(series(fred.IR3TIB01DKM156N), months)) > $zero)
+  sizing:
+    weights: equal
+    side: long
+edges:
+  - {graph: all, source: fred/IR3TIB01DKM156N, target: yahoo-finance/DBB, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: nationalbanken-rates
+    provider: Danmarks Nationalbank (Statbank)
+    access: free
+    adds: "Denmark's policy rates on each decision day and the daily tomorrow-next rate, where FRED's OECD series gives only a monthly average published a month later."
+    expected: "Reads a Danish (and so a euro-area) tightening on the day of the decision, not a month or more later, so the rule steps out of base metals sooner."
+    impact: medium

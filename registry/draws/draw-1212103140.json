@@ -1,0 +1,48 @@
+{
+  "id": "draw-1212103140",
+  "drawn_at": "2026-12-12T10:31:40.106873+00:00",
+  "seed": 106873,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "DBE",
+      "DBA",
+      "USO",
+      "DBB",
+      "SLV"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "international-results",
+      "polymarket-prices",
+      "index-history",
+      "congress-trades",
+      "alpha-vantage-intraday"
+    ],
+    "ideas": [
+      "GLD (data_through 2026-12-10): **Gold out after a rise in the nominal rate.** Source: this quarter's news (section 7) and the paper trade `gold-real-yield-shock-exit`. Hold `GLD` unless the 2-year Treasury yield rose more than a set amount in 20 days, else bills. Refuted if its Sharpe after 2026-12-10 is not above the fund's, or if it does not beat `gold-real-yield-shock-exit` on the same span. It is a trial in the `gold-real-yield` family. data_through: 2026-12-10.",
+      "GLD (data_through 2026-12-10): **Fund flows as a signal.** Source: section 5, investment flows. Hold `GLD` while the trust's ounces held rose over the last 20 days, else bills. It needs the issuer's daily holdings file (section 3). Refuted if its Sharpe is not above the fund's after costs, from the first day of the flow data. data_through: 2026-12-10.",
+      "GLD (data_through 2026-12-10): **Gold as the hedge in a stock portfolio.** Source: Baur and Lucey (2010), #1079, and the near-zero beta to `SPY` in section 4. A portfolio of `SPY` and `GLD`, weighted by inverse volatility and rebalanced monthly, against `SPY` alone and against `inverse-volatility-four-assets`. Refuted if its Sharpe is not above `SPY`'s, or if its drawdown is not smaller. data_through: 2026-12-10.",
+      "GLD (data_through 2026-12-10): **The tax cost of a long hold.** Source: the 28% rate on collectibles (section 1). This is not a strategy but a fix. Tax a long-term gain on `GLD` in the US model at the collectibles rate. Then rerun the gold units, and compare a US holder's net verdicts. #2739 tracks the fix. Refuted if no verdict changes. data_through: 2026-12-10."
+    ],
+    "edges": [
+      "fred/CP0000EZ19M086NEST -> yahoo-finance/DBE: lag 5, sign -1, granger, monthly, q 1.3e-07; graph all-2020-01-01, built 2020-01-01",
+      "fred/CP0000EZ19M086NEST -> yahoo-finance/USO: lag 5, sign -1, granger, monthly, q 3.2e-09; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/EZA -> yahoo-finance/DBB: lag 1, sign 1, granger, daily, q 8.2e-04; graph all-2020-01-01, built 2020-01-01",
+      "fred/IR3TIB01DKM156N -> yahoo-finance/DBB: lag 3, sign -1, granger, monthly, q 2.1e-10; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/QQQ -> yahoo-finance/SLV: lag 1, sign 1, granger, daily, q 7.0e-04; graph all-2020-01-01, built 2020-01-01"
+    ]
+  },
+  "branch": "experiment/draw-1212103140"
+}
