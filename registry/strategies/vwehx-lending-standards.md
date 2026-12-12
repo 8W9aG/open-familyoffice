@@ -6,7 +6,7 @@ Draw `draw-1203224943`: a revise draw for a quarterly strategy in the bonds mark
 
 - **Claim:** Banks that tighten their business-loan standards less than before mark a better time to hold high-yield bonds, over five credit cycles.
 - **Rule:** Each quarter, hold VWEHX while the Fed survey's net tightening fell, else bills.
-- **Result:** Sharpe +0.94 against VWEHX's +0.67 from 1990 to 2026, with a drawdown of 9% against 31%; paper trade.
+- **Result:** Sharpe +0.94 against VWEHX's +0.67 from 1990 to 2026, with a drawdown of 9% against 31%; candidate.
 
 ## What failed in the unit that this revises
 
@@ -49,6 +49,8 @@ Refuted: if the Sharpe ratio is not above VWEHX bought and held, if the excess o
 `uv run python scripts/backtest.py vwehx-lending-standards`, on 2026-12-03, then `--family` to rerun both members. It ran on daily bars from 1990-10-02 to 2026-12-02 (9,108 bars), as the second trial of the family `hyg-lending-standards`. The first decision is 1990Q4: the rule needs two surveys, and the second, of 1990Q3, counts from its estimated release. The fund needed a new ticker, `VWEHX`, from Yahoo Finance.
 
 ## The result
+
+**Update 2026-12-12 (#2746): `candidate`.** UK tax now treats a gain on a fund that was not an HMRC reporting fund for the whole holding as income. VWEHX was never a reporting fund. On the rerun, the mean excess after costs and tax is -0.000010 a period, not above 0, so the verdict is `candidate`. The paragraph below is the earlier record.
 
 **Verdict: `paper trade`.** The deflated Sharpe ratio is 1.000 over 2 trials, above the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%, and the mean excess over VWEHX after costs and tax is above 0. Every gating check passed.
 

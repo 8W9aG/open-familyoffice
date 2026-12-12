@@ -2,7 +2,7 @@
 
 A rise in inflation is bad news for high-yield bonds, because it moves both interest rates and the costs of their issuers. So a slowdown of inflation may tell an investor when to hold them. We test one rule on this idea. At the start of each quarter, it holds the Vanguard High-Yield Corporate Fund (VWEHX) when the US consumer price index rose less over its last three months than a quarter of its rise over twelve. Otherwise it holds Treasury bills. From April 1980 to December 2026, net of costs, the rule earns 5.79% a year with a Sharpe ratio over bills of 0.46 $\pm$ 0.15 and a 12.7% maximum drawdown. The fund held earns 6.42% with 0.43 and 31.4%. The repository's harness gives the rule the verdict "paper trade", with a deflated Sharpe ratio of 0.999 over one trial. The other evidence is weak, however. The rule's alpha over the fund is 0.65% a year (t = 1.27), 7.5% of the circular shifts of its quarters reach its Sharpe ratio, and the fund held at the rule's mean exposure of 48% earns 0.44. Before 2020, the span that its source saw, the rule trails the fund (0.43 against 0.51). Its lead comes from 2008, 2020 and 2022, and only 2021 and 2022 were a sustained rise of inflation with a fall in high yield. A paper trade would need 29 years to settle the Sharpe ratio, so it can test only whether the rule steps out of the next such episode.
 
-**Status:** Preprint. Work left: #1919 (credit and term factors).
+**Status:** Preprint. Work left: #1919 (credit and term factors), #2772 (the numbers and the verdict under the UK offshore-fund tax).
 
 ## Introduction
 
