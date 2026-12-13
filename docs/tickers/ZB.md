@@ -5,9 +5,10 @@ quarter: 2026Q4
 data_through: 2026-12-11
 driver: ""
 summary: >-
-  The CBOT 30-year US Treasury bond future. Our copy has daily bars from 2000, but one bad
-  bar on 2015-03-23 adds about as much as the series' whole return. Yahoo also keeps the
-  series on the expiring contract through most of each delivery month, when few trade it.
+  The CBOT 30-year US Treasury bond future. Our copy has daily bars from 2000. Yahoo's
+  series steps down by about half a percent at most rolls, and up by 10.5% on 2015-03-23,
+  when the cheapest-to-deliver bond changed. The harness and this report back-adjust each
+  roll. Yahoo keeps the series on the expiring contract through most of each delivery month.
   The bond moves against stocks, and it earns its keep in the project as the bond leg of
   slow risk-parity books, never as a bet on its own.
 sources:
@@ -18,13 +19,16 @@ sources:
   - "open_familyoffice/costs.py: the ibkr-us-futures commission of USD 0.85 a contract"
   - "open_familyoffice/tax.py: the tax rules for a gain on a future"
   - "Issue #2910: the bar of 2015-03-23 against ZN=F and TLT"
+  - "CME Group, The March-June 2015 Treasury Bond Futures Roll: Mind the Gap (2015-01-16), https://www.cmegroup.com/trading/interest-rates/files/mar-15-jun-15-roll-analysis.pdf: the prices and cheapest-to-deliver bonds of ZBH5 and ZBM5"
 ---
+
+**Revised 2026-12-13 (#2910).** The first version called the bar of 2015-03-23 a bad bar. It is a real roll, and sections 1, 3, 4, 6, 7 and 8 now give the back-adjusted series that the harness reads since #2836. Section 3 also fixes where the rolls fall: Yahoo's volume moves to the next contract one session before its prices do.
 
 ## 1. What it is
 
 `ZB` is the 30-year US Treasury bond future, listed on the Chicago Board of Trade, part of CME Group (`registry/tickers/ZB.yaml`). A buyer agrees to take a Treasury bond at the contract's expiry, so the price moves inversely with long-term US yields. This report ran without web access, so it gives only the contract terms that the registry records. No file in this repo states CME's tick size, deliverable bonds, conversion factors, first notice day, last trading day or trading hours. So this report gives none of them.
 
-**Contract.** The price is quoted in points of par, in 32nds. The registry gives a multiplier of 1,000: one point of the quoted price is worth $1,000 a contract. CBOT lists four months: March (H), June (M), September (U) and December (Z). The registry's series is Yahoo's continuous front month, `ZB=F`, with no adjustment. Yahoo moves it to the next contract near expiry and does not state the day (#464). Section 3 finds the day from the data.
+**Contract.** The price is quoted in points of par, in 32nds. The registry gives a multiplier of 1,000: one point of the quoted price is worth $1,000 a contract. CBOT lists four months: March (H), June (M), September (U) and December (Z). The registry's series is Yahoo's continuous front month, `ZB=F`. Yahoo moves it to the next contract after the last trading day, the 7th business day before the last business day of the contract month. The harness back-adjusts it by ratio on the first bar after that day (`registry/tickers/ZB.yaml`, #464, #2836). Section 3 checks the day against the data.
 
 **Size, liquidity and costs.** At the last stored close of 108.40625, one contract is worth about $108,400. The median day of the last 252 bars traded about 447,900 contracts. `ibkr-us-futures` (`open_familyoffice/costs.py`) charges $0.85 a contract, under 0.1 basis points of one contract's value. Its notes say that exchange and clearing fees may be extra. The registry gives `ZB` no quoted spread, so the harness estimates the spread from the bar's range. A position held through an expiry also pays for a roll, four times a year.
 
@@ -48,15 +52,18 @@ Not applicable: `ZB` is a future. The Chicago Board of Trade, part of CME Group,
 
 The one registered price source is `yahoo-finance`, symbol `ZB=F`: 6,593 daily bars from 2000-09-21 to 2026-12-11. No gap is longer than 7 days. The longest, of 5 days, is 2012-10-26 to 2012-10-31.
 
-- **One bad bar, 2015-03-23 (#2910).** The series rises 10.39% that session, from 148.59 to 164.03. On the same session `ZN` fell 0.29% and `TLT` fell 0.12%. The volume had already moved to the new contract the session before, so it is not the usual roll. It is the series' largest day by far: the next largest rise is +4.06%. Spread over the 26.2 years of the series, 10.39% is about 0.38 points a year. That is the series' whole return of 0.37% a year (section 4). So, with this bar removed, the series made about nothing. The store has no second source to show which side of the bar is wrong. The harness's bad-tick check flags the bar, as `bond-futures-term-spread`'s write-up says, but the harness still trades through it.
-- **The normal rolls are small.** Take each delivery month and the first session from its 10th in which the volume rises more than tenfold. That is the session in which Yahoo moves to the next contract. Over the 103 such sessions found, the mean return is +0.056% and the standard deviation 0.625%, against +0.003% and 0.672% for all other sessions. Unlike corn ([ZC](ZC.md)), the bond future shows no roll jump of a steady sign. The mean adds about 0.2 points a year to the series against a holder of each contract.
+- **The roll of 2015-03-23 is real (#2910).** The raw series rises 10.39% that session, from 148.59 to 164.03, while `ZN` fell 0.29% and `TLT` fell 0.12%. The gap is between two contracts. CME Group's note *Mind the Gap* (2015-01-16) gives ZBH5 at 149-22 and ZBM5 at 167-08 on 2015-01-15, 17-18 points apart. The exchange took the 5-3/8% bond of February 2031 out of the June, September and December 2015 baskets. So the cheapest to deliver moved from the 6.25% of May 2030 to the 4.5% of February 2036. Those bonds had 15 and 21 years to maturity. No bonds mature in between, because the Treasury issued no 30-year bond from 2001 to 2006. Yahoo's close of 150.09 on 2015-01-15 is near the note's ZBH5, so the bars before the roll are the March contract. ZBH5's last trading day was 2015-03-20, so the harness's roll rule adjusts on exactly this bar. Back-adjusted, the session's move is −0.11%. The store keeps every bar, and no bar needs a change.
+- **The volume moves a session before the prices.** In 93 of the 104 rolls, the volume rises tenfold on the bar before the price gap. The first version of this report took that bar as the switch, and so measured the wrong session.
+- **The rolls step down.** On the harness's roll bars, the gap from the last close to the open has a median of −0.68%. Of the 104 gaps, 82 are negative. Without 2015, the mean is −0.53% with a standard deviation of 0.64%. The next contract usually trades below the expiring one. That fits the carry of a bond that yields more than the short rate. Without back-adjustment, these gaps take about 2.1% a year from the series. The one gap of +10.5% in 2015 puts some of it back, so the raw series rose only 0.37% a year. Like corn ([ZC](ZC.md)), the bond future has a roll gap of a steady sign. The harness removes it (#2836).
 
-  | Switch in | n | Mean | Median | Rises |
-  | --- | ---: | ---: | ---: | ---: |
-  | March (to June) | 26 | +0.28% | +0.21% | 17 |
-  | June (to September) | 25 | +0.01% | −0.07% | 10 |
-  | September (to December) | 26 | +0.00% | +0.17% | 15 |
-  | December (to March) | 26 | −0.07% | +0.03% | 13 |
+  | Roll in | n | Mean gap | Median gap | Rises | Days of the month |
+  | --- | ---: | ---: | ---: | ---: | --- |
+  | March (to June) | 26 | −0.11% | −0.88% | 6 | 20th to 23rd |
+  | June (to September) | 26 | −0.70% | −0.78% | 4 | 20th to 22nd |
+  | September (to December) | 26 | −0.51% | −0.51% | 5 | 20th to 22nd |
+  | December (to March) | 26 | −0.39% | −0.41% | 6 | 20th to 22nd |
+
+  March's mean holds the gap of 2015. Without it, the March mean is −0.54%.
 
 - **Yahoo stays on the contract in delivery.** Near the end of the month before delivery, the volume falls from about a million contracts a day. Before the switch it is tens a day: 14 contracts on 2026-09-18, and 2 on 2020-03-19. The switch comes late in the delivery month, from the 15th to the 22nd in most years. So for about three weeks each quarter the series prices a contract that few hold. In the last three years, 109 of 743 bars had a volume under 5,000.
 - **The high is a thin bar.** The series' high, 186.94 on 2020-03-09, has a volume of 962. The worst days of March 2020 have volumes of 169 to 2,469 (section 4). The switch bar of 2020-03-20 opens at 190 with a high of 200, against a close of 177.31.
@@ -68,7 +75,7 @@ The one registered price source is `yahoo-finance`, symbol `ZB=F`: 6,593 daily b
 
 **What our copy cannot show, and better sources:**
 
-- **Single contracts and a stated roll** (`norgate-futures`, Norgate Data, paid, high): they would remove the bad bar's doubt and the weeks in a thin contract. `bond-futures-term-spread` and `time-series-momentum-futures-slow` already list such data under `wanted` for `ZB`.
+- **Single contracts and a stated roll** (`norgate-futures`, Norgate Data, paid, high): they would remove the weeks in a thin contract. A rule could also choose its own roll day. `bond-futures-term-spread` and `time-series-momentum-futures-slow` already list such data under `wanted` for `ZB`.
 - **The cheapest-to-deliver bond and its conversion factor** (CME, free, medium): the future follows the bond that is cheapest to deliver, not a fixed 30-year bond. Without it, the project cannot turn the future's price into a yield.
 - **The 30-year yield** (FRED `DGS30`, free, medium): the registry has the 10-year yield (`DGS10`) and shorter, but not the 30-year. [The DGS10 report](DGS10.md) lists the same want.
 - **A quoted spread** (a quote source, paid, medium): the harness now estimates the spread from the bar's range.
@@ -77,30 +84,30 @@ The one registered price source is `yahoo-finance`, symbol `ZB=F`: 6,593 daily b
 
 ## 4. How it behaves
 
-These numbers come from `scripts/ticker_profile.py ZB` through 2026-12-11. They describe the past and test nothing. They all include the bad bar and the thin weeks of section 3.
+These numbers come from `scripts/ticker_profile.py ZB` through 2026-12-11, on the series back-adjusted at each roll as the harness reads it (#2836, #2910). They describe the past and test nothing. They include the thin weeks of section 3.
 
-- **Return and risk:** the series rose 0.37% a year, at a volatility of 10.65%. Its Sharpe ratio over bills was −0.09 ± 0.20. Section 1 explains why that subtracts the bill rate twice, and section 3 why the bar of 2015-03-23 is about the whole return.
-- **Largest loss:** 45.34%, from the high of 186.94 on 2020-03-09 to 102.19 on 2026-10-05. It has not recovered: the last close of 108.41 is 42% below the high. The high is a thin bar (section 3), so the loss from the active contract is somewhat smaller.
-- **Shape:** the skew is 0.44 and the kurtosis 13.21, against 3 for a normal distribution. The tail exponents are 3.42 ± 0.19 for losses and 3.35 ± 0.18 for gains. The bar of 2015-03-23 alone puts much of the weight in the upper tail.
-- **Autocorrelation:** returns show none at lags 1, 5 and 21 (−0.012, −0.014 and −0.008, standard error 0.012). Absolute returns do (0.127, 0.122 and 0.105), so volatility clusters, and slowly.
-- **Day of the week:** no day's mean is one standard error from zero. Tuesday and Friday have the highest (+0.012% each, with standard errors of 0.018% and 0.019%). One Sunday bar of −0.761% is a fault of the timestamp.
-- **Month of the year:** August has the highest mean (+0.070% ± 0.027%), 2.6 standard errors above zero. September has the lowest (−0.052% ± 0.030%), and November the next highest (+0.050% ± 0.029%). The table has 12 means that nobody chose in advance. Chance gives one of them at 2.6 standard errors in about one table in ten.
-- **Market conditions:** the bond did best in the turbulent conditions. The mean was +0.076% ± 0.046% in condition 3 (4.3% of days) and +0.031% ± 0.030% in condition 4 (12.4% of days). It was −0.005% and −0.003% in the calm conditions 1 and 2. The daily standard deviation rose from 0.63% in the calm conditions to 0.87% in condition 4.
-- **Benchmarks:** the correlation with `SPY` is −0.255, with a beta of −0.14 ± 0.01, so the bond tended to rise when stocks fell. With `AGG` it is 0.687, with a beta of 1.41 ± 0.18: the long bond moves like a bond fund with more duration. With `GLD` it is 0.170, and with `BTC-USD` 0.008.
+- **Return and risk:** the series rose 2.12% a year, at a volatility of 10.29%. Its Sharpe ratio over bills was +0.07 ± 0.20. Section 1 explains why that subtracts the bill rate twice. The raw series, with its roll gaps, rose only 0.37% a year (section 3).
+- **Largest loss:** 41.79%, from the high on 2020-03-09 to the low of 102.19 on 2026-10-05. It has not recovered: the last close of 108.41 is 38% below the high. The high is a thin bar (section 3), so the loss from the active contract is somewhat smaller.
+- **Shape:** the skew is −0.07 and the kurtosis 4.89, against 3 for a normal distribution. The tail exponents are 3.51 ± 0.19 for losses and 3.41 ± 0.19 for gains. Both tails are heavier than a normal's, and about as heavy as each other.
+- **Autocorrelation:** returns show none at lags 1, 5 and 21 (−0.016, −0.008 and −0.005, standard error 0.012). Absolute returns do (0.142, 0.143 and 0.120), so volatility clusters, and slowly.
+- **Day of the week:** no day's mean is two standard errors from zero. Tuesday and Friday have the highest (+0.021% and +0.020%, each with a standard error of 0.018%). One Sunday bar of −0.761% is a fault of the timestamp.
+- **Month of the year:** August has the highest mean (+0.070% ± 0.027%), 2.6 standard errors above zero. October has the lowest (−0.034% ± 0.026%), and November the next highest (+0.050% ± 0.029%). The table has 12 means that nobody chose in advance. Chance gives one of them at 2.6 standard errors in about one table in ten.
+- **Market conditions:** the bond did best in the turbulent conditions. The mean was +0.081% ± 0.046% in condition 3 (4.3% of days) and +0.044% ± 0.030% in condition 4 (12.4% of days). It was +0.003% and +0.000% in the calm conditions 1 and 2. The daily standard deviation rose from 0.59% and 0.62% in the calm conditions to 0.85% in condition 4.
+- **Benchmarks:** the correlation with `SPY` is −0.264, with a beta of −0.14 ± 0.01, so the bond tended to rise when stocks fell. With `AGG` it is 0.707, with a beta of 1.40 ± 0.18: the long bond moves like a bond fund with more duration. With `GLD` it is 0.167, and with `BTC-USD` 0.003.
 - **Dependency graph:** the latest build has no usable edge for `ZB`.
 
-**The largest moves and the years.** The series rose from its low of 97.88 on 2000-10-04 to its high in March 2020, and it has fallen since. The calendar years with the largest rises are 2008 and 2011 (+18.6% each), and 2014 (+12.7%). The largest falls are 2022 (−21.9%), 2009 (−16.4%) and 2013 (−13.0%). 2022 is the worst year and the start of the long loss. From 2021 to 2024 the series lost in each year.
+**The largest moves and the years.** The back-adjusted series rose from its low on 2000-10-04 to its high on 2020-03-09, and it has fallen since. The calendar years with the largest rises are 2008 (+22.7%), 2011 (+21.9%) and 2014 (+16.8%). The largest falls are 2022 (−22.3%), 2009 (−12.1%) and 2024 (−9.7%). 2022 is the worst year and the start of the long loss. From 2021 to 2024 the series lost in each year.
 
 Some of the largest days fall on scheduled news in `macro-calendar`:
 
 - 2009-03-18 (+4.06%): an FOMC statement at 14:15 ET, and the CPI release that morning.
-- 2013-06-20 (−2.70%): the session after the FOMC statement of 2013-06-19 at 14:00 ET.
+- 2013-06-20 (−1.04%): the session after the FOMC statement of 2013-06-19 at 14:00 ET. It is also a roll bar: the raw series fell 2.70%, of which 1.68% was the gap to the next contract.
 - 2022-11-10 (+3.73%): a CPI release at 08:30 ET.
 - 2023-03-10 (+2.66%): an Employment Situation release at 08:30 ET.
 
-The largest falls are 2020-03-17 (−4.03%), 2020-03-18 (−3.27%) and 2020-03-10 (−3.21%), all on the thin March 2020 contract. The FOMC's unscheduled action of 2020-03-15 falls between them. The fall of 2008-09-19 (−2.91%) is a switch session (section 3). This report read no source for the causes of other moves, so it names none.
+The largest falls are 2020-03-17 (−4.03%), 2020-03-18 (−3.27%) and 2020-03-10 (−3.21%), all on the thin March 2020 contract. The FOMC's unscheduled action of 2020-03-15 falls between them. The fall of 2008-09-19 (−2.91%) comes the session before the harness's roll bar of 2008-09-22. So it may hold part of a switch that Yahoo made a session early, which the roll rule does not adjust. This report read no source for the causes of other moves, so it names none.
 
-**2026.** 2025 ended at 115.59. The year's high was 118.88 on 2026-02-27 and the low 102.19 on 2026-10-05. The last close is 108.41, down 6.2% on the year.
+**2026.** Back-adjusted, 2025 ended at 112.70. The year's high was 115.90 on 2026-02-27 and the low 102.19 on 2026-10-05. The last close is 108.41, down 3.8% on the year.
 
 ## 5. What drives it
 
@@ -121,41 +128,41 @@ This report ran without web access. So it gives as drivers only what the project
 
 These open literature issues also bear on the long bond. This report read none of them. They are Ludvigson and Ng (2009), macro factors in bond risk premia (#1704). They are also Clare, Seaton, Smith and Thomas (2016), risk parity and trend following (#2033).
 
-This report opened no literature issue, because it read no new source. It opened #2910 for the bad bar of section 3.
+This report opened no literature issue, because it read no new source. It opened #2910 for the bar of 2015-03-23, which turned out to be a real roll (section 3).
 
 ## 6. What the project knows
 
-Fifteen strategies hold `ZB`, and two candidate portfolios hold it through a member. Three more strategies name `ZB` only under `wanted` and hold `TLT` or bond funds. The numbers are from the records in `backtests/`.
+Fifteen strategies hold `ZB`, and two candidate portfolios hold it through a member. Three more strategies name `ZB` only under `wanted` and hold `TLT` or bond funds. The numbers are from the records in `backtests/`, as #2933 reran them on 2026-12-13 with each future back-adjusted at its rolls (#2836). The first version of this report gave the runs before that, on the raw series.
 
 **Strategies that hold `ZB`.**
 
 | Strategy | Rule | Net return a year | Net Sharpe | Largest loss | DSR | Verdict |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| `futures-risk-parity-commodities-vol-target` | Each week, ES, NQ, ZN, ZB, GC and HG by inverse volatility, at a 10% volatility target | +7.2% | +0.55 | −30% | 0.972 | candidate |
-| `futures-risk-parity-commodities` | The same six, by inverse volatility, at a gross of 1 | +5.4% | +0.54 | −21% | 0.971 | candidate |
-| `futures-risk-parity-broad-commodities` | ES, NQ, ZN, ZB and 15 commodities, by inverse volatility | +7.3% | +0.49 | −43% | 0.931 | rejected |
-| `futures-risk-parity-slow-weights` | ES, NQ, ZN and ZB, by 252-day inverse volatility | +3.9% | +0.34 | −22% | 0.816 | rejected |
-| `futures-risk-parity-trend-filter` | The same four, each only while its 252-day return is positive | +3.6% | +0.30 | −12% | 0.763 | rejected |
-| `futures-risk-parity-vol-target` | The same four, at 2x gross and a 10% volatility target | +4.4% | +0.30 | −28% | 0.756 | rejected |
-| `futures-risk-parity-unlevered` | The same four, at a gross of 1 | +3.6% | +0.29 | −22% | 0.741 | rejected |
-| `time-series-momentum-futures-slots` | Eight CME futures, each long while its 252-day return is positive, in 1/8 slots | +5.2% | +0.52 | −16% | 0.675 | rejected |
-| `time-series-momentum-futures-slow` | Seven CME futures, each long while its 252-day return is positive | +5.1% | +0.44 | −18% | 0.523 | rejected |
-| `time-series-momentum-futures-long` | Eight CME futures, the same | +4.7% | +0.41 | −15% | 0.473 | rejected |
-| `time-series-momentum-futures-vote` | The same by a vote of three lookbacks | +4.2% | +0.40 | −23% | 0.440 | rejected |
-| `bond-futures-term-spread` | Each quarter, ZB while the 10-year less 3-month spread is above its five-year mean | +1.8% | +0.03 | −25% | 0.554 | rejected |
-| `treasury-value-5y` | Each quarter, ZN and ZB while the 10-year yield is above its value five years before | +1.3% | −0.11 | −16% | 0.284 | rejected |
-| `futures-dual-ma-trend` | Five futures, each long while its 50-day average is above its 200-day | −0.4% | −0.27 | −37% | 0.086 | rejected |
-| `treasury-futures-intraday-momentum` | ZN and ZB from 14:00 to the 15:00 settlement, on the sign of the day's return to 13:00 | −6.4% | −6.31 | −16% | 0.000 | rejected |
+| `futures-risk-parity-commodities-vol-target` | Each week, ES, NQ, ZN, ZB, GC and HG by inverse volatility, at a 10% volatility target | +8.8% | +0.70 | −31% | 0.998 | paper trade |
+| `futures-risk-parity-commodities` | The same six, by inverse volatility, at a gross of 1 | +6.4% | +0.69 | −21% | 0.998 | candidate |
+| `futures-risk-parity-slow-weights` | ES, NQ, ZN and ZB, by 252-day inverse volatility | +5.3% | +0.57 | −22% | 0.988 | candidate |
+| `futures-risk-parity-trend-filter` | The same four, each only while its 252-day return is positive | +5.0% | +0.53 | −14% | 0.981 | candidate |
+| `futures-risk-parity-vol-target` | The same four, at 2x gross and a 10% volatility target | +6.9% | +0.54 | −28% | 0.970 | candidate |
+| `futures-risk-parity-unlevered` | The same four, at a gross of 1 | +4.9% | +0.50 | −22% | 0.956 | candidate |
+| `futures-risk-parity-broad-commodities` | ES, NQ, ZN, ZB and 15 commodities, by inverse volatility | +6.8% | +0.45 | −43% | 0.906 | rejected |
+| `time-series-momentum-futures-slots` | Eight CME futures, each long while its 252-day return is positive, in 1/8 slots | +6.0% | +0.66 | −16% | 0.848 | rejected |
+| `time-series-momentum-futures-vote` | Eight CME futures, by a vote of three lookbacks | +4.9% | +0.52 | −14% | 0.639 | rejected |
+| `time-series-momentum-futures-long` | Eight CME futures, each long while its 252-day return is positive | +5.2% | +0.50 | −15% | 0.605 | rejected |
+| `time-series-momentum-futures-slow` | Seven CME futures, the same | +5.2% | +0.46 | −20% | 0.532 | rejected |
+| `bond-futures-term-spread` | Each quarter, ZB while the 10-year less 3-month spread is above its five-year mean | +3.2% | +0.21 | −25% | 0.863 | rejected |
+| `futures-dual-ma-trend` | Five futures, each long while its 50-day average is above its 200-day | +2.4% | +0.12 | −17% | 0.727 | rejected |
+| `treasury-value-5y` | Each quarter, ZN and ZB while the 10-year yield is above its value five years before | +1.6% | −0.04 | −17% | 0.420 | rejected |
+| `treasury-futures-intraday-momentum` | ZN and ZB from 14:00 to the 15:00 settlement, on the sign of the day's return to 13:00 | −6.4% | −6.30 | −16% | 0.000 | rejected |
 
-**Portfolios.** `futures-weekly-three-families-minvar` (net Sharpe +0.48, DSR 0.993) holds `ZB` through `futures-risk-parity-commodities-vol-target`. `futures-monthly-trend-sides-equal` (net Sharpe +0.42, DSR 0.993) holds it through `time-series-momentum-futures-slots`. Both are **candidates**, and both list back-adjusted `ZB` under `wanted`.
+**Portfolios.** `futures-weekly-three-families-minvar` (net Sharpe +0.61, DSR 0.999) holds `ZB` through `futures-risk-parity-commodities-vol-target`. `futures-monthly-trend-sides-equal` (net Sharpe +0.48, DSR 0.998) holds it through `time-series-momentum-futures-slots`. Both are **candidates**.
 
-**Units that name `ZB` only under `wanted`.** `bond-etf-tsmom-12m` (DSR 0.797), `fomc-tokyo-london-tlt` (DSR 0.558) and `tlt-daytime-session` (DSR 0.048) hold `TLT` or bond funds and want `ZB`'s settlements or hourly bars. All three are **rejected**. Of the strategies that hold `TLT` or `ZN`, only `etf-momentum` and the two risk-parity candidates above passed.
+**Units that name `ZB` only under `wanted`.** `bond-etf-tsmom-12m` (DSR 0.792), `fomc-tokyo-london-tlt` (DSR 0.558) and `tlt-daytime-session` (DSR 0.048) hold `TLT` or bond funds and want `ZB`'s settlements or hourly bars. All three are **rejected**.
 
 Three lessons matter for `ZB`:
 
-- **The bond passes as ballast, not as a bet.** The two candidates hold `ZB` for its low correlation with stocks, at a weight set by its risk. Each rule that times the bond alone failed: on the curve's slope, on value, on trend and intraday.
-- **The four-contract books fell short.** The risk-parity books of ES, NQ, ZN and ZB alone all missed, with DSRs from 0.741 to 0.816. Adding gold and copper passed. So `ZB`'s share of the edge, if any, is small.
-- **A rule that held `ZB` on 2015-03-23 earned the bad bar's 10%.** It is one session in 26 years, but most of the strategies above held the bond then (#2910).
+- **The bond passes as ballast, not as a bet.** The six books that pass hold `ZB` for its low correlation with stocks, at a weight set by its risk. Each rule that times the bond alone failed: on the curve's slope, on value, on trend and intraday.
+- **The back-adjustment turned the four-contract books.** On the raw series, the risk-parity books of ES, NQ, ZN and ZB alone all missed, with DSRs from 0.741 to 0.816. Back-adjusted, all four pass, with DSRs from 0.956 to 0.988. The raw series charged each holder of a future a roll gap that no one paid, of about 2.1% a year for `ZB` (section 3).
+- **The roll of 2015-03-23 is no longer a return.** The raw series gave each rule that held `ZB` that session a gain of 10%. Since #2836 the harness back-adjusts it away (#2910).
 
 **Earlier draws.** No earlier draw named `ZB` as its unit. `draw-1213061715`, this one, is the first research draw for `ZB`.
 
@@ -188,8 +195,8 @@ Sentiment: not applicable. `gdelt` has no series for `ZB`.
 
 Known events from 2026-12-12 to the end of 2027Q1 (2027-03-31):
 
-- **Contract switch:** our series is on the December 2026 contract. In the last 26 years Yahoo moved from December to March on a day from the 12th to the 21st of December (section 3). In most years it was from the 16th to the 21st. Expect the switch in the week of 2026-12-14. Over 26 years that switch had a mean of −0.07% and a median of +0.03%.
-- **The next switch,** from March to June, late in March 2027. Its mean over 26 years was +0.28%. Our series will be on the thin March contract for most of March.
+- **Contract switch:** our series is on the December 2026 contract. In the last 26 years, Yahoo's prices moved to the March contract between the 20th and the 22nd of December. Its volume moved a session earlier (section 3). Expect the price switch around 2026-12-22. Over 26 years the gap to the March contract had a mean of −0.39% and a median of −0.41%. The harness back-adjusts it.
+- **The next switch,** from March to June, around 2027-03-22. Without 2015, its gap had a mean of −0.54% over 25 years. Our series will be on the thin March contract for most of March.
 - **FOMC statements:** 2027-01-27 and 2027-03-17, the second with projections. `macro-calendar` counts them as known from 2027-01-01.
 - **Data releases and auctions:** CPI, the Employment Situation and the 30-year auction come each month. `macro-calendar` stores only days that have passed, so this report gives no dates for them.
 - **Commitments of Traders:** `cftc-cot` releases the bond future's positions each week, on the Friday after the Tuesday of the report, or later in a holiday week (`registry/datasets/cftc-cot.yaml`).
@@ -200,7 +207,7 @@ This report found no notice of a change to the contract or of a delisting.
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial and splits at `data_through`.
 
-- **Fix the bar, and leave before delivery.** Fix or drop the bar of 2015-03-23 (#2910). Then build a `ZB` series that moves to the next contract at the end of the month before delivery, from the volume or from single contracts. Rerun `futures-risk-parity-commodities` and `time-series-momentum-futures-slots` on it. This is a fix to the data, not a strategy. Source: section 3, #2910 and #464. Refuted if neither rerun's net Sharpe ratio changes by more than 0.02. `data_through: 2026-12-11`.
+- **Leave before delivery.** Build a `ZB` series that moves to the next contract at the end of the month before delivery, from single contracts. Rerun `futures-risk-parity-commodities` and `time-series-momentum-futures-slots` on it. This is a fix to the data, not a strategy. The bar of 2015-03-23 needs no fix (#2910). Source: section 3 and #464. Refuted if neither rerun's net Sharpe ratio changes by more than 0.02. `data_through: 2026-12-11`.
 - **Hold the bond in turbulent conditions.** Hold `ZB` while `conditions.py`'s filtered market condition, known at the prior close, is 3 or 4, and bills otherwise. The condition model is fitted on the past only. It names `tlt-vix-flight-to-quality` as its family, with the future in place of the fund. Source: section 4's market conditions, and #1508, which needs its review first. Refuted if the net Sharpe ratio is not above `ZB` bought and held, or if the rule fails the deflated Sharpe ratio. `data_through: 2026-12-11`.
 - **Leveraged money's position in the long bond.** Each week after the release, compare leveraged money's net position in `COT-ZB-TFF`, as a share of open interest, with its mean over the past 52 reports. Hold `ZB` long when the share is below the mean, against the crowd, and bills otherwise. `ief-treasury-hedging-pressure` read the 10-year note's speculators and held `IEF` with them, and was rejected (DSR 0.775). This tests the other sign on the other contract, so it names `ief-treasury-hedging-pressure` as its family. Source: section 3, and Basu and Miffre (2013, #2193), which needs its review first. Refuted if, after costs, `ZB`'s mean weekly return in the weeks held is not above its mean in the other weeks. `data_through: 2026-12-11`.
 - **The bond's risk share in a futures book.** Rerun `futures-risk-parity-commodities` with `ZB` dropped and `ZN` kept, and with `ZN` dropped and `ZB` kept, with no other change. This asks whether the 30-year bond adds to the book's edge over the 10-year note. Source: section 6 and [Leverage Aversion and Risk Parity](../literature/leverage-aversion-risk-parity.md). Each rerun is a trial in the `futures-risk-parity-vol-target` family. Refuted, for `ZB`, if the book without `ZB` has a net Sharpe ratio at least as high as the book with it. `data_through: 2026-12-11`.

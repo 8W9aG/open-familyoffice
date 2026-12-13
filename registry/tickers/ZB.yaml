@@ -13,6 +13,11 @@ contract:
   trigger: provider
   adjustment: ratio
   # The median gap from close to open on these roll bars, over the median on every bar: 8.7x (#2836).
+  # The roll bar of 2015-03-23 rises 10.4% and is real, not a false bar (#2910). The CME took the
+  # 5-3/8% Feb 2031 bond out of the June 2015 basket, so the cheapest to deliver moved from a
+  # 15-year to a 21-year bond. On 2015-01-15 ZBH5 was 149-22 and ZBM5 167-08: CME Group, "The
+  # March-June 2015 Treasury Bond Futures Roll: Mind the Gap" (2015-01-16). The ratio adjustment
+  # removes it, so keep it out of storage/false_bars.py.
   last_trading_day:
     month: 0
     from: "end"

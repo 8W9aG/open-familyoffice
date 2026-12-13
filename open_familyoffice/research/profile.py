@@ -27,6 +27,7 @@ from open_familyoffice.research.profile_types import (
     Profile,
 )
 from open_familyoffice.schedule import DAILY
+from open_familyoffice.storage import futures_rolls
 from open_familyoffice.store import Store
 from open_familyoffice.units import Registry, Source, Ticker
 
@@ -384,7 +385,8 @@ def compute(ticker: Ticker, ctx: BuildContext) -> Profile | None:
         :class:`Profile`, or None when the store has no usable bars for ``ticker``.
     """
     price = ticker.price(DAILY)  # pragma: no mutate, equivalent: only HOURLY picks another one
-    records = ctx.store.records(price, DAILY)
+    # A future's provider series is back-adjusted at each roll, as in a backtest (#2836, #2910).
+    records = futures_rolls.ticker_lines(ticker, ctx.store.records(price, DAILY))
     if not records:
         return None
     bar_times, obs_times, values, levels, kind = _extract_series(ticker, records, ctx.at)
