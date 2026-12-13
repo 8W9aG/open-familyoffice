@@ -1,5 +1,11 @@
 # The Canadian dollar with the change in the rate gap
 
+## In brief
+
+- **Claim:** CADUSD keeps moving with the change in the Canada–US rate gap, so following that change beats holding the pair.
+- **Rule:** Each day, hold CADUSD long when the rate gap rose over 63 bars and short when it fell.
+- **Result:** Sharpe -0.17 against CADUSD's -0.05 from 2003 to 2026, with a drawdown of 46% against 34%; rejected.
+
 ## The claim
 
 When the Canadian short rate rose against the US short rate over the last three months, `CADUSD` keeps rising, and when it fell, `CADUSD` keeps falling. So a rule that holds `CADUSD` long after the gap rose and short after it fell, and checks this each day, earns a higher Sharpe ratio than holding the pair. The Sharpe ratio is after spreads, commission and carry.
@@ -39,3 +45,35 @@ Section 4 of the report says that the latest build has no usable edge into `CADU
 
 - **Expected:** a Sharpe ratio above that of holding the pair, with most of the gain in the long cycles of rate moves, such as 2004 to 2006, 2017 to 2019 and 2022 to 2023.
 - **Refuted** if the rule's Sharpe is not above the Sharpe of holding `CADUSD`, after spreads, commission and carry, over the whole sample. The idea also asks for this from `data_through` on, but that span is about one bar, so it can't judge.
+
+## The test
+
+`uv run python scripts/backtest.py cad-rate-gap-change`, one run, on daily bars from 2003-12-17 to 2026-12-12 (5,979 bars), with spreads, the `ibkr-fx` commission and carry. The record is `backtests/cad-rate-gap-change.json`.
+
+## The result
+
+| | The rule | `CADUSD` bought and held |
+| --- | --- | --- |
+| Return a year | +0.1% | +1.0% |
+| Volatility | 8.4% | 8.5% |
+| Sharpe ratio | −0.17 | −0.05 |
+| Largest drawdown | 45.9% | 33.9% |
+
+- **Verdict: rejected.** The deflated Sharpe ratio is 0.211, against the level 0.95, over 1 trial. StepM at a family-wise error of 10% does not reject a zero alpha. The mean excess over the benchmark after costs is −0.004% a day.
+- **Time in the market: 97%.** The gap changed over almost every 63-bar window, so the rule held the pair, long or short, on 97% of days. It changed side rarely, with a turnover of 3.6%.
+- **The exposure test.** On its held days the rule earned −0.006% a day, with an in-market PSR of 0.21. Random exposure of the same size did at least as well on every draw (null p 1.00).
+- **After the source:** one bar after the report's `data_through` of 2026-12-11, under the 36 needed, so the check can't judge.
+- **Costs** came to 22% of capital over the 23 years. The harness's trading-speed warning says they take 70% of the Sharpe ratio before costs, because that Sharpe is near zero.
+- **Tax:** the rule holds short positions, which the tax rules don't cover, so the result is before tax.
+
+**Did the thesis hold?** No. The rule's Sharpe is below that of holding the pair, and its drawdown is larger. The sign of the change in the rate gap gave no edge on the side of the pair. This agrees with `fx-carry-change`, which found the same on seven pairs at the quarterly horizon.
+
+## What it had to do without
+
+- **Daily rates.** The OECD's rates are monthly averages, known about a month later. So the rule sees a change in the gap one to two months after the central banks act, when the market has priced it.
+- **The market's expected rate path.** Overnight index swaps or rate futures would show the change in expected rates. The rule reads only past rates.
+- **No span after the source.** The idea comes from a report with `data_through` 2026-12-11, so the test is all in sample to the report.
+
+## Literature
+
+No literature issue was opened. The carry review (`docs/literature/carry.md`) covers the channel, and the research report is in the repo.
