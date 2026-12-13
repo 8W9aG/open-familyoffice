@@ -1,0 +1,17 @@
+{
+  "id": "draw-1212181840",
+  "drawn_at": "2026-12-12T18:18:40.354758+00:00",
+  "seed": 354758,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": "metals-etf-stretch-band-uptrend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1212181840"
+}

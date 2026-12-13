@@ -1,4 +1,4 @@
-"""Run Claude Code with a model from another provider, such as DeepSeek or Muse.
+"""Run Claude Code with a model from another provider, such as DeepSeek or Z.ai.
 
 ``scripts/agent_loop.sh --provider <name>`` runs each ``claude -p`` through this script:
 

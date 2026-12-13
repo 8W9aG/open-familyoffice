@@ -1,0 +1,35 @@
+name: Buy no on the far strikes of Polymarket's monthly Bitcoin markets while Bitcoin is calm
+description: "Corsi (2009) finds that volatility persists, so a calm month tends to follow a calm month. Polymarket's monthly markets on the price that Bitcoin hits are one-touch barriers, whose chance of a touch rises with Bitcoin's volatility. Each day, from Coinbase's daily closes, the rule takes the standard deviation of Bitcoin's last 30 daily log returns and of its last 365. When the first is at most 0.8 times the second, for each market that closes within 31 days, it buys no at a last traded yes price from 5c to 35c, with 2% of the bankroll, as a taker who pays Polymarket's fee. It holds each contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [POLYMARKET-BTC-MONTHLY]
+datasets:
+  - {dataset: coinbase-exchange, symbol: BTC-USD}
+benchmark: cash
+parameters:
+  recent: 30
+  base: 365
+  ratio: 0.8
+  days_to_close: 31
+  low: 0.05
+  high: 0.35
+  stake: 0.02
+wanted:
+  - dataset: each market's strike and direction
+    provider: Polymarket's Gamma API
+    access: free
+    adds: "The strike of each market and whether it is a 'reach' or a 'dip to' strike, beside Bitcoin's price at the decision."
+    expected: "A touch chance for each strike from Bitcoin's price and volatility, in place of a band of the yes price."
+    impact: high
+  - dataset: Bitcoin option prices by strike and expiry
+    provider: Deribit
+    access: paid
+    adds: "The volatility that Bitcoin's options imply to each month's end, in place of the last 30 days' realised volatility."
+    expected: "A calm signal that knows of coming events. Here 39 of 136 calm-month positions were touched, against about 28 that their prices implied."
+    impact: high
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each decision, in place of the last trade, so a no order fills at the quoted ask."
+    expected: "Fills on the first day of each order, in place of 136 fills from 1,131 orders at later taker trades."
+    impact: medium

@@ -1,0 +1,17 @@
+{
+  "id": "draw-1213002901",
+  "drawn_at": "2026-12-13T00:29:01.809132+00:00",
+  "seed": 809132,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "quarterly",
+  "unit": "tlt-unemployment-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1213002901"
+}

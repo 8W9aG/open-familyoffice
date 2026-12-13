@@ -4,9 +4,9 @@ Under ``docs/soundness.md`` O10, evidence before a language model's release date
 through its training data. A strategy that calls a language model declares it in its YAML::
 
     model:
-      provider: muse
-      id: muse-spark-1.3-contributor
-      released: 2026-09-02
+      provider: anthropic
+      id: claude-haiku-5-5
+      released: 2026-10-07
       prompt_version: v1
 
 :func:`parse` checks the block, ``backtests.fingerprint`` hashes it, and ``harness.evaluate``
@@ -31,8 +31,8 @@ class ModelSpec:
     """The pinned language model and prompt version that a strategy reads.
 
     Attributes:
-        provider: Model provider key, such as ``"muse"``.
-        id: Exact API model identifier, such as ``"muse-spark-1.3-contributor"``.
+        provider: Model provider key, such as ``"anthropic"``.
+        id: Exact API model identifier, such as ``"claude-haiku-5-5"``.
         released: Public release date of the model, for O10 leakage tracking.
         prompt_version: Frozen prompt template version, such as ``"v1"``.
     """
@@ -49,8 +49,9 @@ class ModelSpec:
             Dictionary with ``provider``, ``id``, ``released`` (ISO date) and ``prompt_version``.
 
         Examples:
-            >>> ModelSpec("muse", "muse-spark-1.3", date(2026, 9, 2), "v1").to_dict()["released"]
-            '2026-09-02'
+            >>> spec = ModelSpec("anthropic", "claude-haiku-5-5", date(2026, 10, 7), "v1")
+            >>> spec.to_dict()["released"]
+            '2026-10-07'
         """
         return {
             "provider": self.provider,
@@ -116,8 +117,8 @@ def parse(path: Path, data: Any) -> ModelSpec | None:
         RegistryError: Any required field is missing, unknown or invalid.
 
     Examples:
-        >>> m = parse(Path("s.yaml"), {"provider": "muse", "id": "m1", "released": "2026-09-02",
-        ...                            "prompt_version": "v1"})
+        >>> m = parse(Path("s.yaml"), {"provider": "anthropic", "id": "m1",
+        ...                            "released": "2026-09-02", "prompt_version": "v1"})
         >>> m.released.isoformat()
         '2026-09-02'
     """

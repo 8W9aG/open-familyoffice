@@ -6,12 +6,21 @@ A pre-registered single trial for `#800`, from `docs/literature/narrative-and-nu
 
 - **Claim:** Translating dated 10-Ks into Damodaran's DCF drivers with a language model beats buying and holding the same stocks.
 - **Rule:** Each week hold up to 5 of 20 S&P 100 stocks with at least 15% upside to a fixed DCF, revising inputs only on 10-Ks and 8-K earnings dates.
-- **Result:** Sharpe +0.31 against buy-and-hold's +0.85 from 2020 to 2026, with a drawdown of 57% against 27%; rejected.
+- **Result:** with `claude-haiku-5-5` readings (#2872), Sharpe +0.55 against buy-and-hold's +0.97 from 2020 to 2026, with a drawdown of 52.5% against 27.4%; rejected.
+
+## Change of model at the deadline (#2872)
+
+The unit first read filings with `muse-spark-1.3-contributor` (`provider: muse`, released `2026-09-02`). That model was deprecated on `2026-12-16`, so the unit changed to `claude-haiku-5-5` before that date. The maintainer chose to keep one strategy with a stated change of model, not a new revision (#2872, option b).
+
+- **The record:** the live paper trade before the change used Muse readings. From the change on, it uses Haiku readings. The paper record is one record across the change.
+- **The readings:** a new model is a new reading. Haiku's readings are new series (`<CIK>.claude-haiku-5-5.v1`) and a new folder on the Volume (`narratives/claude-haiku-5-5/v1/`). The Muse readings stay under `narratives/muse-spark-1.3-contributor/v1/`, and nothing overwrites them.
+- **O10:** clean evidence for the Haiku readings starts at its release on `2026-10-07`. The paper trade's days before the change are evidence for Muse, not for Haiku.
+- **The prompt:** the prompt is the same (`v1`), so the change tests only the model.
 
 ## The rule and pre-registered trial choices
 
 - **Universe:** 20 non-financial S&P 100 stocks across six sectors (`AAPL`, `MSFT`, `AMZN`, `GOOGL`, `META`, `NVDA`, `ORCL`, `CRM`, `JNJ`, `LLY`, `UNH`, `PG`, `KO`, `PEP`, `WMT`, `COST`, `HD`, `CAT`, `CVX`, `NKE`). Banks and insurers are excluded because standard FCFF reinvestment is ill-defined for financial firms.
-- **Language model and provenance (`#800`, `arXiv:2606.08285`):** `muse-spark-1.3-contributor` (`provider: muse`, released `2026-09-02`, temperature `0`, strict JSON Schema). Every immutable reading artifact on the Modal Volume records the exact prompt text, prompt SHA-256, requested and returned model id, filing SHA-256, base-year XBRL snapshot and all three stories.
+- **Language model and provenance (`#800`, `#2872`, `arXiv:2606.08285`):** `claude-haiku-5-5` (`provider: anthropic`, released `2026-10-07`, effort `medium`, strict JSON Schema). The API refuses a temperature, so a new call can differ from an earlier one, and the cached artifact is the record. Every immutable reading artifact on the Modal Volume records the exact prompt text, prompt SHA-256, requested and returned model id, filing SHA-256, base-year XBRL snapshot and all three stories.
 - **Inputs revised only on filings (`#567`, `#568`, `#589`):** Each reading uses Item 1A (Risk Factors) and Item 7 (MD&A) of each 10-K from 2020 onward plus point-in-time `sec-xbrl` base-year numbers. Between 10-Ks, inputs stay fixed and revise only on 8-K Item 2.02 earnings announcements.
 - **Fixed two-stage FCFF DCF (`open_familyoffice/dcf.py`):** 10-year explicit horizon (`forecast_years = 10`, 5 high-growth years then linear fade to `terminal_growth = 0.025`), linear margin convergence from base-year operating margin to target `operating_margin`, reinvestment `max(0, ΔRevenue) / sales_to_capital`, mature terminal reinvestment `terminal_growth / cost_of_capital`, equity bridge (`+ cash + short_term_investments − debt − preferred − minority`) scaled by `1 − failure_prob` and divided by diluted shares.
 - **Three stories:** Each reading states `bear`, `base` and `bull` narratives with probabilities summing to 1. The intrinsic value per share is the probability-weighted expected DCF value across all three stories.
@@ -20,9 +29,26 @@ A pre-registered single trial for `#800`, from `docs/literature/narrative-and-nu
 
 ## Backtest result
 
-**Note, 2026-12-09 (#2363): rerun after #2385, now rejected, not a candidate.** The record above was made before #2385 put filed per-share values on the closes' split basis, and #2385 did not rerun this unit. On the code of 2026-12-09, the return a year is 8.0%, against 24.8%, and the Sharpe ratio is +0.31, against +0.70. Buy-and-hold has a Sharpe ratio of +0.85. The DSR is 0.790 over 1 trial, against 0.964. The time in the market falls from 89% to 32%, as `greenwald-epv-sp100`'s fell after #2385 (76% to 18%). So the earlier result probably read later splits early. The spread does not change the verdict: with no spread on these stocks, the rule is still rejected (Sharpe +0.31, [docs/analyses/spread-breakeven.md](../../docs/analyses/spread-breakeven.md)). The unit's status stays `live` until the maintainer decides. The numbers below are from the earlier runs.
+**Rerun, 2026-12-12 (#2872): `claude-haiku-5-5` readings, still rejected.** The rule, the parameters, the prompt (`v1`) and the 20 stocks are the same; only the model that reads the filings changed. `uv run python scripts/backtest.py narrative-dcf-sp100 --verbose`, from 2020-02-04 to 2026-12-11 (1,724 periods, 1 trial): **`rejected`**.
 
-**Note, 2026-12-09 (#2302): rerun with quoted spreads, now a candidate, not rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 3.3% of the starting capital, against 56.7% before. The Sharpe ratio is +0.70, against +0.63, and the return a year is 24.8%, against 21.8%. Buy-and-hold has a Sharpe ratio of +0.85. The DSR is 0.964 over 1 trial, against 0.949. The test now ends on 2026-12-08. The numbers below are from the earlier runs.
+| Metric | Strategy, net | Buy and hold | 1/N |
+| --- | ---: | ---: | ---: |
+| Total | +179.8% | +279.4% | — |
+| A year | +16.2% | +21.5% | +16.8% |
+| Volatility | 32.7% | 23.3% | — |
+| Sharpe ratio | +0.55 | +0.97 | +0.90 |
+| Sortino ratio | +0.83 | +1.41 | — |
+| Max drawdown | −52.5% | −27.4% | −27.6% |
+
+- **Key metrics:** costs `2.1%` of capital, turnover `3.3%` a rebalance, mean gross exposure `50.2%`, time in market `50.2%`, capital efficiency `+34.7%`, DSR `0.926` (over 1 trial, against `0.95`), beta `0.70` to buy-and-hold and `0.80` to the market (`0.67` down, `0.94` up). The exposure-matched null puts it at the 97.1th percentile (p = `0.030`).
+- **Checks:** passed `look-ahead oracle`, `language model` (the O10 leakage warning), `position`, `risk-free rate`, `tax`, `survivorship` (not applicable: fixed tickers), `regulated venues`, `crisis windows` (Covid crash only), `trading speed` (costs take 1% of the gross Sharpe ratio), `benchmark`, `competitor` (excess over `SPY` `+0.000087` a period) and `benchmark tickers`. Failed `deflated Sharpe ratio` (`0.926 < 0.95`), `StepM` (does not reject zero alpha at a 10% FWER), `excess after costs and tax` (`−0.000216` a period) and `pool candidate` (in-market PSR `0.926 < 0.95`).
+- **Warnings:** `tail exponent` (lower tail `2.47 ± 0.27`), `bad tick` and `data quality` on the Yahoo closes, and `after the source` (Sharpe `+0.65` against the benchmark's `+1.12` after 2017-02-23).
+- **Against the Muse readings:** on the code of 2026-12-09, the Muse readings gave a Sharpe ratio of `+0.31`, `8.0%` a year and `32%` time in the market (the note below). Haiku's readings hold stocks more often (`50%`) and give a higher Sharpe ratio (`+0.55`), but the rule still trails buy-and-hold and 1/N, with about twice the drawdown. The two models read the same filings with the same prompt, so the gap between them is the size of the model's effect on this rule.
+- **Reading:** this doesn't support the claim that dated 10-Ks, turned into Damodaran's DCF drivers by a language model, beat holding the same stocks. Nearly the whole backtest falls before Haiku's release on `2026-10-07`, so the readings may have seen the outcomes (O10), and the bias favours the rule. Even so, it is rejected. Only the live paper trade after the change of model can give clean evidence.
+
+**Note, 2026-12-09 (#2363), Muse readings: rerun after #2385, now rejected, not a candidate.** The record above was made before #2385 put filed per-share values on the closes' split basis, and #2385 did not rerun this unit. On the code of 2026-12-09, the return a year is 8.0%, against 24.8%, and the Sharpe ratio is +0.31, against +0.70. Buy-and-hold has a Sharpe ratio of +0.85. The DSR is 0.790 over 1 trial, against 0.964. The time in the market falls from 89% to 32%, as `greenwald-epv-sp100`'s fell after #2385 (76% to 18%). So the earlier result probably read later splits early. The spread does not change the verdict: with no spread on these stocks, the rule is still rejected (Sharpe +0.31, [docs/analyses/spread-breakeven.md](../../docs/analyses/spread-breakeven.md)). The unit's status stays `live` until the maintainer decides. The numbers below are from the earlier Muse runs.
+
+**Note, 2026-12-09 (#2302): rerun with quoted spreads, now a candidate, not rejected.** From 2013 on, each stock pays its quoted spread, about 2.5 bp for the median stock, and no longer an estimate from daily ranges (`registry/README.md`, *Universes*). Over the whole test, the costs are 3.3% of the starting capital, against 56.7% before. The Sharpe ratio is +0.70, against +0.63, and the return a year is 24.8%, against 21.8%. Buy-and-hold has a Sharpe ratio of +0.85. The DSR is 0.964 over 1 trial, against 0.949. The test now ends on 2026-12-08. The numbers below are from the earlier Muse runs.
 
 `uv run python scripts/backtest.py narrative-dcf-sp100 --verbose`, from 2020-02-04 to 2026-12-07 (1,720 trading days, 1 trial): **`rejected`**.
 
@@ -50,10 +76,10 @@ Each 10-K reading assigns probabilities `(p_bear, p_base, p_bull)` to next fisca
 | Brier score (`n = 120`) | 0.4841 | 0.6667 | −0.1826 (`t = −6.01`) |
 | Log score (`n = 120`) | 0.8055 | 1.0986 | −0.2931 |
 
-These 120 historical 10-K outcomes all occurred before the model's `2026-09-02` release date and therefore leak under O10. Ongoing 10-K filings after `2026-09-02` will provide the first uncontaminated proper-scoring sample.
+These scores are from the `muse-spark-1.3-contributor` readings, before the change of model (#2872). The 120 historical 10-K outcomes all occurred before either model's release date and therefore leak under O10. Ongoing 10-K filings after `2026-10-07` will provide the first uncontaminated proper-scoring sample.
 
 ## Limits and caveats
 
-- **Pre-release leakage (O10):** `muse-spark-1.3-contributor` was released on `2026-09-02`, so 1,654 of 1,720 backtest trading days and all 120 scored historical 10-K revenue outcomes fall in the model's training window (`docs/soundness.md` O10, `docs/literature/real-time-versus-replay.md`). Clean evidence comes only from the live paper trade (`status: live`) going forward.
+- **Pre-release leakage (O10):** `claude-haiku-5-5` was released on `2026-10-07`, so nearly every backtest trading day and all scored historical 10-K revenue outcomes fall in the model's training window (`docs/soundness.md` O10, `docs/literature/real-time-versus-replay.md`). Clean evidence comes only from the live paper trade (`status: live`) going forward.
 - **Survivorship bias:** Yahoo Finance omits delisted stocks, and these 20 tickers are current S&P 100 leaders. A screen that buys stocks far below estimated intrinsic value concentrates in companies facing distress, so missing failures flatter historical returns.
 - **Admissible-model comparison:** Comparing against chronologically consistent checkpoints (`ChronoBERT` / `ChronoGPT`) and scramble tests are tracked separately in `#1973` and `#1970`.

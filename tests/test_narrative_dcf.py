@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import urllib.error
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
@@ -129,31 +130,30 @@ def test_model_spec_parse_validate_and_schema():
     parsed = model_spec.parse(
         p,
         {
-            "provider": "muse",
-            "id": "muse-spark-1.3-contributor",
+            "provider": "anthropic",
+            "id": "claude-haiku-5-5",
             "released": "2026-09-02",
             "prompt_version": "v1",
         },
     )
-    assert parsed == model_spec.ModelSpec(
-        "muse", "muse-spark-1.3-contributor", date(2026, 9, 2), "v1"
-    )
+    assert parsed == model_spec.ModelSpec("anthropic", "claude-haiku-5-5", date(2026, 9, 2), "v1")
     assert parsed.to_dict() == {
-        "provider": "muse",
-        "id": "muse-spark-1.3-contributor",
+        "provider": "anthropic",
+        "id": "claude-haiku-5-5",
         "released": "2026-09-02",
         "prompt_version": "v1",
     }
     # YAML date objects are accepted directly, while datetime is rejected.
     with_date = model_spec.parse(
-        p, {"provider": "muse", "id": "m1", "released": date(2026, 9, 2), "prompt_version": "v1"}
+        p,
+        {"provider": "anthropic", "id": "m1", "released": date(2026, 9, 2), "prompt_version": "v1"},
     )
     assert with_date is not None and with_date.released == date(2026, 9, 2)
     with pytest.raises(RegistryError, match="not an ISO date"):
         model_spec.parse(
             p,
             {
-                "provider": "muse",
+                "provider": "anthropic",
                 "id": "m1",
                 "released": datetime(2026, 9, 2, tzinfo=UTC),
                 "prompt_version": "v1",
@@ -162,19 +162,29 @@ def test_model_spec_parse_validate_and_schema():
     for bad in ("not-a-date", 2026):
         with pytest.raises(RegistryError, match="not an ISO date"):
             model_spec.parse(
-                p, {"provider": "muse", "id": "m1", "released": bad, "prompt_version": "v1"}
+                p, {"provider": "anthropic", "id": "m1", "released": bad, "prompt_version": "v1"}
             )
-    with pytest.raises(RegistryError, match="non-empty string"):
+    with pytest.raises(RegistryError, match=re.escape(f"{p}: model.provider must be")):
         model_spec.parse(
             p, {"provider": " ", "id": "m1", "released": "2026-09-02", "prompt_version": "v1"}
         )
-    with pytest.raises(RegistryError, match="non-empty string"):
+    with pytest.raises(RegistryError, match=re.escape(f"{p}: model.id must be a non-empty")):
         model_spec.parse(
-            p, {"provider": "muse", "id": 123, "released": "2026-09-02", "prompt_version": "v1"}
+            p,
+            {"provider": "anthropic", "id": 123, "released": "2026-09-02", "prompt_version": "v1"},
         )
+    blank = {"provider": "anthropic", "id": "m1", "released": "2026-09-02", "prompt_version": " "}
+    with pytest.raises(RegistryError, match=re.escape(f"{p}: model.prompt_version must be a")):
+        model_spec.parse(p, blank)
     with pytest.raises(RegistryError, match="prompt_version"):
         model_spec.parse(
-            p, {"provider": "muse", "id": "m1", "released": "2026-09-02", "prompt_version": "v1.0"}
+            p,
+            {
+                "provider": "anthropic",
+                "id": "m1",
+                "released": "2026-09-02",
+                "prompt_version": "v1.0",
+            },
         )
     sch = model_spec.schema({"type": "string", "minLength": 1})
     assert set(sch["properties"]) == {"provider", "id", "released", "prompt_version"}
@@ -333,25 +343,28 @@ def test_dcf_revenue_bucket_and_score_stories():
 
 
 def test_narrative_symbol_artifact_and_validation(tmp_path):
-    sym = narrative.symbol_for(320193, "muse-spark-1.3-contributor", "v1")
-    assert sym == "320193.muse-spark-1.3-contributor.v1"
-    assert narrative.parse_symbol(sym) == (320193, "muse-spark-1.3-contributor", "v1")
+    sym = narrative.symbol_for(320193, "claude-haiku-5-5", "v1")
+    assert sym == "320193.claude-haiku-5-5.v1"
+    assert narrative.parse_symbol(sym) == (320193, "claude-haiku-5-5", "v1")
+    assert narrative.parse_symbol("320193.spark-1.3.v1") == (320193, "spark-1.3", "v1")
     for bad in ("abc.model.v1", "320193.model.unknown", "320193", "320193..v1"):
         with pytest.raises(ValueError, match="known prompt version"):
             narrative.parse_symbol(bad)
 
-    path = narrative.artifact_path(tmp_path, "muse-spark-1.3", "v1", 320193, "0000320193-25-000079")
+    path = narrative.artifact_path(
+        tmp_path, "claude-haiku-5-5", "v1", 320193, "0000320193-25-000079"
+    )
     assert (
         path
         == tmp_path
         / "narratives"
-        / "muse-spark-1.3"
+        / "claude-haiku-5-5"
         / "v1"
         / "320193"
         / "0000320193-25-000079.json"
     )
     with pytest.raises(ValueError, match="accession"):
-        narrative.artifact_path(tmp_path, "muse-spark-1.3", "v1", 320193, "../evil")
+        narrative.artifact_path(tmp_path, "claude-haiku-5-5", "v1", 320193, "../evil")
     with pytest.raises(ValueError, match="invalid model/prompt"):
         narrative.artifact_path(tmp_path, "../bad", "v1", 320193, "0000320193-25-000079")
 
@@ -412,9 +425,9 @@ def test_narrative_symbol_artifact_and_validation(tmp_path):
 
 
 def test_narrative_call_llm_and_missing_key(monkeypatch):
-    monkeypatch.delenv("MUSE_API_KEY", raising=False)
-    with pytest.raises(fetchers.FetchSkipped, match="MUSE_API_KEY"):
-        narrative.call_llm("sys", "user", "muse-spark-1.3-contributor")
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(fetchers.FetchSkipped, match="ANTHROPIC_API_KEY"):
+        narrative.call_llm("sys", "user", "claude-haiku-5-5")
 
     seen: dict[str, object] = {}
 
@@ -431,40 +444,84 @@ def test_narrative_call_llm_and_missing_key(monkeypatch):
         def __exit__(self, *args: object) -> None:
             pass
 
+    def answer(reply: dict[str, object]):
+        return lambda req, timeout=0: FakeResp(json.dumps(reply).encode("utf-8"))
+
     def fake_urlopen(req, timeout=0):
         seen["url"] = req.full_url
         seen["timeout"] = timeout
-        seen["auth"] = req.headers.get("Authorization")
+        seen["headers"] = {k.lower(): v for k, v in req.header_items()}
         seen["body"] = json.loads(req.data.decode("utf-8"))
         payload = json.dumps(_sample_payload())
         reply = {
-            "model": "muse-spark-1.3-contributor",
-            "choices": [{"message": {"content": payload}}],
+            "model": "claude-haiku-5-5-served",
+            "stop_reason": "end_turn",
+            "content": [
+                {"type": "thinking", "thinking": ""},
+                {"type": "text", "text": payload[:40]},
+                {"type": "text", "text": payload[40:]},
+            ],
         }
         return FakeResp(json.dumps(reply).encode("utf-8"))
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
-    parsed, returned = narrative.call_llm("sys", "user", "muse-spark-1.3-contributor", api_key="k")
-    assert returned == "muse-spark-1.3-contributor"
-    assert len(parsed["stories"]) == 3
-    assert seen["url"] == narrative.API_URL
+    parsed, returned = narrative.call_llm("sys", "user", "claude-haiku-5-5", api_key="k")
+    assert returned == "claude-haiku-5-5-served"
+    assert parsed == _sample_payload()  # the text blocks join; the thinking block is left out
+    assert seen["url"] == narrative.API_URL == "https://api.anthropic.com/v1/messages"
     assert seen["timeout"] == narrative.TIMEOUT_SECONDS
-    assert seen["auth"] == "Bearer k"
-    assert seen["body"]["messages"] == [
-        {"role": "system", "content": "sys"},
-        {"role": "user", "content": "user"},
-    ]
-    assert seen["body"]["response_format"]["json_schema"]["strict"] is True
+    assert seen["headers"] == {
+        "x-api-key": "k",
+        "anthropic-version": "2026-10-21",
+        "content-type": "application/json",
+    }
+    assert seen["body"] == {
+        "model": "claude-haiku-5-5",
+        "max_tokens": narrative.MAX_TOKENS,
+        "system": "sys",
+        "output_config": {
+            "effort": "medium",
+            "format": {"type": "json_schema", "schema": narrative.RESPONSE_SCHEMA["schema"]},
+        },
+        "messages": [{"role": "user", "content": "user"}],
+    }
+    assert "temperature" not in seen["body"]  # API version 2026-10-21 refuses it
 
-    # Empty completion raises ValueError.
+    # Without api_key, the key comes from ANTHROPIC_API_KEY.
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "from-env")
+    narrative.call_llm("sys", "user", "claude-haiku-5-5")
+    assert seen["headers"]["x-api-key"] == "from-env"
+
+    # A reply with no model id keeps the requested one.
     monkeypatch.setattr(
         "urllib.request.urlopen",
-        lambda req, timeout=0: FakeResp(
-            json.dumps({"choices": [{"message": {"content": ""}}]}).encode()
-        ),
+        answer({"content": [{"type": "text", "text": json.dumps(_sample_payload())}]}),
     )
-    with pytest.raises(ValueError, match="empty LLM"):
-        narrative.call_llm("sys", "user", "muse-spark-1.3-contributor", api_key="k")
+    assert narrative.call_llm("sys", "user", "m1", api_key="k")[1] == "m1"
+
+    # A reply over the size cap names the endpoint.
+    cap = narrative.web.MAX_BYTES
+    monkeypatch.setattr(narrative.web, "MAX_BYTES", 8)
+    with pytest.raises(ValueError, match=re.escape(f"{narrative.API_URL}: the reply is over 8")):
+        narrative.call_llm("sys", "user", "claude-haiku-5-5", api_key="k")
+    monkeypatch.setattr(narrative.web, "MAX_BYTES", cap)
+
+    # A refusal or a reply cut at the token limit is no reading.
+    for stop in ("refusal", "max_tokens"):
+        monkeypatch.setattr(
+            "urllib.request.urlopen",
+            answer({"stop_reason": stop, "content": [{"type": "text", "text": "{}"}]}),
+        )
+        with pytest.raises(ValueError, match=f"stopped with '{stop}'"):
+            narrative.call_llm("sys", "user", "claude-haiku-5-5", api_key="k")
+
+    # No text, blank text, or no content at all raises ValueError.
+    for content in ([{"type": "thinking", "thinking": "x"}], [{"type": "text", "text": " "}], None):
+        monkeypatch.setattr(
+            "urllib.request.urlopen", answer({"stop_reason": "end_turn", "content": content})
+        )
+        with pytest.raises(ValueError, match="^empty LLM completion content$"):
+            narrative.call_llm("sys", "user", "claude-haiku-5-5", api_key="k")
 
 
 def test_narrative_select_filings_format_cache_and_fetch(tmp_path):
@@ -562,10 +619,11 @@ def test_narrative_select_filings_format_cache_and_fetch(tmp_path):
     calls: list[str] = []
 
     def fake_caller(sys_prompt: str, user_text: str, model_id: str):
+        assert sys_prompt == narrative.PROMPTS["v1"]
         calls.append(user_text)
-        return _sample_payload(), model_id
+        return _sample_payload(), f"{model_id}-returned"
 
-    sym = narrative.symbol_for(320193, "muse-spark-1.3-contributor", "v1")
+    sym = narrative.symbol_for(320193, "claude-haiku-5-5", "v1")
     with pytest.raises(ValueError, match="no store root"):
         narrative.fetch(sym, "quarterly", None, fake_get, root=None, caller=fake_caller)
 
@@ -625,11 +683,20 @@ def test_narrative_select_filings_format_cache_and_fetch(tmp_path):
 
     # Persisted artifact is sorted JSON containing exact provenance fields.
     raw_art = narrative.artifact_path(
-        tmp_path, "muse-spark-1.3-contributor", "v1", 320193, "0000320193-25-000079"
+        tmp_path, "claude-haiku-5-5", "v1", 320193, "0000320193-25-000079"
     ).read_text(encoding="utf-8")
     art = json.loads(raw_art)
     assert raw_art == json.dumps(art, indent=2, sort_keys=True)
-    assert art["model_returned"] == "muse-spark-1.3-contributor"
+    assert art["model_returned"] == "claude-haiku-5-5-returned"
+    assert art["model_requested"] == "claude-haiku-5-5" and art["effort"] == "medium"
+    assert art["accession"] == "0000320193-25-000079"
+    assert art["prompt_text"] == narrative.PROMPTS["v1"]
+    assert art["cik"] == 320193 and art["accepted"].startswith("20")
+    assert len(art["filing_sha256"]) == 64
+    assert set(art) == {
+        "cik", "accession", "form", "accepted", "model_requested", "model_returned", "effort",
+        "prompt_version", "prompt_hash", "prompt_text", "filing_sha256", "base_year", "stories",
+    }  # fmt: skip
     assert art["base_year"]["revenue"] == 1000.0
     assert art["prompt_version"] == "v1" and len(art["prompt_hash"]) == 64
 
@@ -697,8 +764,8 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
         "status": "prelive",
         "tickers": ["AAPL"],
         "model": {
-            "provider": "muse",
-            "id": "muse-spark-1.3-contributor",
+            "provider": "anthropic",
+            "id": "claude-haiku-5-5",
             "released": "2026-09-02",
             "prompt_version": "v1",
         },
@@ -730,7 +797,7 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
 
     # strategies.filed automatically includes sec-narrative and all DCF XBRL fields.
     needed = strategies.filed(base_reg, strat)
-    assert Source("sec-narrative", "320193.muse-spark-1.3-contributor.v1") in needed
+    assert Source("sec-narrative", "320193.claude-haiku-5-5.v1") in needed
     for fld in dcf.XBRL_FIELDS:
         assert Source("sec-xbrl", f"320193.{fld}") in needed
 
@@ -795,7 +862,7 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
         ]
     records = {
         Source("prices", "AAPL"): price_lines,
-        Source("sec-narrative", "320193.muse-spark-1.3-contributor.v1"): [narr_line],
+        Source("sec-narrative", "320193.claude-haiku-5-5.v1"): [narr_line],
         **xbrl_records,
     }
     targets = strategies.targets_for(strat)
@@ -830,7 +897,7 @@ def test_narrative_rule_own_fingerprint_and_harness_leakage_warning():
     }
     assert dcf_reads.read(fake_ctx, node_args) == []
     # Ticker present in registry with XBRL + narrative, but no price bars -> upside returns [].
-    narr_src = Source("sec-narrative", "320193.muse-spark-1.3-contributor.v1")
+    narr_src = Source("sec-narrative", "320193.claude-haiku-5-5.v1")
     xbrl_map = _xbrl_bars()
     ctx_no_px = SimpleNamespace(
         data=SimpleNamespace(
@@ -861,11 +928,11 @@ def test_a_ticker_with_two_ciks_reads_the_newest_cik_s_story_and_both_ciks_filin
     ticker = units.Ticker("XOM", "X", "equities", "NYSE", True, "USD",
                           (Source("prices", "XOM"), *xbrl))  # fmt: skip
     reg = units.Registry(datasets={}, tickers={"XOM": ticker}, strategies={}, portfolios={})
-    model = ("muse-spark-1.3-contributor", "v1")
+    model = ("claude-haiku-5-5", "v1")
     s = units._strategy(Path("n.yaml"), {
         "name": "N", "description": "D.", "horizon": "weekly", "status": "prelive",
         "tickers": ["XOM"], "parameters": {"tg": 0.025, "years": 10},
-        "model": {"provider": "muse", "id": model[0], "released": "2026-09-02",
+        "model": {"provider": "anthropic", "id": model[0], "released": "2026-09-02",
                   "prompt_version": model[1]},
         "rule": {"score": "narrative(value, tg, years)",
                  "sizing": {"weights": "equal", "side": "long"}}})  # fmt: skip
