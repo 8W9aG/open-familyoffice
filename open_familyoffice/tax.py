@@ -22,7 +22,9 @@ has a default profile, which its docstring states.
   only Part IVA, so the result notes it.
 - Offshore funds, in the UK only. Some US-listed funds were not HMRC reporting funds for the
   whole holding. A gain on one is an offshore income gain, taxed as income
-  (:mod:`open_familyoffice.offshore_funds`, #2746).
+  (:mod:`open_familyoffice.offshore_funds`, #2746). :func:`yearly_tax` makes the election of
+  a deemed disposal on the day before a fund becomes a reporting fund, where that lowers the
+  tax (:mod:`open_familyoffice.offshore_funds.election`, #2915).
 - Betting winnings, and prediction-market contracts. No government has guidance on
   prediction markets, so each regime takes the reading that charges tax, and says so.
 
@@ -36,12 +38,13 @@ result names its regime and year.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 
 from open_familyoffice import offshore_funds, withholding
 from open_familyoffice.costs import CHECKED, EXTRACT
+from open_familyoffice.offshore_funds import election
 from open_familyoffice.matching import (
     BET,
     FUTURE,
@@ -114,6 +117,8 @@ class Regime:
             :func:`uk_matching` with offshore income gains marked (#2746).
         sources: The URLs of the rules.
         sourcing: :data:`CHECKED` or :data:`EXTRACT`.
+        elected: The UK only: the gains after the chosen elections of a deemed disposal
+            (:func:`election.matched`, #2915), or None where the regime has no election.
     """
 
     code: str
@@ -126,6 +131,8 @@ class Regime:
     matching: Callable[[Sequence[Trade]], list[Gain]]
     sources: tuple[str, ...]
     sourcing: str = CHECKED
+    elected: Callable[[Sequence[Trade], Sequence[election.Election],
+                       Mapping[election.Election, float]], list[Gain]] | None = None  # fmt: skip
 
     def year_of(self, day: date) -> date:
         """The first day of the tax year that ``day`` falls in.
@@ -323,6 +330,7 @@ REGIMES: dict[str, Regime] = {
                 offshore_funds.HMRC_LIST,
                 *offshore_funds.LAW,
             ),
+            elected=election.matched,
         ),
         Regime(
             "us",
@@ -453,24 +461,53 @@ def _year(rules: Regime, gains: Sequence[Gain], payoffs: Sequence[Payoff], year:
     return Result(rules.code, start, pretax, tax, out, notes)
 
 
-def yearly_tax(regime: str, trades: Sequence[Trade]) -> dict[date, float]:
+def yearly_tax(regime: str, trades: Sequence[Trade],
+               marks: Mapping[election.Election, float] | None = None,
+               ) -> dict[date, float]:  # fmt: skip
     """The tax of each of the trades' tax years, with each year's losses carried to the next.
 
     Positions still open at the end aren't sold, so their gains aren't taxed.
 
+    Where the regime has an election of a deemed disposal (:attr:`Regime.elected`), each
+    election that ``marks`` allows is tried in date order. An election is kept only when it
+    lowers the total tax of all the years (#2915).
+
     Args:
         regime: The regime's code (:data:`REGIMES`).
         trades: Every fill, with no short position.
+        marks: The market value of one unit of each fund on each of its disposal dates
+            (:func:`offshore_funds.marks`), or None for no election.
 
     Returns:
-        The first day of each tax year with a trade, and the tax of that year, in currency.
+        The first day of each tax year with a trade or a deemed disposal, and the tax of that
+        year, in currency.
     """
     if not trades:
         return {}
     rules = _rules(regime)
-    gains = rules.matching(trades)  # once: each year takes its own from all of them (#859)
+    taxes = _taxes(rules, trades, rules.matching(trades))  # once: each year takes its own (#859)
+    chosen: list[election.Election] = []
+    for option in election.elections(trades, marks or {}) if rules.elected else ():
+        tried = _taxes(rules, trades, rules.elected(trades, [*chosen, option], marks or {}))
+        if math.fsum(tried.values()) < math.fsum(taxes.values()):
+            chosen, taxes = [*chosen, option], tried
+    return taxes
+
+
+def _taxes(rules: Regime, trades: Sequence[Trade], gains: Sequence[Gain]) -> dict[date, float]:
+    """The tax of each tax year with a trade or a gain, with the losses carried forward.
+
+    Args:
+        rules: The regime.
+        trades: Every fill.
+        gains: The realised gains of every year.
+
+    Returns:
+        The first day of each tax year, and the tax of that year, in currency.
+    """
     taxes, carried = dict[date, float](), 0.0
-    for start in sorted({rules.year_of(t.day) for t in trades}):
+    days = {t.day for t in trades} | {g.day for g in gains}
+    for start in sorted({rules.year_of(day) for day in days}):
         result = _year(rules, gains, [], start, None, carried)
         taxes[start], carried = result.tax, result.carried
     return taxes

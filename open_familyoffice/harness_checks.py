@@ -231,7 +231,7 @@ def _tax_drag(run: Run, settings: Settings, first: int) -> float:
     years = [rules.year_of(datetime.fromisoformat(t).date()) for t in run.times]
     wealth = list(itertools.accumulate(run.returns, lambda w, r: w * (1 + r),
                                        initial=settings.capital))[1:]  # fmt: skip
-    taxes = dividend_tax.yearly(settings.regime, run.trades, run.dividends)
+    taxes = dividend_tax.yearly(settings.regime, run.trades, run.dividends, run.marks)
     charged = ((max(bisect.bisect_right(years, start) - 1, 0), tax)
                for start, tax in taxes.items())  # fmt: skip
     return math.fsum(tax / wealth[k] for k, tax in charged if k >= first and wealth[k] > 0)

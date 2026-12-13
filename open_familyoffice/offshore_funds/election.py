@@ -1,0 +1,101 @@
+"""The deemed-disposal election when an offshore fund becomes a reporting fund (#2915).
+
+SI 2009/3001, reg 48: when a non-reporting fund becomes a reporting fund, a holder can elect
+to be treated as follows:
+
+- The holder disposes of the holding at its market value on the disposal date, the last day
+  of the fund's last period of account before it becomes a reporting fund.
+- The holder acquires the holding again, for the same amount, on the first day of the
+  fund's first period as a reporting fund.
+
+The gain on the deemed disposal is an offshore income gain, taxed in the tax year that
+includes the disposal date. The election is allowed only when that gain is above 0
+(reg 48(5)). After the election, the holding started while the fund was a reporting fund, so
+a later gain is a capital gain.
+
+:func:`elections` finds each election that a holder can make. :func:`matched` gives the UK
+gains with the chosen elections. :func:`open_familyoffice.tax.yearly_tax` makes an election
+only where it lowers the tax.
+
+**Assumptions.**
+
+- The market value of a unit is the fund's last close on or before the disposal date
+  (:func:`open_familyoffice.offshore_funds.marks`).
+- The trades are matched in separate parts on each side of a disposal date. So a sell in the
+  30 days before the date is not matched with a buy after it, as the UK's 30-day rule would
+  match it.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from datetime import date, timedelta
+
+from open_familyoffice.matching import DRIFT, Gain, Trade, uk_matching
+from open_familyoffice.offshore_funds import relabelled
+
+Election = tuple[str, date]  # a fund, and its disposal date
+
+
+def elections(trades: Sequence[Trade], marks: Mapping[Election, float]) -> list[Election]:
+    """Each deemed disposal that the holder can elect, in date order.
+
+    The holder can elect when units of the fund are held at the end of the disposal date,
+    and the deemed disposal gives a gain above 0 (reg 48(5)).
+
+    Args:
+        trades: The trades of every asset.
+        marks: The market value of one unit of each fund on each disposal date.
+
+    Returns:
+        The elections that the holder can make, by date, then by fund.
+    """
+    found = []
+    for asset, day in sorted(marks, key=lambda e: (e[1], e[0])):
+        before = [t for t in trades if t.asset == asset and t.day <= day]
+        units = sum(t.quantity for t in before)
+        if units <= DRIFT * sum(t.quantity for t in before if t.quantity > 0):
+            continue  # nothing is held, but for drift
+        cost = sum(t.quantity * t.price + t.costs for t in before if t.quantity > 0)
+        # The cost that the sells took is their proceeds less their gains.
+        sells = [t for t in before if t.quantity < 0]
+        taken = sum(-t.quantity * t.price - t.costs for t in sells)
+        taken -= sum(g.amount for g in uk_matching(before))
+        if units * marks[asset, day] - (cost - taken) > 0:
+            found.append((asset, day))
+    return found
+
+
+def matched(trades: Sequence[Trade], chosen: Sequence[Election],
+            marks: Mapping[Election, float]) -> list[Gain]:  # fmt: skip
+    """The UK gains, with the offshore income gains marked, after the chosen elections.
+
+    Each chosen election splits its fund's trades at the disposal date. The part before the
+    date ends with a sell of every unit at the mark: the deemed disposal. The part after it
+    starts with a buy of those units at the mark on the next day: the deemed acquisition.
+
+    Args:
+        trades: The trades of every asset.
+        chosen: The elections to make, from :func:`elections`.
+        marks: The market value of one unit of each fund on each disposal date.
+
+    Returns:
+        The gains in date order, with each offshore income gain marked
+        (:func:`open_familyoffice.offshore_funds.relabelled`).
+    """
+    cuts: dict[str, list[date]] = {}
+    for asset, day in chosen:
+        cuts.setdefault(asset, []).append(day)
+    parts = [[t for t in trades if t.asset not in cuts]]
+    for asset, days in cuts.items():
+        rest = [t for t in trades if t.asset == asset]
+        carried: list[Trade] = []  # the deemed acquisition at the start of a part
+        for day in sorted(days):
+            part = carried + [t for t in rest if t.day <= day]
+            rest = [t for t in rest if t.day > day]
+            units, price = sum(t.quantity for t in part), marks[asset, day]
+            parts.append([*part, Trade(asset, day, -units, price)])
+            carried = [Trade(asset, day + timedelta(days=1), units, price)]
+        parts.append(carried + rest)
+    gains = [g for part in parts for g in relabelled(part, uk_matching(part))]
+    return sorted(gains, key=lambda g: g.day)
