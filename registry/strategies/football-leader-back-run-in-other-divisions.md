@@ -2,6 +2,12 @@
 
 Draw `draw-1213113208`: a revise draw for a quarterly strategy in the sports betting market, on `football-leader-back-run-in`. This thesis was written before any test. It is a new trial in the family `football-leader-fade-run-in`, and the results of the earlier units stay published.
 
+## In brief
+
+- **Claim:** In the run-in the league leader is too long at the best price, also in divisions the family hasn't tested.
+- **Rule:** Bet one unit at the best pre-match price on the table leader of E0, D1, I1, I2, SP1, SP2, G1 or P1 once it has played 75% of its rounds.
+- **Result:** Sharpe -0.16 and +0.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 32.9%; rejected.
+
 ## The claim
 
 In the last quarter of the season, the team at the top of its division's table is too long at the best pre-match price. This is true in divisions where the family has not looked. So the rule of `football-leader-back-run-in`, with no change, returns more than 0 per unit staked on the eight registered divisions that no member of the family used: the Premier League (E0), the Bundesliga (D1), Serie A (I1), Serie B (I2), La Liga (SP1), La Segunda (SP2), the Greek Super League (G1) and the Primeira Liga (P1).
@@ -51,3 +57,43 @@ Nothing. The graph has no node for a football division (`registry/graphs/all.jso
 Expected: the return per unit staked is above 0 and above that of price-matched random bets, as it was on the first five divisions.
 
 Refuted: the return per unit staked is 0 or less. Then the +1.7% on the first five divisions was most likely chance, found by the choice of side after the first unit's result. A return between that of random bets and 0 would say that the leader is priced better than other teams at the same odds, but not by enough to beat the margin.
+
+## The result
+
+Rejected. Run with `scripts/backtest.py --family` on 2000-08-11 to 2026-05-31, 5,410 match dates, with 1,686 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -1.8% | Price-matched random bets: -9.1% (p = 0.022); the favourite: -5.0% |
+| Mean bookmaker margin | 7.4% | — |
+| Mean closing line value | -0.7% | 47.8% of the 937 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.16 | +0.3% a year, against bills' +1.9% a year |
+| Max drawdown | -32.9% | — |
+| Deflated Sharpe ratio | 0.020 | Level 0.95, over 3 trials |
+| Mean gross exposure | 0.31% | — |
+
+The thesis is refuted. On the eight divisions that neither earlier unit saw, backing the leader in its run-in lost 1.8% per unit staked. That is the result that the thesis named as a refutation: a return of 0 or less. So the +1.7% on F2, D2, E1, E2 and E3 did not carry to new data. It was most likely chance, found by the choice of side after the first unit's result.
+
+One part of the old pattern did come back. The return is again well above price-matched random bets (7.3 points, p = 0.022) and above backing the favourite (3.1 points). So the leader in the run-in is priced better for the bettor than other teams at the same odds, in both sets of divisions. But that gap is no larger than the margin: the bets still lose. It is what the favourite–longshot bias alone predicts for short prices, and `football-favourites-best-price` already shows that no favourite beats the margin. The thesis named this as the middle case.
+
+The closing line value is -0.7%, and 47.8% of the bets beat the closing price, as on the first five divisions. So again the early price on the leader was not longer than the close, and the late money did not favour the leader. The mean-odds forecast scores worse than the closing odds on log score and Brier score, as every pre-closing forecast does.
+
+The rule is in the market on 835 of the 5,410 match dates, with a mean gross exposure of 0.31%, so the position check fails too.
+
+The family's rerun counts three trials for each member. Neither earlier verdict changes: both stay rejected. The deflated Sharpe ratio of `football-leader-back-run-in` falls from 0.294 to 0.237.
+
+## What the unit had to do without
+
+- No point deductions. The table is built from results only, so in a season where a club lost points, the rule's leader can differ from the official one. Serie A's 2006 penalties are an example.
+- No data on what each team still had to win, so the rule can't tell a champion that is already certain from a leader still in a race.
+- Only league matches. A top-division leader also plays in Europe, and the rule can't see a match between two European games.
+- P1's match table was not in the local cache, so it was copied from the Modal Volume before the run.
+- One set of parameters, the family's. No other value was run.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: each league's points deductions, and the money matched on each team on the Betfair exchange.
+
+## Literature
+
+The thesis cites `docs/literature/football-betting-efficiency.md` and `docs/literature/favourite-longshot-bias.md`, both reviewed, and units in this registry. No new source was cited, so no literature issue was opened.
