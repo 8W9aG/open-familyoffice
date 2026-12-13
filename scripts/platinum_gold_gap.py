@@ -1,12 +1,11 @@
 """Platinum's 2008 hole, and harness runs with the hole bridged (#2909).
 
-Yahoo's ``PL=F`` has no bars from 2008-07-29 to 2008-09-29, whereas ``GC=F`` has a bar on each
-trading day between them. So the rule ``platinum-cheap-against-gold`` chose its September
-2008 position from August's gold against July's platinum. :func:`bridged` fills the hole with
-a geometric path from the last close before it to the first close after it, on gold's days.
-:func:`harness_runs` runs the harness, unchanged, on the stored lines and on the bridged
-copy. ``scripts/platinum_gold_study.py`` reads the runs. The bridge is a scenario, not
-data: platinum's real path through the hole is not in the store.
+Yahoo's ``PL=F`` has no bars from 2008-07-29 to 2008-09-29. ``GC=F`` has a bar on each trading
+day between them. So the rule ``platinum-cheap-against-gold`` did not see platinum's price in
+August 2008. :func:`bridged` fills the hole on gold's days, from the last close before it to
+the first close after it. :func:`harness_runs` runs the harness, unchanged, on the stored
+lines and on two bridged copies. ``scripts/platinum_gold_study.py`` reads the runs. A bridge
+is a scenario, not data: platinum's real path through the hole is not in the store.
 """
 
 from __future__ import annotations
@@ -19,7 +18,8 @@ from typing import Any
 
 UNIT = "platinum-cheap-against-gold"
 PLATINUM, GOLD = "PL=F", "GC=F"  # the store's symbols of the held and the read future
-HOLE = (date(2008, 7, 29), date(2008, 9, 29))  # platinum's last bar before the hole, and its first after
+# Platinum's last bar before the hole, and its first bar after it.
+HOLE = (date(2008, 7, 29), date(2008, 9, 29))
 PRICES = ("Open", "High", "Low", "Close", "Adj Close")  # the fields that a bridged bar sets
 STALE = 5  # a decision is stale when platinum's newest bar is this many days older than gold's
 VENUE, REGIME = "ibkr-us-stocks", "uk"  # backtest.py's defaults, as the record ran
@@ -35,18 +35,18 @@ def day_of(line: dict[str, Any]) -> date:
 
 
 def bridged(platinum: Sequence[dict[str, Any]], gold: Sequence[dict[str, Any]],
-            hole: tuple[date, date] = HOLE, front: bool = False) -> list[dict[str, Any]]:  # fmt: skip
+            hole: tuple[date, date] = HOLE,
+            front: bool = False) -> list[dict[str, Any]]:  # fmt: skip
     """Platinum's lines, with the hole filled on gold's days.
 
-    On the geometric path, each new bar takes the close ``a * (b / a) ** (k / n)``, where
-    ``a`` and ``b`` are the closes on the hole's two ends, ``k`` is the new bar's place
+    On the geometric path, each new bar takes the close ``a * (b / a) ** (k / n)``. Here
+    ``a`` and ``b`` are the closes on the hole's two ends. ``k`` is the new bar's place
     among gold's days in the hole, and ``n`` is one more than the count of those days. On
     the front path, each new bar takes the close ``b``: the whole fall comes on the hole's
-    first day. Of the paths that stay between the two closes, the front path keeps the
-    gold-to-platinum ratio highest, so it is the most likely to open the rule's gate. The
-    bar's open, high and low
-    take the same price. It has no volume, and it takes the ``seen_at`` of the bar before
-    the hole, so the harness knows it when it knows that bar.
+    first day. Of the paths between the two closes, the front path keeps the ratio of gold
+    to platinum highest. So it is the most likely to open the rule's gate. The bar's open,
+    high and low take the same price. It has no volume. It takes the ``seen_at`` of the bar
+    before the hole, so the harness knows it when it knows that bar.
 
     Args:
         platinum: Platinum's stored lines, in time order.
@@ -130,9 +130,9 @@ def harness_runs(record: dict) -> tuple[dict[str, dict], dict[str, list[dict]]]:
     data = records(registry, Store(Path(CACHE) / UNIT), [unit])
     by_symbol = {source.symbol: source for source in data}
     platinum, gold = by_symbol[PLATINUM], by_symbol[GOLD]
-    copies = {"stored": data,
-              "bridged": data | {platinum: bridged(data[platinum], data[gold])},
-              "front": data | {platinum: bridged(data[platinum], data[gold], front=True)}}  # fmt: skip
+    pair = data[platinum], data[gold]
+    copies = {"stored": data, "bridged": data | {platinum: bridged(*pair)},
+              "front": data | {platinum: bridged(*pair, front=True)}}  # fmt: skip
     at = datetime.fromisoformat(record["run"])
     settings = Settings(VENUES[VENUE], REGIME)
     out = {}

@@ -1,4 +1,4 @@
-"""The results of the paper on ``platinum-cheap-against-gold`` (#2909), from its record and its store.
+"""The results of the paper on ``platinum-cheap-against-gold`` (#2909), from its record and store.
 
 The study reads ``backtests/platinum-cheap-against-gold.json`` and the strategy's local store
 (``backtest.py`` fills it). It runs the harness again, unchanged, on the stored lines and on
@@ -16,8 +16,8 @@ adds no trial to the family, which has one trial. It writes
   of days in platinum.
 - ``leave out``: the rule's Sharpe ratio less platinum's, with platinum's returns given to
   the rule in some years. That is, as if the rule had held platinum then.
-- ``signal``: platinum's mean monthly return over bills in the months that the rule held it
-  and in the months that it did not, with Welch's t-statistic.
+- ``signal``: platinum's mean monthly return over bills in the months held and the months
+  out, with Welch's t-statistic.
 - ``bootstrap``: a block-bootstrap interval on the rule's Sharpe ratio less platinum's.
 - ``timing``: the rule's Sharpe ratio against random months in platinum, in the rule's count.
 - ``hole``: platinum's 2008 hole, the stale decisions, and the hole's one bar.
@@ -58,7 +58,8 @@ PERIODS = (("2004-2009", 2004, 2009), ("2010-2019", 2010, 2019), ("2020-2026", 2
 EPISODES = (2008, 2025, 2026)  # the years of platinum's two largest swings that the rule avoided
 # The years that the leave-out test gives platinum's returns, by name.
 LEAVE_OUT = {"none": (), "2008": (2008,), "2021": (2021,), "2025 and 2026": (2025, 2026),
-             "2008, 2025 and 2026": EPISODES, "2008, 2021, 2025 and 2026": (2008, 2021, *EPISODES[1:])}  # fmt: skip
+             "2008, 2025 and 2026": EPISODES,
+             "2008, 2021, 2025 and 2026": (2008, 2021, 2025, 2026)}  # fmt: skip
 
 
 def held_flags(trades: Sequence[Sequence[int]], count: int) -> np.ndarray:

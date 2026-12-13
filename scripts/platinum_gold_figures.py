@@ -17,7 +17,8 @@ from figure_svg import Figure, Panel, columns  # noqa: E402
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "platinum-cheap-against-gold"
 CYCLE = "9s"  # the animated figure's loop
 # Each series: its key in the results, its line's class, its legend's class and its name.
-SERIES = (("rule", "line sc1", "fc1", "the rule, net"), ("platinum", "line sc2", "fc2", "platinum held"))
+SERIES = (("rule", "line sc1", "fc1", "the rule, net"),
+          ("platinum", "line sc2", "fc2", "platinum held"))  # fmt: skip
 # The years at which Figure 1's animation adds the next part of the lines.
 STEPS = (2004, 2010, 2020, 2027)
 NAMES = ("2004-2009", "2010-2019", "2020-2026")  # each step's period
