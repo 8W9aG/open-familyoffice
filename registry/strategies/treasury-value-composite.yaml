@@ -1,0 +1,36 @@
+name: Treasury futures when two of three bond value measures say cheap
+description: "Revision of treasury-value-5y, trial 2 in its family. At the start of each quarter it holds ZN and ZB futures in equal shares while at least two of three bond value measures say Treasuries are cheap, and bills otherwise: the 10-year yield (DGS10) above its value 1,260 daily values earlier, the 10-year TIPS yield (DFII10) above its mean of the last 1,260 values, and the 10-year less 3-month spread (T10Y3M) above its mean of the last 1,260 values, each as known then. Asness, Moskowitz and Pedersen (2013) report a Sharpe ratio of 0.07 for the first measure alone and 1.10 for a composite of three. The five-year window is the parent's and was not tuned. Yahoo's continuous front months carry roll jumps (#464). The benchmark is 1/N of the two held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: treasury-value-5y
+tickers: [ZN, ZB]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+  - {dataset: fred, symbol: DFII10}
+  - {dataset: fred, symbol: T10Y3M}
+parameters:
+  window: 1260
+  zero: 0
+rule:
+  score: price
+  when: "(difference(series(fred.DGS10), lag(series(fred.DGS10), window)) > $zero and series(fred.DFII10) > mean(series(fred.DFII10), window)) or (difference(series(fred.DGS10), lag(series(fred.DGS10), window)) > $zero and series(fred.T10Y3M) > mean(series(fred.T10Y3M), window)) or (series(fred.DFII10) > mean(series(fred.DFII10), window) and series(fred.T10Y3M) > mean(series(fred.T10Y3M), window))"
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: philadelphia-fed-spf
+    provider: Federal Reserve Bank of Philadelphia (Survey of Professional Forecasters)
+    access: free
+    adds: "The survey's 10-year CPI inflation forecast, each quarter as published, from 1991."
+    expected: "Gives the paper's own real yield in place of the TIPS yield, and a vote from the 1990s in place of 2008."
+    impact: medium
+  - dataset: oecd-long-term-yields
+    provider: OECD (on FRED as IRLTLT01..M156N), with a source of each country's government bond returns
+    access: free
+    adds: "Monthly 10-year government bond yields, short rates and CPI for the paper's ten countries."
+    expected: "Lets a later trial rank countries by the composite, as the paper does, in place of timing one US curve."
+    impact: high
