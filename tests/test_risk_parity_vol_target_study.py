@@ -20,7 +20,9 @@ from open_familyoffice.contracts import MONTH_CODES, Contract, LastDay  # noqa: 
 from open_familyoffice.metrics import sharpe_ratio  # noqa: E402
 
 # A future that rolls on the first bar of each month, as the registry rolls the metals.
-MONTHLY = Contract(100, tuple(MONTH_CODES), "each month", "provider", "ratio", LastDay(-1, "end", 0))
+MONTHLY = Contract(
+    100, tuple(MONTH_CODES), "each month", "provider", "ratio", LastDay(-1, "end", 0)
+)
 
 
 @dataclass(frozen=True)
@@ -126,7 +128,8 @@ def test_excess_lines_give_the_mean_its_t_and_a_year_in_each_span():
     series = {"rule": bench + gap, "buy and hold": bench, "scaled": bench + 0.0001}
     lines = study.excess_lines(series, days)
     assert [(x["span"], x["against"]) for x in lines] == [
-        (s, a) for s, _, _ in study.SPANS for a in ("buy and hold", "scaled")]
+        (s, a) for s, _, _ in study.SPANS for a in ("buy and hold", "scaled")
+    ]
     every = lines[0]
     assert math.isclose(every["mean"], gap.mean())
     assert math.isclose(every["t"], gap.mean() / (gap.std(ddof=1) / math.sqrt(n)))
@@ -167,14 +170,16 @@ def _record(excess: str = "0.000024") -> dict:
         "strategy, net": run, "buy and hold": run | {"sharpe": 0.58},
         "metrics": {"dsr": 0.998, "costs": 2.0, "turnover": 0.003, "mean gross exposure": 1.6,
                     "beta, market": 0.27, "in-market excess over benchmark": 0.00009,
-                    "exposure null p-value": 0.98},
-        "factors": {"FF5 + momentum": {"alpha": [0.045, 0.017], "loadings": {}, "r2": 0.29}},
+                    "exposure null p-value": 0.98, "ljung-box p": 0.15},
+        "factors": {"FF5 + momentum": {"alpha": [0.045, 0.017], "loadings": {}, "r2": 0.29,
+                                       "periods": 6324}},
         "out of sample": {"split": "2010-12-31", "before": side, "after": side | {"sharpe": 0.7}},
         "checks": [_check("deflated Sharpe ratio", True, "DSR 0.998 against the level 0.95, "
                           "over 7 trial(s)"), _check("StepM", True),
                    _check("excess after costs and tax", excess[0] != "-",
                           f"its mean excess over the benchmark is {excess} a period"),
-                   _check("tail exponent", False)],
+                   _check("tail exponent", False),
+                   _check("trading speed", True, "its costs take 19% of its Sharpe ratio")],
     }  # fmt: skip
 
 
@@ -187,9 +192,12 @@ def test_results_hold_every_kind_with_the_paths_last(monkeypatch):
         assert kind in kinds
     assert kinds.index("path") == len(kinds) - sum(k == "path" for k in kinds)
     assert lines[0]["trials"] == 7 and lines[0]["checks failed"] == ["tail exponent"]
+    assert (lines[0]["factor periods"], lines[0]["ljung-box p"]) == (6324, 0.15)
+    assert math.isclose(lines[0]["costs of the sharpe"], 0.19)
     assert [x["series"] for x in lines if x["kind"] == "full"] == ["rule", "buy and hold", "scaled"]
     assert {x["period"] for x in lines if x["kind"] == "period"} == {p for p, _, _ in study.PERIODS}
-    assert [x["period"] for x in lines if x["kind"] == "bootstrap"] == [s for s, _, _ in study.SPANS]
+    spans = [s for s, _, _ in study.SPANS]
+    assert [x["period"] for x in lines if x["kind"] == "bootstrap"] == spans
     years = [x for x in lines if x["kind"] == "year"]
     assert (years[0]["year"], years[-1]["year"]) == (2001, 2026)
     paths = [x for x in lines if x["kind"] == "path"]

@@ -1,7 +1,7 @@
 """The results of the paper on ``futures-risk-parity-commodities-vol-target`` (#2929).
 
-The study reads ``backtests/futures-risk-parity-commodities-vol-target.json``, the records of
-the other trials of its family, and the strategy's local store (``backtest.py`` fills it). It
+The study reads the records in ``backtests/`` of the rule and of its family's other trials.
+It also reads the strategy's local store, which ``backtest.py`` fills. It
 runs the harness again, unchanged, under each variant of the futures' roll rules
 (``scripts/risk_parity_vol_target_rolls.py``). The run on the stored lines must give the record
 row for row. No run changes a parameter, so the study adds no trial to the family, which has
@@ -10,8 +10,8 @@ object a line, each with a ``kind``:
 
 - ``record``: the verdict, the deflated Sharpe ratio, the split at the source's date, the
   factor loadings and the other numbers that the harness recorded.
-- ``full``: the rule net of costs, buy and hold of the six futures, and buy and hold scaled
-  to the rule's volatility, over the whole record.
+- ``full``: three series over the whole record. They are the rule net of costs, buy and hold
+  of the six futures, and buy and hold scaled to the rule's volatility.
 - ``period``: the same over each period of ``PERIODS``.
 - ``year``: each calendar year's return of the rule and of buy and hold.
 - ``excess``: the rule's mean daily excess over buy and hold and over the scaled buy and hold.
@@ -161,7 +161,8 @@ def test_lines(series: dict[str, np.ndarray], bills: np.ndarray, days: list[date
         flags = part(days, low, high)
         lines.append(bootstrap(rule[flags], bench[flags], name))
     lines += [drawdown_line(k, series[k], days) for k in ("rule", "buy and hold")]
-    gaps = {"rule over bills": rule, "rule less buy and hold": series["rule"] - series["buy and hold"],
+    gaps = {"rule over bills": rule,
+            "rule less buy and hold": series["rule"] - series["buy and hold"],
             "rule less scaled": series["rule"] - series["scaled"]}  # fmt: skip
     for of, gap in gaps.items():
         for name, low, high in SPANS:
@@ -250,7 +251,11 @@ def results(record: dict) -> list[dict]:
     series = {"rule": rule, "buy and hold": bench, "scaled": scaled(bench, bills, rule)}
     trials = int(next(c for c in record["checks"] if c["name"] == "deflated Sharpe ratio")
                  ["reason"].split("over ")[1].split(" ")[0])  # fmt: skip
-    lines = [record_line(record, days) | {"trials": trials}]
+    speed = next(c for c in record["checks"] if c["name"] == "trading speed")["reason"]
+    extra = {"trials": trials, "factor periods": record["factors"]["FF5 + momentum"]["periods"],
+             "ljung-box p": record["metrics"]["ljung-box p"],
+             "costs of the sharpe": float(speed.split("take ")[1].split("%")[0]) / 100}  # fmt: skip
+    lines = [record_line(record, days) | extra]
     lines += period_lines(series, bills, days) + year_lines(series, days)
     lines += excess_lines(series, days) + test_lines(series, bills, days)
     return lines + paths({k: series[k] for k in ("rule", "buy and hold")}, days)

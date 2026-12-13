@@ -57,9 +57,9 @@ import newsvol_hold_figures as newsvol_hold  # noqa: E402
 import order_book_depth_figures as depth  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
-import risk_parity_vol_target_figures as risk_parity_vol_target  # noqa: E402
 import purge_figures  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
+import risk_parity_vol_target_figures as risk_parity_vol_target  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
 import taker_flow_fade_figures as taker  # noqa: E402
@@ -447,10 +447,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **hyg_ief.FIGURES,
     **platinum_gold.FIGURES,
     **risk_parity_vol_target.FIGURES,
-    taker.PAPER / "media" / "wealth.svg": taker.wealth,
-    taker.PAPER / "media" / "positions.svg": taker.positions,
-    taker.PAPER / "media" / "nulls.svg": taker.nulls,
-    taker.PAPER / "media" / "grid.svg": taker.grid,
+    **taker.FIGURES,
     mayer.PAPER / "media" / "multiples.svg": mayer.multiples,
     mayer.PAPER / "media" / "growth.svg": mayer.growth,
     mayer.PAPER / "media" / "attribution.svg": mayer.attribution,

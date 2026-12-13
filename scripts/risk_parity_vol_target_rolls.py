@@ -1,4 +1,4 @@
-"""How much of ``futures-risk-parity-commodities-vol-target``'s record rests on the roll adjustment (#2929).
+"""How much of ``futures-risk-parity-commodities-vol-target``'s record rests on its rolls (#2929).
 
 Since protocol version 10 (#2836), the harness back-adjusts Yahoo's continuous futures by ratio
 at each roll of a stated rule (``futures_rolls``). :func:`harness_runs` runs the harness,
@@ -177,12 +177,32 @@ def harness_runs(record: dict) -> tuple[dict[str, dict], list[dict]]:  # pragma:
         lines = records(changed, store, [unit])
         result = evaluate(changed, lines, unit, targets_for(unit), at, settings, family=family)
         out[name] = as_record(unit, result.to_dict(), at, registry)
-    if (out["stored"]["series"], out["stored"]["metrics"]["dsr"]) != (record["series"],
-                                                                   record["metrics"]["dsr"]):
+    stored = out["stored"]
+    if (stored["series"], stored["metrics"]["dsr"]) != (record["series"], record["metrics"]["dsr"]):
         raise SystemExit("the run on the stored lines differs from the record: rerun backtest.py")
+    return out, raw_gaps(registry, store, record)
+
+
+def raw_gaps(registry: Any, store: Any, record: dict) -> list[dict]:  # pragma: no cover (store)
+    """The ``gap`` lines of each future's raw series, over the record's span.
+
+    Args:
+        registry: The registry (``units.Registry``).
+        store: The strategy's local store.
+        record: The rule's recorded backtest.
+
+    Returns:
+        One ``gap`` line a future, from :func:`gap_lines`.
+    """
+    from open_familyoffice.strategies import records
+
+    unit = registry.strategies[UNIT]
     raw = records(replace(registry, tickers=variants(registry.tickers)["raw"]), store, [unit])
     by_symbol = {source.symbol: source for source in raw}
     start, end = (datetime.fromisoformat(record[k]) for k in ("start", "end"))
-    gaps = {t: [g for g in roll_gaps(raw[by_symbol[f"{t}=F"]], registry.tickers[t].contract)
-                if g[0] >= start] for t in OTHERS + METALS}  # the rolls in the record's span
-    return out, gap_lines(gaps, (end - start).days / DAYS_A_YEAR)
+    gaps = {
+        t: [g for g in roll_gaps(raw[by_symbol[f"{t}=F"]], registry.tickers[t].contract)
+            if g[0] >= start]
+        for t in OTHERS + METALS
+    }  # fmt: skip
+    return gap_lines(gaps, (end - start).days / DAYS_A_YEAR)
