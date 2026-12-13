@@ -2,6 +2,12 @@
 
 Draw `draw-1213121405`: an explore draw in commodities, at a quarterly horizon.
 
+## In brief
+
+- **Claim:** cyclical commodities earn more than bills while the 2-year Treasury yield rises, as the market prices a tighter Fed.
+- **Rule:** each quarter, hold DBA, DBB and DBE in thirds while the 2-year yield is above its value six months before, else bills.
+- **Result:** Sharpe -0.11 against the three funds' +0.13 from 2007 to 2026, with a drawdown of 52% against 68%; rejected.
+
 ## Thesis
 
 **The claim.** Cyclical commodities (agriculture, base metals and energy) earn more than bills while the market prices a tighter Fed, and lose while it prices cuts. So hold them only while the 2-year Treasury yield is above its level six months before.
@@ -24,3 +30,35 @@ Draw `draw-1213121405`: an explore draw in commodities, at a quarterly horizon.
 **The result expected.** A Sharpe ratio above the three funds held long, from 2007 to 2026, with a smaller drawdown. The rule should be out in late 2008, in 2015 and in 2020, and in during 2022.
 
 **What refutes it.** A Sharpe ratio not above the benchmark's, or a verdict below `candidate`. The rule is also refuted in spirit if it beats the benchmark only by missing 2008: the years 2010 to 2026 then should show no gain.
+
+## Result
+
+**The test.** `uv run python scripts/backtest.py cyclical-commodities-two-year-rising`, one trial, from 2007-04-03 to 2026-12-11 (4,956 daily periods). The record is `backtests/cyclical-commodities-two-year-rising.json`.
+
+| | The rule, net | The three funds held |
+| --- | --- | --- |
+| Return a year | -0.6% | +2.3% |
+| Sharpe ratio | -0.11 | +0.13 |
+| Maximum drawdown | 52% | 68% |
+
+The verdict is **rejected**. The deflated Sharpe ratio is 0.31 against the level of 0.95, StepM does not reject a zero alpha, and the mean excess over the benchmark after costs and tax is below zero. The rule was in the market 53% of the time. In the market, its return was no better than the funds' (null p-value 0.87 against random spells of the same length). Costs took 70% of its Sharpe ratio before costs.
+
+**The thesis did not hold.** It failed in each part of the sample, not only in 2008:
+
+| Span | The rule: Sharpe, return a year | The funds: Sharpe, return a year |
+| --- | --- | --- |
+| 2007 to 2009 | -0.27, -4.8% | +0.14, +1.7% |
+| 2010 to 2019 | -0.33, -3.3% | -0.24, -3.7% |
+| 2020 to 2026 | +0.23, +5.2% | +0.58, +11.8% |
+
+The expected timing went wrong in each of the three crashes named in the thesis:
+
+- **2008.** The 2-year yield rose from its low of March 2008 to September 2008. So the rule held the funds in the fourth quarter of 2008, the worst quarter of the crash. It was out for the rally from October 2007 to mid-2008.
+- **2014 to 2015.** The 2-year yield rose from 2013, when the Fed spoke of the end of its bond purchases. So the rule held from July 2013 to April 2015, through the fall in oil from mid-2014.
+- **2020 to 2021.** The yield fell after the Fed's cuts in 2020. So the rule was out for the recovery in commodities from mid-2020 to March 2021. It was in from April 2021 to April 2023, which caught 2022 as the thesis expected.
+
+A six-month change in the 2-year yield, read once a quarter, lags the turns in demand. The yield rises late in a recovery, and it can rise when the Fed is about to stop, not start. The daily edge from `fred/DGS2` to crude in the graph, with a negative sign, also argues against the thesis's direction.
+
+**What the unit had to do without.** The DB funds start in 2007, so the test sees only two tightening cycles that ran their full course (2015 to 2018 and 2022 to 2023). The rule reads the market's yield, not the Fed's announced rate path. No `source` was set: the rule was written in 2026, with the history known, so the whole span carries hindsight.
+
+**Literature.** The thesis cites only `docs/literature/commodity-futures-facts.md`, which the repo has. No literature issue was opened.
