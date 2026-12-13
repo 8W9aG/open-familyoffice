@@ -2,6 +2,12 @@
 
 Draw `draw-1213124606`: a revise draw for `time-series-momentum-long-nofut` in bonds (monthly). This revision keeps `time-series-momentum-long-nofut` and the other members of the `time-series-momentum` family published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A vote of 1-, 3- and 12-month excess returns times bond ETFs better than the 12-month excess return alone.
+- **Rule:** Each month, hold each of TLT, IEF, AGG and HYG in a quarter slot if two of its three excess returns over bills are positive, else bills.
+- **Result:** Sharpe +0.28 and +3.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 10%; rejected.
+
 ## What failed in `time-series-momentum-long-nofut`
 
 `time-series-momentum-long-nofut` holds each of nine ETFs and FX pairs long when its 252-bar price return is above zero, and bills otherwise. It is rejected under decision rule version 6 (#1562): its deflated Sharpe ratio on the excess over bills is below 0.95.
@@ -52,3 +58,56 @@ TLT, IEF, AGG and HYG have no research report in `docs/tickers/`, and `registry/
 Expected: a positive mean excess over cash after costs and UK tax, a better 2022 than `time-series-momentum-bonds-long-excess`'s −0.6%, costs under a third of the gross Sharpe ratio, and a net Sharpe ratio above that member's +0.28. The fast legs trade more often, so costs will be higher than its 4% of the Sharpe ratio. The family has 25 trials, and bonds' excess over bills is small, so a deflated Sharpe ratio of 0.95 is unlikely. The expected verdict is `rejected` on that check.
 
 Refuted if the mean excess over cash after costs and tax is at or below zero, if the net Sharpe ratio is at or below `time-series-momentum-bonds-long-excess`'s +0.28, or if the 2022 return is no better than its −0.6%. If the excess is positive only before Hurst, Ooi and Pedersen's sample end (2016) and not after it, the edge didn't hold out of sample.
+
+## The result
+
+The test: `scripts/backtest.py time-series-momentum-bonds-vote`, on Yahoo's prices from 2003-08-04 to 2026-12-11 (5,878 periods), rebalanced monthly. Idle cash earns FRED's three-month bill rate (`DTB3`), fills pay IBKR's US stock costs, and the result is after UK tax. The rule could start only when TLT and IEF had 252 bars; AGG and HYG join when they have theirs.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.175 against the level 0.95, over the family's 26 trials. StepM doesn't reject a zero alpha. The mean excess over cash after costs and tax is +0.000003 a period, so that check passed, but only just. The pool-candidate check failed: the in-market PSR is 0.916 against 0.95, and the exposure null's p-value is 0.225.
+
+| Metric | This revision, net | Cash (`DTB3`) | `time-series-momentum-bonds-long-excess` |
+| --- | --- | --- | --- |
+| Total | +98.3% | +52.0% | +89.0% |
+| A year | +3.0% | +1.8% | +2.8% |
+| Volatility | 4.4% | | 3.6% |
+| Sharpe ratio | +0.28 | | +0.27 |
+| Max drawdown | −10.0% | 0.0% | −9.3% |
+
+The other member's figures are from its record after this family rerun. Mean gross exposure was 57%, and the book held at least one fund in 84% of periods. Costs took 6% of the Sharpe ratio before costs, against 4% for the 12-month member, well within Carver's third. The book's mean excess over AGG, its competitor, is −0.000008 a period.
+
+**Returns by year, against the 12-month member and bills.**
+
+| Year | This revision | `time-series-momentum-bonds-long-excess` | Bills |
+| --- | --- | --- | --- |
+| 2008 | +10.3% | +11.0% | +1.5% |
+| 2011 | +13.7% | +7.7% | +0.1% |
+| 2013 | −3.7% | −0.3% | +0.1% |
+| 2016 | +6.5% | +1.3% | +0.3% |
+| 2020 | +6.2% | +2.4% | +0.4% |
+| 2021 | −0.7% | −2.3% | +0.0% |
+| 2022 | −2.4% | −0.6% | +2.0% |
+| 2023 | −2.4% | +4.9% | +5.2% |
+| 2024 | +0.5% | +2.4% | +5.2% |
+| 2025 | +3.0% | +4.2% | +4.2% |
+| 2026 | +0.0% | +1.4% | +3.7% |
+
+The vote earned more in the rallies of 2011, 2016 and 2020, and lost less in 2021. But it did worse in the two years that the revision was made for. In 2022 it lost 2.4%, against the 12-month member's 0.6%. In 2023 it lost 2.4% while bills earned 5.2%. The fast legs exit early, but they also re-enter on each short bond rally, such as those of late 2022 and late 2023, and then sell after the next fall. A choppy bear market whipsaws a fast vote more than a slow signal.
+
+**The thesis was refuted.** The mean excess over cash after costs and tax is positive, and the net Sharpe ratio, +0.28, is just above the 12-month member's +0.27. But the 2022 return, −2.4%, is worse than that member's −0.6%, which the thesis named as a refutation. The expected verdict, `rejected` on the deflated Sharpe ratio, came true.
+
+**After the source (Hurst, Ooi and Pedersen's sample end, 2016-12-31).** The mean excess over cash is +0.000117 a period before the date (3,378 periods, Sharpe +0.90) and −0.000043 after it (2,500 periods, Sharpe +0.36). The edge didn't hold after the source: since 2017 the book has earned less than bills.
+
+## What it did without
+
+- **A long bond sample.** The funds start in 2002, so the sample has one bond bear market, 2022. Total-return indices from FRED would reach back past 1981; they are recorded under `wanted` in `time-series-momentum-bonds-long-excess.yaml`, and this unit needs them as much.
+- **A bill return for each window.** The signal subtracts the mean bill rate over each window, scaled by 252 bars a year. That is a proxy for the bills that the window earned.
+- **Hurst, Ooi and Pedersen's sizing.** The paper averages the three signals' positions and targets volatility, long or short. This unit is long-only, with a fixed quarter slot and a vote, as in `time-series-momentum-futures-vote`.
+- **Independent bets.** Three of the four funds are bets on Treasury duration, so the four slots often flip together.
+
+## The family
+
+The family's 25 other trials were rerun with this one (`--family`), so each record counts 26 trials. No member's verdict changed: each was rejected already.
+
+## Literature issues opened
+
+None. Its sources are reviewed already (`docs/literature/century-of-trend-following.md`, `docs/literature/time-series-momentum.md`, `docs/literature/time-series-momentum-is-it-there.md`).
