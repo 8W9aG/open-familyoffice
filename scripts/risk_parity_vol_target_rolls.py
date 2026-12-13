@@ -37,6 +37,7 @@ UNIT = "futures-risk-parity-commodities-vol-target"
 METALS = ("GC", "HG")
 OTHERS = ("ES", "NQ", "ZN", "ZB")  # the rule's bond and index futures
 VENUE, REGIME = "ibkr-us-stocks", "uk"  # backtest.py's defaults, as the record ran
+DAYS_A_YEAR = 365.25  # calendar days a year, as the harness gives the return a year
 # The metals' roll on other bars. The registered rule is the last bar of the month before
 # the contract month. COMEX's last trading day is the third last business day of the contract
 # month, so "at expiry" rolls on the bar after that day.
@@ -114,13 +115,14 @@ def roll_gaps(lines: Sequence[dict[str, Any]], contract: Contract) -> list[tuple
     return out
 
 
-def gap_lines(gaps: Mapping[str, Sequence[tuple[datetime, float]]]) -> list[dict]:
+def gap_lines(gaps: Mapping[str, Sequence[tuple[datetime, float]]], span: float) -> list[dict]:
     """Each future's roll gaps: their count, their sum and their share below zero, and by year.
 
     A positive gap is one that the raw series counts as a gain that no holder earned.
 
     Args:
         gaps: Each future's gaps, from :func:`roll_gaps`, by ticker.
+        span: The years that the gaps span, which give the sum as a log return a year.
 
     Returns:
         One ``gap`` line a ticker, in the order given.
@@ -132,7 +134,8 @@ def gap_lines(gaps: Mapping[str, Sequence[tuple[datetime, float]]]) -> list[dict
             years[time.year] = years.get(time.year, 0.0) + gap
         values = [g for _, g in rows]
         out.append({"kind": "gap", "ticker": ticker, "rolls": len(values),
-                    "sum": sum(values), "mean": sum(values) / len(values) if values else 0.0,
+                    "sum": sum(values), "a year": sum(values) / span,
+                    "mean": sum(values) / len(values) if values else 0.0,
                     "below zero": sum(g < 0 for g in values) / len(values) if values else 0.0,
                     "years": years})  # fmt: skip
     return out
@@ -179,7 +182,7 @@ def harness_runs(record: dict) -> tuple[dict[str, dict], list[dict]]:  # pragma:
         raise SystemExit("the run on the stored lines differs from the record: rerun backtest.py")
     raw = records(replace(registry, tickers=variants(registry.tickers)["raw"]), store, [unit])
     by_symbol = {source.symbol: source for source in raw}
-    start = datetime.fromisoformat(record["start"])
+    start, end = (datetime.fromisoformat(record[k]) for k in ("start", "end"))
     gaps = {t: [g for g in roll_gaps(raw[by_symbol[f"{t}=F"]], registry.tickers[t].contract)
                 if g[0] >= start] for t in OTHERS + METALS}  # the rolls in the record's span
-    return out, gap_lines(gaps)
+    return out, gap_lines(gaps, (end - start).days / DAYS_A_YEAR)
