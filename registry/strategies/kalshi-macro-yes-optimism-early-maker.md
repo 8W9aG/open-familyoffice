@@ -2,6 +2,12 @@
 
 Draw `draw-1213094244`: a revise draw for a daily strategy in the prediction markets market, on `kalshi-macro-yes-optimism-maker`. This thesis was written before any test. It is a new trial in the `kalshi-macro-yes-optimism-fade` family, the family of the unit it revises. The results of the earlier members stay published.
 
+## In brief
+
+- **Claim:** A maker's bid for no in a mid-priced Kalshi macro market gets less adversely selected fills when it doesn't rest in the market's last week.
+- **Rule:** From 30 to 7 days before the close, bid for no at the last no price when yes is from 30c to 70c, with 2% of the bankroll, held to payout.
+- **Result:** Sharpe +0.51 and +6.5% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 3.8%; rejected.
+
 ## What failed in the unit it revises
 
 `kalshi-macro-yes-optimism-maker` rested a maker's bid for no at the last no price, when a Kalshi Fed, CPI, payrolls or GDP market closed within 30 days and its yes price was from 30c to 70c. It was rejected: Sharpe +0.14, a deflated Sharpe ratio of 0.529 against 0.95, and no StepM rejection. The maker's bid did what it had to do on cost: fees fell from 6.55% to 1.22% of the starting capital, and each contract cost 52.1c with the fee, against 55.4c for the taker version. But the fills were adversely selected. No won only 46.7% of the time on the maker's fills, against 49.9% on the taker's. A bid for no fills only when a taker buys yes above the last price, and those takers were right more often than the price said.
@@ -53,3 +59,44 @@ The 7 days is set before the test, as one calendar week: the week of the related
 Expected: fewer fills than the earlier unit, a no win rate above that unit's 46.7% at a similar cost a contract, a positive return on each dollar staked, a return a year above bills', and an edge that holds after the source's sample end of 11 March 2026.
 
 Refuted: a no win rate on the fills at or below 46.7%, or a return on each dollar staked at or below zero. That would say that the yes takers who fill a maker's bid are informed in the earlier weeks too, so the adverse selection isn't a matter of the last week.
+
+## The test
+
+`scripts/backtest.py kalshi-macro-yes-optimism-early-maker` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXFED`, `KXCPI`, `KXPAYROLLS` and `KXGDP` markets, from 2 July 2021 to 13 December 2026. The data are the stored pull that the earlier Kalshi units read. The rule is `open_familyoffice/strategies/kalshi/kalshi_macro_yes_optimism_early_maker.py`. It uses the `step` of `kalshi-macro-yes-optimism-maker` and removes each bid on a market that closes less than 7 days later. Its test is `tests/test_kalshi_macro_yes_optimism_early_maker.py`. Then `scripts/backtest.py kalshi-macro-yes-optimism-early-maker --family` ran the three members again, so that each record counts the family's 3 trials. Both earlier members stay rejected. The deflated Sharpe ratio of `kalshi-macro-yes-optimism-fade` is now 0.746, and that of `kalshi-macro-yes-optimism-maker` is now 0.472.
+
+The table below comes from the same replay of each unit, with each fill recorded. It is not another trial. It gives the cost of a contract weighted by contracts, with the fee, and it splits the positions at their first fill. So its numbers for the earlier unit are a little different from that unit's published table. The counts of positions and the win rates are the same.
+
+## The result
+
+**Rejected.** The bankroll earned 6.5% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.51 and its drawdown 3.8% (`backtests/kalshi-macro-yes-optimism-early-maker.json`). The mean excess over bills is above zero after costs, and the mean gross exposure is 1.23%. But the deflated Sharpe ratio is 0.793 against the level of 0.95, over 3 trials, and StepM doesn't reject a zero alpha. Of 5,509 orders, 389 filled, and fees were 1.06% of the starting capital. The `after the source` check reports a Sharpe ratio of +0.48 over the 277 days after the source's sample end of 11 March 2026, with a mean excess over bills below zero.
+
+| Positions settled | This unit | Number | Cost with fee | No won | Return on each dollar | Mean return a position |
+| --- | --- | --- | --- | --- | --- | --- |
+| All | early maker | 378 | 49.2c | 47.4% | +13.8% | −9.1% |
+| All | maker | 409 | 49.1c | 46.7% | +2.6% | −10.3% |
+| CPI | early maker | 144 | 49.8c | 49.3% | −13.2% | −3.9% |
+| Payrolls | early maker | 157 | 47.6c | 42.0% | +10.7% | −20.8% |
+| GDP | early maker | 60 | 46.6c | 51.7% | +78.2% | +1.3% |
+| Fed | early maker | 17 | 53.2c | 64.7% | +28.6% | +18.0% |
+| Before 11 March 2026 | early maker | 276 | 48.5c | 47.8% | +19.5% | −8.2% |
+| After 11 March 2026 | early maker | 102 | 51.6c | 46.1% | −6.5% | −11.6% |
+
+11 positions are still open.
+
+**Did the thesis hold?** Not in a way that the test can tell apart from chance. Its refutation test doesn't apply: no won 47.4% of the time, above the earlier unit's 46.7%, and the return on each dollar is +13.8%, above zero. But the evidence for the claim is weak:
+
+- **The last week held few fills.** The rule made 1,556 fewer orders than the earlier unit, but only 31 fewer of them filled. The fills that the earlier unit got in the last week were a small part of its record. So the adverse selection that the earlier unit found was not mostly in the last week, as the claim said. It was in the earlier weeks too.
+- **The win rate moved by noise.** 0.7 percentage points on 378 positions is much less than one standard error, which is about 2.6 points.
+- **The mean position still lost.** The average position lost 9.1% of its stake. The return on each dollar is positive because a few large fills won, mostly in GDP, as for the earlier unit.
+- **The edge didn't hold after the source.** After 11 March 2026, the positions lost 6.5% on each dollar, and the mean excess over bills was below zero.
+
+So the maker's low cost stays, but a yes taker who trades through the bid is about as informed 3 weeks before the close as in the last week. The YES-optimism tax that Bartlett and O'Hara measure over all trades doesn't reach a bid that fills only on a rising yes price, in any week of the window.
+
+## What the unit did without
+
+- **An order book.** As for the earlier unit, the replay fills a maker's bid only at a later trade whose price goes through it. A real bid at the front of the queue would also fill at its own price, from takers who didn't move the price. Those fills may be less adversely selected, and the trades can't show them. This is still the dataset that would test the family best (`wanted` in the YAML).
+- **A wider universe.** The source finds the YES optimism mostly in single-name markets, which the stored pull doesn't hold.
+
+## Literature
+
+- Bartlett and O'Hara (2026): #1782, already open. The other two sources have pages in `docs/literature/`. No new source was cited.
