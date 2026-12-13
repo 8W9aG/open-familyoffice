@@ -1,0 +1,17 @@
+{
+  "id": "draw-1213105848",
+  "drawn_at": "2026-12-13T10:58:48.546876+00:00",
+  "seed": 546876,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": "bond-etf-risk-adj-momentum",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1213105848"
+}
