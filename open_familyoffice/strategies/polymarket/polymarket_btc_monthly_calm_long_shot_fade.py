@@ -3,7 +3,7 @@
 Each market asks whether Bitcoin touches one strike in one month. Each day, the rule reads
 Coinbase's daily closes of Bitcoin, as known then (``params["signals"]``, from the spec's
 ``datasets``). It takes the standard deviation of the last ``recent`` daily log returns and of
-the last ``base``. Volatility persists (Corsi, 2009), so while the first is at most ``ratio``
+the last ``base``. Volatility persists (Corsi, 2009). So while the first is at most ``ratio``
 times the second, a far strike is less likely to be touched than in a usual month. Then the
 rule buys no in each open market that closes within ``days_to_close`` days and whose last
 traded yes price is from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
@@ -35,7 +35,14 @@ STAKE = 0.02  # the share of the bankroll for each market
 
 
 def _day(bar: Bar) -> date:
-    """The date of a bar's start."""
+    """The date of a bar's start.
+
+    Args:
+        bar: A daily bar.
+
+    Returns:
+        The date of its time.
+    """
     return datetime.fromisoformat(bar.time).date()
 
 

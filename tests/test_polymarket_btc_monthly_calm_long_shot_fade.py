@@ -1,4 +1,4 @@
-"""Tests for no on Polymarket's monthly Bitcoin long shots while Bitcoin is calm (draw-1213043454)."""
+"""Tests for buying no on monthly Bitcoin long shots while Bitcoin is calm (draw-1213043454)."""
 
 from __future__ import annotations
 
