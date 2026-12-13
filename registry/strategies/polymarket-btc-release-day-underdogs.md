@@ -7,6 +7,12 @@ What I read before it, and so what this thesis may have seen:
 - The theses and results of `polymarket-btc-daily-favourites` and `polymarket-btc-weekend-favourites`. At 00:00 UTC, the favourites from 70c to 95c won 2.0 points more often than their last price from Monday to Friday, and 4.7 points more at the weekend. Those tables don't split the weekdays by release days, and I didn't read any split of them.
 - The one-line results of `polymarket-btc-daily-final-hours-favourites`, `polymarket-btc-weekend-fresh-favourites`, `polymarket-btc-daily-fair-value` and `polymarket-btc-monday-up`.
 
+## In brief
+
+- **Claim:** On days of the main US 08:30 releases, the underdog in Polymarket's daily Bitcoin market at 00:00 UTC wins more often than its price says.
+- **Rule:** On a day with CPI, payrolls, PPI, GDP or retail sales, buy the side at 10c to 45c at 00:00 UTC with 5% of the bankroll, held to resolution.
+- **Result:** Sharpe +0.50 and +20.9% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 33.2%; rejected.
+
 ## The claim
 
 On a weekday when the BLS, the BEA or the Census Bureau publishes one of the main US macro releases at 08:30 New York time, the underdog in Polymarket's daily Bitcoin market at 00:00 UTC wins more often than its price says.
@@ -49,3 +55,53 @@ Who loses: the takers who buy the favourite in the first hours of the market and
 - **Premise check, before the series:** on Coinbase's BTC-USD hourly bars before 2025-03-16, the standard deviation of Bitcoin's move from 00:00 to 16:00 UTC is larger on the weekdays with one of the five releases than on the other weekdays. If it is not larger, the mechanism is wrong, whatever the replay shows.
 - **Expected:** the underdogs win more often than their mean fill price by more than the fee, the return on the money staked is above 0, and the underdogs' edge (win rate less mean price) on release days is larger than on the other weekdays.
 - **Refuted:** the underdogs win no more often than their fill price says, or the return on the money staked is 0 or less after fees, or their edge on release days is no larger than on the other weekdays. The verdict label is not `candidate`.
+
+## The test
+
+The thesis above was committed before any test, and the rule was not changed after it. The spec needed one new ticker: `RETAIL-SALES-RELEASE`, the days of FRED's release 9 from `macro-calendar`, because the registry refuses a series that no ticker names.
+
+- **Premise check.** I ran it after the replay, on data from before the series starts: Coinbase's BTC-USD hourly bars to 2025-03-15. It compares the log move from 00:00 to 16:00 UTC on weekdays with one of the five releases against the other weekdays.
+
+  | Span | Release weekdays | Standard deviation | Mean absolute move | Other weekdays | Standard deviation | Mean absolute move |
+  |---|---|---|---|---|---|---|
+  | 2018 to 2025-03-15 | 443 | 3.22% | 2.11% | 1,437 | 3.08% | 2.17% |
+  | 2015 to 2025-03-15 | 612 | 3.18% | 2.03% | 2,050 | 3.43% | 2.13% |
+  | 2024-01-11 (the spot ETFs) to 2025-03-15 | 74 | 2.51% | 1.92% | 233 | 2.48% | 1.97% |
+
+  The premise doesn't hold. The standard deviation is 5% larger on release days from 2018, but smaller from 2015, and the mean absolute move is smaller in every span. So a release at 08:30 New York time does not make Bitcoin's hours to noon move more by a measure that a price could miss. The weekend's difference was about 30%.
+- **Replay.** `uv run python scripts/backtest.py polymarket-btc-release-day-underdogs` replayed the rule on the 630 days from 2025-03-16 to 2026-12-05. It placed 58 orders, and each one filled at later trades. The fees were 1.34% of the starting capital. It is the fifth trial of the family `polymarket-btc-daily-favourites`, so the family was run again with `--family`. No member's verdict changed.
+
+## The result
+
+The verdict is **rejected**. The bankroll made 20.9% a year, against bills' 4.0% a year, with a Sharpe of +0.50, a Sortino of +1.51 and a drawdown of 33.2%. Three checks failed:
+
+- **Deflated Sharpe ratio:** 0.350, under the level of 0.95, over 5 trials.
+- **StepM:** at a family-wise error of 10%, it doesn't reject a zero alpha.
+- **Position:** the mean gross exposure is 0.02%, under the least of 1%. As for the other units of the family, the check reads the marks at 00:00 UTC, and each position opens after 00:00 and settles the same day.
+
+The thesis failed on two of its three tests. The first table uses each market's last price before the decision. The second uses the replay's own positions at their fills, after the fee. The rows for the other weekdays run the same rule on Monday to Friday without a release, as a diagnostic that the thesis named. It is not a unit.
+
+| | Bets | Mean price | Won | Edge |
+|---|---|---|---|---|
+| Release weekdays, last price | 58 | 31.8c | 31.0% | −0.8 points |
+| Other weekdays, last price | 308 | 32.8c | 31.8% | −1.0 points |
+
+| | Positions | Won | Return a dollar | Standard deviation | t | Bootstrap 95% |
+|---|---|---|---|---|---|---|
+| Release weekdays, fills | 58 | 18 | +16.7% | 240% | 0.53 | −37.5% to +85.4% |
+| Other weekdays, fills | 308 | 98 | −10.0% | 142% | −1.23 | −25.3% to +6.2% |
+
+- **The underdogs won less often than their price.** On release days they won 31.0% of the time at a mean price of 31.8c. That is the favourite–longshot bias of the sources, not the reverse.
+- **The return on the money staked was above 0,** at +16.7% a dollar, but from a few fills at later trades, far below the last price, that then won. The replay doesn't record each fill's time, so I didn't check whether they came after 08:30. Its standard deviation is 240%, its t-statistic 0.53, and its interval includes 0.
+- **The release days' edge was no larger than the other weekdays',** in any way that the sample can show: −0.8 points against −1.0.
+
+The premise failed before the series, and the edge at the last price is near 0 on both kinds of day. So the market already prices the release days as it prices the others, and on neither does the underdog pay. The Sharpe of +0.50 comes from the lucky fills, not from the rule's claim. The spec has no `source`, so there is no after-the-source check.
+
+## What it had to do without
+
+- **A longer sample.** The series starts in March 2025: 58 bets on release days. A gap of a few points between two kinds of day needs several hundred bets on each.
+- **The quote at the decision.** The replay fills at later trades in which a taker bought the same side. A few release-day fills were far below the last price and then won, and they give the whole of the return.
+- **The size of each release's surprise.** The rule treats every release alike. The consensus forecast of each release is not free, so a rule can't tell a release that moved markets from one that didn't.
+- **Bitcoin's moves on the markets' own source.** The premise check used Coinbase's BTC-USD. The markets resolve from Binance's BTC/USDT, which moves almost the same.
+
+The `wanted` entries in the spec give the data that would help. No new source was cited, so no literature issue was opened: each source is already in `docs/literature/`.
