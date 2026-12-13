@@ -1,0 +1,17 @@
+{
+  "id": "draw-1213234512",
+  "drawn_at": "2026-12-13T23:45:12.628322+00:00",
+  "seed": 628322,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": "gold-dollar-trend-dxy",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1213234512"
+}
