@@ -133,7 +133,9 @@ def year_tax(regime: str, dividends: Sequence[Dividend], profile: Profile | None
 
 
 def yearly(
-    regime: str, trades: Sequence[Trade], dividends: Sequence[Dividend],
+    regime: str,
+    trades: Sequence[Trade],
+    dividends: Sequence[Dividend],
     marks: Mapping[tuple[str, date], float] | None = None,
 ) -> dict[date, float]:
     """The tax on the trades (``tax.yearly_tax``) and on the dividends, by tax year.

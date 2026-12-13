@@ -144,7 +144,8 @@ def test_the_election_is_made_where_it_lowers_the_tax():
     assert yearly_tax("uk", trades) == {D(2009, 4, 6): 0.0, D(2012, 4, 6): 7000.0 * 0.40}
     # 6,000 of income in 2011/12, and a capital gain of 1,000, under the exemption.
     assert yearly_tax("uk", trades, MARK) == pytest.approx(
-        {D(2009, 4, 6): 0.0, D(2011, 4, 6): 6000.0 * 0.40, D(2012, 4, 6): 0.0})
+        {D(2009, 4, 6): 0.0, D(2011, 4, 6): 6000.0 * 0.40, D(2012, 4, 6): 0.0}
+    )
 
 
 def test_the_election_is_not_made_where_it_raises_the_tax():
@@ -160,8 +161,8 @@ def test_an_election_that_saves_less_than_nothing_is_not_made():
 
 
 def test_only_a_regime_with_an_election_uses_the_marks():
-    assert REGIMES["uk"].elected is matched
-    assert all(REGIMES[code].elected is None for code in ("us", "au", "nz", "ae"))
+    assert REGIMES["uk"].elects
+    assert not any(REGIMES[code].elects for code in ("us", "au", "nz", "ae"))
     assert yearly_tax("us", held_across(), MARK) == yearly_tax("us", held_across())
 
 

@@ -14,8 +14,8 @@ includes the disposal date. The election is allowed only when that gain is above
 a later gain is a capital gain.
 
 :func:`elections` finds each election that a holder can make. :func:`matched` gives the UK
-gains with the chosen elections. :func:`open_familyoffice.tax.yearly_tax` makes an election
-only where it lowers the tax.
+gains with the chosen elections. :func:`cheapest` makes an election only where it lowers the
+tax, for :func:`open_familyoffice.tax.yearly_tax`.
 
 **Assumptions.**
 
@@ -28,7 +28,8 @@ only where it lowers the tax.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+import math
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date, timedelta
 
 from open_familyoffice.matching import DRIFT, Gain, Trade, uk_matching
@@ -99,3 +100,31 @@ def matched(trades: Sequence[Trade], chosen: Sequence[Election],
         parts.append(carried + rest)
     gains = [g for part in parts for g in relabelled(part, uk_matching(part))]
     return sorted(gains, key=lambda g: g.day)
+
+
+def cheapest(
+    trades: Sequence[Trade],
+    marks: Mapping[Election, float],
+    gains: Sequence[Gain],
+    taxes: Callable[[Sequence[Gain]], dict[date, float]],
+) -> dict[date, float]:
+    """The tax of each year, with each election made only where it lowers the total tax.
+
+    Each election from :func:`elections` is tried in date order, with the elections kept
+    before it. It is kept when the tax of all the years together falls.
+
+    Args:
+        trades: The trades of every asset.
+        marks: The market value of one unit of each fund on each disposal date.
+        gains: The UK gains with no election, with the offshore income gains marked.
+        taxes: The tax of each tax year, from the gains of every year.
+
+    Returns:
+        The tax of each tax year, by the year's first day, after the elections kept.
+    """
+    best, chosen = taxes(gains), list[Election]()
+    for option in elections(trades, marks):
+        tried = taxes(matched(trades, [*chosen, option], marks))
+        if math.fsum(tried.values()) < math.fsum(best.values()):
+            best, chosen = tried, [*chosen, option]
+    return best
