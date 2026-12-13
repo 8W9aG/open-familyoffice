@@ -210,3 +210,6 @@ def timing(lines: list[dict]) -> str:
                [("fneutral", "random quarters"), ("fc1", "the rule's quarters")])  # fmt: skip
     fig.bottom += 40
     return fig.render()
+
+
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (growth, selloffs, timing)}

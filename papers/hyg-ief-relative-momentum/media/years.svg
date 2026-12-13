@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 424" width="760" height="424" role="img">
+<title>Twenty bars, one a year from 2007 to 2026. The bar for 2008 is far the tallest, near +19. 2009 is about +8. Later bars are mostly within 5 points of zero, in both directions. 2022 is the lowest, near −7.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="424" rx="10"/>
+<text x="20.0" y="30.0" class="title">2008 gave the rule its largest lead, +18.6 points, and 2022 its largest loss, -7.3 points</text>
+<text x="20.0" y="50.0" class="sub">The rule&#x27;s return less the benchmark&#x27;s in each calendar year, net of costs, in percentage points. 2007 starts in</text>
+<text x="20.0" y="68.0" class="sub">November. Under each bar: the share of the year&#x27;s days in which the rule held HYG</text>
+<path class="grid" d="M60.0 322.5L736.0 322.5"/>
+<text x="53.0" y="326.5" class="small" text-anchor="end">−5</text>
+<path class="grid" d="M60.0 283.6L736.0 283.6"/>
+<text x="53.0" y="287.6" class="small" text-anchor="end">0</text>
+<path class="grid" d="M60.0 244.7L736.0 244.7"/>
+<text x="53.0" y="248.7" class="small" text-anchor="end">5</text>
+<path class="grid" d="M60.0 205.8L736.0 205.8"/>
+<text x="53.0" y="209.8" class="small" text-anchor="end">10</text>
+<path class="grid" d="M60.0 167.0L736.0 167.0"/>
+<text x="53.0" y="171.0" class="small" text-anchor="end">15</text>
+<path class="dip" d="M60.0 283.6L736.0 283.6"/>
+<text x="60.0" y="108.0" class="head">percentage points</text>
+<rect class="fc1" x="65.1" y="262.4" width="23.7" height="21.2" rx="1.5"/>
+<text x="76.9" y="258.4" class="small" text-anchor="middle">+2.7</text>
+<text x="76.9" y="371.0" class="small" text-anchor="middle">&#x27;07</text>
+<text x="76.9" y="384.0" class="small" text-anchor="middle">0</text>
+<rect class="fc1" x="98.9" y="139.3" width="23.7" height="144.3" rx="1.5"/>
+<text x="110.7" y="135.3" class="small" text-anchor="middle">+18.6</text>
+<text x="110.7" y="371.0" class="small" text-anchor="middle">&#x27;08</text>
+<text x="110.7" y="384.0" class="small" text-anchor="middle">0</text>
+<rect class="fc1" x="132.7" y="224.7" width="23.7" height="59.0" rx="1.5"/>
+<text x="144.5" y="220.7" class="small" text-anchor="middle">+7.6</text>
+<text x="144.5" y="371.0" class="small" text-anchor="middle">&#x27;09</text>
+<text x="144.5" y="384.0" class="small" text-anchor="middle">67</text>
+<rect class="fc1" x="166.5" y="283.6" width="23.7" height="50.8" rx="1.5"/>
+<text x="178.3" y="345.4" class="small" text-anchor="middle">-6.5</text>
+<text x="178.3" y="371.0" class="small" text-anchor="middle">&#x27;10</text>
+<text x="178.3" y="384.0" class="small" text-anchor="middle">58</text>
+<rect class="fc1" x="200.3" y="271.9" width="23.7" height="11.7" rx="1.5"/>
+<text x="212.1" y="267.9" class="small" text-anchor="middle">+1.5</text>
+<text x="212.1" y="371.0" class="small" text-anchor="middle">&#x27;11</text>
+<text x="212.1" y="384.0" class="small" text-anchor="middle">58</text>
+<rect class="fc1" x="234.1" y="247.6" width="23.7" height="36.1" rx="1.5"/>
+<text x="245.9" y="243.6" class="small" text-anchor="middle">+4.6</text>
+<text x="245.9" y="371.0" class="small" text-anchor="middle">&#x27;12</text>
+<text x="245.9" y="384.0" class="small" text-anchor="middle">59</text>
+<rect class="fc1" x="267.9" y="239.3" width="23.7" height="44.4" rx="1.5"/>
+<text x="279.7" y="235.3" class="small" text-anchor="middle">+5.7</text>
+<text x="279.7" y="371.0" class="small" text-anchor="middle">&#x27;13</text>
+<text x="279.7" y="384.0" class="small" text-anchor="middle">100</text>
+<rect class="fc1" x="301.7" y="283.4" width="23.7" height="0.3" rx="1.5"/>
+<text x="313.5" y="279.4" class="small" text-anchor="middle">+0.0</text>
+<text x="313.5" y="371.0" class="small" text-anchor="middle">&#x27;14</text>
+<text x="313.5" y="384.0" class="small" text-anchor="middle">58</text>
+<rect class="fc1" x="335.5" y="283.6" width="23.7" height="14.1" rx="1.5"/>
+<text x="347.3" y="308.8" class="small" text-anchor="middle">-1.8</text>
+<text x="347.3" y="371.0" class="small" text-anchor="middle">&#x27;15</text>
+<text x="347.3" y="384.0" class="small" text-anchor="middle">17</text>
+<rect class="fc1" x="369.3" y="242.4" width="23.7" height="41.2" rx="1.5"/>
+<text x="381.1" y="238.4" class="small" text-anchor="middle">+5.3</text>
+<text x="381.1" y="371.0" class="small" text-anchor="middle">&#x27;16</text>
+<text x="381.1" y="384.0" class="small" text-anchor="middle">42</text>
+<rect class="fc1" x="403.1" y="283.6" width="23.7" height="3.9" rx="1.5"/>
+<text x="414.9" y="298.5" class="small" text-anchor="middle">-0.5</text>
+<text x="414.9" y="371.0" class="small" text-anchor="middle">&#x27;17</text>
+<text x="414.9" y="384.0" class="small" text-anchor="middle">92</text>
+<rect class="fc1" x="436.9" y="256.5" width="23.7" height="27.1" rx="1.5"/>
+<text x="448.7" y="252.5" class="small" text-anchor="middle">+3.5</text>
+<text x="448.7" y="371.0" class="small" text-anchor="middle">&#x27;18</text>
+<text x="448.7" y="384.0" class="small" text-anchor="middle">93</text>
+<rect class="fc1" x="470.7" y="283.6" width="23.7" height="14.1" rx="1.5"/>
+<text x="482.5" y="308.8" class="small" text-anchor="middle">-1.8</text>
+<text x="482.5" y="371.0" class="small" text-anchor="middle">&#x27;19</text>
+<text x="482.5" y="384.0" class="small" text-anchor="middle">17</text>
+<rect class="fc1" x="504.5" y="243.0" width="23.7" height="40.6" rx="1.5"/>
+<text x="516.3" y="239.0" class="small" text-anchor="middle">+5.2</text>
+<text x="516.3" y="371.0" class="small" text-anchor="middle">&#x27;20</text>
+<text x="516.3" y="384.0" class="small" text-anchor="middle">33</text>
+<rect class="fc1" x="538.3" y="282.3" width="23.7" height="1.3" rx="1.5"/>
+<text x="550.1" y="278.3" class="small" text-anchor="middle">+0.2</text>
+<text x="550.1" y="371.0" class="small" text-anchor="middle">&#x27;21</text>
+<text x="550.1" y="384.0" class="small" text-anchor="middle">92</text>
+<rect class="fc1" x="572.1" y="283.6" width="23.7" height="56.8" rx="1.5"/>
+<text x="583.9" y="351.4" class="small" text-anchor="middle">-7.3</text>
+<text x="583.9" y="371.0" class="small" text-anchor="middle">&#x27;22</text>
+<text x="583.9" y="384.0" class="small" text-anchor="middle">83</text>
+<rect class="fc1" x="605.9" y="255.4" width="23.7" height="28.2" rx="1.5"/>
+<text x="617.7" y="251.4" class="small" text-anchor="middle">+3.6</text>
+<text x="617.7" y="371.0" class="small" text-anchor="middle">&#x27;23</text>
+<text x="617.7" y="384.0" class="small" text-anchor="middle">91</text>
+<rect class="fc1" x="639.7" y="251.5" width="23.7" height="32.2" rx="1.5"/>
+<text x="651.5" y="247.5" class="small" text-anchor="middle">+4.1</text>
+<text x="651.5" y="371.0" class="small" text-anchor="middle">&#x27;24</text>
+<text x="651.5" y="384.0" class="small" text-anchor="middle">100</text>
+<rect class="fc1" x="673.5" y="283.6" width="23.7" height="34.7" rx="1.5"/>
+<text x="685.3" y="329.4" class="small" text-anchor="middle">-4.5</text>
+<text x="685.3" y="371.0" class="small" text-anchor="middle">&#x27;25</text>
+<text x="685.3" y="384.0" class="small" text-anchor="middle">66</text>
+<rect class="fc1" x="707.3" y="283.0" width="23.7" height="0.6" rx="1.5"/>
+<text x="719.1" y="279.0" class="small" text-anchor="middle">+0.1</text>
+<text x="719.1" y="371.0" class="small" text-anchor="middle">&#x27;26</text>
+<text x="719.1" y="384.0" class="small" text-anchor="middle">87</text>
+<text x="52.0" y="384.0" class="small" text-anchor="end">% HYG</text>
+</svg>

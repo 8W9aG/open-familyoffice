@@ -44,6 +44,7 @@ import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
 import hog_corn_figures as hog_corn  # noqa: E402
+import hyg_ief_figures as hyg_ief  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
@@ -438,11 +439,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     fomc_hourly_figures.PAPER / "media" / "windows.svg": fomc_hourly_figures.windows,
     fomc_hourly_figures.PAPER / "media" / "parts.svg": fomc_hourly_figures.parts,
     fomc_hourly_figures.PAPER / "media" / "placebo.svg": fomc_hourly_figures.placebo,
-    hyg.PAPER / "media" / "growth.svg": hyg.growth,
-    hyg.PAPER / "media" / "selloffs.svg": hyg.selloffs,
-    hyg.PAPER / "media" / "timing.svg": hyg.timing,
+    **hyg.FIGURES,
     **gold_shock.FIGURES,
     **hog_corn.FIGURES,
+    **hyg_ief.FIGURES,
     taker.PAPER / "media" / "wealth.svg": taker.wealth,
     taker.PAPER / "media" / "positions.svg": taker.positions,
     taker.PAPER / "media" / "nulls.svg": taker.nulls,
@@ -481,9 +481,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **edges.FIGURES,
     **strategy_edges.FIGURES,
     **pcmci_weighting.FIGURES,
-    depth.PAPER / "media" / "markets.svg": depth.markets,
-    depth.PAPER / "media" / "today.svg": depth.today,
-    depth.PAPER / "media" / "curve.svg": depth.curve,
+    **depth.FIGURES,
     **regime_random.FIGURES,
     **cpi_nowcast.FIGURES,
 }
