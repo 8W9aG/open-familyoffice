@@ -1,0 +1,18 @@
+name: Four monthly futures rules of four sources, inverse-volatility weights
+description: "Inverse-volatility weights (1/sigma over each sleeve's last 252 daily book returns) across four monthly futures rules that earn from four sources: time-series-momentum-futures-slots (trend: long-only twelve-month momentum in eight CME futures, fixed 1/8 slots), commodity-futures-same-season-broad (seasonality: long four and short four of sixteen commodity futures by their past five years' return over the next three months), volatility-managed-softs-metals (volatility timing: softs, platinum and micro gold scaled to 15% volatility) and es-gold-platinum (an equity risk gate: ES while the gold-to-platinum ratio is above its three-year mean). The claim is that the four sources earn at different times, so the mix's Sharpe ratio over cash is above its best sleeve's on the days that they share. Orders are netted across sleeves before costs."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: commodity-futures-same-season-broad
+  - strategy: es-gold-platinum
+  - strategy: time-series-momentum-futures-slots
+  - strategy: volatility-managed-softs-metals
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted continuous futures for all 22 contracts of the four sleeves, with each contract's own roll, from the 1980s."
+    expected: "Sleeve returns with no roll jumps, so the inverse-volatility weights read each sleeve's real spread, and a shared sample that starts before 2005, so the claim rests on more than 22 years."
+    impact: high
