@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 import random
 import sys
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 import numpy as np
@@ -74,8 +75,8 @@ def regime_lines(months: list[dict]) -> list[dict]:
     return out
 
 
-def leave_out_lines(rule: np.ndarray, bench: np.ndarray, bills: np.ndarray,
-                    years: np.ndarray) -> list[dict]:  # fmt: skip
+def leave_out_lines(rule: np.ndarray, bench: np.ndarray, bills: np.ndarray, years: np.ndarray,
+                    groups: Mapping[str, Sequence[int]] = LEAVE_OUT) -> list[dict]:  # fmt: skip
     """The rule's Sharpe ratio less the benchmark's, with some years given the benchmark's returns.
 
     Args:
@@ -83,13 +84,14 @@ def leave_out_lines(rule: np.ndarray, bench: np.ndarray, bills: np.ndarray,
         bench: The benchmark's daily returns.
         bills: The daily bill returns.
         years: Each day's year.
+        groups: The years to give the benchmark's returns, by name.
 
     Returns:
-        One ``leave out`` line a group of ``LEAVE_OUT``.
+        One ``leave out`` line a group.
     """
     base = annual_sharpe(list(bench - bills))
     out = []
-    for name, chosen in LEAVE_OUT.items():
+    for name, chosen in groups.items():
         mixed = np.where(np.isin(years, chosen), bench, rule)
         sharpe = annual_sharpe(list(mixed - bills))
         out.append({"kind": "leave out", "years": name, "sharpe": sharpe,
