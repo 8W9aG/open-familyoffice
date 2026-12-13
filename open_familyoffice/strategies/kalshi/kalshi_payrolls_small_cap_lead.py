@@ -1,16 +1,15 @@
 """Buy the side of Kalshi's payrolls markets that a month of small caps against large caps favours.
 
 Each Kalshi payrolls market asks whether nonfarm payrolls rose by more than a threshold in one
-month. At each decision, the rule reads the closes of the iShares Russell 2000 ETF and the SPDR
-S&P 500 ETF (Yahoo Finance's ``IWM`` and ``SPY``), as known then (``params["signals"]``, from
-the spec's ``datasets``). It reads the log change of the ratio of the two closes over
-``lookback`` days (:func:`relative_move`). When small caps beat large caps by ``move`` or more,
-the side is yes: the stock market's view of the domestic economy got stronger. When small caps
-lagged by ``move`` or more, the side is no. Otherwise the rule buys nothing. It buys the side
-in each market that closes within ``days_to_close`` days, when its last traded price is from
-``low`` to ``high``. Each order spends ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The replay
-buys a market at most once.
+month. At each decision, the rule reads two funds' closes as known then: Yahoo Finance's ``IWM``
+(the Russell 2000) and ``SPY`` (the S&P 500). They come in ``params["signals"]``, from the spec's
+``datasets``. It reads the log change of the ratio of the two closes over ``lookback`` days
+(:func:`relative_move`). When small caps beat large caps by ``move`` or more, the side is yes: the
+stock market's view of the domestic economy got stronger. When small caps lagged by ``move`` or
+more, the side is no. Otherwise the rule buys nothing. It buys the side in each market that closes
+within ``days_to_close`` days, when its last traded price is from ``low`` to ``high``. Each order
+spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and
+holds it to its payout. The replay buys a market at most once.
 """
 
 from __future__ import annotations
