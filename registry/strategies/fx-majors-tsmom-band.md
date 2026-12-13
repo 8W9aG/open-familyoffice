@@ -2,6 +2,12 @@
 
 Draw `draw-1213010117`: a revise draw for a weekly strategy in the FX market, revising `fx-majors-tsmom-confirmed` (trial 2 in the `fx-majors-tsmom` family). This is trial 4 in the family, after `fx-majors-tsmom`, `fx-majors-tsmom-confirmed` and `fx-majors-tsmom-carry-agree`. Their results stay published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** A trend rule on seven major dollar pairs that opens on a strong trend and closes at the mean trades less and earns more than bills.
+- **Rule:** Each week, hold a pair long or short from one standard deviation past its one-year mean until it is back at the mean, weighted by inverse volatility, else bills.
+- **Result:** Sharpe -0.03 and +1.9% a year, against bills' +2.2% a year, from 1997 to 2026, with a drawdown of 27%; rejected.
+
 ## What failed in the family
 
 - **`fx-majors-tsmom` (trial 1)** held each pair long or short on the sign of its 252-day return. It earned Sharpe +0.21 net, but costs took 58% of its gross Sharpe ratio. Pairs near a zero 12-month return flipped from fully long to fully short between weeks.
@@ -55,3 +61,45 @@ Expected:
 - A net return over `cash` above zero, and a net Sharpe ratio above trial 1's +0.21.
 
 Refuted if the net excess return over `cash` is at or below zero, or if costs still take more than one third of the gross Sharpe ratio. The family's earlier result after 2009 makes a negative return after the source's sample end likely. If that happens, the band only lowered the cost of a trend that is gone, and the thesis does not hold after the source.
+
+## The result
+
+The test: `scripts/backtest.py fx-majors-tsmom-band`, on Yahoo Finance daily closes of the seven pairs (#933), rebalanced each week from 1997-11-11 to 2026-12-12 (7,576 daily periods). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Held pairs earn FRED OECD three-month carry (#1081). Fills pay the quoted spreads and IBKR Pro's spot FX commission (`ibkr-fx`, #1189). Then `scripts/backtest.py fx-majors-tsmom-band --family` refreshed the three earlier members, so that each record counts 4 trials. No member's verdict changed: all four are rejected.
+
+**Verdict label: rejected.** The look-ahead oracle, `position` (78.6% mean gross exposure) and `trading speed` passed. These failed: the deflated Sharpe ratio (DSR 0.343 against 0.95, over 4 trials), StepM, and the excess after costs and tax (−0.000006 a period against `cash`). The `after the source` check warned: after Moskowitz, Ooi and Pedersen's 2009-12-31 sample end, the Sharpe ratio was +0.05 and the mean excess over bills was −0.005% a period.
+
+All four rows come from the refreshed records in `backtests/`.
+
+| Metric | `fx-majors-tsmom-band` (trial 4) | `fx-majors-tsmom` (trial 1) | `fx-majors-tsmom-confirmed` (trial 2) | `fx-majors-tsmom-carry-agree` (trial 3) |
+| --- | --- | --- | --- | --- |
+| Start | 1997-11-11 | 1997-11-11 | 1997-11-11 | 2002-06-18 |
+| Total | +72.0% | +84.4% | +62.6% | +21.9% |
+| A year | +1.9% | +2.1% | +1.7% | +0.8% |
+| Volatility | 6.0% | 7.9% | 5.8% | 8.2% |
+| Max drawdown | −26.6% | −26.5% | −23.6% | −34.9% |
+| Turnover, a rebalance | 2.36% | 2.74% | 5.72% | 5.47% |
+| Costs, a share of capital | 21.7% | 28.3% | 32.2% | 22.3% |
+| Costs' share of the gross Sharpe ratio | 19% | 21% | 30% | 42% |
+| Mean gross exposure | 78.6% | 100.0% | 70.2% | 88.3% |
+| DSR (over 4 trials) | 0.343 | 0.457 | 0.274 | 0.330 |
+| Sharpe ratio to 2009-12-31 | +0.74 | +0.43 | +0.59 | +0.19 |
+| Sharpe ratio after 2009-12-31 | +0.05 | +0.17 | +0.12 | +0.09 |
+
+Bills (`DTB3`) earned +2.2% a year over the same span.
+
+**The thesis did not hold.**
+
+- **The band cut trading, but by less than expected.** Turnover fell from trial 1's 2.74% to 2.36% a rebalance, and costs from 28.3% to 21.7% of capital. Most of the turnover that is left comes from the weekly rebalance of the inverse-volatility weights, not from the sign of the trend.
+- **The baseline in the thesis was out of date.** The thesis took trial 1's costs (58% of the gross Sharpe ratio) from its write-up. The refreshed record, under the current cost model, gives 21%. So trial 1 already passed `trading speed`, and costs were not the main reason that the family failed.
+- **The drawdown did not fall.** It was −26.6%, against trial 1's −26.5% on the refreshed record.
+- **The trend is gone after the source.** Before 2010, the band earned a Sharpe ratio of +0.74, the best in the family, with a mean excess over bills of about +1.4% a year. After 2009, its Sharpe ratio was +0.05, and its mean excess was about −1.3% a year. A cheaper way to trade a trend does not help when the trend earns nothing.
+
+## What it did without
+
+- **Minor and emerging-market currencies.** Menkhoff et al. (2012) find most currency momentum outside the seven majors. The family's `wanted` entry `wm-reuters-fx-forwards` on `fx-majors-tsmom-confirmed` still applies.
+- **Weights that do not trade each week.** The inverse-volatility weights move with each week's volatility estimate, so each held pair trades a small amount each week. The grammar has no buffer on the weights. A buffer on the weights could cut the rest of the turnover, but the result after 2009 shows that it would not make the rule pay.
+- **FX-native borrow costs.** FX shorts pay the default 0.20% a year borrow fee (#554).
+
+## Literature issues opened
+
+None. Moskowitz, Ooi and Pedersen (2012), Menkhoff, Sarno, Schmeling and Schrimpf (2012) and Carver (2023) are already in `docs/literature/`.
