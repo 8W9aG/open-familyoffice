@@ -148,6 +148,10 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
                                          "months": list(contract.months),
                                          "trigger": contract.trigger,
                                          "adjustment": contract.adjustment}  # fmt: skip
+            # Only a stated roll rule is hashed, so a contract without one keeps its hash.
+            if (rule := contract.last_trading_day) is not None:
+                tickers[name]["contract"]["last_trading_day"] = {
+                    "month": rule.month, "from": rule.anchor, "bars": rule.bars}
         # The events that cancel a taker's contract order change the fills. Only a ticker that
         # names them hashes them, so the other records keep their hash (#2852).
         if ticker.events is not None:
@@ -156,8 +160,11 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
         # then is it hashed, so the other records keep their hash (#1360).
         if unit.horizon == HOURLY and ticker.hourly is not None:
             tickers[name]["hourly"] = f"{ticker.hourly.dataset}/{ticker.hourly.symbol}"
+    # Protocol 10 changed the rule only for a strategy that trades or reads a future (#2836).
+    futured = any(registry.tickers[t].contract is not None for t in (*unit.tickers, *unit.reads))
     what: dict[str, Any] = {
-        "protocol": applies(bool(unit.edges), PROTOCOL_VERSION if protocol is None else protocol),
+        "protocol": applies(bool(unit.edges), PROTOCOL_VERSION if protocol is None else protocol,
+                            futures=futured),
         "tickers": tickers,
     }
     # Read-only tickers are never costed, so only an hourly source affects the run (#1411).

@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 from open_familyoffice import cash, fee_venues, futures, fxcarry, paydates
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.feed import Feed
+from open_familyoffice.futures_rolls import own_times
 from open_familyoffice.overnight import opens
 from open_familyoffice.ready import first_ready
 from open_familyoffice.units import Registry, Strategy
@@ -40,6 +41,9 @@ class Market:
         multipliers: Each futures ticker's multiplier, so a fill is charged in contracts (#391).
         rolls: Each futures ticker's estimated roll days, each charged as two fills.
         roll_events: Each futures ticker's contract-level roll events, by bar time (#898).
+        roll_bars: Each futures ticker's roll bars from its stated rule, in order, each
+            charged as two fills in the period that holds it (``futures_rolls.roll_bars``,
+            #2836).
         highs: Each ticker's bar high at each time it has one (#439).
         lows: Each ticker's bar low at each time it has one (#439).
         carry: Each currency pair's carry a period, long, by the period's end, where both its
@@ -59,6 +63,7 @@ class Market:
     multipliers: dict[str, float] = field(default_factory=dict)
     rolls: dict[str, set[date]] = field(default_factory=dict)
     roll_events: dict[str, dict[datetime, futures.Roll]] = field(default_factory=dict)
+    roll_bars: dict[str, list[datetime]] = field(default_factory=dict)
     highs: dict[str, dict[datetime, float]] = field(default_factory=dict)
     lows: dict[str, dict[datetime, float]] = field(default_factory=dict)
     carry: dict[str, dict[datetime, float]] = field(default_factory=dict)
@@ -106,6 +111,7 @@ def prepared(m: Market, registry: Registry, records: Records, strategy: Strategy
                 cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
                 pay_lags={t: paydates.lags(records.get(s, ()), at) for t, s in pays.items()},
                 dividend_sources=sources)  # fmt: skip
-    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
+    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers},
+                       own_times(registry, records, tickers))  # a stated rule's rolls (#2836)
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     return fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)

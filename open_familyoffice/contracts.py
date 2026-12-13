@@ -19,6 +19,27 @@ TRIGGERS = ("volume", "open interest", "days before expiry", "provider")
 # How past prices change at a roll. "none" puts one contract after another, so each roll
 # shows as a price jump that no one could trade (#464).
 ADJUSTMENTS = ("ratio", "difference", "none")
+# The weekdays that a last trading day can be counted from, Monday first (#2836).
+WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday")
+ORDINALS = ("first", "second", "third", "fourth")  # which of a month's weekdays
+
+
+@dataclass(frozen=True)
+class LastDay:
+    """A future's last trading day in each contract month, counted in the series' bars (#2836).
+
+    A provider's continuous series moves to the next contract on the first bar after this day.
+    The bars of the series count the business days, so an exchange holiday doesn't count.
+    """
+
+    month: int  # the month of the day: 0 is the contract month, -1 the month before
+    # Where the count starts: "start" or "end" of the month, a day of the month (1 to 31),
+    # or a weekday such as "third friday".
+    anchor: str | int
+    # With "start", the day's place among the month's bars, from 1. Otherwise how many bars
+    # the day comes before the anchor's bar: the month's last bar, or its last bar on or
+    # before the day or the weekday.
+    bars: int
 
 
 @dataclass(frozen=True)
@@ -30,6 +51,8 @@ class Contract:
     roll: str  # the rule that moves the series to the next contract, in words
     trigger: str  # what decides the roll's day, one of TRIGGERS (#464)
     adjustment: str  # how past prices change at a roll, one of ADJUSTMENTS (#464)
+    # The last trading day that a provider's series rolls after, which the harness adjusts at.
+    last_trading_day: LastDay | None = None
 
 
 @dataclass(frozen=True)
@@ -53,10 +76,11 @@ def contract(path: Path, data: Any) -> Contract:
 
     Raises:
         RegistryError: A month isn't a month code or comes twice, the roll is empty, or the
-            trigger or the adjustment isn't one of its choices.
+            trigger or the adjustment isn't one of its choices. Or a provider's series is
+            adjusted other than by ratio, or has no last trading day to adjust at.
     """
     c = read_fields(path, data, {"multiplier", "months", "roll", "trigger", "adjustment"},
-                    set())  # fmt: skip
+                    {"last_trading_day"})  # fmt: skip
     months = c["months"]
     if not isinstance(months, list) or not months:
         raise RegistryError(f"{path}: months is not a list of month codes")
@@ -68,9 +92,45 @@ def contract(path: Path, data: Any) -> Contract:
         raise RegistryError(f"{path}: the roll is empty: say how the series rolls")
     # The codes run in alphabetical order too, so a plain sort would give the same order.
     ordered = tuple(sorted(months, key=MONTH_CODES.index))  # pragma: no mutate, equivalent
-    return Contract(positive(path, "multiplier", c["multiplier"]), ordered, c["roll"],
-                    choice(path, "trigger", c["trigger"], TRIGGERS),
-                    choice(path, "adjustment", c["adjustment"], ADJUSTMENTS))  # fmt: skip
+    trigger = choice(path, "trigger", c["trigger"], TRIGGERS)
+    adjustment = choice(path, "adjustment", c["adjustment"], ADJUSTMENTS)
+    last = last_day(path, c["last_trading_day"]) if "last_trading_day" in c else None
+    # The harness adjusts a provider's series by ratio, at the days of a stated rule (#2836).
+    if trigger == "provider" and adjustment != "none" and (last is None or adjustment != "ratio"):
+        raise RegistryError(f"{path}: a provider's series is adjusted by ratio only, and needs "
+                            "a last_trading_day to find its rolls")  # fmt: skip
+    return Contract(positive(path, "multiplier", c["multiplier"]), ordered, c["roll"], trigger,
+                    adjustment, last)  # fmt: skip
+
+
+def last_day(path: Path, data: Any) -> LastDay:
+    """Read a future's ``last_trading_day`` block (#2836).
+
+    Args:
+        path: The ticker's file, for the error.
+        data: The block, with ``month``, ``from`` and ``bars``.
+
+    Returns:
+        The rule.
+
+    Raises:
+        RegistryError: The month isn't 0 or -1, the anchor isn't "start", "end", a day of
+            the month or a weekday such as "third friday", or the count of bars is negative,
+            or 0 from the start.
+    """
+    d = read_fields(path, data, {"month", "from", "bars"}, set())
+    month, anchor, bars = d["month"], d["from"], d["bars"]
+    if month not in (0, -1) or isinstance(month, bool):
+        raise RegistryError(f"{path}: last_trading_day month {month!r} is not 0 or -1")
+    if not isinstance(bars, int) or isinstance(bars, bool) or bars < (anchor == "start"):
+        raise RegistryError(f"{path}: last_trading_day bars {bars!r} is not a count of bars")
+    words = anchor.split() if isinstance(anchor, str) else []
+    day = isinstance(anchor, int) and not isinstance(anchor, bool) and 1 <= anchor <= 31
+    weekday = len(words) == 2 and words[0] in ORDINALS and words[1] in WEEKDAYS
+    if not (day or weekday or anchor in ("start", "end")):
+        raise RegistryError(f"{path}: last_trading_day from {anchor!r} is not start, end, a "
+                            "day of the month or a weekday such as 'third friday'")  # fmt: skip
+    return LastDay(month, anchor, bars)
 
 
 def chain(path: Path, data: Any) -> Chain:

@@ -46,6 +46,11 @@ contract:
   trigger: days before expiry
   adjustment: ratio
 """
+LAST_DAY = """  last_trading_day:
+    month: {month}
+    from: {anchor}
+    bars: {bars}
+"""
 OPTION = """
 name: Options on AAA
 market: {market}
@@ -213,6 +218,23 @@ def test_a_future_and_option_chains_are_read_with_their_blocks(root):
     assert opt.chain == units.Chain("AAA", "american", 100.0)
     assert fop.chain == units.Chain("ES", "american", 100.0)
     assert reg.tickers["AAA"].contract is None and reg.tickers["AAA"].chain is None
+
+
+@pytest.mark.parametrize(
+    ("anchor", "bars", "read"),
+    [("start", 10, "start"), ("end", 0, "end"), (14, 0, 14), ('"third friday"', 2, "third friday")],
+)
+def test_a_provider_future_reads_its_last_trading_day(root, anchor, bars, read):
+    from open_familyoffice.contracts import LastDay
+
+    text = FUTURE.replace("trigger: days before expiry", "trigger: provider")
+    _write(root, "tickers", "ES", text + LAST_DAY.format(month=-1, anchor=anchor, bars=bars))
+    assert load(root).tickers["ES"].contract.last_trading_day == LastDay(-1, read, bars)
+    # An unadjusted provider series needs no rule (#464), and a chain may state one.
+    _write(root, "tickers", "ES", text.replace("adjustment: ratio", "adjustment: none"))
+    assert load(root).tickers["ES"].contract.last_trading_day is None
+    _write(root, "tickers", "ES", FUTURE + LAST_DAY.format(month=0, anchor=anchor, bars=bars))
+    assert load(root).tickers["ES"].contract.last_trading_day == LastDay(0, read, bars)
 
 
 def test_the_new_markets_are_in_markets():
@@ -582,6 +604,91 @@ def test_the_projects_own_registry_loads():
             "x",
             FUTURE.replace("  adjustment: ratio\n", ""),
             "adjustment",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("trigger: days before expiry", "trigger: provider"),
+            "a provider's series is adjusted by ratio only, and needs a last_trading_day",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE.replace("trigger: days before expiry", "trigger: provider").replace("adjustment: ratio", "adjustment: difference")
+            + LAST_DAY.format(month=0, anchor="end", bars=0),
+            "a provider's series is adjusted by ratio only",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=1, anchor="end", bars=0),
+            "last_trading_day month 1 is not 0 or -1",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month="true", anchor="end", bars=0),
+            "last_trading_day month True is not 0 or -1",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=0, anchor="start", bars=0),
+            "last_trading_day bars 0 is not a count of bars",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=0, anchor="end", bars=-1),
+            "last_trading_day bars -1 is not a count of bars",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=0, anchor="end", bars="false"),
+            "last_trading_day bars False is not a count of bars",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=0, anchor=32, bars=0),
+            "last_trading_day from 32 is not start, end, a day of the month",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=0, anchor=0, bars=0),
+            "last_trading_day from 0 is not start",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=0, anchor="true", bars=0),
+            "last_trading_day from True is not start",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=0, anchor='"fifth friday"', bars=0),
+            "last_trading_day from 'fifth friday' is not start",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=0, anchor='"third sunday"', bars=0),
+            "last_trading_day from 'third sunday' is not start",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + LAST_DAY.format(month=0, anchor='"friday"', bars=0),
+            "last_trading_day from 'friday' is not start",
+        ),
+        (
+            "tickers",
+            "x",
+            FUTURE + "  last_trading_day:\n    month: 0\n    from: end\n",
+            "missing bars",
         ),
         (
             "tickers",

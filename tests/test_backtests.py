@@ -17,6 +17,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import backtests, draw, families, units
+from open_familyoffice.contracts import LastDay
 from open_familyoffice.evaluation import VERDICTS
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.units import Source
@@ -204,7 +205,7 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
     monkeypatch.undo()
 
     # Version 9 changed the rule for every unit (#2745), so it changes every hash.
-    assert backtests.context_fingerprint(REGISTRY, spy_unit, 9) == base
+    assert (v9 := backtests.context_fingerprint(REGISTRY, spy_unit, 9)) == base
     assert backtests.context_fingerprint(REGISTRY, spy_unit, 8) != base
     # Version 8 changed the rule only for a strategy on graph edges (#2744), so it changes
     # only that strategy's hash.
@@ -215,6 +216,16 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
     assert backtests.context_fingerprint(REGISTRY, spy_unit, 6) != v8
     assert backtests.context_fingerprint(REGISTRY, edged, 8) != backtests.context_fingerprint(
         REGISTRY, edged, 7
+    )
+    # Version 10 changed the rule only for a strategy that trades or reads a future (#2836).
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 10) == v9 == base
+    assert backtests.context_fingerprint(REGISTRY, tsm_unit, 10) != backtests.context_fingerprint(
+        REGISTRY, tsm_unit, 9
+    )
+    reader = REGISTRY.strategies["nasdaq-futures-after-oil-falls"]
+    read = replace(reader, tickers=("SPY",), reads=reader.reads or ("CL",))
+    assert backtests.context_fingerprint(REGISTRY, read, 10) != backtests.context_fingerprint(
+        REGISTRY, read, 9
     )
 
     # Spread bps or since change flips the hash; ticker name / checked date does not.
@@ -240,7 +251,9 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
         replace(fut.contract, multiplier=fut.contract.multiplier * 2),
         replace(fut.contract, months=("H",)),
         replace(fut.contract, trigger="volume"),
-        replace(fut.contract, adjustment="ratio"),
+        replace(fut.contract, adjustment="none"),
+        replace(fut.contract, last_trading_day=None),
+        replace(fut.contract, last_trading_day=LastDay(0, "end", 9)),
     ):
         reg = replace(
             REGISTRY, tickers={**REGISTRY.tickers, fut_id: replace(fut, contract=bad_contract)}

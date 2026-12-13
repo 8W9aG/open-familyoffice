@@ -25,6 +25,7 @@ from open_familyoffice.align import daily, trading_date
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import WARNING, Check, Estimate
 from open_familyoffice.fetchers import backfill
+from open_familyoffice.futures_rolls import own_times
 from open_familyoffice.one_over_n import (
     BenchmarkRuns,
     Policy,
@@ -304,7 +305,8 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
         volumes={ticker: vols}, pay_lags=pay_lags, dividend_sources=sources,
         highs={}, lows={},
     )  # fmt: skip
-    priced = futures.priced(aligned, {ticker: tk.contract})
+    priced = futures.priced(aligned, {ticker: tk.contract},
+                            own_times(registry, records, [ticker]))  # (#2836)
     return fee_venues.venued(fxcarry.carried(priced, registry, records), registry)  # (#1347)
 
 

@@ -34,6 +34,7 @@ from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import backfill as backfill
+from open_familyoffice.futures_rolls import adjusted_records
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.overnight import split
 from open_familyoffice.paydates import DATASET as PAY_DATASET
@@ -465,7 +466,8 @@ def records(registry: Registry, store: Store,
         held: The strategies, such as a portfolio's holdings.
 
     Returns:
-        Each series' lines, those of :func:`harness_series` included.
+        Each series' lines, those of :func:`harness_series` included. A future's provider
+        series is back-adjusted at each roll (``futures_rolls.adjusted_records``, #2836).
 
     Raises:
         ValueError: Two of the strategies read one series at different bars, or one ticker
@@ -488,4 +490,5 @@ def records(registry: Registry, store: Store,
             if bars.setdefault(source, horizon) != horizon:
                 raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
                                  " daily bars, which one run can't mix yet (#840)")  # fmt: skip
-    return {source: store.records(source, b) for source, b in bars.items()}
+    # A provider's continuous future, back-adjusted at each roll of its rule (#2836).
+    return adjusted_records(registry, {source: store.records(source, b) for source, b in bars.items()})

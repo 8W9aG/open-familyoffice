@@ -37,6 +37,7 @@ from open_familyoffice.benchmarks import Policy
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled
+from open_familyoffice.futures_rolls import own_times
 from open_familyoffice.harness import (
     Records,
     Settings,
@@ -287,7 +288,8 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
     # A future's fill is charged in contracts, and it pays its rolls, as in the harness (#391).
-    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
+    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers},
+                       own_times(registry, records, tickers))  # a stated rule's rolls (#2836)
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     model, capital, feed = settings.venue, settings.capital, settings.feed
