@@ -1,0 +1,16 @@
+name: Fade a day's Kalshi move, buy no against takers' optimism, and hold far Fed favourites, under inverse-volatility weights
+description: "A revision of kalshi-daily-fade-follow-invvol. It holds three Kalshi rules that bet against the crowd's errors as sleeves of one bankroll: kalshi-daily-reversal (fade a day's 10c move in Fed, CPI and payrolls markets), kalshi-macro-yes-optimism-fade (buy no in mid-priced Fed, CPI, payrolls and GDP markets in their last 30 days, against takers' YES optimism) and kalshi-fed-far-favourites (buy the 80c to 95c side of Fed markets 30 to 100 days before they close). Each sleeve's weight is in inverse proportion to the volatility of its last 250 daily returns less the bill rate, set again each day. The parent lost on its follow rule and held almost nothing, because its least volatile sleeve, GDP favourites, seldom held a contract. The claim is that equal risk on three rules against different errors, with a low-volatility sleeve that holds on most days, gives a Sharpe ratio over cash above that of the best member alone. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 250
+strategies:
+  - strategy: kalshi-daily-reversal
+  - strategy: kalshi-fed-far-favourites
+  - strategy: kalshi-macro-yes-optimism-fade
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed, CPI, payrolls and GDP market, at each time, in place of trades alone."
+    expected: "Fills at the quoted ask for the orders that found no later taker trade on their side, so each sleeve holds what its rule asks. The members' edges are of the size of the gap between a last trade and the ask, so the excess over cash could change sign either way."
+    impact: high
