@@ -1,0 +1,49 @@
+name: Capped long-only trend in bond funds, with a high-yield fund from 1980
+description: "A revision of time-series-momentum-long-capped (draw-1213134042) in bonds, with its trend filter and a total-return signal. At the start of each month, each of TLT, IEF, AGG, HYG and VWEHX is held long if its total return over the last 252 bars, with dividends reinvested, less the mean of the three-month bill rate (DTB3) over its last 252 values, is above zero. The held funds are weighted inverse to their volatility over the last 252 bars, scaled to a gross of 1 and capped at a third each. The rest stays in bills. VWEHX's prices start in 1980, so the sample holds the bond bear markets before 2022. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [TLT, IEF, AGG, HYG, VWEHX]
+benchmark: cash
+datasets:
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  lookback: 252
+  vol_window: 252
+  percent: 100
+  zero: 0
+  third: 0.3333
+rule:
+  score:
+    difference:
+      a: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+      b:
+        ratio:
+          a: {mean: {of: {series: {dataset: fred, symbol: DTB3}}, window: lookback}}
+          b: {value: {name: percent}}
+  when:
+    gt:
+      a:
+        difference:
+          a: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+          b:
+            ratio:
+              a: {mean: {of: {series: {dataset: fred, symbol: DTB3}}, window: lookback}}
+              b: {value: {name: percent}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: vol_window
+    cap: third
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009-12-31
+  published: 2012
+wanted:
+  - dataset: yahoo-finance
+    provider: Yahoo Finance
+    access: free
+    adds: Vanguard Long-Term Treasury Fund (VUSTX) and Intermediate-Term Treasury Fund (VFITX), whose prices start in the 1980s and 1990s, as Treasury legs before TLT and IEF list in 2002
+    expected: a test of the duration leg in the bond bear markets of 1994 and 1999, and a book that is not two thirds in bills before 2002
+    impact: medium
