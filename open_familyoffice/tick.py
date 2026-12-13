@@ -36,7 +36,7 @@ from __future__ import annotations
 import json
 import sys
 import time
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -354,16 +354,18 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     return "acted"
 
 
-def stale(pulls: Iterable[dict[str, Any]], now: datetime) -> list[str]:
+def stale(pulls: Iterable[dict[str, Any]], now: datetime, planned: Collection[str]) -> list[str]:
     """The series whose every pull failed in the last :data:`STALE_AFTER` (#2603).
 
     A series counts when at least one of its pulls in that time failed (:data:`FAILED`) and
     none passed (:data:`PASSED`). A skipped pull, such as one with no API key, neither passes
-    nor fails.
+    nor fails. A series that the tick no longer plans doesn't count, such as the old key of a
+    renamed symbol (#2649).
 
     Args:
         pulls: The records of ``pulls.jsonl`` (:meth:`Store.pulls`).
         now: The tick's time.
+        planned: The keys of the series that the tick plans, due or not (``Report.pulls``).
 
     Returns:
         The series' keys (:func:`store.series_key`), sorted.
@@ -378,7 +380,7 @@ def stale(pulls: Iterable[dict[str, Any]], now: datetime) -> list[str]:
             passed.add(key)
         elif record["status"].startswith(FAILED):
             failed.add(key)
-    return sorted(failed - passed)
+    return sorted((failed - passed) & set(planned))
 
 
 def run(
@@ -435,7 +437,7 @@ def main(root: Path, now: datetime | None = None) -> Report:
     now = now or datetime.now(UTC)
     store = Store(root)
     report = run(load(), store, now)
-    report.stale = stale(store.pulls(), now)
+    report.stale = stale(store.pulls(), now, report.pulls)
     print(json.dumps({"pulls": report.pulls, "actions": report.actions,
                       "stale": report.stale}, sort_keys=True))  # fmt: skip
     return report

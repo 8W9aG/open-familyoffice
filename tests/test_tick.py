@@ -338,7 +338,8 @@ def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsy
 def test_main_reports_a_series_whose_pulls_all_failed_for_two_days(tmp_path, capsys, monkeypatch):
     store = Store(tmp_path)
     store.log_pull(Source("sec-insiders", "320193"), T0 - timedelta(hours=1), "error: 403")
-    monkeypatch.setattr(tick, "run", lambda reg, store, now: tick.Report())
+    planned = tick.Report(pulls={"sec-insiders/320193": "not due"})
+    monkeypatch.setattr(tick, "run", lambda reg, store, now: planned)
     report = tick.main(tmp_path, T0)
     assert report.stale == ["sec-insiders/320193"]
     assert json.loads(capsys.readouterr().out)["stale"] == ["sec-insiders/320193"]
@@ -364,16 +365,30 @@ def test_stale_lists_each_series_that_failed_with_no_pass_in_two_days():
         _pull("cot", "error: 500", 48.1),  # a failure before the window doesn't count
         _pull("cot", "error: 500", 48),  # the window's first instant counts
     ]
-    assert tick.stale(pulls, T0) == ["coinbase/BTC-USD@hourly", "cot/X", "sec-insiders/X",
-                                     "sec-text/X"]  # fmt: skip
-    assert tick.stale([], T0) == []
+    planned = {f"{p['dataset']}/{p['symbol']}" + ("@hourly" if p["horizon"] == "hourly" else "")
+               for p in pulls}  # fmt: skip
+    assert tick.stale(pulls, T0, planned) == ["coinbase/BTC-USD@hourly", "cot/X",
+                                              "sec-insiders/X", "sec-text/X"]  # fmt: skip
+    assert tick.stale([], T0, planned) == []
     assert timedelta(hours=48) == tick.STALE_AFTER
+
+
+def test_stale_leaves_out_a_series_that_the_tick_no_longer_plans():
+    # #2649: a rename stops pulling the old key, whose failures stay in the log for two days.
+    pulls = [
+        _pull("sec-insiders", "error: HTTPError: HTTP Error 403: Forbidden", 2, "1770450"),
+        _pull("sec-insiders", "error: HTTPError: HTTP Error 403: Forbidden", 1, "320193"),
+        _pull("sec-insiders", "ok", 1, "1770450@2019-07-31.."),
+    ]
+    planned = {"sec-insiders/320193": "not due", "sec-insiders/1770450@2019-07-31..": "ok"}
+    assert tick.stale(pulls, T0, planned) == ["sec-insiders/320193"]
+    assert tick.stale(pulls, T0, {}) == []
 
 
 def test_stale_reads_a_record_with_no_horizon_as_daily():
     record = _pull("fred", "error: 500", 1)
     del record["horizon"]
-    assert tick.stale([record], T0) == ["fred/X"]
+    assert tick.stale([record], T0, {"fred/X"}) == ["fred/X"]
 
 
 def test_main_takes_the_clocks_time_by_default(tmp_path, monkeypatch):
