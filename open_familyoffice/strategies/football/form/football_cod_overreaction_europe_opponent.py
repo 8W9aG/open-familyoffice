@@ -39,7 +39,7 @@ def forecast(
     if plain is None:
         return None
     if len(plain.bets) != 1:  # no team, or both teams, in a bad month
-        return betting.Forecast(plain.match_key, plain.probs, ())
+        return betting.Forecast(plain.match_key, plain.probs)
     outcome = 2 - plain.bets[0].outcome  # the other team: home 0 <-> away 2
     quotes = [(book, q) for book in BOOKS if (q := match.three_way(book, football.PRE))]
     book, prices = max(quotes, key=lambda bq: bq[1][outcome])

@@ -487,6 +487,7 @@ def test_opponent_skips_a_match_with_no_team_or_both_teams_in_a_bad_month() -> N
         fc = opponent.forecast(m, log, 1, 0.125)
         assert fc is not None
         assert fc.bets == ()
+        assert fc.match_key == m.key
         assert fc.probs == cod.forecast(m, {}, 1, 0.125).probs  # type: ignore[union-attr]
     assert opponent.forecast(_match({"Avg": (2.0, 3.0, 4.0)}), {}, 1, 0.125) is None
 
