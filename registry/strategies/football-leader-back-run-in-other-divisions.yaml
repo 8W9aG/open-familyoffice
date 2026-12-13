@@ -1,0 +1,23 @@
+name: Back the league leader in the run-in, in the divisions the family has not tested
+description: "A revision of football-leader-back-run-in, which backed the league leader in the run-in of E0, D1, I1, I2, SP1, SP2, G1 and P1 and returned +1.7% per unit staked, but was rejected, and whose side was chosen after the first unit's result. This unit runs the same rule, with no change, on the eight registered divisions that no member of the family used: E0, D1, I1, I2, SP1, SP2, G1 and P1. Each division's table for the season is built from the league matches before the match date: 3 points a win, 1 a draw, ordered by points, then goal difference, then goals scored. The leader is the first team, and there is none when the first two are level on all three. A season has 2 × (teams − 1) rounds. In each match that the leader plays after it has played at least 75% of those rounds, it bets one unit, 1% of the bankroll, on the leader to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, the opponent and other matches aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-leader-fade-run-in
+horizon: quarterly
+status: prelive
+tickers: [E0, D1, I1, I2, SP1, SP2, G1, P1]
+benchmark: cash
+parameters:
+  run_in: 0.75
+  unit_stake: 0.01
+wanted:
+  - dataset: football-points-deductions
+    provider: Each league's official final tables (Premier League, DFL, Lega Serie A and B, LaLiga, Super League Greece, Liga Portugal), with the points deducted from each club and when
+    access: free
+    adds: The points deducted from each club in each season of E0, D1, I1, I2, SP1, SP2, G1 and P1, and the date of each deduction
+    expected: Makes the table, and so the leader, match the official table in the seasons where a club lost points
+    impact: low
+  - dataset: betting-volumes
+    provider: Betfair Exchange historical data (matched volume per selection)
+    access: paid
+    adds: The money matched on each team before kick-off in E0, D1, I1, I2, SP1, SP2, G1 and P1
+    expected: Shows whether the leader's price follows the money matched on it, and so where any return per unit staked comes from
+    impact: medium
