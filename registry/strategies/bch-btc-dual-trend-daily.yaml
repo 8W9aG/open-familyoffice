@@ -1,0 +1,27 @@
+name: Bitcoin cash or bitcoin, whichever closes further above its 30-day mean, daily
+description: "Liu, Tsyvinski and Wu's crypto momentum (2022) on bitcoin cash and the coin it forked from. Each day it scores BCH-USD and BTC-USD by the close over the mean of the last 30 daily closes, and holds all of the book in the coin with the higher score, but only when that score is above 1. When neither coin closes above its 30-day mean, it holds bills. The window and the level are this unit's own, and no other is tried. Both coins trade on Coinbase Exchange, and BCH-USD starts there in December 2017, so almost all of the test is after the source's sample. Both are survivors. The benchmark is 1/N of the two coins. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [BCH-USD, BTC-USD]
+parameters:
+  window: 30
+  level: 1
+  top: 1
+rule:
+  score: ratio(price, mean(price, window))
+  when: ratio(price, mean(price, window)) > $level
+  sizing:
+    weights: equal
+    side: long
+    top: top
+source:
+  cite: Liu, Tsyvinski and Wu (2022)
+  sample_end: 2018
+  published: 2019
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BCH-USD and BTC-USD on Coinbase, day by day."
+    expected: "Replaces the range-based spread estimate, which sets the cost of the rule's 0.15 of the book a day in turnover. Costs take 137% of its Sharpe ratio before costs."
+    impact: medium
