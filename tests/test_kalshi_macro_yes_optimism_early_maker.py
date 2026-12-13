@@ -43,3 +43,9 @@ def test_the_revision_bids_only_from_7_to_30_days_before_the_close():
 def test_the_default_last_week_is_7_days():
     orders, _ = early.step(AT, [_contract("A", 0.4, 6.9), _contract("B", 0.4, 7)], {})
     assert [o.market for o in orders] == ["B"]
+
+
+def test_the_spec_sets_the_last_week():
+    open_ = [_contract("A", 0.4, 2.9), _contract("B", 0.4, 3)]
+    orders, _ = early.step(AT, open_, {"min_days_to_close": 3})
+    assert [o.market for o in orders] == ["B"]

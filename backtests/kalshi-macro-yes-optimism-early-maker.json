@@ -1,9 +1,9 @@
 {
   "strategy": "kalshi-macro-yes-optimism-early-maker",
-  "fingerprint": "bd765710b5f47a7db0e15fe65a8a05e0bba654b5be4387fd71168428b7514eca",
+  "fingerprint": "097220abe29b582fa8ae2da09b2773912df0291d24f9ceadf8c9a45e022e1321",
   "family": "kalshi-macro-yes-optimism-fade",
   "context": "65cfe6837fc39ad5d43a9e612eb5d0e637054a02b548278049a3e71c9bd0bb5d",
-  "run": "2026-12-13T09:45:01.108133+00:00",
+  "run": "2026-12-13T10:02:34.696217+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-13T00:00:00+00:00",
   "periods": 1991,

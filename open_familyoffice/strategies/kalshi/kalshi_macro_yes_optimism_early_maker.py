@@ -1,10 +1,10 @@
 """Bid for no in Kalshi's mid-priced macro markets as a maker, but not in their last week.
 
 A revision of ``kalshi-macro-yes-optimism-maker``, whose bids were filled by informed yes
-takers. This rule makes the same bids with that unit's ``step``. Then it removes each bid on
-a market that closes less than ``min_days_to_close`` days after the decision. In those last
-days, the data that decide the result arrive, so a yes taker who trades through the bid is
-most likely to be informed.
+takers. This rule makes the same bids with that unit's ``step``. Then it removes some bids.
+A market that closes less than ``min_days_to_close`` days after the decision gets none. In
+those last days, the data that decide the result arrive. So a yes taker who trades through
+the bid then is most likely to be informed.
 """
 
 from __future__ import annotations
