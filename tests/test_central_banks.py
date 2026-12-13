@@ -1,6 +1,8 @@
 """Five central banks' policy decisions as point-in-time events (#1399)."""
 
+import email.message
 import io
+import urllib.error
 import zipfile
 from datetime import UTC, date, datetime, time
 
@@ -347,42 +349,71 @@ def test_the_boj_s_decisions_take_their_calls_changes_and_times():
 
 
 def _boc_item(day: str, url: str, title: str) -> str:
+    """One item of a Bank of Canada RSS feed, dated at 09:47 ET, which dc:date marks +00:00."""
     return (
-        f"<article><span class='media-date pull-right'>{day}</span>\n <h3 class='x'>\n"
-        f'<a href="https://www.bankofcanada.ca/{url}" data-x="y">{title}</a></h3></article>'
+        f'<item rdf:about="https://www.bankofcanada.ca/{url}">\n    <title>{title}</title>\n'
+        f"    <link>https://www.bankofcanada.ca/{url}</link>\n    <description>x</description>"
+        f"\n    <dc:date>{day}T09:47:11+00:00</dc:date>\n</item>\n"
     )
 
 
 def test_the_boc_s_releases_give_its_announcements():
     page = "".join([
-        _boc_item("October 28, 2026", "2026/10/fad-press-release-2026-10-28/",
+        _boc_item("2026-10-28", "2026/10/fad-press-release-2026-10-28/",
                   "Bank of Canada raises the policy rate"),
-        _boc_item("July 1, 2026", "2026/07/schedule/", "Bank of Canada publishes its schedule"),
-        _boc_item("October 8, 2008", "2008/10/central/",
+        _boc_item("2026-07-01", "2026/07/schedule/", "Bank of Canada publishes its schedule"),
+        _boc_item("2008-10-08", "2008/10/central/",
                   "Central Banks Announce Coordinated Interest Rate Reductions"),
-        _boc_item("June 4, 2009", "2009/06/x/",
+        _boc_item("2009-06-04", "2009/06/x/",
                   "Bank of Canada maintains overnight rate target at 1/4 per cent"),
-        _boc_item("December 5, 2000", "2000/12/x/", "Bank of Canada keeps Bank Rate at 6 per cent"),
+        _boc_item("2001-03-06", "2001/03/x/", "Bank of Canada lowers Bank Rate by &frac14; point"),
+        _boc_item("2000-12-05", "2000/12/x/", "Bank of Canada keeps Bank Rate at 6 per cent"),
     ])  # fmt: skip
     assert pages.boc_releases(page) == (
-        [date(2000, 12, 5), date(2008, 10, 8), date(2009, 6, 4), date(2026, 10, 28)],
+        [date(2000, 12, 5), date(2001, 3, 6), date(2008, 10, 8), date(2009, 6, 4),
+         date(2026, 10, 28)],
         False,
-    )
-    old = _boc_item("November 30, 2000", "2000/11/x/", "Bank of Canada raises Bank Rate")
+    )  # fmt: skip
+    old = _boc_item("2000-11-30", "2000/11/x/", "Bank of Canada raises Bank Rate")
     assert pages.boc_releases(old) == ([], True)
+    assert pages.boc_releases("") == ([], True)  # a page past the feed's last
+
+
+def test_the_boc_s_items_are_unescaped():
+    item = _boc_item("2026-12-09", "2026/12/x/", " Bank of Canada&#8217;s &amp; rate ")
+    assert pages.boc_items(item) == [
+        ("Bank of Canada\u2019s & rate", "https://www.bankofcanada.ca/2026/12/x/",
+         date(2026, 12, 9))
+    ]  # fmt: skip
 
 
 def test_the_boc_s_schedule_and_times():
-    page = (
-        "<h3>Schedule for 2026</h3><p>December 9 Interest rate announcement</p>"
-        "<h3>Schedule for 2027</h3><p>January 27 Interest rate announcement and Monetary "
-        "Policy Report</p><p>March 3 Something else</p>"
-    )
+    page = "".join([
+        _boc_item("2027-01-27", "2027/01/a/",
+                  "Interest Rate Announcement and Monetary Policy Report"),
+        _boc_item("2026-12-09", "2026/12/b/", "Interest Rate Announcement"),
+        _boc_item("2026-12-23", "2026/12/c/", "Publication: Summary of Deliberations"),
+        _boc_item("2027-03-01", "2027/03/d/", "Speech: Interest Rate Announcement"),
+    ])  # fmt: skip
     assert pages.boc_schedule(page) == [date(2026, 12, 9), date(2027, 1, 27)]
     assert pages.boc_time(date(2013, 1, 22)) == time(9, 0)
     assert pages.boc_time(date(2013, 1, 23)) == time(10, 0)
     assert pages.boc_time(date(2024, 1, 23)) == time(10, 0)
     assert pages.boc_time(date(2024, 1, 24)) == time(9, 45)
+
+
+def _http_error(url: str, code: int) -> urllib.error.HTTPError:
+    return urllib.error.HTTPError(url, code, "x", email.message.Message(), None)
+
+
+def test_a_feed_page_past_the_last_is_empty_and_other_errors_raise():
+    def get(url):
+        raise _http_error(url, 404 if url.endswith("past") else 403)
+
+    assert pages.feed_page(get, "https://x/past") == ""
+    with pytest.raises(urllib.error.HTTPError, match="403"):
+        pages.feed_page(get, "https://x/refused")
+    assert pages.feed_page(lambda _: b"<rss/>", "https://x/ok") == "<rss/>"
 
 
 def test_the_rba_s_list_and_schedule():
@@ -426,12 +457,17 @@ def _site(year: int = 2026) -> dict[str, bytes]:
         [["Oct. 14, 2008", "Calling of an Unscheduled Monetary Policy Meeting"]]
     )
     site[pages.BOC_RELEASES.format(page=1)] = _boc_item(
-        "October 28, 2026", "2026/10/fad-press-release-2026-10-28/", "x"
+        "2026-10-28", "2026/10/fad-press-release-2026-10-28/", "x"
     )
-    site[pages.BOC_RELEASES.format(page=2)] = _boc_item("March 13, 2020", "2020/03/x/",
+    site[pages.BOC_RELEASES.format(page=2)] = _boc_item("2020-03-13", "2020/03/x/",
         "Bank of Canada lowers overnight rate target to ¾ percent") + _boc_item(
-        "May 1, 1999", "1999/05/x/", "Bank Rate Lowered")  # fmt: skip
-    site[pages.BOC_SCHEDULE] = "Schedule for 2026 December 9 Interest rate announcement"
+        "1999-05-01", "1999/05/x/", "Bank Rate Lowered")  # fmt: skip
+    site[pages.BOC_SCHEDULE.format(page=1)] = _boc_item(
+        "2026-12-09", "2026/12/x/", "Interest Rate Announcement"
+    )
+    site[pages.BOC_SCHEDULE.format(page=2)] = _boc_item(
+        "2027-01-27", "2027/01/x/", "Interest Rate Announcement and Monetary Policy Report"
+    )
     for y in range(pages.RBA_FIRST, year + 1):
         site[pages.RBA_YEAR.format(year=y)] = ""
     site[pages.RBA_YEAR.format(year=2020)] = (
@@ -446,7 +482,8 @@ def _site(year: int = 2026) -> dict[str, bytes]:
 def test_read_gives_each_bank_s_decisions_from_its_pages():
     site = _site()
     workbook = _workbook([["46331", "0.04"]])
-    get = {**site, pages.BOE_VOTES: workbook}.__getitem__
+    empty = {pages.BOC_SCHEDULE.format(page=3): b""}  # a page past the feed's last
+    get = {**site, **empty, pages.BOE_VOTES: workbook}.__getitem__
     today = date(2026, 12, 3)
     assert pages.read(ECB, get, today) == [
         Decision(date(2026, 10, 29), time(14, 15), True),
@@ -465,6 +502,7 @@ def test_read_gives_each_bank_s_decisions_from_its_pages():
         Decision(date(2020, 3, 13), None, False),
         Decision(date(2026, 10, 28), time(9, 45), True),
         Decision(date(2026, 12, 9), time(9, 45), True),
+        Decision(date(2027, 1, 27), time(9, 45), True),
     ]
     assert pages.read(RBA, get, today) == [
         Decision(date(2020, 3, 19), None, False),
@@ -474,18 +512,37 @@ def test_read_gives_each_bank_s_decisions_from_its_pages():
         pages.read("fed", get, today)
 
 
-def test_read_reads_the_boc_s_releases_up_to_its_cap():
-    site = _site()
-    site[pages.BOC_RELEASES.format(page=2)] = b""
+def test_read_reads_each_boc_feed_up_to_its_cap():
+    item = _boc_item("2020-01-22", "2020/01/x/", "x").encode()
     asked = []
 
     def get(url):
         asked.append(url)
-        return site.get(url, b"")
+        return item
 
     pages.read(BOC, get, date(2026, 12, 3))
-    assert asked.count(pages.BOC_RELEASES.format(page=200)) == 1
-    assert pages.BOC_RELEASES.format(page=201) not in asked
+    for feed in (pages.BOC_RELEASES, pages.BOC_SCHEDULE):
+        assert asked.count(feed.format(page=200)) == 1
+        assert feed.format(page=201) not in asked
+
+
+def test_read_stops_each_boc_feed_at_its_404():
+    site = _site()
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        if url not in site:
+            raise _http_error(url, 404)
+        return site[url]
+
+    site[pages.BOC_RELEASES.format(page=2)] = _boc_item("2020-03-13", "2020/03/x/", "x").encode()
+    got = pages.read(BOC, get, date(2026, 12, 3))
+    assert [d.day for d in got] == [date(2026, 10, 28), date(2026, 12, 9), date(2027, 1, 27)]
+    assert pages.BOC_RELEASES.format(page=3) in asked
+    assert pages.BOC_RELEASES.format(page=4) not in asked
+    assert pages.BOC_SCHEDULE.format(page=3) in asked
+    assert pages.BOC_SCHEDULE.format(page=4) not in asked
 
 
 def test_read_defaults_to_this_year():
