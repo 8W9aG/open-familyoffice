@@ -125,7 +125,7 @@ This report opened no literature issue, because it read no new source. It opened
 
 ## 6. What the project knows
 
-Eighteen strategies hold `ZB`, and two candidate portfolios hold it through a member. Three more strategies name `ZB` only under `wanted` and hold `TLT` or bond funds. The numbers are from the records in `backtests/`.
+Fifteen strategies hold `ZB`, and two candidate portfolios hold it through a member. Three more strategies name `ZB` only under `wanted` and hold `TLT` or bond funds. The numbers are from the records in `backtests/`.
 
 **Strategies that hold `ZB`.**
 
