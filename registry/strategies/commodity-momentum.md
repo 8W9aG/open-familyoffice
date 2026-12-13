@@ -6,7 +6,7 @@ Draw `draw-1201221005`: an explore draw for a quarterly strategy in the futures 
 
 - **Claim:** Commodities that rose over 12 months keep rising, and those that fell keep falling.
 - **Rule:** At the start of each quarter, hold the best of CL, GC, HG and SI by 252-day return long and the worst short, in equal halves.
-- **Result:** Sharpe -0.53 against the equal-weight book's +0.02 from 2000 to 2026, with a drawdown of 97% against 98%; rejected.
+- **Result:** Sharpe -0.49 against the equal-weight book's +0.20 from 2001 to 2026, with a drawdown of 95% against 52%; rejected.
 
 ## The claim
 

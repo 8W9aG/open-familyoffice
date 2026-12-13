@@ -6,7 +6,7 @@ Revision of `futures-risk-parity-commodities` for #1429, testing scale-up volati
 
 - **Claim:** Scaling futures risk parity to a 10% volatility target (up to 2x gross) with a 10% buffer raises return without losing Sharpe.
 - **Rule:** Each week, hold ES, NQ, ZN, ZB, GC and HG by 252-day inverse volatility, scaled to 10% volatility up to 2x gross, with a 10% buffer.
-- **Result:** Sharpe +0.55 against the baseline's +0.55 and 1/N's +0.52 from 2001 to 2026, with annual return +7.2% against +5.4%; candidate.
+- **Result:** Sharpe +0.70 against buy and hold's +0.58 from 2001 to 2026, with a drawdown of 31% against 27%; paper trade.
 
 ## Expectation before the test
 
@@ -31,3 +31,7 @@ Tested with `scripts/backtest.py --family futures-risk-parity-commodities-vol-ta
 | DSR (family) | 0.977 | 0.978 |
 
 The scale-up target worked as designed: mean gross rose to 1.58x with zero margin spread, annual return climbed from +5.4% to +7.2%, turnover fell slightly, and both Sharpe (+0.55) and Sortino (+0.77) held steady while remaining `candidate`.
+
+## Note, 2026-12-13: protocol version 10
+
+From 2026-12-13 (#2836), the harness back-adjusts Yahoo's continuous futures by ratio at each roll of a stated rule. The gap between two contract months is then no longer a return, and each roll pays two fills on its own bar. On the rerun, the Sharpe ratio is +0.70, against +0.55 before, and the DSR is 0.998, against 0.972. The verdict moves from "candidate" to "paper trade".

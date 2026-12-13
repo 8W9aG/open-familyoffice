@@ -6,7 +6,7 @@ Draw `draw-1204134626`: a revise draw for `precious-metals-overnight` (`strategi
 
 - **Claim:** Gold futures earn their return over the night, so holding micro gold only from 17:00 to 08:00 ET beats bills at a realistic spread.
 - **Rule:** Hold COMEX micro gold futures from the 17:00 ET close to the 08:00 ET close each day, else bills.
-- **Result:** Sharpe +1.09 and +23.2% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 14%; rejected.
+- **Result:** Return +28.6% a year against bills' +4.2% from 2024 to 2026, Sharpe +1.39, with a drawdown of 13%; rejected.
 
 ## What failed in the family
 

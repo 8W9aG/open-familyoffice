@@ -6,7 +6,7 @@ Draw `draw-1204064410`: a revise draw for `futures-risk-parity-vol-target` (week
 
 - **Claim:** Adding gold and copper as a third asset class raises the Sharpe ratio of unlevered risk parity in equity and Treasury futures.
 - **Rule:** Each week, hold ES, NQ, ZN, ZB, GC and HG long, weighted inverse to their 252-day volatility, at a gross of 1, with no volatility target.
-- **Result:** Sharpe +0.55 against 1/N's +0.52 from 2001 to 2026, with a drawdown of 21% against 30%; candidate.
+- **Result:** Sharpe +0.69 against 1/N's +0.58 from 2001 to 2026, with a drawdown of 21% against 27%; candidate.
 
 ## What failed in the family
 

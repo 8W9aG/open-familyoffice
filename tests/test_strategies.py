@@ -217,7 +217,8 @@ def test_an_hourly_strategy_reads_a_tickers_hourly_source_and_a_daily_one_its_fi
     found = strategies.records(registry, store, [hourly])
     assert aaa not in found and [r["values"] for r in found[long]] == [{"Close": 3.0}]
     assert aaa in strategies.records(registry, store, [daily])
-    with pytest.raises(ValueError, match=r"^AAA is read as hourly and as daily bars, from two"):
+    mixed = r"^AAA is read as hourly and as daily bars, from two sources, which one run can't mix"
+    with pytest.raises(ValueError, match=mixed + r" yet \(#840, #1360\)$"):
         strategies.records(registry, store, [daily, hourly])
     with pytest.raises(ValueError, match=r"^AAA is read as hourly and as daily bars, from two"):
         strategies.records(registry, store, [hourly, daily])

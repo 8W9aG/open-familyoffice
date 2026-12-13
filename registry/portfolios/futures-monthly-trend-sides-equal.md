@@ -6,7 +6,7 @@ Draw `draw-1203111130`: an explore draw for a monthly portfolio in the futures m
 
 - **Claim:** A long-short trend book earns in the bear markets where a long-only one sits in bills, so an equal mix beats each alone.
 - **Rule:** Hold `time-series-momentum-futures-slots` and `time-series-momentum` at half of the capital each, rebalanced each month.
-- **Result:** Sharpe +0.34 against buy and hold's +0.49 from 1993 to 2026, with a drawdown of 16% against 55%; candidate.
+- **Result:** Sharpe +0.48 against buy and hold's +0.54 from 1993 to 2026, with a drawdown of 14% against 72%; candidate.
 
 ## The claim
 

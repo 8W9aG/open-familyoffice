@@ -9,6 +9,11 @@ sources:
 contract:
   multiplier: 100
   months: [G, J, M, Q, V, Z]
-  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  roll: "Yahoo's continuous front-month series. Yahoo doesn't state its roll day, and its roll gaps are too small to find among the overnight moves. So the harness takes the last business day of the month before the contract month, before first notice, and back-adjusts by ratio on the first bar after that day (#464, #2836)"
   trigger: provider
-  adjustment: none
+  adjustment: ratio
+  # On these roll bars, GC=F gains 0.14% more than GLD (t 2.7), its contango (#2836).
+  last_trading_day:
+    month: -1
+    from: "end"
+    bars: 0

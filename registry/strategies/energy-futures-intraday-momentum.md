@@ -6,7 +6,7 @@ Draw `draw-1209085347`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** The energy futures' move from the last settlement to 13:00 carries on through the 14:30 settlement.
 - **Rule:** Hold CL, HO and NG long or short, by the sign of that move, from 14:00 to 15:00 New York time, else bills.
-- **Result:** Sharpe -8.20 against buy and hold's +0.20 from 2024 to 2026, with a drawdown of 80% against 42%; rejected.
+- **Result:** Sharpe -7.70 against buy and hold's +0.14 from 2024 to 2026, with a drawdown of 80% against 35%; rejected.
 
 ## The claim
 

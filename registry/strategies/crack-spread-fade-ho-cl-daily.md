@@ -6,7 +6,7 @@ Draw `draw-1211190034`: an explore draw for a daily strategy in the futures mark
 
 - **Claim:** the HO–CL crack spread falls back after a stretch far from its one-year mean, so fading the stretch earns money.
 - **Rule:** Each day, hold CL long and HO short when the spread's one-year z-score passes +1.5, the reverse past −1.5, until it returns to 0; else bills.
-- **Result:** -7.7% a year against bills' +1.8% from 2002 to 2026, with a Sharpe of -0.73 and a drawdown of 88%; rejected.
+- **Result:** Return -9.7% a year against bills' +1.8% from 2001 to 2026, Sharpe -0.91, with a drawdown of 93%; rejected.
 
 ## The claim
 

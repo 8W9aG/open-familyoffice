@@ -2,7 +2,7 @@
 
 - **Claim:** Shrunk minimum-variance weights give the lowest volatility and drawdown of the portfolios and beat `1/N` on Sharpe ratio.
 - **Rule:** Hold six multi-asset strategies, with long-only Ledoit-Wolf shrunk minimum-variance weights over 120 daily bars, rebalanced weekly.
-- **Result:** Sharpe +0.29 against the 7-ticker buy and hold's +0.48 from 1993 to 2026, with a drawdown of 19% against 55%, under decision rule version 7, on the restamped currency bars (#2314); candidate.
+- **Result:** Sharpe +0.32 against the 7-ticker buy and hold's +0.56 from 1993 to 2026, with a drawdown of 21% against 87%, under protocol version 10 (#2836); candidate.
 
 ## Why this portfolio was chosen
 

@@ -6,7 +6,7 @@ Draw `draw-1202011415`: a revision draw for a monthly strategy in the futures ma
 
 - **Claim:** Trend following works in regulated CME futures across four asset classes, so a long-only book beats bills.
 - **Rule:** Each month, hold each of eight CME futures long if its 252-day return is positive, weighted by inverse volatility with a 25% cap, else bills.
-- **Result:** Sharpe +0.27 and +3.6% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 15%; rejected.
+- **Result:** Return +5.2% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.50, with a drawdown of 15%; rejected.
 
 ## The claim
 

@@ -9,6 +9,11 @@ sources:
 contract:
   multiplier: 10000
   months: [F, G, H, J, K, M, N, Q, U, V, X, Z]
-  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract near expiry and doesn't state the day (#464)"
+  roll: "Yahoo's continuous front-month series. Yahoo moves it to the next contract after the last trading day, 3 business days before the first day of the contract month (NYMEX). The harness back-adjusts it by ratio on the first bar after that day (#464, #2836)"
   trigger: provider
-  adjustment: none
+  adjustment: ratio
+  # The median gap from close to open on these roll bars, over the median on every bar: 4.0x (#2836).
+  last_trading_day:
+    month: -1
+    from: "end"
+    bars: 2

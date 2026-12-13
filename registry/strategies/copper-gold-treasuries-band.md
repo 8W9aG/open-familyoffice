@@ -6,7 +6,7 @@ Draw `draw-1204090203`: a revise draw for a weekly strategy in the futures marke
 
 - **Claim:** The copper-to-gold ratio forecasts Treasury yields only after a large move, so trading only on large moves keeps the signal and drops the costs.
 - **Rule:** Each week, hold ZN long when gold's 13-week gain over copper is more than one standard deviation above its one-year mean, short when it is more than one below, and cash between.
-- **Result:** Sharpe +0.07 against ZN's -0.35 from 2001 to 2026, with a drawdown of 11% against 28%; rejected.
+- **Result:** Sharpe +0.10 against ZN's +0.25 from 2001 to 2026, with a drawdown of 12% against 20%; rejected.
 
 ## The claim
 

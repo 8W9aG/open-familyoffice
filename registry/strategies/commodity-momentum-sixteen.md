@@ -6,7 +6,7 @@ A revision of `commodity-momentum` (draw-1209211713), trial 6 of the family `com
 
 - **Claim:** Across sixteen commodity futures, those that rose most over 12 months beat those that fell most over the next quarter.
 - **Rule:** At the start of each quarter, hold the top four of sixteen commodity futures by 252-day return long and the bottom four short, in equal weights.
-- **Result:** −12.8% a year against bills' +1.8% a year from 2001 to 2026 (Sharpe −0.94), with a drawdown of 97%; rejected.
+- **Result:** Return −7.0% a year against bills' +1.8% from 2001 to 2026, Sharpe −0.58, with a drawdown of 89%; rejected.
 
 ## What failed before
 

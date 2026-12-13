@@ -6,7 +6,7 @@ Draw `draw-1212094748`: explore, futures, quarterly. The draw suggested `HE` as 
 
 - **Claim:** Lean hog futures gain more in quarters that start with hogs cheap against corn.
 - **Rule:** Each quarter, hold HE while the hog-corn price ratio is below its three-year mean, else bills.
-- **Result:** Sharpe +0.47 against HE's +0.05 from 2004 to 2026, with a drawdown of 58% against 78%; paper trade.
+- **Result:** Sharpe +0.11 against HE's -0.04 from 2004 to 2026, with a drawdown of 70% against 87%; rejected.
 
 ## Thesis
 
@@ -57,3 +57,7 @@ The verdict is **paper trade**. Net of costs and tax, the rule made 12.1% a year
 
 - Issue #2821: review Liu (2005).
 - Issue #2820: the unit's paper, by the rule of #1846.
+
+## Note, 2026-12-13: protocol version 10
+
+From 2026-12-13 (#2836), the harness back-adjusts Yahoo's continuous futures by ratio at each roll of a stated rule. The gap between two contract months is then no longer a return, and each roll pays two fills on its own bar. On the rerun, the Sharpe ratio is +0.11, against +0.45 before, and the DSR is 0.705, against 0.984. The verdict moves from "paper trade" to "rejected".

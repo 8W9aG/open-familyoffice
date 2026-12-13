@@ -178,6 +178,10 @@ def test_aligned_market_handles_missing_short_dividends_volumes_and_pay_lags():
     penny = {units.Source("prices", "SPY"): _series([0.5, 0.6, 0.7, 0.8], hour=4)}
     am_penny = benchmarks.aligned_market(reg, penny, "SPY", m, AT, settings)
     assert am_penny is not None and am_penny.closes["SPY"][m.times[0]] == 0.5
+    # Daily closes stamped later in the day than m.times still match by trading date.
+    late = {units.Source("prices", "SPY"): _series([300.0, 301.0, 302.0, 303.0], hour=6)}
+    am_late = benchmarks.aligned_market(reg, late, "SPY", m, AT, settings)
+    assert am_late is not None and am_late.closes["SPY"][m.times[0]] == 300.0
     # Fewer than 2 overlapping closes returns None.
     one = {units.Source("prices", "SPY"): _series([200.0, 201.0], start=3)}
     assert benchmarks.aligned_market(reg, one, "SPY", m, AT, settings) is None

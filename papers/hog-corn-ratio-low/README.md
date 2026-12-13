@@ -2,7 +2,7 @@
 
 A quarterly rule holds lean hog futures when the ratio of the hog price to the corn price is below its mean over the last three years, and holds Treasury bills otherwise. The mechanism is the hog cycle: when feed is dear against hogs, farmers cut their herds, and the hog price later rises. We test the rule from January 2004 to December 2026 on Yahoo Finance's continuous front-month futures, net of trading costs, as the only trial of its family. On those prices, the rule earned 12.1% a year with a Sharpe ratio over bills of 0.47, against 0.05 for hogs bought and held. Its deflated Sharpe ratio was 0.984, and the evaluator gave it the verdict "paper trade". But Yahoo's series puts one contract after the next with no adjustment, so each roll from one contract month to the next is a price jump that no trader could earn. These jumps are seasonal: up by 5.5% to 7.9% on average at the February and April rolls, and down by 13.7% in August. The rule held hogs in 28 of 42 first and second quarters but in only 9 of 22 third quarters. It earned 1.80 of its total log return of 2.63 on the 101 roll days that it held. When we run the project's harness again, unchanged, on prices with the roll gaps taken out, the rule earns 3.1% a year with a Sharpe ratio of 0.16, its deflated Sharpe ratio falls to 0.751, and the verdict is "rejected". Within each calendar quarter, the rule's quarters still did better than the quarters that it missed, but random quarters of the same seasons matched its timing in 6.1% of draws. The record's verdict rests on an artefact of the data, and a paper trade on the present record would test the artefact, not the hog cycle.
 
-**Status:** Preprint. Work left: #2821 (the review of the source, Liu, 2005), #2836 (the unit's verdict on back-adjusted prices).
+**Status:** Preprint. Work left: #2821 (the review of the source, Liu, 2005).
 
 ## Introduction
 
@@ -159,6 +159,8 @@ uv run python scripts/hog_corn_study.py
 uv run python scripts/paper_figures.py
 ```
 
+The study reads the record of protocol version 9, on Yahoo's prices. From protocol version 10 (#2836), the record is on the adjusted prices, so run the study at the commit before #2836. The addendum gives the new record.
+
 The study stops if its run on the stored data differs from the record, which happens when the store has changed since the record ran. It writes `papers/hog-corn-ratio-low/results.jsonl`. Its lines with `kind` set to `record`, `rolls`, `roll month`, `variant`, `run`, `season`, `null` and `paper trade` hold every number in the text. The `path` lines hold the growth of 1 for Figure 1.
 
 ### Appendix B: The spells
@@ -186,3 +188,13 @@ The study stops if its run on the stored data differs from the record, which hap
 ### Appendix C: Models
 
 Claude, a model by Anthropic, wrote the thesis, ran the study, drew the figures and wrote this paper. The maintainer set the rule that each unit with the verdict "paper trade" gets a paper.
+
+## Addenda
+
+### 2026-12-13
+
+From protocol version 10 (#2836), the harness back-adjusts each of Yahoo's continuous futures at its rolls. Each future states its last trading day in the registry. For lean hogs, it is the 10th business day of the contract month, and for corn, the business day before the 15th. These are the calendars of this paper, and the harness finds the same 207 hog roll days. It finds the same corn roll days too, except one in the first month of the series, which it skips. The adjustment scales each bar before a roll by the roll bar's open over the last close, as the Method's back-adjustment does. The rule and the returns read the adjusted prices, and each roll pays two fills on its own bar.
+
+The record of `hog-corn-ratio-low` is now on these prices, from 5 January 2004 to 11 December 2026 (5,768 daily returns). The verdict is "rejected". By the harness's estimator, the rule earned 2.5% a year with a Sharpe ratio of 0.11 and a maximum drawdown of 70.4%. Hogs held earned −2.2% a year with a Sharpe ratio of −0.04. The deflated Sharpe ratio is 0.705, below the level of 0.95, and StepM does not reject a zero alpha. The exposure null's p-value is 0.196. The harness flags 24 daily moves of the hog series as suspect, against 104 on Yahoo's prices. These numbers are close to the column "Hogs and corn adjusted" of Table 1, whose deflated Sharpe ratio is 0.700. The small differences come from the roll costs, which now fall on the roll days, and from the new ratio of each roll.
+
+So the unit's record now agrees with this paper's conclusion. The rule is not promoted on the present record, and the question of the hog cycle stays with the tests that the Discussion names.
