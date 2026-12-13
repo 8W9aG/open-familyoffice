@@ -6,7 +6,7 @@ Draw `draw-1203072012`: an explore draw (`strategies`, `crypto`, `quarterly`). T
 
 - **Claim:** Crypto earns more in a quarter after the broad dollar falls, so holding it only then beats holding it always.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD when FRED's broad dollar index fell over its last 63 values, else bills.
-- **Result:** Sharpe +1.36 against BTC-USD's +0.93 from 2014 to 2026, with a drawdown of 75% against 83%; candidate.
+- **Result:** Sharpe +1.36 against BTC-USD's +0.93 from 2014 to 2026, with a drawdown of 75% against 83%; paper trade.
 
 ## The claim
 
@@ -86,3 +86,7 @@ The gate held through 2017's three best quarters. It was out for all of 2022 (âˆ
 - Moskowitz, Ooi and Pedersen (2012) is reviewed already (`docs/literature/time-series-momentum.md`).
 
 **2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-10-02, not 2014-10-02. The Sharpe ratio went from +1.36 to +1.39. The verdict doesn't change: candidate.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0128 a period, and its mean excess is -0.000266 a period. The returns did not change. The verdict moves from "candidate" to "paper trade".

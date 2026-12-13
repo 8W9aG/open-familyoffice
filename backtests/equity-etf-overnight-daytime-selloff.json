@@ -2,8 +2,8 @@
   "strategy": "equity-etf-overnight-daytime-selloff",
   "fingerprint": "93183999aba5e56ea4d659850115289f11dc2bd43e1103169d0215ea6c243be9",
   "family": "equity-etf-overnight",
-  "context": "1c1b7180b2dbb24e3f4110f144fa6a7145532fc156dc3098a1082bb3f7d50b79",
-  "run": "2026-12-12T13:32:06.711245+00:00",
+  "context": "01c3c443e07d6d4d9ef873bfc5d0f764e16d483fd7379b9b448ce1685ec1f135",
+  "run": "2026-12-13T19:00:20.417046+00:00",
   "start": "2000-06-28T13:30:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 46504,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000112 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020107 a period (#2948); its mean excess over the benchmark is -0.000112 a period"
     },
     {
       "name": "position",
@@ -5416,11 +5416,11 @@
     "sharpe": 0.003989441260502445,
     "sharpe, excess": -0.0019264479404286709,
     "autocorrelation": 0.00022933242988533464,
-    "ljung-box p": 3.235415017672074e-13,
-    "beta, benchmark": 6.97408770836579e-24,
+    "ljung-box p": 3.235415017696573e-13,
+    "beta, benchmark": 6.974087708365694e-24,
     "beta, market": 0.14405066798650434,
-    "beta, market down": 0.14999439482127108,
-    "beta, market up": 0.13772336273675911,
+    "beta, market down": 0.14999439482127092,
+    "beta, market up": 0.13772336273675923,
     "excess over competitor": -0.00015108937607538942,
     "excess over exposure-matched buy and hold": -0.00011247773385478736,
     "exposure null percentile": 0.101,

@@ -1,8 +1,8 @@
 {
   "strategy": "haven-fx-weekly-continuation",
   "fingerprint": "fa23093efae965767e71a27644b32b123fcca648b52db401991f5d0a8199735c",
-  "context": "fedf13fbf91d5d82e966cd98f1f963e924a7f918ac1d6be52794766bc64eb1e4",
-  "run": "2026-12-13T07:34:54.012410+00:00",
+  "context": "fe87261b7c62ba5b31f592cd01b3f49bdb9e13c2217bad13dcb4337b0b869529",
+  "run": "2026-12-13T17:00:17.743399+00:00",
   "start": "1996-11-12T00:00:00+00:00",
   "end": "2026-12-11T00:00:00+00:00",
   "periods": 7819,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000025 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005783 a period (#2948); its mean excess over the benchmark is -0.000025 a period"
     },
     {
       "name": "position",
@@ -491,15 +491,15 @@
     "mean gross exposure": 0.9997898161731328,
     "time in market": 0.999360532037345,
     "capital efficiency": -0.0652258504215579,
-    "dsr": 0.40463174242297834,
+    "dsr": 0.4046317424229784,
     "sharpe": 0.020042693255374992,
     "sharpe, excess": -0.04286848296703047,
     "autocorrelation": -0.05350199078604011,
-    "ljung-box p": 4.119103773859779e-06,
-    "beta, benchmark": 2.289141685438041e-21,
-    "beta, market": -0.0324934493384373,
-    "beta, market down": -0.02140114034085451,
-    "beta, market up": -0.04428662227691426,
+    "ljung-box p": 4.119103773859897e-06,
+    "beta, benchmark": 2.2891416854380417e-21,
+    "beta, market": -0.032509640528974704,
+    "beta, market down": -0.0213240746253427,
+    "beta, market up": -0.044393925094381115,
     "excess over competitor": -0.000250857226213196,
     "excess over exposure-matched buy and hold": -0.0001700161315626398,
     "exposure null percentile": 0.0,
@@ -513,65 +513,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.0616724,
-        0.0167018
+        -0.0617645,
+        0.0167413
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0329557,
-          0.011159
+          -0.0329384,
+          0.0111645
         ],
         "SMB": [
-          0.00739124,
-          0.0144826
+          0.00682372,
+          0.014516
         ],
         "HML": [
-          -0.0125841,
-          0.0147447
+          -0.011927,
+          0.0147795
         ],
         "RMW": [
-          -0.0148217,
-          0.0178679
+          -0.015117,
+          0.0180181
         ],
         "CMA": [
-          0.00881206,
-          0.023551
+          0.00820795,
+          0.0236652
         ],
         "Mom": [
-          0.0011223,
-          0.0084575
+          0.00163268,
+          0.0084868
         ]
       },
-      "r2": 0.00454164,
-      "periods": 7515,
-      "left out": 30
+      "r2": 0.0045309,
+      "periods": 7495,
+      "left out": 50
     },
     "Carhart": {
       "alpha": [
-        -0.0621343,
-        0.0167007
+        -0.0622419,
+        0.0167425
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0318444,
-          0.0103471
+          -0.0317399,
+          0.0103556
         ],
         "SMB": [
-          0.0132681,
-          0.013885
+          0.0128054,
+          0.013914
         ],
         "HML": [
-          -0.00959873,
-          0.011333
+          -0.00928342,
+          0.0113544
         ],
         "Mom": [
-          0.00161114,
-          0.00825016
+          0.00206304,
+          0.00826818
         ]
       },
-      "r2": 0.00444907,
-      "periods": 7515,
-      "left out": 30
+      "r2": 0.00443486,
+      "periods": 7495,
+      "left out": 50
     }
   },
   "in_market": {

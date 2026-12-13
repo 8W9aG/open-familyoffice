@@ -2,8 +2,8 @@
   "strategy": "football-winning-streak-fade",
   "fingerprint": "d1f211c8e1084fb2afc4af80bc2c4ad2e6f17277c2a11f25d71f474955ebf07a",
   "family": "football-losing-streak",
-  "context": "1ed7f6adeefa557c4d3990e68d15a11f2d84903036afd495fc67181c4d37fe37",
-  "run": "2026-12-12T19:56:16.761122+00:00",
+  "context": "42ac4bee04c71cb5c11c0253bb6d43c137f72b393eb798439dbc2a4cbea747da",
+  "run": "2026-12-13T19:14:19.431806+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4930,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000376 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.027543 a period (#2948); its mean excess over the benchmark is -0.000376 a period"
     },
     {
       "name": "position",

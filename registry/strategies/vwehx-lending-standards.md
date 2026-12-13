@@ -6,7 +6,7 @@ Draw `draw-1203224943`: a revise draw for a quarterly strategy in the bonds mark
 
 - **Claim:** Banks that tighten their business-loan standards less than before mark a better time to hold high-yield bonds, over five credit cycles.
 - **Rule:** Each quarter, hold VWEHX while the Fed survey's net tightening fell, else bills.
-- **Result:** Sharpe +0.94 against VWEHX's +0.67 from 1990 to 2026, with a drawdown of 9% against 31%; candidate.
+- **Result:** Sharpe +0.94 against VWEHX's +0.67 from 1990 to 2026, with a drawdown of 9% against 31%; paper trade.
 
 ## What failed in the unit that this revises
 
@@ -108,3 +108,7 @@ The thesis cites only Lown and Morgan (2006), which #1628 already covers. No new
 ## Note, 2026-12-10
 
 The family has a third trial, `vwehx-lending-standards-level` (`draw-1210235313`), which reads the level of net tightening in place of its change. It was rejected. This record now counts 3 trials. Its deflated Sharpe ratio is still 1.000, so the verdict is still `paper trade`.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0020 a period, and its mean excess is -0.000010 a period. The returns did not change. The verdict moves from "candidate" to "paper trade".

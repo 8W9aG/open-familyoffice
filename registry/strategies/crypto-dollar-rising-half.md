@@ -4,7 +4,7 @@
 
 - **Claim:** Crypto is worth holding at half size, not zero, in a quarter after the dollar rose, so the dollar gate keeps more of crypto's mean.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD in equal shares, at full size when the broad dollar fell over 63 values and at half size otherwise.
-- **Result:** Sharpe +1.40 against +1.08 for BTC-USD and ETH-USD reset each quarter, from 2015 to 2026, with a drawdown of 67% against 88%; candidate.
+- **Result:** Sharpe +1.40 against +1.08 for BTC-USD and ETH-USD reset each quarter, from 2015 to 2026, with a drawdown of 67% against 88%; paper trade.
 
 ## The claim
 
@@ -99,3 +99,7 @@ The result is not evidence that the dollar signal is strong. A rule that holds c
 ## Literature issues opened
 
 None. Avdjiev, Du, Koch and Shin (2019) is issue #1604.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0122 a period, and its mean excess is -0.000068 a period. The returns did not change. The verdict moves from "candidate" to "paper trade".

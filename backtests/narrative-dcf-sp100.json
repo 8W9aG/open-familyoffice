@@ -1,8 +1,8 @@
 {
   "strategy": "narrative-dcf-sp100",
   "fingerprint": "eb5758c2ae24c59883baf61804062c2e642733c7ae15d1fe37e3b2a450d5c1cd",
-  "context": "355a301d4dbb8278ca98459ec284b9b724939a6ef2a149824716c5c58531ed3a",
-  "run": "2026-12-12T22:44:57.352638+00:00",
+  "context": "23ee5b388a8bc6278c4fdc63174fbc9cc0c0e05339fef5784efa8dc2b4067ae3",
+  "run": "2026-12-13T15:29:14.802918+00:00",
   "start": "2020-02-04T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 1724,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000216 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.025729 a period (#2948); its mean excess over the benchmark is -0.000216 a period"
     },
     {
       "name": "language model",

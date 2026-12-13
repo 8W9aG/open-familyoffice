@@ -1,8 +1,8 @@
 {
   "strategy": "football-leader-fade-run-in",
   "fingerprint": "414465dc37b7c207ec0a70991b4d56c91db0463ad004f03df970933fdcd8dc17",
-  "context": "7739d50f62a45660ee753dc1d507be08087908ef536074a6477fbf021508aee3",
-  "run": "2026-12-13T11:34:54.963665+00:00",
+  "context": "f8491b3b4afc65390a8f1c2f1beffbb00f2c4a4399ebdbc40509c47ceba2abbd",
+  "run": "2026-12-13T19:35:51.566156+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-17T00:00:00+00:00",
   "periods": 5254,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000296 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.033617 a period (#2948); its mean excess over the benchmark is -0.000296 a period"
     },
     {
       "name": "position",
@@ -100,18 +100,18 @@
     "mean gross exposure": 0.0023220403502093646,
     "time in market": 0.13646745336886182,
     "capital efficiency": -25.980152777869787,
-    "dsr": 0.00015774655201400423,
+    "dsr": 0.00015774655201394872,
     "sharpe": -0.023295389976538385,
     "sharpe, excess": -0.03361674454235255,
     "autocorrelation": 0.05542567114990905,
-    "ljung-box p": 0.0030584539109940944,
+    "ljung-box p": 0.0030584539109944483,
     "exposure null percentile": 0.153,
     "exposure null p-value": 0.8471528471528471,
     "in-market periods": 717.0,
     "in-market return": -0.0021676627072679372,
     "in-market excess over benchmark": -0.0021676627072679372,
     "in-market sharpe": -0.0912721020614119,
-    "in-market psr": 0.009825691519494695,
+    "in-market psr": 0.00982569151949475,
     "bets": 1220.0,
     "roi": -0.12732213114754098,
     "log score": 1.0424947615821534,

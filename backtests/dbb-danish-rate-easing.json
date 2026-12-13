@@ -1,12 +1,12 @@
 {
   "strategy": "dbb-danish-rate-easing",
   "fingerprint": "84289e982af0fc6df6e33d24c2f85874ee75c60c602c77708acbfe8620dc0b39",
-  "context": "bdc67194bd8be7f87547e35ed02098945be34b7ff39d17c876e0de9d3a73b786",
-  "run": "2026-12-12T11:02:58.074289+00:00",
+  "context": "b5dc39576e7341d9d2707e6c1c04bd145efb78deb7cf50b62a30dd728f76b8ab",
+  "run": "2026-12-13T15:31:08.125785+00:00",
   "start": "2007-02-02T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 4997,
-  "verdict": "candidate",
+  "verdict": "paper trade",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000009 a period"
+      "passed": true,
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.008087 a period (#2948); its mean excess over the benchmark is -0.000009 a period"
     },
     {
       "name": "position",

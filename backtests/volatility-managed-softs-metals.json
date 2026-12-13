@@ -1,8 +1,8 @@
 {
   "strategy": "volatility-managed-softs-metals",
   "fingerprint": "817b16ca5a6f9fab617e55b084c1cabf0b940bd490c04b8cb052b18faf8cf174",
-  "context": "e2cfa1d168823c2b5f56e3e5b2d198968dd05ee9b223cb34412a3900459b56f4",
-  "run": "2026-12-13T08:50:47.666603+00:00",
+  "context": "b0e8b2a00159d3c03179ef451c2a38e6c0fac0230253ae442b95004b0712e1ac",
+  "run": "2026-12-13T13:26:32.985044+00:00",
   "start": "1998-01-05T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 7268,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000373 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.012532 a period (#2948); its mean excess over the benchmark is -0.000374 a period"
     },
     {
       "name": "position",
@@ -81,7 +81,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +682.3%, reset monthly +263.5%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +684.8%, reset monthly +262.6%)"
     },
     {
       "name": "benchmark tickers",
@@ -95,28 +95,28 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): KC, 6756 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
-    },
-    {
-      "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): CC, 6758 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
-    },
-    {
-      "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): SB, 6719 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): KC, 6756 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PL, 6625 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2000-04-25T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CC, 6758 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MGC, 3679 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SB, 6719 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): PL, 6625 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2000-04-25T04:00:00+00:00, 1 times revised"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): MGC, 3679 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -720,49 +720,49 @@
     }
   ],
   "strategy, net": {
-    "total": 1.9849546210470264,
-    "a year": 0.03852342434313627,
-    "volatility": 0.17547299990578702,
-    "sharpe": 0.17334003090197644,
-    "sortino": 0.24503572852015615,
+    "total": 1.9818898252486092,
+    "a year": 0.03848654917876915,
+    "volatility": 0.17547325799858754,
+    "sharpe": 0.1731425961844996,
+    "sortino": 0.2447564146085618,
     "max drawdown": -0.7476382429797317
   },
   "buy and hold": {
-    "total": 6.823375651278001,
-    "a year": 0.07369346314812897,
-    "volatility": 0.3655143344517666,
-    "sharpe": 0.3312957588175208,
-    "sortino": 0.45869901032833865,
+    "total": 6.8480009329002565,
+    "a year": 0.0738101029644187,
+    "volatility": 0.36551061450611,
+    "sharpe": 0.33161345578898765,
+    "sortino": 0.4591429197817905,
     "max drawdown": -0.9056323305362569
   },
   "1/N": {
-    "a year": 0.034412021556585515,
-    "sharpe": 0.15072401648957207,
+    "a year": 0.03433303413598621,
+    "sharpe": 0.1502811457788993,
     "max drawdown": -0.6943371110353003
   },
   "metrics": {
     "costs": 1.9957738892866619,
     "turnover": 0.019549858286452386,
-    "mean gross exposure": 1.065516852331412,
+    "mean gross exposure": 1.065516858124234,
     "time in market": 0.9951843698403963,
-    "capital efficiency": 0.02949480597569015,
-    "dsr": 0.7983638723409379,
-    "sharpe": 0.019131119771424628,
-    "sharpe, excess": 0.01129980735629561,
-    "autocorrelation": 0.032882136868356136,
-    "ljung-box p": 0.05750587908148835,
-    "beta, benchmark": 0.32577991869447986,
+    "capital efficiency": 0.029461516631485336,
+    "dsr": 0.7979449307038153,
+    "sharpe": 0.019118339114902655,
+    "sharpe, excess": 0.011287036862718609,
+    "autocorrelation": 0.032891023793688065,
+    "ljung-box p": 0.057513885425800784,
+    "beta, benchmark": 0.325788852107883,
     "beta, market": 0.13739208048225732,
-    "beta, market down": 0.16309000379198046,
-    "beta, market up": 0.11007409876693913,
-    "excess over exposure-matched buy and hold": -0.0002701711391070707,
+    "beta, market down": 0.16309000379198055,
+    "beta, market up": 0.11007409876693922,
+    "excess over exposure-matched buy and hold": -0.00027054914036882846,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 7233.0,
-    "in-market return": 0.00012609186520549129,
-    "in-market excess over benchmark": -0.00036048307202260954,
-    "in-market sharpe": 0.011362108442061928,
-    "in-market psr": 0.8251184544708683
+    "in-market return": 0.00012594999000418137,
+    "in-market excess over benchmark": -0.0003610541740576994,
+    "in-market sharpe": 0.011349306978592958,
+    "in-market psr": 0.8248447274908604
   },
   "factors": {
     "FF5 + momentum": {
@@ -831,30 +831,30 @@
   "in_market": {
     "periods": 7233,
     "return": [
-      0.000126092,
+      0.00012595,
       0.000137352
     ],
     "benchmark_return": [
-      0.000486575,
-      0.000264684
+      0.000487004,
+      0.000264672
     ],
     "excess": [
-      -0.000360483,
-      0.000195603
+      -0.000361054,
+      0.000195584
     ],
     "sharpe": [
-      0.0113621,
+      0.0113493,
       0.0117586
     ],
     "benchmark_sharpe": [
-      0.02113,
+      0.0211489,
       0.0117595
     ],
     "sharpe_diff": [
-      -0.00976792,
-      0.00938996
+      -0.00979958,
+      0.0093898
     ],
-    "psr": 0.825118,
+    "psr": 0.824845,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
@@ -875,9 +875,9 @@
     },
     "after": {
       "periods": 2754,
-      "sharpe": 0.4923698110938821,
-      "benchmark sharpe": 0.5013661627216413,
-      "mean excess": -0.0005003216412490922
+      "sharpe": 0.49187860280581086,
+      "benchmark sharpe": 0.5020521338957958,
+      "mean excess": -0.0005018216049382715
     },
     "too short": false
   },
@@ -8149,8 +8149,8 @@
     ["2026-12-06T05:00:00+00:00", 0.0031641, 0.0204782],
     ["2026-12-07T05:00:00+00:00", -0.0032365, -0.0200404],
     ["2026-12-08T05:00:00+00:00", -0.000557, -0.0111201],
-    ["2026-12-09T05:00:00+00:00", 0.0059128, 0.0208459],
-    ["2026-12-10T05:00:00+00:00", -0.0072949, -0.0516319],
-    ["2026-12-11T05:00:00+00:00", -0.0005089, -0.0136083]
+    ["2026-12-09T05:00:00+00:00", 0.005938, 0.0208619],
+    ["2026-12-10T05:00:00+00:00", -0.0072697, -0.0516154],
+    ["2026-12-11T05:00:00+00:00", -0.0015855, -0.0105361]
   ]
 }

@@ -6,7 +6,7 @@ Draw `draw-1211145437`: a revise draw (`strategies`, `crypto`, `monthly`) of `cr
 
 - **Claim:** A rising real yield hurts crypto only when the coin's six-month trend confirms it, so step aside only then.
 - **Rule:** At the start of each month, hold each of BTC-USD and ETH-USD unless the 10-year TIPS yield is above its value 126 days before and the coin is below its 182-day mean, else bills.
-- **Result:** Sharpe +1.22 against 1/N's +0.94 from 2016 to 2026, with a drawdown of 65% against 89%; candidate.
+- **Result:** Sharpe +1.22 against 1/N's +0.94 from 2016 to 2026, with a drawdown of 65% against 89%; paper trade.
 
 ## What failed in the family
 
@@ -104,3 +104,7 @@ Quoted bid-ask spreads for BTC and ETH (`coinbase-crypto-orderbook`, under `want
 ## Literature issues opened
 
 None. Karau (2021) is #1735 already. Faber (2013) is #1185 already. This revision cites no new source.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0075 a period, and its mean excess is -0.000088 a period. The returns did not change. The verdict moves from "candidate" to "paper trade".

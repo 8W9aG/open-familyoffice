@@ -6,7 +6,7 @@ Draw `draw-1211060659`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** Gold falls in the weeks after a sharp rise in the real yield, so a rule that leaves gold only then beats holding it.
 - **Rule:** Each week, hold GLD unless the 10-year TIPS yield rose over 0.5 point in 20 days, else bills.
-- **Result:** Sharpe +0.58 against GLD's +0.49 from 2004 to 2026, with a drawdown of 38% against 46%; candidate.
+- **Result:** Sharpe +0.58 against GLD's +0.49 from 2004 to 2026, with a drawdown of 38% against 46%; paper trade.
 
 ## What failed in the family
 
@@ -97,3 +97,7 @@ These are the days on which the rule's return differed from GLD's, so they inclu
 ## Literature issues opened
 
 - None. Barsky, Epstein, Lafont-Mueller & Yoo (2021) is covered by #1066. This unit reads no other source.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0000 a period, and its mean excess is -0.000000 a period. The returns did not change. The verdict moves from "candidate" to "paper trade".

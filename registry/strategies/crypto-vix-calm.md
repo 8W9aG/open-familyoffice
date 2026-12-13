@@ -6,7 +6,7 @@ Draw `draw-1203062232`: an explore draw for a monthly strategy in the crypto mar
 
 - **Claim:** Crypto earns more when equity fear is low, so holding it only then beats holding it always.
 - **Rule:** At the start of each month, hold BTC-USD and ETH-USD while the VIX is below its median over 252 days, else bills.
-- **Result:** Sharpe +0.99 against 1/N's +0.93 from 2014 to 2026, with a drawdown of 53% against 83%; candidate.
+- **Result:** Sharpe +0.99 against 1/N's +0.93 from 2014 to 2026, with a drawdown of 53% against 83%; paper trade.
 
 ## The claim
 
@@ -73,3 +73,7 @@ The `wanted` entry in the spec asks for quoted exchange spreads, which would mea
 - Liu and Tsyvinski (2021) has an open literature issue, #1158.
 
 **2026-12-03 (#1701):** BTC-USD and ETH-USD now take their prices from Coinbase Exchange, a regulated venue, not from Yahoo Finance's composite of crypto exchanges. So the rerun starts on 2015-08-02, not 2014-10-02. The Sharpe ratio went from +0.99 to +1.14. The verdict doesn't change: candidate.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0049 a period, and its mean excess is -0.000398 a period. The returns did not change. The verdict moves from "candidate" to "paper trade".

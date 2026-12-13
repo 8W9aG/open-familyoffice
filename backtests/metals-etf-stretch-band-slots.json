@@ -2,8 +2,8 @@
   "strategy": "metals-etf-stretch-band-slots",
   "fingerprint": "6deb897ad71685eac32b545ed330479ccf206cacbbe13268bf04ff7aa376f349",
   "family": "metals-etf-weekly-reversal",
-  "context": "d5889bf89d8d8fad2d7b4b8f056a0a87a48e412aa99136f79eaa095a488202e1",
-  "run": "2026-12-12T18:21:20.540422+00:00",
+  "context": "0a605ab118af39d6029a83624a9b84b5467561b970e6ea46b14ecb29ddca4c4f",
+  "run": "2026-12-13T15:35:01.033475+00:00",
   "start": "2005-09-07T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5350,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000312 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.027066 a period (#2948); its mean excess over the benchmark is -0.000312 a period"
     },
     {
       "name": "position",
@@ -446,7 +446,7 @@
     }
   ],
   "strategy, net": {
-    "total": 0.8354831968982468,
+    "total": 0.835483196898247,
     "a year": 0.028978474091070572,
     "volatility": 0.054738788170975064,
     "sharpe": 0.2109576725023379,
@@ -475,14 +475,14 @@
     "dsr": 0.29485921285251904,
     "sharpe": 0.03462298910979296,
     "sharpe, excess": 0.01398755689118686,
-    "autocorrelation": 0.05078882180119827,
-    "ljung-box p": 1.5262812534889738e-08,
-    "beta, benchmark": 0.0958590739147658,
-    "beta, market": 0.03500493219108242,
-    "beta, market down": 0.05313571230890931,
-    "beta, market up": 0.015207641774378151,
+    "autocorrelation": 0.05078882180119822,
+    "ljung-box p": 1.5262812534899234e-08,
+    "beta, benchmark": 0.09585907391476581,
+    "beta, market": 0.03480317671643023,
+    "beta, market down": 0.0529642209331629,
+    "beta, market up": 0.014991114708326616,
     "excess over competitor": -0.0004025061341350638,
-    "excess over exposure-matched buy and hold": -4.7913263664095074e-05,
+    "excess over exposure-matched buy and hold": -4.7913263664095094e-05,
     "exposure null percentile": 0.661,
     "exposure null p-value": 0.33966033966033965,
     "in-market periods": 1191.0,
@@ -494,65 +494,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.00744065,
-        0.0123401
+        0.00751597,
+        0.0123848
       ],
       "loadings": {
         "Mkt-RF": [
-          0.04094,
-          0.00751841
+          0.0410079,
+          0.00751932
         ],
         "SMB": [
-          0.00979159,
-          0.00966062
+          0.0100684,
+          0.00970973
         ],
         "HML": [
-          0.00452077,
-          0.00853904
+          0.00439922,
+          0.00858102
         ],
         "RMW": [
-          -0.0258403,
-          0.0134879
+          -0.0249528,
+          0.0137274
         ],
         "CMA": [
-          0.00315393,
-          0.0184121
+          0.00468465,
+          0.0186321
         ],
         "Mom": [
-          0.0514172,
-          0.00987122
+          0.0513879,
+          0.00994732
         ]
       },
-      "r2": 0.0399021,
-      "periods": 5321,
-      "left out": 29
+      "r2": 0.0394983,
+      "periods": 5301,
+      "left out": 49
     },
     "Carhart": {
       "alpha": [
-        0.00662205,
-        0.0122897
+        0.00679422,
+        0.0123405
       ],
       "loadings": {
         "Mkt-RF": [
-          0.0433803,
-          0.00769619
+          0.0431925,
+          0.00772279
         ],
         "SMB": [
-          0.0150185,
-          0.00872695
+          0.0150256,
+          0.00874827
         ],
         "HML": [
-          0.00591193,
-          0.00793296
+          0.00638251,
+          0.00795273
         ],
         "Mom": [
-          0.0517441,
-          0.00957942
+          0.0517683,
+          0.00963015
         ]
       },
-      "r2": 0.0388089,
-      "periods": 5321,
-      "left out": 29
+      "r2": 0.0384908,
+      "periods": 5301,
+      "left out": 49
     }
   },
   "in_market": {

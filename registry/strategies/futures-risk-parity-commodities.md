@@ -6,7 +6,7 @@ Draw `draw-1204064410`: a revise draw for `futures-risk-parity-vol-target` (week
 
 - **Claim:** Adding gold and copper as a third asset class raises the Sharpe ratio of unlevered risk parity in equity and Treasury futures.
 - **Rule:** Each week, hold ES, NQ, ZN, ZB, GC and HG long, weighted inverse to their 252-day volatility, at a gross of 1, with no volatility target.
-- **Result:** Sharpe +0.69 against 1/N's +0.58 from 2001 to 2026, with a drawdown of 21% against 27%; candidate.
+- **Result:** Sharpe +0.69 against 1/N's +0.58 from 2001 to 2026, with a drawdown of 21% against 27%; paper trade.
 
 ## What failed in the family
 
@@ -83,3 +83,7 @@ The after-the-source check gives Sharpe ratios on its own basis, not over bills.
 ## Literature issues opened
 
 None. Its source is reviewed already, in `docs/literature/leverage-aversion-risk-parity.md`.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0029 a period, and its mean excess is -0.000056 a period. The returns did not change. The verdict moves from "candidate" to "paper trade".

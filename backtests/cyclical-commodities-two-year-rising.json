@@ -1,8 +1,8 @@
 {
   "strategy": "cyclical-commodities-two-year-rising",
   "fingerprint": "95ac7f061e887338cfac767f67ece612811f9c198fdd202e4ddf3611da590d33",
-  "context": "cd93a9499c65c88c20895d8214af189145dfeaf634c4e6e1aa44452b5bb65caa",
-  "run": "2026-12-13T12:15:49.945137+00:00",
+  "context": "4f0ef397190a697862726824048bf3bc12fa5f3b63a778dfad9283294e75d3ff",
+  "run": "2026-12-13T15:30:56.002772+00:00",
   "start": "2007-04-03T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 4956,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000164 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018561 a period (#2948); its mean excess over the benchmark is -0.000164 a period"
     },
     {
       "name": "position",
@@ -365,11 +365,11 @@
     "sharpe": 0.001004909568881364,
     "sharpe, excess": -0.0069458505918094885,
     "autocorrelation": 0.011700912990689571,
-    "ljung-box p": 1.7593640134146878e-05,
+    "ljung-box p": 1.7593640134149415e-05,
     "beta, benchmark": 0.5093877694470741,
-    "beta, market": 0.17884222127312988,
-    "beta, market down": 0.20167594012212994,
-    "beta, market up": 0.153887049060749,
+    "beta, market": 0.17884222127312996,
+    "beta, market down": 0.20167594012212955,
+    "beta, market up": 0.15388704906074901,
     "excess over competitor": -0.0004406596227892992,
     "excess over exposure-matched buy and hold": -0.0001223988432184935,
     "exposure null percentile": 0.133,

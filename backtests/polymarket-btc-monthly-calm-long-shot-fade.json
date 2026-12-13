@@ -1,8 +1,8 @@
 {
   "strategy": "polymarket-btc-monthly-calm-long-shot-fade",
   "fingerprint": "2f5a200706a524e5628ec6c985aa0c1085d2c5fe4c41e4887cd82545ab784f14",
-  "context": "db57f2c3ad0130713e9563d74cb9cbcaa1352383c335044105ee5c72c41a2ecd",
-  "run": "2026-12-13T04:48:39.285584+00:00",
+  "context": "6f373d45ea89aabe55cdfda5e4d8c2f30e630bc306a6d8def4f7c9c2ae0da1a0",
+  "run": "2026-12-13T14:31:19.435869+00:00",
   "start": "2024-10-03T00:00:00+00:00",
   "end": "2026-12-13T00:00:00+00:00",
   "periods": 802,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000382 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.059521 a period (#2948); its mean excess over the benchmark is -0.000382 a period"
     },
     {
       "name": "position",

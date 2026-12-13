@@ -6,7 +6,7 @@ Draw `draw-1207075009`: a revise draw for `crypto-range-breakout` (daily, crypto
 
 - **Claim:** Replacing `crypto-range-breakout`'s 10-day timer with Carver's 15-day smoothed 60-day Donchian channel and 50% coin caps cuts turnover and lifts net Sharpe above `1/N`.
 - **Rule:** Daily, hold BTC-USD and ETH-USD at 50% each while the 15-day mean of each coin's normalized 60-day channel position exceeds zero, else bills.
-- **Result:** Sharpe +1.09 against 1/N's +1.00 from 2015 to 2026, with a drawdown of 61% against 89% and costs at 17% of gross Sharpe; candidate.
+- **Result:** Sharpe +1.09 against 1/N's +1.00 from 2015 to 2026, with a drawdown of 61% against 89% and costs at 17% of gross Sharpe; paper trade.
 
 ## What failed in `crypto-range-breakout`
 
@@ -150,3 +150,7 @@ This revision makes `family: crypto-range-breakout` two trials. Rerunning `crypt
 
 - Opened #2135: Zarattini, Pagani and Barbon (2025), *Catching Crypto Trends: A Tactical Approach for Bitcoin and Altcoins* (SSRN, April 2025).
 - Already covered: Carver (2023) in `docs/literature/advanced-futures-trading-strategies.md`; Carver (2015) in `docs/literature/systematic-trading-carver.md`; Brock, Lakonishok and LeBaron (1992) in #1269.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0006 a period, and its mean excess is -0.000624 a period. The returns did not change. The verdict moves from "candidate" to "paper trade".

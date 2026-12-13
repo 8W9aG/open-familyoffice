@@ -1,8 +1,8 @@
 {
   "strategy": "hog-corn-ratio-low",
   "fingerprint": "6054ceee8d8341ff81f6e348bebc0033556576a1089d55903ca153a77955d993",
-  "context": "ab423b4d699e418c8de644017d43f133a15c7cf70b6ff9700ec3f206f7653bff",
-  "run": "2026-12-13T08:02:04.118628+00:00",
+  "context": "e01e3720f1ee30289edaec4c5a7e7a13bb87ac4a6138e601e0fcc9bf74c9953f",
+  "run": "2026-12-13T17:00:06.639467+00:00",
   "start": "2004-01-05T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5768,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its mean excess over the benchmark is 0.000121 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.009514 a period (#2948); its mean excess over the benchmark is 0.000121 a period"
     },
     {
       "name": "position",
@@ -235,11 +235,11 @@
     "sharpe": 0.014295166360277532,
     "sharpe, excess": 0.008088407769783914,
     "autocorrelation": 0.13121609559134226,
-    "ljung-box p": 7.972251545856465e-39,
+    "ljung-box p": 7.972251545867112e-39,
     "beta, benchmark": 0.5550507520515102,
-    "beta, market": 0.04126906541506657,
-    "beta, market down": 0.08684146979929502,
-    "beta, market up": -0.00839117025657769,
+    "beta, market": 0.0412690654150666,
+    "beta, market down": 0.08684146979929505,
+    "beta, market up": -0.0083911702565777,
     "excess over exposure-matched buy and hold": 8.407513958682029e-05,
     "exposure null percentile": 0.805,
     "exposure null p-value": 0.1958041958041958,

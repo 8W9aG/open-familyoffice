@@ -6,7 +6,7 @@ Draw `draw-1209135541`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 stocks whose earnings come mostly from cash, not accruals, beat the whole universe.
 - **Rule:** Each quarter, hold in equal shares the ten S&P 100 members with the highest annual cash from operations less net income, over total assets, as filed by then.
-- **Result:** Sharpe +0.99 against buy-and-hold's +0.86 from 2009 to 2026, with a drawdown of 32% against 31%; paper trade.
+- **Result:** Sharpe +0.99 against buy-and-hold's +0.86 from 2009 to 2026, with a drawdown of 32% against 31%; candidate.
 
 ## The claim
 
@@ -67,3 +67,7 @@ Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. Low accru
 ## Literature issues
 
 - Sloan (1996), in #2390.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio trails its benchmark's by 0.0016 a period, and its mean excess is +0.000079 a period. The returns did not change. The verdict moves from "paper trade" to "candidate".

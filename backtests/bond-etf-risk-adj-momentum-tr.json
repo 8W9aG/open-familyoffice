@@ -2,8 +2,8 @@
   "strategy": "bond-etf-risk-adj-momentum-tr",
   "fingerprint": "710e457893085b5cc92123e436500acc1d8fb1216a1124a5853b595a5c06eee7",
   "family": "bond-etf-risk-adj-momentum",
-  "context": "7e289ba8c2cf8259f09fc249a5c3044d441ab57d8e6a8bbaa78302342d422343",
-  "run": "2026-12-13T11:01:22.323805+00:00",
+  "context": "bb3a615f4a67c08275d25fa0d8e9caaa651e6912015df937290793e90ab2fe1f",
+  "run": "2026-12-13T13:19:29.282953+00:00",
   "start": "2003-02-04T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6003,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000045 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.010514 a period (#2948); its mean excess over the benchmark is -0.000045 a period"
     },
     {
       "name": "position",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AGG, 5839 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AGG, 5839 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
@@ -532,15 +532,15 @@
     "mean gross exposure": 0.8037638014098417,
     "time in market": 0.8902215558887223,
     "capital efficiency": 0.01509179732708689,
-    "dsr": 0.7932964181700757,
+    "dsr": 0.7932964181700756,
     "sharpe": 0.031615450626757975,
     "sharpe, excess": 0.012820078670298428,
     "autocorrelation": 0.031053790623746965,
-    "ljung-box p": 2.6912940252521294e-09,
-    "beta, benchmark": 0.5707574226664016,
-    "beta, market": -0.04956295132077741,
-    "beta, market down": -0.054674935453505887,
-    "beta, market up": -0.044040883410311676,
+    "ljung-box p": 2.6912940252516206e-09,
+    "beta, benchmark": 0.5707574226664022,
+    "beta, market": -0.049562951320777454,
+    "beta, market down": -0.05467493545350591,
+    "beta, market up": -0.044040883410311656,
     "excess over competitor": -2.7646487927913994e-05,
     "excess over exposure-matched buy and hold": -4.3098755280434616e-05,
     "exposure null percentile": 0.559,
@@ -549,7 +549,7 @@
     "in-market return": 5.707434515829143e-05,
     "in-market excess over benchmark": -8.441912866985409e-06,
     "in-market sharpe": 0.014326110103087491,
-    "in-market psr": 0.8448845235742275
+    "in-market psr": 0.8448845235742274
   },
   "factors": {
     "FF5 + momentum": {

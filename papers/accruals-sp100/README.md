@@ -4,6 +4,10 @@ Sloan (1996) found that firms whose earnings come more from cash than from accru
 
 **Status:** Preprint. Work left: #2390 (a review page for Sloan, 1996).
 
+## Note of 14 December 2026
+
+From protocol version 11 (#2948), the verdict's check of the excess after costs and tax reads the Sharpe ratio over the bills, not the mean return. The rule passes it when its Sharpe ratio after costs and tax beats its benchmark's. On the rerun of 14 December 2026, the rule's mean excess over buy-and-hold is still $+0.0079\%$ a day, but its Sharpe ratio after tax trails buy-and-hold's by 0.0016 a day. So its verdict is now *candidate*. The returns did not change, and the text below gives the record of the earlier protocol.
+
 ## Introduction
 
 Earnings are the sum of cash from operations and accruals. Accruals are estimates, such as a rise in receivables or a charge for depreciation. Sloan (1996) showed that the accrual part of earnings persists less than the cash part. He also showed that stock prices act as if investors "fixate" on earnings and do not see the difference, so that firms with low accruals earn more in the following year. The effect is now thirty years old. McLean and Pontiff (2016, [review](../../docs/literature/post-publication-decay.md)) find that published predictors lose much of their return after publication, and lose more in large, liquid stocks. So the S&P 100 is a hard place for it.

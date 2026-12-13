@@ -1,8 +1,8 @@
 {
   "strategy": "bond-etf-risk-adj-momentum",
   "fingerprint": "7dd6030927f205b89e872e2e3341b8296437650eacdda0f967707d723d8fb187",
-  "context": "7e289ba8c2cf8259f09fc249a5c3044d441ab57d8e6a8bbaa78302342d422343",
-  "run": "2026-12-13T11:01:14.344321+00:00",
+  "context": "bb3a615f4a67c08275d25fa0d8e9caaa651e6912015df937290793e90ab2fe1f",
+  "run": "2026-12-13T13:19:43.232557+00:00",
   "start": "2003-02-04T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6003,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000057 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.013140 a period (#2948); its mean excess over the benchmark is -0.000057 a period"
     },
     {
       "name": "position",
@@ -106,7 +106,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6133 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6133 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -535,10 +535,10 @@
     "sharpe": 0.026844938254583065,
     "sharpe, excess": 0.009122680376524077,
     "autocorrelation": 0.036229674410601626,
-    "ljung-box p": 1.0906359406686462e-14,
-    "beta, benchmark": 0.558259112549659,
-    "beta, market": -0.07649708580123217,
-    "beta, market down": -0.08249820297085309,
+    "ljung-box p": 1.0906359406679612e-14,
+    "beta, benchmark": 0.5582591125496594,
+    "beta, market": -0.07649708580123218,
+    "beta, market down": -0.08249820297085304,
     "beta, market up": -0.07001455853023658,
     "excess over competitor": -3.9649479634799027e-05,
     "excess over exposure-matched buy and hold": -4.7825640458421334e-05,
@@ -548,7 +548,7 @@
     "in-market return": 5.281693560710437e-05,
     "in-market excess over benchmark": -3.87934412841472e-05,
     "in-market sharpe": 0.01134400314654834,
-    "in-market psr": 0.7658807710004911
+    "in-market psr": 0.7658807710004912
   },
   "factors": {
     "FF5 + momentum": {

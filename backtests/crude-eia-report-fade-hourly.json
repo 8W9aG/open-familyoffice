@@ -2,8 +2,8 @@
   "strategy": "crude-eia-report-fade-hourly",
   "fingerprint": "01b44b53ee8dbd2abad7f299c573f251376128927aefa62d83dfc7f6e46a1f2c",
   "family": "crude-eia-report-drift-hourly",
-  "context": "42e5122e11c7bd9d867331207db7ac8d6c3a084d34dbc409f063a4aaf881639c",
-  "run": "2026-12-13T08:37:26.488508+00:00",
+  "context": "5bd6e4b29515307f62fc53cfac00007a1324be39746ce5fda73fa7f30b5b8fbc",
+  "run": "2026-12-13T13:56:47.849672+00:00",
   "start": "2024-07-15T04:00:00+00:00",
   "end": "2026-12-11T21:00:00+00:00",
   "periods": 13716,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000021 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018540 a period (#2948); its mean excess over the benchmark is -0.000021 a period"
     },
     {
       "name": "position",
@@ -692,12 +692,12 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): CL bar 2026-12-10T15:00:00+00:00 moved -1.50% (4.0\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): CL bar 2026-12-10T15:00:00+00:00 moved -1.51% (4.1\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): CL bar 2026-12-11T14:00:00+00:00 moved -2.16% (5.1\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): CL bar 2026-12-11T14:00:00+00:00 moved -2.17% (5.1\u03c3, over 4\u03c3)"
     },
     {
       "name": "after the source",
@@ -706,11 +706,11 @@
     }
   ],
   "strategy, net": {
-    "total": -0.18403393789018274,
-    "a year": -0.08103876141887212,
-    "volatility": 0.08712377907067577,
-    "sharpe": -1.3900083785696713,
-    "sortino": -1.7027736460957255,
+    "total": -0.18403393789399858,
+    "a year": -0.0810387614206578,
+    "volatility": 0.0871198051358738,
+    "sharpe": -1.3899933452975601,
+    "sortino": -1.7027645350726246,
     "max drawdown": -0.22897188907648092
   },
   "buy and hold": {
@@ -722,28 +722,28 @@
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.30798602064062763,
-    "turnover": 0.02648604877863652,
+    "costs": 0.3079860206352474,
+    "turnover": 0.026486048778636178,
     "mean gross exposure": 0.03587169721667265,
     "time in market": 0.03587051618547681,
-    "capital efficiency": -3.3958399288132037,
-    "dsr": 0.007973206381830411,
-    "sharpe": -0.012261295622382186,
-    "sharpe, excess": -0.018539038913750937,
-    "autocorrelation": 0.006908957136927218,
-    "ljung-box p": 1.0060685050004351e-20,
-    "beta, benchmark": 8.297893114105548e-23,
-    "beta, market": -2.5494008313893275e-05,
-    "beta, market down": 0.00012542263988554603,
-    "beta, market up": -0.0001720319428937945,
-    "excess over exposure-matched buy and hold": -2.1628119450149062e-05,
+    "capital efficiency": -3.3958496054134724,
+    "dsr": 0.00797380369807077,
+    "sharpe": -0.012261907733889079,
+    "sharpe, excess": -0.01853993780655905,
+    "autocorrelation": 0.006968265294231818,
+    "ljung-box p": 1.0146388674200027e-20,
+    "beta, benchmark": 8.297916759329269e-23,
+    "beta, market": -2.5494008313893282e-05,
+    "beta, market down": 0.00012542263988554595,
+    "beta, market up": -0.0001720319428937942,
+    "excess over exposure-matched buy and hold": -2.1620100505722637e-05,
     "exposure null percentile": 0.011,
     "exposure null p-value": 0.989010989010989,
     "in-market periods": 492.0,
-    "in-market return": -0.00035836814485362803,
-    "in-market excess over benchmark": -0.00035836814485362396,
-    "in-market sharpe": -0.059071748425450585,
-    "in-market psr": 0.09163826056923141
+    "in-market return": -0.00035836984410686094,
+    "in-market excess over benchmark": -0.0003583698441068569,
+    "in-market sharpe": -0.05907475326402048,
+    "in-market psr": 0.09163302198378498
   },
   "factors": {
     "FF5 + momentum": {
@@ -812,22 +812,22 @@
   "in_market": {
     "periods": 492,
     "return": [
-      -0.000358368,
-      0.000280509
+      -0.00035837,
+      0.000280506
     ],
     "benchmark_return": [
       -4.09213e-18,
       5.07271e-18
     ],
     "excess": [
-      -0.000358368,
-      0.000280509
+      -0.00035837,
+      0.000280506
     ],
     "sharpe": [
-      -0.0590717,
+      -0.0590748,
       0.0451228
     ],
-    "psr": 0.0916383,
+    "psr": 0.091633,
     "null_percentile": 0.011,
     "null_p_value": 0.989011,
     "pool_candidate": {
@@ -848,9 +848,9 @@
     },
     "after": {
       "periods": 13716,
-      "sharpe": -0.9190347145325849,
+      "sharpe": -0.9190264089966328,
       "benchmark sharpe": 23.641534717785518,
-      "mean excess": -2.1390594925634296e-05
+      "mean excess": -2.1390660542432197e-05
     },
     "too short": false
   },
@@ -14523,8 +14523,8 @@
     ["2026-12-09T15:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-09T16:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-09T17:00:00+00:00", 4.9e-06, 4.9e-06],
-    ["2026-12-09T18:00:00+00:00", 0.0018071, 4.9e-06],
-    ["2026-12-09T19:00:00+00:00", -0.0052104, 4.9e-06],
+    ["2026-12-09T18:00:00+00:00", 0.0016856, 4.9e-06],
+    ["2026-12-09T19:00:00+00:00", -0.0050898, 4.9e-06],
     ["2026-12-09T20:00:00+00:00", 0.0019557, 4.9e-06],
     ["2026-12-09T21:00:00+00:00", -0.0009885, 4.9e-06],
     ["2026-12-09T23:00:00+00:00", 9.9e-06, 9.9e-06],

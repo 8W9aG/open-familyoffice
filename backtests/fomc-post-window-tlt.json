@@ -2,8 +2,8 @@
   "strategy": "fomc-post-window-tlt",
   "fingerprint": "df00b23566e29c42ba5b9b354ee1da5a06bcf20fe27ef04c23b28f5ac493968a",
   "family": "fomc-window-tlt",
-  "context": "bb8d7deac38a248e24ddcbace2d8b12598ff26c0a9a5ea8cc56683aee6962dcd",
-  "run": "2026-12-12T14:34:47.372815+00:00",
+  "context": "0e3fe63484d09bb63451926b125a82274283132c4b695969baed6a5a9b4490f0",
+  "run": "2026-12-13T19:40:57.285663+00:00",
   "start": "2002-07-30T16:30:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 42827,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000005 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005046 a period (#2948); its mean excess over the benchmark is -0.000005 a period"
     },
     {
       "name": "position",
@@ -2657,7 +2657,7 @@
     "mean gross exposure": 0.04097882177131249,
     "time in market": 0.04097882177131249,
     "capital efficiency": 0.19189917451669253,
-    "dsr": 0.2982475586074421,
+    "dsr": 0.2979225674808045,
     "sharpe": 0.01722855057296775,
     "sharpe, excess": 0.005305756846448621,
     "autocorrelation": 0.008684233237584757,
