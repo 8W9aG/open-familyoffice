@@ -51,7 +51,7 @@
 #                             forms with either CLI (#1528). Unattended land-experiment
 #                             runs skip web search and use docs/literature/ only (#1528).
 #   --max-budget-usd AMOUNT   Cap per-run spend via claude --max-budget-usd.
-#   --provider NAME           Drive each run with another provider's model: deepseek, muse
+#   --provider NAME           Drive each run with another provider's model: deepseek
 #                             or zai (scripts/providers.toml, scripts/provider.py).
 #   --quiet                   Print only the summary line of each run, not its progress.
 #   --stop-file PATH          Stop after the current run when PATH exists (default:
