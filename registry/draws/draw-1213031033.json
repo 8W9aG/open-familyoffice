@@ -1,0 +1,16 @@
+{
+  "id": "draw-1213031033",
+  "drawn_at": "2026-12-13T03:10:33.209029+00:00",
+  "seed": 209029,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": "commodity-etf-hourly-shock-reversal",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1213031033"
+}
