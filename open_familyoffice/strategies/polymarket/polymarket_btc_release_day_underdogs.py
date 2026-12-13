@@ -1,10 +1,10 @@
 """Buy the underdog of Polymarket's daily Bitcoin markets on the days of the main US releases.
 
 Each market asks whether Bitcoin's price at noon New York time is above its price at noon the
-day before. Its first outcome, yes, is "Up". A release at 08:30 New York time, such as CPI or
-the Employment Situation, falls in the hours from 00:00 UTC to that noon. Bitcoin should move
-more in those hours on such a day, so the chance of each side is nearer 50% than an average
-day's price says. Each day, the rule keeps only the open markets that have a release of
+day before. Its first outcome, yes, is "Up". Some releases, such as CPI, come out at 08:30
+New York time. Such a release falls in the hours from 00:00 UTC to that noon. On that day,
+Bitcoin should move more in those hours. So the chance of each side is nearer 50% than an
+average day's price says. Each day, the rule keeps only the open markets that have a release of
 :data:`RELEASES` after the decision and at or before their close. For them it uses the rule of
 :mod:`open_familyoffice.strategies.kalshi_macro_favourites`, with the spec's band of an
 underdog's price. The days of the releases come from the ``macro-calendar`` dataset, in
