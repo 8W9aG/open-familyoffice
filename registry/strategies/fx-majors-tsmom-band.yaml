@@ -1,0 +1,33 @@
+name: Twelve-month trend with a hysteresis band across seven major FX pairs
+description: "Revision of fx-majors-tsmom-confirmed (trial 4 in family fx-majors-tsmom; Moskowitz, Ooi & Pedersen 2012; Carver 2023). Each week, each of the seven major G10 dollar pairs opens long when its close is more than one standard deviation above its 252-day mean, and short when more than one below. It closes when the close comes back to the mean. Held pairs have inverse-volatility weights with a 25% cap and earn FRED OECD three-month carry (#1081). Pairs not held earn three-month Treasury bills (DTB3), the benchmark. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: fx-majors-tsmom
+benchmark: cash
+tickers: [EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF]
+parameters:
+  window: 252
+  open: 1.0
+  close: 0
+  hold: 252
+  vol_window: 252
+  cap: 0.25
+rule:
+  score:
+    band:
+      of:
+        zscore:
+          of: {price: {}}
+          window: window
+      open: open
+      close: close
+      window: hold
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: sign
+    cap: cap
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
