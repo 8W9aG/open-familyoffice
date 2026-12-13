@@ -359,8 +359,9 @@ def run_one(base_id: str, root: Path, sets: Sequence[Reading],
     return out
 
 
-def gate_check(base_id: str, root: Path,
-               sets: Sequence[Reading]) -> dict[str, Any]:  # pragma: no cover (harness)
+def gate_check(
+    base_id: str, root: Path, sets: Sequence[Reading]
+) -> dict[str, Any]:  # pragma: no cover (harness)
     """How far the wrapped regime gate is from B's own run, period by period.
 
     Args:

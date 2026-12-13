@@ -11,9 +11,10 @@ condition. It is not a gate.
 
 The rows at a time are those whose values are all visible then, as the rule's own
 ``regime(<model>)`` reads them (``regimes.reads``). A row that becomes visible after a later
-row did is left out until it is visible. Then the model is fitted again on the rows with it,
-as the rule's reading builds its rows again when a bar comes in before the bars that it has
-(#2679). FRED's ``VIXCLS`` of 2021-04-16 is such a row: it was first published on 2021-06-04.
+row did is left out until it is visible. Then the model is fitted again on the rows with it.
+The rule's reading does the same: a bar that comes in before the bars it has makes it build
+its rows again (#2679). FRED's ``VIXCLS`` of 2021-04-16 is such a row: it was first
+published on 2021-06-04.
 """
 
 from __future__ import annotations
@@ -33,8 +34,8 @@ from open_familyoffice import conditions
 ROOT = Path(__file__).resolve().parents[1]
 MODEL = True  # the hidden Markov model, as ``regime(markov)`` in the study
 VALUE = "value"  # the field that a factor is read from
-# One reading of the rows: from when it holds, when each of its rows can be read (rising), and
-# the model's output on each row.
+# One reading of the rows: when it starts to hold, when each row can be read (rising), and the
+# model's output on each row.
 Reading = tuple[float, np.ndarray, list[Any]]
 
 
