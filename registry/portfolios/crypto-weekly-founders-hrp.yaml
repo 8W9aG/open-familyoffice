@@ -1,0 +1,26 @@
+name: Every slow crypto family's first rule, under hierarchical risk parity
+description: "A revision of crypto-signal-mix (draw-1213073359) in the same family, after crypto-macro-signal-mix, whose equal weights over four correlated members gave a net Sharpe ratio below its best member's. It holds the first rule of each crypto family that is a candidate or paper trade and acts weekly, monthly or quarterly, 20 sleeves chosen by that rule, not by their results. Hierarchical risk parity (López de Prado, 2016) over each sleeve's last 365 daily book returns clusters like sleeves, such as the many macro timing rules on BTC-USD and ETH-USD, and splits the capital between clusters by inverse variance. The claim is that the book's net Sharpe ratio is above its best member's over the same span. Orders are netted across sleeves before costs."
+status: prelive
+weighting: hrp
+window: 365
+strategies:
+  - strategy: bitcoin-attention
+  - strategy: btc-halving-cycle
+  - strategy: crypto-52-week-high-monthly
+  - strategy: crypto-beat-bitcoin-quarterly
+  - strategy: crypto-dollar-falling
+  - strategy: crypto-faber-10m
+  - strategy: crypto-fed-holdings-growth
+  - strategy: crypto-junk-rally
+  - strategy: crypto-lending-standards
+  - strategy: crypto-low-skewness-quarterly
+  - strategy: crypto-low-volatility-monthly
+  - strategy: crypto-m2-liquidity
+  - strategy: crypto-max-momentum-monthly
+  - strategy: crypto-mayer-multiple
+  - strategy: crypto-momentum-30d
+  - strategy: crypto-nasdaq-trend
+  - strategy: crypto-reversal-quarterly
+  - strategy: crypto-vix-calm
+  - strategy: crypto-vol-managed
+  - strategy: eth-btc-rotation-monthly
