@@ -2,6 +2,12 @@
 
 Draw `draw-1213111807`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill (`event_contracts.DATASETS` reads only `kalshi` and `polymarket`). The Polymarket Bitcoin series have many strategies already. So this unit trades `KALSHI-PAYROLLS`, a monthly contract series that the draw suggests. Its signal is the price of small-company stocks against large-company stocks: the iShares Russell 2000 ETF (`IWM`) against the SPDR S&P 500 ETF (`SPY`), both registered from Yahoo Finance. No payrolls strategy reads stock prices yet. The draw's suggested signals don't fit a payrolls market: `alpha-vantage-prices` holds only delisted stocks, and `spinco-prices-av`, `congress-trades` and `football-data` say nothing about jobs. This thesis was committed before any code was written or any test was run. Before it, I read the write-ups of `kalshi-payrolls-two-year-yield`, `kalshi-payrolls-claims`, `kalshi-payrolls-adp-bridge` and `kalshi-payrolls-base-rate`, and the verdicts of the payrolls and GDP stock rules. I read no price, payout or fund close for this test.
 
+## In brief
+
+- **Claim:** Kalshi's payrolls prices lag the month's move of small-company stocks against large ones, the stock market's view of the domestic economy.
+- **Rule:** In a market's last 14 days, buy yes after IWM beat SPY by 3% over 28 days or no after it lagged by 3%, at 15c to 85c, with 5% of the bankroll, and hold it.
+- **Result:** Sharpe +0.08 and +5.0% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 9.8%; rejected.
+
 ## The claim
 
 In the two weeks before a payrolls report, the side of a Kalshi payrolls market that the last 28 days' move of small caps against large caps favours earns more than Treasury bills after Kalshi's fee. When `IWM` beat `SPY` by 3% or more, the rule buys yes (payrolls above the threshold). When it lagged by 3% or more, the rule buys no.
@@ -47,3 +53,29 @@ The parameters were chosen before the test and are not searched. The price band 
 Expected, if the claim holds: a return above bills after fees, with gains on both sides and from many reports, not from one.
 
 Refuted if the mean excess over bills is at or below 0 after fees, or if the harness's verdict is `rejected`. The markets of one report share one outcome, so the sample is about one independent bet for each month since 2023, and the test has little power.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-payrolls-small-cap-lead`, one trial, from 2023-03-12 to 2026-12-13 (1,373 daily periods). The rule is `open_familyoffice/strategies/kalshi/kalshi_payrolls_small_cap_lead.py`, with its tests in `tests/test_kalshi_payrolls_small_cap_lead.py`. It used the parameters above, with no other run.
+
+## The result
+
+**Rejected.** The net return was +5.0% a year, with a Sharpe ratio of +0.08 and a drawdown of 9.8%, against bills' +4.6% a year (`backtests/kalshi-payrolls-small-cap-lead.json`).
+
+- **It failed the tests of skill.** The deflated Sharpe ratio is 0.565 against the level 0.95, over one trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over bills after costs is +0.002% a day, above 0 but far from significant.
+- **It failed the position check.** Its mean gross exposure was 0.60%, under the least of 1%, and it held a contract on 18% of its days. 116 of 791 orders filled, each at later trades, and the fees came to 1.72% of the starting capital. The longer window of 14 days did not fix the fills: the share filled (15%) is lower than the yield rule's (25%).
+- **The result is a few reports.** The daily excess over bills sums to 3.1 points. The three best days give 25.0 points (7 November 2026, 8 August 2026 and 21 November 2025), and the two worst take 15.0 (8 June 2024 and 17 December 2025). Each is the bar after a report. Of the 26 months with a trade, 11 gained and 15 lost. By year the excess sums to −3.1 points in 2023, −8.7 in 2024, −3.9 in 2025 and +18.9 in 2026. So the rule lost in each year but the last. The lower tail exponent is 0.15, so errors that rest on kurtosis don't hold.
+- **After the source.** All 1,373 days are after Wolfers and Zitzewitz's publication (taken as 31 December 2004), so the check has no before side. The mean excess after it is +0.002% a day.
+
+**Did the thesis hold?** No. The verdict is `rejected`, which the thesis gave as a refutation. The mean excess is just above 0, but it comes from three reports in late 2025 and 2026 after three years of losses. That pattern agrees with the reason for failure that the thesis gave first: from 2023 to 2025, small caps often rallied on weak jobs news, because weak jobs made a cut by the Fed more likely. The stock market's relative move does not separate news about jobs from news about rates, and the payrolls markets did not lag it in a way that paid.
+
+## What it had to do without
+
+- **Trades only, no order book.** The replay fills an order only at later trades, so most orders didn't fill, and the size held in each report followed the trades, not the stake.
+- **No consensus forecast.** The rule can't tell a move of small caps that the consensus already holds from one that it doesn't.
+- **A signal that moves on rates as well as on growth.** Small caps carry more floating-rate debt, so the ratio moves on the Fed. The rule can't separate the two.
+- **Closes not adjusted for dividends.** The two funds pay in the same months, so the error over 28 days is small.
+
+## Literature
+
+The thesis cites one source, Wolfers and Zitzewitz (2004), which `docs/literature/prediction-markets-survey.md` covers. No new issue was opened.
