@@ -1,0 +1,18 @@
+{
+  "id": "draw-1213033310",
+  "drawn_at": "2026-12-13T03:33:10.407148+00:00",
+  "seed": 407148,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "monthly",
+  "unit": "football-line-move-momentum",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1213033310"
+}
