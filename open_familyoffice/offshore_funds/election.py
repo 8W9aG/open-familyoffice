@@ -3,8 +3,8 @@
 SI 2009/3001, reg 48: when a non-reporting fund becomes a reporting fund, a holder can elect
 to be treated as follows:
 
-- The holder disposes of the holding at its market value on the disposal date, the last day
-  of the fund's last period of account before it becomes a reporting fund.
+- The holder disposes of the holding at its market value on the disposal date. That date is
+  the last day of the fund's last period of account as a non-reporting fund.
 - The holder acquires the holding again, for the same amount, on the first day of the
   fund's first period as a reporting fund.
 
@@ -22,8 +22,8 @@ tax, for :func:`open_familyoffice.tax.yearly_tax`.
 - The market value of a unit is the fund's last close on or before the disposal date
   (:func:`open_familyoffice.offshore_funds.marks`).
 - The trades are matched in separate parts on each side of a disposal date. So a sell in the
-  30 days before the date is not matched with a buy after it, as the UK's 30-day rule would
-  match it.
+  30 days before the date is not matched with a buy after it. The UK's 30-day rule would
+  match them.
 """
 
 from __future__ import annotations
@@ -41,8 +41,8 @@ Election = tuple[str, date]  # a fund, and its disposal date
 def elections(trades: Sequence[Trade], marks: Mapping[Election, float]) -> list[Election]:
     """Each deemed disposal that the holder can elect, in date order.
 
-    The holder can elect when units of the fund are held at the end of the disposal date,
-    and the deemed disposal gives a gain above 0 (reg 48(5)).
+    The holder can elect when two things are true. Units of the fund are held at the end of
+    the disposal date. The deemed disposal gives a gain above 0 (reg 48(5)).
 
     Args:
         trades: The trades of every asset.
