@@ -4,8 +4,8 @@ This revises :mod:`football_cod_overreaction` on six divisions outside England, 
 COD statistic, its log of played matches and its best prices. The parent backs a team when its
 COD is below ``alpha``. Its bets had a closing line value near -2%: the team's price went on
 lengthening before kickoff. So this rule takes the other side. When the COD of one team is
-below ``alpha``, it bets one unit on the other team to win, at the best price among the
-individual bookmakers. When the COD of both teams is below ``alpha``, it does not bet. An
+below ``alpha``, it bets one unit on the other team to win. The bet is at the best price among
+the individual bookmakers. When the COD of both teams is below ``alpha``, it does not bet. An
 opponent with no COD, such as one with too few matches, is bet. Draws aren't bet. The forecast
 for the scoring checks is the parent's: the mean odds across the same bookmakers, as
 probabilities scaled to sum to 1.
