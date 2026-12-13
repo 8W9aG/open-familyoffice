@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 527" width="760" height="527" role="img">
+<title>Two lines from late 2001 to late 2026. At the end of 2010 the rule is at 2.84 and buy and hold at 1.92. At the end of 2019 they are at 5.79 and 3.05. In 2022 the rule falls further than buy and hold, and it ends at 8.49 against 5.03.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes g0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.g0{animation:g0 9s step-end infinite;opacity:1}@keyframes g1{0%{opacity:0}26.7%{opacity:1}100%{opacity:1}}.g1{animation:g1 9s step-end infinite;opacity:1}@keyframes g2{0%{opacity:0}53.3%{opacity:1}100%{opacity:1}}.g2{animation:g2 9s step-end infinite;opacity:1}@keyframes gc0{0%{opacity:0}0.0%{opacity:1}26.7%{opacity:0}100%{opacity:0}}.gc0{animation:gc0 9s step-end infinite;opacity:0}@keyframes gc1{0%{opacity:0}26.7%{opacity:1}53.3%{opacity:0}100%{opacity:0}}.gc1{animation:gc1 9s step-end infinite;opacity:0}@keyframes gc2{0%{opacity:0}53.3%{opacity:1}100%{opacity:1}}.gc2{animation:gc2 9s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="527" rx="10"/>
+<text x="20.0" y="30.0" class="title">The rule grew 1 to 8.49 against buy and hold&#x27;s 5.03; it pulled ahead to 2019,</text>
+<text x="20.0" y="53.0" class="title">and from 2020 buy and hold closed part of the gap</text>
+<text x="20.0" y="73.0" class="sub">The growth of 1 from September 2001 at each month end, net of costs and before tax. Buy and hold holds the</text>
+<text x="20.0" y="91.0" class="sub">six futures in equal parts. The rule weights them by inverse volatility, scaled to 10% volatility, up to 2× gross</text>
+<path class="grid" d="M60.0 390.8L610.0 390.8"/>
+<text x="53.0" y="394.8" class="small" text-anchor="end">1</text>
+<path class="grid" d="M60.0 334.3L610.0 334.3"/>
+<text x="53.0" y="338.3" class="small" text-anchor="end">3</text>
+<path class="grid" d="M60.0 277.8L610.0 277.8"/>
+<text x="53.0" y="281.8" class="small" text-anchor="end">5</text>
+<path class="grid" d="M60.0 221.3L610.0 221.3"/>
+<text x="53.0" y="225.3" class="small" text-anchor="end">7</text>
+<path class="grid" d="M60.0 164.8L610.0 164.8"/>
+<text x="53.0" y="168.8" class="small" text-anchor="end">9</text>
+<path class="grid" d="M71.6 139.0L71.6 419.0"/>
+<text x="71.6" y="434.0" class="small" text-anchor="middle">2002</text>
+<path class="grid" d="M157.0 139.0L157.0 419.0"/>
+<text x="157.0" y="434.0" class="small" text-anchor="middle">2006</text>
+<path class="grid" d="M242.4 139.0L242.4 419.0"/>
+<text x="242.4" y="434.0" class="small" text-anchor="middle">2010</text>
+<path class="grid" d="M327.9 139.0L327.9 419.0"/>
+<text x="327.9" y="434.0" class="small" text-anchor="middle">2014</text>
+<path class="grid" d="M413.3 139.0L413.3 419.0"/>
+<text x="413.3" y="434.0" class="small" text-anchor="middle">2018</text>
+<path class="grid" d="M498.8 139.0L498.8 419.0"/>
+<text x="498.8" y="434.0" class="small" text-anchor="middle">2022</text>
+<path class="grid" d="M584.2 139.0L584.2 419.0"/>
+<text x="584.2" y="434.0" class="small" text-anchor="middle">2026</text>
+<text x="60.0" y="131.0" class="head">growth of 1</text>
+<path class="dip" d="M60.0 390.8L610.0 390.8"/>
+<path class="dip" d="M263.8 139.0L263.8 419.0"/>
+<text x="267.8" y="151.0" class="small">split at the source&#x27;s sample end</text>
+<g class="g0">
+<path class="line sc1" d="M65.3 389.7L67.1 388.9L68.9 388.7L70.7 389.7L72.5 388.9L74.2 388.7L76.0 388.9L77.8 388.8L79.6 388.2L81.4 388.8L83.1 389.5L84.9 388.5L86.7 388.4L88.5 387.7L90.3 387.3L92.0 386.8L93.8 385.7L95.6 385.6L97.4 386.7L99.2 385.8L100.9 382.9L102.7 383.7L104.5 384.8L106.3 384.0L108.1 382.6L109.8 381.7L111.6 381.5L113.4 379.7L115.2 378.7L117.0 377.2L118.7 376.4L120.5 379.6L122.3 379.1L124.1 379.0L125.9 379.0L127.6 378.1L129.4 377.3L131.2 376.5L133.0 375.6L134.8 375.0L136.5 375.8L138.3 375.8L140.1 376.4L141.9 376.0L143.7 374.6L145.4 373.8L147.2 373.5L149.0 372.6L150.8 372.6L152.6 373.5L154.3 371.0L156.1 369.7L157.9 367.8L159.7 368.5L161.5 368.3L163.2 365.9L165.0 366.8L166.8 367.6L168.6 366.7L170.4 365.0L172.1 363.7L173.9 362.6L175.7 360.6L177.5 362.5L179.3 362.7L181.0 361.3L182.8 361.2L184.6 358.8L186.4 359.8L188.2 360.6L189.9 359.1L191.7 357.3L193.5 354.6L195.3 352.3L197.1 351.5L198.8 352.2L200.6 350.5L202.4 348.9L204.2 349.5L206.0 350.0L207.7 350.5L209.5 351.2L211.3 351.4L213.1 351.5L214.9 354.7L216.6 363.8L218.4 360.4L220.2 358.3L222.0 360.3L223.8 361.2L225.5 358.0L227.3 358.1L229.1 357.6L230.9 357.9L232.7 356.0L234.4 355.0L236.2 353.6L238.0 353.6L239.8 350.4L241.6 352.2L243.3 352.7L245.1 351.0L246.9 349.9L248.7 348.3L250.5 348.9L252.2 349.4L254.0 346.9L255.8 344.9L257.6 341.2L259.4 339.3L261.1 339.6L262.9 338.9"/>
+<path class="line sc2" d="M65.3 392.4L67.1 391.4L68.9 390.0L70.7 390.7L72.5 390.2L74.2 390.9L76.0 390.6L77.8 391.3L79.6 391.3L81.4 392.0L83.1 393.0L84.9 392.6L86.7 393.6L88.5 392.2L90.3 391.3L92.0 392.3L93.8 391.9L95.6 391.6L97.4 392.0L99.2 391.1L100.9 389.7L102.7 389.9L104.5 389.8L106.3 389.4L108.1 389.1L109.8 387.9L111.6 388.0L113.4 386.9L115.2 386.0L117.0 384.9L118.7 384.8L120.5 386.3L122.3 385.7L124.1 385.7L125.9 385.7L127.6 385.5L129.4 384.8L131.2 384.5L133.0 383.7L134.8 383.1L136.5 383.6L138.3 383.5L140.1 383.7L141.9 383.8L143.7 382.8L145.4 382.5L147.2 381.6L149.0 381.4L150.8 381.3L152.6 381.3L154.3 380.0L156.1 379.6L157.9 379.0L159.7 379.2L161.5 378.4L163.2 376.4L165.0 376.2L166.8 376.5L168.6 376.4L170.4 375.8L172.1 375.1L173.9 374.7L175.7 374.3L177.5 375.4L179.3 375.8L181.0 375.2L182.8 374.1L184.6 372.3L186.4 372.3L188.2 372.3L189.9 371.8L191.7 371.5L193.5 370.2L195.3 369.7L197.1 370.6L198.8 371.3L200.6 371.6L202.4 370.7L204.2 370.8L206.0 370.0L207.7 370.4L209.5 371.1L211.3 371.4L213.1 371.4L214.9 374.3L216.6 379.9L218.4 380.6L220.2 380.9L222.0 382.0L223.8 382.8L225.5 379.7L227.3 378.0L229.1 377.5L230.9 377.1L232.7 374.9L234.4 373.7L236.2 372.9L238.0 372.9L239.8 371.1L241.6 371.0L243.3 372.1L245.1 370.8L246.9 369.4L248.7 369.2L250.5 370.6L252.2 371.6L254.0 369.4L255.8 369.4L257.6 367.2L259.4 366.2L261.1 366.3L262.9 364.7"/>
+</g>
+<g class="g1">
+<path class="line sc1" d="M262.9 338.9L264.7 339.2L266.5 337.1L268.3 337.4L270.0 334.0L271.8 332.8L273.6 333.8L275.4 329.4L277.2 325.8L278.9 333.1L280.7 328.1L282.5 327.7L284.3 329.2L286.1 323.7L287.8 322.9L289.6 323.9L291.4 321.9L293.2 323.9L295.0 323.1L296.7 321.8L298.5 319.7L300.3 317.5L302.1 320.7L303.9 318.9L305.6 320.7L307.4 320.6L309.2 320.9L311.0 319.3L312.8 319.2L314.5 322.2L316.3 327.8L318.1 324.6L319.9 324.9L321.7 322.3L323.4 319.4L325.2 320.0L327.0 322.0L328.8 321.2L330.6 317.6L332.3 319.4L334.1 318.4L335.9 314.8L337.7 312.3L339.4 313.1L341.2 309.0L343.0 313.3L344.8 310.1L346.6 307.8L348.3 308.4L350.1 305.9L351.9 305.3L353.7 306.2L355.5 306.2L357.2 306.7L359.0 311.8L360.8 311.6L362.6 314.4L364.4 315.6L366.1 311.4L367.9 315.3L369.7 315.4L371.5 314.0L373.3 309.6L375.0 306.4L376.8 305.5L378.6 307.1L380.4 300.7L382.2 296.7L383.9 300.2L385.7 299.5L387.5 303.6L389.3 305.9L391.1 308.0L392.8 303.7L394.6 300.0L396.4 300.1L398.2 297.6L400.0 294.5L401.7 295.6L403.5 291.4L405.3 286.3L407.1 289.6L408.9 286.6L410.6 284.9L412.4 282.4L414.2 279.6L416.0 285.6L417.8 286.0L419.5 288.2L421.3 284.9L423.1 286.6L424.9 287.8L426.7 285.7L428.4 287.0L430.2 292.2L432.0 288.9L433.8 288.0L435.6 281.4L437.3 280.3L439.1 276.9L440.9 276.5L442.7 275.8L444.5 268.5L446.2 268.1L448.0 258.7L449.8 261.8L451.6 258.6L453.4 259.2L455.1 255.6"/>
+<path class="line sc2" d="M262.9 364.7L264.7 364.3L266.5 363.6L268.3 364.0L270.0 363.4L271.8 363.2L273.6 363.3L275.4 362.3L277.2 362.7L278.9 366.1L280.7 363.2L282.5 363.3L284.3 363.5L286.1 361.3L287.8 360.3L289.6 360.1L291.4 359.6L293.2 361.6L295.0 361.0L296.7 360.7L298.5 359.9L300.3 358.8L302.1 360.2L303.9 359.5L305.6 359.9L307.4 359.3L309.2 359.4L311.0 359.0L312.8 358.8L314.5 358.7L316.3 360.1L318.1 358.9L319.9 359.0L321.7 357.8L323.4 356.7L325.2 356.5L327.0 356.2L328.8 356.8L330.6 355.6L332.3 356.3L334.1 356.2L335.9 354.7L337.7 354.0L339.4 354.0L341.2 352.8L343.0 353.8L344.8 352.7L346.6 352.3L348.3 352.8L350.1 353.7L351.9 352.1L353.7 352.5L355.5 351.9L357.2 352.3L359.0 353.8L360.8 353.7L362.6 355.1L364.4 355.7L366.1 353.9L367.9 355.2L369.7 355.0L371.5 355.8L373.3 355.2L375.0 353.5L376.8 353.4L378.6 353.6L380.4 352.4L382.2 351.0L383.9 351.9L385.7 351.3L387.5 352.2L389.3 350.8L391.1 351.2L392.8 349.4L394.6 348.3L396.4 348.4L398.2 347.9L400.0 347.1L401.7 346.8L403.5 345.2L405.3 343.6L407.1 344.5L408.9 343.0L410.6 342.6L412.4 341.5L414.2 340.7L416.0 341.9L417.8 342.8L419.5 342.8L421.3 341.4L423.1 341.6L424.9 341.6L426.7 340.9L428.4 340.4L430.2 343.2L432.0 342.0L433.8 343.8L435.6 340.6L437.3 339.2L439.1 338.1L440.9 337.1L442.7 339.4L444.5 337.2L446.2 337.0L448.0 336.8L449.8 336.5L451.6 335.3L453.4 334.4L455.1 332.9"/>
+</g>
+<g class="g2">
+<path class="line sc1" d="M455.1 255.6L456.9 249.7L458.7 249.9L460.5 253.9L462.3 244.2L464.0 240.1L465.8 233.0L467.6 224.3L469.4 220.5L471.2 223.5L472.9 227.2L474.7 220.6L476.5 217.1L478.3 219.8L480.1 222.7L481.8 225.9L483.6 216.9L485.4 212.3L487.2 211.7L489.0 204.0L490.7 203.0L492.5 212.9L494.3 205.8L496.1 204.0L497.9 202.7L499.6 215.1L501.4 216.0L503.2 220.0L505.0 237.6L506.8 239.5L508.5 251.2L510.3 244.1L512.1 252.5L513.9 264.7L515.7 265.5L517.4 256.8L519.2 259.3L521.0 250.7L522.8 255.9L524.6 249.7L526.3 249.5L528.1 250.8L529.9 249.7L531.7 247.1L533.5 249.9L535.2 255.5L537.0 256.3L538.8 245.9L540.6 238.7L542.4 238.4L544.1 237.4L545.9 231.4L547.7 233.7L549.5 226.9L551.3 223.2L553.0 220.6L554.8 216.9L556.6 210.4L558.4 215.5L560.2 212.3L561.9 220.5L563.7 213.9L565.5 209.5L567.3 209.8L569.1 209.8L570.8 208.0L572.6 198.8L574.4 201.1L576.2 195.5L578.0 187.0L579.7 180.9L581.5 176.7L583.3 177.6L585.1 172.3L586.9 164.5L588.6 177.8L590.4 167.7L592.2 159.7L594.0 162.0L595.8 169.8L597.5 163.6L599.3 173.8L601.1 170.3L602.9 177.8L604.7 179.3"/>
+<text x="616.0" y="183.3" class="small">rule 8.49</text>
+<path class="line sc2" d="M455.1 332.9L456.9 332.8L458.7 333.6L460.5 334.6L462.3 329.9L464.0 327.9L465.8 324.1L467.6 320.8L469.4 317.3L471.2 318.6L472.9 320.0L474.7 314.2L476.5 312.7L478.3 313.2L480.1 311.5L481.8 311.8L483.6 307.3L485.4 306.5L487.2 305.8L489.0 303.3L490.7 302.5L492.5 306.2L494.3 302.0L496.1 301.7L497.9 300.8L499.6 305.1L501.4 306.1L503.2 305.9L505.0 313.3L506.8 313.8L508.5 320.1L510.3 315.9L512.1 319.2L513.9 325.0L515.7 324.0L517.4 319.3L519.2 322.0L521.0 316.3L522.8 318.3L524.6 315.0L526.3 315.3L528.1 315.5L529.9 312.8L531.7 310.6L533.5 312.4L535.2 315.4L537.0 317.1L538.8 311.0L540.6 307.2L542.4 306.6L544.1 305.6L545.9 303.6L547.7 304.0L549.5 300.7L551.3 299.0L553.0 299.1L554.8 297.5L556.6 294.7L558.4 297.3L560.2 295.5L561.9 298.6L563.7 295.9L565.5 294.0L567.3 295.5L569.1 296.4L570.8 293.7L572.6 287.9L574.4 289.8L576.2 287.8L578.0 284.5L579.7 281.2L581.5 280.5L583.3 279.9L585.1 278.1L586.9 276.9L588.6 281.0L590.4 273.8L592.2 268.3L594.0 268.6L595.8 270.9L597.5 268.0L599.3 269.6L601.1 269.8L602.9 275.4L604.7 277.1"/>
+<text x="616.0" y="281.1" class="small">buy and hold 5.03</text>
+</g>
+<g class="gc0">
+<text x="60.0" y="459.0" class="head">adding: 2001-2010</text>
+</g>
+<g class="gc1">
+<text x="60.0" y="459.0" class="head">adding: 2011-2019</text>
+</g>
+<g class="gc2">
+<text x="60.0" y="459.0" class="head">adding: 2020-2026</text>
+</g>
+<circle class="fc1" cx="25.0" cy="481.0" r="5"/>
+<text x="35.0" y="485.0">the rule, net</text>
+<circle class="fc2" cx="136.8" cy="481.0" r="5"/>
+<text x="146.8" y="485.0">buy and hold of the six futures</text>
+</svg>

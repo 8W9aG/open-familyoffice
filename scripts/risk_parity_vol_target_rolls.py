@@ -179,6 +179,7 @@ def harness_runs(record: dict) -> tuple[dict[str, dict], list[dict]]:  # pragma:
         raise SystemExit("the run on the stored lines differs from the record: rerun backtest.py")
     raw = records(replace(registry, tickers=variants(registry.tickers)["raw"]), store, [unit])
     by_symbol = {source.symbol: source for source in raw}
-    gaps = {t: roll_gaps(raw[by_symbol[f"{t}=F"]], registry.tickers[t].contract)
-            for t in OTHERS + METALS}  # fmt: skip
+    start = datetime.fromisoformat(record["start"])
+    gaps = {t: [g for g in roll_gaps(raw[by_symbol[f"{t}=F"]], registry.tickers[t].contract)
+                if g[0] >= start] for t in OTHERS + METALS}  # the rolls in the record's span
     return out, gap_lines(gaps)
