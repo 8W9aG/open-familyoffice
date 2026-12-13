@@ -2,6 +2,12 @@
 
 Draw `draw-1213214208`: a revise draw for `kalshi-hourly-two-makers-equal`, an hourly portfolio in prediction markets. This thesis was written before any test of the portfolio.
 
+## In brief
+
+- **Claim:** Equal shares of Kalshi's hourly dip maker and its weekly momentum rule, opposite bets on the same moves, give a Sharpe ratio over cash above the better member's.
+- **Rule:** Hold the quiet dip maker and the weekly momentum rule as sleeves of one bankroll, half each, set again each day.
+- **Result:** Sharpe +0.15 and +4.4% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 6.0%; rejected.
+
 ## What failed in the revised unit
 
 `kalshi-hourly-two-makers-equal` held `kalshi-quiet-dip-maker` and `kalshi-jump-fade-maker`, half each. It was rejected, with a Sharpe ratio over cash of −0.16 against its better member's +0.18. It repaired two faults of `kalshi-hourly-three-rules-hrp`: its mean gross exposure was 1.66%, and fixed weights removed the clock. Its write-up found what was left:
@@ -58,3 +64,53 @@ A portfolio spec has no `source` field, so there is no check after a source's da
 Expected: rejected. Half of each member gives about +4.2% a year, about 0.5% a year over bills. With a correlation of 0 the volatility is about 5.8%, and the Sharpe ratio over cash about +0.1. To be above the dip sleeve's +0.19, the two sleeves' daily excess returns need a correlation near −0.7 or lower. The mean gross exposure should be about 2%, so the position check should pass.
 
 The claim is refuted if the portfolio's Sharpe ratio over cash is at or below that of its better member on the same dates. The mechanism is refuted if the two sleeves' daily excess returns have a correlation at or above 0, or if their yearly excess returns over bills have the same sign in most years. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level and its excess over cash is above 0.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting kalshi-hourly-dip-maker-momentum-equal --store <folder>`, one run, through the contract-portfolio harness (`betting_portfolios.evaluate_contracts`). The store held the stored Kalshi pull that the members read and FRED's three-month bill rate (`DTB3`). The run has 1,991 daily periods, from 2 July 2021 to 13 December 2026, and 605 filled orders.
+
+| (net, 2021-07-02 to 2026-12-13) | Sharpe | A year | Volatility | Max drawdown | Share of the portfolio's risk |
+| --- | --- | --- | --- | --- | --- |
+| **The portfolio** | **+0.15** | **+4.4%** | **5.0%** | **−6.0%** | |
+| `kalshi-quiet-dip-maker` (recorded) | +0.19 | +4.8% | 7.4% | −12.1% | 39% |
+| `kalshi-momentum` (recorded) | +0.02 | +3.5% | 8.9% | −20.5% | 61% |
+| Bills | | +3.7% | | | |
+
+The harness's daily Sharpe ratio over cash on the same dates is 0.0076 for the portfolio, 0.0093 for `kalshi-quiet-dip-maker` and 0.0009 for `kalshi-momentum`.
+
+Its verdict is **rejected** (`backtests/portfolios/kalshi-hourly-dip-maker-momentum-equal.json`):
+
+- The look-ahead oracle was caught.
+- The deflated Sharpe ratio is 0.64, below the level of 0.95, over 1 trial.
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- The mean excess over cash after costs and tax is above 0, at +0.000020 a day.
+- The position check passes: the mean gross exposure is 2.07%, above the least of 1%.
+
+**The claim is refuted.** The portfolio's Sharpe ratio over cash is below the better member's on the same dates: 0.0076 a day against 0.0093 for `kalshi-quiet-dip-maker`. The thesis expected this. It is the first Kalshi hourly portfolio with an excess over cash above 0. Its predecessor had −0.000028 a day.
+
+**The mechanism held.** The two sleeves bet against each other as the thesis said:
+
+- Their daily excess returns over bills have a correlation of −0.25, against +0.29 for the dip and fade pair of the revised unit.
+- The portfolio's volatility, 5.0%, is below each member's, and its drawdown, 6.0%, is half the dip sleeve's 12.1%.
+- Their yearly excess returns have opposite signs in four of six years:
+
+| Sum of daily excess over bills | 2021 (from July) | 2022 | 2023 | 2024 | 2025 | 2026 (to 13 December) |
+| --- | --- | --- | --- | --- | --- | --- |
+| The portfolio | −0.8% | −2.4% | +5.6% | −3.9% | +4.4% | +1.0% |
+| `kalshi-quiet-dip-maker` | −1.7% | −7.9% | +5.3% | −8.0% | +17.7% | +1.8% |
+| `kalshi-momentum` | +0.2% | +3.1% | +6.0% | +0.2% | −8.9% | +0.2% |
+
+The momentum sleeve gained in 2022, the dip sleeve's worst year, and lost in 2025, the dip sleeve's best year. That is the hedge that the thesis expected. But the hedge has a cost: the momentum sleeve earns about nothing over bills, so half of the bankroll in it halves the dip sleeve's mean. The volatility falls by less than half, because the correlation is −0.25 and not near −1. So the Sharpe ratio falls a little. A correlation near −0.7, as the thesis computed, would have been necessary.
+
+**Against the revised unit.** The Sharpe ratio is +0.15 against −0.16, with the same dip sleeve. All of the change comes from the second sleeve: the jump-fade maker made the same bet as the dip sleeve and lost money, and the momentum rule makes the opposite bet and loses nothing.
+
+## What it had to do without
+
+- **Its family's trials.** A portfolio spec has no `family` field, so the deflated Sharpe ratio counts 1 trial, and not the revised unit's or the members' own (#1554). With more trials it would be lower, so the verdict would not change.
+- **The order book.** The dip sleeve's bid fills only at a later trade below its limit, because the queue at the limit is unknown. The momentum sleeve reads a week's move from two single trades. See `wanted` in the spec.
+- **One shared bankroll's fills.** Each sleeve's orders were filled in its own run, at its own stake of its own bankroll. The harness scales those returns by a half. The two rules seldom trade one contract at the same time, but no run checked it.
+- **A crisis in the sample.** The data starts in July 2021.
+
+## Literature issues
+
+None opened. DeMiguel, Garlappi and Uppal (2009), Bürgi, Deng and Whelan (2025) and Dujava (2026) are reviewed in `docs/literature/`, and Ottaviani and Sørensen (2015) is issue #1682.
