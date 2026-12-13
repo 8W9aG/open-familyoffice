@@ -1,0 +1,27 @@
+{
+  "id": "draw-1213065207",
+  "drawn_at": "2026-12-13T06:52:07.636129+00:00",
+  "seed": 636129,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodity-open-interest-growth",
+      "crypto-dollar-falling-or-trend",
+      "kalshi-cpi-gasoline-month-momentum",
+      "metals-pre-announcement"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1213065207"
+}
