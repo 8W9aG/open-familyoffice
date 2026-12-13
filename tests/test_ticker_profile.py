@@ -704,3 +704,22 @@ def test_profile_reads_a_ratio_future_back_adjusted_at_its_roll(tmp_path):
         raw = tp.compute(replace(future, contract=contract), ctx)
         assert raw is not None and raw.history[-1][1] == pytest.approx(1.1)
     assert store.records(source)[0]["values"]["Close"] == 100.0  # the store is unchanged
+
+
+def test_a_tradable_ticker_meets_its_benchmarks_over_bills(tmp_path):
+    """Both sides of a benchmark's beta are over bills: a copy of SPY has a beta of exactly 1."""
+    store, reg = Store(tmp_path / "store"), _registry()
+    dates = _days(30)
+    closes = [400.0]
+    for i in range(1, len(dates)):
+        closes.append(closes[-1] * (1.0 + (0.01 if i % 3 else -0.015)))
+    for symbol in ("SPY", "AAA"):  # AAA moves exactly as SPY does
+        bars = [Bar(d.isoformat(), {"Close": c}) for d, c in zip(dates, closes, strict=True)]
+        store.record(Source("yahoo-finance", symbol), bars, AT, DAILY)
+    rates = [Bar(d.isoformat(), {"value": 1.0 if i % 2 else 40.0, KNOWN: d.timestamp()})
+             for i, d in enumerate(dates)]  # fmt: skip
+    store.record(cash.RISK_FREE, rates, AT, DAILY)
+    prof = tp.compute(reg.tickers["AAA"], tp.context(reg, store, AT, first=16, step=10))
+    assert prof is not None and [b.ticker for b in prof.benchmarks] == ["SPY"]
+    assert prof.benchmarks[0].correlation == pytest.approx(1.0)
+    assert prof.benchmarks[0].beta.value == pytest.approx(1.0)
