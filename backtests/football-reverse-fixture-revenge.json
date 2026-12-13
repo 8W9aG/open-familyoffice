@@ -2,7 +2,7 @@
   "strategy": "football-reverse-fixture-revenge",
   "fingerprint": "0084107b5a2e37c674299fe4b8aedbe6b5176a51198143762e4f28cf8fa33caa",
   "context": "8a7c6bec58569aae6ff328c5c20333ac63204157db101ac6b90efc057643e811",
-  "run": "2026-12-12T05:58:13.887216+00:00",
+  "run": "2026-12-13T14:20:43.711293+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 5345,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.001 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.001 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -100,11 +100,11 @@
     "mean gross exposure": 0.017474275023386342,
     "time in market": 0.4194574368568756,
     "capital efficiency": -8.049858634899882,
-    "dsr": 0.0014796151767439425,
+    "dsr": 0.0008627467583697257,
     "sharpe": -0.02800981949506644,
     "sharpe, excess": -0.032254488022379034,
     "autocorrelation": -0.001651098699768755,
-    "ljung-box p": 0.6461574732647926,
+    "ljung-box p": 0.6461574732647948,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 2242.0,
