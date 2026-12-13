@@ -2,6 +2,12 @@
 
 Draw `draw-1213103851`: a revise draw for a daily strategy in the bond market, of `tlt-payroll-week-trend`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Intermediate Treasuries carry on with their recent trend in the week up to the US payroll release.
+- **Rule:** Hold IEF for the five days to each first Friday's close, long above its 41-day mean and short below it, else bills.
+- **Result:** Sharpe -0.61 and -0.5% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 25%; rejected.
+
 ## The claim
 
 Intermediate Treasuries carry on with their recent trend in the week up to the US payroll release, more than in other weeks. So hold IEF, the iShares 7-10 year Treasury bond ETF, for the five trading days that end at the first Friday's close: long when its price is above its two-month mean, and short when it is below. Hold three-month bills otherwise. The rule earns more than bills, net of costs.
@@ -45,3 +51,49 @@ The payroll report is the scheduled event that moves Treasuries most, and its da
 Expected: the source's average move with the trend is about 3 bp of yield a week. IEF's duration is about 7.5 years, so that is about 0.2% a release week, or about 2% to 3% a year over bills before costs, and less after publication. The net Sharpe ratio is above 0, and above the parent's +0.21, and the deflated Sharpe ratio passes the harness's level.
 
 Refuted if the net mean excess return over bills is at or below 0, or if the deflated Sharpe ratio is below the harness's level. The change of instrument is refuted as a fix if the net Sharpe ratio is not above the parent's +0.21. IEF starts in July 2002 and the source's sample ends in September 2002, so almost all the run is out of sample.
+
+## The result
+
+**Rejected.** Run on 2002-09-27 to 2026-12-11, 6,091 daily periods, from IEF's first 41 closes. It is the family's fourth trial. The three earlier members were rerun with four trials, and their verdicts didn't change (`tlt-payroll-week-trend` is now at Sharpe +0.20 on three more days of data).
+
+| Metric | Strategy, net |
+| --- | --- |
+| Return a year | -0.5% |
+| Volatility | 3.6% |
+| Sharpe ratio | -0.61 |
+| Max drawdown | -25.4% |
+| Time in market | 22.9% |
+| Deflated Sharpe ratio | 0.000 (level 0.95, 4 trials) |
+
+The benchmark is cash, which earned 1.8% a year. The rule failed the excess after costs, with a mean excess over bills of -0.0088% a period, the deflated Sharpe ratio and StepM. Its costs take 121% of its Sharpe ratio before costs. The result is before tax, because the tax rules here don't cover shorts. The shorts pay a default borrow fee of 0.20% a year.
+
+**The thesis did not hold.** It fails each of its three tests: the net excess over bills is below 0, the deflated Sharpe ratio is far below the level, and the net Sharpe ratio is below the parent's +0.21. The table gives IEF's daily return over bills, taken with the sign of its trend, before costs. It was worked out after the run from IEF's closes and dividends and the bill rate, in the same way as the parent's table.
+
+| Days | Count | Mean a day | t |
+| --- | --- | --- | --- |
+| Payroll week | 1,393 | +0.018% | 1.65 |
+| Other days | 4,698 | -0.004% | -0.63 |
+| Payroll week, 2002–2012 | 591 | +0.015% | 0.83 |
+| Payroll week, 2013–2026 | 802 | +0.021% | 1.49 |
+| Payroll week, long | 754 | +0.041% | 2.71 |
+| Payroll week, short | 639 | -0.008% | -0.49 |
+
+- **Before costs, the pattern is the parent's at half the size.** Payroll week beats the other days by 0.022% a day, with t = 1.75, against TLT's 0.053% (t = 1.84). The ratio is about the ratio of the two funds' durations. So the 10-year maturity doesn't make the edge clearer relative to its risk. It only makes it smaller.
+- **Costs remove it, and the cost estimate is part of why.** The gross gain is about 0.09% a release week, and the net return in the market is -0.022% a day. So costs take about 0.04% a day in the market, against about 0.005% for TLT in the parent. The difference is the cost model, not the market: TLT has a quoted spread of 1 bp in `registry/tickers/TLT.yaml`, but IEF has none, so the harness estimates IEF's spread from each day's high, low and close, as `ief-announcement-day` found. IEF's quoted spread is also about 1 bp. With it, the rule would keep most of its gross gain, but that gain is still half of TLT's, at t = 1.65, and the deflated Sharpe ratio needs far more. So the verdict doesn't rest on the cost estimate. Adding IEF's spread to its ticker file would change the costs of every IEF unit, so it isn't done in this PR. It stays under `wanted`.
+- **The side that earns has flipped.** In TLT the gain came from the shorts. In IEF it comes from the longs, and the shorts lose. IEF earned 0.026% a day over bills in payroll weeks whatever its trend, against 0.001% on other days. So part of what the long side earns here is a payroll-week premium for holding bonds, the parents' thesis, not a trend. Across the two funds, no side earns in both, which is what noise would give.
+
+These splits were made after the test. A rule that holds only the longs would be chosen with hindsight, and would be a new trial in this family.
+
+**After the source.** The source's sample ends on 2002-09-30, so 6,089 of the 6,091 periods are after it. The mean excess over bills after the date is -0.009% a period, so the `after the source` check fails. Net of costs, the edge didn't hold out of sample.
+
+**A check of the days held.** All 1,393 days with a position fall in the window that the thesis names, the same days that the parent held.
+
+## What it had to do without
+
+- **The release schedule as published in advance.** `macro-calendar` shows a payroll release only from the day before. So the rule uses the first Friday, and about one release in eight came a week later than its window. BLS's schedule, with the day that each date was announced, stays under `wanted`.
+- **The 10-year note itself.** IEF holds notes of 7 to 10 years, so its duration is about 7.5 years, a little short of the on-the-run 10-year note's. A 10-year futures contract would be nearer, at a lower cost per unit of risk; `norgate-futures` and `databento-cme` are registered, and a revision could test the rule on the 10-year contract.
+- **Positions.** The mechanism is that losing traders close before the release. No data here shows those trades. `cftc-cot` holds CFTC's weekly positions of leveraged money; a contract of 10-year notes in it could test whether the trend runs on more when those positions are large and losing.
+
+## Literature issues
+
+- Ilmanen and Byrne (2003): #2336, still open. No new source was read.
