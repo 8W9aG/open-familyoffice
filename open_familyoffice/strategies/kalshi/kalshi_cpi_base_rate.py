@@ -39,7 +39,14 @@ SIGNAL = Source("fred", "CPIAUCSL")  # as the spec's datasets names it
 
 
 def _month(bar: Bar) -> int:
-    """The month of a bar, counted from year 0, so that months in a row differ by 1."""
+    """The month of a bar, counted from year 0, so that months in a row differ by 1.
+
+    Args:
+        bar: A monthly bar, at the start of its month.
+
+    Returns:
+        12 times the year, plus the month.
+    """
     when = datetime.fromisoformat(bar.time)
     return 12 * when.year + when.month
 
