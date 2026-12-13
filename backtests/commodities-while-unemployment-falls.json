@@ -2,7 +2,7 @@
   "strategy": "commodities-while-unemployment-falls",
   "fingerprint": "012cc415142130bbbf5b62a0ba8f0f00255c383dcc17b982edc88be3ee1558b0",
   "context": "ad6dca72a4b6ee447b10aa1f9424e8f1b12a04d077db0a1b78ded12fe6421b12",
-  "run": "2026-12-13T02:21:01.124889+00:00",
+  "run": "2026-12-13T22:29:19.428038+00:00",
   "start": "2006-07-05T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5143,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.218 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.079 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -606,7 +606,7 @@
     "mean gross exposure": 0.6699654417128974,
     "time in market": 0.6702313824615983,
     "capital efficiency": -0.0386949874389766,
-    "dsr": 0.21804394454314224,
+    "dsr": 0.07925681953122876,
     "sharpe": -0.003774913854605194,
     "sharpe, excess": -0.010885339420310993,
     "autocorrelation": 0.0023374933763859475,
