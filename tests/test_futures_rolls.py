@@ -5,11 +5,17 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import futures, futures_rolls
+from open_familyoffice import futures
 from open_familyoffice.contracts import Contract, LastDay
 from open_familyoffice.costs import VENUES
-from open_familyoffice.futures_rolls import adjusted, last_trading_day, roll_bars, session_date
 from open_familyoffice.harness import Market
+from open_familyoffice.storage import futures_rolls
+from open_familyoffice.storage.futures_rolls import (
+    adjusted,
+    last_trading_day,
+    roll_bars,
+    session_date,
+)
 from open_familyoffice.units import Source
 
 IBKR = VENUES["ibkr-us-futures"]
@@ -173,9 +179,10 @@ def test_a_stated_rule_charges_each_roll_on_its_own_bar():
     assert priced.roll_bars == {"HE": [feb, datetime(2024, 4, 4, 5, tzinfo=UTC)]}
     assert "HE" not in priced.rolls  # not the estimate as well
     # Without its own times, a future falls back on the estimated days.
-    assert futures.priced(m, {"HE": HOGS}).rolls["HE"] and not futures.priced(
-        m, {"HE": HOGS}
-    ).roll_bars
+    assert (
+        futures.priced(m, {"HE": HOGS}).rolls["HE"]
+        and not futures.priced(m, {"HE": HOGS}).roll_bars
+    )
     k = times.index(feb)
     two = 2 * futures.fill(IBKR, 100.0, 800.0, 0.0, 400.0)
     assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], feb) == two

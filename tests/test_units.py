@@ -614,7 +614,9 @@ def test_the_projects_own_registry_loads():
         (
             "tickers",
             "x",
-            FUTURE.replace("trigger: days before expiry", "trigger: provider").replace("adjustment: ratio", "adjustment: difference")
+            FUTURE.replace("trigger: days before expiry", "trigger: provider").replace(
+                "adjustment: ratio", "adjustment: difference"
+            )
             + LAST_DAY.format(month=0, anchor="end", bars=0),
             "a provider's series is adjusted by ratio only",
         ),

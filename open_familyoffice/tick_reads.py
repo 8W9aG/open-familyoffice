@@ -17,10 +17,10 @@ from typing import Any
 from open_familyoffice import feed, fetchers, vintages
 from open_familyoffice import strategies as code
 from open_familyoffice.actions import basis
-from open_familyoffice.futures_rolls import adjusted_records
 from open_familyoffice.align import trading_date
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon, due, finest
+from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.split_basis import carried
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Portfolio, Registry, Source, Strategy, Ticker
@@ -321,9 +321,8 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
     delays = fetchers.backfill(bars)
     # Each series' lines, which the rule reads and which give the closes' splits (#2311).
     # A future's provider series is back-adjusted at each roll, as in a backtest (#2836).
-    stored = adjusted_records(registry, {
-        src: store.records(src, code.bars_of(src, s.horizon)) for src in code.reads(registry, s)
-    })
+    stored = adjusted_records(registry, {src: store.records(src, code.bars_of(src, s.horizon))
+                                         for src in code.reads(registry, s)})  # fmt: skip
 
     def read(src: Source) -> list[Bar]:
         """A series' bars as the rule reads them at ``at``.

@@ -78,8 +78,8 @@ from open_familyoffice.selection import stepm
 PROTOCOL_VERSION = 10  # the decision rule's version: a change to the rule bumps it
 # The versions that changed the rule only for a strategy that names graph edges (#2744).
 EDGES_ONLY = frozenset({8})
-# The versions that changed the rule only for a strategy that trades or reads a future: 10
-# back-adjusts a provider's continuous series at each roll (#2836).
+# The versions that changed the rule only for a strategy that trades or reads a future.
+# Version 10 back-adjusts a provider's continuous series at each roll (#2836).
 FUTURES_ONLY = frozenset({10})
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
@@ -94,8 +94,9 @@ def applies(edged: bool, version: int = PROTOCOL_VERSION, *, futures: bool = Fal
     """The newest version, up to ``version``, that changed the rule for a unit (#2744).
 
     A record made under an older version is still current for a unit that no later version
-    changed. So a bump that changes the rule only for strategies with graph edges, or only for
-    those that trade or read a future (#2836), doesn't make every other record stale.
+    changed. A bump can change the rule only for strategies with graph edges, or only for
+    those that trade or read a future (#2836). Such a bump doesn't make every other record
+    stale.
 
     Args:
         edged: Whether the unit is a strategy that names graph edges.
@@ -111,8 +112,11 @@ def applies(edged: bool, version: int = PROTOCOL_VERSION, *, futures: bool = Fal
         >>> applies(False, 10), applies(False, 10, futures=True), applies(True, 10)
         (9, 10, 9)
     """
-    return max(v for v in range(1, version + 1)
-               if (edged or v not in EDGES_ONLY) and (futures or v not in FUTURES_ONLY))
+    return max(
+        v
+        for v in range(1, version + 1)
+        if (edged or v not in EDGES_ONLY) and (futures or v not in FUTURES_ONLY)
+    )
 
 
 @dataclass(frozen=True)

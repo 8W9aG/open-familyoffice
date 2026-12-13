@@ -34,13 +34,13 @@ from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.fetchers import backfill as backfill
-from open_familyoffice.futures_rolls import adjusted_records
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.overnight import split
 from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
+from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies.own import DAILY_ONLY as DAILY_ONLY
@@ -491,4 +491,4 @@ def records(registry: Registry, store: Store,
                 raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
                                  " daily bars, which one run can't mix yet (#840)")  # fmt: skip
     # A provider's continuous future, back-adjusted at each roll of its rule (#2836).
-    return adjusted_records(registry, {source: store.records(source, b) for source, b in bars.items()})
+    return adjusted_records(registry, {s: store.records(s, b) for s, b in bars.items()})

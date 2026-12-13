@@ -1,15 +1,15 @@
 """A provider's continuous futures series, back-adjusted at each roll by a stated rule (#2836).
 
 Yahoo's continuous futures put one contract after the next with no adjustment. So the first
-bar after each contract's last trading day opens on the next contract, and the gap from the
-last close to that open is the difference between two contract months, which no holder
-earned. A future's ``contract.last_trading_day`` (:class:`contracts.LastDay`) states that day.
+bar after each contract's last trading day opens on the next contract. The gap from the last
+close to that open is the difference between two contract months, which no holder earned.
+A future's ``contract.last_trading_day`` (:class:`contracts.LastDay`) states that day.
 :func:`adjusted` scales every bar before each roll by the roll bar's open over the last close,
 so that the gap goes away. The roll bar keeps its move from open to close. Scaling by a ratio,
 not by a difference, keeps every price above 0 and keeps a ratio of two futures meaningful.
 
 The adjustment is on the stored lines, as Yahoo's split adjustment is. So the newest bar is
-the contract's own price, and an older bar carries each later roll, as a split-adjusted close
+the contract's own price. An older bar carries each later roll, as a split-adjusted close
 carries each later split. ``scripts/hog_corn_rolls.py`` made the same adjustment for the paper
 on ``hog-corn-ratio-low`` (#2820).
 """
@@ -24,8 +24,9 @@ from typing import Any
 
 from open_familyoffice.contracts import MONTH_CODES, ORDINALS, WEEKDAYS, Contract, LastDay
 
-# A bar's stamp plus this falls on its session's date: a CME session opens at 17:00 Chicago,
-# 22:00 or 23:00 UTC, on the evening before its date. A daily bar is stamped 04:00 or 05:00.
+# A bar's stamp plus this falls on its session's date. A CME session opens at 17:00 Chicago
+# time (22:00 or 23:00 UTC) on the evening before its date. A daily bar is stamped 04:00 or
+# 05:00 UTC.
 SESSION = timedelta(hours=2)
 PRICES = ("Open", "High", "Low", "Close", "Adj Close")  # the fields that a roll scales
 
@@ -86,8 +87,11 @@ def last_trading_day(rule: LastDay, days: Sequence[date], year: int, month: int,
         end = date(year, month, calendar.monthrange(year, month)[1])
         base = len(days) - 1 if newest > end else -1
     else:
-        on = (_weekday(year, month, rule.anchor) if isinstance(rule.anchor, str)
-              else date(year, month, min(rule.anchor, calendar.monthrange(year, month)[1])))
+        on = (
+            _weekday(year, month, rule.anchor)
+            if isinstance(rule.anchor, str)
+            else date(year, month, min(rule.anchor, calendar.monthrange(year, month)[1]))
+        )
         base = sum(d <= on for d in days) - 1 if newest >= on else -1
     return days[base - rule.bars] if base - rule.bars >= 0 else None
 
@@ -128,9 +132,9 @@ def roll_bars(times: Sequence[datetime], contract: Contract) -> list[int]:
 def adjusted(lines: Sequence[dict[str, Any]], contract: Contract) -> list[dict[str, Any]]:
     """A provider's stored lines, back-adjusted by ratio at each roll of the contract's rule.
 
-    Each bar before a roll is scaled by the roll bar's open over the close of the bar before
-    it, so that the gap goes away. A later roll scales every bar before it too. A roll whose
-    open or last close is missing, or not above 0, scales nothing, because its ratio has no
+    Each bar before a roll is scaled by the roll bar's open over the last close, so the gap
+    goes away. A later roll scales every bar before it too. A roll scales
+    nothing when its open or its last close is missing or not above 0. Its ratio then has no
     meaning. Every line of a bar, each revision included, is scaled alike.
 
     Args:
@@ -190,7 +194,7 @@ def own_times(registry: Any, records: Mapping[Any, Sequence[dict[str, Any]]],
 
 
 def adjusted_records(registry: Any, records: Mapping[Any, Sequence[dict[str, Any]]]
-                     ) -> dict[Any, Sequence[dict[str, Any]]]:  # fmt: skip
+                     ) -> dict[Any, Any]:  # fmt: skip
     """The records, with each future's provider series back-adjusted at its rolls.
 
     Only a future whose contract has a ``last_trading_day`` and the adjustment ``ratio`` is
@@ -204,7 +208,7 @@ def adjusted_records(registry: Any, records: Mapping[Any, Sequence[dict[str, Any
     Returns:
         The records, with those series replaced.
     """
-    out = dict(records)
+    out: dict[Any, Any] = dict(records)  # each source's lines, as given or adjusted
     for ticker in registry.tickers.values():
         c = ticker.contract
         if c is None or c.last_trading_day is None or c.adjustment != "ratio":

@@ -6,10 +6,9 @@ contracts at ``p × multiplier``. The venue's fee per contract applies to those 
 
 A continuous series moves from one contract to the next at a roll. A holder sells the old
 contract and buys the new one. Carver counts that as two trades
-(``docs/literature/advanced-futures-trading-strategies.md``). Yahoo's series roll near expiry
-and don't state the day (``trigger: provider``). A contract's ``last_trading_day`` gives the
-roll bars (``futures_rolls.roll_bars``, #2836). Without one, the roll day is estimated:
-:data:`LEAD` before the end of the month before each listed contract month.
+(``docs/literature/advanced-futures-trading-strategies.md``). A contract's ``last_trading_day``
+gives the roll bars (``futures_rolls.roll_bars``, #2836). Without one, the roll day is
+estimated: :data:`LEAD` before the end of the month before each listed contract month.
 """
 
 from __future__ import annotations
@@ -23,7 +22,7 @@ from typing import TYPE_CHECKING, Any
 from open_familyoffice.actions import CLOSE, known_at
 from open_familyoffice.contracts import ADJUSTMENTS, MONTH_CODES, Contract
 from open_familyoffice.costs import CostModel
-from open_familyoffice.futures_rolls import roll_bars
+from open_familyoffice.storage.futures_rolls import roll_bars
 from open_familyoffice.store import Bar
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
@@ -216,8 +215,9 @@ def roll_cost(model: CostModel, units: Mapping[str, float], m: Market, start: da
     Args:
         model: The venue's cost model.
         units: The units held of each ticker.
-        m: The market, with each futures ticker's multiplier and roll schedule.
-        start: The period's start, whose price and spread an estimated roll takes.
+        m: The market, with each futures ticker's multiplier and roll schedule: its roll
+            bars by a stated rule (#2836), or its estimated roll days.
+        start: The period's start, whose price and spread such a roll takes.
         end: The period's end.
 
     Returns:
@@ -230,61 +230,34 @@ def roll_cost(model: CostModel, units: Mapping[str, float], m: Market, start: da
         if held and roll is not None:
             rate = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0)
             total += roll_trade_cost(model, held, roll, rate, m.multipliers[ticker])
-    for ticker, bars in m.roll_bars.items():  # a stated rule's roll bars (#2836)
-        held = abs(units.get(ticker, 0.0))
-        k = bisect.bisect_right(bars, start)  # the first roll bar after the period's start
-        if held and k < len(bars) and bars[k] <= end and start in m.closes[ticker]:
-            total += _two_fills(model, m, ticker, held, start)
-    for ticker, days in m.rolls.items():
-        held = abs(units.get(ticker, 0.0))
-        if held and start in m.closes[ticker] and any(start.date() < d <= end.date() for d in days):
-            total += _two_fills(model, m, ticker, held, start)
+    for ticker in sorted({*m.rolls, *m.roll_bars}):
+        held, bars = abs(units.get(ticker, 0.0)), m.roll_bars.get(ticker, [])
+        k = bisect.bisect_right(bars, start)  # a stated rule's first roll bar after start
+        days = (start.date() < d <= end.date() for d in m.rolls.get(ticker, ()))
+        if held and start in m.closes[ticker] and (k < len(bars) and bars[k] <= end or any(days)):
+            price = m.closes[ticker][start]
+            spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
+            total += 2 * fill(model, price, held, spread, m.multipliers[ticker])
     return total
-
-
-def _two_fills(model: CostModel, m: Market, ticker: str, held: float, start: datetime) -> float:
-    """The cost of one roll that the series doesn't price: two fills at the period's start.
-
-    Args:
-        model: The venue's cost model.
-        m: The market.
-        ticker: The futures ticker.
-        held: The units held.
-        start: The period's start, whose close and spread the fills take.
-
-    Returns:
-        The cost, in currency.
-    """
-    price = m.closes[ticker][start]
-    spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
-    return 2 * fill(model, price, held, spread, m.multipliers[ticker])
 
 
 def priced(m: Market, contracts: Mapping[str, Any],
            times: Mapping[str, Sequence[datetime]] | None = None) -> Market:  # fmt: skip
-    """The market with each futures ticker's multiplier and roll days in the run.
+    """The market with each futures ticker's multiplier and roll days in the run (#2836).
 
     Args:
         m: The market.
         contracts: Each ticker's ``contracts.Contract``, or None for a ticker that isn't one.
-        times: Each ticker's own bar times, in order, from its stored lines. A future with a
-            ``last_trading_day`` finds its roll bars in them (#2836). The market's times
-            can't serve, because they carry a close forward over another market's days.
+        times: Each future's own bar times, in order (``futures_rolls.own_times``, #2836).
 
     Returns:
-        The market, with ``multipliers``, ``rolls`` and ``roll_bars`` set. A future with a
-        ``last_trading_day`` and its own times rolls on the bars of its rule
-        (``futures_rolls.roll_bars``), by bar time, so an hourly roll is charged on its own
-        bar. Any other future rolls on the estimated days.
+        The market, with ``multipliers``, and a stated rule's ``roll_bars``, else ``rolls``.
     """
-    found = {t: c for t, c in contracts.items() if c is not None}
+    found, times = {t: c for t, c in contracts.items() if c is not None}, times or {}
     multipliers, rolls = setup(found, m.times[0].date(), m.times[-1].date())
-    bars: dict[str, list[datetime]] = {}
-    for t, c in found.items():  # a stated rule gives the roll bars, not the estimate (#2836)
-        if c.last_trading_day is not None and t in (times or {}):
-            own = (times or {})[t]
-            bars[t] = [own[i] for i in roll_bars(own, c)]
-            del rolls[t]
+    bars = {t: [times[t][i] for i in roll_bars(times[t], c)] for t, c in found.items()
+            if c.last_trading_day is not None and t in times}  # fmt: skip
+    rolls = {t: days for t, days in rolls.items() if t not in bars}
     return replace(m, multipliers=multipliers, rolls=rolls, roll_bars=bars)
 
 

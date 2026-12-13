@@ -36,9 +36,9 @@ class LastDay:
     # Where the count starts: "start" or "end" of the month, a day of the month (1 to 31),
     # or a weekday such as "third friday".
     anchor: str | int
-    # With "start", the day's place among the month's bars, from 1. Otherwise how many bars
-    # the day comes before the anchor's bar: the month's last bar, or its last bar on or
-    # before the day or the weekday.
+    # With "start", the day's place among the month's bars, from 1. Otherwise, how many bars
+    # the day comes before the anchor's bar. That bar is the month's last bar, or its last
+    # bar on or before the day or the weekday.
     bars: int
 
 
@@ -131,6 +131,23 @@ def last_day(path: Path, data: Any) -> LastDay:
         raise RegistryError(f"{path}: last_trading_day from {anchor!r} is not start, end, a "
                             "day of the month or a weekday such as 'third friday'")  # fmt: skip
     return LastDay(month, anchor, bars)
+
+
+def hashed(c: Contract) -> dict[str, Any]:
+    """The fields of a contract that change a backtest, for its context's hash (#988).
+
+    Args:
+        c: The contract.
+
+    Returns:
+        Its multiplier, months, trigger and adjustment, and its ``last_trading_day`` only
+        when it has one, so a contract without one keeps its hash (#2836).
+    """
+    out: dict[str, Any] = {"multiplier": c.multiplier, "months": list(c.months),
+                           "trigger": c.trigger, "adjustment": c.adjustment}  # fmt: skip
+    if (rule := c.last_trading_day) is not None:
+        out["last_trading_day"] = {"month": rule.month, "from": rule.anchor, "bars": rule.bars}
+    return out
 
 
 def chain(path: Path, data: Any) -> Chain:
