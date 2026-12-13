@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import regime_random as rr
 import regime_study as rs
-from regime_conditions import factor_rows
+from regime_conditions import Reading, factor_rows, read_at, readings
 from regime_study_stats import per_year, sharpe
 
 Transform = Callable[[Mapping[str, float], Any], dict[str, float]]
@@ -102,12 +102,12 @@ class Wrapped:  # pragma: no cover (harness)
         return policy
 
 
-def _factors() -> tuple[np.ndarray, list[Any]]:  # pragma: no cover (reads the store)
-    """When each factor row became visible, and the Markov model's probabilities on it.
+def _factors() -> list[Reading]:  # pragma: no cover (reads the store)
+    """The factor rows that the rule reads over time, with the Markov model's probabilities.
 
     Returns:
-        The times, in seconds since 1970, rising, and the probabilities, None before the
-        first fit.
+        The readings of ``regime_conditions.readings``. A row's probabilities are None
+        before the first fit.
     """
     from open_familyoffice import conditions, vintages
     from open_familyoffice.fetchers import BACKFILL
@@ -120,18 +120,17 @@ def _factors() -> tuple[np.ndarray, list[Any]]:  # pragma: no cover (reads the s
                                   s.dataset in vintages.ESTIMATED)
                 for ls, s in zip(lines, conditions.FACTORS, strict=True)]  # fmt: skip
     known, rows = factor_rows(lines, released)
-    probs = conditions.probabilities(rows, rs.MODEL == "markov")
-    return np.maximum.accumulate(np.asarray(known, dtype=float)), probs
+    markov = rs.MODEL == "markov"
+    return readings(known, rows, lambda kept: conditions.probabilities(kept, markov))
 
 
-def _values(starts: Sequence[datetime], known: np.ndarray, probs: Sequence[Any],
-            ) -> tuple[rr.Values, rr.Values]:  # pragma: no cover (harness)  # fmt: skip
-    """The condition and ``calm`` at each decision time, from the last row visible then.
+def _values(starts: Sequence[datetime], sets: Sequence[Reading],
+            ) -> tuple[rr.Values, rr.Values]:  # fmt: skip
+    """The condition and ``calm`` at each decision time, from the last row the rule reads then.
 
     Args:
         starts: The decision times.
-        known: When each row became visible.
-        probs: Each row's probabilities.
+        sets: The readings of :func:`_factors`.
 
     Returns:
         The conditions and the ``calm`` values, None where no row with probabilities is
@@ -140,8 +139,7 @@ def _values(starts: Sequence[datetime], known: np.ndarray, probs: Sequence[Any],
     labels: rr.Values = []
     calm: rr.Values = []
     for now in starts:
-        i = int(np.searchsorted(known, now.timestamp(), side="right")) - 1
-        p = probs[i] if i >= 0 else None
+        p = read_at(sets, now.timestamp())
         labels.append(None if p is None else float(np.argmax(p)))
         calm.append(None if p is None else float(p[0]))
     return labels, calm
@@ -323,15 +321,14 @@ def _test(letter: str, got: Mapping[str, Any], values: Mapping[str, Any], shared
                          "random": float(np.mean(shares)) if shares else None}}  # fmt: skip
 
 
-def run_one(base_id: str, root: Path, known: np.ndarray, probs: Sequence[Any],
+def run_one(base_id: str, root: Path, sets: Sequence[Reading],
             draws: int = rr.DRAWS) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
     """One strategy's variants, its random gates and the checks of the wrappers.
 
     Args:
         base_id: The strategy's id.
         root: The backtests' local store.
-        known: When each factor row became visible (:func:`_factors`).
-        probs: The rows' probabilities.
+        sets: The factor rows that the rule reads over time (:func:`_factors`).
         draws: The random gates for each variant.
 
     Returns:
@@ -342,7 +339,7 @@ def run_one(base_id: str, root: Path, known: np.ndarray, probs: Sequence[Any],
     shared = sorted(set.intersection(*(set(r.times) for r in runs.values())))
     bills = rr.at_times(list(runs["A"].bills), list(runs["A"].times), shared)
     starts = {k: list(markets[k].times[:-1]) for k in rr.TESTED.values()}
-    values: dict[str, Any] = {k: _values(starts[k], known, probs) for k in starts}
+    values: dict[str, Any] = {k: _values(starts[k], sets) for k in starts}
     values["starts"] = starts
     returns = {k: _returns(r, shared) for k, r in runs.items()}
     out: dict[str, Any] = {"times": shared, "bills": bills, "returns": returns}
@@ -362,15 +359,15 @@ def run_one(base_id: str, root: Path, known: np.ndarray, probs: Sequence[Any],
     return out
 
 
-def gate_check(base_id: str, root: Path, known: np.ndarray,
-               probs: Sequence[Any]) -> dict[str, Any]:  # pragma: no cover (harness)  # fmt: skip
+def gate_check(
+    base_id: str, root: Path, sets: Sequence[Reading]
+) -> dict[str, Any]:  # pragma: no cover (harness)
     """How far the wrapped regime gate is from B's own run, period by period.
 
     Args:
         base_id: The strategy's id.
         root: The backtests' local store.
-        known: When each factor row became visible (:func:`_factors`).
-        probs: The rows' probabilities.
+        sets: The factor rows that the rule reads over time (:func:`_factors`).
 
     Returns:
         The periods that differ by more than 1e-6, the periods compared, the first and last
@@ -379,7 +376,7 @@ def gate_check(base_id: str, root: Path, known: np.ndarray,
     got = _variants(base_id, root, ("A", "B"))
     w, m, theirs = got["wrapped"]["A"], got["markets"]["A"], got["runs"]["B"]
     starts = list(m.times[:-1])
-    seq, transform, at = _sequence("B", starts, _values(starts, known, probs))
+    seq, transform, at = _sequence("B", starts, _values(starts, sets))
     mine = _simulate(m, w.policy_with(transform, at(seq)), w.unit, got["settings"])
     both = [t for t in theirs.times if t in set(mine.times)]
     a, b = _returns(theirs, both), _returns(mine, both)
@@ -412,14 +409,14 @@ def run_all(
     from labinacan.progress import Progress
 
     cache.mkdir(parents=True, exist_ok=True)
-    known, probs = _factors()
+    sets = _factors()
     jobs = list(ids)[shard::shards]
     progress = Progress(f"regime random gates, shard {shard + 1} of {shards}", len(jobs))
     for base in jobs:
         path = cache / f"{base}.json"
         if not path.exists():
             try:
-                saved = run_one(base, root, known, probs, draws)
+                saved = run_one(base, root, sets, draws)
             except (SystemExit, ValueError) as error:  # a strategy with no run is reported
                 saved = {"error": str(error)}
             path.write_text(json.dumps(saved))
