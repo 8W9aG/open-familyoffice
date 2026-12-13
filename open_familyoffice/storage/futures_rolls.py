@@ -85,14 +85,18 @@ def last_trading_day(rule: LastDay, days: Sequence[date], year: int, month: int,
         return days[rule.bars - 1] if len(days) >= rule.bars else None
     if rule.anchor == "end":
         end = date(year, month, calendar.monthrange(year, month)[1])
-        base = len(days) - 1 if newest > end else -1
+        if newest <= end:  # the month's last bar can still move
+            return None
+        base = len(days) - 1
     else:
         on = (
             _weekday(year, month, rule.anchor)
             if isinstance(rule.anchor, str)
             else date(year, month, min(rule.anchor, calendar.monthrange(year, month)[1]))
         )
-        base = sum(d <= on for d in days) - 1 if newest >= on else -1
+        if newest < on:  # a bar on the day itself can still come
+            return None
+        base = sum(d <= on for d in days) - 1
     return days[base - rule.bars] if base - rule.bars >= 0 else None
 
 

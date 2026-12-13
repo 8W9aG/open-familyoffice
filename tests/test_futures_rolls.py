@@ -192,6 +192,11 @@ def test_a_stated_rule_charges_each_roll_on_its_own_bar():
     assert futures.roll_cost(IBKR, {"HE": 0.0}, priced, times[k - 1], feb) == 0.0
     # A period that spans the roll bar, over another market's carried days, still pays it.
     assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], times[k + 1]) == two
+    # Two futures that roll on the same bar each pay their own roll.
+    pair = Market(times, {"HE": closes, "H2": closes}, {}, {"HE": {}, "H2": {}})
+    both = futures.priced(pair, {"HE": HOGS, "H2": HOGS}, {"HE": times, "H2": times})
+    held = {"HE": 800.0, "H2": 800.0}
+    assert futures.roll_cost(IBKR, held, both, times[k - 1], feb) == pytest.approx(2 * two)
     # After the last roll there is none to pay.
     assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[-2], times[-1]) == 0.0
     # No close at the period's start: nothing is priced, so nothing is charged.

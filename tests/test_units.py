@@ -222,7 +222,8 @@ def test_a_future_and_option_chains_are_read_with_their_blocks(root):
 
 @pytest.mark.parametrize(
     ("anchor", "bars", "read"),
-    [("start", 10, "start"), ("end", 0, "end"), (14, 0, 14), ('"third friday"', 2, "third friday")],
+    [("start", 10, "start"), ("end", 0, "end"), (14, 0, 14), (1, 0, 1), (31, 0, 31),
+     ('"third friday"', 2, "third friday")],
 )
 def test_a_provider_future_reads_its_last_trading_day(root, anchor, bars, read):
     from open_familyoffice.contracts import LastDay
