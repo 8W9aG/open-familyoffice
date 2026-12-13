@@ -214,10 +214,27 @@ def adjusted_records(registry: Any, records: Mapping[Any, Sequence[dict[str, Any
     """
     out: dict[Any, Any] = dict(records)  # each source's lines, as given or adjusted
     for ticker in registry.tickers.values():
-        c = ticker.contract
-        if c is None or c.last_trading_day is None or c.adjustment != "ratio":
-            continue
         for source in (*ticker.sources, *([ticker.hourly] if ticker.hourly else [])):
             if source in out:
-                out[source] = adjusted(out[source], c)
+                out[source] = ticker_lines(ticker, out[source])
     return out
+
+
+def ticker_lines(ticker: Any, lines: Sequence[dict[str, Any]]) -> Sequence[dict[str, Any]]:
+    """One ticker's stored lines, back-adjusted at its rolls when it is such a future.
+
+    Only a future whose contract has a ``last_trading_day`` and the adjustment ``ratio`` is
+    adjusted. The research profile reads a ticker's lines through this, so that its returns
+    agree with the harness's (#2910).
+
+    Args:
+        ticker: The ticker (``units.Ticker``).
+        lines: Its lines, from one of its sources.
+
+    Returns:
+        The adjusted lines, or ``lines`` itself for any other ticker.
+    """
+    c = ticker.contract
+    if c is None or c.last_trading_day is None or c.adjustment != "ratio":
+        return lines
+    return adjusted(lines, c)

@@ -669,3 +669,38 @@ def test_profile_reads_back_filled_prices_before_the_tick_saw_them(tmp_path):
     early = tp.context(reg, store, last + timedelta(days=2), first=16, step=10)
     got = tp.compute(reg.tickers["AAA"], early)
     assert got is not None and got.series_kind == "returns" and got.periods == 59
+
+
+def test_profile_reads_a_ratio_future_back_adjusted_at_its_roll(tmp_path):
+    """A future's roll gap is no return in its profile, as in the harness (#2836, #2910).
+
+    Yahoo's ZB=F rose 10.4% on 2015-03-23, the first bar on the June 2015 contract. The gap was
+    between two contracts, not a move that a holder earned.
+    """
+    from dataclasses import replace
+
+    from open_familyoffice.contracts import Contract, LastDay
+
+    store, source = Store(tmp_path / "store"), Source("yahoo-finance", "HE=F")
+    days = [datetime(2024, 1, 29, 5, tzinfo=UTC) + timedelta(days=i) for i in range(12)]
+    days = [d for d in days if d.weekday() < 5]
+    roll = [d.date() for d in days].index(datetime(2024, 2, 6).date())  # 3rd bar of February
+    bars = []
+    for i, d in enumerate(days):  # 100 before the roll, then 110 from its open on
+        price = 100.0 if i < roll else 110.0
+        bars.append(Bar(d.isoformat(), {"Open": price, "High": price, "Low": price,
+                                        "Close": price, "Volume": 1.0}))  # fmt: skip
+    store.record(source, bars, AT, DAILY)
+    ctx = tp.context(_registry(), store, AT, first=16, step=10)
+    hogs = Contract(400, ("G", "J"), "Yahoo's front month", "provider", "ratio",
+                    LastDay(0, "start", 3))  # fmt: skip
+    future = Ticker("HE", "Hogs", "futures", "CME", True, "USD", (source,), contract=hogs)
+    got = tp.compute(future, ctx)
+    assert got is not None and got.periods == len(days) - 1
+    assert got.mean_period == pytest.approx(0.0)  # the roll's 10% is gone
+    assert got.history[-1][1] == pytest.approx(1.0)
+    # The same series with no roll rule, or no contract, keeps the gap as a return.
+    for contract in (replace(hogs, last_trading_day=None), replace(hogs, adjustment="none"), None):
+        raw = tp.compute(replace(future, contract=contract), ctx)
+        assert raw is not None and raw.history[-1][1] == pytest.approx(1.1)
+    assert store.records(source)[0]["values"]["Close"] == 100.0  # the store is unchanged
