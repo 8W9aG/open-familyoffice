@@ -1,0 +1,27 @@
+name: The yen and the franc carry on with last week's move
+description: "The dependency graph's build as of 2020-01-01 found that the yen's and the franc's own past moves, quoted the other way up, predict their later moves with the same sign: fred/DEXJPUS predicts JPYUSD five days later, and USDCHF predicts CHFUSD four days later, each with a sign of -1. Each week this holds JPYUSD and CHFUSD in equal shares, each long when its own return over the last 5 daily bars is above zero and short when it is below. The two safe-haven currencies' moves come in part from slow hedging and repatriation flows, so a move may carry on into the next week. Each pair earns or pays its short-rate gap as carry (#1081). The step from the edges to a weekly rule is this test's own, and no parameter was tuned. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [JPYUSD, CHFUSD]
+parameters:
+  lookback: 5
+rule:
+  score:
+    return: {of: {price: {}}, window: lookback}
+  sizing:
+    weights: equal
+    side: sign
+edges:
+  - {graph: all, source: fred/DEXJPUS, target: yahoo-finance/JPYUSD=X, method: granger}
+  - {graph: all, source: yahoo-finance/USDCHF=X, target: yahoo-finance/CHFUSD=X, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: weekly international transactions in securities
+    provider: Japanese Ministry of Finance
+    access: free
+    adds: "Japanese investors' net purchases and sales of foreign bonds and stocks each week, so the rule can follow the yen only in weeks of large, one-sided repatriation."
+    expected: "A test of the slow-flow mechanism where it should be strongest. The price-only rule lost money before and after 2020, so a gain is uncertain."
+    impact: low
