@@ -72,7 +72,7 @@ def _steps(fig: Figure, x: float, y: float, starts: list[float]) -> list[str]:
     return styles
 
 
-def growth(lines: list[dict]) -> str:
+def growth(lines: list[dict]) -> str:  # long-function: one figure, its text first
     """Figure 1, animated: the growth of 1, built up one period at a time.
 
     Args:

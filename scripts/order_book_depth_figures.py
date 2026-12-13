@@ -226,3 +226,6 @@ def curve(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, its
                + [("ink", "all")])  # fmt: skip
     fig.bottom = panel.top + panel.height + 60
     return fig.render()
+
+
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (markets, today, curve)}

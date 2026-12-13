@@ -13,6 +13,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
+import hyg_ief_checks as checks  # noqa: E402
 import hyg_ief_figures as figures  # noqa: E402
 import hyg_ief_study as study  # noqa: E402
 
@@ -65,7 +66,7 @@ def test_first_choice_is_the_first_month_start_after_the_window():
 def test_signal_line_signs_the_gap_by_the_fund_chosen():
     months = [{"hyg held": 1, "hyg": 0.02, "ief": 0.0}, {"hyg held": 0, "hyg": 0.01, "ief": 0.0},
               {"hyg held": 0, "hyg": -0.01, "ief": 0.01}]  # fmt: skip
-    line = study.signal_line(months, "p")
+    line = checks.signal_line(months, "p")
     assert line["months"] == 3 and line["hyg months"] == 1
     assert math.isclose(line["hit rate"], 2 / 3)
     assert math.isclose(line["mean gap"], (0.02 - 0.01 + 0.02) / 3)
@@ -75,8 +76,9 @@ def test_regime_lines_group_months_by_each_funds_sign():
     months = [{"hyg": -0.01, "ief": 0.01, "hyg held": 0, "rule": 0.01, "benchmark": 0.0},
               {"hyg": -0.01, "ief": -0.01, "hyg held": 1, "rule": -0.01, "benchmark": -0.01},
               {"hyg": 0.01, "ief": 0.01, "hyg held": 1, "rule": 0.01, "benchmark": 0.01},
-              {"hyg": 0.02, "ief": -0.01, "hyg held": 1, "rule": 0.02, "benchmark": 0.005}]  # fmt: skip
-    rows = {r["regime"]: r for r in study.regime_lines(months)}
+              {"hyg": 0.02, "ief": -0.01, "hyg held": 1, "rule": 0.02,
+               "benchmark": 0.005}]  # fmt: skip
+    rows = {r["regime"]: r for r in checks.regime_lines(months)}
     stress = rows["credit stress: HYG down, IEF up"]
     assert stress["months"] == 1 and stress["hyg share"] == 0.0
     assert math.isclose(stress["mean gap"], 0.01)
@@ -90,14 +92,15 @@ def test_leave_out_gives_the_named_years_the_benchmarks_returns():
     rule = bench.copy()
     years = np.array([2008] * 200 + [2009] * 200 + [2022] * 200)
     rule[:200] += 0.002
-    rows = {r["years"]: r for r in study.leave_out_lines(rule, bench, np.zeros(600), years)}
+    rows = {r["years"]: r for r in checks.leave_out_lines(rule, bench, np.zeros(600), years)}
     assert rows["none"]["difference"] > 0
     assert math.isclose(rows["2008"]["difference"], 0.0, abs_tol=1e-12)
     assert rows["2022"]["difference"] == rows["none"]["difference"]
 
 
 def test_after_tax_reads_the_excess_from_the_checks_reason():
-    good = [{"name": "excess after costs and tax", "reason": "its mean excess is 0.000020 a period"}]
+    reason = "its mean excess is 0.000020 a period"
+    good = [{"name": "excess after costs and tax", "reason": reason}]
     assert study.after_tax(good) == 0.00002
     with pytest.raises(ValueError, match="no excess"):
         study.after_tax([{"name": "excess after costs and tax", "reason": "changed"}])
@@ -145,8 +148,8 @@ def _record() -> tuple[dict, np.ndarray, np.ndarray]:
 
 
 def test_results_start_at_the_first_choice_and_find_the_holdings(monkeypatch):
-    monkeypatch.setattr(study, "DRAWS", 20)
-    monkeypatch.setattr(study, "REPLICATES", 20)
+    monkeypatch.setattr(checks, "DRAWS", 20)
+    monkeypatch.setattr(checks, "REPLICATES", 20)
     record, hyg, ief = _record()
     lines = study.results(record, hyg, ief)
     kinds = [x["kind"] for x in lines]
@@ -167,8 +170,8 @@ def test_results_start_at_the_first_choice_and_find_the_holdings(monkeypatch):
 
 @pytest.mark.parametrize("name", list(figures.FIGURES))
 def test_figures_draw_from_the_results(name, monkeypatch):
-    monkeypatch.setattr(study, "DRAWS", 20)
-    monkeypatch.setattr(study, "REPLICATES", 20)
+    monkeypatch.setattr(checks, "DRAWS", 20)
+    monkeypatch.setattr(checks, "REPLICATES", 20)
     record, hyg, ief = _record()
     lines = json.loads(json.dumps(study.results(record, hyg, ief)))
     svg = figures.FIGURES[name](lines)
