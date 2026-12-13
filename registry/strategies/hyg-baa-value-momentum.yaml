@@ -1,0 +1,55 @@
+name: High-yield corporate bonds, half on a wide Baa spread and half on HYG's own momentum
+description: "Revision of hyg-baa-spread-value (trial 4 of the family hyg-credit-spread-value; Asness, Moskowitz and Pedersen 2013). At the start of each quarter it puts half of the book in HYG when Moody's Baa corporate bond yield less the 10-year Treasury yield (FRED BAA10Y, as known then through ALFRED) is above its trailing 1,260-observation (~5-year) mean, and half in HYG when HYG's total return from 252 to 21 trading days back is above zero. Each half that is off holds three-month Treasury bills. Trial 2 was a pure value bet that held HYG through the 2008 fall; the momentum half is off in such a fall. The benchmark is HYG bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: hyg-credit-spread-value
+tickers: [HYG]
+datasets:
+  - {dataset: fred, symbol: BAA10Y}
+parameters:
+  spread_window: 1260
+  lookback: 231
+  skip: 21
+  zero: 0
+  one: 1
+  two: 2
+rule:
+  score: price
+  scale:
+    difference:
+      a:
+        ratio:
+          a:
+            gt:
+              a: {series: {dataset: fred, symbol: BAA10Y}}
+              b: {mean: {of: {series: {dataset: fred, symbol: BAA10Y}}, window: spread_window}}
+          b: {value: {name: two}}
+      b:
+        ratio:
+          a:
+            difference:
+              a:
+                not:
+                  of:
+                    gt:
+                      a:
+                        lag:
+                          of: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+                          bars: skip
+                      b: {value: {name: zero}}
+              b: {value: {name: one}}
+          b: {value: {name: two}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013-06-01
+wanted:
+  - dataset: ICE BofA US High Yield option-adjusted spread, full history
+    provider: ICE Data Indices
+    access: paid
+    adds: "The daily high-yield spread from 1996, where FRED now serves only the last three years of BAMLH0A0HYM2 (#1895)."
+    expected: "A value half on the spread that HYG itself earns, in place of the investment-grade Baa spread, which moves with the high-yield spread but by less, so its gate can differ from the high-yield cycle."
+    impact: medium
