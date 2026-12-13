@@ -12,6 +12,9 @@ from open_familyoffice.strategies import football_cod_overreaction_contrast as c
 from open_familyoffice.strategies import football_cod_overreaction_deciles as deciles
 from open_familyoffice.strategies import football_cod_overreaction_favourites as favourites
 from open_familyoffice.strategies import football_cod_overreaction_season as season
+from open_familyoffice.strategies.football.form import (
+    football_cod_overreaction_europe_opponent as opponent,
+)
 from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]
@@ -458,3 +461,67 @@ def test_the_season_revision_loads_its_own_step() -> None:
         benchmark="cash",
     )
     assert betting.step_for(unit) is season.step
+
+
+def test_opponent_backs_the_other_team_at_its_best_price() -> None:
+    m = _match(PRICED)
+    # Home is in a bad month, so the away team is backed at its best price, 4.0 at B365.
+    fc = opponent.forecast(m, {HOME: LOW, AWAY: MID}, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(2, 1.0, "B365", 4.0),)
+    assert fc.match_key == m.key
+    assert fc.probs == cod.forecast(m, {}, 1, 0.125).probs  # type: ignore[union-attr]
+    # Away is in a bad month, so the home team is backed at its best price, 2.2 at WH.
+    fc = opponent.forecast(m, {HOME: MID, AWAY: LOW}, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "WH", 2.2),)
+    # An opponent with no COD is still backed.
+    fc = opponent.forecast(m, {AWAY: LOW}, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "WH", 2.2),)
+
+
+def test_opponent_skips_a_match_with_no_team_or_both_teams_in_a_bad_month() -> None:
+    m = _match(PRICED)
+    for log in ({HOME: LOW, AWAY: LOW}, {HOME: MID, AWAY: MID}, {}):
+        fc = opponent.forecast(m, log, 1, 0.125)
+        assert fc is not None
+        assert fc.bets == ()
+        assert fc.probs == cod.forecast(m, {}, 1, 0.125).probs  # type: ignore[union-attr]
+    assert opponent.forecast(_match({"Avg": (2.0, 3.0, 4.0)}), {}, 1, 0.125) is None
+
+
+def test_opponent_step_reads_history_once_and_the_parameters() -> None:
+    lost = _match({"B365": (1.2, 6.0, 9.0)}, away="Other", goals=(0, 1), day=1)
+    fixture = _match({"B365": (2.0, 3.5, 4.0)}, day=8)
+    # Home lost as the favourite (COD 0.05); its opponent, with no match yet, is backed.
+    fcs, state = opponent.step([lost], [fixture], {"window": 1})
+    assert state[0] == 1
+    assert [fc.bets for fc in fcs] == [(betting.Bet(2, 1.0, "B365", 4.0),)]
+    # An alpha below the home COD, read from the parameters, blocks the bet.
+    fcs, _ = opponent.step([lost], [fixture], {"window": 1, "alpha": 0.04})
+    assert [fc.bets for fc in fcs] == [()]
+    # A second call reads no match twice.
+    _, state = opponent.step([lost], [fixture], {"window": 1}, state)
+    assert len(state[1][HOME]) == 1
+    # The log in the state is kept: it alone gives the bet here.
+    fcs, _ = opponent.step([], [fixture], {"window": 1}, (0, {AWAY: LOW}))
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.0),)]
+    # The default window of 5 needs more matches; fixtures without odds are skipped.
+    fcs, _ = opponent.step([lost], [fixture, _match({})], {})
+    assert [fc.bets for fc in fcs] == [()]
+
+
+def test_the_opponent_revision_loads_its_own_step() -> None:
+    unit = Strategy(
+        "football-cod-overreaction-europe-opponent",
+        "Opponent",
+        "The revision that backs the other team.",
+        "monthly",
+        "prelive",
+        ("D1",),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is opponent.step
