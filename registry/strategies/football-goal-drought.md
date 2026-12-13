@@ -2,6 +2,12 @@
 
 Draw: `draw-1213054359` (explore, sports betting, weekly).
 
+## In brief
+
+- **Claim:** The odds overreact to a goal drought, so a team that scored no goal in each of its last three league matches is too long in its next match.
+- **Rule:** Bet one unit at the best pre-match price on the only team of a match that scored no goal in each of its last three league matches of the season.
+- **Result:** Sharpe -0.30 and -3.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 69.2%; rejected.
+
 ## The claim
 
 A team that did not score in each of its last three league matches is too long in its next match. A run of matches without a goal is the most visible sign of a team in poor form. Bettors and the press read it as a fault that will continue, and the bookmakers shade their prices toward that view. But goals are rare, and their number in one match is mostly chance, so three blank matches say less about a team's attack than they seem to. So in a match where one team did not score in each of its last `min_blanks: 3` league matches of the season, a bet on that team to win at the best pre-match price earns more than the margin costs.
@@ -40,3 +46,35 @@ The ticker reports in `docs/tickers/` that cover these divisions (D1 and SP1) gi
 Expected: a return per unit staked above 0 after the best-price margin, and a verdict of at least `candidate`.
 
 Refuted: a return per unit staked at or below 0, or a `rejected` verdict. A loss near the margin with a negative closing line value, as in `football-losing-streak`, would say that the market reads a goal drought as news, not as noise.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-24, 4,639 match dates, with 2,028 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -5.7% | Random bets: -9.4%; the favourite: -4.8% |
+| Mean closing line value | -2.7% | 37.5% of the 1,087 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.30 | -3.7% a year, against bills' +1.9% a year |
+| Max drawdown | -69.2% | — |
+| Deflated Sharpe ratio | 0.066 | Level 0.95 |
+| Mean gross exposure | 0.44% | Least 1% |
+
+The claim is refuted. The bets lost 5.7% per unit staked, less than the bookmakers' mean margin of 7.5%, but more than zero. That is better than random bets at the same prices (-9.4%, p = 0.13) and a little worse than the favourite (-4.8%). So the team in a goal drought is priced about as fairly as any other bet, less the margin. The market does not mark it down enough to pay the margin back. StepM does not reject a zero alpha.
+
+The closing line value is -2.7%, and only 37.5% of the bets beat the closing price. As with `football-losing-streak` and `football-heavy-defeat-rebound`, the odds move away from the team in the drought before kick-off, not toward it. The late money reads three blank matches as news, not as noise. The mean-odds forecast scores worse than the closing odds on log score and Brier score, as every pre-closing forecast does. This is the third rule in this registry that backs a team after poor form and loses about the same amount. The drought differs from a losing streak in which matches it picks, but not in the result.
+
+## What the unit had to do without
+
+- No data on why a team did not score: injured or sold forwards, or a change of manager. The closing line may price these.
+- No shots or expected goals. With them, the rule could keep only droughts in which the team made chances, which is the case where the drought is most likely to be noise.
+- Only league matches. Cup matches do not count in a drought, and a cup goal does not end one.
+- One set of parameters, chosen before the test. No other value was run. The rule bets rarely (mean gross exposure 0.44%), so the bankroll figures are mostly the bill rate.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: shots and expected goals for each match, which would separate a drought of bad finishing from one of no chances.
+
+## Literature
+
+The thesis cites Camerer (1989), whose literature issue is #2573. It cites no other new source, so no new literature issue is opened.
