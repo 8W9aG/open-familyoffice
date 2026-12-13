@@ -1,0 +1,25 @@
+{
+  "id": "draw-1213132428",
+  "drawn_at": "2026-12-13T13:24:28.563601+00:00",
+  "seed": 563601,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "football-mid-priced-fade",
+      "vwehx-lending-standards-level"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "branch": "experiment/draw-1213132428"
+}
