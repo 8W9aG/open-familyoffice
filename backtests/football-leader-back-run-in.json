@@ -3,7 +3,7 @@
   "fingerprint": "aceb1acd34f2837e7f912a816691a53cae6ea404783742f1a338756d69c40959",
   "family": "football-leader-fade-run-in",
   "context": "7739d50f62a45660ee753dc1d507be08087908ef536074a6477fbf021508aee3",
-  "run": "2026-12-12T05:52:23.083106+00:00",
+  "run": "2026-12-13T11:34:45.159678+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-17T00:00:00+00:00",
   "periods": 5254,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.294 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.237 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -96,11 +96,11 @@
     "mean gross exposure": 0.0023220403502093646,
     "time in market": 0.13646745336886182,
     "capital efficiency": 3.441408450288233,
-    "dsr": 0.2938399665728497,
+    "dsr": 0.23656978051569982,
     "sharpe": 0.024481122849689597,
     "sharpe, excess": 0.007406734777515534,
     "autocorrelation": 0.03584151513966941,
-    "ljung-box p": 7.363997376509177e-05,
+    "ljung-box p": 7.363997376508417e-05,
     "exposure null percentile": 0.993,
     "exposure null p-value": 0.007992007992007992,
     "in-market periods": 717.0,

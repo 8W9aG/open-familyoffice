@@ -8,6 +8,7 @@ import pytest
 
 from open_familyoffice import betting
 from open_familyoffice.strategies.football import football_leader_back_run_in as flb
+from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]
 BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}
@@ -85,3 +86,19 @@ def test_step_keeps_its_tables_across_dates() -> None:
     assert again is tables
     assert tables.seen == len(HISTORY)
     assert [b.outcome for b in forecasts[0].bets] == [flb.AWAY]
+
+
+def test_the_other_divisions_revision_loads_the_same_step() -> None:
+    """The revision's unit id loads this unit's ``step``, with no change to the rule."""
+    unit = Strategy(
+        "football-leader-back-run-in-other-divisions",
+        "In the divisions the family hasn't tested",
+        "The revision on E0, D1, I1, I2, SP1, SP2, G1 and P1.",
+        "quarterly",
+        "prelive",
+        ("E0", "D1", "I1", "I2", "SP1", "SP2", "G1", "P1"),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is flb.step
