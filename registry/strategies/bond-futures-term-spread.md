@@ -58,6 +58,8 @@ The book held ZB 40.9% of the time. Costs came to 16.5% of capital, 30% of the S
 ## What it did without
 
 - **Adjusted futures.** The returns include Yahoo's roll jumps (#464). The bad-tick check flags ZB's +10.4% bar on 2015-03-23, a roll, among others.
+
+  **Note, 2026-12-13 (#2910):** #2933 reran this strategy on ZB back-adjusted at each roll (#2836). The verdict stays `rejected`. The net Sharpe ratio is +0.21 against buy and hold's +0.17, at 3.2% a year against 3.1%, with a drawdown of 25.1% against 39.3%. The DSR is 0.863, still under the level of 0.95, and the mean excess over the benchmark is −0.000026 a period. The bar of 2015-03-23 is a real roll to a contract with a longer cheapest-to-deliver bond, not a bad tick, and the adjustment now removes it. The numbers above are from the first run, on the raw series.
 - **A longer sample.** Yahoo's ZB starts in 2000, so the test sees about four steep-curve episodes and two flat ones. Norgate's contracts from 1977 would add the 1980s and 1990s, recorded under `wanted`.
 - **The source's measure.** Campbell and Shiller regress yield changes on the spread at many maturities, on zero-coupon yields. This rule is a yes-or-no on one spread against its own five-year mean, so it uses only the sign of the forecast.
 
