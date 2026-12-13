@@ -2,6 +2,12 @@
 
 A revision of `har-news-hold-vol-managed-open` (draw-1213084039), and the fifth trial in the family `har-vol-managed-open`. The thesis below was committed before any backtest of this strategy ran.
 
+## In brief
+
+- **Claim:** A 50% trading buffer cuts the fills of the news-sized S&P 100 book and raises its net Sharpe ratio above 0.473.
+- **Rule:** At each open, hold each S&P 100 member at 1.5/N times min(1, 0.000112 over its forecast variance), and keep a position while its target is within 50% of it.
+- **Result:** Sharpe +0.76 against SPY's +0.85 from 2024 to 2026, with a drawdown of 12% against 20%; rejected.
+
 ## The claim
 
 `har-news-hold-vol-managed-open` lost its gain to commissions, not to its forecast. A buffer that keeps a position until its target moves by 50% of it, in place of 25%, removes most of the small fills. So the net Sharpe ratio rises above the old strategy's 0.473.
@@ -51,3 +57,40 @@ Everything is as in `har-news-hold-vol-managed-open`, except the buffer:
 Expected: fewer fills and lower costs than `har-news-hold-vol-managed-open`, and a net Sharpe ratio above its 0.473. The before-cost return will stay below SPY's, so the verdict will almost surely stay rejected: the buffer does not address the low gross exposure.
 
 Refuted if the net Sharpe ratio is not above 0.473, or if the costs do not fall.
+
+## The result
+
+The test has 739 daily periods, from 2024-01-03 to 2026-12-11, with IBKR costs, quoted spreads from 2013, margin interest and UK tax. The family was rerun in one call at 2026-12-13, so the five strategies read the same bars. Each earlier member stays rejected.
+
+**Verdict: rejected.** It fails the deflated Sharpe ratio (DSR 0.827 against 0.95, over 5 trials), StepM on alpha, and the excess over SPY after costs and tax (−0.019% a day).
+
+| Metric | Strategy (net) | Old buffer (net) | SPY |
+| --- | --- | --- | --- |
+| Return a year | +12.45% | +7.91% | +15.56% |
+| Volatility | 10.81% | 10.01% | 16.05% |
+| Sharpe ratio | 0.764 | 0.388 | 0.853 |
+| Sortino ratio | 1.053 | 0.534 | 1.216 |
+| Maximum drawdown | −11.99% | −11.48% | −19.80% |
+| Costs (share of starting capital) | 3.5% | 16.5% | |
+| Turnover a rebalance | 2.04% | 6.44% | |
+| Mean gross exposure | 96.1% | 91.5% | |
+
+The old-buffer column is the rerun of `har-news-hold-vol-managed-open` on the same bars. On those bars its Sharpe ratio is 0.388, not the 0.473 of its first record, so the fair comparison is with 0.388.
+
+**Did the thesis hold?** Yes, for its claim. The buffer cut the turnover by more than two thirds and the costs from 16.5% to 3.5% of the starting capital. The net Sharpe ratio rose from 0.388 to 0.764. The daily net return is higher by 1.67 bp (Newey-West t = 6.8, 6 lags), and the two books' returns have a correlation of 0.995. The gain is the saved commissions, as the mechanism said. It is a cost saving, not a new edge.
+
+As expected, the book still earns less than SPY, and the verdict stays rejected. Its beta to SPY is 0.50, and its mean gross exposure is 96%, so it holds less market risk than SPY and earns less. The excess over an exposure-matched buy and hold is also negative (−0.023% a day).
+
+There is no `source` date, so there is no after-the-source check.
+
+## What it did without
+
+- **Current quoted spreads.** The harness uses one quoted spread from 2013 for each stock (#2302).
+- **Some members.** On the first day, it has 93 S&P 100 members. Most of the others had no full news history.
+- **Delisted stocks.** The universe has only stocks that still trade.
+- **A crisis.** The period has none of the harness's crisis windows.
+- **A search over the buffer.** Only 50% was tried. Other widths would be more trials in this family.
+
+## Literature
+
+Every source is already reviewed in `docs/literature/`, so no literature issue was opened.
