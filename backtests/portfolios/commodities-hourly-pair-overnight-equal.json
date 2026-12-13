@@ -1,7 +1,7 @@
 {
   "portfolio": "commodities-hourly-pair-overnight-equal",
   "fingerprint": "4efebe1fa94be50604cf2a95e1cde3ef7a23c8302bc919208068dae7d73ce18e",
-  "run": "2026-12-12T07:39:54.143122+00:00",
+  "run": "2026-12-13T20:33:22.548240+00:00",
   "start": "2004-11-18T15:30:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 38832,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000139 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.056353 a period (#2948); its mean excess over the benchmark is -0.000139 a period"
     },
     {
       "name": "position",

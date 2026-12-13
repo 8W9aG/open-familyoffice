@@ -1,7 +1,7 @@
 {
   "portfolio": "commodities-monthly-momentum-season-equal",
   "fingerprint": "bd98d2f2541cf663a2439dd4c9a9e999ba89fe4635e5dc7d462d31a0f0ea4bae",
-  "run": "2026-12-13T08:59:24.280677+00:00",
+  "run": "2026-12-13T20:49:06.506814+00:00",
   "start": "2000-07-18T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6657,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000211 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.023122 a period (#2948); its mean excess over the benchmark is -0.000211 a period"
     },
     {
       "name": "position",
@@ -114,14 +114,14 @@
     "in-market return": -3.29799496965295e-05,
     "in-market excess over benchmark": -0.00018929328459813146,
     "in-market sharpe": -0.004509295800171891,
-    "in-market psr": 0.3735172449198754,
-    "beta, benchmark": 0.33966149349937674,
-    "beta, market": 0.06671657846304559,
-    "beta, market down": 0.10010981416652895,
-    "beta, market up": 0.031163505579882206,
+    "in-market psr": 0.3735172449198755,
+    "beta, benchmark": 0.33966149349937685,
+    "beta, market": 0.06671657846304564,
+    "beta, market down": 0.10010981416652903,
+    "beta, market up": 0.031163505579882213,
     "sharpe, excess": -0.004039508692878249,
     "autocorrelation": 0.02155473100236617,
-    "ljung-box p": 0.0029057442335307638
+    "ljung-box p": 0.0029057442335307534
   },
   "factors": {
     "FF5 + momentum": {
