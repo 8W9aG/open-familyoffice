@@ -40,6 +40,7 @@ from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
+from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies.own import DAILY_ONLY as DAILY_ONLY
@@ -465,7 +466,8 @@ def records(registry: Registry, store: Store,
         held: The strategies, such as a portfolio's holdings.
 
     Returns:
-        Each series' lines, those of :func:`harness_series` included.
+        Each series' lines, those of :func:`harness_series` included. A future's provider
+        series is back-adjusted at each roll (``futures_rolls.adjusted_records``, #2836).
 
     Raises:
         ValueError: Two of the strategies read one series at different bars, or one ticker
@@ -488,4 +490,5 @@ def records(registry: Registry, store: Store,
             if bars.setdefault(source, horizon) != horizon:
                 raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
                                  " daily bars, which one run can't mix yet (#840)")  # fmt: skip
-    return {source: store.records(source, b) for source, b in bars.items()}
+    # A provider's continuous future, back-adjusted at each roll of its rule (#2836).
+    return adjusted_records(registry, {s: store.records(s, b) for s, b in bars.items()})

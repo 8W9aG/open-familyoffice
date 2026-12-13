@@ -6,7 +6,7 @@ Draw `draw-1201235508`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** Metal futures earn a premium around scheduled CPI and payroll releases.
 - **Rule:** Hold equal shares of GC, SI and HG from 12 hours before to 12 hours after each CPI or payroll release, else bills.
-- **Result:** Sharpe -0.91 and -3.3% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 13%; rejected.
+- **Result:** Return -3.8% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.92, with a drawdown of 13%; rejected.
 
 ## The claim
 

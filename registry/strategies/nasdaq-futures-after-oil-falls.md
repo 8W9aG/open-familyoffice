@@ -4,7 +4,7 @@
 
 - **Claim:** Stocks earn more in the weeks after a fall in the price of crude oil.
 - **Rule:** Hold NQ futures when CL fell over a month that ended a week ago, else bills.
-- **Result:** Sharpe -0.03 against NQ's +0.27 from 2000 to 2026, with a drawdown of 57% against 79%; rejected.
+- **Result:** Sharpe +0.06 against NQ's +0.37 from 2000 to 2026, with a drawdown of 57% against 80%; rejected.
 
 ## The claim
 

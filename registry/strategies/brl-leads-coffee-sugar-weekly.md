@@ -6,7 +6,7 @@ Draw `draw-1210044103`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** Coffee and sugar futures follow last week's move in the Brazilian real, as Brazil supplies both.
 - **Rule:** Each week, hold KC and SB long after the real rose over five days, and short after it fell.
-- **Result:** A year -24.2% against bills' +2.0% from 2000 to 2026, Sharpe -0.99, with a drawdown of 100%; rejected.
+- **Result:** Return -23.6% a year against bills' +2.0% from 2000 to 2026, Sharpe -0.99, with a drawdown of 100%; rejected.
 
 ## The claim
 

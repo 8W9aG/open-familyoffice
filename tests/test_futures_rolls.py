@@ -1,0 +1,233 @@
+"""A provider's continuous futures series, back-adjusted at each roll of a stated rule (#2836)."""
+
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from open_familyoffice import futures
+from open_familyoffice.contracts import Contract, LastDay
+from open_familyoffice.costs import VENUES
+from open_familyoffice.harness import Market
+from open_familyoffice.storage import futures_rolls
+from open_familyoffice.storage.futures_rolls import (
+    adjusted,
+    last_trading_day,
+    roll_bars,
+    session_date,
+)
+from open_familyoffice.units import Source
+
+IBKR = VENUES["ibkr-us-futures"]
+HOGS = Contract(400, ("G", "J"), "Yahoo's front month", "provider", "ratio",
+                LastDay(0, "start", 3))  # fmt: skip
+
+
+def _weekdays(first: date, last: date, hour: int = 5) -> list[datetime]:
+    """Each weekday's daily stamp from ``first`` to ``last``."""
+    days = (first + timedelta(days=i) for i in range((last - first).days + 1))
+    return [datetime(d.year, d.month, d.day, hour, tzinfo=UTC) for d in days if d.weekday() < 5]
+
+
+def _line(t: datetime, close: float, opened: float | None = None, seen: str | None = None) -> dict:
+    values = {"Open": close if opened is None else opened, "High": close, "Low": close,
+              "Close": close, "Adj Close": close, "Volume": 10.0}  # fmt: skip
+    return {"time": t.isoformat(), "values": values, "seen_at": seen or t.isoformat()}
+
+
+def test_the_session_date_of_a_daily_and_an_hourly_bar():
+    # A CME session opens on the evening before its date, 22:00 or 23:00 UTC.
+    assert session_date(datetime(2024, 3, 3, 22, tzinfo=UTC)) == date(2024, 3, 4)
+    assert session_date(datetime(2024, 3, 3, 21, tzinfo=UTC)) == date(2024, 3, 3)
+    assert session_date(datetime(2024, 3, 4, 5, tzinfo=UTC)) == date(2024, 3, 4)
+
+
+@pytest.mark.parametrize(
+    ("rule", "newest", "day"),
+    [
+        (LastDay(0, "start", 3), date(2024, 3, 5), date(2024, 3, 5)),  # the 3rd bar
+        (LastDay(0, "start", 30), date(2024, 4, 5), None),  # not so many bars
+        (LastDay(0, "end", 0), date(2024, 4, 1), date(2024, 3, 29)),  # the last bar
+        (LastDay(0, "end", 2), date(2024, 4, 1), date(2024, 3, 27)),
+        (LastDay(0, "end", 0), date(2024, 3, 31), None),  # the month isn't over
+        (LastDay(0, 15, 0), date(2024, 3, 15), date(2024, 3, 15)),  # on the day itself
+        (LastDay(0, 17, 0), date(2024, 3, 18), date(2024, 3, 15)),  # the 17th is a Sunday
+        (LastDay(0, 25, 3), date(2024, 3, 26), date(2024, 3, 20)),  # CL: 3 bars before
+        (LastDay(0, 24, 3), date(2024, 3, 26), date(2024, 3, 19)),  # 4 when the day is shut
+        (LastDay(0, 15, 0), date(2024, 3, 14), None),  # bars to come could move it
+        (LastDay(0, 31, 0), date(2024, 4, 1), date(2024, 3, 29)),  # a day past the month's end
+        (LastDay(0, 1, 1), date(2024, 3, 5), None),  # no bar before the anchor's
+        (LastDay(0, "third friday", 0), date(2024, 3, 15), date(2024, 3, 15)),
+        (LastDay(0, "third wednesday", 2), date(2024, 3, 20), date(2024, 3, 18)),
+        (LastDay(0, "first monday", 0), date(2024, 3, 4), date(2024, 3, 4)),
+        (LastDay(0, "first monday", 0), date(2024, 3, 1), None),
+    ],
+)
+def test_the_last_trading_day_of_each_kind_of_rule(rule, newest, day):
+    days = [session_date(t) for t in _weekdays(date(2024, 3, 1), date(2024, 3, 31))]
+    assert last_trading_day(rule, days, 2024, 3, newest) == day
+
+
+def test_the_roll_bars_follow_the_contract_months_and_skip_the_first_month():
+    times = _weekdays(date(2024, 1, 15), date(2024, 5, 10))
+    # Feb (G) and Apr (J) are contract months. January is the series' first month.
+    found = [times[i].date() for i in roll_bars(times, HOGS)]
+    assert found == [date(2024, 2, 6), date(2024, 4, 4)]
+    # February's day before falls in January, the series' first month, so only April's counts.
+    before = replace(HOGS, last_trading_day=LastDay(-1, "end", 0))  # the month before
+    assert [times[i].date() for i in roll_bars(times, before)] == [date(2024, 4, 1)]
+    # A December contract's month before is November; January's is December, a year back.
+    year = replace(HOGS, months=("F",), last_trading_day=LastDay(-1, "end", 0))
+    span = _weekdays(date(2023, 11, 1), date(2024, 1, 10))
+    assert [span[i].date() for i in roll_bars(span, year)] == [date(2024, 1, 1)]
+
+
+def test_no_rule_no_bars_and_no_roll_past_the_newest_bar():
+    times = _weekdays(date(2024, 1, 15), date(2024, 5, 10))
+    assert roll_bars(times, replace(HOGS, last_trading_day=None)) == []
+    assert roll_bars([], HOGS) == []
+    # The last trading day is the newest bar, so the roll bar isn't there yet.
+    cut = [t for t in times if t.date() <= date(2024, 2, 5)]
+    assert roll_bars(cut, HOGS) == []
+
+
+def test_an_hourly_roll_bar_is_the_first_bar_of_the_next_session():
+    start = datetime(2024, 1, 30, 23, tzinfo=UTC)  # the session of 31 January opens
+    times = [start + timedelta(hours=h) for h in range(24 * 9)]
+    rule = replace(HOGS, last_trading_day=LastDay(0, "start", 2))
+    # Sessions 1 and 2 February are the first two, so the 3 February session rolls.
+    assert [times[i] for i in roll_bars(times, rule)] == [datetime(2024, 2, 2, 22, tzinfo=UTC)]
+
+
+def test_the_adjustment_scales_each_bar_before_a_roll_by_its_gap():
+    times = _weekdays(date(2024, 1, 29), date(2024, 2, 9))
+    closes = [100.0, 101.0, 102.0, 103.0, 104.0, 105.0, 120.0, 121.0, 122.0, 123.0]
+    lines = [_line(t, c) for t, c in zip(times, closes, strict=True)]
+    k = [t.date() for t in times].index(date(2024, 2, 6))  # the roll bar
+    lines[k] = _line(times[k], 120.0, opened=117.0)  # the gap: 117 over 105
+    lines.append(_line(times[1], 999.0, seen="2024-02-20T00:00:00+00:00"))  # a revision
+    out = adjusted(lines, HOGS)
+    gap = 117.0 / 105.0
+    assert [o["values"]["Close"] for o in out[:k]] == pytest.approx([c * gap for c in closes[:k]])
+    assert out[0]["values"]["Open"] == pytest.approx(100.0 * gap)
+    assert out[0]["values"]["Volume"] == 10.0  # only prices scale
+    assert out[k]["values"] == lines[k]["values"]  # the roll bar keeps its open to close
+    assert out[-1]["values"]["Close"] == pytest.approx(999.0 * gap)
+    assert out[-1]["seen_at"] == lines[-1]["seen_at"] and out[-1]["time"] == lines[-1]["time"]
+    # Adjusting twice changes nothing: the roll's open now equals the last close.
+    again = adjusted(out, HOGS)
+    assert [a["values"]["Close"] for a in again] == pytest.approx(
+        [o["values"]["Close"] for o in out]
+    )
+
+
+def test_two_rolls_compound_and_a_bad_gap_scales_nothing():
+    times = _weekdays(date(2024, 1, 29), date(2024, 4, 10))
+    lines = [_line(t, 100.0) for t in times]
+    feb = [t.date() for t in times].index(date(2024, 2, 6))
+    apr = [t.date() for t in times].index(date(2024, 4, 4))
+    lines[feb] = _line(times[feb], 100.0, opened=110.0)
+    lines[apr] = _line(times[apr], 100.0, opened=80.0)
+    out = adjusted(lines, HOGS)
+    assert out[0]["values"]["Close"] == pytest.approx(100.0 * 1.1 * 0.8)
+    assert out[feb]["values"]["Close"] == pytest.approx(100.0 * 0.8)
+    assert out[apr]["values"]["Close"] == 100.0
+    for bad in (0.0, -5.0, None):
+        lines[apr] = _line(times[apr], 100.0, opened=80.0)
+        lines[apr]["values"]["Open"] = bad
+        lines[feb] = _line(times[feb], 100.0)  # no gap in February either
+        assert adjusted(lines, HOGS) == lines  # nothing to scale
+    lines[apr - 1] = _line(times[apr - 1], 0.0)  # the last close isn't above 0
+    lines[apr] = _line(times[apr], 100.0, opened=80.0)
+    assert adjusted(lines, HOGS) == lines
+
+
+def test_adjusted_records_touches_only_a_ratio_future_with_a_rule():
+    times = _weekdays(date(2024, 1, 29), date(2024, 2, 9))
+    lines = [_line(t, 100.0) for t in times]
+    k = [t.date() for t in times].index(date(2024, 2, 6))
+    lines[k] = _line(times[k], 100.0, opened=110.0)
+
+    class Ticker:
+        def __init__(self, contract, sources, hourly=None):
+            self.contract, self.sources, self.hourly = contract, sources, hourly
+
+    daily, hourly = Source("prices", "HE=F"), Source("bars", "HE=F")
+    other, flat = Source("prices", "ZZ=F"), Source("prices", "SPY")
+    reg = type("R", (), {})()
+    reg.tickers = {
+        "HE": Ticker(HOGS, (daily,), hourly),
+        "ZZ": Ticker(replace(HOGS, adjustment="none", last_trading_day=None), (other,)),
+        "SPY": Ticker(None, (flat,)),
+        "LE": Ticker(HOGS, (Source("prices", "LE=F"),)),  # no lines: nothing to adjust
+    }
+    records = {daily: lines, hourly: lines, other: lines, flat: lines}
+    out = futures_rolls.adjusted_records(reg, records)
+    assert out[daily][0]["values"]["Close"] == pytest.approx(110.0)
+    assert out[hourly][0]["values"]["Close"] == pytest.approx(110.0)
+    assert out[other] is lines and out[flat] is lines
+    assert set(out) == set(records)
+    assert records[daily][0]["values"]["Close"] == 100.0  # the stored lines stay as they were
+
+
+def test_a_stated_rule_charges_each_roll_on_its_own_bar():
+    times = _weekdays(date(2024, 1, 29), date(2024, 4, 10))
+    closes = {t: 100.0 for t in times}
+    m = Market(times, {"HE": closes}, {}, {"HE": {}})
+    priced = futures.priced(m, {"HE": HOGS}, {"HE": times})
+    feb = datetime(2024, 2, 6, 5, tzinfo=UTC)
+    assert priced.roll_bars == {"HE": [feb, datetime(2024, 4, 4, 5, tzinfo=UTC)]}
+    assert "HE" not in priced.rolls  # not the estimate as well
+    # Without its own times, a future falls back on the estimated days.
+    assert (
+        futures.priced(m, {"HE": HOGS}).rolls["HE"]
+        and not futures.priced(m, {"HE": HOGS}).roll_bars
+    )
+    k = times.index(feb)
+    two = 2 * futures.fill(IBKR, 100.0, 800.0, 0.0, 400.0)
+    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], feb) == two
+    assert futures.roll_cost(IBKR, {"HE": -800.0}, priced, times[k - 1], feb) == two
+    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 2], times[k - 1]) == 0.0
+    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, feb, times[k + 1]) == 0.0
+    assert futures.roll_cost(IBKR, {"HE": 0.0}, priced, times[k - 1], feb) == 0.0
+    # A period that spans the roll bar, over another market's carried days, still pays it.
+    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], times[k + 1]) == two
+    # Two futures that roll on the same bar each pay their own roll.
+    pair = Market(times, {"HE": closes, "H2": closes}, {}, {"HE": {}, "H2": {}})
+    both = futures.priced(pair, {"HE": HOGS, "H2": HOGS}, {"HE": times, "H2": times})
+    held = {"HE": 800.0, "H2": 800.0}
+    assert futures.roll_cost(IBKR, held, both, times[k - 1], feb) == pytest.approx(2 * two)
+    # After the last roll there is none to pay.
+    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[-2], times[-1]) == 0.0
+    # No close at the period's start: nothing is priced, so nothing is charged.
+    gone = replace(priced, closes={"HE": {t: c for t, c in closes.items() if t != times[k - 1]}})
+    assert futures.roll_cost(IBKR, {"HE": 800.0}, gone, times[k - 1], feb) == 0.0
+
+
+def test_a_backtest_and_the_tick_read_a_future_adjusted_and_find_its_own_times(tmp_path):
+    from open_familyoffice import strategies, tick_reads, units
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.store import Bar, Store
+
+    reg = units.load()
+    unit = reg.strategies["hog-corn-ratio-low"]
+    hogs = reg.tickers["HE"].sources[0]
+    times = _weekdays(date(2024, 1, 29), date(2024, 2, 16))
+    k = [t.date() for t in times].index(date(2024, 2, 15))  # the bar after the 10th
+    bars = [Bar(t.isoformat(), {"Open": 100.0, "Close": 100.0}) for t in times]
+    bars[k] = Bar(times[k].isoformat(), {"Open": 90.0, "Close": 91.0})
+    store = Store(tmp_path)
+    store.record(hogs, bars, datetime(2024, 3, 1, tzinfo=UTC))
+    found = strategies.records(reg, store, [unit])[hogs]
+    assert [line["values"]["Close"] for line in found][k - 1 : k + 1] == pytest.approx([90.0, 91.0])
+    at = datetime(2024, 3, 1, tzinfo=UTC)
+    read = tick_reads.data_at(reg, store, unit, at).ticker("HE")
+    assert read[0].values["Close"] == pytest.approx(90.0) and read[k].values["Close"] == 91.0
+    closes = tick_reads.portfolio_closes(reg, store, ["HE"], at, DAILY)["HE"]
+    assert closes[0] == pytest.approx(90.0) and closes[k] == 91.0
+    own = futures_rolls.own_times(reg, {hogs: found}, ["HE", "SPY", "ZC"])
+    assert own == {"HE": times}  # SPY is no future, and ZC has no lines here
+    no_rule = replace(reg.tickers["HE"], contract=replace(reg.tickers["HE"].contract,
+                                                          last_trading_day=None))  # fmt: skip
+    bare = replace(reg, tickers={**reg.tickers, "HE": no_rule})
+    assert futures_rolls.own_times(bare, {hogs: found}, ["HE"]) == {}

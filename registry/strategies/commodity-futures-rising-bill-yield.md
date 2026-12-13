@@ -6,7 +6,7 @@ Draw `draw-1208193600`: a revise draw for a quarterly strategy in the futures ma
 
 - **Claim:** Commodity futures earn more than bills while US policy tightens, and the bill yield shows the tightening early.
 - **Rule:** Each quarter, hold eight CME commodity futures in equal shares while the three-month bill yield is more than 0.125 points above its value a quarter earlier, else bills.
-- **Result:** Sharpe −0.13 against the eight futures' +0.30 from 2000 to 2026, with a drawdown of 30% against 58%; rejected.
+- **Result:** Sharpe −0.18 against the eight futures' +0.26 from 2000 to 2026, with a drawdown of 31% against 55%; rejected.
 
 ## What failed in the earlier unit
 

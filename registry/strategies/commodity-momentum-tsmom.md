@@ -6,7 +6,7 @@ Draw `draw-1202123623`: a revise draw for a quarterly strategy in the futures ma
 
 - **Claim:** Time-series momentum in seven commodity futures beats ranking them.
 - **Rule:** At the start of each quarter, hold every future of GC, SI, HG, ZC, ZW, ZS and LE whose 252-day return is above zero, weighted by inverse volatility, else bills.
-- **Result:** Sharpe +0.23 and +3.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 53%; rejected.
+- **Result:** Return +6.4% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.49, with a drawdown of 37%; rejected.
 
 ## What failed in `commodity-momentum-long-broad`
 

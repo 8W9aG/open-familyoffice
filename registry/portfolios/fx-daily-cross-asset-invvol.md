@@ -6,7 +6,7 @@ Draw `draw-1209051627`: an explore draw for a daily portfolio in the fx market, 
 
 - **Claim:** A yen carry rule and three cross-asset sleeves earn from separate premia, so an inverse-volatility mix beats its best sleeve.
 - **Rule:** Hold `yen-stress-trend-exit`, `commodity-hedging-pressure`, `crypto-vix-calm` and `equity-premium-timing`, reweighted each day by inverse volatility over 252 daily returns.
-- **Result:** Sharpe +0.05 against buy and hold's +0.48 from 1993 to 2026, with a drawdown of 44% against 55%; rejected.
+- **Result:** Sharpe +0.19 against buy and hold's +0.52 from 1993 to 2026, with a drawdown of 37% against 84%; rejected.
 
 ## The claim
 

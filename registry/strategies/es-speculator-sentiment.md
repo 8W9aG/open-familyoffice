@@ -4,7 +4,7 @@
 
 - **Claim:** E-mini S&P 500 futures earn more per unit of risk while large speculators hold more of the market net long than usual.
 - **Rule:** Each week, hold ES long while the non-commercials' net share of open interest in the latest COT report is above its three-year mean, else bills.
-- **Result:** Sharpe +0.13 against ES's +0.24 from 2000 to 2026, with a drawdown of 59% against 60%; rejected.
+- **Result:** Sharpe +0.23 against ES's +0.42 from 2000 to 2026, with a drawdown of 55% against 57%; rejected.
 
 ## The claim
 

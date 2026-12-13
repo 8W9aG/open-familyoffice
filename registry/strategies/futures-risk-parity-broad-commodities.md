@@ -6,7 +6,7 @@ A revision of `futures-risk-parity-commodities` (draw-1210003152), the seventh t
 
 - **Claim:** The three-class risk-parity mix keeps its edge when gold and copper are replaced by 15 commodity futures.
 - **Rule:** Each week, hold ES, NQ, ZN, ZB and 15 commodity futures long, weighted inverse to their 252-day volatility, at a gross of 1.
-- **Result:** Sharpe +0.40 against buy and hold's +0.30 and 1/N's +0.32 from 1998 to 2026, with a drawdown of 43% against 72%; rejected.
+- **Result:** Sharpe +0.45 against buy and hold's +0.34 from 1998 to 2026, with a drawdown of 43% against 80%; rejected.
 
 ## What failed in the family
 

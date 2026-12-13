@@ -6,7 +6,7 @@ Draw `draw-1210094757`: explore, futures, hourly. The draw suggested CT, HE, CC,
 
 - **Claim:** The overnight gap of cotton, cocoa and lean hog futures carries on into the last hour of their sessions.
 - **Rule:** Hold CT, CC and HE long or short, by the sign of the first hourly bar's return from the last close, for the 13:00 New York bar, else bills.
-- **Result:** Sharpe -17.33 against buy and hold's +0.39 from 2024 to 2026, with a drawdown of 100% against 52%; rejected.
+- **Result:** Sharpe -14.01 against buy and hold's +0.36 from 2024 to 2026, with a drawdown of 100% against 42%; rejected.
 
 ## The claim
 

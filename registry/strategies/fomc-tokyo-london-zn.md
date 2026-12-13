@@ -6,7 +6,7 @@ Draw `draw-1204043300`: a revision draw for an hourly strategy in the bonds mark
 
 - **Claim:** 10-year Treasury futures rise from the Tokyo open to the London close before each FOMC statement, so holding them then beats bills.
 - **Rule:** Hold ZN from 19:00 New York time two days before each scheduled FOMC statement to noon the day before, else bills.
-- **Result:** Sharpe -0.38 and +3.9% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 1%; rejected.
+- **Result:** Return +3.9% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.33, with a drawdown of 1%; rejected.
 
 ## The claim
 

@@ -6,7 +6,7 @@ Draw `draw-1204151410`: a revise draw for a monthly strategy in the futures mark
 
 - **Claim:** The commodity seasonal edge shows more clearly in a cross-section of sixteen futures than of eight.
 - **Rule:** Each month, hold long the four of sixteen commodity futures with the highest five-year return over the next three months, and short the four lowest.
-- **Result:** Return +0.7% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.01, with a drawdown of 40%; rejected.
+- **Result:** Return −9.4% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.87, with a drawdown of 92%; rejected.
 
 ## What failed in the earlier units
 

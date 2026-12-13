@@ -6,7 +6,7 @@ Draw `draw-1204203156`: a revise draw for `futures-risk-parity-unlevered` (weekl
 
 - **Claim:** A 12-month trend filter, with the risk of a contract that is out kept in cash, cuts the drawdown of unlevered futures risk parity and raises its Sharpe ratio.
 - **Rule:** Each week, hold ES, NQ, ZN and ZB long while each one's 252-day return is above 0, weighted inverse to their 252-day volatility and scaled down to a 7% volatility.
-- **Result:** Sharpe +0.13 against 1/N's +0.42 from 2001 to 2026, with a drawdown of 12% against 30%; rejected.
+- **Result:** Sharpe +0.53 against 1/N's +0.65 from 2001 to 2026, with a drawdown of 14% against 26%; candidate.
 
 ## What failed in `futures-risk-parity-unlevered`
 
@@ -92,3 +92,7 @@ After the source's sample end (2009-12-31), the Sharpe ratio on the check's own 
 ## Literature issues opened
 
 - Clare, Seaton, Smith and Thomas (2016), "The trend is our friend: Risk parity, momentum and trend following in global asset allocation", which tests risk parity with a trend filter across asset classes: #2033.
+
+## Note, 2026-12-13: protocol version 10
+
+From 2026-12-13 (#2836), the harness back-adjusts Yahoo's continuous futures by ratio at each roll of a stated rule. The gap between two contract months is then no longer a return, and each roll pays two fills on its own bar. On the rerun, the Sharpe ratio is +0.53, against +0.30 before, and the DSR is 0.981, against 0.763. The verdict moves from "rejected" to "candidate".

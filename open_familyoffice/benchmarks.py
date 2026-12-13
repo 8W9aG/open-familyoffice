@@ -38,6 +38,7 @@ from open_familyoffice.overnight import opens, split
 from open_familyoffice.quotes import quoted
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spreads import lagged, monthly
+from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.withholding import source_of
 
 if TYPE_CHECKING:
@@ -304,7 +305,9 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
         volumes={ticker: vols}, pay_lags=pay_lags, dividend_sources=sources,
         highs={}, lows={},
     )  # fmt: skip
-    priced = futures.priced(aligned, {ticker: tk.contract})
+    priced = futures.priced(
+        aligned, {ticker: tk.contract}, own_times(registry, records, [ticker])
+    )  # (#2836)
     return fee_venues.venued(fxcarry.carried(priced, registry, records), registry)  # (#1347)
 
 

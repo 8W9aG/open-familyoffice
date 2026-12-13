@@ -6,7 +6,7 @@ Draw `draw-1211021500`: a revise draw for `metals-fomc-statement` (hourly, futur
 
 - **Claim:** Metal futures earn a premium across FOMC statements when the VIX shows high uncertainty before them.
 - **Rule:** Hold GC, SI and HG from 13:00 to 16:00 ET around each scheduled FOMC statement when the VIX is above its 20-day mean, else bills.
-- **Result:** Sharpe -0.61 and +2.3% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 3%; rejected.
+- **Result:** Return +2.3% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.69, with a drawdown of 3%; rejected.
 
 ## What failed in `metals-fomc-statement`
 

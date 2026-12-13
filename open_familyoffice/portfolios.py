@@ -50,6 +50,7 @@ from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.schedule import finest
 from open_familyoffice.storage import bad_prints
+from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets, _ticker_delays
 from open_familyoffice.stress import report
@@ -287,7 +288,9 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
         cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
     )
     # A future's fill is charged in contracts, and it pays its rolls, as in the harness (#391).
-    m = futures.priced(m, {t: registry.tickers[t].contract for t in tickers})
+    m = futures.priced(
+        m, {t: registry.tickers[t].contract for t in tickers}, own_times(registry, records, tickers)
+    )  # a stated rule's rolls (#2836)
     m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
     m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     model, capital, feed = settings.venue, settings.capital, settings.feed

@@ -12,7 +12,7 @@ The draw suggested `commodities-in-inflation`, `crypto-m2-liquidity-3m`, `footba
 
 - **Claim:** Three hourly futures rules that hold at different hours give one book a higher Sharpe ratio over cash than its best member.
 - **Rule:** Hold `euro-futures-us-hours`, `index-futures-overnight` and `metals-pre-window-gold`, weighted by hierarchical risk parity over 460 hourly bars.
-- **Result:** Sharpe -1.90 against buy and hold's +0.54 from 2024 to 2026, with a drawdown of 41% against 18%; rejected.
+- **Result:** Sharpe -1.64 against buy and hold's +1.09 from 2024 to 2026, with a drawdown of 37% against 35%; rejected.
 
 ## The claim
 

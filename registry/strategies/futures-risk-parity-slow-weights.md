@@ -6,7 +6,7 @@ Draw `draw-1203231654`: a revise draw for `futures-risk-parity-unlevered` (weekl
 
 - **Claim:** Slower inverse-volatility weights cut the unlevered futures risk-parity book's rebalancing costs, with its mix kept.
 - **Rule:** Each week, hold ES, NQ, ZN and ZB long, weighted inverse to their 252-day volatility, at a gross of 1, with no volatility target.
-- **Result:** Sharpe +0.06 against 1/N's +0.42 from 2001 to 2026, with a drawdown of 23% against 30%; rejected.
+- **Result:** Sharpe +0.57 against 1/N's +0.65 from 2001 to 2026, with a drawdown of 22% against 26%; candidate.
 
 ## What failed in `futures-risk-parity-unlevered`
 
@@ -76,3 +76,7 @@ After the source's sample end (2010-12-31), the Sharpe ratio is +0.39 against 1/
 ## Literature issues opened
 
 None. Its sources are reviewed already.
+
+## Note, 2026-12-13: protocol version 10
+
+From 2026-12-13 (#2836), the harness back-adjusts Yahoo's continuous futures by ratio at each roll of a stated rule. The gap between two contract months is then no longer a return, and each roll pays two fills on its own bar. On the rerun, the Sharpe ratio is +0.57, against +0.34 before, and the DSR is 0.988, against 0.816. The verdict moves from "rejected" to "candidate".

@@ -20,6 +20,7 @@ from open_familyoffice.actions import basis
 from open_familyoffice.align import trading_date
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon, due, finest
+from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.split_basis import carried
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Portfolio, Registry, Source, Strategy, Ticker
@@ -295,6 +296,7 @@ def portfolio_closes(
             source, bars = registry.tickers[ticker].price(other), other
             records = store.records(source, other)
         delay = fetchers.backfill(bars).get(source.dataset)
+        records = adjusted_records(registry, {source: records})[source]  # a future's (#2836)
         out[ticker] = close_values(basis(records, at, delay))
     return out
 
@@ -318,9 +320,9 @@ def data_at(registry: Registry, store: Store, s: Strategy, at: datetime) -> code
     # The delays of the strategy's bars, as the harness reads them (#1229).
     delays = fetchers.backfill(bars)
     # Each series' lines, which the rule reads and which give the closes' splits (#2311).
-    stored = {
-        src: store.records(src, code.bars_of(src, s.horizon)) for src in code.reads(registry, s)
-    }
+    # A future's provider series is back-adjusted at each roll, as in a backtest (#2836).
+    stored = adjusted_records(registry, {src: store.records(src, code.bars_of(src, s.horizon))
+                                         for src in code.reads(registry, s)})  # fmt: skip
 
     def read(src: Source) -> list[Bar]:
         """A series' bars as the rule reads them at ``at``.
