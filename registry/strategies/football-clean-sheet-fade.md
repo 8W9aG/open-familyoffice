@@ -2,6 +2,12 @@
 
 Draw: `draw-1213065812` (explore, sports betting, weekly).
 
+## In brief
+
+- **Claim:** The odds overrate a team that conceded no goal in each of its last three league matches, so its opponent is too long.
+- **Rule:** Bet one unit at the best pre-match price on the opponent of the only team in a match that kept a clean sheet in each of its last three league matches of the season.
+- **Result:** Sharpe -0.56 and -7.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 89.6%; rejected.
+
 ## The claim
 
 The opponent of a team that conceded no goal in each of its last three league matches is too long in its next match. A run of clean sheets is the most visible sign of a defence in good form. Bettors and the press read it as a strength that will continue, and the bookmakers shade their prices toward that view. But goals are rare, and their number in one match is mostly chance, so three clean sheets say less about a team's defence than they seem to. So in a match where one team conceded no goal in each of its last `min_clean: 3` league matches of the season, a bet on the other team to win at the best pre-match price earns more than the margin costs.
@@ -40,3 +46,35 @@ The ticker reports in `docs/tickers/` that cover these divisions (D1 and SP1) gi
 Expected: a return per unit staked above 0 after the best-price margin, and a verdict of at least `candidate`.
 
 Refuted: a return per unit staked at or below 0, or a `rejected` verdict. A loss near the margin with a negative closing line value, as in `football-winning-streak-fade`, would say that the market reads a run of clean sheets as news, not as noise.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-24, 4,639 match dates, with 2,100 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -10.5% | Random bets: -9.2%; the favourite: -4.8% |
+| Mean closing line value | -4.4% | 35.4% of the 1,054 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.56 | -7.6% a year, against bills' +1.9% a year |
+| Max drawdown | -89.6% | — |
+| Deflated Sharpe ratio | 0.002 | Level 0.95 |
+| Mean gross exposure | 0.45% | Least 1% |
+
+The claim is refuted. The bets lost 10.5% per unit staked, more than the bookmakers' mean margin of 7.5%. That is a little worse than random bets at the same prices (-9.2%, p = 0.66) and much worse than the favourite (-4.8%). So the opponent of a team with three clean sheets is not too long. If anything, it is a little too short, which is the favourite-longshot bias at work on the long prices that the rule backs. StepM does not reject a zero alpha.
+
+The closing line value is -4.4%, and only 35.4% of the bets beat the closing price. This is worse than `football-goal-drought` (-2.7%). The odds move toward the team with the run before kick-off, not away from it. The late money reads three clean sheets as news about the defence, not as noise. The mean-odds forecast scores worse than the closing odds on log score and Brier score, as every pre-closing forecast does. With `football-winning-streak-fade` and `football-goal-drought`, this is the third rule in this registry that bets against the hot hand in football and loses at least the margin. The market does not overreact to a short run of results, whether the run is of wins, of goals or of clean sheets.
+
+## What the unit had to do without
+
+- No data on why a team kept clean sheets: a new goalkeeper or manager, or weak opponents. The closing line may price these.
+- No shots or expected goals against. With them, the rule could fade only the runs in which the team allowed many chances, which is the case where the run is most likely to be luck.
+- Only league matches. Cup matches do not count in a run, and a cup goal against does not end one.
+- One set of parameters, chosen before the test. No other value was run. The rule bets rarely (mean gross exposure 0.45%), so the bankroll figures are mostly the bill rate and the losses on the bets.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: expected goals against for each match, which would separate a run of clean sheets earned by allowing few chances from one earned by the opponents' poor finishing.
+
+## Literature
+
+The thesis cites Camerer (1989), whose literature issue is #2573. It cites no other new source, so no new literature issue is opened.
