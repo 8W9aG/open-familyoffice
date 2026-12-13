@@ -462,9 +462,9 @@ def main() -> None:  # pragma: no cover (the CLI)
     elif args.action == "check":
         from regime_random_run import _factors, gate_check
 
-        known, probs = _factors()
+        sets = _factors()
         for base in args.only:
-            out = gate_check(base, Path(CACHE), known, probs)
+            out = gate_check(base, Path(CACHE), sets)
             (args.cache / f"{base}{GATE_CHECK}").write_text(json.dumps(out))
             print(base, out, flush=True)
     else:
