@@ -1,0 +1,14 @@
+name: Kalshi's hourly dip maker against its weekly momentum rule, with equal weights
+description: "A revision of kalshi-hourly-two-makers-equal, whose two sleeves both bought what other traders had just sold, and so lost in the same years. It keeps kalshi-quiet-dip-maker (bid as a maker for a Fed, CPI or payrolls favourite at its five-day low, 30 to 7 days before its market closes) and replaces kalshi-jump-fade-maker with kalshi-momentum (buy as a taker the side that rose 15c or more in a week, in a market's last 30 days), the opposite bet on the same markets' moves. Each sleeve has half of the bankroll at each date. The claim is that the Sharpe ratio over cash is above the better member's. The benchmark is cash."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: kalshi-momentum
+  - strategy: kalshi-quiet-dip-maker
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes, and the queue at each price, in each Fed, CPI and payrolls market."
+    expected: "Fills for the dip sleeve's resting bid when the queue ahead of it clears, and a week's move read from quotes in place of two single trades for the momentum sleeve. Both sleeves now read prices from sparse trades."
+    impact: high
