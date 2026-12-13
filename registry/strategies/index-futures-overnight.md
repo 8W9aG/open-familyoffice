@@ -6,7 +6,7 @@ Draw `draw-1202052531`: an explore draw for an hourly strategy in the futures ma
 
 - **Claim:** Most of the US equity premium is earned overnight.
 - **Rule:** Hold ES and NQ futures from 16:00 to 09:00 New York time, else bills.
-- **Result:** Sharpe -0.83 against buy and hold's +0.47 from 2024 to 2026, with a drawdown of 23% against 24%; rejected.
+- **Result:** Sharpe -0.73 against buy and hold's +0.59 from 2024 to 2026, with a drawdown of 20% against 23%; rejected.
 
 ## The claim
 

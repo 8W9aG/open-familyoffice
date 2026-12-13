@@ -6,7 +6,7 @@ Draw `draw-1209193445`: a revision draw for a monthly strategy in the futures ma
 
 - **Claim:** A long-only vote of 1-, 3- and 12-month trends times eight CME futures better than the 12-month trend alone.
 - **Rule:** Each month, hold each of eight CME futures long in a fixed 12.5% slot if two of its 21-, 63- and 252-day returns are positive, else bills.
-- **Result:** Sharpe +0.40 and +4.2% a year, against bills' +1.8% a year, from 2001 to 2026, with a drawdown of 23%; rejected.
+- **Result:** Return +4.9% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.52, with a drawdown of 14%; rejected.
 
 ## The claim
 

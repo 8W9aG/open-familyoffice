@@ -6,7 +6,7 @@ Draw `draw-1202135303`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** The ratio of copper to gold reads growth expectations, and it forecasts Treasury yields.
 - **Rule:** Each week, hold ZN long when gold has beaten copper over 13 weeks, and short when copper has beaten gold.
-- **Result:** Sharpe -0.01 against ZN's -0.33 from 2000 to 2026, with a drawdown of 24% against 28%; rejected.
+- **Result:** Sharpe -0.06 against ZN's +0.27 from 2000 to 2026, with a drawdown of 27% against 20%; rejected.
 
 ## The claim
 

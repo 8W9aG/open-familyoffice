@@ -6,7 +6,7 @@ Draw `draw-1202092112`: a revise draw for `futures-risk-parity-vol-target` (week
 
 - **Claim:** The financing charge, not the risk-parity rule, sank `futures-risk-parity-vol-target`, so the same rule with no borrowing should do better.
 - **Rule:** Each week, hold ES, NQ, ZN and ZB with inverse-volatility weights at a gross exposure of 1, with nothing borrowed.
-- **Result:** Sharpe +0.00 against buy and hold's +0.26 from 2000 to 2026, with a drawdown of 23% against 70%; rejected.
+- **Result:** Sharpe +0.50 against buy and hold's +0.49 from 2000 to 2026, with a drawdown of 22% against 31%; candidate.
 
 ## What failed in `futures-risk-parity-vol-target`
 
@@ -68,3 +68,7 @@ Mean gross exposure was 98.0%. Costs came to 43.2% of capital, 46% of the Sharpe
 ## Literature issues opened
 
 None. Its sources are reviewed already.
+
+## Note, 2026-12-13: protocol version 10
+
+From 2026-12-13 (#2836), the harness back-adjusts Yahoo's continuous futures by ratio at each roll of a stated rule. The gap between two contract months is then no longer a return, and each roll pays two fills on its own bar. On the rerun, the Sharpe ratio is +0.50, against +0.29 before, and the DSR is 0.956, against 0.741. The verdict moves from "rejected" to "candidate".

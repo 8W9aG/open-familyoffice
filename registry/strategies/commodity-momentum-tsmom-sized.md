@@ -6,7 +6,7 @@ Revision of `commodity-momentum-tsmom` for #1429, testing Carver forecast-scaled
 
 - **Claim:** Forecast-scaled sizing with scale-up volatility targeting and a 10% buffer improves Sharpe ratio, drawdown and turnover on quarterly commodity futures momentum.
 - **Rule:** Each quarter, size each of seven commodity futures with positive 252-day return by its Carver-scaled forecast, a 10% 252-day volatility target (up to 2x gross, 50% slot cap), and a 10% buffer.
-- **Result:** Sharpe +0.36 against the baseline's +0.35 from 2001 to 2026, with a drawdown of 25% against 51%; rejected.
+- **Result:** Return +4.7% a year against bills' +1.8% from 2001 to 2026, Sharpe +0.47, with a drawdown of 16%; rejected.
 
 ## Expectation before the test
 

@@ -197,3 +197,32 @@ def test_a_stated_rule_charges_each_roll_on_its_own_bar():
     # No close at the period's start: nothing is priced, so nothing is charged.
     gone = replace(priced, closes={"HE": {t: c for t, c in closes.items() if t != times[k - 1]}})
     assert futures.roll_cost(IBKR, {"HE": 800.0}, gone, times[k - 1], feb) == 0.0
+
+
+def test_a_backtest_and_the_tick_read_a_future_adjusted_and_find_its_own_times(tmp_path):
+    from open_familyoffice import strategies, tick_reads, units
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.store import Bar, Store
+
+    reg = units.load()
+    unit = reg.strategies["hog-corn-ratio-low"]
+    hogs = reg.tickers["HE"].sources[0]
+    times = _weekdays(date(2024, 1, 29), date(2024, 2, 16))
+    k = [t.date() for t in times].index(date(2024, 2, 15))  # the bar after the 10th
+    bars = [Bar(t.isoformat(), {"Open": 100.0, "Close": 100.0}) for t in times]
+    bars[k] = Bar(times[k].isoformat(), {"Open": 90.0, "Close": 91.0})
+    store = Store(tmp_path)
+    store.record(hogs, bars, datetime(2024, 3, 1, tzinfo=UTC))
+    found = strategies.records(reg, store, [unit])[hogs]
+    assert [line["values"]["Close"] for line in found][k - 1 : k + 1] == pytest.approx([90.0, 91.0])
+    at = datetime(2024, 3, 1, tzinfo=UTC)
+    read = tick_reads.data_at(reg, store, unit, at).ticker("HE")
+    assert read[0].values["Close"] == pytest.approx(90.0) and read[k].values["Close"] == 91.0
+    closes = tick_reads.portfolio_closes(reg, store, ["HE"], at, DAILY)["HE"]
+    assert closes[0] == pytest.approx(90.0) and closes[k] == 91.0
+    own = futures_rolls.own_times(reg, {hogs: found}, ["HE", "SPY", "ZC"])
+    assert own == {"HE": times}  # SPY is no future, and ZC has no lines here
+    no_rule = replace(reg.tickers["HE"], contract=replace(reg.tickers["HE"].contract,
+                                                          last_trading_day=None))  # fmt: skip
+    bare = replace(reg, tickers={**reg.tickers, "HE": no_rule})
+    assert futures_rolls.own_times(bare, {hogs: found}, ["HE"]) == {}

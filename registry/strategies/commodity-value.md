@@ -6,7 +6,7 @@ Draw `draw-1202025838`: an explore draw for a quarterly strategy in the futures 
 
 - **Claim:** Commodities that are cheap against their price five years ago earn more than dear ones.
 - **Rule:** At the start of each quarter, hold the two cheapest of eight futures long and the two dearest short, by value measure.
-- **Result:** Sharpe +0.20 against the equal-weight book's +0.05 from 2006 to 2026, with a drawdown of 39% against 61%; rejected.
+- **Result:** Sharpe -0.10 against the equal-weight book's +0.18 from 2006 to 2026, with a drawdown of 73% against 55%; rejected.
 
 ## The claim
 

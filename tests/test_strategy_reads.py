@@ -386,7 +386,11 @@ def test_backtest_fingerprints_and_missing_tickers_track_reads():
     reg_hourly_alt = Registry(ds, {"AAA": aaa, "SIG": sig_hourly_alt}, {"h": hourly_s}, {})
 
     # Daily context_fingerprint ignores spread/contract on read-only tickers (never traded/costed).
-    assert backtests.context_fingerprint(reg_plain, read_s) == backtests.context_fingerprint(
+    assert backtests.context_fingerprint(reg_plain, read_s, 9) == backtests.context_fingerprint(
+        reg_costed, read_s, 9
+    )
+    # Reading a future puts a unit under protocol 10, which adjusts its rolls (#2836).
+    assert backtests.context_fingerprint(reg_plain, read_s) != backtests.context_fingerprint(
         reg_costed, read_s
     )
     assert backtests.context_fingerprint(reg_plain, read_s) == backtests.context_fingerprint(

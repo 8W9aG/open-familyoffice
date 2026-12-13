@@ -6,7 +6,7 @@ Draw `draw-1210102334`: a revise draw for `metals-fomc-statement` (hourly, futur
 
 - **Claim:** Gold futures alone earn a premium as scheduled FOMC statements resolve.
 - **Rule:** Hold GC from 13:00 to 16:00 ET around each scheduled FOMC statement, else bills.
-- **Result:** Sharpe -0.89 and +1.0% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 4%; rejected.
+- **Result:** Return +1.0% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.88, with a drawdown of 4%; rejected.
 
 ## What failed in `metals-fomc-statement`
 

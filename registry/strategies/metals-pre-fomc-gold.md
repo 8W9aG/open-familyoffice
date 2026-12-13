@@ -6,7 +6,7 @@ Draw `draw-1203204232`: a revise draw for `metals-pre-window-gold` (hourly, futu
 
 - **Claim:** Gold futures earn a premium in the hours before scheduled FOMC statements.
 - **Rule:** Hold GC from 24 hours to 2 hours before each scheduled FOMC statement, else bills.
-- **Result:** Sharpe +0.44 and +5.7% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 4%; rejected.
+- **Result:** Return +6.0% a year against bills' +4.2% from 2024 to 2026, Sharpe +0.49, with a drawdown of 4%; rejected.
 
 ## What failed in `metals-pre-window-gold`
 

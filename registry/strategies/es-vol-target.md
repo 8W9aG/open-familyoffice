@@ -6,7 +6,7 @@ Draw `draw-1203194242`: an explore draw for a daily strategy in the futures mark
 
 - **Claim:** E-mini S&P futures scaled each day to a constant volatility earn a higher Sharpe ratio than ES held.
 - **Rule:** Each day, hold ES at the share that gives 12% volatility on 60 days, at most 1, else bills.
-- **Result:** Sharpe +0.38 against ES's +0.35 from 2000 to 2026, with a drawdown of 30% against 58%; candidate.
+- **Result:** Sharpe +0.44 against ES's +0.43 from 2000 to 2026, with a drawdown of 31% against 57%; candidate.
 
 ## The claim
 

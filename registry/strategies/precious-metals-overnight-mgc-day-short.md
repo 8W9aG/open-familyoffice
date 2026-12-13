@@ -6,7 +6,7 @@ Draw `draw-1209232433`: a revise draw for `precious-metals-overnight-mgc` (`stra
 
 - **Claim:** Gold's night beats its US day, so micro gold futures long at night and short in the day beat bills with less of gold's trend.
 - **Rule:** Hold MGC long from the 17:00 ET close to the 08:00 ET close and short from 08:00 to 17:00, with idle capital in bills.
-- **Result:** Sharpe +0.84 and +23.6% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 27%; rejected.
+- **Result:** Return +24.5% a year against bills' +4.2% from 2024 to 2026, Sharpe +0.93, with a drawdown of 24%; rejected.
 
 ## What failed in the family
 

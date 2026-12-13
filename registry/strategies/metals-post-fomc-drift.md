@@ -6,7 +6,7 @@ Draw `draw-1207145119`: a revise draw for `metals-fomc-statement` (hourly, futur
 
 - **Claim:** Metal futures drift directionally after scheduled FOMC statements in line with 10-year Treasury futures' reaction.
 - **Rule:** Hold GC, SI and HG for 48 hours from 16:00 ET after each FOMC statement in the sign of ZN's 48-bar return, else bills.
-- **Result:** Sharpe -0.82 and -5.5% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 15%; rejected.
+- **Result:** Return -6.7% a year against bills' +4.2% from 2024 to 2026, Sharpe -1.04, with a drawdown of 17%; rejected.
 
 ## What failed in `metals-fomc-statement`
 

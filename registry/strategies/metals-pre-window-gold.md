@@ -6,7 +6,7 @@ Draw `draw-1202121012`: a revise draw for an hourly strategy in the futures mark
 
 - **Claim:** Gold earns a premium in the hours before scheduled macro releases.
 - **Rule:** Hold gold futures in the window before each FOMC, CPI and payroll release, else bills.
-- **Result:** Sharpe -0.85 and -1.2% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 14%; rejected.
+- **Result:** Return -2.0% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.95, with a drawdown of 15%; rejected.
 
 ## What failed in `metals-pre-announcement`
 

@@ -6,7 +6,7 @@ Draw `draw-1212064227`: a revise draw for an hourly strategy in the futures mark
 
 - **Claim:** WTI crude futures partly reverse, over the rest of the US afternoon, their reaction to the weekly EIA report.
 - **Rule:** On each report day, hold CL against the sign of its four-hour move that spans the release, from 12:00 to 16:00 ET, else bills.
-- **Result:** Sharpe -1.31 and -7.4% a year, against bills' +4.2% a year, from 2024 to 2026, with a drawdown of 22%; rejected.
+- **Result:** Return -8.1% a year against bills' +4.2% from 2024 to 2026, Sharpe -1.39, with a drawdown of 23%; rejected.
 
 ## The claim
 

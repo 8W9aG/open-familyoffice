@@ -6,7 +6,7 @@ Draw `draw-1203091349`: an explore draw for a daily strategy in the futures mark
 
 - **Claim:** Soybean futures earn more when commercial hedgers are shorter than usual, and less when they are less short.
 - **Rule:** Each day, hold ZS long while the commercials' short-to-long ratio in the latest COT report is above its 52-report mean, and short while below.
-- **Result:** Sharpe +0.02 against ZS's +0.05 from 2000 to 2026, with a drawdown of 57% against 69%; rejected.
+- **Result:** Sharpe -0.07 against ZS's +0.37 from 2000 to 2026, with a drawdown of 71% against 46%; rejected.
 
 ## The claim
 

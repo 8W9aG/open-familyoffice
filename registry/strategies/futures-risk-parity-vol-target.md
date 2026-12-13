@@ -6,7 +6,7 @@ Draw `draw-1202035742`: an explore draw for a weekly strategy in the futures mar
 
 - **Claim:** Equal risk in equity and Treasury futures at a volatility target beats equal-notional buy and hold of the same four contracts.
 - **Rule:** Each week, hold ES, NQ, ZN and ZB with inverse-volatility weights, scaled to 10% volatility with a gross cap of 2.0.
-- **Result:** Sharpe -0.10 against buy and hold's +0.26 from 2000 to 2026, with a drawdown of 34% against 70%; rejected.
+- **Result:** Sharpe +0.54 against buy and hold's +0.49 from 2000 to 2026, with a drawdown of 28% against 31%; candidate.
 
 ## The claim
 
@@ -88,3 +88,7 @@ Turnover was 1.3% a rebalance, mean gross exposure was 163.3%, and total costs (
 ## Literature issues opened
 
 - None: both Asness, Frazzini & Pedersen (2012) (`docs/literature/leverage-aversion-risk-parity.md`) and Harvey et al. (2018) (`docs/literature/impact-of-volatility-targeting.md`) are already reviewed in full in `docs/literature/`.
+
+## Note, 2026-12-13: protocol version 10
+
+From 2026-12-13 (#2836), the harness back-adjusts Yahoo's continuous futures by ratio at each roll of a stated rule. The gap between two contract months is then no longer a return, and each roll pays two fills on its own bar. On the rerun, the Sharpe ratio is +0.54, against +0.30 before, and the DSR is 0.970, against 0.756. The verdict moves from "rejected" to "candidate".

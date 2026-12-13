@@ -6,7 +6,7 @@ Draw `draw-1213061421`: an explore draw for a monthly strategy in the futures ma
 
 - **Claim:** platinum futures earn more in the month after the gold-to-platinum ratio is above its three-year mean.
 - **Rule:** Each month, hold PL while the ratio of gold to platinum futures is above its mean of the past 756 daily bars, else bills.
-- **Result:** Sharpe +0.45 against PL's +0.20 from 2004 to 2026, with a drawdown of 63% against 72%; paper trade.
+- **Result:** Sharpe +0.43 against PL's +0.20 from 2004 to 2026, with a drawdown of 63% against 71%; paper trade.
 
 ## The claim
 
