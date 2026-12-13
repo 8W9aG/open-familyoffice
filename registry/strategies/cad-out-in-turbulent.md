@@ -1,5 +1,11 @@
 # The Canadian dollar, out in turbulent markets
 
+## In brief
+
+- **Claim:** CADUSD falls in turbulent markets, so holding it only in calm ones beats holding it.
+- **Rule:** Each day, hold CADUSD long while the fitted market condition is one of the two calmest, else bills.
+- **Result:** Sharpe +0.10 against CADUSD's -0.03 from 2003 to 2026, with a drawdown of 10% against 34%; rejected.
+
 ## The claim
 
 `CADUSD` falls against the US dollar in turbulent markets and drifts up in calm ones. So a rule that holds `CADUSD` long in the two calm market conditions and holds bills in the two turbulent ones, with the conditions fitted on the past only, earns a higher Sharpe ratio than holding the pair.
@@ -40,3 +46,34 @@ Section 4 of the report says that the latest build has no usable edge into `CADU
 
 - **Expected:** a Sharpe ratio above that of holding the pair, from a smaller drawdown in 2008 and 2020 and about the same return in calm years.
 - **Refuted** if the rule's Sharpe is not above the Sharpe of holding `CADUSD`, after spreads and carry, over the whole sample. Also refuted if the harness's verdict is not a pass.
+
+## The test
+
+`uv run python scripts/backtest.py cad-out-in-turbulent`, one run, on daily bars from 2003-09-19 to 2026-12-12 (6,042 bars), with spreads, the `ibkr-fx` commission, carry and UK tax. The record is `backtests/cad-out-in-turbulent.json`.
+
+## The result
+
+| | The rule | `CADUSD` bought and held |
+| --- | --- | --- |
+| Return a year | +2.1% | +1.2% |
+| Volatility | 4.4% | 8.5% |
+| Sharpe ratio | +0.10 | −0.03 |
+| Largest drawdown | 9.9% | 33.9% |
+
+- **Verdict: rejected.** The deflated Sharpe ratio is 0.689, against the level 0.95, over 1 trial. StepM at a family-wise error of 10% does not reject a zero alpha. The excess over the benchmark after costs and tax is positive but small, 0.002% a day.
+- **Time in the market: 38%.** The Markov model put only 38% of the days in its two calmest conditions. The report's section 4 put 91% of days in conditions 1 and 2. So the rule's split of days is not the split that the report's means describe, and the rule holds bills on many days that the report counts as calm.
+- **The exposure test.** Random exposure of the same size did as well as the rule on 26% of draws (null p 0.257). On its held days the rule earns what the pair earns, as it must, +0.005% a day, with an in-market PSR of 0.70. So the gain on Sharpe comes from holding the pair less, and the harness can't tell it from holding the pair at random on 38% of days.
+- **After the source:** one bar after the report's `data_through` of 2026-12-11, under the 36 needed, so the check can't judge.
+- **Costs** take 7% of the Sharpe ratio before costs.
+
+**Did the thesis hold?** In part. The Sharpe ratio and the drawdown beat holding the pair, as expected. But the refutation also asked for a pass, and the harness can't tell the gain from chance, so the thesis is refuted as a strategy. The lower drawdown mostly comes from being out of the pair 62% of the time, and a pair with a Sharpe near zero loses little when it is held less.
+
+## What it had to do without
+
+- **Global FX volatility.** The model reads the VIX and the US yield curve, not a measure of currency-market stress. The carry-volatility review's factor is global FX volatility.
+- **A threshold fixed before the test.** The cut at condition 2 came from the report's in-sample means, so it carries hindsight. The Markov model's conditions are not the report's, as the time in the market shows.
+- **No span after the source.** The idea comes from a report written on 2026-12-12, so the test is all in sample to the report.
+
+## Literature
+
+No literature issue was opened. The carry-volatility review (`docs/literature/carry-fx-volatility.md`) covers the main source of the mechanism, and the research report is in the repo.
