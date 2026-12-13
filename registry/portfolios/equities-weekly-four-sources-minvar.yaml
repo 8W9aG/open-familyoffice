@@ -1,0 +1,17 @@
+name: Four weekly equity sleeves from four sources of data, shrunk minimum variance
+description: "Long-only Ledoit and Wolf (2004) constant-correlation shrunk minimum-variance weights over each sleeve's last 126 bars, across one member of each weekly equities family, each from its own data: sp100-attention (the ten S&P 100 members with the largest jump in Wikipedia page views), insider-open-market-buyers (S&P 100 members whose insiders bought on the open market), efa-euro-rate-easing (EFA unless the euro area's three-month rate rose) and reits-lead-sp500-weekly (IVV after REITs beat it). A sleeve in bills has weight 0. The claim is a Sharpe ratio over cash above the best member's."
+status: prelive
+weighting: shrunk_min_variance
+window: 126
+strategies:
+  - strategy: sp100-attention
+  - strategy: insider-open-market-buyers
+  - strategy: efa-euro-rate-easing
+  - strategy: reits-lead-sp500-weekly
+wanted:
+  - dataset: delisted S&P 100 members' prices
+    provider: CRSP or Norgate Data
+    access: paid
+    adds: "Prices and delisting returns of past S&P 100 members that were delisted or whose symbol now names another company (#830)."
+    expected: "Removes the survivorship bias from the attention and insider-buying sleeves, which flatters both those sleeves and this book."
+    impact: high
