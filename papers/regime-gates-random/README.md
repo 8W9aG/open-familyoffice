@@ -1,8 +1,8 @@
 # Regime Timing That Random Timing Beats: A Market-Condition Gate on 49 Strategies
 
-A regime gate holds a strategy only in calm markets, so it changes both how much the strategy holds and when. A test against a volatility target cannot separate the two. We take the 49 strategies of this repository's regime study. Each runs as it is, gated to the two calmest of four market conditions from a hidden Markov model, scaled by the probability of the calmest condition, and with a volatility target and that scale together. Each regime variant is then compared with 100 random gates that hold as much as it does and are open for spells of the same lengths, but at other times. All runs are net of costs and use only data published before each decision. The regime variants do worse than their random gates. The mean Sharpe ratio of the gate is 0.14 below the median of its random gates (90% interval −0.19 to −0.09), and the two scaled variants are 0.26 below. The gate falls below that median in 36 of 49 strategies, and the scales in 39 and 38. One strategy, which holds stocks in few quarters, beats its random gates, and none beats the volatility target. The loss is largest in crypto. On average, the strategies earned 57.5% a year over bills in the second-calmest condition and only 14.0% in the calmest. The model's probability of calm also has almost no rank correlation with the volatility forecast of the target (median −0.07). The regime model's timing is therefore worse than chance for these strategies, and not only worse than a volatility target.
+A regime gate holds a strategy only in calm markets, so it changes both how much the strategy holds and when. A test against a volatility target cannot separate the two. We take the 49 strategies of this repository's regime study. Each runs as it is, gated to the two calmest of four market conditions from a hidden Markov model, scaled by the probability of the calmest condition, and with a volatility target and that scale together. Each regime variant is then compared with 100 random gates that hold as much as it does and are open for spells of the same lengths, but at other times. All runs are net of costs and use only data published before each decision. The regime variants do worse than their random gates. The mean Sharpe ratio of the gate is 0.14 below the median of its random gates (90% interval −0.19 to −0.08), and the two scaled variants are 0.26 and 0.25 below. The gate falls below that median in 37 of 49 strategies, and the scales in 39 and 40. One strategy, which holds stocks in few quarters, beats its random gates, and none beats the volatility target. The loss is largest in crypto. On average, the strategies earned 64.3% a year over bills in the second-calmest condition and only 14.0% in the calmest. The model's probability of calm also has almost no rank correlation with the volatility forecast of the target (median −0.06). The regime model's timing is therefore worse than chance for these strategies, and not only worse than a volatility target.
 
-**Status:** Preprint. Work left: #2679 (factor-row visibility).
+**Status:** Preprint. Work left: #2888 (the wrapped gate in `pead-sp100-sue`).
 
 ## Introduction
 
@@ -15,7 +15,7 @@ This paper answers that question. It runs each variant again with its weights ke
 The contributions are these:
 
 - A randomisation test of three regime variants against exposure-matched random gates, in 49 strategies, net of costs. The gates are the real regime sequence shifted in time, so they trade about as often as the real gate.
-- A check that the random gates run on the same simulation as the real variants. A gate given the real sequence reproduces C and E to within $1.3 \times 10^{-5}$ a period. It reproduces B except in a few periods of 2021, where two readings of the factors differ (#2679).
+- A check that the random gates run on the same simulation as the real variants. A gate given the real sequence reproduces C and E to within $1.3 \times 10^{-5}$ a period. It reproduces B in every period in 14 of the 15 strategies that we checked (#2679). The other one differs in 99 periods of 2016 and 2017, for a cause not yet traced (#2888).
 - Each variant's returns in each of the four conditions, which show where the regime gate loses.
 - The rank correlation of the model's probability of calm with the volatility forecast that D's scale implies, for each strategy.
 
@@ -37,7 +37,7 @@ Baitinger and Hoch (2024, [review](../../docs/literature/hmm-vs-hsmm-regimes.md)
 
 **Terms.** A period's *excess return* is the strategy's net return less the return on three-month Treasury bills. The *Sharpe ratio* is the mean excess return over its standard deviation, times the square root of the number of periods in a year in the sample. *Gross exposure* is the sum of the absolute weights. All returns are net of each venue's fees and spreads, of financing, and of UK tax, from the harness of this repository. The harness lets a rule see only the data that was published before each decision.
 
-**The market's condition.** The condition is the most likely state of a hidden Markov model with four states, fitted to two daily factors from FRED: the VIX (`VIXCLS`) and the spread of the 10-year over the 2-year Treasury yield (`T10Y2Y`). The states are sorted so that state 0 is the calmest. The model is first fitted on 252 factor rows, and refitted every 63 rows on all earlier rows. Each row's probabilities are filtered, so they use only the rows up to it. A decision at time $t$ reads the last factor row that was published by $t$. We write $s_t$ for the condition at $t$, and $\pi_t$, which the project calls `calm`, for the filtered probability of state 0.
+**The market's condition.** The condition is the most likely state of a hidden Markov model with four states, fitted to two daily factors from FRED: the VIX (`VIXCLS`) and the spread of the 10-year over the 2-year Treasury yield (`T10Y2Y`). The states are sorted so that state 0 is the calmest. The model is first fitted on 252 factor rows, and refitted every 63 rows on all earlier rows. Each row's probabilities are filtered, so they use only the rows up to it. A decision at time $t$ reads the last factor row that was published by $t$. The rows that it can read are those whose values were all published by $t$. FRED published one value late: the VIX of 16 April 2021 came out on 4 June 2021, after the values of later days. Until then, a decision reads the later rows without it. From then on, the model is fitted again from the first row, with that row in it, as the harness's own reading of the rule does (#2679). We write $s_t$ for the condition at $t$, and $\pi_t$, which the project calls `calm`, for the filtered probability of state 0.
 
 **The variants.** For each strategy, five variants run with the settings that #1532 fixed before the regime study ran.
 
@@ -57,7 +57,7 @@ $$
 
 where $t_0$ is the first decision time with a value, and $n$ is the number of decision times from $t_0$. A shift keeps the share of time that the gate is open, and the length and the order of its spells. So a random gate trades about as often as the real one, and only the timing moves. A gate drawn afresh each day would trade far more, so its costs alone would make the regime gate look good. The shift $k$ is at least one year of decision times, and at most $n$ less one year.
 
-**Matched exposure.** A shift counts only when its exposure is within 10% of the real one, as a share of the real one. For B, the exposure is the share of A's decisions at which A holds something and the gate is open. For C and E, it is the mean of $\min(1, \tilde\pi_t)$ over the decisions at which the wrapped variant holds something. The shifts are drawn in a random order with seed 2597, and the first 100 that match are kept. We set the number, the tolerance and the seed before the run. In 4 of the 144 tests, fewer shifts match: 61 to 97.
+**Matched exposure.** A shift counts only when its exposure is within 10% of the real one, as a share of the real one. For B, the exposure is the share of A's decisions at which A holds something and the gate is open. For C and E, it is the mean of $\min(1, \tilde\pi_t)$ over the decisions at which the wrapped variant holds something. The shifts are drawn in a random order with seed 2597, and the first 100 that match are kept. We set the number, the tolerance and the seed before the run. In 4 of the 147 tests, fewer shifts match: 58 to 96.
 
 **The test.** For each strategy and regime variant $V$, the randomisation p-value is
 
@@ -81,19 +81,19 @@ The question is whether the regime model chooses better times to hold less than 
 
 | Variant | Strategies | Mean Sharpe ratio | Mean median of random gates | Mean gap | 90% interval | Below the median | $p < 0.05/3$ | Median $p$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B, the regime gate | 49 | 0.39 | 0.53 | -0.14 | -0.19 to -0.09 | 36 | 1 | 0.79 |
-| C, scaled by calm | 49 | 0.17 | 0.43 | -0.26 | -0.32 to -0.21 | 39 | 1 | 0.89 |
-| E, D scaled by calm | 49 | 0.13 | 0.39 | -0.26 | -0.31 to -0.20 | 38 | 1 | 0.89 |
+| B, the regime gate | 49 | 0.39 | 0.53 | -0.14 | -0.19 to -0.08 | 37 | 1 | 0.78 |
+| C, scaled by calm | 49 | 0.17 | 0.42 | -0.26 | -0.31 to -0.20 | 39 | 1 | 0.89 |
+| E, D scaled by calm | 49 | 0.13 | 0.39 | -0.25 | -0.31 to -0.20 | 40 | 1 | 0.88 |
 
-![Random gates that hold as much often beat the regime variants. B, C and E fall below their median random gate in 36, 39 and 38 of 49 strategies.](media/gates.svg)
+![Random gates that hold as much often beat the regime variants. B, C and E fall below their median random gate in 37, 39 and 40 of 49 strategies.](media/gates.svg)
 
 **Figure 1.** Each regime variant against its random gates, one row for each strategy. The grey bar spans the 5th to the 95th percentile of the random gates' Sharpe ratios, and the tick marks their median. The filled dot is the regime variant, and the open ring is the volatility target D. The rows are sorted by the median of B's random gates.
 
-Of the 144 tests, three reject at $p < 0.05/3$, and all three are one strategy, `greenwald-epv-sp100`. With 144 independent tests at that level, chance alone would give about 2.4 rejections. The three tests of one strategy are not independent, so its three rejections are one piece of weak evidence. That strategy holds a few S&P 100 stocks in only 18% of its periods, in six half-years since 2016, so its test rests on few independent decisions. Its gate beats its random gates, but not D: its Sharpe ratio is 0.40 under the gate and 0.39 under D, and the paired test against D does not reject. By the reading that #2597 fixed, its gate adds nothing that a volatility target does not.
+Of the 147 tests, three reject at $p < 0.05/3$, and all three are one strategy, `greenwald-epv-sp100`. With 147 independent tests at that level, chance alone would give about 2.5 rejections. The three tests of one strategy are not independent, so its three rejections are one piece of weak evidence. That strategy holds a few S&P 100 stocks in only 18% of its periods, in six half-years since 2016, so its test rests on few independent decisions. Its gate beats its random gates, but not D: its Sharpe ratio is 0.40 under the gate and 0.39 under D, and the paired test against D does not reject. By the reading that #2597 fixed, its gate adds nothing that a volatility target does not.
 
-At the other end, the variants are below the 5th percentile of their random gates in 5 strategies for B, 16 for C and 18 for E. A regime variant is therefore far more often worse than nearly all of its random gates than better than nearly all of them. The scales C and E lose more than the gate B. They hold nothing whenever the probability of calm is near zero, which, for this model, is most of the time outside condition 0.
+At the other end, the variants are below the 5th percentile of their random gates in 7 strategies for B, 16 for C and 19 for E. A regime variant is therefore far more often worse than nearly all of its random gates than better than nearly all of them. The scales C and E lose more than the gate B. They hold nothing whenever the probability of calm is near zero, which, for this model, is most of the time outside condition 0.
 
-The loss is mostly in crypto. In the 26 crypto strategies, the mean gap is −0.22 for B and −0.34 for C, and B is below its median random gate in 24. In the 23 others, the mean gap is −0.05 for B and −0.17 for C, and B is below the median in 12. Outside crypto, the regime gate is therefore close to a random gate, whereas in crypto it is clearly worse. The next section shows why.
+The loss is mostly in crypto. In the 26 crypto strategies, the mean gap is −0.22 for B and −0.34 for C, and B is below its median random gate in 24. In the 23 others, the mean gap is −0.04 for B and −0.16 for C, and B is below the median in 13. Outside crypto, the regime gate is therefore close to a random gate, whereas in crypto it is clearly worse. The next section shows why.
 
 ## Where does the regime gate lose?
 
@@ -103,20 +103,20 @@ The regime gate holds A only in conditions 0 and 1. If the strategies earned mos
 
 | Variant | Condition 0 | Condition 1 | Condition 2 | Condition 3 |
 | --- | --- | --- | --- | --- |
-| A, as it is | +14.0% | +57.5% | +40.2% | +38.2% |
-| B, the regime gate | +11.3% | +48.2% | +0.6% | -0.3% |
-| C, scaled by calm | +11.9% | +0.6% | -0.8% | +10.4% |
-| D, volatility target | +3.6% | +15.4% | +11.4% | +5.8% |
-| E, D scaled by calm | +3.0% | +0.6% | -0.4% | -0.5% |
-| Share of periods | 28% | 16% | 39% | 16% |
+| A, as it is | +14.0% | +64.3% | +40.1% | +16.2% |
+| B, the regime gate | +11.4% | +54.0% | +0.6% | -17.6% |
+| C, scaled by calm | +11.9% | +0.5% | -0.8% | +9.7% |
+| D, volatility target | +3.7% | +16.8% | +11.3% | +1.3% |
+| E, D scaled by calm | +3.1% | +0.6% | -0.4% | -0.5% |
+| Share of periods | 28% | 16% | 39% | 17% |
 
-As they are, the strategies earn least in the calmest condition, 14.0% a year over bills, and most in condition 1, 57.5%. They still earn about 40% a year in conditions 2 and 3, which hold 55% of the periods. The regime gate keeps conditions 0 and 1, and gives up those 40% a year in conditions 2 and 3. Its timing is therefore worse than random: a random gate that holds as much keeps a fair share of every condition, whereas the regime gate drops the conditions that are not the worst for these strategies. The scale C loses even condition 1, because the probability of state 0 is near zero there. C keeps 10.4% a year in condition 3. Each of the strategies that earn most of it there acts weekly, monthly or quarterly, so it holds the weights that it scaled at its last decision through periods whose condition has since changed.
+As they are, the strategies earn least in the calmest condition, 14.0% a year over bills, and most in condition 1, 64.3%. They still earn 40.1% a year in condition 2, which holds 39% of the periods, and 16.2% in condition 3. The regime gate keeps conditions 0 and 1, and gives up those 40.1% a year in condition 2. Its timing is therefore worse than random: a random gate that holds as much keeps a fair share of every condition, whereas the regime gate drops a condition that pays these strategies well. B loses 17.6% a year in condition 3. Each of the strategies that lose most there trades crypto and acts weekly, monthly or quarterly. It holds the weights of its last decision, made in a calmer condition, through periods whose condition has since changed. The scale C loses even condition 1, because the probability of state 0 is near zero there. C keeps 9.7% a year in condition 3. Each of the strategies that earn most of it there acts weekly, monthly or quarterly, so it holds the weights that it scaled at its last decision through periods whose condition has since changed.
 
 ![As they are, the strategies earn least in condition 0 and most in condition 1.](media/conditions.svg)
 
 **Figure 2.** The mean excess return a year of each variant in each condition, as in Table 2. The lines appear one at a time: the strategy as it is (A), the volatility target (D), then the three regime variants. Each line has its name at its end and its own dash. The last frame holds all five lines.
 
-The Sharpe ratio of A by condition tells the same story: 0.36 in condition 0, 1.17 in condition 1, 0.90 in condition 2 and 0.84 in condition 3. D's is 0.26, 1.18, 0.84 and 0.53. The volatility target thus keeps A's risk-adjusted return in conditions 1 and 2, and loses some of it in condition 3. It earns less than A in each condition in absolute terms, because a 10% target holds a small share of the crypto strategies, whose own volatility is several times larger. The regime study found a median gross exposure of 0.26 under D, against 0.76 under A. Its Sharpe ratio is close to A's, 0.72 against 0.79 on average, whereas the regime variants lose far more.
+The Sharpe ratio of A by condition tells the same story: 0.36 in condition 0, 1.32 in condition 1, 0.89 in condition 2 and 0.47 in condition 3. D's is 0.27, 1.32, 0.83 and 0.14. The volatility target thus keeps A's risk-adjusted return in conditions 1 and 2, and loses some of it in condition 3. It earns less than A in each condition in absolute terms, because a 10% target holds a small share of the crypto strategies, whose own volatility is several times larger. The regime study found a median gross exposure of 0.26 under D, against 0.76 under A. Its Sharpe ratio is close to A's, 0.72 against 0.79 on average, whereas the regime variants lose far more.
 
 ## Does the probability of calm read the same risk as the volatility target?
 
@@ -126,15 +126,15 @@ If the probability of calm were a good forecast of each strategy's risk, it woul
 
 **Figure 3.** For each strategy, the Spearman rank correlation of the probability of calm with the volatility forecast that D's scale implies. The crypto strategies are on the left and the others on the right, each group sorted.
 
-The median correlation is −0.07. In the 26 crypto strategies, it is −0.01, and it lies between −0.20 and +0.11. A model of the stock and bond markets says almost nothing about the volatility of a book of Bitcoin and Ether. In the 23 others, the median is −0.22, and four strategies are below −0.3: `greenwald-epv-sp100` (−0.75), `hyg-lending-standards` (−0.70), `equity-premium-timing-sized` (−0.45) and `spin-offs` (−0.38). These hold US stocks or high-yield bonds, which suggests that their volatility moves with the VIX more than a crypto book's does. We did not measure that link directly. Two strategies of spin-off stocks have positive correlations, near +0.45. Even where the correlation is strongest, the volatility target reads the strategy's own book, and the regime model reads the market. So the target can cut a strategy's exposure when the strategy itself is volatile, and the regime model can only cut it when the market is.
+The median correlation is −0.06. In the 26 crypto strategies, it is −0.01, and it lies between −0.20 and +0.11. A model of the stock and bond markets says almost nothing about the volatility of a book of Bitcoin and Ether. In the 23 others, the median is −0.22, and three strategies are below −0.3: `greenwald-epv-sp100` (−0.75), `hyg-lending-standards` (−0.70) and `equity-premium-timing-sized` (−0.45). These hold US stocks or high-yield bonds, which suggests that their volatility moves with the VIX more than a crypto book's does. We did not measure that link directly. Two strategies of spin-off stocks have positive correlations, near +0.5. Even where the correlation is strongest, the volatility target reads the strategy's own book, and the regime model reads the market. So the target can cut a strategy's exposure when the strategy itself is volatile, and the regime model can only cut it when the market is.
 
 ## Discussion
 
 The regime study showed that the regime variants lose to a volatility target. This paper shows a stronger result: they also lose to random timing at the same exposure. The cause is in Table 2. The strategies earned their best returns in the conditions that the model calls less calm, and their worst in the calmest. A gate on the two calmest conditions thus holds less exactly when holding pays most. The random gates are chance timing by construction, so the regime gate's place below them measures how badly its timing fits these strategies.
 
-The crypto strategies drive most of the result. Crypto returns over bills were high in the volatile years of the sample, and the market's calm, read from the VIX and the yield curve, tells little about the volatility of crypto. Outside crypto, the regime gate is about as good as a random gate. In the two futures risk-parity strategies and in `us-intl-dual-momentum-daily`, its p-value is between 0.03 and 0.11. These are strategies whose assets respond to the same stress that the VIX measures, which suggests that a regime gate could help where the factors describe the strategy's own risk. The sample is too small to test that suggestion, and it would need a new trial on new strategies.
+The crypto strategies drive most of the result. Crypto returns over bills were high in the volatile years of the sample, and the market's calm, read from the VIX and the yield curve, tells little about the volatility of crypto. Outside crypto, the regime gate is about as good as a random gate. In the two futures risk-parity strategies and in `us-intl-dual-momentum-daily`, its p-value is between 0.02 and 0.06. These are strategies whose assets respond to the same stress that the VIX measures, which suggests that a regime gate could help where the factors describe the strategy's own risk. The sample is too small to test that suggestion, and it would need a new trial on new strategies.
 
-Other readings deserve a word. The test holds the exposure fixed, so the result is not a matter of holding less. It also holds the spell structure fixed, so the result is not a matter of costs. The real variants come from the rule itself, so a fault in the random gates' wrapper could move the null but not the variants. The wrapper reproduces C and E closely, and B except in a few periods of 2021, which the Limitations describe.
+Other readings deserve a word. The test holds the exposure fixed, so the result is not a matter of holding less. It also holds the spell structure fixed, so the result is not a matter of costs. The real variants come from the rule itself, so a fault in the random gates' wrapper could move the null but not the variants. The wrapper reproduces B exactly, and C and E closely.
 
 The result is consistent with Botte and Bao's (2021) statement that their regime model, a different model on other factors, is not predictive. It also fits the reason that Moreira and Muir (2017) give for volatility management. In their data, past volatility predicts future volatility well, and it barely predicts returns. In our reading, a gate on market conditions acts as a forecast of returns, which is the harder forecast.
 
@@ -142,13 +142,13 @@ The result is consistent with Botte and Bao's (2021) statement that their regime
 
 - **One model and one setting.** The model has four states, two factors, a first fit on 252 rows and a refit every 63, all set before #1532. Other models, factors and thresholds were not tried. Each would be another trial, and the question of whether the mixture model's states are in order (#2230) and stable (#2232) remains open.
 - **The sample favours A.** The 49 strategies are those that had passed a search without any regime variant. The result says that a regime model does not improve them. It does not say that a strategy built around a regime model cannot pass.
-- **The wrapped gate differs from B in 2021.** In the 14 strategies with a check, the wrapper's gate differs from B's own run in 9 to 143 periods (Appendix C). In 13 of them, all these periods fall between 15 May and 28 September 2021. In that window, the two readings of the factors disagree on when a factor row was published (#2679). In `insider-open-market-buyers`, the 143 periods run from May 2021 to October 2026, and we did not trace their cause. The test uses B's own returns, so this touches only the random gates, which are shifted copies of a sequence that is wrong in a few weeks. In one strategy, `crypto-range-breakout`, the 9 periods fall in the crash of May 2021, and B's Sharpe ratio is 0.64 against 0.49 for the wrapper. One further strategy shows a smaller difference and has no check yet.
+- **The wrapped gate differs from B in one strategy.** We checked the wrapper's gate against B's own run in 15 strategies (Appendix C). In 14 of them, it now gives B's returns in every period (#2679). In `pead-sp100-sue`, 99 periods from August 2016 to July 2017 differ, and B's Sharpe ratio is 0.348 against 0.346 for the wrapper. There, the rule reads the same condition as the wrapper at each decision, so the cause is elsewhere in the wrapper (#2888). The test uses B's own returns, so this touches only that strategy's random gates for B.
 - **The data are newer than the study's.** The variants ran again on the local store of December 2026, so A's Sharpe ratio can differ from the study's by a few hundredths. The test compares each variant with its random gates on the same data, so the difference does not touch it.
 - **Few independent decisions.** Strategies that act quarterly, such as `greenwald-epv-sp100`, have few independent decisions, and their randomisation p-values have a coarse distribution. Shifts within the same quarters give nearly the same gate.
 
 ## Conclusion
 
-A gate on the two calmest conditions of this repository's regime model does worse than random gates that hold as much, in 36 of 49 strategies, by 0.14 of Sharpe ratio on average. The scales by the probability of calm do worse still. No regime variant beats both its random gates and the volatility target. The strategies earned least in the calmest condition and much more in the others, so the model's timing drops the periods that paid. For these strategies, a market regime gate is worse than no timing, and a volatility target on the strategy's own book remains the better control.
+A gate on the two calmest conditions of this repository's regime model does worse than random gates that hold as much, in 37 of 49 strategies, by 0.14 of Sharpe ratio on average. The scales by the probability of calm do worse still. No regime variant beats both its random gates and the volatility target. The strategies earned least in the calmest condition and much more in the others, so the model's timing drops the periods that paid. For these strategies, a market regime gate is worse than no timing, and a volatility target on the strategy's own book remains the better control.
 
 ## References
 
@@ -169,7 +169,7 @@ The runs read the local store of the backtests (`pullcache.CACHE`), which `scrip
 
 ```bash
 for i in $(seq 1 12); do uv run python scripts/regime_random.py run --shard $i/12 & done; wait
-uv run python scripts/regime_random.py check --only <each strategy whose B check is over 1e-4>
+uv run python scripts/regime_random.py check --only <the strategies of Appendix C>
 uv run python scripts/regime_random.py report
 uv run python scripts/paper_figures.py
 uv run pytest tests/test_regime_random.py tests/test_paper_figures.py
@@ -185,73 +185,74 @@ Claude models, working as agents in this repository, wrote the code, ran the tes
 
 | Strategy | Span | A | D | B | random | $p$ | C | random | $p$ | E | random | $p$ | $\rho$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `asset-growth-sp100` | 2010–2026 | +0.64 | +0.39 | +0.25 | +0.37 | 0.79 | -0.15 | +0.32 | 1.00 | -0.20 | +0.20 | 0.99 | -0.19 |
-| `bitcoin-attention` | 2016–2026 | +0.95 | +0.90 | +0.57 | +0.70 | 0.75 | +0.64 | +0.59 | 0.42 | +0.58 | +0.55 | 0.49 | +0.04 |
-| `bitcoin-momentum-180d-vol-target` | 2016–2026 | +1.04 | +1.04 | +0.57 | +0.71 | 0.84 | +0.28 | +0.54 | 0.88 | +0.28 | +0.54 | 0.88 | +0.05 |
-| `btc-halving-cycle` | 2015–2026 | +1.20 | +1.13 | +0.66 | +0.90 | 0.80 | +0.57 | +0.66 | 0.62 | +0.45 | +0.59 | 0.73 | -0.01 |
-| `crypto-baa-calm` | 2015–2026 | +0.95 | +0.79 | +0.53 | +0.62 | 0.62 | +0.22 | +0.46 | 0.92 | +0.18 | +0.38 | 0.83 | -0.01 |
-| `crypto-baa-regime` | 2015–2026 | +0.91 | +0.76 | +0.52 | +0.66 | 0.80 | +0.29 | +0.58 | 0.89 | +0.31 | +0.51 | 0.80 | +0.01 |
-| `crypto-dollar-falling` | 2015–2026 | +1.48 | +1.25 | +1.01 | +1.14 | 0.76 | +0.63 | +0.99 | 0.97 | +0.49 | +0.87 | 0.98 | -0.05 |
-| `crypto-dollar-falling-or-trend` | 2016–2026 | +0.99 | +0.94 | +0.49 | +0.72 | 0.84 | +0.17 | +0.69 | 0.99 | +0.21 | +0.65 | 0.95 | -0.03 |
-| `crypto-faber-10m` | 2016–2026 | +0.89 | +0.93 | +0.49 | +0.69 | 0.79 | +0.37 | +0.57 | 0.74 | +0.38 | +0.59 | 0.77 | -0.02 |
-| `crypto-fed-holdings-growth` | 2015–2026 | +0.82 | +0.54 | +0.60 | +0.45 | 0.26 | +0.19 | +0.34 | 0.86 | +0.11 | +0.10 | 0.46 | -0.11 |
-| `crypto-junk-rally` | 2015–2026 | +0.80 | +0.69 | +0.01 | +0.58 | 0.98 | -0.25 | +0.36 | 1.00 | -0.37 | +0.28 | 1.00 | -0.20 |
+| `asset-growth-sp100` | 2010–2026 | +0.64 | +0.39 | +0.25 | +0.38 | 0.76 | -0.15 | +0.33 | 1.00 | -0.20 | +0.23 | 0.98 | -0.19 |
+| `bitcoin-attention` | 2016–2026 | +0.95 | +0.90 | +0.57 | +0.73 | 0.79 | +0.64 | +0.60 | 0.44 | +0.58 | +0.58 | 0.52 | +0.04 |
+| `bitcoin-momentum-180d-vol-target` | 2016–2026 | +1.04 | +1.04 | +0.57 | +0.71 | 0.83 | +0.28 | +0.53 | 0.86 | +0.28 | +0.53 | 0.86 | +0.05 |
+| `btc-halving-cycle` | 2015–2026 | +1.20 | +1.13 | +0.66 | +0.87 | 0.76 | +0.57 | +0.66 | 0.62 | +0.45 | +0.59 | 0.79 | -0.01 |
+| `crypto-baa-calm` | 2015–2026 | +0.95 | +0.79 | +0.53 | +0.64 | 0.69 | +0.22 | +0.47 | 0.91 | +0.18 | +0.37 | 0.84 | -0.01 |
+| `crypto-baa-regime` | 2015–2026 | +0.91 | +0.76 | +0.52 | +0.65 | 0.79 | +0.29 | +0.57 | 0.89 | +0.31 | +0.52 | 0.76 | +0.01 |
+| `crypto-dollar-falling` | 2015–2026 | +1.48 | +1.25 | +1.01 | +1.16 | 0.78 | +0.63 | +0.99 | 0.98 | +0.49 | +0.87 | 0.99 | -0.05 |
+| `crypto-dollar-falling-or-trend` | 2016–2026 | +0.99 | +0.94 | +0.49 | +0.71 | 0.86 | +0.17 | +0.67 | 0.98 | +0.21 | +0.64 | 0.95 | -0.03 |
+| `crypto-faber-10m` | 2016–2026 | +0.89 | +0.93 | +0.49 | +0.70 | 0.82 | +0.37 | +0.60 | 0.74 | +0.38 | +0.61 | 0.79 | -0.02 |
+| `crypto-fed-holdings-growth` | 2015–2026 | +0.82 | +0.54 | +0.60 | +0.46 | 0.27 | +0.19 | +0.34 | 0.88 | +0.11 | +0.07 | 0.40 | -0.11 |
+| `crypto-junk-rally` | 2015–2026 | +0.80 | +0.69 | +0.01 | +0.58 | 0.98 | -0.25 | +0.36 | 1.00 | -0.37 | +0.29 | 1.00 | -0.20 |
 | `crypto-lending-standards` | 2015–2026 | +0.76 | +0.81 | +0.19 | +0.70 | 1.00 | -0.08 | +0.70 | 1.00 | -0.06 | +0.69 | 1.00 | +0.04 |
-| `crypto-m2-liquidity` | 2015–2026 | +1.03 | +1.10 | +0.40 | +0.73 | 0.91 | +0.02 | +0.59 | 0.94 | +0.03 | +0.65 | 0.94 | -0.03 |
-| `crypto-m2-liquidity-3m` | 2015–2026 | +1.00 | +1.11 | +0.39 | +0.71 | 0.88 | +0.02 | +0.58 | 0.94 | +0.02 | +0.65 | 0.95 | -0.06 |
-| `crypto-mayer-multiple` | 2016–2026 | +1.05 | +1.20 | +0.53 | +0.79 | 0.89 | +0.19 | +0.66 | 0.97 | +0.28 | +0.79 | 0.95 | -0.10 |
-| `crypto-momentum-180d` | 2016–2026 | +1.06 | +1.12 | +0.48 | +0.76 | 0.91 | +0.11 | +0.55 | 0.90 | +0.15 | +0.58 | 0.90 | -0.08 |
-| `crypto-momentum-30d` | 2015–2026 | +1.04 | +0.94 | +0.47 | +0.76 | 0.92 | +0.24 | +0.71 | 0.93 | +0.16 | +0.62 | 0.94 | +0.11 |
-| `crypto-momentum-90d-capped` | 2015–2026 | +1.01 | +0.70 | +0.58 | +0.72 | 0.65 | +0.37 | +0.55 | 0.74 | +0.19 | +0.34 | 0.73 | +0.06 |
-| `crypto-nasdaq-trend` | 2015–2026 | +1.05 | +0.94 | +0.45 | +0.59 | 0.77 | +0.25 | +0.43 | 0.87 | +0.14 | +0.33 | 0.81 | +0.01 |
-| `crypto-range-breakout` | 2015–2026 | +0.98 | +1.02 | +0.64 | +0.65 | 0.52 | +0.22 | +0.53 | 0.92 | +0.13 | +0.56 | 0.97 | -0.01 |
-| `crypto-range-breakout-channel` | 2015–2026 | +1.09 | +1.10 | +0.58 | +0.68 | 0.67 | +0.03 | +0.57 | 0.97 | -0.02 | +0.55 | 1.00 | +0.09 |
-| `crypto-real-yield-or-trend` | 2016–2026 | +1.04 | +1.03 | +0.54 | +0.73 | 0.82 | +0.42 | +0.53 | 0.74 | +0.39 | +0.55 | 0.76 | -0.08 |
-| `crypto-real-yield-shock` | 2015–2026 | +1.05 | +0.94 | +0.38 | +0.71 | 0.94 | +0.24 | +0.45 | 0.84 | +0.12 | +0.44 | 0.80 | -0.07 |
-| `crypto-vix-calm` | 2015–2026 | +1.23 | +1.16 | +0.62 | +0.98 | 0.91 | +0.50 | +0.91 | 1.00 | +0.41 | +0.85 | 1.00 | +0.09 |
-| `crypto-vol-managed` | 2016–2026 | +1.10 | +1.10 | +0.45 | +0.79 | 0.95 | +0.09 | +0.65 | 0.99 | +0.09 | +0.65 | 0.99 | +0.02 |
-| `crypto-vol-managed-trend` | 2016–2026 | +0.79 | +0.79 | +0.54 | +0.53 | 0.50 | +0.16 | +0.48 | 0.89 | +0.16 | +0.48 | 0.89 | -0.00 |
-| `equity-premium-combination` | 2003–2026 | +0.53 | +0.34 | +0.24 | +0.30 | 0.61 | -0.01 | +0.25 | 0.99 | -0.06 | +0.19 | 0.99 | -0.22 |
-| `equity-premium-timing` | 2003–2026 | +0.54 | +0.34 | +0.29 | +0.40 | 0.78 | +0.01 | +0.31 | 1.00 | -0.05 | +0.21 | 1.00 | -0.13 |
-| `equity-premium-timing-sized` | 2003–2026 | +0.44 | +0.42 | +0.15 | +0.37 | 0.89 | -0.01 | +0.33 | 0.99 | -0.00 | +0.32 | 0.99 | -0.45 |
-| `es-vol-target` | 2000–2026 | +0.37 | +0.34 | +0.27 | +0.19 | 0.28 | +0.16 | +0.09 | 0.40 | +0.16 | +0.08 | 0.35 | -0.25 |
-| `etf-momentum` | 1994–2026 | +0.37 | +0.52 | +0.29 | +0.19 | 0.20 | +0.25 | +0.13 | 0.30 | +0.23 | +0.21 | 0.48 | -0.04 |
-| `eth-btc-rotation-monthly` | 2015–2026 | +0.89 | +0.79 | +0.29 | +0.65 | 0.91 | +0.32 | +0.47 | 0.72 | +0.20 | +0.41 | 0.79 | -0.02 |
-| `futures-risk-parity-commodities` | 2001–2026 | +0.54 | +0.53 | +0.46 | +0.26 | 0.11 | +0.16 | +0.14 | 0.47 | +0.19 | +0.14 | 0.40 | -0.29 |
-| `futures-risk-parity-commodities-vol-target` | 2001–2026 | +0.55 | +0.55 | +0.52 | +0.26 | 0.03 | +0.21 | +0.15 | 0.37 | +0.21 | +0.15 | 0.37 | +0.01 |
-| `gold-dollar-trend-dxy` | 2005–2026 | +0.50 | +0.57 | +0.44 | +0.34 | 0.22 | +0.34 | +0.24 | 0.31 | +0.38 | +0.28 | 0.34 | -0.29 |
-| `gold-real-yield` | 2005–2026 | +0.48 | +0.44 | +0.37 | +0.33 | 0.36 | +0.15 | +0.22 | 0.61 | +0.16 | +0.19 | 0.58 | -0.29 |
+| `crypto-m2-liquidity` | 2015–2026 | +1.03 | +1.10 | +0.40 | +0.74 | 0.87 | +0.02 | +0.58 | 0.94 | +0.03 | +0.66 | 0.94 | -0.03 |
+| `crypto-m2-liquidity-3m` | 2015–2026 | +1.00 | +1.11 | +0.39 | +0.74 | 0.84 | +0.02 | +0.58 | 0.94 | +0.02 | +0.64 | 0.95 | -0.06 |
+| `crypto-mayer-multiple` | 2016–2026 | +1.05 | +1.20 | +0.53 | +0.77 | 0.87 | +0.19 | +0.61 | 0.97 | +0.28 | +0.75 | 0.96 | -0.10 |
+| `crypto-momentum-180d` | 2016–2026 | +1.06 | +1.12 | +0.48 | +0.74 | 0.84 | +0.11 | +0.53 | 0.90 | +0.15 | +0.58 | 0.90 | -0.07 |
+| `crypto-momentum-30d` | 2015–2026 | +1.03 | +0.94 | +0.47 | +0.77 | 0.92 | +0.24 | +0.69 | 0.92 | +0.16 | +0.63 | 0.95 | +0.11 |
+| `crypto-momentum-90d-capped` | 2015–2026 | +1.01 | +0.70 | +0.58 | +0.72 | 0.68 | +0.37 | +0.56 | 0.82 | +0.19 | +0.37 | 0.78 | +0.06 |
+| `crypto-nasdaq-trend` | 2015–2026 | +1.05 | +0.94 | +0.45 | +0.54 | 0.73 | +0.25 | +0.43 | 0.90 | +0.14 | +0.40 | 0.83 | +0.01 |
+| `crypto-range-breakout` | 2015–2026 | +0.98 | +1.02 | +0.64 | +0.69 | 0.56 | +0.22 | +0.54 | 0.89 | +0.13 | +0.54 | 0.98 | -0.01 |
+| `crypto-range-breakout-channel` | 2015–2026 | +1.09 | +1.10 | +0.58 | +0.71 | 0.74 | +0.03 | +0.57 | 0.99 | -0.02 | +0.60 | 1.00 | +0.09 |
+| `crypto-real-yield-or-trend` | 2016–2026 | +1.04 | +1.03 | +0.54 | +0.77 | 0.90 | +0.42 | +0.58 | 0.79 | +0.39 | +0.56 | 0.76 | -0.08 |
+| `crypto-real-yield-shock` | 2015–2026 | +1.05 | +0.94 | +0.38 | +0.72 | 0.97 | +0.24 | +0.45 | 0.87 | +0.12 | +0.44 | 0.81 | -0.06 |
+| `crypto-vix-calm` | 2015–2026 | +1.23 | +1.16 | +0.62 | +0.99 | 0.95 | +0.50 | +0.90 | 1.00 | +0.41 | +0.83 | 1.00 | +0.10 |
+| `crypto-vol-managed` | 2016–2026 | +1.10 | +1.10 | +0.45 | +0.78 | 0.95 | +0.09 | +0.65 | 0.99 | +0.09 | +0.65 | 0.99 | +0.02 |
+| `crypto-vol-managed-trend` | 2016–2026 | +0.79 | +0.79 | +0.54 | +0.52 | 0.49 | +0.16 | +0.48 | 0.89 | +0.16 | +0.48 | 0.89 | -0.01 |
+| `equity-premium-combination` | 2003–2026 | +0.53 | +0.34 | +0.24 | +0.33 | 0.75 | -0.01 | +0.26 | 0.98 | -0.06 | +0.22 | 0.99 | -0.22 |
+| `equity-premium-timing` | 2003–2026 | +0.54 | +0.34 | +0.29 | +0.41 | 0.79 | +0.01 | +0.29 | 1.00 | -0.04 | +0.19 | 1.00 | -0.13 |
+| `equity-premium-timing-sized` | 2003–2026 | +0.44 | +0.42 | +0.15 | +0.33 | 0.84 | -0.01 | +0.32 | 1.00 | -0.00 | +0.30 | 0.99 | -0.45 |
+| `es-vol-target` | 2000–2026 | +0.38 | +0.34 | +0.27 | +0.19 | 0.32 | +0.16 | +0.12 | 0.40 | +0.16 | +0.11 | 0.36 | -0.25 |
+| `etf-momentum` | 1994–2026 | +0.37 | +0.52 | +0.29 | +0.21 | 0.24 | +0.25 | +0.16 | 0.33 | +0.23 | +0.24 | 0.52 | -0.04 |
+| `eth-btc-rotation-monthly` | 2015–2026 | +0.89 | +0.79 | +0.29 | +0.63 | 0.91 | +0.32 | +0.49 | 0.73 | +0.20 | +0.40 | 0.81 | -0.02 |
+| `futures-risk-parity-commodities` | 2001–2026 | +0.55 | +0.53 | +0.46 | +0.23 | 0.05 | +0.16 | +0.15 | 0.44 | +0.19 | +0.13 | 0.30 | -0.30 |
+| `futures-risk-parity-commodities-vol-target` | 2001–2026 | +0.55 | +0.55 | +0.52 | +0.24 | 0.02 | +0.22 | +0.14 | 0.30 | +0.22 | +0.14 | 0.30 | +0.00 |
+| `gold-dollar-trend-dxy` | 2005–2026 | +0.50 | +0.57 | +0.44 | +0.35 | 0.22 | +0.34 | +0.25 | 0.30 | +0.38 | +0.31 | 0.35 | -0.29 |
+| `gold-real-yield` | 2005–2026 | +0.48 | +0.44 | +0.37 | +0.27 | 0.37 | +0.15 | +0.19 | 0.58 | +0.16 | +0.16 | 0.51 | -0.29 |
 | `greenwald-epv-sp100` | 2011–2026 | +0.46 | +0.39 | +0.40 | +0.05 | 0.01 | +0.43 | +0.23 | 0.01 | +0.41 | +0.16 | 0.01 | -0.75 |
-| `gross-profitability-sp100` | 2010–2026 | +0.73 | +0.50 | +0.21 | +0.42 | 0.94 | -0.02 | +0.34 | 0.98 | -0.04 | +0.24 | 0.93 | -0.09 |
-| `hyg-lending-standards` | 2007–2026 | +0.58 | +0.21 | -0.12 | +0.45 | 1.00 | -0.24 | +0.42 | 1.00 | -0.31 | +0.14 | 1.00 | -0.70 |
-| `insider-open-market-buyers` | 2008–2026 | +0.63 | +0.48 | +0.20 | +0.37 | 0.89 | -0.03 | +0.25 | 0.99 | -0.05 | +0.17 | 0.95 | -0.28 |
-| `macro-cues` | 1995–2026 | +0.36 | +0.40 | +0.33 | +0.30 | 0.38 | +0.22 | +0.19 | 0.40 | +0.19 | +0.17 | 0.40 | -0.14 |
-| `pead-sp100-sue` | 2011–2026 | +0.78 | +0.73 | +0.28 | +0.49 | 0.94 | -0.07 | +0.42 | 1.00 | -0.08 | +0.39 | 1.00 | -0.18 |
-| `sp100-momentum-12-1` | 2009–2026 | +0.59 | +0.61 | +0.29 | +0.36 | 0.66 | +0.28 | +0.28 | 0.50 | +0.37 | +0.30 | 0.32 | -0.17 |
-| `spin-offs` | 2001–2026 | +0.50 | +0.51 | +0.27 | +0.28 | 0.51 | -0.12 | +0.22 | 0.94 | -0.11 | +0.09 | 0.97 | -0.38 |
-| `spin-offs-capped-2y` | 2001–2026 | +0.44 | +0.40 | +0.24 | +0.24 | 0.50 | +0.09 | +0.21 | 0.69 | -0.02 | +0.26 | 0.92 | +0.49 |
-| `spin-offs-smallest-8` | 2009–2026 | +0.23 | +0.13 | -0.10 | +0.07 | 0.83 | -0.11 | +0.09 | 0.75 | -0.18 | +0.03 | 0.81 | +0.44 |
-| `us-intl-dual-momentum-daily` | 2001–2026 | +0.49 | +0.47 | +0.42 | +0.31 | 0.08 | +0.20 | +0.25 | 0.64 | +0.15 | +0.24 | 0.76 | -0.25 |
-| `volatility-managed-spy` | 1993–2026 | +0.53 | +0.52 | +0.37 | +0.30 | 0.29 | +0.33 | +0.24 | 0.25 | +0.31 | +0.24 | 0.28 | -0.15 |
-| `vwehx-lending-standards` | 1991–2026 | +0.97 | +0.71 | -0.03 | +0.65 | 1.00 | -0.16 | +0.47 | 1.00 | -0.22 | +0.38 | 1.00 | -0.24 |
+| `gross-profitability-sp100` | 2010–2026 | +0.72 | +0.49 | +0.21 | +0.41 | 0.94 | -0.02 | +0.35 | 0.98 | -0.04 | +0.26 | 0.94 | -0.09 |
+| `hyg-lending-standards` | 2007–2026 | +0.58 | +0.21 | -0.12 | +0.45 | 1.00 | -0.23 | +0.41 | 1.00 | -0.30 | +0.13 | 1.00 | -0.70 |
+| `insider-open-market-buyers` | 2008–2026 | +0.63 | +0.48 | +0.20 | +0.33 | 0.82 | -0.03 | +0.24 | 0.99 | -0.05 | +0.18 | 0.92 | -0.28 |
+| `macro-cues` | 1995–2026 | +0.36 | +0.40 | +0.33 | +0.30 | 0.36 | +0.22 | +0.19 | 0.40 | +0.19 | +0.17 | 0.44 | -0.14 |
+| `pead-sp100-sue` | 2011–2026 | +0.61 | +0.60 | +0.35 | +0.36 | 0.53 | +0.06 | +0.29 | 0.85 | +0.10 | +0.29 | 0.88 | -0.26 |
+| `sp100-momentum-12-1` | 2009–2026 | +0.59 | +0.61 | +0.29 | +0.35 | 0.64 | +0.28 | +0.28 | 0.50 | +0.37 | +0.30 | 0.31 | -0.17 |
+| `spin-offs` | 2001–2026 | +0.50 | +0.50 | +0.27 | +0.28 | 0.53 | -0.13 | +0.23 | 0.93 | -0.11 | +0.08 | 0.95 | -0.17 |
+| `spin-offs-capped-2y` | 2001–2026 | +0.40 | +0.38 | +0.20 | +0.22 | 0.56 | +0.03 | +0.18 | 0.78 | -0.05 | +0.21 | 0.97 | +0.52 |
+| `spin-offs-smallest-8` | 2009–2026 | +0.22 | +0.12 | -0.11 | +0.03 | 0.80 | -0.13 | +0.06 | 0.75 | -0.20 | +0.01 | 0.78 | +0.47 |
+| `us-intl-dual-momentum-daily` | 2001–2026 | +0.49 | +0.47 | +0.42 | +0.31 | 0.06 | +0.20 | +0.24 | 0.67 | +0.15 | +0.23 | 0.81 | -0.25 |
+| `volatility-managed-spy` | 1993–2026 | +0.53 | +0.52 | +0.37 | +0.31 | 0.29 | +0.33 | +0.24 | 0.27 | +0.31 | +0.23 | 0.25 | -0.15 |
+| `vwehx-lending-standards` | 1991–2026 | +0.97 | +0.70 | -0.04 | +0.65 | 1.00 | -0.16 | +0.50 | 1.00 | -0.23 | +0.40 | 1.00 | -0.24 |
 
 ### Appendix C: The check of the wrapped gate
 
-**Table 4.** The strategies in which the wrapped gate, given the real sequence, differs from B's own run by more than $10^{-4}$ in some period. The columns give the periods that differ by more than $10^{-6}$, the periods compared, the first and the last that differ, and the Sharpe ratios of B and of the wrapper.
+**Table 4.** The strategies in which the wrapped gate, given the real sequence, differed from B's own run by more than $10^{-4}$ in some period before #2679, each checked again after it. The columns give the periods that differ by more than $10^{-6}$, the periods compared, the first and the last that differ, and the Sharpe ratios of B and of the wrapper.
 
 | Strategy | Periods that differ | Periods | First | Last | B | Wrapped gate |
 | --- | --- | --- | --- | --- | --- | --- |
-| `bitcoin-momentum-180d-vol-target` | 16 | 3,979 | 2021-05-18 | 2021-07-20 | +0.566 | +0.541 |
-| `crypto-baa-regime` | 16 | 4,154 | 2021-05-18 | 2021-09-28 | +0.519 | +0.491 |
-| `crypto-fed-holdings-growth` | 16 | 4,154 | 2021-05-18 | 2021-09-28 | +0.594 | +0.553 |
-| `crypto-momentum-180d` | 17 | 3,979 | 2021-05-18 | 2021-09-28 | +0.480 | +0.456 |
-| `crypto-momentum-90d-capped` | 16 | 4,070 | 2021-05-18 | 2021-07-20 | +0.582 | +0.565 |
-| `crypto-range-breakout` | 9 | 4,101 | 2021-05-15 | 2021-05-23 | +0.643 | +0.494 |
-| `crypto-range-breakout-channel` | 15 | 4,087 | 2021-05-15 | 2021-05-30 | +0.576 | +0.539 |
-| `es-vol-target` | 11 | 6,562 | 2021-05-17 | 2021-09-23 | +0.268 | +0.270 |
-| `futures-risk-parity-commodities` | 12 | 6,388 | 2021-05-18 | 2021-09-28 | +0.461 | +0.467 |
-| `futures-risk-parity-commodities-vol-target` | 93 | 6,388 | 2021-05-18 | 2021-09-28 | +0.522 | +0.529 |
-| `gold-dollar-trend-dxy` | 12 | 5,422 | 2021-05-18 | 2021-06-22 | +0.441 | +0.451 |
-| `gold-real-yield` | 12 | 5,547 | 2021-05-18 | 2021-06-08 | +0.382 | +0.395 |
-| `insider-open-market-buyers` | 143 | 4,529 | 2021-05-18 | 2026-10-27 | +0.199 | +0.211 |
-| `us-intl-dual-momentum-daily` | 10 | 6,426 | 2021-05-17 | 2021-05-28 | +0.423 | +0.425 |
+| `bitcoin-momentum-180d-vol-target` | 0 | 3,980 | – | – | +0.566 | +0.566 |
+| `crypto-baa-regime` | 0 | 4,155 | – | – | +0.519 | +0.519 |
+| `crypto-fed-holdings-growth` | 0 | 4,155 | – | – | +0.594 | +0.594 |
+| `crypto-momentum-180d` | 0 | 3,980 | – | – | +0.480 | +0.480 |
+| `crypto-momentum-90d-capped` | 0 | 4,071 | – | – | +0.582 | +0.582 |
+| `crypto-range-breakout` | 0 | 4,102 | – | – | +0.643 | +0.643 |
+| `crypto-range-breakout-channel` | 0 | 4,088 | – | – | +0.576 | +0.576 |
+| `es-vol-target` | 0 | 6,563 | – | – | +0.268 | +0.268 |
+| `futures-risk-parity-commodities` | 0 | 6,389 | – | – | +0.461 | +0.461 |
+| `futures-risk-parity-commodities-vol-target` | 0 | 6,389 | – | – | +0.523 | +0.523 |
+| `gold-dollar-trend-dxy` | 0 | 5,423 | – | – | +0.441 | +0.441 |
+| `gold-real-yield` | 0 | 5,548 | – | – | +0.382 | +0.382 |
+| `insider-open-market-buyers` | 0 | 4,530 | – | – | +0.199 | +0.199 |
+| `pead-sp100-sue` | 99 | 3,795 | 2016-08-01 | 2017-07-31 | +0.348 | +0.346 |
+| `us-intl-dual-momentum-daily` | 0 | 6,427 | – | – | +0.423 | +0.423 |

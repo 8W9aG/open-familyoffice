@@ -209,6 +209,22 @@ def test_sequence_picks_the_condition_for_b_and_calm_for_c_and_e():
     assert at(seq) == {"t0": None, "t1": 0.4, "t2": 0.0}
 
 
+def test_values_read_the_condition_and_calm_from_the_last_row_read():
+    from datetime import UTC, datetime
+
+    import numpy as np
+    import regime_conditions as rc
+    import regime_random_run as run
+
+    probs = [None, np.array([0.1, 0.7, 0.2]), np.array([0.6, 0.3, 0.1])]
+    sets = rc.readings([1.0, 2.0, 3.0], [[0.0]] * 3, lambda kept: probs[: len(kept)])
+    starts = [datetime.fromtimestamp(t, UTC) for t in (0.0, 1.0, 2.0, 3.0)]
+    labels, calm = run._values(starts, sets)
+    # No row, then a row before the first fit, then the most likely condition and p(0).
+    assert labels == [None, None, 1.0, 0.0]
+    assert calm == [None, None, 0.1, 0.6]
+
+
 def test_returns_reads_a_run_at_the_given_times():
     import regime_random_run as run
 
