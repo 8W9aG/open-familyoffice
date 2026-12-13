@@ -1,0 +1,28 @@
+name: BTC and ETH with two trend votes, the Nasdaq-100's and the coin's own, checked monthly
+description: "Revision of crypto-nasdaq-trend in the same family. At the start of each month each of BTC-USD and ETH-USD gets half of its equal share for each of two votes: QQQ's daily close (Yahoo Finance, read only as a signal) above its mean over its last 200 closes, as in the parent, and the coin's own close above its mean over its last 200 daily closes. So a coin's share is 1/2, 1/4 or 0, and the rest is in three-month bills. The QQQ gate rests on Iyer's crypto-equity spillovers (2022), the coin's own trend on Liu and Tsyvinski (2021), and the 200-day mean on Faber (2013); no source tests the two votes together. Both coins are survivors. The benchmark is 1/N of the two coins. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: crypto-nasdaq-trend
+tickers: [BTC-USD, ETH-USD]
+datasets:
+  - {dataset: yahoo-finance, symbol: QQQ}
+parameters:
+  window: 200
+  one: 1
+  two: 2
+rule:
+  score: price
+  scale: difference(difference($one, ratio(not(series(yahoo-finance.QQQ, Close) > mean(series(yahoo-finance.QQQ, Close), window)), $two)), ratio(not(price > mean(price, window)), $two))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Iyer (2022)
+  published: 2022-01-11
+wanted:
+  - dataset: coinbase-crypto-orderbook
+    provider: "Coinbase Advanced / Kaiko"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BTC and ETH, in place of Yahoo's spreads estimated from each bar's range (#231, #1175)."
+    expected: "With two votes the book changes in quarter steps more often than the parent's one gate, so quoted spreads would show what each step really costs."
+    impact: medium

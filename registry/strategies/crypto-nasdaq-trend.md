@@ -63,6 +63,8 @@ What the daily record shows:
 
 So the trend of stocks protects crypto from falls that start in stocks, and not from its own. After 2022, the months it missed cost more than the falls it avoided.
 
+**Note, 2026-12-14.** The revision `crypto-nasdaq-trend-two-votes` makes this a family of 2 trials. On the rerun, with data to 12 December 2026, the Sharpe ratio is +1.07 against 1/N's +1.01, and StepM no longer rejects zero alpha. The verdict stays candidate.
+
 ## What it did without
 
 - The note tests no trading rule. The trend gate is this unit's own reading of its spillover result, and the 200-day window is Faber's, set before the test and not searched.
