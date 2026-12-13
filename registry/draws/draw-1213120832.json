@@ -1,0 +1,17 @@
+{
+  "id": "draw-1213120832",
+  "drawn_at": "2026-12-13T12:08:32.590125+00:00",
+  "seed": 590125,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": "treasury-value-5y",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1213120832"
+}
