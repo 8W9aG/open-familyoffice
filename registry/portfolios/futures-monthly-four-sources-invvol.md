@@ -6,7 +6,7 @@ Draw `draw-1213065207`: an explore draw for a monthly portfolio in the futures m
 
 - **Claim:** Trend, seasonality, volatility timing and an equity risk gate in futures earn at different times, so inverse-volatility weights on the four beat the best alone.
 - **Rule:** Hold four monthly futures rules, each weighted by the inverse of its last 252 days' volatility, set again each month.
-- **Result:** Sharpe +0.47 against buy and hold's +0.29 from 1997 to 2026, with a drawdown of 23% against 89%; candidate.
+- **Result:** Sharpe +0.27 against buy and hold's +0.32 from 1997 to 2026, with a drawdown of 25% against 88%; rejected.
 
 ## The claim
 
@@ -135,3 +135,7 @@ Of the other expectations: the correlations held for five of the six pairs, from
 **What the portfolio had to do without.** Yahoo's continuous front months with unadjusted rolls, in every sleeve and in the benchmark (#464). Spreads estimated from each bar's range for most contracts. A sample in which the sleeves share only 21.9 years. Norgate's back-adjusted futures would remove the roll jumps and lengthen the shared sample; it is under `wanted` in the spec.
 
 **Literature issues.** None opened. Moskowitz, Ooi and Pedersen (2012), Moreira and Muir (2017) and DeMiguel, Garlappi and Uppal (2009) have pages in `docs/literature/`, and Keloharju, Linnainmaa and Nyberg (2016) and Huang and Kilic (2019) have issues #1651 and #2216.
+
+## Note, 2026-12-13: protocol version 10
+
+From 2026-12-13 (#2836), the harness back-adjusts Yahoo's continuous futures by ratio at each roll of a stated rule. The gap between two contract months is then no longer a return, and each roll pays two fills on its own bar. On the rerun, the Sharpe ratio is +0.27, against +0.47 before, and the DSR is 0.928, against 0.995. The verdict moves from "candidate" to "rejected". The deflated Sharpe ratio and StepM checks now fail. So the answer above to "Did the thesis hold?" was on the unadjusted prices.
