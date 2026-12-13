@@ -1,0 +1,17 @@
+{
+  "id": "draw-1213230436",
+  "drawn_at": "2026-12-13T23:04:36.923533+00:00",
+  "seed": 923533,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": "crypto-nasdaq-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1213230436"
+}
