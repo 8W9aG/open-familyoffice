@@ -52,7 +52,7 @@ Each day at the replay's decision time (00:00 UTC), read `NFCI` as known then (`
 
 ## The test
 
-`uv run python scripts/backtest.py kalshi-gdp-financial-conditions-downside`, on 2026-12-14. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-14 (1,992 days), as the first trial of a new family. The spec, the thesis's parameters and the signal were all fixed before the run, and the run was the only one.
+`uv run python scripts/backtest.py kalshi-gdp-financial-conditions-downside`, on 2026-12-14. It ran a second time after a change to the module for mutation testing, which left the rule and the result the same. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-14 (1,992 days), as the first trial of a new family. The spec, the thesis's parameters and the signal were all fixed before the first run.
 
 The rule held positions in seven spans (the days on which its return differed from bills'): 2021-12-11 to 2022-01-29, March and April 2022, 2022-05-14 to 2022-07-29, October 2022, April 2023, and 2025-04-18 to 2025-05-01. These are the tightenings of the rate rises of 2022, of the bank failures of March 2023, and of the tariffs of April 2025.
 

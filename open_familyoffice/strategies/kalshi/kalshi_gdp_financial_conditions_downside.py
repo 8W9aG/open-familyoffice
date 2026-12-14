@@ -62,6 +62,7 @@ def step(
     for c in open_:
         if not c.trades or threshold(c.market) is None or c.closes - at > horizon:
             continue
-        if low <= c.trades[-1].side_price(NO) <= high:
+        price = c.trades[-1].side_price(NO)  # pragma: no mutate, equivalent: None reads as no
+        if low <= price <= high:
             orders.append(Order(c.market, NO, stake))
     return orders, state

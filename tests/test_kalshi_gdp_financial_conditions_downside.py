@@ -86,5 +86,6 @@ def test_step_honours_each_parameter():
     assert m.step(AT, [c], _params(0.12, lookback=35))[0] == []  # no value 35 days back
     assert m.step(AT, [c], _params(0.12, days_to_close=44))[0] == []
     assert m.step(AT, [c], _params(0.12, low=0.65))[0] == []
+    assert m.step(AT, [c], _params(0.12, low=0.6))[0] == [Order(c.market, NO, m.STAKE)]  # edge
     assert m.step(AT, [c], _params(0.12, high=0.55))[0] == []
     assert m.step(AT, [c], _params(0.12, stake=0.05))[0] == [Order(c.market, NO, 0.05)]
