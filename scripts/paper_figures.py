@@ -43,6 +43,7 @@ import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
+import graph_pcmci_normal_scores_figures as graph_scores  # noqa: E402
 import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
 import hog_corn_figures as hog_corn  # noqa: E402
 import hyg_ief_figures as hyg_ief  # noqa: E402
@@ -479,6 +480,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **graph_pcmci.FIGURES,
     **graph_dates.FIGURES,
     **graph_counts.FIGURES,
+    **graph_scores.FIGURES,
     **edges.FIGURES,
     **strategy_edges.FIGURES,
     **pcmci_weighting.FIGURES,

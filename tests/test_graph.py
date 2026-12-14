@@ -215,3 +215,54 @@ def test_bh_matches_a_worked_example():
     assert bh([0.01, 0.04, 0.03, 0.2]) == pytest.approx([0.04, 0.16 / 3, 0.16 / 3, 0.2])
     assert bh([0.9, 0.8]) == [0.9, 0.9]  # q is at most 1, and keeps the order
     assert bh([0.6, 0.6, 0.6]) == pytest.approx([0.6, 0.6, 0.6])
+
+
+def test_normal_scores_maps_ranks_keeps_missing_and_winsorizes_tails():
+    import math
+
+    from scipy.stats import norm
+
+    raw = np.array([[10.0, g.MISSING], [30.0, 5.0], [20.0, g.MISSING], [40.0, g.MISSING]])
+    plain = g.normal_scores(raw)
+    assert plain[:, 0] == pytest.approx(norm.ppf([0.2, 0.6, 0.4, 0.8]))
+    assert plain[1, 1] == 5.0  # fewer than 2 observed values: left untouched
+    assert plain[0, 1] == g.MISSING and plain[2, 1] == g.MISSING
+
+    # Winsorized scores clamp extreme ranks at delta = 1 / (4 * n^0.25 * sqrt(pi * log(n))).
+    n = 2000
+    col = np.arange(float(n)).reshape(-1, 1)
+    delta = 1.0 / (4.0 * n**0.25 * math.sqrt(math.pi * math.log(n)))
+    win = g.normal_scores(col, winsorize=True)
+    assert win[0, 0] == pytest.approx(norm.ppf(delta))
+    assert win[-1, 0] == pytest.approx(norm.ppf(1.0 - delta))
+    assert win[0, 0] == win[1, 0]  # both extreme ranks clamp to the same threshold
+    assert win[n // 2, 0] == pytest.approx(norm.ppf((n // 2 + 1) / (n + 1)))
+
+
+def test_pcmci_edges_supports_normal_and_winsorized_scores_and_refuses_unknown():
+    data = led(beta=0.8, lag=1)
+    plain = g.pcmci_edges(data, TIMES, "daily", lags=2, jobs=1, scores="normal")
+    win = g.pcmci_edges(data, TIMES, "daily", lags=2, jobs=1, scores="winsorized")
+    for edges in (plain, win):
+        hit = next(e for e in edges if (e.source, e.target, e.lag) == ("x", "y", 1))
+        assert hit.usable and hit.sign == 1 and hit.p < 1e-6
+    assert (
+        next(e for e in plain if (e.source, e.target, e.lag) == ("x", "y", 1)).size
+        != next(e for e in win if (e.source, e.target, e.lag) == ("x", "y", 1)).size
+    )
+    with pytest.raises(ValueError, match="^scores 'bogus' is not one of none, normal, winsorized$"):
+        g.pcmci_edges(data, TIMES, "daily", lags=1, jobs=1, scores="bogus")
+    with pytest.raises(ValueError, match="^scores 'bogus' is not one of none, normal, winsorized$"):
+        g._mci(np.zeros((10, 2)), ["x", "y"], 1, scores="bogus")
+    fixed = {0: [], 1: []}
+    _, kept = g.pcmci_parallel.run_mci(
+        np.column_stack([data["x"], data["y"]]),
+        ["x", "y"],
+        1,
+        parents=fixed,
+        alpha=0.05,
+        missing=g.MISSING,
+        level=0.9,
+        jobs=2,
+    )
+    assert kept == fixed

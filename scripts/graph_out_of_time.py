@@ -44,6 +44,7 @@ from open_familyoffice.graph import (  # noqa: E402
     FDR,
     LAGS,
     MISSING,
+    SCORES,
     Edge,
     _fit,
     _mci,
@@ -193,12 +194,14 @@ def _shared(read: dict[str, list[float | None]], days: Sequence[date]
             sorted(out + dull))  # fmt: skip
 
 
-def _run(series: dict[str, list[float | None]], jobs: int | None) -> dict[str, Any] | None:
+def _run(series: dict[str, list[float | None]], jobs: int | None,
+         scores: str = "none") -> dict[str, Any] | None:  # fmt: skip
     """One PCMCI run, PC1 and then MCI, over every member at once.
 
     Args:
         series: Each member's changes on the shared dates (:func:`_shared`).
         jobs: Worker processes for target-parallel PCMCI, or None for automatic.
+        scores: How to transform each column before ParCorr, one of :data:`SCORES` (#2990).
 
     Returns:
         Tigramite's results, or None when fewer than two members are left or the run fails.
@@ -211,13 +214,14 @@ def _run(series: dict[str, list[float | None]], jobs: int | None) -> dict[str, A
     pool = pcmci_parallel.make_pool(count) if count > 1 else contextlib.nullcontext()
     with pool as active:
         try:
-            return _mci(data, names, LAGS, pool=active)[0]
+            return _mci(data, names, LAGS, pool=active, scores=scores)[0]
         except ValueError:  # Tigramite: too few dates for the lags and the parents
             return None
 
 
 def pcmci_after(edges: Sequence[Edge], moved: dict[tuple[str, str], list[float | None]],
-                dates: dict[str, list[date]], jobs: int | None = None
+                dates: dict[str, list[date]], jobs: int | None = None,
+                scores: str = "none"
                 ) -> tuple[dict[tuple[str, str, int, str], dict[str, Any] | None],
                            list[dict[str, Any]]]:  # fmt: skip
     """Refit the build's PCMCI edges with PCMCI on the window after the build (#2598).
@@ -232,6 +236,7 @@ def pcmci_after(edges: Sequence[Edge], moved: dict[tuple[str, str], list[float |
         moved: The members' changes after the build (:func:`series_after`).
         dates: Each frequency's dates in the window (:func:`grids`).
         jobs: Worker processes for target-parallel PCMCI, or None for automatic.
+        scores: How to transform each column before ParCorr, one of :data:`SCORES` (#2990).
 
     Returns:
         Each PCMCI edge's refit, keyed by source, target, lag and frequency, or None when
@@ -254,7 +259,7 @@ def pcmci_after(edges: Sequence[Edge], moved: dict[tuple[str, str], list[float |
                 "kept": len(names), "left_out": len(members) - len(names), "dates": len(days),
                 "first": days[0].isoformat() if days else None,
                 "last": days[-1].isoformat() if days else None, "ran": False}  # fmt: skip
-        result = _run(series, jobs)
+        result = _run(series, jobs, scores=scores)
         line["ran"] = result is not None
         runs.append(line)
         bar.step()
@@ -426,6 +431,12 @@ def _parser() -> argparse.ArgumentParser:
         default=REFITS[0],
         help="bivariate: each edge's own regression; pcmci: the build's PCMCI edges, with PCMCI",
     )
+    parser.add_argument(
+        "--pcmci-scores",
+        choices=SCORES,
+        default="none",
+        help="transform each series' changes before PCMCI: none, normal or winsorized",
+    )
     parser.add_argument("--out", type=Path, default=PAPER / "results.jsonl")
     return parser  # fmt: skip
 
@@ -458,14 +469,12 @@ def main(argv: Sequence[str] | None = None) -> None:
         chosen = [e for e in chosen if e.method == "pcmci"]
     stages.next(f"Refitting {len(chosen)} edges ({args.refit})")
     if args.refit == "pcmci":
-        found, runs = pcmci_after(edges, moved, grids(as_of.date(), until))
+        found, runs = pcmci_after(edges, moved, grids(as_of.date(), until),
+                                  scores=args.pcmci_scores)  # fmt: skip
         tested = [(e, found[e.source, e.target, e.lag, e.frequency]) for e in chosen]
     else:
         bar = Progress("edges refit", len(chosen))  # (#1120)
-        tested = []
-        for edge in chosen:
-            tested.append((edge, refit(edge, moved)))
-            bar.step()
+        tested = [(edge, refit(edge, moved)) for edge in chosen if not bar.step()]
     latest = None
     if args.latest is not None:
         stages.next("Reading the latest build")
@@ -474,6 +483,8 @@ def main(argv: Sequence[str] | None = None) -> None:
         latest = [Edge.from_dict(r) for r in rows if r["as_of"] == top]
     lines = summarise(edges, tested, at, until, tradable_keys(registry), latest) + runs
     head = {"build": at.date().isoformat(), "refit": args.refit, "until": until.isoformat()}
+    if args.pcmci_scores != "none":
+        head["scores"] = args.pcmci_scores
     lines = [{**head, **line} for line in lines]  # "until" tells two windows apart (#2726)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text("".join(json.dumps(line, sort_keys=True) + "\n" for line in lines))
