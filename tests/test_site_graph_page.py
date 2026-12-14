@@ -116,6 +116,11 @@ def test_the_page_lists_the_usable_edges_and_draws_them_from_its_data(tmp_path, 
     assert 'href="../research/dependency-graph/index.html"' in page
     assert '<script src="cytoscape.min.js"></script>' in page and 'fetch("edges.json")' in page
     assert 'id="graph-q" type="number" min="0.0001" max="0.1" step="0.0001" value="0.01"' in page
+    assert f'id="graph-n" type="number" min="1" step="1" value="{site_graph.DRAWN}"' in page
+    assert f"var HUBS = {site_graph.HUBS};" in page
+    members = re.search(r'<datalist id="graph-members">(.*?)</datalist>', page).group(1)
+    assert members == '<option value="AAA"><option value="BBB"><option value="DGS10">'
+    assert f"only the arrows with the lowest q, {site_graph.DRAWN} at first." in page
     assert "<title>Dependency graph · " in page
     assert "<title>macro · Graphs · " in (out / "graphs" / "macro.html").read_text()
     text = (out / "graph" / "edges.json").read_text()
@@ -128,7 +133,7 @@ def test_the_page_lists_the_usable_edges_and_draws_them_from_its_data(tmp_path, 
     ticker = (out / "tickers" / "AAA.html").read_text()
     assert "It helps to predict:</p>" in ticker and "Helped to predict by:</p>" in ticker
     assert "granger, lag 1, sign −, q 0.02, daily" in ticker
-    assert 'href="../graph/index.html">The graph over every ticker.</a>' in ticker
+    assert 'href="../graph/index.html#AAA">Its edges in the graph over every ticker.</a>' in ticker
     assert "It helps to predict:</p>" not in (out / "tickers" / "BBB.html").read_text()
 
 
@@ -148,7 +153,9 @@ def test_a_build_with_no_usable_edge_says_so(tmp_path, monkeypatch, root):  # no
     out = _build(tmp_path, monkeypatch, root, [edge(A, B, q=0.5)])
     assert "No usable edges in this build." in (out / "graph" / "index.html").read_text()
     assert json.loads((out / "graph" / "edges.json").read_text())["edges"] == []
-    assert "No usable edge in the latest build." in (out / "tickers" / "BBB.html").read_text()
+    lone = (out / "tickers" / "BBB.html").read_text()
+    assert "No usable edge in the latest build." in lone
+    assert 'href="../graph/index.html">The graph over every ticker.</a>' in lone  # no #BBB
 
 
 def test_the_served_library_is_the_recorded_release():

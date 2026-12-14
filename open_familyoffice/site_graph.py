@@ -27,6 +27,8 @@ VENDOR = Path(__file__).resolve().parents[1] / "vendor" / "cytoscape"
 LIBRARY = ("cytoscape.min.js", "LICENSE")  # the files the site serves from VENDOR
 TITLE = "Dependency graph"  # the page's headline
 SHOWN = 0.01  # the highest q that the drawing shows at first; the reader can raise it
+DRAWN = 300  # the arrows that the drawing shows at first, the lowest q first (#2879)
+HUBS = 12  # the members with the most edges, which keep their labels at every zoom (#2879)
 LABELS = {"granger": "Granger", "pcmci": "PCMCI"}  # how the page names each method's build
 
 
@@ -203,6 +205,7 @@ def write(
     meta = read_record(record)
     last_build = str(meta["as_of"]) if meta and "as_of" in meta else None
     render(f"{FOLDER}/index.html", "_graph_all.html", title=TITLE, as_of=as_of, nodes=found,
-           edges=kept, tested=len(edges), fdr=FDR, shown=SHOWN, read_at=read_at,
+           edges=kept, tested=len(edges), fdr=FDR, shown=SHOWN, drawn=DRAWN, hubs=HUBS,
+           read_at=read_at,
            data_file=DATA, methods=methods(builds), pcmci_tested=pcmci_members(builds),
            last_build=last_build)  # fmt: skip
