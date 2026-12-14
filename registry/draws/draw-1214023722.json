@@ -1,0 +1,26 @@
+{
+  "id": "draw-1214023722",
+  "drawn_at": "2026-12-14T02:37:22.838999+00:00",
+  "seed": 838999,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "crypto-beat-bitcoin-quarterly",
+      "crypto-intraday-momentum-timed",
+      "soybean-hedging-pressure"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1214023722"
+}
