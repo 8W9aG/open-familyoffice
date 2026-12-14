@@ -2,6 +2,12 @@
 
 Draw `draw-1214002012`: a revise draw for `eurusd-real-level-band` (`strategies`, `fx`, `quarterly`). It is a new trial in the `fx-five-year-value` family. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The euro reverts to its real equilibrium faster the further it is from it, so a bet sized by that distance beats bills.
+- **Rule:** Each quarter, hold EURUSD long when its real rate is below its five-year mean and short when above, sized by 1 − exp(−(d/0.10)²).
+- **Result:** Sharpe +0.24 and +2.4% a year, against bills' +1.5% a year, from 2009 to 2026, with a drawdown of 11%; rejected.
+
 ## The claim
 
 At the start of each quarter, compare the euro's real exchange rate against the US dollar with its mean over the last five years, as `eurusd-real-level-band` does. Hold `EURUSD` on the side that bets on a return to that mean: long when the euro is cheap, short when it is rich. Size the position by a smooth function of the misalignment that is 0 at the mean and goes to 1 as the misalignment grows. Keep the rest of the book in three-month US Treasury bills.
@@ -48,3 +54,36 @@ The width is the round 10% of the earlier trials. None of the values was tuned.
 Expected: a positive mean excess return over `cash` after costs and carry, a net Sharpe ratio above `eurusd-real-level-band`'s +0.10, and more time in the market than its 15%.
 
 Refuted if the mean excess return over `cash` after costs is at or below 0, or if the net Sharpe ratio is not above +0.10. A DSR below 0.95 with a positive excess and a higher Sharpe ratio fails the verdict, but would show that the smooth size did better than the hard band.
+
+## The result
+
+The test: `scripts/backtest.py eurusd-real-level-smooth`, on Yahoo Finance daily `EURUSD=X` bars and the FRED CPI series as known at each bar, from 2009-01-02 to 2026-12-13 (4,671 periods). Idle cash earns the three-month bill rate (`DTB3`), `EURUSD` positions earn the FRED EUR–USD short-rate carry (#1081), and fills pay IBKR costs. The benchmark is `cash`.
+
+**Verdict label: rejected.** The look-ahead oracle, position, excess after costs and tax (+0.000038 a period over `cash`), competitor, trading speed, FX carry and the after-the-source check passed. The **deflated Sharpe ratio** (DSR 0.564 against 0.95, over the family's 9 trials) and **StepM** failed. The pool-candidate check also failed: the exposure null passed (p = 0.001), but the in-market PSR was 0.850 against 0.95.
+
+| Metric | Strategy, net (before tax) | Bills (`DTB3`) | `eurusd-real-level-band` (rerun) |
+| --- | --- | --- | --- |
+| Total | +52.8% | +30.0% | +39.0% |
+| A year | +2.4% | +1.5% | +1.9% |
+| Volatility | 4.0% | 0.1% | 3.9% |
+| Sharpe ratio | +0.24 | — | +0.11 |
+| Max drawdown | −10.5% | 0.0% | −10.3% |
+
+The figures for `eurusd-real-level-band` are from its record as rerun with this family today.
+
+**How it held EURUSD.** The unit had a position in every period, with a mean gross exposure of 28% of the book. Its costs were 0.45% of the book over 18 years and took 1% of its Sharpe ratio, because the size changes slowly with the five-year anchor. Its returns load on no factor (FF5 and momentum R² 0.009).
+
+**Did the thesis hold?** Yes, by its own test. The mean excess over `cash` after costs and carry is positive, and the net Sharpe ratio (+0.24) is above `eurusd-real-level-band`'s +0.10 in its write-up and +0.11 in its rerun, with the same drawdown. The unit is in the market in every quarter, not 15% of them. So the smooth transition did better than the hard band, as Taylor, Peel and Sarno's model says it should. But a Sharpe ratio of +0.24 over 18 years is not distinct from luck after nine trials of the family (DSR 0.564), so the verdict is rejected. Its rerun Sharpe ratio is the second best in the family, after `fx-g10-value-sort` (+0.33).
+
+The source's whole sample comes before this test, which starts in 2009. So the whole test is after the source, and the after-the-source check reads all 4,671 periods.
+
+## What it did without
+
+- **The paper's estimate of γ.** Only the abstract of Taylor, Peel and Sarno (2001) was read (#1241). The width of the transition is the family's round 10%, not the paper's estimate. A different width is a new trial.
+- **A longer sample.** The anchor needs 1,260 bars of `EURUSD`, which Yahoo gives from December 2003, so the test starts in 2009.
+- **A measured equilibrium.** A five-year mean moves with a long trend, so a misalignment can shrink with no reversion. Published purchasing-power-parity rates would give a fixed anchor. They are listed under `wanted`.
+- **A cross-section.** One pair gives one bet at a time. The same smooth size on the G10 pairs, where `fx-g10-value-sort` already does best in the family, is the next trial to try.
+
+## Literature issues opened
+
+None. Taylor, Peel and Sarno (2001) is already open as #1241, and Asness, Moskowitz and Pedersen (2013) is reviewed in `docs/literature/value-momentum-everywhere.md`.
