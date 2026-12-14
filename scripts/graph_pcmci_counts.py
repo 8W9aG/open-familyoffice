@@ -1,10 +1,9 @@
 """Why the graph's daily PCMCI runs as of 2013 and 2016 find so many links (#2754).
 
-The builds of the ``all`` graph as of 1 January 2013 and 2016 found five to ten times the
-PCMCI discoveries of the builds as of 2007, 2010 and 2020
-(``papers/graph-edges-build-dates/README.md``). This script reads one build from its store and
-makes its daily PCMCI run's data again, with the build's own steps (``graphs.events``,
-``graphs.changes``, ``graphs._screen`` and ``graphs._window``). Then it writes:
+The graph's builds as of 2013 and 2016 found five to ten times the PCMCI discoveries of the
+others (#2726). This script reads one build from its store. It makes the daily PCMCI run's data
+again with the build's own steps: ``graphs.events``, ``graphs.changes``, ``graphs._screen`` and
+``graphs._window``. Then it writes:
 
 - the build's daily PCMCI discoveries, by the kind of each end (FRED or market) and by member.
 - the run's data: its members, dates and missing values, and how heavy each member's tails are.
@@ -65,6 +64,7 @@ TOP = 15  # the members with the most discoveries that a line names
 EWMA = 0.94  # the decay of the variance that "volatility" divides each change by (RiskMetrics)
 WARMUP = 20  # the changes a member's variance is seeded from, left out of "volatility"
 TAIL = 6.0  # a change further than this many deviations from its mean is an extreme one
+CRISIS = ("2008-09-01", "2009-06-30")  # Lehman's fall to the NBER trough, as ISO dates
 
 
 def kind(key: str) -> str:
@@ -125,10 +125,28 @@ def scaled(data: np.ndarray) -> np.ndarray:
     return out
 
 
-VARIANTS: dict[str, Callable[[np.ndarray], np.ndarray]] = {
-    "as-built": lambda data: data,
-    "normal-scores": normal_scores,
-    "volatility": scaled,
+def without_crisis(data: np.ndarray, times: Sequence[str]) -> np.ndarray:
+    """The changes with every date of :data:`CRISIS` set missing.
+
+    Tigramite then leaves out each sample whose lags reach into the crisis.
+
+    Args:
+        data: The values, one column per series, with :data:`MISSING` for a missing value.
+        times: The dates of the rows, ISO 8601.
+
+    Returns:
+        The changes, with :data:`MISSING` on the crisis's rows.
+    """
+    out = data.copy()
+    out[[CRISIS[0] <= t[:10] <= CRISIS[1] for t in times]] = MISSING
+    return out
+
+
+VARIANTS: dict[str, Callable[[np.ndarray, Sequence[str]], np.ndarray]] = {
+    "as-built": lambda data, _times: data,
+    "normal-scores": lambda data, _times: normal_scores(data),
+    "volatility": lambda data, _times: scaled(data),
+    "without-crisis": without_crisis,
 }  # how the daily run's changes are changed before PCMCI, by name
 
 
@@ -192,6 +210,28 @@ def discoveries(edges: Sequence[Edge]) -> list[dict[str, Any]]:
     ]  # fmt: skip
 
 
+def inflation(fit: np.ndarray) -> np.ndarray:
+    """Each ordered pair's variance factor of its lag-1 correlation, when the two are unrelated.
+
+    Take two unrelated series of changes with mean 0. The sample correlation of x(t-1) and
+    y(t) has a variance of kappa / n. Here, kappa = E[x(t-1)² y(t)²] / (E[x²] E[y²]).
+    ParCorr's analytic test takes the variance to be 1 / n, which holds when kappa = 1. When
+    the two volatilities move together, kappa > 1.
+
+    Args:
+        fit: The fit's changes, with no missing value.
+
+    Returns:
+        The factor of each pair (source, target), with the diagonal left out.
+    """
+    x = fit - fit.mean(axis=0)
+    sq = x**2
+    var = sq.mean(axis=0)
+    joint = sq[:-1].T @ sq[1:] / (len(x) - 1)
+    kappa = joint / np.outer(var, var)
+    return kappa[~np.eye(len(var), dtype=bool)]
+
+
 def facts(names: Sequence[str], times: Sequence[str], data: np.ndarray, cut: int) -> dict[str, Any]:
     """The daily run's data on its fit: size, missing values and tails.
 
@@ -213,32 +253,39 @@ def facts(names: Sequence[str], times: Sequence[str], data: np.ndarray, cut: int
         z = np.abs(values - values.mean()) / values.std()
         extreme[name] = int((z > TAIL).sum())
     complete = int(have.all(axis=1).sum())
+    built = inflation(fit) if complete == cut else np.array([np.nan])
+    ranked = inflation(normal_scores(fit)) if complete == cut else np.array([np.nan])
     heavy = sorted(tails, key=tails.__getitem__, reverse=True)[:TOP]
     return {"experiment": "panel", "members": len(names), "dates": len(times), "fit": cut,
             "first": times[0], "last_fit": times[cut - 1], "complete_rows": complete,
             "missing_share": round(float(1 - have.mean()), 4),
             "kurtosis_median": round(statistics.median(tails.values()), 2),
             "extreme_changes": sum(extreme.values()), "tail": TAIL,
+            "kappa_median": round(float(np.median(built)), 3),
+            "kappa_over_2": round(float(np.mean(built > 2)), 4),
+            "kappa_median_scores": round(float(np.median(ranked)), 3),
             "kinds": dict(Counter(kind(n) for n in names)),
             "heaviest": [{"member": n, "kurtosis": round(tails[n], 1), "extreme": extreme[n]}
                          for n in heavy]}  # fmt: skip
 
 
-def rerun(names: Sequence[str], fit: np.ndarray, variant: str) -> dict[str, Any]:
+def rerun(names: Sequence[str], fit: np.ndarray, times: Sequence[str],
+          variant: str) -> dict[str, Any]:  # fmt: skip
     """The daily run's PC1 and MCI on its fit, after one variant's transform.
 
-    q is Benjamini–Hochberg over the run's own links, so the counts compare across variants
-    but are not the build's q, which is over every frequency's links.
+    q is Benjamini–Hochberg over the run's own links, so the counts compare across variants.
+    It is not the build's q, which is over every frequency's links.
 
     Args:
         names: The members.
         fit: The fit's changes.
+        times: The fit's dates.
         variant: A key of :data:`VARIANTS`.
 
     Returns:
         One line: the discoveries, their kinds, and the size of PC1's parent sets.
     """
-    data = VARIANTS[variant](fit)
+    data = VARIANTS[variant](fit, times)
     res, parents = pcmci_parallel.run_mci(data, names, LAGS, alpha=PC_ALPHA, missing=MISSING,
                                           level=LEVEL, jobs=-1)  # fmt: skip
     p = res["p_matrix"]
@@ -293,7 +340,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     lines = [*discoveries(edges), facts(names, times, data, cut)]
     for variant in args.variants:
         stages.next(f"PCMCI on the fit: {variant}")
-        lines.append(rerun(names, data[:cut], variant))
+        lines.append(rerun(names, data[:cut], times[:cut], variant))
         print(json.dumps({k: lines[-1][k] for k in ("variant", "discoveries", "parents_mean")}),
               flush=True)  # fmt: skip
     head = {"build": at.date().isoformat()}
