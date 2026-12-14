@@ -1,0 +1,14 @@
+{
+  "id": "draw-1214011328",
+  "drawn_at": "2026-12-14T01:13:28.677415+00:00",
+  "seed": 677415,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": "bonds-hourly-events-credit-minvar",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1214011328"
+}
