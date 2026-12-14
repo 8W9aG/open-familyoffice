@@ -2,6 +2,12 @@
 
 Draw `draw-1214060223`: an explore draw for an hourly strategy in the bonds market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Long Treasuries rise in the daytime of each month's last session, when index funds buy duration.
+- **Rule:** Hold TLT from 10:30 to 16:00 New York time on the month's last session, else bills.
+- **Result:** Sharpe +0.23 and +2.2% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 5%; rejected.
+
 ## The claim
 
 Long-term Treasuries rise in the daytime hours of each month's last session, when bond index funds buy duration for the index's month-end extension. So hold TLT from 10:30 to 16:00 New York time on the last session of each month, and hold bills at all other hours. The book earns more than bills after costs.
@@ -44,3 +50,49 @@ No ticker report covers `TLT`, and the draw's suggested edges lead to `VWEHX` an
 Expected: a positive mean return over bills in the held hours, after costs, of a few basis points a month. It should be larger after 2015, as the New York Fed finds for the daily effect. The book is exposed less than 3% of the time, so its return a year will be close to bills'.
 
 Refuted if the return a year after costs is not above bills', or if the deflated Sharpe ratio is below the harness's level. A positive return that the deflated Sharpe ratio does not pass shows only that the hours can be good, not that they pay.
+
+## The result
+
+The test: `scripts/backtest.py tlt-month-end-last-session --family`, on Alpha Vantage's hourly TLT bars from 2002-07-30 to 2026-12-11 (42,827 bars), with idle cash at the three-month bill rate and UK tax. The rule held TLT in 293 sessions, 1,760 bars.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.265 against the level 0.95, over 3 trials in the family. StepM does not reject a zero alpha. The harness's check of the excess after costs and tax fails: the mean excess over the benchmark (bills) is −0.000007 a period.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | +70.5% | +53.9% |
+| A year | +2.2% | +1.8% |
+| Volatility | 2.0% | 0.2% |
+| Sharpe ratio | +0.23 | — |
+| Max drawdown | −5.1% | −0.0% |
+
+Time in the market was 4.1%. Costs came to 7.7% of capital, 10% of the Sharpe ratio before costs. The held bars earned +0.008% each after costs, with an in-market PSR of 0.921, and a null of random entries with the same exposure puts that at its 73rd percentile (p = 0.27).
+
+Each held session, from these records, earned this much more than bills over the same bars, after costs:
+
+| Span | Sessions | Mean a session | Share above bills | t |
+| --- | --- | --- | --- | --- |
+| 2002 to 2014 | 150 | +0.110% | 67% | +2.43 |
+| 2015 to 2019 | 60 | +0.106% | 65% | +2.19 |
+| 2020 to 2026 | 83 | −0.088% | 43% | −1.51 |
+| All | 293 | +0.053% | 60% | +1.75 |
+
+**The thesis did not hold.** Its refutation was a return a year after costs not above bills', or a deflated Sharpe ratio below the level. The return a year is above bills', but the deflated Sharpe ratio fails, and so does the harness's excess check after tax.
+
+**The after the source check fails.** The source's date is its publication, 2019, so the split is at 2019-12-31. Before it, the mean excess over bills is +0.0000058 a bar. After it, the mean excess is −0.0000058 a bar. The sessions earned about 11 bp each over bills to 2019, more than the family's daily units did, which agrees with the mechanism. From 2020 the sign is reversed, with a t of −1.5. The New York Fed found that the daily effect grew after 2015. In these hours it did not grow after 2015, and it went away after the paper was published. A possible cause is that dealers and other traders now buy before the last session, so the pressure comes earlier and the last session gives back a part of it. This is not tested here.
+
+Before 2020 this unit did better than `treasury-month-end-tlt` (Sharpe +0.05) with much less risk: its drawdown is 5% against 21%. A window of a few hours paid for its one round trip a month, as the thesis expected. The problem is not cost. It is that the edge is not there after 2019.
+
+## What it did without
+
+- **The index's pricing time.** Bloomberg's Treasury indices price bonds at about 15:00 New York time, but the hourly bars show only the 15:30 bar's close at 16:00. So the window includes an hour after the index's price, which can give back a part of the pressure. Minute bars would let the rule sell at 15:00.
+- **The opening hour.** Alpha Vantage's first bar closes at 10:30, so the rule misses 09:30 to 10:30 of the last session.
+- **Early closes.** On an early close with no 15:30 bar, the rule holds TLT to 10:30 of the next session. That happens in few months, because the last session of a month is seldom an early close.
+- **The source.** Only summaries of Hartley and Schwarz (2019) were read, and no new source was read in this unattended run.
+
+## Wanted
+
+`polygon-us-etf-intraday` (Polygon.io, paid, $29/month) is recorded under `wanted` in the spec: minute bars of TLT, to end the window at the index's 15:00 pricing and to start it at 09:30.
+
+## Literature issues opened
+
+None. Issue #1207 (Hartley & Schwarz, 2019, with the New York Fed's 2024 post) is open and covers both sources.
