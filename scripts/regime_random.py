@@ -15,8 +15,8 @@ were visible at that time (``regime_conditions``). A random gate is that sequenc
 time by at least a year (:func:`shifted`). It keeps the share of time on and the length of
 each spell. A shift counts only when its exposure is within :data:`MATCH` of the real one.
 For B, the exposure is the time in market. For C and E, it is the mean scale. Each random
-gate runs through the harness's own ``simulate`` on A's targets (B and C) or D's (E). So it
-pays the same costs. The same wrapper with the real sequence must give the real variant's
+gate runs through the harness's own ``simulate`` on the targets of B with its gate open (B),
+of A (C) or of D (E). So it pays the same costs. The same wrapper with the real sequence must give the real variant's
 returns. ``report`` gives the largest difference for each strategy.
 
 ``report`` writes ``papers/regime-gates-random/results.jsonl`` from the saved runs.
@@ -42,7 +42,10 @@ ROOT = Path(__file__).resolve().parents[1]
 STUDY = ROOT / "docs" / "analyses" / "regimes-for-strategies.jsonl"  # the study's 49 rows
 RESULTS = ROOT / "papers" / "regime-gates-random" / "results.jsonl"
 LETTERS = ("A", "B", "C", "D", "E")  # G is left out: it has no random counterpart here
-TESTED = {"B": "A", "C": "A", "E": "D"}  # each regime variant, and the variant it wraps
+# Each regime variant, and the variant it wraps. B wraps itself with its gate open
+# (:func:`regime_random_run.opened`): its ``when`` also drops a ticker that has no price,
+# before the ranking, which A's targets cannot show (#2888).
+TESTED = {"B": "B", "C": "A", "E": "D"}
 DRAWS = 100  # random gates for each variant and strategy, set before the run
 SEED = 2597
 MATCH = 0.10  # a random gate's exposure is within 10% of the real variant's
