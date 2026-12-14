@@ -1,0 +1,26 @@
+{
+  "id": "draw-1214003620",
+  "drawn_at": "2026-12-14T00:36:20.544725+00:00",
+  "seed": 544725,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "ief-real-yield-value",
+      "kalshi-fed-long-dated-favourites",
+      "yen-calm-filter-smoothed"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1214003620"
+}
