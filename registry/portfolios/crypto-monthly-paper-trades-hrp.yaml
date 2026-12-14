@@ -1,0 +1,14 @@
+name: Crypto and slow paper trades from four other markets, under hierarchical risk parity
+description: "An explore portfolio (draw-1214023722) of eight slow sleeves: the draw's crypto pick, crypto-beat-bitcoin-quarterly, and every first rule of a family that acts monthly or quarterly with the label paper trade. Four sleeves hold coins (crypto-low-volatility-monthly, crypto-low-skewness-quarterly, crypto-vol-managed and the beat-bitcoin rule), and four hold other assets (hyg-ief-relative-momentum, platinum-cheap-against-gold, accruals-sp100 and vwehx-curve-inversion-exit). Hierarchical risk parity (López de Prado, 2016) over each sleeve's last 365 daily book returns should put the coin sleeves in one cluster and the rest in another, and give the volatile coin cluster a small share. The claim is that the book's net Sharpe ratio is above its best member's over the same span. Orders are netted across sleeves before costs."
+status: prelive
+weighting: hrp
+window: 365
+strategies:
+  - strategy: accruals-sp100
+  - strategy: crypto-beat-bitcoin-quarterly
+  - strategy: crypto-low-skewness-quarterly
+  - strategy: crypto-low-volatility-monthly
+  - strategy: crypto-vol-managed
+  - strategy: hyg-ief-relative-momentum
+  - strategy: platinum-cheap-against-gold
+  - strategy: vwehx-curve-inversion-exit
