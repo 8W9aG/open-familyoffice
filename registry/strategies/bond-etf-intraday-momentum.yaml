@@ -1,0 +1,35 @@
+name: Intraday momentum in Treasury, aggregate and high-yield bond ETFs
+description: "Gao, Han, Li and Zhou's market intraday momentum (2018), with commodity-etf-intraday-momentum-timed's rule and parameters unchanged, on three bond ETFs. For each of TLT, AGG and HYG, at the 14:30 New York decision it takes the sign of the fund's return from the previous close to 10:30 (four closed bars back), and holds that position, long or short, in equal shares from 15:30 to 16:00, and bills otherwise. Its hourly bars come from Alpha Vantage. The benchmark is 1/N of the three held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [TLT, AGG, HYG]
+parameters:
+  first_bar: 4
+  one: 1
+  entry_start: 14.5
+  entry_end: 15
+rule:
+  score:
+    return:
+      of: {lag: {of: {price: {}}, bars: first_bar}}
+      window: one
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Gao, Han, Li and Zhou (2018)
+  sample_end: 2013
+  published: 2018
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Minute bars and the official closing auction price of TLT, AGG and HYG back to 2003, with quotes to measure each fund's spread."
+    expected: "Lets the rule read the paper's 10:00 signal and fill at the official close, and replaces the range-estimated spreads of AGG and of HYG before 2024. The edge before costs is under 1 bp a trade, so it is unlikely to turn the verdict."
+    impact: low
