@@ -12,6 +12,8 @@ Which evaluation protocol gives a low rate of false discoveries and still finds 
 
 *So far* (2026-12-11), on controls for timing: [Regime Timing That Random Timing Beats](../papers/regime-gates-random/README.md) tests the regime study's variants against random gates. Each random gate holds as much as its variant, in spells of the same lengths, at other times. The gate on the two calmest market conditions is 0.14 of Sharpe ratio below the median of its random gates. Its 90% interval is −0.19 to −0.08. It is below that median in 37 of 49 strategies, because the strategies earned least in the calmest condition. So a test of timing must keep the exposure and the spells the same. A volatility target alone can't show that a timing rule is worse than chance.
 
+*So far* (2026-12-14), on complex strategy families: [Which Mathematical Strategy Families Can an Open Strategy Registry Test?](../papers/strategy-families/README.md) tests seven families against the rule grammar (#2760). The grammar already holds spreads with a constant hedge ratio, cross-sectional ranks, volatility targets, linear forecasts, a regime model, Kelly sizing and HRP. It lacks any model fitted inside a rule. Of 616 recorded strategies, 11 have the verdict "paper trade", and no family stands out. None of 62 portfolios has it. Rules with more parameters have lower DSRs (rank correlation −0.19), but they lose no more Sharpe ratio after their source's date. A fitted hedge ratio (#2997), principal-component residuals (#2998) and a GARCH forecast (#2999) come first.
+
 ## 2. Inference for the Sortino ratio
 
 Confidence intervals for the Sortino ratio, and a deflated Sortino ratio that corrects for the number of trials. Issue #29.
