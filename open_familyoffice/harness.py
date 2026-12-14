@@ -11,8 +11,7 @@ its universe in equal shares, and 1/N rebalanced each period when it holds two o
 Capital not held in any ticker earns the bill rate (:mod:`cash`, #461). A currency pair earns its
 two short rates' gap, and takes no capital (:mod:`fxcarry`, #1081). A future also takes no capital
 (:mod:`futures`, #1129). A planted look-ahead oracle runs through the loop too. The verdict
-(:mod:`verdict`, #12) then judges the run, with the tax of each year under a named regime
-(:mod:`tax`).
+(:mod:`verdict`, #12) then judges the run, with each year's tax under a named regime (:mod:`tax`).
 """
 
 from __future__ import annotations
@@ -56,6 +55,7 @@ from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.fragility import for_strategy as _fragility
 from open_familyoffice.harness_checks import _excess as _excess
+from open_familyoffice.harness_checks import _versus
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.market_setup import Market as Market
 from open_familyoffice.market_setup import prepared
@@ -470,14 +470,14 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     oracle = Oracle(tickers[0])
     probe = strategy_policy(registry, strategy, records, oracle, settings.feed)
     any(probe(t, {}) and oracle.saw_future for t in m.times[:-1])  # pragma: no mutate, equivalent
-    excess = min(_excess(run, b, settings, k) for b in runs)
+    excess, gap = _versus(run, runs, settings, k)  # the mean, and the check's Sharpe gap (#2948)
     # With no family there is one trial, whose DSR is its PSR, which takes no variance.
     others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
     n = len(run.returns) - k  # the periods that the verdict reads
     case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1],
                 [*others, list(run.returns[k:])], len(others), variance, held.returns[k:],
                 excess, not oracle.saw_future, strategy.model is not None, min(5, n),
-                min(5, n - 1), settings.seed, exposure=mean_gross(run.held[k:]),
+                min(5, n - 1), settings.seed, exposure=mean_gross(run.held[k:]), sharpe_gap=gap,
                 cash_benchmark=strategy.benchmark == CASH, bills=run.bills[k:])  # fmt: skip
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     stages.next(f"{strategy.id}: {STAGES[3]}")

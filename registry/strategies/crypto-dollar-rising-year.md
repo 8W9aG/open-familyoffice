@@ -6,7 +6,7 @@ Draw `draw-1210141235`: a revise draw (`strategies`, `crypto`, `quarterly`) of `
 
 - **Claim:** Crypto is worth holding in a quarter unless the dollar rose over both a quarter and a year, so the dollar gate keeps more of crypto's mean.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD in equal shares when the broad dollar fell over 63 or over 252 values, else bills.
-- **Result:** Sharpe +1.25 against BTC-USD's +1.02 from 2015 to 2026, with a drawdown of 80% against 84%; candidate.
+- **Result:** Sharpe +1.25 against BTC-USD's +1.02 from 2015 to 2026, with a drawdown of 80% against 84%; paper trade.
 
 ## The claim
 
@@ -98,3 +98,7 @@ In the family, only `crypto-dollar-rising-half` passes the excess check. Its gai
 ## Literature issues opened
 
 None. Avdjiev, Du, Koch and Shin (2019) is issue #1604.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0029 a period, and its mean excess is -0.000326 a period. The returns are the same as before, apart from new data at the end. The verdict moves from "candidate" to "paper trade".

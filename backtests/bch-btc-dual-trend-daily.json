@@ -1,8 +1,8 @@
 {
   "strategy": "bch-btc-dual-trend-daily",
   "fingerprint": "f6b3159e9fa5bde575b9c5eb873e652e69125a4fe356e81a78a8299395f57450",
-  "context": "b0ca9390662cae690db39dcf64c3d1ea4469e9305b3cc639ffec0ebb359c5c79",
-  "run": "2026-12-13T09:14:17.635669+00:00",
+  "context": "9a5c0040e40919476da7fbe2d8330018ede3144466b13432c7f481f31e343c8a",
+  "run": "2026-12-13T13:18:24.479767+00:00",
   "start": "2015-08-20T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 4133,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.002359 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.065035 a period (#2948); its mean excess over the benchmark is -0.002359 a period"
     },
     {
       "name": "position",

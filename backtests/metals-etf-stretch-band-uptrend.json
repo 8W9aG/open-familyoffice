@@ -2,8 +2,8 @@
   "strategy": "metals-etf-stretch-band-uptrend",
   "fingerprint": "b2c7a2b69c4049b8528382aff87ab86debc66b96a51576defc36ee1b312c44e8",
   "family": "metals-etf-weekly-reversal",
-  "context": "d5889bf89d8d8fad2d7b4b8f056a0a87a48e412aa99136f79eaa095a488202e1",
-  "run": "2026-12-12T18:21:34.425068+00:00",
+  "context": "0a605ab118af39d6029a83624a9b84b5467561b970e6ea46b14ecb29ddca4c4f",
+  "run": "2026-12-13T15:34:48.698465+00:00",
   "start": "2005-09-07T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5350,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000407 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.036152 a period (#2948); its mean excess over the benchmark is -0.000407 a period"
     },
     {
       "name": "position",
@@ -476,11 +476,11 @@
     "sharpe": 0.014067562240730355,
     "sharpe, excess": 0.004082831768880349,
     "autocorrelation": 0.12838780442147707,
-    "ljung-box p": 9.856286600099454e-19,
-    "beta, benchmark": 0.2046895388715425,
-    "beta, market": 0.07871362977818536,
-    "beta, market down": 0.13498135848387421,
-    "beta, market up": 0.0172739918235242,
+    "ljung-box p": 9.85628660009953e-19,
+    "beta, benchmark": 0.20468953887154245,
+    "beta, market": 0.07871362977818533,
+    "beta, market down": 0.13498135848387408,
+    "beta, market up": 0.017273991823524175,
     "excess over competitor": -0.0004978234060778555,
     "excess over exposure-matched buy and hold": -0.00017563353266167845,
     "exposure null percentile": 0.337,

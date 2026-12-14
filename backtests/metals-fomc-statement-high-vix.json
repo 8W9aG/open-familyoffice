@@ -2,8 +2,8 @@
   "strategy": "metals-fomc-statement-high-vix",
   "fingerprint": "292fc9b54e239a187249ea269b65aa342872efba1e02f458eedc3f6419c2b73d",
   "family": "metals-macro-announcement",
-  "context": "e00a5a5e57b9300dd6f2ca7f4bad5a697282ca4fdc22ff57c77f4409b0ddb137",
-  "run": "2026-12-13T08:42:59.769754+00:00",
+  "context": "ea1b384a34c8db066c00834749f4a61b73231c886c914973ca0fdf74eb356a19",
+  "run": "2026-12-13T15:33:48.037783+00:00",
   "start": "2024-07-11T06:00:00+00:00",
   "end": "2026-12-11T21:00:00+00:00",
   "periods": 13863,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000003 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.008053 a period (#2948); its mean excess over the benchmark is -0.000003 a period"
     },
     {
       "name": "position",
@@ -72,17 +72,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 13860 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 13860 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SI, 13852 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SI, 13852 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2025-05-12T07:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 13849 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2024-09-29T22:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 13849 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2024-09-29T22:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -657,7 +657,7 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): GC bar 2026-12-04T13:00:00+00:00 moved +1.63% (4.2\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): GC bar 2026-12-04T13:00:00+00:00 moved +1.66% (4.2\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -1332,12 +1332,12 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-04T13:00:00+00:00 moved +3.28% (4.1\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-04T13:00:00+00:00 moved +3.27% (4.0\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-09T20:00:00+00:00 moved +2.28% (4.5\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): SI bar 2026-12-09T20:00:00+00:00 moved +2.29% (4.6\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -1817,21 +1817,21 @@
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.018265581113132347,
+    "costs": 0.01826558111313235,
     "turnover": 0.0015901354540528033,
     "mean gross exposure": 0.0023804371348193033,
     "time in market": 0.0023804371348193033,
     "capital efficiency": -7.451121664787033,
-    "dsr": 0.011980431881111198,
+    "dsr": 0.012036873388741931,
     "sharpe": 0.010669436401087147,
     "sharpe, excess": -0.008052890969490845,
     "autocorrelation": -0.11848308212769788,
-    "ljung-box p": 6.844174365810877e-51,
-    "beta, benchmark": 1.1840375105063294e-23,
+    "ljung-box p": 6.844174365775581e-51,
+    "beta, benchmark": 1.1840375105063311e-23,
     "beta, market": 4.988565392029574e-16,
-    "beta, market down": -6.423473823731766e-16,
-    "beta, market up": 1.6057578420913415e-15,
-    "excess over exposure-matched buy and hold": -3.111190352759333e-06,
+    "beta, market down": -6.423473823731739e-16,
+    "beta, market up": 1.6057578420913396e-15,
+    "excess over exposure-matched buy and hold": -3.111841600537993e-06,
     "exposure null percentile": 0.026,
     "exposure null p-value": 0.974025974025974,
     "in-market periods": 33.0,

@@ -1,7 +1,7 @@
 {
   "portfolio": "futures-monthly-trend-sides-equal",
   "fingerprint": "9a61464263fbab2dbd7d67d915a37df2ffc326df4056481ef4d7151ddeae5aff",
-  "run": "2026-12-13T09:05:05.046520+00:00",
+  "run": "2026-12-14T00:15:48.078559+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 10194,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000403 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.008895 a period (#2948); its mean excess over the benchmark is -0.000403 a period"
     },
     {
       "name": "position",
@@ -106,7 +106,7 @@
   },
   "metrics": {
     "sharpe": 0.04769401647336422,
-    "dsr": 0.9975682347646018,
+    "dsr": 0.9975682347646019,
     "turnover": 0.007366873697083752,
     "costs": 1.868745680570908,
     "mean gross exposure": 0.7311088591447752,
@@ -120,13 +120,13 @@
     "in-market excess over benchmark": -0.0004045806990110044,
     "in-market sharpe": 0.027587063249279998,
     "in-market psr": 0.9975687875787669,
-    "beta, benchmark": 0.07558819940086006,
-    "beta, market": 0.09771366593299596,
-    "beta, market down": 0.11573641412709951,
-    "beta, market up": 0.07849827146587572,
+    "beta, benchmark": 0.07558819940086003,
+    "beta, market": 0.09771366593299585,
+    "beta, market down": 0.11573641412709963,
+    "beta, market up": 0.07849827146587571,
     "sharpe, excess": 0.027239611771032013,
     "autocorrelation": -0.02359620062551655,
-    "ljung-box p": 0.005774902483160022
+    "ljung-box p": 0.0057749024831599315
   },
   "factors": {
     "FF5 + momentum": {

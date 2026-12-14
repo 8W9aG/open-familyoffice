@@ -1,8 +1,8 @@
 {
   "strategy": "cad-rate-gap-change",
   "fingerprint": "a7910c9edc6863ad472df5f0dfbfa87cf9af5a2190c542d27501376eca2e0ede",
-  "context": "07809086d6285dac3163c1cfd1b4f1cbfda3603fee163d771a1a5289df75f169",
-  "run": "2026-12-13T05:13:14.441975+00:00",
+  "context": "3d4c490485583645418a4c65bc8bed44ba82858b41308a72d9685a287603abc2",
+  "run": "2026-12-13T13:26:52.903990+00:00",
   "start": "2003-12-17T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 5979,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000038 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.007310 a period (#2948); its mean excess over the benchmark is -0.000038 a period"
     },
     {
       "name": "position",
@@ -166,15 +166,15 @@
     "mean gross exposure": 0.9667168422813179,
     "time in market": 0.9667168422813179,
     "capital efficiency": -0.014349219981179513,
-    "dsr": 0.21063061893907492,
+    "dsr": 0.21063061893907487,
     "sharpe": 0.0030860530301045712,
     "sharpe, excess": -0.010233193696034667,
     "autocorrelation": -0.016249126535169238,
-    "ljung-box p": 2.950909425790995e-05,
-    "beta, benchmark": -0.030842861446230736,
-    "beta, market": 0.0050102664683509025,
-    "beta, market down": 0.01615979447552199,
-    "beta, market up": -0.007130541197959982,
+    "ljung-box p": 2.9509094257911363e-05,
+    "beta, benchmark": -0.03084286144623071,
+    "beta, market": 0.005010266468350914,
+    "beta, market down": 0.016159794475521926,
+    "beta, market up": -0.007130541197959977,
     "excess over competitor": -5.3331184611100714e-05,
     "excess over exposure-matched buy and hold": -3.782207877100656e-05,
     "exposure null percentile": 0.0,
@@ -183,7 +183,7 @@
     "in-market return": -5.502660804181177e-05,
     "in-market excess over benchmark": -6.121957308920651e-05,
     "in-market sharpe": -0.010381315922490307,
-    "in-market psr": 0.2111450689577517
+    "in-market psr": 0.21114506895775176
   },
   "factors": {
     "FF5 + momentum": {

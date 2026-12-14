@@ -2,8 +2,8 @@
   "strategy": "commodity-futures-same-season",
   "fingerprint": "26cfe4617bf196ffd2bd1d8a94d7c00f0a074f42dddd950c1057d5d27dd70bec",
   "family": "commodity-futures-same-month",
-  "context": "13a3f22c3ae6e0685295fa13bb15acfa5ae94430d8a5a2f6b4b80c8c84432936",
-  "run": "2026-12-13T08:14:24.511822+00:00",
+  "context": "9330ac3dd2bdff43a38c6008aa6b393537b1ca0997019c1103b6660136f63086",
+  "run": "2026-12-13T13:44:03.235263+00:00",
   "start": "2005-10-04T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5340,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000254 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.028746 a period (#2948); its mean excess over the benchmark is -0.000257 a period"
     },
     {
       "name": "position",
@@ -37,7 +37,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (5,340 in-market periods, null p=1.000 vs 0.05, in-market return -0.025%, in-market PSR 0.016 vs 0.95)"
+      "reason": "does not qualify for the shared pool (5,340 in-market periods, null p=1.000 vs 0.05, in-market return -0.026%, in-market PSR 0.015 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -72,52 +72,52 @@
     {
       "name": "trading speed",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#391): its costs take 240% of its Sharpe ratio before costs, over Carver's limit of a third"
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 246% of its Sharpe ratio before costs, over Carver's limit of a third"
     },
     {
       "name": "tail exponent",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 3.25 \u00b1 0.20 is more than 2 SE below 4, so kurtosis-based errors may not hold"
+      "reason": "a warning that doesn't change the verdict (#455): lower tail exponent 3.24 \u00b1 0.20 is more than 2 SE below 4, so kurtosis-based errors may not hold"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL, 6606 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL, 6606 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SI, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SI, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 6603 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 6603 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZC, 6608 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZC, 6608 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZW, 6620 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZW, 6620 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZS, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-09-12T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZS, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-09-12T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LE, 6463 bars: gaps not counted, 8 runs of 5 or more equal closes, the longest 21, 3 suspect moves, first 2003-06-02T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LE, 6463 bars: gaps not counted, 8 runs of 5 or more equal closes, the longest 21, 3 suspect moves, first 2003-06-02T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "bad tick",
@@ -1117,16 +1117,16 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 3007 periods after the publication of Keloharju, Linnainmaa and Nyberg (2014), 2014-12-31: Sharpe ratio -0.79 against the benchmark's +8.30, mean excess -0.052% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 3007 periods after the publication of Keloharju, Linnainmaa and Nyberg (2014), 2014-12-31: Sharpe ratio -0.80 against the benchmark's +8.30, mean excess -0.053% a period"
     }
   ],
   "strategy, net": {
-    "total": -0.6962569784048862,
-    "a year": -0.054692287923737704,
-    "volatility": 0.14198989494122977,
-    "sharpe": -0.4662020696695493,
-    "sortino": -0.6418950447102099,
-    "max drawdown": -0.8514537231877253
+    "total": -0.7017519942997438,
+    "a year": -0.055506558195730915,
+    "volatility": 0.14211105014402053,
+    "sharpe": -0.4718097496941386,
+    "sortino": -0.6491063054235533,
+    "max drawdown": -0.852584579184207
   },
   "buy and hold": {
     "total": 0.4600551544619458,
@@ -1137,28 +1137,28 @@
     "max drawdown": -4.722217592734168e-06
   },
   "metrics": {
-    "costs": 1.8510371179923761,
+    "costs": 1.8510371179923744,
     "turnover": 0.04317132367858416,
     "mean gross exposure": 1.0024393306430115,
     "time in market": 1.0,
-    "capital efficiency": -0.06385370855028051,
-    "dsr": 0.00025107898725296174,
-    "sharpe": -0.020467162805051797,
-    "sharpe, excess": -0.028396284552255697,
-    "autocorrelation": -0.03355564509816735,
-    "ljung-box p": 0.0060729671807198534,
-    "beta, benchmark": 3.1976353517584764e-21,
-    "beta, market": 0.0031399648923363943,
-    "beta, market down": 0.028267132599002598,
-    "beta, market up": -0.02429272120846066,
-    "excess over exposure-matched buy and hold": -0.00042353027591848227,
+    "capital efficiency": -0.06469564778061677,
+    "dsr": 0.00023029037222560556,
+    "sharpe": -0.020823756541703427,
+    "sharpe, excess": -0.028746109617596813,
+    "autocorrelation": -0.03326735617371905,
+    "ljung-box p": 0.005291020153650766,
+    "beta, benchmark": 3.239797580203447e-21,
+    "beta, market": 0.003139964892336441,
+    "beta, market down": 0.028267132599002587,
+    "beta, market up": -0.02429272120846064,
+    "excess over exposure-matched buy and hold": -0.00042870095095700857,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 5340.0,
-    "in-market return": -0.0002539474204913707,
-    "in-market excess over benchmark": -0.0002539474204913581,
-    "in-market sharpe": -0.028396284552255697,
-    "in-market psr": 0.01594024763465801
+    "in-market return": -0.00025729582891757856,
+    "in-market excess over benchmark": -0.000257295828917566,
+    "in-market sharpe": -0.028746109617596813,
+    "in-market psr": 0.014938576132919379
   },
   "factors": {
     "FF5 + momentum": {
@@ -1227,27 +1227,27 @@
   "in_market": {
     "periods": 5340,
     "return": [
-      -0.000253947,
-      0.000118097
+      -0.000257296,
+      0.000118205
     ],
     "benchmark_return": [
       -1.25917e-17,
       1.23144e-18
     ],
     "excess": [
-      -0.000253947,
-      0.000118097
+      -0.000257296,
+      0.000118205
     ],
     "sharpe": [
-      -0.0283963,
+      -0.0287461,
       0.0136873
     ],
-    "psr": 0.0159402,
+    "psr": 0.0149386,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (5,340 in-market periods, null p=1.000 vs 0.05, in-market return -0.025%, in-market PSR 0.016 vs 0.95)"
+      "reason": "does not qualify for the shared pool (5,340 in-market periods, null p=1.000 vs 0.05, in-market return -0.026%, in-market PSR 0.015 vs 0.95)"
     }
   },
   "out of sample": {
@@ -1263,9 +1263,9 @@
     },
     "after": {
       "periods": 3007,
-      "sharpe": -0.7875671523721837,
+      "sharpe": -0.7967396880441608,
       "benchmark sharpe": 8.298358514701672,
-      "mean excess": -0.0005244038909211839
+      "mean excess": -0.0005303501829065513
     },
     "too short": false
   },
@@ -6611,6 +6611,6 @@
     ["2026-12-08T05:00:00+00:00", 0.0070889, 0.0001172],
     ["2026-12-09T05:00:00+00:00", 0.0072268, 0.0001175],
     ["2026-12-10T05:00:00+00:00", -0.0056594, 0.0001183],
-    ["2026-12-11T05:00:00+00:00", -0.0116357, 0.0001183]
+    ["2026-12-11T05:00:00+00:00", -0.0295162, 0.0001183]
   ]
 }

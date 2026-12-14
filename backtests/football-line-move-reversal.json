@@ -2,8 +2,8 @@
   "strategy": "football-line-move-reversal",
   "fingerprint": "326b699cfce13ca337906ec02f6f7982aafbb37aebb95cf8f1f204676cd6bb58",
   "family": "football-line-move-momentum",
-  "context": "f45ac0aa06e4f73378e22ba606c8d1f938db09e6988aae5723ce746134ffadba",
-  "run": "2026-12-13T03:59:34.138007+00:00",
+  "context": "f0148de7aac743d2896bb7af1c836e57f279f75b6eb4fb29837d7571f4638bc0",
+  "run": "2026-12-13T19:34:10.612056+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000651 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.033307 a period (#2948); its mean excess over the benchmark is -0.000651 a period"
     },
     {
       "name": "position",

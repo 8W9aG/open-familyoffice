@@ -2,8 +2,8 @@
   "strategy": "gold-etf-intraday-momentum-large-move",
   "fingerprint": "cdb9882f8229ea749c1e0461ceead3ad12f7fc0f853868ff0f433f3f02a36b20",
   "family": "commodity-etf-intraday-momentum",
-  "context": "cf553c736157fc3eabd30a7f83185be4be51426fbf5b5750ea7979151ec93db2",
-  "run": "2026-12-14T04:54:21.962266+00:00",
+  "context": "d7e425d086f2c60de982b693d600ebffba87fdc3efc136680f9f27054a75ff76",
+  "run": "2026-12-14T05:36:28.220326+00:00",
   "start": "2004-11-19T14:30:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 38819,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000017 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.048469 a period (#2948); its mean excess over the benchmark is -0.000017 a period"
     },
     {
       "name": "position",
@@ -3241,12 +3241,12 @@
     }
   ],
   "strategy, net": {
-    "total": -0.17692317012363368,
+    "total": -0.1769231701236338,
     "a year": -0.008787803156533935,
-    "volatility": 0.013288539087534456,
+    "volatility": 0.013288539087534457,
     "sharpe": -1.9670435668507362,
-    "sortino": -2.330124778302999,
-    "max drawdown": -0.3267767922973497
+    "sortino": -2.330124778302998,
+    "max drawdown": -0.3267767922973501
   },
   "buy and hold": {
     "total": 0.496824275024645,
@@ -3261,88 +3261,88 @@
     "turnover": 0.04197543570825783,
     "mean gross exposure": 0.021002549712406147,
     "time in market": 0.021200958293619104,
-    "capital efficiency": -1.2866829303337397,
+    "capital efficiency": -1.2866829303337401,
     "dsr": 0.0,
-    "sharpe": -0.01567467664242165,
+    "sharpe": -0.015674676642421656,
     "sharpe, excess": -0.04868315775606499,
-    "autocorrelation": 0.0375380566432409,
-    "ljung-box p": 1.443953991571888e-55,
-    "beta, benchmark": 3.867332275913121e-23,
-    "beta, market": 0.0007744569086320371,
-    "beta, market down": 0.004058122789102335,
-    "beta, market up": -0.002808076748736226,
+    "autocorrelation": 0.0375380566432411,
+    "ljung-box p": 1.443953991550822e-55,
+    "beta, benchmark": 3.86733227591312e-23,
+    "beta, market": 0.0007783508993097166,
+    "beta, market down": 0.004063575732757421,
+    "beta, market up": -0.0028025585095567446,
     "excess over competitor": -6.792687670579508e-05,
-    "excess over exposure-matched buy and hold": -1.7213473793559727e-05,
+    "excess over exposure-matched buy and hold": -1.721347379355973e-05,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 823.0,
-    "in-market return": -0.0002158756508750764,
-    "in-market excess over benchmark": -0.00021587565087507422,
-    "in-market sharpe": -0.10438053041398228,
+    "in-market return": -0.00021587565087507682,
+    "in-market excess over benchmark": -0.00021587565087507462,
+    "in-market sharpe": -0.10438053041398244,
     "in-market psr": 0.0009589338885099274
   },
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.0272164,
-        0.00301734
+        -0.0274905,
+        0.00301749
       ],
       "loadings": {
         "Mkt-RF": [
-          0.00106944,
-          0.00267089
+          0.00108,
+          0.00267107
         ],
         "SMB": [
-          -0.00221904,
-          0.0035386
+          -0.00250095,
+          0.00354888
         ],
         "HML": [
-          -0.00405465,
-          0.00554082
+          -0.00377636,
+          0.00555814
         ],
         "RMW": [
-          0.00568094,
-          0.00609016
+          0.00565197,
+          0.00620157
         ],
         "CMA": [
-          -0.000385891,
-          0.00532394
+          -0.000734112,
+          0.00538745
         ],
         "Mom": [
-          0.000142853,
-          0.00171103
+          0.000363938,
+          0.00170287
         ]
       },
-      "r2": 0.00294935,
-      "periods": 5521,
-      "left out": 29
+      "r2": 0.00303199,
+      "periods": 5502,
+      "left out": 48
     },
     "Carhart": {
       "alpha": [
-        -0.0270343,
-        0.00296405
+        -0.0273232,
+        0.00296652
       ],
       "loadings": {
         "Mkt-RF": [
-          0.000520722,
-          0.00309425
+          0.000567783,
+          0.00309744
         ],
         "SMB": [
-          -0.00340385,
-          0.00342343
+          -0.00362349,
+          0.0034269
         ],
         "HML": [
-          -0.00427658,
-          0.00395466
+          -0.00416352,
+          0.00396133
         ],
         "Mom": [
-          0.000109948,
-          0.0018351
+          0.000322711,
+          0.00183278
         ]
       },
-      "r2": 0.00210129,
-      "periods": 5521,
-      "left out": 29
+      "r2": 0.00219395,
+      "periods": 5502,
+      "left out": 48
     }
   },
   "in_market": {

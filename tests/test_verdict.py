@@ -47,18 +47,20 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_10_with_the_maintainers_levels():
+def test_the_rule_is_version_11_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), and named benchmarks (#961).
     # Statistics over bills (#1562) and the harder of buy-and-hold and reset (#1903). The
     # window after the graph build for a strategy on edges (#2744). Futures without roll gaps
-    # for a strategy that trades or reads one (#2836).
-    assert v.PROTOCOL_VERSION == 10
+    # for a strategy that trades or reads one (#2836). The Sharpe ratio, not the mean, in the
+    # excess check (#2948).
+    assert v.PROTOCOL_VERSION == 11
     assert {8} == v.EDGES_ONLY and {10} == v.FUTURES_ONLY
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE) == (0.95, 0.10, 0.01)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
     assert (default.reps, default.pbo_blocks, default.exposure) == (1000, 16, None)
     assert default.cash_benchmark is False and default.bills == ()
+    assert default.sharpe_gap is None
 
 
 def test_a_look_ahead_oracle_passes_every_statistic_so_only_the_oracle_check_stops_it():
@@ -88,10 +90,16 @@ def test_a_trial_with_no_edge_is_rejected_on_its_dsr():
 def test_a_candidate_needs_stepm_and_a_positive_excess_to_paper_trade():
     bench, rows = world()
     best = len(rows) - 1
-    no_excess = v.judge(case(rows, bench, best, excess_after_tax=0.0))
+    no_excess = v.judge(case(rows, bench, best, sharpe_gap=0.0))
     assert no_excess.verdict == "candidate"
-    assert no_excess.checks[3].reason == "its mean excess over the benchmark is 0.000000 a period"
+    assert no_excess.checks[3].reason == (
+        "its Sharpe ratio over the bills beats the benchmark's by 0.000000 a period (#2948); "
+        "its mean excess over the benchmark is 0.001000 a period"
+    )
     assert not no_excess.checks[3].passed
+    assert no_excess.metrics["sharpe gap after tax"].value == 0.0
+    # The mean excess is a metric only (#2948): a negative one with a positive gap passes.
+    assert v.judge(case(rows, bench, best, excess_after_tax=-1.0, sharpe_gap=1e-9)).checks[3].passed
     paper = v.judge(case(rows, bench, best))
     assert (
         paper.checks[2].reason
@@ -150,7 +158,7 @@ def test_cash_benchmark_tests_excess_over_bills_directly_in_stepm(monkeypatch):
         return [0]
 
     monkeypatch.setattr(v, "stepm", fake)
-    res = v.judge(case([strat], bills, 0, cash_benchmark=True))
+    res = v.judge(case([strat], bills, 0, cash_benchmark=True, bills=bills))
     assert res.verdict == "paper trade"
     assert seen["rows"] == [pytest.approx([s - b for s, b in zip(strat, bills, strict=True)])]
     assert seen["rows"] != v.alphas([strat], bills, cash=False)
@@ -381,3 +389,30 @@ def test_a_ticker_benchmarks_alpha_is_over_the_bills():
     assert max(abs(a) for a in v.alphas([run], market)[0]) > 1e-5
     # A cash benchmark is the bills, so the bills change nothing there
     assert v.alphas([run], bills, cash=True, bills=bills) == v.alphas([run], bills, cash=True)
+
+
+def test_a_levered_twin_gets_the_same_excess_check_as_its_rule():
+    # #2948: a rule and its twin at twice the size over the bills have the same Sharpe ratio.
+    # So they get the same result from the check, though the twin's mean excess is larger.
+    bills = [0.0001] * T
+    swing = [1 if k % 2 else -1 for k in range(T)]
+    bench = [b + 0.0006 + 0.01 * s for b, s in zip(bills, swing, strict=True)]  # SR 0.06
+    rule = [b + 0.0003 + 0.002 * s for b, s in zip(bills, swing, strict=True)]  # SR 0.15
+    twin = [b + 2 * (r - b) for r, b in zip(rule, bills, strict=True)]
+    assert statistics.fmean(twin) > statistics.fmean(rule)
+    gaps = [v.sharpe_gap(case([r], bench, 0, bills=bills)) for r in (rule, twin)]
+    assert gaps[0] == pytest.approx(gaps[1])
+    assert gaps[0] > 0  # a smaller mean than the benchmark's, at a higher Sharpe ratio
+    assert statistics.fmean(rule) < statistics.fmean(bench)
+    checks = [v.judge(case([r], bench, 0, bills=bills)).checks[3].passed for r in (rule, twin)]
+    assert checks == [True, True]
+
+
+def test_against_the_bills_the_gap_is_the_rules_own_sharpe_ratio():
+    # The cash benchmark's excess over the bills never varies, so its Sharpe ratio is 0.
+    bills = [0.0001 * (1 + k % 3) for k in range(T)]
+    rule = [b + (0.002 if k % 2 else -0.001) for k, b in enumerate(bills)]
+    gap = v.sharpe_gap(case([rule], bills, 0, bills=bills))
+    over = [r - b for r, b in zip(rule, bills, strict=True)]
+    assert gap == pytest.approx(statistics.fmean(over) / statistics.stdev(over))
+    assert v.sharpe_gap(case([rule], bills, 0, bills=bills, sharpe_gap=-0.5)) == -0.5

@@ -1,8 +1,8 @@
 {
   "strategy": "football-clean-sheet-fade",
   "fingerprint": "c5e5fa8819afacca9abd9a238d4b3f622ff45f8737b0669a2a6f67b0b3586851",
-  "context": "979570d506fe1707dfdafd43a34887048079d9ac561958129bd9f3fad3b4d121",
-  "run": "2026-12-13T07:00:04.126445+00:00",
+  "context": "a22e83fc0823c33663d21d08f227b2f7516dc2997254a1235e157f9187efb424",
+  "run": "2026-12-13T19:45:17.910396+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4639,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000476 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.040948 a period (#2948); its mean excess over the benchmark is -0.000476 a period"
     },
     {
       "name": "position",

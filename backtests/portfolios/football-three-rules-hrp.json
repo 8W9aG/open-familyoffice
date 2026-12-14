@@ -1,7 +1,7 @@
 {
   "portfolio": "football-three-rules-hrp",
   "fingerprint": "33fd14d3a27631ef28dda45d6e1146978dd875b939f4487a6561a662ad21e3ee",
-  "run": "2026-12-12T08:25:04.792166+00:00",
+  "run": "2026-12-13T20:07:02.252637+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 5322,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000009 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005473 a period (#2948); its mean excess over the benchmark is -0.000009 a period"
     },
     {
       "name": "position",

@@ -1,8 +1,8 @@
 {
   "strategy": "fx-weekend-gap-reversal",
   "fingerprint": "665ff6a93e28400c8f3ccb989ae5b214a2309da26a71ebc0441752fe73072366",
-  "context": "5873471b27e517486ea03ea142e792258aac1ec15289649dcb30337ff958632b",
-  "run": "2026-12-12T23:47:08.821787+00:00",
+  "context": "46b57a082fea69784f06f81fbb0a998b33fca5ecd03089747a8004c3a1aff651",
+  "run": "2026-12-13T19:00:28.767008+00:00",
   "start": "2024-02-19T02:00:00+00:00",
   "end": "2026-12-11T23:00:00+00:00",
   "periods": 17512,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.002 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.004 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000007 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.019495 a period (#2948); its mean excess over the benchmark is -0.000007 a period"
     },
     {
       "name": "position",
@@ -91,32 +91,32 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 17251 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 20 suspect moves, first 2024-03-20T18:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 17251 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 20 suspect moves, first 2024-03-20T18:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17507 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17507 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 17509 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 14, 19 suspect moves, first 2024-02-28T01:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 17509 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 14, 19 suspect moves, first 2024-02-28T01:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 17224 bars: gaps not counted, 0 runs of 5 or more equal closes, 25 suspect moves, first 2024-04-04T18:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 17224 bars: gaps not counted, 0 runs of 5 or more equal closes, 25 suspect moves, first 2024-04-04T18:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDCHF, 17371 bars: gaps not counted, 0 runs of 5 or more equal closes, 19 suspect moves, first 2024-03-21T08:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDCHF, 17371 bars: gaps not counted, 0 runs of 5 or more equal closes, 19 suspect moves, first 2024-03-21T08:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDCAD, 17515 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 16 suspect moves, first 2024-04-05T12:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDCAD, 17515 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 16 suspect moves, first 2024-04-05T12:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -4866,17 +4866,17 @@
     "mean gross exposure": 0.11243718592964824,
     "time in market": 0.11243718592964824,
     "capital efficiency": -0.4086429076715951,
-    "dsr": 0.0020567915031230455,
+    "dsr": 0.004170877284714214,
     "sharpe": -0.0012714396049818444,
     "sharpe, excess": -0.019494861831041783,
     "autocorrelation": -0.013505335579828817,
-    "ljung-box p": 2.762325258559465e-24,
-    "beta, benchmark": 2.6707315546308726e-23,
-    "beta, market": 0.00469055995834024,
-    "beta, market down": 0.004554789385654202,
-    "beta, market up": 0.004821041822704199,
+    "ljung-box p": 2.7623252585522193e-24,
+    "beta, benchmark": 2.67073155463087e-23,
+    "beta, market": 0.004690559958340243,
+    "beta, market down": 0.004554789385654205,
+    "beta, market up": 0.0048210418227041954,
     "excess over competitor": -7.376418374345042e-06,
-    "excess over exposure-matched buy and hold": -2.0171344212931733e-06,
+    "excess over exposure-matched buy and hold": -2.0171357956130423e-06,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 1969.0,

@@ -6,7 +6,7 @@ Draw `draw-1213230436`: a revise draw for a monthly strategy in the crypto marke
 
 - **Claim:** Giving half the share to the Nasdaq-100's trend and half to the coin's own trend beats the Nasdaq-100 gate alone.
 - **Rule:** Each month, each of BTC-USD and ETH-USD gets a quarter of the book for each trend vote it has, else bills.
-- **Result:** Sharpe +1.16 against 1/N's +0.98 from 2016 to 2026, with a drawdown of 69% against 89%; candidate.
+- **Result:** Sharpe +1.16 against 1/N's +0.98 from 2016 to 2026, with a drawdown of 69% against 89%; paper trade.
 
 ## The claim
 
@@ -91,3 +91,7 @@ The `wanted` entry in the spec asks for quoted exchange spreads. Costs are small
 - Iyer (2022): #1593, already open.
 - Faber (2007, 2013): #1185, already open.
 - Liu and Tsyvinski (2021): covered by `docs/literature/crypto-risk-factors.md`.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0035 a period, and its mean excess is −0.000308 a period, so that check now passes. StepM also passes on the rerun, with one more day of data and its family member run again; it failed before by a small margin. The verdict moves from "candidate" to "paper trade".

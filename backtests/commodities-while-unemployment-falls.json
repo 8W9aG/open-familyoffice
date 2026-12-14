@@ -1,8 +1,8 @@
 {
   "strategy": "commodities-while-unemployment-falls",
   "fingerprint": "012cc415142130bbbf5b62a0ba8f0f00255c383dcc17b982edc88be3ee1558b0",
-  "context": "ad6dca72a4b6ee447b10aa1f9424e8f1b12a04d077db0a1b78ded12fe6421b12",
-  "run": "2026-12-13T22:29:19.428038+00:00",
+  "context": "766c8c564aee4d9eb459d171b3166ae27daa32287c7230bd6b7725ff780c644f",
+  "run": "2026-12-14T01:46:50.260865+00:00",
   "start": "2006-07-05T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5143,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000215 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020220 a period (#2948); its mean excess over the benchmark is -0.000215 a period"
     },
     {
       "name": "position",

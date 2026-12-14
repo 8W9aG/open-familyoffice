@@ -2,7 +2,7 @@
   "strategy": "har-news-vol-managed-open",
   "fingerprint": "ff9f7a9b374b325239c9fa4b7fc303b9a68ac8da242b403044613133ed7d6ab3",
   "family": "har-vol-managed-open",
-  "context": "3ff853db3bc56bad74cc7c7115b3d64546e33a95b42c056aae4e45e436c0ff53",
+  "context": "a424ebd6fabd95edd777c7584719cae69a0cef01481cc442b7c5d44f98ef26ba",
   "run": "2026-12-13T09:21:45.681750+00:00",
   "start": "2024-01-03T14:30:00+00:00",
   "end": "2026-12-11T14:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000333 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.026261 a period (#2948); its mean excess over the benchmark is -0.000333 a period"
     },
     {
       "name": "position",
@@ -167,7 +167,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6969 bars: 259 expected days missing in 254 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6969 bars: 259 expected days missing in 254 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
@@ -552,7 +552,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMT, 13687 bars: 479 expected days missing in 474 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMT, 13687 bars: 479 expected days missing in 474 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
@@ -662,7 +662,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16346 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16346 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
@@ -702,7 +702,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): OXY, 11328 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): OXY, 11328 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
@@ -722,7 +722,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPG, 8305 bars: 304 expected days missing in 299 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPG, 8305 bars: 304 expected days missing in 299 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
@@ -737,7 +737,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMB, 11328 bars: 399 expected days missing in 394 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMB, 11328 bars: 399 expected days missing in 394 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
@@ -36521,12 +36521,12 @@
     }
   ],
   "strategy, net": {
-    "total": 0.23781441140799275,
-    "a year": 0.07532566941417906,
-    "volatility": 0.09983351034307893,
-    "sharpe": 0.35157976291090615,
-    "sortino": 0.4833405980076446,
-    "max drawdown": -0.11588893050808158
+    "total": 0.23725055050121502,
+    "a year": 0.07515890160497896,
+    "volatility": 0.09985247200143484,
+    "sharpe": 0.3499027933754983,
+    "sortino": 0.48095613369729995,
+    "max drawdown": -0.11588893050808124
   },
   "buy and hold": {
     "total": 0.5294665671368957,
@@ -36537,29 +36537,29 @@
     "max drawdown": -0.19801775860386184
   },
   "metrics": {
-    "costs": 0.17625083989742124,
-    "turnover": 0.06947406341704725,
-    "mean gross exposure": 0.9133681462722029,
+    "costs": 0.1762514582613763,
+    "turnover": 0.0694695598918131,
+    "mean gross exposure": 0.9134054222852691,
     "time in market": 1.0,
-    "capital efficiency": 0.03743365915891852,
-    "dsr": 0.5955512499268028,
-    "sharpe": 0.04899069083874138,
-    "sharpe, excess": 0.021578719793736163,
-    "autocorrelation": -0.026317411633811533,
-    "ljung-box p": 0.6242080434203667,
-    "beta, benchmark": 0.4575307108882653,
-    "beta, market": 0.11835354839255931,
-    "beta, market down": 0.18132282716563233,
-    "beta, market up": 0.057794951158956845,
-    "excess over competitor": -0.0003331485023346509,
-    "excess over exposure-matched buy and hold": -0.00035059644724739006,
+    "capital efficiency": 0.03726437470972958,
+    "dsr": 0.59605889321543,
+    "sharpe": 0.048884699494918124,
+    "sharpe, excess": 0.02147795052742994,
+    "autocorrelation": -0.02621663784660135,
+    "ljung-box p": 0.6248663098623235,
+    "beta, benchmark": 0.45766942275660794,
+    "beta, market": 0.11835354839255957,
+    "beta, market down": 0.18132282716563347,
+    "beta, market up": 0.05779495115895644,
+    "excess over competitor": -0.0003331777448677835,
+    "excess over exposure-matched buy and hold": -0.0003504344310638954,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 739.0,
-    "in-market return": 0.00013591681913228303,
-    "in-market excess over benchmark": -0.0003177291264131159,
-    "in-market sharpe": 0.021578719793736163,
-    "in-market psr": 0.7264976228646094
+    "in-market return": 0.00013530769088940863,
+    "in-market excess over benchmark": -0.0003183382546559903,
+    "in-market sharpe": 0.02147795052742994,
+    "in-market psr": 0.7255407783572271
   },
   "factors": {
     "FF5 + momentum": {
@@ -36628,30 +36628,30 @@
   "in_market": {
     "periods": 739,
     "return": [
-      0.000135917,
-      0.000225091
+      0.000135308,
+      0.000225165
     ],
     "benchmark_return": [
       0.000453646,
       0.000320593
     ],
     "excess": [
-      -0.000317729,
-      0.00022463
+      -0.000318338,
+      0.00022458
     ],
     "sharpe": [
-      0.0215787,
-      0.0367899
+      0.021478,
+      0.0367898
     ],
     "benchmark_sharpe": [
       0.0448088,
       0.0368041
     ],
     "sharpe_diff": [
-      -0.0232301,
-      0.0267779
+      -0.0233309,
+      0.0267737
     ],
-    "psr": 0.726498,
+    "psr": 0.725541,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
@@ -37399,7 +37399,7 @@
     ["2026-12-07T14:30:00+00:00", -0.0023691, -0.0126003],
     ["2026-12-08T14:30:00+00:00", -0.0066718, -0.0028557],
     ["2026-12-09T14:30:00+00:00", 0.0001554, -0.0007886],
-    ["2026-12-10T14:30:00+00:00", -0.0062607, -0.0058984],
-    ["2026-12-11T14:30:00+00:00", -0.0112181, -0.0210597]
+    ["2026-12-10T14:30:00+00:00", -0.0062109, -0.0058984],
+    ["2026-12-11T14:30:00+00:00", -0.011718, -0.0210597]
   ]
 }

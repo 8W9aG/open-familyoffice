@@ -390,11 +390,12 @@ def test_backtest_fingerprints_and_missing_tickers_track_reads():
         reg_costed, read_s, 9
     )
     # Reading a future puts a unit under protocol 10, which adjusts its rolls (#2836).
-    assert backtests.context_fingerprint(reg_plain, read_s) != backtests.context_fingerprint(
-        reg_costed, read_s
+    # Protocol 11 applies to every unit (#2948), so the test is at 10.
+    assert backtests.context_fingerprint(reg_plain, read_s, 10) != backtests.context_fingerprint(
+        reg_costed, read_s, 10
     )
-    assert backtests.context_fingerprint(reg_plain, read_s) == backtests.context_fingerprint(
-        reg_plain, base_s
+    assert backtests.context_fingerprint(reg_plain, read_s, 10) == backtests.context_fingerprint(
+        reg_plain, base_s, 10
     )
 
     # Hourly context_fingerprint tracks a read-only ticker's hourly source (and skips when None).

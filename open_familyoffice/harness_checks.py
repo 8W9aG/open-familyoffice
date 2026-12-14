@@ -207,8 +207,8 @@ def speed(run: Run) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
             (Check("trading speed", within, reason),))  # fmt: skip
 
 
-def _tax_drag(run: Run, settings: Settings, first: int) -> float:
-    """The sum of the run's tax of each tax year, as a share of its own equity then (#1170).
+def _tax_shares(run: Run, settings: Settings) -> list[float]:
+    """Each period's tax, as a share of the run's own equity at the end of it (#1170, #2948).
 
     The harness computes the tax only by tax year (``dividend_tax.yearly``). Each year's tax
     comes off the return of the run's last period that ends in that tax year. When no period
@@ -219,22 +219,103 @@ def _tax_drag(run: Run, settings: Settings, first: int) -> float:
     Args:
         run: The run, with no short position.
         settings: The tax regime and the starting capital.
-        first: The first period whose tax counts. The tax is still computed on the whole run,
-            so the cost of a position bought before that period is right (#2744).
 
     Returns:
-        The summed shares, of the tax charged to a period from ``first`` on. A year whose
-        period has no equity left (a ruin, #1069) adds 0, because there is no wealth to pay
-        the tax from.
+        One share for each of the run's periods, 0 for a period that pays no tax. A year
+        whose period has no equity left (a ruin, #1069) adds 0, because there is no wealth to
+        pay the tax from.
     """
     rules = REGIMES[settings.regime]
     years = [rules.year_of(datetime.fromisoformat(t).date()) for t in run.times]
     wealth = list(itertools.accumulate(run.returns, lambda w, r: w * (1 + r),
                                        initial=settings.capital))[1:]  # fmt: skip
     taxes = dividend_tax.yearly(settings.regime, run.trades, run.dividends)
-    charged = ((max(bisect.bisect_right(years, start) - 1, 0), tax)
-               for start, tax in taxes.items())  # fmt: skip
-    return math.fsum(tax / wealth[k] for k, tax in charged if k >= first and wealth[k] > 0)
+    shares = [0.0] * len(run.returns)
+    for start, tax in taxes.items():
+        k = max(bisect.bisect_right(years, start) - 1, 0)
+        if wealth[k] > 0:
+            shares[k] += tax / wealth[k]
+    return shares
+
+
+def _tax_drag(run: Run, settings: Settings, first: int) -> float:
+    """The sum of the run's tax shares (:func:`_tax_shares`) from period ``first`` on.
+
+    Args:
+        run: The run, with no short position.
+        settings: The tax regime and the starting capital.
+        first: The first period whose tax counts. The tax is still computed on the whole run,
+            so the cost of a position bought before that period is right (#2744).
+
+    Returns:
+        The summed shares of the tax charged to a period from ``first`` on.
+    """
+    return math.fsum(_tax_shares(run, settings)[first:])
+
+
+def _after_tax(run: Run, settings: Settings, short: bool) -> list[float]:
+    """The run's returns, less each period's tax share (:func:`_tax_shares`).
+
+    Args:
+        run: The run.
+        settings: The tax regime and the starting capital.
+        short: Whether the strategy shorts. Its tax is not computed (:func:`_excess`), so its
+            returns are kept as they are.
+
+    Returns:
+        The returns after tax, one for each period.
+    """
+    if short:
+        return list(run.returns)
+    return list(map(operator.sub, run.returns, _tax_shares(run, settings)))
+
+
+def _versus(run: Run, benchmarks: Sequence[Run], settings: Settings,
+            first: int = 0) -> tuple[float, float]:  # fmt: skip
+    """The run's excess over its hardest benchmark: in mean, and in Sharpe ratio (#2948).
+
+    Args:
+        run: The strategy's run.
+        benchmarks: The benchmarks' runs, on the same times, at least one.
+        settings: The tax regime and the capital.
+        first: The first period, as in :func:`_excess`.
+
+    Returns:
+        The smallest :func:`_excess` and the smallest :func:`_sharpe_gap` over the benchmarks.
+        Each can come from a different benchmark.
+    """
+    excess = min(_excess(run, b, settings, first) for b in benchmarks)
+    return excess, min(_sharpe_gap(run, b, settings, first) for b in benchmarks)
+
+
+def _sharpe_gap(run: Run, benchmark: Run, settings: Settings, first: int = 0) -> float:
+    """The run's Sharpe ratio over the bills less the benchmark's, after costs and tax (#2948).
+
+    The verdict's check "excess after costs and tax" reads this from protocol 11. A mean
+    excess passed a levered rule whose unlevered twin, with the same Sharpe ratio, failed.
+    A rule held at twice the size has twice the excess over the bills, and the same gap.
+
+    Args:
+        run: The strategy's run.
+        benchmark: The benchmark's run, on the same times.
+        settings: The tax regime and the capital.
+        first: The first period that the ratios are over, as in :func:`_excess`.
+
+    Returns:
+        The difference of the two per-period Sharpe ratios of the returns after tax less the
+        run's bills, over the periods from ``first``. A series whose excess over the bills
+        does not vary, such as the ``cash`` benchmark's, has the ratio 0
+        (``cash.excess_sharpe``).
+
+    Raises:
+        ValueError: The benchmark's times differ from the run's.
+    """
+    if benchmark.times != run.times:
+        raise ValueError("the benchmark's times differ from the strategy's")
+    bills = list(run.bills[first:])
+    ours = _after_tax(run, settings, run.short)[first:]
+    theirs = _after_tax(benchmark, settings, run.short)[first:]
+    return cash.excess_sharpe(ours, bills).value - cash.excess_sharpe(theirs, bills).value
 
 
 def _excess(run: Run, benchmark: Run, settings: Settings, first: int = 0) -> float:

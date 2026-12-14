@@ -16,6 +16,10 @@ The family has a fourth trial, `vwehx-lending-standards-level-or-easing` (`draw-
 
 The harness now taxes a gain on a US-listed fund that is not an HMRC reporting fund as income (#2746), and VWEHX has never been one. Under that rule, the rule's mean excess over the fund after costs and tax falls from $+0.0009\%$ to $-0.0010\%$ a day, so its verdict is now *candidate*. The text below gives the record of 12 December 2026, with four trials and data to 10 December 2026. The section on costs and tax gives the cause.
 
+## Note of 14 December 2026
+
+From protocol version 11 (#2948), the verdict's check of the excess after costs and tax reads the Sharpe ratio over the bills, not the mean return. The rule passes it when its Sharpe ratio after costs and tax beats the fund's. On the rerun of 14 December 2026, the rule's mean excess over the fund after tax is still $-0.0010\%$ a day, but its Sharpe ratio after tax beats the fund's by 0.0020 a day. So its verdict is *paper trade* again. The rule holds the fund about half the time, so a lower mean return with less risk is what its design gives.
+
 ## Introduction
 
 The supply of bank credit moves with the business cycle. The Federal Reserve's Senior Loan Officer Opinion Survey asks banks, usually each quarter, whether they tightened or eased their standards for commercial and industrial loans. Lown and Morgan (2006) find that shocks to these standards are "significantly correlated with innovations in commercial loans at banks and in real output". Their measure is the survey's index of bank lending standards. They also find that standards explain business loans and output better than loan rates do. Their work is about loans and output. It does not test a trade.

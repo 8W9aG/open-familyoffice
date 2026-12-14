@@ -6,7 +6,7 @@ Draw `draw-1204081709`: a revise draw for a daily portfolio in the crypto market
 
 - **Claim:** Four slow crypto signals that read trend, M2, the dollar and the VIX are less alike than three, so their equal-share mix beats its best member's net Sharpe ratio.
 - **Rule:** Hold `crypto-momentum-180d`, `crypto-m2-liquidity`, `crypto-dollar-falling` and `crypto-vix-calm` at a quarter of the capital each, with trades netted before costs.
-- **Result:** Sharpe +1.09 against buy and hold's +0.99 from 2015 to 2026, with a drawdown of 61% against 84%; candidate.
+- **Result:** Sharpe +1.09 against buy and hold's +0.99 from 2015 to 2026, with a drawdown of 61% against 84%; paper trade.
 
 ## The claim
 
@@ -85,3 +85,7 @@ The mix still averages a strong member with weaker ones. Equal weights pay for t
 ## Literature issues opened
 
 None. Its one outside source, DeMiguel, Garlappi and Uppal (2009), is reviewed already.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the portfolio's Sharpe ratio beats its benchmark's by 0.0013 a period, and its mean excess is −0.000592 a period. The verdict moves from "candidate" to "paper trade".

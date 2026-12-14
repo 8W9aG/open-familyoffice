@@ -1,0 +1,1 @@
+strategies/crypto-nasdaq-trend-two-votes #2989

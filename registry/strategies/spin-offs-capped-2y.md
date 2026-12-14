@@ -6,7 +6,7 @@ Draw `draw-1202021744`: a revision draw for a monthly strategy in the equities m
 
 - **Claim:** Spun-off companies gain most in their second year, and a cap on each position cuts the trading that hurt the first test.
 - **Rule:** Hold each spinco from 60 to 730 days after its Form 10 distribution, in equal shares capped at 20%, with idle capital in bills.
-- **Result:** Sharpe +0.39 against 1/N's +0.46 from 2001 to 2026, with a drawdown of 66% against 58%, and a DSR of 0.952 under protocol version 9; candidate.
+- **Result:** Sharpe +0.39 against 1/N's +0.46 from 2001 to 2026, with a drawdown of 66% against 58%, and a DSR of 0.948 under protocol version 11; rejected.
 
 ## The claim
 
@@ -110,3 +110,7 @@ On 2026-12-11, the harness stopped filling orders on a bar of volume 0 in a tick
 ## Note, 2026-12-12: protocol version 9
 
 From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.092. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.952, against 0.938 before, and the level is 0.95. The old formula on the same returns stays below 0.95, so the formula moves the verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. That check still fails: the gap is -0.0045 a period. The verdict moves from "candidate" to "rejected" for another reason. The DSR is 0.948, against 0.952 before, on the same returns. The record on main read an older record of its family member `spin-offs-smallest-8`, which ran again two minutes later. The rerun reads the current one, so the trials' variance changed.

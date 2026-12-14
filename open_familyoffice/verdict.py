@@ -4,7 +4,7 @@ The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day 
 Version 3 came on 2026-11-30 (#882) and version 4 the same day (#861). Version 5 came on
 2026-12-01 (#961), version 6 on 2026-12-03 (#1562), and version 7 on 2026-12-04 (#1903).
 Version 8 came on 2026-12-11 (#2744), version 9 on 2026-12-12 (#2745), and version 10 on
-2026-12-13 (#2836). It is
+2026-12-13 (#2836). Version 11 came on 2026-12-14 (#2948). It is
 :data:`PROTOCOL_VERSION`. Any change to it bumps that number, which ``scripts/changelog.py``
 counts as breaking.
 
@@ -20,9 +20,15 @@ counts as breaking.
   variance use each trial's excess over the bill rate (:attr:`Case.bills`). Raw returns
   gave a run in bills a high Sharpe ratio from the bill rate alone. That run passed the DSR.
 - **Paper trade** when the studentized StepM also rejects it at :data:`FWER`, on each
-  trial's alpha against zero (:func:`alphas`). Its mean excess return over the benchmark
-  after costs and tax must be positive too. Version 1 tested the returns against the
-  benchmark's, which passed a trial for holding more of the benchmark (#324).
+  trial's alpha against zero (:func:`alphas`). Also, its Sharpe ratio after costs and tax
+  must beat the benchmark's. Version 1 tested the returns against the benchmark's, which
+  passed a trial for holding more of the benchmark (#324).
+
+- **Sharpe ratio, not mean** from version 11 (#2948). The check "excess after costs and
+  tax" reads :attr:`Case.sharpe_gap`. That is the trial's Sharpe ratio over the bills,
+  after costs and tax, less the benchmark's. Up to version 10 it read the mean excess return, so a
+  levered rule passed where its unlevered twin, with the same Sharpe ratio, failed. The
+  mean excess stays in the record as a metric.
 
 - **Futures without roll gaps** from version 10 (#2836). A provider's continuous futures
   series, such as Yahoo's, is back-adjusted by ratio at each roll of the future's stated
@@ -69,13 +75,13 @@ import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from open_familyoffice.cash import TOLERANCE
+from open_familyoffice.cash import TOLERANCE, excess_sharpe
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 10  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 11  # the decision rule's version: a change to the rule bumps it
 # The versions that changed the rule only for a strategy that names graph edges (#2744).
 EDGES_ONLY = frozenset({8})
 # The versions that changed the rule only for a strategy that trades or reads a future.
@@ -136,7 +142,8 @@ class Case:
             when the run has bills (#1562).
         benchmark: The buy-and-hold benchmark's returns on the same times, after costs.
         excess_after_tax: The mean excess return over the benchmark per period, after costs
-            and tax. With two benchmarks, the smaller of the two excesses.
+            and tax. With two benchmarks, the smaller of the two excesses. A metric only from
+            version 11 (#2948).
         oracle_caught: Whether the harness caught its planted look-ahead oracle on this run.
         uses_model: Whether the strategy calls a language model.
         block: StepM's circular bootstrap block length.
@@ -152,6 +159,10 @@ class Case:
         bills: Each period's bill return, on the rows' times, or empty when no bill rate is
             known. The PSR, the DSR, PBO and StepM's alphas are over each row less the bills
             (#1562). Empty leaves the rows as they are.
+        sharpe_gap: The selected trial's per-period Sharpe ratio over ``bills``, after costs
+            and tax, less the benchmark's (#2948). With two or more benchmarks, the smallest
+            gap. None, for a run that pays no tax, takes the gap of the selected row over
+            ``benchmark`` (:func:`sharpe_gap`).
     """
 
     kind: str
@@ -174,6 +185,31 @@ class Case:
     exposure: float | None = None
     cash_benchmark: bool = False
     bills: Sequence[float] = ()
+    sharpe_gap: float | None = None
+
+
+def sharpe_gap(case: Case) -> float:
+    """The gap that the check "excess after costs and tax" reads (#2948).
+
+    Args:
+        case: The case.
+
+    Returns:
+        :attr:`Case.sharpe_gap` when the harness gave it. Otherwise the selected row's
+        per-period Sharpe ratio over the bills less ``benchmark``'s, before tax. A series
+        whose excess over the bills doesn't vary, such as the bills themselves, has the
+        ratio 0.
+
+    Examples:
+        >>> rows, bills = [[0.02, 0.0, 0.03, 0.01]], [0.01, 0.01, 0.01, 0.01]
+        >>> round(sharpe_gap(Case("strategies", "u", "", "", "", rows, 0, 0.0, bills, 0.0,
+        ...                       True, bills=bills)), 4)
+        0.3873
+    """
+    if case.sharpe_gap is not None:
+        return case.sharpe_gap
+    ours, theirs = case.rows[case.selected], case.benchmark
+    return excess_sharpe(ours, case.bills).value - excess_sharpe(theirs, case.bills).value
 
 
 def over_bills(row: Sequence[float], bills: Sequence[float]) -> list[float]:
@@ -359,7 +395,7 @@ def _flat(case: Case, reason: str) -> Evaluation:
         The evaluation record, rejected, with the oracle's check and the reason.
     """
     checks = (_oracle(case), Check("returns vary", False, reason))
-    metrics = {"excess after tax": Estimate(case.excess_after_tax)}
+    metrics = {"excess after tax": Estimate(case.excess_after_tax)}  # no Sharpe ratio to gap
     return Evaluation(case.kind, case.unit, case.at, case.start, case.end, len(case.rows),
                       metrics, checks, "rejected")  # fmt: skip
 
@@ -380,6 +416,7 @@ def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float) -> 
         "psr": Estimate(psr(excess[case.selected])),
         "dsr": Estimate(deflated),
         "excess after tax": Estimate(case.excess_after_tax),
+        "sharpe gap after tax": Estimate(sharpe_gap(case)),
     }
     if case.pbo_blocks is not None and len(case.rows) >= 2:
         result = pbo(excess, case.pbo_blocks)
@@ -422,8 +459,10 @@ def judge(case: Case) -> Evaluation:
         Check("StepM", chosen,
               f"StepM on alpha at a family-wise error of {FWER:.0%} "
               + ("rejects" if chosen else "does not reject") + " it against zero"),
-        Check("excess after costs and tax", case.excess_after_tax > 0,
-              f"its mean excess over the benchmark is {case.excess_after_tax:.6f} a period"),
+        Check("excess after costs and tax", (gap := sharpe_gap(case)) > 0,
+              f"its Sharpe ratio over the bills beats the benchmark's by {gap:.6f} a period "
+              f"(#2948); its mean excess over the benchmark is {case.excess_after_tax:.6f} "
+              "a period"),
     ]  # fmt: skip
     if case.uses_model:
         checks.append(Check("language model", True, LEAKAGE))

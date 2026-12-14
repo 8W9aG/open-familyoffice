@@ -1,8 +1,8 @@
 {
   "strategy": "dixon-coles-football",
   "fingerprint": "f4194035cd00a044bf1353f9b80c7a2b267c5309ee8098030cc959491230df33",
-  "context": "7b53de7166e562d24c2e4c4b9d51afb4167ac1d5c8ea642a1b6890d67a4c8671",
-  "run": "2026-12-12T03:18:01.687270+00:00",
+  "context": "467d9a1e998c6326068019a74be36a1e5cbe41941fe8b8391ccabe8bae8f0ecc",
+  "run": "2026-12-13T15:31:52.427956+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4760,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.004439 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.120052 a period (#2948); its mean excess over the benchmark is -0.004439 a period"
     },
     {
       "name": "position",

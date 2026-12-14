@@ -1,7 +1,7 @@
 {
   "portfolio": "football-three-families-broad-invvol",
   "fingerprint": "74e3ac6dc158c50e781fae8ae1ee14bfe81b5b830fc0d0ddf0b77c6f07a49901",
-  "run": "2026-12-12T05:58:43.643684+00:00",
+  "run": "2026-12-13T20:05:04.076628+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6210,
@@ -15,7 +15,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.785 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.777 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its mean excess over the benchmark is 0.000020 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.009916 a period (#2948); its mean excess over the benchmark is 0.000020 a period"
     },
     {
       "name": "position",
@@ -102,8 +102,8 @@
     "total": 0.7993996971184174,
     "a year": 0.023029344626440684,
     "volatility": 0.030990556649070963,
-    "sharpe": 0.1538482489354465,
-    "sortino": 0.24864442771117162,
+    "sharpe": 0.1502868725904606,
+    "sortino": 0.24288864960326043,
     "max drawdown": -0.16118535417865643
   },
   "buy and hold": {
@@ -116,7 +116,7 @@
   },
   "metrics": {
     "sharpe": 0.04835014831522181,
-    "dsr": 0.7851973261603812,
+    "dsr": 0.777342493197126,
     "bets": 2748.0
   },
   "weights": {

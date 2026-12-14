@@ -2,8 +2,8 @@
   "strategy": "eurusd-real-level-smooth",
   "fingerprint": "7bea2bf10b6a96662262c81f2c80ceff2eca6a20db6031d3777db297ba9af426",
   "family": "fx-five-year-value",
-  "context": "67c737449fca51bb72f0ee96e63420fe7d2b24470e4807ce02597a66bac6a450",
-  "run": "2026-12-14T00:23:14.561538+00:00",
+  "context": "72d568d3ac47ac9da98d9e0c2d2aded3f0d9a2bc052aaff121bc0418e4f3eb17",
+  "run": "2026-12-14T02:08:09.152573+00:00",
   "start": "2009-01-02T00:00:00+00:00",
   "end": "2026-12-13T00:00:00+00:00",
   "periods": 4671,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its mean excess over the benchmark is 0.000038 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.015218 a period (#2948); its mean excess over the benchmark is 0.000038 a period"
     },
     {
       "name": "position",
@@ -181,11 +181,11 @@
     }
   ],
   "strategy, net": {
-    "total": 0.5283533095090351,
-    "a year": 0.023921508770501365,
-    "volatility": 0.03992617469301947,
-    "sharpe": 0.24466922098537205,
-    "sortino": 0.3615935523115142,
+    "total": 0.5283653996061752,
+    "a year": 0.0239219601635432,
+    "volatility": 0.039926175844994735,
+    "sharpe": 0.24468018989960538,
+    "sortino": 0.361609777964206,
     "max drawdown": -0.10526059143845756
   },
   "buy and hold": {
@@ -201,94 +201,94 @@
     "turnover": 0.0028604630412682385,
     "mean gross exposure": 0.2790799822477991,
     "time in market": 1.0,
-    "capital efficiency": 0.03509989744280329,
-    "dsr": 0.5644750950075171,
-    "sharpe": 0.037931746429165296,
-    "sharpe, excess": 0.015217077879378454,
-    "autocorrelation": 0.0035717640943144107,
-    "ljung-box p": 2.846465835498751e-07,
-    "beta, benchmark": -5.544963218604521e-22,
-    "beta, market": 0.0004418599103811877,
-    "beta, market down": -0.004820676423545065,
-    "beta, market up": 0.006102170329348291,
-    "excess over competitor": 3.763057715802424e-05,
-    "excess over exposure-matched buy and hold": 5.791337984484258e-05,
+    "capital efficiency": 0.03510147740055943,
+    "dsr": 0.5644242400695734,
+    "sharpe": 0.037932429755418565,
+    "sharpe, excess": 0.01521776366811866,
+    "autocorrelation": 0.00357200042761748,
+    "ljung-box p": 2.8465084168166176e-07,
+    "beta, benchmark": -5.545212814993209e-22,
+    "beta, market": 0.0004462476609905598,
+    "beta, market down": -0.004813249173462793,
+    "beta, market up": 0.006096008348217993,
+    "excess over competitor": 3.763227102970423e-05,
+    "excess over exposure-matched buy and hold": 5.7921291472120436e-05,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 4671.0,
-    "in-market return": 3.76305771580095e-05,
-    "in-market excess over benchmark": 3.763057715802424e-05,
-    "in-market sharpe": 0.015217077879378454,
-    "in-market psr": 0.8499686157819812
+    "in-market return": 3.763227102968949e-05,
+    "in-market excess over benchmark": 3.763227102970423e-05,
+    "in-market sharpe": 0.01521776366811866,
+    "in-market psr": 0.849979449122366
   },
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.00955032,
-        0.00934085
+        0.0096669,
+        0.00938314
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.000529489,
-          0.00616339
+          -0.000513834,
+          0.00616916
         ],
         "SMB": [
-          -0.000582974,
-          0.00712118
+          -0.000371824,
+          0.00716254
         ],
         "HML": [
-          -0.0258611,
-          0.00674518
+          -0.0261012,
+          0.006782
         ],
         "RMW": [
-          0.0034266,
-          0.0082823
+          0.00373216,
+          0.008411
         ],
         "CMA": [
-          0.0146437,
-          0.0105136
+          0.0150966,
+          0.0106402
         ],
         "Mom": [
-          -0.022798,
-          0.00569865
+          -0.0229734,
+          0.00571992
         ]
       },
-      "r2": 0.00891137,
-      "periods": 4479,
-      "left out": 30
+      "r2": 0.00898589,
+      "periods": 4460,
+      "left out": 49
     },
     "Carhart": {
       "alpha": [
-        0.0099357,
-        0.00933939
+        0.0100134,
+        0.00938588
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.00233058,
-          0.0060297
+          -0.00235247,
+          0.00604535
         ],
         "SMB": [
-          -3.41758e-05,
-          0.00722112
+          6.03042e-05,
+          0.00725053
         ],
         "HML": [
-          -0.0209575,
-          0.006589
+          -0.0210187,
+          0.00661556
         ],
         "Mom": [
-          -0.0217203,
-          0.0057881
+          -0.0218429,
+          0.00581345
         ]
       },
-      "r2": 0.00841656,
-      "periods": 4479,
-      "left out": 30
+      "r2": 0.00846569,
+      "periods": 4460,
+      "left out": 49
     }
   },
   "in_market": {
     "periods": 4671,
     "return": [
-      3.76306e-05,
+      3.76323e-05,
       3.57435e-05
     ],
     "benchmark_return": [
@@ -296,14 +296,14 @@
       1.46526e-18
     ],
     "excess": [
-      3.76306e-05,
+      3.76323e-05,
       3.57435e-05
     ],
     "sharpe": [
-      0.0152171,
+      0.0152178,
       0.0146326
     ],
-    "psr": 0.849969,
+    "psr": 0.849979,
     "null_percentile": 1.0,
     "null_p_value": 0.000999001,
     "pool_candidate": {
@@ -324,9 +324,9 @@
     },
     "after": {
       "periods": 4671,
-      "sharpe": 0.6091220271979277,
+      "sharpe": 0.6091328305316318,
       "benchmark sharpe": 5.481254101505958,
-      "mean excess": 3.7628666238492834e-05
+      "mean excess": 3.763035752515521e-05
     },
     "too short": false
   },
@@ -5003,6 +5003,6 @@
     ["2026-12-08T00:00:00+00:00", 0.0001585, 0.0001172],
     ["2026-12-09T00:00:00+00:00", -5.53e-05, 0.0001175],
     ["2026-12-10T00:00:00+00:00", 0.0010074, 0.0001183],
-    ["2026-12-13T00:00:00+00:00", 0.0001942, 0.000355]
+    ["2026-12-13T00:00:00+00:00", 0.0002021, 0.000355]
   ]
 }

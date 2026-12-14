@@ -1,8 +1,8 @@
 {
   "strategy": "indexed-commodities-daily-reversal",
   "fingerprint": "3ce80e57aceb0002783645101da13f85da01cc91d7aada028dd658d310ed3206",
-  "context": "5a270428c30197999fe1d4c1db2d63900971fd38a918df1e8ae5193a51e2103f",
-  "run": "2026-12-13T08:42:07.133159+00:00",
+  "context": "7bc6f2726c5da5ae724b63cf16dc513b8ec04d119252946ae0a63dba5e2cd3a8",
+  "run": "2026-12-13T16:51:12.149554+00:00",
   "start": "2001-03-06T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6498,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.011659 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.756377 a period (#2948); its mean excess over the benchmark is -0.011662 a period"
     },
     {
       "name": "position",
@@ -71,7 +71,7 @@
     {
       "name": "trading speed",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#391): its costs take 12145% of its Sharpe ratio before costs, over Carver's limit of a third"
+      "reason": "a warning that doesn't change the verdict (#391): its costs take 12487% of its Sharpe ratio before costs, over Carver's limit of a third"
     },
     {
       "name": "data quality",
@@ -986,6 +986,11 @@
     {
       "name": "bad tick",
       "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): HE bar 2026-12-11T05:00:00+00:00 moved +12.90% (6.6\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): GC bar 2001-05-18T04:00:00+00:00 moved +5.04% (6.3\u03c3, over 4\u03c3)"
     },
     {
@@ -1701,15 +1706,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 2039 periods after the sample end of Da, Tang, Tao and Yang (2023), 2018-11-06: Sharpe ratio -12.83 against the benchmark's +11.07, mean excess -1.307% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 2039 periods after the sample end of Da, Tang, Tao and Yang (2023), 2018-11-06: Sharpe ratio -12.83 against the benchmark's +11.07, mean excess -1.308% a period"
     }
   ],
   "strategy, net": {
     "total": -1.0,
-    "a year": -0.9486991885352148,
-    "volatility": 0.2448812297750356,
-    "sharpe": -11.317431961246115,
-    "sortino": -9.284049127439706,
+    "a year": -0.9487331991126183,
+    "volatility": 0.244851721491806,
+    "sharpe": -11.318959587322526,
+    "sortino": -9.283916795556129,
     "max drawdown": -1.0
   },
   "buy and hold": {
@@ -1722,26 +1727,26 @@
   },
   "metrics": {
     "costs": 0.9527821656363169,
-    "turnover": 0.9265148792866263,
-    "mean gross exposure": 1.0011963080522774,
+    "turnover": 0.9265145322602292,
+    "mean gross exposure": 1.0011963760648797,
     "time in market": 0.9996922129886119,
-    "capital efficiency": -2.9368169684624705,
+    "capital efficiency": -2.93747864449864,
     "dsr": 0.0,
-    "sharpe": -0.7513721886610573,
-    "sharpe, excess": -0.7561160827604846,
-    "autocorrelation": 0.059437464045834124,
-    "ljung-box p": 2.208969985028394e-40,
-    "beta, benchmark": 1.0404728310271128e-19,
-    "beta, market": -0.03120861926115903,
-    "beta, market down": -0.020479445743631475,
-    "beta, market up": -0.042671662216124576,
-    "excess over exposure-matched buy and hold": -0.011759079617443125,
+    "sharpe": -0.7516331489816162,
+    "sharpe, excess": -0.7563772665821438,
+    "autocorrelation": 0.05964795684651709,
+    "ljung-box p": 1.828209369553895e-40,
+    "beta, benchmark": 1.040707324211074e-19,
+    "beta, market": -0.03120861926115899,
+    "beta, market down": -0.020479445743631374,
+    "beta, market up": -0.0426716622161237,
+    "excess over exposure-matched buy and hold": -0.0117627665835371,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 6496.0,
-    "in-market return": -0.011657762001932918,
-    "in-market excess over benchmark": -0.011657762001932909,
-    "in-market sharpe": -0.756047643397466,
+    "in-market return": -0.011660390424165602,
+    "in-market excess over benchmark": -0.011660390424165591,
+    "in-market sharpe": -0.7563088949842415,
     "in-market psr": 0.0
   },
   "factors": {
@@ -1811,20 +1816,20 @@
   "in_market": {
     "periods": 6496,
     "return": [
-      -0.0116578,
-      0.000212896
+      -0.0116604,
+      0.000212916
     ],
     "benchmark_return": [
       -8.91121e-18,
       1.11104e-18
     ],
     "excess": [
-      -0.0116578,
-      0.000212896
+      -0.0116604,
+      0.000212916
     ],
     "sharpe": [
-      -0.756048,
-      0.014069
+      -0.756309,
+      0.0140701
     ],
     "psr": 0.0,
     "null_percentile": 0.0,
@@ -1847,9 +1852,9 @@
     },
     "after": {
       "periods": 2039,
-      "sharpe": -12.826587486105382,
+      "sharpe": -12.833106928680042,
       "benchmark sharpe": 11.066873908975115,
-      "mean excess": -0.013073378077488965
+      "mean excess": -0.01308175193722413
     },
     "too short": false
   },
@@ -8350,9 +8355,9 @@
     ["2026-12-04T05:00:00+00:00", 0.0070565, 0.0001172],
     ["2026-12-06T05:00:00+00:00", -0.0033375, 0.0002344],
     ["2026-12-07T05:00:00+00:00", -0.0402188, 0.0001172],
-    ["2026-12-08T05:00:00+00:00", -0.0134615, 0.0001172],
-    ["2026-12-09T05:00:00+00:00", -0.0115749, 0.0001175],
-    ["2026-12-10T05:00:00+00:00", -0.0270953, 0.0001183],
-    ["2026-12-11T05:00:00+00:00", 0.0104458, 0.0001183]
+    ["2026-12-08T05:00:00+00:00", -0.0191716, 0.0001172],
+    ["2026-12-09T05:00:00+00:00", -0.006773, 0.0001175],
+    ["2026-12-10T05:00:00+00:00", -0.0271313, 0.0001183],
+    ["2026-12-11T05:00:00+00:00", -0.0056843, 0.0001183]
   ]
 }

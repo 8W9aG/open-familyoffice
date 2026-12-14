@@ -2,8 +2,8 @@
   "strategy": "football-relegation-desired-result",
   "fingerprint": "1312d3301f3a63c3f5b590893857093357dddeea2a0527ae6d3e36b3bec3745e",
   "family": "football-relegation-sensitive-games",
-  "context": "41c767cb2c5e78bbbba19d921feda4c8d59ad971645818db001643d87b316ef5",
-  "run": "2026-12-12T05:57:21.100343+00:00",
+  "context": "0c50bd073c20b2c644cb27e20509af075264b26cf3c547041c386be1ff2ae293",
+  "run": "2026-12-13T19:21:34.269339+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5604,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its mean excess over the benchmark is 0.000004 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.002783 a period (#2948); its mean excess over the benchmark is 0.000004 a period"
     },
     {
       "name": "position",
@@ -101,7 +101,7 @@
     "mean gross exposure": 0.0002605281941470378,
     "time in market": 0.01409707351891506,
     "capital efficiency": 3.4621790045624476,
-    "dsr": 0.3940765900712248,
+    "dsr": 0.39371166613413433,
     "sharpe": 0.05903493032515049,
     "sharpe, excess": 0.0027830089611549365,
     "autocorrelation": 0.05159741769039248,
