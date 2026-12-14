@@ -233,3 +233,21 @@ def test_returns_reads_a_run_at_the_given_times():
         returns = (0.1, 0.2, 0.3)
 
     assert run._returns(Run(), ["c", "a"]) == [0.3, 0.1]
+
+
+def test_opened_sets_the_gate_above_every_condition_and_keeps_the_rest():
+    from dataclasses import dataclass, field
+
+    import regime_random_run as run
+
+    @dataclass(frozen=True)
+    class Unit:
+        id: str
+        parameters: dict = field(default_factory=dict)
+
+    unit = Unit("s--regime-b", {"regime_states": 1, "top_n": 10})
+    got = run.opened(unit)
+    assert got == Unit("s--regime-b", {"regime_states": rr.CONDITIONS, "top_n": 10})
+    assert unit.parameters["regime_states"] == 1  # the variant itself is unchanged
+    assert all(rr.gate([float(c) for c in range(rr.CONDITIONS)], rr.CONDITIONS))
+    assert rr.TESTED["B"] == "B"  # B's random gates wrap B with its gate open
