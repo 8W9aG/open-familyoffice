@@ -1,0 +1,8 @@
+name: Three quarterly rules on Kalshi's far Fed markets, with equal weights
+description: "The three quarterly Kalshi taker rules that trade only Fed decision markets one to six months out, each from its own mechanism, as sleeves of one bankroll: kalshi-fed-long-dated-favourites (buy the favourite, which buyers who won't lock up money leave cheap), kalshi-fed-bill-lead (buy the side that a month's move in bill yields favours) and kalshi-fed-employment-premium (buy no while employment growth is weak). Each sleeve has a third of the bankroll, set again each quarter. The claim, after Page and Clemen (2013) and DeMiguel, Garlappi and Uppal (2009), is that the favourite rule seldom bets with the two direction rules, so 1/N gives a Sharpe ratio over cash above that of the best member alone. The benchmark is cash."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: kalshi-fed-bill-lead
+  - strategy: kalshi-fed-employment-premium
+  - strategy: kalshi-fed-long-dated-favourites
