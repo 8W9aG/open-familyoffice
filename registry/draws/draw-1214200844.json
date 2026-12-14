@@ -1,0 +1,18 @@
+{
+  "id": "draw-1214200844",
+  "drawn_at": "2026-12-14T20:08:44.105759+00:00",
+  "seed": 105759,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": "commodity-momentum-long-broad",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1214200844",
+  "driver": "agy/gemini-4-neon-high"
+}
