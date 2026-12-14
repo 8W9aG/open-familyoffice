@@ -11,7 +11,7 @@ from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.graph import Edge
 from open_familyoffice.harness import Settings, evaluate
-from open_familyoffice.metrics import psr
+from open_familyoffice.metrics import psr, sharpe_ratio
 from open_familyoffice.reliance import Reliance, parse
 from open_familyoffice.source_dates import Source
 from open_familyoffice.store import Store
@@ -151,6 +151,18 @@ def test_a_strategy_on_edges_is_judged_after_the_build_only():
     assert Evaluation.from_dict(e.to_dict()).series == e.series
     assert e.metrics["psr"].value == pytest.approx(psr(after))
     assert e.metrics["psr"].value != pytest.approx(whole.metrics["psr"].value)
+
+    # The check's Sharpe gap is over the window too (#2948). The rule holds AAA every other
+    # day, so its Sharpe ratio differs from buy and hold's. No bills and no tax here.
+    def odd(_data, now):
+        return {"AAA": float(now.day % 2)}
+
+    timed = evaluate(reg, records, edged, odd, AT, Settings(FREE))
+    whole_timed = evaluate(reg, records, plain, odd, AT, Settings(FREE))
+    pairs = [(r, b) for t, r, b in timed.series if datetime.fromisoformat(t).date() > BUILD]
+    gap = sharpe_ratio([r for r, _ in pairs]) - sharpe_ratio([b for _, b in pairs])
+    assert timed.metrics["sharpe gap after tax"].value == pytest.approx(gap)
+    assert gap != pytest.approx(whole_timed.metrics["sharpe gap after tax"].value)
     (window,) = [c for c in e.checks if c.name == edges.WINDOW]
     assert window.passed
     assert f"only the {len(after):,} periods after the graph's build of 2020-01-31" in window.reason

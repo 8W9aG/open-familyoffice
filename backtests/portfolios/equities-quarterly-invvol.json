@@ -1,7 +1,7 @@
 {
   "portfolio": "equities-quarterly-invvol",
   "fingerprint": "c887fcbf60f5a65f9e1db8b012fb19e20a485d054a78b58fe07ffcb56b9f32e6",
-  "run": "2026-12-12T08:22:21.285881+00:00",
+  "run": "2026-12-13T23:51:18.117354+00:00",
   "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 16345,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000318 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.021343 a period (#2948); its mean excess over the benchmark is -0.000318 a period"
     },
     {
       "name": "position",
@@ -75,7 +75,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +2338737.8%, reset quarterly +1336756.9%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +2338889.6%, reset quarterly +1336872.5%)"
     }
   ],
   "strategy, net": {
@@ -87,11 +87,11 @@
     "max drawdown": -0.39537783311707075
   },
   "buy and hold": {
-    "total": 23387.378351914518,
-    "a year": 0.1675655584405351,
-    "volatility": 0.1722946470798983,
-    "sharpe": 0.6981996336989079,
-    "sortino": 0.9912805568141286,
+    "total": 23388.89609771995,
+    "a year": 0.16756672519236804,
+    "volatility": 0.1722946283525467,
+    "sharpe": 0.6982060785079219,
+    "sortino": 0.9912897809296496,
     "max drawdown": -0.5157868927456684
   },
   "metrics": {
@@ -102,15 +102,15 @@
     "mean gross exposure": 0.31850718874273476,
     "time in market": 0.31850718874273476,
     "capital efficiency": 0.0938355407135239,
-    "excess over exposure-matched buy and hold": 1.4769280978896587e-05,
+    "excess over exposure-matched buy and hold": 1.4769277616912667e-05,
     "exposure null percentile": 0.178,
     "exposure null p-value": 0.8221778221778222,
     "in-market periods": 5206.0,
     "in-market return": 0.0003728312097664602,
-    "in-market excess over benchmark": -0.00019214790910853413,
+    "in-market excess over benchmark": -0.00019216034183697778,
     "in-market sharpe": 0.03596878499790527,
     "in-market psr": 0.9980207059690672,
-    "beta, benchmark": 0.2893167633840076,
+    "beta, benchmark": 0.28931690239134356,
     "beta, market": 0.3320104205995047,
     "beta, market down": 0.3347435576686566,
     "beta, market up": 0.3290447699114053,
@@ -16540,6 +16540,6 @@
     ["2026-12-08T05:00:00+00:00", 0.0044651, 0.0001645],
     ["2026-12-09T05:00:00+00:00", 0.0005384, 0.0081239],
     ["2026-12-10T05:00:00+00:00", -0.0293205, -0.034061],
-    ["2026-12-11T05:00:00+00:00", 0.0025444, -0.0025947]
+    ["2026-12-11T05:00:00+00:00", 0.0025444, -0.00253]
   ]
 }

@@ -100,4 +100,4 @@ These are the days on which the rule's return differed from GLD's, so they inclu
 
 ## Note, 2026-12-14: protocol version 11
 
-From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0000 a period, and its mean excess is -0.000000 a period. The returns did not change. The verdict moves from "candidate" to "paper trade".
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0000 a period, and its mean excess is -0.000000 a period. The returns are the same as before, apart from new data at the end. The verdict moves from "candidate" to "paper trade".

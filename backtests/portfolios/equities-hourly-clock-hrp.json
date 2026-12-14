@@ -1,7 +1,7 @@
 {
   "portfolio": "equities-hourly-clock-hrp",
   "fingerprint": "24cb579d08171345362e5b567ab5ec1db949955beea21a749fbaff976520f66d",
-  "run": "2026-12-12T08:06:33.765179+00:00",
+  "run": "2026-12-13T23:05:29.322139+00:00",
   "start": "2000-01-03T15:30:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 47393,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.003640 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.487483 a period (#2948); its mean excess over the benchmark is -0.003640 a period"
     },
     {
       "name": "position",

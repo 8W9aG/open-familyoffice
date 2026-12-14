@@ -1,7 +1,7 @@
 {
   "portfolio": "gold-shock-fomc-hourly-hrp",
   "fingerprint": "6c2cbdc31ba62574adf4bb7a1d09aa87b1a675bd715fd7f9000d1f5c0dc2ea9c",
-  "run": "2026-12-12T08:35:13.242428+00:00",
+  "run": "2026-12-14T00:30:45.976190+00:00",
   "start": "2000-01-03T15:30:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 47392,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000066 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.022116 a period (#2948); its mean excess over the benchmark is -0.000066 a period"
     },
     {
       "name": "position",
