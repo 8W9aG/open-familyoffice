@@ -2,7 +2,7 @@
 
 A regime gate holds a strategy only in calm markets, so it changes both how much the strategy holds and when. A test against a volatility target cannot separate the two. We take the 49 strategies of this repository's regime study. Each runs as it is, gated to the two calmest of four market conditions from a hidden Markov model, scaled by the probability of the calmest condition, and with a volatility target and that scale together. Each regime variant is then compared with 100 random gates that hold as much as it does and are open for spells of the same lengths, but at other times. All runs are net of costs and use only data published before each decision. The regime variants do worse than their random gates. The mean Sharpe ratio of the gate is 0.14 below the median of its random gates (90% interval −0.19 to −0.08), and the two scaled variants are 0.26 and 0.25 below. The gate falls below that median in 37 of 49 strategies, and the scales in 39 and 40. One strategy, which holds stocks in few quarters, beats its random gates, and none beats the volatility target. The loss is largest in crypto. On average, the strategies earned 64.3% a year over bills in the second-calmest condition and only 14.0% in the calmest. The model's probability of calm also has almost no rank correlation with the volatility forecast of the target (median −0.06). The regime model's timing is therefore worse than chance for these strategies, and not only worse than a volatility target.
 
-**Status:** Preprint. Work left: #2888 (the wrapped gate in `pead-sp100-sue`).
+**Status:** Preprint. Work left: #3016 (A's ticker with no price in `pead-sp100-sue`).
 
 ## Introduction
 
@@ -15,7 +15,7 @@ This paper answers that question. It runs each variant again with its weights ke
 The contributions are these:
 
 - A randomisation test of three regime variants against exposure-matched random gates, in 49 strategies, net of costs. The gates are the real regime sequence shifted in time, so they trade about as often as the real gate.
-- A check that the random gates run on the same simulation as the real variants. A gate given the real sequence reproduces C and E to within $1.3 \times 10^{-5}$ a period. It reproduces B in every period in 14 of the 15 strategies that we checked (#2679). The other one differs in 99 periods of 2016 and 2017, for a cause not yet traced (#2888).
+- A check that the random gates run on the same simulation as the real variants. A gate given the real sequence reproduces C and E to within $1.3 \times 10^{-5}$ a period. It reproduces B in every period in each of the 15 strategies that we checked (#2679, #2888).
 - Each variant's returns in each of the four conditions, which show where the regime gate loses.
 - The rank correlation of the model's probability of calm with the volatility forecast that D's scale implies, for each strategy.
 
@@ -47,7 +47,7 @@ Baitinger and Hoch (2024, [review](../../docs/literature/hmm-vs-hsmm-regimes.md)
 - D scales A's book to a volatility target of 10% a year, from the book's volatility over the last 63 bars, up to a gross exposure of 2 where the market's margin allows. A strategy that targets a volatility already keeps its own target, and gains only the scale-up. D is the control.
 - E multiplies each of D's weights by $\min(1, \pi_t)$.
 
-**What is new here.** The regime study ran each variant through the harness's full evaluation, and kept only its returns. Here each variant runs again through the harness's own simulation of fills, costs and financing, on the same market data, and each period's weights are kept. A random gate is a policy that wraps the targets of A, for B and C, or of D, for E. At each decision, it passes on the wrapped variant's targets, gated or scaled by a value from a sequence that is not the real one. The random gates therefore pay the same kinds of costs as the real variants.
+**What is new here.** The regime study ran each variant through the harness's full evaluation, and kept only its returns. Here each variant runs again through the harness's own simulation of fills, costs and financing, on the same market data, and each period's weights are kept. A random gate is a policy that wraps the targets of B with its gate open, for B, of A, for C, or of D, for E. B's `when` drops a ticker that has no price before it ranks the tickers, so A's targets are not always B's targets with the gate open (#2888). At each decision, it passes on the wrapped variant's targets, gated or scaled by a value from a sequence that is not the real one. The random gates therefore pay the same kinds of costs as the real variants.
 
 **Random gates.** A random sequence is the real sequence of $s_t$ (for B) or of $\pi_t$ (for C and E), shifted in time by $k$ decision times and wrapped around at the end. With $s(t)$ for $s_t$,
 
@@ -57,7 +57,7 @@ $$
 
 where $t_0$ is the first decision time with a value, and $n$ is the number of decision times from $t_0$. A shift keeps the share of time that the gate is open, and the length and the order of its spells. So a random gate trades about as often as the real one, and only the timing moves. A gate drawn afresh each day would trade far more, so its costs alone would make the regime gate look good. The shift $k$ is at least one year of decision times, and at most $n$ less one year.
 
-**Matched exposure.** A shift counts only when its exposure is within 10% of the real one, as a share of the real one. For B, the exposure is the share of A's decisions at which A holds something and the gate is open. For C and E, it is the mean of $\min(1, \tilde\pi_t)$ over the decisions at which the wrapped variant holds something. The shifts are drawn in a random order with seed 2597, and the first 100 that match are kept. We set the number, the tolerance and the seed before the run. In 4 of the 147 tests, fewer shifts match: 58 to 96.
+**Matched exposure.** A shift counts only when its exposure is within 10% of the real one, as a share of the real one. For B, the exposure is the share of the decisions at which B with its gate open holds something and the gate is open. For C and E, it is the mean of $\min(1, \tilde\pi_t)$ over the decisions at which the wrapped variant holds something. The shifts are drawn in a random order with seed 2597, and the first 100 that match are kept. We set the number, the tolerance and the seed before the run. In 4 of the 147 tests, fewer shifts match: 58 to 96.
 
 **The test.** For each strategy and regime variant $V$, the randomisation p-value is
 
@@ -142,7 +142,7 @@ The result is consistent with Botte and Bao's (2021) statement that their regime
 
 - **One model and one setting.** The model has four states, two factors, a first fit on 252 rows and a refit every 63, all set before #1532. Other models, factors and thresholds were not tried. Each would be another trial, and the question of whether the mixture model's states are in order (#2230) and stable (#2232) remains open.
 - **The sample favours A.** The 49 strategies are those that had passed a search without any regime variant. The result says that a regime model does not improve them. It does not say that a strategy built around a regime model cannot pass.
-- **The wrapped gate differs from B in one strategy.** We checked the wrapper's gate against B's own run in 15 strategies (Appendix C). In 14 of them, it now gives B's returns in every period (#2679). In `pead-sp100-sue`, 99 periods from August 2016 to July 2017 differ, and B's Sharpe ratio is 0.348 against 0.346 for the wrapper. There, the rule reads the same condition as the wrapper at each decision, so the cause is elsewhere in the wrapper (#2888). The test uses B's own returns, so this touches only that strategy's random gates for B.
+- **A ticker with no price in one strategy.** In `pead-sp100-sue`, A ranks `DOW` from August 2016 to July 2017, when it has S&P 100 membership and earnings but no price. The harness holds its share in bills. B's gate reads the regime on the ticker's priced bars, so B drops `DOW` and holds the next name (#2888). The random gates for B now wrap B with its gate open, and give B's returns in every period (Appendix C). A itself still holds bills in place of that name (#3016).
 - **The data are newer than the study's.** The variants ran again on the local store of December 2026, so A's Sharpe ratio can differ from the study's by a few hundredths. The test compares each variant with its random gates on the same data, so the difference does not touch it.
 - **Few independent decisions.** Strategies that act quarterly, such as `greenwald-epv-sp100`, have few independent decisions, and their randomisation p-values have a coarse distribution. Shifts within the same quarters give nearly the same gate.
 
@@ -237,7 +237,7 @@ Claude models, working as agents in this repository, wrote the code, ran the tes
 
 ### Appendix C: The check of the wrapped gate
 
-**Table 4.** The strategies in which the wrapped gate, given the real sequence, differed from B's own run by more than $10^{-4}$ in some period before #2679, each checked again after it. The columns give the periods that differ by more than $10^{-6}$, the periods compared, the first and the last that differ, and the Sharpe ratios of B and of the wrapper.
+**Table 4.** The strategies in which the wrapped gate, given the real sequence, differed from B's own run by more than $10^{-4}$ in some period before #2679, each checked again after it. `pead-sp100-sue` is checked after #2888. The columns give the periods that differ by more than $10^{-6}$, the periods compared, the first and the last that differ, and the Sharpe ratios of B and of the wrapper.
 
 | Strategy | Periods that differ | Periods | First | Last | B | Wrapped gate |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -254,5 +254,5 @@ Claude models, working as agents in this repository, wrote the code, ran the tes
 | `gold-dollar-trend-dxy` | 0 | 5,423 | – | – | +0.441 | +0.441 |
 | `gold-real-yield` | 0 | 5,548 | – | – | +0.382 | +0.382 |
 | `insider-open-market-buyers` | 0 | 4,530 | – | – | +0.199 | +0.199 |
-| `pead-sp100-sue` | 99 | 3,795 | 2016-08-01 | 2017-07-31 | +0.348 | +0.346 |
+| `pead-sp100-sue` | 0 | 3,795 | – | – | +0.348 | +0.348 |
 | `us-intl-dual-momentum-daily` | 0 | 6,427 | – | – | +0.423 | +0.423 |
