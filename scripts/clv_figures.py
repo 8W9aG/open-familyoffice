@@ -195,3 +195,7 @@ def stale(lines: list[dict]) -> str:
                                                 ("fc1", "realised return")])  # fmt: skip
     fig.bottom += 40
     return fig.render()
+
+
+# This paper's figures, by file: each file is named after the function that draws it.
+FIGURES = {CLV / "media" / f"{d.__name__}.svg": d for d in (calibration, bettors, slopes, stale)}
