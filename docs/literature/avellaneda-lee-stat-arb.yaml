@@ -1,0 +1,4 @@
+credit: Avellaneda & Lee, 2010
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Each stock''s residual after 15 principal components or its sector ETF, traded as mean-reverting at an s-score of 1.25. Sharpe 1.44 for 1997–2007 but 0.9 for 2003–2007, with same-close fills and no borrow fee. #2998 adds the operator.'
