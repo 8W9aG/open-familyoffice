@@ -45,8 +45,27 @@ CLINCHED = _days([("A", "B", (1, 0)), ("A", "C", (2, 0)), ("B", "A", (0, 1)), ("
 # C 1 point, 2 played, 2 left: at most 7. 9 > 7, so A has clinched.
 
 
-def test_a_leader_out_of_reach_of_every_team_has_clinched() -> None:
-    assert fcc.champion(_tables(CLINCHED), "E0", "2324") == "A"
+def _wins(team: str, others: tuple[str, ...]) -> list[tuple[str, str, tuple[int, int]]]:
+    """The team beats each of the others 1-0, at home and away."""
+    return [r for o in others for r in ((team, o, (1, 0)), (o, team, (0, 1)))]
+
+
+@pytest.mark.parametrize(
+    "history",
+    [
+        CLINCHED,
+        # Four teams, 6 rounds. A: 18 points, goal difference +6. Y: 3 points, but +7 after
+        # 9-0. Y's highest is 12, X's 10 and Z's 7. The leader is first on points, not on
+        # goal difference.
+        _days([*_wins("A", ("X", "Y", "Z")), ("Y", "Z", (9, 0)), ("X", "Z", (0, 0))]),
+        # Three teams with the season over: A 6 points and B 5, with no match left. A team
+        # with no match left can't add points.
+        _days([("A", "B", (1, 0)), ("B", "A", (0, 0)), ("A", "C", (0, 0)),
+               ("C", "A", (0, 0)), ("B", "C", (1, 0)), ("C", "B", (0, 0))]),
+    ],
+)  # fmt: skip
+def test_a_leader_out_of_reach_of_every_team_has_clinched(history: list[betting.Match]) -> None:
+    assert fcc.champion(_tables(history), "E0", "2324") == "A"
 
 
 @pytest.mark.parametrize(
@@ -58,6 +77,9 @@ def test_a_leader_out_of_reach_of_every_team_has_clinched() -> None:
         _days([("A", "B", (1, 0)), ("C", "B", (1, 0)), ("A", "C", (0, 0))]),
         # C has played 1 match, fewer than teams - 1 = 2: too early to say.
         _days([("A", "B", (1, 0)), ("A", "C", (1, 0)), ("B", "A", (0, 1))]),
+        # Four teams: A has 18 points and X at most 12, but X has played 2 matches, fewer
+        # than teams - 1 = 3.
+        _days([*_wins("A", ("X", "Y", "Z")), ("Y", "Z", (1, 0)), ("Z", "Y", (1, 0))]),
         # No match in the season.
         [],
     ],
