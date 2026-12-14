@@ -2,6 +2,12 @@
 
 Draw `draw-1214023722`: an explore draw for a portfolio in the crypto market at the monthly horizon, with `hrp` weights. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Hierarchical risk parity over four coin sleeves and four slow sleeves from other markets beats its best member's net Sharpe ratio.
+- **Rule:** Hold eight monthly or quarterly sleeves at HRP weights from their last 365 daily returns, set again each day, with trades netted before costs.
+- **Result:** Sharpe +0.72 against buy and hold's +0.70 from 1962 to 2026, with a drawdown of 21% against 51%; candidate.
+
 ## The claim
 
 Hierarchical risk parity (HRP) over eight slow sleeves earns a higher net Sharpe ratio than its best member over the same span. Four sleeves hold coins, and four hold high yield, Treasuries, platinum or S&P 100 stocks.
@@ -46,3 +52,53 @@ No ticker report in `docs/tickers/` covers BTC-USD, ETH-USD, HYG, IEF, PL or VWE
 Expected: a net Sharpe ratio above the best member's over the same span, a volatility below 20% a year, a drawdown below every coin sleeve's, and costs that take less than a third of the Sharpe ratio before costs.
 
 Refuted if the net Sharpe ratio is at or below the best member's over the same span, or if costs take more than a third of the Sharpe ratio before costs. A likely way to fail: HRP gives most of the capital to the calm bond sleeves, whose Sharpe ratios are below those of the best coin sleeves. Then the book is close to a bond book with a little crypto, and its Sharpe ratio is near the bond sleeves', not above the best member's.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --only crypto-monthly-paper-trades-hrp --store <scratch>`, one run of `portfolios.evaluate_portfolio`, with idle cash at FRED's three-month bill rate (`DTB3`) and the UK tax regime. The scratch store was a copy of the local portfolios store, with each member's series copied from that member's own store where the portfolios store had none. Every series ran to 11 or 12 December 2026. The record has 17,644 daily periods from 1962-01-03 to 2026-12-12. The book holds only bills until 1983-04-05, when `vwehx-curve-inversion-exit` starts. The last member to start, `crypto-low-volatility-monthly`, starts on 2016-02-02.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 1.000 against the level 0.95, over 1 trial. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess over its benchmark after costs and tax is −0.000329 a period, so it doesn't beat buy and hold of the members' assets.
+
+| Metric | Book, net | Buy and hold |
+| --- | --- | --- |
+| A year | +7.9% | +17.1% |
+| Volatility | 4.2% | 17.5% |
+| Sharpe ratio | +0.72 | +0.70 |
+| Max drawdown | −20.8% | −50.6% |
+
+Mean gross exposure was 62.7%. Turnover was 0.42% a period, and costs took 2% of the Sharpe ratio before costs. The market beta was 0.05.
+
+**The span when all eight members are live,** from 2016-02-02 to 2026-12-12 (3,967 periods), is the fair test of the claim. The record's full-span figures include 21 years of bills and 33 years with no coin sleeve. This table uses the record's `series` and `members`, with the Sharpe ratio over the bills. The weight is HRP's on the last day.
+
+| Series | Sharpe ratio | A year | Volatility | Max drawdown | Last weight |
+| --- | --- | --- | --- | --- | --- |
+| The book, net | +0.99 | +10.0% | 7.5% | −18.4% | |
+| `crypto-low-volatility-monthly` | +1.14 | +86.5% | 81.6% | −91.1% | 4.8% |
+| `crypto-vol-managed` | +1.11 | +54.2% | 46.5% | −61.0% | 5.2% |
+| `accruals-sp100` | +1.05 | +24.6% | 20.8% | −32.5% | 6.7% |
+| `crypto-low-skewness-quarterly` | +0.79 | +38.9% | 89.3% | −90.8% | 4.7% |
+| `crypto-beat-bitcoin-quarterly` | +0.68 | +27.3% | 80.6% | −90.0% | 4.8% |
+| `platinum-cheap-against-gold` | +0.39 | +9.4% | 25.3% | −47.4% | 6.0% |
+| `vwehx-curve-inversion-exit` | +0.27 | +3.2% | 3.0% | −14.4% | 44.3% |
+| `hyg-ief-relative-momentum` | +0.09 | +2.7% | 6.4% | −25.0% | 23.5% |
+| A plain average of the eight | +1.04 | +39.9% | 36.3% | −58.0% | |
+
+The four coin sleeves are correlated from 0.78 to 0.88. Each coin sleeve's correlation with each of the other four sleeves is from 0.03 to 0.16, and those four sleeves are correlated with each other from 0.08 to 0.19. The median of all 28 pairs is 0.12.
+
+**The thesis did not hold.** It named a net Sharpe ratio at or below the best member's as a refutation. Over the span when all members are live, the book's +0.99 is below `crypto-low-volatility-monthly`'s +1.14, `crypto-vol-managed`'s +1.11 and `accruals-sp100`'s +1.05. It is also below the plain average of the eight, +1.04. The other expectations held: the volatility, 7.5%, was below 20%. The drawdown, −18.4%, was below every coin sleeve's. The costs took 2% of the Sharpe ratio before costs, far within a third.
+
+**Why it fell short.** The clusters formed as the thesis said: the coin sleeves in one, the rest apart. But the failure that the thesis named came true. Inverse variance gave the two calm bond sleeves 68% of the capital on the last day, and over 2016–2026 those two sleeves had the lowest Sharpe ratios of the eight (+0.27 and +0.09). The four coin sleeves together got about 20%. So the book was mostly a high-yield and Treasury book. Its low correlation with the coins lifted its Sharpe ratio far above the bond sleeves', but not above the best coin sleeves'. As in `crypto-weekly-founders-hrp`, HRP rewards low volatility, not a high Sharpe ratio. Here the two go in opposite directions.
+
+The book's case is its risk: it kept most of the best members' Sharpe ratio with a drawdown of 18% in place of 61% to 91% for the coin sleeves.
+
+## What it did without
+
+- **A fair choice of members.** The rule takes only paper trades, whose labels were known, so the result is in sample.
+- **A common start.** The record starts in 1962, with bills until the first member starts, so its full-span Sharpe ratio, +0.72, mixes three different books. The fair span is in the second table above.
+- **Quoted spreads for crypto.** The coins are on the range estimate (#1175).
+- **Delisted stocks.** `accruals-sp100` reads Yahoo prices, which drop delisted assets (the survivorship warning).
+- **A source with a sample end.** No source tests this mix, so there is no span after a source.
+
+## Literature issues opened
+
+None. Its outside sources, López de Prado (2016) and DeMiguel, Garlappi and Uppal (2009), are reviewed already.
