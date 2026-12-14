@@ -76,4 +76,4 @@ The rule held positions in seven spans (the days on which its return differed fr
 
 ## Literature
 
-- #2988: Adrian, Boyarchenko and Giannone (2019), "Vulnerable growth".
+- Issue #2988: Adrian, Boyarchenko and Giannone (2019), "Vulnerable growth".
