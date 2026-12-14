@@ -2,6 +2,12 @@
 
 Draw `draw-1214200844`: a revise draw for `commodity-momentum-long-broad` (`strategies`, `futures`, `quarterly`), adding trial 7 to `family: commodity-momentum`. All six earlier members (`commodity-momentum`, `commodity-momentum-long-broad`, `commodity-momentum-vol-managed`, `commodity-momentum-tsmom`, `commodity-momentum-tsmom-sized`, and `commodity-momentum-sixteen`) stay published unchanged. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** Risk-adjusted momentum across fifteen commodity futures with a volatility target beats the seven-contract version.
+- **Rule:** Each quarter, hold up to the top five of fifteen futures by 252-day return over volatility, if return is positive, scaled to 10% volatility, else bills.
+- **Result:** Return +5.8% a year against bills' +2.1% from 1999 to 2026, Sharpe +0.37, with a drawdown of 56%; rejected.
+
 ## What failed in `commodity-momentum-long-broad`
 
 `commodity-momentum-long-broad` (trial 2 of `family: commodity-momentum`) moved the root rule (`commodity-momentum`) to long-only momentum across seven CME/CBOT/COMEX futures (`GC`, `SI`, `HG`, `ZC`, `ZW`, `ZS`, `LE`), holding up to the top three contracts with positive trailing 252-day return, weighted inversely by 63-day volatility and capped at 34% each against `cash` (`DTB3`). After ratio back-adjustment at each contract's last trading day (#2836), its net record stands at **+8.1% a year** against bills' **+1.8%** (Sharpe **+0.44**, volatility **16.8%**, max drawdown **−53.0%**). It passes `excess after costs and tax`, `StepM`, `trading speed` (costs take 23% of gross Sharpe), `tax`, `after the source` (+0.33 Sharpe after 2007), and `pool candidate` (in-market PSR 0.986), but fails `deflated Sharpe ratio` (DSR **0.116** against 0.95 over 6 family trials).
@@ -54,7 +60,50 @@ In the 2020-01-01 Granger graph snapshot (`registry/graphs/suggested-edges.json`
 **Expected:** Compared with `commodity-momentum-long-broad` (+8.1%/yr, Sharpe +0.44, volatility 16.8%, max drawdown −53.0%, DSR 0.116), broadening to 15 contracts across 5 sectors with risk-adjusted ranking (`top: 5`, `cap: 0.20`) and a 10% portfolio volatility target should cut maximum drawdown roughly in half (toward −20% to −30%), reduce annual volatility to near 10%, lift net Sharpe ratio above +0.44 (and ideally above the family best of +0.55 in `commodity-momentum-vol-managed`), keep `StepM`, `excess after costs and tax`, `trading speed`, and `after the source` (post-2007) passing, and raise DSR meaningfully above 0.116. Even with 15 contracts, clearing DSR ≥ 0.95 over 7 family trials requires a net Sharpe around +0.70+ over 25 years, so rejection on DSR remains a realistic outcome despite genuine improvement.
 
 **Refuted if:**
+
 - Net mean excess return over `cash` (`DTB3`) after IBKR futures costs, range-estimated spreads, and UK tax is at or below zero;
 - The strategy fails to improve either net Sharpe ratio (over +0.44) or maximum drawdown (better than −53.0%) relative to `commodity-momentum-long-broad`;
 - The edge vanishes after the source's publication date (post-2007 mean excess ≤ 0); or
 - As a candidate for promotion, it fails the harness's 0.95 deflated Sharpe ratio gate across the 7 trials of `family: commodity-momentum`.
+
+## The result
+
+**The test:** `scripts/backtest.py commodity-momentum-long-fifteen --family`, on Yahoo Finance daily continuous front-month bars ratio-back-adjusted at each contract's stated last trading day (#2836) for `HO`, `NG`, `GC`, `SI`, `HG`, `PL`, `ZC`, `ZW`, `ZS`, `KC`, `SB`, `CT`, `CC`, `LE`, and `HE` from **1999-01-05 to 2026-12-13** (7,043 daily periods, ~28 years), with `family: commodity-momentum` (trial 7). Idle cash earns FRED's three-month bill rate (`DTB3`), which is also the `cash` benchmark. Fills pay IBKR US-futures commissions plus half the daily range-estimated spread (charged twice on rolls) and UK capital gains tax. All six earlier family members were rerun so every record counts 7 trials (#1256); no earlier verdict changed (all seven remain `rejected`).
+
+**Verdict label: rejected.** Net return beat bills (+5.8% a year vs +2.1%), and volatility dropped right onto the 10% target (11.1% vs `commodity-momentum-long-broad`'s 16.8%). However, **deflated Sharpe ratio failed** (DSR **0.067** against 0.95 over 7 trials), **StepM failed** (does not reject zero alpha at a 10% family-wise error rate), net Sharpe fell **below** `commodity-momentum-long-broad` (+0.37 vs +0.44), and maximum drawdown deepened to **−56.5%** (from 2011-04-29 to 2020-03-18) against −53.0%.
+
+| Metric | `commodity-momentum-long-fifteen` (trial 7, net) | `commodity-momentum-long-broad` (trial 2, net) | `commodity-momentum-vol-managed` (trial 3, net) | Cash (`DTB3`, 1999–2026) |
+| --- | ---: | ---: | ---: | ---: |
+| Sample | 1999–2026 (7,043 d) | 2001–2026 (6,351 d) | 2001–2026 (6,477 d) | 1999–2026 (7,043 d) |
+| Total | +377.4% | +610.7% | +549.3% | +78.9% |
+| A year | +5.8% | +8.1% | +7.5% | +2.1% |
+| Volatility | 11.1% | 16.8% | 11.1% | 0.2% |
+| Sharpe ratio | +0.37 | +0.44 | +0.55 | — |
+| Sortino ratio | +0.52 | +0.61 | +0.76 | — |
+| Max drawdown | −56.5% | −53.0% | −27.8% | 0.0% |
+| DSR (7 family trials) | 0.067 (fail) | 0.121 (fail) | 0.277 (fail) | — |
+
+- **Checks passed:** `look-ahead oracle`, `excess after costs and tax` (Sharpe over bills beats the benchmark by +0.017667 a period; mean excess +0.000125 a period), `position` (mean gross exposure 62.80%, time in market 97.33%), `pool candidate` (6,855 in-market periods, null p = 0.001, in-market return +0.017%, in-market PSR 0.976 vs 0.95), `risk-free rate` (`DTB3`), `tax` (UK tax), `survivorship` (not applicable), `regulated venues`, `crisis windows`, `trading speed` (costs took 31% of gross Sharpe, within Carver's 33% ceiling; cumulative costs 176.6% of capital, daily turnover 0.75%), and `after the source`.
+- **Checks failed:** `deflated Sharpe ratio` (0.067 vs 0.95 over 7 trials), `StepM` (does not reject zero alpha at 10% FWER), and `tail exponent` warning (lower tail exponent 2.74 ± 0.15).
+- **After the source (Miffre and Rallis, published 2007):** the edge over bills remained positive after 2007-12-31, though sharply weaker than before publication — pre-2008 (2,272 periods): Sharpe **+1.01**, mean excess **+0.026%** a period; post-2007 (4,771 periods): Sharpe **+0.38** against bills' +5.65, mean excess **+0.012%** a period (`after the source` passed).
+- **Factor regressions:** Carhart alpha was +2.9% a year (standard error 2.1%, insignificant), with small positive loadings on market (+0.10 ± 0.012), value (+0.08 ± 0.015), and equity momentum (+0.08 ± 0.010), R² 3.9%.
+- **Subperiods (compounded net vs bills):**
+  - 1999–2001: +18.4% vs +15.0%
+  - 2002–2007: +95.1% vs +17.8%
+  - 2008–2019: −25.7% vs +7.6% (including the −56.5% drawdown from 2011-04-29 to 2020-03-18)
+  - 2020–2026: +174.0% vs +22.6%
+
+**Did the thesis hold? No — refuted.** Although broadening to 15 contracts across five sectors and targeting 10% volatility cut realised volatility from 16.8% to 11.1% and remained positive over bills after 2007, it **failed to improve either net Sharpe (+0.37 vs +0.44) or max drawdown (−56.5% vs −53.0%)** over `commodity-momentum-long-broad`, lost `StepM` significance, and scored a lower DSR (0.067 vs 0.121 across 7 trials). Two diagnostic numbers explain why:
+
+1. **Negative selection spread over passive exposure.** `excess over exposure-matched buy and hold` was **−0.000069 a period** (versus +0.000043 in `commodity-momentum-long-broad`). Across the 2011–2020 secular commodity bear market, adding energy (`HO`, `NG`), softs (`KC`, `SB`, `CT`, `CC`), platinum (`PL`), and lean hogs (`HE`) gave the top-5 sort more volatile contracts experiencing transient 12-month rebounds that mean-reverted over the next quarter, producing a nine-year −56.5% grind even at 11% annual volatility.
+2. **Higher cost drag on the broader cross-section.** Costs rose from 23% of gross Sharpe in `commodity-momentum-long-broad` to **31%** here (near Carver's 33% ceiling), as rotating five slots across fifteen contracts — including range-spread-penalised softs, natural gas, and lean hogs — consumed a larger share of gross returns.
+
+## What it did without
+
+- **Single-contract continuous series and term-structure curves (`wanted: norgate-futures`).** Although #2836 ratio-back-adjusts Yahoo's continuous series at each contract's stated last trading day, Yahoo occasionally switches contracts early (`docs/tickers/ZC.md`, section 3), and front-month series provide no second-month price to pair momentum with roll-yield carry.
+- **Quoted futures spreads (`wanted: databento-cme-globex`).** The harness estimates bid-ask spreads from daily high-low ranges, which overstates execution costs on liquid futures and falls hardest on volatile energy, softs, and livestock contracts at each rebalance and roll (#1659).
+- **The full Miffre and Rallis (2007) paper.** Only abstracts and summaries were available in this project (#1071), and fifteen contracts remain half of the paper's 31-contract cross-section.
+
+## Literature issues opened
+
+None. Every cited source is already reviewed in `docs/literature/` (`commodity-futures-facts.md`, `time-series-momentum.md`, `value-momentum-everywhere.md`, `volatility-managed-portfolios.md`, `advanced-futures-trading-strategies.md`) or tracked in an existing open literature issue (#1071 Miffre and Rallis 2007; #1148 Shen, Szakmary and Sharma 2007; #1339 Barroso and Santa-Clara 2015).
