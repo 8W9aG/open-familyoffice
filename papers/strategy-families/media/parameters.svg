@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 417" width="760" height="417" role="img">
+<title>Two bar charts over four groups of parameter counts, 0 to 2, 3 to 4, 5 to 6 and 7 or more. The left bars, the median DSR, fall from group to group. The right bars, the median change in Sharpe ratio, are all below zero and show no trend.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="417" rx="10"/>
+<text x="20.0" y="30.0" class="title">Rules with more parameters have lower DSRs, but they lose no more of their Sharpe</text>
+<text x="20.0" y="53.0" class="title">ratio after their source&#x27;s date (rank correlation -0.01)</text>
+<text x="20.0" y="73.0" class="sub">Left: the median DSR of the rules in each group of parameter counts. Under each group: its rules (paper trades).</text>
+<text x="20.0" y="91.0" class="sub">Right: the median change in annual Sharpe ratio from before the source&#x27;s date to after it</text>
+<path class="grid" d="M60.0 349.0L389.0 349.0"/>
+<text x="53.0" y="353.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M60.0 299.0L389.0 299.0"/>
+<text x="53.0" y="303.0" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M60.0 249.0L389.0 249.0"/>
+<text x="53.0" y="253.0" class="small" text-anchor="end">0.50</text>
+<path class="grid" d="M60.0 199.0L389.0 199.0"/>
+<text x="53.0" y="203.0" class="small" text-anchor="end">0.75</text>
+<path class="grid" d="M60.0 149.0L389.0 149.0"/>
+<text x="53.0" y="153.0" class="small" text-anchor="end">1.00</text>
+<path class="grid" d="M407.0 349.0L736.0 349.0"/>
+<text x="400.0" y="353.0" class="small" text-anchor="end">−0.40</text>
+<path class="grid" d="M407.0 269.0L736.0 269.0"/>
+<text x="400.0" y="273.0" class="small" text-anchor="end">−0.20</text>
+<path class="grid" d="M407.0 189.0L736.0 189.0"/>
+<text x="400.0" y="193.0" class="small" text-anchor="end">0.00</text>
+<text x="60.0" y="141.0" class="head">median DSR</text>
+<text x="407.0" y="141.0" class="head">median change in Sharpe ratio</text>
+<rect class="fc1" x="76.5" y="243.3" width="49.4" height="105.7" rx="1.5"/>
+<text x="101.1" y="238.3" class="small" text-anchor="middle">0.53</text>
+<text x="101.1" y="365.0" class="small" text-anchor="middle">0–2</text>
+<rect class="fc1" x="423.4" y="189.0" width="49.4" height="84.6" rx="1.5"/>
+<text x="448.1" y="184.0" class="small" text-anchor="middle">-0.21</text>
+<text x="448.1" y="365.0" class="small" text-anchor="middle">0–2</text>
+<text x="101.1" y="380.0" class="small" text-anchor="middle">205 (8)</text>
+<rect class="fc1" x="158.7" y="280.5" width="49.4" height="68.5" rx="1.5"/>
+<text x="183.4" y="275.5" class="small" text-anchor="middle">0.34</text>
+<text x="183.4" y="365.0" class="small" text-anchor="middle">3–4</text>
+<rect class="fc1" x="505.7" y="189.0" width="49.4" height="128.2" rx="1.5"/>
+<text x="530.4" y="184.0" class="small" text-anchor="middle">-0.32</text>
+<text x="530.4" y="365.0" class="small" text-anchor="middle">3–4</text>
+<text x="183.4" y="380.0" class="small" text-anchor="middle">171 (3)</text>
+<rect class="fc1" x="241.0" y="301.5" width="49.4" height="47.5" rx="1.5"/>
+<text x="265.6" y="296.5" class="small" text-anchor="middle">0.24</text>
+<text x="265.6" y="365.0" class="small" text-anchor="middle">5–6</text>
+<rect class="fc1" x="588.0" y="189.0" width="49.4" height="56.3" rx="1.5"/>
+<text x="612.6" y="184.0" class="small" text-anchor="middle">-0.14</text>
+<text x="612.6" y="365.0" class="small" text-anchor="middle">5–6</text>
+<text x="265.6" y="380.0" class="small" text-anchor="middle">59 (0)</text>
+<rect class="fc1" x="323.2" y="320.3" width="49.4" height="28.7" rx="1.5"/>
+<text x="347.9" y="315.3" class="small" text-anchor="middle">0.14</text>
+<text x="347.9" y="365.0" class="small" text-anchor="middle">7+</text>
+<rect class="fc1" x="670.2" y="189.0" width="49.4" height="96.0" rx="1.5"/>
+<text x="694.9" y="184.0" class="small" text-anchor="middle">-0.24</text>
+<text x="694.9" y="365.0" class="small" text-anchor="middle">7+</text>
+<text x="347.9" y="380.0" class="small" text-anchor="middle">33 (0)</text>
+<text x="571.5" y="380.0" class="small" text-anchor="middle">parameters</text>
+</svg>

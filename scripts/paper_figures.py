@@ -63,6 +63,7 @@ import regime_random_figures as regime_random  # noqa: E402
 import risk_parity_vol_target_figures as risk_parity_vol_target  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
+import strategy_families_figures as families  # noqa: E402
 import taker_flow_fade_figures as taker  # noqa: E402
 import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
@@ -484,6 +485,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **depth.FIGURES,
     **regime_random.FIGURES,
     **cpi_nowcast.FIGURES,
+    **families.FIGURES,
 }
 
 
