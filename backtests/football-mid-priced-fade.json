@@ -1,8 +1,8 @@
 {
   "strategy": "football-mid-priced-fade",
   "fingerprint": "c876610ba38dd18900c680aeb187d9358636ae5d06fbbd605799e36496a8f980",
-  "context": "9dad934bb9ef54051ad91e39bb0d2b71909766c79625000860fc176c67b95d97",
-  "run": "2026-12-12T05:53:48.898447+00:00",
+  "context": "69139103b9abbbf85221302a37b0fe12fee1868a3e7826d5b3af94059a4a1af3",
+  "run": "2026-12-13T19:30:01.744674+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6342,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.006180 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.182912 a period (#2948); its mean excess over the benchmark is -0.006180 a period"
     },
     {
       "name": "position",

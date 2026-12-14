@@ -1,0 +1,26 @@
+{
+  "id": "draw-1214074302",
+  "drawn_at": "2026-12-14T07:43:02.098005+00:00",
+  "seed": 98005,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "crypto-nasdaq-trend",
+      "football-match-significance",
+      "futures-dual-ma-trend",
+      "kalshi-taker-flow-fade"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1214074302"
+}

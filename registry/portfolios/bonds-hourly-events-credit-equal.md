@@ -6,7 +6,7 @@ Draw `draw-1214011328`: a revise draw for an hourly portfolio in the bonds marke
 
 - **Claim:** The three bond event and credit sleeves of the minimum-variance book, each with a fixed third, beat the best of the three alone.
 - **Rule:** Hold `fomc-window-tlt`, `tlt-auction-intraday-pressure` and `vwehx-lending-standards-level` with equal weights at each hourly bar, a sleeve in bills keeping its third in bills.
-- **Result:** Sharpe +0.42 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 9% against 29%; candidate.
+- **Result:** Sharpe +0.42 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 9% against 29%; paper trade.
 
 ## The claim
 
@@ -82,3 +82,7 @@ The test: `scripts/backtest_portfolios.py --only bonds-hourly-events-credit-equa
 ## Literature
 
 Each source that the thesis cites already has a page in `docs/literature/` or an open issue: Hillenbrand (2025) #1084, Fleming, Liu and Nguyen (2026) #1810, Lown and Morgan (2006) #1628, and DeMiguel, Garlappi and Uppal (2009) in `docs/literature/`. No new literature issue was opened.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the portfolio's Sharpe ratio beats its benchmark's by 0.0049 a period, and its mean excess is −0.000009 a period. The returns are the same as before. The verdict moves from "candidate" to "paper trade".

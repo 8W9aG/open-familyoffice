@@ -1,0 +1,28 @@
+name: The four of the 14 coins Coinbase listed by 2019 that did best in the same calendar month last year, monthly
+description: "A seasonal rule for coins, after Heston and Sadka's (2008) same-month signal for stocks, on the 14 coins of crypto-reversal-quarterly: each Coinbase Exchange coin quoted in US dollars that traded in the 300 days to 2019-12-31, delisted ones too, less stablecoins and XRP. At the start of each month it holds, in equal shares and long only, the four coins with the highest return over the 30 daily bars that started 365 bars before, which is about the same calendar month one year earlier. Until more than four coins have a signal it holds every coin that has one. No source tests the signal in coins, so the spec sets no source. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+parameters:
+  month: 30
+  lag: 335
+  top: 4
+rule:
+  score: lag(return(price, month), lag)
+  sizing:
+    weights: equal
+    side: long
+    top: top
+wanted:
+  - dataset: crypto-token-unlocks
+    provider: "Token unlock schedules, such as Token Unlocks or Messari"
+    access: key
+    adds: "Each coin's scheduled releases of locked tokens, with their dates and sizes, as they were known before each release."
+    expected: "Tests the calendar flow of the mechanism directly: a coin with a large release in the coming month should do worse than one with none, without the noise of one month's return a year before."
+    impact: medium
+  - dataset: crypto-market-values
+    provider: CoinGecko
+    access: key
+    adds: "Each coin's daily market value, as known each day, for the coins Coinbase lists."
+    expected: "Separates a seasonal signal from size and from the 12-month reversal of small coins, which the one-year-old winners may simply be."
+    impact: low

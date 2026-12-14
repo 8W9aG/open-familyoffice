@@ -204,9 +204,13 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
     assert backtests.context_fingerprint(REGISTRY, spy_unit) != base
     monkeypatch.undo()
 
-    # Version 9 changed the rule for every unit (#2745), so it changes every hash.
-    assert (v9 := backtests.context_fingerprint(REGISTRY, spy_unit, 9)) == base
-    assert backtests.context_fingerprint(REGISTRY, spy_unit, 8) != base
+    # Version 11 changed the rule for every unit (#2948), as version 9 did (#2745).
+    v9 = backtests.context_fingerprint(REGISTRY, spy_unit, 9)
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 11) == base != v9
+    assert backtests.context_fingerprint(REGISTRY, tsm_unit, 11) != backtests.context_fingerprint(
+        REGISTRY, tsm_unit, 10
+    )
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 8) != v9
     # Version 8 changed the rule only for a strategy on graph edges (#2744), so it changes
     # only that strategy's hash.
     edged = REGISTRY.strategies["vwehx-cpi-easing"]
@@ -218,7 +222,7 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
         REGISTRY, edged, 7
     )
     # Version 10 changed the rule only for a strategy that trades or reads a future (#2836).
-    assert backtests.context_fingerprint(REGISTRY, spy_unit, 10) == v9 == base
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 10) == v9
     assert backtests.context_fingerprint(REGISTRY, tsm_unit, 10) != backtests.context_fingerprint(
         REGISTRY, tsm_unit, 9
     )

@@ -40,12 +40,12 @@ from open_familyoffice.feed import Feed, incremental, incremental_scheduled
 from open_familyoffice.harness import (
     Records,
     Settings,
-    _excess,
     benchmark_runs,
     market,
     simulate,
     strategy_policy,
 )
+from open_familyoffice.harness_checks import _versus
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.schedule import finest
@@ -303,13 +303,13 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     # The oracle runs through the first strategy's feed, which every holding shares.
     oracle = Oracle(held[0].tickers[0])
     simulate(m, strategy_policy(registry, held[0], records, oracle, feed), model, capital)
-    excess = min(_excess(run, b, settings) for b in benchmarks)
+    excess, gap = _versus(run, benchmarks, settings)  # the mean, and the check's Sharpe gap (#2948)
     case = Case("portfolios", portfolio.id, at.isoformat(), run.times[0], run.times[-1],
                 # One trial, whose DSR is its PSR, so the trials' variance isn't used.
                 [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
                 not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
-                bills=run.bills)  # the PSR over the bills (#1562)  # fmt: skip
+                bills=run.bills, sharpe_gap=gap)  # the PSR over the bills (#1562)  # fmt: skip
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
     ids = [h.strategy for h in portfolio.holdings]

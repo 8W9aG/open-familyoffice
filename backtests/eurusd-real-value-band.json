@@ -2,8 +2,8 @@
   "strategy": "eurusd-real-value-band",
   "fingerprint": "f6b4ce844715c5fd0a28b5d52c2d923ec274fec8770ba45926ec8495ea1ad85e",
   "family": "fx-five-year-value",
-  "context": "67c737449fca51bb72f0ee96e63420fe7d2b24470e4807ce02597a66bac6a450",
-  "run": "2026-12-14T00:23:35.739227+00:00",
+  "context": "72d568d3ac47ac9da98d9e0c2d2aded3f0d9a2bc052aaff121bc0418e4f3eb17",
+  "run": "2026-12-14T02:07:39.365976+00:00",
   "start": "2009-01-02T00:00:00+00:00",
   "end": "2026-12-13T00:00:00+00:00",
   "periods": 4671,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its mean excess over the benchmark is 0.000012 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.003042 a period (#2948); its mean excess over the benchmark is 0.000012 a period"
     },
     {
       "name": "position",
@@ -86,8 +86,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5968 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5968 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -202,17 +202,17 @@
     "mean gross exposure": 0.44438213781410757,
     "time in market": 0.44594305287946906,
     "capital efficiency": 0.007006086560951605,
-    "dsr": 0.24034201185723547,
+    "dsr": 0.24028803852696445,
     "sharpe": 0.017344520742576353,
     "sharpe, excess": 0.0030421020655557675,
     "autocorrelation": -0.05026564435821835,
-    "ljung-box p": 4.3853197107866075e-05,
-    "beta, benchmark": -1.7623664969667713e-22,
-    "beta, market": -0.0318162915006647,
-    "beta, market down": -0.04272792837953119,
-    "beta, market up": -0.020079887608256245,
+    "ljung-box p": 4.3853197107878395e-05,
+    "beta, benchmark": -1.7623664969667818e-22,
+    "beta, market": -0.031816291500664756,
+    "beta, market down": -0.04272792837953116,
+    "beta, market up": -0.020079887608256235,
     "excess over competitor": 1.1960199884170033e-05,
-    "excess over exposure-matched buy and hold": 4.406243593348536e-05,
+    "excess over exposure-matched buy and hold": 4.4072414827183686e-05,
     "exposure null percentile": 0.875,
     "exposure null p-value": 0.1258741258741259,
     "in-market periods": 2083.0,

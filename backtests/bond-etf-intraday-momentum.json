@@ -1,8 +1,8 @@
 {
   "strategy": "bond-etf-intraday-momentum",
   "fingerprint": "f6cb071a04184c6cd5cf0e2a04360902e33572762d636896ea43ae23028c5db1",
-  "context": "c3e01358e106b37b0be67022c06900439439d667ee2c3bc25bd64126f5638792",
-  "run": "2026-12-14T02:58:46.332208+00:00",
+  "context": "0ce6bf5318b4ef7902f7d6db247a700077e00efb3af57dd72d424db2ca50f551",
+  "run": "2026-12-14T04:28:33.447681+00:00",
   "start": "2002-07-31T15:30:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 42831,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000091 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.209973 a period (#2948); its mean excess over the benchmark is -0.000091 a period"
     },
     {
       "name": "position",

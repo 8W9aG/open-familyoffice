@@ -2,8 +2,8 @@
   "strategy": "vwehx-200-day-trend-30-day-out",
   "fingerprint": "0a6eae45a78682e9d860e1583c2f524d14d1cf06f984286855028b37bf60dc8f",
   "family": "hyg-total-return-trend",
-  "context": "202d4a7c5775bff5a7c80f77d4909818ca960a76cf2c10417638a6590a788ed5",
-  "run": "2026-12-13T16:17:48.805968+00:00",
+  "context": "758c33290e0a1be0fdbad257ae23866dc6e81855094438d51e43fcc80ad5a1e4",
+  "run": "2026-12-14T01:45:39.581335+00:00",
   "start": "1980-11-18T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 11610,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000032 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.009675 a period (#2948); its mean excess over the benchmark is -0.000032 a period"
     },
     {
       "name": "position",

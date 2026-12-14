@@ -2,8 +2,8 @@
   "strategy": "hyg-equity-lead-hourly",
   "fingerprint": "b38d232e4da5c6648f627e4762273f9646373c1f1a285990384409305a70d647",
   "family": "hyg-equity-lead",
-  "context": "a170e222df773fca728e2bc273267faa0d42dabef734824491563cfa34b89740",
-  "run": "2026-12-12T08:52:36.656060+00:00",
+  "context": "3e2085b979beaa18dab72e69af6e4980cffbcd37fe90e13effe0966fc97f6e24",
+  "run": "2026-12-13T16:58:01.822660+00:00",
   "start": "2007-04-11T15:30:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 34654,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -8.006622 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.014372 a period (#2948); its mean excess over the benchmark is -8.006622 a period"
     },
     {
       "name": "position",

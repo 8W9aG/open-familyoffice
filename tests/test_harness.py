@@ -35,6 +35,7 @@ from open_familyoffice.harness import (
     one_over_n,
     simulate,
 )
+from open_familyoffice.harness_checks import _sharpe_gap, _versus
 from open_familyoffice.matching import Trade
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.store import Bar, Store
@@ -412,6 +413,75 @@ def test_from_a_first_period_only_the_later_periods_and_their_tax_years_count():
     )
     short = Run(times, returns, 0.0, 0.0, (), True)
     assert _excess(short, flat, Settings(FREE), 3) == pytest.approx(0.25)
+
+
+def test_the_sharpe_gap_takes_each_tax_off_the_period_that_pays_it():
+    # #2948: the check reads the Sharpe ratio over the bills, after costs and tax. The same
+    # run as above: its 2020/21 tax comes off the second period, its 2021/22 tax the fourth.
+    times = ("2020-05-01", "2021-01-01", "2021-05-01", "2021-07-01")
+    returns = (0.5, 1.0, -0.5, 0.25)
+    trades = (
+        Trade("A", date(2020, 5, 1), 100, 100.0),
+        Trade("A", date(2020, 6, 1), -100, 500.0),
+        Trade("B", date(2021, 5, 1), 100, 100.0),
+        Trade("B", date(2021, 6, 1), -100, 600.0),
+    )
+    bills = (0.01, 0.02, 0.01, 0.02)
+    run = Run(times, returns, 0.0, 0.0, trades, False, bills=bills)
+    cash = Run(times, bills, 0.0, 0.0, (), False, bills=bills)  # its excess never varies
+    yearly = tax.yearly_tax("uk", trades)
+    first, second = yearly[date(2020, 4, 6)], yearly[date(2021, 4, 6)]
+    taxes = (0.0, first / 30_000.0, 0.0, second / 18_750.0)
+    over = [r - t - b for r, t, b in zip(returns, taxes, bills, strict=True)]
+    settings = Settings(FREE, capital=10_000.0)
+    expected = statistics.fmean(over) / statistics.stdev(over)
+    assert _sharpe_gap(run, cash, settings) == pytest.approx(expected)
+    assert _sharpe_gap(cash, run, settings) == pytest.approx(-expected)
+    late = over[2:]
+    assert _sharpe_gap(run, cash, settings, 2) == pytest.approx(
+        statistics.fmean(late) / statistics.stdev(late)
+    )
+    # A short run's tax is out of scope, for it and for its benchmark, as in _excess.
+    short = Run(times, returns, 0.0, 0.0, trades, True, bills=bills)
+    raw = [r - b for r, b in zip(returns, bills, strict=True)]
+    assert _sharpe_gap(short, cash, settings) == pytest.approx(
+        statistics.fmean(raw) / statistics.stdev(raw)
+    )
+    with pytest.raises(ValueError, match="^the benchmark's times differ from the strategy's$"):
+        _sharpe_gap(run, Run(times[:1], (0.0,), 0.0, 0.0, (), False), settings)
+
+
+def test_a_levered_run_and_its_unlevered_twin_have_the_same_sharpe_gap():
+    # #2948: twice the excess over the bills doubles the mean excess, not the Sharpe ratio.
+    times = tuple(f"2021-0{m}-01" for m in range(1, 7))
+    bills = (0.001,) * 6
+    excess = (0.01, -0.005, 0.02, 0.0, -0.01, 0.015)
+    rule = Run(times, tuple(b + e for b, e in zip(bills, excess, strict=True)), 0.0, 0.0, (),
+               True, bills=bills)  # fmt: skip
+    twin = replace(rule, returns=tuple(b + 2 * e for b, e in zip(bills, excess, strict=True)))
+    moves = (0.03, -0.02, 0.04, 0.01, -0.02, 0.0)
+    bench = replace(rule, returns=tuple(b + e for b, e in zip(bills, moves, strict=True)))
+    settings = Settings(FREE)
+    assert _excess(twin, bench, settings) > 0 > _excess(rule, bench, settings)
+    assert _sharpe_gap(twin, bench, settings) == pytest.approx(_sharpe_gap(rule, bench, settings))
+
+
+def test_versus_takes_the_smallest_mean_and_sharpe_gap_each_on_its_own():
+    # One benchmark has the higher mean, the other the higher Sharpe ratio (#2948).
+    times = tuple(f"2021-0{m}-01" for m in range(1, 5))
+    bills = (0.0,) * 4
+    run = Run(times, (0.02, -0.01, 0.03, 0.0), 0.0, 0.0, (), True, bills=bills)
+    loud = replace(run, returns=(0.08, -0.06, 0.09, -0.03))  # mean 0.02, Sharpe 0.24
+    calm = replace(run, returns=(0.006, 0.004, 0.007, 0.003))  # mean 0.005, Sharpe 2.7
+    settings = Settings(FREE)
+    assert _versus(run, [loud, calm], settings) == (
+        pytest.approx(_excess(run, loud, settings)),
+        pytest.approx(_sharpe_gap(run, calm, settings)),
+    )
+    assert _versus(run, [calm], settings, 2) == (
+        pytest.approx(_excess(run, calm, settings, 2)),
+        pytest.approx(_sharpe_gap(run, calm, settings, 2)),
+    )
 
 
 def test_a_tax_year_that_ends_before_the_first_period_is_charged_at_the_first():

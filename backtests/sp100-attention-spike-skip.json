@@ -2,8 +2,8 @@
   "strategy": "sp100-attention-spike-skip",
   "fingerprint": "0a8bb71a00b1e905b24eec537852740e7686cb4e690c73abb0683240e937042c",
   "family": "sp100-attention",
-  "context": "c58bdd700763eb08039993babc893d9282efab6c5cbe15166615b19bb862cae6",
-  "run": "2026-12-12T13:46:48.085799+00:00",
+  "context": "8821a9a614da9bbbc18f6ac13d5bdb99bcf6deb2d4b39ddfbd1c171320e99c93",
+  "run": "2026-12-13T14:11:13.639240+00:00",
   "start": "2016-07-06T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 2625,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000257 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.016621 a period (#2948); its mean excess over the benchmark is -0.000257 a period"
     },
     {
       "name": "position",

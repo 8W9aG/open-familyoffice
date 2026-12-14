@@ -1,8 +1,8 @@
 {
   "strategy": "hyg-financial-conditions-easing",
   "fingerprint": "a2cc5acef3f983b928e0a2bdacd67318fab4a06a3f4f786135f882a115711118",
-  "context": "79f3ba1cc814447625a7dcc53c866be87dd51ec92a44b925e31f18542ab82b4d",
-  "run": "2026-12-12T08:52:54.997972+00:00",
+  "context": "dacc4bc846e02eaacf4c79f84b51ab9786f2a828104e27f034f0dc0534953562",
+  "run": "2026-12-13T16:56:19.974047+00:00",
   "start": "2007-04-17T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 4947,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000143 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.027915 a period (#2948); its mean excess over the benchmark is -0.000143 a period"
     },
     {
       "name": "position",

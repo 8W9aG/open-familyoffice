@@ -2,8 +2,8 @@
   "strategy": "hyg-baa-spread-value",
   "fingerprint": "3719263b41392d4f22e5ea64419b64f3fbb9e795863cbb4e7a99d385b91d1170",
   "family": "hyg-credit-spread-value",
-  "context": "79f3ba1cc814447625a7dcc53c866be87dd51ec92a44b925e31f18542ab82b4d",
-  "run": "2026-12-13T21:09:46.553337+00:00",
+  "context": "dacc4bc846e02eaacf4c79f84b51ab9786f2a828104e27f034f0dc0534953562",
+  "run": "2026-12-14T02:04:06.666982+00:00",
   "start": "2007-07-03T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 4893,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its mean excess over the benchmark is 0.000020 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.005515 a period (#2948); its mean excess over the benchmark is 0.000020 a period"
     },
     {
       "name": "position",

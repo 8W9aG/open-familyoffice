@@ -1,8 +1,8 @@
 {
   "strategy": "bito-vol-managed",
   "fingerprint": "0b3b6424f1c4c4b2df27172664aa90ffcbaa81434ca995e1917b223a416c161c",
-  "context": "84f3d84e200a9a8bc0c20d1b71684e38c3cf1ac7cc8c3c5b78171c48a924e8e1",
-  "run": "2026-12-12T19:02:32.781103+00:00",
+  "context": "8c3a00f5878c19c572125cfa969b431f374f24d1029d0dbbdbae51b6037773eb",
+  "run": "2026-12-13T13:19:20.118887+00:00",
   "start": "2021-11-22T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 1269,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000284 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018481 a period (#2948); its mean excess over the benchmark is -0.000284 a period"
     },
     {
       "name": "position",
@@ -155,10 +155,10 @@
     "sharpe": -0.00638069823934372,
     "sharpe, excess": -0.01388857176445385,
     "autocorrelation": 0.011463752308349144,
-    "ljung-box p": 0.269367055749606,
-    "beta, benchmark": 0.5888680159782432,
-    "beta, market": 0.7788359300397525,
-    "beta, market down": 0.8888336482788028,
+    "ljung-box p": 0.2693670557496059,
+    "beta, benchmark": 0.5888680159782436,
+    "beta, market": 0.7788359300397528,
+    "beta, market down": 0.8888336482788007,
     "beta, market up": 0.668743921280559,
     "excess over competitor": -0.0008065319225576237,
     "excess over exposure-matched buy and hold": -0.0003347921933649907,

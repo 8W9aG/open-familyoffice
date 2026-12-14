@@ -2,8 +2,8 @@
   "strategy": "football-elo-in-season",
   "fingerprint": "d5e3da74466eedc1cd98fc3c66c398cf66d9e149c9b1e3edb2109614737f48a9",
   "family": "football-elo-disagreement",
-  "context": "388ebe475cbadc8a5c45dc0cb8c3bf1842f59c8ba188f911ec82a410dd367884",
-  "run": "2026-12-12T05:49:12.169858+00:00",
+  "context": "37c361435fac880fa747abf6c3fab985a052ba6c919c500a9c3e0b91b7b17b5d",
+  "run": "2026-12-13T19:43:27.453082+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5053,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000658 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.040785 a period (#2948); its mean excess over the benchmark is -0.000658 a period"
     },
     {
       "name": "position",

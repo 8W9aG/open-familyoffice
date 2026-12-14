@@ -1,8 +1,8 @@
 {
   "strategy": "crude-eia-report-drift-hourly",
   "fingerprint": "cf220d6131c93bda00eba1e65b1c35dc99533eada39132df1254bac94c74383e",
-  "context": "42e5122e11c7bd9d867331207db7ac8d6c3a084d34dbc409f063a4aaf881639c",
-  "run": "2026-12-13T08:37:15.087183+00:00",
+  "context": "5bd6e4b29515307f62fc53cfac00007a1324be39746ce5fda73fa7f30b5b8fbc",
+  "run": "2026-12-13T13:56:27.147190+00:00",
   "start": "2024-07-15T04:00:00+00:00",
   "end": "2026-12-11T21:00:00+00:00",
   "periods": 13716,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000030 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.026199 a period (#2948); its mean excess over the benchmark is -0.000030 a period"
     },
     {
       "name": "position",
@@ -76,7 +76,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL, 13722 bars: gaps not counted, 0 runs of 5 or more equal closes, 12 suspect moves, first 2024-10-01T13:00:00+00:00, 22 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL, 13722 bars: gaps not counted, 0 runs of 5 or more equal closes, 12 suspect moves, first 2024-10-01T13:00:00+00:00, 143 times revised"
     },
     {
       "name": "bad tick",
@@ -691,12 +691,12 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): CL bar 2026-12-10T15:00:00+00:00 moved -1.50% (4.0\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): CL bar 2026-12-10T15:00:00+00:00 moved -1.51% (4.1\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): CL bar 2026-12-11T14:00:00+00:00 moved -2.16% (5.1\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): CL bar 2026-12-11T14:00:00+00:00 moved -2.17% (5.1\u03c3, over 4\u03c3)"
     },
     {
       "name": "after the source",
@@ -705,11 +705,11 @@
     }
   ],
   "strategy, net": {
-    "total": -0.2741624760687611,
-    "a year": -0.12466410013106022,
-    "volatility": 0.08634283753543752,
-    "sharpe": -1.9534733327617229,
-    "sortino": -2.893255672458184,
+    "total": -0.2741607456116836,
+    "a year": -0.12466323297512194,
+    "volatility": 0.08633768203749988,
+    "sharpe": -1.9534380637346866,
+    "sortino": -2.8931909803621307,
     "max drawdown": -0.32070316200059457
   },
   "buy and hold": {
@@ -721,28 +721,28 @@
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.31901901123502174,
-    "turnover": 0.026475318304569475,
+    "costs": 0.31901866962073266,
+    "turnover": 0.0264752830768152,
     "mean gross exposure": 0.03587055541507446,
     "time in market": 0.03587051618547681,
-    "capital efficiency": -4.755724558051723,
-    "dsr": 0.0002948050765324006,
-    "sharpe": -0.019860765187976474,
-    "sharpe, excess": -0.02619727166639486,
-    "autocorrelation": 0.012386735564815432,
-    "ljung-box p": 1.2286436866049911e-27,
-    "beta, benchmark": 1.1620464684099947e-22,
-    "beta, market": 0.00037902167621930207,
-    "beta, market down": 0.001347081731018996,
-    "beta, market up": -0.0005609509687614281,
-    "excess over exposure-matched buy and hold": -3.0193093412325388e-05,
+    "capital efficiency": -4.755709345354587,
+    "dsr": 0.00029479799910064886,
+    "sharpe": -0.019861867353043672,
+    "sharpe, excess": -0.026198752957463683,
+    "autocorrelation": 0.012461333944749742,
+    "ljung-box p": 1.2034586175014911e-27,
+    "beta, benchmark": 1.1620427512348788e-22,
+    "beta, market": 0.0003790216762193019,
+    "beta, market down": 0.0013470817310189973,
+    "beta, market up": -0.0005609509687614277,
+    "excess over exposure-matched buy and hold": -3.018491795041617e-05,
     "exposure null percentile": 0.001,
     "exposure null p-value": 0.999000999000999,
     "in-market periods": 492.0,
-    "in-market return": -0.0005973768429192767,
-    "in-market excess over benchmark": -0.0005973768429192727,
-    "in-market sharpe": -0.09966791016942639,
-    "in-market psr": 0.012722917664202527
+    "in-market return": -0.000597374171655016,
+    "in-market excess over benchmark": -0.0005973741716550119,
+    "in-market sharpe": -0.09967351377765599,
+    "in-market psr": 0.012721826827370053
   },
   "factors": {
     "FF5 + momentum": {
@@ -811,22 +811,22 @@
   "in_market": {
     "periods": 492,
     "return": [
-      -0.000597377,
-      0.00027664
+      -0.000597374,
+      0.000276637
     ],
     "benchmark_return": [
       -4.09213e-18,
       5.07271e-18
     ],
     "excess": [
-      -0.000597377,
-      0.00027664
+      -0.000597374,
+      0.000276637
     ],
     "sharpe": [
-      -0.0996679,
+      -0.0996735,
       0.0451953
     ],
-    "psr": 0.0127229,
+    "psr": 0.0127218,
     "null_percentile": 0.001,
     "null_p_value": 0.999001,
     "pool_candidate": {
@@ -847,9 +847,9 @@
     },
     "after": {
       "periods": 13716,
-      "sharpe": -1.4806276191894976,
+      "sharpe": -1.4805989694395014,
       "benchmark sharpe": 23.641534717785518,
-      "mean excess": -2.9955555555555553e-05
+      "mean excess": -2.9955453484981043e-05
     },
     "too short": false
   },
@@ -14522,9 +14522,9 @@
     ["2026-12-09T15:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-09T16:00:00+00:00", 4.9e-06, 4.9e-06],
     ["2026-12-09T17:00:00+00:00", 4.9e-06, 4.9e-06],
-    ["2026-12-09T18:00:00+00:00", -0.0037836, 4.9e-06],
-    ["2026-12-09T19:00:00+00:00", 0.0052008, 4.9e-06],
-    ["2026-12-09T20:00:00+00:00", -0.0019697, 4.9e-06],
+    ["2026-12-09T18:00:00+00:00", -0.0036621, 4.9e-06],
+    ["2026-12-09T19:00:00+00:00", 0.0050805, 4.9e-06],
+    ["2026-12-09T20:00:00+00:00", -0.0019695, 4.9e-06],
     ["2026-12-09T21:00:00+00:00", -0.0009928, 4.9e-06],
     ["2026-12-09T23:00:00+00:00", 9.9e-06, 9.9e-06],
     ["2026-12-10T00:00:00+00:00", 4.9e-06, 4.9e-06],

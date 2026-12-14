@@ -1,11 +1,11 @@
 {
   "portfolio": "bonds-hourly-events-credit-equal",
   "fingerprint": "18006910a03609f9dfaddc10b7b5eb29bee85a80070c3043677827288cedd3fe",
-  "run": "2026-12-14T01:15:34.653648+00:00",
+  "run": "2026-12-14T04:59:04.417611+00:00",
   "start": "1980-01-03T05:00:00+00:00",
   "end": "2026-12-11T20:30:00+00:00",
   "periods": 54661,
-  "verdict": "candidate",
+  "verdict": "paper trade",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -24,8 +24,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000009 a period"
+      "passed": true,
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.004943 a period (#2948); its mean excess over the benchmark is -0.000009 a period"
     },
     {
       "name": "position",

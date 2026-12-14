@@ -1,7 +1,7 @@
 {
   "portfolio": "fx-daily-cross-asset-invvol",
   "fingerprint": "1d58b6513745b218c99efe33c40a2cff63eb9c8099f911d03e25ec8843b2bfd3",
-  "run": "2026-12-13T09:07:48.704268+00:00",
+  "run": "2026-12-14T00:20:57.492076+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 10245,
@@ -25,7 +25,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000538 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020234 a period (#2948); its mean excess over the benchmark is -0.000538 a period"
     },
     {
       "name": "position",
@@ -89,11 +89,11 @@
     }
   ],
   "strategy, net": {
-    "total": 2.746977688440269,
-    "a year": 0.03978753823892456,
-    "volatility": 0.0965327152036752,
-    "sharpe": 0.19129973700557615,
-    "sortino": 0.2658574938824929,
+    "total": 2.7469326881683442,
+    "a year": 0.03978716939540927,
+    "volatility": 0.09653273845125876,
+    "sharpe": 0.19129588738978642,
+    "sortino": 0.2658519989490057,
     "max drawdown": -0.36955410623081497
   },
   "buy and hold": {
@@ -105,28 +105,28 @@
     "max drawdown": -0.83984193858828
   },
   "metrics": {
-    "sharpe": 0.02601246877885814,
-    "dsr": 0.8671619317943575,
-    "turnover": 0.038180459301363,
-    "costs": 2.8647926265549106,
+    "sharpe": 0.026012252647987674,
+    "dsr": 0.8671571216662843,
+    "turnover": 0.03818049807004002,
+    "costs": 2.8647822792754365,
     "mean gross exposure": 0.816257546009802,
     "time in market": 0.824597364568082,
-    "capital efficiency": 0.022429699736351498,
-    "excess over exposure-matched buy and hold": -0.00017690141687899338,
+    "capital efficiency": 0.0224292679984415,
+    "excess over exposure-matched buy and hold": -0.00017690258154728355,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 8448.0,
-    "in-market return": 7.432050876136062e-05,
-    "in-market excess over benchmark": -0.0005715546268830514,
-    "in-market sharpe": 0.012165482338555206,
-    "in-market psr": 0.8702495486031043,
-    "beta, benchmark": 0.07389516734694418,
-    "beta, market": 0.16610268642121703,
-    "beta, market down": 0.18166997612718727,
-    "beta, market up": 0.1495052391694146,
-    "sharpe, excess": 0.010906669794594252,
-    "autocorrelation": -0.008234682352536262,
-    "ljung-box p": 0.00013261653607298107
+    "in-market return": 7.431878149312868e-05,
+    "in-market excess over benchmark": -0.0005715563541512833,
+    "in-market sharpe": 0.012165196468034692,
+    "in-market psr": 0.8702438216949007,
+    "beta, benchmark": 0.07389521228469616,
+    "beta, market": 0.16610268642121695,
+    "beta, market down": 0.18166997612718735,
+    "beta, market up": 0.14950523916941452,
+    "sharpe, excess": 0.010906457212844473,
+    "autocorrelation": -0.008234047795220818,
+    "ljung-box p": 0.00013262183060235288
   },
   "factors": {
     "FF5 + momentum": {
@@ -193,9 +193,9 @@
     }
   },
   "weights": {
-    "commodity-hedging-pressure": 0.415978,
+    "commodity-hedging-pressure": 0.4159778,
     "crypto-vix-calm": 0.061829,
-    "equity-premium-timing": 0.2927083,
+    "equity-premium-timing": 0.2927085,
     "yen-stress-trend-exit": 0.2294846
   },
   "contributions": {
@@ -10452,10 +10452,10 @@
     ["2026-12-05T00:00:00+00:00", 8.5e-06, -0.0505132],
     ["2026-12-06T05:00:00+00:00", 0.0039298, 0.069364],
     ["2026-12-07T05:00:00+00:00", -0.0097104, 0.0114625],
-    ["2026-12-08T05:00:00+00:00", 0.0030063, -0.0052476],
-    ["2026-12-09T05:00:00+00:00", 0.0038385, 0.0554101],
-    ["2026-12-10T05:00:00+00:00", -0.0237716, -0.0508184],
-    ["2026-12-11T05:00:00+00:00", 0.0062339, -0.0001301],
-    ["2026-12-12T00:00:00+00:00", -0.0015706, 0.0085919]
+    ["2026-12-08T05:00:00+00:00", 0.003007, -0.0052476],
+    ["2026-12-09T05:00:00+00:00", 0.0038366, 0.0554101],
+    ["2026-12-10T05:00:00+00:00", -0.0237772, -0.0508184],
+    ["2026-12-11T05:00:00+00:00", 0.0062261, -0.0001301],
+    ["2026-12-12T00:00:00+00:00", -0.0015679, 0.0085919]
   ]
 }

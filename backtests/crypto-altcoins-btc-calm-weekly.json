@@ -1,8 +1,8 @@
 {
   "strategy": "crypto-altcoins-btc-calm-weekly",
   "fingerprint": "37d86b0cde674f3d7dc965eefc0f61d4fa740543c75f3dd30e3038e3522d98d7",
-  "context": "cd6874b85c198c381b1f063ad9991ec8de83d4be209f849ed93626e6972dd849",
-  "run": "2026-12-13T00:38:25.060527+00:00",
+  "context": "1c1b970d46679d104bdf19925cbe4dcc250446047ce9b3c233f5a75b8fe2a638",
+  "run": "2026-12-13T13:59:56.092569+00:00",
   "start": "2017-09-19T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 3372,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000957 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.023469 a period (#2948); its mean excess over the benchmark is -0.000957 a period"
     },
     {
       "name": "position",

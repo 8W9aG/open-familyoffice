@@ -2,12 +2,12 @@
   "strategy": "futures-risk-parity-commodities",
   "fingerprint": "c183d077b0c0211470d013fb745f1de991477a4a17906334d440785dad203007",
   "family": "futures-risk-parity-vol-target",
-  "context": "2858c60823a59f6cf4e3728f4df65016d6a7d9d9932e4aa361c5f88011ad6be8",
-  "run": "2026-12-13T08:38:58.201957+00:00",
+  "context": "7eaa5e2fbdc91e0507a5474204aa58998b1e97eda8c8ab5b155ae8f92734ed35",
+  "run": "2026-12-13T13:07:57.318156+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6389,
-  "verdict": "candidate",
+  "verdict": "paper trade",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000056 a period"
+      "passed": true,
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.002884 a period (#2948); its mean excess over the benchmark is -0.000056 a period"
     },
     {
       "name": "position",
@@ -77,7 +77,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +402.5%, reset weekly +402.5%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +403.6%, reset weekly +403.6%)"
     },
     {
       "name": "benchmark tickers",
@@ -97,22 +97,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZN, 6587 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZN, 6587 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZB, 6593 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZB, 6593 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 6603 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 6603 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "bad tick",
@@ -881,24 +881,24 @@
     }
   ],
   "strategy, net": {
-    "total": 3.773397482900813,
-    "a year": 0.06382065951698013,
-    "volatility": 0.06684078689821679,
-    "sharpe": 0.6885957376947551,
-    "sortino": 0.9836055808400169,
+    "total": 3.7714518058956106,
+    "a year": 0.06380349311700129,
+    "volatility": 0.06684030049233182,
+    "sharpe": 0.6883387694379952,
+    "sortino": 0.9832315372546084,
     "max drawdown": -0.21228697220190396
   },
   "buy and hold": {
-    "total": 4.025043452316524,
-    "a year": 0.06598612470220044,
-    "volatility": 0.08829633806406607,
-    "sharpe": 0.5782884178375635,
-    "sortino": 0.8158932877104496,
+    "total": 4.036142978902989,
+    "a year": 0.06607922232369412,
+    "volatility": 0.08829820299719658,
+    "sharpe": 0.579373809871749,
+    "sortino": 0.8174414659912995,
     "max drawdown": -0.27400564786480874
   },
   "1/N": {
-    "a year": 0.07394975039679874,
-    "sharpe": 0.593584419959257,
+    "a year": 0.0740621635088412,
+    "sharpe": 0.5947329442829308,
     "max drawdown": -0.2912007854477304
   },
   "metrics": {
@@ -906,24 +906,24 @@
     "turnover": 0.0032761154401921076,
     "mean gross exposure": 0.9997292215750474,
     "time in market": 1.0,
-    "capital efficiency": 0.04638380717706825,
-    "dsr": 0.9979119399375591,
-    "sharpe": 0.06030863865642388,
-    "sharpe, excess": 0.04362571118755492,
-    "autocorrelation": 0.007559073704968061,
-    "ljung-box p": 0.027196493818332737,
-    "beta, benchmark": 0.6168293067140738,
-    "beta, market": 0.18035356417657072,
+    "capital efficiency": 0.04636762965664624,
+    "dsr": 0.9979058586472467,
+    "sharpe": 0.0602938627337182,
+    "sharpe, excess": 0.04361080540900693,
+    "autocorrelation": 0.007590711364096093,
+    "ljung-box p": 0.027103798888895792,
+    "beta, benchmark": 0.6168221388486131,
+    "beta, market": 0.18035356417657075,
     "beta, market down": 0.1814536203157423,
-    "beta, market up": 0.1791780240084086,
-    "excess over exposure-matched buy and hold": -0.00012501619456693896,
+    "beta, market up": 0.17917802400840857,
+    "excess over exposure-matched buy and hold": -0.0001257388556293795,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 6389.0,
-    "in-market return": 0.00018337292526870666,
-    "in-market excess over benchmark": -1.4634334749910557e-05,
-    "in-market sharpe": 0.04362571118755492,
-    "in-market psr": 0.9997307099098243
+    "in-market return": 0.00018330896934477714,
+    "in-market excess over benchmark": -1.504437746955533e-05,
+    "in-market sharpe": 0.04361080540900693,
+    "in-market psr": 0.9997294147560996
   },
   "factors": {
     "FF5 + momentum": {
@@ -992,30 +992,30 @@
   "in_market": {
     "periods": 6389,
     "return": [
-      0.000183373,
-      5.25391e-05
+      0.000183309,
+      5.25395e-05
     ],
     "benchmark_return": [
-      0.000198007,
-      6.71537e-05
+      0.000198353,
+      6.71477e-05
     ],
     "excess": [
-      -1.46343e-05,
-      3.96518e-05
+      -1.50444e-05,
+      3.96437e-05
     ],
     "sharpe": [
-      0.0436257,
+      0.0436108,
       0.0125167
     ],
     "benchmark_sharpe": [
-      0.0356603,
+      0.0357219,
       0.0125147
     ],
     "sharpe_diff": [
-      0.00796537,
-      0.00761916
+      0.00788887,
+      0.00761889
     ],
-    "psr": 0.999731,
+    "psr": 0.999729,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
@@ -1036,9 +1036,9 @@
     },
     "after": {
       "periods": 4013,
-      "sharpe": 0.7761465754434409,
-      "benchmark sharpe": 0.8091255423977102,
-      "mean excess": -5.0408497383503615e-05
+      "sharpe": 0.7757245194036219,
+      "benchmark sharpe": 0.8110850208541289,
+      "mean excess": -5.106130077248941e-05
     },
     "too short": false
   },
@@ -7433,6 +7433,6 @@
     ["2026-12-08T05:00:00+00:00", 0.0019085, 0.0032019],
     ["2026-12-09T05:00:00+00:00", 0.0052113, 0.0055342],
     ["2026-12-10T05:00:00+00:00", -0.008407, -0.0131109],
-    ["2026-12-11T05:00:00+00:00", 0.002468, 0.0010443]
+    ["2026-12-11T05:00:00+00:00", 0.0020594, 0.0032554]
   ]
 }

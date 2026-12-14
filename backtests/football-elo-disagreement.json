@@ -1,8 +1,8 @@
 {
   "strategy": "football-elo-disagreement",
   "fingerprint": "17a73ad60092b18b9ac9469dba8e8008a80f1f5fd7c16dc6a547ecb186863f16",
-  "context": "388ebe475cbadc8a5c45dc0cb8c3bf1842f59c8ba188f911ec82a410dd367884",
-  "run": "2026-12-12T05:48:44.238331+00:00",
+  "context": "37c361435fac880fa747abf6c3fab985a052ba6c919c500a9c3e0b91b7b17b5d",
+  "run": "2026-12-13T19:43:46.732907+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5053,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.001046 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.055447 a period (#2948); its mean excess over the benchmark is -0.001046 a period"
     },
     {
       "name": "position",
@@ -105,7 +105,7 @@
     "mean gross exposure": 0.025228577082921037,
     "time in market": 0.7553928359390462,
     "capital efficiency": -8.116934318145754,
-    "dsr": 6.275451474024862e-06,
+    "dsr": 6.274028434671841e-06,
     "sharpe": -0.05043728130803265,
     "sharpe, excess": -0.05544652563739018,
     "autocorrelation": -0.008383851805276734,

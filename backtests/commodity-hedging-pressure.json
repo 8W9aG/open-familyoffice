@@ -2,8 +2,8 @@
   "strategy": "commodity-hedging-pressure",
   "fingerprint": "c1824d66ea2a9cc2c54b2418d8b2540fe66d99202a98d05da280439265997b84",
   "family": "soybean-hedging-pressure",
-  "context": "13a3f22c3ae6e0685295fa13bb15acfa5ae94430d8a5a2f6b4b80c8c84432936",
-  "run": "2026-12-13T08:36:10.094177+00:00",
+  "context": "9330ac3dd2bdff43a38c6008aa6b393537b1ca0997019c1103b6660136f63086",
+  "run": "2026-12-13T13:45:11.152894+00:00",
   "start": "2000-07-18T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6655,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.053 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.051 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000138 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.015523 a period (#2948); its mean excess over the benchmark is -0.000139 a period"
     },
     {
       "name": "position",
@@ -37,7 +37,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (6,630 in-market periods, null p=1.000 vs 0.05, in-market return -0.014%, in-market PSR 0.099 vs 0.95)"
+      "reason": "does not qualify for the shared pool (6,630 in-market periods, null p=1.000 vs 0.05, in-market return -0.014%, in-market PSR 0.097 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -82,42 +82,42 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL, 6606 bars: 259 expected days missing in 244 runs, the longest 3, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL, 6606 bars: 259 expected days missing in 244 runs, the longest 3, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: 261 expected days missing in 247 runs, the longest 3, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: 261 expected days missing in 247 runs, the longest 3, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 6603 bars: 257 expected days missing in 243 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 6603 bars: 257 expected days missing in 243 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LE, 6463 bars: 264 expected days missing in 240 runs, the longest 22, 8 runs of 5 or more equal closes, the longest 21, 3 suspect moves, first 2003-06-02T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LE, 6463 bars: 264 expected days missing in 240 runs, the longest 22, 8 runs of 5 or more equal closes, the longest 21, 3 suspect moves, first 2003-06-02T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SI, 6600 bars: 260 expected days missing in 247 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SI, 6600 bars: 260 expected days missing in 247 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZC, 6608 bars: 282 expected days missing in 260 runs, the longest 9, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZC, 6608 bars: 282 expected days missing in 260 runs, the longest 9, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZS, 6600 bars: 246 expected days missing in 243 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-09-12T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZS, 6600 bars: 246 expected days missing in 243 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-09-12T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZW, 6620 bars: 270 expected days missing in 258 runs, the longest 7, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZW, 6620 bars: 270 expected days missing in 258 runs, the longest 7, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
     },
     {
       "name": "bad tick",
@@ -1117,15 +1117,15 @@
     {
       "name": "after the source",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#1342): 3048 periods after the sample end of Kang, Rouwenhorst and Tang (2020), 2014-11-01: Sharpe ratio +0.11 against the benchmark's +8.16, mean excess -0.002% a period"
+      "reason": "a warning that doesn't change the verdict (#1342): 3048 periods after the sample end of Kang, Rouwenhorst and Tang (2020), 2014-11-01: Sharpe ratio +0.10 against the benchmark's +8.16, mean excess -0.003% a period"
     }
   ],
   "strategy, net": {
-    "total": -0.49624233819419583,
-    "a year": -0.025639172228738016,
-    "volatility": 0.14257658325968137,
-    "sharpe": -0.2510082848082882,
-    "sortino": -0.33991821022532714,
+    "total": -0.49966165206619806,
+    "a year": -0.025890524197897835,
+    "volatility": 0.14255783096870486,
+    "sharpe": -0.25287842179192305,
+    "sortino": -0.3424058912111014,
     "max drawdown": -0.7417498577498576
   },
   "buy and hold": {
@@ -1141,24 +1141,24 @@
     "turnover": 0.017086131277048024,
     "mean gross exposure": 0.9907188355118213,
     "time in market": 0.9962434259954921,
-    "capital efficiency": -0.03519460979475148,
-    "dsr": 0.05271050009485584,
-    "sharpe": -0.0069692364398276415,
-    "sharpe, excess": -0.01540589403804104,
-    "autocorrelation": -0.025846494844611705,
-    "ljung-box p": 0.12764350534157767,
-    "beta, benchmark": 1.1907275193406213e-21,
-    "beta, market": -0.0227703065597772,
-    "beta, market down": -0.019533627976826007,
-    "beta, market up": -0.026215754522808332,
-    "excess over exposure-matched buy and hold": -1.6771988219967062e-05,
+    "capital efficiency": -0.035457678741507764,
+    "dsr": 0.051312904359347766,
+    "sharpe": -0.007085289570655693,
+    "sharpe, excess": -0.015523082736885086,
+    "autocorrelation": -0.025690902052889184,
+    "ljung-box p": 0.1255397030319886,
+    "beta, benchmark": 1.1996278434588162e-21,
+    "beta, market": -0.022770306559777187,
+    "beta, market down": -0.019533627976825996,
+    "beta, market up": -0.026215754522808315,
+    "excess over exposure-matched buy and hold": -2.39554388007016e-05,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 6630.0,
-    "in-market return": -0.00013883120840681344,
-    "in-market excess over benchmark": -0.00013883120840680468,
-    "in-market sharpe": -0.015434747208457032,
-    "in-market psr": 0.09857932383452744
+    "in-market return": -0.00013986894052082422,
+    "in-market excess over benchmark": -0.00013986894052081547,
+    "in-market sharpe": -0.015552156746388065,
+    "in-market psr": 0.09692098024393403
   },
   "factors": {
     "FF5 + momentum": {
@@ -1227,27 +1227,27 @@
   "in_market": {
     "periods": 6630,
     "return": [
-      -0.000138831,
-      0.000108393
+      -0.000139869,
+      0.000108385
     ],
     "benchmark_return": [
       -8.74443e-18,
       1.09973e-18
     ],
     "excess": [
-      -0.000138831,
-      0.000108393
+      -0.000139869,
+      0.000108385
     ],
     "sharpe": [
-      -0.0154347,
+      -0.0155522,
       0.012282
     ],
-    "psr": 0.0985793,
+    "psr": 0.096921,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (6,630 in-market periods, null p=1.000 vs 0.05, in-market return -0.014%, in-market PSR 0.099 vs 0.95)"
+      "reason": "does not qualify for the shared pool (6,630 in-market periods, null p=1.000 vs 0.05, in-market return -0.014%, in-market PSR 0.097 vs 0.95)"
     }
   },
   "out of sample": {
@@ -1263,9 +1263,9 @@
     },
     "after": {
       "periods": 3048,
-      "sharpe": 0.10765761728560994,
+      "sharpe": 0.10366958836315963,
       "benchmark sharpe": 8.155537609459637,
-      "mean excess": -2.3371358267716526e-05
+      "mean excess": -2.5628608923884507e-05
     },
     "too short": false
   },
@@ -7926,6 +7926,6 @@
     ["2026-12-08T05:00:00+00:00", 5.2e-05, 0.0001172],
     ["2026-12-09T05:00:00+00:00", 0.0104461, 0.0001175],
     ["2026-12-10T05:00:00+00:00", -0.0126753, 0.0001183],
-    ["2026-12-11T05:00:00+00:00", 0.0136347, 0.0001183]
+    ["2026-12-11T05:00:00+00:00", 0.0067546, 0.0001183]
   ]
 }

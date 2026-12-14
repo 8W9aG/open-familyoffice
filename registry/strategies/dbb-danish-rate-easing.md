@@ -4,7 +4,7 @@
 
 - **Claim:** DBB earns more for its risk unless Danish money-market rates rose over the last three months.
 - **Rule:** Each month, hold DBB unless Denmark's three-month interbank rate is above its value three months before, else bills.
-- **Result:** Sharpe +0.44 against DBB's +0.09 from 2007 to 2026, with a drawdown of 31% against 61%; candidate.
+- **Result:** Sharpe +0.44 against DBB's +0.09 from 2007 to 2026, with a drawdown of 31% against 61%; paper trade.
 
 ## The claim
 
@@ -71,3 +71,7 @@ The rule was in DBB for 56% of the time, with a beta of 0.49 to it. Its costs to
 ## Literature issues opened
 
 None. The source is the dependency graph, not a paper, and this unattended run did not search for one.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0081 a period, and its mean excess is -0.000009 a period. The returns are the same as before, apart from new data at the end. The verdict moves from "candidate" to "paper trade".

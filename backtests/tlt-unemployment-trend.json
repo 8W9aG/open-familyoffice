@@ -1,8 +1,8 @@
 {
   "strategy": "tlt-unemployment-trend",
   "fingerprint": "923d4b4600600a55a95ec83c0ce2f2cccf27e24cedc25a5b400d98ed36efb1c0",
-  "context": "f9509c2de184b217e215f3e181c36bd732b687c4f5e187ab7e2ba47a377fe636",
-  "run": "2026-12-13T00:30:19.617456+00:00",
+  "context": "c8e062df3449122c6a91793960f7a1ac4c719b971f0fb757078139f084431c65",
+  "run": "2026-12-13T13:29:58.250552+00:00",
   "start": "2002-10-02T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6088,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000053 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.006191 a period (#2948); its mean excess over the benchmark is -0.000053 a period"
     },
     {
       "name": "position",
@@ -85,8 +85,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6133 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6133 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -180,11 +180,11 @@
     "sharpe": 0.015232655260555958,
     "sharpe, excess": 0.002018150437977416,
     "autocorrelation": -0.019597242371315726,
-    "ljung-box p": 2.7542138922286898e-08,
-    "beta, benchmark": 0.35150559695582917,
-    "beta, market": -0.08440398816075732,
-    "beta, market down": -0.09048972001513213,
-    "beta, market up": -0.07788630765980291,
+    "ljung-box p": 2.7542138922275745e-08,
+    "beta, benchmark": 0.3515055969558292,
+    "beta, market": -0.08440398816075727,
+    "beta, market down": -0.09048972001513228,
+    "beta, market up": -0.07788630765980284,
     "excess over competitor": -1.4688798671740846e-05,
     "excess over exposure-matched buy and hold": -1.8479022258352554e-05,
     "exposure null percentile": 0.377,

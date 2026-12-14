@@ -2,8 +2,8 @@
   "strategy": "gold-fomc-statement",
   "fingerprint": "c2830f1db7640ce0e7e66f483b1aee3e156a2d488be251844d8540c16a0fef13",
   "family": "metals-macro-announcement",
-  "context": "b285c274e264f6820519ff4858b9ea9fe0e2c8fa38ce8f0560fef93b8f188029",
-  "run": "2026-12-13T08:40:50.208644+00:00",
+  "context": "ea44fc098af58a240c2a26b0008e00c5b06ca0d345ae21593b2b25e5577f02de",
+  "run": "2026-12-13T18:56:45.920900+00:00",
   "start": "2024-07-11T06:00:00+00:00",
   "end": "2026-12-11T21:00:00+00:00",
   "periods": 13858,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000005 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.011718 a period (#2948); its mean excess over the benchmark is -0.000005 a period"
     },
     {
       "name": "position",
@@ -72,7 +72,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 13860 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 13860 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -647,7 +647,7 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): GC bar 2026-12-04T13:00:00+00:00 moved +1.63% (4.2\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): GC bar 2026-12-04T13:00:00+00:00 moved +1.66% (4.2\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -687,23 +687,23 @@
     "mean gross exposure": 0.004329629095107519,
     "time in market": 0.004329629095107519,
     "capital efficiency": -7.17148820871364,
-    "dsr": 0.007728089332472876,
+    "dsr": 0.007763881303580467,
     "sharpe": 0.0038562892001246015,
     "sharpe, excess": -0.011717731599743998,
     "autocorrelation": 0.012685088765737443,
-    "ljung-box p": 0.3252984964011905,
-    "beta, benchmark": 2.0916121274216015e-23,
-    "beta, market": 5.013605015013093e-16,
-    "beta, market down": -6.507687386900986e-16,
-    "beta, market up": 1.6188587267986307e-15,
-    "excess over exposure-matched buy and hold": -5.559699522390266e-06,
+    "ljung-box p": 0.32529849640113884,
+    "beta, benchmark": 2.0916121274216097e-23,
+    "beta, market": 5.013605015013092e-16,
+    "beta, market down": -6.507687386900959e-16,
+    "beta, market up": 1.618858726798629e-15,
+    "excess over exposure-matched buy and hold": -5.5605194651835115e-06,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 60.0,
     "in-market return": -0.0010535356733416452,
     "in-market excess over benchmark": -0.0010535356733416305,
     "in-market sharpe": -0.15052276054765126,
-    "in-market psr": 0.11410376293883356
+    "in-market psr": 0.11410376293883351
   },
   "factors": {
     "FF5 + momentum": {

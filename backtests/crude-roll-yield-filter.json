@@ -1,8 +1,8 @@
 {
   "strategy": "crude-roll-yield-filter",
   "fingerprint": "4e3497bcb3b6d30725e0c4d39021dc09b8594c41b2d2e40e7f70382e5350702e",
-  "context": "cf00cde5dde3b0cfb831362c491eb92a4b944b44c5df041167f8281b416a9c21",
-  "run": "2026-12-13T08:22:16.155365+00:00",
+  "context": "0232bf709e072981362b9695c09d0e9de2fcf85535aa7af04ee871f2ce6d78dd",
+  "run": "2026-12-13T13:57:31.787627+00:00",
   "start": "2000-11-28T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6545,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000421 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.027405 a period (#2948); its mean excess over the benchmark is -0.000421 a period"
     },
     {
       "name": "position",
@@ -81,12 +81,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USO, 5202 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USO, 5202 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL, 6606 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL, 6606 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -360,12 +360,12 @@
     "sharpe": -0.014428056185298643,
     "sharpe, excess": -0.0193088666620117,
     "autocorrelation": 0.012610354990233712,
-    "ljung-box p": 9.06731785651517e-10,
-    "beta, benchmark": 0.5166161804819577,
-    "beta, market": 0.19390686545734215,
-    "beta, market down": 0.32271070986311406,
-    "beta, market up": 0.0566688889019726,
-    "excess over exposure-matched buy and hold": -0.00044113746532913403,
+    "ljung-box p": 9.067317856516175e-10,
+    "beta, benchmark": 0.5166161804819578,
+    "beta, market": 0.19330891883469714,
+    "beta, market down": 0.32167172383552267,
+    "beta, market up": 0.05647453162508395,
+    "excess over exposure-matched buy and hold": -0.0004409584023777834,
     "exposure null percentile": 0.033,
     "exposure null p-value": 0.967032967032967,
     "in-market periods": 2508.0,
@@ -377,65 +377,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.0972336,
-        0.0516968
+        -0.0966412,
+        0.0514417
       ],
       "loadings": {
         "Mkt-RF": [
-          0.192766,
-          0.0483662
+          0.191794,
+          0.0483137
         ],
         "SMB": [
-          -0.0333883,
-          0.0636436
+          -0.0354083,
+          0.063349
         ],
         "HML": [
-          0.328676,
-          0.0762762
+          0.330637,
+          0.0763351
         ],
         "RMW": [
-          0.0533614,
-          0.0549263
+          0.0517,
+          0.0546755
         ],
         "CMA": [
-          -0.133429,
-          0.0946444
+          -0.134454,
+          0.0934138
         ],
         "Mom": [
-          0.0400967,
-          0.0406709
+          0.0396941,
+          0.040454
         ]
       },
-      "r2": 0.0459465,
-      "periods": 6489,
-      "left out": 51
+      "r2": 0.0460033,
+      "periods": 6509,
+      "left out": 31
     },
     "Carhart": {
       "alpha": [
-        -0.096826,
-        0.0512752
+        -0.0966484,
+        0.0510871
       ],
       "loadings": {
         "Mkt-RF": [
-          0.195339,
-          0.0482922
+          0.194727,
+          0.0481468
         ],
         "SMB": [
-          -0.04034,
-          0.0588275
+          -0.041531,
+          0.0585426
         ],
         "HML": [
-          0.2865,
-          0.0619663
+          0.287115,
+          0.0620766
         ],
         "Mom": [
-          0.0304724,
-          0.0373301
+          0.0298136,
+          0.0371429
         ]
       },
-      "r2": 0.0447009,
-      "periods": 6489,
-      "left out": 51
+      "r2": 0.0447341,
+      "periods": 6509,
+      "left out": 31
     }
   },
   "in_market": {

@@ -316,3 +316,7 @@ Claude Opus 5.5 ran the study, wrote this paper and drew its figures, from the s
 The failed check compares the mean daily return of a book at half size in about half of the quarters with the same book at full size. The coins' premium is large, so a book with less exposure has a lower mean return, even when its returns for each unit of risk are higher. The check does not ask whether the gate adds value at the same exposure. That is the comparison with the control in this paper, and the new benchmark does not change it. The gate's gain in the Sharpe ratio of 0.18, its interval, and the random and shifted gates stand as reported.
 
 The strategy stays `prelive`. Its status does not follow its verdict label (`registry/README.md`): the hourly tick still pulls its data, and it still passes the check for the pool that the climb chooses from. The section *What must a paper trade show?* still says what a forward run can check.
+
+### 2026-12-14
+
+**The verdict is "paper trade" again (#2948).** From protocol version 11, the check of the excess after costs and tax reads the Sharpe ratio over the bills, not the mean return. This is the change that the addendum of 2026-12-11 asks for: a book with less exposure no longer fails for its lower mean. On the rerun of 2026-12-14, the rule's mean excess over the benchmark is still −0.000068 a day, but its Sharpe ratio after tax beats the benchmark's by 0.0122 a day. The DSR and StepM still pass, so the verdict is "paper trade". The comparison with the control at the same mean size stands as reported.

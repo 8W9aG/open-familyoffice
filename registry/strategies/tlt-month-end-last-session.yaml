@@ -1,0 +1,42 @@
+name: Long-term Treasuries in the daytime of the month's last session
+description: "A trial in the treasury-month-end family (Hartley and Schwarz, 2019): bond index funds buy duration for the index's month-end extension, at or near the month-end close. On the last session of each month, found from macro-calendar's market.ahead month_end field (0 on the last session, so a holiday on the last weekday does not shift it), it holds TLT (iShares 20+ Year Treasury Bond ETF) from the 09:30 bar's close (10:30 New York time) to the 15:30 bar's close (16:00), and three-month Treasury bills at all other hours. On an early close with no 15:30 bar, it holds until 10:30 of the next session. Its hourly bars of TLT come from Alpha Vantage starting in July 2002. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: treasury-month-end
+tickers: [TLT]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: market.ahead}
+parameters:
+  open_hour: 9.5
+  close_hour: 15.5
+  last: 0
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: market.ahead, field: month_end}}
+            b: {value: {name: last}}
+        - ge:
+            a: {clock: {zone: America/New_York}}
+            b: {value: {name: open_hour}}
+        - lt:
+            a: {clock: {zone: America/New_York}}
+            b: {value: {name: close_hour}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hartley and Schwarz (2019)
+  published: 2019
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Minute bars of TLT, so the window can start at the 09:30 open and end at 15:00 New York time, when Treasury indices price the month-end rebalance."
+    expected: "A window that ends at the index's pricing and does not hold the hour after it. The edge reversed after 2019 in hourly bars, so this is unlikely to change the verdict."
+    impact: low

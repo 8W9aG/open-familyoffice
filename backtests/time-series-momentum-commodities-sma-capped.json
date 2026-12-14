@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-commodities-sma-capped",
   "fingerprint": "0a330f2d1c9f7ea25e347e3c564c52f8647d34705b2fb5486a6cb2293ee92179",
   "family": "time-series-momentum",
-  "context": "ad6dca72a4b6ee447b10aa1f9424e8f1b12a04d077db0a1b78ded12fe6421b12",
-  "run": "2026-12-13T13:50:44.038848+00:00",
+  "context": "766c8c564aee4d9eb459d171b3166ae27daa32287c7230bd6b7725ff780c644f",
+  "run": "2026-12-14T01:58:49.560700+00:00",
   "start": "2005-12-02T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5289,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000111 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.008370 a period (#2948); its mean excess over the benchmark is -0.000111 a period"
     },
     {
       "name": "position",
@@ -92,32 +92,32 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 5189 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 5189 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USO, 5202 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USO, 5202 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBA, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBA, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBB, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBB, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBE, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBE, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -752,15 +752,15 @@
     "mean gross exposure": 0.7052146104050404,
     "time in market": 0.9052750992626205,
     "capital efficiency": 0.05371716036291103,
-    "dsr": 0.22706453074645394,
+    "dsr": 0.22706831214474377,
     "sharpe": 0.02434880870708846,
     "sharpe, excess": 0.016592722218355335,
     "autocorrelation": 0.010423624318820655,
-    "ljung-box p": 0.417115317587903,
-    "beta, benchmark": 0.5736453650252409,
-    "beta, market": 0.14161862847442686,
-    "beta, market down": 0.17563012025123553,
-    "beta, market up": 0.10445285770131496,
+    "ljung-box p": 0.41711531758790327,
+    "beta, benchmark": 0.5736453650252404,
+    "beta, market": 0.1416186284744269,
+    "beta, market down": 0.17563012025123567,
+    "beta, market up": 0.10445285770131497,
     "excess over competitor": -0.00032545526715681267,
     "excess over exposure-matched buy and hold": -0.00018289695414554273,
     "exposure null percentile": 0.721,

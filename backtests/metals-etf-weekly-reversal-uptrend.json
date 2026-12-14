@@ -2,8 +2,8 @@
   "strategy": "metals-etf-weekly-reversal-uptrend",
   "fingerprint": "3a72d87e8a86cd0cdb68bccdfb35e7587d405b202f97fe818b36380192cb69da",
   "family": "metals-etf-weekly-reversal",
-  "context": "d5889bf89d8d8fad2d7b4b8f056a0a87a48e412aa99136f79eaa095a488202e1",
-  "run": "2026-12-12T18:21:53.005601+00:00",
+  "context": "0a605ab118af39d6029a83624a9b84b5467561b970e6ea46b14ecb29ddca4c4f",
+  "run": "2026-12-13T15:34:36.448835+00:00",
   "start": "2005-09-07T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5350,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000730 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.056529 a period (#2948); its mean excess over the benchmark is -0.000730 a period"
     },
     {
       "name": "position",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -471,11 +471,11 @@
     "sharpe": -0.004140482864537629,
     "sharpe, excess": -0.010965708097458907,
     "autocorrelation": -0.006697705900989525,
-    "ljung-box p": 0.010705730939934165,
-    "beta, benchmark": 0.3859062693136112,
-    "beta, market": 0.09249497388633128,
-    "beta, market down": 0.09571885440637325,
-    "beta, market up": 0.08897476689527802,
+    "ljung-box p": 0.010705730939932831,
+    "beta, benchmark": 0.38590626931361127,
+    "beta, market": 0.09249497388633125,
+    "beta, market down": 0.09571885440637312,
+    "beta, market up": 0.08897476689527803,
     "excess over competitor": -0.0008205304209047818,
     "excess over exposure-matched buy and hold": -0.0005563760409581387,
     "exposure null percentile": 0.003,

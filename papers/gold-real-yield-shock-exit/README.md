@@ -4,6 +4,10 @@ A weekly rule holds GLD, a fund that holds gold bullion, and moves to Treasury b
 
 **Status:** Preprint. Work left: #1066 (the review of the source, Barsky et al., 2021).
 
+## Note of 14 December 2026
+
+From protocol version 11 (#2948), the verdict's check of the excess after costs and tax reads the Sharpe ratio over the bills, not the mean return. The rule passes it when its Sharpe ratio after costs and tax beats GLD's. On the rerun of 14 December 2026, the rule's mean excess over GLD after tax is still just below zero, but its Sharpe ratio after tax beats GLD's by 0.00004 a day. So its verdict is now *paper trade*. The margin is thin, and the evidence in this paper about the few exits that carry the edge stands. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 Gold pays no coupon. Barsky et al. (2021) state the consequence: "A rise in expected real rates, all else being equal, should drive down the price of gold." Their Figure 4 is a multiple regression on annual data from 1971 to 2019. With its other factors held fixed, "a percentage point rise in the long-term real interest rate lowers the real gold price by 13.1%". They also find that "from 2001 on, however, long-term real interest rates and pessimism about future economic activity appear as the dominant factors". Their regressions relate gold and the real rate in the same period. They do not say whether a change in the real rate forecasts gold's return over the next weeks, and they warn that their analysis "reveals correlations in the data, but does not in itself establish causality".

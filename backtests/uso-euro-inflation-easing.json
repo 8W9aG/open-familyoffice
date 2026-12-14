@@ -1,8 +1,8 @@
 {
   "strategy": "uso-euro-inflation-easing",
   "fingerprint": "59ca8aa311a758ec2413496eae49fc34b2eb949e591543e025faebe730a9c151",
-  "context": "13600e848c69a7f60ffe7e2676a61ca452298e348f47b7940f111bf0a978add0",
-  "run": "2026-12-12T08:53:36.772236+00:00",
+  "context": "b2b57320bec94df368b5b4d3ff441a93cb2379ac39695ba9ef46bc4580811fee",
+  "run": "2026-12-13T13:26:59.554801+00:00",
   "start": "2006-05-02T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5187,
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000038 a period"
+      "passed": true,
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.008058 a period (#2948); its mean excess over the benchmark is -0.000038 a period"
     },
     {
       "name": "position",

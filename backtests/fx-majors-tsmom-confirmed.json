@@ -2,8 +2,8 @@
   "strategy": "fx-majors-tsmom-confirmed",
   "fingerprint": "55a36a3e4787b2e3ef2b6f46c7db84f9f45d6140f04fa7d756197c91e9c967f7",
   "family": "fx-majors-tsmom",
-  "context": "5873471b27e517486ea03ea142e792258aac1ec15289649dcb30337ff958632b",
-  "run": "2026-12-13T01:04:33.453729+00:00",
+  "context": "46b57a082fea69784f06f81fbb0a998b33fca5ecd03089747a8004c3a1aff651",
+  "run": "2026-12-13T19:02:54.768501+00:00",
   "start": "1997-11-11T00:00:00+00:00",
   "end": "2026-12-12T00:00:00+00:00",
   "periods": 7576,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000014 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.003813 a period (#2948); its mean excess over the benchmark is -0.000014 a period"
     },
     {
       "name": "position",
@@ -102,12 +102,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5353 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5353 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5978 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5978 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -781,11 +781,11 @@
     "sharpe": 0.01970362348348644,
     "sharpe, excess": -0.0038130142087667456,
     "autocorrelation": -0.012854347510299402,
-    "ljung-box p": 0.005968633614720011,
-    "beta, benchmark": 1.2412050569539918e-22,
-    "beta, market": -0.05142861594628493,
-    "beta, market down": -0.037080467150992794,
-    "beta, market up": -0.06667669288685021,
+    "ljung-box p": 0.005968633614720059,
+    "beta, benchmark": 1.2412050569539949e-22,
+    "beta, market": -0.051428615946285,
+    "beta, market down": -0.037080467150992856,
+    "beta, market up": -0.06667669288685016,
     "excess over competitor": -1.3647783662610919e-05,
     "excess over exposure-matched buy and hold": -8.936826183225697e-05,
     "exposure null percentile": 0.07,

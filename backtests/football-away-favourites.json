@@ -1,8 +1,8 @@
 {
   "strategy": "football-away-favourites",
   "fingerprint": "6bff5d58a015eca739893530d70bf7058019258ff527b12e26e1c3a843258c93",
-  "context": "1e7c9c42dfea9f6a2141375d8f4daeaf74e2813f97f36236bd4d9e8ed36ce9c6",
-  "run": "2026-12-12T05:46:19.027562+00:00",
+  "context": "48ef89b095f4dfd787e5879230fada17ed71354afc339e12276d19a136e67704",
+  "run": "2026-12-13T19:44:20.702630+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4676,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000773 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.049210 a period (#2948); its mean excess over the benchmark is -0.000773 a period"
     },
     {
       "name": "position",

@@ -6,7 +6,7 @@ Draw `draw-1203204430`: an explore draw for a monthly strategy in the crypto mar
 
 - **Claim:** Bitcoin rises most in the 18 months after each halving of the miners' reward, so holding it only then beats holding it always.
 - **Rule:** At the start of each month, hold BTC-USD while a halving happened in the last 18 months, else bills.
-- **Result:** Sharpe +1.19 against BTC-USD's +1.01 from 2015 to 2026, with a drawdown of 59% against 84%; candidate.
+- **Result:** Sharpe +1.19 against BTC-USD's +1.01 from 2015 to 2026, with a drawdown of 59% against 84%; paper trade.
 
 ## The claim
 
@@ -68,3 +68,7 @@ The harness ran the spec from 2015-08-02 to 2026-12-02, 4,141 daily periods (`ba
 ## Literature
 
 - Meynkhard (2019), Fair market value of bitcoin: halving effect: #1797.
+
+## Note, 2026-12-14: protocol version 11
+
+From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio beats its benchmark's by 0.0043 a period, and its mean excess is -0.000471 a period. The returns are the same as before, apart from new data at the end. The verdict moves from "candidate" to "paper trade".

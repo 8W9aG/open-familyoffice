@@ -2,8 +2,8 @@
   "strategy": "football-midweek-away-top-flights",
   "fingerprint": "5b24c7b290896c391224743a2e4f8f6f000db59863b3b770630348155bdd9772",
   "family": "football-midweek-away",
-  "context": "79b0f35e2821a5deba2d5532b352b53aa3c56b5f172fb46f47c73840467c956c",
-  "run": "2026-12-12T05:54:08.693967+00:00",
+  "context": "5d22041f30ce877f84b2c6a09e82b07ad83ea7f10f6c3f813cb63d86c568f97c",
+  "run": "2026-12-13T19:29:52.241133+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3589,
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its mean excess over the benchmark is -0.000260 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.014881 a period (#2948); its mean excess over the benchmark is -0.000260 a period"
     },
     {
       "name": "position",
@@ -106,7 +106,7 @@
     "mean gross exposure": 0.0067344664251880754,
     "time in market": 0.1521315129562552,
     "capital efficiency": -5.379244415088672,
-    "dsr": 0.04672039701888253,
+    "dsr": 0.046722783319895655,
     "sharpe": -0.007320553591592299,
     "sharpe, excess": -0.01488076646481006,
     "autocorrelation": -0.02673439925270929,
