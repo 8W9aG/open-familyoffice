@@ -1,0 +1,4 @@
+credit: Liu, Lafferty & Wasserman, 2009
+section: Causality and the dependency graph
+status: planned
+why: 'A Gaussian copula: map each variable to normal scores, then fit the graphical lasso. A zero in the scores'' inverse covariance is a conditional independence. Its theory assumes independent samples and Winsorizes the tails. The repo''s normal scores skip the Winsorizing; #2990 tests PCMCI on them.'
