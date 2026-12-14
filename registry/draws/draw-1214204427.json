@@ -1,0 +1,15 @@
+{
+  "id": "draw-1214204427",
+  "drawn_at": "2026-12-14T20:44:27.568293+00:00",
+  "seed": 568293,
+  "kind": "research",
+  "mode": "explore",
+  "market": "equities",
+  "horizon": "",
+  "unit": "NKE",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1214204427",
+  "driver": "agy/gemini-4-neon-high"
+}
