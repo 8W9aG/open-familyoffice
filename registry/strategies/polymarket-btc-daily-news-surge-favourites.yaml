@@ -1,0 +1,30 @@
+name: Buy the favourite of Polymarket's daily Bitcoin market in hours of a surge in the world's news
+description: "Da, Engelberg and Gao (2011) find that abnormal attention brings retail buyers whose orders push prices from value, and prediction-market takers overpay for longshots. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. Each hour, the rule adds GDELT's count of the world's news articles in the last hour. When its log is at least 0.2 above the log of the median of the same hour in the last 8 weeks, it reads each market's last traded Up price, from the last hour, from an hour after the market's first noon to an hour before its second. When a side costs 70c to 95c, it buys that side with 5% of the bankroll, as a taker who pays Polymarket's fee, within the hour. It buys each market at most once, and holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY]
+datasets:
+  - {dataset: gdelt, symbol: _all}
+benchmark: cash
+family: polymarket-btc-daily-favourites
+parameters:
+  weeks: 8
+  min_weeks: 4
+  surge: 0.2
+  fresh: 1
+  low: 0.70
+  high: 0.95
+  stake: 0.05
+wanted:
+  - dataset: GDELT's count of articles that name Bitcoin or crypto
+    provider: The GDELT Project
+    access: free
+    adds: "A count of the news about Bitcoin in each batch of 15 minutes, from the same Global Knowledge Graph, in place of the world's total."
+    expected: "Surges of attention to Bitcoin itself, which the traders of these markets are more likely to see than a surge of the world's news. Here 132 of 15,120 hours were surges, and 31 orders filled."
+    impact: medium
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each hour of a surge, in place of fills only at the trades of the next hour."
+    expected: "Fills for the 18 of 49 orders that found no later taker trade, and a price that can be traded at the decision."
+    impact: high
