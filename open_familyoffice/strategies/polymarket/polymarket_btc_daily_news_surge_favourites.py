@@ -1,13 +1,14 @@
 """Buy the favourite of Polymarket's daily Bitcoin market in an hour of a surge in the news.
 
 Each market asks whether Bitcoin's price at noon New York time is above its price at noon the
-day before. Its first outcome, yes, is "Up". The rule reads GDELT's count of the world's news
-articles in each batch of 15 minutes (series ``_all``, as known then, in ``params["signals"]``).
-The news of an hour is the sum of its four batches. The abnormal news, as Da, Engelberg and Gao
-(2011) measure abnormal attention, is the log of the last hour's news less the log of the median
-news of the same hour 1 to ``weeks`` weeks before. In a surge, when the abnormal news is at least
-``surge``, the rule acts from 1 hour after a market's first noon to 1 hour before its second. It
-reads the last traded Up price, which must be at most ``fresh`` hours old. Then
+day before. Its first outcome, yes, is "Up". The rule reads GDELT's series ``_all``, as known
+then, in ``params["signals"]``. Each bar holds the world's news articles in 15 minutes. The news
+of an hour is the sum of its four batches. Da, Engelberg and Gao (2011) measure abnormal
+attention in this way. The abnormal news is the log of the last hour's news less the log of a
+median. The median is of the news of the same hour 1 to ``weeks`` weeks before. A surge is
+abnormal news of at least ``surge``. In a surge, the rule acts from 1 hour after a market's first
+noon to 1 hour before its second. It reads the last traded Up price, which must be at most
+``fresh`` hours old. Then
 :func:`open_familyoffice.strategies.kalshi_macro_favourites.side` chooses the favourite side in
 the band from ``low`` to ``high``. Each order spends ``stake`` of the bankroll.
 :mod:`open_familyoffice.event_replay` fills it as a taker within the hour and holds it to its

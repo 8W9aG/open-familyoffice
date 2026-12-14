@@ -133,3 +133,24 @@ def test_a_skipped_market_doesnt_stop_the_others():
     for first in (stale, outside, middle):
         orders, _ = m.step(AT, [first, bought], {SIGNALS: {m.SIGNAL: SURGE}})
         assert orders == [Order("B", YES, m.STAKE)]
+
+
+def test_step_reads_weeks_and_min_weeks():
+    c = _contract(0.80, AT - HOUR / 2)
+    recent = _bars(AT, 1500.0, [1000.0, 1000.0] + [2000.0] * 6)  # a surge on 2 weeks only
+    assert _orders(c, bars=recent) == []
+    assert _orders(c, bars=recent, weeks=2, min_weeks=2) == [Order("M", YES, m.STAKE)]
+    gappy = _bars(AT, 1500.0, [1000.0, None, None, 1000.0, None, 1000.0, None, None])
+    assert _orders(c, bars=gappy) == []
+    assert _orders(c, bars=gappy, min_weeks=3) == [Order("M", YES, m.STAKE)]
+
+
+def test_reads_the_last_trade_of_several():
+    trades = (Trade(AT - 3 * HOUR, 0.5, 10, True), Trade(AT - 2 * HOUR, 0.80, 10, True),
+              Trade(AT - HOUR / 2, 0.50, 10, True))  # fmt: skip
+    c = Contract("M", "btc-up-or-down-daily", START, END, trades, None, None)
+    assert _orders(c) == []
+    stale = (Trade(AT - 3 * HOUR, 0.5, 10, True), Trade(AT - HOUR / 2, 0.80, 10, True),
+             Trade(AT - 2 * HOUR, 0.80, 10, True))  # fmt: skip
+    c = Contract("M", "btc-up-or-down-daily", START, END, stale, None, None)
+    assert _orders(c) == []
