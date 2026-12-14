@@ -7,6 +7,12 @@ Two limits of the harness and the registry shape this portfolio:
 1. **No price strategy can join.** The harness can't hold contract strategies and price strategies in one portfolio (`betting_portfolios.held_kind`). The suggested `ief-real-yield-value` trades IEF and `yen-calm-filter-smoothed` trades USDJPY, so neither joins. The portfolio holds Kalshi contract strategies only.
 2. **Every member must be quarterly.** A portfolio rebalances at the finest horizon of its members (`schedule.finest`). So each member is a quarterly strategy.
 
+## In brief
+
+- **Claim:** Equal shares of three quarterly rules on Kalshi's far Fed markets, each from its own mechanism, beat the best member's Sharpe ratio over cash.
+- **Rule:** Hold the long-dated favourite, bill-lead and employment-premium rules as sleeves of one bankroll, a third each, set again each quarter.
+- **Result:** Sharpe +0.48 and +4.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.0%; rejected.
+
 ## The claim
 
 Equal shares of the three quarterly Kalshi rules that trade only Fed decision markets one to six months before the decision, each from a different mechanism, give a Sharpe ratio over cash above that of the best member alone.
@@ -61,3 +67,53 @@ The graph has no edges into Kalshi's contract series: its nodes are price and ma
 Expected: the sleeves' excess returns over cash are small and positive, and the employment sleeve has a third of the volatility of the others, so it adds little risk and little return. If the favourite sleeve's correlation with the other two is near zero, the mix's Sharpe ratio could pass the best member's. But equal weights give a third of the bankroll to the weakest sleeve, so the most likely result is a Sharpe ratio over cash near +0.3, below the best member's +0.37, and the verdict `rejected`.
 
 Refuted if the Sharpe ratio over cash is at or below +0.37, the best member's. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level and its excess over cash is above 0.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting kalshi-quarterly-far-fed-equal --store <folder>`, one run, through the contract-portfolio harness (`betting_portfolios.evaluate_contracts`). The store held the stored Kalshi Fed pull that the members read, FRED's three-month bill rate (`DTB3`) and nonfarm payrolls (`PAYEMS`). The run has 1,990 daily periods, from 4 July 2021 to 14 December 2026, and 404 filled orders. Each sleeve kept a third of the bankroll, from 33.31% to 33.36% on average.
+
+| (net, 2021-07-04 to 2026-12-14) | Sharpe | A year | Volatility | Max drawdown | Share of the portfolio's risk |
+| --- | --- | --- | --- | --- | --- |
+| **The portfolio** | **+0.48** | **+4.1%** | **1.0%** | **−1.0%** | |
+| `kalshi-fed-long-dated-favourites` (recorded) | +0.37 | +4.5% | 2.3% | −2.0% | 58% |
+| `kalshi-fed-bill-lead` (recorded) | +0.23 | +4.1% | 1.8% | −1.8% | 34% |
+| `kalshi-fed-employment-premium` (recorded) | +0.05 | +3.8% | 0.6% | −1.2% | 7% |
+| Bills | | +3.7% | | | |
+
+The harness's daily Sharpe ratio over cash on the same dates is 0.0202 for the portfolio, 0.0166 for `kalshi-fed-long-dated-favourites`, 0.0110 for `kalshi-fed-bill-lead` and 0.0029 for `kalshi-fed-employment-premium`. On both measures, the portfolio's Sharpe ratio is above the best member's.
+
+The correlations of the sleeves' daily excess returns over cash:
+
+| | bill lead | employment premium | long-dated favourites |
+| --- | --- | --- | --- |
+| bill lead | 1 | 0.00 | −0.06 |
+| employment premium | 0.00 | 1 | +0.15 |
+| long-dated favourites | −0.06 | +0.15 | 1 |
+
+Its verdict is **rejected** (`backtests/portfolios/kalshi-quarterly-far-fed-equal.json`):
+
+- The look-ahead oracle was caught.
+- The deflated Sharpe ratio is 0.87, below the level of 0.95, over 1 trial.
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- The mean excess over cash after costs and tax is above 0, at +0.000010 a day.
+- The position check passes: the mean gross exposure is 2.25%, above the least of 1%.
+
+## Did the thesis hold?
+
+The claim held: the mix's Sharpe ratio over cash, +0.48, is above the best member's +0.37, and the harness's same-date daily figures agree. That is the result that I did not expect. The correlations explain it. The favourite sleeve's correlation with the bill sleeve is −0.06, and with the employment sleeve +0.15, so the low overlap that the mechanism predicted is there. But I predicted a positive correlation between the bill and employment sleeves, because both buy no when the economy slows. It is 0.00: the bill rule acts on a month's move and the payroll rule on a year's level, so they seldom bet on the same days.
+
+The gain is in risk, not in return. The portfolio earns +4.1% a year, less than the favourite sleeve's +4.5%, but with less than half its volatility and half its drawdown. Its excess over cash is about +0.4% a year. This is too small, over five years, for the deflated Sharpe ratio to reach its level, so the verdict is `rejected`. The claim held, but the evidence is not enough for a candidate.
+
+The members were chosen by a rule that doesn't look at results, but after I saw them. So the result carries some hindsight. The portfolio spec has no `source`, so the harness has no `after the source` check.
+
+## What it had to do without
+
+- **Kalshi's order book.** The members fill only at the last traded price, and the favourite sleeve finds no taker trade on most days. Its recorded write-up gives this as its largest limit. With the order book, each sleeve could fill more often, and the portfolio's exposure of 2.25% could rise.
+- **A longer sample.** Kalshi's Fed markets start in 2021, so the run has about five years and few rate cycles. The employment rule's signal, payroll growth below 1.35%, was on for only part of that time.
+- **Interest on open positions.** The replay charges the lock-up of money in full, so each sleeve's excess over cash is lower than it would be with the interest that Kalshi paid.
+
+The members' own specs already list the Kalshi order book and the interest on open positions under `wanted`, so this spec adds no `wanted` entry.
+
+## Literature issues
+
+None opened. Page and Clemen (2013), Bürgi, Deng and Whelan (2025) and DeMiguel, Garlappi and Uppal (2009) have reviews in `docs/literature/`. Diercks, Katz and Wright (2026) and Piazzesi and Swanson (2008) have open issues, #1321 and #2316.
