@@ -1,0 +1,43 @@
+name: Intraday momentum in the gold ETF on days of a large move
+description: "Revision of commodity-etf-intraday-momentum-rod (draw-1214044728, trial 4 of family commodity-etf-intraday-momentum), after Gao, Han, Li and Zhou (2018). At the 14:30 New York decision bar it takes GLD's return from the previous close (return(price, 5)). When that return is above 1%, it holds GLD long at full weight from 15:30 to 16:00, and bills otherwise. It holds GLD only, because SLV reversed in trial 3, and it runs on Alpha Vantage's hourly bars from 2004, not on Yahoo's 2.9 years. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: commodity-etf-intraday-momentum
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [GLD]
+parameters:
+  rod_bars: 5
+  threshold: 0.01
+  entry_start: 14.5
+  entry_end: 15
+rule:
+  score:
+    return:
+      of: {price: {}}
+      window: rod_bars
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+        - gt:
+            a:
+              return:
+                of: {price: {}}
+                window: rod_bars
+            b: {value: {name: threshold}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Gao, Han, Li and Zhou (2018)
+  sample_end: 2013
+  published: 2018
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Quotes of GLD back to 2004, to measure its spread before 2024, and the official closing auction price."
+    expected: "Replaces the range-estimated spread of about 6 bp a round trip before 2024 with a measured one. The edge before costs is about 3 bp after a large rise, so a measured spread of 1 or 2 bp could turn the excess over bills positive."
+    impact: medium

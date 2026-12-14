@@ -2,6 +2,12 @@
 
 Draw `draw-1214044728`: a revise draw for `commodity-etf-intraday-momentum-timed` (`strategies`, `commodities`, `hourly`). It adds trial 4 to `family: commodity-etf-intraday-momentum`. `commodity-etf-intraday-momentum`, `commodity-etf-intraday-momentum-timed` and `commodity-etf-intraday-momentum-rod` stay published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** After GLD rises more than 1% from the previous close to 14:30, it keeps rising in the last half hour.
+- **Rule:** Each day, hold GLD long from 15:30 to 16:00 if its return from the previous close to 14:30 is above 1%, else bills.
+- **Result:** Sharpe -1.97 and -0.9% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 33%; rejected.
+
 ## What failed in the family
 
 - **`commodity-etf-intraday-momentum-timed`** traded GLD, SLV and USO, long or short, on the return from the previous close to 10:30. It was rejected: Sharpe −6.59, costs 51.7% of capital, and a return before costs that was not positive. USO had no quoted spread, so the harness estimated a large one from the bars' ranges.
@@ -42,3 +48,52 @@ GLD's report (`docs/tickers/GLD.md`, section 4, data through 2026-12-10) says th
 Expected: a positive mean return before costs on the days held, of more than GLD's 1 bp half spread a round trip, over 2004 to 2026 and over 2004 to 2023 alone.
 
 Refuted if the mean excess over bills after costs is at or below zero, or if the deflated Sharpe ratio over the family's 4 trials is under the harness's level. Also refuted as a signal if the mean return before costs on the held days, over 2004 to 2023, is not above zero.
+
+## The result
+
+The test: `scripts/backtest.py gold-etf-intraday-momentum-large-move`, on Alpha Vantage's hourly bars of GLD from 2004-11-19 to 2026-12-11 (38,819 periods), with idle cash at the three-month bill rate, UK tax, and the benchmark `cash`.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 4 trials. StepM does not reject a zero alpha. The mean excess over bills after costs and tax is −0.000017 a period.
+
+| Metric | Strategy, net (UK tax) | Bills |
+| --- | --- | --- |
+| Total | −17.7% | +49.7% |
+| A year | −0.9% | +1.8% |
+| Volatility | 1.3% | 0.2% |
+| Sharpe ratio | −1.97 | n/a |
+| Max drawdown | −32.7% | 0.0% |
+
+The rule held GLD on 823 days, 2.1% of the hours. Costs came to 71.0% of capital, and they take 130% of the Sharpe ratio before costs (the trading speed check).
+
+**After the source.** The harness splits at the paper's sample end, 2013-12-31. Before it, the Sharpe ratio was −1.81. After it, the Sharpe ratio was +0.83, but the mean excess over bills was still −0.0000067 a period. So the rule did not beat bills after the paper's sample either.
+
+### The signal before costs
+
+The returns below are GLD's close-to-close returns over the 15:30 to 16:00 bar, from the same hourly bars, with no costs. They are not the harness's result. They show what the costs took.
+
+| Span | Every day | Return above 1% (held) | Return below −1% | Return above 0 | Return at or below 0 |
+| --- | --- | --- | --- | --- | --- |
+| 2004 to 2013 | +0.50 bp (2,284) | +3.67 bp, t +3.05 (412) | +0.12 bp (342) | +1.14 bp (1,217) | −0.23 bp (1,067) |
+| 2014 to 2023 | −0.09 bp (2,508) | +2.31 bp, t +2.49 (247) | −3.10 bp (231) | +0.62 bp (1,302) | −0.85 bp (1,206) |
+| 2004 to 2023 | +0.19 bp (4,792) | +3.16 bp, t +3.82 (659) | −1.18 bp (573) | +0.87 bp (2,519) | −0.56 bp (2,273) |
+| 2024 to 2026 | +0.84 bp (740) | +1.89 bp, t +1.34 (163) | −2.83 bp (119) | +1.15 bp (416) | +0.45 bp (324) |
+
+**The signal held, but the costs took it.** On the years 2004 to 2023, which trial 3 did not see, the last half hour after a rise of more than 1% gained 3.16 bp before costs, with a t-statistic of 3.82. The sign held in each decade. After a fall of more than 1%, the last half hour fell in 2014 to 2023. So the continuation that Gao, Han, Li and Zhou (2018) found in SPY is in GLD's hourly bars too.
+
+The harness's net return on the held bars was −2.96 bp before 2024 and +1.23 bp from 2024. So the costs were about 6.1 bp a round trip before 2024, and about 0.7 bp from 2024. The difference is the spread. GLD's quoted spread of 1 bp applies only from 2024-01-01 (`registry/tickers/GLD.yaml`). Before that, the harness estimates the spread from the bars' ranges, which overstates it for one of the most traded ETFs (`registry/README.md`, `spread`). From 2024, at the quoted spread, the held bars earned more than bills, but over 163 days only.
+
+**The thesis did not hold as a strategy.** The mean excess over bills after costs is below zero, and the DSR is under the level. It held as a signal: the refutation on the signal, a mean before costs at or below zero on 2004 to 2023, does not apply.
+
+### What it did without
+
+- **A quoted spread before 2024.** A sourced quote of GLD's spread for earlier years would replace the range estimate. The edge before costs, about 3 bp, is larger than a spread of 1 or 2 bp, so such a quote could change the verdict. It needs a dated source, so this run does not guess one.
+- **The closing auction.** The paper's trade exits at the close. The harness charges half the spread on the exit as well.
+- **Data quality.** The harness flags 51 suspect moves in GLD's hourly bars, the first on 2004-12-08.
+
+### Family rerun
+
+The revision makes the family 4 trials, so `scripts/backtest.py gold-etf-intraday-momentum-large-move --family` reran the three earlier members. Their records now run on Alpha Vantage's bars from 2004, because GLD, SLV and USO now read their hourly bars from `alpha-vantage-intraday`. Each stays rejected.
+
+### Literature issues
+
+None opened. Gao, Han, Li and Zhou (2018) is reviewed in `docs/literature/market-intraday-momentum.md`, and Baltussen, Da, Lammers and Martens (2021) is queued in #1070.
