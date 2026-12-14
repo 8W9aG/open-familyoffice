@@ -1,0 +1,17 @@
+name: Every monthly crypto family's first rule, by inverse volatility
+description: "An explore portfolio (draw-1214074302) of the first rule of each crypto family that acts monthly and is not rejected: eleven sleeves, chosen by that rule, not by their results. Seven gate BTC-USD, ETH-USD or both and hold bills when the gate is shut; four are always in coins. Inverse volatility over each sleeve's last 365 daily book returns should give the calmer gates, which step aside in crashes, more capital than the always-in sleeves. The claim is that the book's net Sharpe ratio is above its best member's over the same span. Orders are netted across sleeves before costs."
+status: prelive
+weighting: inverse_volatility
+window: 365
+strategies:
+  - strategy: bitcoin-attention
+  - strategy: btc-halving-cycle
+  - strategy: crypto-52-week-high-monthly
+  - strategy: crypto-faber-10m
+  - strategy: crypto-junk-rally
+  - strategy: crypto-low-volatility-monthly
+  - strategy: crypto-max-momentum-monthly
+  - strategy: crypto-momentum-30d
+  - strategy: crypto-nasdaq-trend
+  - strategy: crypto-vix-calm
+  - strategy: eth-btc-rotation-monthly
