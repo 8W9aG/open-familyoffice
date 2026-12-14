@@ -40,6 +40,7 @@ from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
+from open_familyoffice.storage import suspect_bars
 from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
 from open_familyoffice.store import Bar, Store
@@ -448,8 +449,9 @@ def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
     tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
     daily = bar_horizon(strategy.horizon) == DAILY and split.SPY in registry.tickers
     spy = [registry.tickers[split.SPY].price(DAILY)] if daily else []
-    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers), MARKET,
-                               *factors.SOURCES, *spy]))  # fmt: skip
+    peers = suspect_bars.peer_sources(registry, tickers)
+    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers), *peers,
+                               MARKET, *factors.SOURCES, *spy]))  # fmt: skip
 
 
 def records(registry: Registry, store: Store,
