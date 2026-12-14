@@ -57,7 +57,10 @@ def elections(trades: Sequence[Trade], marks: Mapping[Election, float]) -> list[
         units = sum(t.quantity for t in before)
         if units <= DRIFT * sum(t.quantity for t in before if t.quantity > 0):
             continue  # nothing is held, but for drift
-        cost = sum(t.quantity * t.price + t.costs for t in before if t.quantity > 0)
+        # No trade has 0 units, so > 0 and >= 0 select the same buys.
+        cost = sum(
+            t.quantity * t.price + t.costs for t in before if t.quantity > 0
+        )  # pragma: no mutate, equivalent: no 0s
         # The cost that the sells took is their proceeds less their gains.
         sells = [t for t in before if t.quantity < 0]
         taken = sum(-t.quantity * t.price - t.costs for t in sells)

@@ -123,6 +123,17 @@ def test_a_sell_on_the_reporting_day_matches_the_deemed_acquisition():
     assert [(g.kind, g.amount) for g in gains] == [(OFFSHORE, 6000.0), (SECURITY, 200.0)]
 
 
+def test_the_deemed_acquisition_falls_on_the_first_reporting_day():
+    # A buy and sell on the reporting day match the deemed acquisition (100 @ 160) on that day.
+    trades = [
+        trade("GLD", D(2010, 1, 4), 100.0, 100.0),
+        trade("GLD", D(2011, 10, 1), 100.0, 180.0),
+        trade("GLD", D(2011, 10, 1), -100.0, 190.0),
+    ]
+    gains = matched(trades, [("GLD", DAY)], MARK)
+    assert [(g.kind, g.amount) for g in gains] == [(OFFSHORE, 6000.0), (SECURITY, 3000.0)]
+
+
 def test_two_elections_of_one_fund_split_its_trades_twice(monkeypatch):
     monkeypatch.setitem(FUNDS, "SPY", Fund(((D(2019, 1, 1), D(2020, 3, 1)),
                                             (D(2021, 3, 1), None))))  # fmt: skip
@@ -175,3 +186,27 @@ def test_the_harness_passes_the_runs_marks_to_the_tax():
     with_marks = harness_checks._tax_drag(replace(run, marks=MARK), settings, 0)
     assert without == pytest.approx(7000.0 * 0.40 / 10000.0)
     assert with_marks == pytest.approx(6000.0 * 0.40 / 10000.0)
+
+
+def test_drift_after_a_small_unit_buy_is_not_an_election():
+    trades = [
+        trade("GLD", D(2010, 1, 4), 1.0, 100.0),
+        trade("GLD", D(2010, 6, 1), -1.0 + 1e-12, 120.0),
+    ]
+    assert elections(trades, MARK) == []
+
+
+def test_two_tax_years_charged_to_the_same_period_sum():
+    # Two sells in different tax years before the first period add onto index 0.
+    trades = [
+        trade("SPY", D(2010, 1, 4), 10.0, 100.0),
+        trade("SPY", D(2010, 2, 1), -10.0, 110.0),
+        trade("SPY", D(2010, 5, 3), 10.0, 100.0),
+        trade("SPY", D(2010, 6, 1), -10.0, 120.0),
+    ]
+    times = ("2012-06-01T04:00:00+00:00", "2013-06-03T04:00:00+00:00")
+    run = Run(times, (0.0, 0.0), 0.0, 0.0, tuple(trades), False)
+    settings = SimpleNamespace(regime="uk", capital=10000.0)
+    assert harness_checks._tax_shares(run, settings)[0] == pytest.approx(
+        (100.0 + 200.0) * 0.40 / 10000.0
+    )
