@@ -1,0 +1,4 @@
+credit: Bollerslev, 1986
+section: Forecasts, calibration and scoring
+status: planned
+why: Adds past conditional variances to ARCH and proves stationarity when the alpha and beta sum below 1. On 143 quarters of US inflation a GARCH(1,1) (persistence 0.964) fits marginally better than ARCH(8), in sample only. #2999 adds the forecast.
