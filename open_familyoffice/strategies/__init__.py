@@ -29,7 +29,7 @@ from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs
+from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs, suspect_bars
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
@@ -448,8 +448,9 @@ def harness_series(registry: Registry, strategy: Strategy) -> list[Source]:
     tickers = [*strategy.tickers, *benchmark_tickers(registry, strategy)]
     daily = bar_horizon(strategy.horizon) == DAILY and split.SPY in registry.tickers
     spy = [registry.tickers[split.SPY].price(DAILY)] if daily else []
-    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers), MARKET,
-                               *factors.SOURCES, *spy]))  # fmt: skip
+    peers = suspect_bars.peer_sources(registry, tickers)
+    return list(dict.fromkeys([RISK_FREE, *fxcarry.sources(registry, tickers), *peers,
+                               MARKET, *factors.SOURCES, *spy]))  # fmt: skip
 
 
 def records(registry: Registry, store: Store,

@@ -40,6 +40,7 @@ from open_familyoffice import (
     pointintime,
     quality,
     survivorship,
+    suspect_bars,
 )
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import by_day, carry
@@ -73,13 +74,7 @@ from open_familyoffice.searched import searched
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.storage import bad_prints
-from open_familyoffice.strategies import (
-    Data,
-    EarningsCache,
-    Targets,
-    _ticker_delays,
-    checked,
-)
+from open_familyoffice.strategies import Data, EarningsCache, Targets, _ticker_delays, checked
 from open_familyoffice.stress import report
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
@@ -492,9 +487,13 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     e = _report(judged, run, registry, tickers, settings, extra, survivor, strategy.leverage)
     extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + bad_prints.checks(dropped)
-               + pointintime.checks(settings.features, m)
-               + fxcarry.check(m, run))  # fmt: skip
-    if strategy.source is not None:  # only a strategy that names its paper is split (#1342)
-        extra_c += (out_of_sample.check(out_of_sample.split(strategy.source, series)),)
-    return replace(e, checks=e.checks + extra_c + window
+               + pointintime.checks(settings.features, m) + fxcarry.check(m, run)
+               + suspect_bars.checks(registry, records, firsts, strategy, targets, at, settings,
+                                     family, not oracle.saw_future, judged.verdict))  # fmt: skip
+    oos = (
+        (out_of_sample.check(out_of_sample.split(strategy.source, series)),)
+        if strategy.source is not None
+        else ()
+    )
+    return replace(e, checks=e.checks + extra_c + oos + window
                    + edges.check(strategy.edges, settings.graphs, at))  # fmt: skip
