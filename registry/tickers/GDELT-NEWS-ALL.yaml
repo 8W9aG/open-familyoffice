@@ -1,0 +1,9 @@
+name: GDELT's count of the world's news articles in each batch of 15 minutes
+market: economic
+venue: The GDELT Project, Global Knowledge Graph
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: gdelt
+    symbol: _all
