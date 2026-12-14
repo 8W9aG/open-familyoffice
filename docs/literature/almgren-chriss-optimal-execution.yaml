@@ -1,0 +1,4 @@
+credit: Almgren & Chriss, 2001
+section: Trading costs and tax
+status: planned
+why: Splits cost into half the spread plus fees and a linear impact, and gives the efficient frontier of sell schedules. The paper measures no parameter. At USD 100,000 a schedule saves little, so #699's charge comes first.
