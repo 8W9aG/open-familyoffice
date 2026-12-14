@@ -1,0 +1,13 @@
+type: article
+title: Do Graph PCMCI Links on Normal Scores Replicate Better Than the Run as Built?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-14'
+version: '1.0'
+url: https://open-familyoffice.com/research/graph-pcmci-normal-scores/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:de5a24d2bb6c1cf29a94b61059dedefc30ab0324b058bf1b583471bb5b9c259a
+  description: SHA-256 of the published text above its addenda, and of its results files

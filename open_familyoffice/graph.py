@@ -31,7 +31,9 @@ from statsmodels.regression.linear_model import OLS
 
 from open_familyoffice import pcmci_parallel
 from open_familyoffice.haircut import bh
+from open_familyoffice.pcmci_parallel import SCORES as SCORES
 from open_familyoffice.pcmci_parallel import Parents
+from open_familyoffice.pcmci_parallel import normal_scores as normal_scores
 
 # The kind of edge that each method gives. Only an identified effect is causal (#187).
 METHODS = {
@@ -276,18 +278,19 @@ def granger_edges(series: Mapping[str, Sequence[float]], times: Sequence[str],
 
 
 def _mci(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents | None = None,
-         alpha: float = PC_ALPHA, *, val_only: bool = False,
-         pool: Any = None) -> tuple[dict[str, np.ndarray], dict[int, Any]]:  # fmt: skip
+         alpha: float = PC_ALPHA, *, val_only: bool = False, pool: Any = None,
+         scores: str = "none") -> tuple[dict[str, np.ndarray], dict[int, Any]]:  # fmt: skip
     """PCMCI with ParCorr on one stretch of the data, from lag 1 to ``lags``.
 
     Args:
-        data: The values, one column per series, with :data:`MISSING` for a missing value.
-        names: The series' names, in the columns' order.
-        lags: The most lags to test.
-        parents: Each series' parents to condition on. None finds them first (PC1).
+        data: Values, one column per series, with :data:`MISSING` for missing entries.
+        names: Series names in column order.
+        lags: Most lags to test.
+        parents: Each series' parents to condition on, or None to run PC1 first.
         alpha: PC1's level for keeping a parent.
         val_only: Skip p-values and intervals when only ``val_matrix`` is needed.
         pool: Optional process pool for target-parallel execution (#971).
+        scores: Column score transform, one of :data:`SCORES` (#2990).
 
     Returns:
         Tigramite's results (``val_matrix``, ``p_matrix`` and ``conf_matrix``) and parents.
@@ -295,7 +298,7 @@ def _mci(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents | N
     n_jobs = 1 if pool is None else pool._max_workers
     return pcmci_parallel.run_mci(data, names, lags, parents=parents, alpha=alpha,
                                   missing=MISSING, level=LEVEL, jobs=n_jobs,
-                                  val_only=val_only, pool=pool)  # fmt: skip
+                                  val_only=val_only, pool=pool, scores=scores)  # fmt: skip
 
 
 class NoSpread(ValueError):
@@ -324,7 +327,7 @@ def _spread(column: np.ndarray) -> bool:
 
 
 def _stretch(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents, *,
-             pool: Any = None) -> np.ndarray:  # fmt: skip
+             pool: Any = None, scores: str = "none") -> np.ndarray:  # fmt: skip
     """The MCI partial correlations on one stretch, given the parents found on the fit.
 
     A series with no spread in the stretch is left out, with its parents, so its links are
@@ -337,6 +340,7 @@ def _stretch(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents
         lags: The most lags.
         parents: Each series' parents on the fit, by column.
         pool: Optional process pool for target-parallel execution (#971).
+        scores: How to transform each column before ParCorr, one of :data:`SCORES` (#2990).
 
     Returns:
         The partial correlations, indexed [source, target, lag], NaN where untested.
@@ -348,7 +352,8 @@ def _stretch(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents
     at = {old: new for new, old in enumerate(keep)}
     kept = {at[i]: [(at[j], lag) for j, lag in parents[i] if j in at] for i in keep}
     try:
-        res, _ = _mci(data[:, keep], [names[i] for i in keep], lags, kept, val_only=True, pool=pool)
+        res, _ = _mci(data[:, keep], [names[i] for i in keep], lags, kept, val_only=True,
+                      pool=pool, scores=scores)  # fmt: skip
         val = res["val_matrix"]
     except ValueError:  # Tigramite: no valid samples, when the series share no dates here
         return out
@@ -374,35 +379,29 @@ def _agrees(value: float, sign: int) -> bool:
 def pcmci_edges(series: Mapping[str, Sequence[float | None]], times: Sequence[str],
                 frequency: str, pairs: Collection[tuple[str, str]] | None = None,
                 lags: int = LAGS, holdout: float = HOLDOUT, periods: int = PERIODS,
-                alpha: float = PC_ALPHA, *, jobs: int | None = None) -> list[Edge]:  # fmt: skip
+                alpha: float = PC_ALPHA, *, jobs: int | None = None,
+                scores: str = "none") -> list[Edge]:  # fmt: skip
     """Test every link with PCMCI and ParCorr, on all the series at once (#428).
 
-    Each link from a source to a target at a lag is tested given both ends' parents. PC1
-    finds the parents among every series' lags (Runge et al., 2019, ``docs/literature/pcmci.md``).
-    So a link that another series explains, such as X → Z through Y, isn't found. The fit
-    uses all but the last ``holdout`` of the times. A value of None is missing, and only the
-    tests that use that series drop its date. Given the same parents, the edge is ``stable``
-    when the partial correlation has the same sign in each of ``periods`` equal parts. It is
-    ``held`` when it has that sign on the held-out end. q is Benjamini–Hochberg across every
-    edge returned.
+    PC1 finds each series' parents among every series' lags (Runge et al., 2019). MCI tests
+    each link given both ends' parents on the fit. A link is ``stable`` when its sign holds
+    in each of ``periods`` equal parts. It is ``held`` when its sign holds on the holdout.
+    q is Benjamini–Hochberg across every edge returned.
 
     Args:
-        series: Each series' values, stationary and point-in-time, on the same times, with
-            None where a series has no value.
+        series: Stationary, point-in-time series on the same times (None for missing).
         times: The times, ISO 8601, in order.
         frequency: Their frequency, such as "monthly".
-        pairs: The (source, target) pairs to return. None returns every ordered pair.
+        pairs: The (source, target) pairs to return, or None for every ordered pair.
         lags: The most lags to test.
         holdout: The share of the times, at the end, kept back.
         periods: The separate periods of the rest.
         alpha: PC1's level for keeping a parent.
         jobs: Worker processes for target-parallel PCMCI, or None for automatic (#971).
+        scores: Column score transform, one of :data:`SCORES` (#2990).
 
     Returns:
-        One edge per pair and lag, in the order of the series and then the lags. Its size is
-        the partial correlation, and its error is read from the interval at :data:`LEVEL`.
-
-        :func:`_split` raises ValueError for too few series, uneven lengths or short periods.
+        One edge per pair and lag, with partial correlation size and :data:`LEVEL` error.
 
     Raises:
         NoSpread: A series has fewer than two distinct values in the fit.
@@ -416,10 +415,12 @@ def pcmci_edges(series: Mapping[str, Sequence[float | None]], times: Sequence[st
     count = pcmci_parallel.workers(len(names), jobs)
     cm = pcmci_parallel.make_pool(count) if count > 1 else contextlib.nullcontext()
     with cm as active:
-        fit, parents = _mci(data[:cut], names, lags, alpha=alpha, pool=active)
-        parts = [_stretch(data[i * step : (i + 1) * step], names, lags, parents, pool=active)
-                 for i in range(periods)]  # fmt: skip
-        after = _stretch(data[cut:], names, lags, parents, pool=active)
+        fit, parents = _mci(data[:cut], names, lags, alpha=alpha, pool=active, scores=scores)
+        parts = [
+            _stretch(data[i * step : (i + 1) * step], names, lags, parents, pool=active,
+                     scores=scores) for i in range(periods)
+        ]  # fmt: skip
+        after = _stretch(data[cut:], names, lags, parents, pool=active, scores=scores)
     z = float(norm.ppf(0.5 + LEVEL / 2))
     found = []
     for i, source in enumerate(names):
