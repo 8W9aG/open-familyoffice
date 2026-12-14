@@ -29,7 +29,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
 <rect class="bg" width="760" height="423" rx="10"/>
-<text x="20.0" y="30.0" class="title">In the fits that span 2008, the typical pair&#x27;s correlation varies 2.3 times as much</text>
+<text x="20.0" y="30.0" class="title">In the fits that span 2008, the typical pair&#x27;s correlation varies 2.1 to 2.3 times as much</text>
 <text x="20.0" y="53.0" class="title">as the test assumes. On normal scores, the factor is 1.15 to 1.35</text>
 <text x="20.0" y="73.0" class="sub">The median over every ordered pair of the daily run&#x27;s members of the factor κ, by which the variance of a lag-1</text>
 <text x="20.0" y="91.0" class="sub">correlation exceeds the 1/n of the analytic test, on the changes as built (blue bar) and on normal scores (green bar)</text>

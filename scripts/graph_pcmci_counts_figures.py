@@ -112,11 +112,12 @@ def kappa(lines: list[dict]) -> str:  # long-function: one bar figure, its text 
     dates = builds(lines)
     got = {b: _line(lines, "panel", build=b) for b in dates}
     high = max(dates, key=lambda b: got[b]["kappa_median"])
+    mid = sorted(dates, key=lambda b: got[b]["kappa_median"])[-2]  # the other fit of 2008
     low = min(got[b]["kappa_median_scores"] for b in dates)
     top = max(got[b]["kappa_median_scores"] for b in dates)
     fig = Figure(
         [f"In the fits that span 2008, the typical pair's correlation varies "
-         f"{got[high]['kappa_median']:.1f} times as much",
+         f"{got[mid]['kappa_median']:.1f} to {got[high]['kappa_median']:.1f} times as much",
          f"as the test assumes. On normal scores, the factor is {low:.2f} to {top:.2f}"],
         ["The median over every ordered pair of the daily run's members of the factor κ, by "
          "which the variance of a lag-1",

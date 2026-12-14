@@ -211,10 +211,12 @@ def discoveries(edges: Sequence[Edge]) -> list[dict[str, Any]]:
 
 
 def inflation(fit: np.ndarray) -> np.ndarray:
-    """Each ordered pair's variance factor of its lag-1 correlation, when the two are unrelated.
+    """Each ordered pair's variance factor of its lag-1 correlation, when the two are uncorrelated.
 
-    Take two unrelated series of changes with mean 0. The sample correlation of x(t-1) and
-    y(t) has a variance of kappa / n. Here, kappa = E[x(t-1)² y(t)²] / (E[x²] E[y²]).
+    Take two series of changes with mean 0 that are uncorrelated at every lag. Let y(t) have
+    mean 0 given the past of both, but let the two volatilities move together. Then the sample
+    correlation of x(t-1) and y(t) has a variance of kappa / n. Here, kappa is
+    E[x(t-1)² y(t)²] / (E[x²] E[y²]).
     ParCorr's analytic test takes the variance to be 1 / n, which holds when kappa = 1. When
     the two volatilities move together, kappa > 1.
 
