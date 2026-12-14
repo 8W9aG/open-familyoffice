@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-commodities-vote",
   "fingerprint": "7cb675a920e9b52efaa0d4d27ec591c65cca8a21ae781445977e98fc8e4588c3",
   "family": "time-series-momentum",
-  "context": "56e6c1e23584b868fc3860b27e7011fcb0284130f5cbaaacb4edcd891a9b4bc2",
-  "run": "2026-12-13T13:40:58.202997+00:00",
+  "context": "cc2b47a2d9114c50f2f3bb51530f3bd89429dd7dc5612f7d47da018bba577fb6",
+  "run": "2026-12-13T13:50:54.016161+00:00",
   "start": "2005-12-02T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5289,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.097 against the level 0.95, over 25 trial(s)"
+      "reason": "DSR 0.105 against the level 0.95, over 27 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.023641 a period (#2948); its mean excess over the benchmark is -0.000253 a period"
+      "reason": "its mean excess over the benchmark is -0.000253 a period"
     },
     {
       "name": "position",
@@ -657,15 +657,15 @@
     "mean gross exposure": 0.5654000628549811,
     "time in market": 0.916997542068444,
     "capital efficiency": 0.029646679967162713,
-    "dsr": 0.09664050597097934,
+    "dsr": 0.10453304756429427,
     "sharpe": 0.019352638282090922,
     "sharpe, excess": 0.009411095954360701,
     "autocorrelation": 0.010871480994817549,
-    "ljung-box p": 0.0989785477384641,
-    "beta, benchmark": 0.4832302257028184,
-    "beta, market": 0.11455738017311924,
-    "beta, market down": 0.13694425803383015,
-    "beta, market up": 0.09009430821036098,
+    "ljung-box p": 0.09897854773846357,
+    "beta, benchmark": 0.48323022570281815,
+    "beta, market": 0.11455738017311926,
+    "beta, market down": 0.1369442580338301,
+    "beta, market up": 0.09009430821036096,
     "excess over competitor": -0.00041553800424275997,
     "excess over exposure-matched buy and hold": -0.00021875059435127306,
     "exposure null percentile": 0.182,
@@ -674,7 +674,7 @@
     "in-market return": 7.653434532419286e-05,
     "in-market excess over benchmark": -0.00016296558869488762,
     "in-market sharpe": 0.010352568585224119,
-    "in-market psr": 0.7618375462667963
+    "in-market psr": 0.7618375462667962
   },
   "factors": {
     "FF5 + momentum": {

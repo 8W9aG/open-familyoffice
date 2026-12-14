@@ -256,3 +256,6 @@ def grid(lines: list[dict[str, Any]]) -> str:
                                                ("fc3", "14 days")])  # fmt: skip
     fig.bottom = panel.top + panel.height + 60
     return fig.render()
+
+
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (wealth, positions, nulls, grid)}

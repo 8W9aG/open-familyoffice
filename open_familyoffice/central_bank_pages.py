@@ -12,10 +12,12 @@
   their announcements, by a day or by more around an election. :data:`BOE_ANNOUNCED` gives
   the days of those announcements, read once from the Bank's news pages.
 - **Bank of Japan.** :mod:`boj_pages` reads its pages.
-- **Bank of Canada.** Its press releases (:data:`BOC_RELEASES`) from its first fixed
-  announcement day, in December 2000. The page of the policy rate (:data:`BOC_SCHEDULE`)
-  gives the schedule. A decision came at 09:00 ET. It came at 10:00 from 23 January
-  2013, and at 09:45 from 24 January 2024, as the Bank's releases said.
+- **Bank of Canada.** The RSS feed of its press releases (:data:`BOC_RELEASES`) from its
+  first fixed announcement day, in December 2000. The RSS feed of its upcoming events
+  (:data:`BOC_SCHEDULE`) gives the schedule. The Bank's HTML pages refuse the pull with
+  HTTP 403 since December 2026, and its feeds don't (#2898). A decision came at 09:00 ET.
+  It came at 10:00 from 23 January 2013, and at 09:45 from 24 January 2024, as the Bank's
+  releases said.
 - **Reserve Bank of Australia.** Each year's list of decisions (:data:`RBA_YEAR`) from
   2008, and the board's schedule (:data:`RBA_SCHEDULE`). Before December 2007, the Bank
   released a statement only when the rate changed. So the meetings of earlier years are
@@ -29,6 +31,7 @@ from __future__ import annotations
 
 import html
 import re
+import urllib.error
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, time, timedelta
 
@@ -61,10 +64,10 @@ BOE_ANNOUNCED = {
     date(2014, 10, 8): date(2014, 10, 9), date(2015, 5, 8): date(2015, 5, 11),
     date(2015, 6, 3): date(2015, 6, 4), date(2015, 7, 8): date(2015, 7, 9),
 }  # fmt: skip
-BOC_RELEASES = "https://www.bankofcanada.ca/press/press-releases/?mt_page={page}"
-BOC_SCHEDULE = "https://www.bankofcanada.ca/core-functions/monetary-policy/key-interest-rate/"
+BOC_RELEASES = "https://www.bankofcanada.ca/content_type/press-releases/feed/?paged={page}"
+BOC_SCHEDULE = "https://www.bankofcanada.ca/content_type/upcoming-events/feed/?paged={page}"
 BOC_FIRST = date(2000, 12, 1)  # the fixed announcement days began in December 2000
-BOC_PAGES = 200  # the most pages of releases read, far more than the list has
+BOC_PAGES = 200  # the most pages of a feed read, far more than each feed has
 BOC_TIMES = ((date(2024, 1, 24), time(9, 45)), (date(2013, 1, 23), time(10, 0)))
 BOC_EARLY = time(9, 0)
 RBA_YEAR = "https://www.rba.gov.au/monetary-policy/int-rate-decisions/{year}/"
@@ -94,13 +97,13 @@ _ECB_MEETING = re.compile(r"(\d{2})/(\d{2})/(\d{4}) Governing Council of the ECB
                           r"policy meeting[^/]*?followed by press conference")  # fmt: skip
 _BOE_YEAR = re.compile(r"(\d{4}) (?:confirmed|provisional) dates")
 _BOE_DAY = re.compile(r"(?:Monday|Tuesday|Wednesday|Thursday|Friday) (\d{1,2}) ([A-Z][a-z]+)")
-_BOC_ITEM = re.compile(r'media-date[^>]*>([A-Z][a-z]+ \d{1,2}, \d{4})</span>\s*<h3[^>]*>\s*'
-                       r'<a href="([^"]+)"[^>]*>([^<]+)</a>')  # fmt: skip
+# An RSS item's title, link and day. The time of dc:date is the ET time, not UTC.
+_BOC_ITEM = re.compile(r"<item\b.*?<title>([^<]*)</title>\s*<link>([^<]*)</link>.*?"
+                       r"<dc:date>(\d{4}-\d{2}-\d{2})", re.S)  # fmt: skip
 _BOC_DECISION = re.compile(r"^Bank of Canada (keeps|maintains|lowers|raises|reduces|increases|"
                            r"cuts|holds|will maintain)\b.*\b(rate|target)\b|Coordinated "
                            r"Interest Rate Reductions", re.I)  # fmt: skip
-_BOC_YEAR = re.compile(r"Schedule for (\d{4})")
-_BOC_DAY = re.compile(r"([A-Z][a-z]+) (\d{1,2}) Interest rate announcement")
+_BOC_ANNOUNCEMENT = re.compile(r"^Interest Rate Announcement\b")
 _RBA_ITEM = re.compile(r'href="/media-releases/\d{4}/mr-[\d-]+\.html">\s*(\d{1,2}) ([A-Z][a-z]+) '
                        r"(\d{4})\s*<")  # fmt: skip
 
@@ -182,41 +185,68 @@ def boe_dates(page: str) -> list[date]:
     return sorted(out)
 
 
+def boc_items(page: str) -> list[tuple[str, str, date]]:
+    """The items on one page of a Bank of Canada RSS feed.
+
+    Args:
+        page: The page of the feed, such as :data:`BOC_RELEASES`.
+
+    Returns:
+        Each item's title, unescaped, its link and its day, in the feed's order.
+    """
+    return [(html.unescape(title).strip(), url.strip(), date.fromisoformat(day))
+            for title, url, day in _BOC_ITEM.findall(page)]  # fmt: skip
+
+
 def boc_releases(page: str) -> tuple[list[date], bool]:
     """The days of the Bank of Canada's rate announcements on one page of its releases.
 
     Args:
-        page: The page (:data:`BOC_RELEASES`).
+        page: The page of the feed (:data:`BOC_RELEASES`).
 
     Returns:
-        The days on or after :data:`BOC_FIRST`, and whether the page has an older release,
-        which ends the reading.
+        The days on or after :data:`BOC_FIRST`, and whether the reading ends here. It
+        ends when the page has an older release, or no release.
     """
-    out, older = set(), False
-    for when, url, title in _BOC_ITEM.findall(re.sub(r"\s+", " ", page)):
-        day = datetime.strptime(when, "%B %d, %Y").date()  # noqa: DTZ007 (a date, no time)
+    items = boc_items(page)
+    out, older = set(), not items
+    for title, url, day in items:
         if day < BOC_FIRST:
             older = True
-        elif "fad-press-release" in url or _BOC_DECISION.search(html.unescape(title)):
+        elif "fad-press-release" in url or _BOC_DECISION.search(title):
             out.add(day)
     return sorted(out), older
 
 
 def boc_schedule(page: str) -> list[date]:
-    """The days of the Bank of Canada's announcements on its schedule.
+    """The days of the Bank of Canada's announcements on one page of its upcoming events.
 
     Args:
-        page: The page of the policy rate (:data:`BOC_SCHEDULE`).
+        page: The page of the feed (:data:`BOC_SCHEDULE`).
 
     Returns:
-        The days under each "Schedule for <year>" heading.
+        The days of the items with a title that starts "Interest Rate Announcement".
     """
-    parts = _BOC_YEAR.split(plain(page))
-    out = set()
-    for year, part in zip(parts[1::2], parts[2::2], strict=True):  # pragma: no mutate
-        for name, day in _BOC_DAY.findall(part):
-            out.add(date(int(year), month(name), int(day)))
-    return sorted(out)
+    return sorted({day for title, _, day in boc_items(page) if _BOC_ANNOUNCEMENT.search(title)})
+
+
+def feed_page(get: Get, url: str) -> str:
+    """One page of an RSS feed, or no text when the page is past the feed's last.
+
+    Args:
+        get: Reads one URL's bytes.
+        url: The URL of the page.
+
+    Returns:
+        The text. A feed answers HTTP 404 for a page past its last. Another HTTP error
+        goes up to the caller.
+    """
+    try:
+        return page_text(get, url)
+    except urllib.error.HTTPError as error:
+        if error.code != 404:
+            raise
+        return ""
 
 
 def boc_time(day: date) -> time:
@@ -309,11 +339,15 @@ def read(bank: str, get: Get = fetch, today: date | None = None) -> list[Decisio
     if bank == BOC:
         boc: set[date] = set()
         for number in range(1, BOC_PAGES + 1):
-            found, older = boc_releases(page_text(get, BOC_RELEASES.format(page=number)))
+            found, older = boc_releases(feed_page(get, BOC_RELEASES.format(page=number)))
             boc |= set(found)
             if older:
                 break
-        boc |= set(boc_schedule(page_text(get, BOC_SCHEDULE)))
+        for number in range(1, BOC_PAGES + 1):
+            page = feed_page(get, BOC_SCHEDULE.format(page=number))
+            if not boc_items(page):
+                break
+            boc |= set(boc_schedule(page))
         return _fixed(BOC, sorted(boc), boc_time)
     if bank == RBA:
         rba = {d for y in range(RBA_FIRST, year + 1)

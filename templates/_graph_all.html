@@ -18,10 +18,17 @@
     <label class="flex flex-col gap-1">Method<select id="graph-method" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"><option value="">Both</option><option value="granger">Granger</option><option value="pcmci">PCMCI</option></select></label>
     <label class="flex flex-col gap-1">Sign<select id="graph-sign" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"><option value="">Either</option><option value="1">Positive</option><option value="-1">Negative</option></select></label>
     <label class="flex flex-col gap-1">Highest q<input id="graph-q" type="number" min="0.0001" max="{{ fdr }}" step="0.0001" value="{{ shown }}" class="w-28 rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"></label>
+    <label class="flex flex-col gap-1">Arrows drawn<input id="graph-n" type="number" min="1" step="1" value="{{ drawn }}" class="w-28 rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"></label>
+  </form>
+  <form id="graph-search" role="search" class="mt-3 flex flex-wrap items-end gap-2 text-sm">
+    <label class="flex flex-col gap-1">Find a ticker<input id="graph-find" type="search" list="graph-members" autocomplete="off" class="w-56 rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900"></label>
+    <datalist id="graph-members">{% for n in nodes.values() | sort(attribute="label") %}<option value="{{ n.label }}">{% endfor %}</datalist>
+    <button type="submit" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900">Show its edges</button>
+    <button type="button" id="graph-all" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900">Show all</button>
   </form>
   <p id="graph-status" class="mt-3 text-sm text-slate-600 dark:text-slate-400" aria-live="polite"></p>
   <div class="relative mt-3">
-    <div id="graph-canvas" class="h-[42rem] w-full rounded-lg border border-slate-200 dark:border-slate-800" role="img" aria-label="The dependency graph: each ticker is a dot, with the tickers that have the most edges in the centre and those with the fewest at the edge, and each usable edge an arrow. The table below lists the same edges."></div>
+    <div id="graph-canvas" class="h-[42rem] w-full lg:h-[56rem] rounded-lg border border-slate-200 dark:border-slate-800" role="img" aria-label="The dependency graph: each ticker is a dot, with the tickers that have the most edges in the centre and those with the fewest at the edge, and each usable edge an arrow. The table below lists the same edges."></div>
     <div id="graph-tip" class="pointer-events-none absolute left-2 top-2 hidden max-w-xs rounded border border-slate-200 bg-white px-2 py-1 text-xs shadow dark:border-slate-700 dark:bg-slate-900"></div>
   </div>
   <div class="mt-2 flex flex-wrap gap-2 text-sm" role="group" aria-label="Zoom the drawing">
@@ -29,7 +36,7 @@
     <button type="button" id="graph-zoom-out" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900">Zoom out</button>
     <button type="button" id="graph-fit" class="rounded border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900">Fit</button>
   </div>
-  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Each dot is a ticker, and each arrow runs from the ticker that moves to the ticker it moves. A <span id="graph-pos" class="text-brand-600 dark:text-brand-400">solid arrow</span> has a positive sign, and a <span id="graph-neg" class="text-amber-700 dark:text-amber-400">dashed arrow</span> a negative sign. A <span id="graph-ink" class="text-slate-600 dark:text-slate-300">filled dot</span> is a ticker a strategy may trade, and a hollow diamond an economic series that no one can trade. The tickers with the most edges shown are in the centre, and those with the fewest are at the edge. When you change a filter, the dots move to agree with the edges that it shows. Hover over a dot to see its details and to highlight its edges and the tickers at their other ends. Hover over an arrow for its details. Zoom with the wheel, a pinch or the buttons, and drag the background to pan. Click a dot to show only its edges, and click the background to show them all again. Double-click a dot to open its ticker's page.</p>
+  <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">Each dot is a ticker, and each arrow runs from the ticker that moves to the ticker it moves. A <span id="graph-pos" class="text-brand-600 dark:text-brand-400">solid arrow</span> has a positive sign, and a <span id="graph-neg" class="text-amber-700 dark:text-amber-400">dashed arrow</span> a negative sign. A <span id="graph-ink" class="text-slate-600 dark:text-slate-300">filled dot</span> is a ticker a strategy may trade, and a hollow diamond an economic series that no one can trade. One arrow stands for all the edges from one ticker to another, at each lag and by each method, and shows the lowest q of them. So that the arrows can be followed, the drawing shows only the arrows with the lowest q, {{ drawn }} at first. "Arrows drawn" changes that number, and the line above the drawing says how many arrows it hides. The table below lists every edge that the filters show. The tickers with the most edges shown are in the centre, and those with the fewest are at the edge. The {{ hubs }} tickers with the most edges always have a label, and the others get a label when you zoom in. When you change a filter, the dots move to agree with the edges that it shows. Hover over a dot to see its details and to highlight its arrows and the tickers at their other ends. Hover over an arrow for its details. Zoom with the wheel, a pinch or the buttons, and drag the background to pan. To show only the arrows of one ticker, find it by name or click its dot. Then the address of the page names the ticker, so you can link to that view. Click the background or "Show all" to show all the arrows again. Double-click a dot to open its ticker's page.</p>
 </div>
 <h2 class="mt-8 text-lg font-semibold">The usable edges</h2>
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">With the lowest q first. The filters above also apply to this table.</p>
@@ -60,6 +67,7 @@
   if (!box || typeof cytoscape === "undefined" || !window.fetch) { return; }
   box.hidden = false;
   var root = {{ root | tojson }};
+  var HUBS = {{ hubs | tojson }};  // the members that keep their labels at every zoom (#2879)
   var status = document.getElementById("graph-status");
   var tip = document.getElementById("graph-tip");
   var rows = Array.prototype.slice.call(document.querySelectorAll("#graph-rows tr[data-s]"));
@@ -75,6 +83,9 @@
   var GOLDEN = Math.PI * (3 - Math.sqrt(5));  // the golden angle, about 137.5 degrees
   var STEP = 1.25;  // how much one press of a zoom button zooms
   var PAD = 20;  // the space round the dots when the drawing fits them, in pixels
+  var QUIET = 0.3;  // the opacity of an arrow that no one points at (#2879)
+  var LOUD = 0.9;  // the opacity of an arrow of the ticker under the pointer or selected
+  var FONT = 7;  // the labels' size, in the drawing's units
 
   // Whether the filters show an edge, with no regard to a focused ticker.
   function filtered(f, m, g, q) {
@@ -90,7 +101,8 @@
     return filtered(f, m, g, q) && (!focus || s === focus || t === focus);
   }
 
-  // Put each ticker on the spiral by its number of edges that the filters show.
+  // Put each ticker on the spiral by its number of edges that the filters show, and mark the
+  // HUBS tickers with the most edges, which keep their labels.
   function place(animate) {
     var count = {};
     cy.edges().forEach(function (e) {
@@ -104,12 +116,15 @@
              a.data("label").localeCompare(b.data("label"));
     });
     var at = {};
-    order.forEach(function (n, i) {
-      var r = SPACING * Math.sqrt(i + 0.5);
-      at[n.id()] = {x: r * Math.cos(i * GOLDEN), y: r * Math.sin(i * GOLDEN)};
+    cy.batch(function () {
+      order.forEach(function (n, i) {
+        var r = SPACING * Math.sqrt(i + 0.5);
+        at[n.id()] = {x: r * Math.cos(i * GOLDEN), y: r * Math.sin(i * GOLDEN)};
+        n.toggleClass("hub", i < HUBS && (count[n.id()] || 0) > 0);
+      });
     });
     if (layout) { layout.stop(); }  // a new filter stops the move that the last one started
-    layout = cy.layout({name: "preset", positions: function (n) { return at[n.id()]; }, fit: true,
+    layout = cy.layout({name: "preset", positions: function (n) { return at[n.id()]; }, fit: !focus,
                         padding: PAD, animate: animate, animationDuration: 400});
     layout.run();
   }
@@ -118,23 +133,79 @@
     cy.zoom({level: cy.zoom() * by, renderedPosition: {x: cy.width() / 2, y: cy.height() / 2}});
   }
 
+  // Draw one arrow for each pair of tickers, in each direction, with an edge that the filters
+  // show (#2879). The data lists the edges with the lowest q first, so the arrow is the pair's
+  // edge with the lowest q, and it counts the pair's other edges. Without a focused ticker,
+  // only the first "Arrows drawn" arrows show; with one, all of its arrows show.
   function apply() {
-    var shown = 0;
+    var limit = parseInt(field("graph-n").value, 10);
+    var first = {};  // each pair's arrow, or false when the limit hides it
+    var passed = 0, arrows = 0, drawn = 0;
     cy.batch(function () {
       cy.edges().forEach(function (e) {
         var d = e.data();
-        var on = wanted(d.frequency, d.method, d.sign, d.q, e.source().data("key"), e.target().data("key"));
-        e.toggleClass("off", !on);
-        e.toggleClass("near", on && focus !== null);
-        if (on) { shown += 1; }
+        var shown = false;
+        if (wanted(d.frequency, d.method, d.sign, d.q, e.source().data("key"), e.target().data("key"))) {
+          passed += 1;
+          var pair = d.source + ">" + d.target;
+          if (pair in first) {
+            if (first[pair]) { first[pair].data("n", first[pair].data("n") + 1); }
+          } else {
+            arrows += 1;
+            shown = focus !== null || !(limit > 0) || arrows <= limit;
+            first[pair] = shown ? e : false;
+            if (shown) { e.data("n", 1); drawn += 1; }
+          }
+        }
+        e.toggleClass("off", !shown);
+        e.toggleClass("near", shown && focus !== null);
       });
+      cy.nodes().removeClass("near dim");
+      if (focus !== null) {
+        var near = cy.edges(".near").connectedNodes().union(member(focus));
+        near.addClass("near");
+        cy.nodes().not(near).addClass("dim");
+      }
     });
     rows.forEach(function (r) {
       var d = r.dataset;
       r.hidden = !wanted(d.f, d.m, d.g, parseFloat(d.q), d.s, d.t);
     });
-    var name = focus ? cy.nodes().filter(function (n) { return n.data("key") === focus; }).data("label") : null;
-    status.textContent = shown + " edges shown" + (name ? ", into and out of " + name + "." : ".");
+    var edges = passed + (passed === 1 ? " edge" : " edges") + " that the filters show";
+    if (focus) {
+      status.textContent = drawn + (drawn === 1 ? " arrow" : " arrows") + " into and out of " +
+        member(focus).data("label") + ", for " + edges + ".";
+    } else {
+      status.textContent = drawn + " of " + arrows + " arrows drawn, the lowest q first, for " +
+        edges + "." + (drawn < arrows ? " Raise “Arrows drawn” to draw more." : "");
+    }
+  }
+
+  function member(key) {
+    return cy.nodes().filter(function (n) { return n.data("key") === key; });
+  }
+
+  // Show only the arrows of one ticker, or of every ticker for null, and name it in the address.
+  function select(key) {
+    focus = key;
+    apply();
+    var hash = key ? "#" + encodeURIComponent(member(key).data("label")) : "";
+    if (window.location.hash !== hash) {
+      history.replaceState(null, "", window.location.pathname + window.location.search + hash);
+    }
+    field("graph-find").value = key ? member(key).data("label") : "";
+    cy.animate({fit: {eles: key ? cy.nodes(".near") : cy.nodes(), padding: PAD}, duration: 300});
+  }
+
+  // Select the ticker with the name given, by its label or its series, in any case.
+  function find(name) {
+    var want = name.trim().toUpperCase();
+    if (!want) { select(null); return; }
+    var hit = cy.nodes().filter(function (n) {
+      return n.data("label").toUpperCase() === want || n.data("key").toUpperCase() === want;
+    });
+    if (hit.length) { select(hit[0].data("key")); return; }
+    status.textContent = "No ticker in the graph is named " + name.trim() + ".";
   }
 
   function show(event, text) {
@@ -152,7 +223,7 @@
     });
     d.edges.forEach(function (e, i) {
       elements.push({group: "edges", data: {id: "e" + i, source: "n" + e[0], target: "n" + e[1],
-        method: e[2], lag: e[3], sign: e[4], q: e[5], frequency: e[6]}});
+        method: e[2], lag: e[3], sign: e[4], q: e[5], frequency: e[6], n: 1}});
     });
     cy = cytoscape({
       container: field("graph-canvas"),
@@ -162,17 +233,21 @@
       maxZoom: 8,
       style: [
         {selector: "node", style: {"background-color": dot, "label": "data(label)", "color": dot,
-                                   "font-size": 7, "width": 7, "height": 7}},
+                                   "font-size": FONT,
+                                   "width": 7, "height": 7}},
         {selector: "node[!tradable]", style: {"background-opacity": 0, "border-width": 1.5,
                                               "border-color": dot, "shape": "diamond"}},
-        {selector: "edge", style: {"width": 1, "curve-style": "straight", "opacity": 0.45,
+        {selector: "node.hub, node.near, node.lit", style: {"min-zoomed-font-size": 0}},
+        {selector: "node.hub", style: {"font-weight": "bold"}},
+        {selector: "node.dim", style: {"opacity": 0.25, "text-opacity": 0}},
+        {selector: "edge", style: {"width": 1, "curve-style": "straight", "opacity": QUIET,
                                    "line-color": pos, "target-arrow-color": pos,
                                    "target-arrow-shape": "triangle", "arrow-scale": 0.6}},
         {selector: "edge[sign < 0]", style: {"line-color": neg, "target-arrow-color": neg,
                                              "line-style": "dashed"}},
-        {selector: ".near", style: {"opacity": 0.9, "width": 1.5}},
-        {selector: "edge.lit", style: {"opacity": 0.9, "width": 1.5}},
-        {selector: ".faded", style: {"opacity": 0.12}},
+        {selector: "edge.near, edge.lit", style: {"opacity": LOUD, "width": 1.5}},
+        {selector: "node.faded", style: {"opacity": 0.25}},
+        {selector: "edge.faded", style: {"opacity": QUIET / 2}},
         {selector: ".off", style: {"display": "none"}}
       ]
     });
@@ -180,37 +255,54 @@
       var e = ev.target.data();
       show(ev, ev.target.source().data("label") + " → " + ev.target.target().data("label") + ": " +
            e.method + ", lag " + e.lag + ", sign " + (e.sign > 0 ? "+" : "−") + ", q " + e.q +
-           ", " + e.frequency);
+           ", " + e.frequency + (e.n > 1 ? "; the lowest q of " + e.n + " edges shown" : ""));
     });
     cy.on("mouseover", "node", function (ev) {
       var lit = ev.target.connectedEdges(":visible");
       var near = lit.union(lit.connectedNodes()).union(ev.target);
       cy.batch(function () {
         cy.elements().not(near).addClass("faded");
-        lit.addClass("lit");
+        near.addClass("lit");
       });
       var n = ev.target.data();
       var out = ev.target.outgoers("edge:visible").length, inn = ev.target.incomers("edge:visible").length;
       show(ev, n.label + " (" + n.key + "), " + n.frequency + (n.tradable ? "" : ", not tradable") +
-           ": " + out + " edges out and " + inn + " in, as shown");
+           ": " + out + " arrows out and " + inn + " in, as drawn");
     });
     cy.on("mouseout", function () {
       tip.classList.add("hidden");
       cy.batch(function () { cy.elements().removeClass("faded lit"); });
     });
-    cy.on("tap", "node", function (ev) { focus = ev.target.data("key"); apply(); });
-    cy.on("tap", function (ev) { if (ev.target === cy) { focus = null; apply(); } });
+    cy.on("tap", "node", function (ev) { select(ev.target.data("key")); });
+    cy.on("tap", function (ev) { if (ev.target === cy) { select(null); } });
     cy.on("dbltap", "node", function (ev) {
       var t = ev.target.data("ticker");
       if (t) { window.location.href = root + "tickers/" + t + ".html"; }
     });
     field("graph-filters").addEventListener("input", function () { place(true); apply(); });
     field("graph-filters").addEventListener("submit", function (ev) { ev.preventDefault(); });
+    field("graph-search").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      find(field("graph-find").value);
+    });
+    field("graph-find").addEventListener("change", function () { find(field("graph-find").value); });
+    field("graph-all").addEventListener("click", function () { select(null); });
+    window.addEventListener("hashchange", function () {
+      find(decodeURIComponent(window.location.hash.slice(1)));
+    });
     field("graph-zoom-in").addEventListener("click", function () { zoom(STEP); });
     field("graph-zoom-out").addEventListener("click", function () { zoom(1 / STEP); });
     field("graph-fit").addEventListener("click", function () { cy.fit(undefined, PAD); });
     place(false);
+    // Hide the labels that aren't a hub's at the zoom that fits every dot, on any size of
+    // screen, and show them when the reader zooms in (#2879). Cytoscape compares the label's
+    // size at the zoom rounded up to a power of 2, so the least size is half way between that
+    // level and the next. The rules append to the style sheet, so the hubs' rule comes again.
+    var level = Math.pow(2, Math.ceil(Math.log2(cy.zoom() * (window.devicePixelRatio || 1))));
+    cy.style().selector("node").style("min-zoomed-font-size", FONT * level * 1.5)
+      .selector("node.hub, node.near, node.lit").style("min-zoomed-font-size", 0).update();
     apply();
+    if (window.location.hash.length > 1) { find(decodeURIComponent(window.location.hash.slice(1))); }
   }
 
   fetch({{ data_file | tojson }}).then(function (r) { return r.json(); }).then(draw)

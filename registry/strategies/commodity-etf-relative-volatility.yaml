@@ -1,0 +1,20 @@
+name: Commodity ETFs calm against their own past over those turbulent against it, held a quarter
+description: "A revision of commodity-etf-low-volatility. At the start of each quarter it scores DBA, DBB, DBE, USO, SLV and GLD on their 504-day daily-return volatility over their 63-day volatility, so each fund is ranked against its own past, not on its level. It holds the two highest scores long and the two lowest short in equal shares, half the gross on each side. The benchmark is 1/N of the six held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: commodity-etf-low-volatility
+tickers: [DBA, DBB, DBE, USO, SLV, GLD]
+parameters:
+  long: 504
+  short: 63
+  holdings: 2
+rule:
+  score: ratio(volatility(price, long), volatility(price, short))
+  sizing:
+    weights: equal
+    side: long_short
+    top: holdings
+source:
+  cite: Fuertes, Miffre and Fernandez-Perez (2015)
+  sample_end: 2011
+  published: 2015

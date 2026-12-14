@@ -1,0 +1,23 @@
+name: Gold, out only when the dollar rises and gold is down on the year
+description: "Revision of gold-dollar-trend-dxy, whose exits to bills came too often, in weeks when gold still rose. Each week it holds GLD when the ICE US Dollar Index (DX-Y.NYB) is below its 126-bar mean, or GLD's return over the last 252 bars is above 0, and holds three-month Treasury bills otherwise. The 12-month lookback is the main horizon of Moskowitz, Ooi and Pedersen (2012); the 126-bar window is the parent's. The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: gold-dollar-trend
+tickers: [GLD]
+benchmark: GLD
+datasets:
+  - {dataset: yahoo-finance, symbol: DX-Y.NYB}
+parameters:
+  window: 126
+  lookback: 252
+  zero: 0
+rule:
+  score: price
+  when: series(yahoo-finance.DX-Y.NYB, Close) < mean(series(yahoo-finance.DX-Y.NYB, Close), window) or return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012

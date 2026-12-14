@@ -1,0 +1,16 @@
+{
+  "id": "draw-1213161527",
+  "drawn_at": "2026-12-13T16:15:27.562644+00:00",
+  "seed": 562644,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": "hyg-total-return-trend",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1213161527"
+}

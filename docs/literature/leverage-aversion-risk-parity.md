@@ -1,6 +1,6 @@
 # Leverage Aversion and Risk Parity
 
-**Citation.** Clifford S. Asness and Andrea Frazzini (AQR Capital Management) and Lasse H. Pedersen (NYU Stern and AQR). "Leverage Aversion and Risk Parity". *Financial Analysts Journal* 68(1), January/February 2012, pp. 47–59. The article as AQR hosts it shows no DOI. The issue's citation is correct. "Editor’s Note: The authors are affiliated with AQR Capital Management, LLC, which offers risk parity funds."
+**Citation.** Clifford S. Asness and Andrea Frazzini (AQR Capital Management) and Lasse H. Pedersen (NYU Stern and AQR). "Leverage Aversion and Risk Parity". *Financial Analysts Journal* 68(1), January/February 2012, pp. 47–59. The article as AQR hosts it shows no DOI. Crossref gives it as [doi.org/10.2469/faj.v68.n1.1](https://doi.org/10.2469/faj.v68.n1.1), checked on 2026-12-13. The issue's citation is correct. "Editor’s Note: The authors are affiliated with AQR Capital Management, LLC, which offers risk parity funds."
 
 **Status.** **Planned.** #614 builds the project's first three portfolios, and this is one of the reviews it rests on. The paper's leverage also bears on the pool score's cap on leverage (#596). No code in the repo uses it yet.
 

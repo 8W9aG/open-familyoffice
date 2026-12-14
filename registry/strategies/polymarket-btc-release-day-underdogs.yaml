@@ -1,0 +1,31 @@
+name: Buy the underdog of Polymarket's daily Bitcoin market on the days of the main US macro releases
+description: "Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. On a weekday when CPI, the Employment Situation, PPI, GDP or retail sales comes out at 08:30 New York time (macro-calendar), that release falls in the hours from 00:00 UTC to the close. Bitcoin should move more in those hours, so the side that the first hours' move made the underdog should win more often than an average day's price says. At 00:00 UTC on such a day, for the market that closes that day, it reads the last traded Up price. When a side costs 10c to 45c, it buys that side with 5% of the bankroll, as a taker who pays Polymarket's fee. It holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY]
+datasets:
+  - {dataset: macro-calendar, symbol: release.10}
+  - {dataset: macro-calendar, symbol: release.50}
+  - {dataset: macro-calendar, symbol: release.46}
+  - {dataset: macro-calendar, symbol: release.53}
+  - {dataset: macro-calendar, symbol: release.9}
+benchmark: cash
+family: polymarket-btc-daily-favourites
+parameters:
+  days_to_close: 1
+  low: 0.10
+  high: 0.45
+  stake: 0.05
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at 00:00 UTC on each release day, in place of later trades."
+    expected: "Fills at the quote at the decision. Here the 58 release-day positions made +16.7% a dollar only from late fills, against an edge of -0.8 points at the last price."
+    impact: high
+  - dataset: economists' consensus forecast of each US release
+    provider: a market-data vendor such as Bloomberg or Refinitiv
+    access: paid
+    adds: "The surprise of each CPI, payrolls, PPI, GDP and retail sales release, beside its day."
+    expected: "A test of whether the market prices only the releases that surprise, in place of treating every release day alike."
+    impact: medium

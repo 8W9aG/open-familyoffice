@@ -2,8 +2,8 @@
   "strategy": "gold-dollar-trend-long-dollar",
   "fingerprint": "d10dd19037434ccaf9c935fe7fd4f35d940cc6045c0f2af0b088c32ce86defd0",
   "family": "gold-dollar-trend",
-  "context": "2a6b419c3cd2979526e107696faa4f0facdcb347885f34b9fe6f4ca8e285bf9b",
-  "run": "2026-12-13T18:57:44.424893+00:00",
+  "context": "7a4807aead46bcc1238075635456b04188b6f2586b997a3b610d26c26ef9c4f6",
+  "run": "2026-12-13T23:47:11.053285+00:00",
   "start": "2005-05-17T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 6453,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.988 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.985 against the level 0.95, over 4 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.002551 a period (#2948); its mean excess over the benchmark is -0.000014 a period"
+      "passed": false,
+      "reason": "its mean excess over the benchmark is -0.000014 a period"
     },
     {
       "name": "position",
@@ -347,15 +347,15 @@
     "mean gross exposure": 0.9970736951974294,
     "time in market": 0.9973655664032233,
     "capital efficiency": 0.09216184070570307,
-    "dsr": 0.9875715736799263,
+    "dsr": 0.985357601433165,
     "sharpe": 0.03904646818166228,
     "sharpe, excess": 0.03262020227924879,
     "autocorrelation": -0.036241354342997106,
-    "ljung-box p": 0.011428409425875679,
-    "beta, benchmark": 0.6462124020842064,
-    "beta, market": 0.002033809984282927,
-    "beta, market down": 0.035583318585851,
-    "beta, market up": -0.0345778587570673,
+    "ljung-box p": 0.011428409425875592,
+    "beta, benchmark": 0.6462124020842066,
+    "beta, market": 0.00203380998428292,
+    "beta, market down": 0.03558331858585104,
+    "beta, market up": -0.03457785875706728,
     "excess over exposure-matched buy and hold": 9.109993969704853e-05,
     "exposure null percentile": 0.003,
     "exposure null p-value": 0.997002997002997,
