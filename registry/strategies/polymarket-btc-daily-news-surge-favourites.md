@@ -8,6 +8,12 @@ What I read before it, and so what this thesis may have seen:
 - The modules of `polymarket-btc-daily-final-hours-favourites` and `polymarket-btc-daily-quiet-flow-fade`, for the market's window, the signals and the fill rules.
 - The first and last lines of GDELT's `_all` series on the Volume, to see its span: from 2023-01-01 to 2026-12-14, a bar every 15 minutes. I read no count of articles in the market's period, and no price or payout of a market.
 
+## In brief
+
+- **Claim:** In an hour when the world's news is much heavier than usual, the favourite of Polymarket's daily Bitcoin market is too cheap.
+- **Rule:** In an hour with 22% more GDELT news articles than the median of that hour in 8 weeks, buy a side at 70c to 95c with 5% of the bankroll, and hold it.
+- **Result:** Sharpe -1.02 and -5.0% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 13.6%; rejected.
+
 ## The claim
 
 In an hour when the world's news is much heavier than usual for that hour of the week, the favourite side of Polymarket's daily Bitcoin market is too cheap. Buying a side that costs 70c to 95c in such an hour, as a taker, and holding it to resolution earns more than bills after Polymarket's fee.
@@ -53,3 +59,32 @@ No other value of these parameters will be tried.
 Expected: a purchase in at least 50 markets, a positive mean return on each dollar staked after the fee, and a return a year above bills'.
 
 Refuted: a mean return on each position at or below zero, a return a year at or below bills', or a rejection by the harness. That would say that a surge in the world's news doesn't make the favourites of these markets cheap.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-daily-news-surge-favourites` replayed the rule on the 631 days from 2025-03-16 to 2026-12-06, with the parameters above and with no others. The rule is `open_familyoffice/strategies/polymarket/polymarket_btc_daily_news_surge_favourites.py`, with its tests in `tests/test_polymarket_btc_daily_news_surge_favourites.py`. GDELT's `_all` series had no ticker, so this PR registers it as `GDELT-NEWS-ALL`, which is not tradable. The unit is the sixth trial of the family `polymarket-btc-daily-favourites`, so `--family` reran the other five members, so that each record counts 6 trials. Their verdicts didn't change.
+
+After the test, I counted the surges in the GDELT series alone, with the rule's own function: 132 of the 15,120 hours in the replay's span were surges (0.9%), and 447 hours had no count. So a surge is rare, as the thesis feared.
+
+## The result
+
+The verdict is **rejected**. The bankroll lost 5.0% a year (8.5% in all), against bills' 4.0% a year (7.0% in all), with a Sharpe of -1.02, a Sortino of -1.06 and a drawdown of 13.6%. Four checks failed:
+
+- **Deflated Sharpe ratio:** 0.014, under the level of 0.95, over 6 trials.
+- **StepM:** at a family-wise error of 10%, it doesn't reject a zero alpha.
+- **Excess after costs and tax:** the mean excess over bills is -0.024% a day.
+- **Position:** the mean gross exposure is 0.03%, under the least of 1%. As for the family's other members, each position opens and settles between two marks at 00:00 UTC, so the check sees few of them.
+
+The thesis is refuted, and it also failed its own test of size. The rule gave 49 orders, and only 31 filled at later trades, under the 50 markets that the thesis expected. The fees were 0.02% of the starting capital. On 5 days the bankroll lost about a whole stake of 5%, and on the other days with a position it made from 0.1% to 1.8%. Favourites at 70c to 95c must win about 4 times in 5 to break even. Here the losses were too many for that, but 31 positions can't separate a small loss from a small gain.
+
+The world's news may not reach the traders of these markets. The thesis named that risk first. A count of articles about Bitcoin, or about the economy, might, but GDELT's series in this repo are the world's total and the equity tickers only.
+
+The spec has no `source`, because the main source's rule is on stocks and searches, so there is no after-the-source check.
+
+## What it had to do without
+
+- **A count of Bitcoin's own news.** GDELT's series here are the world's total and the S&P 100 tickers. A series of the articles that name Bitcoin or crypto would measure attention to these markets more closely.
+- **The quote at the decision.** There is no historical order book of Polymarket. A fill takes only the size of the trades in the hour after the decision, so 18 of 49 orders didn't fill.
+- **A longer sample.** The series starts in March 2025, and a surge is rare.
+
+The `wanted` entries in the spec give the data that would help. No new source was cited, so no literature issue was opened. Each source is already in `docs/literature/`.
