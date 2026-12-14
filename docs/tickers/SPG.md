@@ -36,10 +36,10 @@ sources:
 
 **Business.** All facts in this part come from the 10-K for 2024 or the 10-Q for the quarter to 2025-06-30, unless the text names another source. Our copy holds no later filing text (section 3).
 
-- **Property:** at 2025-06-30, Simon owned or held an interest in 194 income-producing properties in the US: 92 malls, 70 Premium Outlets, 14 Mills, six lifestyle centers and 12 other retail properties, in 37 states and Puerto Rico. It owns an 88% noncontrolling interest in The Taubman Realty Group (TRG), which has an interest in 22 malls in the US and Asia. Outside the US it held 38 Premium Outlets, Designer Outlets and Luxury Outlet properties, mostly in Asia, Europe and Canada (the 10-Q).
+- **Property:** at 2025-06-30, Simon owned or held an interest in 194 income-producing properties in the US, in 37 states and Puerto Rico. They were 92 malls, 70 Premium Outlets, 14 Mills, six lifestyle centers and 12 other retail properties. It owns an 88% noncontrolling interest in The Taubman Realty Group (TRG), which has an interest in 22 malls in the US and Asia. Outside the US it held 38 Premium Outlets, Designer Outlets and Luxury Outlet properties, mostly in Asia, Europe and Canada (the 10-Q).
 - **Other holdings:** a 22.4% stake in Klépierre, a listed owner of shopping centers in 14 European countries. Simon also has "other platform investments": Catalyst Brands (retail operations), Rue Gilt Groupe (e-commerce) and Jamestown (real estate management). J.C. Penney bought the retail operations of SPARC Group on 2024-12-19 and was renamed Catalyst Brands. After that, Simon owned 31.3% of Catalyst, and 33.3% of SPARC Holdings, which holds 25% of Catalyst (the 10-Q). Simon sold all of its remaining interest in Authentic Brands Group in the first quarter of 2024, for a pre-tax gain of $414.8 million.
 - **Income:** most income is lease income: fixed minimum rent and fixed common-area charges, and variable rent based on tenants' reported sales (the 10-Q). Ending occupancy of US Malls and Premium Outlets was 96.0% at 2025-06-30, against 95.6% a year before. The average base minimum rent was $58.70 a square foot, up 1.3%. New leases signed in the first half of 2025 averaged $67.36 a square foot (the 10-Q).
-- **Deals in 2025:** two luxury outlets in Italy (Florence and Sanremo) on 2025-01-30, the rest of Briarwood Mall on 2025-04-01, and the rest of the retail part of Brickell City Centre on 2025-06-27 (the 10-Q). `sec-edgar` records 8-K Item 2.01 events on 2019-02-01 and 2020-12-29, and none since.
+- **Deals in 2025:** Simon bought two luxury outlets in Italy (Florence and Sanremo) on 2025-01-30, and the rest of Briarwood Mall on 2025-04-01. It bought the rest of the retail part of Brickell City Centre on 2025-06-27 (the 10-Q). `sec-edgar` records 8-K Item 2.01 events on 2019-02-01 and 2020-12-29, and none since.
 - **Results** (`sec-xbrl`): revenue was $5.96 billion in 2024 and $6.36 billion in 2025. Diluted earnings per share were $7.26 in 2024 and $14.17 in 2025. The fourth quarter of 2025 alone gave $9.35, and equity rose from $2.35 billion at 2025-09-30 to $5.21 billion at 2025-12-31. Our copy holds no text that explains that quarter. Diluted earnings per share were $1.48, $1.49 and $1.54 in the first three quarters of 2026.
 - **Debt** (`sec-xbrl`): long-term debt was $28.42 billion at 2026-09-30, against equity of $4.09 billion and cash of $0.57 billion. The 10-Q gives an effective borrowing rate of 3.63% at 2025-06-30, and 7.5 years to maturity on average. It also names a $5.0 billion revolving credit facility, a $3.5 billion supplemental facility and a $2.0 billion commercial paper program.
 - **People:** about 3,000 employees at 2024-12-31, about 1,000 of them at the head office in Indianapolis (the 10-K).
@@ -69,7 +69,7 @@ The 10-K for 2024 lists the executive officers at 2025-02-21, with their ages an
 
 - **Hindsight.** The stock fell 77.0% from 2016-08-01 to 2020-04-02, and gained 95.7% in 2021 (section 4). A history written today knows how those years ended (*Hindsight caution*). Mall REITs as a group moved with them (section 4), so those years say little about one person.
 
-**Brian J. McDade**, 45 at 2025-02-21, joined Simon in 2007 as director of capital markets. He became senior vice president of capital markets in 2013 and treasurer in 2014, and executive vice president and chief financial officer in 2018 (the 10-K). He signs the 10-Q accepted 2025-08-07 as chief financial officer. Our copy holds no later signature.
+**Brian J. McDade**, 45 at 2025-02-21, joined Simon in 2007 as director of capital markets. He became senior vice president of capital markets in 2013 and treasurer in 2014. He became executive vice president and chief financial officer in 2018 (the 10-K). He signs the 10-Q accepted 2025-08-07 as chief financial officer. Our copy holds no later signature.
 
 **The board.** The 10-K's signatures name, besides David Simon: Eli Simon (director and chief investment officer), Richard S. Sokolov (director and vice chairman), and Larry C. Glasscock, Reuben S. Leibowitz, Randall J. Lewis, Nina P. Jones, Allan Hubbard, Daniel C. Smith, Gary M. Rodkin, Glyn F. Aeppel, Stefan M. Selig, Marta R. Stewart and Peggy F. Roe as directors. The 10-K says that a majority must be independent and "cannot be affiliated with the Simon family". This report read no source that names a lead independent director.
 
@@ -77,10 +77,10 @@ The 10-K for 2024 lists the executive officers at 2025-02-21, with their ages an
 
 **Insiders' trades.** Our copy of `sec-insiders` holds daily sums of Form 4 filings, not names. So this report can't say for certain which person bought or sold. The sums from 2006 to the last filing in our copy, on 2026-12-03:
 
-- **Large sales before 2013.** $121.3 million in 2007 and $102.7 million in 2008. The largest day by far is 2012-12-14: 3.93 million shares for $588.2 million, in filings by an owner who was neither an officer nor a director. This report read no text that says who sold.
+- **Large sales before 2013.** $121.3 million in 2007 and $102.7 million in 2008. The largest day by far is 2012-12-14: 3.93 million shares for $588.2 million. The filings were by an owner who was neither an officer nor a director. This report read no text that says who sold.
 - **Few sales since.** Under $7 million a year from 2013 to 2019, and none from 2020 to 2025. In 2026, one officer's filing sold 10,000 shares for $2.01 million on 2026-02-26, not under a Rule 10b5-1 plan.
-- **Buys into the 2020 fall.** Insiders bought $9.2 million on 2020-03-17, $11.0 million on 2020-03-18 (five directors' filings) and $0.6 million on 2020-03-19. The stock fell 23.68% on 2020-03-18 (section 4). The largest single day of buys is 2010-03-02, at $25.8 million, on the same day as a sale of the same size by the same filings.
-- **A routine buy each quarter.** Since 2021, ten or eleven directors' filings show open-market buys on the first business day of each quarter, of about $0.3 to $0.5 million in all. The last were 2026-07-01 ($0.53 million) and 2026-10-01 ($0.46 million). The pattern looks like a plan, not a choice of the moment, but the sums can't show why they buy (section 8).
+- **Buys into the 2020 fall.** Insiders bought $9.2 million on 2020-03-17, $11.0 million on 2020-03-18 (five directors' filings) and $0.6 million on 2020-03-19. The stock fell 23.68% on 2020-03-18 (section 4). The largest single day of buys is 2010-03-02, at $25.8 million. The same filings show a sale of the same size on that day.
+- **A routine buy each quarter.** Since 2021, ten or eleven directors' filings show open-market buys on the first business day of each quarter. Each quarter's buys total about $0.3 to $0.5 million. The last were 2026-07-01 ($0.53 million) and 2026-10-01 ($0.46 million). The pattern looks like a plan, not a choice of the moment, but the sums can't show why they buy (section 8).
 
 ## 3. The data
 
@@ -89,7 +89,7 @@ The price source is `yahoo-finance`, symbol `SPG`: 8,305 daily bars from 1993-12
 | Dataset | What it gives | Main limit |
 | --- | --- | --- |
 | `yahoo-finance` | Daily bars, adjusted for splits and dividends | No quotes |
-| `sec-edgar` | 8-K Item 2.01 and 2.02 events, and name changes | Item 2.02 only from 2015; no Item 5.02 |
+| `sec-edgar` | 8-K Item 2.01 and 2.02 events, and name changes | Item 2.02 only from 2015, and no Item 5.02 |
 | `sec-xbrl` | Fundamentals as filed | `shares_outstanding` stops in 2010 (below) |
 | `sec-text` | Measures of 98 10-K and 10-Q filings from 2002 | Full text on the Volume only to 2025-08-07 (below) |
 | `sec-insiders` | Daily sums of insiders' Form 4 trades | No names, so no person's history |
@@ -98,7 +98,7 @@ The price source is `yahoo-finance`, symbol `SPG`: 8,305 daily bars from 1993-12
 
 - **Results releases.** `sec-edgar` holds an Item 2.02 8-K for each quarter from 2015-01-30. To 2020-02-04 each was accepted before the open, between 10:45 and 13:35 UTC. From 2020-05-11, all but two were accepted after the close, between 20:03 and 21:48 UTC. The two exceptions are 2022-11-01 and 2024-11-01, before the open. So `8-K 2.02 close` gives the same session for the early ones and the next session for the others. In 2019 our copy has three 2.02 events and none in January or February, but an 8-K Item 2.01 on 2019-02-01.
 - **Filing text that stops.** The Volume's `filings/1063761` holds the text of each 10-K and 10-Q from 2002 to the 10-Q accepted 2025-08-07. The `sec-text` measures go on to the 10-Q accepted 2026-11-06, so the text of the later filings was read once but not kept. This report could not read the 10-K for 2025 or the 2026 10-Qs. So sections 1 and 2 stop in August 2025, and the cause of the gain in the fourth quarter of 2025 is not known here.
-- **Fundamentals that stop.** `shares_outstanding` has real values only to 2009-09-30, and zeros for 2010. A rule that reads it, such as one on share issuance or market value, reads a wrong or old count. `shares_diluted` is yearly and current (326.4 million for 2025). `revenue`, `net_income`, `operating_cash_flow` and `eps_diluted` are yearly only.
+- **Fundamentals that stop.** `shares_outstanding` has real values only to 2009-09-30, and zeros for 2010. A rule that reads it, such as one on share issuance or market value, reads a wrong or old count. #2723 reports the same fault for Charter. `shares_diluted` is yearly and current (326.4 million for 2025). `revenue`, `net_income`, `operating_cash_flow` and `eps_diluted` are yearly only.
 - **Index membership.** `index-history` holds three records for `SPG`: not a member on 2008-12-02, a member from 2012-03-23, and not a member from 2026-09-19. This report did not check the dates against the index provider.
 - **News.** `registry/datasets/gdelt.yaml` gives no alias for `SPG`, so `gdelt` counts an article when an organisation in it, cleaned, equals "simon property group". The match is sure, but articles that name only "Simon" or a mall are not counted. The series starts in 2023.
 - **Splits and dividends:** the store's adjusted close carries them. This report did not check the factors against the company's records. The close of $20.88 on 1993-12-14 has an adjusted close of $3.87, mostly from 33 years of dividends.
@@ -107,7 +107,7 @@ The price source is `yahoo-finance`, symbol `SPG`: 8,305 daily bars from 1993-12
 
 **What our copy cannot show, and better sources:**
 
-- **Filing text after August 2025** (EDGAR, free, high): keep the text of each filing that `sec-text` measures, so a report can read the 10-K for 2025 and the 2026 10-Qs.
+- **Filing text after August 2025** (EDGAR, free, high): keep the text of each filing that `sec-text` measures. Then a report can read the 10-K for 2025 and the 2026 10-Qs.
 - **Shares outstanding under the cover tag** (EDGAR XBRL `dei:EntityCommonStockSharesOutstanding`, free, high): the count from 2010.
 - **Operating statistics** (the company's supplemental reports, free, medium): occupancy, rent per square foot and tenant sales by quarter. The filings' tables of these are dropped as numbers (`open_familyoffice/filings.py`).
 - **Funds from operations** (the 8-K exhibits, free, medium): the measure REITs report in place of earnings.
@@ -155,7 +155,7 @@ These numbers come from `scripts/ticker_profile.py SPG` through 2026-12-11, unle
 
 So all twenty of the largest days fall in two windows: September 2008 to April 2009, and March to November 2020. Large falls were often followed by large gains a day later (2008-12-01 and 2008-12-02, 2020-03-18 and 2020-03-19), as the negative lag-1 autocorrelation shows.
 
-**The years since 2014.** The total returns, from the adjusted close, were +31.1% in 2014, +10.2% in 2015, −5.5% in 2016, +1.0% in 2017, +2.6% in 2018 and −6.7% in 2019. They were −38.6% in 2020, +95.7% in 2021, −21.9% in 2022, +29.2% in 2023, +26.9% in 2024, +12.9% in 2025 and +27.2% in 2026 to 2026-12-11.
+**The years since 2014.** The total returns, from the adjusted close, were +31.1% in 2014, +10.2% in 2015 and −5.5% in 2016. They were +1.0% in 2017, +2.6% in 2018 and −6.7% in 2019. They were −38.6% in 2020, +95.7% in 2021 and −21.9% in 2022. They were +29.2% in 2023, +26.9% in 2024, +12.9% in 2025 and +27.2% in 2026 to 2026-12-11.
 
 **2026.** The stock closed at $185.11 on 2025-12-31. Its low close of the year was $178.27 on 2026-03-24, and its high close $236.70 on 2026-07-28. It closed at $186.53 at the end of March, $223.65 at the end of June and $200.76 at the end of September. The adjusted close reached its high of the whole series on 2026-11-27. No day in 2026 moved more than 3.6%: the largest were −3.57% on 2026-07-08 and −3.55% on 2026-03-20.
 
@@ -165,7 +165,7 @@ So all twenty of the largest days fall in two windows: September 2008 to April 2
 2. **Interest rates and credit.** Simon carries $28.4 billion of long-term debt against $4.1 billion of equity (`sec-xbrl`). The 10-Q says its effective borrowing rate rose 12 basis points in a year "due to increasing benchmark rates". Its correlation with changes in the 10-year yield turned negative from 2022 (section 4). Two open issues, #1635 and #1636, cover the interest-rate risk of REITs.
 3. **The REIT payout rule.** A REIT must pay out most of its taxable income (the 10-Q). So dividends are a large part of the return, and growth must be paid for with debt, new units or sales of assets.
 4. **Other REITs and the market.** The correlation with `VNQ` is 0.845, higher than with SPY (0.532) or with retail stocks (`XRT`, 0.613) (section 4). So a large part of a day's move is common to REITs.
-5. **Retail and other stakes.** Gains and losses on Catalyst, Klépierre, Authentic Brands and similar stakes move earnings per share from year to year. In the first half of 2025, the gain on the Authentic Brands sale a year before and a gain on Catalyst together moved diluted earnings per share by more than $1 (the 10-Q). Such gains are not rent.
+5. **Retail and other stakes.** Gains and losses on Catalyst, Klépierre, Authentic Brands and similar stakes move earnings per share from year to year. In the first half of 2025, two such items moved diluted earnings per share by more than $1 (the 10-Q). One was the gain on the Authentic Brands sale a year before. The other was a gain on Catalyst. Such gains are not rent.
 6. **The family and the voting trusts.** The Simon family holds stock and units, and David Simon is both chairman and chief executive (section 2).
 
 **Literature.** Reviews that the project has:
@@ -231,7 +231,7 @@ Papers with open issues and no review yet:
 | `sp100-weekly-reversal` | 2008 | −45.3% | −3.71 | none | **rejected** |
 
 - **The results-day rules** (`pead-sp100-sue`, `pead-sp100-next-announcement`) read `8-K 2.02`, which for `SPG` starts on 2015-01-30. The time of day changed in 2020, from before the open to after the close (section 3), so `8-K 2.02 close` matters for these rules.
-- **The insider rules** (`insider-open-market-buyers`, `insider-net-buyers`) read `sec-insiders`. Simon's directors buy on the first business day of each quarter (section 2), so these rules see a buy from `SPG` four times a year that may carry no news.
+- **The insider rules** (`insider-open-market-buyers`, `insider-net-buyers`) read `sec-insiders`. Simon's directors buy on the first business day of each quarter (section 2). So these rules see a buy from `SPG` four times a year that may carry no news.
 - **Rules that read the share count:** `shares_outstanding` stops in 2010 (section 3). A rule on issuance or market value reads a wrong count for `SPG`.
 - **A REIT among industrial firms.** Rules on accruals, gross profitability, asset growth and Graham's tests treat Simon like any other company. Its accounting (depreciation of property, a payout rule, earnings from stakes) differs from theirs. The records do not show how each rule ranked `SPG`.
 
@@ -260,9 +260,9 @@ Known events from 2026-12-12 to the end of 2027Q1 (2027-03-31):
 
 - **Results for the fourth quarter of 2026:** this report found no announced date. The last three such 8-Ks came on 2024-02-05, 2025-02-04 and 2026-02-02, each after the close (`sec-edgar`). So the next may come in early February 2027, with the session on the next day.
 - **The 10-K for 2026:** the 10-Ks for 2024 and 2025 were accepted on 2025-02-21 and 2026-02-25 (`sec-text`).
-- **Dividends:** the board declared the dividend for the first quarter of 2025 with the results on 2025-02-04, and for the third quarter of 2025 with the results on 2025-08-04 (the 10-K and the 10-Q). This report found no declared date for the next one.
-- **Buybacks:** the plan of 2024-02-08 allowed up to $2.0 billion of buybacks until 2026-02-08, and no shares had been bought under it at 2025-06-30 (the 10-Q). This report found no text on a newer plan.
-- **Data:** none of the faults of section 3 has an open issue that this report found.
+- **Dividends:** the board declared the dividend for the first quarter of 2025 with the results on 2025-02-04 (the 10-K). It declared the dividend for the third quarter with the results on 2025-08-04 (the 10-Q). This report found no declared date for the next one.
+- **Buybacks:** the plan of 2024-02-08 allowed up to $2.0 billion of buybacks until 2026-02-08. Simon had bought no shares under it at 2025-06-30 (the 10-Q). This report found no text on a newer plan.
+- **Data:** the stop in `shares_outstanding` matches #2723, on Charter. The other faults of section 3 have no open issue that this report found.
 
 **Company risk.** This report found no announced split, merger or spin-off in our data, and no sign of a delisting risk. The exit from the S&P 100 in our copy does not remove the stock from any exchange.
 
@@ -270,7 +270,7 @@ Known events from 2026-12-12 to the end of 2027Q1 (2027-03-31):
 
 None of these is evidence of an edge. Each idea comes after a read of the whole history, so a test counts as a trial in its family and splits at `data_through`.
 
-- **Skip routine insider buys.** In `insider-open-market-buyers`, drop a company's buy day when the same company also had open-market buys on the first business day of each of the last four quarters. Simon's directors buy every quarter on that day (section 2), so the rule counts their buys as news. Source: Cohen, Malloy and Pomorski (2012, #911), who find that routine trades carry no information and opportunistic trades do. It is a trial in the family of `insider-open-market-buyers`. Refuted if the net Sharpe ratio is not above that of `insider-open-market-buyers` over the same span, or if the DSR is under 0.95. `data_through: 2026-12-11`.
+- **Skip routine insider buys.** In `insider-open-market-buyers`, drop a company's buy day in one case. The case is when the company also had open-market buys on the first business day of each of the last four quarters. Simon's directors buy every quarter on that day (section 2), so the rule counts their buys as news. Source: Cohen, Malloy and Pomorski (2012, #911), who find that routine trades carry no information and opportunistic trades do. It is a trial in the family of `insider-open-market-buyers`. Refuted if the net Sharpe ratio is not above that of `insider-open-market-buyers` over the same span, or if the DSR is under 0.95. `data_through: 2026-12-11`.
 - **Hold REITs when the 10-year yield falls.** At each month's end, hold `VNQ` for the next month if `DGS10` fell over the last three months. Otherwise hold bills. Simon's correlation with yield changes turned negative from 2022 (section 4), and REITs carry much debt (section 5). Sources: #1635 and #1636. Refuted if the net Sharpe ratio does not beat buy and hold of `VNQ`, or if the result after 2026-12-11 is worse than buy and hold. `data_through: 2026-12-11`.
-- **Leavers of the S&P 100.** From each date that `index-history` records a stock as no longer a member of the S&P 100, hold it for 60 sessions, against SPY. `SPG` left on 2026-09-19 (section 3) and rose 13.5% in the next quarter (section 7), but one case is no evidence. Source: Madhavan (2003, #1367), on price pressure around index changes. Refuted if the mean return less SPY over all leavers in `index-history` is not positive with a t-statistic over 2, or if the DSR is under 0.95. `data_through: 2026-12-11`.
+- **Leavers of the S&P 100.** From each date that `index-history` records a stock as no longer a member of the S&P 100, hold it for 60 sessions, against SPY. `SPG` left on 2026-09-19 (section 3) and rose 13.5% in the next quarter (section 7). One case is no evidence. Source: Madhavan (2003, #1367), on price pressure around index changes. Refuted if the mean return less SPY over all leavers in `index-history` is not positive with a t-statistic over 2. Also refuted if the DSR is under 0.95. `data_through: 2026-12-11`.
 - **Buy SPG after a large one-day fall.** When `SPG` falls more than 3 daily standard deviations (over the last 60 sessions) in one day, hold it for the next session only. The lag-1 autocorrelation is −0.100 (section 4), and the largest falls were often followed by large gains. It is a trial in the family of `sp100-weekly-reversal`, which was rejected. Refuted if the mean next-day return is not positive after the 9.13 bp spread and costs, with a t-statistic over 2. `data_through: 2026-12-11`.
