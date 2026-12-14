@@ -36,6 +36,22 @@ def _unbuffered(unit: Any) -> Any:  # pragma: no cover (harness)
     return replace(unit, rule={**unit.rule, "sizing": sizing})
 
 
+def opened(unit: Any) -> Any:
+    """B's strategy with its gate open wherever the rule reads a condition (#2888).
+
+    Each condition is at most ``CONDITIONS - 1``, so ``regime <= CONDITIONS`` is true where
+    the read has a value. The ``when`` still drops a ticker that has no priced bar, as B's own
+    ``when`` does before the ranking. So, with the gate open, these targets are B's targets.
+
+    Args:
+        unit: The strategy of variant B (``regime_study._unit``).
+
+    Returns:
+        The strategy, with ``regime_states`` set to :data:`regime_random.CONDITIONS`.
+    """
+    return replace(unit, parameters={**unit.parameters, "regime_states": rr.CONDITIONS})
+
+
 class Wrapped:  # pragma: no cover (harness)
     """A variant's targets, kept by time, so that each random gate reuses them."""
 
@@ -239,7 +255,8 @@ def _variants(base_id: str, root: Path, letters: Sequence[str] = rr.LETTERS,
             m, data, run = _variant(registry, unit, root, now, settings)
             out["markets"][letter], out["runs"][letter] = m, run
             if letter in rr.TESTED.values():
-                out["wrapped"][letter] = Wrapped(registry, unit, data, settings)
+                wrap = opened(unit) if letter == "B" else unit
+                out["wrapped"][letter] = Wrapped(registry, wrap, data, settings)
         finally:
             del registry.strategies[unit.id]
         print(f"{base_id}: {letter} ran", flush=True)
@@ -373,8 +390,9 @@ def gate_check(
         The periods that differ by more than 1e-6, the periods compared, the first and last
         that differ, and the Sharpe ratios of B and of the wrapper on the periods compared.
     """
-    got = _variants(base_id, root, ("A", "B"))
-    w, m, theirs = got["wrapped"]["A"], got["markets"]["A"], got["runs"]["B"]
+    inner = rr.TESTED["B"]
+    got = _variants(base_id, root, (inner,))
+    w, m, theirs = got["wrapped"][inner], got["markets"][inner], got["runs"]["B"]
     starts = list(m.times[:-1])
     seq, transform, at = _sequence("B", starts, _values(starts, sets))
     mine = _simulate(m, w.policy_with(transform, at(seq)), w.unit, got["settings"])
