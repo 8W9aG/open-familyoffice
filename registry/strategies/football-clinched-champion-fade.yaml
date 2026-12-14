@@ -1,0 +1,21 @@
+name: Back the opponent of a champion that has already clinched the title
+description: "On twelve registered divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and P1. G1 is left out because its seasons from 2019/20 end with play-off rounds. Each division's table for the season is built from the league matches before the match date, with 3 points a win and 1 a draw. A season has 2 × (teams − 1) rounds, and a team's matches left are the rounds less its matches played. The team first on points has clinched the title when its points are more than each other team's points plus 3 for each of that team's matches left; a tie on points is not a clinch. No team can clinch before every team has played teams − 1 matches. In each match of a champion that has clinched the title, it bets one unit, 1% of the bankroll, on the champion's opponent to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, the champion and other matches aren't bet. The rule is this unit's own. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, P1]
+benchmark: cash
+parameters:
+  unit_stake: 0.01
+wanted:
+  - dataset: football-points-deductions
+    provider: Each league's official final tables, with the points deducted from each club and when
+    access: free
+    adds: The points deducted from each club in each season of the twelve divisions, and the date of each deduction
+    expected: Makes the clinch date match the official table in the seasons where a club lost points
+    impact: low
+  - dataset: football-team-sheets
+    provider: Each league's official match reports (starting line-ups)
+    access: free
+    adds: How many of a champion's usual starters start each match after the title is decided
+    expected: Tests the mechanism directly, and lets the rule bet only when the champion rests its players
+    impact: medium
