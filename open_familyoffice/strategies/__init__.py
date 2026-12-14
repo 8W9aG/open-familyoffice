@@ -29,7 +29,7 @@ from datetime import datetime, timedelta
 from typing import Any, cast
 
 from open_familyoffice import earnings as pead
-from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs, suspect_bars
+from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
@@ -40,6 +40,7 @@ from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
+from open_familyoffice.storage import suspect_bars
 from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
 from open_familyoffice.store import Bar, Store

@@ -7,11 +7,12 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import harness, suspect_bars, units
+from open_familyoffice import harness, units
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.contracts import Contract
 from open_familyoffice.costs import VENUES
 from open_familyoffice.harness import Settings
+from open_familyoffice.storage import suspect_bars
 from open_familyoffice.strategies import harness_series
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 

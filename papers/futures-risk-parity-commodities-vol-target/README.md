@@ -226,7 +226,7 @@ Claude, a model by Anthropic, ran the study, drew the figures and wrote this pap
 
 ### 15 December 2026: suspect bars
 
-We reran the rule without the 152 daily bars that the data checks flag across the six futures (#3051). The six `data quality` suspect moves (three in ES, two in GC, one in HG) are a subset of those 152 bars. We tested two replacements in `open_familyoffice/suspect_bars.py`. Mode (a) replaces every flagged bar with the previous unflagged close. Mode (b) replaces a bar only when no registered peer series (`SPY`/`IVV`, `QQQ`, `IEF`, `TLT`, `GLD`/`MGC`, `DBB`) moved in the same direction by at least half the future's return on that date. That leaves 24 unconfirmed bars: none in ES or NQ, two in ZN, one in ZB, five in GC and 16 in HG.
+We reran the rule without the 152 daily bars that the data checks flag across the six futures (#3051). The six `data quality` suspect moves (three in ES, two in GC, one in HG) are a subset of those 152 bars. We tested two replacements in `open_familyoffice/storage/suspect_bars.py`. Mode (a) replaces every flagged bar with the previous unflagged close. Mode (b) replaces a bar only when no registered peer series (`SPY`/`IVV`, `QQQ`, `IEF`, `TLT`, `GLD`/`MGC`, `DBB`) moved in the same direction by at least half the future's return on that date. That leaves 24 unconfirmed bars: none in ES or NQ, two in ZN, one in ZB, five in GC and 16 in HG.
 
 | Run | Bars replaced | Sharpe ratio | Deflated Sharpe ratio | Verdict |
 | --- | --- | --- | --- | --- |

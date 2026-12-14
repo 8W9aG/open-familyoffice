@@ -40,7 +40,6 @@ from open_familyoffice import (
     pointintime,
     quality,
     survivorship,
-    suspect_bars,
 )
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import by_day, carry
@@ -73,7 +72,7 @@ from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.searched import searched
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.spreads import lagged, monthly
-from open_familyoffice.storage import bad_prints
+from open_familyoffice.storage import bad_prints, suspect_bars
 from open_familyoffice.strategies import Data, EarningsCache, Targets, _ticker_delays, checked
 from open_familyoffice.stress import report
 from open_familyoffice.units import Registry, Source, Strategy

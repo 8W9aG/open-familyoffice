@@ -158,6 +158,7 @@ def flagged_bars(
         closes = [c for _, c in bars]
         by_time = {tick.time: tick.move for tick in quality.bad_ticks(times, closes, sigmas)}
         idx_by_time = {t: i for i, t in enumerate(times)}
+        # Union suspect splits with >sigmas bad ticks so both quality checks are covered.
         for split_time in suspect_splits(records[src], at, delay):
             i = idx_by_time.get(split_time)
             if i and split_time not in by_time:
@@ -275,6 +276,7 @@ def replace_bars(lines: Sequence[dict[str, Any]], dates: AbstractSet[date]) -> l
             newest[line["time"]] = float(close)
     replacements: dict[str, float] = {}
     last_good: float | None = None
+    # Carry forward the last unflagged close so consecutive flagged bars each have zero move.
     for stamp in sorted(newest, key=datetime.fromisoformat):
         if datetime.fromisoformat(stamp).date() in dates:
             if last_good is not None:
