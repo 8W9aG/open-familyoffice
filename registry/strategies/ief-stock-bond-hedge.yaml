@@ -1,0 +1,28 @@
+name: IEF while it hedges stocks
+description: "At the start of each quarter it holds IEF (the 7-10 year Treasury fund) while its daily returns moved against SPY's over the last 252 daily bars, and bills otherwise. The grammar has no correlation operator, so the rule compares the spread of the one-bar changes of SPY divided by IEF with that of SPY times IEF: the first is larger exactly when the correlation is below zero. A negative correlation marks growth news in charge of yields, when IEF is a hedge. A positive one marks inflation and rate news, which is persistent and pushes yields up. SPY is listed as a ticker only so that the rule can read its price. The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [IEF, SPY]
+benchmark: IEF
+parameters:
+  window: 252
+  one: 1
+rule:
+  score: price
+  when: volatility(ratio(ticker(SPY), price), window) > volatility(ratio(ticker(SPY), ratio($one, price)), window) and ratio(price, ticker(IEF)) >= $one and ratio(price, ticker(IEF)) <= $one
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: treasury-total-return-history
+    provider: FRED (DGS10 from 1962) with a duration model, or a 10-year Treasury total return index
+    access: free
+    adds: "Daily or monthly returns on a 10-year Treasury from the 1960s, before IEF's start in 2002."
+    expected: "Puts the positive stock-bond correlation of the 1970s to the 1990s in the sample, so the rule has more than two changes of regime to act on."
+    impact: high
+  - dataset: inflation-expectations-survey
+    provider: Federal Reserve Bank of Philadelphia (Survey of Professional Forecasters)
+    access: free
+    adds: "The 10-year CPI inflation forecast each quarter, from 1991."
+    expected: "Gives a measure of inflation news that turns faster than a one-year correlation, so a revision could leave duration before the fall of 2022, not after it."
+    impact: medium
