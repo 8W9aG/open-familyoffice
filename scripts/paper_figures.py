@@ -1,9 +1,7 @@
 """Draw the papers' figures from their recorded results (``papers/<slug>/media/*.svg``).
 
-Each figure reads only its paper's ``results.jsonl``. ``tests/test_paper_figures.py`` draws each
-figure again and fails if the file differs. Run this after each change to a paper's results:
-
-    uv run python scripts/paper_figures.py
+``tests/test_paper_figures.py`` redraws each figure from ``results.jsonl`` and fails if stale.
+Run ``uv run python scripts/paper_figures.py`` after changing any paper's results.
 """
 
 from __future__ import annotations
