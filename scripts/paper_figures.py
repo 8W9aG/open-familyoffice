@@ -42,6 +42,7 @@ import fomc_overlay_figures  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
+import graph_pcmci_counts_figures as graph_counts  # noqa: E402
 import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
 import hog_corn_figures as hog_corn  # noqa: E402
 import hyg_ief_figures as hyg_ief  # noqa: E402
@@ -62,6 +63,7 @@ import regime_random_figures as regime_random  # noqa: E402
 import risk_parity_vol_target_figures as risk_parity_vol_target  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
+import strategy_families_figures as families  # noqa: E402
 import taker_flow_fade_figures as taker  # noqa: E402
 import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
@@ -377,10 +379,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     purge_figures.PURGE / "media" / "embargo.svg": purge_figures.embargo,
     purge_figures.PURGE / "media" / "folds.svg": purge_figures.folds,
     purge_figures.PURGE / "media" / "matched.svg": purge_figures.matched,
-    clv_figures.CLV / "media" / "calibration.svg": clv_figures.calibration,
-    clv_figures.CLV / "media" / "bettors.svg": clv_figures.bettors,
-    clv_figures.CLV / "media" / "slopes.svg": clv_figures.slopes,
-    clv_figures.CLV / "media" / "stale.svg": clv_figures.stale,
+    **clv_figures.FIGURES,
     clv_nfl_figures.NFL / "media" / "calibration.svg": clv_nfl_figures.calibration,
     clv_nfl_figures.NFL / "media" / "slopes.svg": clv_nfl_figures.slopes,
     clv_nfl_figures.NFL / "media" / "bettors.svg": clv_nfl_figures.bettors,
@@ -479,12 +478,14 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **graph_oot.FIGURES,
     **graph_pcmci.FIGURES,
     **graph_dates.FIGURES,
+    **graph_counts.FIGURES,
     **edges.FIGURES,
     **strategy_edges.FIGURES,
     **pcmci_weighting.FIGURES,
     **depth.FIGURES,
     **regime_random.FIGURES,
     **cpi_nowcast.FIGURES,
+    **families.FIGURES,
 }
 
 

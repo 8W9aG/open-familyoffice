@@ -1,0 +1,13 @@
+type: article
+title: Why Do the Graph's PCMCI Builds of 2013 and 2016 Find So Many Links?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-14'
+version: '1.0'
+url: https://open-familyoffice.com/research/graph-pcmci-discovery-counts/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:b97bb2c6a3abf51a7410a7d8dee0e545c02e52ad41ed71ce83b212d5817747b6
+  description: SHA-256 of the published text above its addenda, and of its results files

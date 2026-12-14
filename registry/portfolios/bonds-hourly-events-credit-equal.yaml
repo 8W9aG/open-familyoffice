@@ -1,0 +1,8 @@
+name: Treasuries on Fed and auction days, and high yield while banks ease, with equal weights
+description: "A revision of bonds-hourly-events-credit-minvar, in its family, whose shrunk minimum-variance weights gave the whole book to the one sleeve that held its asset, because a sleeve in bills has no spread and gets weight 0. It keeps the same three bond sleeves: fomc-window-tlt (TLT from 24 hours before each scheduled FOMC statement to 24 hours after it), tlt-auction-intraday-pressure (TLT short before and long after each 10-, 20- and 30-year Treasury auction on its day) and vwehx-lending-standards-level (VWEHX each quarter while banks on net do not tighten C&I standards). Each holds bills otherwise. Each sleeve has a third of the book at every hourly bar. Fixed weights read no variance, so a sleeve in bills keeps its third in bills, and a sleeve that holds alone holds only its third. The claim is that the book's Sharpe ratio over bills is above its best member's. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: fomc-window-tlt
+  - strategy: tlt-auction-intraday-pressure
+  - strategy: vwehx-lending-standards-level

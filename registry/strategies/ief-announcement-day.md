@@ -6,7 +6,7 @@ Draw `draw-1203043949`: an explore draw for a daily strategy in the bond market.
 
 - **Claim:** Treasuries earn their premium on the days of the payroll and PPI releases.
 - **Rule:** Hold IEF from the close before each payroll or PPI release to the close of the release day, else bills.
-- **Result:** Sharpe -1.44 and -1.9% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 42%; rejected.
+- **Result:** Sharpe -1.41 and -1.9% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 42%; rejected.
 
 ## The claim
 
