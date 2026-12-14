@@ -85,6 +85,8 @@ Fees were 1.48% of the starting capital. The whole span is after the source's pu
 - **The largest losses are on the far side of the print.** In the second quarter of 2025, GDPNow rose, and the rule bought yes at 3.0% at 28c. The advance estimate was 3.0%, which is not above the threshold, so yes paid nothing and lost $6,476. In the fourth quarter of 2024, no at 2.0% lost $4,144 when the print was 2.3%. A revision moves every threshold the same way, but it can't say on which side of a near threshold the print falls.
 - **A fill can be outside the band.** The rule reads the band at the last trade before the decision, and fills at later trades. Three positions filled at 85c to 93c a contract.
 
+**Note, 2026-12-14:** `kalshi-gdp-final-week-revision-agree` (draw-1214085602) is a second trial in this unit's family. The rerun record counts 2 trials, and its deflated Sharpe ratio is now 0.734. The verdict stays rejected.
+
 ## What it had to do without
 
 - **The order book.** The replay fills only at later taker trades on the same side, so 83 of the 113 orders found no fill. With quotes, more orders would fill, and the exposure might pass the harness's least.
