@@ -411,9 +411,10 @@ def test_peer_returns_skips_missing_first_peer_and_reads_second():
     assert len(maps) == 1
     assert days[0].date() not in maps[0]
     assert maps[0][days[1].date()] == pytest.approx(0.01)
-    # Exactly 2 bars is enough for 1 return (kills len(bars) < 3)
+    # Exactly 2 bars is enough for 1 return (kills len(bars) < 3); 1 bar is skipped
     two_bar = {ivv_src: _series_from_returns(days[:2], [0.02])}
     assert len(suspect_bars.peer_returns(reg2, two_bar, "ES", SEEN)) == 1
+    assert suspect_bars.peer_returns(reg2, {ivv_src: [_bar(days[0], 100.0)]}, "ES", SEEN) == []
 
 
 def test_replace_bars_ignores_invalid_closes_and_sorts_by_datetime():
