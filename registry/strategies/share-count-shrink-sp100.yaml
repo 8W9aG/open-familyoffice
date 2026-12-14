@@ -1,0 +1,47 @@
+name: Share count shrink, top third of the S&P 100
+description: "Ikenberry, Lakonishok and Vermaelen's buyback drift (1995), read as the net fall in shares. Each quarter it scores each S&P 100 member by the fall in its weighted-average diluted shares over its last fiscal year, from XBRL filings as filed by then and on the closes' share basis, so a split is not an issue. It holds the 33 highest scores, about a third, in equal shares, long only. A member with fewer than two filed fiscal years has no score. The idea comes from AAPL's research report (data_through 2026-12-09), so it carries hindsight. The universe is gross-profitability-sp100's, with 17 departed members on Alpha Vantage's prices (#1352), so a little survivorship bias remains. The benchmark is buy-and-hold and 1/N of the universe. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+source:
+  cite: the research report on AAPL, section 8, via docs/tickers/AAPL.md
+  sample_end: 2026-12-09
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX, AGN, AVP, BHI, CELG, COV, DD.OLD, DWDP, DD, HNZ, HSH, MER, RTN, TWX, WAG, WBA, AA.OLD, DOW]
+wanted:
+  - dataset: delisted S&P 100 members' prices
+    provider: CRSP or Norgate Data
+    access: paid
+    adds: "Prices of the past members that were delisted or whose symbol now names another company (#830)."
+    expected: "Removes the survivorship bias in the universe, which flatters both this unit and its 1/N benchmark."
+    impact: high
+  - dataset: sec-xbrl repurchases of common stock
+    provider: SEC EDGAR
+    access: free
+    adds: "The PaymentsForRepurchaseOfCommonStock concept, the cash spent on buybacks each year, and the shares issued for stock pay."
+    expected: "Separates buybacks from issues, so that a firm that buys back much but also pays much in stock is ranked by its buybacks, as the source's event is."
+    impact: medium
+  - dataset: buyback announcement dates
+    provider: SEC EDGAR 8-K text or a press-release feed
+    access: free
+    adds: "The day each open-market buyback program is announced, as the source's event study uses."
+    expected: "Tests the source's own event rule, the drift after the announcement, in place of this proxy of the filed share count."
+    impact: medium
+parameters:
+  zero: 0
+  values_a_year: 1
+  holdings: 33
+rule:
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b:
+        ratio:
+          a: {filed: {field: shares_diluted}}
+          b: {lag: {of: {filed: {field: shares_diluted}}, bars: values_a_year}}
+  when:
+    gt:
+      a: {member: {index: sp100}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
