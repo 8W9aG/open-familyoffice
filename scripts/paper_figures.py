@@ -40,6 +40,7 @@ import fil_overnight_figures as fil_overnight  # noqa: E402
 import fomc_hourly_figures  # noqa: E402
 import fomc_overlay_figures  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
+import halving_cycle_figures as halving  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
@@ -451,10 +452,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     mayer.PAPER / "media" / "growth.svg": mayer.growth,
     mayer.PAPER / "media" / "attribution.svg": mayer.attribution,
     mayer.PAPER / "media" / "grid.svg": mayer.grid,
-    dollar_half.PAPER / "media" / "quarters.svg": dollar_half.quarters,
-    dollar_half.PAPER / "media" / "growth.svg": dollar_half.growth,
-    dollar_half.PAPER / "media" / "placebo.svg": dollar_half.placebo,
-    dollar_half.PAPER / "media" / "sizes.svg": dollar_half.sizes,
+    **dollar_half.FIGURES,
+    **halving.FIGURES,
     accruals.PAPER / "media" / "held.svg": accruals.held,
     accruals.PAPER / "media" / "growth.svg": accruals.growth,
     accruals.PAPER / "media" / "placebo.svg": accruals.placebo,

@@ -296,3 +296,6 @@ def sizes(lines: list[dict]) -> str:
     fig.legend(below + 50, [("fc1", "gated"), ("fc2", "flat at the same mean size")])
     fig.bottom += 40
     return fig.render()
+
+
+FIGURES = {PAPER / "media" / f"{d.__name__}.svg": d for d in (quarters, growth, placebo, sizes)}
