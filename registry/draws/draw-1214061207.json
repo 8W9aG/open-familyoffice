@@ -1,0 +1,17 @@
+{
+  "id": "draw-1214061207",
+  "drawn_at": "2026-12-14T06:12:07.635486+00:00",
+  "seed": 635486,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "equities",
+  "horizon": "hourly",
+  "unit": "spy-vol-target-hourly",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1214061207"
+}
