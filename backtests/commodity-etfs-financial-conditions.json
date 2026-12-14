@@ -2,7 +2,7 @@
   "strategy": "commodity-etfs-financial-conditions",
   "fingerprint": "a1d3831676a8351cbedf463a41d3cfc7c9ff216df735f76c6398e567a523cbe7",
   "context": "56e6c1e23584b868fc3860b27e7011fcb0284130f5cbaaacb4edcd891a9b4bc2",
-  "run": "2026-12-13T13:40:50.867042+00:00",
+  "run": "2026-12-14T16:33:45.812095+00:00",
   "start": "2004-11-23T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5548,
@@ -91,27 +91,27 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBA, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBA, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBB, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBB, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBE, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBE, 5016 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 5189 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 5189 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",

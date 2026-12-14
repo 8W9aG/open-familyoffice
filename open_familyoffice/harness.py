@@ -34,6 +34,7 @@ from open_familyoffice import (
     fills,
     futures,
     fxcarry,
+    offshore_funds,
     out_of_sample,
     paydates,
     pointintime,
@@ -286,14 +287,13 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             trades += reinvested(target, units, bar_reinvest, m.closes, start, end)
         costs, capital, financed = costs + cost, after, financed + fee
     rest = m.times[len(returns) + 1 :]  # after a ruin, each period holds nothing
-    returns, turnovers = returns + [0.0] * len(rest), turnovers + [0.0] * len(rest)
+    returns, turnovers, drags = (x + [0.0] * len(rest) for x in (returns, turnovers, drags))
     held, bills = held + [{} for _ in rest], bills + [m.cash.get(t, 0.0) for t in rest]
-    drags += [0.0] * len(rest)
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
                tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
-               tuple(received), unfilled, touched, ruined,
-               cash.gaps(m.cash, m.times[1:]), tuple(drags))  # fmt: skip
+               tuple(received), unfilled, touched, ruined, cash.gaps(m.cash, m.times[1:]),
+               tuple(drags), offshore_funds.marks(m.closes))  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital: float,

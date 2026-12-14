@@ -3,7 +3,7 @@
   "fingerprint": "7d37cb877803537d0094abb5ae818155e739838e92c0409fe9ec49807dc93e10",
   "family": "gold-real-yield",
   "context": "21cc7267d6a5454bcf7ad2ea368cf6f1b76824689a060e4b7600823c8251e24a",
-  "run": "2026-12-13T18:53:39.399300+00:00",
+  "run": "2026-12-14T16:32:56.577365+00:00",
   "start": "2004-11-23T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5548,
@@ -87,7 +87,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",

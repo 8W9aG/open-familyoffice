@@ -17,9 +17,9 @@ reporting funds. :func:`relabelled` marks the UK gains that are offshore income 
 - A holding starts at the buy that opens the position from flat. A Section 104 pool takes
   the day of its earliest unit. So if the pool has units from before the fund became a
   reporting fund, each later disposal from the pool is an offshore income gain. HMRC lets a
-  holder elect a deemed disposal on the day that the fund becomes a reporting fund (SI
-  2009/3001, reg 48).
-  The model doesn't make that election, so it can overstate the tax.
+  holder elect a deemed disposal on the day before the fund becomes a reporting fund (SI
+  2009/3001, reg 48). :mod:`open_familyoffice.offshore_funds.election` models that election,
+  and :func:`open_familyoffice.tax.yearly_tax` makes it where it lowers the tax (#2915).
 - A commodity pool, such as USO or DBA, is a partnership for US tax. It is taken as an
   offshore fund, as HMRC takes SPDR Gold Trust, a grantor trust. This is the reading that
   charges the most tax. None of these pools is on HMRC's list.
@@ -29,9 +29,10 @@ reporting funds. :func:`relabelled` marks the UK gains that are offshore income 
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from bisect import bisect_right
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, datetime, timedelta
 from itertools import groupby
 
 from open_familyoffice.matching import DRIFT, SECURITY, Gain, Trade
@@ -136,6 +137,38 @@ FUNDS: dict[str, Fund] = {
     "USO": Fund(),
     "VWEHX": Fund(),
 }
+
+
+def disposal_days(asset: str) -> list[date]:
+    """The days before each of a fund's periods as a reporting fund: reg 48's disposal dates.
+
+    Args:
+        asset: A fund in :data:`FUNDS`.
+
+    Returns:
+        The last day before each reporting period starts, in date order.
+    """
+    return [start - timedelta(days=1) for start, _ in FUNDS[asset].reporting]
+
+
+def marks(closes: Mapping[str, Mapping[datetime, float]]) -> dict[tuple[str, date], float]:
+    """Each fund's market value of one unit on each of its disposal days (#2915).
+
+    Args:
+        closes: Each ticker's close at each time.
+
+    Returns:
+        For each fund in :data:`FUNDS` and each of its :func:`disposal_days`, the last close
+        on or before that day. A day before the fund's first close has no mark.
+    """
+    found: dict[tuple[str, date], float] = {}
+    for asset in sorted(set(closes) & set(FUNDS)):
+        times = sorted(closes[asset])
+        days = [t.date() for t in times]
+        for day in disposal_days(asset):
+            if k := bisect_right(days, day):
+                found[asset, day] = closes[asset][times[k - 1]]
+    return found
 
 
 def _holdings(trades: Sequence[Trade]) -> dict[tuple[str, date], date]:
