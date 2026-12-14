@@ -2,6 +2,12 @@
 
 Draw `draw-1214085602`: a revise draw for a weekly strategy in the prediction markets market. It names `kalshi-gdp-final-week-revision`. This unit is a new trial in that unit's family (`family: kalshi-gdp-final-week-revision`), not a replacement: the earlier unit's result stays published. This thesis is committed before any code is written and before any backtest is run.
 
+## In brief
+
+- **Claim:** Kalshi's GDP markets lag the past week's GDPNow revision in the final week, at thresholds that the nowcast has passed.
+- **Rule:** In each GDP market's last week, after GDPNow moves 0.3 points, buy that side at 15c to 85c if the nowcast is 0.5 points past the threshold.
+- **Result:** Sharpe +0.57 and +8.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.4% and 0.05% exposure; rejected.
+
 ## What failed in the earlier unit
 
 `kalshi-gdp-final-week-revision` bought the side of each GDP market that the past week's GDPNow revision favoured, in the market's last 7 days. The harness rejected it, with Sharpe +0.36, a deflated Sharpe ratio of 0.863 and a mean gross exposure of 0.03%. Its write-up found two faults:
@@ -55,3 +61,43 @@ The margin of 0.5 points is half of `kalshi-gdp-nowcast`'s 1.0 point, because th
 Expected: fewer positions than the earlier unit's 30 fills, a larger share of them won, and a mean excess return over bills above 0 with a smaller drawdown than its 3.4%.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. The agreement filter is refuted if the sides bought win no more often than their mean price with the fee, or if it gains less on each dollar staked than the earlier unit's +17.6%.
+
+## The test
+
+`scripts/backtest.py kalshi-gdp-final-week-revision-agree --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `GDP` and `KXGDP` markets, from 2 July 2021 to 14 December 2026 (1,992 days). The rule is `open_familyoffice/strategies/kalshi/kalshi_gdp_final_week_revision_agree.py`, with its tests in `tests/test_kalshi_gdp_final_week_revision_agree.py`. It ran with the parameters above and with no others. The family now has 2 trials, and the run also reran `kalshi-gdp-final-week-revision`, whose record now counts 2 trials. Its verdict stays rejected.
+
+## The result
+
+**Rejected.** The bankroll earned +8.1% a year, against bills' +3.7% a year. Its Sharpe ratio was +0.57 and its drawdown 1.4% (`backtests/kalshi-gdp-final-week-revision-agree.json`). StepM rejects a mean excess of zero at a family-wise error of 10%, which the earlier unit did not do. Two checks reject the rule:
+
+- The deflated Sharpe ratio is 0.887 against the level of 0.95, over 2 trials.
+- The mean gross exposure is 0.05%, under the harness's least of 1%. 16 of its 47 orders filled at later taker trades.
+
+Fees were 1.30% of the starting capital. The whole span is after the source's publication in 2015, so the `after the source` check reads the same run: the mean excess is +0.012% a day, three times the earlier unit's +0.004%.
+
+**The thesis did not hold.** The mean excess return is above 0, but the harness rejects the rule, and the thesis made that a refutation. The agreement filter itself is not refuted. A separate replay of the same run, used only for this write-up, lists each position. 13 of the 16 positions won, 81%. By the contract, 85% of the contracts bought paid out, at a mean cost of 54.2c a contract with the fee. By the dollar, they cost $48,492 and gained $27,636, +57.0% on each dollar, against the earlier unit's +17.6%.
+
+| Quarter | Release | Side | Positions | Won | Gain |
+| --- | --- | --- | --- | --- | --- |
+| 2021 Q4 | January 2022 | no | 1 | 0 | −$1,202 |
+| 2022 Q1 | April 2022 | no | 3 | 3 | +$6,669 |
+| 2022 Q2 | July 2022 | no | 1 | 1 | +$3,039 |
+| 2023 Q1 | April 2023 | yes | 2 | 1 | −$569 |
+| 2024 Q2 | July 2024 | yes | 3 | 3 | +$344 |
+| 2024 Q4 | January 2025 | no | 1 | 1 | +$548 |
+| 2025 Q1 | April 2025 | no | 5 | 4 | +$18,810 |
+
+- **The filter removed the losses that it was made for.** The earlier unit's yes at 3.0% in the second quarter of 2025 and no at 2.0% in the fourth quarter of 2024 are gone. Those losses were in the sample that this filter was chosen from, so this is not evidence out of sample.
+- **Two quarters still make most of the profit.** The first quarters of 2022 and of 2025 gained $25,479 of the $27,636. The other five quarters gained $2,157 together. Seven quarters, with two large ones, are too few to tell a lag from luck.
+- **A fill can come late.** The no at −1.5% in the first quarter of 2025 filled on the day of the release, at 27c, and lost $2,613 when the print was −0.3%. The order rested from its decision, and the band was read only at the decision.
+- **Resting orders filled few more.** 16 of 47 orders filled, 34%, against the earlier unit's 30 of 113, 27%. The markets have few taker trades on the side that the rule buys.
+
+## What it had to do without
+
+- **The order book.** The replay fills only at later taker trades on the same side, so 31 of the 47 orders found no fill. With quotes, more orders would fill, and the exposure might pass the harness's least. At 5% a market for a week a quarter, the exposure would still be near the least of 1% even if every order filled.
+- **GDPNow's own daily path.** The rule reads the nowcast from ALFRED's vintages, each known from the day after its release.
+- **More quarters.** Kalshi's GDP markets start in 2021, so the run has only about 20 releases, of which 7 gave a trade.
+
+## Literature
+
+The thesis cites Ottaviani and Sørensen (2015), which #1682 already covers, and Higgins (2014), which #1769 already covers. Wolfers and Zitzewitz (2004) has a page in `docs/literature/prediction-markets-survey.md`. So this unit opened no literature issue.
