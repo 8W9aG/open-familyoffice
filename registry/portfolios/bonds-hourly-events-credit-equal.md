@@ -2,6 +2,12 @@
 
 Draw `draw-1214011328`: a revise draw for an hourly portfolio in the bonds market. It revises `bonds-hourly-events-credit-minvar`, and it is the second trial of that family. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The three bond event and credit sleeves of the minimum-variance book, each with a fixed third, beat the best of the three alone.
+- **Rule:** Hold `fomc-window-tlt`, `tlt-auction-intraday-pressure` and `vwehx-lending-standards-level` with equal weights at each hourly bar, a sleeve in bills keeping its third in bills.
+- **Result:** Sharpe +0.42 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 9% against 29%; candidate.
+
 ## The claim
 
 The three bond sleeves of `bonds-hourly-events-credit-minvar`, each with a fixed third of the book, give a Sharpe ratio over bills above the best sleeve's alone.
@@ -47,3 +53,32 @@ TLT and VWEHX have no research report in `docs/tickers/`. The 2020 build's sugge
 Expected: a Sharpe ratio over bills near the last baseline's +0.42 a year, a volatility near 1.5% and a drawdown near 9%, with a mean gross exposure near 21%. The book's Sharpe ratio a bar should be near the best member's, `vwehx-lending-standards-level`, which had +0.0115 a bar on the last trial's bars. Whether it is above it is not known.
 
 Refuted if the book's net Sharpe ratio over bills, on the book's own bars, is not above the best member's. The mechanism is refuted if the mean gross exposure is not below the last trial's 57%, or if the Sharpe ratio is not above the last trial's +0.23. The book is not a candidate unless its deflated Sharpe ratio is at or above the harness's level.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --only bonds-hourly-events-credit-equal`, which runs `portfolios.evaluate_portfolio` once. The store was a local folder filled from the three members' cached stores, with the same data as the last trial: Alpha Vantage's hourly TLT bars from 2002, Yahoo's daily VWEHX closes from 1980, FRED's `DTB3` and `DRTSCILM`, and the macro calendar's FOMC statement and auction dates, all to 2026-12-11. The record has 54,661 bars from 1980-01-03 to 2026-12-11: daily bars before TLT's hourly history starts in 2002, and hourly bars after it. Before 1990, `DRTSCILM` has no value, so the book is in bills. Fills pay Interactive Brokers' US stock commission and spread. The auction sleeve holds TLT short, so the book runs before tax. The benchmark is TLT and VWEHX bought and held. The script stopped at my 10-minute limit while it climbed the pool score for its summary, after it had written the record, so `backtests/portfolios/bonds-hourly-events-credit-equal.json` is complete. The summary file is not part of the record.
+
+**Verdict label: candidate.** The thesis held, by a small margin.
+
+| | Book (net) | Buy and hold | Last trial (min variance) |
+| --- | --- | --- | --- |
+| A year | +4.8% | +5.7% | +5.0% |
+| Volatility | 1.5% | 6.7% | 3.7% |
+| Sharpe ratio | +0.42 | +0.25 | +0.23 |
+| Max drawdown | −9% | −29% | −24% |
+
+- **Against the best member.** On the book's own bars, the Sharpe ratio over bills a bar is +0.0124 for the book, +0.0115 for `vwehx-lending-standards-level`, +0.0068 for `fomc-window-tlt` and +0.0061 for `tlt-auction-intraday-pressure`. The book is above its best member, so the refutation that the thesis named did not happen. The margin is small.
+- **The mechanism.** The mean gross exposure is 21%, against 57% in the last trial, and the Sharpe ratio rose from +0.23 to +0.42. The costs take 5% of the Sharpe ratio before costs, against 19% in the last trial. Both tests of the mechanism passed. The result is the 1/N baseline that the last trial reported, as the thesis expected.
+- **By era.** The Sharpe ratio over bills a bar, for the book and then each member: 1990 to 2001, +0.033 against the credit sleeve's +0.033 (only that sleeve trades, with daily bars); 2002 to 2013, +0.019 against +0.022 for the credit sleeve, +0.017 for the auction sleeve and +0.003 for the FOMC sleeve; 2014 to 2026, +0.005 against +0.012 for the FOMC sleeve, about 0 for the auction sleeve and −0.001 for the credit sleeve. So the book is not above its best member in any one era. It is above it over the whole span because the members are best in different eras. Since 2014, the credit and auction sleeves earn about bills, and the book earns less than the FOMC sleeve alone.
+- **Checks.** The deflated Sharpe ratio is 0.998 against the level 0.95, over 1 trial. StepM rejects zero alpha at a family-wise error of 10%. The look-ahead oracle and the position checks pass. The mean excess over buy and hold after costs is −0.000009 a bar, so that check fails: the book earns a higher Sharpe ratio than buy and hold, but not a higher return. It is not a pool candidate: the exposure null's p-value is 0.129 against 0.05. Warnings: the auction sleeve's shorts are before tax and pay a default borrow fee, and the lower tail exponent is 1.01, so kurtosis-based errors may not hold. The run covers LTCM and Russia, the financial crisis and the Covid crash.
+- **After the source.** The spec has no `source`, because no source tests this combination. Each member's after-source check is in its own record.
+
+## What it had to do without
+
+- **Its family's trials.** A portfolio spec has no `family` field (#1554), so the deflated Sharpe ratio counts 1 trial. The family has 2 trials: the minimum-variance book and this one. This weighting was chosen after the last trial's 1/N baseline was seen, as the thesis says. With 2 trials and that hindsight, the deflated Sharpe ratio would be lower, though it starts far above the level.
+- VWEHX has one price a day, so its sleeve's hourly returns are zero for all but one bar a day. A fund's frequent-trading policy may also stop a quarterly holding from being sold and bought back in a short time. An hourly high-yield ETF in its place was not tested.
+- The members were chosen in the last trial after their records were read, so the book is not a blind test of them.
+
+## Literature
+
+Each source that the thesis cites already has a page in `docs/literature/` or an open issue: Hillenbrand (2025) #1084, Fleming, Liu and Nguyen (2026) #1810, Lown and Morgan (2006) #1628, and DeMiguel, Garlappi and Uppal (2009) in `docs/literature/`. No new literature issue was opened.
