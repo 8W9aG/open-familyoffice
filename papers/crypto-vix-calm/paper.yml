@@ -1,0 +1,13 @@
+type: article
+title: 'Bitcoin and Ether While Equity Fear Is Low: Full-Sample Edge, Pre-2020 Engine'
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-15'
+version: '1.0'
+url: https://open-familyoffice.com/research/crypto-vix-calm/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:705bb9a72fb3ea0c1118810da3aef46151185972011e66147cdbc8bba555bf7d
+  description: SHA-256 of the published text above its addenda, and of its results files
