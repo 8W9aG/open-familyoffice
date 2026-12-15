@@ -1,0 +1,17 @@
+{
+  "id": "draw-1214211247",
+  "drawn_at": "2026-12-14T21:12:47.731088+00:00",
+  "seed": 731088,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "monthly",
+  "unit": "platinum-cheap-against-gold",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1214211247",
+  "driver": "agy/gemini-4-neon-high"
+}
