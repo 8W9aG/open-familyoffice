@@ -26,6 +26,7 @@ import crypto_lowskew_figures as lowskew  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
 import crypto_macro_signal_mix_figures as crypto_macro_mix  # noqa: E402
 import crypto_nasdaq_two_votes_figures as crypto_two_votes  # noqa: E402
+import crypto_vix_calm_figures as crypto_vix_calm  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
 import cryptovol_trend12_figures as trend12  # noqa: E402
@@ -469,6 +470,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **crypto_macro_mix.FIGURES,
     **rp_commod.FIGURES,
     **dbb_danish.FIGURES,
+    **crypto_vix_calm.FIGURES,
 }
 
 
