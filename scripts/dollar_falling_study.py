@@ -1,9 +1,8 @@
 """Run the experiments of the paper on the strategy ``crypto-dollar-falling`` (#2961).
 
-Each run uses the harness's own market, simulation, benchmarks, tax model and costs on the
-closes of the shared local store that ``scripts/backtest.py`` reads. The rule's net run and
-recorded benchmark must match ``backtests/crypto-dollar-falling.json`` on every day, or the
-study stops. No run is recorded as a backtest, so the study adds no trial to the family:
+Each run uses the harness's market, simulation, benchmarks, tax model, and costs on the
+shared local store. The rule and benchmark must match the recorded backtest on every day,
+or the study stops. No run enters the ledger, so the study adds no trial to the family:
 
     uv run python scripts/dollar_falling_study.py
 
