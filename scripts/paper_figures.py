@@ -24,6 +24,7 @@ import cpi_easing_figures as cpi  # noqa: E402
 import cpi_nowcast_value_figures as cpi_nowcast  # noqa: E402
 import crypto_lowskew_figures as lowskew  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
+import crypto_nasdaq_two_votes_figures as crypto_two_votes  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
 import cryptovol_trend12_figures as trend12  # noqa: E402
@@ -483,6 +484,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **cpi_nowcast.FIGURES,
     **families.FIGURES,
     **bonds_events.FIGURES,
+    **crypto_two_votes.FIGURES,
 }
 
 
