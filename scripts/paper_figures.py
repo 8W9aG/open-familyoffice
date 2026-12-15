@@ -31,6 +31,7 @@ import cryptovol_trend_figures as trend  # noqa: E402
 import cryptovol_variance_figures as variance  # noqa: E402
 import cryptovol_window_figures as window30  # noqa: E402
 import curve_exit_figures as curve_exit  # noqa: E402
+import dollar_falling_figures as dollar_falling  # noqa: E402
 import dollar_rising_half_figures as dollar_half  # noqa: E402
 import edge_diversity_figures as edges  # noqa: E402
 import edge_strategy_figures as strategy_edges  # noqa: E402
@@ -454,6 +455,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **platinum_gold.FIGURES,
     **risk_parity_vol_target.FIGURES,
     **taker.FIGURES,
+    **dollar_falling.FIGURES,
     dollar_half.PAPER / "media" / "quarters.svg": dollar_half.quarters,
     dollar_half.PAPER / "media" / "growth.svg": dollar_half.growth,
     dollar_half.PAPER / "media" / "placebo.svg": dollar_half.placebo,
