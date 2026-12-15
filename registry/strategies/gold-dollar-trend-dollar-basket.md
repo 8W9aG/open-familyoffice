@@ -2,6 +2,12 @@
 
 Draw `draw-1215190933`: a revise draw for a weekly strategy in the currency market, revising `gold-dollar-trend-long-dollar`. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** When the dollar rises and gold falls, a short basket of the dollar index's currencies earns more per unit of risk than the euro alone.
+- **Rule:** Each week, hold GLD, but short five dollar-index currencies equally when the index is at or above its 126-day mean and GLD is at or below its own.
+- **Result:** Sharpe +0.55 against GLD's +0.53 from 2005 to 2026, with a drawdown of 47% against 46%; candidate.
+
 ## What failed in `gold-dollar-trend-long-dollar`
 
 `gold-dollar-trend-long-dollar` holds `GLD` each week, unless the ICE US Dollar Index is at or above its 126-bar mean and `GLD` is at or below its own. Then it is 100% short `EURUSD`. Its record (2005 to 2026) is a candidate with a DSR of 0.957. Its Sharpe ratio is +0.48 against +0.52 for `GLD`, and its mean excess over `GLD` is −0.000072 a period. Its write-up found these faults:
@@ -63,3 +69,71 @@ The thesis is refuted if any of these is true:
 - The mean excess over `GLD` is 0 or less.
 
 If the Sharpe ratio is above the parent's but not above that of `GLD`, the basket helped the dollar leg, but the leg still doesn't pay for the gold that it replaces.
+
+## The result
+
+The test: `scripts/backtest.py gold-dollar-trend-dollar-basket --family`, on Yahoo Finance's daily closes from 2005-05-17 to 2026-12-14 (6,456 periods), rebalanced weekly. Idle cash earns the three-month bill rate, and each short pair earns its carry.
+
+**Verdict label: candidate.** The DSR is 0.976 against the level of 0.95, over five trials. StepM doesn't reject zero alpha. The mean excess over `GLD` is −0.000038 a period. The check `excess after costs and tax` passes, because it reads the Sharpe ratio over bills (#2948), which beats that of `GLD` by 0.000690 a period.
+
+**A correction to the thesis.** The thesis gives the parent a Sharpe ratio of +0.48 and a DSR of 0.957, from the note in its write-up. That number is out of date. On 2026-12-09, #2314 moved Yahoo's currency bars before 2010-08-04 to their own day, and the parent's rerun then had a Sharpe ratio of +0.56. Its write-up has no note of that change. In this run, the parent has +0.59. So the comparison below is with the parent's record from this run, on the same data and harness, and not with the +0.48 of the thesis.
+
+| Metric | This strategy | `gold-dollar-trend-long-dollar` | `GLD` bought and held |
+| --- | --- | --- | --- |
+| A year | +9.4% | +10.2% | +10.1% |
+| Volatility | 15.9% | 16.3% | 18.5% |
+| Sharpe ratio | +0.55 | +0.59 | +0.53 |
+| Max drawdown | −46.5% | −43.4% | −45.6% |
+| Mean excess over `GLD`, a period | −0.000038 | −0.000011 | none |
+| Costs, summed, of capital | 43% | 44% | none |
+| DSR, over five trials | 0.976 | 0.984 | none |
+| Tax | before tax | before tax | none |
+
+The harness has no tax rules for short positions, so both strategies are before tax.
+
+**The dollar leg, period by period.** This is a separate calculation on the two records' daily series. A period is off `GLD` when this strategy's return differs from that of `GLD` by more than 1 bp. In those periods, it holds the basket, and the parent holds short `EURUSD`.
+
+| Span | Periods off `GLD` | Basket, bps a period (sd) | Short `EURUSD`, bps a period (sd) | `GLD`, bps a period (sd) | This strategy less the parent, all periods |
+| --- | --- | --- | --- | --- | --- |
+| 2005 to 2009 | 181 | +1.85 (78) | +5.46 (105) | +6.61 (213) | −0.54 bps (t = −0.79) |
+| 2010 to 2015 | 677 | −0.09 (45) | +1.11 (59) | +0.94 (100) | −0.45 bps (t = −0.92) |
+| 2016 to 2021 | 534 | −0.09 (37) | +0.36 (45) | +6.15 (71) | −0.10 bps (t = −0.40) |
+| 2022 to 2026 | 381 | +3.05 (42) | +3.14 (49) | −3.41 (117) | −0.02 bps (t = −0.06) |
+| 2005 to 2026 | 1,773 | +0.78 (47) | +1.76 (60) | +2.15 (114) | −0.26 bps (t = −1.23) |
+
+- **The basket lowered the leg's variance, as expected.** Its standard deviation is 47 bps a period, against 60 for the euro alone, about 22% lower.
+- **The basket's mean fell more than its variance.** It earned +0.78 bps a period, against +1.76 for the euro alone. So the leg's return per unit of risk fell, from 0.029 to 0.017 a period. The yen, the pound, the franc and the Canadian dollar earned less against the dollar in these weeks than the euro did. The basket was below the euro in each span, and the gap is largest before 2016.
+- **The gap isn't significant.** This strategy less the parent is −0.26 bps a period, with a t-statistic of −1.23. So the data can't tell the two dollar legs apart. They can say that the basket didn't help.
+
+**After the source.** After the end of the sample of Moskowitz, Ooi and Pedersen (2009-12-31), the Sharpe ratio is +0.50 against +0.49 for `GLD`, and the mean excess is −0.003% a period. The parent has +0.53 there. So the rule has no clear edge over `GLD` after that date.
+
+**The thesis is refuted.** The Sharpe ratio of +0.55 is above the +0.53 of `GLD`. It is also above the parent's +0.48 that the thesis names, but that number is out of date: on the same data, the parent has +0.59, so the basket was no better than the euro. The mean excess over `GLD` is below 0. Two of the three conditions refute it.
+
+## False bars in the yen and the franc
+
+`JPYUSD` has the fault that #2292 found in `USDJPY`: Yahoo filed its bars of 1 to 12 August 2008 with the day and the month swapped. So its bar of 2008-12-08 gives 109.24 yen to the dollar, FRED's rate of 12 August, between 92.82 and 92.30. `CHFUSD` has the mirror of the false close that the list has for `USDCHF` on 2009-02-06. `open_familyoffice/storage/false_bars.py` lists neither, so the harness pays these eight bars. Issue #3156 asks for the fix, and for a rerun of the eleven units that hold these pairs.
+
+I ran the same spec once more, with those eight bars left out by a change to `false_bars.py` that I didn't commit:
+
+| Run | Sharpe ratio | A year | DSR | Mean excess over `GLD` | Label |
+| --- | --- | --- | --- | --- | --- |
+| Recorded, with the false bars | +0.548 | +9.36% | 0.976 | −0.000038 | candidate |
+| Diagnostic, without them | +0.551 | +9.41% | 0.977 | −0.000036 | candidate |
+
+The false bars don't change the label or the conclusion.
+
+## The family
+
+The family was rerun, because this run is its fifth trial. No verdict changed. `gold-dollar-trend` stays rejected (DSR 0.873), and so does `gold-dollar-trend-12m` (DSR 0.898). `gold-dollar-trend-dxy` stays a candidate (DSR 0.967), and so does `gold-dollar-trend-long-dollar` (DSR 0.984). The parent's write-up gets a dated note for its rerun under #2314.
+
+## What it did without
+
+- **The Swedish krona,** the sixth currency of the dollar index, at 4.2%. No pair for it is registered.
+- **The index's weights.** The basket is equal-weighted, so it holds far less euro (20%) than the index (57.6%). That was the design, for diversification, but it also moved the position further from the signal. A basket at the index's weights would sit between this strategy and the parent.
+- **Clean yen and franc series,** as above.
+- **Tax on the short positions.**
+- **A long sample.** `GLD` starts in November 2004, so the dollar leg has 1,773 periods, in a few long episodes.
+
+## Literature issues opened
+
+None. Moskowitz, Ooi and Pedersen (2012) is reviewed in `docs/literature/`, and #1126 and #1127 cover the other two papers. The weights of the dollar index are ICE's published facts, not a study.
