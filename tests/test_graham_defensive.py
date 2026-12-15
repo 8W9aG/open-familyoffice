@@ -37,7 +37,8 @@ def _records(registry, company, price):
 def _held(changes, price=20.0, member=1.0):
     registry = units.load()
     strategy = registry.strategies["graham-defensive"]
-    records = _records(registry, "MSFT", price)
+    records = {registry.tickers[t].sources[0]: [] for t in strategy.tickers}
+    records.update(_records(registry, "MSFT", price))
     # MSFT's S&P 100 membership, as the index's history gives it (#865).
     joined = datetime(2010, 1, 1, tzinfo=UTC)
     records[Source(INDEX, "sp100.MSFT")] = [_line(joined, {"member": member})]

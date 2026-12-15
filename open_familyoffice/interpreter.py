@@ -324,6 +324,18 @@ def _cross_section(op: str, child: Node, ctx: Context, back: int) -> float:
     return rank if op == "rank" else rank / len(others)
 
 
+def _priced(ctx: Context) -> tuple[str, ...]:
+    """Tickers that have at least one visible close at ``ctx.now`` (#3016).
+
+    Args:
+        ctx: The reading context with the strategy's full ticker list.
+
+    Returns:
+        The tickers whose price series has at least one bar with a close.
+    """
+    return tuple(t for t in ctx.tickers if replace(ctx, ticker=t).priced_stamps())
+
+
 def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
               parameters: Parameters) -> Callable[[Feed, datetime], dict[str, float]]:  # fmt: skip
     """The ``targets(data, now)`` function of a checked rule.
@@ -334,7 +346,8 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
         parameters: The strategy's parameters.
 
     Returns:
-        The function. A ticker whose score or condition has no value yet isn't held.
+        The function. A ticker with no visible close yet, or whose score or condition has no
+        value yet, isn't held (#3016).
     """
     history: dict[tuple[str, ...], _Track] = {}
     clocks: dict[int, tuple[Node, str]] = {}  # each node's clock, found once (#1074)
@@ -349,9 +362,17 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
         Returns:
             Each ticker's share.
         """
-        ctx = Context(data, tickers, parameters, now=now, history=history, clocks=clocks)
+        ctx = Context(
+            data,
+            tickers,
+            parameters,
+            now=now,
+            history=history,  # pragma: no mutate, equivalent: cache across rebalances only
+            clocks=clocks,  # pragma: no mutate, equivalent: cache across rebalances only
+        )
+        ctx = replace(ctx, tickers=_priced(ctx))
         scores = {}  # score each ticker whose condition holds at now; skip short or non-finite
-        for ticker in tickers:
+        for ticker in ctx.tickers:
             mine = replace(ctx, ticker=ticker)
             try:
                 if "when" in rule and value(rule["when"], mine) == 0:

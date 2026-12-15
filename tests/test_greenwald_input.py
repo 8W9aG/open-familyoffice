@@ -180,7 +180,10 @@ def test_interpreter_evaluates_greenwald_signal_and_handles_missing_fields():
     # Missing all XBRL data yields empty targets without crashing.
     empty = strategies.Data(
         reg,
-        {Source("yahoo-finance", "AAA"): [Bar("2026-03-31T00:00:00+00:00", {"Close": 25.0})]},
+        {
+            Source("yahoo-finance", "AAA"): [Bar("2026-03-31T00:00:00+00:00", {"Close": 25.0})],
+            Source("yahoo-finance", "BBB"): [],
+        },
         now=datetime(2026, 4, 1, tzinfo=UTC),
     )
     assert targets(empty, datetime(2026, 4, 1, tzinfo=UTC)) == {}
