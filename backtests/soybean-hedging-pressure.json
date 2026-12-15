@@ -1,8 +1,8 @@
 {
   "strategy": "soybean-hedging-pressure",
   "fingerprint": "2b632337054833327e7369c734ee29b9c6ce7d177aa428699ef9feda5d4a75e0",
-  "context": "c53441e497ed90fde525d86e83411c0e8d6a5e14db3c80381877d0ca1330ddf2",
-  "run": "2026-12-15T14:56:59.135672+00:00",
+  "context": "ad33f078d5ba20d17c79b99275cb3c458afd99faa0dcc8a02d8b367ab223d93b",
+  "run": "2026-12-15T21:28:44.686412+00:00",
   "start": "2000-09-18T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6600,

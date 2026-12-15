@@ -1,8 +1,8 @@
 {
   "strategy": "softs-platinum-trend-daily",
   "fingerprint": "dffb66c6c801b0b1d581e3299174fc6bfce7898374dc3e3b9207a26942296180",
-  "context": "afaeaffb408ce575ebb7b0a42d782f9db9d9ae70f6c814d291ae35a44991f36c",
-  "run": "2026-12-15T14:57:48.714319+00:00",
+  "context": "f412a44fcf9ba4cf1b838550861b94024994b4a680c8f20bb8a4469a0923a214",
+  "run": "2026-12-15T21:28:59.630100+00:00",
   "start": "1998-10-30T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 7062,

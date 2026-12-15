@@ -1,8 +1,8 @@
 {
   "strategy": "equity-premium-timing",
   "fingerprint": "99072220ab3f2a07694b2e6379dc6098fe1800205baf40087646f51597737093",
-  "context": "9462bcd531267792ef8076553aa42872cb807408c971167c7c2d15cd981b43f3",
-  "run": "2026-12-13T19:04:17.925153+00:00",
+  "context": "952f5449d6e87e9fc8c1adc6897f2910f170b50cdba5a6d70c5ab49867ce09f1",
+  "run": "2026-12-15T22:42:09.160472+00:00",
   "start": "2003-04-02T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 5963,
@@ -86,7 +86,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 6 times revised"
     },
     {
       "name": "bad tick",
@@ -295,11 +295,11 @@
     "sharpe": 0.04140665565728824,
     "sharpe, excess": 0.03408723838628047,
     "autocorrelation": -0.1037038658754079,
-    "ljung-box p": 3.5875390003573935e-39,
-    "beta, benchmark": 0.6874193032279623,
-    "beta, market": 0.6742388504485588,
-    "beta, market down": 0.6842941130945919,
-    "beta, market up": 0.6633480912134958,
+    "ljung-box p": 3.5875390003562085e-39,
+    "beta, benchmark": 0.6874193032279622,
+    "beta, market": 0.6742388504485584,
+    "beta, market down": 0.6842941130945915,
+    "beta, market up": 0.6633480912134971,
     "excess over competitor": -9.295759941892861e-05,
     "excess over exposure-matched buy and hold": -3.221512879282258e-05,
     "exposure null percentile": 0.395,

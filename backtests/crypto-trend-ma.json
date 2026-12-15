@@ -1,8 +1,8 @@
 {
   "strategy": "crypto-trend-ma",
   "fingerprint": "cda05f6b9dfb45812fd45aca85768a707ba58ca3df9e6eb33ca6688ae10e314c",
-  "context": "26b104ef51d369493b52b7083c425126d6fdff1a4703c443fed1cc3187d33e94",
-  "run": "2026-12-15T14:57:42.077564+00:00",
+  "context": "2b17fe017413c6c9c109c380c45dfd179be7879ddf735bc49fe8b6be1309ab0a",
+  "run": "2026-12-15T22:32:50.285519+00:00",
   "start": "2015-08-10T00:00:00+00:00",
   "end": "2026-12-14T00:00:00+00:00",
   "periods": 4145,
@@ -91,12 +91,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4166 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4166 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3863 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3863 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "bad tick",
@@ -336,7 +336,7 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2026-12-04T00:00:00+00:00 moved -13.86% (5.6\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): BTC-USD bar 2026-12-04T00:00:00+00:00 moved -13.88% (5.6\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -476,7 +476,7 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2026-12-04T00:00:00+00:00 moved -12.26% (4.6\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): ETH-USD bar 2026-12-04T00:00:00+00:00 moved -12.28% (4.6\u03c3, over 4\u03c3)"
     },
     {
       "name": "after the source",
@@ -493,16 +493,16 @@
     "max drawdown": -0.9991681274782577
   },
   "buy and hold": {
-    "total": 178.2357731981391,
-    "a year": 0.5798493576740475,
-    "volatility": 0.754545853284367,
-    "sharpe": 1.013070288115922,
-    "sortino": 1.4873306175229788,
+    "total": 178.23577319791653,
+    "a year": 0.5798493576738748,
+    "volatility": 0.7545477475014841,
+    "sharpe": 1.0130677522461033,
+    "sortino": 1.4873234583403006,
     "max drawdown": -0.9051714206832028
   },
   "1/N": {
-    "a year": 0.5633599889924004,
-    "sharpe": 1.008781610583317,
+    "a year": 0.5633597952430323,
+    "sharpe": 1.0087785583460722,
     "max drawdown": -0.8871463212795296
   },
   "metrics": {
@@ -516,12 +516,12 @@
     "sharpe, excess": -0.015745905163194823,
     "autocorrelation": 0.020083387280349748,
     "ljung-box p": 4.174134405305847e-11,
-    "beta, benchmark": 0.5422460406799531,
+    "beta, benchmark": 0.5422433200267165,
     "beta, market": 0.41678066733227703,
     "beta, market down": 0.44757798957761885,
     "beta, market up": 0.38277679114211316,
-    "excess over competitor": -0.002336260069918898,
-    "excess over exposure-matched buy and hold": -0.0015023471726428204,
+    "excess over competitor": -0.0023362676903949916,
+    "excess over exposure-matched buy and hold": -0.0015023515738079778,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 2552.0,
@@ -642,8 +642,8 @@
     "after": {
       "periods": 1809,
       "sharpe": -1.6235078872288629,
-      "benchmark sharpe": 0.08598718685132897,
-      "mean excess": -0.002115314096185738
+      "benchmark sharpe": 0.08599239882330663,
+      "mean excess": -0.002115324765063571
     },
     "too short": false
   },
@@ -4783,10 +4783,10 @@
     ["2026-11-30T00:00:00+00:00", 0.0001156, -0.0004823],
     ["2026-12-01T00:00:00+00:00", 0.0001156, 0.0001243],
     ["2026-12-02T00:00:00+00:00", 0.0001158, -0.0114516],
-    ["2026-12-03T00:00:00+00:00", 0.0001169, -0.0608287],
-    ["2026-12-04T00:00:00+00:00", 0.0001172, -0.1300471],
-    ["2026-12-05T00:00:00+00:00", 0.0001172, -0.0573195],
-    ["2026-12-06T00:00:00+00:00", 0.0001172, 0.0778109],
+    ["2026-12-03T00:00:00+00:00", 0.0001169, -0.0608443],
+    ["2026-12-04T00:00:00+00:00", 0.0001172, -0.1302413],
+    ["2026-12-05T00:00:00+00:00", 0.0001172, -0.0571136],
+    ["2026-12-06T00:00:00+00:00", 0.0001172, 0.0778341],
     ["2026-12-07T00:00:00+00:00", 0.0001172, 0.0141962],
     ["2026-12-08T00:00:00+00:00", 0.0001172, -0.0062046],
     ["2026-12-09T00:00:00+00:00", 0.0001175, 0.061731],

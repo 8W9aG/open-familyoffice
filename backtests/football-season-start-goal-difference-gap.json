@@ -2,8 +2,8 @@
   "strategy": "football-season-start-goal-difference-gap",
   "fingerprint": "93006cdeca94b70af49237686d31725fa0733d91dd720fe4d88f28134cc4a2ec",
   "family": "football-season-start-reversion",
-  "context": "f0148de7aac743d2896bb7af1c836e57f279f75b6eb4fb29837d7571f4638bc0",
-  "run": "2026-12-13T19:17:44.606145+00:00",
+  "context": "5214a52c6236ecd116c3793524298ae03b246e697e3463b6e48f45b6be5129d3",
+  "run": "2026-12-15T20:29:47.297773+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -31,8 +31,8 @@
     },
     {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.49%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 3108 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -110,7 +110,7 @@
     "sharpe": -0.017021478504476918,
     "sharpe, excess": -0.02800255455538044,
     "autocorrelation": -0.01104524208729207,
-    "ljung-box p": 2.775756144011113e-09,
+    "ljung-box p": 2.775756144012556e-09,
     "exposure null percentile": 0.958,
     "exposure null p-value": 0.04295704295704296,
     "in-market periods": 654.0,

@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-bonds-capped",
   "fingerprint": "9e7b90cc03debe31356c2fd680ceaf0331942f3d0a9105b9fb069a13a5d49e0f",
   "family": "time-series-momentum",
-  "context": "47605a4bdf3b658b6a17c3c5f389ace1600b9a5f4fc8b07b2c1ff8e254a2d99c",
-  "run": "2026-12-15T15:30:03.179279+00:00",
+  "context": "040e5f201296dbd6cf289eea4d95bdef1ca4f613205a68c844026cadb960f61b",
+  "run": "2026-12-15T20:30:44.854315+00:00",
   "start": "1981-01-05T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 11580,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.392 against the level 0.95, over 27 trial(s)"
+      "reason": "DSR 0.390 against the level 0.95, over 27 trial(s)"
     },
     {
       "name": "StepM",
@@ -1182,11 +1182,11 @@
     "mean gross exposure": 0.48283471945586737,
     "time in market": 0.7657167530224525,
     "capital efficiency": 0.022703725927569668,
-    "dsr": 0.39210134851149187,
+    "dsr": 0.3901997578152802,
     "sharpe": 0.10668819641830257,
     "sharpe, excess": 0.023299035649536816,
     "autocorrelation": 0.06418820453861837,
-    "ljung-box p": 3.5736168414614244e-15,
+    "ljung-box p": 3.573616841461398e-15,
     "beta, benchmark": -2.41093289026335e-22,
     "beta, market": -0.002536243776205124,
     "beta, market down": 0.0012171395163779674,

@@ -2,8 +2,8 @@
   "strategy": "football-favourites-pinnacle-value-all-divisions",
   "fingerprint": "01517ae7d18f6eb1e4a7bf3706272bb519821db5f32f52600fc8d2e32b314f10",
   "family": "football-favourites-best-price",
-  "context": "f0148de7aac743d2896bb7af1c836e57f279f75b6eb4fb29837d7571f4638bc0",
-  "run": "2026-12-13T19:41:26.854199+00:00",
+  "context": "5214a52c6236ecd116c3793524298ae03b246e697e3463b6e48f45b6be5129d3",
+  "run": "2026-12-15T19:50:31.332334+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -32,7 +32,7 @@
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 1.31%, at least the least of 1%"
+      "reason": "it placed 8284 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -101,11 +101,11 @@
     "mean gross exposure": 0.013124207858048163,
     "time in market": 0.28247782002534855,
     "capital efficiency": 6.6048016980712845,
-    "dsr": 0.1762691053117995,
+    "dsr": 0.17626910531179957,
     "sharpe": 0.036205609117924246,
     "sharpe, excess": 0.029839324075730308,
     "autocorrelation": 0.024311262752036794,
-    "ljung-box p": 0.02366693351340603,
+    "ljung-box p": 0.02366693351340702,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 1783.0,

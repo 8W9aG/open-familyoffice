@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-equity-excess",
   "fingerprint": "cbb87c381ad01442946fcd5bde807a82254d91a989fecc74beb3ac464a0e7ec2",
   "family": "time-series-momentum",
-  "context": "15e1d67f279aba9c80d292541d2b8d71d49892b964c3dab4532129fc4a1c64fb",
-  "run": "2026-12-15T15:32:16.393073+00:00",
+  "context": "3441c2f8ae66a0e6f418d7f3e86db83e159b61fd05d6f801f013eed82df0fa1b",
+  "run": "2026-12-15T20:25:51.053039+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 8271,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.590 against the level 0.95, over 27 trial(s)"
+      "reason": "DSR 0.591 against the level 0.95, over 27 trial(s)"
     },
     {
       "name": "StepM",
@@ -792,7 +792,7 @@
     "mean gross exposure": 0.6148048684226842,
     "time in market": 0.8391971950187401,
     "capital efficiency": 0.08885358657804836,
-    "dsr": 0.5898699736386885,
+    "dsr": 0.5908358692870636,
     "sharpe": 0.04158831401483983,
     "sharpe, excess": 0.028451937501010438,
     "autocorrelation": -0.07437692185260844,

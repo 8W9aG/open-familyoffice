@@ -1,8 +1,8 @@
 {
   "strategy": "fx-dollar-industrial-production",
   "fingerprint": "2a22bc2735d4765e6cd1df84f46412539fdbd057b7b775caf4f2db4d69e25b07",
-  "context": "bc052dbc81c3ca971e0703522cebb5fda16099a817ea5f36e072ec0553291841",
-  "run": "2026-12-15T14:57:06.322043+00:00",
+  "context": "7e0688d08771f9c10280b7a6402d0526d45cfbcfe24fe1a8fa0e0bac4adaec7c",
+  "run": "2026-12-15T23:01:43.815801+00:00",
   "start": "2003-12-02T00:00:00+00:00",
   "end": "2026-12-13T00:00:00+00:00",
   "periods": 5994,
@@ -95,23 +95,23 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5968 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5968 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5990 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5990 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5354 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5354 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5979 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5979 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -390,50 +390,50 @@
     }
   ],
   "strategy, net": {
-    "total": 0.4748534457119513,
-    "a year": 0.017014383348170403,
-    "volatility": 0.09161208000969047,
-    "sharpe": 0.03344284193933976,
-    "sortino": 0.046932595647717984,
+    "total": 0.4748533908391268,
+    "a year": 0.01701438170521219,
+    "volatility": 0.09161483941278406,
+    "sharpe": 0.03344568990862162,
+    "sortino": 0.046937501607944056,
     "max drawdown": -0.33354408696591176
   },
   "buy and hold": {
-    "total": 0.5225451968595345,
-    "a year": 0.018420701438613518,
-    "volatility": 0.09147079548499333,
-    "sharpe": 0.0487296348708564,
-    "sortino": 0.06816250256958195,
+    "total": 0.5225452582980439,
+    "a year": 0.018420703222998824,
+    "volatility": 0.09147386429337805,
+    "sharpe": 0.04873299328307212,
+    "sortino": 0.06816584873770867,
     "max drawdown": -0.28977627250869664
   },
   "1/N": {
-    "a year": 0.0010398632677126596,
-    "sharpe": -0.140980317826218,
+    "a year": 0.0010398765481427485,
+    "sharpe": -0.14097756642934856,
     "max drawdown": -0.40639550481704767
   },
   "metrics": {
     "costs": 0.02615687253183731,
     "turnover": 0.005184763680715074,
-    "mean gross exposure": 0.995862901815437,
+    "mean gross exposure": 0.9958630204216982,
     "time in market": 0.9961628294961629,
-    "capital efficiency": 0.003038844991149228,
-    "dsr": 0.5637516210903266,
-    "sharpe": 0.014254899821707438,
-    "sharpe, excess": 0.002047236745811465,
-    "autocorrelation": -0.012469782796779683,
-    "ljung-box p": 0.013290538545495393,
-    "beta, benchmark": 0.03672272111789976,
+    "capital efficiency": 0.0030390943219848502,
+    "dsr": 0.5637570117500614,
+    "sharpe": 0.014254638698235648,
+    "sharpe, excess": 0.002047343313697845,
+    "autocorrelation": -0.012503007860782105,
+    "ljung-box p": 0.013315211040535568,
+    "beta, benchmark": 0.036656585229301035,
     "beta, market": 0.03340067503731261,
     "beta, market down": 0.045052866814638375,
     "beta, market up": 0.020704162213016918,
-    "excess over competitor": 1.162787629096911e-05,
-    "excess over exposure-matched buy and hold": 1.117664068810191e-05,
+    "excess over competitor": 1.1628831718727316e-05,
+    "excess over exposure-matched buy and hold": 1.1176537806492717e-05,
     "exposure null percentile": 0.031,
     "exposure null p-value": 0.9690309690309691,
     "in-market periods": 5971.0,
-    "in-market return": 1.1672666301790717e-05,
-    "in-market excess over benchmark": 9.15017615196142e-07,
-    "in-market sharpe": 0.0020511752414016367,
-    "in-market psr": 0.5637515939095232
+    "in-market return": 1.1673625409809927e-05,
+    "in-market excess over benchmark": 9.148758586259649e-07,
+    "in-market sharpe": 0.0020512820143061623,
+    "in-market psr": 0.5637569845670037
   },
   "factors": {
     "FF5 + momentum": {
@@ -502,30 +502,30 @@
   "in_market": {
     "periods": 5971,
     "return": [
-      1.16727e-05,
-      7.24449e-05
+      1.16736e-05,
+      7.24451e-05
     ],
     "benchmark_return": [
-      1.07576e-05,
-      7.24047e-05
+      1.07587e-05,
+      7.2405e-05
     ],
     "excess": [
-      9.15018e-07,
-      9.89678e-05
+      9.14876e-07,
+      9.89685e-05
     ],
     "sharpe": [
-      0.00205118,
+      0.00205128,
       0.0129413
     ],
     "benchmark_sharpe": [
-      0.00189471,
+      0.00189484,
       0.0129413
     ],
     "sharpe_diff": [
-      0.000156465,
-      0.0179628
+      0.000156441,
+      0.0179635
     ],
-    "psr": 0.563752,
+    "psr": 0.563757,
     "null_percentile": 0.031,
     "null_p_value": 0.969031,
     "pool_candidate": {
@@ -546,9 +546,9 @@
     },
     "after": {
       "periods": 4285,
-      "sharpe": 0.37312848449311586,
-      "benchmark sharpe": 0.13532682414381575,
-      "mean excess": 7.31855309218203e-05
+      "sharpe": 0.3731344433568159,
+      "benchmark sharpe": 0.13533265096660368,
+      "mean excess": 7.318532088681447e-05
     },
     "too short": false
   },
@@ -6545,8 +6545,8 @@
     ["2026-12-06T00:00:00+00:00", 0.0002271, 0.0002424],
     ["2026-12-07T00:00:00+00:00", -0.0018419, 0.0022258],
     ["2026-12-08T00:00:00+00:00", -0.0005651, 0.0008486],
-    ["2026-12-09T00:00:00+00:00", -0.0025745, 0.0029991],
-    ["2026-12-10T00:00:00+00:00", 0.012734, -0.0133109],
+    ["2026-12-09T00:00:00+00:00", -0.0029412, 0.0033916],
+    ["2026-12-10T00:00:00+00:00", 0.0131064, -0.0136968],
     ["2026-12-11T00:00:00+00:00", -0.002713, 0.0032119],
     ["2026-12-13T00:00:00+00:00", -0.000449, 0.0009814]
   ]

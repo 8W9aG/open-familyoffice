@@ -2,8 +2,8 @@
   "strategy": "commodity-hedging-pressure",
   "fingerprint": "c1824d66ea2a9cc2c54b2418d8b2540fe66d99202a98d05da280439265997b84",
   "family": "soybean-hedging-pressure",
-  "context": "9330ac3dd2bdff43a38c6008aa6b393537b1ca0997019c1103b6660136f63086",
-  "run": "2026-12-15T14:56:37.599834+00:00",
+  "context": "0cebe0c782351a2f643a9beec85ca7e3d7c8cb06c01e67372381576bc609a713",
+  "run": "2026-12-15T20:30:04.902842+00:00",
   "start": "2000-07-18T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6657,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.034 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.035 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -1142,7 +1142,7 @@
     "mean gross exposure": 0.9997784469109873,
     "time in market": 0.9998497821841671,
     "capital efficiency": -0.03900756965370662,
-    "dsr": 0.03425860483600002,
+    "dsr": 0.03456704389082388,
     "sharpe": -0.008769191955637278,
     "sharpe, excess": -0.017188698545232244,
     "autocorrelation": -0.025113000613211898,

@@ -1,8 +1,8 @@
 {
   "strategy": "football-cod-overreaction",
   "fingerprint": "9d49faedf84e498fcbb40e5dcc5b8bd1004db82018b6636eccc26bb98748ed4d",
-  "context": "467d9a1e998c6326068019a74be36a1e5cbe41941fe8b8391ccabe8bae8f0ecc",
-  "run": "2026-12-13T19:45:42.978264+00:00",
+  "context": "230d3e5fd81d410d419114072e96aadfb44a76a38e802de4d352395a4ceb19b0",
+  "run": "2026-12-15T19:41:07.799284+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4760,
@@ -31,7 +31,7 @@
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 2.40%, at least the least of 1%"
+      "reason": "it placed 11415 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -109,14 +109,14 @@
     "sharpe": -0.010165083644153586,
     "sharpe, excess": -0.014274759543151095,
     "autocorrelation": 0.006148319812990055,
-    "ljung-box p": 0.10936473799819081,
+    "ljung-box p": 0.10936473799819578,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 2549.0,
     "in-market return": -0.000648286285471426,
     "in-market excess over benchmark": -0.000648286285471426,
     "in-market sharpe": -0.01950680623209555,
-    "in-market psr": 0.1608506843169586,
+    "in-market psr": 0.16085068431695865,
     "bets": 11415.0,
     "roi": -0.014399036355672362,
     "log score": 1.0252645006108134,

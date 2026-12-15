@@ -1,8 +1,8 @@
 {
   "strategy": "bond-etf-risk-adj-momentum",
   "fingerprint": "7dd6030927f205b89e872e2e3341b8296437650eacdda0f967707d723d8fb187",
-  "context": "bb3a615f4a67c08275d25fa0d8e9caaa651e6912015df937290793e90ab2fe1f",
-  "run": "2026-12-15T09:58:29.171482+00:00",
+  "context": "9b61daee1d494acf2c7ccca97b04d3d8bc74ffb8b1d5ee336978ecb7119a0af8",
+  "run": "2026-12-15T19:42:39.321438+00:00",
   "start": "2003-02-04T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6004,
@@ -91,22 +91,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AGG, 5840 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AGG, 5840 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IEF, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IEF, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HYG, 4952 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HYG, 4952 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -535,10 +535,10 @@
     "sharpe": 0.026857537804274252,
     "sharpe, excess": 0.009121920691336213,
     "autocorrelation": 0.03622968755881455,
-    "ljung-box p": 1.0833486254178295e-14,
-    "beta, benchmark": 0.5582227506545149,
-    "beta, market": -0.07649708580123218,
-    "beta, market down": -0.08249820297085304,
+    "ljung-box p": 1.083348625417952e-14,
+    "beta, benchmark": 0.558222750654515,
+    "beta, market": -0.07649708580123217,
+    "beta, market down": -0.08249820297085309,
     "beta, market up": -0.07001455853023658,
     "excess over competitor": -3.998357889278697e-05,
     "excess over exposure-matched buy and hold": -4.831995544801189e-05,
@@ -548,7 +548,7 @@
     "in-market return": 5.281693560710437e-05,
     "in-market excess over benchmark": -3.87934412841472e-05,
     "in-market sharpe": 0.01134400314654834,
-    "in-market psr": 0.7658807710004912
+    "in-market psr": 0.7658807710004911
   },
   "factors": {
     "FF5 + momentum": {

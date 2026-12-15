@@ -2,8 +2,8 @@
   "strategy": "polymarket-btc-daily-news-surge-favourites",
   "fingerprint": "3986874851e90506d28a30f4ee5d241f484f10bbd494310925064bab860df783",
   "family": "polymarket-btc-daily-favourites",
-  "context": "a3f45c4edfefeb31cd3e44d55695c745c8a4836d6c0fc05dd32a3a376f452906",
-  "run": "2026-12-15T17:59:43.429616+00:00",
+  "context": "d8b5e72948afc752ebef1c06a65f420237d0d34745c89cc714a36d7dacc2f1d9",
+  "run": "2026-12-15T21:51:50.984957+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-06T00:00:00+00:00",
   "periods": 631,
@@ -31,8 +31,8 @@
     },
     {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.09%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 31 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "risk-free rate",

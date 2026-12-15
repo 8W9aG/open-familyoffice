@@ -1,8 +1,8 @@
 {
   "strategy": "football-odds-dispersion",
   "fingerprint": "eebe2bcedeb663d0c0ba6d19695fa31d4c60ded4e9a26c759e6f694224341c82",
-  "context": "467d9a1e998c6326068019a74be36a1e5cbe41941fe8b8391ccabe8bae8f0ecc",
-  "run": "2026-12-13T19:24:34.413644+00:00",
+  "context": "230d3e5fd81d410d419114072e96aadfb44a76a38e802de4d352395a4ceb19b0",
+  "run": "2026-12-15T20:16:26.855731+00:00",
   "start": "2005-08-06T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3859,
@@ -30,8 +30,8 @@
     },
     {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.15%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 598 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -104,7 +104,7 @@
     "sharpe": 0.012703199537732855,
     "sharpe, excess": -0.00469394713559723,
     "autocorrelation": -0.02629850675542012,
-    "ljung-box p": 8.548186226429116e-06,
+    "ljung-box p": 8.548186226431616e-06,
     "exposure null percentile": 0.848,
     "exposure null p-value": 0.15284715284715283,
     "in-market periods": 302.0,

@@ -1,8 +1,8 @@
 {
   "strategy": "football-leader-fade-run-in",
   "fingerprint": "414465dc37b7c207ec0a70991b4d56c91db0463ad004f03df970933fdcd8dc17",
-  "context": "f8491b3b4afc65390a8f1c2f1beffbb00f2c4a4399ebdbc40509c47ceba2abbd",
-  "run": "2026-12-13T19:35:51.566156+00:00",
+  "context": "f42f9970272562f699deee30a3fb07744bcb003b04058649dfc43b3fc7227e51",
+  "run": "2026-12-15T19:59:05.426594+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-17T00:00:00+00:00",
   "periods": 5254,
@@ -30,8 +30,8 @@
     },
     {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.23%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 1220 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -100,18 +100,18 @@
     "mean gross exposure": 0.0023220403502093646,
     "time in market": 0.13646745336886182,
     "capital efficiency": -25.980152777869787,
-    "dsr": 0.00015774655201394872,
+    "dsr": 0.00015774655201400423,
     "sharpe": -0.023295389976538385,
     "sharpe, excess": -0.03361674454235255,
     "autocorrelation": 0.05542567114990905,
-    "ljung-box p": 0.0030584539109944483,
+    "ljung-box p": 0.0030584539109940944,
     "exposure null percentile": 0.153,
     "exposure null p-value": 0.8471528471528471,
     "in-market periods": 717.0,
     "in-market return": -0.0021676627072679372,
     "in-market excess over benchmark": -0.0021676627072679372,
     "in-market sharpe": -0.0912721020614119,
-    "in-market psr": 0.00982569151949475,
+    "in-market psr": 0.009825691519494695,
     "bets": 1220.0,
     "roi": -0.12732213114754098,
     "log score": 1.0424947615821534,
