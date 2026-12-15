@@ -1,5 +1,11 @@
 # The Canadian dollar follows crude's reaction to the weekly EIA report
 
+## In brief
+
+- **Claim:** The Canadian dollar follows crude oil's reaction to the weekly EIA report over the rest of the US afternoon.
+- **Rule:** On each report day, hold CADUSD long or short by the sign of CL's four-hour move that spans the release, from 12:00 to 16:00 ET, else bills.
+- **Result:** Return +3.7% a year against bills' +4.2% from 2024 to 2026, Sharpe -0.43, with a drawdown of 0.6%; rejected.
+
 ## The claim
 
 On the day of EIA's Weekly Petroleum Status Report, the Canadian dollar keeps moving against the US dollar, in the hours after the release, in the direction of crude oil's reaction to the report. Oil reacts to the report in minutes. The rule bets that the currency of a large oil exporter takes hours to catch up.
@@ -34,3 +40,28 @@ The parameters are copied from the crude unit and not tuned: four bars for the w
 ## The result expected, and what refutes it
 
 About two years of Yahoo's hourly bars give about 100 report days, and the rule trades about 400 hours. So the test has little power. If the thesis is right, the rule earns more than bills a year after spreads and carry, with a positive Sharpe over bills. The thesis is refuted if the rule's return is not above bills' after costs, or if the harness's verdict is `rejected`. A positive return that the harness can't tell from luck leaves the thesis unproven, not supported.
+
+## The test
+
+`uv run python scripts/backtest.py cad-follows-crude-eia-reaction`, on Yahoo's hourly bars from 2024-07-15 to 2026-12-15 (15,035 hours), with CADUSD's 2 bps spread and its carry. The rule held CADUSD on 128 report days, 494 hours, 3.3% of the time. As planned, the hours held were the four bars from 12:00 to 15:00 ET (the last ends at 16:00). A report on a holiday Thursday moved them later.
+
+## The result
+
+**Rejected.** From `backtests/cad-follows-crude-eia-reaction.json`:
+
+- The rule earned +3.7% a year after costs, against bills' +4.2%. Its Sharpe over bills was -0.43, at a volatility of 1.2% a year, with a drawdown of 0.6%.
+- In the hours it held CADUSD, its mean return was +0.0006% an hour, with a standard deviation of 0.0036%. Over 494 hours, that is a t-statistic of about 0.16. Random holdings of the same exposure beat it 75% of the time (null percentile 0.25, p = 0.75).
+- The deflated Sharpe ratio was 0.25 against the level of 0.95, and StepM does not reject a zero alpha. The excess after costs is below zero.
+
+**The thesis is refuted.** It earned less than bills after costs, and in the hours it held, its return was not different from zero. On these bars, nothing is left of crude's reaction for CADUSD to follow from noon on. That is the weak case foreseen in the thesis: if the Canadian dollar takes in the oil move at all, it does so before the first bar that the rule can trade. With no `source`, there is no after-the-source check.
+
+## What it did without
+
+- **A short sample.** Yahoo keeps about 730 days of hourly bars, so the test has about 120 report days and little power (#1360). The EIA archive of release times goes back to 2011.
+- **Late entry.** Hourly bars start on the hour, so the first bar that the rule can trade after a 10:30 release starts at about 12:00 ET. Any catch-up in the first 90 minutes is out of reach.
+- **Continuous futures as the signal.** CL is Yahoo's front-month series with ratio back-adjustment at rolls. A roll inside a report day's four bars would distort the signal. That is rare and does not change the verdict.
+- **No surprise.** The analysts' consensus before each report is not free, so the rule reads crude's move, not the inventory surprise.
+
+## Literature
+
+The thesis cites two sources. Both already have open review issues: Ye and Karali (2016) in #1517, and Ferraro, Rogoff and Rossi (2015) in #2585. So this unit opens no new literature issue.
