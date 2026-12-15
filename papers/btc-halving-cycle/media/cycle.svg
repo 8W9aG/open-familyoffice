@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 559" width="760" height="559" role="img">
+<title>137 dots over the months 0 to 47 since a halving, on a log scale from −40% to +80%. The shaded window covers months 0 to 17. Most dots in it are above zero, and the steps there are near +8% to +15% a month. From month 18 to 29 the steps fall below zero, and then rise to between +5% and +10%.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes hc0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.hc0{animation:hc0 10s step-end infinite;opacity:1}@keyframes hc1{0%{opacity:0}17.5%{opacity:1}100%{opacity:1}}.hc1{animation:hc1 10s step-end infinite;opacity:1}@keyframes hc2{0%{opacity:0}35.0%{opacity:1}100%{opacity:1}}.hc2{animation:hc2 10s step-end infinite;opacity:1}@keyframes hc3{0%{opacity:0}52.5%{opacity:1}100%{opacity:1}}.hc3{animation:hc3 10s step-end infinite;opacity:1}@keyframes hmean{0%{opacity:0}76.0%{opacity:1}100%{opacity:1}}.hmean{animation:hmean 10s step-end infinite;opacity:1}@keyframes hk0{0%{opacity:0}0.0%{opacity:1}17.5%{opacity:0}100%{opacity:0}}.hk0{animation:hk0 10s step-end infinite;opacity:0}@keyframes hk1{0%{opacity:0}17.5%{opacity:1}35.0%{opacity:0}100%{opacity:0}}.hk1{animation:hk1 10s step-end infinite;opacity:0}@keyframes hk2{0%{opacity:0}35.0%{opacity:1}52.5%{opacity:0}100%{opacity:0}}.hk2{animation:hk2 10s step-end infinite;opacity:0}@keyframes hk3{0%{opacity:0}52.5%{opacity:1}100%{opacity:1}}.hk3{animation:hk3 10s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="559" rx="10"/>
+<text x="20.0" y="30.0" class="title">In the 54 months up to 18 after a halving, BTC returned +12% a month on average.</text>
+<text x="20.0" y="53.0" class="title">In the 83 other months, +2%. The medians are +7% and −2%</text>
+<text x="20.0" y="73.0" class="sub">Each month&#x27;s return on BTC-USD, net of costs, by the whole months since the last halving, on a log scale of growth.</text>
+<text x="20.0" y="91.0" class="sub">Shaded: the rule&#x27;s window. Steps: each six-month bin&#x27;s mean. Colours: the halving that the month follows</text>
+<path class="fwash" fill-opacity="0.60" d="M66.8 139.0L313.0 139.0L313.0 439.0L66.8 439.0Z"/>
+<path class="grid" d="M60.0 430.4L730.0 430.4"/>
+<path class="grid" d="M60.0 357.7L730.0 357.7"/>
+<path class="grid" d="M60.0 301.3L730.0 301.3"/>
+<path class="grid" d="M60.0 255.2L730.0 255.2"/>
+<path class="grid" d="M60.0 216.2L730.0 216.2"/>
+<path class="grid" d="M60.0 152.7L730.0 152.7"/>
+<text x="53.0" y="434.4" class="small" text-anchor="end">−40%</text>
+<text x="53.0" y="361.7" class="small" text-anchor="end">−20%</text>
+<text x="53.0" y="305.3" class="small" text-anchor="end">0%</text>
+<text x="53.0" y="259.2" class="small" text-anchor="end">+20%</text>
+<text x="53.0" y="220.2" class="small" text-anchor="end">+40%</text>
+<text x="53.0" y="156.7" class="small" text-anchor="end">+80%</text>
+<path class="grid" d="M73.7 139.0L73.7 439.0"/>
+<text x="73.7" y="454.0" class="small" text-anchor="middle">0</text>
+<path class="grid" d="M155.7 139.0L155.7 439.0"/>
+<text x="155.7" y="454.0" class="small" text-anchor="middle">6</text>
+<path class="grid" d="M237.8 139.0L237.8 439.0"/>
+<text x="237.8" y="454.0" class="small" text-anchor="middle">12</text>
+<path class="grid" d="M319.8 139.0L319.8 439.0"/>
+<text x="319.8" y="454.0" class="small" text-anchor="middle">18</text>
+<path class="grid" d="M401.8 139.0L401.8 439.0"/>
+<text x="401.8" y="454.0" class="small" text-anchor="middle">24</text>
+<path class="grid" d="M483.9 139.0L483.9 439.0"/>
+<text x="483.9" y="454.0" class="small" text-anchor="middle">30</text>
+<path class="grid" d="M565.9 139.0L565.9 439.0"/>
+<text x="565.9" y="454.0" class="small" text-anchor="middle">36</text>
+<path class="grid" d="M648.0 139.0L648.0 439.0"/>
+<text x="648.0" y="454.0" class="small" text-anchor="middle">42</text>
+<path class="grid" d="M730.0 139.0L730.0 439.0"/>
+<text x="730.0" y="454.0" class="small" text-anchor="middle">48</text>
+<text x="60.0" y="131.0" class="head">BTC-USD&#x27;s return in the month, log scale of growth</text>
+<path class="dip" d="M60.0 301.3L730.0 301.3"/>
+<g class="hc0">
+<circle class="fneutral ring" cx="508.1" cy="357.1" r="3.5"/>
+<circle class="fneutral ring" cx="521.8" cy="290.3" r="3.5"/>
+<circle class="fneutral ring" cx="535.5" cy="219.4" r="3.5"/>
+<circle class="fneutral ring" cx="549.2" cy="277.0" r="3.5"/>
+<circle class="fneutral ring" cx="562.8" cy="254.9" r="3.5"/>
+<circle class="fneutral ring" cx="576.5" cy="341.7" r="3.5"/>
+<circle class="fneutral ring" cx="590.2" cy="262.4" r="3.5"/>
+<circle class="fneutral ring" cx="603.9" cy="310.4" r="3.5"/>
+<circle class="fneutral ring" cx="617.5" cy="278.5" r="3.5"/>
+<circle class="fneutral ring" cx="631.2" cy="261.5" r="3.5"/>
+<circle class="fneutral ring" cx="644.9" cy="241.2" r="3.5"/>
+<circle class="fneutral ring" cx="658.6" cy="330.1" r="3.5"/>
+</g>
+<g class="hc1">
+<circle class="fc1 ring" cx="72.6" cy="315.1" r="3.5"/>
+<circle class="fc1 ring" cx="86.3" cy="283.1" r="3.5"/>
+<circle class="fc1 ring" cx="100.0" cy="258.0" r="3.5"/>
+<circle class="fc1 ring" cx="113.7" cy="293.3" r="3.5"/>
+<circle class="fc1 ring" cx="127.3" cy="231.7" r="3.5"/>
+<circle class="fc1 ring" cx="141.0" cy="301.3" r="3.5"/>
+<circle class="fc1 ring" cx="154.7" cy="247.1" r="3.5"/>
+<circle class="fc1 ring" cx="168.4" cy="331.4" r="3.5"/>
+<circle class="fc1 ring" cx="182.0" cy="232.0" r="3.5"/>
+<circle class="fc1 ring" cx="195.7" cy="169.4" r="3.5"/>
+<circle class="fc1 ring" cx="209.4" cy="300.9" r="3.5"/>
+<circle class="fc1 ring" cx="223.1" cy="270.9" r="3.5"/>
+<circle class="fc1 ring" cx="236.7" cy="151.2" r="3.5"/>
+<circle class="fc1 ring" cx="250.4" cy="331.3" r="3.5"/>
+<circle class="fc1 ring" cx="264.1" cy="191.5" r="3.5"/>
+<circle class="fc1 ring" cx="277.8" cy="182.1" r="3.5"/>
+<circle class="fc1 ring" cx="291.4" cy="246.9" r="3.5"/>
+<circle class="fc1 ring" cx="305.1" cy="403.0" r="3.5"/>
+<circle class="fc1 ring" cx="318.8" cy="253.3" r="3.5"/>
+<circle class="fc1 ring" cx="332.4" cy="419.9" r="3.5"/>
+<circle class="fc1 ring" cx="346.1" cy="229.0" r="3.5"/>
+<circle class="fc1 ring" cx="359.8" cy="348.9" r="3.5"/>
+<circle class="fc1 ring" cx="373.5" cy="343.9" r="3.5"/>
+<circle class="fc1 ring" cx="387.1" cy="255.7" r="3.5"/>
+<circle class="fc1 ring" cx="400.8" cy="315.4" r="3.5"/>
+<circle class="fc1 ring" cx="414.5" cy="324.0" r="3.5"/>
+<circle class="fc1 ring" cx="428.2" cy="310.2" r="3.5"/>
+<circle class="fc1 ring" cx="441.8" cy="409.1" r="3.5"/>
+<circle class="fc1 ring" cx="455.5" cy="321.3" r="3.5"/>
+<circle class="fc1 ring" cx="469.2" cy="328.4" r="3.5"/>
+<circle class="fc1 ring" cx="482.9" cy="275.5" r="3.5"/>
+<circle class="fc1 ring" cx="496.5" cy="280.2" r="3.5"/>
+<circle class="fc1 ring" cx="510.2" cy="237.6" r="3.5"/>
+<circle class="fc1 ring" cx="523.9" cy="181.1" r="3.5"/>
+<circle class="fc1 ring" cx="537.5" cy="247.7" r="3.5"/>
+<circle class="fc1 ring" cx="551.2" cy="305.4" r="3.5"/>
+<circle class="fc1 ring" cx="564.9" cy="317.3" r="3.5"/>
+<circle class="fc1 ring" cx="578.6" cy="341.8" r="3.5"/>
+<circle class="fc1 ring" cx="592.2" cy="274.4" r="3.5"/>
+<circle class="fc1 ring" cx="605.9" cy="357.6" r="3.5"/>
+<circle class="fc1 ring" cx="619.6" cy="309.3" r="3.5"/>
+<circle class="fc1 ring" cx="633.3" cy="233.5" r="3.5"/>
+<circle class="fc1 ring" cx="646.9" cy="325.5" r="3.5"/>
+<circle class="fc1 ring" cx="660.6" cy="363.4" r="3.5"/>
+<circle class="fc1 ring" cx="674.3" cy="230.2" r="3.5"/>
+<circle class="fc1 ring" cx="688.0" cy="264.6" r="3.5"/>
+</g>
+<g class="hc2">
+<circle class="fc2 ring" cx="74.7" cy="326.5" r="3.5"/>
+<circle class="fc2 ring" cx="88.4" cy="239.2" r="3.5"/>
+<circle class="fc2 ring" cx="102.0" cy="298.8" r="3.5"/>
+<circle class="fc2 ring" cx="115.7" cy="330.6" r="3.5"/>
+<circle class="fc2 ring" cx="129.4" cy="235.5" r="3.5"/>
+<circle class="fc2 ring" cx="143.1" cy="222.8" r="3.5"/>
+<circle class="fc2 ring" cx="156.7" cy="187.9" r="3.5"/>
+<circle class="fc2 ring" cx="170.4" cy="268.1" r="3.5"/>
+<circle class="fc2 ring" cx="184.1" cy="202.1" r="3.5"/>
+<circle class="fc2 ring" cx="197.8" cy="258.8" r="3.5"/>
+<circle class="fc2 ring" cx="211.4" cy="305.0" r="3.5"/>
+<circle class="fc2 ring" cx="225.1" cy="416.5" r="3.5"/>
+<circle class="fc2 ring" cx="238.8" cy="324.1" r="3.5"/>
+<circle class="fc2 ring" cx="252.5" cy="257.4" r="3.5"/>
+<circle class="fc2 ring" cx="266.1" cy="249.9" r="3.5"/>
+<circle class="fc2 ring" cx="279.8" cy="304.8" r="3.5"/>
+<circle class="fc2 ring" cx="293.5" cy="241.8" r="3.5"/>
+<circle class="fc2 ring" cx="307.1" cy="317.2" r="3.5"/>
+<circle class="fc2 ring" cx="320.8" cy="347.1" r="3.5"/>
+<circle class="fc2 ring" cx="334.5" cy="354.2" r="3.5"/>
+<circle class="fc2 ring" cx="348.2" cy="266.4" r="3.5"/>
+<circle class="fc2 ring" cx="361.8" cy="290.9" r="3.5"/>
+<circle class="fc2 ring" cx="375.5" cy="348.1" r="3.5"/>
+<circle class="fc2 ring" cx="389.2" cy="366.0" r="3.5"/>
+<circle class="fc2 ring" cx="402.9" cy="411.6" r="3.5"/>
+<circle class="fc2 ring" cx="416.5" cy="253.3" r="3.5"/>
+<circle class="fc2 ring" cx="430.2" cy="337.9" r="3.5"/>
+<circle class="fc2 ring" cx="443.9" cy="311.8" r="3.5"/>
+<circle class="fc2 ring" cx="457.6" cy="286.5" r="3.5"/>
+<circle class="fc2 ring" cx="471.2" cy="348.7" r="3.5"/>
+<circle class="fc2 ring" cx="484.9" cy="306.8" r="3.5"/>
+<circle class="fc2 ring" cx="498.6" cy="211.0" r="3.5"/>
+<circle class="fc2 ring" cx="512.2" cy="302.4" r="3.5"/>
+<circle class="fc2 ring" cx="525.9" cy="254.2" r="3.5"/>
+<circle class="fc2 ring" cx="539.6" cy="304.8" r="3.5"/>
+<circle class="fc2 ring" cx="553.3" cy="312.8" r="3.5"/>
+<circle class="fc2 ring" cx="566.9" cy="268.1" r="3.5"/>
+<circle class="fc2 ring" cx="580.6" cy="308.7" r="3.5"/>
+<circle class="fc2 ring" cx="594.3" cy="336.9" r="3.5"/>
+<circle class="fc2 ring" cx="608.0" cy="280.6" r="3.5"/>
+<circle class="fc2 ring" cx="621.6" cy="241.7" r="3.5"/>
+<circle class="fc2 ring" cx="635.3" cy="279.0" r="3.5"/>
+<circle class="fc2 ring" cx="649.0" cy="267.6" r="3.5"/>
+<circle class="fc2 ring" cx="662.7" cy="307.9" r="3.5"/>
+<circle class="fc2 ring" cx="676.3" cy="207.4" r="3.5"/>
+<circle class="fc2 ring" cx="690.0" cy="273.5" r="3.5"/>
+<circle class="fc2 ring" cx="703.7" cy="346.5" r="3.5"/>
+</g>
+<g class="hc3">
+<circle class="fc3 ring" cx="76.8" cy="263.3" r="3.5"/>
+<circle class="fc3 ring" cx="90.4" cy="320.2" r="3.5"/>
+<circle class="fc3 ring" cx="104.1" cy="291.6" r="3.5"/>
+<circle class="fc3 ring" cx="117.8" cy="334.3" r="3.5"/>
+<circle class="fc3 ring" cx="131.4" cy="286.3" r="3.5"/>
+<circle class="fc3 ring" cx="145.1" cy="267.5" r="3.5"/>
+<circle class="fc3 ring" cx="158.8" cy="216.2" r="3.5"/>
+<circle class="fc3 ring" cx="172.5" cy="308.9" r="3.5"/>
+<circle class="fc3 ring" cx="186.1" cy="285.1" r="3.5"/>
+<circle class="fc3 ring" cx="199.8" cy="340.9" r="3.5"/>
+<circle class="fc3 ring" cx="213.5" cy="303.8" r="3.5"/>
+<circle class="fc3 ring" cx="227.2" cy="269.6" r="3.5"/>
+<circle class="fc3 ring" cx="240.8" cy="278.3" r="3.5"/>
+<circle class="fc3 ring" cx="254.5" cy="301.2" r="3.5"/>
+<circle class="fc3 ring" cx="268.2" cy="283.9" r="3.5"/>
+<circle class="fc3 ring" cx="281.9" cy="310.4" r="3.5"/>
+<circle class="fc3 ring" cx="295.5" cy="280.4" r="3.5"/>
+<circle class="fc3 ring" cx="309.2" cy="320.3" r="3.5"/>
+<circle class="fc3 ring" cx="322.9" cy="362.8" r="3.5"/>
+<circle class="fc3 ring" cx="336.5" cy="294.2" r="3.5"/>
+<circle class="fc3 ring" cx="350.2" cy="337.5" r="3.5"/>
+<circle class="fc3 ring" cx="363.9" cy="340.8" r="3.5"/>
+<circle class="fc3 ring" cx="377.6" cy="292.4" r="3.5"/>
+<circle class="fc3 ring" cx="391.2" cy="266.3" r="3.5"/>
+<circle class="fc3 ring" cx="404.9" cy="324.7" r="3.5"/>
+<circle class="fc3 ring" cx="418.6" cy="345.1" r="3.5"/>
+<circle class="fc3 ring" cx="432.3" cy="289.7" r="3.5"/>
+<circle class="fc3 ring" cx="445.9" cy="248.3" r="3.5"/>
+<circle class="fc3 ring" cx="459.6" cy="278.0" r="3.5"/>
+<circle class="fc3 ring" cx="473.3" cy="321.8" r="3.5"/>
+<circle class="fc3 ring" cx="487.0" cy="369.9" r="3.5"/>
+<circle class="fc3 ring" cx="500.6" cy="358.2" r="3.5"/>
+</g>
+<g class="hmean">
+<path class="line sneutral" d="M66.8 280.9L148.9 280.9"/>
+<path class="line sneutral" d="M148.9 266.4L230.9 266.4"/>
+<path class="line sneutral" d="M230.9 269.4L313.0 269.4"/>
+<path class="line sneutral" d="M313.0 312.8L395.0 312.8"/>
+<path class="line sneutral" d="M395.0 316.9L477.0 316.9"/>
+<path class="line sneutral" d="M477.0 277.8L559.1 277.8"/>
+<path class="line sneutral" d="M559.1 289.6L641.1 289.6"/>
+<path class="line sneutral" d="M641.1 282.5L723.2 282.5"/>
+</g>
+<text x="395.0" y="470.0" class="small" text-anchor="middle">whole months since the last halving</text>
+<g class="hk0">
+<text x="60.0" y="491.0" class="head">up to the cycle of the halving of 2012-11-28</text>
+</g>
+<g class="hk1">
+<text x="60.0" y="491.0" class="head">up to the cycle of the halving of 2016-07-09</text>
+</g>
+<g class="hk2">
+<text x="60.0" y="491.0" class="head">up to the cycle of the halving of 2020-05-11</text>
+</g>
+<g class="hk3">
+<text x="60.0" y="491.0" class="head">up to the cycle of the halving of 2024-04-20</text>
+</g>
+<circle class="fneutral" cx="25.0" cy="513.0" r="5"/>
+<text x="35.0" y="517.0">after the halving of 2012</text>
+<circle class="fc1" cx="216.0" cy="513.0" r="5"/>
+<text x="226.0" y="517.0">after the halving of 2016</text>
+<circle class="fc2" cx="407.0" cy="513.0" r="5"/>
+<text x="417.0" y="517.0">after the halving of 2020</text>
+<circle class="fc3" cx="598.0" cy="513.0" r="5"/>
+<text x="608.0" y="517.0">after the halving of 2024</text>
+</svg>

@@ -50,6 +50,7 @@ import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
 import graph_pcmci_normal_scores_figures as graph_scores  # noqa: E402
 import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
+import halving_cycle_figures as halving  # noqa: E402
 import hog_corn_figures as hog_corn  # noqa: E402
 import hyg_ief_figures as hyg_ief  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
@@ -453,6 +454,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **platinum_gold.FIGURES,
     **risk_parity_vol_target.FIGURES,
     **taker.FIGURES,
+    **halving.FIGURES,
     **newsvol.FIGURES,
     **newsvol_hold.FIGURES,
     **graph_oot.FIGURES,
