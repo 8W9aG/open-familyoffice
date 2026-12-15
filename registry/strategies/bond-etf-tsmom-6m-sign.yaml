@@ -1,0 +1,40 @@
+name: Weekly six-month long-short time-series momentum across bond ETFs
+description: "A revision of bond-etf-risk-adj-momentum-tr, the fifth trial in the bond-etf-risk-adj-momentum family. Each week it goes long each of AGG, IEF, HYG and TLT whose six-month (126-bar) total return, with dividends reinvested, is above the approximate six-month three-month Treasury bill return (mean of FRED DTB3 over 126 observations divided by 200), and short each one below it. Each side's gross budget is proportional to its count of held funds, weighted inversely by 126-bar daily return volatility at 1.0 gross exposure. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: bond-etf-risk-adj-momentum
+tickers: [AGG, IEF, HYG, TLT]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+parameters:
+  window: 126
+  two_hundred: 200
+rule:
+  score:
+    difference:
+      a: {return: {of: {price: {dividends: reinvested}}, window: window}}
+      b:
+        ratio:
+          a: {mean: {of: {series: {dataset: fred, symbol: DTB3}}, window: window}}
+          b: {value: {name: two_hundred}}
+  sizing:
+    weights: inverse_volatility
+    side: sign
+    window: window
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: historical-etf-borrow-rates
+    provider: Interactive Brokers SLB / S3 Partners
+    access: paid
+    adds: daily historical stock-loan borrow fees for AGG, IEF, HYG and TLT, especially HYG during credit stresses (2008, 2020, 2022)
+    expected: replaces the flat 20 bp a year default borrow fee on short legs with realised borrow costs, which can jump on HYG in credit sell-offs
+    impact: medium
+  - dataset: us-treasury-futures-excess-returns
+    provider: CME Group
+    access: paid
+    adds: daily settlement prices of the 10-year and 30-year Treasury note and bond futures (ZN, ZB) with a stated roll, whose return is an excess return over financing
+    expected: eliminates short-borrow fees on Treasury duration shorts and removes the approximation of six-month bill returns by mean(DTB3)/200
+    impact: low

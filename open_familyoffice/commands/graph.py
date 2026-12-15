@@ -4,6 +4,8 @@ from pathlib import Path
 
 import click
 
+from open_familyoffice.graph import SCORES
+
 
 @click.command("graph")
 @click.option("--store", "root", required=True, type=click.Path(file_okay=False, path_type=Path),
@@ -12,13 +14,16 @@ import click
               help="The build's time, ISO 8601 with a time zone. By default now.")  # fmt: skip
 @click.option("--record", "record", default=None, type=click.Path(dir_okay=False, path_type=Path),
               help="Optional JSON file for the build record.")  # fmt: skip
-def command(root: Path, as_of: str | None, record: Path | None) -> None:
+@click.option("--pcmci-scores", "scores", default="none", type=click.Choice(SCORES),
+              help="Transform changes before PCMCI: none, normal or winsorized.")  # fmt: skip
+def command(root: Path, as_of: str | None, record: Path | None, scores: str) -> None:
     """Build the dependency graph over every ticker, count its search and keep it (#427, #572).
 
     Args:
         root: The store's root.
         as_of: The build's time, or None for now.
         record: Optional JSON path to record the build summary (#1512).
+        scores: How PCMCI transforms each series' changes, one of :data:`SCORES` (#2990).
 
     Raises:
         click.ClickException: The time has no time zone.
@@ -35,7 +40,7 @@ def command(root: Path, as_of: str | None, record: Path | None) -> None:
     when = datetime.fromisoformat(as_of) if as_of else datetime.now(UTC)
     if when.tzinfo is None:
         raise click.ClickException(f"--as-of {as_of} needs a time zone")
-    built = save(Store(root), graph(units.load()), when, record=record)
+    built = save(Store(root), graph(units.load()), when, record=record, scores=scores)
     usable = sum(e.usable for e in built.edges)
     click.echo(f"{name} as of {when.isoformat()}: {len(built.edges)} edges tested, "
                f"{usable} usable, {len(built.skipped)} pairs skipped")  # fmt: skip

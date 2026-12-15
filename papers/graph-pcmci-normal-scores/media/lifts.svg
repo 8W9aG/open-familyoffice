@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 457" width="760" height="457" role="img">
+<title>Two line charts, for the five-year window and the window to December 2026, with build years 2007 to 2020 across. Four lines compare PCMCI as built, Granger, PCMCI on normal scores and PCMCI on Winsorized normal scores.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes s0{0%{opacity:0}10.0%{opacity:1}100%{opacity:1}}.s0{animation:s0 10s step-end infinite;opacity:1}@keyframes s1{0%{opacity:0}27.5%{opacity:1}100%{opacity:1}}.s1{animation:s1 10s step-end infinite;opacity:1}@keyframes s2{0%{opacity:0}45.0%{opacity:1}100%{opacity:1}}.s2{animation:s2 10s step-end infinite;opacity:1}@keyframes s3{0%{opacity:0}62.5%{opacity:1}100%{opacity:1}}.s3{animation:s3 10s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="457" rx="10"/>
+<text x="20.0" y="30.0" class="title">PCMCI on normal scores beats PCMCI as built at 5 of 5 build dates,</text>
+<text x="20.0" y="53.0" class="title">and beats Granger at 5 of 5 on a five-year window</text>
+<text x="20.0" y="73.0" class="sub">Daily usable links: share that replicate after the build over the daily control&#x27;s share, under each method&#x27;s own test.</text>
+<text x="20.0" y="91.0" class="sub">The grey line marks a lift of 1. The four series appear in turn</text>
+<path class="grid" d="M50.0 389.0L368.0 389.0"/>
+<text x="43.0" y="393.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M50.0 329.0L368.0 329.0"/>
+<text x="43.0" y="333.0" class="small" text-anchor="end">4</text>
+<path class="grid" d="M50.0 269.0L368.0 269.0"/>
+<text x="43.0" y="273.0" class="small" text-anchor="end">8</text>
+<path class="grid" d="M50.0 209.0L368.0 209.0"/>
+<text x="43.0" y="213.0" class="small" text-anchor="end">12</text>
+<path class="grid" d="M50.0 149.0L368.0 149.0"/>
+<text x="43.0" y="153.0" class="small" text-anchor="end">16</text>
+<path class="grid" d="M71.2 149.0L71.2 389.0"/>
+<text x="71.2" y="404.0" class="small" text-anchor="middle">2007</text>
+<path class="grid" d="M134.8 149.0L134.8 389.0"/>
+<text x="134.8" y="404.0" class="small" text-anchor="middle">2010</text>
+<path class="grid" d="M198.4 149.0L198.4 389.0"/>
+<text x="198.4" y="404.0" class="small" text-anchor="middle">2013</text>
+<path class="grid" d="M262.0 149.0L262.0 389.0"/>
+<text x="262.0" y="404.0" class="small" text-anchor="middle">2016</text>
+<path class="grid" d="M346.8 149.0L346.8 389.0"/>
+<text x="346.8" y="404.0" class="small" text-anchor="middle">2020</text>
+<text x="50.0" y="141.0" class="head">five years after the build</text>
+<path class="dip" d="M50.0 374.0L368.0 374.0"/>
+<g class="s0">
+<path class="line sneutral" d="M71.2 360.3L134.8 352.0L198.4 360.1L262.0 358.4L346.8 320.3"/>
+<circle class="fneutral" cx="71.2" cy="360.3" r="3.2"/>
+<text x="71.2" y="375.3" class="small" text-anchor="middle">1.9</text>
+<circle class="fneutral" cx="134.8" cy="352.0" r="3.2"/>
+<text x="134.8" y="367.0" class="small" text-anchor="middle">2.5</text>
+<circle class="fneutral" cx="198.4" cy="360.1" r="3.2"/>
+<text x="198.4" y="375.1" class="small" text-anchor="middle">1.9</text>
+<circle class="fneutral" cx="262.0" cy="358.4" r="3.2"/>
+<text x="262.0" y="373.4" class="small" text-anchor="middle">2.0</text>
+<circle class="fneutral" cx="346.8" cy="320.3" r="3.2"/>
+<text x="346.8" y="335.3" class="small" text-anchor="middle">4.6</text>
+</g>
+<g class="s1">
+<path class="line sc1" d="M71.2 351.5L134.8 317.1L198.4 327.1L262.0 340.5L346.8 325.2"/>
+<circle class="fc1" cx="71.2" cy="351.5" r="3.2"/>
+<circle class="fc1" cx="134.8" cy="317.1" r="3.2"/>
+<circle class="fc1" cx="198.4" cy="327.1" r="3.2"/>
+<circle class="fc1" cx="262.0" cy="340.5" r="3.2"/>
+<circle class="fc1" cx="346.8" cy="325.2" r="3.2"/>
+</g>
+<g class="s2">
+<path class="line sc2" d="M71.2 331.0L134.8 298.6L198.4 326.1L262.0 240.2L346.8 215.0"/>
+<circle class="fc2" cx="71.2" cy="331.0" r="3.2"/>
+<text x="71.2" y="324.0" class="small" text-anchor="middle">3.9</text>
+<circle class="fc2" cx="134.8" cy="298.6" r="3.2"/>
+<text x="134.8" y="291.6" class="small" text-anchor="middle">6.0</text>
+<circle class="fc2" cx="198.4" cy="326.1" r="3.2"/>
+<text x="198.4" y="319.1" class="small" text-anchor="middle">4.2</text>
+<circle class="fc2" cx="262.0" cy="240.2" r="3.2"/>
+<text x="262.0" y="233.2" class="small" text-anchor="middle">9.9</text>
+<circle class="fc2" cx="346.8" cy="215.0" r="3.2"/>
+<text x="346.8" y="208.0" class="small" text-anchor="middle">11.6</text>
+</g>
+<g class="s3">
+<path class="line sc3" d="M71.2 313.8L134.8 305.6L198.4 334.1L262.0 236.4L346.8 231.4"/>
+<circle class="fc3" cx="71.2" cy="313.8" r="3.2"/>
+<circle class="fc3" cx="134.8" cy="305.6" r="3.2"/>
+<circle class="fc3" cx="198.4" cy="334.1" r="3.2"/>
+<circle class="fc3" cx="262.0" cy="236.4" r="3.2"/>
+<circle class="fc3" cx="346.8" cy="231.4" r="3.2"/>
+</g>
+<path class="grid" d="M418.0 389.0L736.0 389.0"/>
+<text x="411.0" y="393.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M418.0 329.0L736.0 329.0"/>
+<text x="411.0" y="333.0" class="small" text-anchor="end">4</text>
+<path class="grid" d="M418.0 269.0L736.0 269.0"/>
+<text x="411.0" y="273.0" class="small" text-anchor="end">8</text>
+<path class="grid" d="M418.0 209.0L736.0 209.0"/>
+<text x="411.0" y="213.0" class="small" text-anchor="end">12</text>
+<path class="grid" d="M418.0 149.0L736.0 149.0"/>
+<text x="411.0" y="153.0" class="small" text-anchor="end">16</text>
+<path class="grid" d="M439.2 149.0L439.2 389.0"/>
+<text x="439.2" y="404.0" class="small" text-anchor="middle">2007</text>
+<path class="grid" d="M502.8 149.0L502.8 389.0"/>
+<text x="502.8" y="404.0" class="small" text-anchor="middle">2010</text>
+<path class="grid" d="M566.4 149.0L566.4 389.0"/>
+<text x="566.4" y="404.0" class="small" text-anchor="middle">2013</text>
+<path class="grid" d="M630.0 149.0L630.0 389.0"/>
+<text x="630.0" y="404.0" class="small" text-anchor="middle">2016</text>
+<path class="grid" d="M714.8 149.0L714.8 389.0"/>
+<text x="714.8" y="404.0" class="small" text-anchor="middle">2020</text>
+<text x="418.0" y="141.0" class="head">to December 2026</text>
+<path class="dip" d="M418.0 374.0L736.0 374.0"/>
+<g class="s0">
+<path class="line sneutral" d="M439.2 362.2L502.8 350.1L566.4 370.2L630.0 357.5L714.8 293.9"/>
+<circle class="fneutral" cx="439.2" cy="362.2" r="3.2"/>
+<text x="439.2" y="377.2" class="small" text-anchor="middle">1.8</text>
+<circle class="fneutral" cx="502.8" cy="350.1" r="3.2"/>
+<text x="502.8" y="365.1" class="small" text-anchor="middle">2.6</text>
+<circle class="fneutral" cx="566.4" cy="370.2" r="3.2"/>
+<text x="566.4" y="385.2" class="small" text-anchor="middle">1.3</text>
+<circle class="fneutral" cx="630.0" cy="357.5" r="3.2"/>
+<text x="630.0" y="372.5" class="small" text-anchor="middle">2.1</text>
+<circle class="fneutral" cx="714.8" cy="293.9" r="3.2"/>
+<text x="714.8" y="308.9" class="small" text-anchor="middle">6.3</text>
+</g>
+<g class="s1">
+<path class="line sc1" d="M439.2 353.9L502.8 340.0L566.4 333.3L630.0 321.4L714.8 325.0"/>
+<circle class="fc1" cx="439.2" cy="353.9" r="3.2"/>
+<circle class="fc1" cx="502.8" cy="340.0" r="3.2"/>
+<circle class="fc1" cx="566.4" cy="333.3" r="3.2"/>
+<circle class="fc1" cx="630.0" cy="321.4" r="3.2"/>
+<circle class="fc1" cx="714.8" cy="325.0" r="3.2"/>
+</g>
+<g class="s2">
+<path class="line sc2" d="M439.2 314.2L502.8 305.5L566.4 334.5L630.0 227.6L714.8 175.5"/>
+<circle class="fc2" cx="439.2" cy="314.2" r="3.2"/>
+<text x="439.2" y="307.2" class="small" text-anchor="middle">5.0</text>
+<circle class="fc2" cx="502.8" cy="305.5" r="3.2"/>
+<text x="502.8" y="298.5" class="small" text-anchor="middle">5.6</text>
+<circle class="fc2" cx="566.4" cy="334.5" r="3.2"/>
+<text x="566.4" y="327.5" class="small" text-anchor="middle">3.6</text>
+<circle class="fc2" cx="630.0" cy="227.6" r="3.2"/>
+<text x="630.0" y="220.6" class="small" text-anchor="middle">10.8</text>
+<circle class="fc2" cx="714.8" cy="175.5" r="3.2"/>
+<text x="714.8" y="168.5" class="small" text-anchor="middle">14.2</text>
+</g>
+<g class="s3">
+<path class="line sc3" d="M439.2 297.5L502.8 302.0L566.4 298.1L630.0 159.9L714.8 157.5"/>
+<circle class="fc3" cx="439.2" cy="297.5" r="3.2"/>
+<circle class="fc3" cx="502.8" cy="302.0" r="3.2"/>
+<circle class="fc3" cx="566.4" cy="298.1" r="3.2"/>
+<circle class="fc3" cx="630.0" cy="159.9" r="3.2"/>
+<circle class="fc3" cx="714.8" cy="157.5" r="3.2"/>
+</g>
+<circle class="fneutral" cx="25.0" cy="117.0" r="5"/>
+<text x="35.0" y="121.0">PCMCI as built</text>
+<circle class="fc1" cx="143.4" cy="117.0" r="5"/>
+<text x="153.4" y="121.0">Granger</text>
+<circle class="fc2" cx="215.6" cy="117.0" r="5"/>
+<text x="225.6" y="121.0">PCMCI, normal scores</text>
+<circle class="fc3" cx="373.6" cy="117.0" r="5"/>
+<text x="383.6" y="121.0">PCMCI, Winsorized</text>
+</svg>

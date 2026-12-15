@@ -1,0 +1,30 @@
+name: Bitcoin time-series momentum, equal blend of 1-, 3- and 12-month horizons
+description: "A revision of bitcoin-momentum-180d (draw-1215094754) in the crypto-momentum family that replaces the single 180-day binary switch with Hurst, Ooi and Pedersen's equal blend of 1-, 3- and 12-month time-series momentum signals. At the start of each ISO week it holds BTC-USD in thirds—0, 1/3, 2/3 or 1 of the book—according to how many of BTC-USD's trailing returns over the last 30, 91 and 365 daily bars are strictly above zero, and three-month Treasury bills with the rest. BTC-USD is a survivor on Coinbase Exchange. The benchmark is BTC-USD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: crypto-momentum
+tickers: [BTC-USD]
+parameters:
+  fast: 30
+  medium: 91
+  slow: 365
+  zero: 0
+  three: 3
+rule:
+  score: price
+  when: return(price, fast) > $zero or return(price, medium) > $zero or return(price, slow) > $zero
+  sizing:
+    weights: equal
+    side: long
+  scale: ratio(difference(difference(gt(return(price, fast), $zero), difference($zero, gt(return(price, medium), $zero))), difference($zero, gt(return(price, slow), $zero))), $three)
+source:
+  cite: Hurst, Ooi and Pedersen (2017)
+  sample_end: 2016
+  published: 2017
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical daily quoted bid-ask spreads for BTC-USD on Coinbase Exchange, replacing the range-estimated spread (#1175)."
+    expected: "Separates actual exchange spread costs from daily bar volatility when the 30-day and 91-day legs trade."
+    impact: high

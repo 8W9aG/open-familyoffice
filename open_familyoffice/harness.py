@@ -34,6 +34,7 @@ from open_familyoffice import (
     fills,
     futures,
     fxcarry,
+    offshore_funds,
     out_of_sample,
     paydates,
     pointintime,
@@ -71,14 +72,8 @@ from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.searched import searched
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.spreads import lagged, monthly
-from open_familyoffice.storage import bad_prints
-from open_familyoffice.strategies import (
-    Data,
-    EarningsCache,
-    Targets,
-    _ticker_delays,
-    checked,
-)
+from open_familyoffice.storage import bad_prints, suspect_bars
+from open_familyoffice.strategies import Data, EarningsCache, Targets, _ticker_delays, checked
 from open_familyoffice.stress import report
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge, mean_gross
@@ -286,14 +281,13 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             trades += reinvested(target, units, bar_reinvest, m.closes, start, end)
         costs, capital, financed = costs + cost, after, financed + fee
     rest = m.times[len(returns) + 1 :]  # after a ruin, each period holds nothing
-    returns, turnovers = returns + [0.0] * len(rest), turnovers + [0.0] * len(rest)
+    returns, turnovers, drags = (x + [0.0] * len(rest) for x in (returns, turnovers, drags))
     held, bills = held + [{} for _ in rest], bills + [m.cash.get(t, 0.0) for t in rest]
-    drags += [0.0] * len(rest)
     return Run(tuple(t.isoformat() for t in m.times[1:]), tuple(returns),
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
                tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
-               tuple(received), unfilled, touched, ruined,
-               cash.gaps(m.cash, m.times[1:]), tuple(drags))  # fmt: skip
+               tuple(received), unfilled, touched, ruined, cash.gaps(m.cash, m.times[1:]),
+               tuple(drags), offshore_funds.marks(m.closes))  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital: float,
@@ -492,9 +486,13 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
     e = _report(judged, run, registry, tickers, settings, extra, survivor, strategy.leverage)
     extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
                settings.bad_tick_sigmas) + bad_prints.checks(dropped)
-               + pointintime.checks(settings.features, m)
-               + fxcarry.check(m, run))  # fmt: skip
-    if strategy.source is not None:  # only a strategy that names its paper is split (#1342)
-        extra_c += (out_of_sample.check(out_of_sample.split(strategy.source, series)),)
-    return replace(e, checks=e.checks + extra_c + window
+               + pointintime.checks(settings.features, m) + fxcarry.check(m, run)
+               + suspect_bars.checks(registry, records, firsts, strategy, targets, at, settings,
+                                     family, not oracle.saw_future, judged.verdict))  # fmt: skip
+    oos = (
+        (out_of_sample.check(out_of_sample.split(strategy.source, series)),)
+        if strategy.source is not None
+        else ()
+    )
+    return replace(e, checks=e.checks + extra_c + oos + window
                    + edges.check(strategy.edges, settings.graphs, at))  # fmt: skip

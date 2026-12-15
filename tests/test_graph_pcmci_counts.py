@@ -68,6 +68,13 @@ def test_without_crisis_sets_only_the_crisis_missing():
     out = gc.without_crisis(np.ones((4, 2)), times)
     assert (out[[1, 2]] == MISSING).all()
     assert (out[[0, 3]] == 1.0).all()
+    custom = gc.without_crisis(
+        np.ones((4, 2)),
+        ["2020-02-28", "2020-03-02", "2020-06-30", "2020-07-01"],
+        ("2020-03-01", "2020-06-30"),
+    )
+    assert (custom[[1, 2]] == MISSING).all()
+    assert (custom[[0, 3]] == 1.0).all()
 
 
 def test_variants_apply_their_transforms():
@@ -178,13 +185,16 @@ def test_main_writes_lines(monkeypatch, tmp_path):
     monkeypatch.setattr(gc, "panel", fake_panel)
     monkeypatch.setattr(gc, "facts", lambda *a: {"experiment": "panel"})
     line = {"experiment": "rerun", "discoveries": 1, "parents_mean": 1.0}
-    monkeypatch.setattr(gc, "rerun", lambda n, f, t, v: {**line, "variant": v})
+    monkeypatch.setattr(gc, "rerun",
+                        lambda n, f, t, v, crisis=gc.CRISIS: {**line, "variant": v,
+                                                              "crisis": list(crisis)})  # fmt: skip
     out = tmp_path / "r.jsonl"
     gc.main(["--store", str(tmp_path), "--as-of", as_of.isoformat(), "--variants", "as-built",
-             "--out", str(out)])  # fmt: skip
+             "--crisis", "2020-03-01", "2020-06-30", "--out", str(out)])  # fmt: skip
     lines = [json.loads(x) for x in out.read_text().splitlines()]
     assert [x["experiment"] for x in lines] == ["kinds", "members", "panel", "rerun"]
     assert all(x["build"] == "2013-01-01" for x in lines)
+    assert lines[-1]["crisis"] == ["2020-03-01", "2020-06-30"]
     assert got["screen"] == [edges[1]]
     with pytest.raises(SystemExit):
         gc.main(["--store", str(tmp_path), "--as-of", "2014-01-01T00:00:00+00:00",

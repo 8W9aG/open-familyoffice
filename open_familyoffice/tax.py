@@ -22,7 +22,8 @@ has a default profile, which its docstring states.
   only Part IVA, so the result notes it.
 - Offshore funds, in the UK only. Some US-listed funds were not HMRC reporting funds for the
   whole holding. A gain on one is an offshore income gain, taxed as income
-  (:mod:`open_familyoffice.offshore_funds`, #2746).
+  (:mod:`open_familyoffice.offshore_funds`, #2746). :func:`yearly_tax` elects a deemed
+  disposal where it lowers the tax (:mod:`open_familyoffice.offshore_funds.election`, #2915).
 - Betting winnings, and prediction-market contracts. No government has guidance on
   prediction markets, so each regime takes the reading that charges tax, and says so.
 
@@ -35,8 +36,9 @@ result names its regime and year.
 
 from __future__ import annotations
 
+import functools
 import math
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date
 
@@ -53,6 +55,7 @@ from open_familyoffice.matching import (
     first_in,
     uk_matching,
 )
+from open_familyoffice.offshore_funds import election
 
 
 @dataclass(frozen=True)
@@ -114,6 +117,7 @@ class Regime:
             :func:`uk_matching` with offshore income gains marked (#2746).
         sources: The URLs of the rules.
         sourcing: :data:`CHECKED` or :data:`EXTRACT`.
+        elects: The UK only: whether the holder may elect a deemed disposal (#2915).
     """
 
     code: str
@@ -126,6 +130,7 @@ class Regime:
     matching: Callable[[Sequence[Trade]], list[Gain]]
     sources: tuple[str, ...]
     sourcing: str = CHECKED
+    elects: bool = False
 
     def year_of(self, day: date) -> date:
         """The first day of the tax year that ``day`` falls in.
@@ -323,6 +328,7 @@ REGIMES: dict[str, Regime] = {
                 offshore_funds.HMRC_LIST,
                 *offshore_funds.LAW,
             ),
+            elects=True,
         ),
         Regime(
             "us",
@@ -453,24 +459,42 @@ def _year(rules: Regime, gains: Sequence[Gain], payoffs: Sequence[Payoff], year:
     return Result(rules.code, start, pretax, tax, out, notes)
 
 
-def yearly_tax(regime: str, trades: Sequence[Trade]) -> dict[date, float]:
+def yearly_tax(regime: str, trades: Sequence[Trade],
+               marks: Mapping[election.Election, float] | None = None,
+               ) -> dict[date, float]:  # fmt: skip
     """The tax of each of the trades' tax years, with each year's losses carried to the next.
 
-    Positions still open at the end aren't sold, so their gains aren't taxed.
+    Positions still open at the end aren't sold, so their gains aren't taxed. A regime can
+    have the deemed-disposal election (:attr:`Regime.elects`). Then each election is made
+    only where it lowers the total tax (:func:`election.cheapest`, #2915).
 
     Args:
         regime: The regime's code (:data:`REGIMES`).
         trades: Every fill, with no short position.
+        marks: The funds' prices on their disposal dates (:func:`offshore_funds.marks`).
 
     Returns:
-        The first day of each tax year with a trade, and the tax of that year, in currency.
+        The first day of each tax year with a trade or a deemed disposal, and its tax.
     """
     if not trades:
         return {}
     rules = _rules(regime)
     gains = rules.matching(trades)  # once: each year takes its own from all of them (#859)
+    taxes = functools.partial(_taxes, rules, trades)
+    return election.cheapest(trades, marks or {}, gains, taxes) if rules.elects else taxes(gains)
+
+
+def _taxes(rules: Regime, trades: Sequence[Trade], gains: Sequence[Gain]) -> dict[date, float]:
+    """The tax of each tax year with a trade or a gain, with the losses carried forward.
+
+    Args:
+        rules: The regime.
+        trades: Every fill.
+        gains: The realised gains of every year.
+    """
     taxes, carried = dict[date, float](), 0.0
-    for start in sorted({rules.year_of(t.day) for t in trades}):
+    days = {t.day for t in trades} | {g.day for g in gains}
+    for start in sorted({rules.year_of(day) for day in days}):
         result = _year(rules, gains, [], start, None, carried)
         taxes[start], carried = result.tax, result.carried
     return taxes

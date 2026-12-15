@@ -1,0 +1,13 @@
+type: article
+title: 'A Smoothed Donchian Channel on Bitcoin and Ether: Real Timing That Daily Drift Rebalancing and UK Tax Nearly Erase'
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-15'
+version: '1.0'
+url: https://open-familyoffice.com/research/crypto-range-breakout-channel/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:fd212585acb95b0158b3c517a7abbe7a629cdc3c6381435f282e9f6f710d2dff
+  description: SHA-256 of the published text above its addenda, and of its results files

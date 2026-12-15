@@ -6,7 +6,9 @@ It was in :mod:`harness`, moved out so that the harness stays under its line lim
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from datetime import date
 
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.matching import Trade
@@ -40,6 +42,8 @@ class Run:
         drags: Each period's trading costs in return units: its return before those costs
             minus its net return (#1873). Each is a share of that period's capital, so,
             unlike ``costs``, it doesn't grow with the wealth.
+        marks: Each fund's close on the day before it became an HMRC reporting fund, by the
+            fund and that day, for the UK's deemed-disposal election (#2915).
     """
 
     times: tuple[str, ...]
@@ -60,3 +64,4 @@ class Run:
     ruined: str | None = None
     bill_gaps: tuple[int, int] = (0, 0)
     drags: tuple[float, ...] = ()
+    marks: Mapping[tuple[str, date], float] = field(default_factory=dict)

@@ -125,20 +125,22 @@ def scaled(data: np.ndarray) -> np.ndarray:
     return out
 
 
-def without_crisis(data: np.ndarray, times: Sequence[str]) -> np.ndarray:
-    """The changes with every date of :data:`CRISIS` set missing.
+def without_crisis(data: np.ndarray, times: Sequence[str],
+                   span: tuple[str, str] = CRISIS) -> np.ndarray:  # fmt: skip
+    """The changes with every date of ``span`` set missing.
 
     Tigramite then leaves out each sample whose lags reach into the crisis.
 
     Args:
         data: The values, one column per series, with :data:`MISSING` for a missing value.
         times: The dates of the rows, ISO 8601.
+        span: Inclusive ISO date bounds ``(start, end)`` to exclude.
 
     Returns:
         The changes, with :data:`MISSING` on the crisis's rows.
     """
     out = data.copy()
-    out[[CRISIS[0] <= t[:10] <= CRISIS[1] for t in times]] = MISSING
+    out[[span[0] <= t[:10] <= span[1] for t in times]] = MISSING
     return out
 
 
@@ -272,7 +274,7 @@ def facts(names: Sequence[str], times: Sequence[str], data: np.ndarray, cut: int
 
 
 def rerun(names: Sequence[str], fit: np.ndarray, times: Sequence[str],
-          variant: str) -> dict[str, Any]:  # fmt: skip
+          variant: str, crisis: tuple[str, str] = CRISIS) -> dict[str, Any]:  # fmt: skip
     """The daily run's PC1 and MCI on its fit, after one variant's transform.
 
     q is Benjamini–Hochberg over the run's own links, so the counts compare across variants.
@@ -283,11 +285,13 @@ def rerun(names: Sequence[str], fit: np.ndarray, times: Sequence[str],
         fit: The fit's changes.
         times: The fit's dates.
         variant: A key of :data:`VARIANTS`.
+        crisis: Inclusive ISO date bounds excluded by ``without-crisis``.
 
     Returns:
         One line: the discoveries, their kinds, and the size of PC1's parent sets.
     """
-    data = VARIANTS[variant](fit, times)
+    data = (without_crisis(fit, times, crisis)
+            if variant == "without-crisis" else VARIANTS[variant](fit, times))  # fmt: skip
     res, parents = pcmci_parallel.run_mci(data, names, LAGS, alpha=PC_ALPHA, missing=MISSING,
                                           level=LEVEL, jobs=-1)  # fmt: skip
     p = res["p_matrix"]
@@ -316,6 +320,13 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--store", type=Path, required=True, help="the build's store")
     parser.add_argument("--as-of", required=True, help="the build's time, ISO 8601")
     parser.add_argument("--variants", nargs="*", default=list(VARIANTS), choices=list(VARIANTS))
+    parser.add_argument(
+        "--crisis",
+        nargs=2,
+        metavar=("START", "END"),
+        default=list(CRISIS),
+        help="inclusive ISO dates excluded by without-crisis",
+    )
     parser.add_argument("--out", type=Path, default=PAPER / "results.jsonl")
     return parser  # fmt: skip
 
@@ -340,9 +351,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     stages.next("Making the daily run's data again")
     names, times, data, cut = panel(store, as_of, [e for e in edges if e.method == "granger"])
     lines = [*discoveries(edges), facts(names, times, data, cut)]
+    crisis = (args.crisis[0], args.crisis[1])
     for variant in args.variants:
         stages.next(f"PCMCI on the fit: {variant}")
-        lines.append(rerun(names, data[:cut], times[:cut], variant))
+        lines.append(rerun(names, data[:cut], times[:cut], variant, crisis=crisis))
         print(json.dumps({k: lines[-1][k] for k in ("variant", "discoveries", "parents_mean")}),
               flush=True)  # fmt: skip
     head = {"build": at.date().isoformat()}

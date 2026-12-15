@@ -1,9 +1,7 @@
 """Draw the papers' figures from their recorded results (``papers/<slug>/media/*.svg``).
 
-Each figure reads only its paper's ``results.jsonl``. ``tests/test_paper_figures.py`` draws each
-figure again and fails if the file differs. Run this after each change to a paper's results:
-
-    uv run python scripts/paper_figures.py
+``tests/test_paper_figures.py`` redraws each figure from ``results.jsonl`` and fails if stale.
+Run ``uv run python scripts/paper_figures.py`` after changing any paper's results.
 """
 
 from __future__ import annotations
@@ -18,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import accruals_figures as accruals  # noqa: E402
 import bab_figures  # noqa: E402
+import bonds_events_credit_figures as bonds_events  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
@@ -25,6 +24,10 @@ import cpi_easing_figures as cpi  # noqa: E402
 import cpi_nowcast_value_figures as cpi_nowcast  # noqa: E402
 import crypto_lowskew_figures as lowskew  # noqa: E402
 import crypto_lowvol_figures as lowvol  # noqa: E402
+import crypto_macro_signal_mix_figures as crypto_macro_mix  # noqa: E402
+import crypto_nasdaq_two_votes_figures as crypto_two_votes  # noqa: E402
+import crypto_real_yield_or_trend_6m_figures as crypto_real_yield_6m
+import crypto_vix_calm_figures as crypto_vix_calm  # noqa: E402
 import cryptovol_figures  # noqa: E402
 import cryptovol_hourly_figures as hourly  # noqa: E402
 import cryptovol_trend12_figures as trend12  # noqa: E402
@@ -32,26 +35,29 @@ import cryptovol_trend_figures as trend  # noqa: E402
 import cryptovol_variance_figures as variance  # noqa: E402
 import cryptovol_window_figures as window30  # noqa: E402
 import curve_exit_figures as curve_exit  # noqa: E402
-import dollar_rising_half_figures as dollar_half  # noqa: E402
+import dbb_danish_rate_easing_figures as dbb_danish  # noqa: E402
+import dollar_rising_half_figures as dhalf  # noqa: E402
 import edge_diversity_figures as edges  # noqa: E402
 import edge_strategy_figures as strategy_edges  # noqa: E402
 import emotion_volatility_figures as emotion_vol  # noqa: E402
-import fil_overnight_figures as fil_overnight  # noqa: E402
-import fomc_hourly_figures  # noqa: E402
-import fomc_overlay_figures  # noqa: E402
+import fil_overnight_figures as fil  # noqa: E402
+import fomc_hourly_figures as fomc_hr  # noqa: E402
+import fomc_overlay_figures as fomc_ov  # noqa: E402
+import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
-import halving_cycle_figures as halving  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
+import graph_pcmci_normal_scores_figures as graph_scores  # noqa: E402
 import graph_pcmci_refit_figures as graph_pcmci  # noqa: E402
+import halving_cycle_figures as halving  # noqa: E402
 import hog_corn_figures as hog_corn  # noqa: E402
 import hyg_ief_figures as hyg_ief  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
 import lending_figures  # noqa: E402
-import level_or_easing_figures as level_or_easing  # noqa: E402
-import market_psychology_figures as market_psych  # noqa: E402
+import level_or_easing_figures as loe  # noqa: E402
+import market_psychology_figures as mpsych  # noqa: E402
 import mayer_multiple_figures as mayer  # noqa: E402
 import news_count_figures as news  # noqa: E402
 import newsvol_figures as newsvol  # noqa: E402
@@ -60,6 +66,7 @@ import order_book_depth_figures as depth  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
 import purge_figures  # noqa: E402
+import range_breakout_channel_figures as rbc_channel  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
 import risk_parity_vol_target_figures as risk_parity_vol_target  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
@@ -417,30 +424,29 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     window30.PAPER / "media" / "sweep.svg": window30.sweep,
     window30.PAPER / "media" / "thirds.svg": window30.thirds,
     hourly.PAPER / "media" / "gap.svg": hourly.gap,
-    lowvol.PAPER / "media" / "wealth.svg": lowvol.wealth,
-    lowvol.PAPER / "media" / "ranking.svg": lowvol.ranking,
-    lowvol.PAPER / "media" / "placebo.svg": lowvol.placebo,
-    lowskew.PAPER / "media" / "wealth.svg": lowskew.wealth,
-    lowskew.PAPER / "media" / "ranking.svg": lowskew.ranking,
-    lowskew.PAPER / "media" / "placebo.svg": lowskew.placebo,
-    hourly.PAPER / "media" / "grid.svg": hourly.grid,
-    hourly.PAPER / "media" / "forecasts.svg": hourly.forecasts,
+    **{
+        p / "media" / f"{fn.__name__}.svg": fn
+        for p, fns in (
+            (lowvol.PAPER, (lowvol.wealth, lowvol.ranking, lowvol.placebo)),
+            (lowskew.PAPER, (lowskew.wealth, lowskew.ranking, lowskew.placebo)),
+            (hourly.PAPER, (hourly.grid, hourly.forecasts)),
+            (cpi.PAPER, (cpi.wealth, cpi.cycles, cpi.years, cpi.timing)),
+            (mayer.PAPER, (mayer.multiples, mayer.growth, mayer.attribution, mayer.grid)),
+            (accruals.PAPER, (accruals.held, accruals.growth, accruals.placebo)),
+            (news.PAPER, (news.trials, news.buildup, news.coefficients)),
+            (soccer.PAPER, (soccer.effects, soccer.buildup)),
+            (emotion_vol.PAPER, (emotion_vol.trials, emotion_vol.buildup)),
+            (dhalf.PAPER, (dhalf.quarters, dhalf.growth, dhalf.placebo, dhalf.sizes)),
+            (mpsych.PAPER, (mpsych.profiles, mpsych.trials, mpsych.buildup, mpsych.mechanisms)),
+            (fil.PAPER, (fil.buildup, fil.subsamples, fil.deciles, fil.family)),
+            (loe.PAPER, (loe.wealth, loe.cycles, loe.classes, loe.timing)),
+            (fomc_ov.OVERLAY, (fomc_ov.eves, fomc_ov.placebo, fomc_ov.periods)),
+            (fomc_hr.PAPER, (fomc_hr.windows, fomc_hr.parts, fomc_hr.placebo)),
+        )
+        for fn in fns
+    },
     **lending_figures.FIGURES,
     **curve_exit.FIGURES,
-    cpi.PAPER / "media" / "wealth.svg": cpi.wealth,
-    cpi.PAPER / "media" / "cycles.svg": cpi.cycles,
-    cpi.PAPER / "media" / "years.svg": cpi.years,
-    cpi.PAPER / "media" / "timing.svg": cpi.timing,
-    level_or_easing.PAPER / "media" / "wealth.svg": level_or_easing.wealth,
-    level_or_easing.PAPER / "media" / "cycles.svg": level_or_easing.cycles,
-    level_or_easing.PAPER / "media" / "classes.svg": level_or_easing.classes,
-    level_or_easing.PAPER / "media" / "timing.svg": level_or_easing.timing,
-    fomc_overlay_figures.OVERLAY / "media" / "eves.svg": fomc_overlay_figures.eves,
-    fomc_overlay_figures.OVERLAY / "media" / "placebo.svg": fomc_overlay_figures.placebo,
-    fomc_overlay_figures.OVERLAY / "media" / "periods.svg": fomc_overlay_figures.periods,
-    fomc_hourly_figures.PAPER / "media" / "windows.svg": fomc_hourly_figures.windows,
-    fomc_hourly_figures.PAPER / "media" / "parts.svg": fomc_hourly_figures.parts,
-    fomc_hourly_figures.PAPER / "media" / "placebo.svg": fomc_hourly_figures.placebo,
     **hyg.FIGURES,
     **gold_shock.FIGURES,
     **hog_corn.FIGURES,
@@ -448,36 +454,14 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **platinum_gold.FIGURES,
     **risk_parity_vol_target.FIGURES,
     **taker.FIGURES,
-    mayer.PAPER / "media" / "multiples.svg": mayer.multiples,
-    mayer.PAPER / "media" / "growth.svg": mayer.growth,
-    mayer.PAPER / "media" / "attribution.svg": mayer.attribution,
-    mayer.PAPER / "media" / "grid.svg": mayer.grid,
-    **dollar_half.FIGURES,
     **halving.FIGURES,
-    accruals.PAPER / "media" / "held.svg": accruals.held,
-    accruals.PAPER / "media" / "growth.svg": accruals.growth,
-    accruals.PAPER / "media" / "placebo.svg": accruals.placebo,
-    soccer.PAPER / "media" / "effects.svg": soccer.effects,
-    soccer.PAPER / "media" / "buildup.svg": soccer.buildup,
-    news.PAPER / "media" / "trials.svg": news.trials,
-    news.PAPER / "media" / "buildup.svg": news.buildup,
-    news.PAPER / "media" / "coefficients.svg": news.coefficients,
-    emotion_vol.PAPER / "media" / "trials.svg": emotion_vol.trials,
-    emotion_vol.PAPER / "media" / "buildup.svg": emotion_vol.buildup,
     **newsvol.FIGURES,
     **newsvol_hold.FIGURES,
-    market_psych.PAPER / "media" / "profiles.svg": market_psych.profiles,
-    market_psych.PAPER / "media" / "trials.svg": market_psych.trials,
-    market_psych.PAPER / "media" / "buildup.svg": market_psych.buildup,
-    market_psych.PAPER / "media" / "mechanisms.svg": market_psych.mechanisms,
-    fil_overnight.PAPER / "media" / "buildup.svg": fil_overnight.buildup,
-    fil_overnight.PAPER / "media" / "subsamples.svg": fil_overnight.subsamples,
-    fil_overnight.PAPER / "media" / "deciles.svg": fil_overnight.deciles,
-    fil_overnight.PAPER / "media" / "family.svg": fil_overnight.family,
     **graph_oot.FIGURES,
     **graph_pcmci.FIGURES,
     **graph_dates.FIGURES,
     **graph_counts.FIGURES,
+    **graph_scores.FIGURES,
     **edges.FIGURES,
     **strategy_edges.FIGURES,
     **pcmci_weighting.FIGURES,
@@ -485,6 +469,14 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **regime_random.FIGURES,
     **cpi_nowcast.FIGURES,
     **families.FIGURES,
+    **bonds_events.FIGURES,
+    **crypto_two_votes.FIGURES,
+    **crypto_macro_mix.FIGURES,
+    **rp_commod.FIGURES,
+    **dbb_danish.FIGURES,
+    **crypto_vix_calm.FIGURES,
+    **rbc_channel.FIGURES,
+    **crypto_real_yield_6m.FIGURES,
 }
 
 

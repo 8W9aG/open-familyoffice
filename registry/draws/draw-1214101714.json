@@ -1,0 +1,36 @@
+{
+  "id": "draw-1214101714",
+  "drawn_at": "2026-12-14T10:17:14.813206+00:00",
+  "seed": 813206,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "XRP-USD",
+      "FIL-USD",
+      "BITO",
+      "LINK-USD",
+      "OXT-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-narrative",
+      "football-data",
+      "french-library",
+      "kalshi",
+      "alpha-vantage-prices"
+    ]
+  },
+  "branch": "experiment/draw-1214101714"
+}
