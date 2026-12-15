@@ -1,0 +1,18 @@
+name: Filecoin while bitcoin trends up and Filecoin beats bitcoin
+description: "Each day this holds FIL-USD while BTC-USD's close is above the mean of its last 50 daily closes and the ratio of FIL-USD's close to BTC-USD's close is above the mean of its last 50 values, and bills otherwise. It revises fil-btc-trend-gate, whose gate on bitcoin alone kept the book in Filecoin while the coin fell through bitcoin's rallies. Liu, Tsyvinski and Wu (2022) find a crypto market factor and coin momentum, and Detzel, Liu, Strauss, Zhou and Zhu (2021) find that bitcoin's price over its moving average forecasts its returns. The 50-day window is kept from the revised units, not tuned. Both coins trade on Coinbase Exchange. FIL-USD is a survivor of the coins listed in 2020. The benchmark is FIL-USD bought and held. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: fil-btc-trend-gate
+tickers: [FIL-USD]
+reads: [BTC-USD]
+parameters:
+  window: 50
+rule:
+  score: price
+  when: ticker(BTC-USD) > mean(ticker(BTC-USD), window) and ratio(price, ticker(BTC-USD)) > mean(ratio(price, ticker(BTC-USD)), window)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Detzel, Liu, Strauss, Zhou and Zhu (2021)
+  published: 2021

@@ -1,0 +1,17 @@
+{
+  "id": "draw-1215190933",
+  "drawn_at": "2026-12-15T19:09:33.620432+00:00",
+  "seed": 620432,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "weekly",
+  "unit": "gold-dollar-trend-long-dollar",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1215190933"
+}

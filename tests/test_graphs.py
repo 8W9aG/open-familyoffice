@@ -841,10 +841,13 @@ def test_build_and_cli_accept_pcmci_scores_and_refuse_unknown(tmp_path, monkeypa
     store = Store(tmp_path / "store")
     s = _walks(store)
     g = Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily")))
-    raw = build(store, g, AS_OF, "pcmci")
+    default = build(store, g, AS_OF, "pcmci")
+    raw = build(store, g, AS_OF, "pcmci", scores="none")
     normal = build(store, g, AS_OF, "pcmci", scores="normal")
     assert len(normal.edges) == len(raw.edges)
     assert [e.size for e in normal.edges] != [e.size for e in raw.edges]
+    # Normal scores are the default (#3059).
+    assert [e.size for e in default.edges] == [e.size for e in normal.edges]
     with pytest.raises(ValueError, match="^scores 'bad' is not one of none, normal, winsorized$"):
         build(store, g, AS_OF, "pcmci", scores="bad")
     days = grid("daily", date(2023, 1, 2), (AS_OF - timedelta(days=1)).date())
@@ -853,25 +856,33 @@ def test_build_and_cli_accept_pcmci_scores_and_refuse_unknown(tmp_path, monkeypa
     }
     assert len(graphs._pcmci(g, {"daily": days}, moved)[0]) == len(raw.edges)
 
-    cli_store = Store(tmp_path / "cli")
-    s2 = _walks(cli_store)
-    g2 = Graph("g", (Member(s2["A"], "daily"), Member(s2["B"], "daily")))
-    monkeypatch.setattr(graphs, "graph", lambda _registry: g2)
-    monkeypatch.setattr(graphs, "NAME", "g")
-    res = CliRunner().invoke(
-        main,
-        [
-            "graph",
-            "--store",
-            str(cli_store.root),
-            "--as-of",
-            AS_OF.isoformat(),
-            "--pcmci-scores",
-            "winsorized",
-        ],  # fmt: skip
-    )
-    assert res.exit_code == 0, res.output
-    _, stored = cli_store.graph("g", AS_OF)
-    pcmci_stored = [e for e in stored if e.method == "pcmci"]
-    pcmci_raw = [e for e in raw.edges if e.method == "pcmci"]
-    assert [e.size for e in pcmci_stored] != [e.size for e in pcmci_raw]
+    def cli_sizes(name, *flags):
+        cli_store = Store(tmp_path / name)
+        s2 = _walks(cli_store)
+        g2 = Graph("g", (Member(s2["A"], "daily"), Member(s2["B"], "daily")))
+        monkeypatch.setattr(graphs, "graph", lambda _registry: g2)
+        monkeypatch.setattr(graphs, "NAME", "g")
+        args = ["graph", "--store", str(cli_store.root), "--as-of", AS_OF.isoformat(), *flags]
+        res = CliRunner().invoke(main, args)
+        assert res.exit_code == 0, res.output
+        _, stored = cli_store.graph("g", AS_OF)
+        return [e.size for e in stored if e.method == "pcmci"]
+
+    pcmci_raw = [e.size for e in raw.edges if e.method == "pcmci"]
+    assert cli_sizes("cli-default") == [e.size for e in normal.edges if e.method == "pcmci"]
+    assert cli_sizes("cli-none", "--pcmci-scores", "none") == pcmci_raw
+    winsorized = cli_sizes("cli-winsorized", "--pcmci-scores", "winsorized")
+    assert winsorized != pcmci_raw
+    assert winsorized != [e.size for e in normal.edges if e.method == "pcmci"]
+
+
+def test_build_logs_its_duration(tmp_path, monkeypatch, caplog):
+    store = Store(tmp_path / "store")
+    s = _walks(store)
+    g = Graph("g", (Member(s["A"], "daily"), Member(s["B"], "daily")))
+    reads = iter([10.0])  # the first read is the start; every later read is 7 seconds on
+    monkeypatch.setattr(graphs, "_clock", lambda: next(reads, 17.0))
+    with caplog.at_level("INFO", logger=graphs.log.name):
+        built = build(store, g, AS_OF, "granger")
+    line = f"granger: {len(built.edges)} edges and {len(built.skipped)} skipped pairs in 7s"
+    assert line in caplog.messages
