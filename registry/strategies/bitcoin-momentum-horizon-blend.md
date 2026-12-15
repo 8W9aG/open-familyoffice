@@ -2,6 +2,12 @@
 
 Draw `draw-1215094754`: a revise draw for `bitcoin-momentum-180d` (weekly, crypto). It is a new trial in the family of `crypto-momentum`, whose members stay published. This thesis was written before any test of the rule.
 
+## In brief
+
+- **Claim:** Blending 1-, 3- and 12-month Bitcoin trend signals cuts the 180-day rule's drawdown and lifts its Sharpe ratio.
+- **Rule:** Each week, hold BTC-USD in thirds (0, 1/3, 2/3 or 1) by how many of its 30-, 91- and 365-day returns exceed zero, else bills.
+- **Result:** Sharpe +1.07 against BTC-USD's +0.95 from 2016 to 2026 on Coinbase's prices, with a drawdown of 73% against 84%; rejected.
+
 ## What failed in `bitcoin-momentum-180d`
 
 It holds BTC-USD each week while its 180-day return is above zero, and three-month Treasury bills otherwise. On Coinbase Exchange's daily prices from 2016-01-19 to 2026-12-12 (3,981 periods), it is rejected:
@@ -57,3 +63,47 @@ Because the slowest leg needs 365 daily bars instead of 180, the run starts abou
 **Expected:** a maximum drawdown under 65% (improving on `bitcoin-momentum-180d`'s 71.5%), a net Sharpe ratio above both `bitcoin-momentum-180d` on the family rerun and `BTC-USD` bought and held on the same window, trading costs within Carver's one-third speed limit, and a higher Sharpe ratio than buy and hold after the source's 2016 sample end.
 
 **Refuted if:** the maximum drawdown is 65% or deeper, or the net Sharpe ratio does not beat both `bitcoin-momentum-180d` (on the same rerun) and `BTC-USD` bought and held, or trading costs take more than a third of the Sharpe ratio before costs. Because this is the 12th trial in `crypto-momentum`—where all 11 prior members are currently rejected by the deflated Sharpe ratio—a harness verdict of `rejected` on DSR is likely even if the blend improves on `bitcoin-momentum-180d`.
+
+## The result
+
+The test: `scripts/backtest.py bitcoin-momentum-horizon-blend --family`, on Coinbase Exchange's daily `BTC-USD` from 2016-07-26 to 2026-12-13 (3,793 periods). Idle cash earns FRED's three-month bill rate (`DTB3`), and the run pays `coinbase-advanced-us` fees, range-estimated spreads and UK tax. The rule was run once with the fixed 30-, 91- and 365-day lookbacks.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.901 against the level of 0.95 over the family's 12 trials, StepM does not reject a zero alpha, and the unit does not qualify for the shared pool (exposure null p = 0.168 against 0.05). Unlike `bitcoin-momentum-180d`, however, it passes the `excess after costs and tax` check: its Sharpe ratio over bills beats buy and hold by +0.000861 a period (against `bitcoin-momentum-180d`'s −0.003844). Its arithmetic mean excess over `BTC-USD` is −0.0416% a period, while its compounded return (+52.0% a year) exceeds buy and hold (+50.8%) because volatility is 18 points lower.
+
+| Metric | This revision, net | `bitcoin-momentum-180d`, net (full run) | `BTC-USD` bought and held (blend window) |
+| --- | --- | --- | --- |
+| Window | 2016-07-26 to 2026-12-13 | 2016-01-19 to 2026-12-13 | 2016-07-26 to 2026-12-13 |
+| A year | +52.0% | +50.9% | +50.8% |
+| Volatility | 49.1% | 54.6% | 67.4% |
+| Sharpe ratio | +1.07 | +1.01 | +0.95 |
+| Sortino ratio | +1.62 | +1.55 | +1.41 |
+| Max drawdown | −73.0% | −71.5% | −83.8% |
+| Deflated Sharpe ratio | 0.901 | 0.861 | |
+| Mean gross exposure | 61.6% | 65.9% | 100% |
+| Time in market | 88.4% | 65.9% | 100% |
+| Turnover a period | 1.52% | 0.70% | |
+| Costs' share of Sharpe ratio | 13% | 6% | |
+
+On the common window from 2016-07-26 to 2026-12-13 (dropping the first six months of 2016, before the 365-day leg is ready), `bitcoin-momentum-180d` earned +46.5% a year at 54.7% volatility (excess Sharpe +0.92, max drawdown −71.5%), so the horizon blend outperformed it by +5.5 points a year at 5.6 points lower volatility on identical dates.
+
+**The thesis is refuted by its own test on drawdown, even though risk-adjusted return improved.**
+
+- **Drawdown failed the pre-registered bar:** the maximum drawdown was −73.0%, worse than the 65% ceiling and 1.4 points deeper than `bitcoin-momentum-180d`'s −71.5%. The trough ran from 2017-12-16 to 2019-02-14. Two forces named in the thesis's counter-evidence drove it: after 2017's parabolic rise, the 365-day leg stayed positive far longer into 2018 than a 180-day leg, keeping at least a third of the book exposed; and the 30-day leg re-entered at one-third during bear-market rallies that failed (keeping time in market at 88.4% against `bitcoin-momentum-180d`'s 65.9%).
+- **Later bear markets and recovery behaved as claimed:** the blend hit its 2018–2020 trough over a year earlier than `bitcoin-momentum-180d` (2019-02-14 against 2020-05-24) and was down only 15.2% from December 2017 to May 2020 against `bitcoin-momentum-180d`'s 36.0%. In the 2021–2022 bear market (2021-11 to 2023-01), its drawdown was −41.1% against `bitcoin-momentum-180d`'s −48.1% and `BTC-USD`'s −76.7%.
+- **Sharpe ratio and trading speed passed:** net Sharpe rose to +1.07 (above `bitcoin-momentum-180d`'s +1.01 and buy and hold's +0.95), and costs took 13% of gross Sharpe, well within Carver's one-third limit despite more than doubling turnover.
+
+**After the source.** The harness splits at the end of Hurst, Ooi and Pedersen's sample, 2016-12-31. Across the 3,634 periods from 2017 to 2026, the Sharpe ratio is +1.08 against `BTC-USD`'s +0.96, matching the full-sample Sharpe advantage, though arithmetic mean excess is −0.027% a period (so the `after the source` warning still flags). Before 2017 (159 periods), it was +2.73 against +2.59.
+
+## Its family's trials
+
+This trial makes 12 in the family of `crypto-momentum`, so all 11 earlier members were rerun on data to 2026-12-13. One verdict changed: `crypto-momentum-180d-correction-capped` moved from `rejected` to `candidate`, as adding a 12th trial with a Sharpe of +1.07 slightly narrowed the spread of the family's Sharpe ratios and lifted its deflated Sharpe ratio from 0.949 to 0.951 against the level of 0.95. A dated note has been added to its write-up. The other 10 earlier members stay `rejected`.
+
+## What it did without
+
+- **Quoted crypto spreads.** `BTC-USD`'s spread is estimated from daily price ranges (#1175), not observed order-book quotes (`wanted`: `crypto-quoted-spreads`).
+- **A cross-section with dead coins.** One surviving coin (`BTC-USD`) rather than a survivorship-free crypto universe (#663).
+- **Shorting and multi-asset breadth.** Hurst, Ooi and Pedersen's (2017) rule is long-short across 67 futures markets at monthly rebalance; this long-only single-asset crypto test isolates horizon blending alone.
+
+## Literature issues opened
+
+None new. `docs/literature/century-of-trend-following.md` and `docs/literature/asymmetric-volatility-cryptocurrencies.md` already review Hurst, Ooi and Pedersen (2017) and Baur and Dimpfl (2018), and #1158 covers Liu and Tsyvinski (2021).
