@@ -6,7 +6,7 @@
 
 The profiles are in ``scripts/providers.toml``. Each provider has an Anthropic-compatible
 API, so Claude Code needs only environment variables: the API's address, the key and the
-model names. The skills, the tools and ``context: fork`` work as with Claude.
+model names. The skills and the tools work as with Claude.
 
 For a provider other than Anthropic, this script also does two things:
 

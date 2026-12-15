@@ -6,9 +6,10 @@ This script reads two JSONL formats:
    --output-format json`` result per line).
 2. Claude Code session transcripts (``~/.claude/projects/<project>/<session>.jsonl``).
 
-For forked skills (``context: fork``), Claude Code reports zero in the top-level ``usage``
-field and records the forked subagent's tokens under ``modelUsage``. This script sums
-``modelUsage`` when present and falls back to ``usage`` otherwise.
+Older runs started skills in a forked subagent (``context: fork``). For those runs, Claude
+Code reports zero in the top-level ``usage`` field. It records the subagent's tokens under
+``modelUsage``. This script sums ``modelUsage`` when present and falls back to ``usage``
+otherwise.
 """
 
 from __future__ import annotations

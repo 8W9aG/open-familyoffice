@@ -9,7 +9,7 @@ scripts/agent_loop.sh land-experiment --provider deepseek     # or zai
 
 ## How it works
 
-Each provider has an Anthropic-compatible API. So Claude Code needs only environment variables, and the skills, the tools and `context: fork` work as with Claude. `scripts/provider.py exec <name> -- claude ...` sets them for one run:
+Each provider has an Anthropic-compatible API. So Claude Code needs only environment variables, and the skills and the tools work as with Claude. `scripts/provider.py exec <name> -- claude ...` sets them for one run:
 
 - the API's address, the key and the model names, from `scripts/providers.toml`.
 - the profile's own settings, such as tool search off for DeepSeek.
