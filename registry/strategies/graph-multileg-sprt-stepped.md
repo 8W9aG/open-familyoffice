@@ -6,7 +6,7 @@ Pre-registered stepped SPRT-sized multi-legged test for `#3039`, paired with `gr
 
 - **Claim:** A stepped Wald SPRT rule starting at half size and shutting off on lower-boundary crossing caps losses on a decayed edge.
 - **Rule:** Same CC vs MGC spread as `graph-multileg-fixed`, with stepped SPRT sizing after 20 post-build observations (planned Sharpe 0.5).
-- **Result:** Post-build Sharpe ratio of −0.37 over 1,752 periods after 2020-01-01 (full-sample return −6.7% a year, drawdown −69.4%, mean gross 28.4%). Verdict: rejected.
+- **Result:** Post-build Sharpe ratio of −0.37 over 1,752 periods after 2020-01-01 (full-sample return −6.7% a year, drawdown −69.4%, mean gross 28.4%); rejected.
 
 ## The claim
 

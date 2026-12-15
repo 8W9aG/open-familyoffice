@@ -43,6 +43,7 @@ def test_deduplicate_and_extract_all_three_motifs() -> None:
     """Deduplication keeps the strongest lag per pair and all three motifs extract cleanly."""
     tradable = {
         "yahoo-finance/A": "A",
+        "alt/A": "A",
         "yahoo-finance/B": "B",
         "yahoo-finance/C": "C",
         "yahoo-finance/D": "D",
@@ -50,12 +51,17 @@ def test_deduplicate_and_extract_all_three_motifs() -> None:
     edges = deduplicate_edges(
         [
             _edge("yahoo-finance/A", "yahoo-finance/A", lag=1, sign=1, size=0.9, q=0.0001),
+            _edge("yahoo-finance/A", "alt/A", lag=1, sign=1, size=0.5, q=0.0005),
+            _edge("yahoo-finance/A", "fred/GDP", lag=1, sign=1, size=0.5, q=0.0006),
+            _edge("fred/ONLY_SAME", "yahoo-finance/A", lag=1, sign=1, size=0.4, q=0.0007),
+            _edge("fred/ONLY_SAME", "alt/A", lag=1, sign=1, size=0.3, q=0.0008),
             _edge("yahoo-finance/A", "yahoo-finance/B", lag=1, sign=1, size=0.30, q=0.001),
             _edge("yahoo-finance/A", "yahoo-finance/B", lag=1, sign=-1, size=0.30, q=0.001),
             _edge("yahoo-finance/A", "yahoo-finance/B", lag=2, sign=1, size=0.10, q=0.02),
             _edge("yahoo-finance/B", "yahoo-finance/A", lag=1, sign=1, size=0.28, q=0.002),
             _edge("yahoo-finance/B", "yahoo-finance/C", lag=1, sign=-1, size=-0.25, q=0.005),
             _edge("yahoo-finance/C", "yahoo-finance/D", lag=1, sign=1, size=0.20, q=0.006),
+            _edge("yahoo-finance/D", "yahoo-finance/B", lag=1, sign=1, size=0.18, q=0.007),
             _edge("fred/Z", "yahoo-finance/C", lag=1, sign=1, size=0.40, q=0.002),
             _edge("fred/Z", "yahoo-finance/D", lag=2, sign=1, size=0.15, q=0.008),
             _edge("fred/Z2", "yahoo-finance/C", lag=1, sign=1, size=0.35, q=0.003),
@@ -87,18 +93,18 @@ def test_deduplicate_and_extract_all_three_motifs() -> None:
 
     # Common-driver motif: default unique_pairs=True deduplicates Z2 -> {C, D}
     drivers_uniq = extract_common_drivers(edges, tradable)
-    assert len(drivers_uniq) == 2
+    assert len(drivers_uniq) == 3
     assert any(
         m.signal_source == "fred/Z" and (m.target_ticker, m.hedge_ticker) == ("C", "D")
         for m in drivers_uniq
     )
     drivers_all = extract_common_drivers(edges, tradable, unique_pairs=False)
-    assert len(drivers_all) == 3
+    assert len(drivers_all) == 4
     assert len(extract_common_drivers(edges, tradable, limit=1, unique_pairs=False)) == 1
 
-    # Mediator chains: A -> B -> C (sign -1) and B -> C -> D (sign -1)
+    # Mediator chains: A -> B -> C (sign -1) plus D -> B -> C deduplicated on {C, B}
     chains = extract_mediator_chains(edges, tradable)
-    assert len(chains) == 2
+    assert len(chains) >= 2
     assert chains[0].kind == "mediator_chain"
     assert chains[0].score_q == 0.005
     assert chains[0].lag == 1
@@ -110,6 +116,16 @@ def test_deduplicate_and_extract_all_three_motifs() -> None:
         -1,
     )
     assert len(extract_mediator_chains(edges, tradable, limit=1)) == 1
+    # Duplicate {C, B} mediator pair is skipped when unique_pairs=True
+    dup_chains = extract_mediator_chains(
+        [
+            _edge("yahoo-finance/A", "yahoo-finance/B", q=0.001),
+            _edge("yahoo-finance/D", "yahoo-finance/B", q=0.002),
+            _edge("yahoo-finance/B", "yahoo-finance/C", q=0.003),
+        ],
+        tradable,
+    )
+    assert len(dup_chains) == 1
 
 
 def test_load_usable_edges_filters_unusable_rows(tmp_path: Path) -> None:

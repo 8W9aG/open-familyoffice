@@ -6,7 +6,7 @@ Pre-registered fixed-size multi-legged control for `#3039`, built on the top ran
 
 - **Claim:** A volatility-matched spread between cocoa (CC) and micro gold (MGC) hedges shared risk relative to trading CC alone.
 - **Rule:** Each day, hold CC and MGC with opposite inverse-volatility weights (63-day window) signed by the negative 4-day return of MGC, at full size.
-- **Result:** Post-build Sharpe ratio of −1.32 over 1,752 periods after 2020-01-01 (full-sample return −24.8% a year, drawdown −98.6%). Verdict: rejected.
+- **Result:** Post-build Sharpe ratio of −1.32 over 1,752 periods after 2020-01-01 (full-sample return −24.8% a year, drawdown −98.6%); rejected.
 
 ## The claim
 

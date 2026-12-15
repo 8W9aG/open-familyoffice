@@ -67,6 +67,10 @@ def test_llr_respects_min_obs_and_validation() -> None:
     flat_llr = llr_from_stats(10, 0.0, 0.0, annual_sharpe=0.5, per_year=252.0)
     assert math.isfinite(flat_llr) and flat_llr < 0.0
 
+    # Non-finite returns in llr_series are ignored cleanly
+    nan_llrs = llr_series([0.01, float("nan"), -0.005, 0.02], 0.5, 252.0, min_obs=2)
+    assert nan_llrs[:3] == [None, None, None] and nan_llrs[3] is not None
+
     with pytest.raises(ValueError, match="at least 2"):
         llr_from_stats(1, 0.01, 0.0001, annual_sharpe=0.5, per_year=252.0)
     with pytest.raises(ValueError, match="annual_sharpe"):
@@ -166,9 +170,14 @@ def test_tracker_start_date_crossings_and_reset() -> None:
     # Validation and zero-price guard plus custom upper/prior propagation
     with pytest.raises(ValueError, match="^annual_sharpe must be positive$"):
         SPRTTracker(annual_sharpe=0.0)
+    with pytest.raises(ValueError, match="mode"):
+        SPRTTracker(annual_sharpe=0.5, mode="invalid")
+    with pytest.raises(ValueError, match="min_obs"):
+        SPRTTracker(annual_sharpe=0.5, min_obs=1)
     zero_p = SPRTTracker(annual_sharpe=1.0, mode="ramp", min_obs=2, upper=0.5, prior=0.25)
-    zero_p.step({"A": 1.0}, {"A": 100.0}, t1, per_year=252.0)
-    zero_p.step({"A": 1.0}, {"A": 0.0}, t1 + timedelta(days=1), per_year=252.0)
+    zero_p.step({"A": 0.0}, {"A": 100.0}, t1, per_year=252.0)
+    zero_p.step({"A": 1.0}, {"A": 100.0}, t1 + timedelta(days=1), per_year=252.0)
+    zero_p.step({"A": 1.0}, {"A": 0.0}, t1 + timedelta(days=2), per_year=252.0)
     assert zero_p.n == 0
     assert zero_p.current_scale(252.0) == pytest.approx(0.25)
     zero_p.n, zero_p.total, zero_p.sum_sq = 10, 0.05, 0.0005
