@@ -64,6 +64,7 @@ import order_book_depth_figures as depth  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
 import purge_figures  # noqa: E402
+import range_breakout_channel_figures as rbc_channel  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
 import risk_parity_vol_target_figures as risk_parity_vol_target  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
@@ -471,6 +472,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **rp_commod.FIGURES,
     **dbb_danish.FIGURES,
     **crypto_vix_calm.FIGURES,
+    **rbc_channel.FIGURES,
 }
 
 
