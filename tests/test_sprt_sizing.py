@@ -279,6 +279,10 @@ def test_interpret_applies_causal_sprt_sizing() -> None:
         pre_out = fn(_FakeFeed(list(bars)), now)  # type: ignore[arg-type]
         assert pre_out["A"] == pytest.approx(PRIOR_SCALE)
 
+    # A previously held ticker that has no Close bar at the next tick is skipped cleanly
+    no_close_t = t_pre + timedelta(days=21)
+    assert fn(_FakeFeed([]), no_close_t) == {}  # type: ignore[arg-type]
+
     t0 = datetime(2020, 1, 2, tzinfo=UTC)
     last_out: dict[str, float] = {}
     for i in range(30):
