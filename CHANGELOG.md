@@ -8,6 +8,35 @@ Changes waiting for the next release are files in [changelog.d/](changelog.d/REA
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-15
+
+### Added
+
+- **The UK tax makes the deemed-disposal election where it lowers the tax.** When a fund becomes an HMRC reporting fund, the holder can elect a deemed disposal on the day before (SI 2009/3001, reg 48). The gain to that day is income. The later gain is a capital gain. ([election](open_familyoffice/offshore_funds/election.py), [tax](open_familyoffice/tax.py), #2915)
+- **Paper on `crypto-range-breakout-channel`:** added the empirical study, replication, matched-exposure controls, random-gate tests, cost decomposition, and figures ([paper](papers/crypto-range-breakout-channel/README.md), [study](scripts/range_breakout_channel_study.py), [model](scripts/range_breakout_channel_model.py), [figures](scripts/range_breakout_channel_figures.py)). Updated [research-questions.md](docs/research-questions.md) and dropped the awaiting-paper marker (#2963).
+- Add unit paper for `crypto-real-yield-or-trend-6m` (#2964).
+- Add the unit paper for `crypto-vix-calm` (`papers/crypto-vix-calm/`) and remove its `papers/awaiting_paper/` placeholder (#2965).
+- Add unit paper on `dbb-danish-rate-easing` with matched-exposure controls, placebo tests, cross-strategy DSR audit, and UK tax analysis (#2966).
+- Add the unit paper `papers/futures-risk-parity-commodities/` on `futures-risk-parity-commodities` (#2967). It removes `papers/awaiting_paper/futures-risk-parity-commodities.txt` and updates question 13 in `docs/research-questions.md`.
+- Added the unit paper `papers/crypto-macro-signal-mix/` evaluating `crypto-macro-signal-mix` against weekly-reset 1/N at matched exposure (#2982).
+- Add unit paper on `crypto-nasdaq-trend-two-votes` testing StepM stability and matched-exposure value over monthly 1/N (#2989).
+- **Optional normal-scores transform for dependency graph PCMCI builds** (`--pcmci-scores none|normal|winsorized`). It supports plain rank scores and the Winsorized estimator of Liu et al. (2009). The default stays `none`, so existing builds do not change ([graph](open_familyoffice/graph.py), [graphs](open_familyoffice/graphs.py), [graph CLI](open_familyoffice/commands/graph.py), [graph_out_of_time](scripts/graph_out_of_time.py), #2990).
+- **A paper testing PCMCI on normal scores across five build dates** [`papers/graph-pcmci-normal-scores/`, `scripts/graph_pcmci_normal_scores_figures.py`] (#2990). Plain and Winsorized normal scores both beat PCMCI as built at 5 of 5 dates on both windows. On five-year windows, median lifts reach 6.0 and 5.6 against 2.0 as built and 4.1 for Granger. Issue #3059 proposes making plain normal scores the default.
+- Added paper `papers/bonds-hourly-events-credit-equal/` evaluating whether the equal-weight bond events and credit portfolio adds value at benchmark risk under protocol 11, and removed its awaiting-paper placeholder (#3011).
+- Review Campbell, Sunderam, and Viceira (2017) on the changing US stock–bond covariance and nominal term premia (#3047).
+- **Out-of-sample 2020 shock check for the graph PCMCI counts paper** [`papers/graph-pcmci-discovery-counts/`, `scripts/graph_pcmci_counts.py`] (#3049). The 2023 build confirms the 2008 finding on the 2020 shock.
+- Add a non-gating `suspect bars` diagnostic (`open_familyoffice/storage/suspect_bars.py`) for paper-trade futures strategies (#3051).
+- Review Pitcan (2026) on testing football models against closing odds via logarithmic opinion pooling (`docs/literature/pitcan-structural-model-closing-price.md`, #3053).
+- **Show `agy` tool errors and failed commands in loop output** ([loop_stream.py](scripts/loop_stream.py), #3090): print `error:` lines on tool errors, `failed:` lines on non-zero command exits, and `(unsandboxed)` on sandbox-bypass retries.
+- **Check in `.gemini/antigravity-cli/settings.json` for `agy` loops** ([settings.json](.gemini/antigravity-cli/settings.json), [agent_loop.sh](scripts/agent_loop.sh), [providers.md](docs/providers.md), #3092): pass the repo's permission allow-list via `--settings` when running `--cli agy`.
+
+### Fixed
+
+- **Stop unattended `agy` loops on `denied_actions`** ([loop_stream.py](scripts/loop_stream.py), [providers.md](docs/providers.md), #3084): non-empty `denied_actions` now fail the run even when `agy` reports `status: SUCCESS`. The stream also warns when `init.permission_mode` is `request-review`.
+- **Drop `command(env)` and `command(printenv)` from `.gemini/antigravity-cli/settings.json`:** remove unused environment helpers from the `agy` command list ([settings.json](.gemini/antigravity-cli/settings.json), #3144).
+- **Use tool-level prefixes in `.gemini/antigravity-cli/settings.json`** ([settings.json](.gemini/antigravity-cli/settings.json), #3092): allow `.venv/bin/python`, `uv`, `python3`, `make`, `gh`, `git`, `modal`, and shell helpers so `agy` loops don't stall on alternate Python invocations.
+- **Drop `$schema` from `.gemini/antigravity-cli/settings.json`** ([settings.json](.gemini/antigravity-cli/settings.json), #3092): `agy --settings` rejects `$schema` as an unknown setting key.
+
 ## [0.8.0] - 2026-12-14
 
 ### Added
