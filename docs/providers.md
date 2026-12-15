@@ -60,7 +60,7 @@ scripts/agent_loop.sh land-experiment --cli agy --model gemini-4-neon-high
 
 | `--permission-mode` | `agy` flag | What it does |
 | --- | --- | --- |
-| `auto` (the default for `agy`) | `--mode auto` | `agy`'s automatic review mode. Some accounts lack it and ask for reviews that an unattended run can't answer. |
+| `auto` (the default for `agy`) | `--mode auto` | `agy`'s automatic review mode. Some accounts fall back to `request-review` and ask for reviews that an unattended run can't answer. `loop_stream.py` warns on `request-review` and fails any run with `denied_actions`, so the loop stops (#3084). |
 | `default` | none | `agy`'s own review mode. |
 | any other, such as `plan` | `--mode <mode>` | |
 
