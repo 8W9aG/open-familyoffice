@@ -4,6 +4,10 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-12-11'
-version: preprint
+version: '1.0'
 url: https://open-familyoffice.com/research/regime-gates-random/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:3617ee08d0b0d4a3316d34c4ea88b7996cc746b06191cc1cbbd0af178026a9b8
+  description: SHA-256 of the published text above its addenda, and of its results files
