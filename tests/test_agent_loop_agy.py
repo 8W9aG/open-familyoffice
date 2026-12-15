@@ -62,7 +62,42 @@ def test_agy_lines_show_each_tool_when_it_starts_and_each_text_when_it_ends():
 
     assert tool({"Other": 3, "Name": "first string"}) == ["t: first string"]
     assert tool({"AbsolutePath": "/a", "CommandLine": "ls"}) == ["t: ls"]
+    assert tool({"CommandLine": "gh issue view 1", "BypassSandbox": True}) == [
+        "t: gh issue view 1 (unsandboxed)"
+    ]
     assert tool({}) == ["t"]
+    tool_err = {
+        "step_index": 3,
+        "state": "ERROR",
+        "step_type": "tool",
+        "tool_name": "run_command",
+        "tool_info": {"error": {"message": "permission check failed\nsecond line"}},
+    }
+    assert token_usage.agy_lines({"event": "step_update", "step_update": tool_err}, {}) == [
+        "error: run_command: permission check failed"
+    ]
+    cmd_fail = {
+        "step_index": 4,
+        "state": "DONE",
+        "step_type": "tool",
+        "tool_name": "run_command",
+        "tool_info": {
+            "output": (
+                "Command exited with code 4.\n\nCommand output:\nTo get started: gh auth login\n"
+            )
+        },
+    }
+    assert token_usage.agy_lines({"event": "step_update", "step_update": cmd_fail}, {}) == [
+        "failed: run_command: Command exited with code 4. | To get started: gh auth login"
+    ]
+    cmd_ok = {
+        "step_index": 5,
+        "state": "DONE",
+        "step_type": "tool",
+        "tool_name": "run_command",
+        "tool_info": {"output": "Command exited with code 0.\n\nCommand output:\nok\n"},
+    }
+    assert token_usage.agy_lines({"event": "step_update", "step_update": cmd_ok}, {}) == []
     blank = {"step_index": 5, "state": "DONE", "step_type": "agent_response", "text_delta": " "}
     assert token_usage.agy_lines({"event": "step_update", "step_update": blank}, {}) == []
     error = {"step_index": 1, "state": "DONE", "step_type": "error_message"}
