@@ -1,0 +1,18 @@
+{
+  "id": "draw-1215094825",
+  "drawn_at": "2026-12-15T09:48:25.812429+00:00",
+  "seed": 812429,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": "bond-etf-risk-adj-momentum-tr",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1215094825",
+  "driver": "agy/gemini-4-neon-high"
+}
