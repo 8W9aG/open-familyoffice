@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 473" width="760" height="473" role="img">
+<title>Left panel shows leave-one-year-out Sharpe differences ranging from -0.02 without 2018 to +0.27 without 2021. Right panel shows DSR vs trial count N for full and post-Iyer.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="473" rx="10"/>
+<text x="20.0" y="30.0" class="title">Dropping 2017 or 2018 erases the Sharpe lead over the matched-exposure control;</text>
+<text x="20.0" y="53.0" class="title">post-Iyer DSR falls below 0.95 even at N = 1 trial</text>
+<text x="20.0" y="73.0" class="sub">Left: full-sample Sharpe diff (VIX gate minus control) when each year is dropped.</text>
+<text x="20.0" y="91.0" class="sub">Right: Deflated Sharpe Ratio across N = 1 to 50 trials (peer Sharpe std = 0.356).</text>
+<path class="grid" d="M54.0 334.4L358.0 334.4"/>
+<text x="47.0" y="338.4" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M54.0 273.3L358.0 273.3"/>
+<text x="47.0" y="277.3" class="small" text-anchor="end">0.10</text>
+<path class="grid" d="M54.0 212.3L358.0 212.3"/>
+<text x="47.0" y="216.3" class="small" text-anchor="end">0.20</text>
+<path class="grid" d="M54.0 151.2L358.0 151.2"/>
+<text x="47.0" y="155.2" class="small" text-anchor="end">0.30</text>
+<path class="dip" d="M54.0 334.4L358.0 334.4"/>
+<path class="sc3 dash" d="M54.0 241.8L358.0 241.8"/>
+<text x="254.6" y="236.8" class="small fc3" text-anchor="middle">full: +0.15</text>
+<text x="54.0" y="131.0" class="head">Sharpe diff (gate - control) dropping 1 year</text>
+<rect x="61.5" y="204.5" width="15.0" height="129.9" class="fc1" opacity="0.82"/>
+<text x="69.0" y="385.0" class="small" text-anchor="middle">15</text>
+<rect x="86.4" y="246.3" width="15.0" height="88.1" class="fc1" opacity="0.82"/>
+<text x="93.9" y="385.0" class="small" text-anchor="middle">16</text>
+<rect x="111.3" y="330.7" width="15.0" height="3.6" class="fc2" opacity="0.82"/>
+<text x="118.8" y="385.0" class="small" text-anchor="middle">17</text>
+<rect x="136.2" y="334.4" width="15.0" height="13.8" class="fc2" opacity="0.82"/>
+<text x="143.7" y="385.0" class="small" text-anchor="middle">18</text>
+<rect x="161.1" y="227.6" width="15.0" height="106.8" class="fc1" opacity="0.82"/>
+<text x="168.6" y="385.0" class="small" text-anchor="middle">19</text>
+<rect x="186.0" y="179.3" width="15.0" height="155.1" class="fc1" opacity="0.82"/>
+<text x="193.5" y="385.0" class="small" text-anchor="middle">20</text>
+<rect x="211.0" y="171.8" width="15.0" height="162.5" class="fc1" opacity="0.82"/>
+<text x="218.5" y="385.0" class="small" text-anchor="middle">21</text>
+<rect x="235.9" y="277.7" width="15.0" height="56.7" class="fc1" opacity="0.82"/>
+<text x="243.4" y="385.0" class="small" text-anchor="middle">22</text>
+<rect x="260.8" y="238.2" width="15.0" height="96.2" class="fc1" opacity="0.82"/>
+<text x="268.3" y="385.0" class="small" text-anchor="middle">23</text>
+<rect x="285.7" y="202.5" width="15.0" height="131.9" class="fc1" opacity="0.82"/>
+<text x="293.2" y="385.0" class="small" text-anchor="middle">24</text>
+<rect x="310.6" y="271.2" width="15.0" height="63.2" class="fc1" opacity="0.82"/>
+<text x="318.1" y="385.0" class="small" text-anchor="middle">25</text>
+<rect x="335.5" y="239.1" width="15.0" height="95.2" class="fc1" opacity="0.82"/>
+<text x="343.0" y="385.0" class="small" text-anchor="middle">26</text>
+<text x="118.8" y="323.7" class="small fc2" text-anchor="middle">+0.01</text>
+<text x="143.7" y="359.4" class="small fc2" text-anchor="middle">-0.02</text>
+<text x="218.5" y="167.0" class="small fc1" text-anchor="middle">+0.27</text>
+<text x="54.0" y="399.0" class="small">dropped calendar year (2015-2026)</text>
+<path class="grid" d="M414.0 371.0L698.0 371.0"/>
+<text x="407.0" y="375.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M414.0 315.8L698.0 315.8"/>
+<text x="407.0" y="319.8" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M414.0 260.5L698.0 260.5"/>
+<text x="407.0" y="264.5" class="small" text-anchor="end">0.50</text>
+<path class="grid" d="M414.0 205.3L698.0 205.3"/>
+<text x="407.0" y="209.3" class="small" text-anchor="end">0.75</text>
+<path class="grid" d="M414.0 150.0L698.0 150.0"/>
+<text x="407.0" y="154.0" class="small" text-anchor="end">1.00</text>
+<path class="grid" d="M414.0 139.0L414.0 371.0"/>
+<text x="414.0" y="385.0" class="small" text-anchor="middle">1</text>
+<path class="grid" d="M462.1 139.0L462.1 371.0"/>
+<text x="462.1" y="385.0" class="small" text-anchor="middle">2</text>
+<path class="grid" d="M525.6 139.0L525.6 371.0"/>
+<text x="525.6" y="385.0" class="small" text-anchor="middle">5</text>
+<path class="grid" d="M573.7 139.0L573.7 371.0"/>
+<text x="573.7" y="385.0" class="small" text-anchor="middle">10</text>
+<path class="grid" d="M621.8 139.0L621.8 371.0"/>
+<text x="621.8" y="385.0" class="small" text-anchor="middle">20</text>
+<path class="grid" d="M685.4 139.0L685.4 371.0"/>
+<text x="685.4" y="385.0" class="small" text-anchor="middle">50</text>
+<path class="sc3 dash" d="M414.0 161.1L698.0 161.1"/>
+<text x="696.0" y="156.1" class="small fc3" text-anchor="end">0.95 bar</text>
+<text x="414.0" y="131.0" class="head">Deflated Sharpe Ratio vs trials N (log)</text>
+<path class="line sc1" d="M414.0 150.1L462.1 150.1L490.2 150.4L525.6 151.2L573.7 153.9L621.8 159.6L685.4 173.0"/>
+<circle cx="414.0" cy="150.1" r="3" class="fc1"/>
+<circle cx="462.1" cy="150.1" r="3" class="fc1"/>
+<circle cx="490.2" cy="150.4" r="3" class="fc1"/>
+<circle cx="525.6" cy="151.2" r="3" class="fc1"/>
+<circle cx="573.7" cy="153.9" r="3" class="fc1"/>
+<circle cx="621.8" cy="159.6" r="3" class="fc1"/>
+<circle cx="685.4" cy="173.0" r="3" class="fc1"/>
+<path class="line sc2" d="M414.0 203.2L462.1 235.0L490.2 257.8L525.6 281.3L573.7 305.8L621.8 324.0L685.4 340.7"/>
+<circle cx="414.0" cy="203.2" r="3" class="fc2"/>
+<circle cx="462.1" cy="235.0" r="3" class="fc2"/>
+<circle cx="490.2" cy="257.8" r="3" class="fc2"/>
+<circle cx="525.6" cy="281.3" r="3" class="fc2"/>
+<circle cx="573.7" cy="305.8" r="3" class="fc2"/>
+<circle cx="621.8" cy="324.0" r="3" class="fc2"/>
+<circle cx="685.4" cy="340.7" r="3" class="fc2"/>
+<text x="462.1" y="185.4" class="small fc1">full sample (2015-26)</text>
+<text x="500.9" y="238.4" class="small fc2">post-Iyer (2022-26)</text>
+<text x="681.4" y="186.0" class="small fc1" text-anchor="end">0.90</text>
+<text x="419.0" y="199.2" class="small fc2">0.76</text>
+<text x="414.0" y="399.0" class="small">effective number of trials N</text>
+</svg>
