@@ -16,7 +16,6 @@ from open_familyoffice import (
     metrics,
     portfolio_weights,
     units,
-    verdict,
 )
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.store import Bar, Store
@@ -169,7 +168,7 @@ def test_evaluate_judges_the_portfolio_against_cash_with_each_sleeve_on_its_cale
     )
     # A book of bets alone is judged on its 25 bets, not its exposure (#3123).
     position = next(c for c in ev.checks if c.name == "position")
-    assert position.reason == verdict._placed(25).reason
+    assert position.passed and position.reason.startswith("it placed 25 bet(s) or filled order(s)")
     # Each sleeve's mean weight, and contributions that sum to the mean return (#1546).
     assert set(ev.weights) == {"a", "b"} and sum(ev.weights.values()) == pytest.approx(1.0)
     assert ev.weights["a"] != pytest.approx(0.5)  # the sleeves drift between rebalances

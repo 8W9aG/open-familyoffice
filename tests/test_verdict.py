@@ -298,12 +298,19 @@ def test_mean_gross_is_the_mean_of_the_absolute_weights_held():
     assert v.mean_gross([]) == 0.0
 
 
+def _held(**given):
+    """The position check of a case with the given bets or exposure."""
+    return v._position(v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0,
+                              True, **given))  # fmt: skip
+
+
 def test_the_position_check_passes_at_the_least_exposure_and_fails_under_it():
-    edge = v._position(0.01)
+    edge = _held(exposure=0.01)
     assert (
         edge.passed and edge.reason == "its mean gross exposure is 1.00%, at least the least of 1%"
     )
-    assert not v._position(0.0099).passed
+    assert not _held(exposure=0.0099).passed
+    assert not _held(exposure=0.0).passed
 
 
 def test_a_case_under_the_least_exposure_is_rejected_whatever_its_statistics():
@@ -317,14 +324,15 @@ def test_a_case_under_the_least_exposure_is_rejected_whatever_its_statistics():
 
 
 def test_the_bets_check_passes_at_one_bet_and_fails_with_none():
-    edge = v._placed(1)
+    edge = _held(bets=1, exposure=0.5)  # the bets, not the exposure (#3123)
     assert edge.passed and edge.name == "position"
     assert edge.reason == (
         "it placed 1 bet(s) or filled order(s), at least the least of 1: a discrete event run "
         "is judged on its bets, not on its mean gross exposure (#3123)"
     )
-    none = v._placed(0)
-    assert not none.passed and none.reason.startswith("it placed 0 bet(s) or filled order(s), under")
+    none = _held(bets=0, exposure=0.5)
+    assert not none.passed
+    assert none.reason.startswith("it placed 0 bet(s) or filled order(s), under")
 
 
 def test_a_discrete_event_run_is_judged_on_its_bets_not_its_exposure():
@@ -336,8 +344,12 @@ def test_a_discrete_event_run_is_judged_on_its_bets_not_its_exposure():
     assert v.judge(case).verdict == "rejected"
     placed = v.judge(replace(case, bets=1530))
     assert placed.verdict == "paper trade"
-    assert [c.reason for c in placed.checks if c.name == "position"] == [v._placed(1530).reason]
+    reason = _held(bets=1530).reason
+    assert [c.reason for c in placed.checks if c.name == "position"] == [reason]
     assert v.judge(replace(case, bets=0)).verdict == "rejected"
+    # Bets with no exposure measured are still checked.
+    alone = v.judge(replace(case, exposure=None, bets=0))
+    assert [c.passed for c in alone.checks if c.name == "position"] == [False]
 
 
 def _bills_and_noise():

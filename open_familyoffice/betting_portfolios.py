@@ -242,8 +242,7 @@ def reports(replays: Mapping[str, Replay]) -> tuple[dict[str, Estimate], tuple[C
 def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, at: datetime,
              *, bill_records: Sequence[dict[str, Any]] = (),
              seed: int = 0,  # pragma: no mutate, equivalent: StepM shows only a rejection
-             regime: str = "uk", capital: float = CAPITAL,
-             ) -> Evaluation:  # fmt: skip
+             regime: str = "uk", capital: float = CAPITAL) -> Evaluation:  # fmt: skip
     """Judge a portfolio of betting, contract or price sleeves against cash.
 
     Args:
@@ -277,15 +276,13 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
         excess, gap = statistics.fmean(r - b for r, b in pairs), None
     oracle = all(rep.oracle_caught for rep in replays.values())
     orders = sum(placed(rep) for rep in replays.values() if not isinstance(rep, PriceSleeve))
-    # Only a book of bets and contracts is judged on its bets; a price sleeve holds (#3123).
-    discrete = not any(isinstance(rep, PriceSleeve) for rep in replays.values())
-    bets = orders if discrete else None
+    priced = any(isinstance(rep, PriceSleeve) for rep in replays.values())  # it holds (#3123)
     case = Case("portfolios", portfolio.id, at.isoformat(), times[0], times[-1], [returns], 0,
                 0.0, bills, excess, oracle, seed=seed,  # pragma: no mutate
                 lags=min(5, len(returns) - 1), block=min(5, len(returns)),  # pragma: no mutate
                 pbo_blocks=None, exposure=statistics.fmean(exposures),
                 cash_benchmark=True, bills=bills,  # pragma: no mutate
-                sharpe_gap=gap, bets=bets)  # fmt: skip
+                sharpe_gap=gap, bets=None if priced else orders)  # fmt: skip
     base = judge(case)
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip
