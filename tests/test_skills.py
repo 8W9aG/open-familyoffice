@@ -31,7 +31,7 @@ def test_add_dataset_skill_exists_and_is_linked_from_issue_skills():
 def test_loop_skills_use_fresh_context_blocking_ci_and_one_line_results():
     for name in ("land-experiment", "next-issue"):
         body = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
-        assert "\ncontext: fork\n" in body, f"{name} missing context: fork frontmatter"
+        assert "\ncontext: fork\n" not in body, f"{name} must run in the calling session (#2438)"
         assert "scripts/agent_loop.sh" in body, f"{name} missing headless runner docs"
         assert "--watch --fail-fast" in body, f"{name} missing blocking CI wait"
         assert "RESULT:" in body, f"{name} missing one-line RESULT: format"

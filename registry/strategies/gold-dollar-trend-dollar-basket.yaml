@@ -1,0 +1,36 @@
+name: Gold, or a basket of the dollar when gold falls and the dollar rises
+description: "Revision of gold-dollar-trend-long-dollar, whose dollar leg held only the euro, a part of the index that its signal reads. Each week it holds GLD, unless the ICE US Dollar Index (DX-Y.NYB) is at or above its 126-bar mean and GLD is at or below its own. Then it is short EURUSD, GBPUSD, JPYUSD, CHFUSD and CADUSD at equal shares, a long dollar position against five of the index's six currencies, while the cash earns the bill rate. The window is the parent's. The benchmark is GLD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: gold-dollar-trend
+tickers: [GLD, EURUSD, GBPUSD, JPYUSD, CHFUSD, CADUSD]
+benchmark: GLD
+datasets:
+  - {dataset: yahoo-finance, symbol: DX-Y.NYB}
+parameters:
+  window: 126
+  one: 1
+  half: 0.5
+rule:
+  score: difference(ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one, $half)
+  when: (ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one and (series(yahoo-finance.DX-Y.NYB, Close) < mean(series(yahoo-finance.DX-Y.NYB, Close), window) or price > mean(price, window))) or (not(ratio(price, ticker(GLD)) >= $one and ratio(price, ticker(GLD)) <= $one) and series(yahoo-finance.DX-Y.NYB, Close) >= mean(series(yahoo-finance.DX-Y.NYB, Close), window) and ticker(GLD) <= mean(ticker(GLD), window))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: The Swedish krona in US dollars (SEKUSD=X)
+    provider: Yahoo Finance
+    access: free
+    adds: "The sixth currency of the dollar index, so that the basket holds each currency that the signal reads."
+    expected: "Completes the basket. The krona is 4.2% of the index, so it is unlikely to change the conclusion."
+    impact: low
+  - dataset: ICE US Dollar Index futures (DX)
+    provider: Norgate Data
+    access: paid
+    adds: "Tradable prices of the dollar index that the rule reads, at the index's own weights, in place of an equal-weighted basket of five pairs."
+    expected: "Puts the position at the signal's weights, between this basket and the euro alone. The euro alone did better here, so it may help a little."
+    impact: low

@@ -6,7 +6,7 @@ Draw `draw-1208220538`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** When the dollar rises and gold falls, a long dollar position earns more than gold.
 - **Rule:** Each week, hold GLD, but short EURUSD when the dollar index is at or above its 126-day mean and GLD is at or below its own.
-- **Result:** Sharpe +0.48 against GLD's +0.52 from 2005 to 2026, with a drawdown of 51% against 46%; candidate.
+- **Result:** Sharpe +0.59 against GLD's +0.53 from 2005 to 2026, with a drawdown of 43% against 46%; candidate.
 
 ## What failed in `gold-dollar-trend-dxy`
 
@@ -64,6 +64,8 @@ The thesis is refuted if any of these is true:
 If the Sharpe ratio is also below the parent's +0.50, then bills were the better exit leg.
 
 ## The result
+
+**Note, 2026-12-16 (draw-1215190933): the numbers below are out of date, and the verdict is still candidate.** On 2026-12-09, #2314 moved Yahoo's currency bars before 2010-08-04 to their own day. The rerun then had a Sharpe ratio of +0.56, and this note wasn't written. The rerun of the family for `gold-dollar-trend-dollar-basket` (`backtests/gold-dollar-trend-long-dollar.json`, 2005-05-17 to 2026-12-14) has a Sharpe ratio of +0.59 against +0.53 for `GLD`, a year +10.2% against +10.1%, a drawdown of 43.4% against 45.6%, and a DSR of 0.984 over five trials. The summed costs are 44% of capital. The thesis is still refuted on its first condition: the mean excess over `GLD` is −0.000011 a period. The Sharpe ratio is now above that of `GLD`, and StepM still doesn't reject zero alpha.
 
 **Note, 2026-12-09 (#2292): the verdict is now candidate, not rejected.** The harness now leaves out eight false `EURUSD` bars of 2008 (`open_familyoffice/storage/false_bars.py`). They are the five below, and three more from the same fault. Yahoo filed its bars of August 2008 with the day and the month swapped. The rerun (`backtests/gold-dollar-trend-long-dollar.json`) has a DSR of 0.957, against 0.944 on the same data with those bars. Its Sharpe ratio is +0.48, against +0.45. The thesis is still refuted. The Sharpe ratio is below the +0.52 of `GLD` and the +0.50 of the parent, the mean excess over `GLD` is −0.000072 a period, and StepM still doesn't reject zero alpha. The text below is from the run before the change.
 
