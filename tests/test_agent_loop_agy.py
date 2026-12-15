@@ -184,6 +184,7 @@ def test_agent_loop_builds_the_agy_command():
     assert ".gemini/antigravity-cli/settings.json" in done.stdout
     settings = json.loads((ROOT / ".gemini/antigravity-cli/settings.json").read_text("utf-8"))
     assert settings["permissions"]["allow"]
+    assert "$schema" not in settings  # agy --settings rejects unknown keys like $schema
     assert "--mode auto" in _dry("--permission-mode=auto").stdout
     assert "--mode plan" in _dry("--permission-mode", "plan").stdout
     plain = _dry("--permission-mode", "default").stdout
