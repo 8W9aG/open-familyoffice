@@ -241,6 +241,8 @@ if [ "$here" != true ]; then
     worktree="$(dirname "$main")/$(basename "$main")-${skill}"
   fi
   worktree=$(absolute "$worktree")
+elif [ -f .git ]; then
+  common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
 fi
 given_log=$log_file
 given_stop=$stop_file
@@ -297,6 +299,10 @@ if [ "$cli" = agy ]; then
     agy_settings="$(dirname "$scripts")/.gemini/antigravity-cli/settings.json"
     if [ -f "$agy_settings" ]; then
       cmd+=(--settings "$agy_settings")
+    fi
+    # Worktrees point .git at the main checkout's .git dir, outside the worktree sandbox.
+    if [ -n "$common" ]; then
+      cmd+=(--add-dir "$common")
     fi
     if [ "${#extra_args[@]}" -gt 0 ]; then
       cmd+=("${extra_args[@]}")
