@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import bisect
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -26,12 +27,15 @@ class Fill:
         quantity: The contracts bought.
         cost: The money paid, with the fees.
         fees: The fees in it.
+        last: The time of the last trade that filled, or None when nothing filled.
+        legs: Each filled trade's ``(time, cost_with_fee)`` in time order (#3125).
     """
 
     quantity: float
     cost: float
     fees: float
     last: datetime | None = None
+    legs: tuple[tuple[datetime, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -42,11 +46,13 @@ class Sale:
         quantity: The contracts sold.
         proceeds: The money received, less the fees.
         fees: The fees in it.
+        legs: Each sold trade's ``(time, quantity_sold)`` in time order (#3125).
     """
 
     quantity: float
     proceeds: float
     fees: float
+    legs: tuple[tuple[datetime, float], ...] = ()
 
 
 @dataclass
@@ -129,6 +135,7 @@ def fill(
     maker = limit is not None
     quantity = cost = fees = 0.0
     last = None
+    legs: list[tuple[datetime, float]] = []
     end = min(after + window, contract.closes)
     end = end if maker else contract.cut(after, end)
     for t in contract.trades:
@@ -149,9 +156,11 @@ def fill(
         if take <= 0:
             break
         charge = fee(price, take, maker) if t.time >= charged_from else 0.0
-        quantity, cost, fees = quantity + take, cost + price * take + charge, fees + charge
+        leg_cost = price * take + charge
+        quantity, cost, fees = quantity + take, cost + leg_cost, fees + charge
         last = t.time
-    return Fill(quantity, cost, fees, last)
+        legs.append((t.time, leg_cost))
+    return Fill(quantity, cost, fees, last, tuple(legs))
 
 
 def sell(contract: Contract, side: str, quantity: float, after: datetime, end: datetime,
@@ -179,6 +188,7 @@ def sell(contract: Contract, side: str, quantity: float, after: datetime, end: d
         What it sold. Nothing is sold when no trade fits.
     """
     sold = proceeds = fees = 0.0
+    legs: list[tuple[datetime, float]] = []
     end = contract.cut(after, min(end, contract.closes))
     for t in contract.trades[bisect.bisect_right(contract.times, after) :]:
         if t.yes_taker == (side == YES):
@@ -191,4 +201,161 @@ def sell(contract: Contract, side: str, quantity: float, after: datetime, end: d
         price = t.side_price(side)
         charge = fee(price, take, False) if t.time >= charged_from else 0.0
         sold, proceeds, fees = sold + take, proceeds + price * take - charge, fees + charge
-    return Sale(sold, proceeds, fees)
+        legs.append((t.time, take))
+    return Sale(sold, proceeds, fees, tuple(legs))
+
+
+def fill_events(
+    legs: Sequence[tuple[datetime, float]], opening: bool
+) -> list[tuple[datetime, float, int]]:
+    """Convert buy fill legs into intraday ``(time, delta_dollars, delta_count)`` events (#3125).
+
+    Args:
+        legs: Each filled trade's ``(time, cost_with_fee)``.
+        opening: True when this fill opens a new position rather than adding to an open one.
+
+    Returns:
+        Exposure timeline events for :func:`day_exposure`.
+    """
+    return [
+        (t, leg_cost, 1 if opening and idx == 0 else 0) for idx, (t, leg_cost) in enumerate(legs)
+    ]
+
+
+def sale_events(
+    legs: Sequence[tuple[datetime, float]], quantity: float, day_value: float, full: bool
+) -> list[tuple[datetime, float, int]]:
+    """Convert sale legs into intraday ``(time, delta_dollars, delta_count)`` events (#3125).
+
+    Args:
+        legs: Each sold trade's ``(time, quantity_sold)``.
+        quantity: Position quantity before the sale.
+        day_value: Position dollar basis before the sale.
+        full: True when the sale closes the entire position.
+
+    Returns:
+        Exposure timeline events for :func:`day_exposure`.
+    """
+    last = len(legs) - 1
+    return [
+        (t, -day_value * (qty / quantity), -1 if full and idx == last else 0)
+        for idx, (t, qty) in enumerate(legs)
+    ]
+
+
+def day_exposure(
+    start: datetime,
+    end: datetime,
+    open_dollars: float,
+    open_count: int,
+    events: Sequence[tuple[datetime, float, int]],
+    equity: float,
+) -> tuple[float, float]:
+    """Time-weighted gross exposure and wall-clock active share over one period (#3125).
+
+    Sweeps ``events`` of ``(time, delta_dollars, delta_count)`` across ``[start, end]``.
+    Gross exposure sums across simultaneous positions, while active time is the union of
+    intervals in which at least one position is open.
+
+    Args:
+        start: Period start timestamp.
+        end: Period end timestamp, after ``start``.
+        open_dollars: Total marked value of positions already open at ``start``.
+        open_count: Number of positions already open at ``start``.
+        events: Intraday ``(time, delta_dollars, delta_count)`` changes.
+        equity: Bankroll at ``start`` used as the exposure denominator.
+
+    Returns:
+        ``(exposure, active)``: mean gross exposure over ``[start, end]``, and the share of
+        ``[start, end]`` with an open position.
+    """
+    span = (end - start).total_seconds()
+    if span <= 0:
+        return 0.0, 0.0
+    cursor = start
+    level, count = open_dollars, open_count
+    dollar_secs = active_secs = 0.0
+    # Process opens before closes at identical timestamps so transient zero-counts don't zero level.
+    for when, delta_dollars, delta_count in sorted(events, key=lambda e: (e[0], -e[2])):
+        t = min(end, max(start, when))
+        if count > 0:
+            dt = (t - cursor).total_seconds()
+            dollar_secs += level * dt
+            active_secs += dt
+        count += delta_count
+        level = 0.0 if count <= 0 else max(0.0, level + delta_dollars)
+        cursor = t
+    if count > 0:
+        tail = (end - cursor).total_seconds()
+        dollar_secs += level * tail
+        active_secs += tail
+    exposure = dollar_secs / (span * equity) if equity > 0 else 0.0
+    return exposure, active_secs / span
+
+
+@dataclass
+class _Position:
+    """An open position.
+
+    Attributes:
+        contract: The contract.
+        side: The side held.
+        quantity: The contracts held.
+        cost: Their cost, with the fees.
+        exit: None while it is held to settlement. Else the time from which it is sold.
+        day_value: Position dollar basis for the current day's exposure sweep (#3125).
+    """
+
+    contract: Contract
+    side: str
+    quantity: float
+    cost: float
+    exit: datetime | None = None
+    day_value: float = 0.0
+
+    def mark(self, at: datetime) -> float:
+        """The position's value at its side's last traded price, or its cost with no trade.
+
+        Args:
+            at: The time.
+
+        Returns:
+            The value in currency.
+        """
+        last = self.contract.last(at)
+        return self.quantity * last.side_price(self.side) if last else self.cost
+
+    def paid(self) -> float:
+        """What the position pays at settlement.
+
+        Returns:
+            The payout in currency.
+        """
+        payout = self.contract.payout or 0.0
+        return self.quantity * (payout if self.side == YES else 1.0 - payout)
+
+
+def _add(held: dict[str, _Position], order: Order, contract: Contract, got: Fill,
+         when: datetime) -> None:  # fmt: skip
+    """Add a fill to the position of the order's market, or open the position.
+
+    With ``hold``, the exit moves to ``hold`` days after the newest fill. An exit that has
+    started by ``when``, such as from a :class:`Sell`, stays.
+
+    Args:
+        held: The open positions by market. Changed in place.
+        order: The order that filled.
+        contract: Its contract.
+        got: The fill, with at least one contract.
+        when: The time of the step.
+    """
+    exit_ = None
+    if order.hold is not None and got.last is not None:
+        exit_ = got.last + timedelta(days=order.hold)
+    p = held.get(order.market)
+    if p is None:
+        held[order.market] = _Position(contract, order.side, got.quantity, got.cost, exit_)
+        return
+    p.quantity, p.cost = p.quantity + got.quantity, p.cost + got.cost
+    if exit_ is not None and (p.exit is None or p.exit > when):
+        p.exit = exit_
