@@ -220,6 +220,7 @@ def growth(lines: list[dict]) -> str:  # long-function: one figure, its text and
     _log_axis(panel, [0.1, 1, 10, 100, 1000])
     panel.grid_x(list(range(2016, 2027, 2)), 0)
     panel.head("growth of 1, log scale")
+    # Plot each curve with distinct line style so the chart works without colour.
     for key, line_cls, dash, *_ in GROWTH_RUNS:
         rows = curves[key]
         pts = "L".join(
@@ -351,6 +352,7 @@ def sizes(lines: list[dict]) -> str:  # long-function: two-panel figure, its tex
     p_dd = Panel(fig, (p_dd.left, p_dd.top, p_dd.width, p_dd.height), (-0.05, 1.05), (50.0, 95.0))
     xs = [r["low"] for r in rows]
 
+    # Left panel shows Sharpe ratio, and right panel shows drawdown for the same sizes.
     p_sr.grid_x([0.0, 0.25, 0.5, 0.75, 1.0], 2)
     p_sr.grid_y([1.0, 1.1, 1.2, 1.3, 1.4, 1.5], 1)
     p_sr.head("IID Sharpe ratio over bills")

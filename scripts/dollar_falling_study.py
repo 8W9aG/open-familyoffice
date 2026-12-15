@@ -119,7 +119,15 @@ class Lab:  # pragma: no cover (harness and local store)
 
 
 def _visible_at(est: list[dict[str, Any]], cutoff: float) -> dict[str, tuple[float, float]]:
-    """Latest observation values whose estimated known time is at or before ``cutoff``."""
+    """Latest observation values whose estimated known time is at or before ``cutoff``.
+
+    Args:
+        est: Estimated FRED vintage lines.
+        cutoff: Decision timestamp in POSIX seconds.
+
+    Returns:
+        Mapping from observation ISO date to ``(known_ts, value)``.
+    """
     by_obs: dict[str, tuple[float, float]] = {}
     for line in est:
         known = float(line["values"].get(KNOWN, 0.0))
@@ -181,12 +189,21 @@ def lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and local
     seen, listed = {}, {}
 
     def spy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
-        """Record the rule's targets and listed coins at each quarterly decision."""
+        """Record the rule's targets and listed coins at each quarterly decision.
+
+        Args:
+            now: Decision timestamp.
+            drifted: Drifted portfolio weights at ``now``.
+
+        Returns:
+            The strategy's target weights.
+        """
         targets = policy(now, drifted)
         seen[now.isoformat()] = dict(targets)
         listed[now.isoformat()] = [t for t in unit.tickers if now in m.closes.get(t, {})]
         return targets
 
+    # Check that both the rule and benchmark match the recorded backtest on every day.
     rule = simulate(m, spy, settings.venue, settings.capital, unit.horizon)
     if (
         w := max(abs(a - b[1]) for a, b in zip(rule.returns, recorded["series"], strict=True))
@@ -217,6 +234,7 @@ def all_runs(lab_: Lab) -> tuple[dict[str, Run], float, float]:  # pragma: no co
     exp_size = exposure(lab_.rule)
     vol_size = fm.vol_matched_size(list(lab_.rule.returns), list(full.returns))
     labels = [mm.quarter_starts([row["at"]])[0][0] for row in lab_.plan]
+    # Build exposure-matched, volatility-matched, and pre-#2321 comparators on the same book.
     rose_pre = fm.flip_quarters(rose, labels, {"2018Q4": False})
     runs = {
         "rule": lab_.rule,
@@ -273,6 +291,7 @@ def run_lines(
         )
         for k in NAMES
     ]
+    # Report both the full span and the descriptive 2015-2019 and 2020-2026 halves.
     for label, start, end in PERIODS:
         idx = [i for i, t in enumerate(times) if start <= t[:10] <= end]
         for name in NAMES:
@@ -333,6 +352,7 @@ def quarter_lines(lab_: Lab, runs: dict[str, Run]) -> list[dict[str, Any]]:
         fm.split_line("all", full, rose, DRAWS, SEED, labels),
         fm.split_line("all-pre-2321", full, rose_pre, DRAWS, SEED, labels),
     ]
+    # Report both the full span and the descriptive 2015-2019 and 2020-2026 halves.
     for label, start, end in PERIODS:
         keep = [i for i, row in enumerate(lab_.plan) if start <= row["at"][:10] <= end]
         out.append(

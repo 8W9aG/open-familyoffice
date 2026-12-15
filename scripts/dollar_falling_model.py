@@ -231,6 +231,7 @@ def family_lines(backtests_dir: Path) -> list[dict[str, Any]]:
         One ``family`` line per strategy in :data:`FAMILY`.
     """
     out = []
+    # Read each sibling backtest so all four family trials sit beside the parent.
     for name in FAMILY:
         rec = json.loads((backtests_dir / f"{name}.json").read_text())
         ex = next(c for c in rec["checks"] if c["name"] == "excess after costs and tax")
@@ -279,6 +280,7 @@ def vintage_detail(
     """
     keys = sorted(by_obs)
     last_obs, base_obs = keys[-1], keys[-1 - window]
+    # Record the next two observations to show how a one-day lag flips 2018Q4.
     after = [o for o in sorted(all_by_obs) if o > last_obs][:2]
     next_info = []
     for j, obs in enumerate(after, 1):
@@ -404,6 +406,7 @@ def gap_lines(
         }
         for target, chain in chains
     ]
+    # Pair excess returns over bills so each bootstrap draw resamples shared days.
     excess = {k: [r - b for r, b in zip(v, bills, strict=True)] for k, v in returns.items()}
     for other in comparators:
         got = mm.sharpe_gap(
@@ -447,6 +450,7 @@ def summary_lines(
     ]
     times = runs["rule"].times
     out.append({"experiment": "curves", **{k: cm.weekly(times, runs[k].returns) for k in names}})
+    # Compute required paper-trade years from the rule's Sharpe and its gaps.
     sr = {
         k: cm.risk(list(runs[k].returns), bills, dd_se=False)["excess_sharpe"]
         for k in ("rule", "control", "vol-control", "benchmark", "half", "pre-2321")
