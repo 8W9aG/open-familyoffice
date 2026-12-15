@@ -1,0 +1,336 @@
+{"kind": "record", "run": "2026-12-15T17:39:49.989532+00:00", "start": "2004-01-06", "end": "2026-12-14", "periods": 5158, "verdict": "paper trade", "dsr": 0.9713052844670685, "trials": 2, "sharpe": 0.40323284562814476, "benchmark sharpe": 0.19215119004821402, "a year": 0.07286182887397796, "benchmark a year": 0.03153300675889348, "volatility": 0.15466270952629915, "benchmark volatility": 0.2805892343408466, "max drawdown": -0.4558511517053532, "benchmark max drawdown": -0.713858200786915, "costs share": 0.19857453134745864, "turnover": 0.009401582605361773, "exposure": 0.34146444809014487, "beta, market": 0.14465070317781925, "excess before tax": -1.350174213579538e-05, "excess after tax": 3e-06, "null p": 0.054945054945054944, "alpha": [0.0486842, 0.034655], "loadings": {"Mkt-RF": [0.141352, 0.0300183], "SMB": [0.0667694, 0.0345887], "HML": [0.0616343, 0.0366195], "RMW": [-0.0140158, 0.0402358], "CMA": [-0.0293112, 0.0577252], "Mom": [0.0703835, 0.0358429]}, "r2": 0.0338475, "split": "2019-12-31", "before": {"periods": 3407, "sharpe": 0.6709873378603456, "benchmark sharpe": 0.20228290493122822, "mean excess": 0.0001879739066627532}, "after": {"periods": 1751, "sharpe": 0.314868056579664, "benchmark sharpe": 0.3434943252613669, "mean excess": -0.00022671090805254142}, "checks failed": ["after the source", "bad tick", "data quality", "pool candidate", "tail exponent"], "suspect ticks": 36}
+{"kind": "full", "series": "rule", "total": 4.018889504591593, "a year": 0.0728531283953826, "volatility": 0.16374286797891816, "sharpe": 0.43905661853077316, "max drawdown": 0.45584909869705004, "days": 5158}
+{"kind": "full", "series": "trial 1", "total": 6.652696229117327, "a year": 0.0927642119030001, "volatility": 0.2342305586126136, "sharpe": 0.4543229737407187, "max drawdown": 0.6292088352795977, "days": 5158}
+{"kind": "full", "series": "platinum", "total": 1.0383266694720108, "a year": 0.03152935364886211, "volatility": 0.297062472469457, "sharpe": 0.2015224571034765, "max drawdown": 0.7138578495746069, "days": 5158}
+{"kind": "period", "period": "2004-2009", "series": "rule", "total": 1.880067928430794, "a year": 0.1932313835513364, "volatility": 0.21019529241858387, "sharpe": 1.3169420387714694, "max drawdown": 0.17644692032764608, "days": 895}
+{"kind": "period", "period": "2004-2009", "series": "trial 1", "total": 2.251967188946511, "a year": 0.21768042807845855, "volatility": 0.26119875732582104, "sharpe": 1.2350103474675118, "max drawdown": 0.3042944808474738, "days": 895}
+{"kind": "period", "period": "2004-2009", "series": "platinum", "total": 1.005600142909099, "a year": 0.12325331499410264, "volatility": 0.36617979227302716, "sharpe": 0.6148716588922113, "max drawdown": 0.6247124574498295, "days": 895}
+{"kind": "period", "period": "2010-2019", "series": "rule", "total": 0.2510479397847074, "a year": 0.022672847605167412, "volatility": 0.10531170510551005, "sharpe": 0.21153755603236168, "max drawdown": 0.3872113943102887, "days": 2512}
+{"kind": "period", "period": "2010-2019", "series": "trial 1", "total": -0.20846203000192376, "a year": -0.023128505227900886, "volatility": 0.18893992397591267, "sharpe": -0.05992789731766586, "max drawdown": 0.540071982998194, "days": 2512}
+{"kind": "period", "period": "2010-2019", "series": "platinum", "total": -0.3183923425817544, "a year": -0.0376401866303967, "volatility": 0.20007513281265052, "sharpe": -0.12073509322270257, "max drawdown": 0.6038960620831791, "days": 2512}
+{"kind": "period", "period": "2020-2026", "series": "rule", "total": 0.3929353219455878, "a year": 0.04883050244772269, "volatility": 0.2009877757952652, "sharpe": 0.1923679952704162, "max drawdown": 0.40724031984999365, "days": 1751}
+{"kind": "period", "period": "2020-2026", "series": "trial 1", "total": 1.9730113463347854, "a year": 0.16969354630676348, "volatility": 0.2745326805457909, "sharpe": 0.6016361154266362, "max drawdown": 0.4145649844195425, "days": 1751}
+{"kind": "period", "period": "2020-2026", "series": "platinum", "total": 0.49105950006619814, "a year": 0.059151941780440476, "volatility": 0.36602721273291794, "sharpe": 0.2617215021454704, "max drawdown": 0.5482961005157488, "days": 1751}
+{"kind": "year", "year": 2004, "days": 196, "rule held": 0.0, "trial 1 held": 0.0, "rule": 0.013316526403947648, "trial 1": 0.013316526403947648, "platinum": 0.032555756246873235}
+{"kind": "year", "year": 2005, "days": 213, "rule held": 0.0, "trial 1 held": 0.0, "rule": 0.032035451569067064, "trial 1": 0.032035451569067064, "platinum": 0.15487577726641288}
+{"kind": "year", "year": 2006, "days": 136, "rule held": 0.7794117647058824, "trial 1 held": 0.7794117647058824, "rule": 0.27883891231120383, "trial 1": 0.27883891231120383, "platinum": 0.1893990771972187}
+{"kind": "year", "year": 2007, "days": 128, "rule held": 0.9765625, "trial 1 held": 0.9765625, "rule": 0.38120379230511303, "trial 1": 0.38120379230511303, "platinum": 0.38395019593212965}
+{"kind": "year", "year": 2008, "days": 115, "rule held": 0.391304347826087, "trial 1 held": 0.5739130434782609, "rule": 0.3235911917925953, "trial 1": 0.16940264311216824, "platinum": -0.34370708346643286}
+{"kind": "year", "year": 2009, "days": 107, "rule held": 0.5794392523364486, "trial 1 held": 0.9345794392523364, "rule": 0.17797348858468376, "trial 1": 0.5054583252006191, "platinum": 0.5568608288410484}
+{"kind": "year", "year": 2010, "days": 252, "rule held": 0.75, "trial 1 held": 1.0, "rule": 0.3032070691744533, "trial 1": 0.1950871862952046, "platinum": 0.1950700159825629}
+{"kind": "year", "year": 2011, "days": 252, "rule held": 0.753968253968254, "trial 1 held": 1.0, "rule": -0.13954231964220531, "trial 1": -0.20360661925338175, "platinum": -0.20361713039905205}
+{"kind": "year", "year": 2012, "days": 250, "rule held": 0.204, "trial 1 held": 1.0, "rule": -0.09593637523240739, "trial 1": 0.1021926379450051, "platinum": 0.10217628116006705}
+{"kind": "year", "year": 2013, "days": 252, "rule held": 0.23015873015873015, "trial 1 held": 0.4722222222222222, "rule": 0.017234277766776218, "trial 1": -0.09581125307230087, "platinum": -0.102808830187894}
+{"kind": "year", "year": 2014, "days": 252, "rule held": 0.0, "trial 1 held": 0.0, "rule": 0.0003402574955087001, "trial 1": 0.0003402574955087001, "platinum": -0.12724583990543503}
+{"kind": "year", "year": 2015, "days": 252, "rule held": 0.0, "trial 1 held": 0.996031746031746, "rule": 0.0005130297165079067, "trial 1": -0.2684330434979957, "platinum": -0.2721023558212615}
+{"kind": "year", "year": 2016, "days": 249, "rule held": 0.3654618473895582, "trial 1 held": 1.0, "rule": -0.10936081042095314, "trial 1": 0.00779972549141994, "platinum": 0.007770974592735236}
+{"kind": "year", "year": 2017, "days": 251, "rule held": 0.32669322709163345, "trial 1 held": 1.0, "rule": 0.06368534552239136, "trial 1": 0.020145282053560143, "platinum": 0.02007955188450139}
+{"kind": "year", "year": 2018, "days": 250, "rule held": 0.152, "trial 1 held": 1.0, "rule": 0.06990003888437313, "trial 1": -0.12120197557381596, "platinum": -0.12126445078936032}
+{"kind": "year", "year": 2019, "days": 252, "rule held": 0.6031746031746031, "trial 1 held": 1.0, "rule": 0.19586554116409371, "trial 1": 0.2621203136284782, "platinum": 0.2620217051041811}
+{"kind": "year", "year": 2020, "days": 253, "rule held": 0.7312252964426877, "trial 1 held": 1.0, "rule": -0.2795830645455849, "trial 1": 0.105254295468032, "platinum": 0.10521386237026031}
+{"kind": "year", "year": 2021, "days": 252, "rule held": 0.36507936507936506, "trial 1 held": 0.4166666666666667, "rule": 0.17436519451334775, "trial 1": 0.22260315101725392, "platinum": -0.10815155028915724}
+{"kind": "year", "year": 2022, "days": 251, "rule held": 0.0, "trial 1 held": 0.9760956175298805, "rule": 0.020157315817387556, "trial 1": 0.01909982189492454, "platinum": 0.10724853696881076}
+{"kind": "year", "year": 2023, "days": 250, "rule held": 0.416, "trial 1 held": 0.892, "rule": -0.029556585586076656, "trial 1": 0.10699461565856283, "platinum": -0.020442154569220605}
+{"kind": "year", "year": 2024, "days": 252, "rule held": 0.5079365079365079, "trial 1 held": 1.0, "rule": -0.10167410212351591, "trial 1": -0.03358289064077091, "platinum": -0.03366618883042849}
+{"kind": "year", "year": 2025, "days": 252, "rule held": 0.5634920634920635, "trial 1 held": 0.6587301587301587, "rule": 0.6033543756129591, "trial 1": 0.789144708174931, "platinum": 1.3061261783020814}
+{"kind": "year", "year": 2026, "days": 241, "rule held": 0.14107883817427386, "trial 1 held": 0.2946058091286307, "rule": 0.15463059057072348, "trial 1": 0.12791541465143297, "platinum": -0.37414727815913984}
+{"kind": "leave out", "years": "none", "sharpe": 0.43905661853077316, "difference": 0.23753416142729666}
+{"kind": "leave out", "years": "2008", "sharpe": 0.2281635564394186, "difference": 0.02664109933594211}
+{"kind": "leave out", "years": "2025 and 2026", "sharpe": 0.3274065033238671, "difference": 0.12588404622039062}
+{"kind": "leave out", "years": "2008, 2025 and 2026", "sharpe": 0.17367886020261056, "difference": -0.027843596900865936}
+{"kind": "leave out", "years": "2015", "sharpe": 0.33753350136724164, "difference": 0.13601104426376515}
+{"kind": "leave out", "years": "2020", "sharpe": 0.5430688534381385, "difference": 0.341546396334662}
+{"kind": "leave out", "years": "2008, 2015, 2025 and 2026", "sharpe": 0.10879881270461149, "difference": -0.092723644398865}
+{"kind": "signal", "months": "all", "held": 89, "out": 175, "mean held": 0.016270486830596027, "mean out": -0.0021032016429636323, "difference": 0.01837368847355966, "t": 1.8965451798104112}
+{"kind": "signal", "months": "without 2008, 2025 and 2026", "held": 79, "out": 152, "mean held": 0.005968135979245169, "mean out": 0.0025282107704707327, "difference": 0.003439925208774436, "t": 0.4120016442728857}
+{"kind": "bootstrap", "period": "all", "block": 63, "replicates": 5000, "seed": 0, "difference": 0.23753416142729666, "low": -0.18328201162789412, "high": 0.6399699642564672, "below zero": 0.1274, "against": "platinum"}
+{"kind": "bootstrap", "period": "without 2008, 2025 and 2026", "block": 63, "replicates": 5000, "seed": 0, "difference": -0.0017859300141636891, "low": -0.36980893711854573, "high": 0.3807460629606696, "below zero": 0.4846, "against": "platinum"}
+{"kind": "bootstrap", "period": "2020-2026", "block": 63, "replicates": 5000, "seed": 0, "difference": -0.0693535068750542, "low": -0.7176437711358472, "high": 0.5971596220472103, "below zero": 0.5802, "against": "platinum"}
+{"kind": "bootstrap", "period": "2004-2019", "block": 63, "replicates": 5000, "seed": 0, "difference": 0.469810323497287, "low": -0.02998472790783581, "high": 0.9528923772672575, "below zero": 0.0372, "against": "platinum"}
+{"kind": "bootstrap", "period": "all", "block": 63, "replicates": 5000, "seed": 0, "difference": -0.01526635520994557, "low": -0.32732342263724135, "high": 0.295891748863614, "below zero": 0.5412, "against": "trial 1"}
+{"kind": "bootstrap", "period": "without 2008, 2025 and 2026", "block": 63, "replicates": 5000, "seed": 0, "difference": -0.10083028272834402, "low": -0.44607108164449416, "high": 0.26053254081454635, "below zero": 0.704, "against": "trial 1"}
+{"kind": "bootstrap", "period": "2020-2026", "block": 63, "replicates": 5000, "seed": 0, "difference": -0.40926812015622, "low": -0.8792857309851827, "high": 0.030999010134645535, "below zero": 0.9634, "against": "trial 1"}
+{"kind": "bootstrap", "period": "2004-2019", "block": 63, "replicates": 5000, "seed": 0, "difference": 0.27056942430923037, "low": -0.11264770143041053, "high": 0.6441881202244544, "below zero": 0.0788, "against": "trial 1"}
+{"kind": "timing", "period": "all", "draws": 10000, "seed": 0, "months": 264, "rule, no costs": 0.45553143169367877, "mean": 0.11756359171817267, "sd": 0.16749875127035277, "p95": 0.3952297124788112, "at or above": 0.022, "bin": 0.05, "bins": [[-0.5, 2], [-0.45, 4], [-0.4, 11], [-0.35, 37], [-0.3, 68], [-0.25, 141], [-0.2, 264], [-0.15, 433], [-0.1, 639], [-0.05, 861], [0.0, 1055], [0.05, 1179], [0.1, 1137], [0.15, 1039], [0.2, 947], [0.25, 738], [0.3, 575], [0.35, 394], [0.4, 236], [0.45, 132], [0.5, 60], [0.55, 32], [0.6, 9], [0.65, 2], [0.7, 3], [0.75, 1], [0.8, 1]], "held months": 89}
+{"kind": "timing", "period": "without 2008, 2025 and 2026", "draws": 10000, "seed": 0, "months": 231, "rule, no costs": 0.19729817893020615, "mean": 0.13389924348148716, "sd": 0.1628056489138765, "p95": 0.39918425219711157, "at or above": 0.3526, "bin": 0.05, "bins": [[-0.45, 5], [-0.4, 8], [-0.35, 23], [-0.3, 48], [-0.25, 110], [-0.2, 216], [-0.15, 323], [-0.1, 558], [-0.05, 800], [0.0, 950], [0.05, 1165], [0.1, 1173], [0.15, 1149], [0.2, 1065], [0.25, 869], [0.3, 628], [0.35, 414], [0.4, 234], [0.45, 129], [0.5, 77], [0.55, 29], [0.6, 18], [0.65, 6], [0.7, 2], [0.75, 1]], "held months": 79}
+{"kind": "gate", "days": 1964, "rule only": 0, "both": 1874, "trial 1 days": 3838, "platinum": 0.6216974381851759, "bills": 0.12644844263819133, "sharpe": 0.3072308842799885, "kept sharpe": 0.7184218637497152}
+{"kind": "gate signal", "months": "trial 1's months", "held": 89, "out": 96, "mean held": 0.016270486830596027, "mean out": 0.0032319390639805184, "difference": 0.013038547766615508, "t": 1.2396776264098217}
+{"kind": "gate timing", "period": "trial 1's months", "draws": 10000, "seed": 0, "months": 185, "rule, no costs": 0.535241122861533, "mean": 0.3187396220685439, "sd": 0.1757022124303016, "p95": 0.6064061527715287, "at or above": 0.1117, "bin": 0.05, "bins": [[-0.4, 1], [-0.3, 6], [-0.25, 10], [-0.2, 20], [-0.15, 49], [-0.1, 79], [-0.05, 191], [0.0, 274], [0.05, 446], [0.1, 609], [0.15, 858], [0.2, 931], [0.25, 1062], [0.3, 1152], [0.35, 1111], [0.4, 917], [0.45, 734], [0.5, 594], [0.55, 414], [0.6, 252], [0.65, 146], [0.7, 81], [0.75, 35], [0.8, 19], [0.85, 4], [0.9, 4], [1.05, 1]], "held months": 89}
+{"kind": "hole", "first": "2008-07-29", "last": "2008-09-29", "bar": -0.3822561, "rule held": 0, "trial 1 held": 0, "2008": {"rule": 0.3235911917925953, "trial 1": 0.16940264311216824, "platinum": -0.34370708346643286}, "2008 without the bar": {"rule": 0.3199086466683907, "trial 1": 0.16614908715899523, "platinum": 0.062402909253441496}}
+{"kind": "drawdown", "series": "rule", "peak": "2011-08-22", "trough": "2020-03-19", "depth": 0.4558490986970509}
+{"kind": "drawdown", "series": "trial 1", "peak": "2011-08-22", "trough": "2020-03-19", "depth": 0.6292088352795975}
+{"kind": "drawdown", "series": "platinum", "peak": "2008-03-05", "trough": "2020-03-19", "depth": 0.713857849574608}
+{"kind": "scaled", "weight": 0.6990670600317666, "total": 4.27992054512084, "a year": 0.0752269411187878, "volatility": 0.1638268784784408, "sharpe": 0.45432297374071867, "max drawdown": 0.4721400317538077, "days": 5158}
+{"kind": "paper trade", "period": "all", "of": "rule over bills", "sharpe": 0.43905661853077316, "years": 32.07207720970642}
+{"kind": "paper trade", "period": "2020-2026", "of": "rule over bills", "sharpe": 0.1923679952704162, "years": 167.07155206615104}
+{"kind": "paper trade", "period": "without 2008, 2025 and 2026", "of": "rule over bills", "sharpe": 0.2210358686362189, "years": 126.5443140722672}
+{"kind": "paper trade", "period": "all", "of": "rule less platinum", "sharpe": 0.04835970682266591, "years": 2643.630943964097}
+{"kind": "paper trade", "period": "2020-2026", "of": "rule less platinum", "sharpe": -0.1890405925331129, "years": null}
+{"kind": "paper trade", "period": "without 2008, 2025 and 2026", "of": "rule less platinum", "sharpe": -0.1142504224436588, "years": null}
+{"kind": "paper trade", "period": "all", "of": "rule less trial 1", "sharpe": -0.2097152102950856, "years": null}
+{"kind": "paper trade", "period": "2020-2026", "of": "rule less trial 1", "sharpe": -0.6947644128185004, "years": null}
+{"kind": "paper trade", "period": "without 2008, 2025 and 2026", "of": "rule less trial 1", "sharpe": -0.2388980487737672, "years": null}
+{"kind": "path", "month": "2004-01", "rule held": 0, "trial 1 held": 0, "rule": 1.0006101716198712, "trial 1": 1.0006101716198712, "platinum": 0.986131582839621}
+{"kind": "path", "month": "2004-02", "rule held": 0, "trial 1 held": 0, "rule": 1.0013263455018149, "trial 1": 1.0013263455018149, "platinum": 1.0546725489356983}
+{"kind": "path", "month": "2004-03", "rule held": 0, "trial 1 held": 0, "rule": 1.0021864321768112, "trial 1": 1.0021864321768112, "platinum": 1.080883014061439}
+{"kind": "path", "month": "2004-04", "rule held": 0, "trial 1 held": 0, "rule": 1.0028901947348974, "trial 1": 1.0028901947348974, "platinum": 1.0272835245299345}
+{"kind": "path", "month": "2004-07", "rule held": 0, "trial 1 held": 0, "rule": 1.0055754318996488, "trial 1": 1.0055754318996488, "platinum": 0.9757812412366533}
+{"kind": "path", "month": "2004-08", "rule held": 0, "trial 1 held": 0, "rule": 1.0068808608567164, "trial 1": 1.0068808608567164, "platinum": 1.0369753311563485}
+{"kind": "path", "month": "2004-09", "rule held": 0, "trial 1 held": 0, "rule": 1.0082503833590906, "trial 1": 1.0082503833590906, "platinum": 1.029855050272464}
+{"kind": "path", "month": "2004-10", "rule held": 0, "trial 1 held": 0, "rule": 1.009651856117078, "trial 1": 1.009651856117078, "platinum": 0.9923446661608454}
+{"kind": "path", "month": "2004-11", "rule held": 0, "trial 1 held": 0, "rule": 1.011474078925613, "trial 1": 1.011474078925613, "platinum": 1.0409973894677085}
+{"kind": "path", "month": "2004-12", "rule held": 0, "trial 1 held": 0, "rule": 1.0133165264039476, "trial 1": 1.0133165264039476, "platinum": 1.0325557562468732}
+{"kind": "path", "month": "2005-01", "rule held": 0, "trial 1 held": 0, "rule": 1.0153881879896445, "trial 1": 1.0153881879896445, "platinum": 1.050489652345371}
+{"kind": "path", "month": "2005-02", "rule held": 0, "trial 1 held": 0, "rule": 1.0173709997428773, "trial 1": 1.0173709997428773, "platinum": 1.0431166894515966}
+{"kind": "path", "month": "2005-03", "rule held": 0, "trial 1 held": 0, "rule": 1.019768837158223, "trial 1": 1.019768837158223, "platinum": 1.0511211352325678}
+{"kind": "path", "month": "2005-04", "rule held": 0, "trial 1 held": 0, "rule": 1.0220399860820104, "trial 1": 1.0220399860820104, "platinum": 1.04274810572522}
+{"kind": "path", "month": "2005-05", "rule held": 0, "trial 1 held": 0, "rule": 1.0246156897371608, "trial 1": 1.0246156897371608, "platinum": 1.0365904229097367}
+{"kind": "path", "month": "2005-06", "rule held": 0, "trial 1 held": 0, "rule": 1.0271371069651174, "trial 1": 1.0271371069651174, "platinum": 1.0658858877221797}
+{"kind": "path", "month": "2005-07", "rule held": 0, "trial 1 held": 0, "rule": 1.029735632491163, "trial 1": 1.029735632491163, "platinum": 1.082248844825241}
+{"kind": "path", "month": "2005-08", "rule held": 0, "trial 1 held": 0, "rule": 1.0329481771524092, "trial 1": 1.0329481771524092, "platinum": 1.0814879665191344}
+{"kind": "path", "month": "2005-09", "rule held": 0, "trial 1 held": 0, "rule": 1.0358948578344092, "trial 1": 1.0358948578344092, "platinum": 1.1278944847055479}
+{"kind": "path", "month": "2005-10", "rule held": 0, "trial 1 held": 0, "rule": 1.038648973066762, "trial 1": 1.038648973066762, "platinum": 1.1474236703139618}
+{"kind": "path", "month": "2005-11", "rule held": 0, "trial 1 held": 0, "rule": 1.0406280522421714, "trial 1": 1.0406280522421714, "platinum": 1.1618851075700345}
+{"kind": "path", "month": "2005-12", "rule held": 0, "trial 1 held": 0, "rule": 1.0457785789096943, "trial 1": 1.0457785789096943, "platinum": 1.192473631566516}
+{"kind": "path", "month": "2006-01", "rule held": 1, "trial 1 held": 1, "rule": 1.1466868881929109, "trial 1": 1.1466868881929109, "platinum": 1.312609947853974}
+{"kind": "path", "month": "2006-03", "rule held": 0, "trial 1 held": 0, "rule": 1.1323421552298683, "trial 1": 1.1323421552298683, "platinum": 1.313673216259734}
+{"kind": "path", "month": "2006-04", "rule held": 1, "trial 1 held": 1, "rule": 1.227923704777083, "trial 1": 1.227923704777083, "platinum": 1.4319361549683804}
+{"kind": "path", "month": "2006-05", "rule held": 1, "trial 1 held": 1, "rule": 1.3217617960629264, "trial 1": 1.3217617960629264, "platinum": 1.5413636937083737}
+{"kind": "path", "month": "2006-06", "rule held": 1, "trial 1 held": 1, "rule": 1.3267090776056822, "trial 1": 1.3267090776056822, "platinum": 1.547134614070393}
+{"kind": "path", "month": "2006-07", "rule held": 0, "trial 1 held": 0, "rule": 1.325711438724713, "trial 1": 1.325711438724713, "platinum": 1.536987100061008}
+{"kind": "path", "month": "2006-09", "rule held": 0, "trial 1 held": 0, "rule": 1.337418597330827, "trial 1": 1.337418597330827, "platinum": 1.426125757116818}
+{"kind": "path", "month": "2006-10", "rule held": 1, "trial 1 held": 1, "rule": 1.2534342841772088, "trial 1": 1.2534342841772088, "platinum": 1.3292968509692689}
+{"kind": "path", "month": "2006-11", "rule held": 1, "trial 1 held": 1, "rule": 1.3448186827186797, "trial 1": 1.3448186827186797, "platinum": 1.4262121777178414}
+{"kind": "path", "month": "2006-12", "rule held": 1, "trial 1 held": 1, "rule": 1.3373823403712297, "trial 1": 1.3373823403712297, "platinum": 1.4183270369672296}
+{"kind": "path", "month": "2007-01", "rule held": 1, "trial 1 held": 1, "rule": 1.3824016823519267, "trial 1": 1.3824016823519267, "platinum": 1.4660724898583002}
+{"kind": "path", "month": "2007-02", "rule held": 1, "trial 1 held": 1, "rule": 1.4025107884242591, "trial 1": 1.4025107884242591, "platinum": 1.487398713332024}
+{"kind": "path", "month": "2007-03", "rule held": 1, "trial 1 held": 1, "rule": 1.4734169970006716, "trial 1": 1.4734169970006716, "platinum": 1.5625979380003718}
+{"kind": "path", "month": "2007-04", "rule held": 1, "trial 1 held": 1, "rule": 1.5520834413231592, "trial 1": 1.5520834413231592, "platinum": 1.646027104712884}
+{"kind": "path", "month": "2007-06", "rule held": 0, "trial 1 held": 0, "rule": 1.532691149053823, "trial 1": 1.532691149053823, "platinum": 1.6292826822974116}
+{"kind": "path", "month": "2007-07", "rule held": 1, "trial 1 held": 1, "rule": 1.548844585104117, "trial 1": 1.548844585104117, "platinum": 1.6588782023997946}
+{"kind": "path", "month": "2007-08", "rule held": 1, "trial 1 held": 1, "rule": 1.520128761367853, "trial 1": 1.520128761367853, "platinum": 1.6281223379843597}
+{"kind": "path", "month": "2007-09", "rule held": 1, "trial 1 held": 1, "rule": 1.672137509011157, "trial 1": 1.672137509011157, "platinum": 1.790930859367613}
+{"kind": "path", "month": "2007-10", "rule held": 1, "trial 1 held": 1, "rule": 1.74965847017851, "trial 1": 1.74965847017851, "platinum": 1.873960638436488}
+{"kind": "path", "month": "2007-12", "rule held": 0, "trial 1 held": 0, "rule": 1.8471975602826307, "trial 1": 1.8471975602826307, "platinum": 1.962893980706634}
+{"kind": "path", "month": "2008-01", "rule held": 1, "trial 1 held": 1, "rule": 2.0785449997099823, "trial 1": 2.0785449997099823, "platinum": 2.2333882671552363}
+{"kind": "path", "month": "2008-02", "rule held": 1, "trial 1 held": 1, "rule": 2.583135552080829, "trial 1": 2.583135552080829, "platinum": 2.7755696305149233}
+{"kind": "path", "month": "2008-03", "rule held": 0, "trial 1 held": 0, "rule": 2.4220307411248045, "trial 1": 2.4220307411248045, "platinum": 2.6098140312674283}
+{"kind": "path", "month": "2008-04", "rule held": 0, "trial 1 held": 0, "rule": 2.4244439627072074, "trial 1": 2.4244439627072074, "platinum": 2.669063723018141}
+{"kind": "path", "month": "2008-06", "rule held": 0, "trial 1 held": 0, "rule": 2.4298189792290916, "trial 1": 2.4298189792290916, "platinum": 2.808852771215744}
+{"kind": "path", "month": "2008-07", "rule held": 0, "trial 1 held": 0, "rule": 2.433045575980493, "trial 1": 2.433045575980493, "platinum": 2.3624063648966267}
+{"kind": "path", "month": "2008-09", "rule held": 0, "trial 1 held": 0, "rule": 2.439867686826925, "trial 1": 2.439867686826925, "platinum": 1.3775432757813895}
+{"kind": "path", "month": "2008-10", "rule held": 0, "trial 1 held": 1, "rule": 2.4413146808426123, "trial 1": 1.9231663201583191, "platinum": 1.1147063489572109}
+{"kind": "path", "month": "2008-12", "rule held": 0, "trial 1 held": 0, "rule": 2.444934420290861, "trial 1": 2.160117709344858, "platinum": 1.288233415444141}
+{"kind": "path", "month": "2009-01", "rule held": 0, "trial 1 held": 1, "rule": 2.4451270880674363, "trial 1": 2.202959870792323, "platinum": 1.3264499518810178}
+{"kind": "path", "month": "2009-03", "rule held": 0, "trial 1 held": 0, "rule": 2.445595576831804, "trial 1": 2.5558201229837882, "platinum": 1.5488672239624246}
+{"kind": "path", "month": "2009-04", "rule held": 1, "trial 1 held": 1, "rule": 2.3389934194647024, "trial 1": 2.443215347769996, "platinum": 1.5034008037716022}
+{"kind": "path", "month": "2009-06", "rule held": 0, "trial 1 held": 0, "rule": 2.5273729197666817, "trial 1": 2.639989275175925, "platinum": 1.614195012641702}
+{"kind": "path", "month": "2009-07", "rule held": 0, "trial 1 held": 1, "rule": 2.527751293757067, "trial 1": 2.6208877675540108, "platinum": 1.6068452163299474}
+{"kind": "path", "month": "2009-09", "rule held": 0, "trial 1 held": 0, "rule": 2.5285419765558426, "trial 1": 2.853546956882271, "platinum": 1.7834824974874293}
+{"kind": "path", "month": "2009-10", "rule held": 1, "trial 1 held": 1, "rule": 2.559083992810301, "trial 1": 2.8895343231564024, "platinum": 1.7820757528080855}
+{"kind": "path", "month": "2009-11", "rule held": 1, "trial 1 held": 1, "rule": 2.8789614580402003, "trial 1": 3.250718530425824, "platinum": 2.004829627341883}
+{"kind": "path", "month": "2009-12", "rule held": 1, "trial 1 held": 1, "rule": 2.880067928430794, "trial 1": 3.251967188946511, "platinum": 2.005600142909099}
+{"kind": "path", "month": "2010-01", "rule held": 1, "trial 1 held": 1, "rule": 2.9271940893015667, "trial 1": 3.3051812612235145, "platinum": 2.038411353955375}
+{"kind": "path", "month": "2010-02", "rule held": 1, "trial 1 held": 1, "rule": 2.9989710323197465, "trial 1": 3.386226726544263, "platinum": 2.0883946933366646}
+{"kind": "path", "month": "2010-03", "rule held": 1, "trial 1 held": 1, "rule": 3.1978847930007057, "trial 1": 3.610826125950358, "platinum": 2.2269123508134783}
+{"kind": "path", "month": "2010-04", "rule held": 0, "trial 1 held": 1, "rule": 3.1946350618188717, "trial 1": 3.771619293301622, "platinum": 2.326070743372089}
+{"kind": "path", "month": "2010-05", "rule held": 0, "trial 1 held": 1, "rule": 3.1950312194655757, "trial 1": 3.344833412141413, "platinum": 2.0628590895304275}
+{"kind": "path", "month": "2010-06", "rule held": 0, "trial 1 held": 1, "rule": 3.1954095319347156, "trial 1": 3.309563543307882, "platinum": 2.041107103543414}
+{"kind": "path", "month": "2010-07", "rule held": 1, "trial 1 held": 1, "rule": 3.351336575294667, "trial 1": 3.470144400542596, "platinum": 2.140134212320509}
+{"kind": "path", "month": "2010-08", "rule held": 1, "trial 1 held": 1, "rule": 3.2385019424225443, "trial 1": 3.353309680826611, "platinum": 2.0680790030871528}
+{"kind": "path", "month": "2010-09", "rule held": 1, "trial 1 held": 1, "rule": 3.5120419187157275, "trial 1": 3.6365468895438164, "platinum": 2.242759238435018}
+{"kind": "path", "month": "2010-10", "rule held": 1, "trial 1 held": 1, "rule": 3.6080955497500606, "trial 1": 3.736006446227823, "platinum": 2.304090715868929}
+{"kind": "path", "month": "2010-11", "rule held": 1, "trial 1 held": 1, "rule": 3.492776636634964, "trial 1": 3.6165993526989846, "platinum": 2.2304493077052783}
+{"kind": "path", "month": "2010-12", "rule held": 1, "trial 1 held": 1, "rule": 3.7533248840336397, "trial 1": 3.886384317762409, "platinum": 2.3968325948410087}
+{"kind": "path", "month": "2011-01", "rule held": 1, "trial 1 held": 1, "rule": 3.7993450125504764, "trial 1": 3.934036694219879, "platinum": 2.4262132926391153}
+{"kind": "path", "month": "2011-02", "rule held": 1, "trial 1 held": 1, "rule": 3.824472313702797, "trial 1": 3.9600547906110726, "platinum": 2.442259266843228}
+{"kind": "path", "month": "2011-03", "rule held": 1, "trial 1 held": 1, "rule": 3.761602867936098, "trial 1": 3.8949565418933463, "platinum": 2.402111640208597}
+{"kind": "path", "month": "2011-04", "rule held": 1, "trial 1 held": 1, "rule": 3.9669671799420674, "trial 1": 4.107601694384873, "platinum": 2.5332470730375416}
+{"kind": "path", "month": "2011-05", "rule held": 1, "trial 1 held": 1, "rule": 3.8876212099112832, "trial 1": 4.025442799148986, "platinum": 2.4825779000345163}
+{"kind": "path", "month": "2011-06", "rule held": 1, "trial 1 held": 1, "rule": 3.6562831292374374, "trial 1": 3.7859034611488385, "platinum": 2.3348487938517675}
+{"kind": "path", "month": "2011-07", "rule held": 1, "trial 1 held": 1, "rule": 3.8113290316996054, "trial 1": 3.946446744315762, "platinum": 2.433851306727911}
+{"kind": "path", "month": "2011-08", "rule held": 1, "trial 1 held": 1, "rule": 3.962817162389483, "trial 1": 4.103305371632163, "platinum": 2.5305891065260337}
+{"kind": "path", "month": "2011-09", "rule held": 1, "trial 1 held": 1, "rule": 3.2438190410631234, "trial 1": 3.3588176164481856, "platinum": 2.071448868942108}
+{"kind": "path", "month": "2011-10", "rule held": 0, "trial 1 held": 1, "rule": 3.229508434108451, "trial 1": 3.5326233693643023, "platinum": 2.17863041638442}
+{"kind": "path", "month": "2011-11", "rule held": 0, "trial 1 held": 1, "rule": 3.2295439588837547, "trial 1": 3.449076966930433, "platinum": 2.127105893532533}
+{"kind": "path", "month": "2011-12", "rule held": 0, "trial 1 held": 1, "rule": 3.229577223344777, "trial 1": 3.0950907457034447, "platinum": 1.9087964198325729}
+{"kind": "path", "month": "2012-01", "rule held": 0, "trial 1 held": 1, "rule": 3.229653119236204, "trial 1": 3.4838467653674488, "platinum": 2.1485403407019916}
+{"kind": "path", "month": "2012-02", "rule held": 0, "trial 1 held": 1, "rule": 3.2298743574378137, "trial 1": 3.71612997323833, "platinum": 2.2917928647623076}
+{"kind": "path", "month": "2012-03", "rule held": 0, "trial 1 held": 1, "rule": 3.230114668471355, "trial 1": 3.6003728809122486, "platinum": 2.220403736785344}
+{"kind": "path", "month": "2012-04", "rule held": 0, "trial 1 held": 1, "rule": 3.230342399007376, "trial 1": 3.436556146885417, "platinum": 2.1193681215920868}
+{"kind": "path", "month": "2012-05", "rule held": 0, "trial 1 held": 1, "rule": 3.230596636328974, "trial 1": 3.1044837160260688, "platinum": 1.914574807023157}
+{"kind": "path", "month": "2012-06", "rule held": 0, "trial 1 held": 1, "rule": 3.2308279548076393, "trial 1": 3.177050961146095, "platinum": 1.9593279550601908}
+{"kind": "path", "month": "2012-07", "rule held": 0, "trial 1 held": 1, "rule": 3.2310983857189504, "trial 1": 3.1317125008353126, "platinum": 1.9313595253678055}
+{"kind": "path", "month": "2012-08", "rule held": 0, "trial 1 held": 1, "rule": 3.2313875812282675, "trial 1": 3.3995065649869467, "platinum": 2.0965108974999103}
+{"kind": "path", "month": "2012-09", "rule held": 0, "trial 1 held": 1, "rule": 3.231659351470673, "trial 1": 3.685244469861928, "platinum": 2.272728421998644}
+{"kind": "path", "month": "2012-10", "rule held": 1, "trial 1 held": 1, "rule": 3.0288032716740476, "trial 1": 3.4935784314039116, "platinum": 2.1545187484568413}
+{"kind": "path", "month": "2012-11", "rule held": 0, "trial 1 held": 1, "rule": 3.036581044937507, "trial 1": 3.5539317540746302, "platinum": 2.191739142324878}
+{"kind": "path", "month": "2012-12", "rule held": 1, "trial 1 held": 1, "rule": 2.919743291003933, "trial 1": 3.4113862336860605, "platinum": 2.103830139502721}
+{"kind": "path", "month": "2013-01", "rule held": 1, "trial 1 held": 1, "rule": 3.1708389393950127, "trial 1": 3.704763513250247, "platinum": 2.2847500114530073}
+{"kind": "path", "month": "2013-02", "rule held": 1, "trial 1 held": 1, "rule": 2.997720362053649, "trial 1": 3.5024942081677106, "platinum": 2.1600093106090617}
+{"kind": "path", "month": "2013-03", "rule held": 0, "trial 1 held": 1, "rule": 2.96895325443314, "trial 1": 3.4779607042895195, "platinum": 2.144879350743553}
+{"kind": "path", "month": "2013-04", "rule held": 0, "trial 1 held": 1, "rule": 2.9691251614752288, "trial 1": 3.3324741791038437, "platinum": 2.0551494488234154}
+{"kind": "path", "month": "2013-05", "rule held": 0, "trial 1 held": 1, "rule": 2.9692394748536484, "trial 1": 3.23342650174337, "platinum": 1.9940663710276385}
+{"kind": "path", "month": "2013-06", "rule held": 0, "trial 1 held": 0, "rule": 2.9693540895598036, "trial 1": 3.083800853932759, "platinum": 1.8252590217295217}
+{"kind": "path", "month": "2013-07", "rule held": 0, "trial 1 held": 0, "rule": 2.9694568308728497, "trial 1": 3.083907555167892, "platinum": 1.9477485366912903}
+{"kind": "path", "month": "2013-08", "rule held": 0, "trial 1 held": 0, "rule": 2.9695681874632456, "trial 1": 3.084023203735962, "platinum": 2.081180412764339}
+{"kind": "path", "month": "2013-09", "rule held": 0, "trial 1 held": 0, "rule": 2.96961837355326, "trial 1": 3.084075324130693, "platinum": 1.9201702653356323}
+{"kind": "path", "month": "2013-10", "rule held": 0, "trial 1 held": 0, "rule": 2.9697362695381653, "trial 1": 3.0841977641388425, "platinum": 1.9902892329748807}
+{"kind": "path", "month": "2013-11", "rule held": 0, "trial 1 held": 0, "rule": 2.9698880266634053, "trial 1": 3.0843553703852806, "platinum": 1.8830234016648233}
+{"kind": "path", "month": "2013-12", "rule held": 0, "trial 1 held": 0, "rule": 2.970062957888776, "trial 1": 3.0845370439229947, "platinum": 1.8875378239464162}
+{"kind": "path", "month": "2014-01", "rule held": 0, "trial 1 held": 0, "rule": 2.970189188060141, "trial 1": 3.084668139339205, "platinum": 1.8848570912401468}
+{"kind": "path", "month": "2014-02", "rule held": 0, "trial 1 held": 0, "rule": 2.970307403747334, "trial 1": 3.084790911371814, "platinum": 1.983829112729319}
+{"kind": "path", "month": "2014-03", "rule held": 0, "trial 1 held": 0, "rule": 2.9704434467391465, "trial 1": 3.0849321978205406, "platinum": 1.9459225250172065}
+{"kind": "path", "month": "2014-04", "rule held": 0, "trial 1 held": 0, "rule": 2.9705227585616565, "trial 1": 3.085014566530571, "platinum": 1.9570668248009515}
+{"kind": "path", "month": "2014-05", "rule held": 0, "trial 1 held": 0, "rule": 2.9705991019039337, "trial 1": 3.0850938523472853, "platinum": 1.9956639797941471}
+{"kind": "path", "month": "2014-06", "rule held": 0, "trial 1 held": 0, "rule": 2.970690894742742, "trial 1": 3.085189183125012, "platinum": 2.0318061426627656}
+{"kind": "path", "month": "2014-07", "rule held": 0, "trial 1 held": 0, "rule": 2.9707586272200524, "trial 1": 3.085259526191238, "platinum": 1.9896732710102794}
+{"kind": "path", "month": "2014-08", "rule held": 0, "trial 1 held": 0, "rule": 2.970838244541601, "trial 1": 3.0853422121750484, "platinum": 1.9367832172842205}
+{"kind": "path", "month": "2014-09", "rule held": 0, "trial 1 held": 0, "rule": 2.9709027123706258, "trial 1": 3.0854091647648043, "platinum": 1.7627877291762966}
+{"kind": "path", "month": "2014-10", "rule held": 0, "trial 1 held": 0, "rule": 2.970947573319081, "trial 1": 3.0854557547729287, "platinum": 1.684487484652991}
+{"kind": "path", "month": "2014-11", "rule held": 0, "trial 1 held": 0, "rule": 2.9709983769229797, "trial 1": 3.0855085164821627, "platinum": 1.6493595673086359}
+{"kind": "path", "month": "2014-12", "rule held": 0, "trial 1 held": 0, "rule": 2.9710735440723286, "trial 1": 3.0855865807723624, "platinum": 1.6473564881850764}
+{"kind": "path", "month": "2015-01", "rule held": 0, "trial 1 held": 1, "rule": 2.9711472275363864, "trial 1": 3.175380960787359, "platinum": 1.6868275067256502}
+{"kind": "path", "month": "2015-02", "rule held": 0, "trial 1 held": 1, "rule": 2.971188526750905, "trial 1": 3.0408928714488366, "platinum": 1.615384674755357}
+{"kind": "path", "month": "2015-03", "rule held": 0, "trial 1 held": 1, "rule": 2.9712598360728686, "trial 1": 2.9279578081700786, "platinum": 1.5553912523707956}
+{"kind": "path", "month": "2015-04", "rule held": 0, "trial 1 held": 1, "rule": 2.971326095852834, "trial 1": 2.918463822426797, "platinum": 1.5503384181443034}
+{"kind": "path", "month": "2015-05", "rule held": 0, "trial 1 held": 1, "rule": 2.9713688832333855, "trial 1": 2.844512361627602, "platinum": 1.5110541241695543}
+{"kind": "path", "month": "2015-06", "rule held": 0, "trial 1 held": 1, "rule": 2.971408105544571, "trial 1": 2.761593389066971, "platinum": 1.4670061329743427}
+{"kind": "path", "month": "2015-07", "rule held": 0, "trial 1 held": 1, "rule": 2.971469019991973, "trial 1": 2.50178916802392, "platinum": 1.328985140785373}
+{"kind": "path", "month": "2015-08", "rule held": 0, "trial 1 held": 1, "rule": 2.971652067741921, "trial 1": 2.5683036950388947, "platinum": 1.364318581020503}
+{"kind": "path", "month": "2015-09", "rule held": 0, "trial 1 held": 1, "rule": 2.9717305202925557, "trial 1": 2.3067313444518462, "platinum": 1.2253677167296215}
+{"kind": "path", "month": "2015-10", "rule held": 0, "trial 1 held": 1, "rule": 2.9717418128836575, "trial 1": 2.5019015172771977, "platinum": 1.3290346288915262}
+{"kind": "path", "month": "2015-11", "rule held": 0, "trial 1 held": 1, "rule": 2.9720113611727865, "trial 1": 2.1065436841896026, "platinum": 1.1190166696119905}
+{"kind": "path", "month": "2015-12", "rule held": 0, "trial 1 held": 1, "rule": 2.9725977930903733, "trial 1": 2.257313183919063, "platinum": 1.1991069068724778}
+{"kind": "path", "month": "2016-01", "rule held": 0, "trial 1 held": 1, "rule": 2.9731465813565827, "trial 1": 2.2113089546762668, "platinum": 1.1746598884435668}
+{"kind": "path", "month": "2016-02", "rule held": 0, "trial 1 held": 1, "rule": 2.9739518108022405, "trial 1": 2.3675588772417813, "platinum": 1.257660735621429}
+{"kind": "path", "month": "2016-03", "rule held": 0, "trial 1 held": 1, "rule": 2.9747456576951183, "trial 1": 2.4769880872752994, "platinum": 1.3157901541174797}
+{"kind": "path", "month": "2016-04", "rule held": 0, "trial 1 held": 1, "rule": 2.9752856199647684, "trial 1": 2.7302395745539965, "platinum": 1.4503085199449621}
+{"kind": "path", "month": "2016-05", "rule held": 0, "trial 1 held": 1, "rule": 2.975991731754444, "trial 1": 2.4795826307533604, "platinum": 1.3171590686786525}
+{"kind": "path", "month": "2016-06", "rule held": 0, "trial 1 held": 1, "rule": 2.9766727119634275, "trial 1": 2.5885963073373524, "platinum": 1.375067343620464}
+{"kind": "path", "month": "2016-07", "rule held": 0, "trial 1 held": 1, "rule": 2.9773740930032235, "trial 1": 2.8868995588336794, "platinum": 1.533516132480283}
+{"kind": "path", "month": "2016-08", "rule held": 1, "trial 1 held": 1, "rule": 2.816164129854161, "trial 1": 2.6448170840439453, "platinum": 1.4049223338686019}
+{"kind": "path", "month": "2016-09", "rule held": 1, "trial 1 held": 1, "rule": 2.757861923745156, "trial 1": 2.589591209338282, "platinum": 1.3755864432130624}
+{"kind": "path", "month": "2016-10", "rule held": 1, "trial 1 held": 1, "rule": 2.6200590838775026, "trial 1": 2.460202466280976, "platinum": 1.3068464006659444}
+{"kind": "path", "month": "2016-11", "rule held": 0, "trial 1 held": 1, "rule": 2.6649011637719133, "trial 1": 2.290349092535353, "platinum": 1.2166211963737203}
+{"kind": "path", "month": "2016-12", "rule held": 1, "trial 1 held": 1, "rule": 2.6475120893824737, "trial 1": 2.2749196071017934, "platinum": 1.2084251361797578}
+{"kind": "path", "month": "2017-01", "rule held": 1, "trial 1 held": 1, "rule": 2.8847408189012222, "trial 1": 2.4787227362819295, "platinum": 1.3166736517626867}
+{"kind": "path", "month": "2017-02", "rule held": 1, "trial 1 held": 1, "rule": 2.9919594369121163, "trial 1": 2.570849128168503, "platinum": 1.3656063320077956}
+{"kind": "path", "month": "2017-03", "rule held": 1, "trial 1 held": 1, "rule": 2.7573761622725255, "trial 1": 2.3692828236090677, "platinum": 1.2585365631871432}
+{"kind": "path", "month": "2017-04", "rule held": 0, "trial 1 held": 1, "rule": 2.7604248211470974, "trial 1": 2.3518678394142727, "platinum": 1.2492737038387782}
+{"kind": "path", "month": "2017-05", "rule held": 0, "trial 1 held": 1, "rule": 2.762634816733444, "trial 1": 2.359247732659397, "platinum": 1.2531899375073623}
+{"kind": "path", "month": "2017-06", "rule held": 0, "trial 1 held": 1, "rule": 2.764876444154695, "trial 1": 2.299467618507259, "platinum": 1.2214329604678478}
+{"kind": "path", "month": "2017-07", "rule held": 0, "trial 1 held": 1, "rule": 2.7673894011611333, "trial 1": 2.318001196340012, "platinum": 1.2312633408051508}
+{"kind": "path", "month": "2017-08", "rule held": 0, "trial 1 held": 1, "rule": 2.7698257143467986, "trial 1": 2.466161662220657, "platinum": 1.309957460824722}
+{"kind": "path", "month": "2017-09", "rule held": 0, "trial 1 held": 1, "rule": 2.772110311362611, "trial 1": 2.254106680155568, "platinum": 1.1973154784614963}
+{"kind": "path", "month": "2017-10", "rule held": 0, "trial 1 held": 1, "rule": 2.774742494212142, "trial 1": 2.270482130357177, "platinum": 1.2059994217458245}
+{"kind": "path", "month": "2017-11", "rule held": 0, "trial 1 held": 1, "rule": 2.7775496434245097, "trial 1": 2.3360044103107565, "platinum": 1.2407977679680404}
+{"kind": "path", "month": "2017-12", "rule held": 1, "trial 1 held": 1, "rule": 2.816119811569505, "trial 1": 2.320748504236038, "platinum": 1.232689771400214}
+{"kind": "path", "month": "2018-01", "rule held": 1, "trial 1 held": 1, "rule": 3.0082162626948636, "trial 1": 2.47903295587107, "platinum": 1.316749067293723}
+{"kind": "path", "month": "2018-02", "rule held": 0, "trial 1 held": 1, "rule": 2.961725850069754, "trial 1": 2.4455784145893267, "platinum": 1.2989748612977987}
+{"kind": "path", "month": "2018-03", "rule held": 0, "trial 1 held": 1, "rule": 2.965744206778346, "trial 1": 2.301830995617572, "platinum": 1.2226184993921057}
+{"kind": "path", "month": "2018-04", "rule held": 0, "trial 1 held": 1, "rule": 2.970345922806509, "trial 1": 2.2170082163630784, "platinum": 1.177555856704906}
+{"kind": "path", "month": "2018-05", "rule held": 0, "trial 1 held": 1, "rule": 2.9750895435616136, "trial 1": 2.242887765643278, "platinum": 1.191297104854794}
+{"kind": "path", "month": "2018-06", "rule held": 0, "trial 1 held": 1, "rule": 2.9796488657362, "trial 1": 2.1087043866874087, "platinum": 1.1200217032245157}
+{"kind": "path", "month": "2018-07", "rule held": 0, "trial 1 held": 1, "rule": 2.9847914266382403, "trial 1": 2.117332110189767, "platinum": 1.1245948060558237}
+{"kind": "path", "month": "2018-08", "rule held": 0, "trial 1 held": 1, "rule": 2.989993112237644, "trial 1": 1.9826359993990388, "platinum": 1.0530478551468085}
+{"kind": "path", "month": "2018-09", "rule held": 0, "trial 1 held": 1, "rule": 2.9949076141370656, "trial 1": 2.0687248320396843, "platinum": 1.0987699444377663}
+{"kind": "path", "month": "2018-10", "rule held": 0, "trial 1 held": 1, "rule": 3.001029101621446, "trial 1": 2.1423623627618764, "platinum": 1.137866835789728}
+{"kind": "path", "month": "2018-11", "rule held": 0, "trial 1 held": 1, "rule": 3.0068464749133317, "trial 1": 2.0406934231605542, "platinum": 1.083863294680056}
+{"kind": "path", "month": "2018-12", "rule held": 0, "trial 1 held": 1, "rule": 3.0129666959012757, "trial 1": 2.039469200712654, "platinum": 1.083208323277704}
+{"kind": "path", "month": "2019-01", "rule held": 0, "trial 1 held": 1, "rule": 3.019134706848559, "trial 1": 2.1163577160882063, "platinum": 1.1240310027949543}
+{"kind": "path", "month": "2019-02", "rule held": 0, "trial 1 held": 1, "rule": 3.024733058145067, "trial 1": 2.255657989044465, "platinum": 1.1980105228076363}
+{"kind": "path", "month": "2019-03", "rule held": 0, "trial 1 held": 1, "rule": 3.0305930440144975, "trial 1": 2.19775986370136, "platinum": 1.1672553203375646}
+{"kind": "path", "month": "2019-04", "rule held": 0, "trial 1 held": 1, "rule": 3.037017278587468, "trial 1": 2.300383156848161, "platinum": 1.2217450494815578}
+{"kind": "path", "month": "2019-05", "rule held": 1, "trial 1 held": 1, "rule": 3.0278734044744695, "trial 1": 2.0574044659423487, "platinum": 1.092693535058526}
+{"kind": "path", "month": "2019-06", "rule held": 0, "trial 1 held": 1, "rule": 3.0350255161551773, "trial 1": 2.172366548589477, "platinum": 1.1537453284136996}
+{"kind": "path", "month": "2019-07", "rule held": 1, "trial 1 held": 1, "rule": 3.2129092398959576, "trial 1": 2.2953180353423526, "platinum": 1.2190300567741175}
+{"kind": "path", "month": "2019-08", "rule held": 1, "trial 1 held": 1, "rule": 3.4146555433068606, "trial 1": 2.4394463404669957, "platinum": 1.2955707989895564}
+{"kind": "path", "month": "2019-09", "rule held": 1, "trial 1 held": 1, "rule": 3.250581601576414, "trial 1": 2.3222284232007415, "platinum": 1.2333147700181668}
+{"kind": "path", "month": "2019-10", "rule held": 1, "trial 1 held": 1, "rule": 3.4405246039584907, "trial 1": 2.4579151491615807, "platinum": 1.3053619428813605}
+{"kind": "path", "month": "2019-11", "rule held": 1, "trial 1 held": 1, "rule": 3.3259837695929035, "trial 1": 2.3760843714008923, "platinum": 1.2618982181755214}
+{"kind": "path", "month": "2019-12", "rule held": 1, "trial 1 held": 1, "rule": 3.6031030483033675, "trial 1": 2.574055507239076, "platinum": 1.3670324151259705}
+{"kind": "path", "month": "2020-01", "rule held": 1, "trial 1 held": 1, "rule": 3.5134583468679184, "trial 1": 2.5100050631042627, "platinum": 1.333005319695068}
+{"kind": "path", "month": "2020-02", "rule held": 1, "trial 1 held": 1, "rule": 3.1641322394624662, "trial 1": 2.2604449539110267, "platinum": 1.20046554064047}
+{"kind": "path", "month": "2020-03", "rule held": 0, "trial 1 held": 1, "rule": 2.453811172064011, "trial 1": 1.898743015894948, "platinum": 1.008374626349228}
+{"kind": "path", "month": "2020-04", "rule held": 0, "trial 1 held": 1, "rule": 2.454084540817191, "trial 1": 2.1438998910179543, "platinum": 1.1385607283317143}
+{"kind": "path", "month": "2020-05", "rule held": 0, "trial 1 held": 1, "rule": 2.4543203888834744, "trial 1": 2.305673910315864, "platinum": 1.2244740426653986}
+{"kind": "path", "month": "2020-06", "rule held": 1, "trial 1 held": 1, "rule": 2.4221416775272493, "trial 1": 2.2270543965079086, "platinum": 1.1827215843172763}
+{"kind": "path", "month": "2020-07", "rule held": 1, "trial 1 held": 1, "rule": 2.613945212372253, "trial 1": 2.4034079648302966, "platinum": 1.2763675915070083}
+{"kind": "path", "month": "2020-08", "rule held": 1, "trial 1 held": 1, "rule": 2.6815167619431164, "trial 1": 2.465537040706049, "platinum": 1.3093622141838497}
+{"kind": "path", "month": "2020-09", "rule held": 1, "trial 1 held": 1, "rule": 2.5823216281267607, "trial 1": 2.3743314662516886, "platinum": 1.2609260597307521}
+{"kind": "path", "month": "2020-10", "rule held": 1, "trial 1 held": 1, "rule": 2.4297869903238545, "trial 1": 2.2340809945809648, "platinum": 1.1864349480664442}
+{"kind": "path", "month": "2020-11", "rule held": 0, "trial 1 held": 1, "rule": 2.4621674430180107, "trial 1": 2.550364566812227, "platinum": 1.3544010533708986}
+{"kind": "path", "month": "2020-12", "rule held": 1, "trial 1 held": 1, "rule": 2.595736456185177, "trial 1": 2.8449859061491285, "platinum": 1.5108631755067194}
+{"kind": "path", "month": "2021-01", "rule held": 1, "trial 1 held": 1, "rule": 2.56492546761315, "trial 1": 2.8112186989527577, "platinum": 1.492921402030063}
+{"kind": "path", "month": "2021-02", "rule held": 1, "trial 1 held": 1, "rule": 2.8218011752754624, "trial 1": 3.0927605222163437, "platinum": 1.6424365620115156}
+{"kind": "path", "month": "2021-03", "rule held": 0, "trial 1 held": 0, "rule": 2.8313511722574187, "trial 1": 3.103124953672305, "platinum": 1.6494231707561897}
+{"kind": "path", "month": "2021-04", "rule held": 0, "trial 1 held": 0, "rule": 2.8314052515467067, "trial 1": 3.1031842238870726, "platinum": 1.6637564304374932}
+{"kind": "path", "month": "2021-05", "rule held": 0, "trial 1 held": 0, "rule": 2.831442909469914, "trial 1": 3.1032254964930135, "platinum": 1.63307407282367}
+{"kind": "path", "month": "2021-06", "rule held": 0, "trial 1 held": 0, "rule": 2.8315253055746, "trial 1": 3.1033158015781064, "platinum": 1.4805702155694977}
+{"kind": "path", "month": "2021-07", "rule held": 0, "trial 1 held": 0, "rule": 2.8316473467667485, "trial 1": 3.103449557175943, "platinum": 1.457915111144249}
+{"kind": "path", "month": "2021-08", "rule held": 0, "trial 1 held": 0, "rule": 2.831789215634609, "trial 1": 3.1036050436547384, "platinum": 1.4120278340995862}
+{"kind": "path", "month": "2021-09", "rule held": 1, "trial 1 held": 1, "rule": 2.7327494174410685, "trial 1": 3.0005275499606108, "platinum": 1.338264944394496}
+{"kind": "path", "month": "2021-10", "rule held": 1, "trial 1 held": 1, "rule": 2.908747334397751, "trial 1": 3.193773134645673, "platinum": 1.4244423094531815}
+{"kind": "path", "month": "2021-11", "rule held": 0, "trial 1 held": 0, "rule": 3.0481791617895304, "trial 1": 3.347274600546314, "platinum": 1.2945788046205347}
+{"kind": "path", "month": "2021-12", "rule held": 0, "trial 1 held": 1, "rule": 3.048342548273295, "trial 1": 3.478288733457597, "platinum": 1.3474609808008673}
+{"kind": "path", "month": "2022-01", "rule held": 0, "trial 1 held": 1, "rule": 3.048671175920653, "trial 1": 3.618621176978755, "platinum": 1.401812257696088}
+{"kind": "path", "month": "2022-02", "rule held": 0, "trial 1 held": 0, "rule": 3.0494017178443316, "trial 1": 3.6692690041172606, "platinum": 1.4277385116219226}
+{"kind": "path", "month": "2022-03", "rule held": 0, "trial 1 held": 1, "rule": 3.050493282706475, "trial 1": 3.4076035323453797, "platinum": 1.3659180963152373}
+{"kind": "path", "month": "2022-04", "rule held": 0, "trial 1 held": 1, "rule": 3.0522523634128502, "trial 1": 3.2200193453006043, "platinum": 1.2907138448190352}
+{"kind": "path", "month": "2022-05", "rule held": 0, "trial 1 held": 1, "rule": 3.054818176064355, "trial 1": 3.3315268479920452, "platinum": 1.3354057178506005}
+{"kind": "path", "month": "2022-06", "rule held": 0, "trial 1 held": 1, "rule": 3.0584217798854194, "trial 1": 3.0918083155190437, "platinum": 1.2393112821638876}
+{"kind": "path", "month": "2022-07", "rule held": 0, "trial 1 held": 1, "rule": 3.0636218457261624, "trial 1": 3.1107484290711627, "platinum": 1.2468911353009158}
+{"kind": "path", "month": "2022-08", "rule held": 0, "trial 1 held": 1, "rule": 3.070804464279632, "trial 1": 2.9124294177436254, "platinum": 1.1673926947150126}
+{"kind": "path", "month": "2022-09", "rule held": 0, "trial 1 held": 1, "rule": 3.0786449650729457, "trial 1": 3.0740010363054058, "platinum": 1.232149240816599}
+{"kind": "path", "month": "2022-10", "rule held": 0, "trial 1 held": 1, "rule": 3.088193051300473, "trial 1": 3.234574216055192, "platinum": 1.2964927816756928}
+{"kind": "path", "month": "2022-11", "rule held": 0, "trial 1 held": 1, "rule": 3.0988211892272877, "trial 1": 3.5888586438396297, "platinum": 1.4569878026419871}
+{"kind": "path", "month": "2022-12", "rule held": 0, "trial 1 held": 0, "rule": 3.1097889517384196, "trial 1": 3.5447234287657645, "platinum": 1.4919741996143168}
+{"kind": "path", "month": "2023-01", "rule held": 0, "trial 1 held": 0, "rule": 3.1222318679726295, "trial 1": 3.558906608840708, "platinum": 1.4054858637578744}
+{"kind": "path", "month": "2023-02", "rule held": 0, "trial 1 held": 1, "rule": 3.1334953554832796, "trial 1": 3.5750486040981104, "platinum": 1.3315391002201964}
+{"kind": "path", "month": "2023-03", "rule held": 0, "trial 1 held": 1, "rule": 3.146179127408856, "trial 1": 3.697566960515077, "platinum": 1.39107612142514}
+{"kind": "path", "month": "2023-04", "rule held": 0, "trial 1 held": 1, "rule": 3.158100435176832, "trial 1": 4.090442586648482, "platinum": 1.5388619206226655}
+{"kind": "path", "month": "2023-05", "rule held": 0, "trial 1 held": 0, "rule": 3.172908971444467, "trial 1": 3.88518593184977, "platinum": 1.4313354235275795}
+{"kind": "path", "month": "2023-06", "rule held": 1, "trial 1 held": 1, "rule": 2.831797678555697, "trial 1": 3.467501317468208, "platinum": 1.2915187936860815}
+{"kind": "path", "month": "2023-07", "rule held": 0, "trial 1 held": 1, "rule": 2.8851758813164596, "trial 1": 3.675247643019631, "platinum": 1.3688768697600835}
+{"kind": "path", "month": "2023-08", "rule held": 1, "trial 1 held": 1, "rule": 3.106522473675051, "trial 1": 3.775613906253899, "platinum": 1.4062524579025122}
+{"kind": "path", "month": "2023-09", "rule held": 1, "trial 1 held": 1, "rule": 2.913813336777229, "trial 1": 3.5420007532519406, "platinum": 1.3192352280991417}
+{"kind": "path", "month": "2023-10", "rule held": 1, "trial 1 held": 1, "rule": 3.01392032063512, "trial 1": 3.663696514308389, "platinum": 1.3645419094712021}
+{"kind": "path", "month": "2023-11", "rule held": 0, "trial 1 held": 1, "rule": 3.005151266476287, "trial 1": 3.658782931038367, "platinum": 1.362705579579839}
+{"kind": "path", "month": "2023-12", "rule held": 0, "trial 1 held": 1, "rule": 3.0178742084317243, "trial 1": 3.9239897496424625, "platinum": 1.4614750324125139}
+{"kind": "path", "month": "2024-01", "rule held": 0, "trial 1 held": 1, "rule": 3.032371502420507, "trial 1": 3.6799075427947354, "platinum": 1.3705497458142615}
+{"kind": "path", "month": "2024-02", "rule held": 0, "trial 1 held": 1, "rule": 3.0451792446526618, "trial 1": 3.5176452047738764, "platinum": 1.3101104817686524}
+{"kind": "path", "month": "2024-03", "rule held": 0, "trial 1 held": 1, "rule": 3.057601594553497, "trial 1": 3.6434396766518824, "platinum": 1.356954998855126}
+{"kind": "path", "month": "2024-04", "rule held": 0, "trial 1 held": 1, "rule": 3.072315727937242, "trial 1": 3.7902691063778957, "platinum": 1.4116201264082113}
+{"kind": "path", "month": "2024-05", "rule held": 0, "trial 1 held": 1, "rule": 3.0862381965761965, "trial 1": 4.1973071310609384, "platinum": 1.563207571797819}
+{"kind": "path", "month": "2024-06", "rule held": 1, "trial 1 held": 1, "rule": 3.187287604057911, "trial 1": 4.069101687802949, "platinum": 1.515453656437752}
+{"kind": "path", "month": "2024-07", "rule held": 1, "trial 1 held": 1, "rule": 3.196228738923182, "trial 1": 4.080550565182671, "platinum": 1.5196986225127567}
+{"kind": "path", "month": "2024-08", "rule held": 1, "trial 1 held": 1, "rule": 3.0324643498522645, "trial 1": 3.8714791125611856, "platinum": 1.441829136499258}
+{"kind": "path", "month": "2024-09", "rule held": 0, "trial 1 held": 1, "rule": 2.9727674032040574, "trial 1": 4.102340149295882, "platinum": 1.5278004395667995}
+{"kind": "path", "month": "2024-10", "rule held": 1, "trial 1 held": 1, "rule": 2.9841371556680225, "trial 1": 4.174225871170495, "platinum": 1.5545531997815536}
+{"kind": "path", "month": "2024-11", "rule held": 1, "trial 1 held": 1, "rule": 2.867748880514697, "trial 1": 4.011419807656687, "platinum": 1.4939155342018111}
+{"kind": "path", "month": "2024-12", "rule held": 1, "trial 1 held": 1, "rule": 2.7110345579677086, "trial 1": 3.7922108310047147, "platinum": 1.4122727380003566}
+{"kind": "path", "month": "2025-01", "rule held": 0, "trial 1 held": 1, "rule": 2.75993466679774, "trial 1": 4.387672146455647, "platinum": 1.6340089566250433}
+{"kind": "path", "month": "2025-02", "rule held": 1, "trial 1 held": 1, "rule": 2.5433286102134196, "trial 1": 3.9731233308147247, "platinum": 1.479621427955827}
+{"kind": "path", "month": "2025-03", "rule held": 1, "trial 1 held": 1, "rule": 2.7639617513241763, "trial 1": 4.317678589277821, "platinum": 1.6079298413590093}
+{"kind": "path", "month": "2025-04", "rule held": 1, "trial 1 held": 1, "rule": 2.6573211741338825, "trial 1": 4.15110816348935, "platinum": 1.5458797846445491}
+{"kind": "path", "month": "2025-05", "rule held": 1, "trial 1 held": 1, "rule": 2.9095563343004223, "trial 1": 4.545140760383648, "platinum": 1.6926114150142557}
+{"kind": "path", "month": "2025-06", "rule held": 1, "trial 1 held": 1, "rule": 3.7029905382696926, "trial 1": 5.7846046505826765, "platinum": 2.1541801970707453}
+{"kind": "path", "month": "2025-07", "rule held": 0, "trial 1 held": 0, "rule": 3.6536161301652936, "trial 1": 5.707427253897009, "platinum": 2.040332973324446}
+{"kind": "path", "month": "2025-08", "rule held": 1, "trial 1 held": 1, "rule": 3.7576235800936924, "trial 1": 5.865231596425562, "platinum": 2.1730067476104775}
+{"kind": "path", "month": "2025-09", "rule held": 1, "trial 1 held": 1, "rule": 4.373594426220238, "trial 1": 6.8267000574794325, "platinum": 2.5291887969619173}
+{"kind": "path", "month": "2025-10", "rule held": 0, "trial 1 held": 0, "rule": 4.319638698565317, "trial 1": 6.7424974491820215, "platinum": 2.4982510485631275}
+{"kind": "path", "month": "2025-11", "rule held": 0, "trial 1 held": 0, "rule": 4.332378354323382, "trial 1": 6.7623826994185166, "platinum": 2.6773920839969474}
+{"kind": "path", "month": "2025-12", "rule held": 0, "trial 1 held": 0, "rule": 4.346749120955468, "trial 1": 6.7848139405757495, "platinum": 3.256879132004977}
+{"kind": "path", "month": "2026-01", "rule held": 0, "trial 1 held": 0, "rule": 4.35966724249384, "trial 1": 6.804977756949933, "platinum": 3.263509874436118}
+{"kind": "path", "month": "2026-02", "rule held": 0, "trial 1 held": 0, "rule": 4.371893644729525, "trial 1": 6.824061872923375, "platinum": 3.6807194592357235}
+{"kind": "path", "month": "2026-03", "rule held": 0, "trial 1 held": 0, "rule": 4.385927556688317, "trial 1": 6.845967319695028, "platinum": 3.0443650036031547}
+{"kind": "path", "month": "2026-04", "rule held": 0, "trial 1 held": 0, "rule": 4.399148199350357, "trial 1": 6.866603339428566, "platinum": 3.0713646708473847}
+{"kind": "path", "month": "2026-05", "rule held": 0, "trial 1 held": 0, "rule": 4.411915447573557, "trial 1": 6.886531658574006, "platinum": 2.99205996952309}
+{"kind": "path", "month": "2026-06", "rule held": 0, "trial 1 held": 0, "rule": 4.426224171806927, "trial 1": 6.908866058133068, "platinum": 2.4217493645720545}
+{"kind": "path", "month": "2026-07", "rule held": 1, "trial 1 held": 1, "rule": 4.537550309541757, "trial 1": 7.058430573846974, "platinum": 2.610474521126405}
+{"kind": "path", "month": "2026-08", "rule held": 0, "trial 1 held": 0, "rule": 4.960012311113535, "trial 1": 7.757917898671494, "platinum": 2.837113766940257}
+{"kind": "path", "month": "2026-09", "rule held": 0, "trial 1 held": 0, "rule": 4.976132449818073, "trial 1": 7.783131286207809, "platinum": 2.709220291002321}
+{"kind": "path", "month": "2026-10", "rule held": 0, "trial 1 held": 0, "rule": 4.992996493437866, "trial 1": 7.809508209819234, "platinum": 2.3059140245950176}
+{"kind": "path", "month": "2026-11", "rule held": 0, "trial 1 held": 1, "rule": 5.010649859567254, "trial 1": 7.915779814054594, "platinum": 2.092592618195213}
+{"kind": "path", "month": "2026-12", "rule held": 0, "trial 1 held": 1, "rule": 5.018889504591593, "trial 1": 7.652696229117327, "platinum": 2.038326669472011}

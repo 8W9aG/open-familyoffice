@@ -65,6 +65,7 @@ import newsvol_hold_figures as newsvol_hold  # noqa: E402
 import order_book_depth_figures as depth  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
+import platinum_uptrend_figures as platinum_uptrend  # noqa: E402
 import purge_figures  # noqa: E402
 import range_breakout_channel_figures as rbc_channel  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
@@ -452,6 +453,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **hog_corn.FIGURES,
     **hyg_ief.FIGURES,
     **platinum_gold.FIGURES,
+    **platinum_uptrend.FIGURES,
     **risk_parity_vol_target.FIGURES,
     **taker.FIGURES,
     **halving.FIGURES,
