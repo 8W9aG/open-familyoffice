@@ -1,0 +1,28 @@
+name: "Graph lead-lag single-leg control (CC from MGC)"
+description: "Pre-registered single-leg unhedged control (#3039) for graph-multileg-fixed on the top ranked daily tradable lead-lag edge from the 2020-01-01 dependency graph build (MGC=F -> CC=F, lag 4, sign -1, q 3.0e-38). Holds only cocoa futures (CC) long or short on the negative 4-day return of MGC without the MGC hedge leg, isolating the effect of multi-legged hedging. Judged strictly after 2020-01-01. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: graph-multileg-fixed
+benchmark: cash
+tickers: [CC]
+datasets:
+  - {dataset: yahoo-finance, symbol: MGC=F}
+parameters:
+  lag: 4
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b:
+        return:
+          of: {series: {dataset: yahoo-finance, symbol: MGC=F, field: Close}}
+          window: lag
+  sizing:
+    weights: equal
+    side: sign
+edges:
+  - {graph: all, source: yahoo-finance/MGC=F, target: yahoo-finance/CC=F, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01

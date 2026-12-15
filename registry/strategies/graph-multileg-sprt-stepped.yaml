@@ -1,0 +1,50 @@
+name: "Graph lead-lag spread (CC vs MGC), stepped SPRT sizing"
+description: "Pre-registered multi-legged causality-graph test (#3039) on the top ranked daily tradable lead-lag edge from the 2020-01-01 dependency graph build (MGC=F -> CC=F, lag 4, sign -1, q 3.0e-38). Identical to graph-multileg-sprt-smooth except it uses stepped Wald SPRT sizing: half size until the causal post-build log-likelihood ratio crosses the upper confirmation boundary (full size) or lower rejection boundary (shut off to cash). Judged strictly after 2020-01-01. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: graph-multileg-fixed
+benchmark: cash
+tickers: [CC, MGC]
+parameters:
+  lag: 4
+  vol_window: 63
+  zero: 0
+  half: 0.5
+  one: 1
+  sprt_sr: 0.5
+  min_obs: 20
+rule:
+  score:
+    ratio:
+      a:
+        difference:
+          a:
+            and:
+              of:
+                - ge:
+                    a: {ratio: {a: {price: {}}, b: {ticker: {id: CC}}}}
+                    b: {value: {name: one}}
+                - le:
+                    a: {ratio: {a: {price: {}}, b: {ticker: {id: CC}}}}
+                    b: {value: {name: one}}
+          b: {value: {name: half}}
+      b:
+        ratio:
+          a: {value: {name: one}}
+          b:
+            difference:
+              a: {value: {name: zero}}
+              b: {return: {of: {ticker: {id: MGC}}, window: lag}}
+  sizing:
+    weights: inverse_volatility
+    side: sign
+    window: vol_window
+    sprt_sharpe: sprt_sr
+    sprt_mode: stepped
+    sprt_min_obs: min_obs
+    sprt_start: "2020-01-01"
+edges:
+  - {graph: all, source: yahoo-finance/MGC=F, target: yahoo-finance/CC=F, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01

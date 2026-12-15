@@ -46,6 +46,7 @@ import fomc_overlay_figures as fomc_ov  # noqa: E402
 import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
+import graph_multileg_sprt_figures as graph_multileg_sprt  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
 import graph_pcmci_normal_scores_figures as graph_scores  # noqa: E402
@@ -479,6 +480,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **crypto_vix_calm.FIGURES,
     **rbc_channel.FIGURES,
     **crypto_real_yield_6m.FIGURES,
+    **graph_multileg_sprt.FIGURES,
 }
 
 
