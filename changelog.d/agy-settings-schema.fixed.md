@@ -1,0 +1,1 @@
+- **Drop `$schema` from `.gemini/antigravity-cli/settings.json`** ([settings.json](../.gemini/antigravity-cli/settings.json), #3092): `agy --settings` rejects `$schema` as an unknown setting key.
