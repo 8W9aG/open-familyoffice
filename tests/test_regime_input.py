@@ -342,6 +342,44 @@ def test_one_bar_reads_the_last_row_and_no_bars_read_nothing_with_rows():
     ctx = Context(one, ("A",), {}, "A", _at(count - 1))
     probs = conditions.probabilities(levels, False, conditions.STATES, FIRST, STEP)
     assert regime_reads.on_bars(ctx, "calm", "mixture") == pytest.approx([probs[count - 2][0]])
+    assert regime_reads.at(ctx, "calm", "mixture", 0) == pytest.approx(probs[count - 2][0])
     none = strategies.Data(_registry(), {**data.series, PX: []})
-    assert regime_reads.on_bars(Context(none, ("A",), {}, "A", _at(count - 1)), "calm",
-                                "mixture") == []  # fmt: skip
+    empty_ctx = Context(none, ("A",), {}, "A", _at(count - 1))
+    assert regime_reads.on_bars(empty_ctx, "calm", "mixture") == []
+    with pytest.raises(Short):
+        regime_reads.at(empty_ctx, "calm", "mixture", 0)
+
+
+def test_at_matches_on_bars_across_offsets_and_reading_times():
+    count = 40
+    levels = _levels(count)
+    data = _data(count, levels)
+    # A late reading time advances only the newest bar (back == 0), never earlier bars.
+    late = Context(data, ("A",), {}, "A", START + count * DAY + timedelta(hours=1))
+    for op, node in (("regime", REGIME), ("calm", CALM)):
+        model = node[op]["model"]
+        expected = regime_reads.on_bars(late, op, model)
+        for back in range(len(expected)):
+            assert regime_reads.at(late, op, model, back) == pytest.approx(expected[-1 - back])
+            assert value(node, late, back) == pytest.approx(expected[-1 - back])
+        # The bar just before the first fitted row has no value.
+        with pytest.raises(Short):
+            regime_reads.at(late, op, model, len(expected))
+        # An offset at or past the number of bars raises Short.
+        with pytest.raises(Short):
+            regime_reads.at(late, op, model, count)
+    # Confirm back == 0 saw the late row while back == 1 stayed on its own bar's time.
+    probs = conditions.probabilities(levels, False, conditions.STATES, FIRST, STEP)
+    assert regime_reads.at(late, "calm", "mixture", 0) == pytest.approx(probs[count - 1][0])
+    assert regime_reads.at(late, "calm", "mixture", 1) == pytest.approx(probs[count - 3][0])
+    # Confirm value() takes the single-offset fast path instead of rebuilding on_bars().
+    for op, node in (("regime", REGIME), ("calm", CALM)):
+        fresh = Context(data, ("A",), {}, "A", _at(count - 1))
+        assert value(node, fresh, 0) == pytest.approx(
+            regime_reads.at(fresh, op, node[op]["model"], 0)
+        )
+        assert (op, node[op]["model"], "A") not in fresh.cache
+    # Empty known list raises Short even when bars exist.
+    no_factors = strategies.Data(_registry(), {PX: _closes(3)})
+    with pytest.raises(Short):
+        regime_reads.at(Context(no_factors, ("A",), {}, "A", _at(2)), "regime", "markov", 0)

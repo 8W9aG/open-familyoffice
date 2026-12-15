@@ -21,13 +21,15 @@ has no value there, a ``when`` gate is false, and the run starts when it can act
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, cast
+from typing import Any
 
 import numpy as np
 
 from open_familyoffice import conditions
+from open_familyoffice.interpreter_context import Short
 from open_familyoffice.tracks import _extend_track
 from open_familyoffice.units import Source
 
@@ -67,6 +69,8 @@ class Factors:
     heads: list[int]  # Each factor's next value that no row has used.
     known: list[float] = field(default_factory=list)  # When each row became visible.
     runs: dict[str, conditions.Expanding] = field(default_factory=dict)  # By model name.
+    # Precomputed regime and calm values from each model's first fitted row on.
+    series: dict[tuple[str, str], list[float]] = field(default_factory=dict)
 
 
 def _times(ctx: Any, source: Source) -> list[float]:
@@ -117,6 +121,7 @@ def factors(ctx: Any) -> Factors:
         state.runs = {name: conditions.Expanding(memory, conditions.STATES, conditions.FIRST,
                                                  conditions.REFIT)
                       for name, memory in conditions.MODELS.items()}  # fmt: skip
+        state.series = {(op, name): [] for op in ("regime", "calm") for name in conditions.MODELS}
         ctx.history[key] = state
     values = [ctx.values("series", _args(s)) for s in sources]
     released = [ctx._released(_args(s)) for s in sources]
@@ -134,8 +139,11 @@ def factors(ctx: Any) -> Factors:
         if known > now:
             break  # not visible yet, so the next reading adds it
         row = [float(v[h]) for h, v in _pair(heads, values)]
-        for run in state.runs.values():
-            run.add(row)
+        for name, run in state.runs.items():
+            p = run.add(row)
+            if p is not None:
+                state.series[("regime", name)].append(float(np.argmax(p)))
+                state.series[("calm", name)].append(float(p[0]))
         state.known.append(known)  # never falls: each factor's release times never fall
         heads[:] = [h + 1 for h in heads]
     return state
@@ -171,8 +179,37 @@ def on_bars(ctx: Any, op: str, model: str) -> list[float]:
     # none are a prefix.
     start = int(np.searchsorted(idx, run.first, side="left"))
     # Each row from run.first on has probabilities, so none of these is None.
-    found = [cast("np.ndarray", run.probabilities[i]) for i in idx[start:]]
-    out = ([float(np.argmax(p)) for p in found] if op == "regime"
-           else [float(p[0]) for p in found])  # fmt: skip
+    vals = state.series[(op, model)]
+    out = [vals[i - run.first] for i in idx[start:]]
     ctx.cache[key] = out
     return out
+
+
+def at(ctx: Any, op: str, model: str, back: int = 0) -> float:
+    """One ``regime`` or ``calm`` value, ``back`` priced bars before the ticker's newest.
+
+    Matches ``on_bars(ctx, op, model)[-1 - back]`` without rebuilding the ticker's full
+    history on every bar.
+
+    Args:
+        ctx: The reading (``interpreter_context.Context``).
+        op: ``regime`` or ``calm``.
+        model: One of :data:`conditions.MODELS`.
+        back: The offset, in bars of the ticker's closes.
+
+    Returns:
+        The value at that bar.
+
+    Raises:
+        Short: The bar does not exist or sees no row with probabilities yet.
+    """
+    stamps = ctx.priced_stamps()
+    if back >= len(stamps):
+        raise Short
+    state = factors(ctx)
+    t = max(stamps[-1], ctx.cutoff(0)) if back == 0 else stamps[-1 - back]
+    i = bisect_right(state.known, t) - 1
+    first = state.runs[model].first
+    if i < first:
+        raise Short
+    return state.series[(op, model)][i - first]
