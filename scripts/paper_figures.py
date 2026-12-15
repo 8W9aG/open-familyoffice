@@ -40,6 +40,7 @@ import emotion_volatility_figures as emotion_vol  # noqa: E402
 import fil_overnight_figures as fil  # noqa: E402
 import fomc_hourly_figures as fomc_hr  # noqa: E402
 import fomc_overlay_figures as fomc_ov  # noqa: E402
+import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
@@ -465,6 +466,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **bonds_events.FIGURES,
     **crypto_two_votes.FIGURES,
     **crypto_macro_mix.FIGURES,
+    **rp_commod.FIGURES,
 }
 
 
