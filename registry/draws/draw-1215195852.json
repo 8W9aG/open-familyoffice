@@ -1,0 +1,45 @@
+{
+  "id": "draw-1215195852",
+  "drawn_at": "2026-12-15T19:58:52.833942+00:00",
+  "seed": 833942,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in prediction markets has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-US-ELECTIONS",
+      "POLYMARKET-BTC-MONTHLY",
+      "POLYMARKET-BTC-DAILY",
+      "KALSHI-GDP",
+      "KALSHI-PAYROLLS"
+    ],
+    "datasets": [
+      "polymarket",
+      "kalshi",
+      "polymarket-prices"
+    ],
+    "signals": [
+      "sec-text",
+      "alpha-vantage-intraday",
+      "alpha-vantage",
+      "norgate-futures",
+      "orats"
+    ],
+    "ideas": [
+      "KALSHI-FED (data_through 2026-12-14): **Bet with a new hiking phase, not against it.** In 2022 the favourite rules lost when",
+      "KALSHI-FED (data_through 2026-12-14): **Thresholds in doubt only.** Most thresholds trade above 90c or below 10c, and the",
+      "KALSHI-FED (data_through 2026-12-14): **A move after the decision.** After a statement, the next meeting's markets reprice. In",
+      "KALSHI-FED (data_through 2026-12-14): **Data first.** Add Kalshi's daily candles, with bid and ask closes, to the `kalshi`"
+    ]
+  },
+  "branch": "experiment/draw-1215195852"
+}
