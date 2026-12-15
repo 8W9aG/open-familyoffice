@@ -1,7 +1,6 @@
 ---
 name: next-issue
-description: Give unprioritised issues a priority, then pick and work the next issue in a fresh context. It resumes answered issues first, then picks from the next release or backlog. It lands the PR with one blocking CI wait and ends with one `RESULT:` line. Run as `/loop /next-issue` interactively or via `scripts/agent_loop.sh next-issue` unattended.
-context: fork
+description: Give unprioritised issues a priority, then pick and work the next issue. It runs in the session that starts it. It resumes answered issues first, then picks from the next release or backlog. It lands the PR with one blocking CI wait and ends with one `RESULT:` line. Run as `/loop /next-issue` interactively or via `scripts/agent_loop.sh next-issue` unattended.
 ---
 
 # The next issue
@@ -10,7 +9,7 @@ context: fork
 
 ## Fresh context
 
-- **Interactive loop:** Run `/loop /next-issue`. The `context: fork` frontmatter starts each firing in an isolated subagent, so the parent keeps only the final `RESULT:` line (#1448). If a runner ignores `context: fork`, call the Agent tool once per firing and return only the `RESULT:` line.
+- **Interactive loop:** Run `/loop /next-issue`. The skill runs in the session that starts it, so you see each step as it happens. Each firing adds its work to that session's context. To keep the context small, run `/clear` between runs, or use the headless loop below, which starts each run in a fresh process (#2438).
 - **Unattended headless loop:** Run `scripts/agent_loop.sh next-issue` (pass `--runs N` to cap iterations). The loop works in its own worktree, `../<repo>-next-issue`, and makes it when it doesn't exist. It locks that worktree while it runs. When another loop holds it, the next loop takes `../<repo>-next-issue-2`, then `-3`, and so on. Before each run, it moves that worktree to the newest `origin/main`. It refuses uncommitted changes there. Each run starts a fresh `claude -p` process and shows each tool call as it happens. The run follows this file in its own session, not in a forked subagent: `claude -p` streams almost nothing of a fork's work. `--quiet` shows only the summary line. The script keeps the result in `logs/next-issue.jsonl` and every event in `logs/next-issue.events.jsonl`, and prints one token summary line. To stop after the current run, press Ctrl-C once or `touch ../<repo>-next-issue/logs/next-issue.stop`. Press Ctrl-C twice to stop at once.
 - **Another provider's model:** Run `scripts/agent_loop.sh next-issue --provider deepseek` (or `zai`). See `docs/providers.md`.
 - **The Antigravity CLI (`agy`):** Run `scripts/agent_loop.sh next-issue --cli agy`. With no `--model`, the loop chooses before each run a model that has quota left. `agy models` lists the models. See `docs/providers.md`.
@@ -103,7 +102,7 @@ The maintainer decided on 2026-12-02 that these PRs merge like any other, when e
    ```text
    RESULT: #<number> #<PR or -> <merged|open|stopped> <short summary>
    ```
-   For a release, write `RESULT: release <tag> #<PR> <published or why not>`. One run works one issue. To work through several, run `/loop /next-issue` (forked context) or `scripts/agent_loop.sh next-issue` (headless). A PR left unmerged in step 6 stays open for the maintainer, with the reason in the `RESULT:` line.
+   For a release, write `RESULT: release <tag> #<PR> <published or why not>`. One run works one issue. To work through several, run `/loop /next-issue` (`/clear` between runs) or `scripts/agent_loop.sh next-issue` (headless). A PR left unmerged in step 6 stays open for the maintainer, with the reason in the `RESULT:` line.
 
 ## Resume an answered issue
 

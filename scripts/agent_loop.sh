@@ -259,9 +259,9 @@ set_paths
 # shellcheck source=scripts/agent_loop_worktree.sh
 source "$scripts/agent_loop_worktree.sh"
 
-# The prompt asks Claude to follow the skill in this session, not as "/<skill>". The skill's
-# "context: fork" would run it in a forked subagent, and claude -p streams almost nothing of
-# a forked subagent's work. Each run here already starts from an empty context.
+# The prompt asks Claude to follow the skill in this session, not as "/<skill>" or as a
+# subagent: claude -p streams almost nothing of a subagent's work. Each run here already
+# starts from an empty context.
 prompt="Run the ${skill} skill. Read .claude/skills/${skill}/SKILL.md and follow it here, in this session. Don't start it with the Skill tool or as a subagent: this process is already a fresh context, and its output streams to the terminal."
 if [ "$skill" = land-experiment ]; then
   prompt="${prompt} This is an unattended run: do not search the web or fetch web pages. Build from registered datasets and literature pages already in docs/literature/ only."
