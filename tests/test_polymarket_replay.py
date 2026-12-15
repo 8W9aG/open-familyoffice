@@ -151,7 +151,7 @@ def test_a_disputed_market_ties_up_cash_until_it_resolves_and_pays_its_venue_s_f
     # The position is held from day 2 to day 8, five days past the close on day 3.
     ends = [datetime.fromisoformat(t) for t in rep.times]
     held = [e for e, x in zip(ends, rep.exposures, strict=True) if x > 0]
-    assert held[0] == _at(2) and held[-1] == _at(7)
+    assert held[0] == _at(2) and held[-1] == _at(8)
     wealth = 1000.0
     for r in rep.returns:
         wealth *= 1 + r

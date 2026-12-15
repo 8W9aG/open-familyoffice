@@ -55,8 +55,18 @@ from typing import Any
 from open_familyoffice import cash, exposure_benchmark, stress, tails
 from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
 from open_familyoffice.contract_fills import Fill as Fill
-from open_familyoffice.contract_fills import Pending, fill, sell, venue_fee
+from open_familyoffice.contract_fills import (
+    Pending,
+    day_exposure,
+    fill,
+    fill_events,
+    sale_events,
+    sell,
+    venue_fee,
+)
 from open_familyoffice.contract_fills import Sale as Sale
+from open_familyoffice.contract_fills import _add as _add
+from open_familyoffice.contract_fills import _Position as _Position
 from open_familyoffice.costs import Fee
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
@@ -97,7 +107,8 @@ class Replay:
         returns: The bankroll's return in each period.
         bills: The bill return of each period, or empty when no rate is known.
         bill_gaps: The periods with no known rate, from :func:`cash.gaps`.
-        exposures: The marked value of the open positions over the bankroll, each period.
+        exposures: Time-weighted gross exposure over each daily period, relative to start-of-day
+            bankroll (#3125).
         fees: The fees paid, in currency.
         orders: The orders that the strategy gave.
         filled: The orders that bought at least one contract.
@@ -108,6 +119,7 @@ class Replay:
             payout.
         sales: The sales that sold at least one contract.
         payoffs: Realised net gain or loss of each settlement and pre-settlement sale (#2916).
+        active: Fraction of each daily period with at least one open position (#3125).
     """
 
     times: tuple[str, ...]
@@ -123,6 +135,7 @@ class Replay:
     oracle_caught: bool
     sales: int
     payoffs: tuple[Payoff, ...] = ()
+    active: tuple[float, ...] = ()
 
 
 def _leaks(visible: Sequence[Contract], at: datetime) -> bool:
@@ -137,72 +150,6 @@ def _leaks(visible: Sequence[Contract], at: datetime) -> bool:
     """
     # The trades are in time order, so the last one is the latest.
     return any(c.payout is not None or (c.trades and c.trades[-1].time > at) for c in visible)
-
-
-@dataclass
-class _Position:
-    """An open position.
-
-    Attributes:
-        contract: The contract.
-        side: The side held.
-        quantity: The contracts held.
-        cost: Their cost, with the fees.
-        exit: None while it is held to settlement. Else the time from which it is sold.
-    """
-
-    contract: Contract
-    side: str
-    quantity: float
-    cost: float
-    exit: datetime | None = None
-
-    def mark(self, at: datetime) -> float:
-        """The position's value at its side's last traded price, or its cost with no trade.
-
-        Args:
-            at: The time.
-
-        Returns:
-            The value in currency.
-        """
-        last = self.contract.last(at)
-        return self.quantity * last.side_price(self.side) if last else self.cost
-
-    def paid(self) -> float:
-        """What the position pays at settlement.
-
-        Returns:
-            The payout in currency.
-        """
-        payout = self.contract.payout or 0.0
-        return self.quantity * (payout if self.side == YES else 1.0 - payout)
-
-
-def _add(held: dict[str, _Position], order: Order, contract: Contract, got: Fill,
-         when: datetime) -> None:  # fmt: skip
-    """Add a fill to the position of the order's market, or open the position.
-
-    With ``hold``, the exit moves to ``hold`` days after the newest fill. An exit that has
-    started by ``when``, such as from a :class:`Sell`, stays.
-
-    Args:
-        held: The open positions by market. Changed in place.
-        order: The order that filled.
-        contract: Its contract.
-        got: The fill, with at least one contract.
-        when: The time of the step.
-    """
-    exit_ = None
-    if order.hold is not None and got.last is not None:
-        exit_ = got.last + timedelta(days=order.hold)
-    p = held.get(order.market)
-    if p is None:
-        held[order.market] = _Position(contract, order.side, got.quantity, got.cost, exit_)
-        return
-    p.quantity, p.cost = p.quantity + got.quantity, p.cost + got.cost
-    if exit_ is not None and (p.exit is None or p.exit > when):
-        p.exit = exit_
 
 
 def _days(contracts: Sequence[Contract], at: datetime) -> list[datetime]:
@@ -312,28 +259,41 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     held: dict[str, _Position] = {}
     pending: dict[str, Pending] = {}
     bought: set[str] = set()
-    times, returns, bills, exposures, settled_returns = [], [], [], [], []
+    times, returns, bills, exposures, active, settled_returns = [], [], [], [], [], []
     payoffs: list[Payoff] = []
+    day_events: list[tuple[datetime, float, int]] = []
+    day_start, open_dollars, open_count = days[0], 0.0, 0
     fees = staked = 0.0
     orders = filled = sales = 0
     for i, t in enumerate(days):
         if i:
             bill = bill_by.get(t, 0.0)
             money += money * bill
-            for market in [m for m, p in held.items() if p.contract.settled is not None
-                           and p.contract.settled <= t]:  # fmt: skip
+            settling = [
+                (m, p.contract.settled)
+                for m, p in held.items()
+                if p.contract.settled is not None and p.contract.settled <= t
+            ]
+            for market, settled in settling:
                 p = held.pop(market)
+                day_events.append((settled, -p.day_value, -1))
                 paid = p.paid()
                 money += paid
                 settled_returns.append(paid / p.cost - 1.0)
                 payoffs.append(Payoff(t.date(), paid - p.cost, PREDICTION))
-            marked = sum(p.mark(t) for p in held.values())
+            exp, act = day_exposure(day_start, t, open_dollars, open_count, day_events, equity)
+            exposures.append(exp)
+            active.append(act)
+            marked = 0.0
+            for p in held.values():
+                p.day_value = p.mark(t)
+                marked += p.day_value
             now = money + marked
             times.append(t.isoformat())
             returns.append(now / equity - 1.0 if equity > 0 else 0.0)
             bills.append(bill)
-            exposures.append(marked / now if now > 0 else 0.0)
             equity = now
+            day_start, open_dollars, open_count, day_events = t, marked, len(held), []
         for when in _times(t, every, at):
             visible = [feed(c, when) for c in contracts if c.opened <= when < c.closes]
             caught = caught and not _leaks(visible, when)
@@ -362,6 +322,8 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                     continue
                 bought.add(order.market)
                 _add(held, order, contract, got, when)
+                held[order.market].day_value += got.cost
+                day_events.extend(fill_events(got.legs, True))
                 money -= got.cost
                 fees, staked, filled = fees + got.fees, staked + got.cost, filled + 1
             for market, rest in list(pending.items()):
@@ -377,9 +339,12 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                     pending.pop(market)
                 if got.quantity <= 0:
                     continue
+                opening = market not in held
                 filled += market not in bought
                 bought.add(market)
                 _add(held, rest.order, rest.contract, got, when)
+                held[market].day_value += got.cost
+                day_events.extend(fill_events(got.legs, opening))
                 rest.left -= got.cost - got.fees
                 money -= got.cost
                 fees, staked = fees + got.fees, staked + got.cost
@@ -390,18 +355,22 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                             pays, charged_from=charged)  # fmt: skip
                 if sale.quantity <= 0:
                     continue
+                rem = p.quantity - sale.quantity
+                full = rem <= 0
+                day_events.extend(sale_events(sale.legs, p.quantity, p.day_value, full))
                 part = p.cost * sale.quantity / p.quantity
+                p.day_value *= rem / p.quantity
                 settled_returns.append(sale.proceeds / part - 1.0)
                 if i < len(days) - 1:
                     payoffs.append(Payoff(when.date(), sale.proceeds - part, PREDICTION))
                 money, fees, sales = money + sale.proceeds, fees + sale.fees, sales + 1
-                p.quantity, p.cost = p.quantity - sale.quantity, p.cost - part
-                if p.quantity <= 0:
+                p.quantity, p.cost = rem, p.cost - part
+                if full:
                     held.pop(market)
     return Replay(
         tuple(times), tuple(returns), tuple(bills) if bill_by else (),
         cash.gaps(bill_by, days[1:]), tuple(exposures), fees, orders, filled, staked,
-        tuple(settled_returns), caught, sales, tuple(payoffs),
+        tuple(settled_returns), caught, sales, tuple(payoffs), tuple(active),
     )  # fmt: skip
 
 
@@ -422,7 +391,7 @@ def _reports(rep: Replay, capital: float,
     metrics = {
         "costs": Estimate(rep.fees / capital),
         "mean gross exposure": Estimate(statistics.fmean(rep.exposures)),
-        "time in market": Estimate(sum(e > 0 for e in rep.exposures) / len(rep.exposures)),
+        "time in market": Estimate(statistics.fmean(rep.active)),
         "sharpe, excess": cash.excess_sharpe(rep.returns, rep.bills),
         "contracts bought": Estimate(float(rep.filled)),
         **averages(rep.returns),

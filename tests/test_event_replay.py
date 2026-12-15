@@ -352,10 +352,10 @@ def test_replay_ties_up_money_until_the_settlement_then_pays_out():
     for r in rep.returns:
         wealth *= 1 + r
     assert wealth == pytest.approx(1100.0)  # 200 contracts paid 1 each
-    # The position stays in the book until day 8, marked at 0.5 until then.
+    # The position stays in the book until day 8 (settling at day 8 00:00 UTC).
     ends = [datetime.fromisoformat(t) for t in rep.times]
     held = [e for e, x in zip(ends, rep.exposures, strict=True) if x > 0]
-    assert held[0] == _at(2) and held[-1] == _at(7)
+    assert held[0] == _at(2) and held[-1] == _at(8)
     assert rep.position_returns == (pytest.approx(1.0),)
     assert rep.oracle_caught is True and rep.bills == ()
 
@@ -526,7 +526,10 @@ def test_replay_gives_step_the_days_and_reports_exposure():
     c = _contract(closes=3, settled=8, trades=_book(1, 0.5))
     rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free)
     assert seen[0] == _at(1) and seen[1] == _at(2)
-    assert rep.exposures[0] == pytest.approx(0.1)  # 100 of 1000 marked at its cost
+    # Filled at day 1 + 1h (23h of day 1), then held all 24h on day 2.
+    assert rep.exposures[0] == pytest.approx(0.1 * 23 / 24)
+    assert rep.exposures[1] == pytest.approx(0.1)
+    assert rep.active[0] == pytest.approx(23 / 24) and rep.active[1] == pytest.approx(1.0)
 
 
 def test_evaluate_records_the_bills_start_and_its_own_reports():
@@ -656,7 +659,8 @@ def test_replay_passes_the_state_on_and_reports_a_small_bankrolls_exposure():
                               capital=1.0, fee=_free)  # fmt: skip
     assert states[:3] == [None, 1, 2]
     assert rep.filled == 1 and rep.staked == pytest.approx(0.5)  # one contract at 0.5
-    assert rep.exposures[0] == pytest.approx(0.5)
+    assert rep.exposures[0] == pytest.approx(0.5 * 23 / 24)
+    assert rep.exposures[1] == pytest.approx(0.5)
 
 
 def test_replay_counts_the_periods_before_the_first_bill_rate():
@@ -837,11 +841,18 @@ def test_sell_takes_only_later_trades_in_which_a_taker_sold_the_side():
         Trade(_at(3), 0.4, 10, False),  # at the end: not before it
     ])  # fmt: skip
     got = event_replay.sell(c, YES, 5, _at(1), _at(3), fee)
-    assert got == event_replay.Sale(5, pytest.approx(0.55 * 3 + 1.0 - 0.05), pytest.approx(0.05))
+    assert got == event_replay.Sale(
+        5,
+        pytest.approx(0.55 * 3 + 1.0 - 0.05),
+        pytest.approx(0.05),
+        ((_at(1) + timedelta(hours=2), 3), (_at(2), 2)),
+    )
     assert makers == [False, False]
     # A no holder sells to a taker who bought yes, at 1 less the yes price.
     got = event_replay.sell(c, NO, 100, _at(1), _at(3), _free)
-    assert got == event_replay.Sale(10, pytest.approx(0.4 * 10), 0.0)
+    assert got == event_replay.Sale(
+        10, pytest.approx(0.4 * 10), 0.0, ((_at(1) + timedelta(hours=1), 10),)
+    )
     # The close ends the sale before the end that the caller gave.
     assert event_replay.sell(c, YES, 5, _at(1), _at(9), _free).quantity == 5
     assert event_replay.sell(c, YES, 5, _at(3), _at(9), _free).quantity == 0
@@ -876,7 +887,8 @@ def test_replay_sells_a_held_order_its_hold_days_after_the_last_fill():
     assert _wealth(rep, 1000.0) == pytest.approx(1000.0 - 100.0 + 35.0 + 90.0)
     ends = [datetime.fromisoformat(t) for t in rep.times]
     held = [e for e, x in zip(ends, rep.exposures, strict=True) if x > 0]
-    assert held[-1] == _at(6)  # sold during day 6, so nothing is held at day 7
+    assert held[-1] == _at(7)  # held 1h into day 6 before selling; nothing held on day 7
+    assert rep.active[5] == pytest.approx(1 / 24) and rep.active[6] == 0.0
     assert "2 sales before settlement" in event_replay._reports(rep, 1000.0)[1][1].reason
     assert "under uk" in event_replay._reports(rep, 1000.0)[1][2].reason
     # With no hold, the position waits for its payout of 0.
@@ -945,7 +957,11 @@ def test_reports_give_the_costs_the_return_on_stake_and_the_bill_check():
     metrics, checks = event_replay._reports(rep, 1000.0)
     assert metrics["costs"].value == pytest.approx(2.0 / 1000.0)
     assert metrics["return on stake"].value == pytest.approx(100.0 / 102.0 - 1.0)
+    assert metrics["in-market excess over benchmark"].value == pytest.approx(
+        metrics["in-market return"].value
+    )
     assert checks[0].passed is True
+    assert "fees 0.20% of starting capital" in checks[1].reason
 
 
 def test_a_bankroll_under_one_still_has_returns(tmp_path: Path):
@@ -1104,7 +1120,9 @@ def test_fill_and_sell_charge_only_the_trades_from_charged_from():
     assert at_start.fees == pytest.approx(1.0)
     # Once the sale is done, a later trade is not an order, so it pays no fee for each order.
     done = event_replay.sell(c, YES, 100, _at(1), _at(2), lambda _p, _q, _m: 1.0)
-    assert done == event_replay.Sale(100, pytest.approx(49.0), pytest.approx(1.0))
+    assert done == event_replay.Sale(
+        100, pytest.approx(49.0), pytest.approx(1.0), ((_bid(1.2, 0.5).time, 100),)
+    )
 
 
 def _polymarket(venue: str, opened: datetime) -> Contract:
@@ -1310,6 +1328,10 @@ def test_replay_records_payoffs_for_settlements_and_sales_and_leaves_open_untaxe
     cutoff = event_replay.replay([late], sell_on_last, {}, _at(5) + timedelta(hours=12),
                                  capital=1000.0, fee=_free)  # fmt: skip
     assert cutoff.sales == 1 and cutoff.payoffs == ()
+    # A sale on the penultimate day (the last recorded period) IS in returns, so it pays off.
+    penult = event_replay.replay([late], sell_on_last, {}, _at(6) + timedelta(hours=12),
+                                 capital=1000.0, fee=_free)  # fmt: skip
+    assert penult.sales == 1 and len(penult.payoffs) == 1
 
 
 def test_evaluate_applies_tax_to_excess_and_sharpe_gap_by_regime():
@@ -1373,3 +1395,226 @@ def test_tax_shares_edge_cases_ruin_and_early_tax_year():
     shares = tax_shares(times, [0.0, -1.0], {date(2024, 4, 6): 100.0, date(2025, 4, 6): 500.0},
                         "uk", 1000.0)  # fmt: skip
     assert shares == [pytest.approx(0.1), 0.0]
+
+
+def test_day_exposure_helpers_handle_intraday_overlap_clamping_and_edge_cases():
+    from open_familyoffice.contract_fills import day_exposure, fill_events, sale_events
+
+    d0, d1 = _at(1), _at(2)
+    h = timedelta(hours=1)
+    # Zero/negative span, 1-second span, and empty book edge cases.
+    assert day_exposure(d0, d0, 100.0, 1, [], 1000.0) == (0.0, 0.0)
+    assert day_exposure(d1, d0, 100.0, 1, [], 1000.0) == (0.0, 0.0)
+    assert day_exposure(d0, d0 + timedelta(seconds=1), 100.0, 1, [], 1000.0) == (
+        pytest.approx(0.1),
+        pytest.approx(1.0),
+    )
+    assert day_exposure(d0, d1, 0.0, 0, [], 1000.0) == (0.0, 0.0)
+    assert day_exposure(d0, d1, 200.0, 1, [], 1000.0) == (pytest.approx(0.2), pytest.approx(1.0))
+    # Zero equity still tracks wall-clock active time, with 0 exposure.
+    assert day_exposure(d0, d1, 200.0, 1, [], 0.0) == (0.0, pytest.approx(1.0))
+
+    # Overlapping positions: A [00:00, 16:00] $100, B [08:00, 20:00] $100 -> union 20h, sum 2800$.h
+    events = [(d0 + 8 * h, 100.0, 1), (d0 + 16 * h, -100.0, -1), (d0 + 20 * h, -100.0, -1)]
+    exp, act = day_exposure(d0, d1, 100.0, 1, events, 1000.0)
+    assert exp == pytest.approx((100.0 * 16 + 100.0 * 12) / (24 * 1000.0))
+    assert act == pytest.approx(20 / 24)
+
+    # Simultaneous open and close at the same timestamp: opens sort before closes.
+    same_t = d0 + 6 * h
+    sim = [(same_t, 50.0, 1), (same_t, -100.0, -1), (same_t, 100.0, 1)]
+    exp_s, act_s = day_exposure(d0, d1, 0.0, 0, sim, 1000.0)
+    assert exp_s == pytest.approx(50.0 * 18 / (24 * 1000.0))
+    assert act_s == pytest.approx(18 / 24)
+
+    # Clamping out-of-range timestamps, float dust zeroing at count == 0, and negative delta floor.
+    clamped = [(d0 - h, 100.0, 1), (d0 + 6 * h, -99.9, -1), (d0 + 12 * h, 100.0, 1),
+               (d0 + 18 * h, -200.0, 0), (d1 + h, -100.0, -1)]  # fmt: skip
+    exp_c, act_c = day_exposure(d0, d1, 0.0, 0, clamped, 1000.0)
+    assert exp_c == pytest.approx((100.0 * 6 + 100.0 * 6) / (24 * 1000.0))
+    assert act_c == pytest.approx(18 / 24)
+
+    # fill_events and sale_events leg conversions.
+    f_legs = ((d0 + h, 40.0), (d0 + 3 * h, 60.0))
+    assert fill_events(f_legs, True) == [(d0 + h, 40.0, 1), (d0 + 3 * h, 60.0, 0)]
+    assert fill_events(f_legs, False) == [(d0 + h, 40.0, 0), (d0 + 3 * h, 60.0, 0)]
+    s_legs = ((d0 + 10 * h, 30.0), (d0 + 14 * h, 70.0))
+    assert sale_events(s_legs, 100.0, 200.0, True) == [
+        (d0 + 10 * h, -60.0, 0),
+        (d0 + 14 * h, -140.0, -1),
+    ]
+    assert sale_events(s_legs, 200.0, 200.0, False) == [
+        (d0 + 10 * h, -30.0, 0),
+        (d0 + 14 * h, -70.0, 0),
+    ]
+
+
+def test_replay_tracks_same_day_open_and_settle_exposure_and_capital_efficiency():
+    # Fill at 00:01 and settle at 16:01 UTC the same day (16h window, #3125).
+    m = timedelta(minutes=1)
+    active_days = ((2, 1.0), (9, 1.0), (16, 1.0), (23, 0.0))
+    contracts = [
+        _contract(
+            f"D{d}",
+            opened=d - 1,
+            closes=d + 12 / 24,
+            settled=d + 16 / 24 + 1 / 1440,
+            payout=payout,
+            trades=[Trade(_at(d) + m, 0.7, 1e6, True)],
+        )
+        for d, payout in active_days
+    ]
+    # Anchor the replay span to 30 days with an untraded market.
+    contracts.append(_contract("ANCHOR", opened=0, closes=30, settled=31, trades=()))
+
+    def buy_same_day(
+        at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any
+    ):
+        orders = [
+            Order(c.market, YES, 0.10)
+            for c in open_
+            if c.market != "ANCHOR" and c.closes.date() == at.date()
+        ]
+        return orders, state
+
+    ev = event_replay.evaluate(_strategy(), contracts, buy_same_day, _at(35), capital=1000.0)
+    rep = event_replay.replay(contracts, buy_same_day, {}, _at(35), capital=1000.0, fee=_free)
+    assert rep.filled == 4
+    # Every active day has 16/24 active time and ~10% * (16/24) exposure (zero on idle days).
+    nonzero = [i for i, e in enumerate(rep.exposures) if e > 0]
+    assert len(nonzero) == 4
+    for idx in nonzero:
+        assert rep.active[idx] == pytest.approx(16 / 24)
+        assert rep.exposures[idx] == pytest.approx(0.10 * 16 / 24, rel=1e-2)
+    n_days = len(rep.times)
+    assert ev.metrics["in-market periods"].value == 4.0
+    assert ev.metrics["time in market"].value == pytest.approx(4 * (16 / 24) / n_days)
+    assert ev.metrics["mean gross exposure"].value == pytest.approx(
+        4 * 0.10 * (16 / 24) / n_days, rel=2e-2
+    )
+    assert ev.metrics["in-market return"].value > 0.0  # settlement gains and losses included
+    # 3 wins (+3/7) and 1 loss (-1) on 16h holding windows -> modest capital efficiency, not >1000x.
+    assert 0.0 < ev.metrics["capital efficiency"].value < 50.0
+
+
+def test_replay_tracks_same_day_sell_multileg_until_and_overlapping_positions():
+    h = timedelta(hours=1)
+    # Same-day buy at 00:30 and full sell at 06:30 (6h held).
+    intraday = _contract(
+        "INTRA",
+        opened=0,
+        closes=5,
+        settled=6,
+        trades=[
+            Trade(_at(1) + 0.5 * h, 0.5, 1e6, True),
+            Trade(_at(1) + 6.5 * h, 0.6, 1e6, False),
+        ],
+    )
+
+    def buy_and_sell(
+        at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any
+    ):
+        if at == _at(1):
+            return [Order("INTRA", YES, 0.2)], state
+        if at == _at(1) + 6 * h:
+            return [Sell("INTRA")], state
+        return [], state
+
+    rep = event_replay.replay([intraday], buy_and_sell, {}, NOW, capital=1000.0, fee=_free, every=h)
+    assert rep.sales == 1
+    assert rep.exposures[0] == pytest.approx(0.2 * 6 / 24)
+    assert rep.active[0] == pytest.approx(6 / 24)
+    assert rep.exposures[1] == 0.0 and rep.active[1] == 0.0
+
+    # Two overlapping same-day contracts: A [02:00, 14:00] 10%, B [08:00, 20:00] 10%.
+    a = _contract(
+        "A",
+        opened=0,
+        closes=1.5,
+        settled=1 + 14 / 24,
+        trades=[Trade(_at(1) + 2 * h, 0.5, 1e6, True)],
+    )
+    b = _contract(
+        "B",
+        opened=0,
+        closes=1.8,
+        settled=1 + 20 / 24,
+        trades=[Trade(_at(1) + 8 * h, 0.5, 1e6, True)],
+    )
+    anchor = _contract("Z", opened=0, closes=3, settled=4)
+    rep_ov = event_replay.replay(
+        [a, b, anchor], _buy_all(stake=0.1), {}, NOW, capital=1000.0, fee=_free
+    )
+    assert rep_ov.exposures[0] == pytest.approx((0.1 * 12 + 0.1 * 12) / 24)
+    assert rep_ov.active[0] == pytest.approx(18 / 24)  # union [02:00, 20:00], not 24/24
+
+    # Multi-step `until` fills 100 at 02:30 and 100 at 14:30.
+    # Partial sales exit 50 at 18:30 and 150 at 22:30 on day 1.
+    multi = _contract(
+        "M",
+        opened=0,
+        closes=3,
+        settled=4,
+        trades=[
+            Trade(_at(1) + 2.5 * h, 0.5, 100, True),
+            Trade(_at(1) + 14.5 * h, 0.5, 100, True),
+            Trade(_at(1) + 18.5 * h, 0.5, 50, False),
+            Trade(_at(1) + 22.5 * h, 0.5, 150, False),
+        ],
+    )
+
+    def until_then_sell(
+        at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any
+    ):
+        if at == _at(1):
+            return [Order("M", YES, 0.1, until=_at(1) + 16 * h)], state
+        if at == _at(1) + 17 * h:
+            return [Sell("M")], state
+        return [], state
+
+    rep_m = event_replay.replay(
+        [multi], until_then_sell, {}, NOW, capital=1000.0, fee=_free, every=h
+    )
+    # [02:30, 14:30] 12h @ $50 + [14:30, 18:30] 4h @ $100 + [18:30, 22:30] 4h @ $75 = $1300-hours
+    assert rep_m.exposures[0] == pytest.approx((50 * 12 + 100 * 4 + 75 * 4) / (24 * 1000.0))
+    assert rep_m.active[0] == pytest.approx(20 / 24)
+    assert rep_m.exposures[1] == 0.0 and rep_m.active[1] == 0.0
+
+
+def test_replay_carryover_mark_and_ruin_day_exposure():
+    h = timedelta(hours=1)
+    # Buy 200 at 0.5 on day 1 + 1h; price rises to 0.75 at day 1 + 12h.
+    # Day 2 starts at $150 mark on $1050 equity and settles at day 2 + 12h.
+    c = _contract(
+        "MARK",
+        opened=0,
+        closes=2 + 6 / 24,
+        settled=2 + 12 / 24,
+        payout=1.0,
+        trades=[
+            Trade(_at(1) + h, 0.5, 1e6, True),
+            Trade(_at(1) + 12 * h, 0.75, 10, True),
+        ],
+    )
+    rep = event_replay.replay([c], _buy_all(stake=0.1), {}, NOW, capital=1000.0, fee=_free)
+    assert rep.exposures[0] == pytest.approx(0.1 * 23 / 24)
+    assert rep.exposures[1] == pytest.approx((150.0 / 1050.0) * 12 / 24)
+    assert rep.active[1] == pytest.approx(12 / 24)
+
+    # Full ruin at midday on day 1: exposure reflects the 12h committed before wipeout, then 0.
+    ruin = _contract(
+        "RUIN",
+        opened=0,
+        closes=1 + 10 / 24,
+        settled=1 + 12 / 24,
+        payout=0.0,
+        trades=[Trade(_at(1) + 6 * h, 0.5, 1e6, True)],
+    )
+    anchor = _contract("Z", opened=0, closes=3, settled=4)
+    rep_r = event_replay.replay(
+        [ruin, anchor], _buy_all(stake=1.0), {}, NOW, capital=1000.0, fee=_free
+    )
+    assert rep_r.exposures[0] == pytest.approx(6 / 24)
+    assert rep_r.active[0] == pytest.approx(6 / 24)
+    assert rep_r.returns[0] == pytest.approx(-1.0)
+    assert rep_r.exposures[1] == 0.0 and rep_r.active[1] == 0.0
