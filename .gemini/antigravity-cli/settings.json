@@ -34,9 +34,7 @@
       "command(pwd)",
       "command(which)",
       "command(printf)",
-      "command(echo)",
-      "command(env)",
-      "command(printenv)"
+      "command(echo)"
     ]
   }
 }

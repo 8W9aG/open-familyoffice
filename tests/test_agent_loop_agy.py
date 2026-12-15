@@ -378,3 +378,11 @@ def test_agent_loop_stops_when_agy_returns_denied_actions(tmp_path):
     assert "warning: agy permission_mode is request-review" in done.stdout
     assert "run 1: error |" in done.stdout and "denied actions: Bash (command)" in done.stdout
     assert len((tmp_path / "runs").read_text().splitlines()) == 1  # stopped before run 2
+
+
+def test_agy_settings_omits_environment_helpers():
+    """The checked-in agy settings file omits unused environment helpers (#3144)."""
+    settings = json.loads((ROOT / ".gemini" / "antigravity-cli" / "settings.json").read_text())
+    allow = set(settings["permissions"]["allow"])
+    assert "command(env)" not in allow
+    assert "command(printenv)" not in allow
