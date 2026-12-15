@@ -145,6 +145,10 @@ def test_agent_loop_builds_the_agy_command():
     assert default in done.stdout
     assert "--dangerously-skip-permissions" not in done.stdout
     assert "--mode auto" in _dry("--permission-mode", "auto").stdout
+    assert "--settings " in done.stdout
+    assert ".gemini/antigravity-cli/settings.json" in done.stdout
+    settings = json.loads((ROOT / ".gemini/antigravity-cli/settings.json").read_text("utf-8"))
+    assert settings["permissions"]["allow"]
     assert "--mode auto" in _dry("--permission-mode=auto").stdout
     assert "--mode plan" in _dry("--permission-mode", "plan").stdout
     plain = _dry("--permission-mode", "default").stdout
@@ -262,6 +266,7 @@ def test_agent_loop_runs_agy_with_the_model_that_has_quota(tmp_path):
     assert "driver_bin" not in gh  # the real gh: the PR lands as usual
     wanted = "stream-json --mode auto --model claude-opus-5-5-high"
     assert wanted in args
+    assert "--settings " in args and ".gemini/antigravity-cli/settings.json" in args
 
     # A model given with --model is used as it is, with no look at the quota.
     given = _run_agy(tmp_path, _fake_agy(tmp_path), "--model", "gemini-4-neon-high")
