@@ -201,6 +201,15 @@ def agy_lines(event: Mapping[str, Any], texts: dict[int, str]) -> list[str]:
     Returns:
         Lines such as ``run_command: make test`` or ``text: Claimed draw-1``.
     """
+    if event.get("event") == "init":
+        # Accounts without auto mode fall back to request-review; warn the operator upfront (#3084).
+        mode = (event.get("init") or {}).get("permission_mode")
+        if mode == "request-review":
+            return [
+                "warning: agy permission_mode is request-review; "
+                "unattended runs stop on denied actions"
+            ]
+        return []
     step = event.get("step_update") if event.get("event") == "step_update" else None
     if not step:
         return []
@@ -219,10 +228,35 @@ def agy_lines(event: Mapping[str, Any], texts: dict[int, str]) -> list[str]:
     return []
 
 
+def _denied_actions_text(denied: Iterable[Any]) -> str:
+    """Format agy's ``denied_actions`` entries as a one-line error reason.
+
+    Args:
+        denied: Non-empty iterable from ``result.denied_actions``.
+
+    Returns:
+        A short message such as ``denied actions: Bash (command)``.
+    """
+    names: list[str] = []
+    for item in denied:
+        if isinstance(item, Mapping):
+            display = str(item.get("display_name") or "").strip()
+            action = str(item.get("action") or "").strip()
+            if display and action and display != action:
+                names.append(f"{display} ({action})")
+            else:
+                names.append(display or action or "unknown")
+        else:
+            names.append(str(item))
+    return "denied actions: " + ", ".join(names)
+
+
 def agy_result(event: Mapping[str, Any]) -> dict[str, Any]:
     """Turn agy's result event into the form of ``claude -p``'s result event.
 
     Then the log, the summary line and :func:`summarize_loop_log` read both alike.
+    Non-empty ``denied_actions`` count as an error even when agy reports
+    ``status: SUCCESS``, so an unattended loop stops (#3084).
 
     Args:
         event: agy's ``{"event": "result", "result": {...}}``.
@@ -233,12 +267,21 @@ def agy_result(event: Mapping[str, Any]) -> dict[str, Any]:
     """
     found = event.get("result") or {}
     usage = found.get("usage") or {}
-    ok = found.get("status") == "SUCCESS"
+    # agy still reports status=SUCCESS when it aborts on a denied action; treat that as an error.
+    denied = found.get("denied_actions") or []
+    status_ok = found.get("status") == "SUCCESS"
+    ok = status_ok and not denied
+    if ok:
+        text = str(found.get("response") or "")
+    elif status_ok:
+        text = _denied_actions_text(denied)
+    else:
+        text = str(found.get("error") or "") or (_denied_actions_text(denied) if denied else "")
     return {
         "type": "result",
         "is_error": not ok,
         "num_turns": int(found.get("num_turns") or 0),
-        "result": str(found.get("response") or "") if ok else str(found.get("error") or ""),
+        "result": text,
         "usage": {
             "input_tokens": int(usage.get("input_tokens") or 0),
             "cache_read_input_tokens": int(usage.get("cache_read_tokens") or 0),

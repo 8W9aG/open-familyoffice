@@ -68,6 +68,10 @@ def test_agy_lines_show_each_tool_when_it_starts_and_each_text_when_it_ends():
     error = {"step_index": 1, "state": "DONE", "step_type": "error_message"}
     assert token_usage.agy_lines({"event": "step_update", "step_update": error}, {}) == []
     assert token_usage.agy_lines({"event": "init"}, {}) == []
+    assert token_usage.agy_lines({"event": "init", "init": {"permission_mode": "auto"}}, {}) == []
+    assert token_usage.agy_lines(
+        {"event": "init", "init": {"permission_mode": "request-review"}}, {}
+    ) == ["warning: agy permission_mode is request-review; unattended runs stop on denied actions"]
 
 
 def test_agy_result_takes_the_form_of_claudes():
@@ -83,6 +87,30 @@ def test_agy_result_takes_the_form_of_claudes():
     assert failed["is_error"] and failed["result"] == "quota reached"
     assert token_usage.result_tokens(failed)["total_input"] == 0
     assert token_usage.agy_result({"event": "result"})["is_error"]
+    denied = token_usage.agy_result(
+        {
+            "event": "result",
+            "result": {
+                "status": "SUCCESS",
+                "response": "Waiting for next_issue.py.\n",
+                "denied_actions": [
+                    {"action": "command", "display_name": "Bash"},
+                    {"action": "edit", "display_name": "edit"},
+                    {"action": "", "display_name": ""},
+                    "other",
+                ],
+            },
+        }
+    )
+    assert denied["is_error"]
+    assert denied["result"] == "denied actions: Bash (command), edit, unknown, other"
+    denied_err = token_usage.agy_result(
+        {
+            "event": "result",
+            "result": {"status": "ERROR", "denied_actions": [{"action": "command"}]},
+        }
+    )
+    assert denied_err["is_error"] and denied_err["result"] == "denied actions: command"
 
 
 def test_stream_reads_an_agy_run(tmp_path, capsys):
@@ -256,3 +284,45 @@ def test_agent_loop_says_so_when_agy_is_missing(tmp_path):
         capture_output=True, text=True, check=False,
     )  # fmt: skip
     assert missing.returncode == 2 and "agy not found at" in missing.stderr
+
+
+def test_agent_loop_stops_when_agy_returns_denied_actions(tmp_path):
+    """A headless agy run that ends with denied_actions fails and stops the loop (#3084)."""
+    denied_events = [
+        {"event": "init", "conversation_id": ID, "init": {"permission_mode": "request-review"}},
+        {
+            "event": "result",
+            "result": {
+                "conversation_id": ID,
+                "status": "SUCCESS",
+                "response": "Waiting for preflight.\n",
+                "num_turns": 1,
+                "usage": {"input_tokens": 10, "output_tokens": 5},
+                "denied_actions": [{"action": "command", "display_name": "Bash"}],
+            },
+        },
+    ]
+    fake = tmp_path / "agy"
+    events = "\n".join(json.dumps(e) for e in denied_events)
+    usage = USAGE.format(gemini=100, claude=100)
+    fake.write_text(
+        f"#!/usr/bin/env bash\n"
+        f'case "$1" in\n'
+        f"  usage) printf '%s' '{usage}' ;;\n"
+        f"  models) printf '%s' '{MODELS}' ;;\n"
+        f'  *) echo run >> "{tmp_path / "runs"}"\n'
+        f"     cat <<'END'\n{events}\nEND\n"
+        f"     ;;\n"
+        f"esac\n",
+        encoding="utf-8",
+    )
+    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    done = run_loop(
+        [str(LOOP), "next-issue", "--here", "--cli", "agy", "--runs", "3",
+         "--log", str(tmp_path / "n.jsonl"), "--stop-file", str(tmp_path / "stop")],
+        cwd=ROOT, env={**os.environ, "AGY": str(fake)},
+    )  # fmt: skip
+    assert done.returncode == 1
+    assert "warning: agy permission_mode is request-review" in done.stdout
+    assert "run 1: error |" in done.stdout and "denied actions: Bash (command)" in done.stdout
+    assert len((tmp_path / "runs").read_text().splitlines()) == 1  # stopped before run 2
