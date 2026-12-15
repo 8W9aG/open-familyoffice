@@ -33,6 +33,7 @@ import cryptovol_trend_figures as trend  # noqa: E402
 import cryptovol_variance_figures as variance  # noqa: E402
 import cryptovol_window_figures as window30  # noqa: E402
 import curve_exit_figures as curve_exit  # noqa: E402
+import dbb_danish_rate_easing_figures as dbb_danish  # noqa: E402
 import dollar_rising_half_figures as dhalf  # noqa: E402
 import edge_diversity_figures as edges  # noqa: E402
 import edge_strategy_figures as strategy_edges  # noqa: E402
@@ -467,6 +468,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **crypto_two_votes.FIGURES,
     **crypto_macro_mix.FIGURES,
     **rp_commod.FIGURES,
+    **dbb_danish.FIGURES,
 }
 
 
