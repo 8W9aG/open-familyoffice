@@ -2,6 +2,12 @@
 
 Draw `draw-1215230808`: a revise draw for a daily strategy in the futures market. It revises `crack-spread-fade-ho-cl-daily`, a rejected unit, as a new trial in the same family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** a stretch in the HO–CL crack spread falls back when distillate stocks do not explain it, so fading only those stretches earns money.
+- **Rule:** Each day, fade the spread past ±1.5 z-scores, but only while US distillate stocks do not back the stretch; else bills.
+- **Result:** Return +0.1% a year against bills' +2.5% from 2016 to 2026, Sharpe -0.39, with a drawdown of 22%; rejected.
+
 ## The claim
 
 A stretch in the heating oil crack spread (the price of `HO` in dollars a barrel less the price of `CL`) falls back only when US distillate stocks do not explain it. So fade a wide margin only while distillate stocks are at or above their five-year same-week mean. Fade a narrow margin only while stocks are at or below it. In the other cases, hold bills.
@@ -49,3 +55,38 @@ The report archive starts on 3 August 2011, so `D` has a value only from about A
 
 - **Expected:** a net Sharpe ratio above zero against bills, and a positive mean return on the days in the market.
 - **Refuted** if the net Sharpe ratio is not above zero, or if the unit fails the deflated Sharpe ratio, which counts both trials of the family. The harness's verdict decides the label. Both legs still carry Yahoo's roll jumps, which move the margin's z-score on roll days, and the harness charges a range-estimate spread that is wider than the quoted one.
+
+## The result
+
+`scripts/backtest.py crack-spread-fade-ho-cl-stocks-daily` ran on daily bars from 2016-07-29, the first day with five years of stocks behind the gate, to 2026-12-14: 2,613 periods. The pair was held in 33% of them, against 71% for the parent over its whole run.
+
+| | Net |
+| --- | ---: |
+| Return a year | +0.1% (bills +2.5%) |
+| Sharpe ratio over bills | −0.39 |
+| Largest loss | −22.3% |
+| Costs, summed over the run | 46% of the book |
+| Deflated Sharpe ratio | 0.041 (2 trials), against 0.95 |
+
+**Verdict: rejected.** It failed the deflated Sharpe ratio, StepM and the excess after costs. The in-market return was −0.021% a period, and the exposure null put it at the 18th percentile (p = 0.82).
+
+**Before costs.** The record keeps only net returns. Adding back the costs that it recorded, about 4.4% a year on average, leaves about +2% a year over bills (a Sharpe ratio of about +0.35). So the gated fade may have earned a small amount before costs, which the parent did not. The harness charges a range-estimate spread that is wider than a front-month quote (#1659), so part of this gap may be the cost model. This estimate is the same rough method as the parent's write-up. It is not a trial and is not in the ledger.
+
+**By period.** The net excess over bills was −6.8% a year from 2016 to 2019 (Sharpe −1.42), +14.8% in 2020 (+1.38) and −2.4% from 2021 to 2026 (−0.49). One year, 2020, carries all of the gain.
+
+**Against the parent.** Over the same span from 2016-07-29, the parent's net excess over bills was −11.3% a year (Sharpe −0.77). The stocks gate removed most of that loss: the stretches that stocks explained were the costly ones, as the parent's write-up said. But what was left did not earn more than bills after costs.
+
+**Did the thesis hold?** No. The net Sharpe ratio is below zero and the unit fails the deflated Sharpe ratio, so the thesis is refuted by its own test. The part of the mechanism about persistence had support: a stretch backed by stocks lost the most for the parent. The part about a fade that earns money did not, after costs.
+
+**After the source.** The source is the research report, read to 2026-12-07, so only 6 periods come after it: too short to judge. The whole span carries the report's hindsight and the parent's known result.
+
+## What it did without
+
+- **Tradable contracts.** Both legs are Yahoo's continuous front months with unadjusted rolls, as in the parent (#464). Each roll puts a jump in the returns and in the margin's z-score, and `HO` and `CL` roll on different days.
+- **The curve.** The thesis uses stocks as a proxy for the slope of the distillate curve. The slope itself, from the first and second `HO` contracts, would test the storage link directly. No registered dataset gives it.
+- **A long stocks history.** The `wpsr.distillate` archive in macro-calendar starts in August 2011, so the gate has a value only from 2016: ten years, not the parent's 25. EIA's weekly distillate stocks go back to 1982.
+- **Quoted spreads.** The harness charges a futures trade the spread from its CHL range estimate, which is too high for a front-month `HO` or `CL` (#1659).
+
+## Literature issues opened
+
+None. The parent's source already has an open issue: #2274 (Suenaga and Smith 2011). Gorton and Rouwenhorst (2006) and Koijen, Moskowitz, Pedersen and Vrugt's "Carry" already have pages in `docs/literature/`.
