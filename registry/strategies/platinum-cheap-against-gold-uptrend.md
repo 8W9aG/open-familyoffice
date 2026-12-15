@@ -2,6 +2,12 @@
 
 Draw `draw-1214211247`: a revise draw for `platinum-cheap-against-gold` (`horizon: monthly`, `market: futures`). This is trial 2 of family `platinum-cheap-against-gold`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** adding a twelve-month uptrend filter to `platinum-cheap-against-gold` avoids secular bear markets and cuts its maximum drawdown.
+- **Rule:** Each month, hold `PL` when `GC / PL` is above its 756-bar mean and `PL` has a positive 252-bar return, else bills.
+- **Result:** Sharpe +0.40 against `PL`'s +0.19 from 2004 to 2026, with a drawdown of 45.6% against 71.4%; paper trade.
+
 ## The claim
 
 Requiring platinum futures (`PL`) to be in a twelve-month uptrend (`return(price, 252) > 0`), in addition to `platinum-cheap-against-gold`'s gate that the gold-to-platinum ratio (`GC / PL`) is above its three-year mean, avoids holding platinum through secular bear markets where the ratio drifts higher as platinum falls. That single addition should cut the parent strategy's −62.9% maximum drawdown sharply and raise its net Sharpe ratio above `platinum-cheap-against-gold`'s +0.43 and `PL` buy-and-hold's +0.20.
@@ -61,3 +67,34 @@ The latest build of the dependency graph (`registry/graphs/all.json`, built 2026
 - Net Sharpe ratio fails to beat `PL` buy-and-hold (or drops below trial 1's +0.43 without an offsetting risk reduction), or
 - Mean excess return over `PL` after `2019-12-31` is not above zero, or
 - The harness's deflated Sharpe ratio (adjusted for 2 trials in the family) does not pass.
+
+## The result
+
+The test ran `scripts/backtest.py platinum-cheap-against-gold-uptrend` on Yahoo's daily `PL=F` and `GC=F` bars from 2004-01-06 to 2026-12-14 (5,158 periods). Idle cash earned the three-month US Treasury bill rate (`DTB3`). The rule ran once as specified.
+
+**Verdict label: paper trade.** The deflated Sharpe ratio is 0.971 against the 0.95 level over two trials. StepM rejects zero alpha at a 10% family-wise error rate. Its Sharpe ratio over bills beats `PL` buy-and-hold by 0.010381 a period after costs and UK tax. Against a random exposure of the same size, timing sits at the 94.6th percentile (`p = 0.055`), so it does not qualify for the shared pool.
+
+| Metric | Strategy, net | PL bought and held |
+| --- | --- | --- |
+| Total | +401.9% | +103.8% |
+| A year | +7.3% | +3.2% |
+| Volatility | 15.5% | 28.1% |
+| Sharpe ratio | 0.40 | 0.19 |
+| Max drawdown | −45.6% | −71.4% |
+
+The rule held `PL` 36.3% of the time (mean gross exposure 34.1%), down from trial 1's 76.5%. Annualised volatility fell to 15.5% from 28.1%, and maximum drawdown fell to −45.6% from trial 1's −62.9%. Trading costs took 4% of the Sharpe ratio before costs, well within Carver's one-third limit. Flattening all 36 flagged suspect futures bars leaves the Sharpe ratio at 0.38, DSR at 0.963, and the verdict unchanged at `paper trade`.
+
+**After the source.** The harness splits at 2019-12-31, the publication year of Huang and Kilic (2019). Before that date (3,407 periods), the strategy earned a Sharpe ratio of +0.67 against `PL`'s +0.20, with mean excess +0.019% a period. After 2019-12-31 (1,751 periods), the strategy earned +0.31 against `PL`'s +0.34, with mean excess −0.023% a period.
+
+**Mixed outcome against the thesis.** The rule met its risk-reduction goal and passed the harness gates (`paper trade`, DSR 0.971). However, it did not raise the net Sharpe ratio above trial 1 (+0.40 vs +0.43/+0.45), and its mean excess over `PL` after 2019-12-31 was negative (−0.023% a period). The lower tail exponent also stayed heavy at 1.92 ± 0.12.
+
+## What it did without
+
+- **The full text of Huang and Kilic (2019).** Only the abstract was read by an earlier unit, and the paper studies equity returns rather than platinum futures.
+- **A complete platinum series before 2010.** Yahoo's `PL=F` has missing daily bars from 2006 to 2009 (#2219) and 36 flagged suspect bars, though flattening them preserves the `paper trade` verdict.
+- **Clean back-adjusted futures.** Yahoo's front-month series are ratio-adjusted by the harness on estimated roll dates rather than Norgate's stated roll schedule (`wanted`).
+- **Enough post-source history.** Only 1,751 daily bars follow 2019-12-31, and the strategy is in the market only 36.3% of the time.
+
+## Literature issues opened
+
+None. Huang and Kilic (2019) is tracked by #2216; Moskowitz, Ooi, and Pedersen (2012) and Asness, Moskowitz, and Pedersen (2013) are already reviewed in `docs/literature/`.
