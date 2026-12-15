@@ -122,6 +122,7 @@ def shuffle_spells(active: Sequence[bool], draws: int, seed: int) -> list[list[b
         e, o = list(even_lens), list(odd_lens)
         rng.shuffle(e)
         rng.shuffle(o)
+        # When both states have equal block counts, randomize which state starts so neither leads.
         flip_start = len(e) == len(o) and rng.random() < 0.5
         first_state = (not even_state) if flip_start else even_state
         first_lens, second_lens = (o, e) if flip_start else (e, o)
@@ -200,9 +201,7 @@ def weights_from_signals(
 
 
 def no_drift_policy(
-    times: Sequence[str],
-    signals: Mapping[str, Sequence[bool]],
-    cap: float = 0.5,
+    times: Sequence[str], signals: Mapping[str, Sequence[bool]], cap: float = 0.5
 ) -> Policy:
     """Policy that trades only when the active set changes and lets weights drift otherwise.
 
@@ -210,17 +209,20 @@ def no_drift_policy(
         times: Decision timestamps in chronological order.
         signals: Per-ticker boolean active flags aligned with ``times``.
         cap: Target weight per active ticker on signal-change days.
-
-    Returns:
-        Harness policy function ``(now, drifted) -> targets``.
     """
     active_at = {
         t: frozenset(k for k, seq in signals.items() if seq[i]) for i, t in enumerate(times)
     }
     prev: list[frozenset[str] | None] = [None]
 
+    # Only rebalance on entry/exit days; otherwise pass through drifted weights untouched.
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
-        """Return target weights on flip days and drifted weights on unchanged days."""
+        """Return target weights on flip days and drifted weights on unchanged days.
+
+        Args:
+            now: Decision timestamp.
+            drifted: Weights drifted to ``now``.
+        """
         cur = active_at.get(now.isoformat(), frozenset())
         if prev[0] is not None and cur == prev[0]:
             return dict(drifted)
@@ -239,15 +241,18 @@ def scaled_quarterly_equal(tickers: Sequence[str], scale: float, m: Any = None) 
         tickers: Universe of tickers.
         scale: Total risky weight in ``(0, 1]``.
         m: Market object with ``closes`` mapping, or ``None``.
-
-    Returns:
-        Harness policy function.
     """
     bought: set[str] = set()
     last_quarter: list[tuple[int, int] | None] = [None]
 
+    # Rebalance only when a new quarter starts or a newly listed ticker enters the universe.
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
-        """Reset to ``scale / len(listed)`` on quarter starts or new listings, else drift."""
+        """Reset to ``scale / len(listed)`` on quarter starts or new listings, else drift.
+
+        Args:
+            now: Decision timestamp.
+            drifted: Weights drifted to ``now``.
+        """
         quarter = (now.year, (now.month - 1) // 3)
         priced = (t for t in tickers if m is None or now in m.closes[t])
         if drifted and last_quarter[0] == quarter and bought.issuperset(priced):
@@ -269,9 +274,6 @@ def scale_with_bills(returns: Sequence[float], bills: Sequence[float], scale: fl
         returns: Daily benchmark returns.
         bills: Daily Treasury bill returns.
         scale: Risky exposure weight.
-
-    Returns:
-        Blended daily return series.
     """
     return [b + scale * (r - b) for r, b in zip(returns, bills, strict=True)]
 
@@ -283,13 +285,15 @@ def scaled_daily_equal(tickers: Sequence[str], scale: float, m: Any = None) -> P
         tickers: Universe of tickers.
         scale: Total risky weight in ``(0, 1]``.
         m: Market object with ``closes`` mapping, or ``None``.
-
-    Returns:
-        Harness policy function.
     """
 
     def policy(now: datetime, _drifted: dict[str, float]) -> dict[str, float]:
-        """Reset each listed ticker to ``scale / len(listed)`` every bar."""
+        """Reset each listed ticker to ``scale / len(listed)`` every bar.
+
+        Args:
+            now: Decision timestamp.
+            _drifted: Ignored drifted weights.
+        """
         held = listed(tickers, m, now)
         return dict.fromkeys(held, scale / len(held))
 
@@ -321,7 +325,15 @@ def newey_west_t(values: Sequence[float], lags: int = 5) -> float:
 
 
 def _cond_sharpe(excess: Sequence[float], scale: float) -> float:
-    """Annualised Sharpe ratio of a conditional excess-return slice."""
+    """Annualised Sharpe ratio of a conditional excess-return slice.
+
+    Args:
+        excess: Conditional daily excess returns.
+        scale: Annualisation factor ``sqrt(ann)``.
+
+    Returns:
+        Annualised Sharpe ratio, or ``0.0`` when variance is zero or fewer than two days exist.
+    """
     if len(excess) <= 1:
         return 0.0
     sd = statistics.stdev(excess)

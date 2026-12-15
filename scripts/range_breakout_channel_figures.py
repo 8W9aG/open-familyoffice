@@ -38,27 +38,56 @@ DECOMP_ORDER = (
 
 
 def _first(lines: list[dict], kind: str, **match: object) -> dict:
-    """Return the first line of ``kind`` matching all keyword fields."""
+    """Return the first line of ``kind`` matching all keyword fields.
+
+    Args:
+        lines: Recorded rows from ``results.jsonl``.
+        kind: Value required for ``experiment``.
+        **match: Extra key-value filters.
+
+    Returns:
+        First matching result dictionary.
+    """
     return next(
         x for x in lines if x["experiment"] == kind and all(x.get(k) == v for k, v in match.items())
     )
 
 
 def _year(day: str) -> float:
-    """Convert an ISO date ``YYYY-MM-DD`` to a decimal year."""
+    """Convert an ISO date ``YYYY-MM-DD`` to a decimal year.
+
+    Args:
+        day: ISO 8601 date or timestamp string.
+
+    Returns:
+        Decimal year.
+    """
     d = date.fromisoformat(day[:10])
     return d.year + (d.timetuple().tm_yday - 0.5) / 365.25
 
 
 def _log_axis(panel: Panel, ticks: list[float], fmt: str = "{:g}") -> None:
-    """Draw a base-10 log y-axis with plain numeric tick labels."""
+    """Draw a base-10 log y-axis with plain numeric tick labels.
+
+    Args:
+        panel: Target panel in log10 y coordinates.
+        ticks: Positive tick values in linear space.
+        fmt: Format string for each tick label.
+    """
     panel.grid_y([math.log10(t) for t in ticks], labels=False)
     for t in ticks:
         panel.figure.text(panel.left - 7, panel.y(math.log10(t)) + 4, fmt.format(t), "small", "end")
 
 
 def growth(lines: list[dict]) -> str:  # long-function: one animated figure with year build-up
-    """Figure 1 (animated): weekly growth of 1 for rule, no-drift, quarterly control, and B&H."""
+    """Figure 1 (animated): weekly growth of 1 for rule, no-drift, quarterly control, and B&H.
+
+    Args:
+        lines: Recorded rows from ``results.jsonl``.
+
+    Returns:
+        Rendered SVG string.
+    """
     curves = _first(lines, "curves")
     end = {k: curves[k][-1][1] for k, *_ in GROWTH_RUNS}
     fig = Figure(
@@ -139,7 +168,14 @@ def growth(lines: list[dict]) -> str:  # long-function: one animated figure with
 
 
 def placebo(lines: list[dict]) -> str:  # long-function: histogram plus shifts and two references
-    """Figure 2: net Sharpe of rule among 1,000 spell-preserving random gates and 100 shifts."""
+    """Figure 2: net Sharpe of rule among 1,000 spell-preserving random gates and 100 shifts.
+
+    Args:
+        lines: Recorded rows from ``results.jsonl``.
+
+    Returns:
+        Rendered SVG string.
+    """
     pl = _first(lines, "placebo")
     qtr = _first(lines, "run", name="control-qtr", span="all")["excess_sharpe"]
     bh = _first(lines, "run", name="bh", span="all")["excess_sharpe"]
@@ -224,7 +260,14 @@ def placebo(lines: list[dict]) -> str:  # long-function: histogram plus shifts a
 
 
 def decomposition(lines: list[dict]) -> str:  # long-function: two-panel cost & turnover figure
-    """Figure 3: gross vs net Sharpe drag and daily turnover across the revision steps."""
+    """Figure 3: gross vs net Sharpe drag and daily turnover across the revision steps.
+
+    Args:
+        lines: Recorded rows from ``results.jsonl``.
+
+    Returns:
+        Rendered SVG string.
+    """
     by_name = {x["name"]: x for x in lines if x["experiment"] == "costs"}
     r_par, r_rule, r_nd = by_name["parent"], by_name["rule"], by_name["no-drift"]
     fig = Figure(
@@ -254,6 +297,7 @@ def decomposition(lines: list[dict]) -> str:  # long-function: two-panel cost & 
     right_p.grid_x([0, 1, 2, 3, 4, 5], 0)
     right_p.head("daily turnover (% of book)")
 
+    # Pair each variant's gross-to-net Sharpe drag (left) beside its daily turnover bar (right).
     for i, (key, label) in enumerate(DECOMP_ORDER):
         row = by_name[key]
         y_val = n - 1 - i
@@ -285,7 +329,14 @@ def decomposition(lines: list[dict]) -> str:  # long-function: two-panel cost & 
 
 
 def windows(lines: list[dict]) -> str:  # long-function: two-panel diagnostic parameter plateau
-    """Figure 4: diagnostic channel-length and smoothing-length sensitivity (not trials)."""
+    """Figure 4: diagnostic channel-length and smoothing-length sensitivity (not trials).
+
+    Args:
+        lines: Recorded rows from ``results.jsonl``.
+
+    Returns:
+        Rendered SVG string.
+    """
     ch_rows = sorted(
         (x for x in lines if x["experiment"] == "grid" and x["kind"] == "channel_sweep"),
         key=lambda x: x["channel"],

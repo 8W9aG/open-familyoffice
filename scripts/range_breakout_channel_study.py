@@ -59,43 +59,48 @@ BLOCK = 30
 REPLICATES = 5000
 SEED = 0
 NAMES = (
-    "rule",
-    "control-qtr",
-    "control-daily",
-    "bh",
-    "equal-daily",
-    "btc",
-    "parent",
-    "no-cap",
-    "no-drift",
-    "inverted",
-)
+    "rule", "control-qtr", "control-daily", "bh", "equal-daily",
+    "btc", "parent", "no-cap", "no-drift", "inverted",
+)  # fmt: skip
 COMPARATORS = (
-    "control-qtr",
-    "control-daily",
-    "control-blend",
-    "bh",
-    "equal-daily",
-    "btc",
-    "parent",
-    "no-cap",
-    "no-drift",
-    "inverted",
-)
+    "control-qtr", "control-daily", "control-blend", "bh", "equal-daily",
+    "btc", "parent", "no-cap", "no-drift", "inverted",
+)  # fmt: skip
 
 
 def free(model: CostModel) -> CostModel:
-    """Return ``model`` with every fill fee set to zero."""
+    """Return ``model`` with every fill fee set to zero.
+
+    Args:
+        model: Base venue cost model.
+
+    Returns:
+        Zero-fee copy of ``model``.
+    """
     return replace(model, fee=lambda _price, _quantity, _maker: 0.0)
 
 
 def bare(m: Market) -> Market:
-    """Return ``m`` with zero spread and no ticker-specific venue fees."""
+    """Return ``m`` with zero spread and no ticker-specific venue fees.
+
+    Args:
+        m: Base market object.
+
+    Returns:
+        Frictionless copy of ``m``.
+    """
     return replace(m, spreads={t: {} for t in m.spreads}, fees={})
 
 
 def time_in_market(run: Run) -> float:
-    """Share of days on which at least one ticker has a non-zero weight."""
+    """Share of days on which at least one ticker has a non-zero weight.
+
+    Args:
+        run: Simulated run.
+
+    Returns:
+        Fraction of bars with positive exposure.
+    """
     return sum(1 for h in run.held if any(abs(w) > 1e-12 for w in h.values())) / len(run.held)
 
 
@@ -121,7 +126,17 @@ class Lab:  # pragma: no cover (harness and local store)
         market: Market | None = None,
         venue: CostModel | None = None,
     ) -> Run:
-        """Simulate ``policy`` on the loaded market."""
+        """Simulate ``policy`` on the loaded market.
+
+        Args:
+            policy: Target-weight policy function.
+            gross: Strip all spreads and venue fees when ``True``.
+            market: Optional market override.
+            venue: Optional cost model override.
+
+        Returns:
+            Simulated run.
+        """
         use_venue = self.settings.venue if venue is None else venue
         use_m = self.m if market is None else market
         if gross:
@@ -134,7 +149,16 @@ def _extract_series(
     tickers: Sequence[str],
     at: datetime,
 ) -> dict[str, tuple[list[str], list[float]]]:  # pragma: no cover
-    """Extract sorted daily close histories known at ``at`` from the loaded store records."""
+    """Extract sorted daily close histories known at ``at`` from the loaded store records.
+
+    Args:
+        data: Store record mapping keyed by data source.
+        tickers: Tickers to extract.
+        at: Point-in-time cutoff timestamp.
+
+    Returns:
+        Mapping from ticker to ``(timestamps, closes)``.
+    """
     by_sym = {src.symbol: rows for src, rows in data.items() if src.symbol in tickers}
     at_iso = at.isoformat()
     out: dict[str, tuple[list[str], list[float]]] = {}
@@ -156,7 +180,12 @@ def _extract_series(
 def _verify_targets(
     seen: Mapping[str, Mapping[str, float]], rebuilt: Mapping[str, Mapping[str, float]]
 ) -> None:  # pragma: no cover
-    """Abort if the pure channel signal differs from the harness grammar on any bar."""
+    """Abort if the pure channel signal differs from the harness grammar on any bar.
+
+    Args:
+        seen: Targets recorded by the harness grammar spy.
+        rebuilt: Targets constructed from ``rbm.channel_signal``.
+    """
     for t, got in seen.items():
         want = rebuilt[t]
         if set(got) != set(want) or any(abs(got[k] - want[k]) > 1e-9 for k in got):
@@ -164,10 +193,18 @@ def _verify_targets(
 
 
 def load_lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and local store)
-    """Load the market as of the recorded run, verify exact replication, and align signals."""
+    """Load the market as of the recorded run, verify exact replication, and align signals.
+
+    Args:
+        recorded: Parsed JSON from ``backtests/crypto-range-breakout-channel.json``.
+
+    Returns:
+        Verified :class:`Lab` instance.
+    """
     registry = units.load()
     unit = registry.strategies[UNIT]
     settings = Settings(VENUES["ibkr-us-stocks"], "uk")
+    # Replay the exact recorded timestamp so spreads, revisions, and fills match the record.
     data = records(registry, Store(STORE), [unit])
     at = datetime.fromisoformat(recorded["run"])
     m = strategy_market(registry, data, unit, at, settings)
@@ -175,6 +212,15 @@ def load_lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and 
     seen: dict[str, dict[str, float]] = {}
 
     def spy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
+        """Record grammar targets by timestamp.
+
+        Args:
+            now: Decision timestamp.
+            drifted: Drifted weights at ``now``.
+
+        Returns:
+            Target weights dict.
+        """
         targets = policy(now, drifted)
         seen[now.isoformat()] = dict(targets)
         return targets
@@ -195,9 +241,17 @@ def load_lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and 
 
 
 def all_runs(lab: Lab) -> dict[str, Run]:  # pragma: no cover (harness)
-    """Simulate the rule, controls, benchmarks, parent, ablations, and gross twins."""
+    """Simulate the rule, controls, benchmarks, parent, ablations, and gross twins.
+
+    Args:
+        lab: Loaded study lab.
+
+    Returns:
+        Mapping of run names to simulated runs.
+    """
     tickers, mean_exp = list(lab.unit.tickers), diag.exposure(lab.rule)
     w_rule = rbm.weights_from_signals(lab.times, lab.rule_signals, cap=0.5)
+    # Pair net and gross twins on the exact same timestamps so cost drag is apples-to-apples.
     w_nocap = rbm.weights_from_signals(lab.times, lab.rule_signals, cap=None)
     w_inv = rbm.weights_from_signals(lab.times, lab.rule_signals, cap=0.5, invert=True)
     w_parent = rbm.weights_from_signals(lab.times, lab.parent_signals, cap=None)
@@ -223,7 +277,15 @@ def all_runs(lab: Lab) -> dict[str, Run]:  # pragma: no cover (harness)
 
 
 def record_line(recorded: dict[str, Any], parent_rec: dict[str, Any]) -> dict[str, Any]:
-    """Snapshot of recorded backtests for both members of family crypto-range-breakout."""
+    """Snapshot of recorded backtests for both members of family crypto-range-breakout.
+
+    Args:
+        recorded: Recorded JSON for ``crypto-range-breakout-channel``.
+        parent_rec: Recorded JSON for ``crypto-range-breakout``.
+
+    Returns:
+        Single ``record`` summary dictionary.
+    """
     checks = [c for c in recorded["checks"] if c["name"] != "bad tick"]
     p_checks = [c for c in parent_rec["checks"] if c["name"] != "bad tick"]
     return {
@@ -254,7 +316,18 @@ def _risk_entry(
     after_tax_returns: Sequence[float],
     **extra: Any,
 ) -> dict[str, Any]:
-    """Build one ``run`` line with pre-tax and UK after-tax excess Sharpe ratios."""
+    """Build one ``run`` line with pre-tax and UK after-tax excess Sharpe ratios.
+
+    Args:
+        name: Run identifier.
+        returns: Daily pre-tax net returns.
+        bills: Daily Treasury bill returns.
+        after_tax_returns: Daily UK after-tax net returns.
+        **extra: Extra metadata fields for the row.
+
+    Returns:
+        Single ``run`` result dictionary.
+    """
     got = cm.risk(returns, bills, dd_se=False)
     keep = ("periods", "total", "a_year", "volatility", "sharpe", "excess_sharpe",
             "excess_sharpe_se", "sortino", "max_dd", "cvar")  # fmt: skip
@@ -268,7 +341,16 @@ def _risk_entry(
 def run_lines(
     lab: Lab, runs: Mapping[str, Run], bills: Sequence[float]
 ) -> list[dict[str, Any]]:  # pragma: no cover
-    """Compute risk metrics for all runs across full sample, pre-source, and post-source."""
+    """Compute risk metrics for all runs across full sample, pre-source, and post-source.
+
+    Args:
+        lab: Loaded study lab.
+        runs: Mapping of named simulated runs.
+        bills: Daily Treasury bill returns.
+
+    Returns:
+        List of ``run`` result rows.
+    """
     at_map = {k: _after_tax(runs[k], lab.settings, runs[k].short) for k in NAMES}
     run_times, mean_exp = runs["rule"].times, diag.exposure(runs["rule"])
     blend_r = rbm.scale_with_bills(list(runs["bh"].returns), bills, mean_exp)
@@ -306,7 +388,19 @@ def _boot_row(
     against: str,
     log_gap: float | None = None,
 ) -> dict[str, Any]:
-    """One circular-block bootstrap comparison line."""
+    """One circular-block bootstrap comparison line.
+
+    Args:
+        a: First daily excess return series.
+        b: Second daily excess return series.
+        span: Sample span label.
+        tax: Tax basis label (``pre-tax`` or ``uk-after-tax``).
+        against: Comparator run name.
+        log_gap: Optional cumulative log-wealth gap.
+
+    Returns:
+        Single ``bootstrap`` result dictionary.
+    """
     got = mm.sharpe_gap(a, b, block=BLOCK, replicates=REPLICATES, seed=SEED)
     row: dict[str, Any] = {
         "experiment": "bootstrap", "span": span, "tax": tax, "against": against,
@@ -322,7 +416,16 @@ def bootstrap_and_attribution(
     runs: Mapping[str, Run],
     bills: Sequence[float],
 ) -> list[dict[str, Any]]:  # pragma: no cover (harness)
-    """Paired circular-block bootstrap Sharpe gaps and log-wealth attribution chains."""
+    """Paired circular-block bootstrap Sharpe gaps and log-wealth attribution chains.
+
+    Args:
+        lab: Loaded study lab.
+        runs: Mapping of named simulated runs.
+        bills: Daily Treasury bill returns.
+
+    Returns:
+        List of ``attribution`` and ``bootstrap`` result rows.
+    """
     run_times = runs["rule"].times
     rets = {k: list(runs[k].returns) for k in NAMES}
     rets["control-blend"] = rbm.scale_with_bills(
@@ -358,28 +461,11 @@ def bootstrap_and_attribution(
     return out
 
 
-def cost_lines(
-    runs: Mapping[str, Run], bills: Sequence[float]
-) -> list[dict[str, Any]]:  # pragma: no cover
-    """Gross vs net Sharpe, cost share, and turnover decomposition for key runs."""
-    out: list[dict[str, Any]] = []
-    for name in ("rule", "parent", "no-cap", "no-drift", "control-qtr", "control-daily", "bh"):
-        gross_r, net_r = list(runs[f"{name}-gross"].returns), list(runs[name].returns)
-        g_sr = cash.excess_sharpe(gross_r, bills).value * math.sqrt(rbm.ANN)
-        n_sr = cash.excess_sharpe(net_r, bills).value * math.sqrt(rbm.ANN)
-        out.append({
-            "experiment": "costs", "name": name, **cm.cost_share(gross_r, net_r),
-            "gross_excess_sharpe": g_sr, "net_excess_sharpe": n_sr,
-            "excess_sharpe_share": (g_sr - n_sr) / g_sr if g_sr > 0 else 0.0,
-            "turnover": runs[name].turnover, "total_cost": runs[name].costs,
-        })  # fmt: skip
-    return out
-
-
 def main() -> None:  # pragma: no cover (harness and local store)
     """Run every experiment and write ``papers/crypto-range-breakout-channel/results.jsonl``."""
     recorded = json.loads(RECORD.read_text())
     parent_rec = json.loads(PARENT_RECORD.read_text())
+    # Keep every run out of the trial ledger so study diagnostics add no trials to the family.
     print("replicating crypto-range-breakout-channel...", file=sys.stderr, flush=True)
     lab = load_lab(recorded)
     print("running controls, benchmarks, parent, and ablations...", file=sys.stderr, flush=True)
@@ -389,7 +475,7 @@ def main() -> None:  # pragma: no cover (harness and local store)
         record_line(recorded, parent_rec),
         *run_lines(lab, runs, bills),
         *bootstrap_and_attribution(lab, runs, bills),
-        *cost_lines(runs, bills),
+        *diag.cost_lines(runs, bills),
         *diag.coin_lines(lab, bills),
         *diag.year_and_regime_lines(runs, bills),
         *diag.grid_and_fee_lines(lab, bills),

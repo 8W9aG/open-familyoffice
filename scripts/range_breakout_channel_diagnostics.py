@@ -51,7 +51,14 @@ FEE_BPS = (90, 60, 40, 25, 10, 0)
 
 
 def flat_fee_model(bps: float) -> CostModel:
-    """Return a Coinbase cost model with a flat ``bps`` proportional fee."""
+    """Return a Coinbase cost model with a flat ``bps`` proportional fee.
+
+    Args:
+        bps: Fee rate in basis points per fill.
+
+    Returns:
+        Updated cost model.
+    """
     rate = bps / 10_000.0
     return replace(
         VENUES["coinbase-advanced-us"],
@@ -60,12 +67,26 @@ def flat_fee_model(bps: float) -> CostModel:
 
 
 def daily_exposures(run: Run) -> list[float]:
-    """Per-day gross exposure ``sum(|w|)`` for each period in ``run``."""
+    """Per-day gross exposure ``sum(|w|)`` for each period in ``run``.
+
+    Args:
+        run: Simulated run.
+
+    Returns:
+        Daily gross exposures.
+    """
     return [sum(abs(w) for w in h.values()) for h in run.held]
 
 
 def exposure(run: Run) -> float:
-    """Mean daily gross exposure ``sum(|w|)`` over a run."""
+    """Mean daily gross exposure ``sum(|w|)`` over a run.
+
+    Args:
+        run: Simulated run.
+
+    Returns:
+        Mean gross exposure.
+    """
     return sum(daily_exposures(run)) / len(run.held)
 
 
@@ -74,7 +95,16 @@ def align_signal(
     flags: Sequence[bool | None],
     target_times: Sequence[str],
 ) -> tuple[list[bool], list[bool]]:
-    """Align a per-bar signal onto ``target_times`` with a 1-bar feed lag."""
+    """Align a per-bar signal onto ``target_times`` with a 1-bar feed lag.
+
+    Args:
+        all_times: Full chronological bar timestamps.
+        flags: Boolean signal per bar, or ``None`` during warm-up.
+        target_times: Decision timestamps to align onto.
+
+    Returns:
+        ``(active, defined)`` boolean lists aligned to ``target_times``.
+    """
     by_t = dict(zip(all_times[1:], flags[:-1], strict=True))
     active = [bool(by_t[t]) if by_t.get(t) is not None else False for t in target_times]
     defined = [by_t.get(t) is not None for t in target_times]
@@ -82,7 +112,15 @@ def align_signal(
 
 
 def coin_lines(lab: Any, bills: Sequence[float]) -> list[dict[str, Any]]:  # pragma: no cover
-    """Pre-cost signal diagnostics per coin across full sample, pre-source, and post-source."""
+    """Pre-cost signal diagnostics per coin across full sample, pre-source, and post-source.
+
+    Args:
+        lab: Loaded study lab.
+        bills: Daily Treasury bill returns.
+
+    Returns:
+        List of ``coin_signal`` result rows.
+    """
     out: list[dict[str, Any]] = []
     run_times = lab.rule.times
     for ticker in lab.unit.tickers:
@@ -112,7 +150,16 @@ def _placebo_signals(
     defined_idx: Mapping[str, list[int]],
     picked: Mapping[str, Sequence[bool]],
 ) -> dict[str, list[bool]]:
-    """Expand per-coin defined-window boolean draws onto the full ``n``-bar calendar."""
+    """Expand per-coin defined-window boolean draws onto the full ``n``-bar calendar.
+
+    Args:
+        n: Total number of decision bars.
+        defined_idx: Indices where each coin's signal is defined.
+        picked: Boolean draw per coin aligned to ``defined_idx``.
+
+    Returns:
+        Full-length boolean signal mapping per coin.
+    """
     out: dict[str, list[bool]] = {}
     for t, idx in defined_idx.items():
         full = [False] * n
@@ -128,8 +175,19 @@ def _run_shifts(
     defined_sig: Mapping[str, list[bool]],
     bills: Sequence[float],
 ) -> tuple[list[float], list[float]]:  # pragma: no cover (harness)
-    """Evaluate synchronous circular time-shifts through both costed and gross harness."""
+    """Evaluate synchronous circular time-shifts through both costed and gross harness.
+
+    Args:
+        lab: Loaded study lab.
+        defined_idx: Indices where each coin's signal is defined.
+        defined_sig: Observed boolean signal per coin over ``defined_idx``.
+        bills: Daily Treasury bill returns.
+
+    Returns:
+        ``(net_sharpes, gross_sharpes)`` across all shift offsets.
+    """
     n = len(lab.times)
+    # Shift each coin proportionally within its defined window to keep cross-coin synchrony.
     offsets = rbm.circular_shifts(n, SHIFTS)
     net_sr, gross_sr = [], []
     bar = Progress("circular time shifts", len(offsets))
@@ -156,7 +214,16 @@ def placebo_line(
     runs: Mapping[str, Run],
     bills: Sequence[float],
 ) -> dict[str, Any]:  # pragma: no cover (harness)
-    """Spell-preserving random gates and circular time-shifts through the full harness."""
+    """Spell-preserving random gates and circular time-shifts through the full harness.
+
+    Args:
+        lab: Loaded study lab.
+        runs: Mapping of named simulated runs.
+        bills: Daily Treasury bill returns.
+
+    Returns:
+        Single ``placebo`` result dictionary.
+    """
     tickers, n = list(lab.unit.tickers), len(lab.times)
     defined_idx = {t: [i for i, ok in enumerate(lab.defined_mask[t]) if ok] for t in tickers}
     defined_sig = {t: [lab.rule_signals[t][i] for i in defined_idx[t]] for t in tickers}
@@ -197,7 +264,15 @@ def year_and_regime_lines(
     runs: Mapping[str, Run],
     bills: Sequence[float],
 ) -> list[dict[str, Any]]:  # pragma: no cover (harness)
-    """Calendar years, leave-one-year-out jackknife, and crypto market regimes."""
+    """Calendar years, leave-one-year-out jackknife, and crypto market regimes.
+
+    Args:
+        runs: Mapping of named simulated runs.
+        bills: Daily Treasury bill returns.
+
+    Returns:
+        List of ``year``, ``jackknife``, and ``regime`` result rows.
+    """
     run_times = runs["rule"].times
     keys = ("rule", "control-qtr", "bh", "parent", "no-drift")
     subset = {k: list(runs[k].returns) for k in keys}
@@ -233,7 +308,15 @@ def year_and_regime_lines(
 def grid_and_fee_lines(
     lab: Any, bills: Sequence[float]
 ) -> list[dict[str, Any]]:  # pragma: no cover
-    """Diagnostic parameter sensitivity (channel N, smoothing S) and fee sensitivity."""
+    """Diagnostic parameter sensitivity (channel N, smoothing S) and fee sensitivity.
+
+    Args:
+        lab: Loaded study lab.
+        bills: Daily Treasury bill returns.
+
+    Returns:
+        List of ``grid`` and ``fee_sensitivity`` result rows.
+    """
     out: list[dict[str, Any]] = []
     pairs = sorted(
         {(n, s, "channel_sweep") for n, s in WINDOW_GRID}
@@ -280,7 +363,16 @@ def curves_and_paper_trade(
     runs: Mapping[str, Run],
     bills: Sequence[float],
 ) -> list[dict[str, Any]]:  # pragma: no cover (harness)
-    """Weekly wealth curves and paper-trading length requirements (paper-trading-length)."""
+    """Weekly wealth curves and paper-trading length requirements (paper-trading-length).
+
+    Args:
+        lab: Loaded study lab.
+        runs: Mapping of named simulated runs.
+        bills: Daily Treasury bill returns.
+
+    Returns:
+        List containing the ``curves`` row and ``paper_trade`` rows.
+    """
     times = runs["rule"].times
     out: list[dict[str, Any]] = [
         {"experiment": "curves", **{k: cm.weekly(times, runs[k].returns) for k in CURVE_NAMES}}
@@ -312,5 +404,31 @@ def curves_and_paper_trade(
         out.append({
             "experiment": "paper_trade", "span": span, "sharpe": gap,
             "years": cm.paper_trade_years(gap) if gap > 0 else None,
+        })  # fmt: skip
+    return out
+
+
+def cost_lines(
+    runs: Mapping[str, Run], bills: Sequence[float]
+) -> list[dict[str, Any]]:  # pragma: no cover
+    """Gross vs net Sharpe, cost share, and turnover decomposition for key runs.
+
+    Args:
+        runs: Mapping of named simulated runs (including ``-gross`` twins).
+        bills: Daily Treasury bill returns.
+
+    Returns:
+        List of ``costs`` result rows.
+    """
+    out: list[dict[str, Any]] = []
+    for name in ("rule", "parent", "no-cap", "no-drift", "control-qtr", "control-daily", "bh"):
+        gross_r, net_r = list(runs[f"{name}-gross"].returns), list(runs[name].returns)
+        g_sr = cash.excess_sharpe(gross_r, bills).value * math.sqrt(rbm.ANN)
+        n_sr = cash.excess_sharpe(net_r, bills).value * math.sqrt(rbm.ANN)
+        out.append({
+            "experiment": "costs", "name": name, **cm.cost_share(gross_r, net_r),
+            "gross_excess_sharpe": g_sr, "net_excess_sharpe": n_sr,
+            "excess_sharpe_share": (g_sr - n_sr) / g_sr if g_sr > 0 else 0.0,
+            "turnover": runs[name].turnover, "total_cost": runs[name].costs,
         })  # fmt: skip
     return out
