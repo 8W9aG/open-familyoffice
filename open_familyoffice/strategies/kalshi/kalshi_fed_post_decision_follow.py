@@ -42,12 +42,8 @@ def statement(open_: Sequence[Contract], at: datetime) -> datetime | None:
         The latest event time at or before ``at`` over all the contracts, or None when no
         contract has one.
     """
-    found = None
-    for c in open_:
-        i = bisect.bisect_right(c.events, at)
-        if i and (found is None or c.events[i - 1] > found):
-            found = c.events[i - 1]
-    return found
+    passed = [c.events[i - 1] for c in open_ if (i := bisect.bisect_right(c.events, at))]
+    return max(passed, default=None)
 
 
 def in_doubt(open_: Sequence[Contract], at: datetime, said: datetime) -> Contract | None:
@@ -68,8 +64,10 @@ def in_doubt(open_: Sequence[Contract], at: datetime, said: datetime) -> Contrac
         return None
     day = min(c.closes for c in ladder).date()
     priced = [(c, c.last(said)) for c in ladder if c.closes.date() == day]
-    known = [(abs(round(t.price * 100) - 50), c.market, c) for c, t in priced if t is not None]
-    return min(known, key=lambda k: (k[0], k[1]))[2] if known else None
+    known = {c.market: (abs(round(t.price * 100) - 50), c) for c, t in priced if t is not None}
+    if not known:
+        return None
+    return known[min(known, key=lambda m: (known[m][0], m))][1]
 
 
 def follow(c: Contract, at: datetime, said: datetime, fresh: timedelta,

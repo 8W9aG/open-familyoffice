@@ -128,3 +128,47 @@ def test_step_buys_only_a_side_in_the_band():
     assert _step([_c("KXFED-26DEC-T4.00", 0.50, 0.04)]) == []
     assert _step([_c("KXFED-26DEC-T4.00", 0.50, 0.70)], high=0.6) == []
     assert _step([_c("KXFED-26DEC-T4.00", 0.50, 0.30)], low=0.75) == []
+
+
+def test_in_doubt_prefers_50c_to_51c():
+    open_ = [_c("KXFED-26DEC-T4.00", 0.51, 0.51), _c("KXFED-26DEC-T4.25", 0.50, 0.50)]
+    assert k.in_doubt(open_, AT, SAID).market == "KXFED-26DEC-T4.25"
+    open_ = [_c("KXFED-26DEC-T4.00", 0.49, 0.49), _c("KXFED-26DEC-T4.25", 0.50, 0.50)]
+    assert k.in_doubt(open_, AT, SAID).market == "KXFED-26DEC-T4.25"
+
+
+def test_follow_reads_the_age_of_the_last_trade_not_an_earlier_one():
+    trades = (Trade(SAID - 2 * HOUR, 0.50, 5, True), Trade(AT - 2 * HOUR, 0.55, 5, True),
+              Trade(AT - HOUR / 2, 0.60, 5, True))  # fmt: skip
+    c = Contract("M-T1.00", "KXFED", SAID - timedelta(days=90), NEXT, trades, None, None)
+    assert _follow(c) == YES
+
+
+def test_follow_reads_a_large_move_in_whole_cents():
+    assert _follow(_c("M-T1.00", 0.02, 0.97), move=0.95) == YES
+    assert _follow(_c("M-T1.00", 0.02, 0.96), move=0.95) is None
+
+
+def test_step_reads_the_move_from_its_params():
+    open_ = [_c("KXFED-26DEC-T4.00", 0.50, 0.56)]
+    assert _step(open_) == []
+    assert _step(open_, move=0.05) == [Order("KXFED-26DEC-T4.00", YES, k.STAKE, hold=k.HOLD)]
+
+
+def test_step_buys_a_side_at_its_low_and_rounds_its_price_to_the_cent():
+    assert _step([_c("KXFED-26DEC-T4.00", 0.50, 0.30)], low=0.70) != []
+    assert _step([_c("KXFED-26DEC-T4.00", 0.50, 0.30)], low=0.71) == []
+    assert _step([_c("KXFED-26DEC-T4.00", 0.50, 0.9549)]) != []
+
+
+def test_in_doubt_leaves_out_a_market_that_closes_at_the_decision():
+    open_ = [_c("KXFED-26OCT-T4.00", 0.50, 0.50, closes=AT), _c("KXFED-26DEC-T4.00", 0.90, 0.90)]
+    assert k.in_doubt(open_, AT, SAID).market == "KXFED-26DEC-T4.00"
+
+
+def test_step_reads_the_band_at_the_last_trade():
+    trades = (Trade(SAID - 2 * HOUR, 0.50, 5, True), Trade(AT - 2 * HOUR, 0.99, 5, True),
+              Trade(AT - HOUR / 2, 0.60, 5, True))  # fmt: skip
+    c = Contract("KXFED-26DEC-T4.00", "KXFED", SAID - timedelta(days=90), NEXT, trades, None,
+                 None, events=EVENTS)  # fmt: skip
+    assert _step([c]) == [Order("KXFED-26DEC-T4.00", YES, k.STAKE, hold=k.HOLD)]
