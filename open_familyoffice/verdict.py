@@ -4,8 +4,8 @@ The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day 
 Version 3 came on 2026-11-30 (#882) and version 4 the same day (#861). Version 5 came on
 2026-12-01 (#961), version 6 on 2026-12-03 (#1562), and version 7 on 2026-12-04 (#1903).
 Version 8 came on 2026-12-11 (#2744), version 9 on 2026-12-12 (#2745), and version 10 on
-2026-12-13 (#2836). Version 11 came on 2026-12-14 (#2948). It is
-:data:`PROTOCOL_VERSION`. Any change to it bumps that number, which ``scripts/changelog.py``
+2026-12-13 (#2836). Version 11 came on 2026-12-14 (#2948), and version 12 on
+2026-12-15 (#3123). It is :data:`PROTOCOL_VERSION`. Any change to it bumps that number, which ``scripts/changelog.py``
 counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
@@ -14,7 +14,9 @@ counts as breaking.
   that held nothing with no bill rate known. It has no Sharpe ratio to test, and version 2
   stopped with an error. Version 4 also rejects a run whose mean gross exposure is under
   :data:`MIN_EXPOSURE`. Idle cash earns the bill rate, so a run that held almost nothing
-  has a steady return that the DSR takes for skill.
+  has a steady return that the DSR takes for skill. From version 12 (#3123), a discrete
+  event strategy, which bets or fills contract orders, is not held to that least. It is
+  rejected only when it placed no bet and filled no order (:attr:`Case.bets`).
 - **Candidate** otherwise.
 - **Over the bills** from version 6 (#1562). The PSR, the DSR, PBO and the trials' Sharpe
   variance use each trial's excess over the bill rate (:attr:`Case.bills`). Raw returns
@@ -81,7 +83,7 @@ from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 11  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 12  # the decision rule's version: a change to the rule bumps it
 # The versions that changed the rule only for a strategy that names graph edges (#2744).
 EDGES_ONLY = frozenset({8})
 # The versions that changed the rule only for a strategy that trades or reads a future.
@@ -90,6 +92,7 @@ FUTURES_ONLY = frozenset({10})
 DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
+MIN_BETS = 1  # the least bets or filled orders of a discrete event run that is judged (#3123)
 LEAKAGE = (
     "it calls a language model, so its backtest has a large amount of leakage: the model may "
     "have seen the outcomes. Its paper test should run longer than other strategies'."
@@ -163,6 +166,10 @@ class Case:
             and tax, less the benchmark's (#2948). With two or more benchmarks, the smallest
             gap. None, for a run that pays no tax, takes the gap of the selected row over
             ``benchmark`` (:func:`sharpe_gap`).
+        bets: The bets or filled contract orders of a discrete event run: a sports-betting
+            or prediction-market strategy, or a portfolio of only such sleeves (#3123). When
+            it is not None, the position check reads it and not ``exposure``. None for a
+            run on continuous markets.
     """
 
     kind: str
@@ -186,6 +193,7 @@ class Case:
     cash_benchmark: bool = False
     bills: Sequence[float] = ()
     sharpe_gap: float | None = None
+    bets: int | None = None
 
 
 def sharpe_gap(case: Case) -> float:
@@ -275,6 +283,29 @@ def _position(exposure: float) -> Check:
     if not held:
         reason += ": it held almost nothing, so its returns are mostly the bill rate (#861)"
     return Check("position", held, reason)
+
+
+def _placed(bets: int) -> Check:
+    """The position check of a discrete event run: it placed at least :data:`MIN_BETS` (#3123).
+
+    A bet or a contract holds a small share of the bankroll for a short time, so a run with
+    many bets can have a mean gross exposure under :data:`MIN_EXPOSURE`. The DSR, StepM and
+    the excess check read its excess over the bills, so the bill rate gives it no lift.
+
+    Args:
+        bets: The run's bets or filled contract orders.
+
+    Returns:
+        The check. It fails under :data:`MIN_BETS`.
+    """
+    placed = bets >= MIN_BETS
+    reason = (
+        f"it placed {bets} bet(s) or filled order(s), "
+        + ("at least" if placed else "under")
+        + f" the least of {MIN_BETS}: a discrete event run is judged on its bets, not on its "
+        "mean gross exposure (#3123)"
+    )
+    return Check("position", placed, reason)
 
 
 def _deflated(case: Case, rows: Sequence[Sequence[float]]) -> float:
@@ -466,7 +497,9 @@ def judge(case: Case) -> Evaluation:
     ]  # fmt: skip
     if case.uses_model:
         checks.append(Check("language model", True, LEAKAGE))
-    if case.exposure is not None:  # a case with no exposure measured isn't checked
+    if case.bets is not None:  # a discrete event run: its bets, not its exposure (#3123)
+        checks.append(_placed(case.bets))
+    elif case.exposure is not None:  # a case with no exposure measured isn't checked
         checks.append(_position(case.exposure))
     held = all(c.passed for c in checks if c.name == "position")
     candidate = checks[0].passed and checks[1].passed and held

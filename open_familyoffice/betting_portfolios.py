@@ -276,16 +276,19 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
         pairs = zip(returns, bills, strict=True)  # pragma: no mutate, equivalent: one length
         excess, gap = statistics.fmean(r - b for r, b in pairs), None
     oracle = all(rep.oracle_caught for rep in replays.values())
+    orders = sum(placed(rep) for rep in replays.values() if not isinstance(rep, PriceSleeve))
+    # Only a book of bets and contracts is judged on its bets; a price sleeve holds (#3123).
+    discrete = not any(isinstance(rep, PriceSleeve) for rep in replays.values())
+    bets = orders if discrete else None
     case = Case("portfolios", portfolio.id, at.isoformat(), times[0], times[-1], [returns], 0,
                 0.0, bills, excess, oracle, seed=seed,  # pragma: no mutate
                 lags=min(5, len(returns) - 1), block=min(5, len(returns)),  # pragma: no mutate
                 pbo_blocks=None, exposure=statistics.fmean(exposures),
                 cash_benchmark=True, bills=bills,  # pragma: no mutate
-                sharpe_gap=gap)  # fmt: skip
+                sharpe_gap=gap, bets=bets)  # fmt: skip
     base = judge(case)
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip
-    orders = sum(placed(rep) for rep in replays.values() if not isinstance(rep, PriceSleeve))
     own, said = reports(replays)
     extra = {"sharpe over cash": cash.excess_sharpe(returns, bills), **sharpes,
              "bets": Estimate(float(orders)), **own,
