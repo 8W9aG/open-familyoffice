@@ -2,7 +2,7 @@
   "strategy": "crypto-momentum",
   "fingerprint": "1a52493913ce6e6cdec269f2c7de7ef2e37db2cec4b480156d15b2816044fea7",
   "context": "26b104ef51d369493b52b7083c425126d6fdff1a4703c443fed1cc3187d33e94",
-  "run": "2026-12-15T19:53:34.227098+00:00",
+  "run": "2026-12-15T21:30:02.454821+00:00",
   "start": "2015-08-04T00:00:00+00:00",
   "end": "2026-12-14T00:00:00+00:00",
   "periods": 4151,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.037 against the level 0.95, over 13 trial(s)"
+      "reason": "DSR 0.040 against the level 0.95, over 14 trial(s)"
     },
     {
       "name": "StepM",
@@ -91,12 +91,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4166 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4166 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3863 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3863 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -501,28 +501,28 @@
     "max drawdown": -0.8871463212795292
   },
   "metrics": {
-    "costs": 13.86918216798852,
+    "costs": 13.869182167988525,
     "turnover": 0.09540246390843536,
     "mean gross exposure": 0.6288355703239392,
     "time in market": 0.6297277764394121,
     "capital efficiency": 0.08564339497817014,
-    "dsr": 0.03685847931493258,
+    "dsr": 0.04000598104719327,
     "sharpe": 0.006637872147295005,
     "sharpe, excess": 0.004673055637040499,
-    "autocorrelation": 0.0023178903757195566,
-    "ljung-box p": 1.2373454803869336e-08,
+    "autocorrelation": 0.0023178903757195574,
+    "ljung-box p": 1.2373454803869283e-08,
     "beta, benchmark": 0.5970862598120171,
-    "beta, market": 0.5077898908012085,
-    "beta, market down": 0.47364382699779073,
-    "beta, market up": 0.545488826275554,
-    "excess over competitor": -0.0016716435379942214,
-    "excess over exposure-matched buy and hold": -0.0008965291643835342,
+    "beta, market": 0.5077898908012086,
+    "beta, market down": 0.4736438269977911,
+    "beta, market up": 0.5454888262755536,
+    "excess over competitor": -0.0016716435379942212,
+    "excess over exposure-matched buy and hold": -0.0008965291643835339,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 2614.0,
-    "in-market return": 0.001015438922486357,
+    "in-market return": 0.0010154389224863573,
     "in-market excess over benchmark": -0.001531956939509912,
-    "in-market sharpe": 0.02565537375448831,
+    "in-market sharpe": 0.025655373754488314,
     "in-market psr": 0.902847842781947
   },
   "factors": {
