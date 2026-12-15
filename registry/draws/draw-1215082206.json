@@ -1,0 +1,18 @@
+{
+  "id": "draw-1215082206",
+  "drawn_at": "2026-12-15T08:22:06.850478+00:00",
+  "seed": 850478,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "crypto",
+  "horizon": "daily",
+  "unit": "crypto-turn-of-month-bito",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1215082206",
+  "driver": "agy/gemini-4-neon-high"
+}
