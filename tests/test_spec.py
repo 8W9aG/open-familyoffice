@@ -936,7 +936,7 @@ def test_unpriced_tickers_are_excluded_from_top_rank_and_forecast_sizing():
     targets = interpret(top_rule, ("A", "B", "C"), params)
     assert targets(Fake({"A": [], "B": [10.0], "C": [10.0]}, series), T0) == {"B": 1.0}
 
-    # A bar with no Close field (e.g. Volume only) is also treated as unpriced.
+    # A bar with no Close field (for example, Volume only) is also treated as unpriced.
     no_close = Fake({"A": [], "B": [10.0], "C": [10.0]}, series)
     no_close.ticker = lambda t: (  # type: ignore[method-assign]
         [Bar(T0.isoformat(), {"Volume": 5.0})] if t == "A" else Fake.ticker(no_close, t)
