@@ -1,7 +1,7 @@
 {
   "portfolio": "football-weekly-rules-minvar",
   "fingerprint": "d02956dab00003946b42a056994d7ef5d7e1513e60ad47f6578ada989252888f",
-  "run": "2026-12-13T20:08:30.056111+00:00",
+  "run": "2026-12-15T19:44:51.731682+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5908,
@@ -29,8 +29,8 @@
     },
     {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.07%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 11266 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "log score vs closing football-midweek-away",
@@ -99,11 +99,11 @@
     }
   ],
   "strategy, net": {
-    "total": -0.0718334698820503,
-    "a year": -0.0028852742092907446,
+    "total": -0.0718334698820452,
+    "a year": -0.0028852742092905226,
     "volatility": 0.03819607463483662,
-    "sharpe": -0.5491274848312607,
-    "sortino": -0.6709958517743321,
+    "sharpe": -0.549127484831254,
+    "sortino": -0.670995851774324,
     "max drawdown": -0.3738801962337551
   },
   "buy and hold": {
@@ -115,8 +115,8 @@
     "max drawdown": -6.666649999931273e-06
   },
   "metrics": {
-    "sharpe": -0.0037246426292850353,
-    "dsr": 0.002642520525905301,
+    "sharpe": -0.003724642629284588,
+    "dsr": 0.002642520525905523,
     "bets": 11266.0
   },
   "weights": {

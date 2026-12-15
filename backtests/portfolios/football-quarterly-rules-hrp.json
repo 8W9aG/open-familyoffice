@@ -1,7 +1,7 @@
 {
   "portfolio": "football-quarterly-rules-hrp",
   "fingerprint": "1259af499b1005383c9ea1d94bdfe190f4249c7d3b3195ed2fbaa9dde0166e21",
-  "run": "2026-12-13T19:57:15.724023+00:00",
+  "run": "2026-12-15T19:33:27.083270+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 5778,
@@ -29,8 +29,8 @@
     },
     {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.27%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 6666 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "log score vs closing football-flb-calibration-margin-free",
@@ -99,12 +99,12 @@
     }
   ],
   "strategy, net": {
-    "total": 0.918644999132634,
-    "a year": 0.025595949144332497,
-    "volatility": 0.05173084287759062,
-    "sharpe": 0.15419639128431764,
-    "sortino": 0.25106241468230367,
-    "max drawdown": -0.14774187403081662
+    "total": 0.9186449991326295,
+    "a year": 0.025595949144332275,
+    "volatility": 0.05173084287759056,
+    "sharpe": 0.1541963912843159,
+    "sortino": 0.2510624146823007,
+    "max drawdown": -0.14774187403081918
   },
   "buy and hold": {
     "total": 0.6090279238185698,
@@ -115,8 +115,8 @@
     "max drawdown": -6.666649999709229e-06
   },
   "metrics": {
-    "sharpe": 0.034352411398196364,
-    "dsr": 0.7831321043844363,
+    "sharpe": 0.03435241139819628,
+    "dsr": 0.7831321043844337,
     "bets": 6666.0
   },
   "weights": {
