@@ -2,6 +2,12 @@
 
 Draw `draw-1215212437`: a revise draw for `crypto-momentum-180d-correction-capped-vol-target` (weekly, crypto). It is a new trial in the family of `crypto-momentum`, whose members stay published. This thesis was written before any test of the rule.
 
+## In brief
+
+- **Claim:** Halving a coin only when its 90-day volatility is above its 365-day volatility keeps a fixed target's drawdown cut and gives back less of the rallies.
+- **Rule:** Each week, hold BTC-USD and ETH-USD at up to half the book each while their 180-day return is above zero, halved in a 30-day fall and halved in a volatility spike, else bills.
+- **Result:** Sharpe +0.82 against buy and hold's +1.01 from 2016 to 2026, with a drawdown of 60% against 88%; rejected.
+
 ## What failed in `crypto-momentum-180d-correction-capped-vol-target`
 
 - **The fixed target bound almost all the time.** A 40% annual volatility is under the usual volatility of BTC-USD and ETH-USD. The book's mean gross exposure fell from the parent's 49.7% to 34.1%.
@@ -56,3 +62,42 @@ In the spec, the scale is (1 − ½·[30-day return < 0]) / (2 − [90-bar volat
 Expected: a drawdown under 55%, and a Sharpe ratio after costs above the +1.16 of `crypto-momentum-180d-correction-capped` and the +1.05 of `crypto-momentum-180d-correction-capped-vol-target`, on the same data.
 
 Refuted if the drawdown is 55% or more, or if the Sharpe ratio after costs is not above both. The deflated Sharpe ratio counts 12 trials, and every member of the family is rejected, so a label of rejected is likely even if the thesis holds.
+
+## The result
+
+The test: `scripts/backtest.py crypto-momentum-180d-correction-capped-vol-spike --family`, on Coinbase Exchange's daily BTC-USD and ETH-USD from 2016-07-26 to 2026-12-14 (3,794 periods). The 365-bar window starts the record six months after the parent's. Idle cash earns the three-month bill rate, and the run pays the harness's costs and UK tax. The rule was run once, with the values that the thesis gives.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.706 against the level of 0.95, over 14 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs and tax is −0.126% a period.
+
+| Metric | This rule | `crypto-momentum-180d-correction-capped` | `…-vol-target` | Buy and hold |
+| --- | --- | --- | --- | --- |
+| A year | +27.8% | +58.3% | +31.9% | +57.0% |
+| Sharpe ratio | +0.87 | +1.20 | +1.11 | +0.98 |
+| Max drawdown | −60.3% | −65.8% | −41.5% | −88.2% |
+
+The table compares the three rules on the same days, from 2016-07-26, from each record's daily series of returns after costs. On those series this rule's Sharpe ratio is +0.87. The record's own figures, over the bills, are a Sharpe ratio of +0.82 against buy and hold's +1.01, a volatility of 35.4%, and a mean gross exposure of 38.8%.
+
+**The thesis was refuted.** Both of its conditions failed:
+
+- **The drawdown was 60.3%,** above the 55% that the thesis set. It has the parent's dates, 2018-01-13 to 2020-04-21. In the first quarter of 2018 the rule lost 20%, against the parent's 30% and the fixed target's 7%. A volatility spike over the coin's own year came too late in that fall: the 365-bar window held the rise of 2017, whose volatility was already high.
+- **The Sharpe ratio was +0.87 on the same days,** below both the parent's +1.20 and the fixed target's +1.11.
+
+**Where the Sharpe ratio went.** The relative trigger did keep the rally of late 2020: the rule made 125% in its fourth quarter, the same as the parent. But in the first quarter of 2021 it made 78% against the parent's 121%, and in the fourth quarter of 2017 98% against 165%. Volatility rose above its year's level in these rallies, as the evidence against the thesis warned: Bitcoin and Ether have no leverage effect, so a spike follows gains as often as losses. The halving thus cut the rallies, and in the falls it acted later than a fixed target. It cut the return a year by 30 points and the drawdown by only 5.
+
+**After the source.** The harness splits at the end of Moreira and Muir's sample, 2015-12-31, before the record starts, so the whole record is after the source. Its Sharpe ratio there is +0.89 against the benchmark's +1.04. From 2019, on the daily series, the rule's Sharpe ratio is +0.69 against the parent's +0.74, the fixed target's +0.66 and buy and hold's +0.81.
+
+## Its family's trials
+
+This trial makes 14 in the family of `crypto-momentum`, so the earlier members were rerun, on data to 2026-12-14. No verdict changed. `crypto-momentum-180d-correction` and `crypto-momentum-180d-correction-capped` stay candidates, with deflated Sharpe ratios of 0.955 and 0.959. The other members stay rejected.
+
+## What it did without
+
+- **A crypto sample in the source.** Moreira and Muir test equity factors and currency carry, not crypto.
+- **An independent test of the trigger.** The relative trigger was chosen after the fixed target's result was read.
+- **A scale in proportion to volatility.** The interpreter has no product of two nodes, so the trigger halves the share, where Moreira and Muir scale it by the inverse of the variance.
+- **Quoted crypto spreads.** The harness estimates these coins' spreads from daily ranges (#1175).
+- **A cross-section with dead coins.** Both coins are survivors (#663), and they were chosen with that known.
+
+## Literature issues opened
+
+None. `docs/literature/` reviews Moreira and Muir (2017), Cederburg et al. (2020), Harvey et al. (2018) and Baur and Dimpfl (2018). #2291 asks for a review of Goulding, Harvey and Mazzoleni (2023), and #1158 holds the review of Liu and Tsyvinski (2021).
