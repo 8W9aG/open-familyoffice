@@ -191,6 +191,17 @@ def test_agent_loop_builds_the_agy_command():
     assert " --mode " not in plain and "--dangerously" not in plain
     # No --model: the dry run shows that each run chooses the model by quota.
     assert "--model \\<chosen\\ by\\ quota\\ before\\ each\\ run\\>" in plain
+    # Worktree mode adds the shared .git dir so git works inside agy's sandbox.
+    wt = subprocess.run(
+        [str(LOOP), "land-experiment", "--cli", "agy", "--dry-run"],
+        cwd=ROOT, capture_output=True, text=True, check=False,
+    )  # fmt: skip
+    assert wt.returncode == 0, wt.stderr
+    common_git = subprocess.check_output(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=ROOT, text=True,
+    ).strip()  # fmt: skip
+    assert f"--add-dir {common_git}" in wt.stdout
 
 
 def test_agent_loop_refuses_bypass_for_every_skill_and_cli():
