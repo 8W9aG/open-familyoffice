@@ -47,6 +47,19 @@ def test_profile_bins_the_months_and_gives_each_mean_and_median():
     assert rows[1]["mean"] == pytest.approx(-0.1)
 
 
+def test_model_handles_empty_and_single_item_inputs():
+    assert hm.in_window([], HALVINGS, 48) == []
+    assert hm.in_window(["2016-07-10T00:00:00+00:00"], [], 48) == [False]
+    assert hm.last_halving("2016-07-10T00:00:00+00:00", []) is None
+    assert hm.months_since("2016-07-10T00:00:00+00:00", []) is None
+    assert hm.profile([], [], 6) == []
+    assert hm.profile([3], [0.25], 6) == [
+        {"from": 0, "to": 5, "months": 1, "mean": 0.25, "median": 0.25}
+    ]
+    assert hm.window_sizes([]) == []
+    assert hm.window_sizes([True]) == [1.0]
+
+
 def _times(n, start):
     first = datetime.fromisoformat(start).replace(tzinfo=UTC)
     return [first + timedelta(days=i) for i in range(n)]

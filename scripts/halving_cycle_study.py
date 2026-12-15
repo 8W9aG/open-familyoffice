@@ -266,8 +266,10 @@ def month_lines(lab_: Lab, runs: dict[str, Run]) -> list[dict[str, Any]]:
                                "first": lab_.days[idx[0]][:10]}  # fmt: skip
         for part, keep in (("in", [i for i in idx if not out_[i]]),
                            ("out", [i for i in idx if out_[i]])):  # fmt: skip
-            row[part] = {"months": len(keep),
-                         **{k: dm.compound([by_run[k][i] for i in keep]) for k in NAMES}}
+            row[part] = {
+                "months": len(keep),
+                **{k: dm.compound([by_run[k][i] for i in keep]) for k in NAMES},
+            }
         out.append(row)
     for i, (d, (a, b)) in enumerate(zip(lab_.days, spans, strict=True)):
         out.append({"experiment": "month", "month": labels[i], "start": d[:10], "days": b - a,
@@ -307,10 +309,9 @@ def placebo_line(lab_: Lab, runs: dict[str, Run], bills: list[float]) -> dict[st
         bills: The daily bill returns.
 
     Returns:
-        The ``placebo`` line: where the rule's Sharpe ratio and its log wealth over the control
-        sit among random orders of its months in the market, and among every circular shift
-        of them. A shift keeps the three 18-month spans, so it puts the window at another
-        phase of the cycle.
+        The ``placebo`` line with the rule's Sharpe ratio and log wealth over the control.
+        It ranks them among random month orders and circular shifts. A shift keeps the three
+        18-month spans, putting the window at another phase of the cycle.
     """
     control = list(runs["control"].returns)
     rule_sr = cm.risk(list(runs["rule"].returns), bills, dd_se=False)["excess_sharpe"]
@@ -373,8 +374,7 @@ def window_lines(lab_: Lab, bills: list[float]) -> list[dict[str, Any]]:  # prag
 
 
 def summary_lines(runs: dict[str, Run], bills: list[float]) -> list[dict[str, Any]]:
-    """The costs' share of the rule's and the control's results, the curves, and the paper
-    trade's length.
+    """Return cost shares, weekly curves, and paper-trade lengths.
 
     Args:
         runs: The runs (:func:`all_runs`).
