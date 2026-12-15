@@ -1,0 +1,13 @@
+type: article
+title: 'Unlevered Futures Risk Parity with Commodities: Matched-Exposure Value, Tax Drag, and Single-Bar StepM Fragility'
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-15'
+version: '1.0'
+url: https://open-familyoffice.com/research/futures-risk-parity-commodities/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:7aa43d67fd8feaf5eed16498902ffa1f1d3e5b0c1e655cab9051ffaa92657954
+  description: SHA-256 of the published text above its addenda, and of its results files
