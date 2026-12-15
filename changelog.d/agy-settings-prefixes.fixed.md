@@ -1,0 +1,1 @@
+- **Use tool-level prefixes in `.gemini/antigravity-cli/settings.json`** ([settings.json](../.gemini/antigravity-cli/settings.json), #3092): allow `.venv/bin/python`, `uv`, `python3`, `make`, `gh`, `git`, `modal`, and shell helpers so `agy` loops don't stall on alternate Python invocations.
