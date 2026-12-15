@@ -1450,8 +1450,7 @@ def test_day_exposure_helpers_handle_intraday_overlap_clamping_and_edge_cases():
 
 
 def test_replay_tracks_same_day_open_and_settle_exposure_and_capital_efficiency():
-    # Contracts fill at 00:01 and settle at 16:01 UTC the same day (16h holding window),
-    # mirroring Polymarket daily BTC markets that settle before the next 00:00 UTC (#3125).
+    # Fill at 00:01 and settle at 16:01 UTC the same day (16h window, #3125).
     m = timedelta(minutes=1)
     active_days = ((2, 1.0), (9, 1.0), (16, 1.0), (23, 0.0))
     contracts = [
@@ -1549,8 +1548,8 @@ def test_replay_tracks_same_day_sell_multileg_until_and_overlapping_positions():
     assert rep_ov.exposures[0] == pytest.approx((0.1 * 12 + 0.1 * 12) / 24)
     assert rep_ov.active[0] == pytest.approx(18 / 24)  # union [02:00, 20:00], not 24/24
 
-    # Multi-step pending `until` order fills 100 at 02:30 ($50) and 100 at 14:30 ($50),
-    # then partial sale of 50 at 18:30 and remaining 150 at 22:30 on day 1.
+    # Multi-step `until` fills 100 at 02:30 and 100 at 14:30.
+    # Partial sales exit 50 at 18:30 and 150 at 22:30 on day 1.
     multi = _contract(
         "M",
         opened=0,
@@ -1584,8 +1583,8 @@ def test_replay_tracks_same_day_sell_multileg_until_and_overlapping_positions():
 
 def test_replay_carryover_mark_and_ruin_day_exposure():
     h = timedelta(hours=1)
-    # Buy 200 contracts at 0.5 ($100 of $1000) on day 1 + 1h; price rises to 0.75 at day 1 + 12h,
-    # so day 2 starts with mark $150 on equity $1050, settling at day 2 + 12h.
+    # Buy 200 at 0.5 on day 1 + 1h; price rises to 0.75 at day 1 + 12h.
+    # Day 2 starts at $150 mark on $1050 equity and settles at day 2 + 12h.
     c = _contract(
         "MARK",
         opened=0,
