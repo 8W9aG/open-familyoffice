@@ -2,6 +2,12 @@
 
 Draw: `draw-1215214804` (explore, sports betting, weekly).
 
+## In brief
+
+- **Claim:** A favourite's one defeat is mostly chance, so a favourite that lost its last league match is too long when it is favourite again.
+- **Rule:** Bet one unit at the best pre-match price on a team at a fair probability of 0.5 or more that lost its last league match at 0.5 or more.
+- **Result:** Sharpe +0.11 and +2.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 8.8%; rejected.
+
 ## The claim
 
 A team that was the favourite in its last league match and lost it is too long in its next match, when the market makes it the favourite again. One defeat of a strong team is mostly chance, but bettors read it as news. So when such a team is again the favourite, a bet on it to win at the best pre-match price earns more than the margin costs.
@@ -45,3 +51,37 @@ The draw's divisions, P1, F2, E1, D2 and G1, have no research report in `docs/ti
 Expected: a return per unit staked above 0 after the best-price margin, a mean closing line value above 0, and a verdict of at least `candidate`.
 
 Refuted: a return per unit staked at or below 0, or a `rejected` verdict. A return near that of all favourites at the best price, with a closing line value near 0, would say that the market prices one upset correctly.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-21, 5,143 match dates, with 467 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | +1.9% | Random bets at the same prices: -5.1% (p = 0.049); the favourite: -5.9% |
+| Mean closing line value | -1.2% | 44.8% of the 308 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | +0.11 | +2.2% a year, against bills' +1.9% a year |
+| Max drawdown | -8.8% | — |
+| Deflated Sharpe ratio | 0.706 | Level 0.95 |
+| Mean gross exposure | 0.09% | Least 1% |
+
+The claim is refuted by its own test: the verdict is `rejected`, and the closing line value is below 0. The return per unit staked is above 0, at +1.9%, and it beats random bets at the same prices by 7 points (p = 0.049 against the harness's price-matched null). It also beats all favourites (-5.9%). This is the only rule in this registry's "back after poor results" group whose bets made money. But 467 bets at a mean price near 1.7 give a standard error of about 4% a bet, so +1.9% is less than half of one standard error from zero. The deflated Sharpe ratio (0.71) and StepM do not reject zero.
+
+The closing line moved against the bets: their mean closing line value is -1.2%, and only 44.8% beat the closing price. So the late money did not correct an overreaction to the upset. The bets earned in spite of the price moves, which is what noise would do. The mean-odds forecast scores worse than the closing odds on log score and Brier score, as every pre-closing forecast does. The rule bets rarely (mean gross exposure 0.09%, under the harness's least of 1%), so the bankroll figures are mostly the bill rate.
+
+The result agrees with `football-cod-overreaction-favourites` (Sharpe +0.14, rejected): favourites after poor results lose less than other bets, and here about break even. The favourite-longshot bias explains part of that, because the rule bets only favourites. The comparison with all favourites at the best price (-5.9%) says the upset adds something, but the sample is too small to say how much.
+
+## What the unit had to do without
+
+- Only five divisions, the draw's, and 467 bets in 26 seasons. Strong favourites that lose are rare in a single division.
+- No data on why the favourite lost: a red card, injuries, or a rotated side for a cup match. The closing line may price these, and the rule cannot tell them apart.
+- Only league matches. A cup defeat between two league matches is not seen.
+- One set of parameters, chosen before the test. No other value was run.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: each match's red cards, from the same football-data files, so the rule could keep only defeats with eleven players on each side, where the defeat is most likely noise.
+
+## Literature
+
+The thesis cites Camerer (1989), whose literature issue is #2573. It cites no other new source, so no new literature issue is opened.
