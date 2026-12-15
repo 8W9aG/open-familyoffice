@@ -2,6 +2,12 @@
 
 Revision of `emotion-sadness-jump-21d` (draw `draw-1215040202`) in the `#966` / `#1986` market-psychology family (`emotion-fear-jump-5d`, now 15 trials).
 
+## In brief
+
+- **Claim:** Extreme 3 SD GDELT sadness jumps paired with a 5-day price drop predict 21-day overreaction rebounds.
+- **Rule:** Hold qualifying S&P 100 stocks equally for 21 trading days, capped at 10% each with a 25% trading buffer and idle cash in `DTB3` bills.
+- **Result:** Sharpe +0.99 against SPY's +0.86 from 2023 to 2026, with a drawdown of 18% against 19%; rejected.
+
 ## The claim
 
 In `emotion-sadness-jump-21d`, buying every S&P 100 stock after a 2 SD jump in GDELT sadness words for 21 trading days failed for three structural reasons:
@@ -52,3 +58,42 @@ Across all 17 equities in this 132-stock universe that have ticker research repo
 **Expected:** materially lower daily turnover and cost drag than `emotion-sadness-jump-21d` (bringing cost share of pre-cost Sharpe below Carver's one-third limit), lower market beta through partial cash allocation, and a positive net Sharpe ratio advantage over SPY if extreme sadness jumps accompanying price sell-offs capture genuine large-cap overreaction.
 
 **Refuted if:** the strategy fails the 0.95 deflated Sharpe ratio bar over the 15-trial family, fails StepM on alpha at 10% family-wise error, trails SPY on excess Sharpe after IBKR fees, 2013 quoted spreads, and UK tax, or still shows negative excess return after Tetlock (2007)'s sample end (`1999-09-17`).
+
+## The result
+
+The test ran on Yahoo Finance daily prices and GDELT 15-minute emotion counts from 2023-04-03 to 2026-12-11 (928 daily periods), with IBKR US stock fees, 2013 SEC quoted spreads (`#2302`), idle cash at FRED `DTB3`, and UK capital gains tax (with open positions not sold at the end).
+
+**Verdict: rejected.** The planted look-ahead oracle passed, `position` passed (95.4% mean gross exposure), `trading speed` passed (costs take 11% of pre-cost Sharpe, within Carver's one-third limit, down from 40% in `emotion-sadness-jump-21d`), and `pool candidate` passed (928 in-market periods, exposure-matched null p = 0.001 vs 0.05, in-market return +0.059% a period, in-market PSR 0.972 vs 0.95). Three gating checks failed:
+
+- **Deflated Sharpe ratio:** DSR 0.027 against the 0.95 bar over 15 family trials (up from 0.005 over 14 trials in `emotion-sadness-jump-21d`).
+- **StepM:** StepM on alpha at 10% family-wise error across the 15 trials does not reject against zero.
+- **Excess after costs and tax (`#2948`):** after UK capital gains tax, excess daily Sharpe over SPY is -0.009330 a period and mean daily excess is -0.56 bp (-0.000056 a period). Because rotating 21-day holdings realises taxable gains each UK tax year while buy-and-hold SPY defers capital gains tax on unsold shares, realised tax erases the pre-tax excess.
+
+| Metric | Strategy (net of costs, before CGT) | SPY (buy and hold) |
+| --- | ---: | ---: |
+| Total return | +94.6% | +78.7% |
+| Return a year | +19.8% | +17.0% |
+| Volatility | 15.8% | 15.3% |
+| Sharpe ratio | +0.99 | +0.86 |
+| Sortino ratio | +1.45 | +1.26 |
+| Maximum drawdown | -17.6% | -18.8% |
+
+- **Costs and turnover:** total trading costs fell to 12.4% of starting capital (down from 37.2% in `emotion-sadness-jump-21d`), taking 11% of pre-cost Sharpe (passing Carver's 1/3 threshold). Daily turnover was 13.9% per rebalance across a smaller, more concentrated set of names.
+- **Exposure and efficiency:** mean gross exposure was 95.4%, time in market 100.0%, capital efficiency +15.5% (up from +7.3%), benchmark beta +0.85, and market beta +0.82 (+0.82 down, +0.81 up). Lag-1 excess-return autocorrelation was -0.06 (Ljung–Box p = 0.025).
+- **Factor regressions:** annualised FF5 + momentum alpha swung from -3.53% ± 2.24% (`R² = 0.916`) in `emotion-sadness-jump-21d` to **+5.12% ± 3.93%** (`t = +1.30`, `R² = 0.747`, 899 periods, 29 left out; `Mkt-RF +0.90`, `SMB -0.02`, `HML +0.15`, `RMW -0.01`, `CMA +0.22`, `Mom -0.18`). Carhart four-factor alpha was +4.62% ± 4.01% (`R² = 0.736`). The negative momentum loading (-0.18) confirms the contrarian tilt of buying recent 5-day losers.
+- **After the source (`#1342`):** all 928 periods fall after Tetlock (2007)'s sample end (`1999-09-17`), passing with a raw Sharpe ratio of +1.30 against the benchmark's +1.18 and mean daily excess of +0.010% (+0.95 bp/day). That pass reflects out-of-sample performance relative to Tetlock (2007), while the revision design itself saw the 2023–2026 family diagnostics of `emotion-sadness-jump-21d` and `papers/market-psychology/README.md` and is therefore evaluated inside the 15-trial family.
+
+**Whether the thesis held.** Partially, but refuted on the formal bar. Requiring an extreme sadness jump (> 3 SD) confirmed by a 5-day price drop with a 10% position cap and 25% buffer fixed every operational failure of `emotion-sadness-jump-21d`: costs dropped by two-thirds (37.2% to 12.4% of capital, 40% to 11% of gross Sharpe), net annual return rose from +11.3% to +19.8% (beating SPY's +17.0%), net Sharpe rose from +0.51 to +0.99 (beating SPY's +0.86), FF5 + momentum alpha rose by +8.65 percentage points a year, and the strategy qualified as a shared-pool candidate (exposure-matched null p = 0.001, in-market PSR 0.972). Even so, it remains **rejected**: realised UK capital gains tax flips after-tax excess against buy-and-hold SPY slightly negative, and 928 trading days across 15 family trials cannot clear DSR 0.95 (0.027) or StepM at 10% family-wise error.
+
+## What it did without
+
+- **Pre-2023 GDELT history:** the 2023–2026 sample covers none of the protocol's crisis windows (LTCM and Russia, the 2008 financial crisis, or the 2020 Covid crash), and the lower tail exponent (2.39 ± 0.35) warns that kurtosis-based standard errors may not hold.
+- **Smaller and delisted stocks:** the universe is limited to 132 surviving S&P 100 equities, excluding smaller firms where behavioural sentiment literature finds stronger effects and omitting delisted losers.
+- **The seven `#2007` tickers:** `JNJ, PG, MCD, LOW, T, CPB, MMM` lack 2023–2026 GDELT history.
+- **Monthly time-varying spreads:** the harness uses static 2013 SEC median quoted spreads (`#2302`) rather than contemporaneous quotes during volatile news shocks.
+
+Wanted datasets are recorded under `wanted` in `registry/strategies/emotion-sadness-tail-drop-21d.yaml` (pre-2023 GDELT backfill, survivorship-free small/mid-cap US equities with matched GDELT counts, and monthly quoted bid-ask spreads).
+
+## Literature issues
+
+No new literature issues were opened. Every cited source already has a review in `docs/literature/`: `tetlock-media-sentiment.md`, `nrc-emotion-lexicon.md`, `loughran-mcdonald-dictionaries.md`, `weekly-reversal-lehmann.md`, `contrarian-profits-overreaction.md`, and `trading-costs-anomalies.md`.
