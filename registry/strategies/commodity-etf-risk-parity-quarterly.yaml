@@ -1,0 +1,31 @@
+name: Quarterly inverse-volatility risk parity across six commodity ETFs
+description: "Equal-correlation risk parity (Maillard, Roncalli and Teïletche, 2010; Asness, Frazzini and Pedersen, 2012) across all six registered US-listed commodity ETFs (DBA, DBB, DBE, USO, SLV and GLD). At the start of each quarter, it holds every ready fund long only with weight proportional to the inverse of its trailing 252-day standard deviation of daily returns, unlevered and normalised to sum to 1. Each fund enters once it has 253 daily closes. One window and one weighting rule are tried. The benchmark is equal-weighted buy-and-hold and 1/N of the six funds. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [DBA, DBB, DBE, USO, SLV, GLD]
+parameters:
+  window: 252
+rule:
+  score: price
+  sizing:
+    weights: inverse_volatility
+    side: long
+    window: window
+source:
+  cite: Maillard, Roncalli and Teïletche (2010)
+  sample_end: 2008-03-31
+  published: 2010
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: "about USD 270 a year"
+    adds: "Back-adjusted continuous commodity futures across 25+ contracts with stated roll schedules from the 1970s, replacing six sector ETFs and front-month contango drag in USO."
+    expected: "Expands diversification beyond six commodity funds to individual agricultural, energy and metal contracts and extends the pre-2008 sample to match Maillard, Roncalli and Teïletche (2010)."
+    impact: high
+  - dataset: etf-quoted-spreads
+    provider: "NYSE Arca / TAQ"
+    access: paid
+    adds: "Historical daily quoted bid-ask spreads for DBA, DBB, DBE, USO, SLV and GLD back to each fund's listing date."
+    expected: "Replaces the range-based spread estimate for DBA, DBB, DBE and USO and for GLD and SLV before 2024, measuring quarterly rebalance costs accurately."
+    impact: low
