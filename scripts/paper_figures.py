@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import accruals_figures as accruals  # noqa: E402
 import bab_figures  # noqa: E402
+import bonds_events_credit_figures as bonds_events  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
 import congress_figures  # noqa: E402
@@ -425,10 +426,17 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     hourly.PAPER / "media" / "forecasts.svg": hourly.forecasts,
     **lending_figures.FIGURES,
     **curve_exit.FIGURES,
-    cpi.PAPER / "media" / "wealth.svg": cpi.wealth,
-    cpi.PAPER / "media" / "cycles.svg": cpi.cycles,
-    cpi.PAPER / "media" / "years.svg": cpi.years,
-    cpi.PAPER / "media" / "timing.svg": cpi.timing,
+    **{
+        p / "media" / f"{fn.__name__}.svg": fn
+        for p, fns in (
+            (cpi.PAPER, (cpi.wealth, cpi.cycles, cpi.years, cpi.timing)),
+            (mayer.PAPER, (mayer.multiples, mayer.growth, mayer.attribution, mayer.grid)),
+            (accruals.PAPER, (accruals.held, accruals.growth, accruals.placebo)),
+            (news.PAPER, (news.trials, news.buildup, news.coefficients)),
+            (soccer.PAPER, (soccer.effects, soccer.buildup)),
+        )
+        for fn in fns
+    },
     level_or_easing.PAPER / "media" / "wealth.svg": level_or_easing.wealth,
     level_or_easing.PAPER / "media" / "cycles.svg": level_or_easing.cycles,
     level_or_easing.PAPER / "media" / "classes.svg": level_or_easing.classes,
@@ -446,22 +454,10 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **platinum_gold.FIGURES,
     **risk_parity_vol_target.FIGURES,
     **taker.FIGURES,
-    mayer.PAPER / "media" / "multiples.svg": mayer.multiples,
-    mayer.PAPER / "media" / "growth.svg": mayer.growth,
-    mayer.PAPER / "media" / "attribution.svg": mayer.attribution,
-    mayer.PAPER / "media" / "grid.svg": mayer.grid,
     dollar_half.PAPER / "media" / "quarters.svg": dollar_half.quarters,
     dollar_half.PAPER / "media" / "growth.svg": dollar_half.growth,
     dollar_half.PAPER / "media" / "placebo.svg": dollar_half.placebo,
     dollar_half.PAPER / "media" / "sizes.svg": dollar_half.sizes,
-    accruals.PAPER / "media" / "held.svg": accruals.held,
-    accruals.PAPER / "media" / "growth.svg": accruals.growth,
-    accruals.PAPER / "media" / "placebo.svg": accruals.placebo,
-    soccer.PAPER / "media" / "effects.svg": soccer.effects,
-    soccer.PAPER / "media" / "buildup.svg": soccer.buildup,
-    news.PAPER / "media" / "trials.svg": news.trials,
-    news.PAPER / "media" / "buildup.svg": news.buildup,
-    news.PAPER / "media" / "coefficients.svg": news.coefficients,
     emotion_vol.PAPER / "media" / "trials.svg": emotion_vol.trials,
     emotion_vol.PAPER / "media" / "buildup.svg": emotion_vol.buildup,
     **newsvol.FIGURES,
@@ -486,6 +482,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **regime_random.FIGURES,
     **cpi_nowcast.FIGURES,
     **families.FIGURES,
+    **bonds_events.FIGURES,
 }
 
 
