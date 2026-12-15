@@ -293,6 +293,11 @@ if [ "$cli" = agy ]; then
     if [ -n "$1" ]; then
       cmd+=(--model "$1")
     fi
+    # Repo-checked-in permission rules apply for this session only (#3092).
+    agy_settings="$(dirname "$scripts")/.gemini/antigravity-cli/settings.json"
+    if [ -f "$agy_settings" ]; then
+      cmd+=(--settings "$agy_settings")
+    fi
     if [ "${#extra_args[@]}" -gt 0 ]; then
       cmd+=("${extra_args[@]}")
     fi
