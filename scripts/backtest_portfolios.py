@@ -411,9 +411,10 @@ def run_betting(
     try:
         if kind == bp.MIXED:  # sleeves of each kind (#1709)
             ev = evaluate_mixed(reg, unit, Store(store_root), at, settings)
+        elif kind == bp.CONTRACTS:
+            ev = bp.evaluate_contracts(reg, unit, Store(store_root), at, regime=regime)
         else:
-            run = bp.evaluate_contracts if kind == bp.CONTRACTS else bp.evaluate_bets
-            ev = run(reg, unit, Store(store_root), at)
+            ev = bp.evaluate_bets(reg, unit, Store(store_root), at)
     except ValueError as e:
         raise SystemExit(f"{pid}: {e}") from e
     Ledger(store_root).add(pid, [(t, r) for t, r, _b in ev.series], at, family=f"portfolio-{pid}",

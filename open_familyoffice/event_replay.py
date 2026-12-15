@@ -77,7 +77,8 @@ from open_familyoffice.event_contracts import signal_records as signal_records
 from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
-from open_familyoffice.harness_checks import averages
+from open_familyoffice.harness_checks import after_tax_cash, averages, tax_check
+from open_familyoffice.matching import PREDICTION, Payoff
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.units import Strategy
 from open_familyoffice.verdict import Case, judge
@@ -106,6 +107,7 @@ class Replay:
         oracle_caught: True when no contract given to the strategy held a later trade or a
             payout.
         sales: The sales that sold at least one contract.
+        payoffs: Realised net gain or loss of each settlement and pre-settlement sale (#2916).
     """
 
     times: tuple[str, ...]
@@ -120,6 +122,7 @@ class Replay:
     position_returns: tuple[float, ...]
     oracle_caught: bool
     sales: int
+    payoffs: tuple[Payoff, ...] = ()
 
 
 def _leaks(visible: Sequence[Contract], at: datetime) -> bool:
@@ -310,6 +313,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     pending: dict[str, Pending] = {}
     bought: set[str] = set()
     times, returns, bills, exposures, settled_returns = [], [], [], [], []
+    payoffs: list[Payoff] = []
     fees = staked = 0.0
     orders = filled = sales = 0
     for i, t in enumerate(days):
@@ -319,8 +323,10 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
             for market in [m for m, p in held.items() if p.contract.settled is not None
                            and p.contract.settled <= t]:  # fmt: skip
                 p = held.pop(market)
-                money += p.paid()
-                settled_returns.append(p.paid() / p.cost - 1.0)
+                paid = p.paid()
+                money += paid
+                settled_returns.append(paid / p.cost - 1.0)
+                payoffs.append(Payoff(t.date(), paid - p.cost, PREDICTION))
             marked = sum(p.mark(t) for p in held.values())
             now = money + marked
             times.append(t.isoformat())
@@ -386,6 +392,8 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                     continue
                 part = p.cost * sale.quantity / p.quantity
                 settled_returns.append(sale.proceeds / part - 1.0)
+                if i < len(days) - 1:
+                    payoffs.append(Payoff(when.date(), sale.proceeds - part, PREDICTION))
                 money, fees, sales = money + sale.proceeds, fees + sale.fees, sales + 1
                 p.quantity, p.cost = p.quantity - sale.quantity, p.cost - part
                 if p.quantity <= 0:
@@ -393,16 +401,18 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     return Replay(
         tuple(times), tuple(returns), tuple(bills) if bill_by else (),
         cash.gaps(bill_by, days[1:]), tuple(exposures), fees, orders, filled, staked,
-        tuple(settled_returns), caught, sales,
+        tuple(settled_returns), caught, sales, tuple(payoffs),
     )  # fmt: skip
 
 
-def _reports(rep: Replay, capital: float) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
+def _reports(rep: Replay, capital: float,
+             regime: str = "uk") -> tuple[dict[str, Estimate], tuple[Check, ...]]:  # fmt: skip
     """The contract replay's own metrics and checks, beside the verdict's.
 
     Args:
         rep: The replay.
         capital: The starting bankroll.
+        regime: The tax regime's code.
 
     Returns:
         ``(metrics, checks)``.
@@ -425,29 +435,23 @@ def _reports(rep: Replay, capital: float) -> tuple[dict[str, Estimate], tuple[Ch
         metrics["return on stake"] = Estimate(statistics.fmean(rep.position_returns))
     tail_m, tail_c = tails.report(rep.returns)
     fills = Check(
-        "contract fills",
-        True,
+        "contract fills", True,
         f"{rep.filled} of {rep.orders} orders filled at later trades; {rep.sales} sales "
         f"before settlement; fees {rep.fees / capital:.2%} of starting capital",
-    )
-    checks = (cash.check(rep.bills, rep.bill_gaps), fills, stress.coverage(rep.times), *tail_c)
+    )  # fmt: skip
+    checks = (cash.check(rep.bills, rep.bill_gaps), fills, tax_check(regime),
+              stress.coverage(rep.times), *tail_c)  # fmt: skip
     return {**metrics, **tail_m}, checks
 
 
 def evaluate(
-    strategy: Strategy,
-    contracts: Sequence[Contract],
-    step: StepFn,
-    at: datetime,
-    *,
-    bill_records: Sequence[dict[str, Any]] = (),
-    capital: float = CAPITAL,
-    seed: int = 0,
+    strategy: Strategy, contracts: Sequence[Contract], step: StepFn, at: datetime, *,
+    bill_records: Sequence[dict[str, Any]] = (), capital: float = CAPITAL, seed: int = 0,
     family: Family | FamilyOf | None = None,
     feed: Callable[[Contract, datetime], Contract] = Contract.known,
-    signals: Signals | None = None,
-) -> Evaluation:
-    """Replay a contract strategy and judge it against cash.
+    signals: Signals | None = None, regime: str = "uk",
+) -> Evaluation:  # fmt: skip
+    """Replay a contract strategy and judge it against cash, after costs and tax (#2916).
 
     Args:
         strategy: The strategy.
@@ -460,6 +464,7 @@ def evaluate(
         family: The family's other trials, or a function that gives them.
         feed: What the strategy is given of a contract at a time.
         signals: Each signal's lines, from :func:`signal_records`.
+        regime: The tax regime's code (``tax.REGIMES``).
 
     Returns:
         The :class:`Evaluation`, with its verdict, checks and daily series.
@@ -467,9 +472,7 @@ def evaluate(
     rep = replay(contracts, step, strategy.parameters, at, bill_records, capital,
                  feed=feed, every=step_of(strategy.horizon), signals=signals)  # fmt: skip
     bench = rep.bills if rep.bills else (0.0,) * len(rep.returns)
-    # bench has one row per return, so a mutant of strict is equivalent.
-    pairs = zip(rep.returns, bench, strict=True)  # pragma: no mutate
-    excess = statistics.fmean(r - b for r, b in pairs)
+    excess, gap = after_tax_cash(rep.times, rep.returns, rep.bills, rep.payoffs, regime, capital)
     given = family(rep.times, rep.returns, rep.bills) if callable(family) else family
     others, variance = given if given else ([], 0.0)
     exposure = statistics.fmean(rep.exposures)
@@ -480,9 +483,10 @@ def evaluate(
         pbo_blocks=16 if len(rep.returns) >= 16 else None,
         # Over bills, a falsy cash_benchmark also gives r − b (verdict.alphas), so it's equivalent.
         exposure=exposure, cash_benchmark=True, bills=rep.bills,  # pragma: no mutate
+        sharpe_gap=gap,
     )  # fmt: skip
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))
-    extra_m, extra_c = _reports(rep, capital)
+    extra_m, extra_c = _reports(rep, capital, regime)
     return replace(base, metrics={**base.metrics, **extra_m}, checks=base.checks + extra_c,
                    series=series, bills=rep.bills)  # fmt: skip

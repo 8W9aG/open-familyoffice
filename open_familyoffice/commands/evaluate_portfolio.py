@@ -48,7 +48,7 @@ def command(portfolio: str, root: Path, venue: str, regime: str,
     elif kind == MIXED:
         result = _mixed(registry, unit, store, Settings(VENUES[venue], regime))
     else:
-        result = _replayed(registry, unit, store, kind)
+        result = _replayed(registry, unit, store, kind, regime)
     store.evaluate(result)
     click.echo(f"{portfolio}: {result.verdict}")
     for check in result.checks:
@@ -88,7 +88,7 @@ def _prices(registry: Any, unit: Any, store: Any, settings: Any) -> Any:
     return evaluate_portfolio(registry, records, unit, codes, datetime.now(UTC), settings)  # type: ignore[arg-type]
 
 
-def _replayed(registry: Any, unit: Any, store: Any, kind: str) -> Any:
+def _replayed(registry: Any, unit: Any, store: Any, kind: str, regime: str = "uk") -> Any:
     """Evaluate a portfolio of betting (#1529) or contract strategies, which are replayed.
 
     Args:
@@ -96,6 +96,7 @@ def _replayed(registry: Any, unit: Any, store: Any, kind: str) -> Any:
         unit: The portfolio.
         store: The store, with the match tables or the contracts' series, and the bill rate.
         kind: ``betting_portfolios.BETS`` or ``betting_portfolios.CONTRACTS``.
+        regime: The tax regime's code, for contract portfolios (#2916).
 
     Returns:
         The evaluation.
@@ -108,9 +109,11 @@ def _replayed(registry: Any, unit: Any, store: Any, kind: str) -> Any:
 
     from open_familyoffice import betting_portfolios as bp
 
-    run = bp.evaluate_bets if kind == bp.BETS else bp.evaluate_contracts
+    now = datetime.now(UTC)
     try:
-        return run(registry, unit, store, datetime.now(UTC))
+        if kind == bp.BETS:
+            return bp.evaluate_bets(registry, unit, store, now)
+        return bp.evaluate_contracts(registry, unit, store, now, regime=regime)
     except ValueError as error:
         raise click.ClickException(str(error)) from error
 

@@ -154,6 +154,17 @@ def test_evaluate_one_runs_the_harness_and_stamps_the_fingerprint(tmp_path, monk
     assert "under nz" in next(c.reason for c in nz.checks if c.name == "tax")
     assert store.evaluations("strategies", "s")[0] == result
     assert store.done("s", fingerprint(s))
+    seen_settings = []
+    real_eval = autoeval.evaluate
+    monkeypatch.setattr(
+        autoeval,
+        "evaluate",
+        lambda reg, recs, u, code, at, settings, **kw: (
+            seen_settings.append(settings) or real_eval(reg, recs, u, code, at, settings, **kw)
+        ),
+    )
+    autoeval.evaluate_one(registry, store, s, NOW)
+    assert seen_settings[0].graphs == store.graph
 
 
 def test_the_modal_function_runs_after_the_tick_and_commits(monkeypatch):

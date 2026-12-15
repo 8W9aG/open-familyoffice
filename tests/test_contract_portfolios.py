@@ -210,3 +210,77 @@ def test_the_command_says_why_it_can_t_evaluate_a_contract_portfolio(tmp_path: P
     folio = _folio("a")
     out = _command(monkeypatch, tmp_path, _registry(_strategy("a", ("KXCPI",)), portfolio=folio))
     assert out.exit_code == 1 and f"Error: no bars in {tmp_path} for KXCPI" in out.output
+
+
+def test_contract_portfolio_scales_payoffs_and_applies_tax(tmp_path: Path, monkeypatch):
+    store = Store(tmp_path)
+    _fill(store)
+    a = _strategy("a", ("KXCPI",), params={"stake": 0.2})
+    b = _strategy("b", ("KXFED",), params={"stake": 0.2})
+    reg = _registry(a, b, portfolio=_folio("a", "b", weighting="equal"))
+    monkeypatch.setattr(event_replay, "step_for", lambda s: _buy_yes)
+    # Single-sleeve portfolio matches standalone event_replay.evaluate after tax (with no bills
+    # so both share the exact zero benchmark on period 0).
+    alone_ev = event_replay.evaluate(
+        a, event_replay.load(store, [Source("kalshi", "KXCPI")], NOW), _buy_yes, NOW, regime="us"
+    )
+    alone_rep = event_replay.replay(
+        event_replay.load(store, [Source("kalshi", "KXCPI")], NOW), _buy_yes, a.parameters, NOW
+    )
+    one_ev = betting_portfolios.evaluate(
+        _folio("a", weighting="equal"), {"a": alone_rep}, "monthly", NOW, regime="us"
+    )
+    assert one_ev.metrics["excess after tax"].value == pytest.approx(
+        alone_ev.metrics["excess after tax"].value
+    )
+    assert one_ev.metrics["sharpe gap after tax"].value == pytest.approx(
+        alone_ev.metrics["sharpe gap after tax"].value
+    )
+    # Equal-weight 2-sleeve portfolio taxes combined scaled payoffs under the active regime.
+    ae = betting_portfolios.evaluate_contracts(reg, _folio("a", "b", weighting="equal"), store,
+                                               NOW, regime="ae")  # fmt: skip
+    uk = betting_portfolios.evaluate_contracts(reg, _folio("a", "b", weighting="equal"), store,
+                                               NOW, regime="uk")  # fmt: skip
+    us = betting_portfolios.evaluate_contracts(reg, _folio("a", "b", weighting="equal"), store,
+                                               NOW, regime="us")  # fmt: skip
+    assert ae.metrics["excess after tax"].value > uk.metrics["excess after tax"].value
+    assert uk.metrics["excess after tax"].value > us.metrics["excess after tax"].value
+    assert ae.metrics["sharpe gap after tax"].value > uk.metrics["sharpe gap after tax"].value
+    tax = next(c for c in us.checks if c.name == "tax")
+    assert tax.passed
+    assert tax.reason == "after tax under us, with open positions not sold at the end"
+    # The CLI forwards --regime to evaluate_contracts.
+    monkeypatch.setattr(units, "load", lambda *_a: reg)
+    out = CliRunner().invoke(
+        cli.main, ["evaluate-portfolio", "p", "--store", str(tmp_path), "--regime", "au"]
+    )
+    assert out.exit_code == 0 and "after tax under au" in out.output
+
+
+def test_contract_portfolio_tax_skips_ruined_sleeve():
+    from datetime import date
+
+    from open_familyoffice.harness_checks import contract_portfolio_tax
+    from open_familyoffice.matching import PREDICTION, Payoff
+
+    times = ("2025-05-01T00:00:00+00:00", "2025-05-02T00:00:00+00:00")
+    ruined = event_replay.Replay(
+        times,
+        (-1.0, 0.0),
+        (0.0, 0.0),
+        (0, 0),
+        (1.0, 0.0),
+        0.0,
+        1,
+        1,
+        1000.0,
+        (-1.0,),
+        True,
+        0,
+        (Payoff(date(2025, 5, 2), 5000.0, PREDICTION),),
+    )
+    # Sleeve is ruined at period 0 so its wealth entering period 1 is 0; payoff at period 1 skipped.
+    excess, gap = contract_portfolio_tax(
+        {"a": ruined}, times, (-1.0, 0.0), (0.0, 0.0), {"a": [1.0, 1.0]}, "us", 1000.0
+    )
+    assert excess == pytest.approx(-0.5) and gap < 0

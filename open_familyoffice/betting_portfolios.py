@@ -44,6 +44,8 @@ from open_familyoffice import betting, betting_checks, cash, event_replay, portf
 from open_familyoffice.betting import Match, StepFn
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import Contract, Signals
+from open_familyoffice.harness import CAPITAL
+from open_familyoffice.harness_checks import contract_portfolio_tax, tax_check
 from open_familyoffice.portfolios import contributions, weight
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost, trades
 from open_familyoffice.schedule import due, finest
@@ -118,10 +120,8 @@ def rebalance(portfolio: Portfolio, excess: Mapping[str, Sequence[float]]) -> di
             targets, and a sleeve has none (#1427).
     """
     if portfolio.weighting == SHARED_POOL:
-        raise ValueError(
-            f"{portfolio.id}: a betting or contract portfolio can't weigh its "
-            f"sleeves by {SHARED_POOL}, which reads each strategy's targets"
-        )
+        msg = f"a betting or contract portfolio can't weigh its sleeves by {SHARED_POOL}"
+        raise ValueError(f"{portfolio.id}: {msg}, which reads each strategy's targets")
     fixed = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
     return portfolio_weights.from_returns(portfolio.weighting, fixed, excess, portfolio.window)
 
@@ -242,6 +242,7 @@ def reports(replays: Mapping[str, Replay]) -> tuple[dict[str, Estimate], tuple[C
 def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, at: datetime,
              *, bill_records: Sequence[dict[str, Any]] = (),
              seed: int = 0,  # pragma: no mutate, equivalent: StepM shows only a rejection
+             regime: str = "uk", capital: float = CAPITAL,
              ) -> Evaluation:  # fmt: skip
     """Judge a portfolio of betting, contract or price sleeves against cash.
 
@@ -252,13 +253,14 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
         at: When the evaluation is made.
         bill_records: DTB3's stored lines, for the bill rate.
         seed: StepM's random seed.
+        regime: The tax regime's code, for contract portfolios (#2916).
+        capital: Starting bankroll in currency, for contract portfolios.
 
     Returns:
         The evaluation, of kind "portfolios". Its metrics add each sleeve's Sharpe ratio over
-        cash on the portfolio's calendar and each sleeve's contributions to the return and to
-        the risk, from its weight in each period (#1546), and each sleeve's own
-        :func:`reports`. Its checks add the reports' checks. Its members are the sleeves'
-        returns there, and its weights are each sleeve's mean weight.
+        cash on the portfolio's calendar, each sleeve's contributions (#1546), and each
+        sleeve's own :func:`reports`. Its members are the sleeves' returns, and its weights
+        are each sleeve's mean weight.
     """
     times = sorted({t for rep in replays.values() for t in rep.times})
     ends = [datetime.fromisoformat(t) for t in times]
@@ -267,16 +269,19 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     members = {sid: aligned(rep, times, bills) for sid, rep in replays.items()}
     returns, exposures, path = combine(portfolio, times, horizon, members,
                                        charges(replays, times))  # fmt: skip
-    pairs = zip(returns, bills, strict=True)  # pragma: no mutate, equivalent: one length
-    excess = statistics.fmean(r - b for r, b in pairs)
-    # One trial, whose DSR is its PSR, so the trials' variance isn't used. StepM's settings
-    # are betting.evaluate's. StepM shows only whether it rejects, so no test sees a change.
+    contracts_only = all(isinstance(r, event_replay.Replay) for r in replays.values())
+    if contracts_only:
+        excess, gap = contract_portfolio_tax(replays, times, returns, bills, path, regime, capital)
+    else:
+        pairs = zip(returns, bills, strict=True)  # pragma: no mutate, equivalent: one length
+        excess, gap = statistics.fmean(r - b for r, b in pairs), None
     oracle = all(rep.oracle_caught for rep in replays.values())
     case = Case("portfolios", portfolio.id, at.isoformat(), times[0], times[-1], [returns], 0,
                 0.0, bills, excess, oracle, seed=seed,  # pragma: no mutate
                 lags=min(5, len(returns) - 1), block=min(5, len(returns)),  # pragma: no mutate
                 pbo_blocks=None, exposure=statistics.fmean(exposures),
-                cash_benchmark=True, bills=bills)  # pragma: no mutate  # fmt: skip
+                cash_benchmark=True, bills=bills,  # pragma: no mutate
+                sharpe_gap=gap)  # fmt: skip
     base = judge(case)
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip
@@ -286,11 +291,14 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
              "bets": Estimate(float(orders)), **own,
              **contributions({sid: m[0] for sid, m in members.items()}, path, returns)}  # fmt: skip
     rate = cash.check(bills if known else [], cash.gaps(known, ends))
-    return replace(base, metrics={**base.metrics, **extra}, checks=(*base.checks, *said, rate),
-                   series=tuple(zip(times, returns, bills, strict=True)),  # pragma: no mutate
-                   bills=tuple(bills) if known else (),
-                   members={sid: tuple(m[0]) for sid, m in members.items()},
-                   weights={sid: statistics.fmean(ws) for sid, ws in path.items()})  # fmt: skip
+    taxed = (tax_check(regime),) if contracts_only else ()
+    return replace(
+        base, metrics={**base.metrics, **extra}, checks=(*base.checks, *said, rate, *taxed),
+        series=tuple(zip(times, returns, bills, strict=True)),  # pragma: no mutate
+        bills=tuple(bills) if known else (),
+        members={sid: tuple(m[0]) for sid, m in members.items()},
+        weights={sid: statistics.fmean(ws) for sid, ws in path.items()},
+    )  # fmt: skip
 
 
 def kind_of(registry: Registry, strategy: Strategy) -> str:
@@ -472,7 +480,7 @@ def evaluate_bets(registry: Registry, portfolio: Portfolio, store: Store,
 
 
 def evaluate_contracts(registry: Registry, portfolio: Portfolio, store: Store,
-                       at: datetime) -> Evaluation:  # fmt: skip
+                       at: datetime, *, regime: str = "uk") -> Evaluation:  # fmt: skip
     """Replay each held contract strategy on the store's contracts, and judge the portfolio.
 
     Args:
@@ -480,6 +488,7 @@ def evaluate_contracts(registry: Registry, portfolio: Portfolio, store: Store,
         portfolio: The portfolio, of contract strategies only.
         store: The store, with each series' membership, each market's bars and the bill rate.
         at: When the evaluation is made, and the end of the run.
+        regime: The tax regime's code (#2916).
 
     Returns:
         The evaluation, from :func:`evaluate`.
@@ -487,4 +496,5 @@ def evaluate_contracts(registry: Registry, portfolio: Portfolio, store: Store,
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     bills = store.records(cash.RISK_FREE)
     runs = contract_runs(registry, portfolio, store, at, bills)
-    return evaluate(portfolio, runs, finest([s.horizon for s in held]), at, bill_records=bills)
+    horizon = finest([s.horizon for s in held])
+    return evaluate(portfolio, runs, horizon, at, bill_records=bills, regime=regime)
