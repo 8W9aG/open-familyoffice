@@ -2,6 +2,12 @@
 
 Draw `draw-1215002721`: an explore draw for a quarterly strategy in the crypto market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Weighting 14 Coinbase coins inversely by trailing one-year volatility beats equal-weighted 1/N over the next quarter.
+- **Rule:** At the start of each quarter, hold every ready coin long only in shares proportional to inverse 365-day daily return volatility.
+- **Result:** Sharpe +0.73 against quarterly 1/N's +0.75 from 2016 to 2026, with a drawdown of 89% against 93%; candidate.
+
 ## The claim
 
 Among the 14 coins that Coinbase listed against the US dollar by 2019, weighting every ready coin inversely to its trailing one-year daily volatility at the start of each quarter earns a higher Sharpe ratio and a positive mean excess return over equal-weighted 1/N of the listed coins after costs.
@@ -48,3 +54,36 @@ The graph's latest build (`registry/graphs/all.json`, as of 2026-12-08) includes
 
 - **Expected:** a net Sharpe ratio above 1/N's after costs, lower annualised volatility than 1/N, and a mean excess over 1/N above zero — both over the full run and after 2008, the main source's sample end (which spans the whole run).
 - **Refuted:** a net Sharpe ratio at or below 1/N's, or a mean excess over 1/N at or below zero.
+
+## The result
+
+The test: `scripts/backtest.py crypto-risk-parity-quarterly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-10-02 to 2026-12-14 (3,726 periods). The run starts when the first coins have 366 daily closes. Each coin enters the book once it has 366 daily closes. Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+
+| | The strategy, net | 1/N, reset each quarter | 1/N, reset each day |
+| --- | --- | --- | --- |
+| A year | +28.7% | +31.6% | +17.3% |
+| Volatility | 80.5% | 82.9% | — |
+| Sharpe ratio | +0.73 | +0.75 | +0.61 |
+| Sortino ratio | +1.05 | +1.08 | — |
+| Largest drawdown | 89% | 93% | 94% |
+
+**The verdict is candidate, and the test refuted the thesis.** The verdict reads the harder benchmark, 1/N reset each quarter. The DSR is 0.990 over one trial, above the level of 0.95 (reflecting the coin market's return over bills), and the look-ahead oracle and position checks passed. However, StepM does not reject a zero alpha at a family-wise error of 10%, and the strategy fails the excess-after-costs-and-tax check: its net Sharpe ratio (+0.73) is below quarterly 1/N's (+0.75), and its mean excess over the benchmark after costs and tax is −0.011% a period (−0.000105 a period; −0.000114 in-market, standard error 0.024%).
+
+- **Statistically indistinguishable from quarterly 1/N.** The strategy is in the market 100% of periods (mean gross exposure 99.53%), earning +0.152% a day against the benchmark's +0.163%. The daily Sharpe difference is −0.0016 with a standard error of 0.0054 (about 0.3 standard errors from zero). Annualised volatility fell by only 2.4 percentage points (80.5% vs 82.9%) and maximum drawdown fell by 4 percentage points (89% vs 93%).
+- **Why inverse-volatility weighting barely moves the needle here.** Across stocks and bonds, risk parity pairs assets whose volatilities differ by three- to fourfold with low or negative correlation. Across these 14 coins, every coin loads heavily on the same crypto market factor, and inverse-volatility weighting still leaves most of the book in high-beta altcoins: beta to quarterly 1/N is 0.92, and beta to BTC-USD is 1.17 (1.28 in falls and 1.06 in rises). Mean excess over BTC-USD is −0.029% a period.
+- **After the source.** Maillard, Roncalli and Teïletche (2010)'s sample ends on 2008-12-31, before any coin traded, so all 3,726 periods lie after the source. The `after the source` check reports a Sharpe ratio of +0.77 against the benchmark's +0.78, with a mean excess of −0.011% a period. The edge did not hold after the source.
+- **Turnover and costs.** Daily turnover is 0.31%, and costs take only 3% of the gross Sharpe ratio, well within Carver's one-third limit. Costs did not kill the strategy; the weights simply stayed too close to quarterly 1/N.
+- **Factors and tails.** Against Fama and French's five factors and momentum (2,516 overlapping trading days), the market loading is 1.14 (±0.16) and profitability (RMW) is −0.66 (±0.19), with an $R^2$ of 9.6%. The lower tail exponent is 2.83 ± 0.21, more than two standard errors below 4, so kurtosis-based errors such as the DSR's may not hold.
+- **Comparison with sibling rules.** Unlike `crypto-low-volatility-monthly` (Sharpe +1.16, which drops 10 of the 14 coins to hold only the 4 calmest), soft inverse-volatility weighting across all 14 coins does not concentrate enough in the calmest coins to beat quarterly 1/N. It does beat daily-rebalanced 1/N (+0.73 vs +0.61), mostly because quarterly rebalancing avoids daily turnover into falling altcoins.
+
+## What it did without
+
+- **Full covariance ERC.** The grammar supports inverse-volatility weighting (`weights: inverse_volatility`), which equals ERC only under equal pairwise correlations. True ERC requires solving for equal marginal risk contributions using the trailing covariance matrix.
+- **Market values.** Without daily market values (`wanted`), the test cannot compare inverse-volatility weights against market-cap weights or restrict the universe to large liquid coins.
+- **Quoted spreads.** The smaller altcoins use range-based spread estimates rather than historical exchange order-book spreads (`wanted`).
+- **Warm-up alignment.** Newly listed coins enter the inverse-volatility book only after 366 daily closes, whereas buy-and-hold adds each coin at listing.
+- **XRP**, excluded for its 2021–2023 trading suspension and frozen prices.
+
+## Literature issues opened
+
+None. All cited sources are already reviewed in `docs/literature/`: `equal-risk-contribution.md` (Maillard, Roncalli and Teïletche 2010), `leverage-aversion-risk-parity.md` (Asness, Frazzini and Pedersen 2012), `kaya-mostowfi-low-volatility-crypto.md` (Kaya and Mostowfi 2022) and `crypto-survivorship-bias.md`.
