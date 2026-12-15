@@ -308,16 +308,12 @@ def _ae(_gains: list[Gain], _payoffs: list[Payoff], _p: Profile,
                       "may fall under Corporate Tax.",)  # fmt: skip
 
 
+# fmt: off
 REGIMES: dict[str, Regime] = {
     r.code: replace(r, sources=(*r.sources, *withholding.sources(r.code)))
     for r in (
         Regime(
-            "uk",
-            "United Kingdom",
-            "2026/27",
-            (4, 6),
-            Profile(0.40, 0.24),
-            _uk,
+            "uk", "United Kingdom", "2026/27", (4, 6), Profile(0.40, 0.24), _uk,
             lambda trades: offshore_funds.relabelled(trades, uk_matching(trades)),
             (
                 "https://www.gov.uk/capital-gains-tax/rates",
@@ -331,12 +327,7 @@ REGIMES: dict[str, Regime] = {
             elects=True,
         ),
         Regime(
-            "us",
-            "United States",
-            "2026",
-            (1, 1),
-            Profile(0.32, 0.15),
-            _us,
+            "us", "United States", "2026", (1, 1), Profile(0.32, 0.15), _us,
             lambda trades: first_in(trades, wash=True),
             (
                 "https://www.irs.gov/taxtopics/tc409",
@@ -346,13 +337,7 @@ REGIMES: dict[str, Regime] = {
             ),
         ),
         Regime(
-            "au",
-            "Australia",
-            "2026-27",
-            (7, 1),
-            Profile(0.39),
-            _au,
-            first_in,
+            "au", "Australia", "2026-27", (7, 1), Profile(0.39), _au, first_in,
             (
                 "https://www.ato.gov.au/individuals-and-families/investments-and-assets/"
                 "capital-gains-tax/cgt-discount",
@@ -361,30 +346,19 @@ REGIMES: dict[str, Regime] = {
             EXTRACT,
         ),
         Regime(
-            "nz",
-            "New Zealand",
-            "2026-27",
-            (4, 1),
-            Profile(0.33),
-            _nz,
-            first_in,
+            "nz", "New Zealand", "2026-27", (4, 1), Profile(0.33), _nz, first_in,
             (
                 "https://www.ird.govt.nz/income-tax/income-tax-for-individuals/"
                 "types-of-individual-income/share-investments",
             ),
         ),
         Regime(
-            "ae",
-            "United Arab Emirates",
-            "2026",
-            (1, 1),
-            Profile(0.0),
-            _ae,
-            first_in,
+            "ae", "United Arab Emirates", "2026", (1, 1), Profile(0.0), _ae, first_in,
             ("https://mof.gov.ae/en/public-finance/public-debt/retail-t-sukuk/",),
         ),
     )
 }
+# fmt: on
 
 
 def after_tax(regime: str | Regime, trades: Sequence[Trade], payoffs: Sequence[Payoff],
@@ -410,11 +384,23 @@ def after_tax(regime: str | Regime, trades: Sequence[Trade], payoffs: Sequence[P
     rules = _rules(regime)
     if not math.isfinite(carried) or carried < 0:
         raise ValueError(f"carried losses must be a finite number not below 0: {carried}")
+    _check_payoffs(payoffs)
+    return _year(rules, rules.matching(trades), payoffs, year, profile, carried)
+
+
+def _check_payoffs(payoffs: Sequence[Payoff]) -> None:
+    """Validate that every payoff has a known kind and a finite amount.
+
+    Args:
+        payoffs: The settled bets and prediction-market contracts.
+
+    Raises:
+        ValueError: A payoff has an unknown kind or a non-finite amount.
+    """
     for x in payoffs:
         if x.kind not in (BET, PREDICTION) or not math.isfinite(x.amount):
             raise ValueError(f"a payoff needs a finite amount, and the kind bet or "
                              f"prediction: {x}")  # fmt: skip
-    return _year(rules, rules.matching(trades), payoffs, year, profile, carried)
 
 
 def _rules(regime: str | Regime) -> Regime:
@@ -461,8 +447,9 @@ def _year(rules: Regime, gains: Sequence[Gain], payoffs: Sequence[Payoff], year:
 
 def yearly_tax(regime: str, trades: Sequence[Trade],
                marks: Mapping[election.Election, float] | None = None,
+               payoffs: Sequence[Payoff] = (),
                ) -> dict[date, float]:  # fmt: skip
-    """The tax of each of the trades' tax years, with each year's losses carried to the next.
+    """The tax of each tax year of ``trades`` and ``payoffs``, carrying losses forward.
 
     Positions still open at the end aren't sold, so their gains aren't taxed. A regime can
     have the deemed-disposal election (:attr:`Regime.elects`). Then each election is made
@@ -472,29 +459,33 @@ def yearly_tax(regime: str, trades: Sequence[Trade],
         regime: The regime's code (:data:`REGIMES`).
         trades: Every fill, with no short position.
         marks: The funds' prices on their disposal dates (:func:`offshore_funds.marks`).
+        payoffs: Settled bets and prediction-market contracts (#2916).
 
     Returns:
-        The first day of each tax year with a trade or a deemed disposal, and its tax.
+        The first day of each tax year with a trade, disposal or payoff, and its tax.
     """
-    if not trades:
+    if not trades and not payoffs:
         return {}
     rules = _rules(regime)
+    _check_payoffs(payoffs)
     gains = rules.matching(trades)  # once: each year takes its own from all of them (#859)
-    taxes = functools.partial(_taxes, rules, trades)
+    taxes = functools.partial(_taxes, rules, trades, payoffs)
     return election.cheapest(trades, marks or {}, gains, taxes) if rules.elects else taxes(gains)
 
 
-def _taxes(rules: Regime, trades: Sequence[Trade], gains: Sequence[Gain]) -> dict[date, float]:
-    """The tax of each tax year with a trade or a gain, with the losses carried forward.
+def _taxes(rules: Regime, trades: Sequence[Trade], payoffs: Sequence[Payoff],
+           gains: Sequence[Gain]) -> dict[date, float]:  # fmt: skip
+    """The tax of each tax year with a trade, gain or payoff, with losses carried forward.
 
     Args:
         rules: The regime.
         trades: Every fill.
+        payoffs: Settled bets and prediction-market contracts.
         gains: The realised gains of every year.
     """
     taxes, carried = dict[date, float](), 0.0
-    days = {t.day for t in trades} | {g.day for g in gains}
+    days = {t.day for t in trades} | {g.day for g in gains} | {x.day for x in payoffs}
     for start in sorted({rules.year_of(day) for day in days}):
-        result = _year(rules, gains, [], start, None, carried)
+        result = _year(rules, gains, payoffs, start, None, carried)
         taxes[start], carried = result.tax, result.carried
     return taxes

@@ -361,7 +361,7 @@ def run(
     if event_replay.is_contracts(registry, unit):
         from backtest_contracts import run_contracts
 
-        return (*run_contracts(registry, unit, root, now, lone), None)
+        return (*run_contracts(registry, unit, root, now, lone, regime=regime), None)
     code = targets_for(unit)
     if code is None:
         raise SystemExit(f"{strategy} has no rule, and no code in strategies/")

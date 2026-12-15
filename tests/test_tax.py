@@ -545,3 +545,43 @@ def test_each_regime_cites_the_withholding_table():
     for code, r in REGIMES.items():
         assert r.sources[-3:] == (IRS_TREATY_TABLE, WITHHOLDING[SWITZERLAND].law,
                                   WITHHOLDING[SWITZERLAND].treaties[code])  # fmt: skip
+
+
+def test_yearly_tax_taxes_payoffs_across_years_with_carry_forward_and_validates():
+    from open_familyoffice.tax import yearly_tax
+
+    assert yearly_tax("uk", [], payoffs=()) == {}
+    assert yearly_tax("nowhere", [], payoffs=()) == {}
+    payoffs = [
+        Payoff(D(2025, 5, 1), -4000.0, PREDICTION),
+        Payoff(D(2026, 6, 1), 10000.0, PREDICTION),
+    ]
+    assert yearly_tax("uk", [], payoffs=payoffs) == {
+        D(2025, 4, 6): pytest.approx(0.0),
+        D(2026, 4, 6): pytest.approx((10000.0 - 4000.0 - 3000.0) * 0.24),
+    }
+    us_payoffs = [
+        Payoff(D(2026, 2, 1), 1000.0, PREDICTION),
+        Payoff(D(2026, 3, 1), -500.0, PREDICTION),
+    ]
+    assert yearly_tax("us", [], payoffs=us_payoffs) == {
+        D(2026, 1, 1): pytest.approx((1000.0 - 0.9 * 500.0) * 0.32),
+    }
+    assert yearly_tax("au", [], payoffs=[Payoff(D(2026, 8, 1), 1000.0, PREDICTION)]) == {
+        D(2026, 7, 1): pytest.approx(390.0),
+    }
+    assert yearly_tax("nz", [], payoffs=[Payoff(D(2026, 5, 1), 1000.0, PREDICTION)]) == {
+        D(2026, 4, 1): pytest.approx(330.0),
+    }
+    assert yearly_tax("ae", [], payoffs=payoffs) == {
+        D(2025, 1, 1): 0.0,
+        D(2026, 1, 1): 0.0,
+    }
+    # A capital loss on a trade offsets a prediction-market gain in the same UK tax year.
+    trades = [buy(D(2026, 5, 1), 100, 20.0), sell(D(2026, 5, 2), 100, 10.0)]  # -1000 loss
+    assert yearly_tax("uk", trades, payoffs=[Payoff(D(2026, 6, 1), 5000.0, PREDICTION)]) == {
+        D(2026, 4, 6): pytest.approx((5000.0 - 1000.0 - 3000.0) * 0.24),
+    }
+    for bad in (Payoff(D(2026, 1, 1), 1.0, SECURITY), Payoff(D(2026, 1, 1), math.inf)):
+        with pytest.raises(ValueError, match="payoff"):
+            yearly_tax("uk", [], payoffs=[bad])

@@ -545,7 +545,7 @@ def test_evaluate_records_the_bills_start_and_its_own_reports():
     assert "in-market periods" in ev.metrics and ev.metrics["in-market periods"].value > 0
     assert "in-market return" in ev.metrics and ev.metrics["in-market return"].se is not None
     fills = next(c for c in ev.checks if c.name == "contract fills")
-    assert fills.reason.startswith("25 of ")
+    assert fills.passed is True and fills.reason.startswith("25 of ")
 
 
 def test_evaluate_is_seeded_and_runs_pbo_only_on_a_long_run():
@@ -769,15 +769,22 @@ def test_evaluate_gives_judge_the_runs_case(monkeypatch):
 
     when = _at(-5).isoformat()
     bills = [{"time": when, "seen_at": when, "values": {"value": 5.0}}]
-    event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, seed=7, family=family,
-                          bill_records=bills)  # fmt: skip
+    ev = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, seed=7,
+                               family=family, bill_records=bills)  # fmt: skip
     case = cases[0]
     rep = event_replay.replay(markets, _buy_all(stake=0.05), {}, NOW, bills)
     assert case.kind == "strategies" and case.at == NOW.isoformat() and case.seed == 7
     assert case.oracle_caught is True
     assert given == [rep.returns]
-    excess = statistics.fmean(r - b for r, b in zip(rep.returns, rep.bills, strict=True))
+    from open_familyoffice.harness_checks import after_tax_cash
+
+    excess, gap = after_tax_cash(rep.times, rep.returns, rep.bills, rep.payoffs, "uk",
+                                 event_replay.CAPITAL)  # fmt: skip
     assert case.excess_after_tax == pytest.approx(excess)
+    assert case.sharpe_gap == pytest.approx(gap)
+    tax = next(c for c in ev.checks if c.name == "tax")
+    assert tax.passed
+    assert tax.reason == "after tax under uk, with open positions not sold at the end"
 
 
 def test_evaluate_with_no_bills_or_family_judges_against_zero(monkeypatch):
@@ -871,6 +878,7 @@ def test_replay_sells_a_held_order_its_hold_days_after_the_last_fill():
     held = [e for e, x in zip(ends, rep.exposures, strict=True) if x > 0]
     assert held[-1] == _at(6)  # sold during day 6, so nothing is held at day 7
     assert "2 sales before settlement" in event_replay._reports(rep, 1000.0)[1][1].reason
+    assert "under uk" in event_replay._reports(rep, 1000.0)[1][2].reason
     # With no hold, the position waits for its payout of 0.
     rep = event_replay.replay([c], _buy_all(), {}, NOW, capital=1000.0, fee=_flat)
     assert rep.sales == 0 and rep.position_returns == (-1.0,)
@@ -1257,3 +1265,111 @@ def test_events_of_and_event_times_read_each_series_scheduled_events(tmp_path: P
     assert a.cut(_at(1), _at(1.5)) == _at(1.5)  # the end comes before the event
     assert a.cut(_at(4), _at(9)) == _at(9)  # no event after the decision
     assert event_replay.load(store, [series], NOW)[0].events == ()
+
+
+def test_replay_records_payoffs_for_settlements_and_sales_and_leaves_open_untaxed():
+    from open_familyoffice.matching import PREDICTION, Payoff
+
+    # Settlement: buy 100 at 0.50 + $1 fee ($51 cost), settle at 1.0 ($100) -> +$49 payoff.
+    settled = _contract("S", closes=3, settled=4, payout=1.0, trades=_book(1, 0.5))
+    # Open at evaluation time: settles after `at`, so never closed and produces no payoff.
+    still_open = _contract("O", closes=20, settled=25, payout=1.0, trades=_book(1, 0.5))
+    rep = event_replay.replay([settled, still_open], _buy_all(stake=0.05), {}, _at(10),
+                              capital=1000.0, fee=_flat)  # fmt: skip
+    assert rep.payoffs == (Payoff(_at(4).date(), pytest.approx(49.0), PREDICTION),)
+
+    # Partial + full sale before settlement, with entry and exit fees included.
+    # Buy 200 at 0.50 + $2 fee = $102 cost ($0.51/contract).
+    # Sell 50 on day 5 at 0.70 - $0.50 fee = $34.50 proceeds, cost $25.50 -> +$9.00.
+    # Sell 150 on day 6 at 0.60 - $1.50 fee = $88.50 proceeds, cost $76.50 -> +$12.00.
+    sold = _contract("X", closes=9, settled=10, payout=0.0, trades=[
+        *_book(1, 0.5), _bid(5, 0.7, 50), _bid(6, 0.6, 1000),
+    ])  # fmt: skip
+
+    def hold_step(at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any):
+        return [Order(c.market, YES, 0.1, hold=3.0) for c in open_], state
+
+    sold_rep = event_replay.replay([sold], hold_step, {}, NOW, capital=1000.0, fee=_flat)
+    assert sold_rep.payoffs == (
+        Payoff(_at(5).date(), pytest.approx(9.0), PREDICTION),
+        Payoff(_at(6).date(), pytest.approx(12.0), PREDICTION),
+    )
+
+    # A sale on the final day (after the last recorded period) is not in returns, so no payoff.
+    late = _contract("L", closes=10, settled=12, payout=0.0, trades=[*_book(1, 0.5), _bid(5, 0.8)])
+
+    def sell_on_last(
+        at: datetime, open_: Sequence[Contract], params: Mapping[str, Any], state: Any
+    ):
+        if at == _at(1):
+            return [Order(c.market, YES, 0.1) for c in open_], state
+        if at == _at(5):
+            return [Sell("L")], state
+        return [], state
+
+    cutoff = event_replay.replay([late], sell_on_last, {}, _at(5) + timedelta(hours=12),
+                                 capital=1000.0, fee=_free)  # fmt: skip
+    assert cutoff.sales == 1 and cutoff.payoffs == ()
+
+
+def test_evaluate_applies_tax_to_excess_and_sharpe_gap_by_regime():
+    # Winning trades yielding ~$20,000 net gain in one year (above the UK GBP 3,000 exemption).
+    markets = [
+        _contract(
+            f"W{k}",
+            opened=2 * k,
+            closes=2 * k + 2,
+            settled=2 * k + 3,
+            payout=1.0,
+            trades=_book(2 * k + 1, 0.5),
+        )
+        for k in range(4)
+    ]
+    ae = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, regime="ae")
+    uk = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, regime="uk")
+    us = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW, regime="us")
+    assert ae.metrics["excess after tax"].value > uk.metrics["excess after tax"].value
+    assert uk.metrics["excess after tax"].value > us.metrics["excess after tax"].value
+    assert ae.metrics["sharpe gap after tax"].value > uk.metrics["sharpe gap after tax"].value
+    assert uk.metrics["sharpe gap after tax"].value > us.metrics["sharpe gap after tax"].value
+    assert next(c for c in us.checks if c.name == "tax").reason == (
+        "after tax under us, with open positions not sold at the end"
+    )
+
+    # Under US tax, gambling losses deduct up to 90% of winnings.
+    # A small pre-tax gain can turn negative and fail the check.
+    pair = [
+        _contract("WIN", opened=0, closes=3, settled=4, payout=1.0, trades=_book(1, 0.48)),
+        _contract("LOSS", opened=0, closes=3, settled=4, payout=0.0, trades=_book(1, 0.50)),
+    ]
+    ae_pair = event_replay.evaluate(_strategy(), pair, _buy_all(stake=0.25), NOW, regime="ae")
+    us_pair = event_replay.evaluate(_strategy(), pair, _buy_all(stake=0.25), NOW, regime="us")
+    assert next(c for c in ae_pair.checks if c.name == "excess after costs and tax").passed is True
+    assert next(c for c in us_pair.checks if c.name == "excess after costs and tax").passed is False
+    # Passing a leaky feed causes the planted look-ahead oracle check to fail.
+    leaky = event_replay.evaluate(_strategy(), pair, _buy_all(stake=0.1), NOW, feed=lambda c, _t: c)
+    assert next(c for c in leaky.checks if c.name == "look-ahead oracle").passed is False
+
+
+def test_autoeval_forwards_regime_to_contract_evaluate(tmp_path: Path, monkeypatch):
+    strat = _strategy()
+    reg = _registry(strat)
+    store = Store(tmp_path)
+    _record(store)
+    store.record(RISK_FREE, [Bar(_at(-1).isoformat(), {"value": 4.0})], _at(0))
+    monkeypatch.setattr(event_replay, "step_for", lambda unit: _buy_all(stake=0.01))
+    ev = autoeval.evaluate_one(reg, store, strat, NOW, regime="nz")
+    tax = next(c for c in ev.checks if c.name == "tax")
+    assert tax.passed and "under nz" in tax.reason
+
+
+def test_tax_shares_edge_cases_ruin_and_early_tax_year():
+    from datetime import date
+
+    from open_familyoffice.harness_checks import tax_shares
+
+    times = ["2025-05-01T00:00:00+00:00", "2025-05-02T00:00:00+00:00"]
+    # A tax year earlier than any period comes off period 0; a ruined period adds 0.
+    shares = tax_shares(times, [0.0, -1.0], {date(2024, 4, 6): 100.0, date(2025, 4, 6): 500.0},
+                        "uk", 1000.0)  # fmt: skip
+    assert shares == [pytest.approx(0.1), 0.0]

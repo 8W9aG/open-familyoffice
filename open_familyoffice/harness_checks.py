@@ -14,10 +14,10 @@ import itertools
 import math
 import operator
 import statistics
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
-from datetime import datetime
-from typing import TYPE_CHECKING
+from datetime import date, datetime
+from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import (
     betas,
@@ -32,8 +32,9 @@ from open_familyoffice import (
 from open_familyoffice.autocorrelation import lag1
 from open_familyoffice.econometrics import serial
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
+from open_familyoffice.matching import Payoff
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
-from open_familyoffice.tax import REGIMES
+from open_familyoffice.tax import REGIMES, yearly_tax
 from open_familyoffice.units import Registry
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
@@ -207,6 +208,128 @@ def speed(run: Run) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
             (Check("trading speed", within, reason),))  # fmt: skip
 
 
+def tax_check(regime: str) -> Check:
+    """The non-gating tax check for a run taxed under ``regime`` (#2916).
+
+    Args:
+        regime: The tax regime's code (:data:`REGIMES`).
+
+    Returns:
+        The passing ``tax`` check naming ``regime``.
+    """
+    return Check("tax", True, f"after tax under {regime}, with open positions not sold at the end")
+
+
+def tax_shares(
+    times: Sequence[str],
+    returns: Sequence[float],
+    taxes: Mapping[date, float],
+    regime: str,
+    capital: float,
+) -> list[float]:
+    """Each period's tax as a share of pre-tax equity at the end of it (#1170, #2916, #2948).
+
+    Each year's tax comes off the return of the last period that ends in that tax year. When
+    no period ends in it, the tax comes off the first period. A period with no equity left
+    (a ruin, #1069) adds 0, because there is no wealth to pay the tax from.
+
+    Args:
+        times: The end of each period, ISO 8601.
+        returns: Each period's return before tax.
+        taxes: Each tax year's tax in currency, keyed by the tax year's first day.
+        regime: The tax regime's code (:data:`REGIMES`).
+        capital: The starting capital in currency.
+
+    Returns:
+        One share for each period, 0 for a period that pays no tax.
+    """
+    rules = REGIMES[regime]
+    years = [rules.year_of(datetime.fromisoformat(t).date()) for t in times]
+    wealth = list(itertools.accumulate(returns, lambda w, r: w * (1 + r), initial=capital))[1:]
+    shares = [0.0] * len(returns)
+    for start, amount in taxes.items():
+        k = max(bisect.bisect_right(years, start) - 1, 0)
+        if wealth[k] > 0:
+            shares[k] += amount / wealth[k]
+    return shares
+
+
+def after_tax_cash(
+    times: Sequence[str],
+    returns: Sequence[float],
+    bills: Sequence[float],
+    payoffs: Sequence[Payoff],
+    regime: str,
+    capital: float,
+) -> tuple[float, float]:
+    """Mean excess return and Sharpe gap over cash after tax on ``payoffs`` (#2916, #2948).
+
+    The cash benchmark pays no tax. Its after-tax returns are ``bills`` (or 0), so its
+    excess Sharpe ratio over ``bills`` is 0.
+
+    Args:
+        times: The end of each period, ISO 8601.
+        returns: Each period's return before tax.
+        bills: Each period's bill return, or empty when no rate is known.
+        payoffs: The realised prediction-market payoffs, in currency.
+        regime: The tax regime's code (:data:`REGIMES`).
+        capital: The starting capital in currency.
+
+    Returns:
+        ``(excess_after_tax, sharpe_gap)``.
+    """
+    bench = bills if bills else (0.0,) * len(returns)
+    taxes = yearly_tax(regime, (), payoffs=payoffs)
+    after = list(map(operator.sub, returns, tax_shares(times, returns, taxes, regime, capital)))
+    excess = statistics.fmean(map(operator.sub, after, bench))
+    return excess, cash.excess_sharpe(after, bills).value
+
+
+def contract_portfolio_tax(
+    replays: Mapping[str, Any],
+    times: Sequence[str],
+    returns: Sequence[float],
+    bills: Sequence[float],
+    path: Mapping[str, Sequence[float]],
+    regime: str,
+    capital: float,
+) -> tuple[float, float]:
+    """After-tax excess and Sharpe gap for a portfolio of contract sleeves (#2916).
+
+    Each contract sleeve ran alone at ``capital``. Each payoff scales by its portfolio
+    allocation over standalone equity. All sleeves combine in one tax return under ``regime``.
+
+    Args:
+        replays: Each contract sleeve's standalone replay, by strategy id.
+        times: The portfolio calendar, ISO 8601.
+        returns: Each period's portfolio return before tax.
+        bills: Each period's bill return on ``times``.
+        path: Each sleeve's portfolio weight at the start of each period.
+        regime: The tax regime's code (:data:`REGIMES`).
+        capital: The starting capital in currency.
+
+    Returns:
+        ``(excess_after_tax, sharpe_gap)``.
+    """
+    port_wealth = list(itertools.accumulate(returns, lambda w, r: w * (1 + r), initial=capital))[
+        :-1
+    ]
+    idx = {t: k for k, t in enumerate(times)}
+    scaled: list[Payoff] = []
+    for sid, rep in replays.items():
+        sleeve_wealth = list(
+            itertools.accumulate(rep.returns, lambda w, r: w * (1 + r), initial=capital)
+        )[:-1]
+        dates = [t[:10] for t in rep.times]
+        for p in rep.payoffs:
+            j = min(bisect.bisect_left(dates, p.day.isoformat()), len(dates) - 1)
+            k = idx[rep.times[j]]
+            if sleeve_wealth[j] > 0:
+                scale = port_wealth[k] * path[sid][k] / sleeve_wealth[j]
+                scaled.append(Payoff(p.day, p.amount * scale, p.kind))
+    return after_tax_cash(times, returns, bills, scaled, regime, capital)
+
+
 def _tax_shares(run: Run, settings: Settings) -> list[float]:
     """Each period's tax, as a share of the run's own equity at the end of it (#1170, #2948).
 
@@ -225,17 +348,8 @@ def _tax_shares(run: Run, settings: Settings) -> list[float]:
         whose period has no equity left (a ruin, #1069) adds 0, because there is no wealth to
         pay the tax from.
     """
-    rules = REGIMES[settings.regime]
-    years = [rules.year_of(datetime.fromisoformat(t).date()) for t in run.times]
-    wealth = list(itertools.accumulate(run.returns, lambda w, r: w * (1 + r),
-                                       initial=settings.capital))[1:]  # fmt: skip
     taxes = dividend_tax.yearly(settings.regime, run.trades, run.dividends, run.marks)
-    shares = [0.0] * len(run.returns)
-    for start, tax in taxes.items():
-        k = max(bisect.bisect_right(years, start) - 1, 0)
-        if wealth[k] > 0:
-            shares[k] += tax / wealth[k]
-    return shares
+    return tax_shares(run.times, run.returns, taxes, settings.regime, settings.capital)
 
 
 def _tax_drag(run: Run, settings: Settings, first: int) -> float:

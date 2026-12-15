@@ -126,7 +126,7 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
             family=trials_before(ledger, family),
         )
     elif event_replay.is_contracts(registry, unit):
-        result = _contracts(registry, store, unit, now, trials_before(ledger, family))
+        result = _contracts(registry, store, unit, now, trials_before(ledger, family), regime)
     else:
         code = targets_for(unit)
         if code is None:
@@ -149,7 +149,7 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
 
 
 def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,
-               family: FamilyOf) -> Evaluation:  # fmt: skip
+               family: FamilyOf, regime: str = REGIME) -> Evaluation:  # fmt: skip
     """Replay a prediction-market strategy on its series' contracts in the store (#1496).
 
     Args:
@@ -158,6 +158,7 @@ def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,
         unit: The strategy.
         now: The evaluation's time.
         family: The family's earlier trials.
+        regime: The tax regime's code.
 
     Returns:
         The evaluation.
@@ -180,7 +181,7 @@ def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,
     bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate
     signals = event_replay.signal_records(store, unit)
     return event_replay.evaluate(unit, contracts, step, now, bill_records=bills, family=family,
-                                 signals=signals)  # fmt: skip
+                                 signals=signals, regime=regime)  # fmt: skip
 
 
 def trials_before(ledger: Ledger, family: str) -> FamilyOf:
