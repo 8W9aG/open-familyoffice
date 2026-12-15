@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-08T08:47:59.416684+00:00",
+  "as_of": "2026-12-15T21:22:52.983824+00:00",
   "members": [
     "yahoo-finance/6E=F",
     "yahoo-finance/AAPL",
@@ -7,6 +7,7 @@
     "yahoo-finance/ABT",
     "yahoo-finance/ACN",
     "yahoo-finance/ADBE",
+    "fred/ADPMNUSNERSA",
     "yahoo-finance/AEP",
     "yahoo-finance/AES",
     "yahoo-finance/AGG",
@@ -37,8 +38,11 @@
     "yahoo-finance/BRK-B",
     "yahoo-finance/BTC-USD",
     "yahoo-finance/C",
+    "yahoo-finance/CADUSD=X",
     "yahoo-finance/CAT",
     "yahoo-finance/CC=F",
+    "fred/CCSA",
+    "yahoo-finance/CHFUSD=X",
     "yahoo-finance/CHTR",
     "yahoo-finance/CI",
     "yahoo-finance/CL",
@@ -62,6 +66,7 @@
     "fred/DCOILWTICO",
     "yahoo-finance/DE",
     "yahoo-finance/DELL",
+    "fred/DEXBZUS",
     "fred/DEXCAUS",
     "fred/DEXDNUS",
     "fred/DEXJPUS",
@@ -127,6 +132,7 @@
     "yahoo-finance/FCX",
     "yahoo-finance/FDX",
     "fred/FEDFUNDS",
+    "fred/FINCP",
     "fred/GASREGW",
     "yahoo-finance/GBPUSD=X",
     "yahoo-finance/GC=F",
@@ -176,6 +182,7 @@
     "yahoo-finance/IWM",
     "yahoo-finance/JNJ",
     "yahoo-finance/JPM",
+    "yahoo-finance/JPYUSD=X",
     "yahoo-finance/KC=F",
     "yahoo-finance/KHC",
     "yahoo-finance/KMI",
@@ -204,6 +211,7 @@
     "yahoo-finance/MSFT",
     "yahoo-finance/MU",
     "yahoo-finance/NEE",
+    "fred/NFCI",
     "yahoo-finance/NFLX",
     "yahoo-finance/NG=F",
     "yahoo-finance/NKE",
@@ -216,6 +224,7 @@
     "yahoo-finance/ORCL",
     "yahoo-finance/OXY",
     "yahoo-finance/PANW",
+    "fred/PAYEMS",
     "yahoo-finance/PEP",
     "yahoo-finance/PFE",
     "yahoo-finance/PG",
@@ -244,6 +253,7 @@
     "fred/T10Y2Y",
     "fred/T10Y3M",
     "fred/T10YIE",
+    "fred/T3MFF",
     "yahoo-finance/TGT",
     "yahoo-finance/THD",
     "yahoo-finance/TJX",
@@ -286,16 +296,16 @@
   ],
   "methods": {
     "granger": {
-      "as_of": "2026-12-08T08:47:59.416684+00:00",
-      "edges": 391200,
-      "seconds": 103.0,
-      "usable": 21850
+      "as_of": "2026-12-15T21:22:52.983824+00:00",
+      "edges": 419610,
+      "seconds": 354.4,
+      "usable": 21927
     },
     "pcmci": {
-      "as_of": "2026-12-08T08:47:59.416684+00:00",
-      "edges": 367840,
-      "seconds": 1051.5,
-      "usable": 2073
+      "as_of": "2026-12-15T21:22:52.983824+00:00",
+      "edges": 396570,
+      "seconds": 4482.9,
+      "usable": 221
     }
   }
 }

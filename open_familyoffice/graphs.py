@@ -29,7 +29,7 @@ from open_familyoffice import granger_pool, pcmci_parallel
 from open_familyoffice.actions import basis
 from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.granger_pool import Moved
-from open_familyoffice.graph import FDR, SCORES, Edge, NoSpread, pcmci_edges
+from open_familyoffice.graph import DEFAULT_SCORES, FDR, SCORES, Edge, NoSpread, pcmci_edges
 from open_familyoffice.graph import compare as compare  # re-exported: it lives in graph
 from open_familyoffice.graph_versions import MethodBuild, record_method
 from open_familyoffice.haircut import bh
@@ -224,7 +224,7 @@ class Built:
 
 
 def build(store: Store, graph: Graph, as_of: datetime, method: str = "granger",
-          screen: Sequence[Edge] | None = None, scores: str = "none") -> Built:  # fmt: skip
+          screen: Sequence[Edge] | None = None, scores: str = DEFAULT_SCORES) -> Built:  # fmt: skip
     """Test every pair of a graph's members, as known at ``as_of``, with one method.
 
     Each pair is read at the slower of its frequencies. For "granger", its edges in both
@@ -397,7 +397,7 @@ def _screen(read: Changes, screen: Sequence[Edge] | None,
 
 def _pcmci(graph: Graph, dates: dict[str, list[date]], moved: Moved,
            screen: Sequence[Edge] | None = None,
-           scores: str = "none") -> tuple[list[Edge], list[str]]:  # fmt: skip
+           scores: str = DEFAULT_SCORES) -> tuple[list[Edge], list[str]]:  # fmt: skip
     """Each pair's PCMCI edges, from one run at the pair's frequency over kept members.
 
     When ``screen`` is given, the run keeps members with a Granger discovery (:func:`_screen`)
@@ -456,7 +456,7 @@ BUILDERS: dict[str, Callable[..., tuple[list[Edge], list[str]]]] = {
 
 
 def save(store: Store, graph: Graph, as_of: datetime, agent: str = "",
-         record: Path | None = None, *, scores: str = "none") -> Built:  # fmt: skip
+         record: Path | None = None, *, scores: str = DEFAULT_SCORES) -> Built:  # fmt: skip
     """Build a graph with each method, and keep each method's build as soon as it ends.
 
     Each method's edges have q over that method's own search (#428). When a method ends, its

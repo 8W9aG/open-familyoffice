@@ -292,8 +292,9 @@ def rerun(names: Sequence[str], fit: np.ndarray, times: Sequence[str],
     """
     data = (without_crisis(fit, times, crisis)
             if variant == "without-crisis" else VARIANTS[variant](fit, times))  # fmt: skip
+    # Each variant makes its own data, so PCMCI must not transform it again (#3059).
     res, parents = pcmci_parallel.run_mci(data, names, LAGS, alpha=PC_ALPHA, missing=MISSING,
-                                          level=LEVEL, jobs=-1)  # fmt: skip
+                                          level=LEVEL, jobs=-1, scores="none")  # fmt: skip
     p = res["p_matrix"]
     links = [(i, j, lag) for i in range(len(names)) for j in range(len(names)) if i != j
              for lag in range(1, LAGS + 1)]  # fmt: skip

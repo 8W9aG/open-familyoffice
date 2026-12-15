@@ -388,8 +388,8 @@ def test_parallel_pcmci_matches_single_process_bit_for_bit(monkeypatch):
     names = list(data)
     arr = np.array([[g.MISSING if v is None else v for v in data[n]] for n in names]).T[:480]
     ref_res, ref_parents = pcmci_parallel.run_mci(
-        arr, names, 2, alpha=g.PC_ALPHA, missing=g.MISSING, level=g.LEVEL, jobs=1
-    )
+        arr, names, 2, alpha=g.PC_ALPHA, missing=g.MISSING, level=g.LEVEL, jobs=1, scores="none"
+    )  # the chunk helpers take data as given, so the reference must not transform it
     chunks = [[0, 2], [1, 3]]
     joined = {}
     for c in chunks:
@@ -417,7 +417,7 @@ def test_parallel_pcmci_matches_single_process_bit_for_bit(monkeypatch):
 
     # Standalone run_mci with jobs=2 and pool=None opens its own pool cleanly.
     solo, solo_parents = pcmci_parallel.run_mci(
-        arr, names, 2, alpha=g.PC_ALPHA, missing=g.MISSING, level=g.LEVEL, jobs=2
+        arr, names, 2, alpha=g.PC_ALPHA, missing=g.MISSING, level=g.LEVEL, jobs=2, scores="none"
     )
     assert solo_parents == ref_parents
     np.testing.assert_allclose(solo["p_matrix"][:, :, 1:], ref_res["p_matrix"][:, :, 1:])

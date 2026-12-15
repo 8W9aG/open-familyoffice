@@ -31,6 +31,7 @@ from statsmodels.regression.linear_model import OLS
 
 from open_familyoffice import pcmci_parallel
 from open_familyoffice.haircut import bh
+from open_familyoffice.pcmci_parallel import DEFAULT_SCORES as DEFAULT_SCORES
 from open_familyoffice.pcmci_parallel import SCORES as SCORES
 from open_familyoffice.pcmci_parallel import Parents
 from open_familyoffice.pcmci_parallel import normal_scores as normal_scores
@@ -279,7 +280,7 @@ def granger_edges(series: Mapping[str, Sequence[float]], times: Sequence[str],
 
 def _mci(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents | None = None,
          alpha: float = PC_ALPHA, *, val_only: bool = False, pool: Any = None,
-         scores: str = "none") -> tuple[dict[str, np.ndarray], dict[int, Any]]:  # fmt: skip
+         scores: str = DEFAULT_SCORES) -> tuple[dict[str, np.ndarray], dict[int, Any]]:  # fmt: skip
     """PCMCI with ParCorr on one stretch of the data, from lag 1 to ``lags``.
 
     Args:
@@ -327,7 +328,7 @@ def _spread(column: np.ndarray) -> bool:
 
 
 def _stretch(data: np.ndarray, names: Sequence[str], lags: int, parents: Parents, *,
-             pool: Any = None, scores: str = "none") -> np.ndarray:  # fmt: skip
+             pool: Any = None, scores: str = DEFAULT_SCORES) -> np.ndarray:  # fmt: skip
     """The MCI partial correlations on one stretch, given the parents found on the fit.
 
     A series with no spread in the stretch is left out, with its parents, so its links are
@@ -380,7 +381,7 @@ def pcmci_edges(series: Mapping[str, Sequence[float | None]], times: Sequence[st
                 frequency: str, pairs: Collection[tuple[str, str]] | None = None,
                 lags: int = LAGS, holdout: float = HOLDOUT, periods: int = PERIODS,
                 alpha: float = PC_ALPHA, *, jobs: int | None = None,
-                scores: str = "none") -> list[Edge]:  # fmt: skip
+                scores: str = DEFAULT_SCORES) -> list[Edge]:  # fmt: skip
     """Test every link with PCMCI and ParCorr, on all the series at once (#428).
 
     PC1 finds each series' parents among every series' lags (Runge et al., 2019). MCI tests
