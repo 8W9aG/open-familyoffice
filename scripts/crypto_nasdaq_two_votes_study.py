@@ -15,8 +15,9 @@ from typing import Any
 
 import numpy as np
 
+from open_familyoffice.bootstrap import circular_batch
 from open_familyoffice.metrics import dsr, psr
-from open_familyoffice.selection import _lrv_root, circular_batch
+from open_familyoffice.selection import _lrv_root
 from open_familyoffice.verdict import alphas
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,7 +33,16 @@ POWER_CONST = (Z_ALPHA + Z_POWER) ** 2
 
 
 def _series_stats(r: np.ndarray, rf: np.ndarray, ppy: float = PPY) -> dict[str, float]:
-    """Compute annualized return, volatility, Sharpe over bills, and max drawdown."""
+    """Compute annualized return, volatility, Sharpe over bills, and max drawdown.
+
+    Args:
+        r: Simple periodic return array.
+        rf: Risk-free bill return array.
+        ppy: Periods per year for annualization.
+
+    Returns:
+        Summary statistics dictionary for the return series.
+    """
     w = np.cumprod(1.0 + r)
     yrs = len(r) / ppy
     cagr = float(w[-1] ** (1.0 / yrs) - 1.0)
@@ -40,6 +50,7 @@ def _series_stats(r: np.ndarray, rf: np.ndarray, ppy: float = PPY) -> dict[str, 
     mu = float(np.mean(ex))
     sd = float(np.std(ex, ddof=1))
     sr_p = mu / sd if sd > 0.0 else 0.0
+    # Prepend initial wealth 1.0 so an opening loss counts toward max drawdown.
     peak = np.maximum.accumulate(np.concatenate([[1.0], w]))
     mdd = float(np.min(np.concatenate([[1.0], w]) / peak - 1.0))
     ac1 = float(np.corrcoef(ex[:-1], ex[1:])[0, 1]) if len(ex) > 2 else 0.0
@@ -56,7 +67,18 @@ def _series_stats(r: np.ndarray, rf: np.ndarray, ppy: float = PPY) -> dict[str, 
 
 
 def _stepm_detail(d_arr: np.ndarray, block: int, lags: int, reps: int, seed: int) -> dict[str, Any]:
-    """Compute studentized StepM t-statistics, critical values, and FWER p-values."""
+    """Compute studentized StepM t-statistics, critical values, and FWER p-values.
+
+    Args:
+        d_arr: Alpha matrix of shape ``(trials, periods)``.
+        block: Circular bootstrap block length.
+        lags: Newey-West lag truncation order.
+        reps: Number of bootstrap replicates.
+        seed: Random seed for block draws.
+
+    Returns:
+        Dictionary of t-statistics, cutoffs, p-values, and pass flags.
+    """
     m, n = d_arr.shape
     mu = d_arr.mean(axis=1)
     centered = d_arr - mu[:, None]
@@ -103,7 +125,20 @@ def _paired_sharpe_bootstrap(
     reps: int = 5000,
     seed: int = 0,
 ) -> dict[str, float]:
-    """Run paired circular block bootstrap for the annualized Sharpe ratio difference."""
+    """Run paired circular block bootstrap for the annualized Sharpe ratio difference.
+
+    Args:
+        r1: First strategy return series.
+        r2: Comparison return series.
+        rf: Risk-free bill return series.
+        ppy: Periods per year for annualization.
+        block: Circular bootstrap block length.
+        reps: Number of bootstrap replicates.
+        seed: Random seed for block draws.
+
+    Returns:
+        Dictionary with Sharpe difference, SE, 95% interval, and tail share.
+    """
     e1 = r1 - rf
     e2 = r2 - rf
     n = len(e1)
@@ -135,7 +170,15 @@ def _paired_sharpe_bootstrap(
 
 
 def _monthly_compound(times: list[str], arr: np.ndarray) -> tuple[list[str], np.ndarray]:
-    """Compound daily returns into calendar-month returns."""
+    """Compound daily returns into calendar-month returns.
+
+    Args:
+        times: ISO timestamp strings for each daily bar.
+        arr: Daily simple return array.
+
+    Returns:
+        Tuple of ``YYYY-MM`` month labels and compounded monthly returns.
+    """
     months: list[str] = []
     vals: list[float] = []
     cur = times[0][:7]
@@ -161,29 +204,26 @@ def _stepm_records(  # long-function: assembles six StepM stability perturbation
     bills: list[float],
     split_idx: int,
 ) -> list[dict[str, Any]]:
-    """Build all StepM stability records (baseline, end-date, seeds, blocks, LOO, split)."""
+    """Build all StepM stability records (baseline, end-date, seeds, blocks, LOO, split).
+
+    Args:
+        times: Daily bar ISO timestamps.
+        p_ret: Parent strategy daily returns.
+        c_ret: Child two-votes daily returns.
+        b_ret: Monthly-reset 1/N benchmark daily returns.
+        bills: Daily Treasury bill returns.
+        split_idx: First index strictly after the Iyer (2022) publication date.
+
+    Returns:
+        List of JSONL records covering all StepM stability tests.
+    """
     rows: list[dict[str, Any]] = []
     n = len(c_ret)
     full_al = np.array(alphas([p_ret, c_ret], b_ret, cash=False, bills=bills))
     # Baseline with 10,000 replicates and harness 1,000-rep seed-0 match.
-    rows.append(
-        {
-            "kind": "stepm_baseline",
-            "reps": 10000,
-            "block": 5,
-            "lags": 5,
-            **_stepm_detail(full_al, 5, 5, 10000, 0),
-        }
-    )
-    rows.append(
-        {
-            "kind": "stepm_harness",
-            "reps": 1000,
-            "block": 5,
-            "lags": 5,
-            **_stepm_detail(full_al, 5, 5, 1000, 0),
-        }
-    )
+    for kind, reps in (("stepm_baseline", 10000), ("stepm_harness", 1000)):
+        d = _stepm_detail(full_al, 5, 5, reps, 0)
+        rows.append({"kind": kind, "reps": reps, "block": 5, "lags": 5, **d})
     # End-date sensitivity over the last 15 days at the harness setting.
     for k in range(15):
         sub = np.array(
@@ -191,28 +231,18 @@ def _stepm_records(  # long-function: assembles six StepM stability perturbation
                 [p_ret[: n - k], c_ret[: n - k]], b_ret[: n - k], cash=False, bills=bills[: n - k]
             )
         )
-        rows.append(
-            {
-                "kind": "stepm_end_date",
-                "drop_days": k,
-                "end": times[n - 1 - k][:10],
-                **_stepm_detail(sub, 5, 5, 1000, 0),
-            }
-        )
+        d = _stepm_detail(sub, 5, 5, 1000, 0)
+        rows.append({"kind": "stepm_end_date", "drop_days": k, "end": times[n - 1 - k][:10], **d})
     # Seed sensitivity across 50 seeds at the harness setting (reps=1000).
-    p10, p05, pvals = 0, 0, []
-    for seed in range(50):
-        res = _stepm_detail(full_al, 5, 5, 1000, seed)
-        p10 += int(res["pass_10"])
-        p05 += int(res["pass_05"])
-        pvals.append(res["p_fwer_child"])
+    res_50 = [_stepm_detail(full_al, 5, 5, 1000, s) for s in range(50)]
+    pvals = [r["p_fwer_child"] for r in res_50]
     rows.append(
         {
             "kind": "stepm_seeds",
             "seeds": 50,
             "reps": 1000,
-            "pass_10": p10,
-            "pass_05": p05,
+            "pass_10": sum(int(r["pass_10"]) for r in res_50),
+            "pass_05": sum(int(r["pass_05"]) for r in res_50),
             "p_min": float(min(pvals)),
             "p_median": float(np.median(pvals)),
             "p_max": float(max(pvals)),
@@ -220,15 +250,8 @@ def _stepm_records(  # long-function: assembles six StepM stability perturbation
     )
     # Block-length and Newey-West lag sensitivity.
     for blk, lg in ((1, 0), (5, 5), (10, 10), (20, 20), (30, 30), (60, 30)):
-        rows.append(
-            {
-                "kind": "stepm_block",
-                "block": blk,
-                "lags": lg,
-                "reps": 5000,
-                **_stepm_detail(full_al, blk, lg, 5000, 0),
-            }
-        )
+        d = _stepm_detail(full_al, blk, lg, 5000, 0)
+        rows.append({"kind": "stepm_block", "block": blk, "lags": lg, "reps": 5000, **d})
     # Leave-one-year-out sensitivity.
     for yr in sorted({t[:4] for t in times}):
         keep = [i for i, t in enumerate(times) if t[:4] != yr]
@@ -260,7 +283,21 @@ def _matched_and_yearly_records(  # long-function: builds matched-risk, era, yea
     beta_b: float,
     split_idx: int,
 ) -> list[dict[str, Any]]:
-    """Build matched-risk, era, yearly, monthly, bootstrap, and path records."""
+    """Build matched-risk, era, yearly, monthly, bootstrap, and path records.
+
+    Args:
+        times: Daily bar ISO timestamps.
+        c_ret: Child two-votes daily returns.
+        p_ret: Parent strategy daily returns.
+        b_ret: Monthly-reset 1/N benchmark daily returns.
+        bills: Daily Treasury bill returns.
+        mean_exp: Mean gross exposure of the two-votes strategy.
+        beta_b: Benchmark beta of the two-votes strategy.
+        split_idx: First index strictly after the Iyer (2022) publication date.
+
+    Returns:
+        List of JSONL records for matched-risk, era, yearly, and path summaries.
+    """
     rows: list[dict[str, Any]] = []
     vol_c = float(np.std(c_ret - bills, ddof=1))
     vol_b = float(np.std(b_ret - bills, ddof=1))
@@ -268,45 +305,31 @@ def _matched_and_yearly_records(  # long-function: builds matched-risk, era, yea
     k_up_vol = vol_b / vol_c
     k_up_exp = 1.0 / mean_exp
     # Matched-risk and matched-exposure portfolios over the full 3,939-day span.
+    b_exp = mean_exp * b_ret + (1.0 - mean_exp) * bills
+    b_beta = beta_b * b_ret + (1.0 - beta_b) * bills
+    b_vol = k_down_vol * b_ret + (1.0 - k_down_vol) * bills
+    tv_up = bills + k_up_vol * (c_ret - bills)
     portfolios = [
         ("two_votes", "Two-votes (net)", 1.0, 0.0, c_ret),
         ("parent", "Parent QQQ-only (net)", 1.0, 0.0, p_ret),
         ("bench", "Monthly 1/N BTC-ETH", 1.0, 0.0, b_ret),
-        (
-            "bench_exp",
-            "Bench at 68.7% exposure",
-            mean_exp,
-            0.0,
-            mean_exp * b_ret + (1.0 - mean_exp) * bills,
-        ),
-        ("bench_beta", "Bench at 0.70 beta", beta_b, 0.0, beta_b * b_ret + (1.0 - beta_b) * bills),
-        (
-            "bench_vol",
-            "Bench at matched vol",
-            k_down_vol,
-            0.0,
-            k_down_vol * b_ret + (1.0 - k_down_vol) * bills,
-        ),
-        (
-            "tv_vol_0bp",
-            "Two-votes at bench vol (0 bp)",
-            k_up_vol,
-            0.0,
-            bills + k_up_vol * (c_ret - bills),
-        ),
+        ("bench_exp", "Bench at 68.7% exposure", mean_exp, 0.0, b_exp),
+        ("bench_beta", "Bench at 0.70 beta", beta_b, 0.0, b_beta),
+        ("bench_vol", "Bench at matched vol", k_down_vol, 0.0, b_vol),
+        ("tv_vol_0bp", "Two-votes at bench vol (0 bp)", k_up_vol, 0.0, tv_up),
         (
             "tv_vol_150bp",
             "Two-votes at bench vol (150 bp)",
             k_up_vol,
             150.0,
-            bills + k_up_vol * (c_ret - bills) - (k_up_vol - 1.0) * (0.015 / PPY),
+            tv_up - (k_up_vol - 1.0) * (0.015 / PPY),
         ),
         (
             "tv_vol_500bp",
             "Two-votes at bench vol (500 bp)",
             k_up_vol,
             500.0,
-            bills + k_up_vol * (c_ret - bills) - (k_up_vol - 1.0) * (0.050 / PPY),
+            tv_up - (k_up_vol - 1.0) * (0.050 / PPY),
         ),
         (
             "tv_exp_0bp",
@@ -317,6 +340,7 @@ def _matched_and_yearly_records(  # long-function: builds matched-risk, era, yea
         ),
     ]
     for key, label, scale, spread_bp, series in portfolios:
+        st = _series_stats(series, bills)
         rows.append(
             {
                 "kind": "portfolio",
@@ -324,41 +348,30 @@ def _matched_and_yearly_records(  # long-function: builds matched-risk, era, yea
                 "label": label,
                 "scale": scale,
                 "spread_bp": spread_bp,
-                **_series_stats(series, bills),
+                **st,
             }
         )
     # Pre- vs post-Iyer performance for key series.
-    for era, sl in (
+    eras = (
         ("full", slice(None)),
         ("pre_iyer", slice(0, split_idx)),
         ("post_iyer", slice(split_idx, None)),
-    ):
-        for key, series in (
-            ("two_votes", c_ret),
-            ("parent", p_ret),
-            ("bench", b_ret),
-            ("bench_exp", mean_exp * b_ret + (1.0 - mean_exp) * bills),
-            ("bench_vol", k_down_vol * b_ret + (1.0 - k_down_vol) * bills),
-        ):
+    )
+    era_series = (
+        ("two_votes", c_ret),
+        ("parent", p_ret),
+        ("bench", b_ret),
+        ("bench_exp", b_exp),
+        ("bench_vol", b_vol),
+    )
+    for era, sl in eras:
+        for key, series in era_series:
             rows.append(
                 {"kind": "era", "era": era, "id": key, **_series_stats(series[sl], bills[sl])}
             )
-        rows.append(
-            {
-                "kind": "bootstrap_sr",
-                "era": era,
-                "pair": "two_votes_vs_bench",
-                **_paired_sharpe_bootstrap(c_ret[sl], b_ret[sl], bills[sl]),
-            }
-        )
-        rows.append(
-            {
-                "kind": "bootstrap_sr",
-                "era": era,
-                "pair": "two_votes_vs_parent",
-                **_paired_sharpe_bootstrap(c_ret[sl], p_ret[sl], bills[sl]),
-            }
-        )
+        for pair, other in (("two_votes_vs_bench", b_ret), ("two_votes_vs_parent", p_ret)):
+            bt = _paired_sharpe_bootstrap(c_ret[sl], other[sl], bills[sl])
+            rows.append({"kind": "bootstrap_sr", "era": era, "pair": pair, **bt})
     # Monthly compounded comparison.
     months, mc = _monthly_compound(times, c_ret)
     _, mp = _monthly_compound(times, p_ret)

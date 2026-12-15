@@ -35,12 +35,29 @@ ERA_NAMES = (
 
 
 def _year(month: str) -> float:
-    """Convert ``YYYY-MM`` to a decimal year at month midpoint."""
+    """Convert ``YYYY-MM`` to a decimal year at month midpoint.
+
+    Args:
+        month: Calendar month string ``YYYY-MM``.
+
+    Returns:
+        Decimal year at month midpoint.
+    """
     return int(month[:4]) + (int(month[5:]) - 0.5) / 12.0
 
 
 def _step_labels(fig: Figure, x: float, y: float, starts: list[float]) -> list[str]:
-    """Attach animated era labels to Figure 1."""
+    """Attach animated era labels to Figure 1.
+
+    Args:
+        fig: Target figure instance.
+        x: Left x-coordinate.
+        y: Baseline y-coordinate.
+        starts: Start percentages for each era.
+
+    Returns:
+        CSS animation rules for the era counter labels.
+    """
     styles: list[str] = []
     for (cls, css), name in zip(counter("cnv", starts, CYCLE), ERA_NAMES, strict=True):
         styles.append(css)
@@ -51,7 +68,14 @@ def _step_labels(fig: Figure, x: float, y: float, starts: list[float]) -> list[s
 
 
 def wealth(lines: list[dict[str, Any]]) -> str:  # long-function: two-panel animated wealth chart
-    """Figure 1, animated: log growth of 1 and drawdown from peak, 2016 to 2026."""
+    """Figure 2, animated: log growth of 1 and drawdown from peak, 2016 to 2026.
+
+    Args:
+        lines: Recorded rows from ``results.jsonl``.
+
+    Returns:
+        Rendered SVG markup.
+    """
     months = [r for r in lines if r["kind"] == "monthly_path"]
     xs = [_year(m["month"]) for m in months]
     end = months[-1]
@@ -130,7 +154,14 @@ def wealth(lines: list[dict[str, Any]]) -> str:  # long-function: two-panel anim
 
 
 def stepm_stability(lines: list[dict[str, Any]]) -> str:  # long-function: two-panel StepM chart
-    """Figure 2: StepM end-date flips and sensitivity to blocks, dropped years, and split."""
+    """Figure 1: StepM end-date flips and sensitivity to blocks, dropped years, and split.
+
+    Args:
+        lines: Recorded rows from ``results.jsonl``.
+
+    Returns:
+        Rendered SVG markup.
+    """
     base = next(r for r in lines if r["kind"] == "stepm_baseline")
     ends = sorted((r for r in lines if r["kind"] == "stepm_end_date"), key=lambda r: r["end"])
     blocks = {r["block"]: r for r in lines if r["kind"] == "stepm_block"}
@@ -209,7 +240,14 @@ def stepm_stability(lines: list[dict[str, Any]]) -> str:  # long-function: two-p
 
 
 def risk_matched(lines: list[dict[str, Any]]) -> str:  # long-function: bootstrap & era comparison
-    """Figure 3: paired Sharpe-difference bootstrap intervals and pre/post-Iyer Sharpe."""
+    """Figure 3: paired Sharpe-difference bootstrap intervals and pre/post-Iyer Sharpe.
+
+    Args:
+        lines: Recorded rows from ``results.jsonl``.
+
+    Returns:
+        Rendered SVG markup.
+    """
     boots = {(r["era"], r["pair"]): r for r in lines if r["kind"] == "bootstrap_sr"}
     bm = next(r for r in lines if r["kind"] == "bootstrap_sr_monthly")
     eras = {(r["era"], r["id"]): r for r in lines if r["kind"] == "era"}
