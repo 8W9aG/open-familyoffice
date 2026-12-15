@@ -2,6 +2,12 @@
 
 Draw `draw-1215113201`: an explore draw for a daily strategy in the equities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Holding S&P 100 members only in calm market conditions beats holding 1/N at all times.
+- **Rule:** Each day, hold S&P 100 members equally while the expanding-window Gaussian mixture regime is 0 or 1, else bills.
+- **Result:** Sharpe +0.38 against buy-and-hold's +0.99 and 1/N's +0.82 from 2008 to 2026, with a drawdown of 32% against 36%; rejected.
+
 ## The claim
 
 Holding point-in-time S&P 100 members in equal shares only on days classified into the two calmest market conditions by an expanding-window Gaussian mixture model of the VIX and the 10-year less 2-year Treasury spread—and holding three-month Treasury bills in the two turbulent conditions—earns a higher net Sharpe ratio over bills and suffers a smaller maximum drawdown than holding 1/N of the same S&P 100 universe at all times, after costs and tax.
@@ -36,3 +42,41 @@ Section 4 of `docs/tickers/AAPL.md` states that the latest build of the dependen
 
 - **Expected:** a net Sharpe ratio over bills higher than 1/N of the S&P 100 universe held at all times, a smaller maximum drawdown, and a verdict better than `rejected`.
 - **Refuted** if the strategy's net Sharpe ratio over bills does not beat 1/N held at all times after costs and tax, or if the harness's verdict is `rejected`, or if StepM fails to reject zero alpha over the benchmark, or if the random-exposure test shows the Sharpe difference cannot be told apart from randomly holding equities for the same fraction of days.
+
+## The test
+
+`uv run python scripts/backtest.py sp100-calm-conditions`, one run on daily bars from 2008-12-04 to 2026-12-14 (4,534 periods), with quoted spreads, `ibkr-us-stocks` commissions, idle cash earning `DTB3`, and UK tax. The record is `backtests/sp100-calm-conditions.json`.
+
+To let a 157-ticker daily `regime(mixture)` rule finish in minutes rather than hours, this branch also added an $O(\log n)$ single-offset lookup (`regimes.reads.at`, reading precomputed scalar series on `Factors`) with tests in `tests/test_regime_input.py`. It returns the exact same values as `regimes.reads.on_bars`.
+
+## The result
+
+| | A year | Volatility | Sharpe | Max drawdown |
+| --- | ---: | ---: | ---: | ---: |
+| This strategy, net | +5.9% | 13.5% | +0.38 | −32.0% |
+| 1/N of the universe | +14.6% | — | +0.82 | −38.1% |
+| Buy and hold | +18.6% | 19.3% | +0.99 | −36.2% |
+
+- **Verdict: rejected.** Every gating performance check failed:
+  - **Deflated Sharpe ratio:** 0.948 against the 0.95 threshold over 1 trial (failed).
+  - **StepM:** at a 10% family-wise error rate, does not reject zero alpha (failed).
+  - **Excess after costs and tax:** net Sharpe over bills trails buy-and-hold by −0.0302 a period, with mean excess −0.045% a day (−0.033% a day against `SPY`).
+  - **Look-ahead oracle:** caught (passed).
+- **Whipsaw and trading costs:** the strategy was in the market 89.3% of days (4,051 of 4,534 bars) across 51 holding spells, including many one-day exits and re-entries because the Gaussian mixture has no transition memory. Daily turnover averaged 3.1%, and trading costs consumed 35% of the pre-cost Sharpe ratio—exceeding Carver's one-third trading-speed limit.
+- **Bad timing on held days:** the exposure null p-value is 1.000 (0th percentile), meaning every random exposure draw of the same 89.3% size beat the rule. On its 4,051 in-market days, the strategy averaged +0.026% a day against +0.053% for buy-and-hold (excess −0.027% ± 0.006% a day; in-market PSR 0.966). Market beta was asymmetric in the wrong direction: 0.61 on down days against 0.46 on up days, showing the expanding-window VIX/yield-curve filter exited after sell-offs were already underway and missed sharp rebounds.
+- **Factor regression (FF5 + momentum, 4,504 periods):** annualized alpha −2.3% ± 2.2% ($R^2 = 0.55$, `Mkt-RF` beta 0.54 ± 0.05).
+- **After the source:** split at `2026-12-09` (`data_through` of `docs/tickers/AAPL.md`), there are 4,531 periods before (Sharpe +0.51 vs benchmark +1.09, mean excess −0.049% a day) and only 3 periods after, well under the 36-period minimum, so the after-source check cannot judge.
+
+**Did the thesis hold?** No—it is decisively refuted on every criterion. Although maximum drawdown fell modestly (−32.0% against −38.1% for 1/N and −36.2% for buy-and-hold), net Sharpe (+0.38) was less than half of 1/N (+0.82) and buy-and-hold (+0.99), costs ate more than a third of gross Sharpe, and random timing of the same exposure beat the regime gate on 100% of draws. The in-sample condition means observed on `AAPL` in `docs/tickers/AAPL.md` do not translate into a tradable daily S&P 100 filter once executed out of sample on point-in-time expanding-window mixtures after costs.
+
+## What it had to do without
+
+- **Transition memory or hysteresis.** Faithful to Botte and Bao's Gaussian mixture (`regime(mixture)`) and `profile.py`, the rule had no transition matrix and no minimum holding buffer, producing frequent one-day regime flips across ~100 stocks.
+- **Delisted members.** Even with 17 departed members from Alpha Vantage, only 89 of the ~100 S&P 100 members had prices on 2008-12-04, leaving survivorship bias in both the strategy and its benchmarks (recorded under `wanted`).
+- **Time-varying crisis spreads.** Each stock uses a single median quoted spread from 2013 (`#2302`), which understates real execution costs on turbulent exit days; true net performance would likely be even worse (recorded under `wanted`).
+- **Richer macro factors.** The model reads only `VIXCLS` and `T10Y2Y` rather than Botte and Bao's 17-factor lens (credit spreads, inflation, factor spreads; recorded under `wanted`).
+- **Post-report span.** Because the idea comes from `docs/tickers/AAPL.md` (`data_through: 2026-12-09`), only 3 trading days lie after the source date.
+
+## Literature
+
+No new literature issue was opened. All cited sources are already covered in the repository: `docs/tickers/AAPL.md`, `docs/literature/regime-modeling-gmm.md`, `docs/literature/volatility-managed-portfolios.md`, and `docs/literature/volatility-managed-portfolios-reply.md`. This run was unattended and read no external web pages.
