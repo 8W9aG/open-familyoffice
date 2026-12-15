@@ -10,6 +10,7 @@ results back for its report.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
@@ -185,14 +186,63 @@ def progress_lines(event: Mapping[str, Any]) -> list[str]:
 
 # The parameters of an agy tool call that best name what it does, in order of preference.
 AGY_KEYS = ("CommandLine", "AbsolutePath", "Path", "TargetFile", "Url", "Query", "SearchPath")
+_EXIT_CODE = re.compile(r"^Command exited with code (\d+)\.", re.MULTILINE)
+
+
+def _agy_failed_output(output: str) -> str | None:
+    """Return a short summary when ``run_command`` output reports a non-zero exit code.
+
+    Args:
+        output: Raw ``tool_info.output`` text from an agy tool step.
+
+    Returns:
+        Summary such as ``Command exited with code 4. | gh auth login``, or None.
+    """
+    match = _EXIT_CODE.search(output)
+    if not match or match.group(1) == "0":
+        return None
+    header = match.group(0)
+    # Show the first non-empty line after "Command output:" when present (#3090).
+    marker = "Command output:"
+    pos = output.find(marker)
+    tail = _short(output[pos + len(marker) :]) if pos != -1 else ""
+    return f"{header} | {tail}" if tail else header
+
+
+def _agy_tool_lines(step: Mapping[str, Any]) -> list[str]:
+    """Format start, error, or failed-exit lines for one agy tool step (#3090).
+
+    Args:
+        step: One ``step_update`` mapping with ``step_type == "tool"``.
+
+    Returns:
+        Zero or one progress line describing the tool call or its failure.
+    """
+    state = step.get("state")
+    info = step.get("tool_info") or {}
+    name = str(step.get("tool_name") or "tool")
+    if state == "ERROR":
+        err = info.get("error")
+        msg = err.get("message") if isinstance(err, Mapping) else err
+        return [f"error: {name}: {_short(str(msg or 'tool error'))}"]
+    if state == "DONE":
+        failed = _agy_failed_output(str(info.get("output") or ""))
+        return [f"failed: {name}: {failed}"] if failed else []
+    # Show the tool name, its main parameter, and whether it bypassed the sandbox.
+    given = info.get("parameters") or {}
+    key = next((k for k in AGY_KEYS if given.get(k)), None)
+    if key is None:
+        key = next((k for k, v in given.items() if isinstance(v, str) and v), None)
+    detail = _short(str(given[key])) if key else ""
+    tag = " (unsandboxed)" if given.get("BypassSandbox") else ""
+    return [f"{name}: {detail}{tag}".rstrip(": ")]
 
 
 def agy_lines(event: Mapping[str, Any], texts: dict[int, str]) -> list[str]:
     """Return the progress lines of one event of ``agy -p --output-format stream-json``.
 
-    agy, the Antigravity CLI, sends ``{"event": "step_update", ...}`` for each step. A tool
-    step gives one line when it starts. A text step sends its text in parts, so this joins
-    the parts in ``texts`` and gives one line when the step ends.
+    agy sends ``{"event": "step_update", ...}`` for each step. A tool step prints when
+    it starts, fails, or errors. A text step joins parts in ``texts`` and prints at end.
 
     Args:
         event: One agy event.
@@ -201,17 +251,21 @@ def agy_lines(event: Mapping[str, Any], texts: dict[int, str]) -> list[str]:
     Returns:
         Lines such as ``run_command: make test`` or ``text: Claimed draw-1``.
     """
+    if event.get("event") == "init":
+        # Accounts without auto mode fall back to request-review; warn the operator upfront (#3084).
+        mode = (event.get("init") or {}).get("permission_mode")
+        if mode == "request-review":
+            return [
+                "warning: agy permission_mode is request-review; "
+                "unattended runs stop on denied actions"
+            ]
+        return []
     step = event.get("step_update") if event.get("event") == "step_update" else None
     if not step:
         return []
     kind, done, index = step.get("step_type"), step.get("state") == "DONE", step.get("step_index")
-    if kind == "tool" and not done:
-        given = (step.get("tool_info") or {}).get("parameters") or {}
-        key = next((k for k in AGY_KEYS if given.get(k)), None)
-        if key is None:
-            key = next((k for k, v in given.items() if isinstance(v, str) and v), None)
-        detail = _short(str(given[key])) if key else ""
-        return [f"{step.get('tool_name')}: {detail}".rstrip(": ")]
+    if kind == "tool":
+        return _agy_tool_lines(step)
     if kind == "agent_response":
         texts[index] = texts.get(index, "") + str(step.get("text_delta") or "")
         if done:
@@ -219,10 +273,35 @@ def agy_lines(event: Mapping[str, Any], texts: dict[int, str]) -> list[str]:
     return []
 
 
+def _denied_actions_text(denied: Iterable[Any]) -> str:
+    """Format agy's ``denied_actions`` entries as a one-line error reason.
+
+    Args:
+        denied: Non-empty iterable from ``result.denied_actions``.
+
+    Returns:
+        A short message such as ``denied actions: Bash (command)``.
+    """
+    names: list[str] = []
+    for item in denied:
+        if isinstance(item, Mapping):
+            display = str(item.get("display_name") or "").strip()
+            action = str(item.get("action") or "").strip()
+            if display and action and display != action:
+                names.append(f"{display} ({action})")
+            else:
+                names.append(display or action or "unknown")
+        else:
+            names.append(str(item))
+    return "denied actions: " + ", ".join(names)
+
+
 def agy_result(event: Mapping[str, Any]) -> dict[str, Any]:
     """Turn agy's result event into the form of ``claude -p``'s result event.
 
     Then the log, the summary line and :func:`summarize_loop_log` read both alike.
+    Non-empty ``denied_actions`` count as an error even when agy reports
+    ``status: SUCCESS``, so an unattended loop stops (#3084).
 
     Args:
         event: agy's ``{"event": "result", "result": {...}}``.
@@ -233,12 +312,21 @@ def agy_result(event: Mapping[str, Any]) -> dict[str, Any]:
     """
     found = event.get("result") or {}
     usage = found.get("usage") or {}
-    ok = found.get("status") == "SUCCESS"
+    # agy still reports status=SUCCESS when it aborts on a denied action; treat that as an error.
+    denied = found.get("denied_actions") or []
+    status_ok = found.get("status") == "SUCCESS"
+    ok = status_ok and not denied
+    if ok:
+        text = str(found.get("response") or "")
+    elif status_ok:
+        text = _denied_actions_text(denied)
+    else:
+        text = str(found.get("error") or "") or (_denied_actions_text(denied) if denied else "")
     return {
         "type": "result",
         "is_error": not ok,
         "num_turns": int(found.get("num_turns") or 0),
-        "result": str(found.get("response") or "") if ok else str(found.get("error") or ""),
+        "result": text,
         "usage": {
             "input_tokens": int(usage.get("input_tokens") or 0),
             "cache_read_input_tokens": int(usage.get("cache_read_tokens") or 0),

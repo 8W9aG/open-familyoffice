@@ -1,0 +1,694 @@
+{"kind": "summary", "series": "crypto-macro-signal-mix", "n": 4163, "total_return": 169.939682, "cagr": 0.569529, "ann_vol": 0.508256, "sr_ex_daily": 0.057431, "sr_ex_ann": 1.0972, "sr_raw_ann": 1.1416, "sortino_ann": 1.6471, "max_dd": -0.627334, "mean_bp": 15.8972, "ex_mean_bp": 15.2798, "skew": 0.1382, "ex_kurt": 9.9307, "ac1": -0.0469, "beta_bench": 0.6483, "alpha_bp_day": 2.3468, "alpha_ann": 0.0857}
+{"kind": "summary", "series": "buy_and_hold_weekly_reset", "n": 4163, "total_return": 245.99869, "cagr": 0.621006, "ann_vol": 0.727408, "sr_ex_daily": 0.052396, "sr_ex_ann": 1.001, "sr_raw_ann": 1.0321, "sortino_ann": 1.4685, "max_dd": -0.882282, "mean_bp": 20.5677, "ex_mean_bp": 19.9503, "skew": -0.1932, "ex_kurt": 6.8273, "ac1": -0.0591}
+{"kind": "summary", "series": "crypto-signal-mix", "n": 4163, "total_return": 5.612127, "cagr": 0.180117, "ann_vol": 0.526339, "sr_ex_daily": 0.027994, "sr_ex_ann": 0.5348, "sr_raw_ann": 0.5777, "sortino_ann": 0.7874, "max_dd": -0.907728, "mean_bp": 8.3303, "ex_mean_bp": 7.7129, "skew": 0.1481, "ex_kurt": 5.2362, "ac1": -0.0113, "beta_bench": 0.6701, "alpha_bp_day": -5.6551, "alpha_ann": -0.2064}
+{"kind": "summary", "series": "ew_standalone_members", "n": 4163, "total_return": 678.817383, "cagr": 0.771479, "ann_vol": 0.519447, "sr_ex_daily": 0.06898, "sr_ex_ann": 1.3179, "sr_raw_ann": 1.3614, "sortino_ann": 2.0338, "max_dd": -0.541837, "mean_bp": 19.374, "ex_mean_bp": 18.7566, "skew": 0.2126, "ex_kurt": 11.9957, "ac1": -0.0315, "beta_bench": 0.6594, "alpha_bp_day": 5.6006, "alpha_ann": 0.2044}
+{"kind": "summary", "series": "crypto-momentum-180d", "n": 4163, "total_return": 203.469923, "cagr": 0.594371, "ann_vol": 0.613628, "sr_ex_daily": 0.054215, "sr_ex_ann": 1.0358, "sr_raw_ann": 1.0726, "sortino_ann": 1.521, "max_dd": -0.860308, "mean_bp": 18.0316, "ex_mean_bp": 17.4142, "skew": -0.3503, "ex_kurt": 14.5939, "ac1": -0.0593, "beta_bench": 0.6914, "alpha_bp_day": 3.621, "alpha_ann": 0.1322}
+{"kind": "summary", "series": "crypto-m2-liquidity", "n": 4163, "total_return": 283.748791, "cagr": 0.641346, "ann_vol": 0.718859, "sr_ex_daily": 0.053438, "sr_ex_ann": 1.0209, "sr_raw_ann": 1.0523, "sortino_ann": 1.5156, "max_dd": -0.880024, "mean_bp": 20.7255, "ex_mean_bp": 20.1081, "skew": -0.0833, "ex_kurt": 8.3298, "ac1": -0.0484, "beta_bench": 0.9517, "alpha_bp_day": 1.1223, "alpha_ann": 0.041}
+{"kind": "summary", "series": "crypto-dollar-falling", "n": 4163, "total_return": 1426.824598, "cagr": 0.890571, "ann_vol": 0.506528, "sr_ex_daily": 0.07694, "sr_ex_ann": 1.4699, "sr_raw_ann": 1.5145, "sortino_ann": 2.3034, "max_dd": -0.675279, "mean_bp": 21.0178, "ex_mean_bp": 20.4004, "skew": -0.0827, "ex_kurt": 24.6531, "ac1": -0.0367, "beta_bench": 0.4736, "alpha_bp_day": 10.9518, "alpha_ann": 0.3997}
+{"kind": "summary", "series": "crypto-vix-calm", "n": 4163, "total_return": 324.281032, "cagr": 0.66061, "ann_vol": 0.529669, "sr_ex_daily": 0.06169, "sr_ex_ann": 1.1786, "sr_raw_ann": 1.2212, "sortino_ann": 1.8448, "max_dd": -0.528588, "mean_bp": 17.7212, "ex_mean_bp": 17.1038, "skew": 0.5775, "ex_kurt": 12.1376, "ac1": -0.0162, "beta_bench": 0.5211, "alpha_bp_day": 6.7073, "alpha_ann": 0.2448}
+{"kind": "recorded_harness", "start": "2015-07-21", "end": "2026-12-12", "periods": 4163, "verdict": "paper trade", "after_tax_sharpe_gap_daily": 0.001257, "after_tax_sharpe_gap_ann": 0.024, "after_tax_mean_excess_daily": -0.000592, "mean_gross_exposure": 0.630483, "time_in_market": 0.998319, "turnover": 0.013431, "costs_multiple": 83.1949, "exposure_null_p": 1.0, "tail_exponent": 2.19, "tail_exponent_se": 0.15, "ff5_alpha": [0.528126, 0.156122], "ff5_mkt": [0.485506, 0.0788993], "ff5_rmw": [-0.438178, 0.109752], "ff5_r2": 0.0509686}
+{"kind": "matched_exposure", "variant": "portfolio_net", "scale": 1.0, "financing_bp": 0.0, "n": 4163, "total_return": 169.939682, "cagr": 0.569529, "ann_vol": 0.508256, "sr_ex_daily": 0.057431, "sr_ex_ann": 1.0972, "sr_raw_ann": 1.1416, "sortino_ann": 1.6471, "max_dd": -0.627334, "mean_bp": 15.8972, "ex_mean_bp": 15.2798, "skew": 0.1382, "ex_kurt": 9.9307, "ac1": -0.0469, "beta_bench": 0.6483, "alpha_bp_day": 2.3468, "alpha_ann": 0.0857}
+{"kind": "matched_exposure", "variant": "benchmark_100", "scale": 1.0, "financing_bp": 0.0, "n": 4163, "total_return": 245.99869, "cagr": 0.621006, "ann_vol": 0.727408, "sr_ex_daily": 0.052396, "sr_ex_ann": 1.001, "sr_raw_ann": 1.0321, "sortino_ann": 1.4685, "max_dd": -0.882282, "mean_bp": 20.5677, "ex_mean_bp": 19.9503, "skew": -0.1932, "ex_kurt": 6.8273, "ac1": -0.0591, "beta_bench": 1.0, "alpha_bp_day": -0.0, "alpha_ann": -0.0}
+{"kind": "matched_exposure", "variant": "bench_matched_exposure", "scale": 0.6305, "financing_bp": 0.0, "n": 4163, "total_return": 71.703881, "cagr": 0.456183, "ann_vol": 0.458607, "sr_ex_daily": 0.052396, "sr_ex_ann": 1.001, "sr_raw_ann": 1.0502, "sortino_ann": 1.4685, "max_dd": -0.714816, "mean_bp": 13.1957, "ex_mean_bp": 12.5783, "skew": -0.1932, "ex_kurt": 6.8273, "ac1": -0.0591, "beta_bench": 0.6305, "alpha_bp_day": 0.0, "alpha_ann": 0.0}
+{"kind": "matched_exposure", "variant": "bench_matched_beta", "scale": 0.6483, "financing_bp": 0.0, "n": 4163, "total_return": 77.631167, "cagr": 0.466224, "ann_vol": 0.471539, "sr_ex_daily": 0.052396, "sr_ex_ann": 1.001, "sr_raw_ann": 1.0489, "sortino_ann": 1.4685, "max_dd": -0.726045, "mean_bp": 13.5504, "ex_mean_bp": 12.933, "skew": -0.1932, "ex_kurt": 6.8273, "ac1": -0.0591, "beta_bench": 0.6483, "alpha_bp_day": -0.0, "alpha_ann": -0.0}
+{"kind": "matched_exposure", "variant": "bench_matched_vol", "scale": 0.6987, "financing_bp": 0.0, "n": 4163, "total_return": 96.180107, "cagr": 0.493706, "ann_vol": 0.508247, "sr_ex_daily": 0.052396, "sr_ex_ann": 1.001, "sr_raw_ann": 1.0454, "sortino_ann": 1.4685, "max_dd": -0.755886, "mean_bp": 14.5571, "ex_mean_bp": 13.9397, "skew": -0.1932, "ex_kurt": 6.8273, "ac1": -0.0591, "beta_bench": 0.6987, "alpha_bp_day": 0.0, "alpha_ann": 0.0}
+{"kind": "matched_exposure", "variant": "port_scaled_exposure_0bp", "scale": 1.5861, "financing_bp": 0.0, "n": 4163, "total_return": 746.092022, "cagr": 0.786197, "ann_vol": 0.806159, "sr_ex_daily": 0.057431, "sr_ex_ann": 1.0972, "sr_raw_ann": 1.1252, "sortino_ann": 1.6471, "max_dd": -0.840853, "mean_bp": 24.8525, "ex_mean_bp": 24.2351, "skew": 0.1382, "ex_kurt": 9.9307, "ac1": -0.0469, "beta_bench": 1.0282, "alpha_bp_day": 3.7222, "alpha_ann": 0.1359}
+{"kind": "matched_exposure", "variant": "port_scaled_exposure_150bp", "scale": 1.5861, "financing_bp": 150.0, "n": 4163, "total_return": 674.86033, "cagr": 0.770573, "ann_vol": 0.806159, "sr_ex_daily": 0.056861, "sr_ex_ann": 1.0863, "sr_raw_ann": 1.1143, "sortino_ann": 1.6302, "max_dd": -0.843859, "mean_bp": 24.6116, "ex_mean_bp": 23.9942, "skew": 0.1382, "ex_kurt": 9.9307, "ac1": -0.0469, "beta_bench": 1.0282, "alpha_bp_day": 3.4813, "alpha_ann": 0.1271}
+{"kind": "matched_exposure", "variant": "port_scaled_exposure_500bp", "scale": 1.5861, "financing_bp": 500.0, "n": 4163, "total_return": 533.94961, "cagr": 0.734645, "ann_vol": 0.806159, "sr_ex_daily": 0.055529, "sr_ex_ann": 1.0609, "sr_raw_ann": 1.0889, "sortino_ann": 1.5907, "max_dd": -0.850654, "mean_bp": 24.0496, "ex_mean_bp": 23.4322, "skew": 0.1382, "ex_kurt": 9.9307, "ac1": -0.0469, "beta_bench": 1.0282, "alpha_bp_day": 2.9193, "alpha_ann": 0.1066}
+{"kind": "matched_exposure", "variant": "port_scaled_vol_0bp", "scale": 1.4312, "financing_bp": 0.0, "n": 4163, "total_return": 559.131884, "cagr": 0.741656, "ann_vol": 0.727424, "sr_ex_daily": 0.057431, "sr_ex_ann": 1.0972, "sr_raw_ann": 1.1283, "sortino_ann": 1.6471, "max_dd": -0.795244, "mean_bp": 22.4856, "ex_mean_bp": 21.8682, "skew": 0.1382, "ex_kurt": 9.9307, "ac1": -0.0469, "beta_bench": 0.9278, "alpha_bp_day": 3.3587, "alpha_ann": 0.1226}
+{"kind": "matched_exposure", "variant": "port_scaled_vol_150bp", "scale": 1.4312, "financing_bp": 150.0, "n": 4163, "total_return": 519.329037, "cagr": 0.730436, "ann_vol": 0.727424, "sr_ex_daily": 0.056966, "sr_ex_ann": 1.0883, "sr_raw_ann": 1.1194, "sortino_ann": 1.6333, "max_dd": -0.797786, "mean_bp": 22.3084, "ex_mean_bp": 21.691, "skew": 0.1382, "ex_kurt": 9.9307, "ac1": -0.0469, "beta_bench": 0.9278, "alpha_bp_day": 3.1815, "alpha_ann": 0.1161}
+{"kind": "matched_exposure", "variant": "port_scaled_vol_500bp", "scale": 1.4312, "financing_bp": 500.0, "n": 4163, "total_return": 437.107459, "cagr": 0.704536, "ann_vol": 0.727424, "sr_ex_daily": 0.05588, "sr_ex_ann": 1.0676, "sr_raw_ann": 1.0986, "sortino_ann": 1.6011, "max_dd": -0.803917, "mean_bp": 21.8949, "ex_mean_bp": 21.2775, "skew": 0.1382, "ex_kurt": 9.9307, "ac1": -0.0469, "beta_bench": 0.9278, "alpha_bp_day": 2.768, "alpha_ann": 0.101}
+{"kind": "paired_bootstrap", "comparison": "portfolio_vs_benchmark_daily", "delta_sr": 0.0962, "boot_se": 0.1281, "ci_low": -0.142, "ci_high": 0.3534, "p_le_zero": 0.2346, "draws": 5000, "block": 30}
+{"kind": "paired_bootstrap", "comparison": "portfolio_vs_benchmark_monthly", "delta_sr": 0.021, "boot_se": 0.1034, "ci_low": -0.1824, "ci_high": 0.2221, "p_le_zero": 0.4432, "draws": 5000, "block": 6}
+{"kind": "paired_bootstrap", "comparison": "portfolio_vs_crypto-momentum-180d", "delta_sr": 0.0615, "boot_se": 0.1491, "ci_low": -0.2361, "ci_high": 0.3555, "p_le_zero": 0.3528, "draws": 5000, "block": 30}
+{"kind": "paired_bootstrap", "comparison": "portfolio_vs_crypto-m2-liquidity", "delta_sr": 0.0763, "boot_se": 0.1337, "ci_low": -0.1748, "ci_high": 0.35, "p_le_zero": 0.286, "draws": 5000, "block": 30}
+{"kind": "paired_bootstrap", "comparison": "portfolio_vs_crypto-dollar-falling", "delta_sr": -0.3727, "boot_se": 0.2379, "ci_low": -0.8454, "ci_high": 0.0768, "p_le_zero": 0.9486, "draws": 5000, "block": 30}
+{"kind": "paired_bootstrap", "comparison": "portfolio_vs_crypto-vix-calm", "delta_sr": -0.0814, "boot_se": 0.195, "ci_low": -0.4734, "ci_high": 0.2972, "p_le_zero": 0.6736, "draws": 5000, "block": 30}
+{"kind": "correlation", "series": "crypto-momentum-180d", "crypto-momentum-180d": 1.0, "crypto-m2-liquidity": 0.8011, "crypto-dollar-falling": 0.6906, "crypto-vix-calm": 0.6773, "portfolio_net": 0.9041, "benchmark": 0.8195}
+{"kind": "correlation", "series": "crypto-m2-liquidity", "crypto-momentum-180d": 0.8011, "crypto-m2-liquidity": 1.0, "crypto-dollar-falling": 0.6659, "crypto-vix-calm": 0.6821, "portfolio_net": 0.9103, "benchmark": 0.963}
+{"kind": "correlation", "series": "crypto-dollar-falling", "crypto-momentum-180d": 0.6906, "crypto-m2-liquidity": 0.6659, "crypto-dollar-falling": 1.0, "crypto-vix-calm": 0.5704, "portfolio_net": 0.7142, "benchmark": 0.6801}
+{"kind": "correlation", "series": "crypto-vix-calm", "crypto-momentum-180d": 0.6773, "crypto-m2-liquidity": 0.6821, "crypto-dollar-falling": 0.5704, "crypto-vix-calm": 1.0, "portfolio_net": 0.8087, "benchmark": 0.7156}
+{"kind": "correlation", "series": "portfolio_net", "crypto-momentum-180d": 0.9041, "crypto-m2-liquidity": 0.9103, "crypto-dollar-falling": 0.7142, "crypto-vix-calm": 0.8087, "portfolio_net": 1.0, "benchmark": 0.9277}
+{"kind": "correlation", "series": "benchmark", "crypto-momentum-180d": 0.8195, "crypto-m2-liquidity": 0.963, "crypto-dollar-falling": 0.6801, "crypto-vix-calm": 0.7156, "portfolio_net": 0.9277, "benchmark": 1.0}
+{"kind": "member_combo", "combo": "ew_all_4_standalone", "members": ["crypto-momentum-180d", "crypto-m2-liquidity", "crypto-dollar-falling", "crypto-vix-calm"], "n": 4163, "total_return": 678.817383, "cagr": 0.771479, "ann_vol": 0.519447, "sr_ex_daily": 0.06898, "sr_ex_ann": 1.3179, "sr_raw_ann": 1.3614, "sortino_ann": 2.0338, "max_dd": -0.541837, "mean_bp": 19.374, "ex_mean_bp": 18.7566, "skew": 0.2126, "ex_kurt": 11.9957, "ac1": -0.0315, "beta_bench": 0.6594, "alpha_bp_day": 5.6006, "alpha_ann": 0.2044}
+{"kind": "member_combo", "combo": "drop_crypto-momentum-180d", "members": ["crypto-m2-liquidity", "crypto-dollar-falling", "crypto-vix-calm"], "n": 4163, "total_return": 858.168683, "cagr": 0.808222, "ann_vol": 0.512545, "sr_ex_daily": 0.071577, "sr_ex_ann": 1.3675, "sr_raw_ann": 1.4116, "sortino_ann": 2.15, "max_dd": -0.599641, "mean_bp": 19.8215, "ex_mean_bp": 19.2041, "skew": 0.4483, "ex_kurt": 10.7617, "ac1": -0.0223, "beta_bench": 0.6488, "alpha_bp_day": 6.2605, "alpha_ann": 0.2285}
+{"kind": "member_combo", "combo": "drop_crypto-m2-liquidity", "members": ["crypto-momentum-180d", "crypto-dollar-falling", "crypto-vix-calm"], "n": 4163, "total_return": 700.276852, "cagr": 0.776313, "ann_vol": 0.481818, "sr_ex_daily": 0.072582, "sr_ex_ann": 1.3867, "sr_raw_ann": 1.4335, "sortino_ann": 2.166, "max_dd": -0.486316, "mean_bp": 18.9235, "ex_mean_bp": 18.3061, "skew": 0.3676, "ex_kurt": 13.0548, "ac1": -0.0275, "beta_bench": 0.562, "alpha_bp_day": 7.0934, "alpha_ann": 0.2589}
+{"kind": "member_combo", "combo": "drop_crypto-dollar-falling", "members": ["crypto-momentum-180d", "crypto-m2-liquidity", "crypto-vix-calm"], "n": 4163, "total_return": 416.304966, "cagr": 0.697282, "ann_vol": 0.561775, "sr_ex_daily": 0.06192, "sr_ex_ann": 1.183, "sr_raw_ann": 1.2232, "sortino_ann": 1.7978, "max_dd": -0.657376, "mean_bp": 18.8261, "ex_mean_bp": 18.2087, "skew": 0.2031, "ex_kurt": 10.1912, "ac1": -0.0339, "beta_bench": 0.7214, "alpha_bp_day": 3.8169, "alpha_ann": 0.1393}
+{"kind": "member_combo", "combo": "drop_crypto-vix-calm", "members": ["crypto-momentum-180d", "crypto-m2-liquidity", "crypto-dollar-falling"], "n": 4163, "total_return": 671.950428, "cagr": 0.769903, "ann_vol": 0.554863, "sr_ex_daily": 0.066474, "sr_ex_ann": 1.27, "sr_raw_ann": 1.3107, "sortino_ann": 1.9213, "max_dd": -0.619779, "mean_bp": 19.925, "ex_mean_bp": 19.3076, "skew": -0.2289, "ex_kurt": 17.0411, "ac1": -0.0457, "beta_bench": 0.7055, "alpha_bp_day": 5.2317, "alpha_ann": 0.191}
+{"kind": "member_combo", "combo": "dollar_plus_vix", "members": ["crypto-dollar-falling", "crypto-vix-calm"], "n": 4163, "total_return": 960.337649, "cagr": 0.826123, "ann_vol": 0.459127, "sr_ex_daily": 0.078024, "sr_ex_ann": 1.4907, "sr_raw_ann": 1.5398, "sortino_ann": 2.4064, "max_dd": -0.553933, "mean_bp": 19.3695, "ex_mean_bp": 18.7521, "skew": 0.7895, "ex_kurt": 12.6236, "ac1": -0.0128, "beta_bench": 0.4974, "alpha_bp_day": 8.8296, "alpha_ann": 0.3223}
+{"kind": "cadence_drag_dow", "day": "Mon", "n": 594, "mean_diff_bp": -0.3562, "std_diff_bp": 73.7844, "frac_neg": 0.4798}
+{"kind": "cadence_drag_dow", "day": "Tue", "n": 595, "mean_diff_bp": -11.1625, "std_diff_bp": 70.4689, "frac_neg": 0.684}
+{"kind": "cadence_drag_dow", "day": "Wed", "n": 595, "mean_diff_bp": -6.4779, "std_diff_bp": 73.589, "frac_neg": 0.5311}
+{"kind": "cadence_drag_dow", "day": "Thu", "n": 595, "mean_diff_bp": 2.2112, "std_diff_bp": 85.3526, "frac_neg": 0.5109}
+{"kind": "cadence_drag_dow", "day": "Fri", "n": 595, "mean_diff_bp": -4.472, "std_diff_bp": 83.8136, "frac_neg": 0.5193}
+{"kind": "cadence_drag_dow", "day": "Sat", "n": 595, "mean_diff_bp": -1.3726, "std_diff_bp": 60.2176, "frac_neg": 0.4622}
+{"kind": "cadence_drag_dow", "day": "Sun", "n": 594, "mean_diff_bp": -2.7014, "std_diff_bp": 68.4913, "frac_neg": 0.5084}
+{"kind": "stepm_baseline", "label": "harness_1k", "block": 5, "lags": 5, "reps": 1000, "seed": 0, "alpha_bp_day": 2.3468, "t_stat": 1.5123, "p_value": 0.0569, "crit_10": 1.1868, "crit_05": 1.5713, "reject_10": true, "reject_05": false}
+{"kind": "stepm_baseline", "label": "high_prec_10k", "block": 5, "lags": 5, "reps": 10000, "seed": 0, "alpha_bp_day": 2.3468, "t_stat": 1.5123, "p_value": 0.0644, "crit_10": 1.287, "crit_05": 1.6266, "reject_10": true, "reject_05": false}
+{"kind": "stepm_seeds", "reps": 1000, "seeds": 50, "pass_10": 50, "pass_05": 2}
+{"kind": "stepm_seeds", "reps": 10000, "seeds": 50, "pass_10": 50, "pass_05": 0}
+{"kind": "stepm_grid", "block": 1, "lags": 0, "reps": 5000, "seed": 0, "alpha_bp_day": 2.3468, "t_stat": 1.5252, "p_value": 0.0714, "crit_10": 1.3254, "crit_05": 1.6949, "reject_10": true, "reject_05": false}
+{"kind": "stepm_grid", "block": 5, "lags": 2, "reps": 5000, "seed": 0, "alpha_bp_day": 2.3468, "t_stat": 1.5609, "p_value": 0.0638, "crit_10": 1.2972, "crit_05": 1.6932, "reject_10": true, "reject_05": false}
+{"kind": "stepm_grid", "block": 5, "lags": 5, "reps": 5000, "seed": 0, "alpha_bp_day": 2.3468, "t_stat": 1.5123, "p_value": 0.067, "crit_10": 1.2809, "crit_05": 1.6638, "reject_10": true, "reject_05": false}
+{"kind": "stepm_grid", "block": 10, "lags": 5, "reps": 5000, "seed": 0, "alpha_bp_day": 2.3468, "t_stat": 1.5123, "p_value": 0.0672, "crit_10": 1.3178, "crit_05": 1.635, "reject_10": true, "reject_05": false}
+{"kind": "stepm_grid", "block": 20, "lags": 10, "reps": 5000, "seed": 0, "alpha_bp_day": 2.3468, "t_stat": 1.4677, "p_value": 0.079, "crit_10": 1.3382, "crit_05": 1.6848, "reject_10": true, "reject_05": false}
+{"kind": "stepm_grid", "block": 30, "lags": 15, "reps": 5000, "seed": 0, "alpha_bp_day": 2.3468, "t_stat": 1.4237, "p_value": 0.0944, "crit_10": 1.3848, "crit_05": 1.7563, "reject_10": true, "reject_05": false}
+{"kind": "stepm_grid", "block": 60, "lags": 30, "reps": 5000, "seed": 0, "alpha_bp_day": 2.3468, "t_stat": 1.3075, "p_value": 0.0984, "crit_10": 1.3015, "crit_05": 1.6249, "reject_10": true, "reject_05": false}
+{"kind": "stepm_loyo", "dropped_year": "2015", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 2.8678, "t_stat": 1.8147, "p_value": 0.0395, "crit_10": 1.2591, "crit_05": 1.6381, "reject_10": true, "reject_05": true}
+{"kind": "stepm_loyo", "dropped_year": "2016", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 2.0106, "t_stat": 1.2103, "p_value": 0.1124, "crit_10": 1.2631, "crit_05": 1.5867, "reject_10": false, "reject_05": false}
+{"kind": "stepm_loyo", "dropped_year": "2017", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 0.9474, "t_stat": 0.6414, "p_value": 0.2619, "crit_10": 1.2726, "crit_05": 1.6733, "reject_10": false, "reject_05": false}
+{"kind": "stepm_loyo", "dropped_year": "2018", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 1.494, "t_stat": 0.9654, "p_value": 0.1734, "crit_10": 1.3269, "crit_05": 1.6794, "reject_10": false, "reject_05": false}
+{"kind": "stepm_loyo", "dropped_year": "2019", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 3.4332, "t_stat": 2.0863, "p_value": 0.0215, "crit_10": 1.2873, "crit_05": 1.6034, "reject_10": true, "reject_05": true}
+{"kind": "stepm_loyo", "dropped_year": "2020", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 2.2361, "t_stat": 1.3672, "p_value": 0.08, "crit_10": 1.2453, "crit_05": 1.5998, "reject_10": true, "reject_05": false}
+{"kind": "stepm_loyo", "dropped_year": "2021", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 3.0375, "t_stat": 1.9104, "p_value": 0.029, "crit_10": 1.2785, "crit_05": 1.6809, "reject_10": true, "reject_05": true}
+{"kind": "stepm_loyo", "dropped_year": "2022", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 1.5371, "t_stat": 0.9954, "p_value": 0.1669, "crit_10": 1.2798, "crit_05": 1.6383, "reject_10": false, "reject_05": false}
+{"kind": "stepm_loyo", "dropped_year": "2023", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 2.6696, "t_stat": 1.5917, "p_value": 0.062, "crit_10": 1.2783, "crit_05": 1.6808, "reject_10": true, "reject_05": false}
+{"kind": "stepm_loyo", "dropped_year": "2024", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 2.6109, "t_stat": 1.5544, "p_value": 0.066, "crit_10": 1.3392, "crit_05": 1.6713, "reject_10": true, "reject_05": false}
+{"kind": "stepm_loyo", "dropped_year": "2025", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 2.2548, "t_stat": 1.3406, "p_value": 0.092, "crit_10": 1.2919, "crit_05": 1.67, "reject_10": true, "reject_05": false}
+{"kind": "stepm_loyo", "dropped_year": "2026", "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 2.4396, "t_stat": 1.4757, "p_value": 0.079, "crit_10": 1.3132, "crit_05": 1.6895, "reject_10": true, "reject_05": false}
+{"kind": "regime_split", "split": "iyer_2022", "side": "pre", "cutoff": "2022-01-11", "n": 2366, "port_sr_ex_ann": 1.5066, "bench_sr_ex_ann": 1.4958, "delta_sr_ann": 0.0108, "port_cagr": 1.1014, "bench_cagr": 1.4482, "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 1.7299, "t_stat": 0.7646, "p_value": 0.2334, "crit_10": 1.3206, "crit_05": 1.6844, "reject_10": false, "reject_05": false}
+{"kind": "regime_split", "split": "iyer_2022", "side": "post", "cutoff": "2022-01-11", "n": 1797, "port_sr_ex_ann": 0.2419, "bench_sr_ex_ann": 0.1145, "delta_sr_ann": 0.1274, "port_cagr": 0.0688, "bench_cagr": -0.058, "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 1.2108, "t_stat": 0.7592, "p_value": 0.2394, "crit_10": 1.3411, "crit_05": 1.7259, "reject_10": false, "reject_05": false}
+{"kind": "regime_split", "split": "post_2020", "side": "pre", "cutoff": "2020-01-01", "n": 1625, "port_sr_ex_ann": 1.4311, "bench_sr_ex_ann": 1.3092, "delta_sr_ann": 0.1219, "port_cagr": 0.9689, "bench_cagr": 1.0991, "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 3.3997, "t_stat": 1.1843, "p_value": 0.1179, "crit_10": 1.2674, "crit_05": 1.5988, "reject_10": false, "reject_05": false}
+{"kind": "regime_split", "split": "post_2020", "side": "post", "cutoff": "2020-01-01", "n": 2538, "port_sr_ex_ann": 0.8382, "bench_sr_ex_ann": 0.7722, "delta_sr_ann": 0.0661, "port_cagr": 0.3575, "bench_cagr": 0.3738, "block": 5, "lags": 5, "reps": 2000, "seed": 0, "alpha_bp_day": 1.5302, "t_stat": 0.8808, "p_value": 0.1909, "crit_10": 1.316, "crit_05": 1.6282, "reject_10": false, "reject_05": false}
+{"kind": "dsr_sensitivity", "scenario": "recorded_1_trial", "trials": 1, "trial_sr_std_daily": 0.0, "sr0_daily": 0.0, "sr0_ann": 0.0, "dsr": 0.9999}
+{"kind": "dsr_sensitivity", "scenario": "portfolio_family_2_trials", "trials": 2, "trial_sr_std_daily": 0.020815, "sr0_daily": 0.010819, "sr0_ann": 0.2067, "dsr": 0.9987}
+{"kind": "dsr_sensitivity", "scenario": "member_search_13_low_var", "trials": 13, "trial_sr_std_daily": 0.01, "sr0_daily": 0.017033, "sr0_ann": 0.3254, "dsr": 0.9954}
+{"kind": "dsr_sensitivity", "scenario": "member_search_13_med_var", "trials": 13, "trial_sr_std_daily": 0.015, "sr0_daily": 0.02555, "sr0_ann": 0.4881, "dsr": 0.9801}
+{"kind": "dsr_sensitivity", "scenario": "member_search_13_high_var", "trials": 13, "trial_sr_std_daily": 0.02, "sr0_daily": 0.034067, "sr0_ann": 0.6508, "dsr": 0.934}
+{"kind": "dsr_sensitivity", "scenario": "broad_crypto_50_med_var", "trials": 50, "trial_sr_std_daily": 0.015, "sr0_daily": 0.034145, "sr0_ann": 0.6523, "dsr": 0.9333}
+{"kind": "annual", "year": "2015", "n": 164, "port_ret": 0.092, "port_mdd": -0.1521, "bench_ret": 0.5346, "bench_mdd": -0.286, "ew_ret": 0.1823, "ew_mdd": -0.1232, "crypto-momentum-180d_ret": 0.0004, "crypto-momentum-180d_mdd": -0.0, "crypto-m2-liquidity_ret": 0.7846, "crypto-m2-liquidity_mdd": -0.2361, "crypto-dollar-falling_ret": 0.0004, "crypto-dollar-falling_mdd": -0.0, "crypto-vix-calm_ret": 0.0211, "crypto-vix-calm_mdd": -0.2604}
+{"kind": "annual", "year": "2016", "n": 366, "port_ret": 0.5244, "port_mdd": -0.3552, "bench_ret": 0.326, "bench_mdd": -0.4388, "ew_ret": 0.8838, "ew_mdd": -0.3015, "crypto-momentum-180d_ret": 1.4896, "crypto-momentum-180d_mdd": -0.3018, "crypto-m2-liquidity_ret": 0.7751, "crypto-m2-liquidity_mdd": -0.3144, "crypto-dollar-falling_ret": 0.7194, "crypto-dollar-falling_mdd": -0.2561, "crypto-vix-calm_ret": 0.4739, "crypto-vix-calm_mdd": -0.4546}
+{"kind": "annual", "year": "2017", "n": 365, "port_ret": 22.6684, "port_mdd": -0.4322, "bench_ret": 41.4817, "bench_mdd": -0.4653, "ew_ret": 33.2553, "ew_mdd": -0.4901, "crypto-momentum-180d_ret": 31.7175, "crypto-momentum-180d_mdd": -0.4653, "crypto-m2-liquidity_ret": 53.6432, "crypto-m2-liquidity_mdd": -0.5079, "crypto-dollar-falling_ret": 13.8458, "crypto-dollar-falling_mdd": -0.5079, "crypto-vix-calm_ret": 44.6994, "crypto-vix-calm_mdd": -0.4786}
+{"kind": "annual", "year": "2018", "n": 365, "port_ret": -0.449, "port_mdd": -0.6171, "bench_ret": -0.7752, "bench_mdd": -0.8823, "ew_ret": -0.3475, "ew_mdd": -0.5371, "crypto-momentum-180d_ret": -0.3885, "crypto-momentum-180d_mdd": -0.6473, "crypto-m2-liquidity_ret": -0.771, "crypto-m2-liquidity_mdd": -0.88, "crypto-dollar-falling_ret": 0.0149, "crypto-dollar-falling_mdd": -0.4507, "crypto-vix-calm_ret": -0.105, "crypto-vix-calm_mdd": -0.4015}
+{"kind": "annual", "year": "2019", "n": 365, "port_ret": -0.0596, "port_mdd": -0.5285, "bench_ret": 0.3972, "bench_mdd": -0.5675, "ew_ret": 0.3548, "ew_mdd": -0.4252, "crypto-momentum-180d_ret": -0.3048, "crypto-momentum-180d_mdd": -0.5357, "crypto-m2-liquidity_ret": 0.402, "crypto-m2-liquidity_mdd": -0.5669, "crypto-dollar-falling_ret": 1.2444, "crypto-dollar-falling_mdd": -0.1733, "crypto-vix-calm_ret": 0.2492, "crypto-vix-calm_mdd": -0.4718}
+{"kind": "annual", "year": "2020", "n": 366, "port_ret": 2.3555, "port_mdd": -0.368, "bench_ret": 3.8735, "bench_mdd": -0.5752, "ew_ret": 1.9148, "ew_mdd": -0.4717, "crypto-momentum-180d_ret": 0.8353, "crypto-momentum-180d_mdd": -0.6275, "crypto-m2-liquidity_ret": 3.9075, "crypto-m2-liquidity_mdd": -0.5818, "crypto-dollar-falling_ret": 2.0319, "crypto-dollar-falling_mdd": -0.5838, "crypto-vix-calm_ret": 0.879, "crypto-vix-calm_mdd": -0.0951}
+{"kind": "annual", "year": "2021", "n": 365, "port_ret": 0.9891, "port_mdd": -0.5328, "bench_ret": 1.8731, "bench_mdd": -0.5255, "ew_ret": 1.6413, "ew_mdd": -0.4431, "crypto-momentum-180d_ret": 1.3371, "crypto-momentum-180d_mdd": -0.5299, "crypto-m2-liquidity_ret": 1.9751, "crypto-m2-liquidity_mdd": -0.5411, "crypto-dollar-falling_ret": 2.3509, "crypto-dollar-falling_mdd": -0.2646, "crypto-vix-calm_ret": 0.6752, "crypto-vix-calm_mdd": -0.5286}
+{"kind": "annual", "year": "2022", "n": 365, "port_ret": -0.342, "port_mdd": -0.3677, "bench_ret": -0.657, "bench_mdd": -0.6878, "ew_ret": -0.3102, "ew_mdd": -0.3291, "crypto-momentum-180d_ret": -0.1924, "crypto-momentum-180d_mdd": -0.3156, "crypto-m2-liquidity_ret": -0.6549, "crypto-m2-liquidity_mdd": -0.6858, "crypto-dollar-falling_ret": 0.0203, "crypto-dollar-falling_mdd": 0.0, "crypto-vix-calm_ret": -0.3607, "crypto-vix-calm_mdd": -0.3698}
+{"kind": "annual", "year": "2023", "n": 365, "port_ret": 0.6675, "port_mdd": -0.15, "bench_ret": 1.2072, "bench_mdd": -0.222, "ew_ret": 0.7008, "ew_mdd": -0.1756, "crypto-momentum-180d_ret": 0.6242, "crypto-momentum-180d_mdd": -0.225, "crypto-m2-liquidity_ret": 0.6576, "crypto-m2-liquidity_mdd": -0.1729, "crypto-dollar-falling_ret": 0.5097, "crypto-dollar-falling_mdd": -0.2217, "crypto-vix-calm_ret": 0.9549, "crypto-vix-calm_mdd": -0.2213}
+{"kind": "annual", "year": "2024", "n": 366, "port_ret": 0.484, "port_mdd": -0.1845, "bench_ret": 0.8004, "bench_mdd": -0.3604, "ew_ret": 0.5117, "ew_mdd": -0.2239, "crypto-momentum-180d_ret": 0.4694, "crypto-momentum-180d_mdd": -0.336, "crypto-m2-liquidity_ret": 0.2319, "crypto-m2-liquidity_mdd": -0.2871, "crypto-dollar-falling_ret": 1.1552, "crypto-dollar-falling_mdd": -0.1841, "crypto-vix-calm_ret": 0.1873, "crypto-vix-calm_mdd": -0.3435}
+{"kind": "annual", "year": "2025", "n": 365, "port_ret": 0.1286, "port_mdd": -0.3007, "bench_ret": -0.0767, "bench_mdd": -0.454, "ew_ret": 0.1949, "ew_mdd": -0.2634, "crypto-momentum-180d_ret": -0.2606, "crypto-momentum-180d_mdd": -0.4162, "crypto-m2-liquidity_ret": -0.0414, "crypto-m2-liquidity_mdd": -0.4405, "crypto-dollar-falling_ret": 0.9186, "crypto-dollar-falling_mdd": -0.1605, "crypto-vix-calm_ret": 0.3378, "crypto-vix-calm_mdd": -0.1667}
+{"kind": "annual", "year": "2026", "n": 346, "port_ret": -0.3173, "port_mdd": -0.3766, "bench_ret": -0.4836, "bench_mdd": -0.581, "ew_ret": -0.3822, "ew_mdd": -0.4558, "crypto-momentum-180d_ret": -0.0344, "crypto-momentum-180d_mdd": -0.1631, "crypto-m2-liquidity_ret": -0.4805, "crypto-m2-liquidity_mdd": -0.5788, "crypto-dollar-falling_ret": -0.6206, "crypto-dollar-falling_mdd": -0.673, "crypto-vix-calm_ret": -0.323, "crypto-vix-calm_mdd": -0.5066}
+{"kind": "crisis", "window": "2018_winter", "start": "2017-12-17", "end": "2018-12-15", "n": 364, "port_ret": -0.541, "port_mdd": -0.6171, "bench_ret": -0.8558, "bench_mdd": -0.8823, "ew_ret": -0.4905, "ew_mdd": -0.5371, "crypto-momentum-180d_ret": -0.4675, "crypto-momentum-180d_mdd": -0.6473, "crypto-m2-liquidity_ret": -0.8587, "crypto-m2-liquidity_mdd": -0.88, "crypto-dollar-falling_ret": -0.1642, "crypto-dollar-falling_mdd": -0.4507, "crypto-vix-calm_ret": -0.2273, "crypto-vix-calm_mdd": -0.4015}
+{"kind": "crisis", "window": "2020_covid", "start": "2020-02-13", "end": "2020-03-16", "n": 33, "port_ret": -0.3384, "port_mdd": -0.368, "bench_ret": -0.5473, "bench_mdd": -0.5752, "ew_ret": -0.44, "ew_mdd": -0.4717, "crypto-momentum-180d_ret": -0.582, "crypto-momentum-180d_mdd": -0.6147, "crypto-m2-liquidity_ret": -0.5536, "crypto-m2-liquidity_mdd": -0.5818, "crypto-dollar-falling_ret": -0.5557, "crypto-dollar-falling_mdd": -0.5838, "crypto-vix-calm_ret": 0.0011, "crypto-vix-calm_mdd": 0.0}
+{"kind": "crisis", "window": "2022_tightening", "start": "2021-11-10", "end": "2022-11-21", "n": 377, "port_ret": -0.4712, "port_mdd": -0.4715, "bench_ret": -0.7639, "bench_mdd": -0.7598, "ew_ret": -0.4113, "ew_mdd": -0.4055, "crypto-momentum-180d_ret": -0.3588, "crypto-momentum-180d_mdd": -0.4735, "crypto-m2-liquidity_ret": -0.7621, "crypto-m2-liquidity_mdd": -0.7581, "crypto-dollar-falling_ret": 0.0156, "crypto-dollar-falling_mdd": 0.0, "crypto-vix-calm_ret": -0.3909, "crypto-vix-calm_mdd": -0.4164}
+{"kind": "crisis", "window": "2026_drawdown", "start": "2025-10-06", "end": "2026-12-12", "n": 433, "port_ret": -0.4462, "port_mdd": -0.4702, "bench_ret": -0.6479, "bench_mdd": -0.6876, "ew_ret": -0.4994, "ew_mdd": -0.5326, "crypto-momentum-180d_ret": -0.3396, "crypto-momentum-180d_mdd": -0.3776, "crypto-m2-liquidity_ret": -0.6453, "crypto-m2-liquidity_mdd": -0.6857, "crypto-dollar-falling_ret": -0.6172, "crypto-dollar-falling_mdd": -0.673, "crypto-vix-calm_ret": -0.4001, "crypto-vix-calm_mdd": -0.5221}
+{"kind": "paper_trading_horizon", "test": "vs_bills_iid", "target_sr": 1.0972, "rho_port_bench": 0.9278, "years_80_power": 8.23}
+{"kind": "paper_trading_horizon", "test": "vs_bills_ac1", "target_sr": 1.0972, "rho_port_bench": 0.9278, "years_80_power": 7.46}
+{"kind": "paper_trading_horizon", "test": "vs_bench_pre_tax_paired", "target_sr": 0.0962, "rho_port_bench": 0.9278, "years_80_power": 201.81}
+{"kind": "paper_trading_horizon", "test": "vs_bench_post_tax_paired", "target_sr": 0.024, "rho_port_bench": 0.9278, "years_80_power": 3238.44}
+{"kind": "wealth_path", "date": "2015-07-21", "port": 1.0, "bench": 0.9959, "bench_exp": 0.9974, "dollar": 1.0, "vix": 1.0, "pred": 1.0}
+{"kind": "wealth_path", "date": "2015-07-28", "port": 0.9981, "bench": 1.0547, "bench_exp": 1.0344, "dollar": 1.0, "vix": 1.0, "pred": 1.0187}
+{"kind": "wealth_path", "date": "2015-08-04", "port": 0.9809, "bench": 1.0181, "bench_exp": 1.0117, "dollar": 1.0, "vix": 1.0033, "pred": 1.0068}
+{"kind": "wealth_path", "date": "2015-08-11", "port": 0.9577, "bench": 0.9699, "bench_exp": 0.9819, "dollar": 1.0, "vix": 0.9558, "pred": 0.991}
+{"kind": "wealth_path", "date": "2015-08-18", "port": 0.8675, "bench": 0.7916, "bench_exp": 0.8662, "dollar": 1.0, "vix": 0.7801, "pred": 0.9282}
+{"kind": "wealth_path", "date": "2015-08-25", "port": 0.8587, "bench": 0.7978, "bench_exp": 0.8717, "dollar": 1.0001, "vix": 0.7862, "pred": 0.9312}
+{"kind": "wealth_path", "date": "2015-09-01", "port": 0.8632, "bench": 0.8138, "bench_exp": 0.8828, "dollar": 1.0001, "vix": 0.802, "pred": 0.9372}
+{"kind": "wealth_path", "date": "2015-09-08", "port": 0.8779, "bench": 0.8706, "bench_exp": 0.9213, "dollar": 1.0001, "vix": 0.7907, "pred": 0.9649}
+{"kind": "wealth_path", "date": "2015-09-15", "port": 0.8655, "bench": 0.8223, "bench_exp": 0.8889, "dollar": 1.0001, "vix": 0.7907, "pred": 0.9251}
+{"kind": "wealth_path", "date": "2015-09-22", "port": 0.8662, "bench": 0.8247, "bench_exp": 0.8907, "dollar": 1.0001, "vix": 0.7907, "pred": 0.9259}
+{"kind": "wealth_path", "date": "2015-09-29", "port": 0.8715, "bench": 0.8447, "bench_exp": 0.9044, "dollar": 1.0001, "vix": 0.7907, "pred": 0.93}
+{"kind": "wealth_path", "date": "2015-10-06", "port": 0.8804, "bench": 0.8795, "bench_exp": 0.9278, "dollar": 1.0001, "vix": 0.7907, "pred": 0.9509}
+{"kind": "wealth_path", "date": "2015-10-13", "port": 0.8842, "bench": 0.895, "bench_exp": 0.9382, "dollar": 1.0001, "vix": 0.7907, "pred": 0.9619}
+{"kind": "wealth_path", "date": "2015-10-20", "port": 0.9018, "bench": 0.9669, "bench_exp": 0.9854, "dollar": 1.0001, "vix": 0.7907, "pred": 1.0128}
+{"kind": "wealth_path", "date": "2015-10-27", "port": 0.9263, "bench": 1.0541, "bench_exp": 1.0408, "dollar": 1.0001, "vix": 0.7907, "pred": 1.0728}
+{"kind": "wealth_path", "date": "2015-11-03", "port": 1.0914, "bench": 1.441, "bench_exp": 1.2718, "dollar": 1.0001, "vix": 0.9588, "pred": 1.3245}
+{"kind": "wealth_path", "date": "2015-11-10", "port": 1.024, "bench": 1.2022, "bench_exp": 1.1373, "dollar": 1.0001, "vix": 0.8, "pred": 1.1757}
+{"kind": "wealth_path", "date": "2015-11-17", "port": 1.0235, "bench": 1.1999, "bench_exp": 1.1376, "dollar": 1.0001, "vix": 0.7984, "pred": 1.1705}
+{"kind": "wealth_path", "date": "2015-11-24", "port": 1.0116, "bench": 1.1447, "bench_exp": 1.1045, "dollar": 1.0002, "vix": 0.7617, "pred": 1.1522}
+{"kind": "wealth_path", "date": "2015-12-01", "port": 1.0451, "bench": 1.2933, "bench_exp": 1.1941, "dollar": 1.0002, "vix": 0.8606, "pred": 1.2012}
+{"kind": "wealth_path", "date": "2015-12-08", "port": 1.0838, "bench": 1.4939, "bench_exp": 1.309, "dollar": 1.0002, "vix": 0.9941, "pred": 1.3231}
+{"kind": "wealth_path", "date": "2015-12-15", "port": 1.113, "bench": 1.6556, "bench_exp": 1.3985, "dollar": 1.0003, "vix": 1.1016, "pred": 1.4177}
+{"kind": "wealth_path", "date": "2015-12-22", "port": 1.0942, "bench": 1.5474, "bench_exp": 1.3406, "dollar": 1.0003, "vix": 1.0296, "pred": 1.355}
+{"kind": "wealth_path", "date": "2015-12-29", "port": 1.0943, "bench": 1.5472, "bench_exp": 1.342, "dollar": 1.0004, "vix": 1.0295, "pred": 1.3398}
+{"kind": "wealth_path", "date": "2016-01-05", "port": 1.0939, "bench": 1.5453, "bench_exp": 1.341, "dollar": 1.0004, "vix": 1.0174, "pred": 1.339}
+{"kind": "wealth_path", "date": "2016-01-12", "port": 1.0945, "bench": 1.5477, "bench_exp": 1.3432, "dollar": 1.0005, "vix": 1.0174, "pred": 1.3128}
+{"kind": "wealth_path", "date": "2016-01-19", "port": 1.0465, "bench": 1.3382, "bench_exp": 1.2317, "dollar": 1.0005, "vix": 1.0175, "pred": 1.2373}
+{"kind": "wealth_path", "date": "2016-01-26", "port": 1.0688, "bench": 1.3962, "bench_exp": 1.268, "dollar": 1.0005, "vix": 1.0175, "pred": 1.2742}
+{"kind": "wealth_path", "date": "2016-02-02", "port": 1.0433, "bench": 1.3299, "bench_exp": 1.2301, "dollar": 1.0006, "vix": 1.0176, "pred": 1.2335}
+{"kind": "wealth_path", "date": "2016-02-09", "port": 1.0429, "bench": 1.329, "bench_exp": 1.2301, "dollar": 1.0007, "vix": 1.0176, "pred": 1.209}
+{"kind": "wealth_path", "date": "2016-02-16", "port": 1.0909, "bench": 1.4529, "bench_exp": 1.3017, "dollar": 1.0007, "vix": 1.0177, "pred": 1.2933}
+{"kind": "wealth_path", "date": "2016-02-23", "port": 1.1085, "bench": 1.4976, "bench_exp": 1.3274, "dollar": 1.0008, "vix": 1.0177, "pred": 1.3331}
+{"kind": "wealth_path", "date": "2016-03-01", "port": 1.1255, "bench": 1.5444, "bench_exp": 1.3535, "dollar": 1.0008, "vix": 1.0178, "pred": 1.3747}
+{"kind": "wealth_path", "date": "2016-03-08", "port": 1.0969, "bench": 1.4663, "bench_exp": 1.3105, "dollar": 1.0009, "vix": 1.0179, "pred": 1.3078}
+{"kind": "wealth_path", "date": "2016-03-15", "port": 1.1026, "bench": 1.4813, "bench_exp": 1.3191, "dollar": 1.001, "vix": 1.0179, "pred": 1.3167}
+{"kind": "wealth_path", "date": "2016-03-22", "port": 1.1036, "bench": 1.4858, "bench_exp": 1.3217, "dollar": 1.001, "vix": 1.018, "pred": 1.3091}
+{"kind": "wealth_path", "date": "2016-03-29", "port": 1.1029, "bench": 1.4848, "bench_exp": 1.3214, "dollar": 1.0011, "vix": 1.018, "pred": 1.3019}
+{"kind": "wealth_path", "date": "2016-04-05", "port": 1.1187, "bench": 1.5061, "bench_exp": 1.3333, "dollar": 1.0008, "vix": 1.0177, "pred": 1.3085}
+{"kind": "wealth_path", "date": "2016-04-12", "port": 1.1274, "bench": 1.5255, "bench_exp": 1.3442, "dollar": 1.0137, "vix": 1.0308, "pred": 1.3253}
+{"kind": "wealth_path", "date": "2016-04-19", "port": 1.1464, "bench": 1.5586, "bench_exp": 1.3625, "dollar": 1.0356, "vix": 1.0532, "pred": 1.354}
+{"kind": "wealth_path", "date": "2016-04-26", "port": 1.2344, "bench": 1.6781, "bench_exp": 1.4278, "dollar": 1.1151, "vix": 1.134, "pred": 1.4579}
+{"kind": "wealth_path", "date": "2016-05-03", "port": 1.1862, "bench": 1.6126, "bench_exp": 1.3931, "dollar": 1.0715, "vix": 1.0897, "pred": 1.4009}
+{"kind": "wealth_path", "date": "2016-05-10", "port": 1.1877, "bench": 1.6146, "bench_exp": 1.3945, "dollar": 1.0729, "vix": 1.091, "pred": 1.3732}
+{"kind": "wealth_path", "date": "2016-05-17", "port": 1.1914, "bench": 1.6196, "bench_exp": 1.3973, "dollar": 1.0762, "vix": 1.0944, "pred": 1.3626}
+{"kind": "wealth_path", "date": "2016-05-24", "port": 1.164, "bench": 1.5972, "bench_exp": 1.3852, "dollar": 1.0591, "vix": 1.0771, "pred": 1.3352}
+{"kind": "wealth_path", "date": "2016-05-31", "port": 1.3332, "bench": 1.874, "bench_exp": 1.5335, "dollar": 1.259, "vix": 1.2803, "pred": 1.542}
+{"kind": "wealth_path", "date": "2016-06-07", "port": 1.4188, "bench": 1.9789, "bench_exp": 1.5874, "dollar": 1.3736, "vix": 1.3441, "pred": 1.6644}
+{"kind": "wealth_path", "date": "2016-06-14", "port": 1.7354, "bench": 2.4483, "bench_exp": 1.8197, "dollar": 1.623, "vix": 1.6657, "pred": 2.0169}
+{"kind": "wealth_path", "date": "2016-06-21", "port": 1.5327, "bench": 2.1256, "bench_exp": 1.6763, "dollar": 1.582, "vix": 1.4186, "pred": 1.7353}
+{"kind": "wealth_path", "date": "2016-06-28", "port": 1.4755, "bench": 1.9689, "bench_exp": 1.6007, "dollar": 1.5364, "vix": 1.319, "pred": 1.6106}
+{"kind": "wealth_path", "date": "2016-07-05", "port": 1.4566, "bench": 1.8749, "bench_exp": 1.5529, "dollar": 1.5821, "vix": 1.2511, "pred": 1.5966}
+{"kind": "wealth_path", "date": "2016-07-12", "port": 1.4487, "bench": 1.8652, "bench_exp": 1.5498, "dollar": 1.5821, "vix": 1.2462, "pred": 1.5966}
+{"kind": "wealth_path", "date": "2016-07-19", "port": 1.4962, "bench": 1.978, "bench_exp": 1.6092, "dollar": 1.5822, "vix": 1.3184, "pred": 1.6033}
+{"kind": "wealth_path", "date": "2016-07-26", "port": 1.4905, "bench": 1.9846, "bench_exp": 1.6163, "dollar": 1.5823, "vix": 1.3122, "pred": 1.5417}
+{"kind": "wealth_path", "date": "2016-08-02", "port": 1.2546, "bench": 1.5394, "bench_exp": 1.3831, "dollar": 1.5824, "vix": 1.0188, "pred": 1.2793}
+{"kind": "wealth_path", "date": "2016-08-09", "port": 1.4217, "bench": 1.9008, "bench_exp": 1.5834, "dollar": 1.5825, "vix": 1.2602, "pred": 1.4151}
+{"kind": "wealth_path", "date": "2016-08-16", "port": 1.379, "bench": 1.8002, "bench_exp": 1.5304, "dollar": 1.5826, "vix": 1.1923, "pred": 1.3458}
+{"kind": "wealth_path", "date": "2016-08-23", "port": 1.3772, "bench": 1.7904, "bench_exp": 1.5254, "dollar": 1.5827, "vix": 1.1857, "pred": 1.3335}
+{"kind": "wealth_path", "date": "2016-08-30", "port": 1.3729, "bench": 1.7958, "bench_exp": 1.5284, "dollar": 1.5828, "vix": 1.1899, "pred": 1.293}
+{"kind": "wealth_path", "date": "2016-09-06", "port": 1.4524, "bench": 1.895, "bench_exp": 1.5813, "dollar": 1.5829, "vix": 1.2586, "pred": 1.3316}
+{"kind": "wealth_path", "date": "2016-09-13", "port": 1.4496, "bench": 1.9049, "bench_exp": 1.587, "dollar": 1.583, "vix": 1.2647, "pred": 1.312}
+{"kind": "wealth_path", "date": "2016-09-20", "port": 1.5226, "bench": 2.1044, "bench_exp": 1.6905, "dollar": 1.5831, "vix": 1.3965, "pred": 1.3993}
+{"kind": "wealth_path", "date": "2016-09-27", "port": 1.4813, "bench": 1.9927, "bench_exp": 1.6339, "dollar": 1.5832, "vix": 1.3214, "pred": 1.3296}
+{"kind": "wealth_path", "date": "2016-10-04", "port": 1.4856, "bench": 2.0176, "bench_exp": 1.6468, "dollar": 1.5597, "vix": 1.3379, "pred": 1.3367}
+{"kind": "wealth_path", "date": "2016-10-11", "port": 1.4666, "bench": 1.9491, "bench_exp": 1.6115, "dollar": 1.5098, "vix": 1.294, "pred": 1.3516}
+{"kind": "wealth_path", "date": "2016-10-18", "port": 1.4683, "bench": 2.0011, "bench_exp": 1.6386, "dollar": 1.5457, "vix": 1.3253, "pred": 1.3535}
+{"kind": "wealth_path", "date": "2016-10-25", "port": 1.4537, "bench": 1.9305, "bench_exp": 1.6023, "dollar": 1.4996, "vix": 1.2849, "pred": 1.3542}
+{"kind": "wealth_path", "date": "2016-11-01", "port": 1.5109, "bench": 1.9995, "bench_exp": 1.6385, "dollar": 1.5681, "vix": 1.3432, "pred": 1.4745}
+{"kind": "wealth_path", "date": "2016-11-08", "port": 1.4952, "bench": 1.9716, "bench_exp": 1.6245, "dollar": 1.5433, "vix": 1.3273, "pred": 1.4414}
+{"kind": "wealth_path", "date": "2016-11-15", "port": 1.4879, "bench": 1.9216, "bench_exp": 1.5986, "dollar": 1.5115, "vix": 1.3274, "pred": 1.4224}
+{"kind": "wealth_path", "date": "2016-11-22", "port": 1.5089, "bench": 1.9296, "bench_exp": 1.6031, "dollar": 1.5318, "vix": 1.3276, "pred": 1.4644}
+{"kind": "wealth_path", "date": "2016-11-29", "port": 1.4252, "bench": 1.7371, "bench_exp": 1.5009, "dollar": 1.4129, "vix": 1.3277, "pred": 1.3957}
+{"kind": "wealth_path", "date": "2016-12-06", "port": 1.4477, "bench": 1.7522, "bench_exp": 1.5113, "dollar": 1.4297, "vix": 1.2922, "pred": 1.432}
+{"kind": "wealth_path", "date": "2016-12-13", "port": 1.4918, "bench": 1.8372, "bench_exp": 1.5577, "dollar": 1.4843, "vix": 1.3548, "pred": 1.474}
+{"kind": "wealth_path", "date": "2016-12-20", "port": 1.4788, "bench": 1.7784, "bench_exp": 1.5263, "dollar": 1.4684, "vix": 1.3103, "pred": 1.4552}
+{"kind": "wealth_path", "date": "2016-12-27", "port": 1.5696, "bench": 1.8583, "bench_exp": 1.5696, "dollar": 1.6007, "vix": 1.3797, "pred": 1.6277}
+{"kind": "wealth_path", "date": "2017-01-03", "port": 1.7782, "bench": 2.2627, "bench_exp": 1.7794, "dollar": 1.7231, "vix": 1.6736, "pred": 1.8786}
+{"kind": "wealth_path", "date": "2017-01-10", "port": 1.7306, "bench": 2.2664, "bench_exp": 1.788, "dollar": 1.7233, "vix": 1.6832, "pred": 1.809}
+{"kind": "wealth_path", "date": "2017-01-17", "port": 1.7194, "bench": 2.234, "bench_exp": 1.775, "dollar": 1.7235, "vix": 1.6555, "pred": 1.7825}
+{"kind": "wealth_path", "date": "2017-01-24", "port": 1.7109, "bench": 2.2346, "bench_exp": 1.7759, "dollar": 1.7236, "vix": 1.6623, "pred": 1.7657}
+{"kind": "wealth_path", "date": "2017-01-31", "port": 1.7795, "bench": 2.3514, "bench_exp": 1.8342, "dollar": 1.7238, "vix": 1.738, "pred": 1.8817}
+{"kind": "wealth_path", "date": "2017-02-07", "port": 1.8843, "bench": 2.5413, "bench_exp": 1.9268, "dollar": 1.724, "vix": 1.8721, "pred": 2.0366}
+{"kind": "wealth_path", "date": "2017-02-14", "port": 1.9379, "bench": 2.6683, "bench_exp": 1.9891, "dollar": 1.7242, "vix": 1.97, "pred": 2.0771}
+{"kind": "wealth_path", "date": "2017-02-21", "port": 2.002, "bench": 2.7755, "bench_exp": 2.0394, "dollar": 1.7243, "vix": 2.0457, "pred": 2.2098}
+{"kind": "wealth_path", "date": "2017-02-28", "port": 2.3322, "bench": 3.2332, "bench_exp": 2.2471, "dollar": 1.7245, "vix": 2.3966, "pred": 2.4915}
+{"kind": "wealth_path", "date": "2017-03-07", "port": 2.556, "bench": 3.5435, "bench_exp": 2.3838, "dollar": 1.7247, "vix": 2.6243, "pred": 2.6749}
+{"kind": "wealth_path", "date": "2017-03-14", "port": 3.2137, "bench": 4.4552, "bench_exp": 2.7669, "dollar": 1.725, "vix": 3.3354, "pred": 3.2523}
+{"kind": "wealth_path", "date": "2017-03-21", "port": 3.8272, "bench": 5.3057, "bench_exp": 3.1286, "dollar": 1.7252, "vix": 4.1847, "pred": 3.4408}
+{"kind": "wealth_path", "date": "2017-03-28", "port": 4.0446, "bench": 5.6072, "bench_exp": 3.2429, "dollar": 1.7255, "vix": 4.6864, "pred": 3.6666}
+{"kind": "wealth_path", "date": "2017-04-04", "port": 3.9897, "bench": 5.5311, "bench_exp": 3.2159, "dollar": 1.6245, "vix": 4.5307, "pred": 3.6896}
+{"kind": "wealth_path", "date": "2017-04-11", "port": 4.0962, "bench": 5.6787, "bench_exp": 3.2702, "dollar": 1.6757, "vix": 4.6735, "pred": 3.8637}
+{"kind": "wealth_path", "date": "2017-04-18", "port": 4.2832, "bench": 5.9996, "bench_exp": 3.3869, "dollar": 1.7579, "vix": 4.9026, "pred": 3.8762}
+{"kind": "wealth_path", "date": "2017-04-25", "port": 4.4041, "bench": 6.2253, "bench_exp": 3.4674, "dollar": 1.8278, "vix": 5.0975, "pred": 4.0547}
+{"kind": "wealth_path", "date": "2017-05-02", "port": 5.547, "bench": 8.3762, "bench_exp": 4.1943, "dollar": 2.4287, "vix": 6.7783, "pred": 5.1468}
+{"kind": "wealth_path", "date": "2017-05-09", "port": 6.3354, "bench": 9.5667, "bench_exp": 4.5679, "dollar": 2.7711, "vix": 7.7492, "pred": 5.933}
+{"kind": "wealth_path", "date": "2017-05-16", "port": 6.4925, "bench": 9.8039, "bench_exp": 4.6431, "dollar": 2.8385, "vix": 7.9434, "pred": 6.0932}
+{"kind": "wealth_path", "date": "2017-05-23", "port": 10.168, "bench": 15.6234, "bench_exp": 6.2632, "dollar": 4.5858, "vix": 12.6082, "pred": 8.9939}
+{"kind": "wealth_path", "date": "2017-05-30", "port": 11.4332, "bench": 17.903, "bench_exp": 6.8538, "dollar": 5.5008, "vix": 14.9232, "pred": 9.736}
+{"kind": "wealth_path", "date": "2017-06-06", "port": 13.9981, "bench": 21.9194, "bench_exp": 7.7945, "dollar": 6.6177, "vix": 17.9638, "pred": 12.2181}
+{"kind": "wealth_path", "date": "2017-06-13", "port": 16.909, "bench": 26.4775, "bench_exp": 8.8036, "dollar": 8.5526, "vix": 21.6722, "pred": 13.4656}
+{"kind": "wealth_path", "date": "2017-06-20", "port": 16.1378, "bench": 25.2698, "bench_exp": 8.5692, "dollar": 7.9482, "vix": 20.4604, "pred": 12.6834}
+{"kind": "wealth_path", "date": "2017-06-27", "port": 14.2943, "bench": 22.383, "bench_exp": 7.9595, "dollar": 6.7722, "vix": 17.8245, "pred": 11.049}
+{"kind": "wealth_path", "date": "2017-07-04", "port": 13.9018, "bench": 21.7685, "bench_exp": 7.8311, "dollar": 6.4784, "vix": 17.2847, "pred": 10.9866}
+{"kind": "wealth_path", "date": "2017-07-11", "port": 11.1217, "bench": 17.3085, "bench_exp": 6.7939, "dollar": 5.1828, "vix": 13.828, "pred": 9.5897}
+{"kind": "wealth_path", "date": "2017-07-18", "port": 12.1168, "bench": 18.9193, "bench_exp": 7.2537, "dollar": 5.6084, "vix": 14.9634, "pred": 9.9246}
+{"kind": "wealth_path", "date": "2017-07-25", "port": 12.0659, "bench": 18.8399, "bench_exp": 7.2872, "dollar": 5.6618, "vix": 15.1058, "pred": 9.969}
+{"kind": "wealth_path", "date": "2017-08-01", "port": 13.1598, "bench": 20.548, "bench_exp": 7.7013, "dollar": 6.1345, "vix": 16.367, "pred": 10.3667}
+{"kind": "wealth_path", "date": "2017-08-08", "port": 16.8316, "bench": 26.2811, "bench_exp": 9.0179, "dollar": 7.8385, "vix": 20.9131, "pred": 13.1178}
+{"kind": "wealth_path", "date": "2017-08-15", "port": 18.378, "bench": 28.5152, "bench_exp": 9.5018, "dollar": 8.6702, "vix": 22.7809, "pred": 14.7561}
+{"kind": "wealth_path", "date": "2017-08-22", "port": 18.92, "bench": 29.6462, "bench_exp": 9.7439, "dollar": 8.9063, "vix": 23.5712, "pred": 15.0398}
+{"kind": "wealth_path", "date": "2017-08-29", "port": 21.0813, "bench": 34.2083, "bench_exp": 10.6713, "dollar": 10.2372, "vix": 27.1915, "pred": 17.1877}
+{"kind": "wealth_path", "date": "2017-09-05", "port": 19.5847, "bench": 31.1611, "bench_exp": 10.0773, "dollar": 9.4096, "vix": 24.7707, "pred": 15.9365}
+{"kind": "wealth_path", "date": "2017-09-12", "port": 18.207, "bench": 28.969, "bench_exp": 9.6345, "dollar": 8.7675, "vix": 23.0435, "pred": 14.7852}
+{"kind": "wealth_path", "date": "2017-09-19", "port": 17.2865, "bench": 27.5045, "bench_exp": 9.4116, "dollar": 8.3058, "vix": 21.8676, "pred": 14.326}
+{"kind": "wealth_path", "date": "2017-09-26", "port": 17.4107, "bench": 27.702, "bench_exp": 9.4703, "dollar": 8.344, "vix": 22.0145, "pred": 14.3411}
+{"kind": "wealth_path", "date": "2017-10-03", "port": 18.453, "bench": 29.3604, "bench_exp": 9.8339, "dollar": 8.868, "vix": 23.3372, "pred": 15.207}
+{"kind": "wealth_path", "date": "2017-10-10", "port": 19.5621, "bench": 31.1251, "bench_exp": 10.2051, "dollar": 9.4114, "vix": 24.7672, "pred": 16.3217}
+{"kind": "wealth_path", "date": "2017-10-17", "port": 21.8733, "bench": 34.8025, "bench_exp": 10.9646, "dollar": 10.5637, "vix": 27.7997, "pred": 18.5695}
+{"kind": "wealth_path", "date": "2017-10-24", "port": 21.1379, "bench": 33.6324, "bench_exp": 10.7331, "dollar": 10.2011, "vix": 26.8454, "pred": 17.7516}
+{"kind": "wealth_path", "date": "2017-10-31", "port": 22.8261, "bench": 36.6796, "bench_exp": 11.3413, "dollar": 11.2535, "vix": 29.6149, "pred": 20.2369}
+{"kind": "wealth_path", "date": "2017-11-07", "port": 23.4135, "bench": 37.931, "bench_exp": 11.5889, "dollar": 11.794, "vix": 30.7855, "pred": 21.6319}
+{"kind": "wealth_path", "date": "2017-11-14", "port": 23.9728, "bench": 39.135, "bench_exp": 11.8431, "dollar": 11.8937, "vix": 31.8285, "pred": 20.6143}
+{"kind": "wealth_path", "date": "2017-11-21", "port": 26.761, "bench": 45.0411, "bench_exp": 12.9508, "dollar": 13.8527, "vix": 36.511, "pred": 23.4353}
+{"kind": "wealth_path", "date": "2017-11-28", "port": 30.1651, "bench": 56.8318, "bench_exp": 15.0188, "dollar": 17.3717, "vix": 46.0818, "pred": 29.3303}
+{"kind": "wealth_path", "date": "2017-12-05", "port": 31.8613, "bench": 61.1322, "bench_exp": 15.7432, "dollar": 19.0391, "vix": 49.4025, "pred": 32.439}
+{"kind": "wealth_path", "date": "2017-12-12", "port": 41.4673, "bench": 93.4307, "bench_exp": 20.7289, "dollar": 28.7302, "vix": 74.4847, "pred": 47.4922}
+{"kind": "wealth_path", "date": "2017-12-19", "port": 44.8599, "bench": 103.1861, "bench_exp": 22.082, "dollar": 30.9459, "vix": 81.9397, "pred": 50.6443}
+{"kind": "wealth_path", "date": "2017-12-26", "port": 41.7022, "bench": 93.1997, "bench_exp": 20.7913, "dollar": 27.7441, "vix": 73.7365, "pred": 45.0379}
+{"kind": "wealth_path", "date": "2018-01-02", "port": 42.8181, "bench": 96.4325, "bench_exp": 21.3117, "dollar": 24.8812, "vix": 76.7742, "pred": 45.7461}
+{"kind": "wealth_path", "date": "2018-01-09", "port": 50.544, "bench": 117.8714, "bench_exp": 24.2212, "dollar": 24.8879, "vix": 95.2332, "pred": 51.4705}
+{"kind": "wealth_path", "date": "2018-01-16", "port": 41.3573, "bench": 96.4476, "bench_exp": 21.471, "dollar": 24.8947, "vix": 78.3197, "pred": 41.8494}
+{"kind": "wealth_path", "date": "2018-01-23", "port": 38.0485, "bench": 89.0438, "bench_exp": 20.4796, "dollar": 24.9016, "vix": 72.081, "pred": 37.9747}
+{"kind": "wealth_path", "date": "2018-01-30", "port": 37.9832, "bench": 88.6162, "bench_exp": 20.4703, "dollar": 24.9084, "vix": 73.1498, "pred": 35.5458}
+{"kind": "wealth_path", "date": "2018-02-06", "port": 31.5255, "bench": 66.999, "bench_exp": 17.3265, "dollar": 24.9154, "vix": 67.4579, "pred": 30.1654}
+{"kind": "wealth_path", "date": "2018-02-13", "port": 33.7404, "bench": 73.0189, "bench_exp": 18.3413, "dollar": 24.9227, "vix": 67.4777, "pred": 32.1564}
+{"kind": "wealth_path", "date": "2018-02-20", "port": 38.2937, "bench": 86.1783, "bench_exp": 20.4182, "dollar": 24.9303, "vix": 67.4982, "pred": 37.2496}
+{"kind": "wealth_path", "date": "2018-02-27", "port": 37.2016, "bench": 82.8797, "bench_exp": 19.9533, "dollar": 24.9381, "vix": 67.5193, "pred": 35.2524}
+{"kind": "wealth_path", "date": "2018-03-06", "port": 36.4931, "bench": 80.7342, "bench_exp": 19.6408, "dollar": 24.946, "vix": 67.5407, "pred": 35.2148}
+{"kind": "wealth_path", "date": "2018-03-13", "port": 32.4287, "bench": 68.663, "bench_exp": 17.7786, "dollar": 24.954, "vix": 67.5623, "pred": 30.0026}
+{"kind": "wealth_path", "date": "2018-03-20", "port": 29.7363, "bench": 61.0013, "bench_exp": 16.5406, "dollar": 24.9623, "vix": 67.5848, "pred": 28.594}
+{"kind": "wealth_path", "date": "2018-03-27", "port": 26.1096, "bench": 51.2039, "bench_exp": 14.8309, "dollar": 24.9706, "vix": 67.6075, "pred": 25.8092}
+{"kind": "wealth_path", "date": "2018-04-03", "port": 25.0156, "bench": 48.1335, "bench_exp": 14.3046, "dollar": 26.8978, "vix": 67.63, "pred": 24.9051}
+{"kind": "wealth_path", "date": "2018-04-10", "port": 24.2155, "bench": 46.1088, "bench_exp": 13.9445, "dollar": 25.7899, "vix": 67.6524, "pred": 23.8826}
+{"kind": "wealth_path", "date": "2018-04-17", "port": 27.5675, "bench": 54.5233, "bench_exp": 15.5427, "dollar": 30.5371, "vix": 67.675, "pred": 26.3504}
+{"kind": "wealth_path", "date": "2018-04-24", "port": 33.8508, "bench": 71.3853, "bench_exp": 18.4598, "dollar": 40.2222, "vix": 67.6983, "pred": 33.6773}
+{"kind": "wealth_path", "date": "2018-05-01", "port": 32.4177, "bench": 67.6068, "bench_exp": 17.8795, "dollar": 38.1304, "vix": 67.7221, "pred": 31.8068}
+{"kind": "wealth_path", "date": "2018-05-08", "port": 33.4259, "bench": 71.7808, "bench_exp": 18.5948, "dollar": 40.7965, "vix": 67.7459, "pred": 33.1983}
+{"kind": "wealth_path", "date": "2018-05-15", "port": 32.326, "bench": 67.058, "bench_exp": 17.8338, "dollar": 38.2059, "vix": 67.7702, "pred": 29.408}
+{"kind": "wealth_path", "date": "2018-05-22", "port": 31.1044, "bench": 61.9993, "bench_exp": 16.993, "dollar": 35.1937, "vix": 67.795, "pred": 27.7088}
+{"kind": "wealth_path", "date": "2018-05-29", "port": 29.9536, "bench": 56.4339, "bench_exp": 16.0517, "dollar": 31.8448, "vix": 67.8198, "pred": 26.1745}
+{"kind": "wealth_path", "date": "2018-06-05", "port": 30.8505, "bench": 59.0299, "bench_exp": 16.5229, "dollar": 33.4492, "vix": 67.8446, "pred": 26.5673}
+{"kind": "wealth_path", "date": "2018-06-12", "port": 28.4644, "bench": 49.3572, "bench_exp": 14.7911, "dollar": 27.8409, "vix": 67.8697, "pred": 24.4947}
+{"kind": "wealth_path", "date": "2018-06-19", "port": 28.8752, "bench": 52.2771, "bench_exp": 15.3592, "dollar": 29.6265, "vix": 67.8948, "pred": 24.9829}
+{"kind": "wealth_path", "date": "2018-06-26", "port": 27.7359, "bench": 44.3077, "bench_exp": 13.868, "dollar": 24.8794, "vix": 67.92, "pred": 23.6777}
+{"kind": "wealth_path", "date": "2018-07-03", "port": 28.2354, "bench": 47.5445, "bench_exp": 14.5154, "dollar": 25.6351, "vix": 67.945, "pred": 24.252}
+{"kind": "wealth_path", "date": "2018-07-10", "port": 27.9168, "bench": 45.3083, "bench_exp": 14.0935, "dollar": 25.6447, "vix": 67.9704, "pred": 23.1517}
+{"kind": "wealth_path", "date": "2018-07-17", "port": 28.9588, "bench": 52.4238, "bench_exp": 15.4704, "dollar": 25.6544, "vix": 67.9961, "pred": 24.0478}
+{"kind": "wealth_path", "date": "2018-07-24", "port": 29.3452, "bench": 55.1501, "bench_exp": 15.988, "dollar": 25.6641, "vix": 68.022, "pred": 24.9137}
+{"kind": "wealth_path", "date": "2018-07-31", "port": 28.1749, "bench": 50.2986, "bench_exp": 15.097, "dollar": 25.6739, "vix": 68.0479, "pred": 23.2593}
+{"kind": "wealth_path", "date": "2018-08-07", "port": 26.3702, "bench": 43.861, "bench_exp": 13.8585, "dollar": 25.6838, "vix": 68.0742, "pred": 21.3921}
+{"kind": "wealth_path", "date": "2018-08-14", "port": 24.1762, "bench": 36.4179, "bench_exp": 12.3486, "dollar": 25.6939, "vix": 68.1008, "pred": 20.0961}
+{"kind": "wealth_path", "date": "2018-08-21", "port": 24.1933, "bench": 37.3707, "bench_exp": 12.5739, "dollar": 25.704, "vix": 68.1277, "pred": 20.2995}
+{"kind": "wealth_path", "date": "2018-08-28", "port": 24.6245, "bench": 39.9984, "bench_exp": 13.1324, "dollar": 25.7142, "vix": 68.1547, "pred": 21.0515}
+{"kind": "wealth_path", "date": "2018-09-04", "port": 24.6496, "bench": 40.1114, "bench_exp": 13.1604, "dollar": 25.7246, "vix": 68.1822, "pred": 20.8426}
+{"kind": "wealth_path", "date": "2018-09-11", "port": 23.0619, "bench": 30.0119, "bench_exp": 11.0028, "dollar": 25.735, "vix": 68.2098, "pred": 17.6331}
+{"kind": "wealth_path", "date": "2018-09-18", "port": 23.5601, "bench": 31.9774, "bench_exp": 11.4746, "dollar": 25.7456, "vix": 68.2378, "pred": 18.0465}
+{"kind": "wealth_path", "date": "2018-09-25", "port": 23.986, "bench": 33.0516, "bench_exp": 11.7319, "dollar": 25.7562, "vix": 68.266, "pred": 17.7495}
+{"kind": "wealth_path", "date": "2018-10-02", "port": 24.1988, "bench": 33.6321, "bench_exp": 11.8687, "dollar": 25.767, "vix": 66.5835, "pred": 17.8479}
+{"kind": "wealth_path", "date": "2018-10-09", "port": 24.2502, "bench": 33.9602, "bench_exp": 11.9446, "dollar": 25.7779, "vix": 66.9475, "pred": 17.3703}
+{"kind": "wealth_path", "date": "2018-10-16", "port": 23.9165, "bench": 32.045, "bench_exp": 11.539, "dollar": 25.789, "vix": 63.217, "pred": 16.4164}
+{"kind": "wealth_path", "date": "2018-10-23", "port": 23.8317, "bench": 31.552, "bench_exp": 11.4291, "dollar": 25.8003, "vix": 62.2651, "pred": 16.3349}
+{"kind": "wealth_path", "date": "2018-10-30", "port": 23.6931, "bench": 30.782, "bench_exp": 11.2556, "dollar": 25.8118, "vix": 60.7633, "pred": 15.9379}
+{"kind": "wealth_path", "date": "2018-11-06", "port": 24.1295, "bench": 33.0392, "bench_exp": 11.7741, "dollar": 25.8233, "vix": 61.3367, "pred": 16.3146}
+{"kind": "wealth_path", "date": "2018-11-13", "port": 23.8266, "bench": 31.3726, "bench_exp": 11.3994, "dollar": 25.8349, "vix": 61.3642, "pred": 15.6463}
+{"kind": "wealth_path", "date": "2018-11-20", "port": 21.7019, "bench": 20.7281, "bench_exp": 8.8399, "dollar": 25.8465, "vix": 61.3918, "pred": 13.0586}
+{"kind": "wealth_path", "date": "2018-11-27", "port": 21.0124, "bench": 17.8257, "bench_exp": 8.064, "dollar": 25.8583, "vix": 61.4198, "pred": 12.4438}
+{"kind": "wealth_path", "date": "2018-12-04", "port": 21.1043, "bench": 18.113, "bench_exp": 8.169, "dollar": 25.8701, "vix": 61.4478, "pred": 12.5356}
+{"kind": "wealth_path", "date": "2018-12-11", "port": 20.1807, "bench": 15.0167, "bench_exp": 7.274, "dollar": 25.8819, "vix": 61.4759, "pred": 11.792}
+{"kind": "wealth_path", "date": "2018-12-18", "port": 20.8112, "bench": 16.9347, "bench_exp": 7.8639, "dollar": 25.8939, "vix": 61.5043, "pred": 12.2926}
+{"kind": "wealth_path", "date": "2018-12-25", "port": 21.7281, "bench": 19.5287, "bench_exp": 8.6371, "dollar": 25.9057, "vix": 61.5324, "pred": 13.4661}
+{"kind": "wealth_path", "date": "2019-01-01", "port": 21.9948, "bench": 20.4638, "bench_exp": 8.9304, "dollar": 25.9176, "vix": 61.5607, "pred": 13.8603}
+{"kind": "wealth_path", "date": "2019-01-08", "port": 22.311, "bench": 21.5799, "bench_exp": 9.2433, "dollar": 25.9295, "vix": 61.589, "pred": 14.1073}
+{"kind": "wealth_path", "date": "2019-01-15", "port": 21.4577, "bench": 18.3416, "bench_exp": 8.3711, "dollar": 25.9416, "vix": 61.6177, "pred": 12.7355}
+{"kind": "wealth_path", "date": "2019-01-22", "port": 21.4208, "bench": 18.1777, "bench_exp": 8.3286, "dollar": 25.9536, "vix": 61.6462, "pred": 12.6986}
+{"kind": "wealth_path", "date": "2019-01-29", "port": 20.7898, "bench": 16.6247, "bench_exp": 7.8761, "dollar": 25.9654, "vix": 61.6743, "pred": 12.3286}
+{"kind": "wealth_path", "date": "2019-02-05", "port": 20.9392, "bench": 16.8573, "bench_exp": 7.9483, "dollar": 25.9774, "vix": 61.7026, "pred": 12.3878}
+{"kind": "wealth_path", "date": "2019-02-12", "port": 21.9065, "bench": 18.4121, "bench_exp": 8.417, "dollar": 25.9893, "vix": 61.731, "pred": 12.731}
+{"kind": "wealth_path", "date": "2019-02-19", "port": 23.3632, "bench": 20.8449, "bench_exp": 9.1126, "dollar": 26.0014, "vix": 61.7597, "pred": 13.832}
+{"kind": "wealth_path", "date": "2019-02-26", "port": 22.7948, "bench": 20.0889, "bench_exp": 8.9296, "dollar": 26.0135, "vix": 61.7884, "pred": 13.5287}
+{"kind": "wealth_path", "date": "2019-03-05", "port": 22.9589, "bench": 20.2601, "bench_exp": 8.9841, "dollar": 26.0256, "vix": 62.0233, "pred": 13.4579}
+{"kind": "wealth_path", "date": "2019-03-12", "port": 22.6433, "bench": 20.0311, "bench_exp": 8.9226, "dollar": 26.0378, "vix": 61.3309, "pred": 13.144}
+{"kind": "wealth_path", "date": "2019-03-19", "port": 23.0349, "bench": 20.799, "bench_exp": 9.14, "dollar": 26.05, "vix": 63.6958, "pred": 13.2391}
+{"kind": "wealth_path", "date": "2019-03-26", "port": 22.5587, "bench": 20.2236, "bench_exp": 8.9823, "dollar": 26.0622, "vix": 61.9308, "pred": 12.7695}
+{"kind": "wealth_path", "date": "2019-04-02", "port": 26.6255, "bench": 25.1349, "bench_exp": 10.3375, "dollar": 29.5926, "vix": 76.9848, "pred": 14.5234}
+{"kind": "wealth_path", "date": "2019-04-09", "port": 27.9454, "bench": 26.7152, "bench_exp": 10.7503, "dollar": 31.4046, "vix": 81.8261, "pred": 15.1249}
+{"kind": "wealth_path", "date": "2019-04-16", "port": 27.1155, "bench": 26.0307, "bench_exp": 10.5869, "dollar": 30.6062, "vix": 79.7573, "pred": 14.8718}
+{"kind": "wealth_path", "date": "2019-04-23", "port": 27.704, "bench": 27.1488, "bench_exp": 10.8748, "dollar": 31.9687, "vix": 83.2385, "pred": 15.2944}
+{"kind": "wealth_path", "date": "2019-04-30", "port": 27.0032, "bench": 25.7319, "bench_exp": 10.5241, "dollar": 30.2803, "vix": 78.9058, "pred": 14.4803}
+{"kind": "wealth_path", "date": "2019-05-07", "port": 27.8883, "bench": 27.3801, "bench_exp": 10.9496, "dollar": 32.3135, "vix": 83.9526, "pred": 14.9955}
+{"kind": "wealth_path", "date": "2019-05-14", "port": 32.2673, "bench": 37.0203, "bench_exp": 13.2872, "dollar": 43.8518, "vix": 113.2139, "pred": 19.0177}
+{"kind": "wealth_path", "date": "2019-05-21", "port": 32.9293, "bench": 40.1408, "bench_exp": 14.0303, "dollar": 47.0722, "vix": 122.2014, "pred": 19.9946}
+{"kind": "wealth_path", "date": "2019-05-28", "port": 34.251, "bench": 43.352, "bench_exp": 14.7439, "dollar": 50.9176, "vix": 131.9339, "pred": 21.6958}
+{"kind": "wealth_path", "date": "2019-06-04", "port": 32.2412, "bench": 38.3386, "bench_exp": 13.6668, "dollar": 44.9607, "vix": 126.2625, "pred": 19.1521}
+{"kind": "wealth_path", "date": "2019-06-11", "port": 32.6356, "bench": 39.2844, "bench_exp": 13.8912, "dollar": 46.1038, "vix": 126.3187, "pred": 19.4064}
+{"kind": "wealth_path", "date": "2019-06-18", "port": 34.482, "bench": 43.6813, "bench_exp": 14.8665, "dollar": 51.4382, "vix": 126.3724, "pred": 20.94}
+{"kind": "wealth_path", "date": "2019-06-25", "port": 38.8535, "bench": 54.4002, "bench_exp": 17.0958, "dollar": 64.4436, "vix": 126.4247, "pred": 26.4123}
+{"kind": "wealth_path", "date": "2019-07-02", "port": 36.2912, "bench": 50.0675, "bench_exp": 16.3036, "dollar": 57.643, "vix": 126.476, "pred": 24.3009}
+{"kind": "wealth_path", "date": "2019-07-09", "port": 38.0053, "bench": 55.4784, "bench_exp": 17.4234, "dollar": 57.6671, "vix": 126.5288, "pred": 27.1206}
+{"kind": "wealth_path", "date": "2019-07-16", "port": 27.4298, "bench": 38.7056, "bench_exp": 13.9705, "dollar": 57.6913, "vix": 126.5819, "pred": 20.0208}
+{"kind": "wealth_path", "date": "2019-07-23", "port": 28.5075, "bench": 40.8324, "bench_exp": 14.4722, "dollar": 57.7144, "vix": 126.6326, "pred": 20.6828}
+{"kind": "wealth_path", "date": "2019-07-30", "port": 28.1315, "bench": 40.101, "bench_exp": 14.3148, "dollar": 57.7373, "vix": 126.683, "pred": 20.3798}
+{"kind": "wealth_path", "date": "2019-08-06", "port": 31.1064, "bench": 45.513, "bench_exp": 15.5202, "dollar": 57.7603, "vix": 131.7013, "pred": 22.7313}
+{"kind": "wealth_path", "date": "2019-08-13", "port": 30.1028, "bench": 42.5617, "bench_exp": 14.8889, "dollar": 57.7827, "vix": 123.0325, "pred": 21.0084}
+{"kind": "wealth_path", "date": "2019-08-20", "port": 29.603, "bench": 41.1478, "bench_exp": 14.5997, "dollar": 57.8042, "vix": 119.0132, "pred": 20.2166}
+{"kind": "wealth_path", "date": "2019-08-27", "port": 28.8297, "bench": 38.9934, "bench_exp": 14.1228, "dollar": 57.8258, "vix": 112.6434, "pred": 19.4833}
+{"kind": "wealth_path", "date": "2019-09-03", "port": 28.8393, "bench": 38.9983, "bench_exp": 14.1382, "dollar": 57.8477, "vix": 107.3849, "pred": 19.7757}
+{"kind": "wealth_path", "date": "2019-09-10", "port": 28.4996, "bench": 38.0704, "bench_exp": 13.9308, "dollar": 57.8695, "vix": 106.3979, "pred": 18.8021}
+{"kind": "wealth_path", "date": "2019-09-17", "port": 29.7165, "bench": 41.179, "bench_exp": 14.6424, "dollar": 57.891, "vix": 106.4375, "pred": 19.5403}
+{"kind": "wealth_path", "date": "2019-09-24", "port": 25.6326, "bench": 33.7, "bench_exp": 12.9492, "dollar": 57.9126, "vix": 106.4771, "pred": 15.8645}
+{"kind": "wealth_path", "date": "2019-10-01", "port": 25.9233, "bench": 34.2468, "bench_exp": 13.0915, "dollar": 57.9333, "vix": 106.5152, "pred": 15.8503}
+{"kind": "wealth_path", "date": "2019-10-08", "port": 25.8846, "bench": 34.3868, "bench_exp": 13.1342, "dollar": 57.9528, "vix": 106.5511, "pred": 15.7835}
+{"kind": "wealth_path", "date": "2019-10-15", "port": 25.7436, "bench": 34.3338, "bench_exp": 13.1336, "dollar": 57.9716, "vix": 106.5857, "pred": 15.3371}
+{"kind": "wealth_path", "date": "2019-10-22", "port": 25.0881, "bench": 33.1551, "bench_exp": 12.8528, "dollar": 57.9901, "vix": 106.6196, "pred": 14.6884}
+{"kind": "wealth_path", "date": "2019-10-29", "port": 27.7964, "bench": 37.9722, "bench_exp": 14.0449, "dollar": 58.0085, "vix": 106.6535, "pred": 15.9436}
+{"kind": "wealth_path", "date": "2019-11-05", "port": 27.5526, "bench": 37.5312, "bench_exp": 13.9466, "dollar": 58.0262, "vix": 106.4869, "pred": 15.7543}
+{"kind": "wealth_path", "date": "2019-11-12", "port": 26.841, "bench": 36.2992, "bench_exp": 13.6624, "dollar": 58.0434, "vix": 102.5617, "pred": 14.965}
+{"kind": "wealth_path", "date": "2019-11-19", "port": 24.9237, "bench": 33.7865, "bench_exp": 13.0632, "dollar": 58.0607, "vix": 95.5293, "pred": 13.8728}
+{"kind": "wealth_path", "date": "2019-11-26", "port": 21.4805, "bench": 29.0972, "bench_exp": 11.9104, "dollar": 58.0782, "vix": 82.295, "pred": 12.6734}
+{"kind": "wealth_path", "date": "2019-12-03", "port": 21.6113, "bench": 29.3304, "bench_exp": 11.9774, "dollar": 58.096, "vix": 82.9377, "pred": 12.7093}
+{"kind": "wealth_path", "date": "2019-12-10", "port": 21.4209, "bench": 28.9829, "bench_exp": 11.8915, "dollar": 58.1133, "vix": 81.9622, "pred": 12.4419}
+{"kind": "wealth_path", "date": "2019-12-17", "port": 19.418, "bench": 25.3899, "bench_exp": 10.9499, "dollar": 58.1305, "vix": 71.8804, "pred": 11.8602}
+{"kind": "wealth_path", "date": "2019-12-24", "port": 20.4579, "bench": 27.2281, "bench_exp": 11.4609, "dollar": 58.1479, "vix": 77.171, "pred": 11.9745}
+{"kind": "wealth_path", "date": "2019-12-31", "port": 20.4137, "bench": 27.1462, "bench_exp": 11.4431, "dollar": 58.1654, "vix": 76.8936, "pred": 11.6721}
+{"kind": "wealth_path", "date": "2020-01-07", "port": 22.3293, "bench": 30.5689, "bench_exp": 12.3454, "dollar": 64.0217, "vix": 86.4719, "pred": 12.3332}
+{"kind": "wealth_path", "date": "2020-01-14", "port": 24.322, "bench": 34.2012, "bench_exp": 13.2792, "dollar": 71.6572, "vix": 96.7505, "pred": 13.3131}
+{"kind": "wealth_path", "date": "2020-01-21", "port": 24.4064, "bench": 34.3644, "bench_exp": 13.3243, "dollar": 72.0283, "vix": 97.2644, "pred": 13.3518}
+{"kind": "wealth_path", "date": "2020-01-28", "port": 25.4766, "bench": 36.3731, "bench_exp": 13.8203, "dollar": 76.2468, "vix": 102.9088, "pred": 13.6944}
+{"kind": "wealth_path", "date": "2020-02-04", "port": 25.8569, "bench": 37.1533, "bench_exp": 14.0126, "dollar": 77.9963, "vix": 104.6215, "pred": 13.888}
+{"kind": "wealth_path", "date": "2020-02-11", "port": 28.6459, "bench": 44.2475, "bench_exp": 15.6646, "dollar": 93.3802, "vix": 104.4936, "pred": 15.6086}
+{"kind": "wealth_path", "date": "2020-02-18", "port": 31.299, "bench": 48.2445, "bench_exp": 16.5681, "dollar": 102.9784, "vix": 104.5251, "pred": 16.1009}
+{"kind": "wealth_path", "date": "2020-02-25", "port": 28.5476, "bench": 43.0118, "bench_exp": 15.4345, "dollar": 91.3302, "vix": 104.5566, "pred": 14.4605}
+{"kind": "wealth_path", "date": "2020-03-03", "port": 26.9108, "bench": 39.7485, "bench_exp": 14.7061, "dollar": 84.1254, "vix": 104.5865, "pred": 13.5036}
+{"kind": "wealth_path", "date": "2020-03-10", "port": 25.5331, "bench": 35.7193, "bench_exp": 13.7851, "dollar": 75.5288, "vix": 104.6034, "pred": 12.1992}
+{"kind": "wealth_path", "date": "2020-03-17", "port": 20.3496, "bench": 22.3698, "bench_exp": 10.6748, "dollar": 46.6352, "vix": 104.611, "pred": 10.7726}
+{"kind": "wealth_path", "date": "2020-03-24", "port": 21.5369, "bench": 27.5747, "bench_exp": 12.233, "dollar": 57.4772, "vix": 104.6134, "pred": 11.5838}
+{"kind": "wealth_path", "date": "2020-03-31", "port": 21.2793, "bench": 26.2844, "bench_exp": 11.8865, "dollar": 54.7911, "vix": 104.6131, "pred": 11.1352}
+{"kind": "wealth_path", "date": "2020-04-07", "port": 22.24, "bench": 30.9541, "bench_exp": 13.2097, "dollar": 55.5477, "vix": 104.6149, "pred": 12.3701}
+{"kind": "wealth_path", "date": "2020-04-14", "port": 22.0149, "bench": 29.6953, "bench_exp": 12.8778, "dollar": 55.5498, "vix": 104.6189, "pred": 12.0312}
+{"kind": "wealth_path", "date": "2020-04-21", "port": 22.0844, "bench": 30.7764, "bench_exp": 13.1998, "dollar": 55.5517, "vix": 104.6225, "pred": 12.1322}
+{"kind": "wealth_path", "date": "2020-04-28", "port": 23.6676, "bench": 35.0966, "bench_exp": 14.3475, "dollar": 55.553, "vix": 104.6249, "pred": 12.9986}
+{"kind": "wealth_path", "date": "2020-05-05", "port": 24.5359, "bench": 38.7103, "bench_exp": 15.2868, "dollar": 55.5541, "vix": 104.627, "pred": 13.8831}
+{"kind": "wealth_path", "date": "2020-05-12", "port": 23.7826, "bench": 36.8056, "bench_exp": 14.8382, "dollar": 55.5554, "vix": 104.6294, "pred": 12.627}
+{"kind": "wealth_path", "date": "2020-05-19", "port": 25.1774, "bench": 41.1889, "bench_exp": 15.9439, "dollar": 55.5567, "vix": 104.6319, "pred": 13.5171}
+{"kind": "wealth_path", "date": "2020-05-26", "port": 24.1563, "bench": 37.8766, "bench_exp": 15.1347, "dollar": 55.558, "vix": 104.6344, "pred": 12.2094}
+{"kind": "wealth_path", "date": "2020-06-02", "port": 25.7532, "bench": 42.7517, "bench_exp": 16.3704, "dollar": 55.5595, "vix": 104.6372, "pred": 13.0407}
+{"kind": "wealth_path", "date": "2020-06-09", "port": 26.0854, "bench": 43.8884, "bench_exp": 16.6455, "dollar": 55.5611, "vix": 104.6402, "pred": 13.3851}
+{"kind": "wealth_path", "date": "2020-06-16", "port": 25.6864, "bench": 42.533, "bench_exp": 16.3323, "dollar": 55.5629, "vix": 104.6437, "pred": 12.6643}
+{"kind": "wealth_path", "date": "2020-06-23", "port": 25.8458, "bench": 43.4453, "bench_exp": 16.5587, "dollar": 55.5647, "vix": 104.647, "pred": 12.7979}
+{"kind": "wealth_path", "date": "2020-06-30", "port": 24.6455, "bench": 40.7631, "bench_exp": 15.9117, "dollar": 55.5664, "vix": 104.6502, "pred": 12.0086}
+{"kind": "wealth_path", "date": "2020-07-07", "port": 25.3268, "bench": 42.2647, "bench_exp": 16.2846, "dollar": 55.8443, "vix": 104.6531, "pred": 12.2065}
+{"kind": "wealth_path", "date": "2020-07-14", "port": 25.3713, "bench": 42.3643, "bench_exp": 16.3116, "dollar": 55.9792, "vix": 104.656, "pred": 11.8868}
+{"kind": "wealth_path", "date": "2020-07-21", "port": 25.7206, "bench": 43.1372, "bench_exp": 16.5017, "dollar": 57.0055, "vix": 104.6587, "pred": 11.7359}
+{"kind": "wealth_path", "date": "2020-07-28", "port": 30.1662, "bench": 52.9643, "bench_exp": 18.8052, "dollar": 70.1121, "vix": 104.6611, "pred": 13.7967}
+{"kind": "wealth_path", "date": "2020-08-04", "port": 32.9558, "bench": 59.5195, "bench_exp": 20.2664, "dollar": 79.4739, "vix": 104.6632, "pred": 15.0045}
+{"kind": "wealth_path", "date": "2020-08-11", "port": 32.8228, "bench": 59.1725, "bench_exp": 20.2049, "dollar": 78.7403, "vix": 104.6652, "pred": 15.0255}
+{"kind": "wealth_path", "date": "2020-08-18", "port": 34.8167, "bench": 63.9945, "bench_exp": 21.2397, "dollar": 85.563, "vix": 104.6674, "pred": 16.086}
+{"kind": "wealth_path", "date": "2020-08-25", "port": 32.9171, "bench": 59.3544, "bench_exp": 20.2712, "dollar": 79.0809, "vix": 104.6694, "pred": 15.1187}
+{"kind": "wealth_path", "date": "2020-09-01", "port": 36.4104, "bench": 67.8845, "bench_exp": 22.0785, "dollar": 91.8164, "vix": 104.6717, "pred": 16.2279}
+{"kind": "wealth_path", "date": "2020-09-08", "port": 30.1733, "bench": 52.6819, "bench_exp": 18.8844, "dollar": 70.0835, "vix": 104.674, "pred": 12.9963}
+{"kind": "wealth_path", "date": "2020-09-15", "port": 31.794, "bench": 56.4812, "bench_exp": 19.7421, "dollar": 75.2062, "vix": 104.6764, "pred": 13.5836}
+{"kind": "wealth_path", "date": "2020-09-22", "port": 30.8632, "bench": 54.2596, "bench_exp": 19.2633, "dollar": 72.089, "vix": 104.6785, "pred": 12.7604}
+{"kind": "wealth_path", "date": "2020-09-29", "port": 31.7255, "bench": 56.2832, "bench_exp": 19.7299, "dollar": 74.8638, "vix": 104.6806, "pred": 13.0444}
+{"kind": "wealth_path", "date": "2020-10-06", "port": 30.8258, "bench": 54.1609, "bench_exp": 19.2611, "dollar": 71.8569, "vix": 104.6825, "pred": 12.6083}
+{"kind": "wealth_path", "date": "2020-10-13", "port": 33.0783, "bench": 59.4725, "bench_exp": 20.4372, "dollar": 78.909, "vix": 104.6845, "pred": 13.2448}
+{"kind": "wealth_path", "date": "2020-10-20", "port": 33.1902, "bench": 59.7411, "bench_exp": 20.4985, "dollar": 79.3146, "vix": 104.6867, "pred": 13.469}
+{"kind": "wealth_path", "date": "2020-10-27", "port": 36.2128, "bench": 67.0457, "bench_exp": 22.0642, "dollar": 89.1329, "vix": 104.6887, "pred": 15.2223}
+{"kind": "wealth_path", "date": "2020-11-03", "port": 35.9886, "bench": 66.4991, "bench_exp": 21.9578, "dollar": 88.6138, "vix": 104.6907, "pred": 15.07}
+{"kind": "wealth_path", "date": "2020-11-10", "port": 39.382, "bench": 74.843, "bench_exp": 23.6881, "dollar": 99.5074, "vix": 104.6927, "pred": 16.7534}
+{"kind": "wealth_path", "date": "2020-11-17", "port": 43.077, "bench": 83.1984, "bench_exp": 25.341, "dollar": 110.949, "vix": 104.6948, "pred": 18.852}
+{"kind": "wealth_path", "date": "2020-11-24", "port": 50.4124, "bench": 97.3658, "bench_exp": 28.0077, "dollar": 128.8214, "vix": 104.6964, "pred": 21.4724}
+{"kind": "wealth_path", "date": "2020-12-01", "port": 49.0789, "bench": 94.7902, "bench_exp": 27.6055, "dollar": 125.465, "vix": 104.6982, "pred": 20.9424}
+{"kind": "wealth_path", "date": "2020-12-08", "port": 47.1537, "bench": 91.0719, "bench_exp": 26.9481, "dollar": 120.6184, "vix": 99.092, "pred": 20.2143}
+{"kind": "wealth_path", "date": "2020-12-15", "port": 50.0575, "bench": 96.6803, "bench_exp": 27.996, "dollar": 128.0607, "vix": 105.2065, "pred": 20.5554}
+{"kind": "wealth_path", "date": "2020-12-22", "port": 57.6725, "bench": 111.3877, "bench_exp": 30.6597, "dollar": 148.096, "vix": 121.4266, "pred": 24.1456}
+{"kind": "wealth_path", "date": "2020-12-29", "port": 66.2571, "bench": 127.968, "bench_exp": 33.5027, "dollar": 170.1452, "vix": 139.5058, "pred": 27.5385}
+{"kind": "wealth_path", "date": "2021-01-05", "port": 90.9986, "bench": 175.7533, "bench_exp": 41.0555, "dollar": 235.6104, "vix": 193.0616, "pred": 36.6359}
+{"kind": "wealth_path", "date": "2021-01-12", "port": 88.7528, "bench": 171.4158, "bench_exp": 40.5283, "dollar": 229.1164, "vix": 187.7403, "pred": 36.0195}
+{"kind": "wealth_path", "date": "2021-01-19", "port": 104.2791, "bench": 201.4032, "bench_exp": 44.9502, "dollar": 273.2212, "vix": 223.8802, "pred": 40.8112}
+{"kind": "wealth_path", "date": "2021-01-26", "port": 99.3167, "bench": 191.8187, "bench_exp": 43.8249, "dollar": 262.9821, "vix": 215.4902, "pred": 38.4931}
+{"kind": "wealth_path", "date": "2021-02-02", "port": 106.5534, "bench": 210.8935, "bench_exp": 46.65, "dollar": 289.6064, "vix": 213.3946, "pred": 42.2873}
+{"kind": "wealth_path", "date": "2021-02-09", "port": 125.5896, "bench": 261.0844, "bench_exp": 53.5448, "dollar": 353.8933, "vix": 213.3967, "pred": 53.2026}
+{"kind": "wealth_path", "date": "2021-02-16", "port": 129.454, "bench": 269.1181, "bench_exp": 54.6004, "dollar": 363.0205, "vix": 213.3986, "pred": 55.2457}
+{"kind": "wealth_path", "date": "2021-02-23", "port": 121.5443, "bench": 252.6747, "bench_exp": 52.6145, "dollar": 337.5714, "vix": 213.4001, "pred": 52.7976}
+{"kind": "wealth_path", "date": "2021-03-02", "port": 118.2147, "bench": 244.4062, "bench_exp": 51.6289, "dollar": 325.5893, "vix": 213.4016, "pred": 50.4342}
+{"kind": "wealth_path", "date": "2021-03-09", "port": 135.1219, "bench": 291.7185, "bench_exp": 57.786, "dollar": 391.194, "vix": 213.4034, "pred": 55.5457}
+{"kind": "wealth_path", "date": "2021-03-16", "port": 135.1221, "bench": 291.7366, "bench_exp": 57.8584, "dollar": 389.2618, "vix": 213.4052, "pred": 56.1728}
+{"kind": "wealth_path", "date": "2021-03-23", "port": 128.8975, "bench": 273.8908, "bench_exp": 55.6329, "dollar": 364.8366, "vix": 213.4061, "pred": 53.0161}
+{"kind": "wealth_path", "date": "2021-03-30", "port": 137.7907, "bench": 299.2385, "bench_exp": 58.8962, "dollar": 399.0924, "vix": 213.4069, "pred": 55.7242}
+{"kind": "wealth_path", "date": "2021-04-06", "port": 144.5782, "bench": 318.7612, "bench_exp": 61.3323, "dollar": 407.1265, "vix": 216.2594, "pred": 57.4581}
+{"kind": "wealth_path", "date": "2021-04-13", "port": 154.5206, "bench": 348.133, "bench_exp": 64.9179, "dollar": 407.1279, "vix": 236.1684, "pred": 62.0423}
+{"kind": "wealth_path", "date": "2021-04-20", "port": 148.6535, "bench": 330.6808, "bench_exp": 62.9064, "dollar": 407.1297, "vix": 225.2467, "pred": 57.8613}
+{"kind": "wealth_path", "date": "2021-04-27", "port": 155.1778, "bench": 350.0182, "bench_exp": 65.2947, "dollar": 407.1318, "vix": 240.5608, "pred": 58.6484}
+{"kind": "wealth_path", "date": "2021-05-04", "port": 166.0208, "bench": 381.3017, "bench_exp": 69.0365, "dollar": 407.1331, "vix": 262.028, "pred": 61.3607}
+{"kind": "wealth_path", "date": "2021-05-11", "port": 188.5202, "bench": 448.0707, "bench_exp": 76.5521, "dollar": 407.1349, "vix": 311.2644, "pred": 68.9775}
+{"kind": "wealth_path", "date": "2021-05-18", "port": 147.228, "bench": 349.9281, "bench_exp": 65.7286, "dollar": 407.1365, "vix": 244.7168, "pred": 53.3827}
+{"kind": "wealth_path", "date": "2021-05-25", "port": 124.7764, "bench": 296.5656, "bench_exp": 60.0252, "dollar": 407.1376, "vix": 205.2157, "pred": 48.8193}
+{"kind": "wealth_path", "date": "2021-06-01", "port": 120.3363, "bench": 286.0126, "bench_exp": 58.8413, "dollar": 407.1392, "vix": 198.2354, "pred": 47.588}
+{"kind": "wealth_path", "date": "2021-06-08", "port": 112.0427, "bench": 266.3006, "bench_exp": 56.3255, "dollar": 407.1407, "vix": 183.9171, "pred": 43.0346}
+{"kind": "wealth_path", "date": "2021-06-15", "port": 123.9815, "bench": 294.6765, "bench_exp": 60.1445, "dollar": 407.1428, "vix": 203.4015, "pred": 46.5293}
+{"kind": "wealth_path", "date": "2021-06-22", "port": 95.9716, "bench": 228.1033, "bench_exp": 51.3538, "dollar": 407.1456, "vix": 158.0788, "pred": 38.02}
+{"kind": "wealth_path", "date": "2021-06-29", "port": 106.4811, "bench": 257.0258, "bench_exp": 55.4905, "dollar": 407.1494, "vix": 177.7996, "pred": 40.907}
+{"kind": "wealth_path", "date": "2021-07-06", "port": 107.9028, "bench": 259.876, "bench_exp": 55.9421, "dollar": 424.8102, "vix": 179.3651, "pred": 38.4788}
+{"kind": "wealth_path", "date": "2021-07-13", "port": 96.4673, "bench": 232.3345, "bench_exp": 52.1722, "dollar": 379.7174, "vix": 160.3259, "pred": 34.2279}
+{"kind": "wealth_path", "date": "2021-07-20", "port": 88.0851, "bench": 212.6145, "bench_exp": 49.3561, "dollar": 347.5254, "vix": 146.7336, "pred": 32.8473}
+{"kind": "wealth_path", "date": "2021-07-27", "port": 113.275, "bench": 277.6837, "bench_exp": 58.5056, "dollar": 454.1027, "vix": 191.7331, "pred": 38.6737}
+{"kind": "wealth_path", "date": "2021-08-03", "port": 115.7315, "bench": 285.3947, "bench_exp": 59.5496, "dollar": 466.1926, "vix": 196.7875, "pred": 38.911}
+{"kind": "wealth_path", "date": "2021-08-10", "port": 134.6649, "bench": 348.9744, "bench_exp": 67.7121, "dollar": 570.5799, "vix": 240.7947, "pred": 46.3544}
+{"kind": "wealth_path", "date": "2021-08-17", "port": 131.1713, "bench": 338.1397, "bench_exp": 66.4598, "dollar": 552.6157, "vix": 233.2386, "pred": 44.9759}
+{"kind": "wealth_path", "date": "2021-08-24", "port": 137.9983, "bench": 358.4975, "bench_exp": 69.0081, "dollar": 585.8326, "vix": 247.2742, "pred": 45.9696}
+{"kind": "wealth_path", "date": "2021-08-31", "port": 140.9574, "bench": 370.7135, "bench_exp": 70.5349, "dollar": 606.9976, "vix": 256.0953, "pred": 45.7159}
+{"kind": "wealth_path", "date": "2021-09-07", "port": 140.4961, "bench": 370.0927, "bench_exp": 70.6508, "dollar": 606.3353, "vix": 256.1799, "pred": 45.14}
+{"kind": "wealth_path", "date": "2021-09-14", "port": 140.7711, "bench": 370.9084, "bench_exp": 70.8025, "dollar": 607.6611, "vix": 256.8129, "pred": 43.3388}
+{"kind": "wealth_path", "date": "2021-09-21", "port": 121.8403, "bench": 309.2728, "bench_exp": 63.271, "dollar": 505.7268, "vix": 214.5712, "pred": 38.1163}
+{"kind": "wealth_path", "date": "2021-09-28", "port": 122.9052, "bench": 312.6564, "bench_exp": 63.8194, "dollar": 511.351, "vix": 216.8756, "pred": 38.276}
+{"kind": "wealth_path", "date": "2021-10-05", "port": 143.7128, "bench": 392.0513, "bench_exp": 73.7266, "dollar": 590.8605, "vix": 250.5185, "pred": 41.8457}
+{"kind": "wealth_path", "date": "2021-10-12", "port": 143.6603, "bench": 407.6395, "bench_exp": 75.6081, "dollar": 590.8656, "vix": 250.5207, "pred": 42.9274}
+{"kind": "wealth_path", "date": "2021-10-19", "port": 156.1379, "bench": 460.3377, "bench_exp": 81.6802, "dollar": 590.8716, "vix": 250.5232, "pred": 47.1454}
+{"kind": "wealth_path", "date": "2021-10-26", "port": 156.2319, "bench": 460.4609, "bench_exp": 81.7718, "dollar": 590.8781, "vix": 250.526, "pred": 46.1257}
+{"kind": "wealth_path", "date": "2021-11-02", "port": 165.5169, "bench": 497.2197, "bench_exp": 85.9208, "dollar": 590.8851, "vix": 258.7202, "pred": 48.7707}
+{"kind": "wealth_path", "date": "2021-11-09", "port": 171.0041, "bench": 518.9645, "bench_exp": 88.3138, "dollar": 590.8904, "vix": 270.0423, "pred": 49.8181}
+{"kind": "wealth_path", "date": "2021-11-16", "port": 157.2843, "bench": 463.8336, "bench_exp": 82.336, "dollar": 590.896, "vix": 241.3568, "pred": 44.5743}
+{"kind": "wealth_path", "date": "2021-11-23", "port": 156.6726, "bench": 460.9981, "bench_exp": 82.128, "dollar": 590.9018, "vix": 239.9863, "pred": 43.7834}
+{"kind": "wealth_path", "date": "2021-11-30", "port": 159.9953, "bench": 473.9809, "bench_exp": 83.7343, "dollar": 590.9084, "vix": 247.1727, "pred": 43.7995}
+{"kind": "wealth_path", "date": "2021-12-07", "port": 148.7044, "bench": 430.925, "bench_exp": 78.9258, "dollar": 590.9148, "vix": 242.0308, "pred": 38.7598}
+{"kind": "wealth_path", "date": "2021-12-14", "port": 143.2172, "bench": 398.6261, "bench_exp": 75.2759, "dollar": 590.9219, "vix": 242.0337, "pred": 35.5536}
+{"kind": "wealth_path", "date": "2021-12-21", "port": 145.0576, "bench": 408.8732, "bench_exp": 76.5176, "dollar": 590.9281, "vix": 242.0362, "pred": 35.9913}
+{"kind": "wealth_path", "date": "2021-12-28", "port": 139.2852, "bench": 391.6667, "bench_exp": 74.5218, "dollar": 590.9363, "vix": 242.0396, "pred": 33.8752}
+{"kind": "wealth_path", "date": "2022-01-04", "port": 137.2526, "bench": 384.0221, "bench_exp": 73.6254, "dollar": 590.943, "vix": 234.2003, "pred": 32.6863}
+{"kind": "wealth_path", "date": "2022-01-11", "port": 125.035, "bench": 343.4267, "bench_exp": 68.6854, "dollar": 590.9532, "vix": 209.3328, "pred": 30.7768}
+{"kind": "wealth_path", "date": "2022-01-18", "port": 123.9577, "bench": 337.5797, "bench_exp": 67.9759, "dollar": 590.9667, "vix": 205.8419, "pred": 30.5087}
+{"kind": "wealth_path", "date": "2022-01-25", "port": 112.9684, "bench": 278.593, "bench_exp": 60.3878, "dollar": 590.9852, "vix": 170.2235, "pred": 27.0643}
+{"kind": "wealth_path", "date": "2022-02-01", "port": 120.6605, "bench": 303.5324, "bench_exp": 63.7603, "dollar": 591.0077, "vix": 184.9732, "pred": 27.85}
+{"kind": "wealth_path", "date": "2022-02-08", "port": 127.8924, "bench": 342.4441, "bench_exp": 68.9163, "dollar": 591.0317, "vix": 182.3566, "pred": 29.3581}
+{"kind": "wealth_path", "date": "2022-02-15", "port": 128.4922, "bench": 348.0564, "bench_exp": 69.6921, "dollar": 591.0691, "vix": 182.3681, "pred": 29.6952}
+{"kind": "wealth_path", "date": "2022-02-22", "port": 123.2424, "bench": 293.2867, "bench_exp": 62.6443, "dollar": 591.114, "vix": 182.382, "pred": 26.8186}
+{"kind": "wealth_path", "date": "2022-03-01", "port": 128.0943, "bench": 335.8321, "bench_exp": 68.3956, "dollar": 591.1544, "vix": 182.3945, "pred": 28.1035}
+{"kind": "wealth_path", "date": "2022-03-08", "port": 119.6446, "bench": 291.6879, "bench_exp": 62.6558, "dollar": 591.1949, "vix": 182.407, "pred": 25.5674}
+{"kind": "wealth_path", "date": "2022-03-15", "port": 120.094, "bench": 296.1542, "bench_exp": 63.3337, "dollar": 591.2376, "vix": 182.4201, "pred": 25.3014}
+{"kind": "wealth_path", "date": "2022-03-22", "port": 123.7539, "bench": 327.5613, "bench_exp": 67.5333, "dollar": 591.2857, "vix": 182.435, "pred": 26.5937}
+{"kind": "wealth_path", "date": "2022-03-29", "port": 132.0357, "bench": 370.9277, "bench_exp": 73.0735, "dollar": 591.3427, "vix": 182.4526, "pred": 29.3558}
+{"kind": "wealth_path", "date": "2022-04-05", "port": 130.4342, "bench": 363.5431, "bench_exp": 72.1847, "dollar": 591.4048, "vix": 182.4717, "pred": 28.4378}
+{"kind": "wealth_path", "date": "2022-04-12", "port": 122.3559, "bench": 321.6504, "bench_exp": 66.9025, "dollar": 591.4795, "vix": 182.4948, "pred": 25.7968}
+{"kind": "wealth_path", "date": "2022-04-19", "port": 123.2765, "bench": 331.2744, "bench_exp": 68.1864, "dollar": 591.5667, "vix": 182.5217, "pred": 26.0526}
+{"kind": "wealth_path", "date": "2022-04-26", "port": 120.5222, "bench": 302.0833, "bench_exp": 64.3808, "dollar": 591.6605, "vix": 182.5506, "pred": 25.2753}
+{"kind": "wealth_path", "date": "2022-05-03", "port": 120.1968, "bench": 298.9587, "bench_exp": 63.9977, "dollar": 591.7565, "vix": 182.5802, "pred": 25.1875}
+{"kind": "wealth_path", "date": "2022-05-10", "port": 115.373, "bench": 248.6825, "bench_exp": 57.1718, "dollar": 591.8555, "vix": 182.6108, "pred": 23.3576}
+{"kind": "wealth_path", "date": "2022-05-17", "port": 113.5148, "bench": 232.7623, "bench_exp": 54.9412, "dollar": 591.9608, "vix": 182.6433, "pred": 22.8704}
+{"kind": "wealth_path", "date": "2022-05-24", "port": 112.3856, "bench": 223.5588, "bench_exp": 53.641, "dollar": 592.0805, "vix": 182.6802, "pred": 22.5789}
+{"kind": "wealth_path", "date": "2022-05-31", "port": 113.1569, "bench": 229.3936, "bench_exp": 54.595, "dollar": 592.2015, "vix": 182.7175, "pred": 22.7935}
+{"kind": "wealth_path", "date": "2022-06-07", "port": 111.9192, "bench": 219.2368, "bench_exp": 53.1075, "dollar": 592.3291, "vix": 182.7569, "pred": 21.6787}
+{"kind": "wealth_path", "date": "2022-06-14", "port": 103.1701, "bench": 150.9648, "bench_exp": 42.173, "dollar": 592.4718, "vix": 182.8009, "pred": 18.5081}
+{"kind": "wealth_path", "date": "2022-06-21", "port": 101.467, "bench": 140.914, "bench_exp": 40.5441, "dollar": 592.6548, "vix": 182.8574, "pred": 18.1357}
+{"kind": "wealth_path", "date": "2022-06-28", "port": 101.4296, "bench": 140.4726, "bench_exp": 40.5219, "dollar": 592.8379, "vix": 182.9139, "pred": 18.1311}
+{"kind": "wealth_path", "date": "2022-07-05", "port": 101.2539, "bench": 139.4128, "bench_exp": 40.3567, "dollar": 593.0334, "vix": 182.9742, "pred": 18.089}
+{"kind": "wealth_path", "date": "2022-07-12", "port": 99.6701, "bench": 130.6365, "bench_exp": 38.7845, "dollar": 593.2427, "vix": 183.0388, "pred": 17.1595}
+{"kind": "wealth_path", "date": "2022-07-19", "port": 108.0717, "bench": 176.4163, "bench_exp": 47.018, "dollar": 593.4985, "vix": 183.1177, "pred": 19.8498}
+{"kind": "wealth_path", "date": "2022-07-26", "port": 106.0121, "bench": 162.9124, "bench_exp": 44.7636, "dollar": 593.776, "vix": 183.2033, "pred": 18.8314}
+{"kind": "wealth_path", "date": "2022-08-02", "port": 108.2856, "bench": 179.6883, "bench_exp": 47.6942, "dollar": 594.0542, "vix": 179.5981, "pred": 20.069}
+{"kind": "wealth_path", "date": "2022-08-09", "port": 109.7453, "bench": 184.2982, "bench_exp": 48.5049, "dollar": 594.3342, "vix": 184.2458, "pred": 20.203}
+{"kind": "wealth_path", "date": "2022-08-16", "port": 113.3031, "bench": 196.3348, "bench_exp": 50.5182, "dollar": 594.6273, "vix": 196.557, "pred": 21.0794}
+{"kind": "wealth_path", "date": "2022-08-23", "port": 107.4656, "bench": 175.7164, "bench_exp": 47.2037, "dollar": 594.9278, "vix": 175.8464, "pred": 18.9693}
+{"kind": "wealth_path", "date": "2022-08-30", "port": 100.9829, "bench": 161.2599, "bench_exp": 44.7974, "dollar": 595.2445, "vix": 161.3716, "pred": 18.4592}
+{"kind": "wealth_path", "date": "2022-09-06", "port": 100.9765, "bench": 158.8131, "bench_exp": 44.391, "dollar": 595.5762, "vix": 163.2501, "pred": 18.3721}
+{"kind": "wealth_path", "date": "2022-09-13", "port": 102.1804, "bench": 165.3686, "bench_exp": 45.6357, "dollar": 595.9168, "vix": 163.3435, "pred": 18.3904}
+{"kind": "wealth_path", "date": "2022-09-20", "port": 99.3789, "bench": 146.6304, "bench_exp": 42.3691, "dollar": 596.2771, "vix": 163.4422, "pred": 17.3425}
+{"kind": "wealth_path", "date": "2022-09-27", "port": 99.5906, "bench": 147.6793, "bench_exp": 42.5991, "dollar": 596.6488, "vix": 163.5441, "pred": 17.3918}
+{"kind": "wealth_path", "date": "2022-10-04", "port": 100.7675, "bench": 154.4326, "bench_exp": 43.8415, "dollar": 597.0261, "vix": 163.6475, "pred": 17.6607}
+{"kind": "wealth_path", "date": "2022-10-11", "port": 99.2102, "bench": 144.8911, "bench_exp": 42.1286, "dollar": 597.4104, "vix": 163.7529, "pred": 16.5654}
+{"kind": "wealth_path", "date": "2022-10-18", "port": 99.7322, "bench": 147.6528, "bench_exp": 42.6487, "dollar": 597.8194, "vix": 163.865, "pred": 16.5794}
+{"kind": "wealth_path", "date": "2022-10-25", "port": 101.6696, "bench": 158.8933, "bench_exp": 44.7065, "dollar": 598.2679, "vix": 163.9879, "pred": 16.7848}
+{"kind": "wealth_path", "date": "2022-11-01", "port": 103.0355, "bench": 166.8122, "bench_exp": 46.1385, "dollar": 598.7276, "vix": 164.1139, "pred": 17.2516}
+{"kind": "wealth_path", "date": "2022-11-08", "port": 96.3685, "bench": 146.0265, "bench_exp": 42.5507, "dollar": 599.199, "vix": 164.2431, "pred": 15.8259}
+{"kind": "wealth_path", "date": "2022-11-15", "port": 92.5122, "bench": 134.8495, "bench_exp": 40.7123, "dollar": 599.6766, "vix": 164.374, "pred": 14.5688}
+{"kind": "wealth_path", "date": "2022-11-22", "port": 91.4094, "bench": 125.9882, "bench_exp": 39.0354, "dollar": 600.1584, "vix": 164.5061, "pred": 14.2521}
+{"kind": "wealth_path", "date": "2022-11-29", "port": 93.3236, "bench": 131.1747, "bench_exp": 40.0632, "dollar": 600.6491, "vix": 164.6406, "pred": 14.4528}
+{"kind": "wealth_path", "date": "2022-12-06", "port": 95.3386, "bench": 136.724, "bench_exp": 41.158, "dollar": 601.1451, "vix": 162.2149, "pred": 14.4536}
+{"kind": "wealth_path", "date": "2022-12-13", "port": 98.0621, "bench": 142.1094, "bench_exp": 42.1991, "dollar": 601.6373, "vix": 168.6068, "pred": 14.8349}
+{"kind": "wealth_path", "date": "2022-12-20", "port": 91.4151, "bench": 132.9961, "bench_exp": 40.514, "dollar": 602.1326, "vix": 157.8428, "pred": 14.0529}
+{"kind": "wealth_path", "date": "2022-12-27", "port": 90.7316, "bench": 131.8826, "bench_exp": 40.3133, "dollar": 602.6291, "vix": 156.5319, "pred": 14.0196}
+{"kind": "wealth_path", "date": "2023-01-03", "port": 90.8207, "bench": 131.9392, "bench_exp": 40.3382, "dollar": 597.3888, "vix": 156.5687, "pred": 14.0277}
+{"kind": "wealth_path", "date": "2023-01-10", "port": 98.0477, "bench": 141.5529, "bench_exp": 42.1865, "dollar": 641.1126, "vix": 168.0451, "pred": 14.6205}
+{"kind": "wealth_path", "date": "2023-01-17", "port": 116.3663, "bench": 168.6946, "bench_exp": 47.1764, "dollar": 763.8911, "vix": 200.2138, "pred": 16.4464}
+{"kind": "wealth_path", "date": "2023-01-24", "port": 119.1021, "bench": 174.0582, "bench_exp": 48.1719, "dollar": 788.4031, "vix": 206.6071, "pred": 16.6962}
+{"kind": "wealth_path", "date": "2023-01-31", "port": 120.7535, "bench": 177.5546, "bench_exp": 48.8205, "dollar": 804.4389, "vix": 210.8082, "pred": 16.8298}
+{"kind": "wealth_path", "date": "2023-02-07", "port": 122.186, "bench": 182.7455, "bench_exp": 49.7445, "dollar": 827.6457, "vix": 216.9383, "pred": 16.8845}
+{"kind": "wealth_path", "date": "2023-02-14", "port": 118.7531, "bench": 172.3686, "bench_exp": 47.9872, "dollar": 780.8437, "vix": 204.6043, "pred": 14.2493}
+{"kind": "wealth_path", "date": "2023-02-21", "port": 122.9025, "bench": 186.7663, "bench_exp": 50.5521, "dollar": 846.4856, "vix": 221.7126, "pred": 14.4485}
+{"kind": "wealth_path", "date": "2023-02-28", "port": 118.9388, "bench": 178.6838, "bench_exp": 49.1885, "dollar": 809.657, "vix": 212.1254, "pred": 13.7707}
+{"kind": "wealth_path", "date": "2023-03-07", "port": 115.9192, "bench": 172.5871, "bench_exp": 48.1586, "dollar": 781.9343, "vix": 204.8774, "pred": 13.2672}
+{"kind": "wealth_path", "date": "2023-03-14", "port": 124.8864, "bench": 190.4554, "bench_exp": 51.3566, "dollar": 863.1261, "vix": 226.1107, "pred": 12.8677}
+{"kind": "wealth_path", "date": "2023-03-21", "port": 134.2407, "bench": 209.4448, "bench_exp": 54.604, "dollar": 950.0059, "vix": 248.7234, "pred": 13.8242}
+{"kind": "wealth_path", "date": "2023-03-28", "port": 131.6573, "bench": 204.0251, "bench_exp": 53.7626, "dollar": 925.0374, "vix": 242.2159, "pred": 13.5571}
+{"kind": "wealth_path", "date": "2023-04-04", "port": 136.0222, "bench": 212.9863, "bench_exp": 55.2683, "dollar": 965.5893, "vix": 252.8576, "pred": 13.9069}
+{"kind": "wealth_path", "date": "2023-04-11", "port": 140.2749, "bench": 221.791, "bench_exp": 56.7285, "dollar": 1005.3939, "vix": 263.2812, "pred": 14.2828}
+{"kind": "wealth_path", "date": "2023-04-18", "port": 146.3912, "bench": 234.6496, "bench_exp": 58.8202, "dollar": 1064.1071, "vix": 278.6563, "pred": 14.5826}
+{"kind": "wealth_path", "date": "2023-04-25", "port": 136.3953, "bench": 213.2257, "bench_exp": 55.4428, "dollar": 966.3393, "vix": 253.054, "pred": 13.6006}
+{"kind": "wealth_path", "date": "2023-05-02", "port": 136.0825, "bench": 214.9167, "bench_exp": 55.7556, "dollar": 974.0502, "vix": 255.0411, "pred": 13.5052}
+{"kind": "wealth_path", "date": "2023-05-09", "port": 134.4622, "bench": 209.6456, "bench_exp": 54.9352, "dollar": 950.4205, "vix": 248.8251, "pred": 12.8856}
+{"kind": "wealth_path", "date": "2023-05-16", "port": 132.9105, "bench": 206.0239, "bench_exp": 54.3594, "dollar": 934.1106, "vix": 244.5436, "pred": 12.7979}
+{"kind": "wealth_path", "date": "2023-05-23", "port": 134.0936, "bench": 208.3953, "bench_exp": 54.7783, "dollar": 945.0535, "vix": 247.3973, "pred": 12.8346}
+{"kind": "wealth_path", "date": "2023-05-30", "port": 136.2704, "bench": 212.8336, "bench_exp": 55.5517, "dollar": 965.3448, "vix": 252.7001, "pred": 12.8544}
+{"kind": "wealth_path", "date": "2023-06-06", "port": 135.0974, "bench": 210.1625, "bench_exp": 55.1663, "dollar": 953.4221, "vix": 249.4803, "pred": 12.6258}
+{"kind": "wealth_path", "date": "2023-06-13", "port": 128.6845, "bench": 196.9517, "bench_exp": 52.988, "dollar": 893.1264, "vix": 233.8499, "pred": 12.2898}
+{"kind": "wealth_path", "date": "2023-06-20", "port": 134.5837, "bench": 208.9581, "bench_exp": 55.0538, "dollar": 947.3277, "vix": 248.3348, "pred": 12.6686}
+{"kind": "wealth_path", "date": "2023-06-27", "port": 141.6038, "bench": 223.342, "bench_exp": 57.461, "dollar": 1012.7743, "vix": 265.6421, "pred": 13.2128}
+{"kind": "wealth_path", "date": "2023-07-04", "port": 143.0776, "bench": 226.3312, "bench_exp": 57.9778, "dollar": 1026.1472, "vix": 268.8849, "pred": 13.2857}
+{"kind": "wealth_path", "date": "2023-07-11", "port": 140.7077, "bench": 222.3907, "bench_exp": 57.3686, "dollar": 1008.428, "vix": 264.2419, "pred": 13.0565}
+{"kind": "wealth_path", "date": "2023-07-18", "port": 140.2403, "bench": 220.687, "bench_exp": 57.1401, "dollar": 1000.7323, "vix": 262.2253, "pred": 12.7542}
+{"kind": "wealth_path", "date": "2023-07-25", "port": 138.4415, "bench": 215.9823, "bench_exp": 56.3961, "dollar": 979.3996, "vix": 256.6354, "pred": 12.5931}
+{"kind": "wealth_path", "date": "2023-08-01", "port": 139.751, "bench": 218.6317, "bench_exp": 56.8548, "dollar": 991.4071, "vix": 259.7818, "pred": 12.6689}
+{"kind": "wealth_path", "date": "2023-08-08", "port": 139.4288, "bench": 217.8783, "bench_exp": 56.7572, "dollar": 988.067, "vix": 258.9043, "pred": 12.6874}
+{"kind": "wealth_path", "date": "2023-08-15", "port": 137.4632, "bench": 214.0057, "bench_exp": 56.1413, "dollar": 970.5087, "vix": 254.3028, "pred": 12.4788}
+{"kind": "wealth_path", "date": "2023-08-22", "port": 130.1708, "bench": 191.23, "bench_exp": 52.3535, "dollar": 867.2526, "vix": 227.2463, "pred": 11.8643}
+{"kind": "wealth_path", "date": "2023-08-29", "port": 134.208, "bench": 202.9299, "bench_exp": 54.3929, "dollar": 920.3691, "vix": 241.1653, "pred": 12.126}
+{"kind": "wealth_path", "date": "2023-09-05", "port": 129.6065, "bench": 190.2344, "bench_exp": 52.2556, "dollar": 862.8211, "vix": 226.0821, "pred": 11.511}
+{"kind": "wealth_path", "date": "2023-09-12", "port": 127.3469, "bench": 188.0391, "bench_exp": 51.9079, "dollar": 852.9594, "vix": 223.5036, "pred": 11.4413}
+{"kind": "wealth_path", "date": "2023-09-19", "port": 129.5475, "bench": 196.0011, "bench_exp": 53.3066, "dollar": 889.2337, "vix": 233.0129, "pred": 11.5479}
+{"kind": "wealth_path", "date": "2023-09-26", "port": 128.536, "bench": 189.3521, "bench_exp": 52.1834, "dollar": 859.073, "vix": 225.1083, "pred": 11.2604}
+{"kind": "wealth_path", "date": "2023-10-03", "port": 130.0194, "bench": 197.5562, "bench_exp": 53.638, "dollar": 899.043, "vix": 234.8253, "pred": 11.1938}
+{"kind": "wealth_path", "date": "2023-10-10", "port": 129.212, "bench": 192.0466, "bench_exp": 52.7183, "dollar": 899.3586, "vix": 228.4223, "pred": 11.0275}
+{"kind": "wealth_path", "date": "2023-10-17", "port": 129.8817, "bench": 195.4204, "bench_exp": 53.3323, "dollar": 900.294, "vix": 232.6558, "pred": 10.8663}
+{"kind": "wealth_path", "date": "2023-10-24", "port": 134.8468, "bench": 228.0631, "bench_exp": 58.8622, "dollar": 901.229, "vix": 271.9492, "pred": 12.0466}
+{"kind": "wealth_path", "date": "2023-10-31", "port": 135.6767, "bench": 232.4168, "bench_exp": 59.5935, "dollar": 902.1612, "vix": 277.2192, "pred": 12.2118}
+{"kind": "wealth_path", "date": "2023-11-07", "port": 135.826, "bench": 239.4864, "bench_exp": 60.7605, "dollar": 903.0923, "vix": 279.8682, "pred": 12.4273}
+{"kind": "wealth_path", "date": "2023-11-14", "port": 137.7471, "bench": 245.8233, "bench_exp": 61.8391, "dollar": 904.02, "vix": 280.1557, "pred": 12.5634}
+{"kind": "wealth_path", "date": "2023-11-21", "port": 137.2153, "bench": 243.6074, "bench_exp": 61.5652, "dollar": 904.9447, "vix": 280.4423, "pred": 12.5597}
+{"kind": "wealth_path", "date": "2023-11-28", "port": 141.2456, "bench": 257.9904, "bench_exp": 63.8834, "dollar": 905.8714, "vix": 280.7294, "pred": 12.9613}
+{"kind": "wealth_path", "date": "2023-12-05", "port": 151.2212, "bench": 294.6405, "bench_exp": 69.522, "dollar": 906.7985, "vix": 309.7544, "pred": 14.1622}
+{"kind": "wealth_path", "date": "2023-12-12", "port": 147.4692, "bench": 279.9982, "bench_exp": 67.3829, "dollar": 907.7237, "vix": 294.3552, "pred": 13.6491}
+{"kind": "wealth_path", "date": "2023-12-19", "port": 146.8021, "bench": 281.0036, "bench_exp": 67.5861, "dollar": 908.6493, "vix": 295.5149, "pred": 13.7553}
+{"kind": "wealth_path", "date": "2023-12-26", "port": 148.5141, "bench": 285.2765, "bench_exp": 68.2731, "dollar": 909.5744, "vix": 299.9625, "pred": 13.5901}
+{"kind": "wealth_path", "date": "2024-01-02", "port": 154.8497, "bench": 301.5086, "bench_exp": 70.7567, "dollar": 909.5716, "vix": 317.0067, "pred": 13.8344}
+{"kind": "wealth_path", "date": "2024-01-09", "port": 156.1124, "bench": 304.6649, "bench_exp": 71.3112, "dollar": 913.4325, "vix": 320.3459, "pred": 13.8423}
+{"kind": "wealth_path", "date": "2024-01-16", "port": 158.2918, "bench": 310.2205, "bench_exp": 72.2277, "dollar": 929.7507, "vix": 325.8614, "pred": 13.4905}
+{"kind": "wealth_path", "date": "2024-01-23", "port": 145.7546, "bench": 277.6607, "bench_exp": 67.4108, "dollar": 830.6836, "vix": 291.2131, "pred": 12.5349}
+{"kind": "wealth_path", "date": "2024-01-30", "port": 152.4764, "bench": 294.6899, "bench_exp": 70.0314, "dollar": 881.0802, "vix": 308.9157, "pred": 12.7979}
+{"kind": "wealth_path", "date": "2024-02-06", "port": 153.4326, "bench": 297.034, "bench_exp": 70.4163, "dollar": 888.2064, "vix": 311.3815, "pred": 12.7723}
+{"kind": "wealth_path", "date": "2024-02-13", "port": 168.8783, "bench": 336.6646, "bench_exp": 76.2671, "dollar": 1006.5467, "vix": 352.9325, "pred": 13.9245}
+{"kind": "wealth_path", "date": "2024-02-20", "port": 180.9776, "bench": 368.8594, "bench_exp": 80.8465, "dollar": 1103.9327, "vix": 386.9167, "pred": 14.6005}
+{"kind": "wealth_path", "date": "2024-02-27", "port": 190.1229, "bench": 399.7267, "bench_exp": 85.1161, "dollar": 1195.9649, "vix": 419.2049, "pred": 15.4508}
+{"kind": "wealth_path", "date": "2024-03-05", "port": 201.0084, "bench": 442.8876, "bench_exp": 90.956, "dollar": 1323.6983, "vix": 463.899, "pred": 16.6159}
+{"kind": "wealth_path", "date": "2024-03-12", "port": 212.8951, "bench": 495.7617, "bench_exp": 97.7583, "dollar": 1481.9741, "vix": 519.3758, "pred": 17.9256}
+{"kind": "wealth_path", "date": "2024-03-19", "port": 189.0685, "bench": 411.0428, "bench_exp": 87.0786, "dollar": 1227.8363, "vix": 430.776, "pred": 16.1223}
+{"kind": "wealth_path", "date": "2024-03-26", "port": 207.5576, "bench": 465.8731, "bench_exp": 94.4311, "dollar": 1391.7332, "vix": 488.2472, "pred": 16.9899}
+{"kind": "wealth_path", "date": "2024-04-02", "port": 198.1639, "bench": 430.7161, "bench_exp": 89.9799, "dollar": 1332.1786, "vix": 451.2598, "pred": 16.088}
+{"kind": "wealth_path", "date": "2024-04-09", "port": 205.6013, "bench": 457.4414, "bench_exp": 93.5557, "dollar": 1327.9941, "vix": 479.3188, "pred": 16.0717}
+{"kind": "wealth_path", "date": "2024-04-16", "port": 200.7827, "bench": 412.3471, "bench_exp": 87.7619, "dollar": 1329.3481, "vix": 432.2185, "pred": 14.987}
+{"kind": "wealth_path", "date": "2024-04-23", "port": 203.0249, "bench": 429.6561, "bench_exp": 90.1372, "dollar": 1330.7054, "vix": 450.4118, "pred": 15.1963}
+{"kind": "wealth_path", "date": "2024-04-30", "port": 199.2704, "bench": 396.9491, "bench_exp": 85.8284, "dollar": 1332.0646, "vix": 416.1207, "pred": 13.9438}
+{"kind": "wealth_path", "date": "2024-05-07", "port": 200.0144, "bench": 402.0327, "bench_exp": 86.5941, "dollar": 1333.4251, "vix": 399.341, "pred": 13.6725}
+{"kind": "wealth_path", "date": "2024-05-14", "port": 196.9274, "bench": 391.0584, "bench_exp": 85.1614, "dollar": 1334.7866, "vix": 399.7488, "pred": 13.559}
+{"kind": "wealth_path", "date": "2024-05-21", "port": 218.8289, "bench": 479.1936, "bench_exp": 97.0879, "dollar": 1336.1496, "vix": 400.157, "pred": 14.9654}
+{"kind": "wealth_path", "date": "2024-05-28", "port": 218.2399, "bench": 476.0853, "bench_exp": 96.7355, "dollar": 1337.5151, "vix": 400.5659, "pred": 14.8013}
+{"kind": "wealth_path", "date": "2024-06-04", "port": 219.6843, "bench": 481.8441, "bench_exp": 97.517, "dollar": 1338.8836, "vix": 400.9758, "pred": 14.9726}
+{"kind": "wealth_path", "date": "2024-06-11", "port": 209.7855, "bench": 450.9072, "bench_exp": 93.586, "dollar": 1340.2511, "vix": 401.3853, "pred": 14.0131}
+{"kind": "wealth_path", "date": "2024-06-18", "port": 206.9294, "bench": 442.6262, "bench_exp": 92.5514, "dollar": 1341.6199, "vix": 401.7952, "pred": 13.7726}
+{"kind": "wealth_path", "date": "2024-06-25", "port": 201.0584, "bench": 425.5179, "bench_exp": 90.3348, "dollar": 1342.9887, "vix": 402.2052, "pred": 13.358}
+{"kind": "wealth_path", "date": "2024-07-02", "port": 201.9192, "bench": 427.7607, "bench_exp": 90.6852, "dollar": 1344.3561, "vix": 393.7926, "pred": 13.402}
+{"kind": "wealth_path", "date": "2024-07-09", "port": 189.3928, "bench": 391.993, "bench_exp": 85.9503, "dollar": 1345.726, "vix": 360.946, "pred": 12.7417}
+{"kind": "wealth_path", "date": "2024-07-16", "port": 206.9037, "bench": 440.053, "bench_exp": 92.5452, "dollar": 1347.0929, "vix": 405.2021, "pred": 13.6984}
+{"kind": "wealth_path", "date": "2024-07-23", "port": 208.5337, "bench": 445.3163, "bench_exp": 93.2964, "dollar": 1348.4568, "vix": 409.9868, "pred": 13.863}
+{"kind": "wealth_path", "date": "2024-07-30", "port": 205.6766, "bench": 432.6869, "bench_exp": 91.6781, "dollar": 1349.8155, "vix": 398.8858, "pred": 13.4967}
+{"kind": "wealth_path", "date": "2024-08-06", "port": 185.3583, "bench": 345.3786, "bench_exp": 79.7233, "dollar": 1351.1644, "vix": 386.6226, "pred": 11.7557}
+{"kind": "wealth_path", "date": "2024-08-13", "port": 193.8505, "bench": 376.2871, "bench_exp": 84.3668, "dollar": 1352.5009, "vix": 387.0051, "pred": 12.4369}
+{"kind": "wealth_path", "date": "2024-08-20", "port": 190.8366, "bench": 362.2108, "bench_exp": 82.4142, "dollar": 1353.8375, "vix": 387.3875, "pred": 12.1746}
+{"kind": "wealth_path", "date": "2024-08-27", "port": 190.4797, "bench": 355.3055, "bench_exp": 81.5418, "dollar": 1355.1663, "vix": 387.7677, "pred": 11.9115}
+{"kind": "wealth_path", "date": "2024-09-03", "port": 186.7392, "bench": 346.8944, "bench_exp": 80.3859, "dollar": 1356.4793, "vix": 388.1434, "pred": 11.7386}
+{"kind": "wealth_path", "date": "2024-09-10", "port": 185.1179, "bench": 344.7881, "bench_exp": 80.1559, "dollar": 1357.7876, "vix": 388.5178, "pred": 11.7224}
+{"kind": "wealth_path", "date": "2024-09-17", "port": 186.4185, "bench": 349.2253, "bench_exp": 80.8656, "dollar": 1359.0744, "vix": 388.886, "pred": 11.7392}
+{"kind": "wealth_path", "date": "2024-09-24", "port": 195.7397, "bench": 383.6927, "bench_exp": 85.8577, "dollar": 1360.3118, "vix": 389.2401, "pred": 12.3473}
+{"kind": "wealth_path", "date": "2024-10-01", "port": 186.679, "bench": 358.3679, "bench_exp": 82.3142, "dollar": 1361.5063, "vix": 389.5819, "pred": 11.5831}
+{"kind": "wealth_path", "date": "2024-10-08", "port": 188.0252, "bench": 361.6531, "bench_exp": 82.8269, "dollar": 1365.8354, "vix": 389.9222, "pred": 11.4478}
+{"kind": "wealth_path", "date": "2024-10-15", "port": 195.023, "bench": 388.3878, "bench_exp": 86.7148, "dollar": 1467.4349, "vix": 390.2664, "pred": 11.9348}
+{"kind": "wealth_path", "date": "2024-10-22", "port": 195.3456, "bench": 390.3579, "bench_exp": 87.0362, "dollar": 1475.0038, "vix": 390.6104, "pred": 11.9367}
+{"kind": "wealth_path", "date": "2024-10-29", "port": 201.3158, "bench": 406.9218, "bench_exp": 89.4159, "dollar": 1538.7856, "vix": 390.9531, "pred": 12.5773}
+{"kind": "wealth_path", "date": "2024-11-05", "port": 195.7886, "bench": 380.8496, "bench_exp": 85.814, "dollar": 1441.0647, "vix": 391.293, "pred": 11.8084}
+{"kind": "wealth_path", "date": "2024-11-12", "port": 222.9546, "bench": 496.8789, "bench_exp": 101.7481, "dollar": 1879.6234, "vix": 391.6302, "pred": 14.4571}
+{"kind": "wealth_path", "date": "2024-11-19", "port": 224.2939, "bench": 498.6145, "bench_exp": 102.0406, "dollar": 1889.976, "vix": 391.9667, "pred": 14.7224}
+{"kind": "wealth_path", "date": "2024-11-26", "port": 225.7841, "bench": 513.7181, "bench_exp": 104.072, "dollar": 1944.153, "vix": 392.3039, "pred": 14.9896}
+{"kind": "wealth_path", "date": "2024-12-03", "port": 230.9703, "bench": 547.4021, "bench_exp": 108.427, "dollar": 2071.129, "vix": 379.2009, "pred": 15.8585}
+{"kind": "wealth_path", "date": "2024-12-10", "port": 230.8017, "bench": 550.4651, "bench_exp": 108.9402, "dollar": 2082.8426, "vix": 381.3288, "pred": 15.9518}
+{"kind": "wealth_path", "date": "2024-12-17", "port": 245.5458, "bench": 597.3356, "bench_exp": 114.783, "dollar": 2261.6616, "vix": 413.8818, "pred": 17.2019}
+{"kind": "wealth_path", "date": "2024-12-24", "port": 227.7282, "bench": 545.0888, "bench_exp": 108.4851, "dollar": 2064.9136, "vix": 377.9183, "pred": 15.5764}
+{"kind": "wealth_path", "date": "2024-12-31", "port": 221.8538, "bench": 518.023, "bench_exp": 105.1186, "dollar": 1961.7109, "vix": 359.1215, "pred": 15.0393}
+{"kind": "wealth_path", "date": "2025-01-07", "port": 224.1807, "bench": 531.8733, "bench_exp": 107.0065, "dollar": 1991.986, "vix": 357.5393, "pred": 15.0633}
+{"kind": "wealth_path", "date": "2025-01-14", "port": 220.8829, "bench": 518.4176, "bench_exp": 105.3545, "dollar": 1993.6162, "vix": 357.8319, "pred": 14.5625}
+{"kind": "wealth_path", "date": "2025-01-21", "port": 230.015, "bench": 552.2986, "bench_exp": 109.7791, "dollar": 1995.2506, "vix": 358.1253, "pred": 15.3129}
+{"kind": "wealth_path", "date": "2025-01-28", "port": 221.9358, "bench": 518.6521, "bench_exp": 105.5702, "dollar": 1996.8865, "vix": 358.4189, "pred": 14.373}
+{"kind": "wealth_path", "date": "2025-02-04", "port": 213.058, "bench": 480.4318, "bench_exp": 100.7223, "dollar": 1998.5169, "vix": 358.7115, "pred": 13.424}
+{"kind": "wealth_path", "date": "2025-02-11", "port": 208.8998, "bench": 463.922, "bench_exp": 98.5681, "dollar": 2000.156, "vix": 359.0057, "pred": 13.1769}
+{"kind": "wealth_path", "date": "2025-02-18", "port": 207.2766, "bench": 469.5808, "bench_exp": 99.3831, "dollar": 2001.8005, "vix": 359.3009, "pred": 13.2246}
+{"kind": "wealth_path", "date": "2025-02-25", "port": 196.7288, "bench": 436.612, "bench_exp": 95.0514, "dollar": 2003.4422, "vix": 359.5956, "pred": 11.9733}
+{"kind": "wealth_path", "date": "2025-03-04", "port": 189.6887, "bench": 404.5242, "bench_exp": 90.9424, "dollar": 2005.0786, "vix": 359.8893, "pred": 11.568}
+{"kind": "wealth_path", "date": "2025-03-11", "port": 181.9789, "bench": 371.1376, "bench_exp": 86.2925, "dollar": 2006.7179, "vix": 360.1835, "pred": 11.0122}
+{"kind": "wealth_path", "date": "2025-03-18", "port": 180.9799, "bench": 371.3801, "bench_exp": 86.3817, "dollar": 2008.3576, "vix": 360.4778, "pred": 11.0063}
+{"kind": "wealth_path", "date": "2025-03-25", "port": 189.3308, "bench": 394.9532, "bench_exp": 89.8835, "dollar": 2009.997, "vix": 360.7721, "pred": 11.2815}
+{"kind": "wealth_path", "date": "2025-04-01", "port": 183.3054, "bench": 374.2987, "bench_exp": 86.9625, "dollar": 2011.6377, "vix": 361.0666, "pred": 10.4842}
+{"kind": "wealth_path", "date": "2025-04-08", "port": 162.8511, "bench": 311.5459, "bench_exp": 77.6113, "dollar": 1688.701, "vix": 361.3618, "pred": 9.4386}
+{"kind": "wealth_path", "date": "2025-04-15", "port": 173.8719, "bench": 338.9112, "bench_exp": 82.0431, "dollar": 1838.2226, "vix": 361.6572, "pred": 9.9053}
+{"kind": "wealth_path", "date": "2025-04-22", "port": 188.6901, "bench": 376.903, "bench_exp": 87.8324, "dollar": 2044.7094, "vix": 361.9544, "pred": 11.0511}
+{"kind": "wealth_path", "date": "2025-04-29", "port": 190.6305, "bench": 382.7729, "bench_exp": 88.7257, "dollar": 2076.0819, "vix": 362.2512, "pred": 11.0979}
+{"kind": "wealth_path", "date": "2025-05-06", "port": 193.7517, "bench": 389.965, "bench_exp": 89.8112, "dollar": 2116.4072, "vix": 362.5473, "pred": 11.3368}
+{"kind": "wealth_path", "date": "2025-05-13", "port": 222.8099, "bench": 493.6067, "bench_exp": 104.5187, "dollar": 2666.5427, "vix": 362.8452, "pred": 13.5577}
+{"kind": "wealth_path", "date": "2025-05-20", "port": 222.3582, "bench": 485.1823, "bench_exp": 103.4347, "dollar": 2615.5417, "vix": 363.1468, "pred": 13.5103}
+{"kind": "wealth_path", "date": "2025-05-27", "port": 227.5812, "bench": 503.0598, "bench_exp": 105.9015, "dollar": 2713.9039, "vix": 363.4474, "pred": 13.9257}
+{"kind": "wealth_path", "date": "2025-06-03", "port": 222.4541, "bench": 488.4561, "bench_exp": 104.0018, "dollar": 2636.3435, "vix": 363.7477, "pred": 13.2436}
+{"kind": "wealth_path", "date": "2025-06-10", "port": 232.3339, "bench": 520.5711, "bench_exp": 108.3876, "dollar": 2812.5809, "vix": 364.0484, "pred": 13.3857}
+{"kind": "wealth_path", "date": "2025-06-17", "port": 220.4009, "bench": 478.4255, "bench_exp": 102.8281, "dollar": 2580.8747, "vix": 364.3501, "pred": 12.2584}
+{"kind": "wealth_path", "date": "2025-06-24", "port": 219.6942, "bench": 476.0501, "bench_exp": 102.608, "dollar": 2566.352, "vix": 364.6503, "pred": 12.1734}
+{"kind": "wealth_path", "date": "2025-07-01", "port": 216.3012, "bench": 470.7326, "bench_exp": 101.926, "dollar": 2537.3277, "vix": 364.9483, "pred": 11.9539}
+{"kind": "wealth_path", "date": "2025-07-08", "port": 227.4883, "bench": 498.4255, "bench_exp": 105.7425, "dollar": 2686.9978, "vix": 381.8163, "pred": 12.4361}
+{"kind": "wealth_path", "date": "2025-07-15", "port": 255.8035, "bench": 567.806, "bench_exp": 114.8967, "dollar": 3067.8492, "vix": 435.9344, "pred": 13.9169}
+{"kind": "wealth_path", "date": "2025-07-22", "port": 277.1921, "bench": 629.9458, "bench_exp": 122.7474, "dollar": 3416.7608, "vix": 485.5139, "pred": 14.9489}
+{"kind": "wealth_path", "date": "2025-07-29", "port": 276.3715, "bench": 628.0808, "bench_exp": 122.5745, "dollar": 3415.2615, "vix": 485.3009, "pred": 14.8267}
+{"kind": "wealth_path", "date": "2025-08-05", "port": 265.2709, "bench": 602.8537, "bench_exp": 119.5462, "dollar": 3273.5435, "vix": 463.3612, "pred": 13.8117}
+{"kind": "wealth_path", "date": "2025-08-12", "port": 307.1612, "bench": 698.0534, "bench_exp": 131.2433, "dollar": 3861.4045, "vix": 539.0012, "pred": 14.9573}
+{"kind": "wealth_path", "date": "2025-08-19", "port": 280.4112, "bench": 637.2614, "bench_exp": 124.0331, "dollar": 3503.3035, "vix": 491.043, "pred": 13.7843}
+{"kind": "wealth_path", "date": "2025-08-26", "port": 296.6049, "bench": 674.0631, "bench_exp": 128.7558, "dollar": 3767.719, "vix": 523.0975, "pred": 14.371}
+{"kind": "wealth_path", "date": "2025-09-02", "port": 286.8593, "bench": 651.9155, "bench_exp": 126.1335, "dollar": 3616.193, "vix": 503.6164, "pred": 13.8884}
+{"kind": "wealth_path", "date": "2025-09-09", "port": 286.6516, "bench": 651.4435, "bench_exp": 126.1255, "dollar": 3611.0344, "vix": 503.3428, "pred": 13.7414}
+{"kind": "wealth_path", "date": "2025-09-16", "port": 299.8272, "bench": 681.3863, "bench_exp": 129.8133, "dollar": 3776.0725, "vix": 526.5264, "pred": 14.123}
+{"kind": "wealth_path", "date": "2025-09-23", "port": 282.3325, "bench": 641.6279, "bench_exp": 125.0504, "dollar": 3540.3261, "vix": 496.0513, "pred": 13.3148}
+{"kind": "wealth_path", "date": "2025-09-30", "port": 284.2344, "bench": 645.9501, "bench_exp": 125.6829, "dollar": 3554.804, "vix": 499.6196, "pred": 13.368}
+{"kind": "wealth_path", "date": "2025-10-07", "port": 305.8685, "bench": 690.3368, "bench_exp": 131.1695, "dollar": 3730.8255, "vix": 533.6185, "pred": 13.9555}
+{"kind": "wealth_path", "date": "2025-10-14", "port": 289.6958, "bench": 641.4815, "bench_exp": 125.523, "dollar": 3733.6282, "vix": 495.9276, "pred": 12.6809}
+{"kind": "wealth_path", "date": "2025-10-21", "port": 279.3976, "bench": 608.4751, "bench_exp": 121.4828, "dollar": 3736.432, "vix": 470.4864, "pred": 12.2867}
+{"kind": "wealth_path", "date": "2025-10-28", "port": 284.3075, "bench": 629.5467, "bench_exp": 124.1914, "dollar": 3739.1997, "vix": 486.8117, "pred": 12.4533}
+{"kind": "wealth_path", "date": "2025-11-04", "port": 264.4564, "bench": 542.4401, "bench_exp": 113.2185, "dollar": 3741.9294, "vix": 469.2108, "pred": 10.9767}
+{"kind": "wealth_path", "date": "2025-11-11", "port": 267.9922, "bench": 557.1474, "bench_exp": 115.2483, "dollar": 3744.6806, "vix": 469.5557, "pred": 10.9213}
+{"kind": "wealth_path", "date": "2025-11-18", "port": 256.045, "bench": 505.7771, "bench_exp": 108.5221, "dollar": 3747.4405, "vix": 469.9018, "pred": 10.494}
+{"kind": "wealth_path", "date": "2025-11-25", "port": 249.0678, "bench": 477.2572, "bench_exp": 104.7273, "dollar": 3750.2014, "vix": 470.248, "pred": 10.301}
+{"kind": "wealth_path", "date": "2025-12-02", "port": 254.8667, "bench": 491.1276, "bench_exp": 106.764, "dollar": 3752.9377, "vix": 493.1407, "pred": 10.4111}
+{"kind": "wealth_path", "date": "2025-12-09", "port": 269.4092, "bench": 520.8043, "bench_exp": 110.8826, "dollar": 3755.6121, "vix": 523.4889, "pred": 10.5363}
+{"kind": "wealth_path", "date": "2025-12-16", "port": 250.6388, "bench": 478.9366, "bench_exp": 105.2358, "dollar": 3758.2455, "vix": 480.9933, "pred": 9.8232}
+{"kind": "wealth_path", "date": "2025-12-23", "port": 250.1344, "bench": 477.8008, "bench_exp": 105.1412, "dollar": 3760.8357, "vix": 479.927, "pred": 9.8204}
+{"kind": "wealth_path", "date": "2025-12-30", "port": 251.1818, "bench": 481.0256, "bench_exp": 105.6199, "dollar": 3763.4379, "vix": 483.1525, "pred": 9.846}
+{"kind": "wealth_path", "date": "2026-01-06", "port": 268.5069, "bench": 521.6943, "bench_exp": 111.2164, "dollar": 3856.148, "vix": 523.9918, "pred": 10.2732}
+{"kind": "wealth_path", "date": "2026-01-13", "port": 265.958, "bench": 528.4904, "bench_exp": 112.2184, "dollar": 3907.5633, "vix": 530.8, "pred": 10.3674}
+{"kind": "wealth_path", "date": "2026-01-20", "port": 246.7334, "bench": 477.9937, "bench_exp": 105.4229, "dollar": 3534.5973, "vix": 480.0542, "pred": 9.7008}
+{"kind": "wealth_path", "date": "2026-01-27", "port": 250.2786, "bench": 487.0162, "bench_exp": 106.7364, "dollar": 3601.4459, "vix": 489.1872, "pred": 9.7621}
+{"kind": "wealth_path", "date": "2026-02-03", "port": 210.7945, "bench": 385.8033, "bench_exp": 92.3527, "dollar": 2859.2903, "vix": 387.8199, "pred": 9.0454}
+{"kind": "wealth_path", "date": "2026-02-10", "port": 197.1959, "bench": 350.2646, "bench_exp": 87.3347, "dollar": 2595.6932, "vix": 352.0946, "pred": 8.7935}
+{"kind": "wealth_path", "date": "2026-02-17", "port": 195.549, "bench": 344.1557, "bench_exp": 86.4436, "dollar": 2550.0861, "vix": 345.9833, "pred": 8.7479}
+{"kind": "wealth_path", "date": "2026-02-24", "port": 189.7143, "bench": 323.4392, "bench_exp": 83.1757, "dollar": 2398.5805, "vix": 325.2001, "pred": 8.5733}
+{"kind": "wealth_path", "date": "2026-03-03", "port": 196.2796, "bench": 345.6087, "bench_exp": 86.8604, "dollar": 2563.2043, "vix": 331.7007, "pred": 8.6097}
+{"kind": "wealth_path", "date": "2026-03-10", "port": 198.833, "bench": 354.3803, "bench_exp": 88.3572, "dollar": 2628.2827, "vix": 331.9326, "pred": 8.4639}
+{"kind": "wealth_path", "date": "2026-03-17", "port": 208.6783, "bench": 388.6829, "bench_exp": 93.7256, "dollar": 2875.4302, "vix": 332.1654, "pred": 8.9569}
+{"kind": "wealth_path", "date": "2026-03-24", "port": 202.6778, "bench": 366.0469, "bench_exp": 90.3276, "dollar": 2709.9849, "vix": 332.3991, "pred": 8.3417}
+{"kind": "wealth_path", "date": "2026-03-31", "port": 197.7063, "bench": 355.6417, "bench_exp": 88.7688, "dollar": 2631.9827, "vix": 332.6337, "pred": 7.9901}
+{"kind": "wealth_path", "date": "2026-04-07", "port": 200.7227, "bench": 376.7353, "bench_exp": 92.1214, "dollar": 2574.9534, "vix": 332.8675, "pred": 8.1726}
+{"kind": "wealth_path", "date": "2026-04-14", "port": 202.6289, "bench": 389.7007, "bench_exp": 94.2039, "dollar": 2576.7631, "vix": 333.1014, "pred": 8.3627}
+{"kind": "wealth_path", "date": "2026-04-21", "port": 203.1193, "bench": 395.7082, "bench_exp": 95.176, "dollar": 2578.5766, "vix": 333.3359, "pred": 8.4501}
+{"kind": "wealth_path", "date": "2026-04-28", "port": 202.3106, "bench": 392.2774, "bench_exp": 94.6965, "dollar": 2580.3845, "vix": 333.5696, "pred": 8.4028}
+{"kind": "wealth_path", "date": "2026-05-05", "port": 206.9341, "bench": 410.095, "bench_exp": 97.4217, "dollar": 2582.189, "vix": 333.8028, "pred": 8.6569}
+{"kind": "wealth_path", "date": "2026-05-12", "port": 204.8299, "bench": 401.4659, "bench_exp": 96.1657, "dollar": 2584.0009, "vix": 334.0371, "pred": 8.4103}
+{"kind": "wealth_path", "date": "2026-05-19", "port": 198.4976, "bench": 377.5745, "bench_exp": 92.5584, "dollar": 2585.8126, "vix": 334.2713, "pred": 8.0961}
+{"kind": "wealth_path", "date": "2026-05-26", "port": 196.1948, "bench": 371.7552, "bench_exp": 91.6993, "dollar": 2587.618, "vix": 334.5047, "pred": 8.0578}
+{"kind": "wealth_path", "date": "2026-06-02", "port": 185.1218, "bench": 330.0542, "bench_exp": 85.1546, "dollar": 2589.4276, "vix": 307.8819, "pred": 7.7517}
+{"kind": "wealth_path", "date": "2026-06-09", "port": 176.3583, "bench": 298.2301, "bench_exp": 80.006, "dollar": 2591.2532, "vix": 278.3019, "pred": 7.5037}
+{"kind": "wealth_path", "date": "2026-06-16", "port": 182.9765, "bench": 321.5992, "bench_exp": 83.9486, "dollar": 2593.0852, "vix": 300.037, "pred": 7.6984}
+{"kind": "wealth_path", "date": "2026-06-23", "port": 178.5888, "bench": 302.9629, "bench_exp": 80.8927, "dollar": 2594.9315, "vix": 282.7285, "pred": 7.3446}
+{"kind": "wealth_path", "date": "2026-06-30", "port": 173.8426, "bench": 284.2827, "bench_exp": 77.7559, "dollar": 2596.7948, "vix": 265.284, "pred": 7.0743}
+{"kind": "wealth_path", "date": "2026-07-07", "port": 177.3141, "bench": 313.9436, "bench_exp": 82.8297, "dollar": 2598.6705, "vix": 268.54, "pred": 7.282}
+{"kind": "wealth_path", "date": "2026-07-14", "port": 181.571, "bench": 328.7235, "bench_exp": 85.3304, "dollar": 2600.5442, "vix": 268.7336, "pred": 7.5123}
+{"kind": "wealth_path", "date": "2026-07-21", "port": 183.6199, "bench": 335.948, "bench_exp": 86.5422, "dollar": 2602.4218, "vix": 268.9276, "pred": 7.6225}
+{"kind": "wealth_path", "date": "2026-07-28", "port": 180.657, "bench": 328.3442, "bench_exp": 85.3496, "dollar": 2604.3279, "vix": 269.1246, "pred": 7.4795}
+{"kind": "wealth_path", "date": "2026-08-04", "port": 179.9903, "bench": 324.4005, "bench_exp": 84.7381, "dollar": 2606.2216, "vix": 269.1668, "pred": 7.2738}
+{"kind": "wealth_path", "date": "2026-08-11", "port": 179.9833, "bench": 324.152, "bench_exp": 84.7256, "dollar": 2608.1148, "vix": 268.9481, "pred": 7.1203}
+{"kind": "wealth_path", "date": "2026-08-18", "port": 181.7141, "bench": 330.1639, "bench_exp": 85.7415, "dollar": 2610.0029, "vix": 273.9561, "pred": 7.1391}
+{"kind": "wealth_path", "date": "2026-08-25", "port": 203.1148, "bench": 410.7054, "bench_exp": 98.6681, "dollar": 2611.8877, "vix": 340.8622, "pred": 8.4105}
+{"kind": "wealth_path", "date": "2026-09-01", "port": 199.7686, "bench": 405.622, "bench_exp": 97.9446, "dollar": 2613.7688, "vix": 336.664, "pred": 8.2987}
+{"kind": "wealth_path", "date": "2026-09-08", "port": 203.9144, "bench": 414.0398, "bench_exp": 99.2878, "dollar": 2615.6814, "vix": 343.5584, "pred": 8.4495}
+{"kind": "wealth_path", "date": "2026-09-15", "port": 198.0369, "bench": 399.0611, "bench_exp": 97.0673, "dollar": 2617.6226, "vix": 331.1462, "pred": 8.0256}
+{"kind": "wealth_path", "date": "2026-09-22", "port": 218.4144, "bench": 456.8032, "bench_exp": 105.8182, "dollar": 2619.6419, "vix": 379.0927, "pred": 8.8789}
+{"kind": "wealth_path", "date": "2026-09-29", "port": 212.1397, "bench": 443.6799, "bench_exp": 103.9288, "dollar": 2621.7017, "vix": 368.2144, "pred": 8.6198}
+{"kind": "wealth_path", "date": "2026-10-06", "port": 215.3293, "bench": 450.3507, "bench_exp": 104.9493, "dollar": 2609.6336, "vix": 373.7288, "pred": 8.7703}
+{"kind": "wealth_path", "date": "2026-10-13", "port": 202.6588, "bench": 427.0044, "bench_exp": 101.5582, "dollar": 2478.9187, "vix": 354.4953, "pred": 8.3127}
+{"kind": "wealth_path", "date": "2026-10-20", "port": 201.0305, "bench": 422.3267, "bench_exp": 100.8971, "dollar": 2452.3069, "vix": 350.7455, "pred": 8.2785}
+{"kind": "wealth_path", "date": "2026-10-27", "port": 194.9325, "bench": 408.2464, "bench_exp": 98.8103, "dollar": 2370.8214, "vix": 339.1849, "pred": 8.0408}
+{"kind": "wealth_path", "date": "2026-11-03", "port": 190.3746, "bench": 392.9168, "bench_exp": 96.511, "dollar": 2280.9599, "vix": 323.8255, "pred": 7.7897}
+{"kind": "wealth_path", "date": "2026-11-10", "port": 186.9658, "bench": 364.4163, "bench_exp": 92.1639, "dollar": 2117.077, "vix": 324.0781, "pred": 7.4756}
+{"kind": "wealth_path", "date": "2026-11-17", "port": 181.7493, "bench": 322.3246, "bench_exp": 85.418, "dollar": 1870.5977, "vix": 324.3363, "pred": 7.1863}
+{"kind": "wealth_path", "date": "2026-11-24", "port": 178.1831, "bench": 296.7315, "bench_exp": 81.1684, "dollar": 1721.0302, "vix": 324.5984, "pred": 6.9975}
+{"kind": "wealth_path", "date": "2026-12-01", "port": 178.0297, "bench": 295.0291, "bench_exp": 80.9026, "dollar": 1711.4385, "vix": 324.8614, "pred": 6.987}
+{"kind": "wealth_path", "date": "2026-12-08", "port": 170.297, "bench": 243.6513, "bench_exp": 72.0095, "dollar": 1408.4245, "vix": 325.1274, "pred": 6.5771}
+{"kind": "wealth_path", "date": "2026-12-12", "port": 170.9397, "bench": 246.9987, "bench_exp": 72.7039, "dollar": 1427.8246, "vix": 325.281, "pred": 6.6121}

@@ -917,3 +917,65 @@ def test_data_insider_aligns_form4_bars_causally_onto_trading_days():
         ("2025-01-10T05:00:00+00:00", 0.0),
         ("2025-01-13T05:00:00+00:00", 10.0),
     ]
+
+
+def test_unpriced_tickers_are_excluded_from_top_rank_and_forecast_sizing():
+    # A has no closes yet, though it has the highest filing score; top: 1 takes B instead (#3016).
+    series = {
+        Source("sec-xbrl", "A.revenue"): [100.0],
+        Source("sec-xbrl", "B.revenue"): [50.0],
+        Source("sec-xbrl", "C.revenue"): [10.0],
+    }
+    top_rule = {
+        "when": {"gt": {"a": {"filed": {"field": "revenue"}}, "b": {"value": {"name": "zero"}}}},
+        "score": {"filed": {"field": "revenue"}},
+        "sizing": {"weights": "equal", "side": "long", "top": "one"},
+    }
+    params = {**P, "zero": 0}
+    spec.check(top_rule, params)
+    targets = interpret(top_rule, ("A", "B", "C"), params)
+    assert targets(Fake({"A": [], "B": [10.0], "C": [10.0]}, series), T0) == {"B": 1.0}
+
+    # A bar with no Close field (for example, Volume only) is also treated as unpriced.
+    no_close = Fake({"A": [], "B": [10.0], "C": [10.0]}, series)
+    no_close.ticker = lambda t: (  # type: ignore[method-assign]
+        [Bar(T0.isoformat(), {"Volume": 5.0})] if t == "A" else Fake.ticker(no_close, t)
+    )
+    assert targets(no_close, T0) == {"B": 1.0}
+
+    # All tickers unpriced (empty active universe) returns empty targets.
+    assert targets(Fake({"A": [], "B": [], "C": []}, series), T0) == {}
+
+    # A priced ticker failing when or raising Short does not stop later tickers from being held.
+    when_fail = {Source("sec-xbrl", "A.revenue"): [0.0], Source("sec-xbrl", "B.revenue"): [50.0]}
+    assert targets(Fake({"A": [10.0], "B": [10.0], "C": []}, when_fail), T0) == {"B": 1.0}
+    short_first = {Source("sec-xbrl", "B.revenue"): [50.0]}
+    assert targets(Fake({"A": [10.0], "B": [10.0], "C": []}, short_first), T0) == {"B": 1.0}
+
+    # Cross-section rank excludes unpriced A: B gets rank 1 and C gets rank 2 (not 2 and 3).
+    rank_series = {
+        Source("sec-xbrl", "A.revenue"): [1.0],
+        Source("sec-xbrl", "B.revenue"): [10.0],
+        Source("sec-xbrl", "C.revenue"): [20.0],
+    }
+    rank_rule = {
+        "score": {"rank": {"of": {"filed": {"field": "revenue"}}}},
+        "sizing": {"weights": "score", "side": "long"},
+    }
+    spec.check(rank_rule, params)
+    ranked = interpret(rank_rule, ("A", "B", "C"), params)(
+        Fake({"A": [], "B": [10.0], "C": [10.0]}, rank_series), T0
+    )
+    assert ranked == {"B": pytest.approx(1 / 3), "C": pytest.approx(2 / 3)}
+
+    # Forecast sizing counts only priced slots: with A unpriced, B gets the full 1-slot unit.
+    forecast_rule = {
+        "score": {"return": {"of": PRICE, "window": "one"}},
+        "sizing": {"weights": "forecast", "side": "long", "window": "w", "gross": "one"},
+    }
+    spec.check(forecast_rule, params)
+    # B's returns are 0.20 and 0.01 (avg_abs = 0.105), so raw/avg_abs < 1 and unit = 1/slots.
+    sized = interpret(forecast_rule, ("A", "B"), params)(
+        Fake({"A": [], "B": [10.0, 12.0, 12.12]}), T0
+    )
+    assert sized == {"B": pytest.approx(0.01 / 0.105)}

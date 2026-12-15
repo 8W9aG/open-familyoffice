@@ -162,3 +162,22 @@ Each build took 10 to 30 minutes on a machine of 24 cores, and each analysis abo
 ### Appendix C: Who did the work
 
 The maintainer asked for this study in the issue that followed the earlier paper. Claude Opus 5.5, as an agent of the project, ran the builds and the analysis, wrote the analysis script, and wrote this paper and its figures.
+
+## Addenda
+
+### 15 December 2026: build as of 2023 (the shock of 2020)
+
+Issue #3049 asked for an out-of-sample test on the shock of 2020. Because the daily run fits on the first 80% of its common window, a build as of 1 January 2022 fits only through 27 December 2019. The first 1 January build whose fit spans March to June 2020 is 1 January 2023. Its fit runs from 23 July 2012 to 27 November 2020 across 245 members (219 market, 26 FRED) and 2,180 weekdays.
+
+We built the graph as of `2023-01-01T00:00:00+00:00` from the Modal Volume on 15 December 2026 and reran the daily run with `scripts/graph_pcmci_counts.py --crisis 2020-03-01 2020-06-30` (raw output in `addendum-2023.jsonl`). The explanation holds out of sample:
+
+| Build | Fit | Members | As built | Without the crisis | Normal scores | Scaled changes | Median κ | κ on scores |
+|---|---|---|---|---|---|---|---|---|
+| 2007 | Oct 1996 to Dec 2004 | 134 | 403 | 403 | 102 | 79 | 1.34 | 1.18 |
+| 2010 | Nov 1999 to Dec 2007 | 146 | 1,129 | 1,129 | 278 | 86 | 1.52 | 1.26 |
+| 2013 | Jul 2002 to Nov 2010 | 181 | 5,650 | 699 | 247 | 159 | 2.11 | 1.33 |
+| 2016 | Nov 2004 to Oct 2013 | 207 | 5,923 | 659 | 383 | 288 | 2.32 | 1.35 |
+| 2020 | Aug 2009 to Dec 2017 | 225 | 662 | 662 | 228 | 260 | 1.32 | 1.15 |
+| **2023** | **Jul 2012 to Nov 2020** | **245** | **5,524** | **416** | **266** | **331** | **3.26** | **1.30** |
+
+The 2023 build finds 5,524 daily discoveries under daily q (4,893 under the build's q, 1,540 usable), matching the peaks of 2013 and 2016. Leaving out the 87 weekdays from March to June 2020 (4% of the fit) removes 92% of the discoveries, leaving 416. Normal scores leave 266 links, and scaled changes leave 331. The median variance factor κ rises to 3.26, with 73% of pairs above 2, and falls to 1.30 on normal scores. Median excess kurtosis reaches 13.1 (1,079 extreme changes), and PC1's mean parent set drops from 15.4 as built to 9.8 on normal scores. The shock of 2020 is shorter and sharper than 2008, which lifts κ and kurtosis even higher while producing the same jump in PCMCI's discoveries.

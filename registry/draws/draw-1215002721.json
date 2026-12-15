@@ -1,0 +1,37 @@
+{
+  "id": "draw-1215002721",
+  "drawn_at": "2026-12-15T00:27:21.207406+00:00",
+  "seed": 207406,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "XRP-USD",
+      "FIL-USD",
+      "BITO",
+      "DASH-USD",
+      "EOS-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "norgate-futures",
+      "sec-narrative",
+      "polymarket-prices",
+      "football-data",
+      "databento-cme"
+    ]
+  },
+  "branch": "experiment/draw-1215002721",
+  "driver": "agy/gemini-4-neon-high"
+}
