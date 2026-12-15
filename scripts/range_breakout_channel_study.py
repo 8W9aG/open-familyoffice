@@ -1,10 +1,10 @@
 """Run all experiments for the paper on ``crypto-range-breakout-channel`` (#2963).
 
-Every run uses the harness's own market, simulation, costs, and UK tax engine on the closes in
-the shared local store that ``scripts/backtest.py`` reads. The rule's net run must match the
-recorded backtest (``backtests/crypto-range-breakout-channel.json``) on every day within
-``1e-6``, or the study aborts. No run is written to the trial ledger, so the study adds no
-trials to ``family: crypto-range-breakout``.
+Each run uses the harness market, costs, and UK tax engine.
+Prices come from the shared local store used by ``scripts/backtest.py``.
+The net run must match the recorded backtest within ``1e-6`` on every day.
+Otherwise the study aborts.
+No run writes to the trial ledger, so this script adds no trials to the family.
 
     uv run python scripts/range_breakout_channel_study.py
 
