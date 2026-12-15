@@ -1,5 +1,11 @@
 # Crypto 90-day momentum on BTC and ETH with a hysteresis band, half the book a coin
 
+## In brief
+
+- **Claim:** A ±10% hysteresis band on the raw 90-day return cuts the flips of `crypto-momentum-90d-capped` without the lag of smoothing, so its Sharpe ratio after costs rises.
+- **Rule:** Each week, hold BTC-USD and ETH-USD at 50% each from when the 90-day return is above +10% until it is at or below −10%, else bills.
+- **Result:** Sharpe +1.01 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 74% against 89%; rejected.
+
 ## What failed in `crypto-momentum-90d-smoothed`
 
 It held each of BTC-USD and ETH-USD at 50% of the book while the 28-day mean of the coin's 90-day return was above zero, and bills otherwise. It is rejected: Sharpe +0.98 against 1/N's +0.98 from 2015 to 2026, with a drawdown of 73%. The DSR was 0.940 against 0.95, StepM failed, and the excess after costs and tax was below zero.
@@ -46,4 +52,44 @@ The band's width, ±10%, is set from the weekly noise above, before the test. It
 
 Expected: turnover under `crypto-momentum-90d-capped`'s 1.61% a period, a Sharpe ratio after costs above its +1.01, and a drawdown near its 67%, since the cap is the same.
 
-Refuted if the Sharpe ratio after costs is not above +1.01, or if turnover doesn't fall below 1.61%. The weekly trades back to 50% each, as prices drift, are not changed by this rule, so turnover can't fall to zero. The DSR counts twelve trials in the family now, so a pass of the DSR is a high bar. Beating 1/N on return is not expected.
+Refuted if the Sharpe ratio after costs is not above +1.01, or if turnover doesn't fall below 1.61%. The weekly trades back to 50% each, as prices drift, are not changed by this rule, so turnover can't fall to zero. The DSR counts thirteen trials in the family now, so a pass of the DSR is a high bar. Beating 1/N on return is not expected.
+
+## The result
+
+The test: `scripts/backtest.py crypto-momentum-90d-band --family`, on Coinbase Exchange's daily BTC-USD and ETH-USD bars from 2015-11-03 to 2026-12-14 (4,060 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax. The rule was run once, with the values that the thesis gives.
+
+**Verdict label: rejected.** The look-ahead oracle, position, tax and regulated venues passed. The deflated Sharpe ratio failed: DSR 0.858 against 0.95, over the family's 13 trials. StepM failed: it doesn't reject zero alpha at a family-wise error of 10%. Excess after costs and tax failed: −0.000620 a period against the benchmark.
+
+| Metric | This rule (band) | `crypto-momentum-90d-capped` | `crypto-momentum-90d-smoothed` |
+| --- | --- | --- | --- |
+| A year | +48.8% | +52.5% | +51.7% |
+| Volatility | 55.4% | 54.1% | 56.4% |
+| Sharpe ratio | +1.01 | +1.05 | +1.04 |
+| Max drawdown | −73.6% | −66.9% | −73.4% |
+| Turnover a period | 1.20% | 1.60% | 1.06% |
+| Total of costs | 55.3 | 76.0 | 59.5 |
+| Mean gross exposure | 57.1% | 55.3% | 56.4% |
+| DSR | 0.858 | 0.910 | 0.883 |
+| 1/N's Sharpe ratio over the same span | +0.98 | +1.02 | +1.00 |
+
+Each unit's numbers are from the family's rerun in this PR, on the same data to 2026-12-14. Each unit starts when its signal has enough bars, so the spans differ by a few weeks.
+
+**Did the thesis hold? No.** The band did the first part: turnover fell from the capped rule's 1.60% to 1.20% a period, and the total of costs fell from 76.0 to 55.3. But the Sharpe ratio after costs fell from +1.05 to +1.01, below the bar that the thesis set, and the drawdown deepened from 67% to 74%. The band also did worse than the smoothing it replaced (+1.04), although it trades a little more.
+
+Costs were not the problem. The harness's costs now take only 11% of this rule's Sharpe ratio before costs, and 13% of the capped rule's, within Carver's limit of a third. `crypto-momentum-90d-smoothed`'s write-up, under an older cost estimate, said 90%. So the trades that the band saves were cheap, and the band's lag at the lines cost more than they did: a coin enters only after a 10% gain over 90 days, and leaves only after a 10% loss, so the rule holds through the first part of each fall. Under this cost model, a rule in this family gains little from trading less.
+
+**After the source.** The edge did not hold after Liu and Tsyvinski's publication. From 2022 to 2026 (1,809 periods), the Sharpe ratio was −0.17 against the benchmark's +0.12. Before it, +1.65 against +1.65.
+
+## Its family's trials (2026-12-15, #1256)
+
+This trial makes the family of `crypto-momentum` thirteen trials, and the twelve earlier members were rerun on data to 2026-12-14. One verdict changes: `crypto-momentum-180d-correction` goes from rejected to candidate, with a DSR of 0.951 against 0.947, and its write-up has a dated note. `crypto-momentum-180d-correction-capped` stays a candidate (DSR 0.951 to 0.955). The other ten stay rejected. Each member's DSR rose a little in this rerun.
+
+## What it did without
+
+- **A cross-section of coins with dead coins in it (#663).** The rule holds two survivor coins, so holding them is a hard benchmark to beat on return.
+- **A band of another width.** The width of ±10% was set before the test, from the weekly noise of the 90-day return, and no other width was tried. A narrower band lags less, but at these costs it can't do much better than the capped rule, which has no band.
+- **Drift trades.** Each week the rule trades each coin back to 50%. A rule that trades only when a weight drifts past a band would cut those trades too, but at these costs the saving would be small.
+
+## Literature issues opened
+
+None. Each source is reviewed in `docs/literature/` or has an issue: Liu and Tsyvinski (2021) in #1158, Carver (2015) and Moskowitz, Ooi and Pedersen (2012) in `docs/literature/`.
