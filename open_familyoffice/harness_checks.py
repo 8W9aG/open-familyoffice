@@ -264,8 +264,8 @@ def after_tax_cash(
 ) -> tuple[float, float]:
     """Mean excess return and Sharpe gap over cash after tax on ``payoffs`` (#2916, #2948).
 
-    The cash benchmark pays no tax, so its after-tax returns are ``bills`` (or 0 when no bill
-    rate is known) and its excess Sharpe ratio over ``bills`` is 0.
+    The cash benchmark pays no tax. Its after-tax returns are ``bills`` (or 0), so its
+    excess Sharpe ratio over ``bills`` is 0.
 
     Args:
         times: The end of each period, ISO 8601.
@@ -296,9 +296,8 @@ def contract_portfolio_tax(
 ) -> tuple[float, float]:
     """After-tax excess and Sharpe gap for a portfolio of contract sleeves (#2916).
 
-    Each contract sleeve ran alone at ``capital``. In the portfolio, each sleeve's realised
-    payoffs scale by the ratio of its portfolio allocation to its standalone equity at the
-    start of that period, and combine in one tax return under ``regime``.
+    Each contract sleeve ran alone at ``capital``. Each payoff scales by its portfolio
+    allocation over standalone equity. All sleeves combine in one tax return under ``regime``.
 
     Args:
         replays: Each contract sleeve's standalone replay, by strategy id.

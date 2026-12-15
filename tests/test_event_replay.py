@@ -1336,8 +1336,8 @@ def test_evaluate_applies_tax_to_excess_and_sharpe_gap_by_regime():
         "after tax under us, with open positions not sold at the end"
     )
 
-    # Under US tax (90% gambling-loss deduction cap), a strategy with a modest pre-tax gain
-    # from one win and one loss can turn negative after tax and fail the excess check.
+    # Under US tax, gambling losses deduct up to 90% of winnings.
+    # A small pre-tax gain can turn negative and fail the check.
     pair = [
         _contract("WIN", opened=0, closes=3, settled=4, payout=1.0, trades=_book(1, 0.48)),
         _contract("LOSS", opened=0, closes=3, settled=4, payout=0.0, trades=_book(1, 0.50)),
