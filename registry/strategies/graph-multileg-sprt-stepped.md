@@ -4,13 +4,13 @@ Pre-registered stepped SPRT-sized multi-legged test for `#3039`, paired with `gr
 
 ## In brief
 
-- **Claim:** A stepped Wald SPRT rule that starts at half size and shuts off permanently upon crossing the lower rejection boundary caps losses on a decayed graph edge.
-- **Rule:** Same inverse-volatility CC vs MGC spread as `graph-multileg-fixed`, with stepped SPRT sizing (half size until crossing Wald's upper or lower boundary after 20 post-build observations, planned Sharpe 0.5).
-- **Result:** Post-build Sharpe ratio of −0.37 over 1,752 periods after 2020-01-01 (full-sample return −6.7% a year, drawdown −69.4%, mean gross 28.4%); rejected.
+- **Claim:** A stepped Wald SPRT rule starting at half size and shutting off on lower-boundary crossing caps losses on a decayed edge.
+- **Rule:** Same CC vs MGC spread as `graph-multileg-fixed`, with stepped SPRT sizing after 20 post-build observations (planned Sharpe 0.5).
+- **Result:** Post-build Sharpe ratio of −0.37 over 1,752 periods after 2020-01-01 (full-sample return −6.7% a year, drawdown −69.4%, mean gross 28.4%). Verdict: rejected.
 
 ## The claim
 
-Whereas smooth SPRT sizing retains residual exposure while the log-likelihood ratio is moderately negative, stepped Wald SPRT sizing shuts off exposure permanently once the causal post-build log-likelihood ratio crosses the lower rejection boundary $B = \ln(\beta / (1 - \alpha)) \approx -1.56$.
+Smooth SPRT sizing keeps residual exposure while the log-likelihood ratio is moderately negative. Stepped Wald SPRT shuts off exposure permanently once the causal post-build log-likelihood ratio crosses $B = \ln(\beta / (1 - \alpha)) \approx -1.56$.
 
 ## The exact rule
 
@@ -25,11 +25,11 @@ Whereas smooth SPRT sizing retains residual exposure while the log-likelihood ra
 
 ## The result
 
-**Verdict: `rejected`.** The look-ahead oracle was caught. On the 1,752 post-build periods after 2020-01-01, the deflated Sharpe ratio is 0.001 over 4 trials (level 0.95), StepM does not reject zero alpha, and the post-build Sharpe ratio is −0.37 (mean excess −0.020% a day), improving by +0.95 Sharpe points over `graph-multileg-fixed` (−1.32) by shutting off the decayed edge. Full-sample net return is −6.7% a year with volatility 6.4%, Sharpe ratio −1.32, Sortino ratio −1.77, maximum drawdown −69.4%, and mean gross exposure 28.4%.
+**Verdict: `rejected`.** The look-ahead oracle was caught. On the 1,752 post-build periods after 2020-01-01, the deflated Sharpe ratio is 0.001 over 4 trials (level 0.95). StepM does not reject zero alpha. The post-build Sharpe ratio is −0.37 (mean excess −0.020% a day), improving by +0.95 Sharpe points over `graph-multileg-fixed` (−1.32). Full-sample net return is −6.7% a year with volatility 6.4%, Sharpe ratio −1.32, Sortino ratio −1.77, maximum drawdown −69.4%, and mean gross exposure 28.4%.
 
 ## What it did without
 
-- The rule evaluates one top-ranked edge; cross-sectional performance and exposure-matched random-timing controls are reported in `papers/graph-multileg-sprt/README.md`.
+- The rule evaluates one top-ranked edge. Cross-sectional performance and random-timing controls appear in `papers/graph-multileg-sprt/README.md`.
 
 ## Literature issues
 

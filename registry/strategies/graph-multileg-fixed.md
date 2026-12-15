@@ -4,9 +4,9 @@ Pre-registered fixed-size multi-legged control for `#3039`, built on the top ran
 
 ## In brief
 
-- **Claim:** A volatility-matched long-short spread between cocoa futures (CC) and micro gold futures (MGC), driven by MGC's 4-day lagged return, hedges shared risk relative to trading CC alone.
+- **Claim:** A volatility-matched spread between cocoa (CC) and micro gold (MGC) hedges shared risk relative to trading CC alone.
 - **Rule:** Each day, hold CC and MGC with opposite inverse-volatility weights (63-day window) signed by the negative 4-day return of MGC, at full size.
-- **Result:** Post-build Sharpe ratio of −1.32 over 1,752 periods after 2020-01-01 (full-sample return −24.8% a year, drawdown −98.6%); rejected.
+- **Result:** Post-build Sharpe ratio of −1.32 over 1,752 periods after 2020-01-01 (full-sample return −24.8% a year, drawdown −98.6%). Verdict: rejected.
 
 ## The claim
 
@@ -26,9 +26,9 @@ The dependency graph build as of 2020-01-01 (`all-2020-01-01`) ranked `yahoo-fin
 
 ## The result
 
-**Verdict: `rejected`.** The look-ahead oracle was caught. On the 1,752 post-build periods after 2020-01-01, the deflated Sharpe ratio is 0.000 over 4 trials (level 0.95), StepM does not reject zero alpha, and the post-build Sharpe ratio is −1.32 (mean excess −0.136% a day). Full-sample net return is −24.8% a year with volatility 19.2%, Sharpe ratio −1.48, Sortino ratio −1.95, maximum drawdown −98.6%, and mean gross exposure 97.8%.
+**Verdict: `rejected`.** The look-ahead oracle was caught. On the 1,752 post-build periods after 2020-01-01, the deflated Sharpe ratio is 0.000 over 4 trials (level 0.95). StepM does not reject zero alpha, and the post-build Sharpe ratio is −1.32 (mean excess −0.136% a day). Full-sample net return is −24.8% a year with volatility 19.2%, Sharpe ratio −1.48, Sortino ratio −1.95, maximum drawdown −98.6%, and mean gross exposure 97.8%.
 
-Hedging CC with MGC cut volatility from 35.2% (`graph-singleleg-fixed`) to 19.2% and cut annual losses from −42.5% to −24.8%, but daily turnover costs overwhelmed the decayed edge.
+Hedging CC with MGC cut volatility from 35.2% (`graph-singleleg-fixed`) to 19.2% and cut annual losses from −42.5% to −24.8%. Daily turnover costs still overwhelmed the decayed edge.
 
 ## What it did without
 

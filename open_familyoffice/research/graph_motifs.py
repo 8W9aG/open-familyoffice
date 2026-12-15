@@ -100,8 +100,8 @@ def _is_usable(row: Mapping[str, Any]) -> bool:
     """
     return (
         float(row.get("q", 1.0)) <= FDR
-        and bool(row.get("stable", False))
-        and bool(row.get("held", False))
+        and bool(row.get("stable"))
+        and bool(row.get("held"))
         and int(row.get("sign", 0)) in (-1, 1)
     )
 

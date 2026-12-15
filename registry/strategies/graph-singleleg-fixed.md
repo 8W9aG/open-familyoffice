@@ -6,7 +6,7 @@ Pre-registered single-leg unhedged control for `#3039`, paired with `graph-multi
 
 - **Claim:** Trading cocoa futures (CC) alone on MGC's 4-day lagged return provides the unhedged baseline for isolating the value of multi-legged hedging.
 - **Rule:** Each day, hold CC long when MGC's 4-day return is negative and short when it is positive, with no hedge leg.
-- **Result:** Post-build Sharpe ratio of −1.44 over 1,749 periods after 2020-01-01 (full-sample return −42.5% a year, drawdown −100.0%); rejected.
+- **Result:** Post-build Sharpe ratio of −1.44 over 1,749 periods after 2020-01-01 (full-sample return −42.5% a year, drawdown −100.0%). Verdict: rejected.
 
 ## The claim
 
@@ -26,7 +26,7 @@ Comparing `graph-singleleg-fixed` against `graph-multileg-fixed` isolates the ri
 
 ## The result
 
-**Verdict: `rejected`.** The look-ahead oracle was caught. On the 1,749 post-build periods after 2020-01-01, the deflated Sharpe ratio is 0.000 over 4 trials (level 0.95), StepM does not reject zero alpha, and the post-build Sharpe ratio is −1.44 (mean excess −0.263% a day). Full-sample net return is −42.5% a year with volatility 35.2%, Sharpe ratio −1.43, Sortino ratio −1.87, maximum drawdown −100.0%, and mean gross exposure 97.0%.
+**Verdict: `rejected`.** The look-ahead oracle was caught. On the 1,749 post-build periods after 2020-01-01, the deflated Sharpe ratio is 0.000 over 4 trials (level 0.95). StepM does not reject zero alpha, and the post-build Sharpe ratio is −1.44 (mean excess −0.263% a day). Full-sample net return is −42.5% a year with volatility 35.2%, Sharpe ratio −1.43, Sortino ratio −1.87, maximum drawdown −100.0%, and mean gross exposure 97.0%.
 
 ## What it did without
 

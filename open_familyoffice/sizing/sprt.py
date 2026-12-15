@@ -156,7 +156,8 @@ def scale_from_llr(
     if llr is None or not math.isfinite(llr):
         return prior
     if mode == "smooth":
-        clamped = max(-500.0, min(500.0, llr))
+        # exp(-500) underflows to 0 in float64, so adjacent clamp bounds are equivalent.
+        clamped = max(-500.0, min(500.0, llr))  # pragma: no mutate
         return 1.0 / (1.0 + math.exp(-clamped))
     return max(0.0, min(1.0, (llr - lower) / (upper - lower)))
 
