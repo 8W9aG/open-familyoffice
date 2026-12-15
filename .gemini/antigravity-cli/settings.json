@@ -1,0 +1,32 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/settings.json",
+  "permissions": {
+    "allow": [
+      "command(uv run python scripts/next_issue.py)",
+      "command(uv run python scripts/issue_state.py)",
+      "command(uv run python scripts/draw.py)",
+      "command(uv run python scripts/backtest.py)",
+      "command(uv run pytest)",
+      "command(python3 scripts/next_issue.py)",
+      "command(python3 scripts/issue_state.py)",
+      "command(gh issue)",
+      "command(gh pr)",
+      "command(gh run)",
+      "command(gh api)",
+      "command(gh workflow run close-merged-issues.yml)",
+      "command(git fetch)",
+      "command(git pull)",
+      "command(git push)",
+      "command(git switch)",
+      "command(git checkout)",
+      "command(git commit)",
+      "command(git add)",
+      "command(git merge)",
+      "command(git branch)",
+      "command(make lint)",
+      "command(make test)",
+      "command(make build)",
+      "command(make mutation)"
+    ]
+  }
+}
