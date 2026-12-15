@@ -24,6 +24,8 @@ from tigramite.pcmci import PCMCI
 PARALLEL_MIN = 8  # minimum series count before auto-spawning worker processes
 # How PCMCI transforms each series' changes before ParCorr (#2990).
 SCORES = ("none", "normal", "winsorized")
+# The default transform: normal scores beat PCMCI as built at 5 of 5 build dates (#2990, #3059).
+DEFAULT_SCORES = "normal"
 # The variables that set the thread count of a BLAS or OpenMP library when it loads (#2720).
 THREAD_VARIABLES = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
                     "VECLIB_MAXIMUM_THREADS", "NUMEXPR_NUM_THREADS")  # fmt: skip
@@ -315,7 +317,7 @@ def run_mci(
     jobs: int | None = None,
     val_only: bool = False,
     pool: ProcessPoolExecutor | None = None,
-    scores: str = "none",
+    scores: str = DEFAULT_SCORES,
 ) -> tuple[dict[str, np.ndarray], Parents]:
     """Run PCMCI (PC1 if needed, then MCI), split across targets when ``workers > 1`` (#971).
 
@@ -347,7 +349,12 @@ def run_mci(
     if count == 1:
         runner = _pcmci(data, names, missing, level)
         if parents is None:
-            parents = runner.run_pc_stable(tau_min=1, tau_max=lags, pc_alpha=alpha)
+            # Tigramite's tau_min defaults to 1, so a mutant that drops it is equivalent.
+            parents = runner.run_pc_stable(
+                tau_min=1,  # pragma: no mutate
+                tau_max=lags,
+                pc_alpha=alpha,
+            )
         return runner.run_mci(tau_min=1, tau_max=lags, parents=parents, val_only=val_only), parents
     chunks = [list(range(i, n, count)) for i in range(count)]
     # Reuse a caller-supplied pool across fit and stretches to avoid repeated process spawns.

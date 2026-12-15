@@ -266,3 +266,24 @@ def test_pcmci_edges_supports_normal_and_winsorized_scores_and_refuses_unknown()
         jobs=2,
     )
     assert kept == fixed
+
+
+def test_run_mci_in_one_process_transforms_searches_every_lag_and_keeps_val_only():
+    rng = np.random.default_rng(1)
+    x = rng.standard_normal(500)
+    y = np.zeros(500)
+    y[2:] = 0.8 * x[:-2]
+    y += 0.5 * rng.standard_normal(500)
+    data = np.column_stack([x, y])
+    kw = {"alpha": g.PC_ALPHA, "missing": g.MISSING, "level": g.LEVEL, "jobs": 1}
+    for scores, winsorize in (("normal", False), ("winsorized", True)):
+        via, _ = g.pcmci_parallel.run_mci(data, ["x", "y"], 2, scores=scores, **kw)
+        given = g.normal_scores(data, winsorize=winsorize)
+        direct, _ = g.pcmci_parallel.run_mci(given, ["x", "y"], 2, scores="none", **kw)
+        np.testing.assert_array_equal(via["val_matrix"], direct["val_matrix"])
+    # PC1 searches lags up to 2, so it finds x two steps before y.
+    _, parents = g.pcmci_parallel.run_mci(data, ["x", "y"], 2, **kw)
+    assert (0, -2) in parents[1]
+    full, _ = g.pcmci_parallel.run_mci(data, ["x", "y"], 2, **kw)
+    vals, _ = g.pcmci_parallel.run_mci(data, ["x", "y"], 2, val_only=True, **kw)
+    assert "p_matrix" in full and "p_matrix" not in vals
