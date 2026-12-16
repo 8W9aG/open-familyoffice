@@ -9,6 +9,12 @@ The draw suggested `fomc-week-dollar-short`, `football-winter-break-form`, `gold
 
 No portfolio in the registry holds hourly currency rules yet. The draw's note says that no fx ticker has a long hourly source, so each member reads about 730 days of Yahoo's hourly bars (#1360). That is too few to judge one sparse rule, and this portfolio is partly a way to pool several of them.
 
+## In brief
+
+- **Claim:** Four sparse hourly currency rules, each timed by one kind of event, give a book whose Sharpe ratio over bills is above the best member's.
+- **Rule:** Hold `fomc-dollar-expected-move`, `cad-follows-crude-eia-reaction`, `usdjpy-gotobi-tokyo-fix` and `aud-nzd-sydney-hours-follow`, weighted by inverse volatility over 120 hourly bars.
+- **Result:** Return −2.1% a year against bills' +4.4% from 2024 to 2026, Sharpe −2.36, with a drawdown of 8.0%; rejected.
+
 ## The claim
 
 Four hourly currency rules, each of which holds a pair only around one kind of event and holds bills otherwise, give a book whose Sharpe ratio over bills is above that of the best of the four alone.
@@ -30,7 +36,7 @@ The members were chosen with their published results known: these are four of th
 
 Each member holds a pair for a few hours around a scheduled event, where a known group of traders must trade: the dollar buyers at the Tokyo fix, traders who move the euro and the pound on the expected rate change before the Fed's statement, and Canadian dollar traders who follow crude's reaction to the EIA report. In the other hours each member holds bills. So each member alone holds a pair for between 1% and 6% of the hours, and its return a year is close to the bill rate. Its Sharpe ratio over bills is then a small mean over a small spread, from too few events in 730 days to tell from zero.
 
-Under inverse-volatility weights, a member that held only bills in the window has zero spread and gets weight 0 (`registry/README.md`, *Portfolios*). So when only one member holds a pair, that member takes the book. The weights act as a clock that passes the whole bankroll from one event to the next. When two members hold pairs in one window, the weights split the book by their spread. The book then holds a pair for the sum of the members' hours, so it collects each member's excess over bills. If each member's excess in its own hours is above zero, the means add while the spreads add in quadrature, and the book's Sharpe ratio rises above each member's.
+Under inverse-volatility weights, a member that holds only bills now has zero spread and gets weight 0 (`registry/README.md`, *Portfolios*; `portfolio_weights.book_returns`). (Corrected on 2026-12-16 after the test: the first text said "held only bills in the window". The harness reads each member's holdings now, applied to the window's closes. The rule did not change.) So when only one member holds a pair, that member takes the book. The weights act as a clock that passes the whole bankroll from one event to the next. When two members hold pairs in one window, the weights split the book by their spread. The book then holds a pair for the sum of the members' hours, so it collects each member's excess over bills. If each member's excess in its own hours is above zero, the means add while the spreads add in quadrature, and the book's Sharpe ratio rises above each member's.
 
 The traders who lose are those who must trade at a fix, or who trade on the event without regard to price.
 
@@ -56,3 +62,40 @@ The latest build has no usable edge into `CADUSD` (`docs/tickers/CADUSD.md`, sec
 Expected: each member's return a year was 1.9% to 3.7%, against bills' 4.2% to 4.4%, so each member's excess over bills was below zero after costs. If the book only adds the members' excess, it also loses to bills. The claim holds only if pooling the hours lifts the Sharpe ratio over bills above the best member's (`cad-follows-crude-eia-reaction`, −0.43).
 
 Refuted if the book's Sharpe ratio over bills is at or below −0.43, the best member's. The verdict label comes from the harness.
+
+## The test
+
+`scripts/backtest_portfolios.py --only fx-hourly-event-clock-invvol` ran the portfolio on the store's hourly bars from 2024-02-15 to 2026-12-16, 17,612 hourly periods. Each member's hourly series was copied into the portfolio store from the member's own cache. The record is `backtests/portfolios/fx-hourly-event-clock-invvol.json`.
+
+| | Return a year | Sharpe over bills | Drawdown |
+| --- | --- | --- | --- |
+| The book | −2.1% | −2.36 | 8.0% |
+| Bills | +4.4% | | |
+| Buy and hold (the members' pairs) | +1.7% | −0.23 | 13.3% |
+| Best member, `cad-follows-crude-eia-reaction` (its own record) | +3.7% | −0.43 | 0.6% |
+
+The verdict is **rejected**. The deflated Sharpe ratio is 0.000 over 1 trial, StepM does not reject a zero alpha, and the excess over bills after costs and tax is below zero.
+
+## Did the thesis hold?
+
+No. The book's Sharpe ratio over bills, −2.36, is far below the best member's, −0.43. The refutation that the thesis set has happened.
+
+The clock worked as the mechanism said. The book held a pair for 12.8% of the hours, close to the sum of the members' 14%. Its costs came to 16.8% of capital, close to the sum of the members' 17%. So the book did collect each member's hours at full size. But each member's excess over bills in its own hours was below zero after costs, so the excesses added to a larger loss. The members' excess a year sums to about −6.4%, and the book's excess was −6.5% (−2.1% against bills' +4.4%). The spread rose less than the loss, so the Sharpe ratio fell. Pooling does not make a rule with a negative edge pay. It only makes the loss easier to see.
+
+The contributions to the book's mean hourly return were +0.3 and +1.7 millionths for the FOMC and EIA members, and −1.6 and −1.1 millionths for the gotobi and Sydney members.
+
+The spec sets no `source`, so the record has no check after a source's date.
+
+## What it had to do without
+
+- Each member reads about 730 days of Yahoo's hourly bars, the limit that the draw's note gives (#1360). The sample has about 23 FOMC statements, 150 EIA reports and 200 gotobi days.
+- The members were chosen with their results known (*The members*). A good result would have been weak evidence. A bad one is not weakened by it.
+- Costs are the harness's estimates for each pair, not quoted spreads at each fill.
+
+## Datasets that would help
+
+Hourly bars of the dollar pairs from 2003, built from Dukascopy's free tick data, would give each member about twenty years of events in place of 730 days. `aud-nzd-sydney-hours-short` already asks for that dataset under `wanted`, so this spec adds none.
+
+## Literature
+
+The members' sources already have open literature issues: Karnaukh (2018), #2325; Ito and Yamada, #1876; Breedon and Ranaldo (2013), #1176. The portfolio adds no new source, so no issue was opened.
