@@ -10,7 +10,8 @@ Volume, else the backtest in the repo. A unit's date is when its YAML first land
 portfolio's row also sets its Sharpe ratio against its best member's (#1356).
 
 :mod:`ticker_index` uses :func:`added`, :func:`newest`, :func:`shown` and :data:`SHOWN` for
-the tickers' index (#1364).
+the tickers' index (#1364). :mod:`research.ticker_units` uses :class:`Row` and the formats for each
+ticker's page (#3121).
 """
 
 from __future__ import annotations
@@ -56,6 +57,8 @@ class Row:
         best: A portfolio's best member: the id of the strategy with the highest Sharpe ratio
             alone, on the portfolio's periods. None for a strategy, or with no members' returns.
         best_sharpe: That member's Sharpe ratio, or None.
+        role: On a ticker's page (#3121), "held" when the strategy trades the ticker, or
+            "signal" when it only reads it. None elsewhere.
     """
 
     unit: Any
@@ -72,6 +75,7 @@ class Row:
     added: str | None
     best: str | None = None
     best_sharpe: float | None = None
+    role: str | None = None
 
     @property
     def over(self) -> float | None:

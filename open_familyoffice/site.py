@@ -117,17 +117,17 @@ def units_section(  # long-function: one pass over the facts writes the units an
             profile.context(registry, Store(store), as_of, links)  # pragma: no mutate, equivalent
             if store else None)  # fmt: skip
         folder = backtests if backtests is not None else recorded.BACKTESTS
-        rows: dict[str, list[unit_index.Row]] = {}
+        # Every strategy's and portfolio's row, before a ticker's page ranks them (#3121).
+        found_facts = {k: unit_index.facts(k, list(getattr(registry, k).values()), store, folder,
+                                           registry, root) for k in KINDS}  # fmt: skip
+        rows = {k: [f["row"] for f in found.values()] for k, found in found_facts.items()}
         # Each strategy's and portfolio's published paper (#1846), by its id.
-        ids = [u for kind in unit_index.KINDS for u in getattr(registry, kind)]
-        linked = unit_papers.links(ids, papers)
+        linked = unit_papers.links([u for k in unit_index.KINDS for u in found_facts[k]], papers)
         for kind in KINDS:
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
             items = list(units.values())
-            facts = unit_index.facts(kind, items, store, folder, registry, root)
-            rows[kind] = [facts[u.id]["row"] for u in items if u.id in facts]
-            views = (unit_index.pages(items, facts) if kind in unit_index.KINDS
+            views = (unit_index.pages(items, found_facts[kind]) if kind in unit_index.KINDS
                      else ticker_index.pages(items, ticker_index.facts(items, root,
                                                                        loaded_reports, as_of))
                      if kind == ticker_index.KIND else {"index.html": {}})  # fmt: skip
@@ -140,7 +140,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
             for unit in units.values():
                 parts = _tearsheet(kind, unit, store, folder, registry)
                 extra = profile_format.ticker_extras(kind, unit, loaded_reports, prof_ctx, as_of,
-                                                     (registry, folder))  # fmt: skip
+                                                     (registry, folder), rows)  # fmt: skip
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        unit_paper=linked.get(unit.id),  # a strategy's or a portfolio's
                        climb=_climb(kind, unit.id, store),

@@ -13,7 +13,7 @@ from typing import Any
 from markupsafe import Markup
 
 from open_familyoffice.evaluation import Estimate
-from open_familyoffice.research import history_chart
+from open_familyoffice.research import history_chart, ticker_units
 from open_familyoffice.research.profile import compute
 from open_familyoffice.research.profile_types import (
     Autocorr,
@@ -318,8 +318,7 @@ def unit_page(registry: Any, uid: str, here: str) -> str | None:
 def ticker_verdicts(registry: Any, ticker: Any, folder: Path) -> list[tuple[str, str | None]]:
     """Each strategy that trades or reads a ticker, with its recorded verdict (#2433).
 
-    A strategy reads the ticker when its ``tickers`` or ``reads`` name the ticker. It also
-    reads it when its ``datasets`` name one of the ticker's sources: a dataset and a symbol.
+    :func:`ticker_units.touches` says which strategies trade or read it.
 
     Args:
         registry: The registry.
@@ -332,7 +331,7 @@ def ticker_verdicts(registry: Any, ticker: Any, folder: Path) -> list[tuple[str,
     found = []
     for sid in sorted(registry.strategies):
         unit = registry.strategies[sid]
-        if ticker.id in (*unit.tickers, *unit.reads) or set(unit.datasets) & set(ticker.sources):
+        if ticker_units.touches(unit, ticker):
             path = folder / f"{sid}.json"
             record = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
             found.append((sid, record.get("verdict")))
@@ -346,6 +345,7 @@ def ticker_extras(
     ctx: BuildContext | None,
     as_of: datetime,
     card: tuple[Any, Path] | None = None,
+    rows: Mapping[str, list[Any]] | None = None,
 ) -> dict[str, Any]:
     """Template context for a ticker's research report and quantitative profile (#1706).
 
@@ -357,10 +357,13 @@ def ticker_extras(
         as_of: Build reference timestamp.
         card: For the report's summary card and links (#2433): the registry, and the
             folder of the recorded backtests. None gives no verdicts and no links to units.
+        rows: The strategies' and the portfolios' index rows, by kind, which the page ranks
+            by Sharpe ratio (:func:`ticker_units.on_ticker`, #3121). None gives no tables.
 
     Returns:
         ``{"report": ..., "profile_html": ..., "span": ..., "verdicts": ...,
-        "verdict_counts": ...}`` for tickers, or an empty dict for other kinds. ``span`` is
+        "verdict_counts": ...}`` and :func:`ticker_units.on_ticker`'s tables for tickers, or
+        an empty dict for other kinds. ``span`` is
         the profile's first and last bar and its number of bars, or None with no profile.
     """
     if kind != "tickers":
@@ -378,6 +381,7 @@ def ticker_extras(
         "span": (prof.start, prof.end, prof.bars) if prof is not None else None,
         "verdicts": verdicts,
         "verdict_counts": verdict_counts(verdicts),
+        **(ticker_units.on_ticker(unit, rows) if rows is not None else {}),
     }
 
 
