@@ -444,7 +444,7 @@ def test_liquidity_skips_bars_before_a_ticker_s_first_volume():
 
 
 def test_report_merges_crisis_comovement_conditions_and_inverse_volatility():
-    from open_familyoffice.stress import report
+    from open_familyoffice.stress import INVERSE_VOLATILITY, excess_runs, report
 
     start = datetime(2020, 2, 10, 21, tzinfo=UTC)
     n = conditions.FIRST + 10
@@ -461,6 +461,7 @@ def test_report_merges_crisis_comovement_conditions_and_inverse_volatility():
     out = report(run, m, {factor: levels}, at, Settings(FREE, conditions=(factor,), vol_window=5))
     assert "max gross exposure" in out
     assert f"{CRISES[2][0]}: co-movement" in out
-    assert "excess over inverse volatility" in out
+    assert INVERSE_VOLATILITY not in out  # after tax: the judge phase adds it (#3196)
+    assert INVERSE_VOLATILITY in excess_runs(run, m, Settings(FREE, vol_window=5))
     assert "paths: median drawdown" in out
     assert any(k.startswith("mixture condition") for k in out)

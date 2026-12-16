@@ -36,6 +36,17 @@ def _no_modal_volume(monkeypatch):
     monkeypatch.setattr(volume_seed, "from_env", lambda *_a, **_k: None)
 
 
+@pytest.fixture(autouse=True)
+def _no_simulation_cache(monkeypatch, tmp_path):
+    """No test writes this machine's cache of simulations (#3196).
+
+    A test that calls a backtest script keeps and binds its bundles under ``tmp_path``.
+    """
+    from open_familyoffice.phases import simulated
+
+    monkeypatch.setattr(simulated, "default_root", lambda: tmp_path / simulated.SIMULATIONS)
+
+
 API_KEYS = (*web.KEYS, "SEC_USER_AGENT")  # the keys fetchers read, and EDGAR's contact
 
 

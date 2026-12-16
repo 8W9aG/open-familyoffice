@@ -72,12 +72,13 @@ The harness also reports excess over the market's main competitor as a non-gatin
 from __future__ import annotations
 
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from open_familyoffice.cash import TOLERANCE, drawdown_check, excess_sharpe
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import dsr, psr, sharpe
+from open_familyoffice.metrics import mean_gross as mean_gross  # a simulate phase reads it (#3196)
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
@@ -248,18 +249,6 @@ def _excess(case: Case) -> list[list[float]]:
         One excess row per trial, in the rows' order.
     """
     return [over_bills(row, case.bills) for row in case.rows]
-
-
-def mean_gross(held: Sequence[Mapping[str, float]]) -> float:
-    """A run's mean gross exposure: the mean over its periods of Σ|w|.
-
-    Args:
-        held: The weights held over each period.
-
-    Returns:
-        The mean, or 0 for a run with no periods.
-    """
-    return statistics.fmean(sum(abs(w) for w in h.values()) for h in held) if held else 0.0
 
 
 def _position(case: Case) -> Check:

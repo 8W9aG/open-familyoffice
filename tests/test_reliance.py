@@ -6,12 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import edges, graphs, harness, units, verdict
+from open_familyoffice import edges, graphs, units, verdict
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.graph import Edge
 from open_familyoffice.harness import Settings, evaluate
 from open_familyoffice.metrics import psr, sharpe_ratio
+from open_familyoffice.phases import strategy_phases
 from open_familyoffice.reliance import Reliance, parse
 from open_familyoffice.source_dates import Source
 from open_familyoffice.store import Store
@@ -175,7 +176,7 @@ def test_a_short_window_sets_stepms_block_and_lags_from_its_own_periods(monkeypa
     # StepM's block and lags are at most the window's periods, not the whole run's (#2744).
     reg, records, _plain, edged = _edged(34)
     cases = []
-    monkeypatch.setattr(harness, "Case", lambda *a, **k: cases.append(verdict.Case(*a, **k))
+    monkeypatch.setattr(strategy_phases, "Case", lambda *a, **k: cases.append(verdict.Case(*a, **k))
                         or cases[-1])  # fmt: skip
     e = evaluate(reg, records, edged, _hold, AT, Settings(FREE))
     after = [t for t, *_ in e.series if datetime.fromisoformat(t).date() > BUILD]
