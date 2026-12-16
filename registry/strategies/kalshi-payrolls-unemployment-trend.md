@@ -2,6 +2,12 @@
 
 Draw `draw-1216203138`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The ideas from the `KALSHI-FED` report each have a unit already (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead` and `kalshi-fed-post-decision-follow`). The `POLYMARKET-BTC-MONTHLY` idea needs each market's strike, which our copy doesn't hold, and two open draws already test that series' monthly markets. This unit uses `KALSHI-PAYROLLS`, one of the draw's suggestions, whose reports come once a month. It reads a signal that no payrolls strategy reads yet: the unemployment rate (FRED's `UNRATE`), which is registered already. This thesis was committed before any code was written or any test was run. Only the write-ups of `kalshi-payrolls-two-year-yield`, `kalshi-payrolls-base-rate`, `kalshi-payrolls-claims` and `kalshi-gdp-financial-conditions-downside` were read first, never a price, a payout or an unemployment rate of this test.
 
+## In brief
+
+- **Claim:** Kalshi's payrolls prices lag the unemployment rate's three-month trend.
+- **Rule:** In a market's last 30 days, buy no after a 0.10-point rise of the rate's three-month mean or yes after a like fall, at 15c to 85c, with 5% each.
+- **Result:** Sharpe −0.37 and +3.8% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 3.5%; rejected.
+
 ## The claim
 
 In the 30 days before a payrolls report, the side of a Kalshi payrolls market that the unemployment rate's three-month trend favours earns more than Treasury bills after Kalshi's fee. A rising trend favours no (payrolls at or below the threshold), and a falling trend favours yes.
@@ -42,3 +48,28 @@ The parameters were chosen before the test and are not searched. The price band,
 Expected, if the claim holds: a return above bills after fees, from many reports, not from one.
 
 Refuted if the mean excess over bills is at or below 0 after fees, or if the harness's verdict is `rejected`. The markets of one report share one outcome, so the sample is about one independent bet for each month since 2023, and the test has little power.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-payrolls-unemployment-trend`, one trial, from 2023-03-12 to 2026-12-16 (1,376 daily periods). The rule is `open_familyoffice/strategies/kalshi/kalshi_payrolls_unemployment_trend.py`. It used the parameters above, with no other run.
+
+## The result
+
+**Rejected.** The net return was +3.8% a year, with a Sharpe ratio of −0.37 and a drawdown of 3.5%, against bills' +4.6% a year (`backtests/kalshi-payrolls-unemployment-trend.json`).
+
+- **It failed the tests of skill.** The deflated Sharpe ratio is 0.238 against the level 0.95, over one trial. StepM does not reject a zero alpha at a family-wise error of 10%. The mean excess over bills after costs is −0.002% a day.
+- **It passed the position check.** 144 of 3,272 orders filled, each at later trades, and the fees came to 1.03% of the starting capital. The mean gross exposure was 0.49%.
+- **The no side lost, and the yes side gained a little.** At the end of each month from March 2023 to October 2026, the trend called for no in 15 months, for yes in 7 and for nothing in 23. The no months were August to December 2023, May to October 2024, June 2025 and November 2025 to January 2026. The yes months were March and April 2023, February 2024, April 2026 and August to October 2026. By year, the daily excess over bills sums to −0.25 points in 2023, −3.24 in 2024, −1.05 in 2025 and +1.59 in 2026. 2024, when the rate rose from 3.9% to 4.3%, gave the largest loss: the worst day was 8 June 2024 (−3.17 points), the day after the May 2024 report.
+- **After the source.** All 1,376 days are after Wolfers and Zitzewitz's publication (taken as 31 December 2004), so the check has no before side. The mean excess after it is −0.002% a day.
+
+**Did the thesis hold?** No. The thesis's own test of refutation is met: the mean excess over bills is below 0, and the verdict is `rejected`. In 2024 the unemployment rate rose while payrolls kept beating the thresholds that the market priced, which is the failure that the mechanism named: a rate that rose with the labour force and not from lost jobs. The yes side's gain in 2026 comes from 4 months of one trend, too few to count as evidence.
+
+## What it had to do without
+
+- **Trades only, no order book.** The replay fills an order only at later trades, so most orders didn't fill, and the size held in each report followed the trades, not the stake.
+- **No split of the rate's causes.** The rule can't tell a rate that rises from lost jobs from one that rises as more people look for work. The labour force participation rate or the flows into unemployment from employment would separate them.
+- **No consensus forecast.** The rule can't tell a trend that the consensus already holds from one that it doesn't.
+
+## Literature
+
+The thesis cites one source, Wolfers and Zitzewitz (2004), which `docs/literature/prediction-markets-survey.md` covers. This run was unattended and read no outside source, so no new issue was opened.
