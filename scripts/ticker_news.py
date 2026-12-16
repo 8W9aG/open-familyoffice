@@ -23,7 +23,7 @@ from typing import Any
 
 from open_familyoffice import actions, emotions, gdelt, units
 from open_familyoffice.fetchers import BACKFILL, FETCHERS
-from open_familyoffice.pullcache import CACHE, SHARED, pull_through
+from open_familyoffice.pullcache import CACHE, pull_through, shared_store
 from open_familyoffice.research import news
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Store
@@ -100,7 +100,7 @@ def pull(needed: list[tuple[Source, str]], root: Path, fetchers: Mapping[str, An
     """
     from open_familyoffice import volume_seed
 
-    shared = Store(root / SHARED)
+    shared = shared_store(root)
     if volume_seed.from_env() is not None:
         print(volume_seed.report(volume_seed.seed_apart(shared, needed)), file=sys.stderr)
     prices = Store(root / "news")

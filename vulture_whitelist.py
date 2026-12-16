@@ -46,7 +46,6 @@ _.after_tax  # unused function (open_familyoffice/tax.py)
 _.VENUES  # unused variable (open_familyoffice/costs.py)
 _.SOURCINGS  # unused variable (open_familyoffice/costs.py)
 _.sourcing  # unused variable (open_familyoffice/costs.py, open_familyoffice/tax.py)
-_.since_source  # unused variable (open_familyoffice/costs.py): provenance, read by tests
 _.round_trip  # unused method (open_familyoffice/costs.py)
 _.settle  # unused method (open_familyoffice/costs.py)
 _.carry  # unused method (open_familyoffice/costs.py)
@@ -186,3 +185,7 @@ _.spinco  # unused function (open_familyoffice/spinoffs.py)
 _.statutory  # unused variable (open_familyoffice/withholding/__init__.py)
 _.refund  # unused variable (open_familyoffice/withholding/__init__.py)
 _.isin  # unused variable (open_familyoffice/offshore_funds/__init__.py): the record of HMRC's ISIN
+# Causal SPRT sizing and graph motif public API (#3039).
+_.MOTIF_KINDS  # unused variable (open_familyoffice/research/graph_motifs.py, #3039)
+_.scale_series  # unused function (open_familyoffice/sizing/sprt.py, #3039)
+_.last_llr  # unused attribute (open_familyoffice/sizing/sprt.py, #3039)

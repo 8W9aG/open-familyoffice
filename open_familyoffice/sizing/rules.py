@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from datetime import date
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.fields import RegistryError
+from open_familyoffice.sizing.sprt import MODES as SPRT_MODES
 
 if TYPE_CHECKING:
     from open_familyoffice.units import Strategy, Ticker
@@ -25,6 +27,10 @@ SIZING: dict[str, str] = {
     "forecast_cap?": "param",
     "buffer?": "param",
     "kelly?": "param",
+    "sprt_sharpe?": "param",
+    "sprt_min_obs?": "param",
+    "sprt_mode?": "text",
+    "sprt_start?": "text",
 }
 WEIGHTS = ("equal", "score", "inverse_volatility", "forecast")
 SIDES = ("long", "long_short", "sign")
@@ -72,6 +78,7 @@ def _check_bounds(
     Raises:
         Exception: A sizing parameter lies outside its allowed range.
     """
+    # Enforce strict positivity and upper-bound invariants on each declared sizing parameter.
     if "gross" in sizing and not 0 < float(parameters[sizing["gross"]]) <= MAX_LEVERAGE:
         raise error(f"rule.sizing.gross: {sizing['gross']} must be in (0, {MAX_LEVERAGE:g}]")
     if "leverage" in sizing and not 0 < float(parameters[sizing["leverage"]]) <= MAX_LEVERAGE:
@@ -84,6 +91,15 @@ def _check_bounds(
         raise error(f"rule.sizing.kelly: {sizing['kelly']} must be in (0, 1]")
     if "forecast_cap" in sizing and float(parameters[sizing["forecast_cap"]]) <= 0:
         raise error(f"rule.sizing.forecast_cap: {sizing['forecast_cap']} must be positive")
+    # SPRT sizing needs a positive planned Sharpe ratio and at least two observations for variance.
+    if "sprt_sharpe" in sizing and float(parameters[sizing["sprt_sharpe"]]) <= 0:
+        raise error(f"rule.sizing.sprt_sharpe: {sizing['sprt_sharpe']} must be positive")
+    if "sprt_min_obs" in sizing:
+        obs = float(parameters[sizing["sprt_min_obs"]])
+        if not (obs.is_integer() and obs >= 2):
+            raise error(
+                f"rule.sizing.sprt_min_obs: {sizing['sprt_min_obs']} must be an integer >= 2"
+            )
 
 
 def check_sizing(sizing: Mapping[str, Any], parameters: Parameters, error: type[Exception]) -> None:
@@ -123,6 +139,19 @@ def check_sizing(sizing: Mapping[str, Any], parameters: Parameters, error: type[
     )
     if needs_window and "window" not in sizing:
         raise error("rule.sizing: inverse_volatility, forecast and a target need a window")
+    if "sprt_mode" in sizing and sizing["sprt_mode"] not in SPRT_MODES:
+        raise error(f"rule.sizing.sprt_mode: one of {', '.join(SPRT_MODES)}")
+    if "sprt_start" in sizing:
+        try:
+            date.fromisoformat(str(sizing["sprt_start"]))
+        except ValueError as exc:
+            raise error(
+                f"rule.sizing.sprt_start: invalid ISO date {sizing['sprt_start']!r}"
+            ) from exc
+    if any(k in sizing for k in ("sprt_mode", "sprt_min_obs", "sprt_start")) and (
+        "sprt_sharpe" not in sizing
+    ):
+        raise error("rule.sizing: sprt_mode, sprt_min_obs and sprt_start require sprt_sharpe")
 
 
 def check_leverage(

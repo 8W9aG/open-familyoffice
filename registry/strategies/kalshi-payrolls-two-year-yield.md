@@ -6,7 +6,7 @@ Draw `draw-1212154958`: an explore draw for a daily strategy in the prediction m
 
 - **Claim:** Kalshi's payrolls prices lag the month's move in the 2-year Treasury yield, the bond market's running forecast of the labour market.
 - **Rule:** In a market's last 7 days, buy yes after a 0.10-point rise of the 2-year yield over 28 days or no after a like fall, at 15c to 85c, with 5% of the bankroll, and hold it.
-- **Result:** Sharpe +0.92 and +12.1% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 6.7%; rejected.
+- **Result:** Sharpe +0.92 and +12.1% a year, against bills' +4.6% a year, from 2023 to 2026, with a drawdown of 6.7%; paper trade.
 
 ## The claim
 
@@ -72,3 +72,7 @@ Refuted if the mean excess over bills is at or below 0 after fees, or if the har
 ## Literature
 
 The thesis cites one source, Wolfers and Zitzewitz (2004), which `docs/literature/prediction-markets-survey.md` covers. No new issue was opened.
+
+## Note, 2026-12-15: protocol version 12
+
+From 2026-12-15 (#3123), the verdict's position check judges a discrete event run on its bets or filled orders, not on its mean gross exposure. One bet or filled order passes it. The DSR, StepM and the excess check still read the run's excess over the bills. On the rerun, the rule filled 226 orders, with a mean gross exposure of 0.41%. The position check was its only failed check, so the verdict moves from "rejected" to "paper trade". #3171 is its paper.

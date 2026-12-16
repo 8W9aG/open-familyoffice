@@ -1,0 +1,33 @@
+name: The Canadian dollar follows crude's reaction to the weekly EIA report
+description: "Tests whether the Canadian dollar catches up with crude oil's reaction to EIA's Weekly Petroleum Status Report. On each report day, at each of the four hours after the release (usually Wednesday 10:30 ET), it takes the sign of CL's return over the last four hourly bars, which always hold the release, and holds CADUSD long or short by that sign. So it holds CADUSD from about 12:00 to 16:00 ET on a report day, and bills at every other hour. The timing is copied from crude-eia-report-drift-hourly. CL is read only (reads), never held. Release times come from macro-calendar's wpsr.release, known from the day before. Yahoo keeps about 730 days of hourly bars, so the test has little power (#1360). CADUSD earns its short-rate gap as carry and pays its registered spread. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [CADUSD]
+reads: [CL]
+datasets:
+  - {dataset: macro-calendar, symbol: wpsr.release}
+parameters:
+  hold: 4
+  window: 4
+rule:
+  score:
+    return:
+      of: {ticker: {id: CL}}
+      window: window
+  when:
+    after:
+      dataset: macro-calendar
+      symbol: wpsr.release
+      hours: hold
+      field: released
+  sizing:
+    weights: equal
+    side: sign
+wanted:
+  - dataset: CL and Canadian dollar (6C) futures minute bars, from 2011
+    provider: Databento (CME Globex)
+    access: paid
+    adds: "Prices in the minutes after each 10:30 release, for both crude and the Canadian dollar, over every report since EIA's archive starts in 2011, with the real quoted spreads."
+    expected: "A test of the catch-up where it would be, in the first hour after the release, with about six times as many report days. From noon on, the hourly bars show nothing, so the gain may be small."
+    impact: low

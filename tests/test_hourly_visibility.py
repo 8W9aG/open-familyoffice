@@ -171,8 +171,7 @@ def test_the_competitor_of_an_hourly_strategy_is_read_at_hourly_bars(monkeypatch
     assert benchmarks.competitor(registry, strategy) == "SPY" != strategy.benchmark
     seen = []
     monkeypatch.setattr(benchmarks, "_single_run", lambda *a: seen.append(a[-1]))
-    assert benchmarks.competitor_report(registry, {}, strategy, None, None, None, None,
-                                        None) == ({}, ())  # fmt: skip
+    assert benchmarks.competitor_run(registry, {}, strategy, None, None, None, None) is None
     assert seen == [HOURLY]
 
 

@@ -1,0 +1,32 @@
+name: Fade a week of one-sided taker buying in Polymarket's yearly Bitcoin markets, away from the close
+description: "A holdout of the rule of polymarket-btc-monthly-taker-flow-fade, after Bürgi, Deng and Whelan (2025), who find that takers on Kalshi lose much more than makers. It trades only the markets of the yearly 2025 and 2026 Bitcoin hit-price events, and only while a market closes more than 30 days later, which no member of its family traded. Each day, it adds the contracts that takers bought on each side over the last 7 days. With at least 500 contracts, when 85% or more bought one side, it buys the other side with 2% of the bankroll, as a taker who pays Polymarket's fee, but only at a yes price from 15c to 85c. It holds each contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: kalshi-taker-flow-fade
+tickers: [POLYMARKET-BTC-MONTHLY]
+benchmark: cash
+source:
+  cite: the research report on POLYMARKET-BTC-MONTHLY, section 8, via docs/tickers/POLYMARKET-BTC-MONTHLY.md
+  sample_end: 2026-12-15
+parameters:
+  min_event_days: 90
+  min_days_to_close: 30
+  lookback: 7
+  min_volume: 500
+  imbalance: 0.7
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+wanted:
+  - dataset: Polymarket's market metadata with each market's event, strike and direction
+    provider: Polymarket's Gamma API
+    access: free
+    adds: "Each market's event id, strike and 'reach' or 'dip to' direction, in place of a grouping by close time and a price band."
+    expected: "A test of whether the 9 wins in 12 yes positions and 4 in 12 no positions are a split by direction, and an exact event for each market."
+    impact: high
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each decision, so an order fills at the quoted price and not only at a later taker's trade."
+    expected: "Fills on more of the 306 orders, of which 42 filled, and so more positions from the same three events."
+    impact: medium

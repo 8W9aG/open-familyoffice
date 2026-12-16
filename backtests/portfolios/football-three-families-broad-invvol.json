@@ -1,7 +1,7 @@
 {
   "portfolio": "football-three-families-broad-invvol",
   "fingerprint": "74e3ac6dc158c50e781fae8ae1ee14bfe81b5b830fc0d0ddf0b77c6f07a49901",
-  "run": "2026-12-13T20:05:04.076628+00:00",
+  "run": "2026-12-16T06:26:30.987462+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6210,
@@ -28,9 +28,14 @@
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.009916 a period (#2948); its mean excess over the benchmark is 0.000020 a period"
     },
     {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 16.1%, at or under the cap of 50% (#3118)"
+    },
+    {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.07%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 2748 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "log score vs closing football-odds-dispersion-all-divisions",

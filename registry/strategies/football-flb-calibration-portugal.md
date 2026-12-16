@@ -6,7 +6,7 @@ Draw `draw-1211025823`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** The margin-free favourite–longshot curve of the Portuguese league finds best prices on home and away teams that earn more than zero.
 - **Rule:** Bet 1% on a home or away team in `P1` when the 95% lower edge of its margin-free curve is above 1 / best odds.
-- **Result:** Sharpe +0.80 and +6.1% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 12%; rejected.
+- **Result:** Sharpe +0.80 and +6.1% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 12%; paper trade.
 
 ## What failed before
 
@@ -110,3 +110,7 @@ This is the family's strongest result. Of the leagues that the family tested at 
 ## Literature issues opened
 
 None. The thesis cites only Angelini and De Angelis (2019) and Shin (1991, 1993), which `docs/literature/football-betting-efficiency.md` and `docs/literature/shin-betting-odds.md` already review.
+
+## Note, 2026-12-15: protocol version 12
+
+From 2026-12-15 (#3123), the verdict's position check judges a discrete event run on its bets or filled orders, not on its mean gross exposure. One bet or filled order passes it. The DSR, StepM and the excess check still read the run's excess over the bills. On the rerun, the rule placed 1,530 bets, with a mean gross exposure of 0.56%. Its returns are the same as before. The position check was its only failed check, so the verdict moves from "rejected" to "paper trade". #3169 is its paper.

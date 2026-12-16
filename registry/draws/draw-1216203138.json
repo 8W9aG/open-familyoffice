@@ -1,0 +1,44 @@
+{
+  "id": "draw-1216203138",
+  "drawn_at": "2026-12-16T20:31:38.103002+00:00",
+  "seed": 103002,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "prediction markets",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "POLYMARKET-US-ELECTIONS",
+      "POLYMARKET-BTC-MONTHLY",
+      "POLYMARKET-BTC-DAILY",
+      "KALSHI-GDP",
+      "KALSHI-PAYROLLS"
+    ],
+    "datasets": [
+      "polymarket",
+      "kalshi",
+      "polymarket-prices"
+    ],
+    "signals": [
+      "alpha-vantage",
+      "sec-13f",
+      "alpha-vantage-intraday",
+      "sec-text",
+      "optionsdx"
+    ],
+    "ideas": [
+      "KALSHI-FED (data_through 2026-12-14): **Bet with a new hiking phase, not against it.** In 2022 the favourite rules lost when",
+      "KALSHI-FED (data_through 2026-12-14): **Thresholds in doubt only.** Most thresholds trade above 90c or below 10c, and the",
+      "KALSHI-FED (data_through 2026-12-14): **A move after the decision.** After a statement, the next meeting's markets reprice. In",
+      "KALSHI-FED (data_through 2026-12-14): **Data first.** Add Kalshi's daily candles, with bid and ask closes, to the `kalshi`",
+      "POLYMARKET-BTC-MONTHLY (data_through 2026-12-15): **A touch price from Bitcoin's volatility.** Rule: each day, find each strike's chance of a"
+    ]
+  },
+  "branch": "experiment/draw-1216203138"
+}

@@ -236,9 +236,10 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | `description` | what it combines, and why |
 | `status` | `prelive`, `live` or `retired`, as for a strategy. `scripts/promote.py` opens the PR that changes it by rule (below) |
 | `strategies` | at least one `strategy` (an id), each with an optional `weight` |
-| `weighting` | optional: `equal`, `inverse_volatility`, `hrp`, `shrunk_min_variance` or `shared_pool`, when no strategy has a fixed weight (#612, #614, #1427) |
+| `weighting` | optional: `equal`, `inverse_volatility`, `hrp`, `shrunk_min_variance`, `shared_pool` or `regime`, when no strategy has a fixed weight (#612, #614, #1427, #3126) |
 | `window` | the bars that a windowed weighting (`inverse_volatility`, `hrp`, `shrunk_min_variance`) reads, at least 2, and only with it |
 | `cap` | optional, and only with `shared_pool`: the most capital that one strategy takes, a share above 0 and at most 1 (#1427) |
+| `regime` | with the `regime` weighting, and only with it: the condition and the two sets of weights that it switches between (#3126, below) |
 | `wanted` | optional: datasets that would make the portfolio better, ranked on `/datasets/wanted/` (#1039). Same fields as a strategy's `wanted` |
 
 **The best portfolio goes live by rule** (#1708, #1835). It replaces the live one when its verdict is "paper trade" and it has led the ranking for 4 weeks (`home.LEAD`). The `next-issue` preflight checks this, and `scripts/promote.py --open` opens one PR. The PR sets the portfolio and each of its strategies to `live`, and the old live portfolio to `retired`. A strategy of the old portfolio stays `live` while another live portfolio holds it. It goes back to `prelive` when a prelive portfolio holds it, and else it is `retired`.
@@ -252,6 +253,21 @@ With a windowed weighting, each strategy's trailing `window`-bar book returns co
 - `shrunk_min_variance` applies Ledoit and Wolf (2004) linear shrinkage toward the constant-correlation target and solves long-only minimum variance (Jagannathan & Ma, 2003, #619, #620).
 
 With `shared_pool`, each strategy asks for the gross exposure of its targets now, at most `cap`. When the requests sum to 1 or less, each strategy gets its request, and the rest stays in bills. When they sum to more, each request is scaled down pro rata so that they sum to 1. The rule reads only the targets now, so it has no window (`portfolio_weights.shared_pool`).
+
+With `regime`, the `regime` block has these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `ticker` | the registered ticker whose bars clock the condition. It need not be tradable, and the portfolio never trades it |
+| `when` | the condition, in the rule grammar of a strategy (`spec.py`), for example `zscore(series(fred.VIXCLS), window) > $threshold` |
+| `datasets` | optional: the series that the condition reads, as a strategy's `datasets` |
+| `parameters` | optional: the condition's named parameters, as a strategy's |
+| `horizon` | optional: the bars that the condition reads, `daily` by default |
+| `hold` | optional: the fewest decisions that a new state is kept, 1 or more (1 by default) |
+| `then` | the weights while the condition holds: some of the portfolio's strategies, each 0 or more, summing to 1 |
+| `otherwise` | the weights while it doesn't hold, in the same form. YAML reads `on` and `off` as true and false, so the block doesn't use them |
+
+The registry reads the condition as a strategy on `ticker` that holds it while the condition holds, so the condition reads only data published before each decision (`switching.regime.read`). The portfolio reads it each time its finest strategy is due, and a new state is kept for `hold` decisions (`switching.regime.Switch`). Before the condition can be read, it doesn't hold. A record keeps the share of decisions in the `then` state (`regime on share`) and the number of changes (`regime switches`). The hourly tick keeps no switch state, so a regime portfolio can't be `live` yet (#3272).
 
 A strategy whose spread can't be read yet, or is 0 (as in cash), gets weight 0. If no strategy has positive spread, the weights fall back to equal. The harness (`portfolios.combined`) and the hourly tick use the same rule (`portfolios.weights`).
 

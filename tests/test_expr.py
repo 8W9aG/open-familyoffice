@@ -42,6 +42,28 @@ OPERATOR_CASES = [
             }
         },
     ),
+    ("log(price)", {"log": {"of": {"price": {}}}}),
+    (
+        "comps(price, [price, lag(price, n)], n)",
+        {
+            "comps": {
+                "of": {"price": {}},
+                "by": [{"price": {}}, {"lag": {"of": {"price": {}}, "bars": "n"}}],
+                "k": "n",
+            }
+        },
+    ),
+    (
+        "comps(price, [price], n, member(sp100))",
+        {
+            "comps": {
+                "of": {"price": {}},
+                "by": [{"price": {}}],
+                "k": "n",
+                "among": {"member": {"index": "sp100"}},
+            }
+        },
+    ),
     ("price", {"price": {}}),
     ("price()", {"price": {}}),
     ("price(weekdays)", {"price": {"days": "weekdays"}}),

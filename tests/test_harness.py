@@ -38,6 +38,7 @@ from open_familyoffice.harness import (
 from open_familyoffice.harness_checks import _sharpe_gap, _versus
 from open_familyoffice.matching import Trade
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.phases import strategy_phases
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import StrategyError
 from open_familyoffice.tax import after_tax
@@ -289,7 +290,7 @@ def test_a_strategy_s_own_search_is_judged_over_the_run_s_bills(monkeypatch):
 
     reg, s = _registry(["AAA"])
     seen = []
-    monkeypatch.setattr(harness, "searched", lambda *a: seen.append(a[-1]))  # no search: None
+    monkeypatch.setattr(strategy_phases, "searched", lambda *a: seen.append(a[-1]))  # no search
     bills = [_line(d, {"value": 4.0}) for d in range(120)]  # 4% a year, each day
     e = evaluate(reg, {Source("prices", "AAA"): _walk(120, seed=5), RISK_FREE: bills}, s, _hold,
                  AT, Settings(FREE))  # fmt: skip
@@ -503,10 +504,15 @@ def test_a_ruined_run_pays_no_tax_from_the_equity_it_lost():
     flat = Run(times, (0.0, 0.0), 0.0, 0.0, (), False)
     assert dividend_tax.total("uk", trades, ()) > 0
     assert _excess(ruined, flat, Settings(FREE)) == pytest.approx(-0.5)
-    # Any equity above 0 pays, however small.
+    # Any equity above 0 pays, however small. A tax over the equity left takes all of it,
+    # so the paying period's return after tax is -1 (#2810).
     small = Run(times, (-0.5, 0.0), 0.0, 0.0, trades, False)
     due = dividend_tax.total("uk", trades, ())
-    assert _excess(small, flat, Settings(FREE, capital=1.0)) == pytest.approx(-0.25 - due / 0.5 / 2)
+    assert due > 0.5  # more than the equity left
+    assert _excess(small, flat, Settings(FREE, capital=1.0)) == pytest.approx(-0.25 - 1.0 / 2)
+    # With enough capital, the tax is a share of the equity left, as before.
+    rich = Settings(FREE, capital=1e9)
+    assert _excess(small, flat, rich) == pytest.approx(-0.25 - due / 0.5e9 / 2)
 
 
 def test_the_tax_by_year_sums_to_the_total_and_adds_each_year_s_dividends():
@@ -1148,8 +1154,7 @@ def test_the_competitor_reuses_the_benchmark_run_when_it_is_the_same_ticker(monk
     monkeypatch.setitem(benchmarks.COMPETITORS, "fx", "USDJPY")
     monkeypatch.setattr(benchmarks, "_single_run", lambda *_a: pytest.fail("not reused"))
     held = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL)[0]
-    metrics, _ = benchmarks.competitor_report(reg, {}, s, held, held, m, AT, Settings(FREE))
-    assert metrics["excess over competitor"].value == 0.0
+    assert benchmarks.competitor_run(reg, {}, s, held, m, AT, Settings(FREE)) == ("USDJPY", held)
 
 
 def test_buy_and_hold_lets_a_stock_drift_beside_a_pair():

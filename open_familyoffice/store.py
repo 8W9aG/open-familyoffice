@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import json
 import math
-import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -55,6 +54,7 @@ from open_familyoffice.records import (
 )
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
 from open_familyoffice.storage import false_bars, late_posts, proxy_facts, share_counts
+from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
 from open_familyoffice.units import ID, Source
@@ -107,14 +107,17 @@ def series_key(source: Source, horizon: str = DAILY) -> str:
 class Store(GraphVersions, TickState):
     """The files under one root: the Volume's mount in Modal, a folder in a test."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, locked: bool = False) -> None:
         """Open the store at ``root``, which may not exist yet.
 
         Args:
             root: The store's folder.
+            locked: True when other processes can write the state at the same time, as in a
+                local backtest's shared cache (#3198). Then each write of ``state.json``
+                holds a lock. The Modal Volume's store has one writer, so it has no lock.
         """
         self.root = root
-        TickState.__init__(self)
+        TickState.__init__(self, locked)
 
     def _append(self, path: Path, *records: dict[str, Any]) -> None:
         """Append one or more records to a JSON-lines file in a single write.
@@ -208,7 +211,7 @@ class Store(GraphVersions, TickState):
         """Every line of a series, in the order the tick wrote them, with its ``seen_at``.
 
         It leaves out the bars that are known to be false (:mod:`storage.false_bars`, #2292,
-        #2625).
+        #2625, #3275).
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
         vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
@@ -285,7 +288,8 @@ class Store(GraphVersions, TickState):
 
         Only a local backtest's store calls this, to follow its shared cache (#1608). The
         Volume's store stays append-only. A kept line keeps its ``seen_at``. The new file is
-        written whole and then swapped in, so a run cut off mid-write leaves the old one.
+        written whole and then swapped in (:func:`storage.files.write_atomic`). So a run cut off
+        mid-write leaves the old one, and a reader never sees a part.
 
         Args:
             source: The series.
@@ -299,11 +303,8 @@ class Store(GraphVersions, TickState):
         kept = [line for line in lines if keep(line)]
         if len(kept) == len(lines):
             return 0
-        full = self.root / self._series(source, horizon)
-        part = full.with_name(full.name + ".part")
-        text = "".join(line_text(line) for line in kept)  # ASCII: json escapes the rest
-        part.write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent: the text is ASCII
-        os.replace(part, full)
+        write_atomic(self.root / self._series(source, horizon),
+                     "".join(line_text(line) for line in kept))  # fmt: skip
         return len(lines) - len(kept)
 
     def log_pull(self, source: Source, now: datetime, status: str, new: int = 0,

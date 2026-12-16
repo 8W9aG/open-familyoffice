@@ -4,7 +4,7 @@
 
 - **Claim:** Crypto is worth holding at half size, not zero, in a quarter after the dollar rose, so the dollar gate keeps more of crypto's mean.
 - **Rule:** At the start of each quarter, hold BTC-USD and ETH-USD in equal shares, at full size when the broad dollar fell over 63 values and at half size otherwise.
-- **Result:** Sharpe +1.40 against +1.08 for BTC-USD and ETH-USD reset each quarter, from 2015 to 2026, with a drawdown of 67% against 88%; paper trade.
+- **Result:** Sharpe +1.40 against +1.08 for BTC-USD and ETH-USD reset each quarter, from 2015 to 2026, with a drawdown of 67% against 88%; candidate.
 
 ## The claim
 

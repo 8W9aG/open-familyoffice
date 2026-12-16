@@ -22,8 +22,8 @@ bet on. This module replays such a strategy day by day:
   release (``Contract.events``, #2852). A real taker's order fills at once, at the decision.
   There is no historical order book, so the trades are the only evidence of a price. Each
   fill pays the taker or maker fee of its contract's venue (``costs.VENUES``), from its
-  ticker's ``fees``. A fill before the venue began to charge pays none
-  (``CostModel.charged_from``, #2507). At Polymarket, a share of each matched trade reverts
+  ticker's ``fees``. The fee is the one that the venue's schedule gives at the fill's time
+  (``CostModel.fee_at``, #2507, #2513). At Polymarket, a share of each matched trade reverts
   on-chain (#1490), so a haircut cuts the size that each trade can fill
   (``polymarket.REVERT_HAIRCUT``).
 - **Hold.** A position is marked at its side's last traded price each day, so the returns
@@ -67,7 +67,6 @@ from open_familyoffice.contract_fills import (
 from open_familyoffice.contract_fills import Sale as Sale
 from open_familyoffice.contract_fills import _add as _add
 from open_familyoffice.contract_fills import _Position as _Position
-from open_familyoffice.costs import Fee
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import NO as NO
@@ -86,6 +85,7 @@ from open_familyoffice.event_contracts import series_of as series_of
 from open_familyoffice.event_contracts import signal_records as signal_records
 from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
+from open_familyoffice.fees.rules import Fee
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.harness_checks import after_tax_cash, averages, tax_check
 from open_familyoffice.matching import PREDICTION, Payoff
@@ -315,9 +315,8 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                     until = contract.cut(when, order.until) if order.limit is None else order.until
                     pending[order.market] = Pending(order, contract, until, budget)
                     continue
-                pays, start = venue_fee(contract, fee)
-                got = fill(contract, order.side, when, budget, pays, order.limit, every,
-                           charged_from=start)  # fmt: skip
+                got = fill(contract, order.side, when, budget, None, order.limit, every,
+                           fee_at=venue_fee(contract, fee))  # fmt: skip
                 if got.quantity <= 0:
                     continue
                 bought.add(order.market)
@@ -331,9 +330,9 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                 # boundary can fill it: fill's start is exclusive.
                 after = when if rest.since is None else rest.since - TICK
                 end = min(rest.until, when + every)
-                pays, start = venue_fee(rest.contract, fee)
                 got = fill(rest.contract, rest.order.side, after, min(rest.left, money),
-                           pays, rest.order.limit, end - after, charged_from=start)  # fmt: skip
+                           None, rest.order.limit, end - after,
+                           fee_at=venue_fee(rest.contract, fee))  # fmt: skip
                 rest.since = end
                 if end >= min(rest.until, rest.contract.closes):
                     pending.pop(market)
@@ -350,9 +349,8 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
                 fees, staked = fees + got.fees, staked + got.cost
             for market, p, start in [(m, p, p.exit) for m, p in held.items()
                                      if p.exit is not None]:  # fmt: skip
-                pays, charged = venue_fee(p.contract, fee)
                 sale = sell(p.contract, p.side, p.quantity, max(start, when), when + every,
-                            pays, charged_from=charged)  # fmt: skip
+                            fee_at=venue_fee(p.contract, fee))  # fmt: skip
                 if sale.quantity <= 0:
                     continue
                 rem = p.quantity - sale.quantity
@@ -452,7 +450,7 @@ def evaluate(
         pbo_blocks=16 if len(rep.returns) >= 16 else None,
         # Over bills, a falsy cash_benchmark also gives r − b (verdict.alphas), so it's equivalent.
         exposure=exposure, cash_benchmark=True, bills=rep.bills,  # pragma: no mutate
-        sharpe_gap=gap,
+        sharpe_gap=gap, bets=rep.filled,
     )  # fmt: skip
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))

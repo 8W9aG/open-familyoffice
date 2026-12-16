@@ -2,8 +2,8 @@
   "strategy": "football-odds-dispersion-all-divisions",
   "fingerprint": "4d71e5f754618ab78ae61830bb2da6037ea91aa35f18ee5fb8b686863faaecd7",
   "family": "football-odds-dispersion",
-  "context": "f0148de7aac743d2896bb7af1c836e57f279f75b6eb4fb29837d7571f4638bc0",
-  "run": "2026-12-13T19:24:48.714931+00:00",
+  "context": "4f2063e248d224f2484e6c475a7864f5e992bc7f3c9d4610c372df797e2fcaa8",
+  "run": "2026-12-16T03:02:49.991832+00:00",
   "start": "2005-07-29T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5071,
@@ -30,9 +30,14 @@
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.022392 a period (#2948); its mean excess over the benchmark is 0.000189 a period"
     },
     {
-      "name": "position",
+      "name": "maximum drawdown",
       "passed": false,
-      "reason": "its mean gross exposure is 0.39%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "reason": "its maximum drawdown is 59.4%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
+    },
+    {
+      "name": "position",
+      "passed": true,
+      "reason": "it placed 1962 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -110,7 +115,7 @@
     "sharpe": 0.030866924551301234,
     "sharpe, excess": 0.02239178433707368,
     "autocorrelation": 0.06831544673800288,
-    "ljung-box p": 3.908895890629895e-06,
+    "ljung-box p": 3.9088958906267045e-06,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 958.0,

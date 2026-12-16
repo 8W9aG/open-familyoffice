@@ -2,8 +2,8 @@
   "strategy": "silver-hedgers-extreme-weeks",
   "fingerprint": "4fe567707c0efafdf3f3063924a924329b21ea856b0e242ebb789f3e415415ac",
   "family": "silver-hedgers-weekly-trades",
-  "context": "65e7a9a318b32983e2c7f5775b4f41bb5de516f94821f6c4050db94e6aae5f66",
-  "run": "2026-12-15T14:56:25.702012+00:00",
+  "context": "ce8d105c6fb6e0e7b2f2ef7641f7d8c479471bb7f68626530198024db728af72",
+  "run": "2026-12-16T03:02:28.637331+00:00",
   "start": "2006-05-01T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5189,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.038262 a period (#2948); its mean excess over the benchmark is -0.000521 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 63.9%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 63.9% (#3118)"
     },
     {
       "name": "position",
@@ -87,7 +92,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000487 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000484 a period"
     },
     {
       "name": "data quality",
@@ -262,16 +267,16 @@
     "mean gross exposure": 0.11008794954453095,
     "time in market": 0.10984775486606282,
     "capital efficiency": -0.38436962143500986,
-    "dsr": 7.925258295182758e-07,
+    "dsr": 7.992498473607945e-07,
     "sharpe": -0.012793277252637042,
     "sharpe, excess": -0.02157874133606746,
     "autocorrelation": 0.10929926394446395,
     "ljung-box p": 1.0302037528856169e-12,
     "beta, benchmark": 0.07202365960149489,
-    "beta, market": 0.0385906420412457,
-    "beta, market down": 0.09146551285762544,
-    "beta, market up": -0.01917776366244781,
-    "excess over competitor": -0.0004867396005432313,
+    "beta, market": 0.038925542332199387,
+    "beta, market down": 0.09133189623461535,
+    "beta, market up": -0.018381914363766332,
+    "excess over competitor": -0.00048361301769210985,
     "excess over exposure-matched buy and hold": -0.00020397979421488718,
     "exposure null percentile": 0.013,
     "exposure null p-value": 0.987012987012987,
@@ -284,65 +289,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.0458304,
-        0.0290364
+        -0.0460523,
+        0.0288368
       ],
       "loadings": {
         "Mkt-RF": [
-          0.0380706,
-          0.0202594
+          0.0376805,
+          0.0202658
         ],
         "SMB": [
-          0.01158,
-          0.0185619
+          0.0122662,
+          0.0185513
         ],
         "HML": [
-          0.0244045,
-          0.0219282
+          0.0246864,
+          0.0217291
         ],
         "RMW": [
-          -0.0312286,
-          0.0437133
+          -0.0328936,
+          0.0428326
         ],
         "CMA": [
-          -0.0770252,
-          0.0471446
+          -0.0793141,
+          0.0463414
         ],
         "Mom": [
-          0.0588527,
-          0.0199329
+          0.0585076,
+          0.0197357
         ]
       },
-      "r2": 0.0106062,
-      "periods": 5141,
-      "left out": 48
+      "r2": 0.0107856,
+      "periods": 5159,
+      "left out": 30
     },
     "Carhart": {
       "alpha": [
-        -0.0479086,
-        0.0299829
+        -0.048489,
+        0.029848
       ],
       "loadings": {
         "Mkt-RF": [
-          0.0483261,
-          0.0201884
+          0.0484964,
+          0.0201257
         ],
         "SMB": [
-          0.0102067,
-          0.0172152
+          0.0109726,
+          0.0171943
         ],
         "HML": [
-          0.00230678,
-          0.0148802
+          0.00176817,
+          0.0148721
         ],
         "Mom": [
-          0.0528882,
-          0.0177171
+          0.052552,
+          0.0176319
         ]
       },
-      "r2": 0.00879947,
-      "periods": 5141,
-      "left out": 48
+      "r2": 0.00881966,
+      "periods": 5159,
+      "left out": 30
     }
   },
   "in_market": {

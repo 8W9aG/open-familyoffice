@@ -189,6 +189,9 @@ def test_report_returns_empty_for_empty_market_or_empty_held():
     assert exposure_benchmark.report(run, empty_m, settings) == {}
     empty_held = Run(run.times, run.returns, 0.0, 0.0, (), False, ())
     assert exposure_benchmark.report(empty_held, m, settings) == {}
+    assert exposure_benchmark.matched_run(run, empty_m, settings) is None  # (#3196)
+    assert exposure_benchmark.matched_run(empty_held, m, settings) is None
+    assert exposure_benchmark.matched_run(run, m, settings) is not None
 
 
 def test_report_caps_hourly_horizon_to_daily_and_respects_monthly_horizon():
@@ -246,20 +249,19 @@ def test_evaluate_and_portfolio_report_exposure_matched_excess_without_changing_
     # Holding 50% of AAA trails 100% buy-and-hold, so excess after tax is negative.
     # Excess over exposure-matched buy-and-hold is 0, and the verdict does not change.
     e = evaluate(reg, recs, strat, lambda _d, _n: {"AAA": 0.5}, AT, Settings(FREE, seed=1))
-    assert PROTOCOL_VERSION == 11
+    assert PROTOCOL_VERSION == 13
     assert e.metrics["excess after tax"].value < 0
     assert exposure_benchmark.METRIC in e.metrics
     assert e.metrics[exposure_benchmark.METRIC].value == pytest.approx(0.0, abs=1e-12)
     assert e.verdict != "paper trade"  # gating excess check still uses full buy-and-hold
 
-    # Stress.report forwards horizon too.
+    # stress.excess_runs forwards horizon too, for the judge phase's excess (#3196).
     m = market({"AAA": _daily_bars(prices)}, AT)
     run = simulate(m, lambda _n, _d: {"AAA": 0.5}, FREE, 10_000.0, horizon="monthly")
-    st_m = stress.report(run, m, recs, AT, Settings(FREE, capital=10_000.0), horizon="monthly")
-    st_d = stress.report(run, m, recs, AT, Settings(FREE, capital=10_000.0), horizon="daily")
-    assert st_m[exposure_benchmark.METRIC].value != pytest.approx(
-        st_d[exposure_benchmark.METRIC].value
-    )
+    st_m = stress.excess_runs(run, m, Settings(FREE, capital=10_000.0), "monthly")
+    st_d = stress.excess_runs(run, m, Settings(FREE, capital=10_000.0), "daily")
+    assert st_m[exposure_benchmark.METRIC].returns != st_d[exposure_benchmark.METRIC].returns
+    assert exposure_benchmark.METRIC not in stress.report(run, m, recs, AT, Settings(FREE))
 
     # Portfolio evaluation also reports the exposure-matched excess.
     folio = Portfolio("p", "P", "D", "prelive", (Holding("s", 1.0),))
@@ -520,3 +522,18 @@ def test_low_exposure_timing_strategy_is_rejected_standalone_but_passes_pool_can
     assert labels.text(exposure_benchmark.NULL_PCT, 0.991) == "99.1%"
     assert exposure_benchmark.NULL_P in backtests.KEPT
     assert exposure_benchmark.IN_SHARPE in backtests.KEPT
+
+
+def test_the_null_reads_a_risky_primary_benchmark_s_own_returns():
+    # A benchmark that held something gives the null its returns, not buy and hold's (#1535).
+    prices = [100.0 + (i % 7) * 3.0 for i in range(60)]
+    m = market({"AAA": _daily_bars(prices)}, AT)
+    run = simulate(m, lambda now, _d: {"AAA": 1.0 if now.day % 3 else 0.0}, FREE, 10_000.0)
+    other = replace(run, returns=tuple(r * 0.5 + 0.001 for r in run.returns))
+    settings = Settings(FREE, capital=10_000.0, seed=3)
+    out = exposure_benchmark.report(run, m, settings, benchmark=other, excess=False)
+    exposures = [sum(abs(w) for w in h.values()) for h in run.held]
+    want = exposure_benchmark.exposure_null(run.returns, other.returns, exposures, run.bills,
+                                            seed=3)  # fmt: skip
+    assert want is not None and exposure_benchmark.METRIC not in out
+    assert (out[exposure_benchmark.NULL_PCT].value, out[exposure_benchmark.NULL_P].value) == want

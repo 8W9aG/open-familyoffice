@@ -1,8 +1,8 @@
 {
   "strategy": "football-reverse-fixture-revenge",
   "fingerprint": "0084107b5a2e37c674299fe4b8aedbe6b5176a51198143762e4f28cf8fa33caa",
-  "context": "5015c4859826fa3890689cb9ca2982fc9fda8c01f53f80eab785cb2f0ec6f454",
-  "run": "2026-12-13T19:19:10.768419+00:00",
+  "context": "0178741b9ebb1dd902ca6147fa92239c3c0d1a2920c3c32eff1a1d92e02cf3ed",
+  "run": "2026-12-16T04:27:20.028742+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 5345,
@@ -29,9 +29,14 @@
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.032254 a period (#2948); its mean excess over the benchmark is -0.000679 a period"
     },
     {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 98.9%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
+    },
+    {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 1.75%, at least the least of 1%"
+      "reason": "it placed 9340 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -104,7 +109,7 @@
     "sharpe": -0.02800981949506644,
     "sharpe, excess": -0.032254488022379034,
     "autocorrelation": -0.001651098699768755,
-    "ljung-box p": 0.6461574732647926,
+    "ljung-box p": 0.6461574732647948,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 2242.0,

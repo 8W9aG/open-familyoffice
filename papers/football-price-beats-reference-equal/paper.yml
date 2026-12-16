@@ -1,0 +1,13 @@
+type: article
+title: 'Betting the Best Price Against a Sharper Reference: A Football Portfolio Whose Edge Is the Price, Not the Forecast'
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-16'
+version: '1.0'
+url: https://open-familyoffice.com/research/football-price-beats-reference-equal/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:4c4b556061414b18dc8064a1f6f268dfd8c4831239bc95e4c1418e5c0f85d270
+  description: SHA-256 of the published text above its addenda, and of its results files

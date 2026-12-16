@@ -1,0 +1,36 @@
+name: Commodity ETFs held against a large move in a midday hour, with a hold that ends at the close
+description: "A revision of commodity-etf-shock-reversal-flat-night, after Borgards, Czudaj and Hoang's intraday overreaction in commodity futures, on hourly GLD, SLV and USO. Each hour, for each ETF, it reads the bar's return over the standard deviation of the last 140 one-bar returns. It counts a shock only in the 10:30, 11:30 or 12:30 ET bar, so that a 3-bar hold fits in what is left of the session. A bar above 2 is an up shock and a bar below -2 a down shock. It holds the ETF long for the 3 bars after a down shock and short for the 3 bars after an up shock, each ETF capped at a third of the book, and bills otherwise. It holds nothing at the 15:30 bar, so it is flat over the night and opens nothing again on the next day. USO has no quoted spread, so it pays the range estimate. The hourly bars come from Alpha Vantage back to 2006 (#1360). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: commodity-etf-hourly-shock-reversal
+tickers: [GLD, SLV, USO]
+parameters:
+  one: 1
+  window: 140
+  high: 2
+  low: -2
+  hold: 3
+  cap: 0.3333
+  shock_start: 11
+  shock_end: 14
+  last: 15
+rule:
+  score: difference(sum(and(lt(ratio(return(price, one), volatility(price, window)), $low), and(ge(clock(America/New_York), $shock_start), lt(clock(America/New_York), $shock_end))), hold), sum(and(gt(ratio(return(price, one), volatility(price, window)), $high), and(ge(clock(America/New_York), $shock_start), lt(clock(America/New_York), $shock_end))), hold))
+  when: clock(America/New_York) < $last
+  sizing:
+    weights: equal
+    side: sign
+    cap: cap
+source:
+  cite: Borgards, Czudaj and Hoang (2021)
+  sample_end: 2020-06-03
+  published: 2021-01-15
+wanted:
+  - dataset: GC, SI and CL hourly bars
+    provider: Databento (CME Globex, GLBX.MDP3)
+    access: paid
+    cost: "about USD 199 a month for CME Standard"
+    adds: "Hourly bars of the futures that the source studies, which trade almost all day, so that a hold can run as long as the reversal lasts, at a spread of about one tick."
+    expected: "A test of the source's claim on its own instruments. On the ETFs, the midday hold made a small gain before costs, which the spreads took."
+    impact: medium

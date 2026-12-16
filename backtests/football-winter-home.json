@@ -1,8 +1,8 @@
 {
   "strategy": "football-winter-home",
   "fingerprint": "cd006da927566ac9eecdd41d2ce155f38efd47bd4dea255edda06cc7c132f63f",
-  "context": "d96a8f05c47ed39e385ee6a1e2264a9402371ee24db35d1cefb6ced8aeccde60",
-  "run": "2026-12-13T19:11:30.861004+00:00",
+  "context": "a367dfa2e16ff7e21956749eb96be4cad3d73c9c3f595fde1b4a26309bdb06b5",
+  "run": "2026-12-16T04:21:48.679578+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6353,
@@ -29,9 +29,14 @@
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.067780 a period (#2948); its mean excess over the benchmark is -0.002148 a period"
     },
     {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 100.0%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
+    },
+    {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 6.49%, at least the least of 1%"
+      "reason": "it placed 41243 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -104,7 +109,7 @@
     "sharpe": -0.06540579585504472,
     "sharpe, excess": -0.06778038185695542,
     "autocorrelation": 0.040448132732315074,
-    "ljung-box p": 1.4937638713321918e-05,
+    "ljung-box p": 1.4937638713324724e-05,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 1983.0,

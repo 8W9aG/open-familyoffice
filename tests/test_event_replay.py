@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import random
 import statistics
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -779,6 +779,7 @@ def test_evaluate_gives_judge_the_runs_case(monkeypatch):
     rep = event_replay.replay(markets, _buy_all(stake=0.05), {}, NOW, bills)
     assert case.kind == "strategies" and case.at == NOW.isoformat() and case.seed == 7
     assert case.oracle_caught is True
+    assert case.bets == rep.filled > 0  # judged on its filled orders, not exposure (#3123)
     assert given == [rep.returns]
     from open_familyoffice.harness_checks import after_tax_cash
 
@@ -1103,20 +1104,25 @@ def test_add_moves_an_exit_that_has_not_started_and_keeps_one_that_has():
     assert held[c.market].exit == _at(5)  # started at 5, so it stays
 
 
-def test_fill_and_sell_charge_only_the_trades_from_charged_from():
+def _from(start: datetime) -> Callable[[datetime], Any]:
+    """``_flat`` at and after ``start``, and no fee before it."""
+    return lambda when: _flat if when >= start else (lambda _p, _q, _m: 0.0)
+
+
+def test_fill_and_sell_charge_each_trade_the_fee_at_its_own_time():
     """A fill window that crosses a venue's start date pays the fee on its later trades only."""
     c = _contract(trades=[Trade(_at(1) + timedelta(hours=1), 0.5, 100, True),
                           Trade(_at(1) + timedelta(hours=3), 0.5, 100, True),
                           _bid(1.2, 0.5, 100), _bid(1.4, 0.5, 100)])  # fmt: skip
     start = _at(1) + timedelta(hours=2)
-    got = event_replay.fill(c, YES, _at(1), 1e6, _flat, charged_from=start)
+    got = event_replay.fill(c, YES, _at(1), 1e6, fee_at=_from(start))
     assert got.quantity == 200 and got.fees == pytest.approx(1.0)  # 100 contracts at a cent
-    sale = event_replay.sell(c, YES, 200, _at(1), _at(2), _flat,
-                             charged_from=_at(1) + timedelta(hours=6))  # fmt: skip
+    sale = event_replay.sell(c, YES, 200, _at(1), _at(2),
+                             fee_at=_from(_at(1) + timedelta(hours=6)))  # fmt: skip
     assert sale.quantity == 200 and sale.fees == pytest.approx(1.0)
-    # A trade at charged_from itself pays the fee.
-    at_start = event_replay.sell(c, YES, 200, _at(1), _at(2), _flat,
-                                 charged_from=_bid(1.4, 0.5).time)  # fmt: skip
+    # A trade at the start itself pays the fee.
+    at_start = event_replay.sell(c, YES, 200, _at(1), _at(2),
+                                 fee_at=_from(_bid(1.4, 0.5).time))  # fmt: skip
     assert at_start.fees == pytest.approx(1.0)
     # Once the sale is done, a later trade is not an order, so it pays no fee for each order.
     done = event_replay.sell(c, YES, 100, _at(1), _at(2), lambda _p, _q, _m: 1.0)
@@ -1133,8 +1139,8 @@ def _polymarket(venue: str, opened: datetime) -> Contract:
 
 
 @pytest.mark.parametrize(("venue", "opened", "pays"), [
-    ("polymarket-economics", datetime(2026, 3, 5, tzinfo=UTC), False),  # listed before the start
-    ("polymarket-economics", datetime(2026, 3, 6, tzinfo=UTC), True),
+    ("polymarket-economics", datetime(2026, 3, 4, tzinfo=UTC), False),  # listed before the start
+    ("polymarket-economics", datetime(2026, 3, 5, tzinfo=UTC), True),
     ("polymarket-sports", datetime(2026, 3, 27, tzinfo=UTC), False),  # fills on 2026-03-28
     ("polymarket-sports", datetime(2026, 3, 29, tzinfo=UTC), True),  # fills on 2026-03-30
 ])  # fmt: skip
@@ -1155,8 +1161,8 @@ def test_replay_with_its_own_fee_charges_every_fill_whatever_the_venues_start():
 
 
 @pytest.mark.parametrize(("opened", "pays"), [
-    (datetime(2026, 3, 5, tzinfo=UTC), False),
-    (datetime(2026, 3, 6, tzinfo=UTC), True),
+    (datetime(2026, 3, 4, tzinfo=UTC), False),
+    (datetime(2026, 3, 5, tzinfo=UTC), True),
 ])  # fmt: skip
 def test_a_resting_order_and_a_sale_pay_the_fee_only_on_a_market_listed_from_the_start(
     opened: datetime, pays: bool
@@ -1217,6 +1223,15 @@ def test_a_taker_order_with_until_leaves_the_book_at_the_first_event():
     limit = _once_at(_at(1), Order(m.market, YES, 0.1, limit=0.7, until=_at(1) + 5 * HOUR))
     rep = event_replay.replay([m], limit, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
     assert rep.staked == pytest.approx(84.0)  # 3 × 40 at 0.7
+
+
+def test_a_taker_order_with_until_does_not_fill_in_a_step_after_the_event():
+    """The order leaves the book at the event, so a trade a whole step later can't fill it."""
+    c = replace(_contract(closes=3, settled=4, trades=[_yes(0.5), _yes(4.5)]),
+                events=(_at(1) + 3 * HOUR,))  # fmt: skip
+    step = _once_at(_at(1), Order(c.market, YES, 0.1, until=_at(1) + 6 * HOUR))
+    rep = event_replay.replay([c], step, {}, NOW, capital=1000.0, fee=_free, every=HOUR)
+    assert rep.staked == pytest.approx(20.0)  # 00:30 only, not 04:30
 
 
 def test_a_sale_does_not_sell_at_or_after_the_first_event_after_it():
@@ -1395,6 +1410,48 @@ def test_tax_shares_edge_cases_ruin_and_early_tax_year():
     shares = tax_shares(times, [0.0, -1.0], {date(2024, 4, 6): 100.0, date(2025, 4, 6): 500.0},
                         "uk", 1000.0)  # fmt: skip
     assert shares == [pytest.approx(0.1), 0.0]
+
+
+def test_tax_shares_take_at_most_the_equity_left():
+    """A tax over the equity left takes all of it, so the return after tax is -1 (#2810)."""
+    from datetime import date
+
+    from open_familyoffice.harness_checks import tax_shares
+
+    times = ["2025-05-01T00:00:00+00:00", "2025-05-02T00:00:00+00:00",
+             "2025-05-03T00:00:00+00:00"]  # fmt: skip
+    # The equity falls from 1000 to 20 by the last period, which pays the year's tax of 50.
+    # Uncapped, the share is 50 / 20 = 2.5, and the return after tax is -0.6 - 2.5 = -3.1.
+    returns = [0.0, -0.95, -0.6]
+    shares = tax_shares(times, returns, {date(2025, 4, 6): 50.0}, "uk", 1000.0)
+    assert shares == [0.0, 0.0, pytest.approx(0.4)]
+    assert returns[2] - shares[2] == pytest.approx(-1.0)
+    # Two tax years that come off one period are capped on their total. Each alone is
+    # 1200 / 1500 = 0.8, under the cap of 1.5. Both are 1.6, over the cap.
+    two = tax_shares(times[:1], [0.5], {date(2024, 4, 6): 1200.0, date(2025, 4, 6): 1200.0},
+                     "uk", 1000.0)  # fmt: skip
+    assert two == [pytest.approx(1.5)]
+    # A share under the cap is not changed: 5 / 20 = 0.25, under 1 - 0.6 = 0.4.
+    assert tax_shares(times, returns, {date(2025, 4, 6): 5.0}, "uk", 1000.0)[2] == (
+        pytest.approx(0.25)
+    )
+    # A levered period that lost more than its equity has none left: the tax adds 0.
+    assert tax_shares(times[:1], [-1.5], {date(2025, 4, 6): 15.0}, "uk", 1000.0) == [0.0]
+
+
+def test_a_ruinous_tax_keeps_the_mean_excess_bounded():
+    """A ruined run's mean excess after tax is at least -1 plus its gap before tax (#2810)."""
+    from datetime import date
+
+    from open_familyoffice.harness_checks import after_tax_cash
+    from open_familyoffice.tax import PREDICTION, Payoff
+
+    times = [f"2025-05-0{d}T00:00:00+00:00" for d in range(1, 5)]
+    returns = [0.0, -0.9, -0.9, 0.0]  # 1000 to 10 by the end
+    # A large gain, taxed at 24%, of which only 10 of equity is left to pay it.
+    payoffs = [Payoff(date(2025, 5, 1), 100_000.0, PREDICTION)]
+    excess, _ = after_tax_cash(times, returns, [], payoffs, "uk", 1000.0)
+    assert excess == pytest.approx((0.0 - 0.9 - 0.9 - 1.0) / 4)
 
 
 def test_day_exposure_helpers_handle_intraday_overlap_clamping_and_edge_cases():
@@ -1618,3 +1675,23 @@ def test_replay_carryover_mark_and_ruin_day_exposure():
     assert rep_r.active[0] == pytest.approx(6 / 24)
     assert rep_r.returns[0] == pytest.approx(-1.0)
     assert rep_r.exposures[1] == 0.0 and rep_r.active[1] == 0.0
+
+
+def test_fill_and_sell_need_exactly_one_of_a_fee_and_a_dated_fee():
+    c = _contract(trades=[Trade(_at(1) + timedelta(hours=1), 0.5, 100, True)])
+    with pytest.raises(TypeError, match=r"^give exactly one of fee and fee_at$"):
+        event_replay.fill(c, YES, _at(1), 1e6)
+    with pytest.raises(TypeError, match=r"^give exactly one of fee and fee_at$"):
+        event_replay.sell(c, YES, 1, _at(1), _at(2), _flat, fee_at=_from(_at(1)))
+
+
+@pytest.mark.parametrize(("opened", "fees"), [
+    (datetime(2026, 3, 10, tzinfo=UTC), 1e6 * 0.25 * 0.25**2),  # crypto_fees: 0.25, exponent 2
+    (datetime(2026, 4, 10, tzinfo=UTC), 1e6 * 0.01 * 0.25),  # crypto_fees_v2: 0.01
+])  # fmt: skip
+def test_replay_charges_a_crypto_market_the_curve_of_its_listing(opened: datetime, fees: float):
+    """A market keeps the schedule of the date it was listed, as on Gamma (#2513)."""
+    c = _polymarket("polymarket-economics", opened)
+    rep = event_replay.replay([c], _buy_all(), {}, opened + timedelta(days=8), capital=1e7)
+    assert rep.filled == 1
+    assert rep.fees == pytest.approx(fees, rel=1e-6)

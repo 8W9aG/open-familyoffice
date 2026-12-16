@@ -181,6 +181,9 @@ def test_a_football_and_a_spy_sleeve_share_one_calendar_by_the_rules():
         [100.0, 102.0, 103.02, 99.9294], [{}, {}, {}], returns=[0.02, 0.01, -0.03], start=-1
     )
     ev = betting_portfolios.evaluate(_two(), {"a": football, "b": spy}, "daily", NOW)
+    # A price sleeve holds, so the book is judged on its exposure, not its bets (#3123).
+    position = next(c for c in ev.checks if c.name == "position")
+    assert position.reason.startswith("its mean gross exposure is")
     times = [t for t, _r, _b in ev.series]
     # The union of their times: matches at midnight and SPY's closes at 21:00.
     assert times == [_at(0).isoformat(), _at(0, 21).isoformat(), _at(1, 21).isoformat(),

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 493" width="760" height="493" role="img">
+<title>Six groups, one for each gap and decision time. day before, gap 0.05: 0.1c at the midpoint, -2.0c before the fee, -3.2c after it (17958 trades); day before, gap 0.10: 0.2c at the midpoint, -1.9c before the fee, -3.1c after it (12822 trades); day before, gap 0.15: 0.0c at the midpoint, -2.0c before the fee, -3.3c after it (8480 trades); day of, gap 0.05: 0.9c at the midpoint, -2.1c before the fee, -3.3c after it (14653 trades); day of, gap 0.10: 1.3c at the midpoint, -1.7c before the fee, -2.9c after it (11579 trades); day of, gap 0.15: 1.9c at the midpoint, -1.0c before the fee, -2.3c after it (9001 trades).</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="493" rx="10"/>
+<text x="20.0" y="30.0" class="title">The forecast&#x27;s side was worth at most 1.9c a contract at the midpoint; the</text>
+<text x="20.0" y="53.0" class="title">half-spread and the fee turned that into a loss at every gap and decision time</text>
+<text x="20.0" y="73.0" class="sub">Mean profit a contract, in cents: at the quote&#x27;s midpoint (open), at the ask or bid</text>
+<text x="20.0" y="91.0" class="sub">before the fee (filled dot), and net of Kalshi&#x27;s taker fee (bar)</text>
+<path class="grid" d="M68.0 334.1L548.0 334.1"/>
+<text x="61.0" y="338.1" class="small" text-anchor="end">−3</text>
+<path class="grid" d="M68.0 298.7L548.0 298.7"/>
+<text x="61.0" y="302.7" class="small" text-anchor="end">−2</text>
+<path class="grid" d="M68.0 263.3L548.0 263.3"/>
+<text x="61.0" y="267.3" class="small" text-anchor="end">−1</text>
+<path class="grid" d="M68.0 228.0L548.0 228.0"/>
+<text x="61.0" y="232.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M68.0 192.6L548.0 192.6"/>
+<text x="61.0" y="196.6" class="small" text-anchor="end">1</text>
+<path class="grid" d="M68.0 157.2L548.0 157.2"/>
+<text x="61.0" y="161.2" class="small" text-anchor="end">2</text>
+<text x="68.0" y="135.0" class="head">Profit a contract, cents</text>
+<path class="line sneutral" d="M68.0 228.0L548.0 228.0"/>
+<rect class="fc1" x="90.0" y="228.0" width="36.0" height="111.9" rx="1.5"/>
+<circle class="fneutral" cx="108.0" cy="298.9" r="5"/>
+<circle class="open sneutral" cx="108.0" cy="224.3" r="5"/>
+<text x="108.0" y="379.0" class="small" text-anchor="middle">0.05</text>
+<rect class="fc1" x="170.0" y="228.0" width="36.0" height="110.6" rx="1.5"/>
+<circle class="fneutral" cx="188.0" cy="295.1" r="5"/>
+<circle class="open sneutral" cx="188.0" cy="220.9" r="5"/>
+<text x="188.0" y="379.0" class="small" text-anchor="middle">0.10</text>
+<rect class="fc1" x="250.0" y="228.0" width="36.0" height="117.3" rx="1.5"/>
+<circle class="fneutral" cx="268.0" cy="300.0" r="5"/>
+<circle class="open sneutral" cx="268.0" cy="226.4" r="5"/>
+<text x="268.0" y="379.0" class="small" text-anchor="middle">0.15</text>
+<rect class="fc2" x="330.0" y="228.0" width="36.0" height="116.9" rx="1.5"/>
+<circle class="fneutral" cx="348.0" cy="303.7" r="5"/>
+<circle class="open sneutral" cx="348.0" cy="196.6" r="5"/>
+<text x="348.0" y="379.0" class="small" text-anchor="middle">0.05</text>
+<rect class="fc2" x="410.0" y="228.0" width="36.0" height="104.3" rx="1.5"/>
+<circle class="fneutral" cx="428.0" cy="288.6" r="5"/>
+<circle class="open sneutral" cx="428.0" cy="183.3" r="5"/>
+<text x="428.0" y="379.0" class="small" text-anchor="middle">0.10</text>
+<rect class="fc2" x="490.0" y="228.0" width="36.0" height="82.8" rx="1.5"/>
+<circle class="fneutral" cx="508.0" cy="264.5" r="5"/>
+<circle class="open sneutral" cx="508.0" cy="160.7" r="5"/>
+<text x="508.0" y="379.0" class="small" text-anchor="middle">0.15</text>
+<text x="308.0" y="394.0" class="small" text-anchor="middle">Gap, in dollars</text>
+<circle class="fc1" cx="25.0" cy="411.0" r="5"/>
+<text x="35.0" y="415.0">The day before, at noon</text>
+<circle class="fc2" cx="202.8" cy="411.0" r="5"/>
+<text x="212.8" y="415.0">The day itself, at 10:00</text>
+<circle class="open sneutral" cx="25.0" cy="433.0" r="5"/>
+<text x="35.0" y="437.0">At the midpoint</text>
+<circle class="fneutral" cx="150.0" cy="433.0" r="5"/>
+<text x="160.0" y="437.0">Before the fee</text>
+</svg>

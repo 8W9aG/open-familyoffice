@@ -1,8 +1,10 @@
 """Polymarket's markets as a price history, not as every trade (#1656).
 
 A big market has too many trades to read. The 2024 presidential market has more than
-500,000, and :func:`polymarket.trades` stops at :data:`web.MAX_PAGES`. The CLOB's
-``/prices-history`` gives an outcome token's price at a fixed step instead. It needs no key.
+500,000, and :func:`polymarket.trades` stops at :data:`web.MAX_PAGES`. The data API's
+``/v2/prices-history`` gives an outcome token's price at a fixed step instead. It needs no key.
+Polymarket retired the CLOB's ``/prices-history``, which this module read until December 2026:
+it now answers HTTP 410 (#3183).
 
 This dataset takes the symbols of :mod:`open_familyoffice.polymarket`: a market's condition
 id, ``series:<slug>`` or ``tag:<slug>``. A market's bars are:
@@ -16,8 +18,22 @@ id, ``series:<slug>`` or ``tag:<slug>``. A market's bars are:
 A point holds a price only. It has no size and no side, so it can mark a position but can't
 fill one. The contract replay (:mod:`open_familyoffice.event_contracts`) does not read it.
 
-The CLOB refuses a ``startTs`` to ``endTs`` span of 20 days, and gives no points for
-``interval=max`` at an hourly step. So a market is read in spans of :data:`SPAN`.
+What the data API gives, as tested on 2026-12-16 (#3183):
+
+- A point's time is the start of its step. Its price is the price at that start, or a few
+  seconds after it. It is not the price at the step's close. A test compared 24 hourly
+  points of an open market with ``as_of`` at each step's start. Of the 24, 20 had the same
+  price, and 4 differed by half a cent. The CLOB gave the same prices, from 2 to 46 seconds
+  after the step's start. So a point is stamped at its own time, as before.
+- A ``start`` inside a step changes that step's price to the first price after ``start``.
+  So a read starts at a step's start (:func:`points`).
+- Each answer ends with one more point, at ``end``, with ``resolution_seconds`` 0. It is the
+  price at ``end``, and for an old market it is 0.0, which is wrong. It is not kept.
+- ``as_of`` gives one point, the price at one time. It is not the history as it was known at
+  that time, so it does not change look-ahead. It is not read.
+- The API refuses a ``start`` to ``end`` span of more than 15 days. So a market is read in
+  spans of :data:`SPAN`. An answer holds at most ``limit`` points (10,000 by default) and
+  gives a cursor to the next page.
 """
 
 from __future__ import annotations
@@ -28,18 +44,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import polymarket
+from open_familyoffice import polymarket, web
 from open_familyoffice.kalshi import PRICE
 from open_familyoffice.prediction_series import pull
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Bar
 
 DATASET = "polymarket-prices"  # the dataset's registry id
-HISTORY_URL = "https://clob.polymarket.com/prices-history"
-# The span of one request. The CLOB takes 15 days and refuses 20 (2026-12-04).
+HISTORY_URL = "https://data-api.polymarket.com/v2/prices-history"
+# The span of one request. The API takes 15 days and refuses more (2026-12-16).
 SPAN_DAYS = 14
 SPAN = SPAN_DAYS * 86400  # in seconds
-FIDELITY = {DAILY: 1440, HOURLY: 60}  # the minutes between two points, by the bars' horizon
+STEP = {DAILY: 86400, HOURLY: 3600}  # the seconds between two points, by the bars' horizon
 
 Get = polymarket.Get
 
@@ -72,28 +88,59 @@ def end(market: dict[str, Any] | None, now: datetime) -> datetime:
     return min(datetime.fromisoformat(closed), now) if closed else now
 
 
-def points(asset: str, start: datetime, stop: datetime, fidelity: int,
+def page(asset: str, first: int, last: int, step: int, read: Get) -> list[dict[str, Any]]:
+    """A token's points from ``first`` to ``last``, from each page of the data API's answer.
+
+    Args:
+        asset: The CLOB token id.
+        first: The earliest time, in seconds since 1970. It must be at most :data:`SPAN`
+            before ``last``.
+        last: The latest time, in seconds since 1970.
+        step: The seconds between two points.
+        read: Reads a URL as JSON.
+
+    Returns:
+        The points as the API gives them, each ``{"timestamp", "price",
+        "resolution_seconds"}``, from every page.
+
+    Raises:
+        RuntimeError: There were still pages after :data:`web.MAX_PAGES`.
+    """
+    query: dict[str, Any] = {"token_id": asset, "start": first, "end": last,
+                             "bucket_seconds": step}  # fmt: skip
+    found: list[dict[str, Any]] = []
+    for _ in range(web.MAX_PAGES):
+        answer = read(f"{HISTORY_URL}?" + urllib.parse.urlencode(query))
+        found += answer["data"]
+        more = answer.get("pagination") or {}
+        if not (more.get("has_more") and more.get("next_cursor")):
+            return found
+        query["cursor"] = more["next_cursor"]  # the API needs the other parameters too
+    raise RuntimeError(web.too_many_pages(f"Polymarket {asset} price history"))
+
+
+def points(asset: str, start: datetime, stop: datetime, step: int,
            read: Get) -> list[dict[str, float]]:  # fmt: skip
     """A token's price points from ``start`` to ``stop``, read one :data:`SPAN` at a time.
 
     Args:
         asset: The CLOB token id.
-        start: The earliest time.
+        start: The earliest time. The read starts at the start of its step, because a start
+            inside a step changes that step's price.
         stop: The latest time.
-        fidelity: The minutes between two points.
+        step: The seconds between two points.
         read: Reads a URL as JSON.
 
     Returns:
         The points, each ``{"t": seconds since 1970, "p": price}``, in time order, each time
-        once.
+        once. The point at the end of each answer, with ``resolution_seconds`` 0, is left out.
     """
     found: dict[int, float] = {}
-    first, last = int(start.timestamp()), int(stop.timestamp())
+    first, last = int(start.timestamp()) // step * step, int(stop.timestamp())
     while first < last:
-        query = {"market": asset, "startTs": first, "endTs": min(first + SPAN, last),
-                 "fidelity": fidelity}  # fmt: skip
-        for point in read(f"{HISTORY_URL}?" + urllib.parse.urlencode(query))["history"]:
-            found[int(point["t"])] = float(point["p"])
+        for point in page(asset, first, min(first + SPAN, last), step, read):
+            if point["resolution_seconds"]:
+                found[int(point["timestamp"])] = float(point["price"])
         first += SPAN
     return [{"t": t, "p": p} for t, p in sorted(found.items())]
 
@@ -122,7 +169,7 @@ def market_bars(condition: str, market: dict[str, Any] | None, last: str | None,
         condition: The market's condition id.
         market: Its Gamma record, or None.
         last: The time of its last bar, or None to read from its start.
-        horizon: The bars' horizon, which sets the step between two points (:data:`FIDELITY`).
+        horizon: The bars' horizon, which sets the step between two points (:data:`STEP`).
         read: Reads a URL as JSON.
         now: The time of the pull.
 
@@ -133,7 +180,7 @@ def market_bars(condition: str, market: dict[str, Any] | None, last: str | None,
     found = []
     if asset is not None and opened:
         start = polymarket.since(last) or datetime.fromisoformat(opened)
-        found = points(asset, start, end(market, now), FIDELITY[horizon], read)
+        found = points(asset, start, end(market, now), STEP[horizon], read)
     return bars(market, polymarket.resolution(condition, read), found)
 
 
@@ -143,7 +190,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = polymarket.ge
 
     Args:
         symbol: The market's condition id, or a series (:func:`polymarket.series_filter`).
-        horizon: The bars' horizon, one of :data:`FIDELITY`. A series also uses it to pick
+        horizon: The bars' horizon, one of :data:`STEP`. A series also uses it to pick
             its markets' files.
         last: The time of the series' last bar, or None to read from the start. A series
             reads each market's own last bar instead.
@@ -157,10 +204,10 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = polymarket.ge
         left out of it.
 
     Raises:
-        ValueError: The horizon is not one of :data:`FIDELITY`.
+        ValueError: The horizon is not one of :data:`STEP`.
     """
-    if horizon not in FIDELITY:
-        raise ValueError(f"Polymarket's price history has no {horizon!r} step: use {FIDELITY}")
+    if horizon not in STEP:
+        raise ValueError(f"Polymarket's price history has no {horizon!r} step: use {STEP}")
     at = now or datetime.now(UTC)
     which = polymarket.series_filter(symbol, read)
     if which is None:

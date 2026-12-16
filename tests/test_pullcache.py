@@ -303,3 +303,74 @@ def test_the_refusal_reads_the_last_pull_of_the_series_own_horizon(tmp_path):
     # The daily bars have no pull yet, so the same time is allowed for them.
     assert pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, DAILY): DAILY},
                                   early) == {"prices/SPY": "ok"}  # fmt: skip
+
+
+class SlowPrices(Prices):
+    """A fetcher that takes a second, and writes a line to a file for each call (#3198)."""
+
+    def __init__(self, calls_file):
+        super().__init__()
+        self.calls_file = calls_file
+
+    def __call__(self, symbol, horizon, last):
+        with self.calls_file.open("a") as f:
+            f.write(f"{symbol}\n")
+        import time
+
+        time.sleep(1)  # so the other process asks for the series while this one pulls it
+        return super().__call__(symbol, horizon, last)
+
+
+def _pull_in_a_child(root, run, start, now):
+    """One process's pull of SPY through the shared cache, after ``start`` lets both go."""
+    start.wait(60)
+    plan = {(SPY, DAILY): DAILY, (Source("prices", run.upper()), DAILY): DAILY}
+    pullcache.pull_through(Store(root / run), pullcache.shared_store(root),
+                           {"prices": SlowPrices(root / "calls.txt")}, plan, now)  # fmt: skip
+
+
+def test_two_processes_that_pull_one_series_at_once_fetch_it_once(tmp_path):
+    import json
+    import multiprocessing
+
+    spawn = multiprocessing.get_context("spawn")
+    now, start = DAY0 + timedelta(days=4, hours=12), spawn.Barrier(2)
+    children = [spawn.Process(target=_pull_in_a_child, args=(tmp_path, run, start, now))
+                for run in ("one", "two")]  # fmt: skip
+    for child in children:
+        child.start()
+    for child in children:
+        child.join(120)
+    assert [child.exitcode for child in children] == [0, 0]
+    calls = (tmp_path / "calls.txt").read_text().splitlines()
+    assert sorted(calls) == ["ONE", "SPY", "TWO"]  # SPY once: the other found it not due
+    shared = Store(tmp_path / pullcache.SHARED)
+    lines = shared.raw_records(SPY)
+    assert len(lines) == 5 == len({(line["time"], str(line["values"])) for line in lines})
+    for run in ("one", "two"):
+        assert Store(tmp_path / run).bars(SPY) == shared.bars(SPY)
+    state = json.loads((tmp_path / pullcache.SHARED / "state.json").read_text())
+    assert state["pulls"] == dict.fromkeys(["prices/ONE", "prices/SPY", "prices/TWO"],
+                                           now.isoformat())  # fmt: skip
+    assert not list((tmp_path / pullcache.SHARED).glob("*.part"))
+
+
+def test_the_shared_store_locks_its_state_and_the_seed_runs_under_the_series_locks(tmp_path):
+    import fcntl
+
+    shared = pullcache.shared_store(tmp_path)
+    assert shared.root == tmp_path / pullcache.SHARED and shared.locked
+    held = []
+
+    def seed(store, needed):
+        lock = tmp_path / pullcache.SHARED / "locks" / "prices%2FSPY.lock"
+        with lock.open("a") as f:
+            try:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                held.append((store, list(needed)))
+
+    plan = {(SPY, DAILY): DAILY}
+    pullcache.pull_through(Store(tmp_path / "s1"), shared, {"prices": Prices()}, plan,
+                           DAY0 + timedelta(days=4, hours=12), seed=seed)  # fmt: skip
+    assert held == [(shared, [(SPY, DAILY)])]

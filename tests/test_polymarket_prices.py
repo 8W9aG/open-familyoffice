@@ -1,7 +1,9 @@
-"""Polymarket's markets as a price history from the CLOB (#1656).
+"""Polymarket's markets as a price history from the data API (#1656, #3183).
 
-The responses are cut from ones the APIs returned on 2026-12-04 for the 2024 presidential
-market.
+The Gamma and resolution responses are cut from ones the APIs returned on 2026-12-04 for the
+2024 presidential market. The price history has the shape that the data API's
+``/v2/prices-history`` returned on 2026-12-16. An answer holds the points of each step, then
+one point at ``end`` with ``resolution_seconds`` 0. It has a cursor when more pages follow.
 """
 
 import json
@@ -10,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import fetchers, kalshi, polymarket
+from open_familyoffice import fetchers, kalshi, polymarket, web
 from open_familyoffice import polymarket_prices as prices
 from open_familyoffice.prediction_series import Listed, membership
 from open_familyoffice.schedule import DAILY, HOURLY
@@ -36,17 +38,27 @@ def _query(url):
     return {k: v[0] for k, v in urllib.parse.parse_qs(urllib.parse.urlsplit(url).query).items()}
 
 
-def _reader(history=None, gamma=(GAMMA,), events=None):
-    """A fake of the three APIs. ``history`` gives each span's points from its start."""
+def _history(q, history, limit):
+    """The data API's answer to the query ``q``: one page of ``limit`` points at most."""
+    start, stop, step = int(q["start"]), int(q["end"]), int(q["bucket_seconds"])
+    found = [{"timestamp": t, "price": p, "resolution_seconds": step}
+             for t, p in sorted((history or {}).items()) if start <= t < stop]  # fmt: skip
+    found.append({"timestamp": stop, "price": 0.0, "resolution_seconds": 0})  # the "as of" end
+    offset = int(q.get("cursor", 0))
+    more = offset + limit < len(found)
+    return {"data": found[offset:offset + limit],
+            "pagination": {"limit": limit, "offset": offset, "has_more": more,
+                           "next_cursor": str(offset + limit) if more else None}}  # fmt: skip
+
+
+def _reader(history=None, gamma=(GAMMA,), events=None, limit=10000):
+    """A fake of the three APIs. ``history`` gives each point's price by its time."""
     asked = []
 
     def read(url):
         asked.append(url)
         if url.startswith(prices.HISTORY_URL):
-            q = _query(url)
-            start, stop = int(q["startTs"]), int(q["endTs"])
-            return {"history": [{"t": t, "p": p} for t, p in (history or {}).items()
-                                if start <= t <= stop]}  # fmt: skip
+            return _history(_query(url), history, limit)
         if url.startswith(polymarket.EVENTS_URL):
             closed = _query(url)["closed"] == "true"
             return {"events": events if closed and events else []}
@@ -77,18 +89,84 @@ def test_the_end_is_the_close_or_now():
 def test_points_are_read_one_span_at_a_time_and_each_time_once():
     start = _when("2024-07-01T00:00:00+00:00")
     first = int(start.timestamp())
-    seam = first + prices.SPAN  # in both spans: kept once
+    seam = first + prices.SPAN  # the end of one span and the start of the next
     history = {first: 0.6, seam: 0.61, seam + 3600: 0.62}
     read, asked = _reader(history)
     stop = start + timedelta(days=prices.SPAN_DAYS + 3)
-    got = prices.points(YES, start, stop, 60, read)
+    got = prices.points(YES, start, stop, 3600, read)
     assert got == [{"t": first, "p": 0.6}, {"t": seam, "p": 0.61}, {"t": seam + 3600, "p": 0.62}]
     spans = [_query(url) for url in asked]
-    assert [(int(q["startTs"]), int(q["endTs"])) for q in spans] == [
+    assert [(int(q["start"]), int(q["end"])) for q in spans] == [
         (first, seam), (seam, int(stop.timestamp()))]  # fmt: skip
-    assert spans[0]["market"] == YES and spans[0]["fidelity"] == "60"
-    assert prices.points(YES, stop, stop, 60, read) == []  # no span to read
+    assert spans[0]["token_id"] == YES and spans[0]["bucket_seconds"] == "3600"
+    asked.clear()
+    assert prices.points(YES, stop, stop, 3600, read) == []  # no span to read
+    assert asked == []
     assert prices.SPAN == 14 * 86400
+
+
+def test_the_point_at_the_end_of_each_answer_is_left_out():
+    """The data API ends each answer with the price "as of" ``end``, which can be 0.0."""
+    start = _when("2024-07-01T00:00:00+00:00")
+    first = int(start.timestamp())
+    read, _ = _reader({first: 0.6})
+    stop = start + timedelta(hours=5)
+    assert prices.points(YES, start, stop, 3600, read) == [{"t": first, "p": 0.6}]
+    answer = read(prices.HISTORY_URL + f"?start={first}&end={int(stop.timestamp())}"
+                  "&bucket_seconds=3600")  # fmt: skip
+    assert answer["data"][-1]["resolution_seconds"] == 0  # the fake gives it
+
+
+def test_each_page_of_an_answer_is_read_with_the_same_query():
+    start = _when("2024-07-01T00:00:00+00:00")
+    first = int(start.timestamp())
+    history = {first + 3600 * i: 0.5 + i / 100 for i in range(5)}
+    read, asked = _reader(history, limit=2)
+    got = prices.points(YES, start, start + timedelta(hours=5), 3600, read)
+    assert got == [{"t": t, "p": p} for t, p in history.items()]
+    pages = [_query(url) for url in asked]
+    assert [q.get("cursor") for q in pages] == [None, "2", "4"]
+    assert {(q["token_id"], q["start"], q["end"], q["bucket_seconds"]) for q in pages} == {
+        (YES, str(first), str(first + 5 * 3600), "3600")}  # fmt: skip
+
+
+def test_a_page_with_no_cursor_is_the_last():
+    calls = []
+
+    def read(url):
+        calls.append(url)
+        return {"data": [], "pagination": {"has_more": True, "next_cursor": None}}
+
+    assert prices.page(YES, 0, 3600, 3600, read) == []
+    assert len(calls) == 1
+    calls.clear()
+    assert prices.page(YES, 0, 3600, 3600, lambda url: calls.append(url) or {"data": []}) == []
+    assert len(calls) == 1
+
+
+def test_a_price_history_that_never_ends_stops_after_the_most_pages(monkeypatch):
+    monkeypatch.setattr(web, "MAX_PAGES", 3)
+    calls = []
+
+    def read(url):
+        calls.append(_query(url).get("cursor"))
+        return {"data": [], "pagination": {"has_more": True, "next_cursor": "again"}}
+
+    with pytest.raises(RuntimeError, match=f"Polymarket {YES} price history: no short page in 3"):
+        prices.page(YES, 0, 3600, 3600, read)
+    assert calls == [None, "again", "again"]
+
+
+def test_a_read_starts_at_the_start_of_a_step():
+    """A start inside a step would change that step's price, so the read starts before it."""
+    day = _when("2024-07-01T00:00:00+00:00")
+    read, asked = _reader({int(day.timestamp()): 0.6})
+    got = prices.points(YES, day + timedelta(hours=5), day + timedelta(days=2), 86400, read)
+    assert got == [{"t": int(day.timestamp()), "p": 0.6}]
+    assert int(_query(asked[0])["start"]) == int(day.timestamp())
+    read, asked = _reader()
+    prices.points(YES, day + timedelta(minutes=20), day + timedelta(days=1), 3600, read)
+    assert int(_query(asked[0])["start"]) == int(day.timestamp())
 
 
 def test_bars_are_the_prices_the_rules_and_the_payout():
@@ -110,12 +188,14 @@ def test_a_market_is_read_from_its_start_to_its_close_at_the_horizon_s_step():
     rules = {"rules": kalshi.rules_hash(GAMMA["description"])}
     assert [b.values for b in got] == [rules, {"price": 0.5}, {"payout": 1.0, "disputed": 0.0}]
     spans = [_query(url) for url in asked if url.startswith(prices.HISTORY_URL)]
-    assert int(spans[0]["startTs"]) == opened and spans[0]["fidelity"] == "1440"
-    assert {q["market"] for q in spans} == {YES}
-    assert int(spans[-1]["endTs"]) == int(prices.end(GAMMA, NOW).timestamp())
+    assert int(spans[0]["start"]) == opened // 86400 * 86400
+    assert spans[0]["bucket_seconds"] == "86400"
+    assert {q["token_id"] for q in spans} == {YES}
+    assert int(spans[-1]["end"]) == int(prices.end(GAMMA, NOW).timestamp())
     read, asked = _reader()
     prices.fetch(CONDITION, HOURLY, None, read, now=NOW)
-    assert {_query(u)["fidelity"] for u in asked if u.startswith(prices.HISTORY_URL)} == {"60"}
+    steps = {_query(u)["bucket_seconds"] for u in asked if u.startswith(prices.HISTORY_URL)}
+    assert steps == {"3600"}
 
 
 def test_a_later_pull_reads_from_a_week_before_the_last_bar():
@@ -123,7 +203,7 @@ def test_a_later_pull_reads_from_a_week_before_the_last_bar():
     prices.fetch(CONDITION, DAILY, "2024-11-01T00:00:00+00:00", read, now=NOW)
     spans = [_query(url) for url in asked if url.startswith(prices.HISTORY_URL)]
     week = int(_when("2024-10-25T00:00:00+00:00").timestamp())
-    assert [int(q["startTs"]) for q in spans] == [week]
+    assert [int(q["start"]) for q in spans] == [week]
 
 
 def test_a_market_with_no_token_or_no_start_has_no_prices():
@@ -153,7 +233,7 @@ def test_the_clock_is_the_default_now(closes):
     }
     read, asked = _reader(gamma=(open_market,))
     prices.fetch(CONDITION, DAILY, None, read)
-    stop = int(_query([u for u in asked if u.startswith(prices.HISTORY_URL)][-1])["endTs"])
+    stop = int(_query([u for u in asked if u.startswith(prices.HISTORY_URL)][-1])["end"])
     assert abs(stop - datetime.now(UTC).timestamp()) < 60
 
 
@@ -171,6 +251,30 @@ def test_a_series_records_each_market_s_prices_and_returns_its_membership(tmp_pa
     assert [list(b.values) for b in kept] == [["rules"], ["price"], ["disputed", "payout"]]
     assert store.bars(Source(polymarket.DATASET, CONDITION)) == []  # apart from the trades
     assert any("tag_slug=us-elections" in url for url in asked)
+
+
+def test_a_series_reads_each_market_from_its_own_last_bar_at_the_horizon(tmp_path):
+    events = [{"startDate": "2024-01-04T00:00:00Z", "endDate": "2024-11-05T12:00:00Z",
+               "markets": [GAMMA | {"closedTime": None}]}]  # fmt: skip
+    store = Store(tmp_path)
+    held = _when("2024-11-01T00:00:00+00:00")
+    store.record(
+        Source(prices.DATASET, CONDITION),
+        prices.bars(None, None, [{"t": int(held.timestamp()), "p": 0.5}]),
+        NOW,
+        HOURLY,
+    )
+    read, asked = _reader(events=events)
+
+    def unresolved(url):  # the market has no resolution yet, so the series reads it again
+        return {"data": []} if "/resolutions" in url else read(url)
+
+    prices.fetch("tag:us-elections", HOURLY, None, unresolved, root=tmp_path, now=NOW)
+    spans = [_query(url) for url in asked if url.startswith(prices.HISTORY_URL)]
+    week = int(_when("2024-10-25T00:00:00+00:00").timestamp())
+    assert int(spans[0]["start"]) == week and spans[0]["bucket_seconds"] == "3600"
+    assert store.bars(Source(prices.DATASET, "tag:us-elections"), HOURLY) == []  # the tick's
+    assert store.bars(Source(prices.DATASET, CONDITION), DAILY) == []  # only the hourly file
 
 
 def test_the_fetcher_is_registered_and_gets_the_root():

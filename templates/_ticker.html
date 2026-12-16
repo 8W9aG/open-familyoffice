@@ -1,29 +1,90 @@
 {% extends "base.html" %}
-{% from "_units.html" import trail, fact, unit_link, unit_links, link_class %}
+{% from "_units.html" import trail, fact, unit_link, link_class, scheme %}
 {% from "_tearsheet.html" import verdict_style %}
+{% from "_unit_index.html" import table, pill with context %}
+{% macro strategy_tags(s) %}{{ pill(s.horizon) }} {{ pill(s.status) }}{% endmacro %}
+{% macro portfolio_tags(p) %}{{ pill(p.status) }} {{ pill(scheme(p)) }}{% endmacro %}
+{% macro role(r) %}{{ r.role }}{% endmacro %}
+{# A chip in the page's header (#3116): slate, brand or amber. #}
+{% macro chip(text, tone="slate") -%}
+{%- set tones = {"slate": "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100", "brand": "bg-brand-100 text-brand-900 dark:bg-brand-950 dark:text-brand-100", "amber": "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100"} -%}
+<span class="rounded-full px-2.5 py-0.5 {{ tones[tone] }}">{{ text }}</span>
+{%- endmacro %}
+{# A short fact in the header's grid of cards (#3116). #}
+{% macro card(label) -%}
+<div class="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900"><dt class="text-xs font-medium uppercase tracking-wide text-slate-600 dark:text-slate-400">{{ label }}</dt><dd class="mt-1 text-sm">{{ caller() }}</dd></div>
+{%- endmacro %}
 {% block title %}{{ unit.id }} · {{ title }} · {{ site_title }}{% endblock %}
+{% block site_styles %}{{ super() }}
+    /* A research report's tables and caveats (#3116). The renderer frames each table and
+       gives each caveat its class (open_familyoffice/research/reports.py, dress). */
+    .report-table { overflow-x: auto; margin: 1.5rem 0; border: 1px solid #e2e8f0; border-radius: .5rem; }
+    .prose .report-table table { margin: 0; width: 100%; font-variant-numeric: tabular-nums; }
+    .prose .report-table thead { background: #f1f5f9; border-bottom: 1px solid #cbd5e1; }
+    .prose .report-table th, .prose .report-table td { padding: .45rem .75rem; }
+    .prose .report-table tbody tr { border-bottom-color: #e2e8f0; }
+    .prose .report-table tbody tr:last-child { border-bottom: 0; }
+    .prose .report-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .prose .report-table tbody tr:hover { background: #f1f5f9; }
+    .prose .report-caveat { border-left: 4px solid #f59e0b; background: #fffbeb; border-radius: .375rem; padding: .5rem .75rem; }
+    .prose li.report-caveat { padding-left: .75rem; }
+    .prose blockquote.report-caveat { font-style: normal; font-weight: 400; }
+    .prose blockquote.report-caveat p::before, .prose blockquote.report-caveat p::after { content: none; }
+    @media (prefers-color-scheme: dark) {
+      .report-table { border-color: #1e293b; }
+      .prose .report-table thead { background: #0f172a; border-bottom-color: #334155; }
+      .prose .report-table tbody tr { border-bottom-color: #1e293b; }
+      .prose .report-table tbody tr:nth-child(even) { background: #0b1222; }
+      .prose .report-table tbody tr:hover { background: #1e293b; }
+      .prose .report-caveat { background: #2a1a06; }
+    }
+{% endblock %}
 {% block content %}
 {{ trail(root, kind, title, unit.id) }}
-<h1 class="text-2xl font-semibold"><span class="font-mono">{{ unit.id }}</span> <span class="text-slate-500">{{ unit.name }}</span></h1>
+{# The header (#3116): chips for the market, tradability and report, the id and the name, then a card for each short fact. The site's contents goes under the h1. #}
+<header class="mt-2">
+  <p class="flex flex-wrap gap-2 text-xs font-semibold">
+    {{ chip(unit.market) }}
+    {% if unit.tradable %}{{ chip("Tradable on " ~ unit.venue, "brand") }}{% else %}{{ chip("Not tradable", "amber") }}{% endif %}
+    {{ chip(unit.currency) }}
+    {% if not report %}{{ chip("No report") }}{% elif report.stale %}{{ chip("Report stale", "amber") }}{% else %}{{ chip("Report fresh", "brand") }}{% endif %}
+  </p>
+  <h1 class="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span class="font-mono text-3xl font-semibold tracking-tight">{{ unit.id }}</span> <span class="text-lg text-slate-600 dark:text-slate-400">{{ unit.name }}</span></h1>
+  <dl class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {% call card("Market") %}{{ unit.market }}{% endcall %}
+    {% if unit.tradable %}{% call card("Venue") %}{{ unit.venue }}, {{ "regulated" if unit.regulated else "not regulated" }}{% endcall %}
+    {% else %}{% call card("Publisher") %}{{ unit.venue }}. Not tradable: no strategy may hold it.{% endcall %}{% endif %}
+    {% call card("Currency") %}{{ unit.currency }}{% endcall %}
+    {% call card("Data from") %}{% for s in unit.sources %}{{ unit_link(root, "datasets", s.dataset) }} as <span class="font-mono">{{ s.symbol }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% endcall %}
+    {% if unit.chain %}{% call card("Options on") %}{{ unit_link(root, "tickers", unit.chain.underlying) }}, {{ unit.chain.style }}, × {{ unit.chain.multiplier|round(4) }}{% endcall %}{% endif %}
+  </dl>
+</header>
 <dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
-  {% call fact("Market") %}{{ unit.market }}{% endcall %}
-  {% if unit.tradable %}{% call fact("Venue") %}{{ unit.venue }}, {{ "regulated" if unit.regulated else "not regulated" }}{% endcall %}
-  {% else %}{% call fact("Publisher") %}{{ unit.venue }}. Not tradable: no strategy may hold it.{% endcall %}{% endif %}
-  {% call fact("Currency") %}{{ unit.currency }}{% endcall %}
   {% if unit.contract %}{% call fact("Contract") %}× {{ unit.contract.multiplier|round(4) }}, expiring in {{ unit.contract.months|join(", ") }}. Roll: {{ unit.contract.roll }} The roll's day: {{ unit.contract.trigger }}. Past prices at a roll: {{ "not adjusted, so each roll is a jump" if unit.contract.adjustment == "none" else unit.contract.adjustment ~ "-adjusted" }}.{% endcall %}{% endif %}
-  {% if unit.chain %}{% call fact("Options on") %}{{ unit_link(root, "tickers", unit.chain.underlying) }}, {{ unit.chain.style }}, × {{ unit.chain.multiplier|round(4) }}{% endcall %}{% endif %}
-  {% call fact("Data from") %}{% for s in unit.sources %}{{ unit_link(root, "datasets", s.dataset) }} as <span class="font-mono">{{ s.symbol }}</span>{% if not loop.last %}, {% endif %}{% endfor %}{% endcall %}
-  {% call fact("Strategies that trade it") %}{{ unit_links(root, "strategies", unit.strategies) }}{% endcall %}
-  {% call fact("Portfolios that hold it") %}{{ unit_links(root, "portfolios", unit.portfolios) }}{% endcall %}
   {% call fact("Dependency graph") %}{% if links %}{% for way, words in (("out", "It helps to predict"), ("in", "Helped to predict by")) %}{% if links[way] %}<p{% if not loop.first %} class="mt-2"{% endif %}>{{ words }}:</p>
     <ul class="mt-1 space-y-0.5">{% for other, e in links[way] %}<li>{% if other.ticker %}{{ unit_link(root, "tickers", other.ticker) }}{% else %}<span class="font-mono">{{ other.label }}</span>{% endif %}: {{ e.method }}, lag {{ e.lag }}, sign {{ "+" if e.sign > 0 else "−" }}, q {{ "%.2g" | format(e.q) }}, {{ e.frequency }}</li>{% endfor %}</ul>{% endif %}{% endfor %}{% else %}No usable edge in the latest build.{% endif %} {% if links %}<a class="underline" href="{{ root }}graph/index.html#{{ unit.id }}">Its edges in the graph over every ticker.</a>{% else %}<a class="underline" href="{{ root }}graph/index.html">The graph over every ticker.</a>{% endif %}{% endcall %}
 </dl>
-<section class="mt-8" aria-labelledby="report">
+{# The strategies and the portfolios on this ticker, by net Sharpe ratio, highest first (#3121). #}
+{% if strategy_rows is defined %}
+{% set by_sharpe %}By the net Sharpe ratio, highest first, whatever the verdict. A unit with no Sharpe ratio comes last, with a dash. The numbers are net of costs, from the evaluation on the Volume, else the backtest in the repo.{% endset %}
+<section class="mt-8" aria-labelledby="strategies">
+  <h2 id="strategies" class="text-lg font-semibold">Strategies that trade or read it</h2>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ by_sharpe }} Role: "held" when the strategy trades this ticker, "signal" when it only reads it.</p>
+  {{ table(strategy_rows, "strategy", "No strategy trades or reads it yet.", strategy_tags, [("Role", role, false)], "strategies") }}
+</section>
+<section class="mt-8" aria-labelledby="portfolios">
+  <h2 id="portfolios" class="text-lg font-semibold">Portfolios that hold it</h2>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ by_sharpe }} A portfolio holds the ticker through a strategy that trades it.</p>
+  {{ table(portfolio_rows, "portfolio", "No portfolio holds it yet.", portfolio_tags, [], "portfolios") }}
+</section>
+{% endif %}
+<section class="mt-10" aria-labelledby="report">
   <h2 id="report" class="text-lg font-semibold">Research report</h2>
   {% if report %}
-  {# The summary card (#2433): the bottom line, the data's dates, and the strategies on this ticker with their verdicts. #}
-  <div class="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900">
-    {% if report.summary %}<div class="prose max-w-none text-sm dark:prose-invert">{{ report.summary }}</div>{% endif %}
+  {# The summary card (#2433), as the report's callout (#3116): the bottom line, the data's dates, and the strategies on this ticker with their verdicts. #}
+  <div class="mt-3 rounded-lg border border-l-4 border-slate-200 border-l-brand-600 bg-slate-50 p-4 dark:border-slate-800 dark:border-l-brand-500 dark:bg-slate-900">
+    {% if report.summary %}<p class="text-xs font-semibold uppercase tracking-wide text-brand-800 dark:text-brand-300">Bottom line</p>
+    <div class="prose mt-1 max-w-none dark:prose-invert">{{ report.summary }}</div>{% endif %}
     <dl class="{{ 'mt-4 ' if report.summary }}grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
       <div><dt class="text-xs text-slate-600 dark:text-slate-400">Data through</dt><dd class="mt-0.5 font-mono">{{ report.report.data_through }}</dd></div>
       <div><dt class="text-xs text-slate-600 dark:text-slate-400">History</dt><dd class="mt-0.5">{% if span %}<span class="font-mono">{{ span[0] }}</span> on, {{ "{:,}".format(span[2]) }} bars{% else %}<span class="text-slate-500">not in this build</span>{% endif %}</dd></div>
@@ -39,14 +100,11 @@
       {% else %}<p class="mt-1 text-slate-500">None yet.</p>{% endif %}
     </div>
   </div>
-  {% if report.sections %}
-  <nav class="mt-4 text-sm" aria-label="Contents of the report">
-    <ol class="flex flex-wrap gap-x-4 gap-y-1">{% for title, anchor in report.sections %}<li><a class="{{ link_class }}" href="#{{ anchor }}">{{ title }}</a></li>{% endfor %}<li><a class="{{ link_class }}" href="#sources">Sources</a></li></ol>
-  </nav>
-  {% endif %}
-  <div class="prose mt-6 max-w-3xl dark:prose-invert prose-h2:scroll-mt-4 prose-table:text-sm">{{ report.html }}</div>
-  <h3 id="sources" class="mt-8 font-semibold">Sources</h3>
-  <ol class="mt-2 list-decimal space-y-1 pl-6 text-sm">{% for text, url in report.sources %}<li class="break-words">{% if url %}<a class="{{ link_class }}" href="{{ url }}" rel="noopener">{{ text }}</a>{% else %}{{ text }}{% endif %}</li>{% endfor %}</ol>
+  <div class="mt-6 max-w-3xl">
+      <div class="prose max-w-none dark:prose-invert prose-h2:scroll-mt-4 prose-h2:border-b prose-h2:border-slate-200 prose-h2:pb-1 dark:prose-h2:border-slate-800 prose-table:text-sm">{{ report.html }}</div>
+      <h3 id="sources" class="mt-10 scroll-mt-4 border-b border-slate-200 pb-1 font-semibold dark:border-slate-800">Sources</h3>
+      <ol class="mt-3 list-decimal space-y-2 pl-6 text-sm marker:font-mono marker:text-slate-500">{% for text, url, host in report.sources %}<li class="break-words pl-1">{% if url %}<span class="font-medium">{{ host }}</span><br><a class="{{ link_class }} break-all text-xs" href="{{ url }}" rel="noopener">{{ text }}</a>{% else %}{{ text }}{% endif %}</li>{% endfor %}</ol>
+  </div>
   {% else %}
   <p class="mt-2 text-sm text-slate-500">No research report yet.</p>
   {% endif %}

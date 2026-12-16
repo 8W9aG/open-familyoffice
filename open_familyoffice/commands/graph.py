@@ -4,7 +4,7 @@ from pathlib import Path
 
 import click
 
-from open_familyoffice.graph import SCORES
+from open_familyoffice.graph import DEFAULT_SCORES, SCORES
 
 
 @click.command("graph")
@@ -14,8 +14,9 @@ from open_familyoffice.graph import SCORES
               help="The build's time, ISO 8601 with a time zone. By default now.")  # fmt: skip
 @click.option("--record", "record", default=None, type=click.Path(dir_okay=False, path_type=Path),
               help="Optional JSON file for the build record.")  # fmt: skip
-@click.option("--pcmci-scores", "scores", default="none", type=click.Choice(SCORES),
-              help="Transform changes before PCMCI: none, normal or winsorized.")  # fmt: skip
+@click.option("--pcmci-scores", "scores", default=DEFAULT_SCORES, type=click.Choice(SCORES),
+              help="Transform changes before PCMCI: none, normal or winsorized.",
+              show_default=True)  # fmt: skip
 def command(root: Path, as_of: str | None, record: Path | None, scores: str) -> None:
     """Build the dependency graph over every ticker, count its search and keep it (#427, #572).
 

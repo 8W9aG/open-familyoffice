@@ -1,8 +1,8 @@
 {
   "strategy": "softs-platinum-trend-daily",
   "fingerprint": "dffb66c6c801b0b1d581e3299174fc6bfce7898374dc3e3b9207a26942296180",
-  "context": "afaeaffb408ce575ebb7b0a42d782f9db9d9ae70f6c814d291ae35a44991f36c",
-  "run": "2026-12-15T14:57:48.714319+00:00",
+  "context": "6f61f22067acb9763c14b0d54a5e5b678cf74982b620545e5e2012107b1894e4",
+  "run": "2026-12-16T02:57:41.890183+00:00",
   "start": "1998-10-30T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 7062,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020429 a period (#2948); its mean excess over the benchmark is -0.000213 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 90.2%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
     },
     {
       "name": "position",

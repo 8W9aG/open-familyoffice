@@ -19,6 +19,7 @@ import bab_figures  # noqa: E402
 import bonds_events_credit_figures as bonds_events  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
+import commodities_three_sleeves_figures as commod3  # noqa: E402
 import congress_figures  # noqa: E402
 import cpi_easing_figures as cpi  # noqa: E402
 import cpi_nowcast_value_figures as cpi_nowcast  # noqa: E402
@@ -44,8 +45,10 @@ import fil_overnight_figures as fil  # noqa: E402
 import fomc_hourly_figures as fomc_hr  # noqa: E402
 import fomc_overlay_figures as fomc_ov  # noqa: E402
 import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
+import gdp_stock_quarter_figures as gdp_stock  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
+import graph_multileg_sprt_figures as graph_multileg_sprt  # noqa: E402
 import graph_oot_figures as graph_oot  # noqa: E402
 import graph_pcmci_counts_figures as graph_counts  # noqa: E402
 import graph_pcmci_normal_scores_figures as graph_scores  # noqa: E402
@@ -65,9 +68,12 @@ import newsvol_hold_figures as newsvol_hold  # noqa: E402
 import order_book_depth_figures as depth  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
+import platinum_uptrend_figures as platinum_uptrend  # noqa: E402
+import price_beats_reference_figures as price_beats  # noqa: E402
 import purge_figures  # noqa: E402
 import range_breakout_channel_figures as rbc_channel  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
+import regime_switching_figures as regime_switching  # noqa: E402
 import risk_parity_vol_target_figures as risk_parity_vol_target  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -75,7 +81,9 @@ import strategy_families_figures as families  # noqa: E402
 import taker_flow_fade_figures as taker  # noqa: E402
 import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
+import unit_paper_figures  # noqa: E402
 import volspy_figures  # noqa: E402
+import weather_kalshi_figures as weather_kalshi  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
 from inference_figures import whisker as _whisker  # noqa: E402
@@ -395,19 +403,13 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     congress_figures.PAPER / "media" / "trials.svg": congress_figures.trials,
     congress_figures.PAPER / "media" / "decay.svg": congress_figures.decay,
     congress_figures.PAPER / "media" / "factors.svg": congress_figures.factors,
-    bab_figures.BAB / "media" / "waterfall.svg": bab_figures.waterfall,
-    bab_figures.BAB / "media" / "trials.svg": bab_figures.trials,
-    bab_figures.BAB / "media" / "regimes.svg": bab_figures.regimes,
     volspy_figures.VOLSPY / "media" / "waterfall.svg": volspy_figures.waterfall,
     volspy_figures.VOLSPY / "media" / "century.svg": volspy_figures.century,
     volspy_figures.VOLSPY / "media" / "risk-margin.svg": volspy_figures.risk_margin,
     tsmom_figures.TSMOM / "media" / "waterfall.svg": tsmom_figures.waterfall,
     tsmom_figures.TSMOM / "media" / "pool-crises.svg": tsmom_figures.pool_crises,
     tsmom_figures.TSMOM / "media" / "aqr-assets.svg": tsmom_figures.aqr_assets,
-    cryptovol_figures.CRYPTOVOL / "media" / "wealth.svg": cryptovol_figures.wealth,
-    cryptovol_figures.CRYPTOVOL / "media" / "compare.svg": cryptovol_figures.compare,
-    cryptovol_figures.CRYPTOVOL / "media" / "quarters.svg": cryptovol_figures.quarters,
-    cryptovol_figures.CRYPTOVOL / "media" / "grid.svg": cryptovol_figures.grid,
+    **cryptovol_figures.FIGURES,
     trend.PAPER / "media" / "gap.svg": trend.gap,
     trend.PAPER / "media" / "placebo.svg": trend.placebo,
     trend.PAPER / "media" / "coins.svg": trend.coins,
@@ -416,9 +418,6 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     trend12.PAPER / "media" / "placebo.svg": trend.placebo,
     trend12.PAPER / "media" / "coins.svg": trend.coins,
     trend12.PAPER / "media" / "speed.svg": trend.speed,
-    variance.PAPER / "media" / "wealth.svg": variance.wealth,
-    variance.PAPER / "media" / "sweep.svg": variance.sweep,
-    variance.PAPER / "media" / "thirds.svg": variance.thirds,
     window30.PAPER / "media" / "wealth.svg": window30.wealth,
     window30.PAPER / "media" / "forecast.svg": window30.forecast,
     window30.PAPER / "media" / "sweep.svg": window30.sweep,
@@ -427,9 +426,11 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **{
         p / "media" / f"{fn.__name__}.svg": fn
         for p, fns in (
+            (bab_figures.BAB, (bab_figures.waterfall, bab_figures.trials, bab_figures.regimes)),
             (lowvol.PAPER, (lowvol.wealth, lowvol.ranking, lowvol.placebo)),
             (lowskew.PAPER, (lowskew.wealth, lowskew.ranking, lowskew.placebo)),
             (hourly.PAPER, (hourly.grid, hourly.forecasts)),
+            (variance.PAPER, (variance.wealth, variance.sweep, variance.thirds)),
             (cpi.PAPER, (cpi.wealth, cpi.cycles, cpi.years, cpi.timing)),
             (mayer.PAPER, (mayer.multiples, mayer.growth, mayer.attribution, mayer.grid)),
             (accruals.PAPER, (accruals.held, accruals.growth, accruals.placebo)),
@@ -452,6 +453,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **hog_corn.FIGURES,
     **hyg_ief.FIGURES,
     **platinum_gold.FIGURES,
+    **platinum_uptrend.FIGURES,
     **risk_parity_vol_target.FIGURES,
     **taker.FIGURES,
     **halving.FIGURES,
@@ -468,6 +470,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **depth.FIGURES,
     **regime_random.FIGURES,
     **cpi_nowcast.FIGURES,
+    **gdp_stock.FIGURES,
     **families.FIGURES,
     **bonds_events.FIGURES,
     **crypto_two_votes.FIGURES,
@@ -477,6 +480,12 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **crypto_vix_calm.FIGURES,
     **rbc_channel.FIGURES,
     **crypto_real_yield_6m.FIGURES,
+    **graph_multileg_sprt.FIGURES,
+    **unit_paper_figures.FIGURES,
+    **price_beats.FIGURES,
+    **commod3.FIGURES,
+    **regime_switching.FIGURES,
+    **weather_kalshi.FIGURES,
 }
 
 

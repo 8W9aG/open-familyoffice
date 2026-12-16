@@ -172,3 +172,9 @@ Because Granger does not depend on `--pcmci-scores`, reusing each date's Granger
 ### Appendix C: Who did the work
 
 The maintainer requested this study in #2990, and another agent's review of Liu et al. (2009) in #2980 suggested testing the Winsorized estimator beside plain normal scores. Antigravity, as an agent of the project, implemented `--pcmci-scores`, ran the five builds and refits, opened #3059, and wrote this paper and its figures.
+
+## Addenda
+
+### 2026-12-16
+
+**Normal scores are now the default for the graph's PCMCI builds (#3059).** `open-familyoffice graph` and the functions it calls now default to `--pcmci-scores normal`. Pass `--pcmci-scores none` to build as before. `scripts/graph_out_of_time.py` keeps `none` as its default, and the commands of Appendix A pass the flag on each run, so this paper's results still reproduce. The stored `all` graph was rebuilt as of 15 December 2026 (21:22 UTC) with the new default. PCMCI kept 396,570 edges, of which 221 are usable. The build of 8 December 2026, on the data as built, kept 367,840 edges, of which 2,073 were usable. Granger, which does not depend on the transform, kept 419,610 edges, of which 21,927 are usable. The PCMCI step took 4,483 seconds, against 1,052 seconds for the build of 8 December.

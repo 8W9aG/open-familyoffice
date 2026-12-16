@@ -16,15 +16,15 @@ from __future__ import annotations
 
 import statistics
 from bisect import bisect_right
-from collections.abc import Mapping, MutableMapping, Sequence
+from collections.abc import Callable, Mapping, MutableMapping, Sequence
 from dataclasses import replace
 from datetime import datetime
+from typing import cast
 
 from open_familyoffice import (
     betas,
     cash,
     factors,
-    fee_venues,
     fragility,
     futures,
     fxcarry,
@@ -37,6 +37,7 @@ from open_familyoffice.benchmarks import Policy
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled
+from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.harness import (
     Records,
     Settings,
@@ -45,15 +46,19 @@ from open_familyoffice.harness import (
     simulate,
     strategy_policy,
 )
-from open_familyoffice.harness_checks import _versus
+from open_familyoffice.harness_checks import _excess, _versus
 from open_familyoffice.harness_checks import with_checks as _report
+from open_familyoffice.market_setup import Market
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.schedule import finest
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
-from open_familyoffice.strategies import Targets, _ticker_delays
-from open_familyoffice.stress import report
+from open_familyoffice.strategies import Targets, _ticker_delays, targets_for
+from open_familyoffice.stress import excess_runs, report
+from open_familyoffice.switching import regime as regime_switch
+from open_familyoffice.switching.regime import Regime
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.withholding import source_of
@@ -130,11 +135,55 @@ def _tail_closes(bars: Sequence[Bar], need: int) -> list[float]:
     return out
 
 
+Dropped = dict[str, list[datetime]]  # each ticker's bad prints, by the times dropped (#2414)
+State = Callable[[datetime], tuple[bool, dict[str, float]]]  # a regime's state and its weights
+
+
+def regime_reader(registry: Registry, regime: Regime, records: Records, read: Feed,
+                  events: Feed | None) -> State:  # fmt: skip
+    """The state of a regime portfolio at each act: its condition, through its switch (#3126).
+
+    Args:
+        registry: The registry.
+        regime: The portfolio's regime.
+        records: Each series' stored lines, the condition's series included.
+        read: The feed that the portfolio's strategies share.
+        events: The scheduled-event feed that they share, or None.
+
+    Returns:
+        A function of the time that gives whether the state is on, and that state's weights.
+        It steps the switch, so call it once at each act, in time order. A regime with
+        ``forced`` states reads them in place of its condition.
+    """
+    switch, forced, signal = regime_switch.Switch(regime.hold), regime.forced, regime.signal
+    times = sorted(forced or {})
+    policy = strategy_policy(registry, signal, records, cast(Targets, targets_for(signal)), read,
+                             events=events)  # fmt: skip
+
+    def state(now: datetime) -> tuple[bool, dict[str, float]]:
+        """The state at ``now``, and its weights.
+
+        Args:
+            now: The time of the act.
+
+        Returns:
+            Whether the state is on, and each strategy's weight.
+        """
+        # pragma: no mutate, equivalent: the condition's rule ignores the drifted weights
+        reading = (regime_switch.holds(policy(now, {})) if forced is None  # pragma: no mutate
+                   else regime_switch.forced_at(times, forced, now))  # fmt: skip
+        on = switch.step(reading)
+        return on, regime_switch.weights(regime, on)
+
+    return state
+
+
 def combined(  # long-function: the policy closure, with the weights and demands it keeps
     registry: Registry, portfolio: Portfolio, records: Records,
     targets_of: Mapping[str, Targets], feed: Feed = basis,
     seen: MutableMapping[datetime, dict[str, float]] | None = None,
     asked: MutableMapping[datetime, dict[str, float]] | None = None,
+    states: MutableMapping[datetime, bool] | None = None,
 ) -> Policy:  # fmt: skip
     """The portfolio as one policy: each strategy's checked targets times its weight, summed.
 
@@ -148,6 +197,8 @@ def combined(  # long-function: the policy closure, with the weights and demands
             time, or None to keep none. A windowed weighting sets them again each time (#1519).
         asked: Where the policy writes each strategy's demand for capital each time it acts
             (``portfolio_weights.demand``), by the time, or None to keep none (#1427).
+        states: Where a regime portfolio's policy writes its state each time it acts, by the
+            time, or None to keep none (#3126).
 
     Returns:
         The policy.
@@ -161,6 +212,8 @@ def combined(  # long-function: the policy closure, with the weights and demands
     held = {t for h in portfolio.holdings for t in registry.strategies[h.strategy].tickers}
     sources = {t: registry.tickers[t].price_in(records) for t in sorted(held)}
     delays = _ticker_delays(registry, [registry.strategies[h.strategy] for h in portfolio.holdings])
+    state = (None if portfolio.regime is None
+             else regime_reader(registry, portfolio.regime, records, read, events))  # fmt: skip
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The portfolio's net targets at ``now``.
@@ -182,7 +235,12 @@ def combined(  # long-function: the policy closure, with the weights and demands
                 for t, src in sources.items()
             }
         out: dict[str, float] = {}
-        now_weights = weights(portfolio, shares, closes)
+        if state is not None:
+            on, now_weights = state(now)
+            if states is not None:
+                states[now] = on
+        else:
+            now_weights = weights(portfolio, shares, closes)
         if seen is not None:
             seen[now] = now_weights
         if asked is not None:
@@ -254,7 +312,156 @@ def contributions(alone: Mapping[str, Sequence[float]], path: Mapping[str, Seque
     return out
 
 
-def evaluate_portfolio(  # long-function: one run, then its members, benchmarks and checks
+def portfolio_market(registry: Registry, records: Records, portfolio: Portfolio, at: datetime,
+                     settings: Settings) -> tuple[Market, Records, Dropped]:  # fmt: skip
+    """The market that a portfolio runs on, as a strategy's run builds it.
+
+    A study can run the portfolio's policy on it alone, without the members and the reports
+    of :func:`simulated_portfolio`. The regime study's random switches do this (#3126).
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        portfolio: The portfolio.
+        at: When the evaluation is made. Only what was known by then is used.
+        settings: The venue and the tax regime.
+
+    Returns:
+        The market, the records with bad prints dropped, and what was dropped.
+    """
+    held = [registry.strategies[h.strategy] for h in portfolio.holdings]
+    tickers = sorted({t for s in held for t in s.tickers})
+    firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
+    records, dropped = bad_prints.cleaned(records, firsts)  # as a strategy's run does (#2414)
+    m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, held),
+               {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
+    sources = {t: source_of(registry.tickers[t]) for t in tickers}
+    m = replace(
+        m,
+        dividends=net_dividends(m.dividends, sources, settings.regime),
+        cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
+    )
+    # A future's fill is charged in contracts, and it pays its rolls, as in the harness (#391).
+    m = futures.priced(
+        m, {t: registry.tickers[t].contract for t in tickers}, own_times(registry, records, tickers)
+    )  # a stated rule's rolls (#2836)
+    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
+    return fee_venues.venued(m, registry), records, dropped  # a crypto pair pays fees (#1347)
+
+
+def simulated_portfolio(  # long-function: one run, then its members, benchmarks and reports
+    registry: Registry, records: Records, portfolio: Portfolio, targets_of: Mapping[str, Targets],
+    at: datetime, settings: Settings,
+) -> Simulated:  # fmt: skip
+    """The simulate phase: run the portfolio, its members alone, its benchmarks and the oracle.
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines: every held strategy's tickers' first sources and
+            its other series.
+        portfolio: The portfolio.
+        targets_of: Each held strategy's ``targets`` function, by its id.
+        at: When the evaluation is made. Only what was known by then is used.
+        settings: The venue, the tax regime, the capital and StepM's seed.
+
+    Returns:
+        The bundle (:class:`simulated.Simulated`), for :func:`judged_portfolio` (#3196).
+    """
+    held = [registry.strategies[h.strategy] for h in portfolio.holdings]
+    tickers = sorted({t for s in held for t in s.tickers})
+    m, records, dropped = portfolio_market(registry, records, portfolio, at, settings)
+    model, capital, feed = settings.venue, settings.capital, settings.feed
+    horizon = finest([s.horizon for s in held])  # it acts when its finest strategy is due
+    seen: dict[datetime, dict[str, float]] = {}
+    asked: dict[datetime, dict[str, float]] = {}  # each strategy's demand, for a shared pool
+    states: dict[datetime, bool] = {}  # a regime portfolio's state at each act (#3126)
+    run = simulate(m, combined(registry, portfolio, records, targets_of, feed, seen, asked, states),
+                   model, capital, horizon)  # fmt: skip
+    benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
+    # The oracle runs through the first strategy's feed, which every holding shares.
+    oracle = Oracle(held[0].tickers[0])
+    simulate(m, strategy_policy(registry, held[0], records, oracle, feed), model, capital)
+    alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
+                            model, capital, s.horizon) for s in held}  # fmt: skip
+    ids = [h.strategy for h in portfolio.holdings]
+    path = in_force(seen, m.times[:-1], ids)
+    means = {sid: statistics.fmean(ws) for sid, ws in path.items()}  # each mean weight (#1519)
+    frag = fragility.for_portfolio(run, m, records, registry, portfolio, targets_of, settings)
+    shares = contributions({sid: r.returns for sid, r in alone.items()}, path, run.returns)
+    pool = (use.pool_report(path, in_force(asked, m.times[:-1], ids), portfolio.cap)
+            if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
+    reports = {**report(run, m, records, at, settings, benchmarks[0]),
+               **shares, **pool, **betas.report(run, benchmarks[0], m.times, records, at),
+               **factors.report(run, m.times, records, at),
+               **use.report(alone, means, seed=settings.seed), **frag,
+               **{k: Estimate(v) for k, v in regime_switch.summary(states).items()}}  # fmt: skip
+    survivor = survivorship.of(registry, records, tickers, [s.rule for s in held], run.times, at)
+    return Simulated(
+        "portfolios", portfolio.id, at, run, benchmarks, not oracle.saw_future, survivor, reports,
+        excess_runs(run, m, settings, horizon),
+        checks=(benchmarks.check,) + fxcarry.check(m, run) + bad_prints.checks(dropped),
+        members={sid: tuple(r.returns) for sid, r in alone.items()},  # on the same m.times
+        weights=means,
+    )  # fmt: skip
+
+
+def judged_portfolio(sim: Simulated, registry: Registry, portfolio: Portfolio, at: datetime,
+                     settings: Settings) -> Evaluation:  # fmt: skip
+    """The judge phase: the tax, the verdict, the harness's own checks and the metrics.
+
+    Args:
+        sim: The bundle from :func:`simulated_portfolio`.
+        registry: The registry.
+        portfolio: The portfolio.
+        at: When the evaluation is made.
+        settings: The venue, the tax regime, the capital and StepM's seed.
+
+    Returns:
+        The evaluation record (:func:`evaluate_portfolio`).
+    """
+    run, benchmarks = sim.run, sim.benchmarks
+    held = [registry.strategies[h.strategy] for h in portfolio.holdings]
+    tickers = sorted({t for s in held for t in s.tickers})
+    excess, gap = _versus(run, benchmarks, settings)  # the mean, and the check's Sharpe gap (#2948)
+    case = Case("portfolios", portfolio.id, at.isoformat(), run.times[0], run.times[-1],
+                # One trial, whose DSR is its PSR, so the trials' variance isn't used.
+                [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
+                sim.oracle_ok, seed=settings.seed, lags=min(5, len(run.returns) - 1),
+                block=min(5, len(run.returns)), exposure=mean_gross(run.held),
+                bills=run.bills, sharpe_gap=gap)  # the PSR over the bills (#1562)  # fmt: skip
+    over = {name: Estimate(_excess(run, b, settings)) for name, b in sim.excess_over.items()}
+    base = benchmarks[0].returns
+    # One market gives equal lengths, so strict=True is equivalent.
+    series = tuple(zip(run.times, run.returns, base, strict=True))  # pragma: no mutate
+    e = _report(replace(judge(case), series=series, bills=run.bills, members=dict(sim.members),
+                        weights=dict(sim.weights)), run,
+                registry, tickers, settings, {**sim.reports, **over}, sim.survivor)  # fmt: skip
+    return replace(e, checks=e.checks + sim.checks)
+
+
+def evaluated_portfolio(registry: Registry, records: Records, portfolio: Portfolio,
+                        targets_of: Mapping[str, Targets], at: datetime,
+                        settings: Settings) -> tuple[Simulated, Evaluation]:  # fmt: skip
+    """Backtest a portfolio and judge it: the simulate phase, then the judge phase (#3196).
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        portfolio: The portfolio.
+        targets_of: Each held strategy's ``targets`` function, by its id.
+        at: When the evaluation is made.
+        settings: The venue, the tax regime, the capital and StepM's seed.
+
+    Returns:
+        The simulate phase's bundle, which a cache can keep, and the evaluation record.
+    """
+    with used_sources() as used:  # only the simulate phase keys the cache
+        sim = simulated_portfolio(registry, records, portfolio, targets_of, at, settings)
+    sim = replace(sim, used=watched(used))
+    return sim, judged_portfolio(sim, registry, portfolio, at, settings)
+
+
+def evaluate_portfolio(
     registry: Registry, records: Records, portfolio: Portfolio, targets_of: Mapping[str, Targets],
     at: datetime, settings: Settings,
 ) -> Evaluation:  # fmt: skip
@@ -275,62 +482,4 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
         mean weight over the run (#1519). A shared pool adds each holding's capital used and
         the share of periods in which the pool scaled down (#1427).
     """
-    held = [registry.strategies[h.strategy] for h in portfolio.holdings]
-    tickers = sorted({t for s in held for t in s.tickers})
-    firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
-    records, dropped = bad_prints.cleaned(records, firsts)  # as a strategy's run does (#2414)
-    m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, held),
-               {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
-    sources = {t: source_of(registry.tickers[t]) for t in tickers}
-    m = replace(
-        m,
-        dividends=net_dividends(m.dividends, sources, settings.regime),
-        cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times),
-    )
-    # A future's fill is charged in contracts, and it pays its rolls, as in the harness (#391).
-    m = futures.priced(
-        m, {t: registry.tickers[t].contract for t in tickers}, own_times(registry, records, tickers)
-    )  # a stated rule's rolls (#2836)
-    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
-    m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
-    model, capital, feed = settings.venue, settings.capital, settings.feed
-    horizon = finest([s.horizon for s in held])  # it acts when its finest strategy is due
-    seen: dict[datetime, dict[str, float]] = {}
-    asked: dict[datetime, dict[str, float]] = {}  # each strategy's demand, for a shared pool
-    run = simulate(m, combined(registry, portfolio, records, targets_of, feed, seen, asked),
-                   model, capital, horizon)  # fmt: skip
-    benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
-    # The oracle runs through the first strategy's feed, which every holding shares.
-    oracle = Oracle(held[0].tickers[0])
-    simulate(m, strategy_policy(registry, held[0], records, oracle, feed), model, capital)
-    excess, gap = _versus(run, benchmarks, settings)  # the mean, and the check's Sharpe gap (#2948)
-    case = Case("portfolios", portfolio.id, at.isoformat(), run.times[0], run.times[-1],
-                # One trial, whose DSR is its PSR, so the trials' variance isn't used.
-                [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
-                not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
-                block=min(5, len(run.returns)), exposure=mean_gross(run.held),
-                bills=run.bills, sharpe_gap=gap)  # the PSR over the bills (#1562)  # fmt: skip
-    alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
-                            model, capital, s.horizon) for s in held}  # fmt: skip
-    ids = [h.strategy for h in portfolio.holdings]
-    path = in_force(seen, m.times[:-1], ids)
-    means = {sid: statistics.fmean(ws) for sid, ws in path.items()}  # each mean weight (#1519)
-    frag = fragility.for_portfolio(run, m, records, registry, portfolio, targets_of, settings)
-    shares = contributions({sid: r.returns for sid, r in alone.items()}, path, run.returns)
-    pool = (use.pool_report(path, in_force(asked, m.times[:-1], ids), portfolio.cap)
-            if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
-    extra = {**report(run, m, records, at, settings, horizon, benchmarks[0]), **shares, **pool,
-             **betas.report(run, benchmarks[0], m.times, records, at),
-             **factors.report(run, m.times, records, at),
-             **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip
-    base = benchmarks[0].returns
-    # One market gives equal lengths, so strict=True is equivalent.
-    series = tuple(zip(run.times, run.returns, base, strict=True))  # pragma: no mutate
-    members = {sid: tuple(r.returns) for sid, r in alone.items()}  # on the same m.times
-    e = _report(replace(judge(case), series=series, bills=run.bills, members=members,
-                        weights=means), run,
-                registry, tickers, settings, extra,
-                survivorship.of(registry, records, tickers, [s.rule for s in held], run.times,
-                                at))  # fmt: skip
-    return replace(e, checks=e.checks + (benchmarks.check,) + fxcarry.check(m, run)
-                   + bad_prints.checks(dropped))  # fmt: skip
+    return evaluated_portfolio(registry, records, portfolio, targets_of, at, settings)[1]

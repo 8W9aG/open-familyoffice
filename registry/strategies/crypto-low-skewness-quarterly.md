@@ -6,7 +6,7 @@ Draw `draw-1211165453`: an explore draw for a quarterly strategy in the crypto m
 
 - **Claim:** Among 14 Coinbase coins, the four whose daily returns were least right-skewed over the last quarter beat the average coin over the next quarter (Jia, Liu and Yan).
 - **Rule:** At the start of each quarter, hold in equal shares the four coins with the lowest skewness of their last 91 daily returns, long only.
-- **Result:** Sharpe +0.81 against the quarterly 1/N's +0.72 from 2016 to 2026, with a drawdown of 91% against 93%; paper trade.
+- **Result:** Sharpe +0.81 against the quarterly 1/N's +0.72 from 2016 to 2026, with a drawdown of 91% against 93%; candidate.
 
 ## The claim
 
@@ -76,3 +76,7 @@ The test: `scripts/backtest.py crypto-low-skewness-quarterly`, on Coinbase Excha
 - #2714: review Jia, Liu and Yan (2021), *Higher moments, extreme returns, and cross-section of cryptocurrency returns*.
 
 The paper that a "paper trade" verdict needs (#1846) is issue #2715.
+
+## Note, 2026-12-15: protocol version 12
+
+Protocol 12 (#3123) changes only the position check of discrete event runs, so it does not change this rule. On its rerun under protocol 12, three more days of data (to 15 December) and revised returns on 3 and 4 December are enough to move StepM at 10% from a rejection to no rejection. Its Sharpe ratio after tax still beats its benchmark's, by 0.0045 a period. The verdict moves from "paper trade" to "candidate". The paper already found that the rule's edge over its benchmark is not significant.

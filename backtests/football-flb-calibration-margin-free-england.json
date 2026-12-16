@@ -2,8 +2,8 @@
   "strategy": "football-flb-calibration-margin-free-england",
   "fingerprint": "4dc7eba24eb3582cb6b46aa37b78392b86b478016baf96161d75baaec044432d",
   "family": "football-flb-calibration",
-  "context": "467d9a1e998c6326068019a74be36a1e5cbe41941fe8b8391ccabe8bae8f0ecc",
-  "run": "2026-12-13T19:39:37.954147+00:00",
+  "context": "594ca828273a1b21be3ce73256f63e3ab8ae143d571b97be43ae332a27ae5034",
+  "run": "2026-12-16T04:40:49.206731+00:00",
   "start": "2002-03-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4425,
@@ -30,9 +30,14 @@
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.019227 a period (#2948); its mean excess over the benchmark is 0.000087 a period"
     },
     {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 32.4%, at or under the cap of 50% (#3118)"
+    },
+    {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.32%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 1438 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -110,7 +115,7 @@
     "sharpe": 0.03973641725037265,
     "sharpe, excess": 0.01922667347684282,
     "autocorrelation": 0.034874110877566145,
-    "ljung-box p": 0.1504732453575956,
+    "ljung-box p": 0.15047324535760068,
     "exposure null percentile": 0.998,
     "exposure null p-value": 0.002997002997002997,
     "in-market periods": 788.0,

@@ -158,3 +158,69 @@ def test_only_the_named_portfolios_are_chosen_and_a_bad_name_is_refused():
     if betting:
         with pytest.raises(ValueError, match=betting[0]):
             bp.chosen(reg, [betting[0]])
+
+
+def _pool_world(monkeypatch):
+    """The test world, with ``--jobs 2`` run here and its results given in reverse (#3198)."""
+    from dataclasses import replace
+
+    from open_familyoffice.harness import Settings
+    from tests.test_harness import AT, FREE
+    from tests.test_portfolios import TARGETS, _world
+
+    reg, p, records = _world()
+    items, settings = [p, replace(p, id="second")], Settings(FREE)
+    real, seen = bp.backtest_jobs.run_tasks, []
+
+    def here(tasks, work, count, what, **kwargs):
+        seen.append((count, what, kwargs["initargs"]))
+        return reversed(list(real(tasks, work, 1, what, **kwargs)))  # out of order
+
+    def load(*args):
+        bp._WORKER.update(reg=reg, recs=records, targets=TARGETS, settings=args[-1])
+
+    monkeypatch.setattr(bp.backtest_jobs, "run_tasks", here)
+    monkeypatch.setattr(bp, "_load_worker", load)
+    return reg, records, items, settings, AT, TARGETS, seen
+
+
+def test_a_pool_gives_the_serial_evaluations_and_ledger_order(monkeypatch, tmp_path):
+    reg, records, items, settings, at, targets, seen = _pool_world(monkeypatch)
+    serial_ledger, pool_ledger = _Ledger(), _Ledger()
+    serial, _ = bp._evaluate_all(reg, records, items, targets, settings, serial_ledger, at)
+    load = (tmp_path, ["a", "b"])
+    pooled, timings = bp._evaluate_all(reg, {}, items, targets, settings, pool_ledger, at,
+                                       None, 2, load)  # fmt: skip
+    assert seen == [(2, "portfolios evaluated", (tmp_path, ["a", "b"], settings))]
+    assert list(pooled) == list(timings) == pool_ledger.ids == serial_ledger.ids
+    assert [e.series for e in pooled.values()] == [e.series for e in serial.values()]
+    assert [e.verdict for e in pooled.values()] == [e.verdict for e in serial.values()]
+    assert all(t >= 0 for t in timings.values())
+
+
+def test_a_pool_needs_the_store_and_raises_a_worker_s_error(monkeypatch, tmp_path):
+    reg, records, items, settings, at, targets, _ = _pool_world(monkeypatch)
+    with pytest.raises(ValueError, match="needs the store's root"):
+        bp._evaluate_all(reg, records, items, targets, settings, _Ledger(), at, None, 2)
+    monkeypatch.setattr(
+        bp.backtest_jobs,
+        "run_tasks",
+        lambda tasks, *_a, **_k: [(tasks[0], None, RuntimeError("worker died"))],
+    )
+    ledger = _Ledger()
+    with pytest.raises(RuntimeError, match="worker died"):
+        bp._evaluate_all(reg, records, items, targets, settings, ledger, at, None, 2,
+                         (tmp_path, []))  # fmt: skip
+    assert ledger.ids == []  # no trial of a run that failed
+
+
+def test_a_worker_reads_the_registry_and_the_store_once(tmp_path):
+    from open_familyoffice import units
+    from open_familyoffice.harness import Settings
+    from tests.test_harness import FREE
+
+    held = sorted(units.load().strategies)[:1]
+    bp._load_worker(tmp_path, held, Settings(FREE))
+    assert set(bp._WORKER) == {"reg", "recs", "targets", "settings"}
+    assert list(bp._WORKER["targets"]) == held and bp._WORKER["settings"] == Settings(FREE)
+    assert bp._WORKER["reg"].strategies.keys() == units.load().strategies.keys()

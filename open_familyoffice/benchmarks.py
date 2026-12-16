@@ -19,11 +19,12 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from open_familyoffice import fee_venues, futures, fxcarry, paydates
+from open_familyoffice import futures, fxcarry, paydates
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import daily, trading_date
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import WARNING, Check, Estimate
+from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.fetchers import backfill
 from open_familyoffice.one_over_n import (
     BenchmarkRuns,
@@ -47,9 +48,13 @@ if TYPE_CHECKING:
 
 __all__ = [
     "CASH", "COMPETITORS", "Policy", "aligned_market", "benchmark_tickers", "buy_and_hold",
-    "competitor", "competitor_report", "hold_cash", "inverse_volatility", "listed",
-    "named_runs", "one_over_n", "reset", "side_reports",
+    "competitor", "competitor_check", "competitor_run", "hold_cash", "inverse_volatility", "listed",
+    "named_runs", "one_over_n", "reset", "side_simulated",
 ]  # fmt: skip
+# A strategy's side reports (:func:`side_simulated`, #3196). They are the metrics, the checks
+# before the competitor's, the checks after it, and the competitor's ticker with its run.
+SideReports = tuple[dict[str, "Estimate"], tuple["Check", ...], tuple["Check", ...],
+                    "tuple[str, Run] | None"]  # fmt: skip
 CASH = "cash"  # the bill-rate benchmark and main competitor for cash-based markets (#961)
 # Automatic main competitor by market, reported beside the named benchmark (#961).
 COMPETITORS: dict[str, str] = {
@@ -403,60 +408,56 @@ def named_runs(
     return found
 
 
-def competitor_report(
-    registry: Registry,
-    records: Records,
-    strategy: Strategy,
-    run: Run,
-    held: Run,
-    m: Market,
-    at: datetime,
-    settings: Settings,
-) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
-    """Report excess over the market's main competitor as a non-gating check (#961).
+def competitor_run(registry: Registry, records: Records, strategy: Strategy, held: Run, m: Market,
+                   at: datetime, settings: Settings) -> tuple[str, Run] | None:  # fmt: skip
+    """The simulate phase of the competitor report: the competitor and its run (#961, #3196).
 
     Args:
         registry: The registry.
         records: Each series' stored lines.
         strategy: The strategy.
-        run: The strategy's run.
         held: The primary benchmark run already simulated for the verdict.
         m: The strategy's market.
         at: When the evaluation is made.
         settings: The venue, capital and tax regime.
 
     Returns:
-        A metric dict and a non-gating check tuple, or both empty when no competitor applies
-        or its prices are absent from ``records``.
+        The competitor's ticker and its run, or None when no competitor applies or its
+        prices are absent from ``records``.
     """
-    from open_familyoffice.harness_checks import _excess  # a cycle
-
     comp = competitor(registry, strategy)
     if comp is None:
-        return {}, ()
+        return None
     # Reuse the already-simulated benchmark run when it matches the competitor.
     same = comp == strategy.benchmark or (strategy.benchmark is None
                                           and strategy.tickers == (comp,))  # fmt: skip
     comp_run = held if same else _single_run(registry, records, comp, m, at, settings,
                                              strategy.horizon)  # fmt: skip
-    if comp_run is None:
-        return {}, ()
-    gap = _excess(run, comp_run, settings)
-    check = Check(
-        "competitor",
-        gap > 0,
-        f"{WARNING} (#961): its mean excess over {comp} is {gap:.6f} a period",
-    )
-    return {"excess over competitor": Estimate(gap)}, (check,)
+    return None if comp_run is None else (comp, comp_run)
 
 
-def side_reports(registry: Registry, records: Records, strategy: Strategy, run: Run,
-                 runs: Sequence[Run], m: Market, at: datetime,
-                 settings: Settings) -> tuple[dict[str, Estimate], tuple[Check, ...]]:  # fmt: skip
-    """The reports beside the verdict: chosen benchmark (#1903), competitor (#961), 1/N (#1184).
+def competitor_check(comp: str, gap: float) -> Check:
+    """The non-gating competitor check, from the excess after tax (#961).
+
+    Args:
+        comp: The competitor's ticker.
+        gap: The strategy's mean excess over it a period (``harness_checks._excess``).
+
+    Returns:
+        The check, passed when the excess is above 0.
+    """
+    reason = f"{WARNING} (#961): its mean excess over {comp} is {gap:.6f} a period"
+    return Check("competitor", gap > 0, reason)
+
+
+def side_simulated(registry: Registry, records: Records, strategy: Strategy, run: Run,
+                   runs: Sequence[Run], m: Market, at: datetime,
+                   settings: Settings) -> SideReports:  # fmt: skip
+    """The reports beside the verdict that need no tax: chosen benchmark (#1903), 1/N (#1184).
 
     For a daily strategy, also the split of its return into overnight and intraday parts
-    (``overnight.split``, #648).
+    (``overnight.split``, #648). The competitor's excess (#961) is after tax, so only its run
+    is here, and the judge phase computes the excess and the check (#3196).
 
     Args:
         registry: The registry.
@@ -469,9 +470,10 @@ def side_reports(registry: Registry, records: Records, strategy: Strategy, run: 
         settings: The venue, capital and tax regime.
 
     Returns:
-        All side reports' metrics and non-gating checks, together.
+        The metrics, the checks before the competitor's and after it, and the competitor
+        with its run or None.
     """
-    cm, cc = competitor_report(registry, records, strategy, run, runs[0], m, at, settings)
     nm, nc = report(runs, list(strategy.tickers), m)
     chosen = (runs.check,) if isinstance(runs, BenchmarkRuns) else ()
-    return cm | nm | split.evaluated(registry, records, strategy, run, m, at), chosen + cc + nc
+    found = competitor_run(registry, records, strategy, runs[0], m, at, settings)
+    return nm | split.evaluated(registry, records, strategy, run, m, at), chosen, nc, found

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 501" width="760" height="501" role="img">
+<title>A curve that rises from 0.25 at a Portuguese weight of 0 to a peak of 0.80 at 0.80, then falls to 0.77 at 1. Marked points: equal at weight 0.33, Sharpe ratio 0.52; inverse volatility at weight 0.43, Sharpe ratio 0.66; hindsight best at weight 0.73, Sharpe ratio 0.81; without Portugal at weight 0.00, Sharpe ratio 0.25; Portugal alone at weight 1.00, Sharpe ratio 0.77. A dashed line at 0.82 is the bound for uncorrelated sleeves.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="501" rx="10"/>
+<text x="20.0" y="30.0" class="title">Equal weights give a Sharpe ratio of 0.52, below the Portuguese sleeve&#x27;s 0.77.</text>
+<text x="20.0" y="53.0" class="title">The best fixed weight beats that sleeve by only 0.03</text>
+<text x="20.0" y="73.0" class="sub">The Sharpe ratio over bills of fixed weights, set on each date, against the weight</text>
+<text x="20.0" y="91.0" class="sub">of the Portuguese sleeve; the other two sleeves share the rest equally</text>
+<path class="grid" d="M68.0 143.0L68.0 393.0"/>
+<text x="68.0" y="408.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M168.0 143.0L168.0 393.0"/>
+<text x="168.0" y="408.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M268.0 143.0L268.0 393.0"/>
+<text x="268.0" y="408.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M368.0 143.0L368.0 393.0"/>
+<text x="368.0" y="408.0" class="small" text-anchor="middle">0.6</text>
+<path class="grid" d="M468.0 143.0L468.0 393.0"/>
+<text x="468.0" y="408.0" class="small" text-anchor="middle">0.8</text>
+<path class="grid" d="M568.0 143.0L568.0 393.0"/>
+<text x="568.0" y="408.0" class="small" text-anchor="middle">1.0</text>
+<path class="grid" d="M68.0 393.0L568.0 393.0"/>
+<text x="61.0" y="397.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M68.0 337.4L568.0 337.4"/>
+<text x="61.0" y="341.4" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M68.0 281.9L568.0 281.9"/>
+<text x="61.0" y="285.9" class="small" text-anchor="end">0.4</text>
+<path class="grid" d="M68.0 226.3L568.0 226.3"/>
+<text x="61.0" y="230.3" class="small" text-anchor="end">0.6</text>
+<path class="grid" d="M68.0 170.8L568.0 170.8"/>
+<text x="61.0" y="174.8" class="small" text-anchor="end">0.8</text>
+<text x="68.0" y="135.0" class="head">Sharpe ratio over bills, a year</text>
+<path class="line swash" d="M68.0 164.6L568.0 164.6"/>
+<text x="78.0" y="158.6" class="small">Bound for uncorrelated sleeves, √(ΣS²)</text>
+<path class="line sneutral" d="M68.0 323.5L93.0 314.6L118.0 304.8L143.0 294.3L168.0 283.0L193.0 271.0L218.0 258.3L243.0 245.3L268.0 232.1L293.0 219.2L318.0 207.0L343.0 196.1L368.0 186.8L393.0 179.5L418.0 174.4L443.0 171.5L468.0 170.5L493.0 171.1L518.0 173.1L543.0 176.1L568.0 179.7"/>
+<circle class="fc1" cx="234.7" cy="249.7" r="6"/>
+<circle class="fneutral" cx="281.9" cy="210.8" r="6"/>
+<circle class="open sneutral" cx="432.0" cy="167.2" r="6"/>
+<circle class="fc2" cx="568.0" cy="179.7" r="6"/>
+<text x="318.0" y="424.0" class="small" text-anchor="middle">Weight of the Portuguese sleeve</text>
+<circle class="fc1" cx="25.0" cy="441.0" r="5"/>
+<text x="35.0" y="445.0">Equal (the portfolio)</text>
+<circle class="fneutral" cx="189.6" cy="441.0" r="5"/>
+<text x="199.6" y="445.0">Inverse volatility</text>
+<circle class="open sneutral" cx="334.4" cy="441.0" r="5"/>
+<text x="344.4" y="445.0">Best in hindsight</text>
+<circle class="fc2" cx="472.6" cy="441.0" r="5"/>
+<text x="482.6" y="445.0">Portugal alone</text>
+</svg>

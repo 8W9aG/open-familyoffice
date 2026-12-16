@@ -14,10 +14,12 @@ spread and no impact, but it may never fill (`docs/soundness.md`, prediction mar
 :data:`EXTRACT` when they come from a search extract of that page. Confirm an extract in a
 browser before a result rests on it.
 
-**A dated fee.** A venue that began to charge during a replay's span gives the date in
-``since``. With ``new_markets``, only a market listed on or after that date pays, for its whole
-life, as at Polymarket's crypto markets. Otherwise each fill on or after that date pays.
-:meth:`CostModel.charged_from` gives the time from which one market's fills pay (#2507).
+**A dated fee.** Some venues' fees began or changed during a replay's span. Such a venue
+gives a ``schedule``. Each :class:`Rate` in it is a period, oldest first, with its start and
+its source. A period by listing applies to each market listed on or after its start. It
+applies for the market's whole life, as at Polymarket's crypto and sports markets. Any other
+period applies to each fill on or after its start. :meth:`CostModel.fee_at` gives the fee of
+one market at each time (#2507, #2513).
 """
 
 from __future__ import annotations
@@ -25,15 +27,53 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
+
+from open_familyoffice.fees.rules import (
+    Fee,
+    at_least,
+    ibkr_fixed,
+    ibkr_futures,
+    kalshi,
+    no_fee,
+    percent,
+    polymarket,
+    polymarket_us,
+)
 
 CHECKED = "checked"  # read on the venue's own page
 EXTRACT = "extract"  # from a search extract of the venue's page: confirm it before use
 SOURCINGS = (CHECKED, EXTRACT)
 
-Fee = Callable[[float, float, bool], float]  # (price, quantity, maker) -> the fee in currency
-ALWAYS = datetime.min.replace(tzinfo=UTC)  # charged_from of a market that pays on every fill
-NEVER = datetime.max.replace(tzinfo=UTC)  # charged_from of a market that pays on no fill
+FeeAt = Callable[[datetime], Fee]  # the time of a fill -> the fee that the fill pays
+
+
+@dataclass(frozen=True)
+class Rate:
+    """One period of a venue's fee schedule.
+
+    Attributes:
+        start: When the period starts, as an ISO 8601 date (midnight UTC) or a time.
+        fee: The fee of a fill in the period.
+        source: Where the period comes from, such as a changelog entry or the first market
+            listed in it, with its record.
+        listed: Whether the period goes by the time that a market was listed, not by the time
+            of each fill. Then a market listed before ``start`` never enters the period.
+    """
+
+    start: str
+    fee: Fee
+    source: str
+    listed: bool = False
+
+    def begins(self) -> datetime:
+        """The start of the period.
+
+        Returns:
+            ``start`` in UTC. A date starts at its midnight.
+        """
+        when = datetime.fromisoformat(self.start)
+        return when if when.tzinfo else when.replace(tzinfo=UTC)
 
 
 @dataclass(frozen=True)
@@ -55,11 +95,9 @@ class CostModel:
         borrow_fee: The yearly fee on the value held short, a default for every stock where
             the repo has no borrow rate for each one (#554).
         notes: What the model leaves out, such as a fee that applies to few accounts.
-        since: The ISO 8601 date from which the venue charged ``fee``, or empty when it
-            charged it over every replay's span. Before it, a fill paid no fee.
-        since_source: The URL that gives ``since``.
-        new_markets: Whether ``since`` applies to the date that a market was listed, not to
-            the date of each fill. Then a market listed before ``since`` never pays.
+        schedule: The periods of the venue's fee, oldest first, or empty when the venue
+            charged ``fee`` over every replay's span. Before the first period, a fill paid no
+            fee. The last period's fee is ``fee``.
     """
 
     venue: str
@@ -72,27 +110,37 @@ class CostModel:
     margin_spread: float = 0.0
     borrow_fee: float = 0.0
     notes: str = ""
-    since: str = ""
-    since_source: str = ""
-    new_markets: bool = False
+    schedule: tuple[Rate, ...] = ()
 
-    def charged_from(self, opened: datetime) -> datetime:
-        """The time from which the fills of one market pay ``fee``.
+    def fee_at(self, opened: datetime) -> FeeAt:
+        """The fee of each fill of one market, by the time of the fill.
 
         Args:
             opened: When the market was listed.
 
         Returns:
-            :data:`ALWAYS` when the venue has no ``since``. With ``new_markets``,
-            :data:`ALWAYS` for a market listed on or after ``since``, and :data:`NEVER` for one
-            listed before. Otherwise the start of ``since``, in UTC.
+            A function from the time of a fill to its fee. With no ``schedule``, it gives
+            ``fee`` at every time. Otherwise it gives the fee of the last period that has
+            started: by ``opened`` for a period that goes by listing, and by the time of the
+            fill for the others. Before the first period, it gives a fee of zero.
         """
-        if not self.since:
-            return ALWAYS
-        start = datetime.combine(date.fromisoformat(self.since), datetime.min.time(), UTC)
-        if not self.new_markets:
-            return start
-        return ALWAYS if opened >= start else NEVER
+        if not self.schedule:
+            return lambda _when: self.fee
+        starts = [(rate.begins(), rate) for rate in self.schedule]
+
+        def at(when: datetime) -> Fee:
+            """The fee of a fill at ``when``.
+
+            Args:
+                when: The time of the fill.
+            """
+            fee: Fee = no_fee
+            for start, rate in starts:
+                if (opened if rate.listed else when) >= start:
+                    fee = rate.fee
+            return fee
+
+        return at
 
     def charge(self, price: float, quantity: float, *, maker: bool = False,
                spread: float = 0.0, impact: float = 0.0) -> float:  # fmt: skip
@@ -165,156 +213,6 @@ class CostModel:
         return value * rate * days / self.days_in_year
 
 
-def up_to(amount: float, step: float) -> float:
-    """``amount`` rounded up to a whole number of ``step``, such as to the next cent.
-
-    Floating point can put a product a hair above a whole step, such as
-    0.07 × 100 × 0.5 × 0.5 = 1.7500000000000002. A tiny tolerance keeps it on that step.
-
-    Args:
-        amount: The amount to round.
-        step: The step, such as 0.01 for a cent.
-
-    Returns:
-        The rounded amount.
-    """
-    return math.ceil(round(amount / step, 9)) * step
-
-
-def _ibkr_fixed(price: float, quantity: float, _maker: bool) -> float:
-    """IBKR Pro Fixed: USD 0.005 a share, at least USD 1.00 an order, at most 1% of its value.
-
-    The Fixed plan includes the exchange and regulatory fees, and maker fills pay the same.
-
-    Args:
-        price: The price of one unit.
-        quantity: The units filled.
-        _maker: Whether the fill rested on the book.
-    """
-    return min(max(0.005 * quantity, 1.00), 0.01 * price * quantity)
-
-
-def _kalshi(price: float, quantity: float, maker: bool) -> float:
-    """Kalshi: 0.07 × C × P × (1 − P) for a taker, 0.0175 for a maker, rounded up to a cent.
-
-    P is the price in dollars and C the number of contracts. Non-direct members' balances
-    align to $0.01, so the fee rounds up to the cent.
-
-    Args:
-        price: The price of one unit.
-        quantity: The units filled.
-        maker: Whether the fill rested on the book.
-    """
-    rate = 0.0175 if maker else 0.07
-    return up_to(rate * quantity * price * (1 - price), 0.01)
-
-
-def polymarket(rate: float) -> Fee:
-    """Polymarket's fee at a market's taker ``rate``: C × rate × p × (1 − p), makers free.
-
-    The fee rounds to 5 decimal places, and the smallest charged is 0.00001 USDC.
-
-    Args:
-        rate: The market's taker rate, such as 0.05 for sports.
-
-    Returns:
-        The fee rule for a market at that rate.
-    """
-
-    def fee(price: float, quantity: float, maker: bool) -> float:
-        """The fee of one fill at the market's rate.
-
-        Args:
-            price: The price of one unit.
-            quantity: The units filled.
-            maker: Whether the fill rested on the book.
-        """
-        if maker:
-            return 0.0
-        return round(quantity * rate * price * (1 - price), 5)
-
-    return fee
-
-
-def _polymarket_us(price: float, quantity: float, maker: bool) -> float:
-    """Polymarket US at tier 1: Θ = 0.11 for a taker, no maker rebate, banker's rounding.
-
-    Fee = Θ × C × p × (1 − p), rounded to the nearest $0.01, half to even.
-
-    Args:
-        price: The price of one unit.
-        quantity: The units filled.
-        maker: Whether the fill rested on the book.
-    """
-    if maker:
-        return 0.0
-    return round(0.11 * quantity * price * (1 - price), 2)
-
-
-def percent(maker: float, taker: float) -> Fee:
-    """A fee that is a share of the fill's value: ``maker`` or ``taker``, as fractions.
-
-    Args:
-        maker: The maker's share of the fill's value.
-        taker: The taker's share.
-
-    Returns:
-        The fee rule.
-    """
-
-    def fee(price: float, quantity: float, is_maker: bool) -> float:
-        """The fee of one fill: the maker's or the taker's share of its value.
-
-        Args:
-            price: The price of one unit.
-            quantity: The units filled.
-            is_maker: Whether the fill rested on the book.
-        """
-        return (maker if is_maker else taker) * price * quantity
-
-    return fee
-
-
-def _ibkr_futures(_price: float, quantity: float, _maker: bool) -> float:
-    """IBKR Pro Fixed for US futures: USD 0.85 a contract (#391).
-
-    Args:
-        _price: The price of one contract.
-        quantity: The contracts filled.
-        _maker: Whether the fill rested on the book.
-
-    Returns:
-        The fee.
-    """
-    return 0.85 * quantity
-
-
-def at_least(rate: float, minimum: float) -> Fee:
-    """A fee that is a share of the fill's value, with a minimum for each order.
-
-    Makers and takers pay the same.
-
-    Args:
-        rate: The share of the fill's value, as a fraction.
-        minimum: The smallest fee for one order, in currency.
-
-    Returns:
-        The fee rule.
-    """
-
-    def fee(price: float, quantity: float, _maker: bool) -> float:
-        """The fee of one fill: ``rate`` of its value, and not less than ``minimum``.
-
-        Args:
-            price: The price of one unit.
-            quantity: The units filled.
-            _maker: Whether the fill rested on the book.
-        """
-        return max(rate * price * quantity, minimum)
-
-    return fee
-
-
 # IBKR Pro's spot FX commission at the first tier, monthly trade value up to USD 1 billion:
 # 0.20 basis point of the trade's value, and USD 2.00 at least for each order. From the
 # screenshot that the maintainer attached to #1189 on 2026-12-02.
@@ -323,29 +221,18 @@ IBKR_FX_MINIMUM = 2.00
 FX_VENUE = "ibkr-fx"  # the venue of every fill of a currency pair, whatever the run's venue
 
 
-def _no_fee(_price: float, _quantity: float, _maker: bool) -> float:
-    """No fee for the fill.
-
-    A bookmaker's margin is in its odds, and a bet exchange charges on the winnings
-    (:meth:`CostModel.settle`).
-
-    Args:
-        _price: The price of one unit.
-        _quantity: The units filled.
-        _maker: Whether the fill rested on the book.
-    """
-    return 0.0
-
-
 READ = "2026-11-27"  # when the sources below were read
-POLYMARKET_CHANGELOG = "https://docs.polymarket.com/changelog"  # read 2026-12-10, checked
+POLYMARKET_CHANGELOG = "https://docs.polymarket.com/changelog"  # read 2026-12-17, checked
+# Each market's feeSchedule and feeType, read 2026-12-17. A closed market keeps the schedule
+# that it had at its close.
+GAMMA = "https://gamma-api.polymarket.com/events"
 
 VENUES: dict[str, CostModel] = {
     model.venue: model
     for model in (
         CostModel(
             "ibkr-us-stocks",
-            _ibkr_fixed,
+            ibkr_fixed,
             "https://www.interactivebrokers.com/en/pricing/commissions-stocks.php",
             READ,
             EXTRACT,
@@ -362,7 +249,7 @@ VENUES: dict[str, CostModel] = {
         ),
         CostModel(
             "ibkr-us-futures",
-            _ibkr_futures,
+            ibkr_futures,
             "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
             "2026-11-30",
             EXTRACT,
@@ -388,7 +275,7 @@ VENUES: dict[str, CostModel] = {
         ),
         CostModel(
             "kalshi",
-            _kalshi,
+            kalshi,
             "https://kalshi.com/docs/kalshi-fee-schedule.pdf",
             READ,
             EXTRACT,
@@ -403,14 +290,55 @@ VENUES: dict[str, CostModel] = {
             "https://docs.polymarket.com/trading/fees",
             READ,
             CHECKED,
-            notes="Also BTC 5- and 15-minute, finance, tech, elections and other. The start "
-            'date is the changelog\'s "Fee Structure V2" entry of 2026-03-30, the first that '
-            "names politics, which gives no effective time. Other categories of this rate began "
-            "earlier: 15-minute crypto on 2026-01-05, 5-minute crypto on 2026-02-12, NCAAB and "
-            "Serie A on 2026-02-18. Sports paid 0.03 until 2026-07-10. Before 2026-11-20 the "
-            "coefficients may differ from today's, and are charged at today's (#2513).",
-            since="2026-03-30",
-            since_source=POLYMARKET_CHANGELOG,
+            notes="Also BTC 5- and 15-minute, finance, tech and other. The schedule is sports'. "
+            "Other categories of this rate began earlier: 15-minute crypto on 2026-01-05, "
+            "5-minute crypto on 2026-02-12, NCAAB and Serie A on 2026-02-18. On Gamma, about 85 "
+            "sports markets listed on 2026-07-08 also have 0.05.",
+            schedule=(
+                Rate(
+                    "2026-03-30",
+                    polymarket(0.03),
+                    f'{POLYMARKET_CHANGELOG} "Fee Structure V2" (2026-03-30), the first entry '
+                    "that names every sports market, with no effective time; the rate is "
+                    f'"sports_fees_v2" on {GAMMA} markets listed before 2026-07-10',
+                ),
+                Rate(
+                    "2026-07-10",
+                    polymarket(0.05),
+                    f'{POLYMARKET_CHANGELOG} (2026-07-10): "The sports taker fee rate '
+                    f'increases from 0.03 to 0.05". On {GAMMA}, only markets listed from '
+                    '2026-07-10 04:00 UTC have "sports_fees_v3" at 0.05: 5,348 of 5,428 '
+                    "markets that were open across the date kept 0.03",
+                    listed=True,
+                ),
+            ),
+        ),
+        CostModel(
+            "polymarket-elections",
+            polymarket(0.05),
+            "https://docs.polymarket.com/trading/fees",
+            READ,
+            CHECKED,
+            notes="Politics, elections. Before 2026-11-20, elections paid the politics rate. "
+            "Gamma's schedule of a market is the one at its close, so an election market that "
+            "was open on 2026-11-20 shows 0.05 for its fills before that date too.",
+            schedule=(
+                Rate(
+                    "2026-03-30",
+                    polymarket(0.01),
+                    f'{POLYMARKET_CHANGELOG} "Fee Structure V2" (2026-03-30), the first entry '
+                    'that names politics, with no effective time; the rate is "politics_fees" '
+                    f"on {GAMMA} for 7,089 of 7,137 election markets that closed from "
+                    "2026-04-01 to 2026-11-19",
+                ),
+                Rate(
+                    "2026-11-20T23:59:00+00:00",
+                    polymarket(0.05),
+                    f'{POLYMARKET_CHANGELOG} (2026-11-20): "Effective November 20, 2026 at '
+                    '23:59 UTC"; election markets open then have "politics_elections_fees" '
+                    f"at 0.05 on {GAMMA}",
+                ),
+            ),
         ),
         CostModel(
             "polymarket-economics",
@@ -419,16 +347,33 @@ VENUES: dict[str, CostModel] = {
             READ,
             CHECKED,
             notes="Also other crypto, politics outside elections, culture, weather, mentions. "
-            "The start date is crypto's: \"Starting March 6, 2026, taker fees and maker rebates "
-            "extend to all crypto markets including 1H, 4H, daily, and weekly. [...] Only new "
-            'markets created after March 6 are affected" (changelog, 2026-03-01). Economics, '
+            "The schedule is crypto's, from Bitcoin's daily up-or-down markets. Economics, "
             "culture, weather, mentions and other politics are first named on 2026-03-30. "
-            "Until 2026-03-30, crypto paid the 15-minute markets' curve, which peaks at 1.56% at "
-            "a price of 0.5. Before 2026-11-20 the coefficients may differ from today's, and are "
-            "charged at today's (#2513).",
-            since="2026-03-06",
-            since_source=POLYMARKET_CHANGELOG,
-            new_markets=True,
+            "Long-dated crypto markets listed before 2026-03-05, such as Bitcoin by "
+            "2026-12-31, now have crypto_fees_v2 on Gamma, but no record says when they "
+            "began to pay, so they pay nothing here. The curve's form, C × rate × "
+            "(p(1 − p))^exponent, is from Market Details: 0.25 × 0.25² is the changelog's "
+            '"1.56%" a share at 0.5. If it was a share of the notional, the fee of 2026-03 '
+            "is twice that charged here at 0.5.",
+            schedule=(
+                Rate(
+                    "2026-03-05",
+                    polymarket(0.25, exponent=2),
+                    f'{POLYMARKET_CHANGELOG} (2026-03-01): "taker fees and maker rebates '
+                    f'extend to all crypto markets [...] Only new markets"; on {GAMMA}, '
+                    '"crypto_fees" (rate 0.25, exponent 2) from bitcoin-up-or-down-on-march-7, '
+                    "listed 2026-03-05 17:02 UTC, to bitcoin-up-or-down-on-march-30-2026; "
+                    "the market listed 2026-03-04 has none",
+                    listed=True,
+                ),
+                Rate(
+                    "2026-03-29",
+                    polymarket(0.01),
+                    f'On {GAMMA}, "crypto_fees_v2" (rate 0.01, exponent 1) from '
+                    "bitcoin-up-or-down-on-march-31-2026, listed 2026-03-29 16:02 UTC",
+                    listed=True,
+                ),
+            ),
         ),
         CostModel(
             "polymarket-geopolitics",
@@ -439,7 +384,7 @@ VENUES: dict[str, CostModel] = {
         ),
         CostModel(
             "polymarket-us",
-            _polymarket_us,
+            polymarket_us,
             "https://docs.polymarket.us/fees",
             READ,
             CHECKED,
@@ -449,7 +394,7 @@ VENUES: dict[str, CostModel] = {
         ),
         CostModel(
             "betfair-exchange",
-            _no_fee,
+            no_fee,
             "https://www.betfair.com/aboutUs/Betfair.Charges/",
             READ,
             EXTRACT,
@@ -476,7 +421,7 @@ VENUES: dict[str, CostModel] = {
         ),
         CostModel(
             "bookmaker",
-            _no_fee,
+            no_fee,
             "docs/literature/beating-the-bookies.md",
             READ,
             CHECKED,
