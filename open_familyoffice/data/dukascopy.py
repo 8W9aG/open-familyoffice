@@ -44,6 +44,7 @@ SIDES = ("BID", "ASK")
 CANDLE = struct.Struct(">5if")  # start, open, close, low, high, volume
 TICK = struct.Struct(">3i2f")  # milliseconds, ask, bid, ask volume, bid volume
 FIELDS = ("Open", "Close", "Low", "High")  # a candle's prices, in the file's order
+SPREAD = "Spread"  # a bar's quoted spread at its close: ASK less BID (#3287)
 # Points a unit of price: a yen pair quotes 3 decimals, the other pairs 5.
 POINTS = {"USDJPY": 1e3}
 DEFAULT_POINTS = 1e5
@@ -180,7 +181,8 @@ def mid(sides: dict[str, list[Candle]]) -> list[Bar]:
 
     Returns:
         A bar for each hour that both sides have, with volume on either side and finite
-        prices, oldest first. Its volume is the sum of both sides'.
+        prices, oldest first. Its volume is the sum of both sides'. ``Spread`` is the quoted
+        spread at its close, ASK less BID, in units of the price.
     """
     ask = dict(sides.get("ASK", []))
     bars = []
@@ -189,6 +191,7 @@ def mid(sides: dict[str, list[Candle]]) -> list[Bar]:
             continue
         values = {name: (bid[name] + other[name]) / 2 for name in FIELDS}
         values["Volume"] = bid["Volume"] + other["Volume"]
+        values[SPREAD] = other["Close"] - bid["Close"]
         if all(math.isfinite(v) for v in values.values()):
             bars.append(Bar(hour.isoformat(), values))
     return bars

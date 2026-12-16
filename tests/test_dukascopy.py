@@ -90,7 +90,8 @@ def test_mid_averages_the_sides_and_drops_empty_and_one_sided_hours():
                      candle(4, 12, 1)]}  # fmt: skip
     bars = dk.mid(sides)
     assert [b.time for b in bars] == [(T0 + timedelta(hours=h)).isoformat() for h in (1, 2)]
-    assert bars[0].values == {"Open": 11, "Close": 12, "Low": 9, "High": 13, "Volume": 4}
+    assert bars[0].values == {"Open": 11, "Close": 12, "Low": 9, "High": 13, "Volume": 4,
+                              "Spread": 2}  # fmt: skip
     assert dk.mid({}) == []
 
 
