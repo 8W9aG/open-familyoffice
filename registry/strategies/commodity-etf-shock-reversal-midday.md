@@ -2,6 +2,12 @@
 
 Draw `draw-1216065918`: a revise draw for an hourly strategy in the commodities market. It revises `commodity-etf-shock-reversal-flat-night`, so it is a new trial in that unit's family, `commodity-etf-hourly-shock-reversal`, the fourth. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** GLD, SLV and USO give back part of a large move in a midday hour, in the hours before the close.
+- **Rule:** After a 10:30, 11:30 or 12:30 bar past two standard deviations, hold the ETF against it for 3 bars to the close, at most a third of the book each, else bills.
+- **Result:** Sharpe -0.98 and -0.7% a year, against bills' +1.8% a year, from 2004 to 2026, with a drawdown of 39%; rejected.
+
 ## The claim
 
 After an hour of the US session in which a commodity ETF moves far more than usual, the ETF gives back part of the move in the next few hours. So, for each of GLD, SLV and USO, hold the ETF against a large move in the 10:30, 11:30 or 12:30 bar, for 3 bars, so that each hold ends at the 16:00 close of the same session. This rule earns more than bills a unit of risk, after costs.
@@ -47,3 +53,43 @@ A short hold that ends with the session keeps only the hours closest to the shoc
 Expected: fewer trades than any earlier unit, and a cost a year well below the third unit's, with a positive mean return after costs in the hours that the rule holds an ETF. The earlier units' gross gain was a few basis points a held bar, near the spreads, so the likely result is a loss smaller than the second unit's −1.6% a year, not a gain.
 
 Refuted if the mean excess return over bills after costs is at or below 0, or if the deflated Sharpe ratio, over the family's four trials, is below the harness's level. A gross return that is positive but smaller than the cost of the trades refutes the rule as a strategy, not the reversal.
+
+## The result
+
+The test: `scripts/backtest.py commodity-etf-shock-reversal-midday --family`, on Alpha Vantage's hourly bars of GLD, SLV and USO from 2004-12-20 to 2026-12-15 (38,712 bars), with idle cash at FRED's three-month bill rate. The rule holds short positions, which the tax rules here don't cover, so the result is before tax. The family run also reran the three earlier units on the same bars, so their records now count 4 trials. All three stay rejected: `commodity-etf-hourly-shock-reversal` at Sharpe -1.76 and -18.4% a year, `commodity-etf-intraday-shock-reversal` at Sharpe -0.48 and -1.6% a year, and `commodity-etf-shock-reversal-flat-night` at Sharpe -1.20 and -3.4% a year.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over 4 trials. StepM doesn't reject a zero alpha at a family-wise error of 10%.
+
+| Metric | Strategy, net | Third unit, net | Bills |
+| --- | --- | --- | --- |
+| Total | -14.2% | -53.4% | +49.5% |
+| A year | -0.7% | -3.4% | +1.8% |
+| Volatility | 2.8% | 4.5% | — |
+| Sharpe ratio | -0.98 | -1.20 | — |
+| Max drawdown | -38.5% | -57.0% | 0.0% |
+| Time in the market | 6.6% | 16.7% | — |
+| Costs over the 22 years | 61% of capital | 120% of capital | — |
+| Trades | 888 | 1,974 | — |
+
+The third unit's column is from its write-up.
+
+**After the source.** The harness splits the record at the source's sample end, 2020-06-03. Before it, the Sharpe ratio is -0.64 over 27,218 bars, and the mean excess over bills is -0.000017 a bar. After it, the Sharpe ratio of the return is +1.07 over 11,494 bars, but the mean excess over bills is still below zero, at -0.000006 a bar. So the edge did not hold after the source's date. The loss over bills was smaller after it.
+
+**The thesis did not hold, but the revision did what it was meant to do.** The trades fell from 1,974 to 888, fewer than any earlier unit, and the costs fell from 120% to 61% of capital. The loss fell from 3.4% to 0.7% a year, and the drawdown from 57% to 39%. The loss over bills, about 2.5% a year, is smaller than the costs, about 2.8% a year. So before costs, the trades earned a little more than bills, as the thesis expected. That gain is still smaller than the spreads that the trades paid. So the rule is refuted as a strategy on the ETFs, not the reversal.
+
+The family now has four trials and four rejections. Each change took away a cause that the last write-up named. What is left is a small reversal that the ETF spreads take.
+
+## What the unit had to do without
+
+- The source's own thresholds. The 2-sigma threshold is the first unit's. The 3-bar hold and the shock hours follow from the session's length, not from the source.
+- A volatility of intraday bars only. The 140-bar volatility still holds the gaps, as in the earlier units.
+- Futures. The source trades futures, which trade almost all day, so a hold need not end at a close.
+- USO's quoted spread. No page states it, so USO pays the range estimate, which is widest in the volatile bars that the rule trades.
+
+## Wanted
+
+- Hourly bars of the CME futures that the source studies (GC, SI, CL), from Databento. On the futures a hold can be as long as the reversal lasts, and a spread of one tick costs less than an ETF's. See `wanted` in the spec.
+
+## Literature
+
+- Issue #2061: a review of Borgards, Czudaj and Hoang (2021). This revision cites no new source, so it opens no literature issue.
