@@ -1,17 +1,17 @@
 """Regime-switching portfolios against static mixes and random switches (#3126).
 
-Six regime portfolios, fixed before any run: two pairs of an offensive and a defensive
+Six regime portfolios are fixed before any run: two pairs of an offensive and a defensive
 sleeve, each switched by three conditions. Each regime portfolio holds the offensive sleeve
 while its condition doesn't hold, and the defensive sleeve while it holds. A new state is
-kept for :data:`HOLD_ACTS` acts. Each pair also runs as three static mixes on the same
-market: equal weights, inverse volatility over :data:`WINDOW` bars, and fixed weights equal
-to the regime portfolio's mean weights (the matched mix).
+kept for the hold of its pair (:data:`PAIRS`). Each pair also runs as three static mixes on
+the same market. They are equal weights, inverse volatility over :data:`WINDOW` bars, and
+fixed weights equal to the regime portfolio's mean weights (the matched mix).
 
-Each regime portfolio is then run again with its own state path shifted in time by
-:data:`DRAWS` random amounts of at least a year (:func:`shifted`). A shifted path keeps the
+Each regime portfolio is then run again with its own state path shifted in time. There are
+:data:`DRAWS` shifts, each of at least a year (:func:`shifted`). A shifted path keeps the
 number, the order and the lengths of the spells, and changes only when they fall. Every run
-goes through the harness's own ``simulate`` on the market that ``portfolios.portfolio_market``
-builds, so each one pays the same costs.
+goes through the harness's own ``simulate``, on the market of ``portfolios.portfolio_market``.
+So each run pays the same costs.
 
 ``run`` writes each run's returns to :data:`RUNS`. ``report`` writes
 ``papers/regime-switching-portfolios/results.jsonl`` from them.
@@ -38,11 +38,11 @@ from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings, simulate  # noqa: E402
 from open_familyoffice.portfolios import combined, portfolio_market  # noqa: E402
 from open_familyoffice.pullcache import CACHE  # noqa: E402
-from open_familyoffice.regime_switch import REGIME  # noqa: E402
 from open_familyoffice.schedule import finest  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
+from open_familyoffice.switching.regime import REGIME  # noqa: E402
 from open_familyoffice.units import Holding, Portfolio  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,12 +83,11 @@ def regime_portfolio(pair: str, condition: str) -> Portfolio:
     datasets, parameters, when = CONDITIONS[condition]
     block = {"ticker": "SPY", "datasets": datasets, "parameters": parameters, "when": when,
              "hold": hold, "then": {defence: 1}, "otherwise": {offence: 1}}  # fmt: skip
-    p = units._portfolio(Path(f"{pair}-{condition}.yaml"), {
+    return units._portfolio(Path(f"{pair}-{condition}.yaml"), {
         "name": f"{pair} {condition}", "description": "The regime study (#3126).",
         "status": "prelive", "weighting": REGIME, "regime": block,
         "strategies": [{"strategy": offence}, {"strategy": defence}],
     })  # fmt: skip
-    return p
 
 
 def static_portfolio(pair: str, kind: str, defence_weight: float = 0.5) -> Portfolio:
@@ -128,7 +127,7 @@ def shifted(path: list[bool], k: int) -> list[bool]:
         [True, True, False, False]
     """
     k %= len(path)
-    return path[len(path) - k:] + path[: len(path) - k]
+    return path[len(path) - k :] + path[: len(path) - k]
 
 
 def shifts(n: int, least: int, draws: int = DRAWS, seed: int = SEED) -> list[int]:
@@ -175,8 +174,12 @@ class World:
             The times, the returns, the bills, the mean gross exposure, the turnover and
             the costs, and each act's state for a regime portfolio.
         """
-        p = replace(p, tickers=sorted({t for h in p.holdings
-                                       for t in self.reg.strategies[h.strategy].tickers}))
+        p = replace(
+            p,
+            tickers=sorted(
+                {t for h in p.holdings for t in self.reg.strategies[h.strategy].tickers}
+            ),
+        )
         if pair not in self.markets:
             self.markets[pair] = portfolio_market(self.reg, self.records, p, AT, self.settings)
         m, recs, _dropped = self.markets[pair]
@@ -207,10 +210,13 @@ def run_all(store: Path, draws: int = DRAWS) -> dict[str, Any]:
     """
     world, out = World(store), {}
     progress = Progress("regime study runs",
-                        len(PAIRS) * len(CONDITIONS) * (draws + 3) + len(PAIRS) * 2)  # fmt: skip
+                        len(PAIRS) * len(CONDITIONS) * (draws + 3) + len(PAIRS) * 4)  # fmt: skip
     for pair in PAIRS:
         for kind in ("equal", "inverse volatility"):
             out[f"{pair} {kind}"] = world.run(static_portfolio(pair, kind), pair)
+            progress.step()
+        for sleeve, weight in (("offence", 0.0), ("defence", 1.0)):  # each alone, on the market
+            out[f"{pair} {sleeve}"] = world.run(static_portfolio(pair, "matched", weight), pair)
             progress.step()
         for condition in CONDITIONS:
             p = regime_portfolio(pair, condition)
@@ -221,14 +227,16 @@ def run_all(store: Path, draws: int = DRAWS) -> dict[str, Any]:
             progress.step(3)
             acts = [datetime.fromisoformat(t) for t in real["acts"]]
             # The real path, forced, must give the real run: the check of the forced runs.
-            forced = replace(p, regime=replace(p.regime, forced=dict(zip(acts, real["states"],
-                                                                         strict=True))))
+            forced = replace(
+                p, regime=replace(p.regime, forced=dict(zip(acts, real["states"], strict=True)))
+            )
             check = world.run(forced, pair)
             out[f"{pair} {condition} forced"] = {"returns": check["returns"]}
             for i, k in enumerate(shifts(len(acts), YEAR_ACTS[pair], draws)):
                 path = shifted(real["states"], k)
-                moved = replace(p, regime=replace(p.regime, forced=dict(zip(acts, path,
-                                                                            strict=True))))
+                moved = replace(
+                    p, regime=replace(p.regime, forced=dict(zip(acts, path, strict=True)))
+                )
                 r = world.run(moved, pair)
                 out[f"{pair} {condition} shift {i}"] = {"shift": k, "returns": r["returns"],
                                                         "states": r["states"],

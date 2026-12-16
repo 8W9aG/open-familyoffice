@@ -34,10 +34,10 @@ from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
 from open_familyoffice.phases import simulated  # noqa: E402
 from open_familyoffice.portfolios import evaluated_portfolio  # noqa: E402
-from open_familyoffice.regime_switch import signals  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
+from open_familyoffice.switching.regime import signals  # noqa: E402
 from open_familyoffice.trials import Ledger  # noqa: E402
 from open_familyoffice.units import Holding, Portfolio  # noqa: E402
 

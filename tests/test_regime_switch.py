@@ -6,15 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import backtests, regime_switch, units
+from open_familyoffice import backtests, units
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings
 from open_familyoffice.portfolios import combined, evaluate_portfolio
-from open_familyoffice.regime_switch import REGIME, Switch, forced_at, signals, summary
+from open_familyoffice.switching import regime as regime_switch
+from open_familyoffice.switching.regime import REGIME, Switch, forced_at, signals, summary
 from open_familyoffice.units import Holding, _portfolio
 from tests.test_harness import AT, FREE
 from tests.test_portfolios import TARGETS, _world
-from tests.test_units import P, RATE, _write, root  # noqa: F401 (root is a fixture)
+from tests.test_units import RATE, P, _write, root  # noqa: F401 (root is a fixture)
 
 NOW = datetime(2020, 3, 2, tzinfo=UTC)  # inside the walk, so AAA hasn't ended
 BLOCK = {"ticker": "AAA", "when": "price > $zero", "parameters": {"zero": 0},
@@ -46,8 +47,13 @@ def test_the_registry_reads_the_condition_as_a_strategy_on_its_ticker():
     assert _read(hold=3, horizon="weekly").regime.hold == 3
     assert _read(horizon="weekly").regime.signal.horizon == "weekly"
     assert _read(then={"a": 0.25, "b": 0.75}).regime.on == {"a": 0.25, "b": 0.75}
-    assert _portfolio(Path("p.yaml"), {"name": "P", "description": "D", "status": "prelive",
-                                       "strategies": [{"strategy": "a"}]}).regime is None  # fmt: skip
+    plain = {
+        "name": "P",
+        "description": "D",
+        "status": "prelive",
+        "strategies": [{"strategy": "a"}],
+    }
+    assert _portfolio(Path("p.yaml"), plain).regime is None
 
 
 @pytest.mark.parametrize(
@@ -75,7 +81,8 @@ def test_a_bad_regime_is_refused(block, match):
 def test_the_block_and_the_weighting_go_together():
     held = [{"strategy": "a"}, {"strategy": "b"}]
     base = {"name": "P", "description": "D", "status": "prelive", "strategies": held}
-    for fields in ({"weighting": REGIME}, {"regime": BLOCK}, {"weighting": "equal", "regime": BLOCK}):
+    alone = ({"weighting": REGIME}, {"regime": BLOCK}, {"weighting": "equal", "regime": BLOCK})
+    for fields in alone:
         with pytest.raises(RegistryError, match="a regime block goes with the regime weighting"):
             _portfolio(Path("p.yaml"), {**base, **fields})
 

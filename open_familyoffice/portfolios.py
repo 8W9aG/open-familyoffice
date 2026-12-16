@@ -30,7 +30,6 @@ from open_familyoffice import (
     futures,
     fxcarry,
     portfolio_weights,
-    regime_switch,
     survivorship,
 )
 from open_familyoffice import capital as use
@@ -52,13 +51,14 @@ from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.market_setup import Market
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
-from open_familyoffice.regime_switch import Regime
 from open_familyoffice.schedule import finest
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets, _ticker_delays, targets_for
 from open_familyoffice.stress import excess_runs, report
+from open_familyoffice.switching import regime as regime_switch
+from open_familyoffice.switching.regime import Regime
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.withholding import source_of
@@ -317,7 +317,7 @@ def portfolio_market(registry: Registry, records: Records, portfolio: Portfolio,
     """The market that a portfolio runs on, as a strategy's run builds it.
 
     A study can run the portfolio's policy on it alone, without the members and the reports
-    of :func:`simulated_portfolio`, as the regime study's random switches do (#3126).
+    of :func:`simulated_portfolio`. The regime study's random switches do this (#3126).
 
     Args:
         registry: The registry.

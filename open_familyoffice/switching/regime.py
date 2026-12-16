@@ -1,14 +1,14 @@
 """A portfolio whose weights switch with a market regime (#3126).
 
 A portfolio with ``weighting: regime`` gives a ``regime`` block. The block has a condition
-(``when``) in the rule grammar of every strategy, the ticker whose bars clock the condition,
-and the series that the condition reads. It also gives two sets of weights: ``then``, which is
-in force while the condition holds, and ``otherwise``. YAML reads the keys ``on`` and ``off``
-as true and false, so the block doesn't use them.
+(``when``) in the rule grammar of every strategy. It also names the ticker whose bars clock
+the condition, and the series that the condition reads. It gives two sets of weights:
+``then``, which is in force while the condition holds, and ``otherwise``. YAML reads the keys
+``on`` and ``off`` as true and false, so the block doesn't use them.
 
 The registry reads the condition as a strategy that holds its ticker while the condition
-holds (:func:`read`). So the condition sees only what was published before each decision,
-through the same feed and the same publication lags as any rule (``docs/soundness.md``).
+holds (:func:`read`). So the condition sees only what was published before each decision.
+It uses the same feed and the same publication lags as any rule (``docs/soundness.md``).
 
 A noisy condition can flip often, and each flip trades. :class:`Switch` keeps a new state
 for at least ``hold`` of the portfolio's acts before it can change again.

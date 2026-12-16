@@ -16,7 +16,7 @@ import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, units  # noqa: E402
 from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
-from open_familyoffice.regime_switch import ON_SHARE, SWITCHES  # noqa: E402
+from open_familyoffice.switching.regime import ON_SHARE, SWITCHES  # noqa: E402
 from open_familyoffice.units import Portfolio  # noqa: E402
 
 

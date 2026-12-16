@@ -3,7 +3,7 @@
 A portfolio weighs its strategies by fixed weights, equal weights, a windowed rule
 (#612, #614), the shared pool (#1427), or a regime (#3126). In the shared pool, each strategy
 takes the capital that its targets use now. A regime switches between two sets of weights
-(:mod:`regime_switch`).
+(:mod:`switching.regime`).
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.fields import RegistryError, choice
-from open_familyoffice.regime_switch import REGIME
+from open_familyoffice.switching.regime import REGIME
 
 # How a portfolio weighs its strategies when no holding has a fixed weight (#612, #614).
 WINDOWED_WEIGHTINGS = ("inverse_volatility", "hrp", "shrunk_min_variance")

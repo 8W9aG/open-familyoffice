@@ -29,7 +29,6 @@ from open_familyoffice import (
     families,
     fields,
     model_spec,
-    regime_switch,
     reliance,
     search,
     source_dates,
@@ -50,6 +49,7 @@ from open_familyoffice.overnight import opens
 from open_familyoffice.pairs import FX, Rates, rates
 from open_familyoffice.quotes import Spread, spread
 from open_familyoffice.spec import MAX_LEVERAGE
+from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.weightings import (
     SHARED_POOL,
     WEIGHTINGS,
