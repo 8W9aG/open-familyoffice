@@ -2,6 +2,12 @@
 
 Draw `draw-1216221447`: a revise draw for a weekly strategy in the fx market. It revises `fomc-week-dollar-short`, and it is a new trial in that family. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** In FOMC weeks, the three highest-rate currencies against the dollar earn more than bills, with their carry and after costs.
+- **Rule:** In weeks with a scheduled FOMC statement from Tuesday to Thursday, hold the three of seven dollar pairs with the highest carry, long the foreign currency, else bills.
+- **Result:** Sharpe -0.15 and +1.0% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 13%; rejected.
+
 ## The claim
 
 In the weeks that contain a scheduled FOMC statement, the three currencies with the highest short rates against the dollar, chosen from seven, earn more than three-month bills, with their carry and after costs.
@@ -39,3 +45,37 @@ The only ticker report among the seven pairs is `docs/tickers/CADUSD.md` (`data_
 ## The result expected, and what refutes it
 
 The expected result is a mean excess return over bills above 0 across about 185 FOMC weeks from 2003 to 2026, and above the parent's. These results refute the thesis: an excess return over bills of 0 or less, or a premium before costs that is not larger than the parent's +0.05 bp a day, or an excess that is positive before 2018 and 0 or less after it.
+
+## The test
+
+`scripts/backtest.py fomc-week-carry-dollar-short` ran the spec on Yahoo's daily bars from 18 June 2002 to 15 December 2026 (6,377 bars). The strategy held three pairs 15.3% of the time, about eight weeks a year, in 975 bars. `--family` then reran both members of the family, so each record counts 2 trials.
+
+| | This revision | `fomc-week-dollar-short` (rerun) |
+| --- | --- | --- |
+| Return a year, net | +1.0% | +1.1% |
+| Bills a year | +1.8% | +1.8% |
+| Sharpe ratio over bills, net | -0.15 | -0.15 |
+| Maximum drawdown | 13.0% | 9.7% |
+| DSR (2 trials) | 0.220 | 0.237 |
+| Costs, share of starting capital | 22% | 19% |
+| Mean excess over bills in held bars | -0.64 bp | -0.59 bp |
+| Mean excess a bar, before 2018 | +0.05 bp | +0.10 bp |
+| Mean excess a bar, after 2017 | -0.79 bp | -0.77 bp |
+| Verdict | rejected | rejected |
+
+The revision failed the deflated Sharpe ratio, StepM, and the excess after costs and tax. Its in-market return was below 0, and its exposure null's p-value was 0.93: a strategy that held the same pairs in random weeks of the same count did better in 93% of draws. The trading-speed warning says that costs take 43% of the Sharpe ratio before costs, against 39% for the parent.
+
+**The thesis did not hold.** The excess over bills was below 0. The carry sort didn't make the premium larger: before costs, the revision earned about what the parent earned (each about +1.5 bp a held bar, when the costs are spread over the held bars), and after costs it earned slightly less. The split at the source's publication shows the same change as the parent's: a mean excess near 0 before 2018 and below 0 after it. So the high-rate currencies did not earn more over FOMC weeks than an equal basket, at the weekly grain that daily bars allow.
+
+**The parent's record moved.** The rerun of `fomc-week-dollar-short` gives +1.1% a year and a drawdown of 9.7%, where its write-up reports -1.2% and 44%, with costs of 19% of starting capital where it reported 67%. The harness's costs and data changed after that run, such as the quoted spreads that the pairs have from 2024. Its verdict is still rejected, and a dated note in its write-up says so.
+
+## What it had to do without
+
+- **The full G10.** The registry has no tradable Swedish krona or Norwegian krone pair with short rates, so the sort is over seven currencies, not nine. These are recorded under `wanted`.
+- **The announcement day.** The source measures the dollar on the day of the statement. Yahoo's hourly currency bars go back only about two years, so a test from 2003 must hold the whole week, with the noise of the other days. This is recorded under `wanted`.
+- **The source's own sample and its sort.** This unattended run read no web pages, so the source's sample end and its exact portfolio sort were not read. The spec gives only the year of publication, and three of seven was chosen before the test as the top tercile.
+- **Quoted spreads before 2024.** The pairs have quoted spreads only from 2024. Before that, the harness estimates spreads from daily ranges, which probably makes the costs too high. So the net result is probably too low. But the premium before costs was no larger than the parent's, so this limit doesn't change the answer to the thesis.
+
+## Literature
+
+The main source is open for review as #1234. No other source was cited, so no new literature issue was opened.
