@@ -5,10 +5,11 @@ tell a move on news from one-sided order flow. News about the number that settle
 moves every threshold the same way. Order flow in one threshold moves only that threshold.
 Each day, the rule reads each open market that closes within ``days_to_close`` days and whose
 id ends in a threshold. It takes the volume-weighted mean yes price of the last ``lookback``
-days, and of the ``lookback`` days before them, when each span traded at least
-``min_contracts`` contracts. A rise of ``move`` or more to at most ``cap`` buys yes. A fall of
-``move`` or more to at least 1 − ``cap`` buys no. The rule buys only when the mean change of
-the other markets of the same ladder, each with both prices, has the sign of the move. Each
+days. It also takes that price for the ``lookback`` days before them. Each span must trade at
+least ``min_contracts`` contracts. A rise of ``move`` or more to at most ``cap`` buys yes. A fall of
+``move`` or more to at least 1 − ``cap`` buys no. The rule reads the other markets of the
+same ladder that have both prices. It buys only when their mean change has the sign of the
+move. Each
 order spends ``stake`` of the bankroll. :mod:`open_familyoffice.event_replay` fills it as a
 taker and holds it to its payout. The replay buys a market at most once.
 """
