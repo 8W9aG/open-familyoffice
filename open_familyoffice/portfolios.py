@@ -45,15 +45,16 @@ from open_familyoffice.harness import (
     simulate,
     strategy_policy,
 )
-from open_familyoffice.harness_checks import _versus
+from open_familyoffice.harness_checks import _excess, _versus
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.schedule import finest
+from open_familyoffice.simulated import Simulated, used_sources, watched
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Targets, _ticker_delays
-from open_familyoffice.stress import report
+from open_familyoffice.stress import excess_runs, report
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.withholding import source_of
@@ -254,11 +255,11 @@ def contributions(alone: Mapping[str, Sequence[float]], path: Mapping[str, Seque
     return out
 
 
-def evaluate_portfolio(  # long-function: one run, then its members, benchmarks and checks
+def simulated_portfolio(  # long-function: one run, then its members, benchmarks and reports
     registry: Registry, records: Records, portfolio: Portfolio, targets_of: Mapping[str, Targets],
     at: datetime, settings: Settings,
-) -> Evaluation:  # fmt: skip
-    """Backtest a portfolio, run its benchmarks and the oracle, and give the verdict.
+) -> Simulated:  # fmt: skip
+    """The simulate phase: run the portfolio, its members alone, its benchmarks and the oracle.
 
     Args:
         registry: The registry.
@@ -270,10 +271,7 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
         settings: The venue, the tax regime, the capital and StepM's seed.
 
     Returns:
-        The evaluation record, of kind "portfolios", with each holding's contributions,
-        each holding's returns alone, on the portfolio's times (#1351), and each holding's
-        mean weight over the run (#1519). A shared pool adds each holding's capital used and
-        the share of periods in which the pool scaled down (#1427).
+        The bundle (:class:`simulated.Simulated`), for :func:`judged_portfolio` (#3196).
     """
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     tickers = sorted({t for s in held for t in s.tickers})
@@ -303,13 +301,6 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     # The oracle runs through the first strategy's feed, which every holding shares.
     oracle = Oracle(held[0].tickers[0])
     simulate(m, strategy_policy(registry, held[0], records, oracle, feed), model, capital)
-    excess, gap = _versus(run, benchmarks, settings)  # the mean, and the check's Sharpe gap (#2948)
-    case = Case("portfolios", portfolio.id, at.isoformat(), run.times[0], run.times[-1],
-                # One trial, whose DSR is its PSR, so the trials' variance isn't used.
-                [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
-                not oracle.saw_future, seed=settings.seed, lags=min(5, len(run.returns) - 1),
-                block=min(5, len(run.returns)), exposure=mean_gross(run.held),
-                bills=run.bills, sharpe_gap=gap)  # the PSR over the bills (#1562)  # fmt: skip
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
     ids = [h.strategy for h in portfolio.holdings]
@@ -319,18 +310,95 @@ def evaluate_portfolio(  # long-function: one run, then its members, benchmarks 
     shares = contributions({sid: r.returns for sid, r in alone.items()}, path, run.returns)
     pool = (use.pool_report(path, in_force(asked, m.times[:-1], ids), portfolio.cap)
             if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
-    extra = {**report(run, m, records, at, settings, horizon, benchmarks[0]), **shares, **pool,
-             **betas.report(run, benchmarks[0], m.times, records, at),
-             **factors.report(run, m.times, records, at),
-             **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip
+    reports = {**report(run, m, records, at, settings, horizon, benchmarks[0]),
+               **shares, **pool, **betas.report(run, benchmarks[0], m.times, records, at),
+               **factors.report(run, m.times, records, at),
+               **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip
+    survivor = survivorship.of(registry, records, tickers, [s.rule for s in held], run.times, at)
+    return Simulated(
+        "portfolios", portfolio.id, at, run, benchmarks, not oracle.saw_future, survivor, reports,
+        excess_runs(run, m, settings, horizon),
+        checks=(benchmarks.check,) + fxcarry.check(m, run) + bad_prints.checks(dropped),
+        members={sid: tuple(r.returns) for sid, r in alone.items()},  # on the same m.times
+        weights=means,
+    )  # fmt: skip
+
+
+def judged_portfolio(sim: Simulated, registry: Registry, portfolio: Portfolio, at: datetime,
+                     settings: Settings) -> Evaluation:  # fmt: skip
+    """The judge phase: the tax, the verdict, the harness's own checks and the metrics.
+
+    Args:
+        sim: The bundle from :func:`simulated_portfolio`.
+        registry: The registry.
+        portfolio: The portfolio.
+        at: When the evaluation is made.
+        settings: The venue, the tax regime, the capital and StepM's seed.
+
+    Returns:
+        The evaluation record (:func:`evaluate_portfolio`).
+    """
+    run, benchmarks = sim.run, sim.benchmarks
+    held = [registry.strategies[h.strategy] for h in portfolio.holdings]
+    tickers = sorted({t for s in held for t in s.tickers})
+    excess, gap = _versus(run, benchmarks, settings)  # the mean, and the check's Sharpe gap (#2948)
+    case = Case("portfolios", portfolio.id, at.isoformat(), run.times[0], run.times[-1],
+                # One trial, whose DSR is its PSR, so the trials' variance isn't used.
+                [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
+                sim.oracle_ok, seed=settings.seed, lags=min(5, len(run.returns) - 1),
+                block=min(5, len(run.returns)), exposure=mean_gross(run.held),
+                bills=run.bills, sharpe_gap=gap)  # the PSR over the bills (#1562)  # fmt: skip
+    over = {name: Estimate(_excess(run, b, settings)) for name, b in sim.excess_over.items()}
     base = benchmarks[0].returns
     # One market gives equal lengths, so strict=True is equivalent.
     series = tuple(zip(run.times, run.returns, base, strict=True))  # pragma: no mutate
-    members = {sid: tuple(r.returns) for sid, r in alone.items()}  # on the same m.times
-    e = _report(replace(judge(case), series=series, bills=run.bills, members=members,
-                        weights=means), run,
-                registry, tickers, settings, extra,
-                survivorship.of(registry, records, tickers, [s.rule for s in held], run.times,
-                                at))  # fmt: skip
-    return replace(e, checks=e.checks + (benchmarks.check,) + fxcarry.check(m, run)
-                   + bad_prints.checks(dropped))  # fmt: skip
+    e = _report(replace(judge(case), series=series, bills=run.bills, members=dict(sim.members),
+                        weights=dict(sim.weights)), run,
+                registry, tickers, settings, {**sim.reports, **over}, sim.survivor)  # fmt: skip
+    return replace(e, checks=e.checks + sim.checks)
+
+
+def evaluated_portfolio(registry: Registry, records: Records, portfolio: Portfolio,
+                        targets_of: Mapping[str, Targets], at: datetime,
+                        settings: Settings) -> tuple[Simulated, Evaluation]:  # fmt: skip
+    """Backtest a portfolio and judge it: the simulate phase, then the judge phase (#3196).
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines.
+        portfolio: The portfolio.
+        targets_of: Each held strategy's ``targets`` function, by its id.
+        at: When the evaluation is made.
+        settings: The venue, the tax regime, the capital and StepM's seed.
+
+    Returns:
+        The simulate phase's bundle, which a cache can keep, and the evaluation record.
+    """
+    with used_sources() as used:  # only the simulate phase keys the cache
+        sim = simulated_portfolio(registry, records, portfolio, targets_of, at, settings)
+    sim = replace(sim, used=watched(used))
+    return sim, judged_portfolio(sim, registry, portfolio, at, settings)
+
+
+def evaluate_portfolio(
+    registry: Registry, records: Records, portfolio: Portfolio, targets_of: Mapping[str, Targets],
+    at: datetime, settings: Settings,
+) -> Evaluation:  # fmt: skip
+    """Backtest a portfolio, run its benchmarks and the oracle, and give the verdict.
+
+    Args:
+        registry: The registry.
+        records: Each series' stored lines: every held strategy's tickers' first sources and
+            its other series.
+        portfolio: The portfolio.
+        targets_of: Each held strategy's ``targets`` function, by its id.
+        at: When the evaluation is made. Only what was known by then is used.
+        settings: The venue, the tax regime, the capital and StepM's seed.
+
+    Returns:
+        The evaluation record, of kind "portfolios", with each holding's contributions,
+        each holding's returns alone, on the portfolio's times (#1351), and each holding's
+        mean weight over the run (#1519). A shared pool adds each holding's capital used and
+        the share of periods in which the pool scaled down (#1427).
+    """
+    return evaluated_portfolio(registry, records, portfolio, targets_of, at, settings)[1]

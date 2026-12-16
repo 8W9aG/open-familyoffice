@@ -26,11 +26,20 @@ import backtest as bt  # noqa: E402
 import backtest_as_of  # noqa: E402
 from portfolio_record import portfolio_record as _portfolio_record  # noqa: E402
 
-from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
+from open_familyoffice import (  # noqa: E402
+    backtests,
+    cash,
+    climb,
+    crash,
+    metrics,
+    pool_score,
+    simulated,
+    units,
+)
 from open_familyoffice.betting_portfolios import PRICES, held_kind, kind_of  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
-from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
+from open_familyoffice.portfolios import evaluated_portfolio  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
@@ -212,7 +221,9 @@ def _evaluate_all(
     for p in items:
         stages.next(f"evaluating portfolio {p.id}")
         t0, when = time.perf_counter(), (times or {}).get(p.id, at)
-        ev = evaluate_portfolio(reg, recs, p, targets, when, settings)
+        sim, ev = evaluated_portfolio(reg, recs, p, targets, when, settings)
+        if p.id in reg.portfolios:  # the 1/N baseline has no record to rejudge (#3196)
+            simulated.keep(sim, reg, settings)
         timings[p.id] = time.perf_counter() - t0
         evals[p.id] = ev
         ledger.add(
@@ -306,7 +317,8 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
         rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid])
-        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(backtests.dumps(rec))
+        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(text := backtests.dumps(rec))
+        simulated.bind("portfolios", pid, times[pid], text)  # the record its cache made (#3196)
     all_ids = [*pids, equal_p.id]
     stages.next("comparing the portfolios and climbing the pool score")
     extra = _compare_and_climb(reg, recs, evals, all_ids, strat_ids, targets, settings, ledger, at)

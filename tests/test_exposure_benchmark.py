@@ -252,14 +252,13 @@ def test_evaluate_and_portfolio_report_exposure_matched_excess_without_changing_
     assert e.metrics[exposure_benchmark.METRIC].value == pytest.approx(0.0, abs=1e-12)
     assert e.verdict != "paper trade"  # gating excess check still uses full buy-and-hold
 
-    # Stress.report forwards horizon too.
+    # stress.excess_runs forwards horizon too, for the judge phase's excess (#3196).
     m = market({"AAA": _daily_bars(prices)}, AT)
     run = simulate(m, lambda _n, _d: {"AAA": 0.5}, FREE, 10_000.0, horizon="monthly")
-    st_m = stress.report(run, m, recs, AT, Settings(FREE, capital=10_000.0), horizon="monthly")
-    st_d = stress.report(run, m, recs, AT, Settings(FREE, capital=10_000.0), horizon="daily")
-    assert st_m[exposure_benchmark.METRIC].value != pytest.approx(
-        st_d[exposure_benchmark.METRIC].value
-    )
+    st_m = stress.excess_runs(run, m, Settings(FREE, capital=10_000.0), "monthly")
+    st_d = stress.excess_runs(run, m, Settings(FREE, capital=10_000.0), "daily")
+    assert st_m[exposure_benchmark.METRIC].returns != st_d[exposure_benchmark.METRIC].returns
+    assert exposure_benchmark.METRIC not in stress.report(run, m, recs, AT, Settings(FREE))
 
     # Portfolio evaluation also reports the exposure-matched excess.
     folio = Portfolio("p", "P", "D", "prelive", (Holding("s", 1.0),))

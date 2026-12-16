@@ -1,0 +1,334 @@
+"""The simulate phase's bundle, its cache, and the two phases of an evaluation (#3196)."""
+
+from __future__ import annotations
+
+import gzip
+import json
+import sys
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from open_familyoffice import cash, portfolios, simulated, strategy_phases
+from open_familyoffice.costs import CostModel
+from open_familyoffice.evaluation import Check
+from open_familyoffice.harness import Run, Settings, evaluate, evaluated
+from open_familyoffice.simulated import Rerun, Simulated, Suspect, Unsimulated
+from open_familyoffice.storage import suspect_bars
+from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
+
+
+def _free(*_a) -> float:
+    """No cost, from a module-level function, so the settings pickle."""
+    return 0.0
+
+
+FREE = CostModel("test", _free, "https://example.org/", "2026-01-01", "direct")
+AT = datetime(2026, 12, 1, tzinfo=UTC)
+DAYS = 80
+
+
+def _bars(prices: list[float]) -> list[dict]:
+    """Daily price lines from 2024-01-01."""
+    out = []
+    for i, p in enumerate(prices):
+        t = (datetime(2024, 1, 1, tzinfo=UTC) + timedelta(days=i)).isoformat()
+        out.append({"time": t, "seen_at": t, "values": {"Close": p, "High": p, "Low": p}})
+    return out
+
+
+def _fixture() -> tuple[Registry, Strategy, Portfolio, dict]:
+    """Two equities and the bills: a strategy on both, with SPY its competitor, and a portfolio."""
+    ds = Dataset("prices", "Prices", "D", "P", "https://example.org/", "free", ("daily",), "free",
+                 "raw")  # fmt: skip
+    tickers = {t: Ticker(t, t, "equities", "X", True, "USD", (Source("prices", t),))
+               for t in ("AAA", "SPY")}  # fmt: skip
+    strat = Strategy("s", "S", "D", "daily", "prelive", ("AAA", "SPY"), ())
+    folio = Portfolio("p", "P", "D", "prelive", (Holding("s", 1.0),))
+    reg = Registry({"prices": ds}, tickers, {"s": strat}, {"p": folio})
+    bills = [{"time": line["time"], "seen_at": line["time"], "values": {"value": 2.0}}
+             for line in _bars([0.0] * DAYS)]  # fmt: skip
+    records = {Source("prices", "AAA"): _bars([100 * 1.003**i * (1 + 0.02 * (i % 3 - 1))
+                                               for i in range(DAYS)]),
+               Source("prices", "SPY"): _bars([200 * 1.001**i for i in range(DAYS)]),
+               cash.RISK_FREE: bills}  # fmt: skip
+    return reg, strat, folio, records
+
+
+def _timed(_data, now):
+    """Hold AAA on odd days and SPY on even ones."""
+    return {"AAA": 0.6} if now.day % 2 else {"SPY": 0.4}
+
+
+def _dumped(e) -> str:
+    """An evaluation as sorted JSON, so NaN equals NaN."""
+    return json.dumps(e.to_dict(), sort_keys=True)
+
+
+def test_a_strategy_judged_from_its_cached_bundle_gets_the_full_run_s_record(tmp_path):
+    reg, strat, _folio, records = _fixture()
+    settings = Settings(FREE)
+    sim, e = evaluated(reg, records, strat, _timed, AT, settings)
+    assert _dumped(e) == _dumped(evaluate(reg, records, strat, _timed, AT, settings))
+    # The after-tax excesses come from the judge phase, from the runs the bundle keeps.
+    assert set(sim.excess_over) == {"excess over inverse volatility", strategy_phases.COMPETITOR,
+                                    "excess over exposure-matched buy and hold"}  # fmt: skip
+    assert not set(sim.excess_over) & set(sim.reports)
+    assert sim.competitor == "SPY" and "competitor" in [c.name for c in e.checks]
+    assert sim.used and any(f.endswith("harness.py") for f in sim.used)
+    path = simulated.keep(sim, reg, settings, tmp_path)
+    cached = simulated.load("strategies", "s", AT, tmp_path)
+    again = strategy_phases.judged_strategy(cached.simulated, reg, strat, AT, cached.settings)
+    assert path == simulated.path("strategies", "s", AT, tmp_path) and _dumped(again) == _dumped(e)
+    assert (cached.fingerprint, cached.context) == simulated.unit_keys(reg, "strategies", "s")
+
+
+def test_a_portfolio_judged_from_its_cached_bundle_gets_the_full_run_s_record(tmp_path):
+    reg, _strat, folio, records = _fixture()
+    settings = Settings(FREE, seed=1)
+    sim, e = portfolios.evaluated_portfolio(reg, records, folio, {"s": _timed}, AT, settings)
+    full = portfolios.evaluate_portfolio(reg, records, folio, {"s": _timed}, AT, settings)
+    assert _dumped(e) == _dumped(full) and sim.members and sim.weights == {"s": 1.0}
+    simulated.keep(sim, reg, settings, tmp_path)
+    cached = simulated.load("portfolios", "p", AT, tmp_path)
+    again = portfolios.judged_portfolio(cached.simulated, reg, folio, AT, cached.settings)
+    assert _dumped(again) == _dumped(e)
+
+
+def test_the_simulate_phase_runs_no_judging_code():
+    # A judging module's function in the simulate phase would put its file in the cache's key.
+    # Then a change to it could no longer rejudge without a new simulation.
+    reg, strat, folio, records = _fixture()
+    sim, _ = evaluated(reg, records, strat, _timed, AT, Settings(FREE))
+    folio_sim, _ = portfolios.evaluated_portfolio(reg, records, folio, {"s": _timed}, AT,
+                                                  Settings(FREE))  # fmt: skip
+    for used in (sim.used, folio_sim.used):
+        judging = [f for f in used if Path(f).parent == simulated.PACKAGE
+                   and Path(f).stem in simulated.JUDGING]  # fmt: skip
+        assert judging == []
+        assert not any(name.split(".")[0] in {f"{j}.py" for j in simulated.JUDGING}
+                       for name in simulated.source_hashes(set(used)))  # fmt: skip
+
+
+def test_used_sources_collects_each_function_s_file_once_and_frees_its_tool():
+    with simulated.used_sources() as seen:
+        simulated.watched({"a"})
+    assert seen is not None and simulated.__file__ in seen
+    assert simulated.TOOL_NAME not in [sys.monitoring.get_tool(t) for t in range(6)]
+
+
+def test_used_sources_yields_none_when_no_tool_is_free(monkeypatch):
+    monkeypatch.setattr(simulated, "_free_tool", lambda: None)
+    with simulated.used_sources() as seen:
+        pass
+    assert seen is None
+
+
+def test_free_tool_takes_the_highest_free_id(monkeypatch):
+    taken = {5: "x", 4: "y"}
+    monkeypatch.setattr(simulated.sys.monitoring, "get_tool", taken.get)
+    assert simulated._free_tool() == 3
+    monkeypatch.setattr(simulated.sys.monitoring, "get_tool", lambda _t: "busy")
+    assert simulated._free_tool() is None
+
+
+def test_watched_joins_two_blocks_and_gives_none_when_either_has_none():
+    assert simulated.watched({"a"}) == frozenset({"a"})
+    assert simulated.watched({"a"}, {"b"}) == frozenset({"a", "b"})
+    assert simulated.watched(None) is None
+    assert simulated.watched({"a"}, None) is None
+
+
+def _package(tmp_path, monkeypatch) -> Path:
+    """A fake package: ``ran`` imports ``near`` and the judging ``verdict``; ``far`` is apart."""
+    root = tmp_path / "open_familyoffice"
+    (root / "sub").mkdir(parents=True)
+    (root / "__init__.py").write_text("")
+    (root / "sub" / "__init__.py").write_text("")
+    (root / "ran.py").write_text("import json\nfrom open_familyoffice import near, verdict\n"
+                                 "from open_familyoffice.sub import inner\nfrom .near import x\n"
+                                 "import open_familyoffice.far2\n")  # fmt: skip
+    for name in ("near", "verdict", "far", "far2"):
+        (root / f"{name}.py").write_text(f"X = '{name}'\n")
+    (root / "sub" / "inner.py").write_text("Y = 1\n")
+    monkeypatch.setattr(simulated, "PACKAGE", root)
+    return root
+
+
+def test_source_hashes_follow_one_import_but_not_into_a_judging_module(tmp_path, monkeypatch):
+    root = _package(tmp_path, monkeypatch)
+    found = simulated.source_hashes({str(root / "ran.py"), "/elsewhere/x.py", str(root / "gone")})
+    assert list(found) == [
+        "__init__.py",
+        "far2.py",
+        "near.py",
+        "ran.py",
+        "sub/__init__.py",
+        "sub/inner.py",
+    ]
+    assert simulated.stale(found) == []
+    (root / "near.py").write_text("X = 'changed'\n")
+    (root / "far2.py").unlink()
+    assert simulated.stale(found) == ["far2.py", "near.py"]
+
+
+def test_a_judging_module_that_ran_is_hashed_like_any_other(tmp_path, monkeypatch):
+    root = _package(tmp_path, monkeypatch)
+    assert "verdict.py" in simulated.source_hashes({str(root / "verdict.py")})
+    assert simulated._judging(root / "verdict.py") and not simulated._judging(root / "near.py")
+    assert not simulated._judging(root / "sub" / "verdict.py")
+
+
+def test_module_file_names_only_the_package_s_files(tmp_path, monkeypatch):
+    root = _package(tmp_path, monkeypatch)
+    assert simulated._module_file("open_familyoffice.sub") == root / "sub" / "__init__.py"
+    assert simulated._module_file("open_familyoffice.near") == root / "near.py"
+    assert simulated._module_file("open_familyoffice.nothing") is None
+    assert simulated._module_file("json") is None
+
+
+def _sim(**kw) -> Simulated:
+    """A small bundle."""
+    run = Run(("2026-01-01T00:00:00+00:00",), (0.01,), 0.0, 0.0, (), False)
+    survivor = Check("survivorship", True, "")
+    return Simulated("strategies", "s", AT, run, (run,), True, survivor, **kw)
+
+
+def test_save_and_load_round_trip_and_load_gives_none_for_no_file_or_a_bad_one(tmp_path):
+    cached = simulated.Cached(_sim(), "f", "c", Settings(FREE), {"a.py": "x"})
+    out = simulated.save(cached, tmp_path)
+    assert out.name == "2026-12-01T00-00-00+00-00.pkl.gz" and not list(tmp_path.rglob("*.part"))
+    assert simulated.load("strategies", "s", AT, tmp_path) == cached
+    assert simulated.load("strategies", "other", AT, tmp_path) is None
+    out.write_bytes(gzip.compress(b"not a pickle"))
+    assert simulated.load("strategies", "s", AT, tmp_path) is None
+
+
+def test_a_bundle_is_bound_to_the_record_made_from_it_until_it_is_saved_again(tmp_path):
+    assert not simulated.bind("strategies", "s", AT, "record", tmp_path)  # no bundle yet
+    cached = simulated.Cached(_sim(), "f", "c", Settings(FREE), {})
+    simulated.save(cached, tmp_path)
+    assert not simulated.bound("strategies", "s", AT, "record", tmp_path)
+    assert simulated.bind("strategies", "s", AT, "record", tmp_path)
+    assert simulated.bound("strategies", "s", AT, "record", tmp_path)
+    assert not simulated.bound("strategies", "s", AT, "another", tmp_path)
+    simulated.save(cached, tmp_path)
+    assert not simulated.bound("strategies", "s", AT, "record", tmp_path)
+
+
+def test_the_default_root_is_beside_the_backtests_store():
+    from open_familyoffice.pullcache import CACHE
+
+    assert simulated.default_root() == CACHE.parent / "simulations"
+    found = simulated.path("portfolios", "p", AT).parent
+    assert found == CACHE.parent / "simulations" / "portfolios" / "p"
+
+
+def test_keep_caches_only_a_complete_key(tmp_path, monkeypatch):
+    monkeypatch.setattr(simulated, "unit_keys", lambda _r, kind, unit: (f"{kind}:{unit}", "ctx"))
+    used = frozenset({simulated.__file__})
+    assert simulated.keep(_sim(), None, Settings(FREE), tmp_path) is None  # no files
+    custom = Settings(FREE, feed=lambda *a: a)
+    assert simulated.keep(_sim(used=used), None, custom, tmp_path) is None
+    assert simulated.keep(_sim(used=used), None, Settings(FREE, graphs=lambda *_a: None),
+                          tmp_path) is None  # fmt: skip
+    path = simulated.keep(_sim(used=used), None, Settings(FREE), tmp_path)
+    cached = simulated.load("strategies", "s", AT, tmp_path)
+    assert path is not None and cached.fingerprint == "strategies:s" and cached.context == "ctx"
+    assert "simulated.py" in cached.sources
+    assert simulated.bind("strategies", "s", AT, "record", tmp_path)
+    lambdas = CostModel("x", lambda *_a: 0.0, "https://example.org/", "2026-01-01", "direct")
+    assert simulated.keep(_sim(used=used), None, Settings(lambdas), tmp_path) is None
+    assert simulated.load("strategies", "s", AT, tmp_path) is None  # the older bundle went
+    assert not simulated.bound("strategies", "s", AT, "record", tmp_path)
+
+
+def test_unit_keys_hash_the_spec_and_the_costs_without_the_protocol(monkeypatch):
+    from open_familyoffice import backtests
+
+    reg, strat, folio, _ = _fixture()
+    fingerprint, context = simulated.unit_keys(reg, "strategies", "s")
+    assert fingerprint == backtests.fingerprint(strat)
+    assert context == backtests.context_fingerprint(reg, strat, 1)
+    monkeypatch.setattr(backtests, "PROTOCOL_VERSION", 99)
+    assert simulated.unit_keys(reg, "strategies", "s") == (fingerprint, context)
+    p_fingerprint, p_context = simulated.unit_keys(reg, "portfolios", "p")
+    assert p_fingerprint == backtests.portfolio_fingerprint(reg, folio) and len(p_context) == 64
+    spread = replace(
+        reg, tickers={**reg.tickers, "AAA": replace(reg.tickers["AAA"], contract=None, events="x")}
+    )
+    assert simulated.unit_keys(spread, "portfolios", "p")[1] != p_context
+
+
+def _rerun(verdict_of: dict, monkeypatch, verdict: str = "paper trade") -> list:
+    """Make each rerun's judging give ``verdict_of[replaced]``, and record the calls."""
+    calls = []
+
+    def judged(rerun, *_a):
+        calls.append(rerun.replaced)
+        return suspect_bars.Outcome(rerun.replaced, 1.0, 0.99, verdict_of[rerun.replaced])
+
+    monkeypatch.setattr(suspect_bars, "judged_rerun", judged)
+    return calls
+
+
+def test_suspect_bar_check_judges_cached_reruns_and_asks_for_missing_ones(monkeypatch):
+    _, strat, _, _ = _fixture()
+    run = _sim().run
+    calls = _rerun({3: "paper trade", 1: "reject"}, monkeypatch)
+    both = Suspect(("ES",), 3, (Rerun(3, run, (run,)), Rerun(1, run, (run,))))
+    args = (strat, AT, Settings(FREE), None, True)
+    (check,) = suspect_bars.judged_checks(both, *args, "paper trade")
+    assert not check.passed and calls == [3, 1]
+    assert "3 flagged futures bars" in check.reason and "verdict reject" in check.reason
+    assert suspect_bars.judged_checks(both, *args, "reject") == ()
+    assert suspect_bars.judged_checks(None, *args, "paper trade") == ()
+    (none,) = suspect_bars.judged_checks(Suspect(("ES", "NQ"), 0), *args, "paper trade")
+    assert none.passed and "0 flagged bars across ES, NQ" in none.reason
+    with pytest.raises(Unsimulated, match="s: the suspect-bar reruns were not simulated"):
+        suspect_bars.judged_checks(Suspect(("ES",), 2), *args, "paper trade")
+
+
+def test_needs_reruns_only_for_flagged_bars_with_no_reruns_and_a_paper_trade(monkeypatch):
+    _, strat, _, _ = _fixture()
+    run = _sim().run
+    verdicts = iter(["paper trade", "reject"])
+    monkeypatch.setattr(strategy_phases, "_verdict", lambda *_a: next(verdicts))
+    args = (strat, AT, Settings(FREE), None)
+    assert not strategy_phases.needs_reruns(_sim(), *args)
+    assert not strategy_phases.needs_reruns(_sim(suspect=Suspect(("ES",), 0)), *args)
+    held = Suspect(("ES",), 2, (Rerun(2, run, (run,)),) * 2)
+    assert not strategy_phases.needs_reruns(_sim(suspect=held), *args)
+    assert strategy_phases.needs_reruns(_sim(suspect=Suspect(("ES",), 2)), *args)
+    assert not strategy_phases.needs_reruns(_sim(suspect=Suspect(("ES",), 2)), *args)
+
+
+def test_evaluated_simulates_the_reruns_only_when_the_verdict_asks(monkeypatch):
+    reg, strat, _, records = _fixture()
+    asked = []
+    monkeypatch.setattr(strategy_phases, "needs_reruns", lambda *_a: True)
+    monkeypatch.setattr(strategy_phases, "with_reruns",
+                        lambda sim, *_a: asked.append(1) or replace(sim, checks=(
+                            Check("rerun", True, "simulated"),)))  # fmt: skip
+    sim, e = evaluated(reg, records, strat, _timed, AT, Settings(FREE))
+    assert asked == [1] and "rerun" in [c.name for c in e.checks] and sim.used
+
+
+def test_with_reruns_simulates_the_suspect_bars_on_the_cleaned_records(monkeypatch):
+    reg, strat, _, records = _fixture()
+    seen = []
+    monkeypatch.setattr(suspect_bars, "simulated",
+                        lambda _r, recs, firsts, *_a: seen.append((recs, firsts)) or
+                        Suspect(("ES",), 0))  # fmt: skip
+    out = strategy_phases.with_reruns(_sim(), reg, records, strat, _timed, AT, Settings(FREE))
+    assert out.suspect == Suspect(("ES",), 0)
+    assert set(seen[0][1]) == {"AAA", "SPY"} and Source("prices", "AAA") in seen[0][0]
+
+
+def test_prepared_and_simulated_give_none_for_a_strategy_with_no_future():
+    reg, strat, _, records = _fixture()
+    firsts = {t: Source("prices", t) for t in strat.tickers}
+    assert suspect_bars.prepared(reg, records, firsts, strat, AT, Settings(FREE)) is None
+    assert suspect_bars.simulated(reg, records, firsts, strat, _timed, AT, Settings(FREE)) is None

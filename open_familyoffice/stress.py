@@ -47,6 +47,7 @@ MODELS = (("mixture", False), ("Markov", True))
 PARTICIPATION = 0.10  # the share of a day's volume an exit may take
 VOLUME_DAYS = 20  # the bars that the average daily volume spans
 YEAR_SECONDS = 365.25 * 86_400  # seconds in a Julian year, for annualising
+INVERSE_VOLATILITY = "excess over inverse volatility"  # the metric's name (#332)
 
 
 def leverage(run: Run) -> dict[str, Estimate]:
@@ -406,8 +407,9 @@ def report(run: Run, m: Market, records: Records, at: datetime,
     Returns:
         Exposure, size against volume, the crisis windows and, with a stress series, the
         share of the variance it explains. With factor series, the run in each market
-        condition. Excess over exposure-matched buy and hold (#837), exposure-matched null
-        and in-market figures (#1535), and excess over the inverse-volatility benchmark.
+        condition. The exposure-matched null and in-market figures (#1535). The excess over
+        exposure-matched buy and hold (#837) and over the inverse-volatility benchmark (#332)
+        are after tax, so the judge phase adds them from :func:`excess_runs` (#3196).
     """
     out = {**leverage(run), **liquidity(run, m, settings.capital), **crises(run, m)}
     if settings.factor is not None:
@@ -419,8 +421,7 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         out |= market_conditions(run, m, records, at, settings.conditions)
     return (
         out
-        | _inverse_volatility(run, m, settings)
-        | exposure_benchmark.report(run, m, settings, horizon, benchmark=benchmark)
+        | exposure_benchmark.report(run, m, settings, horizon, benchmark=benchmark, excess=False)
         | _alternative_paths(run, settings.seed)
     )
 
@@ -447,23 +448,45 @@ def _alternative_paths(run: Run, seed: int) -> dict[str, Estimate]:
     }
 
 
-def _inverse_volatility(run: Run, m: Market, settings: Settings) -> dict[str, Estimate]:
-    """The run's excess over the inverse-volatility benchmark, reported but not judged (#332).
+def inverse_volatility_run(m: Market, settings: Settings) -> Run | None:
+    """The inverse-volatility benchmark's run on a market (#332), with no tax yet (#3196).
+
+    Args:
+        m: The strategy's or the portfolio's market.
+        settings: The cost model, the capital and σ's window.
+
+    Returns:
+        The run, for 2 or more tickers. None for one.
+    """
+    from open_familyoffice.benchmarks import inverse_volatility
+    from open_familyoffice.harness import simulate  # a cycle
+
+    tickers = sorted(m.closes)
+    if len(tickers) < 2:
+        return None
+    policy = inverse_volatility(tickers, m, settings.vol_window)
+    return simulate(m, policy, settings.venue, settings.capital)
+
+
+def excess_runs(run: Run, m: Market, settings: Settings,
+                horizon: str | None = None) -> dict[str, Run]:  # fmt: skip
+    """The benchmark runs that :func:`report` reads an excess after tax over (#3196).
+
+    The simulate phase keeps them, and the judge phase computes each excess, because tax is
+    judging. :func:`report` leaves out exactly these metrics.
 
     Args:
         run: The strategy's or the portfolio's run.
         m: Its market.
-        settings: The cost model, the capital, the tax regime and σ's window.
+        settings: The cost model, the capital and σ's window.
+        horizon: The run's rebalance cadence, for the exposure-matched benchmark.
 
     Returns:
-        The mean excess after costs and tax, for 2 or more tickers. Empty for one.
+        Each run, by its metric's name: the inverse-volatility and the exposure-matched
+        benchmarks', when they apply.
     """
-    from open_familyoffice.benchmarks import inverse_volatility
-    from open_familyoffice.harness import _excess, simulate  # a cycle
-
-    tickers = sorted(m.closes)
-    if len(tickers) < 2:
-        return {}
-    policy = inverse_volatility(tickers, m, settings.vol_window)
-    held = simulate(m, policy, settings.venue, settings.capital)
-    return {"excess over inverse volatility": Estimate(_excess(run, held, settings))}
+    runs = {
+        INVERSE_VOLATILITY: inverse_volatility_run(m, settings),
+        exposure_benchmark.METRIC: exposure_benchmark.matched_run(run, m, settings, horizon),
+    }
+    return {name: found for name, found in runs.items() if found is not None}

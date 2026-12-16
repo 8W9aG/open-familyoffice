@@ -15,7 +15,7 @@ from itertools import pairwise
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import benchmarks, cli, dividend_tax, harness, tax, verdict
+from open_familyoffice import benchmarks, cli, dividend_tax, harness, strategy_phases, tax, verdict
 from open_familyoffice.actions import known_at
 from open_familyoffice.costs import CHECKED, FX_VENUE, IBKR_FX_MINIMUM, VENUES, CostModel
 from open_familyoffice.dividend_tax import Dividend
@@ -289,7 +289,7 @@ def test_a_strategy_s_own_search_is_judged_over_the_run_s_bills(monkeypatch):
 
     reg, s = _registry(["AAA"])
     seen = []
-    monkeypatch.setattr(harness, "searched", lambda *a: seen.append(a[-1]))  # no search: None
+    monkeypatch.setattr(strategy_phases, "searched", lambda *a: seen.append(a[-1]))  # no search
     bills = [_line(d, {"value": 4.0}) for d in range(120)]  # 4% a year, each day
     e = evaluate(reg, {Source("prices", "AAA"): _walk(120, seed=5), RISK_FREE: bills}, s, _hold,
                  AT, Settings(FREE))  # fmt: skip
@@ -1148,8 +1148,7 @@ def test_the_competitor_reuses_the_benchmark_run_when_it_is_the_same_ticker(monk
     monkeypatch.setitem(benchmarks.COMPETITORS, "fx", "USDJPY")
     monkeypatch.setattr(benchmarks, "_single_run", lambda *_a: pytest.fail("not reused"))
     held = benchmark_runs(m, ["USDJPY"], FREE, CAPITAL)[0]
-    metrics, _ = benchmarks.competitor_report(reg, {}, s, held, held, m, AT, Settings(FREE))
-    assert metrics["excess over competitor"].value == 0.0
+    assert benchmarks.competitor_run(reg, {}, s, held, m, AT, Settings(FREE)) == ("USDJPY", held)
 
 
 def test_buy_and_hold_lets_a_stock_drift_beside_a_pair():

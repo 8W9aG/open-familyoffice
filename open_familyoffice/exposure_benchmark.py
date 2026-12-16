@@ -30,12 +30,12 @@ from open_familyoffice.labels import FLAT
 from open_familyoffice.metrics import (
     capital_efficiency,
     long_run_variance,
+    mean_gross,
     psr,
     sharpe,
     sharpe_ratio,
 )
 from open_familyoffice.schedule import DAILY, HOURLY
-from open_familyoffice.verdict import mean_gross
 
 if TYPE_CHECKING:  # the harness imports stress, which imports this module
     from open_familyoffice.harness import Market, Run, Settings
@@ -407,6 +407,8 @@ def report(
     settings: Settings,
     horizon: str | None = None,
     benchmark: Run | None = None,
+    *,
+    excess: bool = True,
 ) -> dict[str, Estimate]:
     """Exposure-matched benchmark, block-shuffled null, and in-market figures (#837, #1535).
 
@@ -416,6 +418,9 @@ def report(
         settings: The cost model, the capital, the tax regime, and the random seed.
         horizon: Rebalance cadence for scaled buy and hold, or None for every bar.
         benchmark: Primary benchmark run for paired in-market figures and the null, or None.
+        excess: Whether to add the excess over scaled buy and hold. It is after tax, so the
+            simulate phase leaves it out (False), and the judge phase adds it from
+            :func:`matched_run` (#3196).
 
     Returns:
         Scaled buy-and-hold excess, exposure-matched null percentile and p-value, and
@@ -425,14 +430,10 @@ def report(
     from open_familyoffice.harness import _excess, simulate  # a cycle
 
     tickers = sorted(m.closes)
-    if not tickers or not run.held:
+    held = matched_run(run, m, settings, horizon)
+    if held is None:
         return {}
-    # Scaled buy-and-hold benchmark at the run's average gross exposure (#837).
-    exposure = mean_gross(run.held)
-    every = DAILY if horizon == HOURLY else horizon
-    policy = exposure_matched(tickers, exposure, m)
-    held = simulate(m, policy, settings.venue, settings.capital, every)
-    out: dict[str, Estimate] = {METRIC: Estimate(_excess(run, held, settings))}
+    out: dict[str, Estimate] = {METRIC: Estimate(_excess(run, held, settings))} if excess else {}
     exposures = [sum(abs(w) for w in h.values()) for h in run.held]
     risky_bench = benchmark is not None and any(h for h in benchmark.held)
     bh_returns = (
@@ -447,3 +448,25 @@ def report(
         out[NULL_PCT] = Estimate(null[0])
         out[NULL_P] = Estimate(null[1])
     return out | in_market(run.returns, paired_returns, exposures, run.bills)
+
+
+def matched_run(run: Run, m: Market, settings: Settings, horizon: str | None = None) -> Run | None:
+    """Buy and hold scaled to the run's mean gross exposure, with no tax yet (#837, #3196).
+
+    Args:
+        run: The strategy's or the portfolio's run.
+        m: Its market.
+        settings: The cost model and the capital.
+        horizon: Rebalance cadence, or None for every bar. An hourly run rebalances daily.
+
+    Returns:
+        The benchmark's run, or None when ``m`` has no tickers or ``run`` held nothing.
+    """
+    from open_familyoffice.harness import simulate  # a cycle
+
+    tickers = sorted(m.closes)
+    if not tickers or not run.held:
+        return None
+    every = DAILY if horizon == HOURLY else horizon
+    policy = exposure_matched(tickers, mean_gross(run.held), m)
+    return simulate(m, policy, settings.venue, settings.capital, every)

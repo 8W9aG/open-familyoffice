@@ -323,7 +323,7 @@ def test_checks_reports_zero_flagged_bars_without_rerunning():
     assert "0 flagged bars across ES; no rerun needed" in out[0].reason
 
 
-def test_diagnose_reuses_outcome_a_when_no_peers_available():
+def test_the_reruns_reuse_mode_a_when_no_peers_are_available():
     reg = _mini_registry(with_contract=True, with_peer=False)
     strat = reg.strategies["fut-long"]
     days = _trading_days(100)
@@ -332,25 +332,17 @@ def test_diagnose_reuses_outcome_a_when_no_peers_available():
     es_src = Source("yahoo-finance", "ES=F")
     recs = {es_src: _series_from_returns(days, rets)}
     settings = Settings(VENUES["ibkr-us-stocks"], "uk")
-    flagged = suspect_bars.flagged_bars(recs, {"ES": es_src}, SEEN, "daily")
-    diag = suspect_bars.diagnose(
-        reg,
-        recs,
-        {"ES": es_src},
-        strat,
-        lambda _d, _n: {"ES": 1.0},
-        SEEN,
-        settings,
-        None,
-        True,
-        flagged,
+    found = suspect_bars.simulated(
+        reg, recs, {"ES": es_src}, strat, lambda _d, _n: {"ES": 1.0}, SEEN, settings
     )
-    assert diag.flagged == 1
-    assert diag.all_replaced == diag.unconfirmed_replaced
-    assert diag.all_replaced.replaced == 1
-    assert diag.all_replaced.verdict == "paper trade"
-    assert diag.all_replaced.sharpe is not None and diag.all_replaced.sharpe > 0
-    assert diag.all_replaced.dsr is not None and diag.all_replaced.dsr > 0.95
+    assert found is not None and found.flagged == 1 and found.futures == ("ES",)
+    a, b = found.reruns
+    assert a is b and a.replaced == 1  # mode (b) is mode (a): no peer confirms a bar
+    out = suspect_bars.judged_rerun(a, strat, SEEN, settings, None, True)
+    assert out.replaced == 1
+    assert out.verdict == "paper trade"
+    assert out.sharpe is not None and out.sharpe > 0
+    assert out.dsr is not None and out.dsr > 0.95
 
 
 def test_flagged_bars_respects_sigmas_splits_and_backfill_delay():
@@ -452,6 +444,13 @@ def test_fmt_formats_values_and_none():
     )
 
 
+def _rerun(reg, recs, strat, at, settings, family):
+    """One suspect-bar rerun, simulated and then judged, of a strategy holding ES."""
+    rerun = suspect_bars._simulate_rerun(reg, recs, strat, lambda _d, _n: {"ES": 1.0}, at,
+                                         settings, 1)  # fmt: skip
+    return suspect_bars.judged_rerun(rerun, strat, at, settings, family, True)
+
+
 def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
     reg = _mini_registry(with_contract=True, with_peer=False)
     strat = Strategy(
@@ -527,11 +526,9 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
     monkeypatch.setattr(harness, "strategy_policy", spy_policy)
     monkeypatch.setattr(suspect_bars.edges, "judged", spy_judged)
 
-    # Pre-sliced family (74 periods = 79 - 5) verifies _rerun does not double-slice when len <= need
+    # A pre-sliced family (74 periods = 79 - 5): judged_rerun does not slice it again
     pre_sliced = ([[0.001] * 74], 0.01)
-    out = suspect_bars._rerun(
-        reg2, recs, strat, lambda _d, _n: {"ES": 1.0}, SEEN, settings, pre_sliced, True, 1
-    )
+    out = _rerun(reg2, recs, strat, SEEN, settings, pre_sliced)
     assert seen_sim[0] == ("weekly", True)
     assert seen_k == [5]
     assert seen_feeds == [custom_feed]
@@ -560,9 +557,7 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
         seen_fam_times.append(ts)
 
     monkeypatch.setattr(suspect_bars.edges, "judged", lambda _e, _s, _t: (76, ()))
-    suspect_bars._rerun(
-        reg2, recs, strat, lambda _d, _n: {"ES": 1.0}, SEEN, settings, fam_cb, True, 1
-    )
+    _rerun(reg2, recs, strat, SEEN, settings, fam_cb)
     assert seen_fam_times and len(seen_fam_times[0]) == 3
     assert seen_cases[-1].block == 3
     assert seen_cases[-1].lags == 2

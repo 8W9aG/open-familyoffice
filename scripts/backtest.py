@@ -25,6 +25,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice import simulated
 from open_familyoffice.backtests import (
     BACKTESTS,
     BENCHMARK,
@@ -350,10 +351,10 @@ def run(
     Raises:
         SystemExit: The strategy has neither a rule nor code.
     """
-    from open_familyoffice import betting, event_replay, units
+    from open_familyoffice import betting, event_replay, simulated, units
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
-    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.harness import Settings, evaluated
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import filed, records, targets_for
 
@@ -383,8 +384,10 @@ def run(
         raise SystemExit(f"{strategy}: no bars pulled for {', '.join(missing)}; rerun to retry")
     print(f"running the harness on {strategy}", file=sys.stderr, flush=True)  # (#1120)
     # A revision's DSR counts every trial of its family (#1217).
-    result = evaluate(registry, data, unit, code, now, Settings(VENUES[venue], regime),
-                      family=None if lone else recorded_family(registry, unit))  # fmt: skip
+    settings = Settings(VENUES[venue], regime)
+    sim, result = evaluated(registry, data, unit, code, now, settings,
+                            family=None if lone else recorded_family(registry, unit))  # fmt: skip
+    simulated.keep(sim, registry, settings)  # so a change to the judging rejudges it (#3196)
     store.evaluate(result)
     return unit, result, data
 
@@ -408,7 +411,8 @@ def _returns_first(targets: list[str], root: Path, venue: str, regime: str, regi
         path = BACKTESTS / f"{strategy}.json"
         at = backtest_as_of.at(as_of, path, datetime.now(UTC))
         unit, result, _ = run(strategy, root, venue, regime, registry=registry, lone=True, at=at)
-        path.write_text(dumps(record(unit, result.to_dict(), at, registry)))
+        path.write_text(text := dumps(record(unit, result.to_dict(), at, registry)))
+        simulated.bind("strategies", strategy, at, text)  # the record its cache made (#3196)
 
 
 def main() -> None:  # pragma: no cover  # long-function: its CLI options, then one loop
@@ -452,7 +456,8 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
                               registry=registry, at=at)  # fmt: skip
         done = result.to_dict()
         kept = record(unit, done, at, registry)
-        path.write_text(dumps(kept))
+        path.write_text(text := dumps(kept))
+        simulated.bind("strategies", strategy, at, text)  # the record its cache made (#3196)
         if args.verbose:
             print_verbose(strategy, result, done, kept, path)
         else:
