@@ -1,0 +1,44 @@
+# Buy the side of the Fed threshold in doubt that a month's move in bill yields favours, in the meeting's last week
+
+Draw `draw-1216151357` (explore, prediction markets, daily). This unit is a revision of `kalshi-fed-bill-lead`, so its spec names `family: kalshi-fed-bill-lead`. The idea is from section 8 of the research report on `KALSHI-FED` (`docs/tickers/KALSHI-FED.md`, `data_through: 2026-12-14`), so it carries hindsight and counts as a trial in that family.
+
+## The claim
+
+In the last week before an FOMC decision, take the one Kalshi Fed threshold of the meeting whose last price is nearest 50c. The side of it that the last 28 days' move in the 3-month Treasury bill yield favours earns more than bills after Kalshi's fee. A rise of the yield favours yes ("the upper bound is above the threshold"), and a fall favours no.
+
+## The mechanism
+
+- **The bill market prices the policy path first.** A 3-month bill yield is close to the mean policy rate expected over the next three months. Dealers, money funds and banks trade bills in billions each day, and they reprice them within minutes of each data release and Fed speech.
+- **Most Fed thresholds are not in doubt.** Section 4 of the report finds that, a day before the decision, 161 settled markets traded at 10c or less and 257 at 90c or more, and only 9 between. A favourite above 90c won every time. So a rule that buys every threshold, as `kalshi-fed-bill-lead` did, stakes mostly on prices that a bill move can't change. The threshold nearest 50c is the one market of each meeting that news can still move.
+- **The last week has more trades.** `kalshi-fed-bill-lead` bought markets 30 to 100 days from the decision, and 1,227 of its 1,292 orders found no later taker trade to fill them. A market in its last week trades more, so more orders should fill, and the test can say more.
+- **Who loses:** Kalshi traders who keep a quote set before the month's news, and takers who trade at it.
+- **Why it may fail:** by the last week, the bill market and the Fed's own guidance have usually told everyone the decision. The doubt that is left is about the statement or about a surprise, and a month's bill move says little about either. Diercks, Katz and Wright (2026) find Kalshi's Fed prices at least as good as fed funds futures. `kalshi-fed-bill-lead` earned nothing over bills.
+
+## The sources
+
+- **Main source:** the research report on `KALSHI-FED`, section 8, "Thresholds in doubt only" (`docs/tickers/KALSHI-FED.md`). It read the full history to `data_through: 2026-12-14`, so the spec sets `source` with `sample_end: 2026-12-14`. The span after that date is out of sample, and it is almost empty.
+- **Diercks, Katz and Wright (2026),** "Kalshi and the Rise of Macro Markets", FEDS 2026-010, dated February 12, 2026, as cited by `kalshi-fed-bill-lead`. It argues against the claim.
+- **Page and Clemen (2013),** "Do prediction markets produce well-calibrated probability forecasts?" (`docs/literature/prediction-market-calibration.md`): far from expiry, few traders correct a price.
+
+## What the dependency graph says
+
+The graph has no edge to or from `KALSHI-FED`, because the series has no price (`docs/tickers/KALSHI-FED.md`, section 4). So the thesis uses no edge, and it neither agrees nor disagrees with one. The bill yield is read as a signal, not through the graph.
+
+## The exact rule
+
+At 00:00 UTC each day:
+
+- **The signal:** the last value of FRED's `DTB3` known at the decision, less its last value at or before 28 days (`lookback: 28`) before that value's date, in percentage points. Yes after a rise of `move: 0.15` points or more, no after a fall of 0.15 points or more. Else buy nothing.
+- **The meetings:** the open `KALSHI-FED` markets with a threshold in their id that close within `days_to_close: 7` days. A meeting is the markets that close on one UTC day.
+- **The threshold in doubt:** for each meeting, the market whose last trade is nearest 50c in whole cents. The market id breaks a tie.
+- **Price:** buy the side when its last traded price is from `low: 0.15` to `high: 0.85`.
+- **Size:** `stake: 0.05` of the bankroll, as a taker who pays Kalshi's fee, held to its payout. The replay buys each market at most once. A later day can pick another threshold of the same meeting, when its price moves nearer 50c.
+- **Benchmark:** cash, as three-month Treasury bills.
+
+The parameters were chosen before the test and are not searched. The signal (`lookback`, `move`) and the band are those of `kalshi-fed-bill-lead`. The 7-day window and the 5% stake are those of `kalshi-payrolls-two-year-yield`, the daily rule of the same kind on payrolls. One market a meeting at 5% stakes less than the parent's many markets at 2%.
+
+## The result expected, and what refutes it
+
+Expected, if the claim holds: a return above bills after fees, with gains from several meetings, not from one.
+
+Refuted, as the report states, by a mean excess over bills at or below 0, or by fewer than 40 settled positions. A `rejected` verdict also refutes it. There were about 45 meetings from 2021 to 2026, and a 0.15-point bill move in 28 days happened mostly in 2022 and 2023 and in the cuts of 2024 and 2025. So the rule may well hold fewer than 40 positions, and the test has little power.
