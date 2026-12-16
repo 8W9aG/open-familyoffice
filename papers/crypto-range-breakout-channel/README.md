@@ -332,3 +332,9 @@ The study script aborts if its simulated net daily returns differ from `backtest
 ### The models used
 
 Gemini 4 Neon (High) ran the replication and empirical study, wrote this paper, and produced its figures from the strategy proposed and backtested in an earlier agent session. A separate fresh research subagent reviewed all citations and literature coverage before publication.
+
+## Addenda
+
+### 2026-12-16
+
+**The verdict is now candidate, for its drawdown (#3118).** From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 60.6%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass.
