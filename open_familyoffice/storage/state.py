@@ -1,17 +1,19 @@
 """The store's state: the time of each series' last pull and of each unit's last action.
 
 ``state.json`` holds it. A batch (:meth:`TickState.batch`) appends its updates to the journal,
-``state.jsonl``, and folds them into ``state.json`` once, at its end (#2229).
+``state.jsonl``, and folds them into ``state.json`` once, at its end (#2229). A store that
+several processes write at once folds under a lock (#3198).
 """
 
 from __future__ import annotations
 
 import json
-import os
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+
+from open_familyoffice.storage.files import hold_locks, write_atomic
 
 STATE = "state.json"  # each series' last pull and each unit's last action
 JOURNAL = "state.jsonl"  # a batch's updates that STATE doesn't have yet (TickState.batch)
@@ -33,8 +35,15 @@ class TickState:
     root: Path  # the store's folder
     _append: Callable[..., None]  # appends records to a JSON-lines file under the root
 
-    def __init__(self) -> None:
-        """Start with no batch open."""
+    def __init__(self, locked: bool = False) -> None:
+        """Start with no batch open.
+
+        Args:
+            locked: True when other processes can fold the state at the same time. Then
+                :meth:`_fold` reads and writes ``state.json`` under a lock, so that no
+                process's update is lost (#3198).
+        """
+        self.locked = locked
         self._held: dict[str, dict[str, str]] | None = None  # the state in a batch, else None
         self._updates: list[dict[str, str]] = []  # the open batch's own updates, in order
 
@@ -66,21 +75,20 @@ class TickState:
     def _fold(self, updates: list[dict[str, str]]) -> None:
         """Write the state on disk with ``updates`` to ``state.json``, and remove the journal.
 
-        It reads the state again first, so it keeps what another process wrote meanwhile.
+        It reads the state again first, so it keeps what another process wrote meanwhile. For
+        a :attr:`locked` store, the read and the write hold one lock, so that no other
+        process writes between them.
 
         Args:
             updates: The updates to add, in order.
         """
-        state = self._state()
-        for update in updates:
-            _apply(state, update)
-        self.root.mkdir(parents=True, exist_ok=True)
-        # Write a whole new file, then swap it in, so a tick cut off mid-write leaves the old one.
-        part = self.root / f"{STATE}.part"
-        text = json.dumps(state, indent=1, sort_keys=True) + "\n"  # ASCII: json escapes the rest
-        part.write_text(text, encoding="utf-8")  # pragma: no mutate, equivalent: the text is ASCII
-        os.replace(part, self.root / STATE)
-        (self.root / JOURNAL).unlink(missing_ok=True)
+        with hold_locks(self.root, [STATE] if self.locked else []):
+            state = self._state()
+            for update in updates:
+                _apply(state, update)
+            # A whole new file, swapped in, so a tick cut off mid-write leaves the old one.
+            write_atomic(self.root / STATE, json.dumps(state, indent=1, sort_keys=True) + "\n")
+            (self.root / JOURNAL).unlink(missing_ok=True)
 
     @contextmanager
     def batch(self) -> Iterator[None]:

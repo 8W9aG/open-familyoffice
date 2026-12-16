@@ -2,7 +2,7 @@
   "strategy": "equity-etf-overnight",
   "fingerprint": "531f8e1d5ff85c612f2fc96ad4e05948507443c15f3ba0ac883a42e619fd2f1a",
   "context": "b7b2601925f218d546129cf7412a15db91e10f0b967df60adf05dac47aa7c86b",
-  "run": "2026-12-16T04:58:08.526964+00:00",
+  "run": "2026-12-16T09:04:20.562234+00:00",
   "start": "2000-05-26T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
   "periods": 46658,
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.019743 a period (#2948); its mean excess over the benchmark is -0.000837 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.024165 a period (#2948); its mean excess over the benchmark is -0.000497 a period"
     },
     {
       "name": "maximum drawdown",
@@ -81,7 +81,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000876 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000537 a period"
     },
     {
       "name": "data quality",
@@ -5421,17 +5421,17 @@
     "mean gross exposure": 0.14137052976215914,
     "time in market": 0.14494834755025934,
     "capital efficiency": -0.521350501165909,
-    "dsr": 6.357773180010184e-05,
+    "dsr": 6.354170456995822e-05,
     "sharpe": -0.007905351672902456,
     "sharpe, excess": -0.010710455157155387,
     "autocorrelation": 0.0008317658285620838,
-    "ljung-box p": 6.525311981724239e-35,
-    "beta, benchmark": 8.105521676750159e-23,
-    "beta, market": 0.5606773853199829,
+    "ljung-box p": 6.525311981720394e-35,
+    "beta, benchmark": 8.105521676750184e-23,
+    "beta, market": 0.5606773853199835,
     "beta, market down": 0.561800908394961,
-    "beta, market up": 0.559487018208376,
-    "excess over competitor": -0.0008764031688759487,
-    "excess over exposure-matched buy and hold": -0.0008406635596440797,
+    "beta, market up": 0.5594870182083759,
+    "excess over competitor": -0.0005367904365404577,
+    "excess over exposure-matched buy and hold": -0.0005010508273085889,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 6763.0,

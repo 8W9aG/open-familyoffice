@@ -337,3 +337,49 @@ def test_with_no_time_given_the_seed_runs_at_the_current_utc_time(tmp_path, monk
     assert volume_seed.seed(volume, shared, [(SPY, "daily")]) == {"yahoo-finance/SPY": "local"}
     assert volume_seed.seed_apart(shared, [(SPY, "daily")]) == {"yahoo-finance/SPY": "local"}
     assert zones == [UTC, UTC] and volume.reads == []  # not due at LATER: the Volume isn't read
+
+
+def test_the_child_gets_the_run_s_time_and_the_store_s_lock(tmp_path, monkeypatch):
+    # #3198: a locked shared cache stays locked in the child that seeds it.
+    asked = []
+
+    class Here:  # a pool that runs the child's work here, and records its arguments
+        def __init__(self, **_kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return False
+
+        def submit(self, work, *args):
+            asked.append(args)
+            from concurrent.futures import Future
+
+            done = Future()
+            done.set_result(work(*args))
+            return done
+
+    seen = []
+    monkeypatch.setattr(volume_seed, "ProcessPoolExecutor", Here)
+    monkeypatch.setattr(volume_seed, "from_env", lambda: "volume")
+    monkeypatch.setattr(volume_seed, "seed", lambda _v, shared, needed, now: seen.append(
+        (shared.root, shared.locked, now)) or {"fred/VIXCLS": "seeded"})  # fmt: skip
+    for locked in (True, False):
+        shared = Store(tmp_path / "shared", locked=locked)
+        found = volume_seed.seed_apart(shared, [(VIX, "daily")], SEEN)
+        assert found == {"fred/VIXCLS": "seeded"}
+        assert asked[-1] == (shared.root, [(VIX, "daily")], SEEN, locked)
+        assert seen[-1] == (shared.root, locked, SEEN)
+
+
+def test_a_due_hourly_series_reads_its_own_last_pull_not_the_daily_one(tmp_path):
+    volume, _ = _volume(tmp_path)
+    shared = Store(tmp_path / "shared")
+    shared.record(SPY, [Bar("2026-11-30T14:30:00+00:00", {"Close": 610.0})], SEEN, "hourly")
+    shared.pulled(SPY, datetime(2026, 12, 2, tzinfo=UTC), "hourly")  # after the Volume's
+    # No daily pull here: read as the hourly one's, it would take the Volume's older copy.
+    assert volume_seed.seed(volume, shared, [(SPY, "hourly")], LATER) == {
+        "yahoo-finance/SPY@hourly": "local"}  # fmt: skip
+    assert shared.bars(SPY, "hourly")[-1].values["Close"] == 610.0
