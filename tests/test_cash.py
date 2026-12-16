@@ -360,8 +360,9 @@ def test_vol_targeted_has_no_target_when_either_excess_is_flat():
 def test_a_drawdown_at_the_cap_passes():
     check = cash.drawdown_check([0.1, -0.5, 0.2], [0.0, 0.0, 0.0], [], 0.5)
     assert check == cash.Check(
-        "maximum drawdown", True, "its maximum drawdown is 50.0%, at or under the cap of 50% (#3118)"
-    )
+        "maximum drawdown", True, "its maximum drawdown is 50.0%, at or under the cap of 50% "
+        "(#3118)"
+    )  # fmt: skip
 
 
 def test_a_drawdown_over_the_cap_passes_once_vol_targeted():
@@ -385,5 +386,6 @@ def test_a_drawdown_over_the_cap_fails_with_no_volatility_to_target():
     check = cash.drawdown_check([0.4, -0.6], [0.01, 0.01], [0.01, 0.01], 0.5)
     assert check == cash.Check(
         "maximum drawdown", False, "its maximum drawdown is 60.0%, over the cap of 50%, and the "
-        "benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
+        "benchmark's excess over the bills doesn't vary, so there is no volatility to target "
+        "(#3118)"
     )  # fmt: skip

@@ -21,8 +21,8 @@ it bumps that number, which ``scripts/changelog.py`` counts as breaking.
   trial's alpha against zero (:func:`alphas`). Also, its Sharpe ratio after costs and tax
   must beat the benchmark's. Version 1 tested the returns against the benchmark's, which
   passed a trial for holding more of the benchmark (#324). From version 13 (#3118), its
-  maximum drawdown must also be at most :data:`MAX_DRAWDOWN`, or be so once vol-targeted to
-  the benchmark's volatility (``cash.drawdown_check``). A unit over it is a candidate.
+  maximum drawdown must be at most :data:`MAX_DRAWDOWN`. Over it, the unit passes when it is
+  under it at the benchmark's volatility (``cash.drawdown_check``). Else it is a candidate.
 
 - **Sharpe ratio, not mean** from version 11 (#2948). The check "excess after costs and
   tax" reads :attr:`Case.sharpe_gap`. That is the trial's Sharpe ratio over the bills,
