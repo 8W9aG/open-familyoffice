@@ -2,8 +2,8 @@
   "strategy": "bond-etf-risk-adj-momentum-tr",
   "fingerprint": "710e457893085b5cc92123e436500acc1d8fb1216a1124a5853b595a5c06eee7",
   "family": "bond-etf-risk-adj-momentum",
-  "context": "bb3a615f4a67c08275d25fa0d8e9caaa651e6912015df937290793e90ab2fe1f",
-  "run": "2026-12-15T09:58:45.868058+00:00",
+  "context": "0e843b9d3152356135e7ff4891cd1706250c64701a676766d4c0a6a9687766bc",
+  "run": "2026-12-16T02:04:29.645959+00:00",
   "start": "2003-02-04T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6004,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.010606 a period (#2948); its mean excess over the benchmark is -0.000045 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 14.2%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -92,22 +97,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AGG, 5840 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AGG, 5840 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IEF, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IEF, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HYG, 4952 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HYG, 4952 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -536,11 +541,11 @@
     "sharpe": 0.0316285465053438,
     "sharpe, excess": 0.012819011000082658,
     "autocorrelation": 0.031053816836992286,
-    "ljung-box p": 2.6794728234193064e-09,
-    "beta, benchmark": 0.5707199834218575,
-    "beta, market": -0.049562951320777454,
-    "beta, market down": -0.05467493545350591,
-    "beta, market up": -0.044040883410311656,
+    "ljung-box p": 2.6794728234194267e-09,
+    "beta, benchmark": 0.5707199834218571,
+    "beta, market": -0.04956295132077741,
+    "beta, market down": -0.054674935453505887,
+    "beta, market up": -0.044040883410311676,
     "excess over competitor": -2.7982396368580618e-05,
     "excess over exposure-matched buy and hold": -4.371196942381556e-05,
     "exposure null percentile": 0.583,
@@ -549,7 +554,7 @@
     "in-market return": 5.707434515829143e-05,
     "in-market excess over benchmark": -8.441912866985409e-06,
     "in-market sharpe": 0.014326110103087491,
-    "in-market psr": 0.8448845235742274
+    "in-market psr": 0.8448845235742275
   },
   "factors": {
     "FF5 + momentum": {

@@ -242,3 +242,9 @@ uv run python scripts/paper_figures.py
 | 8 | `2026-09-02` | `2026-12-02` | 92 | −28.78% | −28.06% | +1.03% |
 
 **Table A3.** All eight recorded active spells from `backtests/crypto-real-yield-or-trend-6m.json`.
+
+## Addenda
+
+### 2026-12-16
+
+**The verdict is now candidate, for its drawdown (#3118).** From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 64.7%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass.

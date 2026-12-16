@@ -2,8 +2,8 @@
   "strategy": "gold-dollar-trend-dxy",
   "fingerprint": "d1475ce5d54bfc1f62709683ded5f193f1866eefd7cd18bc7eff5f002ad89745",
   "family": "gold-dollar-trend",
-  "context": "21cc7267d6a5454bcf7ad2ea368cf6f1b76824689a060e4b7600823c8251e24a",
-  "run": "2026-12-15T19:16:29.339326+00:00",
+  "context": "3da4705b98754cafd94e687311a062447b9e313889a97d5f54f21cfa19229f9b",
+  "run": "2026-12-16T02:01:29.101246+00:00",
   "start": "2005-05-24T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5424,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.011423 a period (#2948); its mean excess over the benchmark is -0.000157 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 49.1%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -87,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5552 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5552 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "bad tick",
@@ -257,15 +262,15 @@
     "mean gross exposure": 0.7387536873156342,
     "time in market": 0.7387536873156342,
     "capital efficiency": 0.10556818370454939,
-    "dsr": 0.9667555418105099,
+    "dsr": 0.9669017156922067,
     "sharpe": 0.039131537801133126,
     "sharpe, excess": 0.03175937982512081,
     "autocorrelation": -0.022548721338600954,
-    "ljung-box p": 0.2083615661393489,
-    "beta, benchmark": 0.7005596235917875,
-    "beta, market": 0.03091352713460432,
-    "beta, market down": 0.048027543754965936,
-    "beta, market up": 0.012236378821364781,
+    "ljung-box p": 0.20836156613934856,
+    "beta, benchmark": 0.7005596235917868,
+    "beta, market": 0.03091352713460429,
+    "beta, market down": 0.04802754375496592,
+    "beta, market up": 0.012236378821364784,
     "excess over competitor": -0.00015682762720657236,
     "excess over exposure-matched buy and hold": -2.0266688808251924e-05,
     "exposure null percentile": 0.626,

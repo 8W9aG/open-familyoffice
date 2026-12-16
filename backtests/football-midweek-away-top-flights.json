@@ -2,8 +2,8 @@
   "strategy": "football-midweek-away-top-flights",
   "fingerprint": "5b24c7b290896c391224743a2e4f8f6f000db59863b3b770630348155bdd9772",
   "family": "football-midweek-away",
-  "context": "5d22041f30ce877f84b2c6a09e82b07ad83ea7f10f6c3f813cb63d86c568f97c",
-  "run": "2026-12-13T19:29:52.241133+00:00",
+  "context": "ba9280989b5e3499a61a7ef227f7206948bf9e40c18bace5bda189bf1b740b57",
+  "run": "2026-12-16T04:33:32.947735+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3589,
@@ -30,9 +30,14 @@
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.014881 a period (#2948); its mean excess over the benchmark is -0.000260 a period"
     },
     {
-      "name": "position",
+      "name": "maximum drawdown",
       "passed": false,
-      "reason": "its mean gross exposure is 0.67%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "reason": "its maximum drawdown is 76.0%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
+    },
+    {
+      "name": "position",
+      "passed": true,
+      "reason": "it placed 2417 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -110,14 +115,14 @@
     "sharpe": -0.007320553591592299,
     "sharpe, excess": -0.01488076646481006,
     "autocorrelation": -0.02673439925270929,
-    "ljung-box p": 0.5489684073503558,
+    "ljung-box p": 0.5489684073503457,
     "exposure null percentile": 0.95,
     "exposure null p-value": 0.05094905094905095,
     "in-market periods": 546.0,
     "in-market return": -0.0017106224715099669,
     "in-market excess over benchmark": -0.0017106224715099669,
     "in-market sharpe": -0.03814576932636491,
-    "in-market psr": 0.18270810493847467,
+    "in-market psr": 0.1827081049384746,
     "bets": 2417.0,
     "roi": -0.03855399255275135,
     "log score": 0.9631531245561555,

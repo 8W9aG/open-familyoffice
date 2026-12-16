@@ -4,6 +4,10 @@ A volatility-managed portfolio can hold less of an asset in inverse proportion t
 
 **Status:** Preprint. Work left: #1919 (crypto factors).
 
+## Note of 16 December 2026
+
+From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 53.1%. Its benchmark is cash, so there is no volatility to target, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 Volatility clusters in equity factors (Moreira & Muir, 2017) and in crypto: in the parent's paper, a quarter's trailing volatility has a rank correlation of 0.61 with the next quarter's. A quarter of large price moves is usually followed by another. Moreira and Muir (2017) turned this into a rule: hold a factor in inverse proportion to its recent variance. Their stated reason is that recent volatility predicts future volatility and barely predicts the return. In our reading, which is our step and not theirs, this is the mean-variance weight, the expected return over the variance. If the expected return does not change when volatility rises, the weight should fall with the variance. A rule that scales by volatility instead, as volatility targeting does, then cuts too little when risk rises.

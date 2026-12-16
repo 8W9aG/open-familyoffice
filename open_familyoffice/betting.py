@@ -490,7 +490,7 @@ def evaluate(
         [*others, list(rep.returns)], len(others), variance, bench, excess, rep.oracle_caught,
         seed=seed, lags=min(5, len(rep.returns) - 1), block=min(5, len(rep.returns)),
         pbo_blocks=16 if len(rep.returns) >= 16 else None,
-        exposure=mean_exp, cash_benchmark=True, bills=rep.bills,
+        exposure=mean_exp, cash_benchmark=True, bills=rep.bills, bets=rep.bets,
     )  # fmt: skip
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))

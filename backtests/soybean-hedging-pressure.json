@@ -1,8 +1,8 @@
 {
   "strategy": "soybean-hedging-pressure",
   "fingerprint": "2b632337054833327e7369c734ee29b9c6ce7d177aa428699ef9feda5d4a75e0",
-  "context": "c53441e497ed90fde525d86e83411c0e8d6a5e14db3c80381877d0ca1330ddf2",
-  "run": "2026-12-15T14:56:59.135672+00:00",
+  "context": "5bcb9ceeaf46661c5cc9a83deee1192614bc93515f894147ae35f0aa725a0254",
+  "run": "2026-12-16T02:57:30.632139+00:00",
   "start": "2000-09-18T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6600,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.220 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.219 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.028110 a period (#2948); its mean excess over the benchmark is -0.000413 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 71.2%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 71.2% (#3118)"
     },
     {
       "name": "position",
@@ -211,7 +216,7 @@
     "mean gross exposure": 0.9963615456795795,
     "time in market": 0.9998484848484849,
     "capital efficiency": -0.017758539600904708,
-    "dsr": 0.2197900200316163,
+    "dsr": 0.21944350451027145,
     "sharpe": 0.00030951801488810773,
     "sharpe, excess": -0.004793167697863096,
     "autocorrelation": 0.00041853533416604004,

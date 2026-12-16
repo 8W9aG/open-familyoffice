@@ -2,12 +2,12 @@
   "strategy": "football-flb-calibration-portugal",
   "fingerprint": "27c6149e215d66c1eae9492ae229f9839262ed4be37d46718dc4dda913548cba",
   "family": "football-flb-calibration",
-  "context": "4c986c634d3294d4d670ea287aea556adb9185a74f27859f453d88b71ac7488b",
-  "run": "2026-12-13T19:39:07.507561+00:00",
+  "context": "0595b56761e5f95c9bf9edbd55bc43bfb0dc5e85109213f8c4160a1fc4ad4663",
+  "run": "2026-12-16T04:40:27.148582+00:00",
   "start": "2003-11-02T00:00:00+00:00",
   "end": "2026-05-16T00:00:00+00:00",
   "periods": 2718,
-  "verdict": "rejected",
+  "verdict": "paper trade",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -30,9 +30,14 @@
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.073123 a period (#2948); its mean excess over the benchmark is 0.000362 a period"
     },
     {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 12.1%, at or under the cap of 50% (#3118)"
+    },
+    {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.56%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 1530 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -105,7 +110,7 @@
     "sharpe": 0.10151859700392775,
     "sharpe, excess": 0.07312349390920653,
     "autocorrelation": -0.013890494930988158,
-    "ljung-box p": 0.01046092198994364,
+    "ljung-box p": 0.010460921989943542,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 1080.0,

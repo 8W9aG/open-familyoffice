@@ -2,8 +2,8 @@
   "strategy": "tlt-month-end-last-session",
   "fingerprint": "c4f1d3ae781ba5a27455a87da81128dd9c742b0d670b3a6be67921a08515e87e",
   "family": "treasury-month-end",
-  "context": "0e3fe63484d09bb63451926b125a82274283132c4b695969baed6a5a9b4490f0",
-  "run": "2026-12-15T20:59:09.091811+00:00",
+  "context": "3f3ba6db580ce7f86faf106f83249225a78345d082982672d41b81eb3529c03d",
+  "run": "2026-12-16T01:47:43.279381+00:00",
   "start": "2002-07-30T16:30:00+00:00",
   "end": "2026-12-14T20:30:00+00:00",
   "periods": 42834,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.010341 a period (#2948); its mean excess over the benchmark is -0.000007 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 5.1%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -2661,7 +2666,7 @@
     "sharpe": 0.02700954882835425,
     "sharpe, excess": 0.005383970193099139,
     "autocorrelation": -0.0016917988382221054,
-    "ljung-box p": 7.28432951915351e-10,
+    "ljung-box p": 7.284329519151647e-10,
     "beta, benchmark": -5.4411860536845354e-24,
     "beta, market": -0.002889814410294737,
     "beta, market down": -0.006189169620948657,

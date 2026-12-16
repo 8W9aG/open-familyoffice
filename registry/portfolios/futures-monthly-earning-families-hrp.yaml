@@ -1,0 +1,18 @@
+name: Four monthly futures families that earn alone, under hierarchical risk parity
+description: "Revision of hierarchical-risk-parity (#1554: a portfolio can't name its family yet). Hierarchical risk parity (López de Prado 2016) over each sleeve's last 252 daily book returns, across the best member of each monthly futures family whose record beats bills: time-series-momentum-futures-slots (long-only twelve-month trend in eight CME futures, 1/8 slots), es-gold-platinum (ES while the gold-to-platinum ratio is above its three-year mean), platinum-cheap-against-gold (PL under the same gate) and volatility-managed-softs-metals (softs, platinum and micro gold at 15% volatility). The first trial lost return because HRP moved capital into a quiet sleeve that lost to bills; here every sleeve earns alone, and the quietest sleeve is the best one. The two gold-platinum sleeves share a gate, so HRP should put them in one branch. The claim is a net Sharpe ratio over cash above the best sleeve's on the days that all four trade."
+status: prelive
+weighting: hrp
+window: 252
+strategies:
+  - strategy: time-series-momentum-futures-slots
+  - strategy: es-gold-platinum
+  - strategy: platinum-cheap-against-gold
+  - strategy: volatility-managed-softs-metals
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted continuous futures for ES, NQ, ZN, ZB, 6E, GC, HG, ZC, PL, MGC and the softs, with each contract's own roll, from the 1980s."
+    expected: "Removes roll jumps from the covariance that HRP clusters on and from the buy-and-hold benchmark, and gives a shared sample that starts before 2004."
+    impact: high

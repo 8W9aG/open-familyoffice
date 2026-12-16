@@ -1,0 +1,29 @@
+name: Long Treasuries sized by two cross-asset votes
+description: "At the start of each quarter, gives TLT (20+ year Treasury ETF) half of the book for each of two votes, and keeps the rest in three-month bills. The bond vote is for TLT when its return over the last 252 daily bars is above 0. The stock vote is for TLT when SPY's return over the same bars is at or below 0. So TLT's share is 1, 1/2 or 0. The two signals are those of Pitkäjärvi, Suominen and Vaittinen (2020); the sum of two equal votes is this unit's construction. SPY is listed as a ticker only so that the rule can read it: a when-clause true only on TLT (its price over TLT's is exactly 1) keeps it out of the book (#1411). The benchmark is TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: tlt-cross-asset-momentum
+tickers: [TLT, SPY]
+benchmark: TLT
+parameters:
+  lookback: 252
+  one: 1
+  two: 2
+  zero: 0
+rule:
+  score: price
+  when: ratio(price, ticker(TLT)) >= $one and ratio(price, ticker(TLT)) <= $one
+  scale: difference(difference($one, ratio(not(return(price, lookback) > $zero), $two)), ratio(return(ticker(SPY), lookback) > $zero, $two))
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Pitkäjärvi, Suominen and Vaittinen (2020)
+  published: 2020
+wanted:
+  - dataset: long Treasury total-return index before 2002
+    provider: Federal Reserve Bank of St. Louis (constant-maturity yields) or Ibbotson/Morningstar
+    access: free
+    adds: a 20-year Treasury return series from before TLT's listing in 2002, so the sized rule is tested on the 1994 bond rout and the 1980s and 1990s
+    expected: a test of the two votes on about twice as many signal changes, where the 2002 onward sample has few
+    impact: medium

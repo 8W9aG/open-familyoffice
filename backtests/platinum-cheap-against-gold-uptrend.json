@@ -2,8 +2,8 @@
   "strategy": "platinum-cheap-against-gold-uptrend",
   "fingerprint": "fb9e47ec070a6f223a1aa78bb48323ea0f7a56df6539e1dcf6e7a5fa6cd375fe",
   "family": "platinum-cheap-against-gold",
-  "context": "c7408bb6c959e875fc19278e0bddebb0e74c96a634839c2c674334e78ad40dca",
-  "run": "2026-12-15T17:39:49.989532+00:00",
+  "context": "ac14d52f920117e64398bd847a3dc028ed7e0b5da3268a7563f5a80d8d7e57f0",
+  "run": "2026-12-16T03:18:51.198764+00:00",
   "start": "2004-01-06T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5158,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.971 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.972 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.010381 a period (#2948); its mean excess over the benchmark is 0.000003 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 45.6%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -267,7 +272,7 @@
     {
       "name": "suspect bars",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#3051): 36 flagged futures bars; (a) all flattened: 36 replaced -> Sharpe 0.38, DSR 0.963, verdict paper trade; (b) unconfirmed only: 36 replaced -> Sharpe 0.38, DSR 0.963, verdict paper trade"
+      "reason": "a warning that doesn't change the verdict (#3051): 36 flagged futures bars; (a) all flattened: 36 replaced -> Sharpe 0.38, DSR 0.964, verdict paper trade; (b) unconfirmed only: 36 replaced -> Sharpe 0.38, DSR 0.964, verdict paper trade"
     },
     {
       "name": "after the source",
@@ -297,15 +302,15 @@
     "mean gross exposure": 0.34146444809014487,
     "time in market": 0.3633191159364095,
     "capital efficiency": 0.1875746223674649,
-    "dsr": 0.9713052844670685,
+    "dsr": 0.9717218896748909,
     "sharpe": 0.03542735677130013,
     "sharpe, excess": 0.0276580202827744,
     "autocorrelation": 0.02837808257980671,
-    "ljung-box p": 1.8721258263111267e-13,
-    "beta, benchmark": 0.3087885831111227,
-    "beta, market": 0.14465070317781925,
-    "beta, market down": 0.2076343928112837,
-    "beta, market up": 0.0765496529885273,
+    "ljung-box p": 1.8721258263115029e-13,
+    "beta, benchmark": 0.30878858311112267,
+    "beta, market": 0.14465070317781933,
+    "beta, market down": 0.20763439281128393,
+    "beta, market up": 0.07654965298852721,
     "excess over exposure-matched buy and hold": 0.00016955422964469785,
     "exposure null percentile": 0.946,
     "exposure null p-value": 0.054945054945054944,

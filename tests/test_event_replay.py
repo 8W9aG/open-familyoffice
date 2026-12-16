@@ -779,6 +779,7 @@ def test_evaluate_gives_judge_the_runs_case(monkeypatch):
     rep = event_replay.replay(markets, _buy_all(stake=0.05), {}, NOW, bills)
     assert case.kind == "strategies" and case.at == NOW.isoformat() and case.seed == 7
     assert case.oracle_caught is True
+    assert case.bets == rep.filled > 0  # judged on its filled orders, not exposure (#3123)
     assert given == [rep.returns]
     from open_familyoffice.harness_checks import after_tax_cash
 

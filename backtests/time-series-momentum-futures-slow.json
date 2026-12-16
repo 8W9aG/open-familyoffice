@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-futures-slow",
   "fingerprint": "2a2fcc5d5c2a3122a51c7e34eddcc97bdc4a34110d3a37ef1d830c4f90680304",
   "family": "time-series-momentum",
-  "context": "842b51942c3b499c5aaf54c0ef84e5bb87c23df2f644adab13bf420fc7bcf364",
-  "run": "2026-12-15T15:33:13.924539+00:00",
+  "context": "a78aeb0464247006af410867d5aa84db64c74cf6b72f9ab434c34d6c75cf1fee",
+  "run": "2026-12-16T02:06:39.453469+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6392,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.545 against the level 0.95, over 27 trial(s)"
+      "reason": "DSR 0.547 against the level 0.95, over 27 trial(s)"
     },
     {
       "name": "StepM",
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.022843 a period (#2948); its mean excess over the benchmark is 0.000111 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 19.5%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -102,7 +107,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
@@ -952,7 +957,7 @@
     "mean gross exposure": 0.8740139889112926,
     "time in market": 0.9727784730913642,
     "capital efficiency": 0.040721440122649236,
-    "dsr": 0.5454568936143172,
+    "dsr": 0.5467155091025766,
     "sharpe": 0.04371748476876791,
     "sharpe, excess": 0.029179779244273122,
     "autocorrelation": 0.008663401456717937,
@@ -961,7 +966,7 @@
     "beta, market": 0.1332441543599263,
     "beta, market down": 0.1507670116677357,
     "beta, market up": 0.11451890762677956,
-    "excess over exposure-matched buy and hold": -0.00012038791485933052,
+    "excess over exposure-matched buy and hold": -0.00012857657827865113,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 6218.0,

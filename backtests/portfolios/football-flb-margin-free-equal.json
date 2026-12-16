@@ -1,11 +1,11 @@
 {
   "portfolio": "football-flb-margin-free-equal",
   "fingerprint": "3ee6ba1eab227e4c2a62c1ff4f9dce60fb90cbef929292bdf8363885970f4d61",
-  "run": "2026-12-13T19:54:03.986453+00:00",
+  "run": "2026-12-16T06:39:06.798563+00:00",
   "start": "2002-03-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 5226,
-  "verdict": "rejected",
+  "verdict": "paper trade",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -28,9 +28,14 @@
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.036205 a period (#2948); its mean excess over the benchmark is 0.000114 a period"
     },
     {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 8.0%, at or under the cap of 50% (#3118)"
+    },
+    {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.50%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 7806 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "log score vs closing football-flb-calibration-margin-free",

@@ -2,8 +2,8 @@
   "strategy": "football-favourites-beat-pinnacle-price",
   "fingerprint": "1a3a477b3f4eb25b417a956c68f83e862bd39b5c86292b0944f145c31954bb51",
   "family": "football-favourites-best-price",
-  "context": "f0148de7aac743d2896bb7af1c836e57f279f75b6eb4fb29837d7571f4638bc0",
-  "run": "2026-12-13T19:42:30.588025+00:00",
+  "context": "4f2063e248d224f2484e6c475a7864f5e992bc7f3c9d4610c372df797e2fcaa8",
+  "run": "2026-12-16T04:43:43.081428+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -30,9 +30,14 @@
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.001215 a period (#2948); its mean excess over the benchmark is -0.000027 a period"
     },
     {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 89.0%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
+    },
+    {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 5.09%, at least the least of 1%"
+      "reason": "it placed 32147 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -105,14 +110,14 @@
     "sharpe": 0.002143209581062159,
     "sharpe, excess": -0.0012151930045849798,
     "autocorrelation": -0.03309269832345058,
-    "ljung-box p": 0.023639236480294194,
+    "ljung-box p": 0.023639236480292983,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 2899.0,
     "in-market return": -5.958451860794617e-05,
     "in-market excess over benchmark": -5.958451860794617e-05,
     "in-market sharpe": -0.0017929348699428716,
-    "in-market psr": 0.4603195889828596,
+    "in-market psr": 0.4603195889828595,
     "bets": 32147.0,
     "roi": -0.0004930786698603306,
     "log score": 1.0127856846280203,

@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-commodities-vote",
   "fingerprint": "7cb675a920e9b52efaa0d4d27ec591c65cca8a21ae781445977e98fc8e4588c3",
   "family": "time-series-momentum",
-  "context": "56e6c1e23584b868fc3860b27e7011fcb0284130f5cbaaacb4edcd891a9b4bc2",
-  "run": "2026-12-15T15:30:51.371512+00:00",
+  "context": "cca427b1117bbdad247ab10f89f560d747229d611fa40bf86b7132169c7525be",
+  "run": "2026-12-16T02:11:39.540722+00:00",
   "start": "2005-12-02T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5290,
@@ -27,7 +27,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.021249 a period (#2948); its mean excess over the benchmark is -0.000224 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.023375 a period (#2948); its mean excess over the benchmark is -0.000249 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 51.8%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 51.8% (#3118)"
     },
     {
       "name": "position",
@@ -77,12 +82,12 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (monthly) (buy and hold +196.1%, reset monthly +215.6%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (monthly) (buy and hold +194.0%, reset monthly +214.5%)"
     },
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000340 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000413 a period"
     },
     {
       "name": "benchmark tickers",
@@ -92,7 +97,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5552 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
@@ -639,16 +644,16 @@
     "max drawdown": -0.5179121006360983
   },
   "buy and hold": {
-    "total": 2.156261929221218,
-    "a year": 0.05616990174312475,
-    "volatility": 0.17680392143330137,
-    "sharpe": 0.30050588063923,
-    "sortino": 0.41043360667725737,
+    "total": 2.14536189746602,
+    "a year": 0.05599619378729459,
+    "volatility": 0.17681887315493297,
+    "sharpe": 0.29954136960114247,
+    "sortino": 0.40908663984578,
     "max drawdown": -0.5515596500810018
   },
   "1/N": {
-    "a year": 0.046616666342045976,
-    "sharpe": 0.24902574756060655,
+    "a year": 0.04645270610906116,
+    "sharpe": 0.24811053064316102,
     "max drawdown": -0.5901034405083596
   },
   "metrics": {
@@ -657,22 +662,22 @@
     "mean gross exposure": 0.5653375009833143,
     "time in market": 0.9170132325141777,
     "capital efficiency": 0.029472910747564588,
-    "dsr": 0.1039630492152056,
+    "dsr": 0.1040559703924458,
     "sharpe": 0.01930764734094626,
     "sharpe, excess": 0.009357596383638951,
     "autocorrelation": 0.010950762344645705,
     "ljung-box p": 0.09938592600430672,
-    "beta, benchmark": 0.4831127938170745,
+    "beta, benchmark": 0.4830402025706708,
     "beta, market": 0.11455738017311926,
     "beta, market down": 0.1369442580338301,
     "beta, market up": 0.09009430821036096,
-    "excess over competitor": -0.0003400615493013981,
-    "excess over exposure-matched buy and hold": -0.0002025109284108298,
+    "excess over competitor": -0.0004127654780357018,
+    "excess over exposure-matched buy and hold": -0.00021298668700561312,
     "exposure null percentile": 0.173,
     "exposure null p-value": 0.8271728271728271,
     "in-market periods": 4851.0,
     "in-market return": 7.61129827205015e-05,
-    "in-market excess over benchmark": -0.00016030557461404877,
+    "in-market excess over benchmark": -0.00015960388549477266,
     "in-market sharpe": 0.010296552560408205,
     "in-market psr": 0.7606480405386822
   },
@@ -747,24 +752,24 @@
       0.000103727
     ],
     "benchmark_return": [
-      0.000236419,
-      0.000157198
+      0.000235717,
+      0.000157233
     ],
     "excess": [
-      -0.000160306,
-      9.47255e-05
+      -0.000159604,
+      9.47676e-05
     ],
     "sharpe": [
       0.0102966,
       0.0143581
     ],
     "benchmark_sharpe": [
-      0.0215886,
-      0.0143594
+      0.0215225,
+      0.0143593
     ],
     "sharpe_diff": [
-      -0.0112921,
-      0.0088816
+      -0.0112259,
+      0.00888301
     ],
     "psr": 0.760648,
     "null_percentile": 0.173,
@@ -788,8 +793,8 @@
     "after": {
       "periods": 2501,
       "sharpe": 0.7335400091923839,
-      "benchmark sharpe": 0.6691577037376156,
-      "mean excess": -8.368240703718513e-05
+      "benchmark sharpe": 0.6667127842765249,
+      "mean excess": -8.232139144342264e-05
     },
     "too short": false
   },
@@ -6085,6 +6090,6 @@
     ["2026-12-09T05:00:00+00:00", 8.9e-05, 0.0161218],
     ["2026-12-10T05:00:00+00:00", -0.0004123, -0.0292225],
     ["2026-12-11T05:00:00+00:00", -0.0101685, -0.0089735],
-    ["2026-12-14T05:00:00+00:00", -0.0016125, -0.0143533]
+    ["2026-12-14T05:00:00+00:00", -0.0016125, -0.0177572]
   ]
 }
