@@ -1,0 +1,26 @@
+name: Buy the side of the Fed threshold in doubt that a month's move in bill yields favours, in the meeting's last week
+description: "A revision of kalshi-fed-bill-lead, from section 8 of the research report on KALSHI-FED (data_through 2026-12-14), so it carries hindsight. Each day, it reads the 3-month Treasury bill yield (FRED's DTB3) as known then, and its change over 28 days. After a rise of 0.15 points or more the side is yes, and after a fall of 0.15 points or more it is no. For each FOMC meeting whose Kalshi markets close within 7 days, it takes only the threshold whose last trade is nearest 50c, and buys the side if its last traded price is from 15c to 85c. Each order is 5% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to the decision. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: kalshi-fed-bill-lead
+tickers: [KALSHI-FED]
+datasets:
+  - {dataset: fred, symbol: DTB3}
+benchmark: cash
+parameters:
+  days_to_close: 7
+  lookback: 28
+  move: 0.15
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: the research report on KALSHI-FED, section 8, via docs/tickers/KALSHI-FED.md
+  sample_end: 2026-12-14
+wanted:
+  - dataset: 30-day fed funds futures (ZQ)
+    provider: CME, through Databento
+    access: paid
+    adds: "The futures-implied probability of each FOMC decision, each day, in place of the 3-month bill yield, which prices the mean rate over three months and not one meeting."
+    expected: "A side bought only where Kalshi's price for the threshold in doubt is far from the futures' probability for the same meeting. It tests the lag at every meeting, not only at the 4 meetings that came after a large bill move."
+    impact: medium
