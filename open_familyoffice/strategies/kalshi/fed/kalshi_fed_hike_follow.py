@@ -95,9 +95,9 @@ def targets(open_: Sequence[Contract], at: datetime, new: float, meetings: int) 
     days = sorted({c.closes.date() for c, _ in ladder})[:meetings]
     chosen = []
     for day in days:
-        above = [(t, c.market, c) for c, t in ladder if c.closes.date() == day and t > new]
+        above = {(t, c.market): c for c, t in ladder if c.closes.date() == day and t > new}
         if above:
-            chosen.append(min(above, key=lambda x: (x[0], x[1]))[2])
+            chosen.append(above[min(above)])
     return chosen
 
 

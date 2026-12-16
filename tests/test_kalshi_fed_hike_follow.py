@@ -85,6 +85,7 @@ def test_targets_takes_the_lowest_threshold_above_the_rate_at_the_next_meetings(
         _c("KXFED-27JAN-T4.00", 0.70, LAST),  # a third meeting
         _c("KXFED-26OCT-NOID", 0.50),  # no threshold in the id
         _c("KXFED-26SEP-T4.00", 0.50, AT - timedelta(hours=1)),  # closed by the decision
+        _c("KXFED-26SEP-T4.25", 0.50, AT),  # closes at the decision
     ]
     chosen = k.targets(open_, AT, 3.88, 2)
     assert [c.market for c in chosen] == ["KXFED-26OCT-T4.00", "KXFED-26DEC-T4.00"]
@@ -141,3 +142,15 @@ def test_step_reads_its_defaults():
     assert k.step(AT, open_, {SIGNALS: _signals(HIKE)})[0] == [
         Order("KXFED-26OCT-T4.00", YES, k.STAKE)
     ]
+
+
+def test_step_reads_each_parameter():
+    open_ = [_c("KXFED-26OCT-T4.00", 0.70), _c("KXFED-26DEC-T4.00", 0.70, LATER)]
+    params = {"rise": 0.30, "meetings": 1, "low": 0.65, "high": 0.75, "stake": 0.05}
+    # A rise of 0.25 is under a least of 0.30.
+    assert _step(open_, params=params)[0] == []
+    bigger = {**HIKE, date(2026, 9, 17): 3.98}
+    assert _step(open_, bigger, params=params)[0] == [Order("KXFED-26OCT-T4.00", YES, 0.05)]
+    # The band's ends are read from the parameters.
+    assert _step(open_, bigger, params={**params, "low": 0.71})[0] == []
+    assert _step(open_, bigger, params={**params, "high": 0.69})[0] == []
