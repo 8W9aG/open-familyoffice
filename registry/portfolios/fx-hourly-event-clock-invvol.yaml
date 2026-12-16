@@ -1,0 +1,10 @@
+name: Four hourly currency rules timed by events, under inverse-volatility weights
+description: "Four hourly currency rules that each hold a dollar pair only around one kind of event, and bills otherwise: fomc-dollar-expected-move (EURUSD and GBPUSD for the 48 hours before each FOMC statement, on the side of the expected rate change), cad-follows-crude-eia-reaction (CADUSD in the US afternoon of each EIA crude report, on the side of crude's move), usdjpy-gotobi-tokyo-fix (USDJPY long in the hour before the Tokyo fix on gotobi days) and aud-nzd-sydney-hours-follow (AUDUSD or NZDUSD short in Sydney hours after an overnight fall). A member that holds only bills now gets weight 0, so inverse-volatility weights over each member's last 120 hourly returns (one week of a 24-hour market) act as a clock that passes the book from one event to the next. The claim is that the book's Sharpe ratio over bills is above its best member's."
+status: prelive
+weighting: inverse_volatility
+window: 120
+strategies:
+  - strategy: fomc-dollar-expected-move
+  - strategy: cad-follows-crude-eia-reaction
+  - strategy: usdjpy-gotobi-tokyo-fix
+  - strategy: aud-nzd-sydney-hours-follow

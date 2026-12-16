@@ -1,0 +1,31 @@
+name: Bitcoin cash and bitcoin, each with half of the book while its 90-day trend band holds, daily
+description: "A revision of bch-btc-dual-trend-daily, which costs rejected. Each coin of BCH-USD and BTC-USD holds a fixed half of the book from the day its 90-day return goes above 10% to the day that return is at or below 0, and that half is in bills otherwise. The two lines and the fixed halves cut the parent's turnover: a move between the lines doesn't trade, and one coin's signal never trades the other. The source is Liu, Tsyvinski and Wu's crypto momentum (2022). Both coins trade on Coinbase Exchange, and BCH-USD starts there in December 2017. Both are survivors. The benchmark is 1/N of the two coins. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: bch-btc-dual-trend-daily
+tickers: [BCH-USD, BTC-USD]
+parameters:
+  window: 90
+  open: 0.1
+  close: 0
+  hold: 365
+  zero: 0
+  half: 0.5
+rule:
+  score: price
+  when: band(return(price, window), open, close, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Liu, Tsyvinski and Wu (2022)
+  sample_end: 2018
+  published: 2019
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BCH-USD and BTC-USD on Coinbase, day by day."
+    expected: "Replaces the range-based spread estimate. Costs take 34% of the rule's Sharpe ratio before costs, at 0.022 of the book a day in turnover."
+    impact: low
