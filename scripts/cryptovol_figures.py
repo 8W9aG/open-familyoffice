@@ -307,3 +307,8 @@ def grid(lines: list[dict[str, Any]]) -> str:
     fig.text(x0 - 10, y0 - 8, "window", "small", "end")
     fig.bottom = y0 + ch * len(windows) + 16
     return fig.render()
+
+
+FIGURES = {
+    CRYPTOVOL / "media" / f"{fn.__name__}.svg": fn for fn in (wealth, compare, quarters, grid)
+}

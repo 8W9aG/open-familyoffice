@@ -71,6 +71,7 @@ import payrolls_two_year_figures as payrolls_2y  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
 import platinum_uptrend_figures as platinum_uptrend  # noqa: E402
+import price_beats_reference_figures as price_beats  # noqa: E402
 import purge_figures  # noqa: E402
 import range_breakout_channel_figures as rbc_channel  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
@@ -407,10 +408,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     tsmom_figures.TSMOM / "media" / "waterfall.svg": tsmom_figures.waterfall,
     tsmom_figures.TSMOM / "media" / "pool-crises.svg": tsmom_figures.pool_crises,
     tsmom_figures.TSMOM / "media" / "aqr-assets.svg": tsmom_figures.aqr_assets,
-    cryptovol_figures.CRYPTOVOL / "media" / "wealth.svg": cryptovol_figures.wealth,
-    cryptovol_figures.CRYPTOVOL / "media" / "compare.svg": cryptovol_figures.compare,
-    cryptovol_figures.CRYPTOVOL / "media" / "quarters.svg": cryptovol_figures.quarters,
-    cryptovol_figures.CRYPTOVOL / "media" / "grid.svg": cryptovol_figures.grid,
+    **cryptovol_figures.FIGURES,
     trend.PAPER / "media" / "gap.svg": trend.gap,
     trend.PAPER / "media" / "placebo.svg": trend.placebo,
     trend.PAPER / "media" / "coins.svg": trend.coins,
@@ -427,8 +425,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **{
         p / "media" / f"{fn.__name__}.svg": fn
         for p, fns in (
-            (lowvol.PAPER, (lowvol.wealth, lowvol.ranking, lowvol.placebo)),
             (bab_figures.BAB, (bab_figures.waterfall, bab_figures.trials, bab_figures.regimes)),
+            (lowvol.PAPER, (lowvol.wealth, lowvol.ranking, lowvol.placebo)),
             (lowskew.PAPER, (lowskew.wealth, lowskew.ranking, lowskew.placebo)),
             (hourly.PAPER, (hourly.grid, hourly.forecasts)),
             (variance.PAPER, (variance.wealth, variance.sweep, variance.thirds)),
@@ -485,6 +483,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **flb_portugal.FIGURES,
     **flb_mix.FIGURES,
     **payrolls_2y.FIGURES,
+    **price_beats.FIGURES,
 }
 
 
