@@ -2,6 +2,12 @@
 
 Draw `draw-1216233811`: a revise draw for a monthly strategy in the prediction markets market. It revises `kalshi-weekly-vwap-momentum`, as a new trial in the `kalshi-momentum` family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A week's 15c volume-weighted move in a Kalshi Fed, CPI or payrolls threshold continues when the rest of its ladder moved the same way.
+- **Rule:** In a market's last 30 days, after such a move that its ladder shares, buy the side it favours at up to 85c with 2% of the bankroll, and hold it.
+- **Result:** Sharpe -0.09 and +3.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.9%; rejected.
+
 ## The claim
 
 A week's 15c move in the volume-weighted yes price of one threshold of a Kalshi Fed, CPI or payrolls ladder continues when the other thresholds of the same ladder moved the same way in that week. Then the side that the move favours wins more often than its price says, by more than Kalshi's taker fee, and the return on the bankroll is above the bill rate.
@@ -47,3 +53,31 @@ Each event of these series is a ladder of markets, one for each threshold: "abov
 Expected: a mean excess return over bills above 0, with a higher return on each dollar staked than `kalshi-weekly-vwap-momentum`'s +0.3% and `kalshi-momentum`'s +1.0%, and a smaller loss on the Fed positions.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. It is also refuted as a revision if the return on each dollar staked is not above `kalshi-weekly-vwap-momentum`'s +0.3%: then the ladder test did not separate news from order flow.
+
+## The test
+
+`scripts/backtest.py kalshi-ladder-vwap-momentum --family` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's `KXCPI`, `KXPAYROLLS` and `KXFED` markets, from July 2021 to 16 December 2026. The rule is `open_familyoffice/strategies/kalshi/trading/kalshi_ladder_vwap_momentum.py`. It uses `kalshi-daily-vwap-reversal`'s volume-weighted price, `kalshi-momentum`'s side and `kalshi-ladder-arbitrage`'s threshold pattern. Its tests are in `tests/test_kalshi_ladder_vwap_momentum.py`. `--family` also ran the family's eight other members again, so that each record counts the family's 9 trials. No member's verdict changed: each is still rejected.
+
+## The result
+
+**Rejected.** The bankroll earned +3.2% a year, against bills' +3.7% a year. Its Sharpe ratio was -0.09, its drawdown 4.9%, and its mean gross exposure 1.1% (`backtests/kalshi-ladder-vwap-momentum.json`). The deflated Sharpe ratio is 0.02 over the family's 9 trials, against the level of 0.95, and StepM doesn't reject. The mean excess over bills is below 0. Fees were 2.8% of the starting capital. The whole span is after the source's publication in 2015, so the `after the source` check reads the same run: the mean excess is below 0 there too.
+
+The thesis did not hold. The ladder test removed only 122 of the 999 orders, and 9 of the 174 filled positions. The positions that it removed had earned money. The return on each dollar staked fell from +1.2% to -2.6%, so the revision is refuted by its own test. The table comes from a separate replay of each series alone, with the same data and on the same day, for this unit and for `kalshi-weekly-vwap-momentum`. Wins are positions that paid anything. The return is the net result over the dollars staked, with fees.
+
+| Series | Positions | Won | Return on each dollar | `kalshi-weekly-vwap-momentum` |
+| --- | --- | --- | --- | --- |
+| CPI | 112 | 74.1% | +7.8% | +11.7% on 118 |
+| Payrolls | 32 | 68.8% | +39.6% | +39.5% on 33 |
+| Fed | 17 | 35.3% | -71.1% | -63.9% on 18 |
+
+These figures differ a little from the earlier write-up's table, because this run reads trades up to 16 December 2026. Almost every week with a 15c move on 100 contracts was a week in which the rest of the ladder moved the same way. So the ladder test can't separate those moves: a volume move in one threshold alone is rare. The ladder test kept 17 of the 18 Fed positions, and they lost 71.1% of each dollar. So the Fed moves that reverse are moves of the whole ladder: news that the price takes in at once, or overshoots, in a market's last month, not one-sided order flow. That disagrees with the mechanism of this thesis. A rule that drops the Fed series, or that fades its moves, would be a new trial in this family, and the counts here are small.
+
+## What it had to do without
+
+- Trades alone, not the order book. 712 of 877 orders found no later taker trade on their side within a day.
+- No news. The ladder is a test of news from the market's own prices, not from an outside source such as a CPI nowcast or an FOMC speech.
+- A short sample with no crisis, and only 17 Fed positions.
+
+## Literature
+
+- Issue #1682 (open): a review of Ottaviani and Sørensen (2015). No new source was read for this revision.

@@ -3,7 +3,7 @@
   "fingerprint": "70b2fdd92fa459a1b7197677dae98b0dc015febe5d08aaf3e1d3f494230e0e7c",
   "family": "kalshi-momentum",
   "context": "4804ae98c3cca1af8352cf7936ef8b3d7cba824f137b764cba827341026e9452",
-  "run": "2026-12-16T07:34:33.361300+00:00",
+  "run": "2026-12-16T23:41:22.345755+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
   "periods": 1994,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.350 against the level 0.95, over 8 trial(s)"
+      "reason": "DSR 0.298 against the level 0.95, over 9 trial(s)"
     },
     {
       "name": "StepM",
@@ -91,7 +91,7 @@
     "mean gross exposure": 0.025983276625485524,
     "time in market": 0.9351884802466137,
     "capital efficiency": 0.8092593452433267,
-    "dsr": 0.35036811563041015,
+    "dsr": 0.2978056418299013,
     "sharpe": 0.0728883693889837,
     "sharpe, excess": 0.026578948467007854,
     "in-market periods": 1867.0,
