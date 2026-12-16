@@ -1,0 +1,17 @@
+{
+  "id": "draw-1216014128",
+  "drawn_at": "2026-12-16T01:41:28.582331+00:00",
+  "seed": 582331,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "monthly",
+  "unit": "kalshi-cpi-gasoline-month-momentum",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1216014128"
+}
