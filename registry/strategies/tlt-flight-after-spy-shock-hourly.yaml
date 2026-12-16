@@ -1,0 +1,21 @@
+name: Long Treasuries for a session after an hour of falling stocks
+description: "A flight to quality on hourly TLT and SPY, after Connolly, Stivers and Sun (2005), who find bond returns high relative to stock returns on days when equity uncertainty rises. Each hour, it reads SPY's return over the last bar over the standard deviation of its last 140 one-bar returns (20 sessions of 7 bars on Alpha Vantage's grid). A bar below -2 is a shock. It holds TLT for the 7 bars after each shock, one session, and three-month Treasury bills otherwise. The rule and its parameters are those of gld-flight-after-spy-shock-hourly, unchanged, on long Treasuries in place of gold. SPY is listed as a ticker only so that the rule can read it: a when-clause true only on TLT (its price over TLT's is exactly 1) keeps it out of the book (#1411). The hourly bars come from Alpha Vantage (#1360). The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [TLT, SPY]
+parameters:
+  one: 1
+  zero: 0
+  window: 140
+  low: -2
+  hold: 7
+rule:
+  score: price
+  when: sum(lt(ratio(return(ticker(SPY), one), volatility(ticker(SPY), window)), $low), hold) > $zero and ratio(price, ticker(TLT)) >= $one and ratio(price, ticker(TLT)) <= $one
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Connolly, Stivers and Sun (2005)
+  published: 2005
