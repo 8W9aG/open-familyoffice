@@ -44,8 +44,8 @@ def test_the_window_end_defaults_to_the_familys_nearest_day():
 
 
 def test_a_resting_order_fills_on_a_later_day_but_not_after_the_window():
-    # A small yes trade on the first day, a larger one three days later, and a huge one
-    # inside the last 30 days, which the order must miss.
+    # A small yes trade comes on the first day, and a larger one three days later. A huge
+    # one comes in the last 30 days, and the order must miss it.
     start = AT
     closes = start + timedelta(days=40)
     trades = (

@@ -1,11 +1,11 @@
-"""Buy the favourite side of Kalshi's Fed decision markets one to four months out, and rest each order.
+"""Buy the favourite of Kalshi's Fed decision markets one to four months out, and rest each order.
 
 A revision of ``kalshi-fed-favourites-maker``, in the ``kalshi-fed-far-favourites`` family. It
 chooses the markets and sides with that family's ``step`` and the spec's parameters, as a taker.
 Then it sets each order's ``until`` to ``min_days_to_close`` days before its contract's close.
 So the part of the order that is not filled stays on the book while the market is in the
-window. :mod:`open_familyoffice.event_replay` fills it at later taker trades on its side, until
-the stake is spent, the window ends, or the series' next scheduled event comes.
+window. :mod:`open_familyoffice.event_replay` fills it at later taker trades on its side. It stops
+when the stake is spent, when the window ends, or at the series' next scheduled event.
 """
 
 from __future__ import annotations
