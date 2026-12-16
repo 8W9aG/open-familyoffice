@@ -162,6 +162,7 @@ def forecasts(city: str) -> dict[str, list]:  # pragma: no cover (network)
         "temperature_2m_previous_day1": [],
         "temperature_2m_previous_day2": [],
     }
+    # One request a year keeps each answer small, and the cache keeps each year apart.
     for year in range(FIRST.year, LAST.year + 1):
         start, end = max(FIRST, date(year, 1, 1)), min(LAST + timedelta(1), date(year, 12, 31))
 
@@ -287,6 +288,7 @@ def quotes(day: date, listed: list[dict], cut: datetime
 
     def make() -> dict:
         found: dict[str, dict[str, list]] = {}
+        # Live markets come in batches. Settled markets before the cutoff come one at a time.
         live = [m["ticker"] for m in listed if _closed(m) >= cut]
         for k in range(0, len(live), BATCH):
             query = {"market_tickers": ",".join(live[k : k + BATCH]), **window}
@@ -336,6 +338,7 @@ def _load() -> tuple[dict, dict, dict, dict]:  # pragma: no cover (network and l
             for lead in (1, 2)
         }
         seen[city] = observed(city)
+    # A day's error is known only where ACIS gives that day's high.
     errors = {
         (c, lead): {d: seen[c][d] - f for d, f in highs[c][lead].items() if d in seen[c]}
         for c in CITIES

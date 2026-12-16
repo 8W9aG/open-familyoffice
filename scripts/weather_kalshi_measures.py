@@ -293,6 +293,7 @@ def calibration(chances: Sequence[float], outcomes: Sequence[int],
     p = np.asarray(chances, dtype=float)
     y = np.asarray(outcomes, dtype=float)
     rows = []
+    # The last band includes its upper edge, so a chance of exactly 1 counts.
     for k, (low, high) in enumerate(zip(bands[:-1], bands[1:], strict=True)):
         last = k == len(bands) - 2
         inside = (p >= low) & ((p <= high) if last else (p < high))
@@ -355,6 +356,7 @@ def clustered_mean(values: Sequence[float], clusters: Sequence[object]) -> dict[
         are NaN.
     """
     v = np.asarray(values, dtype=float)
+    # Sum each cluster. The error is the spread of the sums about the mean times each size.
     groups: dict[object, float] = {}
     sizes: dict[object, int] = {}
     for value, key in zip(v, clusters, strict=True):

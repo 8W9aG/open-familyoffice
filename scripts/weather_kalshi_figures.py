@@ -88,6 +88,7 @@ def calibration(lines: list[dict[str, Any]]) -> str:
         for s, _ in SOURCES
     }
     described = _described(lines)
+    # The title quotes the scores. The text alternative lists every band.
     fig = Figure(
         [
             "The price was close to the share of markets that paid; the forecast's chance was not",
@@ -173,6 +174,7 @@ def taker(lines: list[dict[str, Any]]) -> str:
         ],
         _taker_alt(rows),
     )
+    # The axis spans every mark, with room on both sides of zero.
     panel = Panel(
         fig, (68, fig.body_top + 28, 480, 220), (-0.5, len(rows) - 0.5), (100 * low, 100 * high)
     )
