@@ -519,3 +519,18 @@ def test_low_exposure_timing_strategy_is_rejected_standalone_but_passes_pool_can
     assert labels.text(exposure_benchmark.NULL_PCT, 0.991) == "99.1%"
     assert exposure_benchmark.NULL_P in backtests.KEPT
     assert exposure_benchmark.IN_SHARPE in backtests.KEPT
+
+
+def test_the_null_reads_a_risky_primary_benchmark_s_own_returns():
+    # A benchmark that held something gives the null its returns, not buy and hold's (#1535).
+    prices = [100.0 + (i % 7) * 3.0 for i in range(60)]
+    m = market({"AAA": _daily_bars(prices)}, AT)
+    run = simulate(m, lambda now, _d: {"AAA": 1.0 if now.day % 3 else 0.0}, FREE, 10_000.0)
+    other = replace(run, returns=tuple(r * 0.5 + 0.001 for r in run.returns))
+    settings = Settings(FREE, capital=10_000.0, seed=3)
+    out = exposure_benchmark.report(run, m, settings, benchmark=other, excess=False)
+    exposures = [sum(abs(w) for w in h.values()) for h in run.held]
+    want = exposure_benchmark.exposure_null(run.returns, other.returns, exposures, run.bills,
+                                            seed=3)  # fmt: skip
+    assert want is not None and exposure_benchmark.METRIC not in out
+    assert (out[exposure_benchmark.NULL_PCT].value, out[exposure_benchmark.NULL_P].value) == want

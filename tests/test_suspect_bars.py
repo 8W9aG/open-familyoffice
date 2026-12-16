@@ -537,6 +537,7 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
     c = seen_cases[0]
     assert c.unit == "fut-weekly"
     assert c.end == days[-1].isoformat()
+    assert c.start == seen_runs[0].times[0] and c.cash_benchmark is True  # benchmark: cash
     assert c.block == min(5, len(c.rows[-1]))
     assert c.lags == min(5, len(c.rows[-1]) - 1)
     assert c.exposure is not None and c.exposure > 0
@@ -561,3 +562,18 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
     assert seen_fam_times and len(seen_fam_times[0]) == 3
     assert seen_cases[-1].block == 3
     assert seen_cases[-1].lags == 2
+
+
+def test_a_rerun_s_benchmarks_read_the_registry(monkeypatch):
+    # The named benchmark is a registry ticker, so the rerun passes the registry on (#3196).
+    reg = _mini_registry(with_contract=True, with_peer=False)
+    strat = reg.strategies["fut-long"]
+    days = _trading_days(20)
+    recs = {Source("yahoo-finance", "ES=F"): _series_from_returns(days, [0.001] * 19)}
+    seen = []
+    real = suspect_bars.named_runs
+    monkeypatch.setattr(suspect_bars, "named_runs", lambda r, *a: seen.append(r) or real(r, *a))
+    settings = Settings(VENUES["ibkr-us-stocks"], "uk")
+    rerun = suspect_bars._simulate_rerun(reg, recs, strat, lambda _d, _n: {"ES": 1.0}, SEEN,
+                                         settings, 2)  # fmt: skip
+    assert seen == [reg] and rerun.replaced == 2 and rerun.benchmarks

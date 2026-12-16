@@ -266,8 +266,8 @@ def _rerun(verdict_of: dict, monkeypatch, verdict: str = "paper trade") -> list:
     """Make each rerun's judging give ``verdict_of[replaced]``, and record the calls."""
     calls = []
 
-    def judged(rerun, *_a):
-        calls.append(rerun.replaced)
+    def judged(rerun, _strategy, _at, _settings, family, _oracle_ok):
+        calls.append((rerun.replaced, family))
         return suspect_bars.Outcome(rerun.replaced, 1.0, 0.99, verdict_of[rerun.replaced])
 
     monkeypatch.setattr(suspect_bars, "judged_rerun", judged)
@@ -279,9 +279,10 @@ def test_suspect_bar_check_judges_cached_reruns_and_asks_for_missing_ones(monkey
     run = _sim().run
     calls = _rerun({3: "paper trade", 1: "reject"}, monkeypatch)
     both = Suspect(("ES",), 3, (Rerun(3, run, (run,)), Rerun(1, run, (run,))))
-    args = (strat, AT, Settings(FREE), None, True)
+    family = ([[0.01, 0.02]], 0.5)
+    args = (strat, AT, Settings(FREE), family, True)
     (check,) = suspect_bars.judged_checks(both, *args, "paper trade")
-    assert not check.passed and calls == [3, 1]
+    assert not check.passed and calls == [(3, family), (1, family)]
     assert "3 flagged futures bars" in check.reason and "verdict reject" in check.reason
     assert suspect_bars.judged_checks(both, *args, "reject") == ()
     assert suspect_bars.judged_checks(None, *args, "paper trade") == ()
@@ -332,3 +333,16 @@ def test_prepared_and_simulated_give_none_for_a_strategy_with_no_future():
     firsts = {t: Source("prices", t) for t in strat.tickers}
     assert suspect_bars.prepared(reg, records, firsts, strat, AT, Settings(FREE)) is None
     assert suspect_bars.simulated(reg, records, firsts, strat, _timed, AT, Settings(FREE)) is None
+
+
+def test_the_verdict_s_case_carries_the_sharpe_gap_over_the_hardest_benchmark(monkeypatch):
+    from open_familyoffice.harness_checks import _versus
+
+    reg, strat, _, records = _fixture()
+    cases = []
+    real = strategy_phases.Case
+    monkeypatch.setattr(strategy_phases, "Case", lambda *a, **k: cases.append(real(*a, **k))
+                        or cases[-1])  # fmt: skip
+    sim, _ = evaluated(reg, records, strat, _timed, AT, Settings(FREE))
+    gap = _versus(sim.run, sim.benchmarks, Settings(FREE))[1]
+    assert cases[-1].sharpe_gap == gap != 0.0
