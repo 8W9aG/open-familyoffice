@@ -189,6 +189,9 @@ def test_report_returns_empty_for_empty_market_or_empty_held():
     assert exposure_benchmark.report(run, empty_m, settings) == {}
     empty_held = Run(run.times, run.returns, 0.0, 0.0, (), False, ())
     assert exposure_benchmark.report(empty_held, m, settings) == {}
+    assert exposure_benchmark.matched_run(run, empty_m, settings) is None  # (#3196)
+    assert exposure_benchmark.matched_run(empty_held, m, settings) is None
+    assert exposure_benchmark.matched_run(run, m, settings) is not None
 
 
 def test_report_caps_hourly_horizon_to_daily_and_respects_monthly_horizon():
