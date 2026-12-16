@@ -1,0 +1,261 @@
+"""Regime-switching portfolios against static mixes and random switches (#3126).
+
+Six regime portfolios, fixed before any run: two pairs of an offensive and a defensive
+sleeve, each switched by three conditions. Each regime portfolio holds the offensive sleeve
+while its condition doesn't hold, and the defensive sleeve while it holds. A new state is
+kept for :data:`HOLD_ACTS` acts. Each pair also runs as three static mixes on the same
+market: equal weights, inverse volatility over :data:`WINDOW` bars, and fixed weights equal
+to the regime portfolio's mean weights (the matched mix).
+
+Each regime portfolio is then run again with its own state path shifted in time by
+:data:`DRAWS` random amounts of at least a year (:func:`shifted`). A shifted path keeps the
+number, the order and the lengths of the spells, and changes only when they fall. Every run
+goes through the harness's own ``simulate`` on the market that ``portfolios.portfolio_market``
+builds, so each one pays the same costs.
+
+``run`` writes each run's returns to :data:`RUNS`. ``report`` writes
+``papers/regime-switching-portfolios/results.jsonl`` from them.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+import sys
+import time
+from dataclasses import replace
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from labinacan.progress import Progress  # noqa: E402
+
+from open_familyoffice import units  # noqa: E402
+from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.harness import Settings, simulate  # noqa: E402
+from open_familyoffice.portfolios import combined, portfolio_market  # noqa: E402
+from open_familyoffice.pullcache import CACHE  # noqa: E402
+from open_familyoffice.regime_switch import REGIME  # noqa: E402
+from open_familyoffice.schedule import finest  # noqa: E402
+from open_familyoffice.store import Store  # noqa: E402
+from open_familyoffice.strategies import records as strategy_records  # noqa: E402
+from open_familyoffice.strategies import targets_for  # noqa: E402
+from open_familyoffice.units import Holding, Portfolio  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+PAPER = ROOT / "papers" / "regime-switching-portfolios"
+RUNS = CACHE / "regime-switching" / "runs.json"
+AT = datetime(2026, 12, 16, tzinfo=UTC)  # the evaluation time, fixed so a rerun is the same
+VENUE, TAX = "ibkr-us-stocks", "uk"  # as scripts/backtest_portfolios.py
+SEED, DRAWS = 3126, 100  # the random shifts of each regime portfolio, set before the run
+WINDOW = 60  # the inverse-volatility mix's trailing bars
+# Each pair: its offensive sleeve, its defensive sleeve, and the acts a new state is kept.
+# The first acts weekly, so 4 acts is about a month; the second acts monthly (#3126).
+PAIRS = {
+    "equities-gold": ("volatility-managed-spy", "gold-real-yield-shock-exit", 4),
+    "momentum-credit": ("etf-momentum", "hyg-ief-relative-momentum", 1),
+}
+YEAR_ACTS = {"equities-gold": 52, "momentum-credit": 12}  # a shift's least size, in acts
+# Each condition: its datasets, parameters and rule. It holds in stress, and is read on SPY.
+CONDITIONS = {
+    "vix": ([{"dataset": "fred", "symbol": "VIXCLS"}], {"window": 252, "threshold": 1},
+            "zscore(series(fred.VIXCLS), window) > $threshold"),
+    "trend": ([], {"window": 200}, "price < mean(price, window)"),
+    "markov": ([], {"turbulent": 2}, "regime(markov) >= $turbulent"),
+}  # fmt: skip
+STATIC = ("equal", "inverse volatility", "matched")
+
+
+def regime_portfolio(pair: str, condition: str) -> Portfolio:
+    """One of the six regime portfolios, read as the registry reads a portfolio's file.
+
+    Args:
+        pair: A key of :data:`PAIRS`.
+        condition: A key of :data:`CONDITIONS`.
+
+    Returns:
+        The portfolio, with its tickers set as ``units.load`` sets them.
+    """
+    offence, defence, hold = PAIRS[pair]
+    datasets, parameters, when = CONDITIONS[condition]
+    block = {"ticker": "SPY", "datasets": datasets, "parameters": parameters, "when": when,
+             "hold": hold, "then": {defence: 1}, "otherwise": {offence: 1}}  # fmt: skip
+    p = units._portfolio(Path(f"{pair}-{condition}.yaml"), {
+        "name": f"{pair} {condition}", "description": "The regime study (#3126).",
+        "status": "prelive", "weighting": REGIME, "regime": block,
+        "strategies": [{"strategy": offence}, {"strategy": defence}],
+    })  # fmt: skip
+    return p
+
+
+def static_portfolio(pair: str, kind: str, defence_weight: float = 0.5) -> Portfolio:
+    """A static mix of a pair's two sleeves.
+
+    Args:
+        pair: A key of :data:`PAIRS`.
+        kind: One of :data:`STATIC`.
+        defence_weight: The defensive sleeve's fixed weight, for the matched mix.
+
+    Returns:
+        The portfolio.
+    """
+    offence, defence, _hold = PAIRS[pair]
+    if kind == "matched":
+        held = (Holding(offence, 1 - defence_weight), Holding(defence, defence_weight))
+        return Portfolio(f"{pair}-{kind}", kind, "D", "prelive", held)
+    held = (Holding(offence, None), Holding(defence, None))
+    if kind == "equal":
+        return Portfolio(f"{pair}-{kind}", kind, "D", "prelive", held, weighting="equal")
+    return Portfolio(f"{pair}-{kind}", kind, "D", "prelive", held,
+                     weighting="inverse_volatility", window=WINDOW)  # fmt: skip
+
+
+def shifted(path: list[bool], k: int) -> list[bool]:
+    """The state path rotated by ``k`` acts, so that its last ``k`` states come first.
+
+    Args:
+        path: The state at each act.
+        k: The shift.
+
+    Returns:
+        The rotated path.
+
+    Examples:
+        >>> shifted([True, False, False, True], 1)
+        [True, True, False, False]
+    """
+    k %= len(path)
+    return path[len(path) - k:] + path[: len(path) - k]
+
+
+def shifts(n: int, least: int, draws: int = DRAWS, seed: int = SEED) -> list[int]:
+    """The random shifts, each at least ``least`` acts from no shift at either end.
+
+    Args:
+        n: The number of acts.
+        least: The smallest shift.
+        draws: The number of shifts.
+        seed: The seed.
+
+    Returns:
+        The shifts.
+    """
+    rng = random.Random(seed)
+    return [rng.randint(least, n - least) for _ in range(draws)]
+
+
+class World:
+    """The registry, the records and each pair's market, read once."""
+
+    def __init__(self, store: Path) -> None:
+        """Read the registry and the series of every sleeve and condition.
+
+        Args:
+            store: The local store (``scripts/backtest_portfolios.py``'s).
+        """
+        self.reg = units.load()
+        self.settings = Settings(VENUES[VENUE], TAX, seed=0)
+        held = [self.reg.strategies[s] for pair in PAIRS.values() for s in pair[:2]]
+        signals = [regime_portfolio(p, c).regime.signal for p in PAIRS for c in CONDITIONS]
+        self.records = strategy_records(self.reg, Store(store), held + signals)
+        self.targets = {s.id: targets_for(s) for s in held}
+        self.markets: dict[str, Any] = {}
+
+    def run(self, p: Portfolio, pair: str) -> dict[str, Any]:
+        """Run one portfolio on its pair's market, and keep its returns and its states.
+
+        Args:
+            p: The portfolio.
+            pair: Its pair.
+
+        Returns:
+            The times, the returns, the bills, the mean gross exposure, the turnover and
+            the costs, and each act's state for a regime portfolio.
+        """
+        p = replace(p, tickers=sorted({t for h in p.holdings
+                                       for t in self.reg.strategies[h.strategy].tickers}))
+        if pair not in self.markets:
+            self.markets[pair] = portfolio_market(self.reg, self.records, p, AT, self.settings)
+        m, recs, _dropped = self.markets[pair]
+        horizon = finest([self.reg.strategies[h.strategy].horizon for h in p.holdings])
+        states: dict[datetime, bool] = {}
+        seen: dict[datetime, dict[str, float]] = {}
+        policy = combined(self.reg, p, recs, self.targets, self.settings.feed, seen, states=states)
+        run = simulate(m, policy, self.settings.venue, self.settings.capital, horizon)
+        acts = sorted(seen)
+        return {"times": list(run.times), "returns": list(run.returns),
+                "bills": list(run.bills), "turnover": run.turnover, "costs": sum(run.drags),
+                "gross": sum(sum(abs(w) for w in h.values()) for h in run.held) / len(run.held),
+                "acts": [t.isoformat() for t in acts],
+                "states": [states[t] for t in acts] if states else [],
+                "weights": [seen[t] for t in acts]}  # fmt: skip
+
+
+def run_all(store: Path, draws: int = DRAWS) -> dict[str, Any]:
+    """Run the six regime portfolios, the static mixes and the random shifts.
+
+    Args:
+        store: The local store.
+        draws: The random shifts for each regime portfolio.
+
+    Returns:
+        Each run by its name: ``<pair> <condition>``, ``<pair> <static mix>``, and
+        ``<pair> <condition> shift <i>``. A shift's run also keeps its shift in acts.
+    """
+    world, out = World(store), {}
+    progress = Progress("regime study runs",
+                        len(PAIRS) * len(CONDITIONS) * (draws + 3) + len(PAIRS) * 2)  # fmt: skip
+    for pair in PAIRS:
+        for kind in ("equal", "inverse volatility"):
+            out[f"{pair} {kind}"] = world.run(static_portfolio(pair, kind), pair)
+            progress.step()
+        for condition in CONDITIONS:
+            p = regime_portfolio(pair, condition)
+            real = out[f"{pair} {condition}"] = world.run(p, pair)
+            on = sum(real["states"]) / len(real["states"])
+            out[f"{pair} {condition} matched"] = world.run(static_portfolio(pair, "matched", on),
+                                                           pair)  # fmt: skip
+            progress.step(3)
+            acts = [datetime.fromisoformat(t) for t in real["acts"]]
+            # The real path, forced, must give the real run: the check of the forced runs.
+            forced = replace(p, regime=replace(p.regime, forced=dict(zip(acts, real["states"],
+                                                                         strict=True))))
+            check = world.run(forced, pair)
+            out[f"{pair} {condition} forced"] = {"returns": check["returns"]}
+            for i, k in enumerate(shifts(len(acts), YEAR_ACTS[pair], draws)):
+                path = shifted(real["states"], k)
+                moved = replace(p, regime=replace(p.regime, forced=dict(zip(acts, path,
+                                                                            strict=True))))
+                r = world.run(moved, pair)
+                out[f"{pair} {condition} shift {i}"] = {"shift": k, "returns": r["returns"],
+                                                        "states": r["states"],
+                                                        "turnover": r["turnover"],
+                                                        "costs": r["costs"]}  # fmt: skip
+                progress.step()
+    return out
+
+
+def main() -> None:  # pragma: no cover
+    """Run the study, or write its results from the saved runs."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("command", choices=("run", "report"))
+    parser.add_argument("--store", type=Path, default=CACHE / "portfolios")
+    parser.add_argument("--draws", type=int, default=DRAWS)
+    args = parser.parse_args()
+    if args.command == "run":
+        t0 = time.perf_counter()
+        out = run_all(args.store, args.draws)
+        RUNS.parent.mkdir(parents=True, exist_ok=True)
+        RUNS.write_text(json.dumps(out), encoding="utf-8")
+        print(f"wrote {len(out)} runs to {RUNS} in {time.perf_counter() - t0:.0f} s")
+    else:
+        import regime_switching_report
+
+        regime_switching_report.write(json.loads(RUNS.read_text(encoding="utf-8")), PAPER)
+
+
+if __name__ == "__main__":
+    main()

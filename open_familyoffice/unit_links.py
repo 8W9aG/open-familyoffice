@@ -73,7 +73,8 @@ def lifecycle(registry: Registry, portfolio: Portfolio) -> None:
 
     A live portfolio is paper traded, so each of its strategies must be live too. A prelive
     portfolio is still worked on, and may hold prelive and live strategies, but not a
-    retired one. A retired portfolio has stopped, and may hold any strategy.
+    retired one. A retired portfolio has stopped, and may hold any strategy. A regime
+    portfolio's links are checked here too (:func:`regime`).
 
     Args:
         registry: The registry.
@@ -82,6 +83,7 @@ def lifecycle(registry: Registry, portfolio: Portfolio) -> None:
     Raises:
         RegistryError: A strategy's status doesn't suit the portfolio's.
     """
+    regime(registry, portfolio)
     for h in portfolio.holdings:
         status = registry.strategies[h.strategy].status
         if portfolio.status == LIVE and status != LIVE:
@@ -90,6 +92,35 @@ def lifecycle(registry: Registry, portfolio: Portfolio) -> None:
         if portfolio.status == PRELIVE and status == RETIRED:
             raise RegistryError(f"portfolios/{portfolio.id}: its strategy {h.strategy} is "
                                 "retired, and a prelive portfolio can't hold it")  # fmt: skip
+
+
+def regime(registry: Registry, portfolio: Portfolio) -> None:
+    """Check a regime portfolio's condition: its ticker and its series, and the status (#3126).
+
+    The condition's ticker need not be tradable, because the portfolio never trades it. The
+    hourly tick keeps no switch state, so a regime portfolio can't be live yet (#3272).
+
+    Args:
+        registry: The registry.
+        portfolio: The portfolio.
+
+    Raises:
+        RegistryError: The ticker or a dataset isn't registered, a series is no ticker's
+            source, or the portfolio is live.
+    """
+    if portfolio.regime is None:
+        return
+    signal, where = portfolio.regime.signal, f"portfolios/{portfolio.id}"
+    check_ids("portfolios", portfolio.id, "regime ticker", signal.tickers, registry.tickers)
+    check_ids("portfolios", portfolio.id, "regime dataset", [d.dataset for d in signal.datasets],
+              registry.datasets)  # fmt: skip
+    registered = {src for t in registry.tickers.values() for src in t.sources}
+    if loose := [f"{d.dataset} {d.symbol}" for d in signal.datasets if d not in registered]:
+        raise RegistryError(f"{where}: the regime reads {', '.join(loose)}, which is no "
+                            "ticker's source")  # fmt: skip
+    if portfolio.status == LIVE:
+        raise RegistryError(f"{where}: a regime portfolio can't be live yet: the tick keeps "
+                            "no switch state (#3272)")  # fmt: skip
 
 
 def hourly(reg: Registry, ticker: Ticker, source: Source) -> None:

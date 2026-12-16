@@ -33,6 +33,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.regime_switch import REGIME
 from open_familyoffice.research import draws as research_draws
 from open_familyoffice.research import suggested_edges
 from open_familyoffice.research.draws import RESEARCH as RESEARCH
@@ -347,7 +348,8 @@ def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, lis
     # A betting or contract member makes the portfolio sleeves, not targets: no shared pool.
     replayed = {SPORTS_BETTING, PREDICTION}
     bets = any(markets_of(registry, registry.strategies[s]) & replayed for s in held)
-    rules = [w for w in WEIGHTINGS if not (bets and w == SHARED_POOL)]
+    # A regime needs a condition that the draw can't write, so the draw never gives it (#3126).
+    rules = [w for w in WEIGHTINGS if not (bets and w == SHARED_POOL) and w != REGIME]
     return {"strategies": sorted(held), "weighting": [rng.choice(rules)]}
 
 

@@ -29,6 +29,7 @@ from open_familyoffice import (
     families,
     fields,
     model_spec,
+    regime_switch,
     reliance,
     search,
     source_dates,
@@ -214,6 +215,7 @@ class Portfolio:
     weighting: str | None = None  # one of WEIGHTINGS, or None for fixed or equal weights
     window: int | None = None  # the bars that inverse_volatility reads (#612)
     cap: float | None = None  # a shared_pool strategy's most capital, as a share (#1427)
+    regime: regime_switch.Regime | None = None  # the regime weighting's switch (#3126)
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this portfolio (#1039)
 
 
@@ -356,11 +358,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
         raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
     named = parameters(path, f.get("parameters", {}))
     try:
-        rule = (
-            spec.check(expr.compile_rule(f["rule"]), named, tickers, reads=reads)
-            if "rule" in f
-            else None
-        )
+        compiled = expr.compile_rule(f["rule"]) if "rule" in f else None
+        rule = None if compiled is None else spec.check(compiled, named, tickers, reads=reads)
         leverage = spec.leverage(f.get("leverage", 1.0), rule, named)
     except spec.SpecError as error:
         raise RegistryError(f"{path}: {error}") from error
@@ -393,7 +392,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
     """
     f = read_fields(path, data, {"name", "description", "status", "strategies"},
-                    {"weighting", "window", "cap", "wanted"})  # fmt: skip
+                    {"weighting", "window", "cap", "wanted", "regime"})  # fmt: skip
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -412,9 +411,10 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         raise RegistryError(f"{path}: the weights sum to {sum(given):g}, not 1")
     status = choice(path, "status", f["status"], STATUSES)
     weighting, window = read_weighting(path, f, given)
+    regime = regime_switch.read(path, f, [h.strategy for h in holdings], _strategy)
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings),
                      weighting=weighting, window=window, cap=read_cap(path, f, weighting),
-                     wanted=wanted.parse(path, f.get("wanted", [])))  # fmt: skip
+                     regime=regime, wanted=wanted.parse(path, f.get("wanted", [])))  # fmt: skip
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,
