@@ -1,5 +1,11 @@
 # High yield after a week in which the high-yield mutual fund mostly rose
 
+## In brief
+
+- **Claim:** HYG earns more for its risk in the weeks after the high-yield mutual fund VWEHX rose on most days.
+- **Rule:** Each week, hold HYG when VWEHX rose on at least three of the last five days, else bills.
+- **Result:** Sharpe -0.16 against HYG's +0.24 from 2007 to 2026, with a drawdown of 26% against 35%; rejected.
+
 ## The claim
 
 At the start of each week, hold HYG (the iShares iBoxx $ High Yield Corporate Bond ETF) when VWEHX (the Vanguard High-Yield Corporate Fund) rose on most of the last five trading days. Hold bills otherwise. From 2007 to now, this earns a higher Sharpe ratio than HYG bought and held, with a smaller largest loss, and the edge stays after 2020.
@@ -32,3 +38,33 @@ The thesis rests on one edge, from the build of 2020-01-01: VWEHX predicts HYG a
 Expected: a Sharpe ratio above HYG's from 2007, with a smaller largest loss, because the rule is out of HYG in most weeks of the long falls of late 2008, 2011, late 2015 and 2022, when the cash bond market fell for weeks. It is in HYG for more than half the time, because high yield rises on most days. It can switch each week, so costs take part of the gain. `hyg-equity-lead` failed on its costs at a daily horizon, so a weekly rule has a better chance.
 
 Refuted if the net Sharpe ratio is not above HYG's, or if the largest loss is not smaller, or if the edge does not hold after 2020-01-01 (the Sharpe ratio after the source is not above HYG's).
+
+## The test
+
+`uv run python scripts/backtest.py hyg-follows-vwehx-weekly`, on 2026-12-17. It ran on daily bars from 2007-04-24 to 2026-12-15 (4,944 bars), as the first trial of its family, with a weekly rebalance. HYG's distributions are reinvested. The DSR, StepM and the excess check read the window after the graph's build of 2020-01-01.
+
+## The result
+
+**Verdict: `rejected`.** The deflated Sharpe ratio is 0.007 over 1 trial, below the level of 0.95, and StepM does not reject a zero alpha at a family-wise error of 10%. The look-ahead oracle was caught. The Sharpe ratio over bills, after costs and UK tax, is below the benchmark's.
+
+| | The rule, net | HYG bought and held |
+| --- | --- | --- |
+| Return a year | +0.6% | +3.7% |
+| Volatility | 5.2% | 10.8% |
+| Sharpe ratio | -0.16 | +0.24 |
+| Max drawdown | -25.6% | -35.2% |
+
+**After the source.** The record's split at 2020-01-01 gives, before it, a Sharpe ratio of +0.29 against HYG's +0.43, and after it -0.19 against HYG's +0.31. The mean excess over HYG is below zero on both sides (-0.013% and -0.014% a day). So the edge did not hold after the build that found it, and it did not hold before it either at this horizon.
+
+The rule was in HYG for only 22% of the days, in 150 spells of about one week, with a beta of 0.23 to HYG. In the market, its return was +0.003% a day against HYG's +0.019% on the same days, its in-market PSR 0.55, and the exposure null's p-value 0.93: random weeks with the same exposure did better in 93% of draws. The FF5 and momentum alpha is -1.6% a year ± 1.2%. The smaller drawdown comes from being out of HYG most of the time, not from timing: the in-market return is below HYG's.
+
+**Did the thesis hold?** No, on two of the three tests: the Sharpe ratio is below HYG's, and below it after 2020 too. The largest loss is smaller, but only because the rule is out of the market four days in five. Weeks in which VWEHX mostly rose were not followed by better weeks for HYG.
+
+## What the unit had to do without
+
+- **VWEHX's close with its distributions.** The `ticker` input reads a close with no dividends added back, so the rule could not read VWEHX's total return over a week. The median of the daily returns was the stand-in. Because VWEHX's net asset value is quoted in cents at about five dollars, most days show a change of zero or one cent, and the median is above zero on only about a fifth of the weeks. So the rule is a test of "VWEHX rose on most days", which is a stricter signal than the edge's sign. A rule with VWEHX's five-day total return would be in HYG far more often, and would be a new trial of this family.
+- **The edge is daily.** The graph's edge holds for lags up to five days; a weekly rule reads it once a week and holds for a week, so part of any effect may be gone before the hold starts.
+
+## Literature issues
+
+None. The thesis cites only the dependency graph's build, and the run was unattended, so no paper was searched for it.
