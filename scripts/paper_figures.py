@@ -19,6 +19,7 @@ import bab_figures  # noqa: E402
 import bonds_events_credit_figures as bonds_events  # noqa: E402
 import clv_figures  # noqa: E402
 import clv_nfl_figures  # noqa: E402
+import commodities_three_sleeves_figures as commod3  # noqa: E402
 import congress_figures  # noqa: E402
 import cpi_easing_figures as cpi  # noqa: E402
 import cpi_nowcast_value_figures as cpi_nowcast  # noqa: E402
@@ -480,6 +481,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **graph_multileg_sprt.FIGURES,
     **unit_paper_figures.FIGURES,
     **price_beats.FIGURES,
+    **commod3.FIGURES,
 }
 
 
