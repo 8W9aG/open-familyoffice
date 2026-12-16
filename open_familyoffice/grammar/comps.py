@@ -125,6 +125,7 @@ def gaps(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> dict[s
     pool: list[str] = []
     ys: list[float] = []
     rows: list[list[float | None]] = []
+    # A ticker with no of value can't be a comp, but a missing by value is only one ratio less.
     for ticker in ctx.tickers:
         mine = replace(ctx, ticker=ticker)
         if "among" in args and not _optional(args["among"], mine, back, read):
@@ -136,7 +137,7 @@ def gaps(args: Mapping[str, Any], ctx: Context, back: int, read: Read) -> dict[s
         ys.append(y)
         rows.append([_optional(x, mine, back, read) for x in args["by"]])
     k = int(ctx.number(args["k"]))
-    if len(pool) <= k:
+    if len(pool) <= k:  # each ticker needs k others
         return {}
     z = standardised(rows)
     among = range(len(pool))

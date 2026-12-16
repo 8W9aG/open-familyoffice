@@ -7,6 +7,7 @@ import pytest
 from open_familyoffice import spec
 from open_familyoffice.grammar.comps import nearest, standardised
 from open_familyoffice.interpreter import Context, Short, interpret, value
+from open_familyoffice.interpreter_context import BARS, clock_of
 from open_familyoffice.store import Bar
 
 P = {"k": 2, "one": 1, "floor": 5, "half": 0.5, "zero": 0, "holdings": 1}
@@ -52,6 +53,8 @@ def test_among_limits_the_pool_and_a_ticker_outside_it_has_no_value():
     above = {"gt": {"a": BEFORE, "b": {"value": {"name": "floor"}}}}
     with pytest.raises(Short):
         read(comps(among=above), "D")
+    # With k = 1 the pool of D and E is enough, though A, the first ticker, is outside it.
+    assert read(comps(among=above, k="one"), "D") == 7 - 9
     below = {"not": {"of": above}}
     assert read(comps(among=below), "B") == 20 - (10 + 60) / 2
     with pytest.raises(Short):
@@ -104,8 +107,24 @@ def test_the_rule_holds_the_ticker_most_below_its_comps():
     assert targets(Feed(CLOSES), None) == {"A": 1.0}
 
 
+def test_two_comps_nodes_in_one_reading_keep_their_own_cross_sections():
+    other = {"comps": {"of": BEFORE, "by": [BEFORE], "k": "k"}}
+    ctx = Context(Feed(CLOSES), tuple(CLOSES), P, "A")
+    assert value(comps(), ctx, 0) == -30
+    # A's comps are B and C again, and their closes the day before were 2 and 3.
+    assert value(other, ctx, 0) == 1 - (2 + 3) / 2
+
+
+def test_the_clock_of_comps_reads_its_among_too():
+    fixed = {"value": {"name": "one"}}
+    node = {"comps": {"of": fixed, "by": [fixed], "k": "k", "among": PRICE}}
+    assert clock_of(node, {}) == BARS
+    assert clock_of({"comps": {"of": fixed, "by": [fixed], "k": "k"}}, {}) == ""
+
+
 def test_log_is_the_natural_log_with_no_value_at_zero_or_below():
     assert read({"log": {"of": PRICE}}, "B") == pytest.approx(math.log(20))
+    assert read({"log": {"of": {"value": {"name": "half"}}}}, "A") == pytest.approx(math.log(0.5))
     with pytest.raises(Short):
         read({"log": {"of": {"value": {"name": "zero"}}}}, "A")
     with pytest.raises(Short):

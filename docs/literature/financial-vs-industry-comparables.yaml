@@ -1,4 +1,4 @@
 credit: Jiang, Johnson & O'Cofaigh, 2026
 section: 'Evaluation: Sharpe inference and overfitting'
-status: planned
-why: Comps chosen on 78 quarterly statement items fit valuation multiples with R² 68.8%, against 14.7% for industry medians, and only 11% share the industry. The return test is two weak slopes, with no portfolio or costs. #1976 tests nearest neighbours on sec-xbrl ratios first.
+status: used
+why: Comps chosen on 78 quarterly statement items fit valuation multiples with R² 68.8%, against 14.7% for industry medians, and only 11% share the industry. The return test is two weak slopes, with no portfolio or costs. #1976 found nearest neighbours on sec-xbrl ratios fit better than industry comps; financial-comps-sp100 (#2533) holds the cheapest against them, with no alpha.
