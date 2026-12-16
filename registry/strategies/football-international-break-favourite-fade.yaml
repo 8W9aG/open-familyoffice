@@ -1,0 +1,18 @@
+name: Bet against strong favourites in the first round after an international break
+description: "On the six registered top divisions: E0, D1, I1, SP1, G1 and P1. A big club sends most of its first team to the national teams, so after an international break a strong favourite may win less often than its price says. A fixture is after a break when its division last played in the season at least 12 days before it, outside December, January and February, which hold the winter breaks; the first round is the fixtures at most 3 days after the first date of play after the gap. The market probabilities of a match are the mean of 1 over the pre-match odds across the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange), scaled to sum to 1. In a first-round fixture where the home or the away team has a probability of 0.6 or more, it bets one unit, 1% of the bankroll, against that favourite: the unit is split over the draw and the other team, each at its best price among those bookmakers, in proportion to 1 over that price, so the bet pays the same whichever of the two comes. The rule is this unit's own. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [E0, D1, I1, SP1, G1, P1]
+benchmark: cash
+parameters:
+  min_gap_days: 12
+  round_days: 3
+  min_prob: 0.6
+  unit_stake: 0.01
+wanted:
+  - dataset: national-team-callups
+    provider: Transfermarkt (each club's players called up to a national team in each FIFA match window)
+    access: free
+    adds: The dates of each FIFA match window, and how many of each club's players played for a national team in it, for E0, D1, I1, SP1, G1 and P1
+    expected: Finds each international break exactly, not from a gap in the fixture list, and bets only against the favourites that sent the most players
+    impact: low
