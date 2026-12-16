@@ -409,3 +409,90 @@ def in_market(record: Any, saved: Any, against: str) -> dict[str, Any] | None:
         :func:`in_market_view` of :func:`in_market_of`, or None when no record has the section.
     """
     return in_market_view(in_market_of(record, saved), against)
+
+
+LONG = 120  # a reason longer than this many characters sits behind a summary
+
+
+@dataclass(frozen=True)
+class Shown:
+    """One check as the page shows it."""
+
+    name: str
+    passed: bool
+    reason: str  # with a capital, and without the warning's words
+    issue: str | None  # the issue of a warning, such as "#231"
+
+    @property
+    def long(self) -> bool:
+        """Whether the reason is long enough to sit behind a summary."""
+        return len(self.reason) > LONG
+
+    @property
+    def short(self) -> str:
+        """The reason's first :data:`LONG` characters, cut at a word, for the summary."""
+        return self.reason[:LONG].rsplit(" ", 1)[0] + " …"
+
+
+@dataclass(frozen=True)
+class WarningGroup:
+    """Repeated warnings of one check name, collapsed behind a summary (#3117)."""
+
+    name: str
+    items: tuple[Shown, ...]
+    issue: str | None
+
+    @property
+    def count(self) -> int:
+        """Total number of items in this group."""
+        return len(self.items)
+
+    @property
+    def flagged(self) -> int:
+        """Number of items that did not pass."""
+        return sum(not item.passed for item in self.items)
+
+    @property
+    def clear(self) -> int:
+        """Number of items that passed."""
+        return self.count - self.flagged
+
+    @property
+    def passed(self) -> bool:
+        """Whether every item in this group passed."""
+        return self.flagged == 0
+
+    @property
+    def summary(self) -> str:
+        """Count of warnings and clear checks in this group."""
+        if self.clear == 0:
+            return f"{self.flagged:,} warnings"
+        if self.flagged == 0:
+            return f"{self.clear:,} clear"
+        noun = "warning" if self.flagged == 1 else "warnings"
+        return f"{self.flagged:,} {noun}, {self.clear:,} clear ({self.count:,} total)"
+
+
+def group_warnings(warnings: Sequence[Shown]) -> tuple[list[Shown], list[WarningGroup]]:
+    """Split warnings into unique rows and collapsible groups (#3117).
+
+    Args:
+        warnings: Warning checks in the record's order.
+
+    Returns:
+        Unique warnings that appear once, then one :class:`WarningGroup` for each
+        repeated check name in order of first appearance.
+    """
+    buckets: dict[str, list[Shown]] = {}
+    for item in warnings:
+        buckets.setdefault(item.name, []).append(item)
+    unique: list[Shown] = []
+    groups: list[WarningGroup] = []
+    for name, items in buckets.items():
+        if len(items) == 1:
+            unique.append(items[0])
+            continue
+        issues = {item.issue for item in items}
+        shared = next(iter(issues)) if len(issues) == 1 else None
+        groups.append(WarningGroup(name, tuple(items), shared))
+    return unique, groups

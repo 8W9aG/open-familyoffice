@@ -428,3 +428,48 @@ def test_the_capital_used_reads_the_recorded_backtest_s_metrics(root, tmp_path, 
     shown = site._tearsheet("strategies", registry.strategies["pair"], None,
                             tmp_path / "backtests", registry)  # fmt: skip
     assert shown["capital_used"] == {"turnover": 0.123456, "costs": 0.0012, "dsr": 0.5}
+
+
+def test_strategy_and_portfolio_pages_collapse_repeated_warnings(root, tmp_path):  # noqa: F811
+    from open_familyoffice.evaluation import WARNING
+
+    _kept(root, tmp_path / "backtests")
+    path = tmp_path / "backtests" / "pair.json"
+    rec = json.loads(path.read_text())
+    rec["checks"].extend(
+        [
+            {"name": "survivorship", "passed": False, "reason": f"{WARNING} (#231): reads yahoo"},
+            {
+                "name": "bad tick",
+                "passed": False,
+                "reason": f"{WARNING} (#439): AAA bar 1 moved +5%",
+            },
+            {
+                "name": "bad tick",
+                "passed": False,
+                "reason": f"{WARNING} (#439): AAA bar 2 moved -6%",
+            },
+            {"name": "data quality", "passed": False, "reason": f"{WARNING} (#441): AAA 1 gap"},
+            {"name": "data quality", "passed": True, "reason": f"{WARNING} (#441): BBB clean"},
+        ]
+    )
+    path.write_text(json.dumps(rec))
+
+    _portfolio_record(root, tmp_path)
+    ppath = tmp_path / "backtests" / "portfolios" / "mix.json"
+    prec = json.loads(ppath.read_text())
+    prec["checks"] = [
+        {"name": "bad tick", "passed": False, "reason": f"{WARNING} (#439): AAA bar 1 moved +5%"},
+        {"name": "bad tick", "passed": False, "reason": f"{WARNING} (#439): AAA bar 2 moved -6%"},
+    ]
+    ppath.write_text(json.dumps(prec))
+
+    page, _ = _build(root, tmp_path)
+    assert "Reads yahoo" in page and "2 warnings (#439)" in page
+    assert "1 warning, 1 clear (2 total) (#441)" in page
+    assert "Read more" in page and "AAA bar 1 moved +5%" in page
+    assert page.index("Reads yahoo") < page.index("2 warnings (#439)")
+
+    port_page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
+    assert ">Warnings</h3>" in port_page and "2 warnings (#439)" in port_page
+    assert "Read more" in port_page and "AAA bar 2 moved -6%" in port_page
