@@ -1,0 +1,24 @@
+"""The figures of the papers on units with the verdict "paper trade" (#1846).
+
+``scripts/paper_figures.py`` adds these to its registry, so ``tests/test_paper_figures.py``
+checks each one. They are here to keep that file under the project's line limit.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import earning_families_hrp_figures as earning_hrp  # noqa: E402
+import flb_margin_free_equal_figures as flb_mix  # noqa: E402
+import flb_portugal_figures as flb_portugal  # noqa: E402
+import payrolls_two_year_figures as payrolls_2y  # noqa: E402
+
+FIGURES = {
+    **flb_portugal.FIGURES,
+    **flb_mix.FIGURES,
+    **payrolls_2y.FIGURES,
+    **earning_hrp.FIGURES,
+}
