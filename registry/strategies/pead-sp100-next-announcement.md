@@ -6,7 +6,7 @@ Draw `draw-1209075517`: a revise draw for a daily strategy in the equities marke
 
 - **Claim:** A positive earnings surprise predicts a gain in the days through the next quarterly release.
 - **Rule:** Hold the top 10 S&P 100 members by positive SUE from 80 to 100 days after their last release, else bills.
-- **Result:** Sharpe +0.02 against buy-and-hold's +0.90 from 2011 to 2026, with a drawdown of 49% against 36%; rejected.
+- **Result:** Sharpe +0.02 against buy-and-hold's +0.98 from 2011 to 2026, with a drawdown of 49% against 36%; rejected.
 
 ## The claim
 
@@ -51,6 +51,8 @@ Expected: a positive mean excess return over 1/N after costs and UK tax, with ex
 Refuted if the mean excess return after costs and tax is at or below zero, if the in-market Sharpe is at or below 1/N's, if DSR fails 0.95 over the family's trials, or if costs take more than a third of the gross Sharpe. A result that holds before costs only would mean the window is real but not tradable at these costs.
 
 ## The result
+
+**Note, 2026-12-16 (#2983): the current record reads every Item 2.02 release.** The protocol 9 rerun (#2745) gave a Sharpe ratio of +0.14 from 2011-11-29. It was made on a store that had not yet received the releases that #2722 added. The protocol 11 rerun, and the record now, read all of them: Sharpe +0.02 against buy-and-hold's +0.98, DSR 0.187 over 2 trials, from 2011-11-08 to 2026-12-14. The verdict was rejected on both data sets.
 
 **Note, 2026-12-12 (#2722): rerun with every Item 2.02 release in EDGAR's recent filings, still rejected.** The tick first pulled 118 of the 176 `sec-edgar` series before Item 2.02 was read, and later pulls kept only new events. So 30 companies held one release or none. With the missing releases, the rule holds stocks 68% of the time, against 56%. The return a year is −0.8%, against +1.6%, and the Sharpe ratio is +0.02, against +0.11. Buy-and-hold has a Sharpe ratio of +0.90. The DSR is 0.215 over 2 trials. The costs take 54% of the Sharpe ratio before costs, over Carver's limit of a third. The test runs from 2011-11-08 to 2026-12-11. The numbers below are from the earlier runs.
 

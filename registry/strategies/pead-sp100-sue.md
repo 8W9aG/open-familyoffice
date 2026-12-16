@@ -6,7 +6,7 @@ Draw `draw-1202041143`: an explore draw for a daily strategy in the equities mar
 
 - **Claim:** Stock prices drift in the direction of an earnings surprise.
 - **Rule:** Each day, hold in equal shares the top 10 S&P 100 members by positive standardised unexpected earnings.
-- **Result:** Sharpe +0.61 against buy-and-hold's +0.90 from 2011 to 2026, with a drawdown of 33% against 36%, and a DSR of 0.979 under protocol version 9; candidate.
+- **Result:** Sharpe +0.68 against buy-and-hold's +0.98 from 2011 to 2026, with a drawdown of 33% against 36%, and a DSR of 0.955 under protocol version 11; candidate.
 
 ## The claim
 
@@ -50,6 +50,8 @@ Expected: if post-earnings announcement drift persists in modern post-2009 US me
 Refuted if mean excess return over `1/N` after costs and tax is at or below zero, if net Sharpe trails `1/N`, if `DSR` fails 0.95, if daily rebalancing turnover pushes costs above Carver's one-third limit, or if top-decile SUE stocks fail to outperform the rest of the S&P 100 universe even before trading costs and tax (confirming post-publication decay of PEAD in mega-cap US equities).
 
 ## The result
+
+**Note, 2026-12-16 (#2983): the current record reads every Item 2.02 release. The protocol 9 record did not.** The protocol 9 rerun (#2745) gave a Sharpe ratio of +0.82 from 2011-11-28, and the protocol 11 rerun gave +0.66 from 2011-11-08. Protocol 11 changes no returns. The difference is in the data. The protocol 9 run was made on a machine whose `sec-edgar` store had not yet received the releases that #2722 added. When the harness reads only the 2,857 releases first seen before that fix, it gives the protocol 9 record again: start 2011-11-28, 3,782 periods, verdict candidate. When it reads all 5,464 releases, it gives the current record on every day. The local store and the Modal Volume hold the same release times. So the current record is correct: candidate, Sharpe +0.68, DSR 0.955 over 2 trials, from 2011-11-08 to 2026-12-14. Buy-and-hold has a Sharpe ratio of +0.98 and 1/N +0.81. StepM and the excess after costs and tax still fail.
 
 **Note, 2026-12-12 (#2722): rerun with every Item 2.02 release in EDGAR's recent filings, now rejected, not a candidate.** The tick first pulled 118 of the 176 `sec-edgar` series before Item 2.02 was read, and later pulls kept only new events. So 30 companies held one release or none, such as Charter with 1 of its 34. With the missing releases, the rule trades more members on their results days. The return a year is 11.8%, against 15.6%, and the Sharpe ratio is +0.61, against +0.78. Buy-and-hold has a Sharpe ratio of +0.90 and 1/N +0.74. The drawdown is 33%, against 29%. The DSR is 0.949 over 2 trials, against 0.980, just below the 0.95 that it needs. So the verdict changes to `rejected`. StepM and the excess after costs and tax failed before and still fail. The costs are 40.7% of the starting capital, and turnover is 3.9% a day. The test runs from 2011-11-08 to 2026-12-11. Five banks still hold only 4 releases each (#2762). The numbers below are from the earlier runs.
 
@@ -104,4 +106,4 @@ Turnover was 0.8% a trading day, mean gross exposure was 22.1%, and costs summed
 
 ## Note, 2026-12-12: protocol version 9
 
-From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.051. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.979, against 0.949 before, and the level is 0.95. The old formula on the new returns also gives a DSR above 0.95, so the new data, not the formula, moves this verdict. The other gating checks don't all pass, so the verdict is candidate, not paper trade.
+From 2026-12-12 (#2745), the PSR and the DSR allow for the lag-1 autocorrelation of the excess over bills (the 2026 form of López de Prado, Lipton and Zoonekynd). This strategy's $\hat\rho_1$ is −0.051. A negative $\hat\rho_1$ makes the Sharpe ratio more certain. The rerun's DSR is 0.979, against 0.949 before, and the level is 0.95. The old formula on the new returns also gives a DSR above 0.95, so the data, not the formula, moved this verdict. That data was a store that lacked about half of the Item 2.02 releases (#2983, see *The result*), so this DSR is not correct. The other gating checks don't all pass, so the verdict is candidate, not paper trade.
