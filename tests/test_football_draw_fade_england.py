@@ -58,6 +58,21 @@ def test_the_band_includes_both_ends() -> None:
     assert [b.outcome for b in fc.bets] == [0, 2]
 
 
+@pytest.mark.parametrize(
+    ("label", "params"),
+    [
+        ("a floor above the draw", {"low": 0.35}),
+        ("a ceiling under the draw", {"high": 0.25}),
+    ],
+)
+def test_each_end_of_the_band_comes_from_its_parameter(label, params) -> None:
+    fixture = _fixture("Edge", {"B365": (2.5, 3.2, 3.0)})  # a draw of about 0.30
+    (fc,), _ = fde.step([], [fixture], {})
+    assert len(fc.bets) == 2  # the default band holds the draw
+    (fc,), _ = fde.step([], [fixture], params)
+    assert fc.bets == (), label
+
+
 def test_step_skips_a_fixture_without_three_prices() -> None:
     priced = _fixture("Priced", {"B365": (2.4, 3.3, 3.1)})
     bare = _fixture("Bare", {"Avg": (2.4, 3.3, 3.1)})  # a summary, not an individual book
