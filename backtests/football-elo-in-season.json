@@ -3,7 +3,7 @@
   "fingerprint": "d5e3da74466eedc1cd98fc3c66c398cf66d9e149c9b1e3edb2109614737f48a9",
   "family": "football-elo-disagreement",
   "context": "4bcafbda3190a8921a0a5bba107466c1248f9a2407737d66673b2ac2e31e42c0",
-  "run": "2026-12-16T04:44:25.682370+00:00",
+  "run": "2026-12-16T20:24:48.955555+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5053,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -111,11 +111,11 @@
     "mean gross exposure": 0.018207005739164853,
     "time in market": 0.5606570354245003,
     "capital efficiency": -7.0810969790858405,
-    "dsr": 0.00039141212669152603,
+    "dsr": 1.6081761243791348e-06,
     "sharpe": -0.034926265136414565,
     "sharpe, excess": -0.04078471598226747,
     "autocorrelation": -0.02072729897704098,
-    "ljung-box p": 0.6287888936619888,
+    "ljung-box p": 0.62878889366199,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 2833.0,
