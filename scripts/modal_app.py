@@ -23,7 +23,8 @@ a change to ``uv.lock``:
         -o scripts/modal-requirements.txt
 
 The Modal secret ``open-familyoffice`` supplies ``FRED_API_KEY``, ``ALPHA_VANTAGE_API_KEY``,
-``SEC_USER_AGENT``, and ``ANTHROPIC_API_KEY``. Deploy with:
+``SEC_USER_AGENT``, ``ANTHROPIC_API_KEY``, and ``ODDS_API_KEY`` (The Odds API, #3252). Deploy
+with:
 
     uv run --frozen --only-group modal modal deploy scripts/modal_app.py
 """

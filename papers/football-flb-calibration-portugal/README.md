@@ -271,3 +271,13 @@ The study reads `matches/P1.jsonl` from the local staging folder of `football-da
 | 2025/26, to May | 51 | +9.16% (1.44) |
 
 Before 2010/11, the rule placed nine bets in five seasons. The bookmakers that gave the best price most often were Interwetten (459 bets), Pinnacle (352), Bwin (240) and Bet365 (237). William Hill's 69 bets returned −10.9% per unit (t = −1.18). The bookmakers' returns are in `results.jsonl`.
+
+## Addenda
+
+### 2026-12-17
+
+The paper trade has started (#3252). The hourly tick now reads each Primeira Liga match's prices from The Odds API every 3 hours. It decides once on each match, at the first pull within 48 hours of kick-off, about when football-data takes its pre-closing odds. It records each bet with its price, its bookmaker and the time of the quote, before kick-off, and settles it from The Odds API's scores.
+
+The paper trade can't take the backtest's best price. The rule takes the best price over football-data's individual bookmakers. The Odds API has four of them: Pinnacle, William Hill, Ladbrokes and BetVictor. It doesn't have Interwetten, Bwin or Bet365, which gave the best price on 459, 240 and 237 of the backtest's 1,530 bets. So the paper trade's best price is the same as the backtest's or lower, and the rule will bet less often. A paper return below the backtest's can come from the missing bookmakers, and not from a bias that has closed. The ledger also keeps the Betfair, Smarkets and Matchbook exchange prices, which the rule doesn't read, so that the capacity concern above can be measured.
+
+The paper trade doesn't yet record each bet's best closing price, which *What must a paper trade show?* asks for. That needs a pull just before each kick-off (#3307).

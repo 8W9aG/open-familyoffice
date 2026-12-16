@@ -7,7 +7,8 @@ fails on the units on ``main``, would break the next tick. This check finds both
    :class:`units.RegistryError` fails the check, with the unit's file.
 2. **Dry run.** :func:`tick.run` runs once on the real registry, at a fixed time. Its
    store is in a temporary folder. Each dataset gets a fake fetcher, which returns one
-   fixed bar. A pull or an action that reports an error fails the check.
+   fixed bar. The Odds API's fake request returns no match (:func:`no_odds`), so the check
+   spends no credit. A pull or an action that reports an error fails the check.
 
 ``make project-lint`` runs it:
 
@@ -60,6 +61,20 @@ def fake_fetchers(registry: Registry) -> dict:
     return dict.fromkeys(registry.datasets, fetch)
 
 
+def no_odds(url: str, query: object) -> list:
+    """A fake request of The Odds API: no upcoming match and no score, with no network.
+
+    Args:
+        url: The endpoint: unused.
+        query: The query: unused.
+
+    Returns:
+        No event.
+    """
+    del url, query  # every league has no match
+    return []
+
+
 def errors(report: tick.Report) -> list[str]:
     """The pulls and actions of a tick that report an error.
 
@@ -98,7 +113,7 @@ def check(root: Path = REGISTRY, implementation=tick.code.implementation) -> lis
         contextlib.redirect_stderr(io.StringIO()),
     ):
         report = tick.run(registry, Store(Path(folder)), NOW, fake_fetchers(registry),
-                          implementation)  # fmt: skip
+                          implementation, no_odds)  # fmt: skip
     return problems + errors(report)
 
 
