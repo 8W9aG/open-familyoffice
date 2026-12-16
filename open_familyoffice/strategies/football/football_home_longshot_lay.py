@@ -1,9 +1,9 @@
-"""Lay the home longshot at Pinnacle's price by backing the draw and the away team.
+"""Lay the home longshot at Pinnacle's price with bets on the draw and the away team.
 
-The I1 research report found that home teams priced under 0.2 at Pinnacle's close in Serie A
-won much less often than their price said. The harness can't lay an outcome, so this rule
-splits one unit between the draw and the away team in proportion to their inverse odds. The
-split pays the same amount when the draw or the away team wins, which is a lay of the home team.
+The I1 research report studied home teams priced under 0.2 at Pinnacle's close in Serie A.
+They won much less often than their price said. The harness can't lay an outcome. So this rule
+splits one unit between the draw and the away team, in proportion to their inverse odds. The
+split pays the same amount when the draw or the away team wins, so it lays the home team.
 Pinnacle's pre-closing home, draw and away odds, as probabilities scaled to sum to 1, give the
 fair probabilities. The rule bets when the home team's fair probability is below ``max_home``.
 
