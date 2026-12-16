@@ -1,8 +1,8 @@
 {
   "strategy": "tlt-vix-flight-to-quality",
   "fingerprint": "8358e10dcd26ac8a5b1da9c3f619cbcf6876cc82fb69d1befd99a322bde87f7b",
-  "context": "d2a7aef605251e690dc91514ec5d95ce1c171cfbea8e484bf91395efe440d2e0",
-  "run": "2026-12-15T20:08:55.876836+00:00",
+  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "run": "2026-12-16T01:55:01.644935+00:00",
   "start": "2002-08-02T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6131,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.001163 a period (#2948); its mean excess over the benchmark is -0.000010 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 29.2%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

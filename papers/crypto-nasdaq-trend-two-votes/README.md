@@ -6,6 +6,10 @@ The strategy [`crypto-nasdaq-trend-two-votes`](https://open-familyoffice.com/str
 
 **Status:** Preprint. Work left: #1593, #1185, #1158.
 
+## Note of 16 December 2026
+
+From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 69.2%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 In this repository, any strategy whose recorded backtest earns the verdict "paper trade" requires a standalone research paper before live or paper deployment (#1846). The strategy [`crypto-nasdaq-trend-two-votes`](https://open-familyoffice.com/strategies/crypto-nasdaq-trend-two-votes.html) holds Bitcoin (`BTC-USD`) and Ether (`ETH-USD`) at monthly rebalance dates. It allocates one quarter of the book to each coin for each of two trend votes: `QQQ` above its 200-day simple moving average and the coin above its own 200-day simple moving average. Idle capital earns the three-month US Treasury bill rate (`DTB3`).

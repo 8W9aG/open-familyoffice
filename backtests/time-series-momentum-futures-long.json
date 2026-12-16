@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-futures-long",
   "fingerprint": "c9e1621ef9fc9bd2f30ceb17edf850412147f7dee05c985d77833e4f7560b696",
   "family": "time-series-momentum",
-  "context": "b3ca12665fca9401959e5e56c6914fdc335909130599ee93aa6876e1b0c84692",
-  "run": "2026-12-15T20:24:49.250007+00:00",
+  "context": "0fc3db11bec9128f0a34fe0a6fd41fcaeac163040a8037abc4c87bdf47c2814e",
+  "run": "2026-12-16T02:07:32.216894+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6392,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.618 against the level 0.95, over 27 trial(s)"
+      "reason": "DSR 0.619 against the level 0.95, over 27 trial(s)"
     },
     {
       "name": "StepM",
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.024539 a period (#2948); its mean excess over the benchmark is 0.000110 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 14.9%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -102,7 +107,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
@@ -1036,12 +1041,12 @@
     }
   ],
   "strategy, net": {
-    "total": 2.5888851280982426,
-    "a year": 0.05186137305961358,
+    "total": 2.588885128098231,
+    "a year": 0.05186137305961336,
     "volatility": 0.07041368850888864,
-    "sharpe": 0.4981211627759542,
-    "sortino": 0.6871537344012304,
-    "max drawdown": -0.14935873353443974
+    "sharpe": 0.49812116277595364,
+    "sortino": 0.6871537344012296,
+    "max drawdown": -0.14935873353443907
   },
   "buy and hold": {
     "total": 0.5658446010986484,
@@ -1052,27 +1057,27 @@
     "max drawdown": -4.722217592623146e-06
   },
   "metrics": {
-    "costs": 0.9131293963348035,
+    "costs": 0.913129396334801,
     "turnover": 0.010457905394905601,
-    "mean gross exposure": 0.8102691596917612,
+    "mean gross exposure": 0.8102691596917613,
     "time in market": 1.0,
-    "capital efficiency": 0.04356950047835006,
-    "dsr": 0.6184349639123237,
-    "sharpe": 0.04736849834018933,
-    "sharpe, excess": 0.03153324960722889,
-    "autocorrelation": 0.006835273269436262,
-    "ljung-box p": 0.018660834238757543,
-    "beta, benchmark": -1.2919287039334754e-21,
-    "beta, market": 0.1279821978643399,
-    "beta, market down": 0.14945180732663835,
-    "beta, market up": 0.10503937938537697,
-    "excess over exposure-matched buy and hold": -8.356614735062678e-05,
+    "capital efficiency": 0.04356950047834999,
+    "dsr": 0.6191947883738852,
+    "sharpe": 0.047368498340189295,
+    "sharpe, excess": 0.03153324960722885,
+    "autocorrelation": 0.006835273269436034,
+    "ljung-box p": 0.018660834238757376,
+    "beta, benchmark": -1.291928703933474e-21,
+    "beta, market": 0.12798219786433995,
+    "beta, market down": 0.14945180732663843,
+    "beta, market up": 0.10503937938537711,
+    "excess over exposure-matched buy and hold": -9.083117227444578e-05,
     "exposure null percentile": 0.238,
     "exposure null p-value": 0.7622377622377622,
     "in-market periods": 6392.0,
-    "in-market return": 0.0001395839906116542,
-    "in-market excess over benchmark": 0.00013958399061166348,
-    "in-market sharpe": 0.03153324960722889,
+    "in-market return": 0.00013958399061165402,
+    "in-market excess over benchmark": 0.0001395839906116633,
+    "in-market sharpe": 0.03153324960722885,
     "in-market psr": 0.9938585192021714
   },
   "factors": {

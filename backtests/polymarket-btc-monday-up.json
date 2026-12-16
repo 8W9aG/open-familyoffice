@@ -1,8 +1,8 @@
 {
   "strategy": "polymarket-btc-monday-up",
   "fingerprint": "11d1f39b493c2376c417d87d10f9ed999ac76daa83b1d14dd8a67651081af14a",
-  "context": "d8b5e72948afc752ebef1c06a65f420237d0d34745c89cc714a36d7dacc2f1d9",
-  "run": "2026-12-15T21:50:54.551666+00:00",
+  "context": "52f0f310336c4e8a38cb80741f67d862995a037ba125e01c3af8078a1713a572",
+  "run": "2026-12-16T01:51:11.636216+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-06T00:00:00+00:00",
   "periods": 631,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.004731 a period (#2948); its mean excess over the benchmark is 0.000119 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 31.7%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

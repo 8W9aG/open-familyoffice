@@ -1,8 +1,8 @@
 {
   "strategy": "tlt-unemployment-trend",
   "fingerprint": "923d4b4600600a55a95ec83c0ce2f2cccf27e24cedc25a5b400d98ed36efb1c0",
-  "context": "d2a7aef605251e690dc91514ec5d95ce1c171cfbea8e484bf91395efe440d2e0",
-  "run": "2026-12-15T20:09:14.006194+00:00",
+  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "run": "2026-12-16T01:55:30.550644+00:00",
   "start": "2002-10-02T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6089,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.006309 a period (#2948); its mean excess over the benchmark is -0.000054 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 26.8%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -176,7 +181,7 @@
     "mean gross exposure": 0.3407784529479389,
     "time in market": 0.3407784529479389,
     "capital efficiency": 0.007932664684196266,
-    "dsr": 0.5571114614642639,
+    "dsr": 0.5571100973947077,
     "sharpe": 0.015242353818378874,
     "sharpe, excess": 0.002017984736712674,
     "autocorrelation": -0.01959724174606859,

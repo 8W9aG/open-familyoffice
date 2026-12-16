@@ -2,8 +2,8 @@
   "strategy": "hyg-euro-rate-easing",
   "fingerprint": "0c2e9f93d07d146550991c6360a6ee9b0e3643ef66e203a38bb94dfc477b135b",
   "family": "hyg-uk-rate-easing",
-  "context": "c2f5cfc267351a92dc69bc185c48669f18861c830c1c0a991076025cec5d6218",
-  "run": "2026-12-15T22:01:24.345831+00:00",
+  "context": "b0d3b7583e417e93af1325c0d3080fa584f18e9d89cc32478967d231e8e06f54",
+  "run": "2026-12-16T03:22:17.097767+00:00",
   "start": "2007-07-03T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 4894,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.533 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.534 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.005971 a period (#2948); its mean excess over the benchmark is 0.000038 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 22.1%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -87,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HYG, 4952 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HYG, 4952 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -307,7 +312,7 @@
     "mean gross exposure": 0.3722926031875766,
     "time in market": 0.3722926031875766,
     "capital efficiency": 0.058773141534313796,
-    "dsr": 0.5333539340576553,
+    "dsr": 0.533848974319539,
     "sharpe": 0.0295626882019073,
     "sharpe, excess": 0.020585384409316253,
     "autocorrelation": 0.0056054788955464865,

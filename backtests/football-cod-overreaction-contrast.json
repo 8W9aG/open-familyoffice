@@ -2,8 +2,8 @@
   "strategy": "football-cod-overreaction-contrast",
   "fingerprint": "c579830a151f06a359eb8a8adbf7195bd2b0add20bf494b12844bc8da8336918",
   "family": "football-cod-overreaction",
-  "context": "4510a808af65107935f315c72df789d62750d3bba6b362f3196b35ca7ad3b09b",
-  "run": "2026-12-15T19:41:39.586494+00:00",
+  "context": "86fecbcef3cabddfcbfc07ea68483b77291ab93f1b663cbb1751fcf60309e7b7",
+  "run": "2026-12-16T04:47:18.689776+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6024,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.006083 a period (#2948); its mean excess over the benchmark is -0.000142 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 93.4%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
     },
     {
       "name": "position",

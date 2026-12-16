@@ -204,10 +204,12 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
     assert backtests.context_fingerprint(REGISTRY, spy_unit) != base
     monkeypatch.undo()
 
-    # Versions 11 (#2948) and 12 (#3123) changed the rule for every unit, as 9 did (#2745).
+    # Versions 11 (#2948), 12 (#3123) and 13 (#3118) changed the rule for every unit, as 9
+    # did (#2745).
     v9 = backtests.context_fingerprint(REGISTRY, spy_unit, 9)
     v11 = backtests.context_fingerprint(REGISTRY, spy_unit, 11)
-    assert backtests.context_fingerprint(REGISTRY, spy_unit, 12) == base not in {v9, v11}
+    v12 = backtests.context_fingerprint(REGISTRY, spy_unit, 12)
+    assert backtests.context_fingerprint(REGISTRY, spy_unit, 13) == base not in {v9, v11, v12}
     assert v11 != v9
     assert backtests.context_fingerprint(REGISTRY, tsm_unit, 11) != backtests.context_fingerprint(
         REGISTRY, tsm_unit, 10

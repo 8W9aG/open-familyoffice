@@ -4,6 +4,10 @@ Volatility-managed portfolios hold less of an asset when its recent volatility i
 
 **Status:** Preprint. Work left: #1919 (crypto factors).
 
+## Note of 16 December 2026
+
+From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 61.0%. Its benchmark is cash, so there is no volatility to target, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 Volatility clusters. A month or a quarter of large price moves is usually followed by another, while the mean return changes little. Moreira and Muir (2017) turned this into a rule: hold a factor in inverse proportion to its recent variance. Across nine equity and currency factors, the managed factors earned positive alphas over the unmanaged ones in most cases, including the market, value and momentum. Cederburg et al. (2020) then showed that the alphas came mostly from in-sample combinations of the scaled and the unscaled factor, and that a real-time version usually lost. Harvey et al. (2018) found that volatility targeting raised the Sharpe ratio of equities and credit, but not of bonds, currencies or commodities, while it cut the left tail in every asset class.
