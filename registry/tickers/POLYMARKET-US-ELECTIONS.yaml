@@ -3,7 +3,7 @@ market: prediction markets
 venue: Polymarket's international exchange, on Polygon
 regulated: false
 currency: USDC
-fees: polymarket-sports
+fees: polymarket-elections
 sources:
   - dataset: polymarket-prices
     symbol: tag:us-elections
