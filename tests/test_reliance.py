@@ -6,12 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import edges, graphs, strategy_phases, units, verdict
+from open_familyoffice import edges, graphs, units, verdict
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.graph import Edge
 from open_familyoffice.harness import Settings, evaluate
 from open_familyoffice.metrics import psr, sharpe_ratio
+from open_familyoffice.phases import strategy_phases
 from open_familyoffice.reliance import Reliance, parse
 from open_familyoffice.source_dates import Source
 from open_familyoffice.store import Store

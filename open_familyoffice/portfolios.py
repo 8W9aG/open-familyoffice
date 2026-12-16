@@ -48,8 +48,8 @@ from open_familyoffice.harness import (
 from open_familyoffice.harness_checks import _excess, _versus
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.schedule import finest
-from open_familyoffice.simulated import Simulated, used_sources, watched
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
@@ -310,7 +310,7 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
     shares = contributions({sid: r.returns for sid, r in alone.items()}, path, run.returns)
     pool = (use.pool_report(path, in_force(asked, m.times[:-1], ids), portfolio.cap)
             if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
-    reports = {**report(run, m, records, at, settings, horizon, benchmarks[0]),
+    reports = {**report(run, m, records, at, settings, benchmarks[0]),
                **shares, **pool, **betas.report(run, benchmarks[0], m.times, records, at),
                **factors.report(run, m.times, records, at),
                **use.report(alone, means, seed=settings.seed), **frag}  # fmt: skip

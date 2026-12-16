@@ -34,7 +34,7 @@ from typing import Any
 from open_familyoffice.evaluation import Check, Estimate
 from open_familyoffice.runs import Run
 
-PACKAGE = Path(__file__).resolve().parent  # only this package's files are hashed
+PACKAGE = Path(__file__).resolve().parents[1]  # only this package's files are hashed
 SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, never in git
 # The judge phase's own modules. The import walk of :func:`source_hashes` doesn't follow
 # them, so a change to them keeps the bundle. A function of one that the simulate phase runs
@@ -286,7 +286,14 @@ def stale(sources: Mapping[str, str]) -> list[str]:
     """
 
     def now(name: str) -> str | None:
-        """The file's SHA-256 now, or None when it is gone."""
+        """The file's SHA-256 now, or None when it is gone.
+
+        Args:
+            name: The file's path in the package.
+
+        Returns:
+            The hash, or None.
+        """
         path = PACKAGE / name
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 

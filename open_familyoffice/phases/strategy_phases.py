@@ -31,8 +31,8 @@ from open_familyoffice.fragility import for_strategy as fragility
 from open_familyoffice.harness import STAGES, Family, FamilyOf, Records, Settings
 from open_familyoffice.harness_checks import _excess, _versus, with_checks
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.phases.simulated import Simulated
 from open_familyoffice.searched import searched
-from open_familyoffice.simulated import Simulated
 from open_familyoffice.storage import bad_prints, suspect_bars
 from open_familyoffice.strategies import Targets
 from open_familyoffice.stress import excess_runs, report
@@ -83,7 +83,7 @@ def simulated_strategy(  # long-function: the run, then each probe and report, i
     stages.next(f"{strategy.id}: {STAGES[3]}")
     side, head, tail, comp = side_simulated(registry, records, strategy, run, runs, m, at,
                                             settings)  # #961, #1184  # fmt: skip
-    reports = (report(run, m, records, at, settings, strategy.horizon, held)
+    reports = (report(run, m, records, at, settings, held)
                | betas.report(run, held, m.times, records, at)
                | factors.report(run, m.times, records, at) | side | pm  # factors: #1842
                | fragility(run, m, records, registry, strategy, targets, settings))  # fmt: skip
@@ -204,6 +204,9 @@ def judged_strategy(sim: Simulated, registry: Registry, strategy: Strategy, at: 
                     ) -> Evaluation:  # fmt: skip
     """The judge phase: the tax, the verdict, the harness's own checks and the metrics.
 
+    ``suspect_bars.judged_checks`` raises ``simulated.Unsimulated`` through it when the verdict
+    is "paper trade", futures bars are flagged, and the bundle holds no reruns.
+
     Args:
         sim: The bundle from :func:`simulated_strategy`.
         registry: The registry.
@@ -215,9 +218,6 @@ def judged_strategy(sim: Simulated, registry: Registry, strategy: Strategy, at: 
     Returns:
         The evaluation record, with the verdict and the harness's own checks.
 
-    Raises:
-        simulated.Unsimulated: The verdict is "paper trade" and futures bars are flagged, but
-            the bundle holds no suspect-bar reruns (:func:`with_reruns`).
     """
     run = sim.run
     case, resolved = _case(sim, strategy, at, settings, family)

@@ -391,8 +391,7 @@ def market_conditions(run: Run, m: Market, records: Records, at: datetime,
 
 
 def report(run: Run, m: Market, records: Records, at: datetime,
-           settings: Settings, horizon: str | None = None,
-           benchmark: Run | None = None) -> dict[str, Estimate]:  # fmt: skip
+           settings: Settings, benchmark: Run | None = None) -> dict[str, Estimate]:  # fmt: skip
     """The stress and liquidity report on the run (#219), as metrics with no error.
 
     Args:
@@ -401,7 +400,6 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         records: Each series' stored lines, the stress series' among them.
         at: When the evaluation is made.
         settings: The capital, the stress series and the factor series.
-        horizon: Optional rebalance cadence for the exposure-matched benchmark (#837).
         benchmark: Optional primary benchmark run for paired in-market figures (#1535).
 
     Returns:
@@ -421,7 +419,13 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         out |= market_conditions(run, m, records, at, settings.conditions)
     return (
         out
-        | exposure_benchmark.report(run, m, settings, horizon, benchmark=benchmark, excess=False)
+        | exposure_benchmark.report(
+            run,
+            m,
+            settings,
+            benchmark=benchmark,
+            excess=False,  # pragma: no mutate, equivalent: None is falsy too
+        )
         | _alternative_paths(run, settings.seed)
     )
 

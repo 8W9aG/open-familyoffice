@@ -430,10 +430,11 @@ def report(
     from open_familyoffice.harness import _excess, simulate  # a cycle
 
     tickers = sorted(m.closes)
-    held = matched_run(run, m, settings, horizon)
-    if held is None:
+    if not tickers or not run.held:
         return {}
-    out: dict[str, Estimate] = {METRIC: Estimate(_excess(run, held, settings))} if excess else {}
+    out: dict[str, Estimate] = {}
+    if excess:  # after tax: the judge phase adds it from matched_run instead (#3196)
+        out[METRIC] = Estimate(_excess(run, _matched(tickers, run, m, settings, horizon), settings))
     exposures = [sum(abs(w) for w in h.values()) for h in run.held]
     risky_bench = benchmark is not None and any(h for h in benchmark.held)
     bh_returns = (
@@ -462,11 +463,28 @@ def matched_run(run: Run, m: Market, settings: Settings, horizon: str | None = N
     Returns:
         The benchmark's run, or None when ``m`` has no tickers or ``run`` held nothing.
     """
-    from open_familyoffice.harness import simulate  # a cycle
-
     tickers = sorted(m.closes)
     if not tickers or not run.held:
         return None
+    return _matched(tickers, run, m, settings, horizon)
+
+
+def _matched(tickers: list[str], run: Run, m: Market, settings: Settings,
+             horizon: str | None) -> Run:  # fmt: skip
+    """Simulate buy and hold of ``tickers`` at ``run``'s mean gross exposure.
+
+    Args:
+        tickers: The market's tickers, sorted, at least one.
+        run: The run, which held something.
+        m: Its market.
+        settings: The cost model and the capital.
+        horizon: Rebalance cadence, or None for every bar. An hourly run rebalances daily.
+
+    Returns:
+        The benchmark's run.
+    """
+    from open_familyoffice.harness import simulate  # a cycle
+
     every = DAILY if horizon == HOURLY else horizon
     policy = exposure_matched(tickers, mean_gross(run.held), m)
     return simulate(m, policy, settings.venue, settings.capital, every)

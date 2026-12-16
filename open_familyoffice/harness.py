@@ -54,12 +54,12 @@ from open_familyoffice.market_setup import prepared
 from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.one_over_n import BenchmarkRuns, pair_runs
 from open_familyoffice.overnight import opens
+from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.ready import visible_records
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
-from open_familyoffice.simulated import Simulated, used_sources, watched
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.strategies import Data, EarningsCache, Targets, _ticker_delays, checked
@@ -426,7 +426,9 @@ def evaluated(registry: Registry, records: Records, strategy: Strategy, targets:
     Returns:
         The simulate phase's bundle, which a cache can keep, and the evaluation record.
     """
-    from open_familyoffice import strategy_phases as phases  # a cycle: it imports the harness
+    from open_familyoffice.phases import (
+        strategy_phases as phases,  # a cycle: it imports the harness
+    )
 
     stages = Stages(len(STAGES))  # an evaluation can take minutes, so it says where it is (#1120)
     # Only the simulate phase is watched: the files whose functions run key its cache (#3196).

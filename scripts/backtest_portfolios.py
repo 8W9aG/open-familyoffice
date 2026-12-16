@@ -33,12 +33,12 @@ from open_familyoffice import (  # noqa: E402
     crash,
     metrics,
     pool_score,
-    simulated,
     units,
 )
 from open_familyoffice.betting_portfolios import PRICES, held_kind, kind_of  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
+from open_familyoffice.phases import simulated  # noqa: E402
 from open_familyoffice.portfolios import evaluated_portfolio  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402

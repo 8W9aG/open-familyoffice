@@ -16,8 +16,9 @@ from backtest import record  # noqa: E402
 from portfolio_record import portfolio_record  # noqa: E402
 from test_simulated import AT, FREE, _fixture, _timed  # noqa: E402
 
-from open_familyoffice import backtests, portfolios, simulated  # noqa: E402
+from open_familyoffice import backtests, portfolios  # noqa: E402
 from open_familyoffice.harness import Settings, evaluated  # noqa: E402
+from open_familyoffice.phases import simulated  # noqa: E402
 
 
 @pytest.fixture
@@ -120,7 +121,7 @@ def test_a_paper_trade_with_no_reruns_or_a_bad_family_is_refused(recorded, monke
     def unsimulated(*_a):
         raise simulated.Unsimulated("s: the suspect-bar reruns were not simulated")
 
-    monkeypatch.setattr("open_familyoffice.strategy_phases.judged_strategy", unsimulated)
+    monkeypatch.setattr("open_familyoffice.phases.strategy_phases.judged_strategy", unsimulated)
     found = rejudge.rejudge(reg, "strategies", "s", base, root)
     assert found.reason == "s: the suspect-bar reruns were not simulated"
 

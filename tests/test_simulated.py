@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import sys
 from dataclasses import replace
@@ -11,11 +12,12 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import cash, portfolios, simulated, strategy_phases
+from open_familyoffice import cash, portfolios
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import Check
 from open_familyoffice.harness import Run, Settings, evaluate, evaluated
-from open_familyoffice.simulated import Rerun, Simulated, Suspect, Unsimulated
+from open_familyoffice.phases import simulated, strategy_phases
+from open_familyoffice.phases.simulated import Rerun, Simulated, Suspect, Unsimulated
 from open_familyoffice.storage import suspect_bars
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 
@@ -237,7 +239,7 @@ def test_keep_caches_only_a_complete_key(tmp_path, monkeypatch):
     path = simulated.keep(_sim(used=used), None, Settings(FREE), tmp_path)
     cached = simulated.load("strategies", "s", AT, tmp_path)
     assert path is not None and cached.fingerprint == "strategies:s" and cached.context == "ctx"
-    assert "simulated.py" in cached.sources
+    assert "phases/simulated.py" in cached.sources
     assert simulated.bind("strategies", "s", AT, "record", tmp_path)
     lambdas = CostModel("x", lambda *_a: 0.0, "https://example.org/", "2026-01-01", "direct")
     assert simulated.keep(_sim(used=used), None, Settings(lambdas), tmp_path) is None
@@ -255,7 +257,9 @@ def test_unit_keys_hash_the_spec_and_the_costs_without_the_protocol(monkeypatch)
     monkeypatch.setattr(backtests, "PROTOCOL_VERSION", 99)
     assert simulated.unit_keys(reg, "strategies", "s") == (fingerprint, context)
     p_fingerprint, p_context = simulated.unit_keys(reg, "portfolios", "p")
-    assert p_fingerprint == backtests.portfolio_fingerprint(reg, folio) and len(p_context) == 64
+    assert p_fingerprint == backtests.portfolio_fingerprint(reg, folio)
+    one = backtests.context_fingerprint(reg, strat, 1)
+    assert p_context == hashlib.sha256(one.encode()).hexdigest()
     spread = replace(
         reg, tickers={**reg.tickers, "AAA": replace(reg.tickers["AAA"], contract=None, events="x")}
     )
@@ -346,3 +350,32 @@ def test_the_verdict_s_case_carries_the_sharpe_gap_over_the_hardest_benchmark(mo
     sim, _ = evaluated(reg, records, strat, _timed, AT, Settings(FREE))
     gap = _versus(sim.run, sim.benchmarks, Settings(FREE))[1]
     assert cases[-1].sharpe_gap == gap != 0.0
+
+
+def test_a_portfolio_reads_a_ticker_s_hourly_source_when_the_records_hold_it():
+    # Ticker.price_in picks the hourly source when the run read it; the records hold only that.
+    reg, _strat, folio, records = _fixture()
+    hourly = Source("prices", "AAA-hourly")
+    aaa = replace(reg.tickers["AAA"], hourly=hourly)
+    reg = replace(reg, tickers={**reg.tickers, "AAA": aaa})
+    records = {hourly if s == Source("prices", "AAA") else s: lines for s, lines in records.items()}
+    sim = portfolios.simulated_portfolio(reg, records, folio, {"s": _timed}, AT, Settings(FREE))
+    assert len(sim.run.returns) == DAYS - 1 and sim.members["s"] == sim.run.returns
+
+
+def test_checks_simulate_and_judge_the_reruns_at_the_evaluation_s_time(monkeypatch):
+    _, strat, _, _ = _fixture()
+    run = _sim().run
+    found = Suspect(("ES",), 1, (Rerun(1, run, (run,)), Rerun(1, run, (run,))))
+    monkeypatch.setattr(suspect_bars, "simulated", lambda *_a: found)
+    seen = []
+
+    def judged(rerun, _strategy, at, *_a):
+        seen.append(at)
+        return suspect_bars.Outcome(rerun.replaced, 1.0, 0.99, "paper trade")
+
+    monkeypatch.setattr(suspect_bars, "judged_rerun", judged)
+    args = (None, {}, {}, strat, _timed, AT, Settings(FREE), None, True)
+    (check,) = suspect_bars.checks(*args, "paper trade")
+    assert check.passed and seen == [AT, AT]
+    assert suspect_bars.checks(*args, "reject") == ()

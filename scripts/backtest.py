@@ -25,7 +25,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import simulated
 from open_familyoffice.backtests import (
     BACKTESTS,
     BENCHMARK,
@@ -45,6 +44,7 @@ from open_familyoffice.backtests import (
 )
 from open_familyoffice.factors import kept as factor_fits
 from open_familyoffice.labels import summary
+from open_familyoffice.phases import simulated
 from open_familyoffice.tearsheet_members import in_market_kept
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -351,7 +351,7 @@ def run(
     Raises:
         SystemExit: The strategy has neither a rule nor code.
     """
-    from open_familyoffice import betting, event_replay, simulated, units
+    from open_familyoffice import betting, event_replay, units
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.harness import Settings, evaluated

@@ -12,7 +12,7 @@ from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.contracts import Contract
 from open_familyoffice.costs import VENUES
 from open_familyoffice.harness import Settings
-from open_familyoffice.storage import suspect_bars
+from open_familyoffice.storage import suspect_bars, suspect_data
 from open_familyoffice.strategies import harness_series
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -136,10 +136,10 @@ def test_peer_sources_collects_etfs_and_secondary_sources():
         strategies=reg.strategies,
         portfolios={},
     )
-    peers = suspect_bars.peer_sources(reg_two, ["ES", "SPY", "UNKNOWN"])
+    peers = suspect_data.peer_sources(reg_two, ["ES", "SPY", "UNKNOWN"])
     assert peers == [sec, Source("yahoo-finance", "SPY")]
     # Non-futures ticker returns no peers
-    assert suspect_bars.peer_sources(_mini_registry(with_contract=False), ["ES"]) == []
+    assert suspect_data.peer_sources(_mini_registry(with_contract=False), ["ES"]) == []
 
 
 def test_harness_series_includes_futures_peers_before_spy():
@@ -160,7 +160,7 @@ def test_replace_bars_flattens_single_and_consecutive_flagged_dates():
         _bar(days[4], 103.0),
         _bar(days[5], 104.0),
     ]
-    replaced = suspect_bars.replace_bars(lines, {days[2].date(), days[3].date()})
+    replaced = suspect_data.replace_bars(lines, {days[2].date(), days[3].date()})
     closes = [row["values"]["Close"] for row in replaced]
     assert closes == [100.0, 102.0, 102.0, 102.0, 103.0, 104.0]
     assert replaced[2]["values"]["Open"] == 102.0
@@ -168,9 +168,9 @@ def test_replace_bars_flattens_single_and_consecutive_flagged_dates():
     assert replaced[2]["values"]["Low"] == 102.0
     assert replaced[3]["values"]["Open"] == 102.0
     # Empty dates returns identical lines
-    assert suspect_bars.replace_bars(lines, set()) == lines
+    assert suspect_data.replace_bars(lines, set()) == lines
     # First bar flagged with no previous close is left untouched
-    untouched = suspect_bars.replace_bars(lines, {days[0].date()})
+    untouched = suspect_data.replace_bars(lines, {days[0].date()})
     assert untouched[0]["values"]["Close"] == 100.0
 
 
@@ -189,14 +189,14 @@ def test_is_confirmed_and_unconfirmed_dates():
             }
         ]
     }
-    assert suspect_bars.is_confirmed(d1, -0.06, peers["ES"])
-    assert not suspect_bars.is_confirmed(d1, -0.06, [{d1: -0.029}])
-    assert not suspect_bars.is_confirmed(d1, 0.0, [{d1: 0.0}])
-    assert not suspect_bars.is_confirmed(d2, 0.08, peers["ES"])
-    assert not suspect_bars.is_confirmed(d3, -0.05, peers["ES"])
-    assert suspect_bars.unconfirmed_dates(flagged, peers) == {"ES": {d2, d3}}
+    assert suspect_data.is_confirmed(d1, -0.06, peers["ES"])
+    assert not suspect_data.is_confirmed(d1, -0.06, [{d1: -0.029}])
+    assert not suspect_data.is_confirmed(d1, 0.0, [{d1: 0.0}])
+    assert not suspect_data.is_confirmed(d2, 0.08, peers["ES"])
+    assert not suspect_data.is_confirmed(d3, -0.05, peers["ES"])
+    assert suspect_data.unconfirmed_dates(flagged, peers) == {"ES": {d2, d3}}
     # When all are confirmed, ticker is omitted
-    assert suspect_bars.unconfirmed_dates({"ES": [(t1, -0.06)]}, peers) == {}
+    assert suspect_data.unconfirmed_dates({"ES": [(t1, -0.06)]}, peers) == {}
 
 
 def test_flagged_bars_and_peer_returns_detect_spike_and_peer():
@@ -215,16 +215,16 @@ def test_flagged_bars_and_peer_returns_detect_spike_and_peer():
         es_src: _series_from_returns(days, rets),
         spy_src: _series_from_returns(days, peer_rets),
     }
-    flagged = suspect_bars.flagged_bars(recs, {"ES": es_src}, SEEN, "daily")
+    flagged = suspect_data.flagged_bars(recs, {"ES": es_src}, SEEN, "daily")
     assert set(flagged) == {"ES"}
     flagged_days = {t.date() for t, _ in flagged["ES"]}
     assert days[65].date() in flagged_days
     assert days[70].date() in flagged_days
 
-    p_maps = suspect_bars.peer_returns(reg, recs, "ES", SEEN)
+    p_maps = suspect_data.peer_returns(reg, recs, "ES", SEEN)
     assert len(p_maps) == 1
     assert p_maps[0][days[65].date()] == pytest.approx(0.05)
-    unconf = suspect_bars.unconfirmed_dates(flagged, {"ES": p_maps})
+    unconf = suspect_data.unconfirmed_dates(flagged, {"ES": p_maps})
     assert days[65].date() not in unconf["ES"]
     assert days[70].date() in unconf["ES"]
 
@@ -353,8 +353,8 @@ def test_flagged_bars_respects_sigmas_splits_and_backfill_delay():
     es_src = Source("yahoo-finance", "ES=F")
     lines = _series_from_returns(days, rets)
     # Tight sigmas catches the 3.5-sigma bar; default 4.0 does not
-    tight = suspect_bars.flagged_bars({es_src: lines}, {"ES": es_src}, SEEN, "daily", sigmas=2.0)
-    wide = suspect_bars.flagged_bars({es_src: lines}, {"ES": es_src}, SEEN, "daily", sigmas=1000.0)
+    tight = suspect_data.flagged_bars({es_src: lines}, {"ES": es_src}, SEEN, "daily", sigmas=2.0)
+    wide = suspect_data.flagged_bars({es_src: lines}, {"ES": es_src}, SEEN, "daily", sigmas=1000.0)
     assert days[65].date() in {t.date() for t, _ in tight["ES"]}
     assert days[71].date() in {t.date() for t, _ in wide["ES"]}
     assert dict(wide["ES"])[days[71]] == pytest.approx(1.0)
@@ -364,10 +364,10 @@ def test_flagged_bars_respects_sigmas_splits_and_backfill_delay():
     # At days[71] + 2h (with seen_at 5 days later), hourly sees days[71] but daily does not.
     at_bar = days[71] + timedelta(hours=2)
     late_lines = [{**row, "seen_at": (at_bar + timedelta(days=5)).isoformat()} for row in lines]
-    daily_res = suspect_bars.flagged_bars(
+    daily_res = suspect_data.flagged_bars(
         {es_src: late_lines}, {"ES": es_src}, at_bar, "daily", sigmas=1000.0
     )
-    hourly_res = suspect_bars.flagged_bars(
+    hourly_res = suspect_data.flagged_bars(
         {es_src: late_lines}, {"ES": es_src}, at_bar, "hourly", sigmas=1000.0
     )
     assert daily_res == {}
@@ -399,14 +399,14 @@ def test_peer_returns_skips_missing_first_peer_and_reads_second():
     at_bar = days[3]
     ivv_lines = [{**row, "seen_at": (at_bar + timedelta(days=5)).isoformat()} for row in ivv_lines]
     recs = {ivv_src: ivv_lines}
-    maps = suspect_bars.peer_returns(reg2, recs, "ES", at_bar)
+    maps = suspect_data.peer_returns(reg2, recs, "ES", at_bar)
     assert len(maps) == 1
     assert days[0].date() not in maps[0]
     assert maps[0][days[1].date()] == pytest.approx(0.01)
     # Exactly 2 bars is enough for 1 return (kills len(bars) < 3); 1 bar is skipped
     two_bar = {ivv_src: _series_from_returns(days[:2], [0.02])}
-    assert len(suspect_bars.peer_returns(reg2, two_bar, "ES", SEEN)) == 1
-    assert suspect_bars.peer_returns(reg2, {ivv_src: [_bar(days[0], 100.0)]}, "ES", SEEN) == []
+    assert len(suspect_data.peer_returns(reg2, two_bar, "ES", SEEN)) == 1
+    assert suspect_data.peer_returns(reg2, {ivv_src: [_bar(days[0], 100.0)]}, "ES", SEEN) == []
 
 
 def test_replace_bars_ignores_invalid_closes_and_sorts_by_datetime():
@@ -429,7 +429,7 @@ def test_replace_bars_ignores_invalid_closes_and_sorts_by_datetime():
         },
         {"time": t_flag, "seen_at": SEEN.isoformat(), "values": {"Close": 200.0}},
     ]
-    out = suspect_bars.replace_bars(lines, {date(2020, 1, 3)})
+    out = suspect_data.replace_bars(lines, {date(2020, 1, 3)})
     assert out[-1]["values"]["Close"] == 100.0
 
 
@@ -535,7 +535,7 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
     assert seen_sources == ["asness-2012"]
     assert len(seen_cases) == 1
     c = seen_cases[0]
-    assert c.unit == "fut-weekly"
+    assert (c.kind, c.unit) == ("strategies", "fut-weekly")
     assert c.end == days[-1].isoformat()
     assert c.start == seen_runs[0].times[0] and c.cash_benchmark is True  # benchmark: cash
     assert c.block == min(5, len(c.rows[-1]))

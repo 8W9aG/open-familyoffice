@@ -32,7 +32,8 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import backtests, simulated
+from open_familyoffice import backtests
+from open_familyoffice.phases import simulated
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from backtest import record  # noqa: E402
@@ -139,8 +140,8 @@ def _judged(cached: simulated.Cached, registry: Any, kind: str, unit: str,
     Returns:
         The new record.
     """
+    from open_familyoffice.phases.strategy_phases import judged_strategy
     from open_familyoffice.portfolios import judged_portfolio
-    from open_familyoffice.strategy_phases import judged_strategy
 
     sim, settings = cached.simulated, cached.settings
     if kind == "strategies":
