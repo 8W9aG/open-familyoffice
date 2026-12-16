@@ -350,6 +350,28 @@ def test_a_new_field_falls_back_in_order_of_preference():
     assert xbrl.facts(QUALITY, "net_income") == []
 
 
+SHARES_PAY = {
+    "facts": {
+        "us-gaap": {
+            "AllocatedShareBasedCompensationExpense": {"units": {"USD": [
+                _fact("2023-12-31", "2024-02-02", 20.0, "2023-01-01"),
+                _fact("2024-12-31", "2025-02-07", 23.0, "2024-01-01")]}},
+            "ShareBasedCompensation": {"units": {"USD": [
+                _fact("2024-12-31", "2025-02-07", 22.0, "2024-01-01"),
+                _fact("2024-09-30", "2024-11-01", 16.0, "2024-01-01")]}},
+        },
+    }
+}  # fmt: skip
+
+
+def test_pay_in_shares_prefers_the_cash_flow_add_back_and_reads_years_only():
+    # The add-back wins for 2024. The expense fills 2023, which has no add-back. The nine
+    # months to September are not a year, so they are left out.
+    assert xbrl.facts(SHARES_PAY, "share_based_compensation") == [
+        ("2023-12-31", "2024-02-02", 20.0), ("2024-12-31", "2025-02-07", 22.0)]  # fmt: skip
+    assert "share_based_compensation" in xbrl.NAMES
+
+
 def test_the_quality_score_s_fields_are_named_and_the_fetcher_reads_them():
     assert {"assets", "cogs", "net_income", "depreciation", "capex", "short_term_investments",
             "cash", "short_term_debt", "taxes_payable", "liabilities", "retained_earnings",

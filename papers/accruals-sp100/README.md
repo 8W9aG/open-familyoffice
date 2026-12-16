@@ -4,6 +4,18 @@ Sloan (1996) found that firms whose earnings come more from cash than from accru
 
 **Status:** Preprint. Work left: #2390 (a review page for Sloan, 1996).
 
+## Note of 17 December 2026: pay in shares added back
+
+The `sec-xbrl` dataset now has a field for pay in shares, `share_based_compensation` (#2398). It reads the add-back on the cash-flow statement (`ShareBasedCompensation`), or else the expense (`AllocatedShareBasedCompensationExpense`). A new diagnostic adds back both large non-cash charges: its score is (cash from operations − net income − depreciation, depletion and amortisation − pay in shares) / total assets. Seven of the universe's 165 CIK series tag neither concept, so their members have no score in this diagnostic: Exxon, Chevron, Altria, International Paper, Simon Property and Berkshire Hathaway.
+
+These numbers come from a new run of the study on the record of 16 December 2026, from 2 October 2009 to 14 December 2026 (`results-2026-12-17.jsonl`). The paper's record of 9 December 2026 can't be run again. Since then, #2531 (Exxon's two CIKs) and #2615 (a window for each membership symbol) changed the rule's books from January 2010. So the numbers below differ a little from those in the text. In this run, the rule's Sharpe ratio is 0.98, and buy-and-hold's is 0.89.
+
+**Amazon and Meta are no longer the names that the book holds most often.** With both charges added back, the book held Amazon in 21 of 69 quarters and Meta in 18, against 57 and 32 for the rule, and 32 and 31 with depreciation alone added back. It held both in the same quarter only once. The names that it held most were Gilead (33 quarters), AbbVie (29), Colgate-Palmolive (26) and Booking (24). Only 58% of its names were also in the rule's book, on average, against 67% with depreciation alone added back.
+
+**The result is almost the same.** The Sharpe ratio with both charges added back is 0.96, against 0.98 for the rule and 0.99 with depreciation alone added back. The rule's lead over it is 0.02, with a 95% bootstrap interval from −0.18 to 0.21. Only 0.2% of the 1,000 random books of ten from the same scored members reached its Sharpe ratio. Its quarterly lead over every scored member is 1.12 points (t = 2.66, 67 quarters from April 2010). Its yearly return is lower, 20.1% against the rule's 22.1%, but its maximum drawdown is also lower, 25.6% against 34.4%. As with depreciation alone added back, it did better than the rule in the first half (Sharpe ratio 1.20 against 1.06) and worse in the second (0.74 against 0.91).
+
+So pay in shares explains why the score chose Amazon and Meta, but it does not explain the ranking's result. A score without the two non-cash charges ranks almost as well against random books, and it holds mostly other names. This answers the doubt in *Does depreciation explain the result?*. The rule's lead over buy-and-hold did not come only from the two firms' non-cash charges. But the lead of each form of the score over buy-and-hold is still less than one standard error. A registered revision with this score would be a new trial and would need its own record. The body of the paper below is unchanged.
+
 ## Note of 16 December 2026
 
 On the rerun under protocol version 13 (#3118) of 16 December 2026, the rule's Sharpe ratio after tax trails buy-and-hold's by 0.0018 a day. Its mean excess over buy-and-hold is $+0.0077\%$ a day. So its verdict is *candidate* again. Protocol 13 adds a cap on the maximum drawdown, which the rule passes at 34.4%, so it is not the cause. #3174 checks why the gap changes sign between reruns. The text below gives the record of protocol version 10.
@@ -77,7 +89,7 @@ The rule's book was concentrated in a few names that it held for years. Figure 1
 
 **Figure 1.** The eight names that the rule held most, with a filled square for each quarter in which the name was in the book of ten. The figure adds the quarters one year at a time, and then gives each name's count.
 
-These names fall into two groups. Energy and telecom firms, such as ConocoPhillips, Occidental, Devon and Verizon, have large charges for depreciation and depletion, which the thesis expected. Amazon and Meta have large charges for depreciation and, by their own cash-flow statements, for pay in shares, so their cash from operations was far above their net income. This paper does not measure the split between the two charges, because the registry has no field for pay in shares. Both groups have low accruals by the score's definition. Only the second group had a large rise in price over the record. The universe also holds two share classes of Alphabet, and the rule held both in 10 of its 69 quarters, so in those quarters one company had a fifth of the book.
+These names fall into two groups. Energy and telecom firms, such as ConocoPhillips, Occidental, Devon and Verizon, have large charges for depreciation and depletion, which the thesis expected. Amazon and Meta have large charges for depreciation and, by their own cash-flow statements, for pay in shares, so their cash from operations was far above their net income. This paper does not measure the split between the two charges, because the registry had no field for pay in shares. The Note of 17 December 2026 adds one (#2398). Both groups have low accruals by the score's definition. Only the second group had a large rise in price over the record. The universe also holds two share classes of Alphabet, and the rule held both in 10 of its 69 quarters, so in those quarters one company had a fifth of the book.
 
 ## Does the ranking beat other books of the same members?
 
@@ -115,7 +127,7 @@ Depreciation does not explain the result. With depreciation, depletion and amort
 
 **Figure 3.** The Sharpe ratios over bills, net of costs, of 1,000 books of ten names drawn at random each quarter from the scored members. The vertical lines mark the rule and its diagnostics. In the fourth quarter of 2009 every book held Amazon alone, except the book without Amazon and Meta, which held cash.
 
-So the test that the strategy's issue proposed does not separate Amazon and Meta from the accrual effect. Their low accruals likely come in part from pay in shares, which the score with depreciation added back still counts. Adding depreciation back moves the score towards the parts of accruals in which Sloan found the effect: in his Table 7, the changes in current assets and liabilities predicted returns, and depreciation did not. The registry has no field for pay in shares, so the test of that charge has to wait for one.
+So the test that the strategy's issue proposed does not separate Amazon and Meta from the accrual effect. Their low accruals likely come in part from pay in shares, which the score with depreciation added back still counts. Adding depreciation back moves the score towards the parts of accruals in which Sloan found the effect: in his Table 7, the changes in current assets and liabilities predicted returns, and depreciation did not. The registry had no field for pay in shares, so the test of that charge had to wait for one. The Note of 17 December 2026 gives that test (#2398).
 
 **Table 2.** The rule's Sharpe ratio less each other run's, over bills, with a 95% interval from a circular block bootstrap of 20 days, 5,000 replicates and seed 0, and the share of replicates at or below zero. The log gap is the log of the rule's final wealth over the other run's. The last two columns start on 1 April 2010.
 
@@ -179,7 +191,7 @@ The book with depreciation added back is closer to working-capital accruals, the
 ## Limitations
 
 - **Survivors.** The universe leaves out members that were delisted or whose symbol now names another company. At least 9 members in October 2009 had no prices. Survivors flatter every run, and may flatter a ranked book more than an equal one.
-- **A different measure.** The score is total accruals from the cash-flow statement, from net income, scaled by the latest total assets. Sloan's is working-capital accruals less depreciation, from the balance sheet, from operating income, scaled by average total assets. The registry has no field for pay in shares or for the changes in working capital.
+- **A different measure.** The score is total accruals from the cash-flow statement, from net income, scaled by the latest total assets. Sloan's is working-capital accruals less depreciation, from the balance sheet, from operating income, scaled by average total assets. The registry has no field for the changes in working capital. It had none for pay in shares until #2398 (see the Note of 17 December 2026).
 - **A first quarter of one stock.** In the fourth quarter of 2009 the rule held Amazon alone, because no other member had filed all three values. That quarter is a large part of its gaps over the whole record, so the paper also reports them from April 2010.
 - **A short history.** XBRL filing began in 2009, so the record has 69 quarters, and none before the source or in the crisis of 2008.
 - **Few names carry the result.** Two firms carry most of the rule's lead over the market, and one share-class pair doubled one company's weight in 10 quarters.
@@ -215,6 +227,7 @@ The closes, the memberships and the filings are on the project's Modal Volume. T
 ```bash
 uv run python scripts/backtest.py accruals-sp100   # the recorded run
 uv run python scripts/accruals_study.py            # results.jsonl
+uv run python scripts/accruals_study.py --out papers/accruals-sp100/results-2026-12-17.jsonl  # the note of 17 December 2026
 uv run python scripts/paper_figures.py             # the figures
 ```
 
