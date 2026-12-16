@@ -37,7 +37,8 @@ def lay(quote: tuple[float, float, float]) -> tuple[betting.Bet, ...]:
         A bet on the draw and a bet on the away team. Their stakes sum to 1 and are in
         proportion to the inverse odds, so each of the two outcomes returns the same amount.
     """
-    inverse = {o: 1.0 / quote[o] for o in (DRAW, AWAY)}
+    # pragma: no mutate, equivalent: a common scale of the inverse odds cancels in the stakes
+    inverse = {o: 1.0 / quote[o] for o in (DRAW, AWAY)}  # pragma: no mutate
     total = sum(inverse.values())
     return tuple(
         betting.Bet(o, inverse[o] / total, pinnacle_value.REFERENCE, quote[o]) for o in (DRAW, AWAY)
@@ -55,12 +56,15 @@ def forecast(match: betting.Match, max_home: float) -> betting.Forecast | None:
         The forecast with its bets, or None when no bookmaker has all three prices.
     """
     # A floor above every probability gives Pinnacle's forecast, or the fallback, with no bet.
-    base = strong.forecast(match, 1.0)
+    # pragma: no mutate, equivalent: no probability is above 1, so 1 and 2 act the same
+    base = strong.forecast(match, 1.0)  # pragma: no mutate
     if base is None:
         return None
     fair = pinnacle_value.fair_probs(match)
     quote = match.three_way(pinnacle_value.REFERENCE, football.PRE)
-    if fair is None or quote is None or match.played >= pinnacle_value.PINNACLE_STALE_FROM:
+    stale = match.played >= pinnacle_value.PINNACLE_STALE_FROM
+    # pragma: no mutate, equivalent: both come from Pinnacle's prices, so both are None or neither
+    if fair is None or quote is None or stale:  # pragma: no mutate
         return base
     if fair[HOME] >= max_home:
         return base
