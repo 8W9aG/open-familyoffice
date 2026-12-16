@@ -41,8 +41,6 @@ import edge_diversity_figures as edges  # noqa: E402
 import edge_strategy_figures as strategy_edges  # noqa: E402
 import emotion_volatility_figures as emotion_vol  # noqa: E402
 import fil_overnight_figures as fil  # noqa: E402
-import flb_margin_free_equal_figures as flb_mix  # noqa: E402
-import flb_portugal_figures as flb_portugal  # noqa: E402
 import fomc_hourly_figures as fomc_hr  # noqa: E402
 import fomc_overlay_figures as fomc_ov  # noqa: E402
 import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
@@ -67,7 +65,6 @@ import news_count_figures as news  # noqa: E402
 import newsvol_figures as newsvol  # noqa: E402
 import newsvol_hold_figures as newsvol_hold  # noqa: E402
 import order_book_depth_figures as depth  # noqa: E402
-import payrolls_two_year_figures as payrolls_2y  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
 import platinum_uptrend_figures as platinum_uptrend  # noqa: E402
@@ -82,6 +79,7 @@ import strategy_families_figures as families  # noqa: E402
 import taker_flow_fade_figures as taker  # noqa: E402
 import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
+import unit_paper_figures  # noqa: E402
 import volspy_figures  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
@@ -480,9 +478,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **rbc_channel.FIGURES,
     **crypto_real_yield_6m.FIGURES,
     **graph_multileg_sprt.FIGURES,
-    **flb_portugal.FIGURES,
-    **flb_mix.FIGURES,
-    **payrolls_2y.FIGURES,
+    **unit_paper_figures.FIGURES,
     **price_beats.FIGURES,
 }
 
