@@ -186,6 +186,8 @@ Each strategy and portfolio that the evaluator gives the verdict "paper trade" g
 
 *So far* (2026-12-16): [Do Kalshi's GDP Markets Lag the Stock Market's Move in the Quarter?](../papers/kalshi-gdp-stock-quarter/README.md) tests `kalshi-gdp-stock-quarter`. After the S&P 500 fund moves 5% in a quarter, the rule buys that side of Kalshi's GDP markets on the quarter. From 2021 to 2026 it earned 6.2% a year against bills' 3.7% (Sharpe 1.14, DSR 0.957), with the verdict "paper trade". The sides bought won 68 of 102 positions against 51.2 implied, and the opposite side lost. But the evidence is 18 quarters, and three of them gave 78% of the profit.
 
+*So far* (2026-12-16): [Do Kalshi's Payrolls Markets Lag the Move in the 2-Year Treasury Yield?](../papers/kalshi-payrolls-two-year-yield/README.md) tests `kalshi-payrolls-two-year-yield`. After the 2-year yield moves 0.10 points in 28 days, the rule buys that side of Kalshi's payrolls markets in the week before the report. From 2023 to 2026 it earned 12.1% a year against bills' 4.6% (Sharpe 0.92, DSR 0.963), with the verdict "paper trade". The sides bought won 129 of 215 positions against 116.8 implied, and the opposite side lost. But only 24 of 39 reports made money, and three reports in 2026 gave 65% of the profit. With the five rejected payrolls rules counted as trials, the DSR is 0.65 to 0.90.
+
 ## 14. Do published mood effects survive out of sample, on instruments the project can trade?
 
 A mood effect has an event outside the market, a known time and a sign that psychology gives before the test. Does such an effect hold after its source's sample ends, on funds that an investor outside each country can trade, after costs? Issue #1912.
