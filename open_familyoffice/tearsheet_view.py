@@ -23,6 +23,18 @@ from open_familyoffice.evaluation import WARNING, Evaluation
 from open_familyoffice.heat_table import heat
 from open_familyoffice.labels import SUMMARY, label, periods_a_year, rho_of, summary, text, yearly
 from open_familyoffice.tearsheet import CVAR, SORTINO, Part
+from open_familyoffice.tearsheet_members import (
+    LONG as LONG,
+)
+from open_familyoffice.tearsheet_members import (
+    Shown as Shown,
+)
+from open_familyoffice.tearsheet_members import (
+    WarningGroup as WarningGroup,
+)
+from open_familyoffice.tearsheet_members import (
+    group_warnings as group_warnings,
+)
 
 REPO = "backtest in the repo"  # the badge's source for a recorded backtest (#874)
 VOLUME = "evaluation on the Volume"  # the badge's source for the store's latest evaluation
@@ -30,7 +42,6 @@ VOLUME = "evaluation on the Volume"  # the badge's source for the store's latest
 TILES = ("a year", "volatility", "sharpe", "sortino", "max drawdown")
 BETAS = ("beta, market", "beta, benchmark")  # the beta that the tile shows, the first known
 COMPARED = ("dsr", "costs", "excess after tax")  # the metrics that the comparison sets side by side
-LONG = 120  # a reason longer than this many characters sits behind a summary
 YEAR = 365.25  # a year, in days
 
 
@@ -407,26 +418,6 @@ def compare(record: Evaluation | None, kept: Recorded | None) -> list[Row]:
     ]
 
 
-@dataclass(frozen=True)
-class Shown:
-    """One check as the page shows it."""
-
-    name: str
-    passed: bool
-    reason: str  # with a capital, and without the warning's words
-    issue: str | None  # the issue of a warning, such as "#231"
-
-    @property
-    def long(self) -> bool:
-        """Whether the reason is long enough to sit behind a summary."""
-        return len(self.reason) > LONG
-
-    @property
-    def short(self) -> str:
-        """The reason's first :data:`LONG` characters, cut at a word, for the summary."""
-        return self.reason[:LONG].rsplit(" ", 1)[0] + " …"
-
-
 def checks(found: Iterable[Any]) -> tuple[list[Shown], list[Shown]]:
     """The verdict's checks, then the warnings that don't change it.
 
@@ -486,15 +477,18 @@ def view(record: Evaluation | None, kept: Recorded | None, backtest: Part | None
 
     Returns:
         ``badge``, ``tiles``, ``benchmark_note``, ``over_bills`` (#1534), ``rows``, ``metrics``,
-        ``verdict_checks``, ``warnings``, ``backtest_heat``, ``paper_heat``, ``monte_carlo``.
+        ``verdict_checks``, ``warnings``, ``warning_groups`` (#3117), ``backtest_heat``,
+        ``paper_heat``, ``monte_carlo``.
     """
     against, note = benchmark(unit)
     cash = getattr(unit, "benchmark", None) == "cash"
     found = record.checks if record is not None else kept.record["checks"] if kept else []
-    verdict, warnings = checks(found)
+    verdict, all_warnings = checks(found)
+    unique_warnings, grouped_warnings = group_warnings(all_warnings)
     sides = _sides(record, kept, cash)
     return {"badge": chosen(record, kept), "tiles": tiles(record, kept, against, cash),
             "benchmark_note": note, "over_bills": sides is not None and sides[2],
-            "rows": compare(record, kept), "verdict_checks": verdict, "warnings": warnings,
-            "metrics": metrics(record, kept, backtest), "backtest_heat": heat(backtest),
-            "paper_heat": heat(paper), "monte_carlo": monte_carlo(record, kept)}  # fmt: skip
+            "rows": compare(record, kept), "verdict_checks": verdict, "warnings": unique_warnings,
+            "warning_groups": grouped_warnings, "metrics": metrics(record, kept, backtest),
+            "backtest_heat": heat(backtest), "paper_heat": heat(paper),
+            "monte_carlo": monte_carlo(record, kept)}  # fmt: skip

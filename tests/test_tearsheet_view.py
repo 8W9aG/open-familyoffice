@@ -197,13 +197,15 @@ def test_the_checks_split_into_the_verdict_s_and_the_warnings():
              Check("survivorship", False, f"{WARNING} (#231): it reads yahoo-finance"),
              Check("roll", True, f"{WARNING} (#900) prices adjusted"),
              Check("odd", False, f"{WARNING}: no issue"),
+             Check("bare", False, f"{WARNING}plain"),
              {"name": "tax", "passed": True, "reason": "after tax"}]  # fmt: skip
     verdict, warnings = v.checks(found)
     assert verdict == [v.Shown("StepM", False, "Does not reject it", None),
                        v.Shown("tax", True, "After tax", None)]  # fmt: skip
     assert warnings == [v.Shown("survivorship", False, "It reads yahoo-finance", "#231"),
                         v.Shown("roll", True, "Prices adjusted", "#900"),
-                        v.Shown("odd", False, "No issue", None)]  # fmt: skip
+                        v.Shown("odd", False, "No issue", None),
+                        v.Shown("bare", False, "Plain", None)]  # fmt: skip
 
 
 def test_a_long_reason_has_a_short_summary_cut_at_a_word():
@@ -257,6 +259,8 @@ def test_the_view_gathers_every_part():
     assert traded["paper_heat"] == h.heat(p) != [] and traded["backtest_heat"] == []
     ran = v.view(RECORD, None, p, None)
     assert ran["backtest_heat"] == h.heat(p) != [] and ran["paper_heat"] == []
+    kept_long, _, _ = _mostly_cash()
+    assert v.view(None, kept_long, None, None)["monte_carlo"] is not None
 
 
 def test_a_metric_has_one_label_and_one_format():
@@ -605,3 +609,104 @@ def test_a_record_s_ratios_are_annualised_at_its_own_autocorrelation():
     assert v.metrics(with_rho, None)[0] == labels.yearly("sharpe", 0.05, 0.01, per_year, 0.3)
     assert v.metrics(with_rho, None)[0] != labels.yearly("sharpe", 0.05, 0.01, per_year)
     assert labels.yearly("sharpe", 0.05, None, 252.0, 0.3)[1] == f"{0.05 * eta(252.0, 0.3):.2f}"
+
+
+def test_group_warnings_separates_unique_and_repeated_warnings():
+    assert v.group_warnings([]) == ([], [])
+    only_one = [v.Shown("survivorship", True, "Keeps delisted", "#231")]
+    assert v.group_warnings(only_one) == (only_one, [])
+
+    items = [
+        v.Shown("bad tick", False, "AAA bar 1 moved +5.0%", "#439"),
+        v.Shown("survivorship", False, "Reads yahoo-finance", "#231"),
+        v.Shown("data quality", True, "AAA clean", "#441"),
+        v.Shown("bad tick", False, "AAA bar 2 moved -6.0%", "#439"),
+        v.Shown("data quality", False, "BBB 1 suspect move", "#441"),
+        v.Shown("data quality", True, "CCC clean", "#441"),
+        v.Shown("trading speed", True, "Within limit", "#391"),
+        v.Shown("clear group", True, "First clear", "#100"),
+        v.Shown("clear group", True, "Second clear", "#100"),
+        v.Shown("mixed issues", False, "First", "#10"),
+        v.Shown("mixed issues", False, "Second", "#20"),
+        v.Shown("no issue", False, "First none", None),
+        v.Shown("no issue", False, "Second none", None),
+    ]
+    unique, groups = v.group_warnings(items)
+    assert [w.name for w in unique] == ["survivorship", "trading speed"]
+    assert [g.name for g in groups] == ["bad tick", "data quality", "clear group",
+                                        "mixed issues", "no issue"]  # fmt: skip
+
+    bt, dq, cg, mi, ni = groups
+    assert bt.count == 2 and bt.flagged == 2 and bt.clear == 0 and bt.passed is False
+    assert bt.issue == "#439" and bt.summary == "2 warnings"
+    assert [i.reason for i in bt.items] == ["AAA bar 1 moved +5.0%", "AAA bar 2 moved -6.0%"]
+
+    assert dq.count == 3 and dq.flagged == 1 and dq.clear == 2 and dq.passed is False
+    assert dq.issue == "#441" and dq.summary == "1 warning, 2 clear (3 total)"
+
+    assert cg.count == 2 and cg.flagged == 0 and cg.clear == 2 and cg.passed is True
+    assert cg.issue == "#100" and cg.summary == "2 clear"
+
+    assert mi.issue is None and mi.summary == "2 warnings"
+    assert ni.issue is None
+
+    two_bad = v.WarningGroup("dq", (v.Shown("dq", False, "A", "#441"),
+                                    v.Shown("dq", False, "B", "#441"),
+                                    v.Shown("dq", True, "C", "#441")), "#441")  # fmt: skip
+    assert two_bad.summary == "2 warnings, 1 clear (3 total)"
+
+    # Thousands separators apply across all three summary formats.
+    many_bad = v.WarningGroup("bt", (v.Shown("bt", False, "X", "#439"),) * 1000, "#439")
+    many_ok = v.WarningGroup("dq", (v.Shown("dq", True, "X", "#441"),) * 1000, "#441")
+    many_mix = v.WarningGroup("dq", many_bad.items + many_ok.items, "#441")
+    assert many_bad.summary == "1,000 warnings"
+    assert many_ok.summary == "1,000 clear"
+    assert many_mix.summary == "1,000 warnings, 1,000 clear (2,000 total)"
+
+
+def test_view_exposes_grouped_warnings_and_renders_collapsible_controls():
+    from pathlib import Path
+
+    from jinja2 import Environment, FileSystemLoader
+
+    ev_checks = (
+        Check("StepM", False, "does not reject it"),
+        Check("survivorship", False, f"{WARNING} (#231): reads yahoo-finance"),
+        Check("bad tick", False, f"{WARNING} (#439): AAA bar 1 moved +5.0%"),
+        Check("bad tick", False, f"{WARNING} (#439): AAA bar 2 moved -6.0%"),
+        Check("data quality", True, f"{WARNING} (#441): AAA clean"),
+        Check("data quality", True, f"{WARNING} (#441): BBB clean"),
+    )
+    ev = Evaluation(
+        "strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1, {}, ev_checks, "rejected"
+    )
+    page = v.view(ev, None, None, None)
+    assert [c.name for c in page["verdict_checks"]] == ["StepM"]
+    assert [w.name for w in page["warnings"]] == ["survivorship"]
+    assert [g.name for g in page["warning_groups"]] == ["bad tick", "data quality"]
+    assert v.view(None, None, None, None)["warning_groups"] == []
+
+    env = Environment(
+        loader=FileSystemLoader(Path(__file__).parents[1] / "templates"), autoescape=True
+    )
+    tmpl = env.from_string(
+        '{% from "_tearsheet.html" import evidence with context %}{{ evidence() }}'
+    )
+    base = {"backtest": None, "recorded": None, "paper": None, "read_at": None, "root": "../"}
+    html = tmpl.render(**(base | page))
+    assert "The verdict's checks" in html and "StepM" in html
+    assert "Survivorship" in html and "Reads yahoo-finance" in html
+    assert html.index("Reads yahoo-finance") < html.index("<details")
+    assert "Bad tick" in html and "2 warnings (#439)" in html
+    assert "Data quality" in html and "2 clear (#441)" in html
+    assert "Read more" in html and "Hide" in html
+    assert "AAA bar 1 moved +5.0%" in html and "AAA bar 2 moved -6.0%" in html
+
+    # A page with only repeated warnings still renders the Checks and Warnings headings.
+    repeated_only = Evaluation(
+        "strategies", "s", RECORD.at, RECORD.start, RECORD.end, 1, {}, ev_checks[2:4], "rejected"
+    )
+    only_html = tmpl.render(**(base | v.view(repeated_only, None, None, None)))
+    assert ">Checks</h2>" in only_html and ">Warnings</h3>" in only_html
+    assert "The verdict's checks" not in only_html
+    assert "2 warnings (#439)" in only_html
