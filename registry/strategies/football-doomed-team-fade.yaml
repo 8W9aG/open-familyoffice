@@ -1,0 +1,26 @@
+name: Back the opponent of a team that is already relegated
+description: "On the Primeira Liga (P1), Ligue 2 (F2), the Premier League (E0), the Championship (E1) and the 2. Bundesliga (D2). Each division's table for the season is built from the league matches before the match date, with 3 points a win and 1 a draw, and no point deductions. A season has 2 × (teams − 1) rounds, and a team's highest total is its points plus 3 for each match it has left. A team is doomed when at least teams − relegated other teams have more points than its highest total, with the fewest automatic relegation places of the division in any season: 3 in E0 and E1, 2 in D2, P1 and F2. A tie on points doesn't count, and no team is doomed before every team has played teams − 1 matches. In each match of a doomed team whose opponent isn't doomed, it bets one unit, 1% of the bankroll, on the opponent to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, the doomed team and other matches aren't bet. The rule is this unit's own. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [P1, F2, E0, E1, D2]
+benchmark: cash
+parameters:
+  E0_relegated: 3
+  E1_relegated: 3
+  D2_relegated: 2
+  P1_relegated: 2
+  F2_relegated: 2
+  unit_stake: 0.01
+wanted:
+  - dataset: football-team-sheets
+    provider: Each league's official match reports (starting line-ups)
+    access: free
+    adds: How many of a relegated team's usual starters start each match after its relegation is certain
+    expected: Tests the mechanism directly, and lets the rule bet only when the relegated team rotates its players
+    impact: medium
+  - dataset: league-point-deductions
+    provider: rsssf.com league tables
+    access: free
+    adds: Each season's point deductions and its true number of relegation places in the five divisions
+    expected: Makes the relegation date match the official table, and finds the relegated teams in seasons with more places than the fewest
+    impact: low
