@@ -16,7 +16,7 @@ from open_familyoffice.costs import (
     CostModel,
     Rate,
 )
-from open_familyoffice.fee_rules import at_least, percent, polymarket, up_to
+from open_familyoffice.fees.rules import at_least, percent, polymarket, up_to
 
 READS = {"ibkr-us-futures": "2026-11-30", FX_VENUE: "2026-12-02"}  # else 2026-11-27
 

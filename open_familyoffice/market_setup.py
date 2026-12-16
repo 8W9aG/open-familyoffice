@@ -12,9 +12,10 @@ from datetime import date, datetime
 from functools import cached_property
 from typing import TYPE_CHECKING
 
-from open_familyoffice import cash, fee_venues, futures, fxcarry, paydates
+from open_familyoffice import cash, futures, fxcarry, paydates
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.feed import Feed
+from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.overnight import opens
 from open_familyoffice.ready import first_ready
 from open_familyoffice.storage.futures_rolls import own_times

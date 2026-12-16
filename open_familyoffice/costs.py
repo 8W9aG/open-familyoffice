@@ -29,7 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from open_familyoffice.fee_rules import (
+from open_familyoffice.fees.rules import (
     Fee,
     at_least,
     ibkr_fixed,

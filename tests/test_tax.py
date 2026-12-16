@@ -8,7 +8,7 @@ import pytest
 
 from open_familyoffice.costs import CHECKED, EXTRACT
 from open_familyoffice.dividend_tax import Dividend, gross_and_withheld, net_dividends, year_tax
-from open_familyoffice.fee_rules import up_to
+from open_familyoffice.fees.rules import up_to
 from open_familyoffice.matching import (
     BET,
     FUTURE,

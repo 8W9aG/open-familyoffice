@@ -85,7 +85,7 @@ from open_familyoffice.event_contracts import series_of as series_of
 from open_familyoffice.event_contracts import signal_records as signal_records
 from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
-from open_familyoffice.fee_rules import Fee
+from open_familyoffice.fees.rules import Fee
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.harness_checks import after_tax_cash, averages, tax_check
 from open_familyoffice.matching import PREDICTION, Payoff

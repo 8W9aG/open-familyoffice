@@ -37,6 +37,9 @@ def ibkr_fixed(price: float, quantity: float, _maker: bool) -> float:
         price: The price of one unit.
         quantity: The units filled.
         _maker: Whether the fill rested on the book.
+
+    Returns:
+        The fee in USD.
     """
     return min(max(0.005 * quantity, 1.00), 0.01 * price * quantity)
 
@@ -51,6 +54,9 @@ def kalshi(price: float, quantity: float, maker: bool) -> float:
         price: The price of one unit.
         quantity: The units filled.
         maker: Whether the fill rested on the book.
+
+    Returns:
+        The fee in USD, rounded up to the cent.
     """
     rate = 0.0175 if maker else 0.07
     return up_to(rate * quantity * price * (1 - price), 0.01)
@@ -96,6 +102,9 @@ def polymarket_us(price: float, quantity: float, maker: bool) -> float:
         price: The price of one unit.
         quantity: The units filled.
         maker: Whether the fill rested on the book.
+
+    Returns:
+        The fee in USD, rounded to the cent.
     """
     if maker:
         return 0.0
@@ -176,5 +185,8 @@ def no_fee(_price: float, _quantity: float, _maker: bool) -> float:
         _price: The price of one unit.
         _quantity: The units filled.
         _maker: Whether the fill rested on the book.
+
+    Returns:
+        Zero.
     """
     return 0.0

@@ -15,7 +15,7 @@ from datetime import datetime, timedelta
 
 from open_familyoffice.costs import VENUES, FeeAt
 from open_familyoffice.event_contracts import YES, Contract, Order
-from open_familyoffice.fee_rules import Fee
+from open_familyoffice.fees.rules import Fee
 
 FILL_WINDOW = timedelta(days=1)  # how long after a daily decision an order can still fill
 
