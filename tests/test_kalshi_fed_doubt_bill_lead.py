@@ -57,7 +57,8 @@ def test_step_buys_the_side_that_a_rise_favours_inside_the_band():
     assert orders == [Order(c.market, YES, m.STAKE)]
     assert state == "kept"
     assert m.step(AT, [_contract("X-T4.25", 0.85)], _params())[0] == [
-        Order("X-T4.25", YES, m.STAKE)]  # the band's top
+        Order("X-T4.25", YES, m.STAKE)
+    ]  # the band's top
     assert m.step(AT, [_contract("X-T4.25", 0.86)], _params())[0] == []
 
 
@@ -83,3 +84,17 @@ def test_step_reads_its_parameters():
     assert m.step(AT, [c], _params(low=0.65))[0] == []
     assert m.step(AT, [c], _params(high=0.55))[0] == []
     assert m.step(AT, [c], _params(stake=0.02))[0] == [Order(c.market, YES, 0.02)]
+
+
+def test_in_doubt_reads_the_distance_in_cents():
+    near, far = _contract("B-T4.25", 0.59), _contract("A-T4.25", 0.40)  # 9c and 10c from 50c
+    assert m.in_doubt([far, near], AT, 7) == [near]
+
+
+def test_step_buys_at_the_band_foot_and_rounds_the_price_to_the_cent():
+    assert m.step(AT, [_contract("X-T4.25", 0.15)], _params())[0] == [
+        Order("X-T4.25", YES, m.STAKE)
+    ]
+    assert m.step(AT, [_contract("X-T4.25", 0.8549)], _params())[0] == [
+        Order("X-T4.25", YES, m.STAKE)
+    ]
