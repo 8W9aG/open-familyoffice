@@ -43,6 +43,14 @@ def test_the_window_end_defaults_to_the_familys_nearest_day():
     assert orders == [Order("YES-AT-90", YES, 0.02, until=yes.closes - timedelta(days=30))]
 
 
+def test_the_window_end_follows_the_specs_nearest_day():
+    params = {"min_days_to_close": 45, "days_to_close": 120, "low": 0.75, "high": 0.95,
+              "stake": 0.02}  # fmt: skip
+    yes = _contract("YES-AT-90", 0.90, 60)
+    orders, _ = k.step(AT, [yes], params)
+    assert orders == [Order("YES-AT-90", YES, 0.02, until=yes.closes - timedelta(days=45))]
+
+
 def test_a_resting_order_fills_on_a_later_day_but_not_after_the_window():
     # A small yes trade comes on the first day, and a larger one three days later. A huge
     # one comes in the last 30 days, and the order must miss it.
