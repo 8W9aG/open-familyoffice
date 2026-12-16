@@ -1,0 +1,5 @@
+credit: Serfaty, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+title: 'Costs First: 179 short-horizon rules'
+why: 'Of 706 tests of 179 public rules, each fixed before its batch, 34% had a positive mean after costs, and all 4 survivors failed a later check. #3287 adds its minute-bar source.'
