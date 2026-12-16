@@ -45,8 +45,8 @@ yes share pays $1 if Bitcoin touches the strike, and a no share pays $1 if it do
   settled more than a day before their close. So a market resolves yes soon after Bitcoin
   touches its strike, and it resolves no at the close.
 - **The events.** Each monthly event opens on about the first day of its month. The series
-  also holds one event for all of 2025, which opened on 30 December 2024, and one for all of
-  2026, which opened from 24 November 2025. Both closed or close on the year's last day.
+  also holds one event for all of 2025, which opened on 30 December 2024. It holds one for
+  all of 2026 too, which opened from 24 November 2025. Both closed or close on the year's last day.
 - **The strikes.** An event had 6 to 25 strikes up to the June 2026 event. Polymarket adds
   some strikes after an event opens. From the July 2026 event it adds them through the whole
   month, and the events from July to December 2026 have 30 to 57.
@@ -85,8 +85,8 @@ APIs with no key (`registry/datasets/polymarket.yaml`, `open_familyoffice/polyma
   bars and prints no numbers block, and the site has no price chart for this ticker. The
   numbers in this report come from the markets' own bars in the Volume's copy, read on
   2026-12-16.
-- **Trades.** Each trade is a bar at its own time, with the price of the outcome traded, the
-  shares, whether it was a buy, and the outcome's index. Our copy has 3,476,587 trades in 670
+- **Trades.** Each trade is a bar at its own time. It holds the price of the outcome
+  traded, the shares, whether it was a buy, and the outcome's index. Our copy has 3,476,587 trades in 670
   markets, from 1 October 2024 to 16 December 2026.
 - **Resolutions.** A market's result is a bar at its resolution time, with the payout of yes
   and whether it was disputed. 614 markets have settled: 260 yes and 354 no. No payout is a
@@ -102,8 +102,9 @@ APIs with no key (`registry/datasets/polymarket.yaml`, `open_familyoffice/polyma
     orders in the units of section 6 found no fill.
   - The March 2025 event is not in our copy: one event closes on 28 February 2025 and the next
     on 30 April 2025.
-  - Four markets are past their close with no resolution: two of the July 2025 event and one
-    of the November 2025 event, with no trades or one, and one that closed on 1 January 2026.
+  - Four markets are past their close with no resolution. Two are of the July 2025 event
+    and one is of the November 2025 event, with no trades or one. The fourth closed on
+    1 January 2026.
   - 14 markets have no trade.
   - The trades endpoint serves a fixed three-year window. Longer history needs an on-chain
     indexer (`registry/datasets/polymarket.yaml`).
@@ -129,15 +130,15 @@ numbers describe the history. They do not test any hypothesis.
 
   The busiest quarter was the first of 2026, with 931,629 trades and 361.9 million shares.
   The third and fourth quarters of 2026 had about a quarter of that. A monthly event's
-  shares rose from 5.0 million (October 2024) to 121.3 million (February 2026), then fell to
-  17 to 28 million for the events from August to November 2026. The 2025 yearly event alone
+  shares rose from 5.0 million (October 2024) to 121.3 million (February 2026). They then
+  fell to 17 to 28 million for the events from August to November 2026. The 2025 yearly event alone
   had 118.1 million shares.
 - **How often strikes were touched.** Of the monthly events' 569 settled markets, 229 settled
   yes. The share rose in 2026 as the events added strikes near the price: from August to
   November 2026, 106 of 190 markets settled yes.
-- **Calibration at a fixed time after the open.** The table groups each settled monthly
-  market by its last trade 3 days after it opened, when it had not yet settled, and gives
-  the share that settled yes:
+- **Calibration at a fixed time after the open.** The table takes each monthly market
+  that settled, but not in its first 3 days. It groups them by their last trade 3 days after
+  the open, and gives the share that settled yes:
 
   | Last yes price, day 3 | Markets | Mean price | Settled yes |
   |---|---|---|---|
@@ -150,9 +151,10 @@ numbers describe the history. They do not test any hypothesis.
   which found no large bias at any price.
 - **Large moves.** A strike's price moves with Bitcoin. In the `coinbase-exchange` daily bars,
   Bitcoin closed at $60,790 on 1 October 2024 and at its high of $124,720 on 6 October 2025.
-  It then fell to $58,524 at the end of June 2026, rose to $86,507 on 4 October 2026, and fell
-  to $43,021 on 5 December 2026. Strikes were touched most in the months of large moves: 12
-  of 21 in the October 2025 event, and 35 of 57 in the November 2026 event.
+  It then fell to $58,524 at the end of June 2026 and rose to $86,507 on 4 October 2026. Then
+  it fell to $43,021 on 5 December 2026. Bitcoin touched most strikes in the months of large
+  moves. It touched 12 of 21 in the October 2025 event, and 35 of 57 in the November 2026
+  event.
 - **Market conditions and the dependency graph.** The dependency graph has no edge to or
   from `POLYMARKET-BTC-MONTHLY` (`registry/graphs/all.json`), because the series has no
   price. `gdelt` has no series for it.
@@ -220,8 +222,9 @@ low, and #3104 fades quiet-hour jumps. This is the first research draw on the ti
 
 ### The quarter's news
 
-From 1 October to 00:33 UTC on 16 December 2026, our copy has trades on 77 days: 235,319 trades, 97.0
-million shares and $43.5 million at the trade price, across all the series' markets. The
+From 1 October to 00:33 UTC on 16 December 2026, our copy has trades on 77 days. Across all
+the series' markets, it has 235,319 trades, 97.0 million shares and $43.5 million at the
+trade price. The
 share of trades that bought yes or sold no was 0.48. Our copy holds no news for these days,
 so this section gives what the trades and Bitcoin's daily bars show.
 
@@ -229,15 +232,15 @@ so this section gives what the trades and Bitcoin's daily bars show.
   on 4 October, $64,117 on 14 November and $59,540 on 30 November. On 3 to 5 December it
   fell to a low of $40,788 and closed at $43,021 on 5 December. It closed at $47,606 on
   12 December.
-- **Resolutions.** The September event (closed 1 October) settled 20 of its 39 markets yes,
-  the October event 27 of 46, and the November event 35 of 57. In the December event, 23 of
+- **Resolutions.** The September event (closed 1 October) settled 20 of its 39 markets yes.
+  The October event settled 27 of 46 yes, and the November event 35 of 57. In the December event, 23 of
   50 markets have settled yes by 15 December, 17 of them from 2 to 10 December. In the 2026
   yearly event, strikes were touched on 13, 14 and 20 November and on 3, 4 and 5 December.
   The touches on these dates fit the falls in Bitcoin's bars, so they were most likely "dip
   to" strikes. The data can't confirm the direction.
 - **The busiest days.** By shares, the busiest days were 3 December (5.8 million), 4 December
-  (4.4 million), 5 December (4.0 million), 14 November (3.2 million), 30 November (3.1
-  million) and 21 November (3.0 million). Each of them is a day of a large fall in
+  (4.4 million) and 5 December (4.0 million). Next were 14 November (3.2 million), 30 November
+  (3.1 million) and 21 November (3.0 million). Each of them is a day of a large fall in
   Bitcoin's bars, or the last day of an event. Bitcoin trades at all hours, so a fall at
   any hour reaches the markets in the same hour.
 - **Sentiment.** Not applicable. `gdelt` has no series for this ticker
@@ -261,7 +264,7 @@ These ideas come from a read of the full history to `data_through`. Each is a hy
 to test, not an edge.
 
 - **A touch price from Bitcoin's volatility.** Rule: each day, find each strike's chance of a
-  touch before the close from Bitcoin's price, its 30-day volatility and the time left, with
+  touch before the close. Use Bitcoin's price, its 30-day volatility and the time left, with
   the reflection formula for a driftless walk. Buy the side whose price is 5c or more below
   that chance, as a taker, with 2% of the bankroll. This needs the strike, so the fetcher
   must store the question text first. Source: section 5 here, the "what it had to do
@@ -269,9 +272,9 @@ to test, not an edge.
   Refuted if the return on each dollar staked after fees is at or below 0, or the bankroll
   earns at or below bills. `data_through: 2026-12-15`.
 - **Strikes added during the month.** From the July 2026 event, Polymarket adds strikes
-  through the month. Rule: on a strike's first day, buy
-  the side that a week's takers did not buy, as in `polymarket-btc-monthly-taker-flow-fade`,
-  only for strikes added after the event's first day. Count it as a trial in that family.
+  through the month. Rule: take only the strikes added
+  after the event's first day. In a strike's first week, after 85% of the takers' shares
+  bought one side, buy the other side, as in `polymarket-btc-monthly-taker-flow-fade`. Count it as a trial in that family.
   Source: section 1 here and `../../papers/polymarket-btc-monthly-taker-flow-fade/README.md`.
   Refuted if the return on each dollar staked after fees is at or below 0, or by fewer than
   30 settled positions. `data_through: 2026-12-15`.
