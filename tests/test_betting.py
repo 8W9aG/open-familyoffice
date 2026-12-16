@@ -581,7 +581,7 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
     bills = _bills([start + timedelta(days=i) for i in range(150)])
     ev = betting.evaluate(strat, matches, selective_step, NOW, bill_records=bills, seed=1)
     checks = {c.name: c for c in ev.checks}
-    assert ev.metrics["mean gross exposure"].value < 0.01
+    assert ev.metrics["mean gross exposure"].value < 0.01 and ev.at == NOW.isoformat()
     assert ev.verdict == "paper trade" and checks["position"].passed is True
     assert checks["position"].reason.startswith(f"it placed {len(win_days)} bet(s)")
     assert checks[exposure_benchmark.POOL_CHECK].passed is True

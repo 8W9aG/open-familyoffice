@@ -309,7 +309,11 @@ def test_the_position_check_passes_at_the_least_exposure_and_fails_under_it():
     assert (
         edge.passed and edge.reason == "its mean gross exposure is 1.00%, at least the least of 1%"
     )
-    assert not _held(exposure=0.0099).passed
+    under = _held(exposure=0.0099)
+    assert not under.passed and under.reason == (
+        "its mean gross exposure is 0.99%, under the least of 1%: it held almost nothing, so its "
+        "returns are mostly the bill rate (#861)"
+    )
     assert not _held(exposure=0.0).passed
 
 
