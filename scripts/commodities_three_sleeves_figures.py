@@ -1,7 +1,8 @@
 """The figures of the paper on ``commodities-weekly-three-sleeves-equal`` (#3235).
 
-``scripts/commodities_three_sleeves_study.py`` writes ``results.jsonl``. ``scripts/paper_figures.py``
-registers each figure here, so ``tests/test_paper_figures.py`` redraws them and fails if stale.
+``scripts/commodities_three_sleeves_study.py`` writes ``results.jsonl``.
+``scripts/paper_figures.py`` registers each figure here, so ``tests/test_paper_figures.py``
+redraws them and fails if stale.
 """
 
 from __future__ import annotations
@@ -148,8 +149,7 @@ def versus_gold(lines: list[dict]) -> str:  # long-function: intervals and match
         [
             "Left: the book's Sharpe ratio less the gold sleeve's, with paired circular block "
             "bootstrap 95% intervals",
-            "(5,000 draws). Right: the largest daily fall, 2004-2026, as run and at "
-            "matched risk.",
+            "(5,000 draws). Right: the largest daily fall, 2004-2026, as run and at matched risk.",
         ],
         "Two panels. The left panel shows six horizontal 95% intervals for the book's Sharpe "
         "ratio less the gold sleeve's, on daily and monthly returns over 2004-2026, 2008-2026 "
@@ -158,7 +158,9 @@ def versus_gold(lines: list[dict]) -> str:  # long-function: intervals and match
         f"scaled down to the book's risk, {eq_dd:.1f}% against {dn_dd:.1f}%; with the book "
         f"scaled up to gold's risk, {up_dd:.1f}% against {gold_dd:.1f}%.",
     )
-    p_left = Panel(fig, (150, fig.body_top + 26, 250, 210), (-0.4, 0.8), (-0.5, len(BOOT_ROWS) - 0.5))
+    p_left = Panel(
+        fig, (150, fig.body_top + 26, 250, 210), (-0.4, 0.8), (-0.5, len(BOOT_ROWS) - 0.5)
+    )
     p_left.grid_x([-0.4, 0.0, 0.4, 0.8], 1)
     p_left.vertical(0.0, "dip")
     p_left.head("Sharpe ratio, book less gold")
@@ -220,8 +222,8 @@ def sleeves(lines: list[dict]) -> str:
         value = series[key]["sharpe"]
         fig.text(panel.left - 8, y + 16, label, "small", "end")
         fig.bar(panel.left, y + 5, panel.x(value) - panel.left, 15, cls)
-        fig.text(panel.x(value) + 6, y + 16,
-                 f"{value:+.2f}  (fall {abs(series[key]['max_drawdown']) * 100:.1f}%)", "small")  # fmt: skip
+        fall = abs(series[key]["max_drawdown"]) * 100
+        fig.text(panel.x(value) + 6, y + 16, f"{value:+.2f}  (fall {fall:.1f}%)", "small")
     fig.bottom = panel.top + panel.height + 30
     return fig.render()
 

@@ -1,7 +1,7 @@
 """Compute the recorded results for the ``commodities-weekly-three-sleeves-equal`` paper (#3235).
 
-Reads the portfolio's record, which holds the daily net returns of the portfolio, its
-benchmark, the bills and each sleeve alone on the same days, and writes ``results.jsonl``.
+Reads the portfolio's record and writes ``results.jsonl``. The record holds the daily net
+returns of the portfolio, its benchmark, the bills and each sleeve alone on the same days.
 The question is whether the mix adds value over its gold sleeve alone.
 """
 
@@ -157,17 +157,21 @@ def _contributions(keys: list[str], ser: dict[str, np.ndarray]) -> dict:
     """
     m = _mask(keys, ALL_THREE, END)
     ex = {s: ser[s][m] - ser["bills"][m] for s in MEMBERS}
+    # The equal mix of the sleeves alone, not the book, so that the shares sum to 1.
     mix = sum(ex.values()) / 3.0
     return {
         "kind": "contributions",
         "span": "all three",
         "return": {SHORT[s]: float(ex[s].mean() / 3.0 / mix.mean()) for s in MEMBERS},
-        "risk": {SHORT[s]: float(np.cov(ex[s] / 3.0, mix)[0, 1] / mix.var(ddof=1)) for s in MEMBERS},
+        "risk": {
+            SHORT[s]: float(np.cov(ex[s] / 3.0, mix)[0, 1] / mix.var(ddof=1)) for s in MEMBERS
+        },
         "corr": {
             f"{SHORT[a]}-{SHORT[b]}": float(np.corrcoef(ex[a], ex[b])[0, 1])
             for i, a in enumerate(MEMBERS)
             for b in MEMBERS[i + 1 :]
         },
+        # A sleeve in bills has an excess return of zero, so that marks a day out of the market.
         "both_out_share": {
             f"{SHORT[a]}-{SHORT[b]}": float(
                 np.mean((np.abs(ex[a]) < 1e-12) & (np.abs(ex[b]) < 1e-12))
@@ -313,15 +317,17 @@ def main() -> None:  # long-function: one deterministic pass over the record, ro
          **{n: _episode(list(np.array(days)[m3]), d_ser[n][m3]) for n in ("eq", "bh", *MEMBERS)}}
     )  # fmt: skip
     rows.extend(_years(days, d_ser))
-    monthly = {r["span"]: r["series"] for r in rows if r["kind"] == "span" and r["freq"] == "monthly"}
+    monthly = {
+        r["span"]: r["series"] for r in rows if r["kind"] == "span" and r["freq"] == "monthly"
+    }
     sharpes = {
         "record": rec["strategy, net"]["sharpe"],
         "monthly full": monthly["full"]["eq"]["sharpe"],
         "monthly all three": monthly["all three"]["eq"]["sharpe"],
         "monthly 2020-2026": monthly["2020-2026"]["eq"]["sharpe"],
     }
-    # The lead over gold: its bootstrap error, scaled to one year, gives the years that a
-    # one-sided 5% test with 80% power needs, as PAPER_TRADE_CONST does for a Sharpe ratio.
+    # Scale the bootstrap error of the lead over gold to one year. That error gives the years
+    # that a one-sided 5% test with 80% power needs, as PAPER_TRADE_CONST does for a ratio.
     lead = next(r for r in rows if r["kind"] == "versus gold" and r["freq"] == "monthly"
                 and r["span"] == "all three")  # fmt: skip
     boot = lead["boot_eq_minus_gold"]
