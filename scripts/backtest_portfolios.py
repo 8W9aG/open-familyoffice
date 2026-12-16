@@ -2,7 +2,8 @@
 
 Runs ``portfolios.evaluate_portfolio`` on each registered portfolio and the 1/N baseline.
 Logs every run to ``trials.Ledger``, computes #591 metrics, runs the #596 climb, and saves JSON.
-``--as-of record`` evaluates each portfolio at its record's ``run`` time (#3197).
+``--as-of record`` evaluates each portfolio at its record's ``run`` time (#3197). ``--jobs N``
+evaluates the portfolios in ``N`` processes (``backtest_jobs``, #3198).
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from labinacan.progress import Stages
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 import backtest_as_of  # noqa: E402
+import backtest_jobs  # noqa: E402
 from portfolio_record import portfolio_record as _portfolio_record  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
@@ -181,6 +183,37 @@ def _compare_and_climb(
     return {"stats": stats, "pair_corr": pair_corr, "pair_crash": pair_crash, "climb": cl.to_dict()}
 
 
+_WORKER: dict[str, Any] = {}  # a worker's registry, records, targets and settings (_load_worker)
+
+
+def _load_worker(store_root: Path, strat_ids: list[str], settings: Settings) -> None:
+    """Read the registry and the strategies' records once in a worker of ``--jobs`` (#3198).
+
+    Args:
+        store_root: The local store, filled with the strategies' daily series.
+        strat_ids: The strategies that the portfolios hold.
+        settings: Cost, tax and seed settings.
+    """
+    reg = units.load()
+    held = [reg.strategies[s] for s in strat_ids]
+    _WORKER.update(reg=reg, settings=settings, targets={s.id: targets_for(s) for s in held},
+                   recs=strategy_records(reg, Store(store_root), held))  # fmt: skip
+
+
+def _evaluate_one(task: tuple[Portfolio, datetime]) -> tuple[Any, float]:
+    """Evaluate one portfolio in a worker that :func:`_load_worker` filled.
+
+    Args:
+        task: The portfolio, and when to evaluate it.
+
+    Returns:
+        The evaluation, and the seconds that it took.
+    """
+    (p, when), w, t0 = task, _WORKER, time.perf_counter()
+    ev = evaluate_portfolio(w["reg"], w["recs"], p, w["targets"], when, w["settings"])
+    return ev, time.perf_counter() - t0
+
+
 def _evaluate_all(
     reg: units.Registry,
     recs: dict[str, Any],
@@ -190,6 +223,8 @@ def _evaluate_all(
     ledger: Ledger,
     at: datetime,
     times: Mapping[str, datetime] | None = None,
+    jobs: int = 1,
+    load: tuple[Path, list[str]] | None = None,
 ) -> tuple[dict[str, Any], dict[str, float]]:
     """Evaluate every portfolio in ``items`` and record each trial in the ledger.
 
@@ -202,28 +237,40 @@ def _evaluate_all(
         ledger: Experiment ledger to record portfolio trials.
         at: Evaluation timestamp.
         times: Each portfolio's own evaluation time, by id, where it differs from ``at``.
+        jobs: The number of processes (#3198). With 1, the portfolios are evaluated here.
+        load: The store's root and the held strategies' ids, from which each worker reads
+            the records again (:func:`_load_worker`). Needed when ``jobs`` is more than 1.
 
     Returns:
-        Tuple of ``(evals, timings)`` dictionaries keyed by portfolio id.
+        Tuple of ``(evals, timings)`` dictionaries keyed by portfolio id, in the order of
+        ``items``. The ledger gets the trials in that order too, whatever ``jobs`` is.
+
+    Raises:
+        ValueError: ``jobs`` is more than 1 and ``load`` is None.
     """
-    evals: dict[str, Any] = {}
-    timings: dict[str, float] = {}
-    stages = Stages(len(items))  # each portfolio can take a minute or more (#1531)
+    when = {p.id: (times or {}).get(p.id, at) for p in items}
+    done: dict[str, tuple[Any, float]] = {}
+    if jobs == 1:
+        stages = Stages(len(items))  # each portfolio can take a minute or more (#1531)
+        _WORKER.update(reg=reg, recs=recs, targets=targets, settings=settings)
+        for p in items:
+            stages.next(f"evaluating portfolio {p.id}")
+            done[p.id] = _evaluate_one((p, when[p.id]))
+    else:
+        if load is None:
+            raise ValueError("a pool of workers needs the store's root and the strategies' ids")
+        for (p, _), result, error in backtest_jobs.run_tasks(
+                [(p, when[p.id]) for p in items], _evaluate_one, jobs, "portfolios evaluated",
+                initializer=_load_worker, initargs=(*load, settings)):  # fmt: skip
+            if error is not None:
+                raise error
+            done[p.id] = result
     for p in items:
-        stages.next(f"evaluating portfolio {p.id}")
-        t0, when = time.perf_counter(), (times or {}).get(p.id, at)
-        ev = evaluate_portfolio(reg, recs, p, targets, when, settings)
-        timings[p.id] = time.perf_counter() - t0
-        evals[p.id] = ev
-        ledger.add(
-            p.id,
-            [(t, r) for t, r, _b in ev.series],
-            when,
-            family=f"portfolio-{p.id}",
-            parameters={"weighting": p.weighting or "equal", "window": p.window or 0},
-            agent="backtest_portfolios",
-        )
-    return evals, timings
+        ledger.add(p.id, [(t, r) for t, r, _b in done[p.id][0].series], when[p.id],
+                   family=f"portfolio-{p.id}",
+                   parameters={"weighting": p.weighting or "equal", "window": p.window or 0},
+                   agent="backtest_portfolios")  # fmt: skip
+    return {p.id: done[p.id][0] for p in items}, {p.id: done[p.id][1] for p in items}
 
 
 def equal_weight(strat_ids: list[str]) -> Portfolio:
@@ -271,7 +318,8 @@ def chosen(registry: Any, only: Sequence[str] = ()) -> list[str]:
 
 
 def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
-            only: Sequence[str] = (), as_of: str | None = None) -> dict[str, Any]:  # fmt: skip
+            only: Sequence[str] = (), as_of: str | None = None,
+            jobs: int = 1) -> dict[str, Any]:  # fmt: skip
     """Evaluate the registered portfolios, the 1/N baseline, and the #596 pool-score climb.
 
     Args:
@@ -281,6 +329,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
         only: The portfolios to evaluate (:func:`chosen`), or none for all of them.
         as_of: The ``--as-of`` value (``backtest_as_of.at``), or None for now. The baseline
             and the climb run at the newest of the portfolios' times.
+        jobs: The number of processes that evaluate the portfolios (#3198).
 
     Returns:
         Summary dictionary of all portfolio evaluations, pairwise correlations and climb results.
@@ -301,7 +350,8 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     equal_p = equal_weight(strat_ids)
     stages.next(f"evaluating {len(pids) + 1} portfolios")
     items = [*(reg.portfolios[p] for p in pids), equal_p]
-    evals, timings = _evaluate_all(reg, recs, items, targets, settings, ledger, at, times)
+    evals, timings = _evaluate_all(reg, recs, items, targets, settings, ledger, at, times,
+                                   jobs, (store_root, strat_ids))  # fmt: skip
     stages.next(f"writing {len(pids)} records to {backtests.PORTFOLIO_BACKTESTS}")
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
@@ -385,7 +435,7 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
     """
     from open_familyoffice.event_contracts import events_of
     from open_familyoffice.fetchers import FETCHERS
-    from open_familyoffice.pullcache import CACHE, SHARED, pull_through
+    from open_familyoffice.pullcache import CACHE, pull_through, shared_store
     from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.strategies import harness_series, reads
 
@@ -399,9 +449,9 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
         plan |= {(rate, DAILY): DAILY for rate in harness_series(reg, unit)}  # #461, #1081
     others = [reg.strategies[h.strategy] for p in reg.portfolios.values() for h in p.holdings]
     plan |= {(s, DAILY): DAILY for s in events_of(reg, others).values()}  # (#2852)
-    bt.seed_cache(Store(CACHE / SHARED), plan)  # from the Modal Volume, when it can be read (#1108)
-    print(pull_through(Store(store_root), Store(CACHE / SHARED), FETCHERS, plan,
-                       datetime.now(UTC)))  # fmt: skip
+    # The seed from the Modal Volume, when it can be read, runs under the pull's locks (#1108).
+    print(pull_through(Store(store_root), shared_store(CACHE), FETCHERS, plan,
+                       datetime.now(UTC), seed=bt.seed_cache))  # fmt: skip
 
 
 def main() -> None:  # pragma: no cover
@@ -419,6 +469,8 @@ def main() -> None:  # pragma: no cover
     parser.add_argument("--betting", default=None, metavar="ID",
                         help="record only this betting, contract or mixed portfolio "
                              "(#1529, #1709)")  # fmt: skip
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="evaluate the portfolios in N processes (#3198)")  # fmt: skip
     backtest_as_of.add_option(parser)
     args = parser.parse_args()
     from open_familyoffice.pullcache import CACHE
@@ -436,7 +488,7 @@ def main() -> None:  # pragma: no cover
     args.out = args.out or CACHE / "portfolios-summary.json"
     if args.pull:
         pull_held(args.store)
-    summary = run_all(args.store, only=args.only, as_of=args.as_of)
+    summary = run_all(args.store, only=args.only, as_of=args.as_of, jobs=args.jobs)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote full summary to {args.out}")
