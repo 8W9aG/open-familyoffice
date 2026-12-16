@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import dukascopy as dk
+from open_familyoffice.data import dukascopy as dk
 from open_familyoffice.fetchers import FETCHERS, HOURLY_BACKFILL
 from open_familyoffice.schedule import HOURLY
 
@@ -61,7 +61,7 @@ def test_hours_join_minutes_into_hourly_candles():
         return T0 + timedelta(minutes=minute), {"Open": o, "High": h, "Low": lo, "Close": c,
                                                 "Volume": v}  # fmt: skip
 
-    rows = [row(0, 1, 3, 1, 2, 1), row(1, 2, 5, 0.5, 4, 2), row(59, 4, 4, 4, 3, 1),
+    rows = [row(0, 1, 3, 1, 2, 1), row(1, 2, 5, 0.5, 4, 2), row(59.99, 4, 4, 4, 3, 1),
             row(60, 7, 8, 6, 7, 1)]  # fmt: skip
     assert dk.hours(rows) == [
         (T0, {"Open": 1, "High": 5, "Low": 0.5, "Close": 3, "Volume": 4}),
@@ -103,24 +103,30 @@ def test_months_and_folders():
     assert dk.months(date(2024, 1, 31), date(2024, 3, 1)) == [
         date(2024, 1, 1), date(2024, 2, 1), date(2024, 3, 1)]  # fmt: skip
     assert dk.months(date(2024, 3, 5), date(2024, 2, 1)) == []
-    assert dk.folder("USDJPY", date(2003, 5, 4), daily=True) == "USDJPY/2003/04/04/"
+    assert dk.folder("USDJPY", date(2003, 5, 4)) == "USDJPY/2003/04/"
 
 
 def _month(symbol, month, rows_bid, rows_ask):
-    path = dk.folder(symbol, month, daily=False)
+    path = dk.folder(symbol, month)
     return {f"{path}BID_candles_hour_1.bi5": _candles(rows_bid),
             f"{path}ASK_candles_hour_1.bi5": _candles(rows_ask)}  # fmt: skip
 
 
 def _day(symbol, day, rows_bid, rows_ask):
-    path = dk.folder(symbol, day, daily=True)
+    path = f"{dk.folder(symbol, day)}{day.day:02d}/"
     return {f"{path}BID_candles_min_1.bi5": _candles(rows_bid),
             f"{path}ASK_candles_min_1.bi5": _candles(rows_ask)}  # fmt: skip
 
 
 def test_fetch_reads_months_then_days_then_todays_ticks(monkeypatch):
-    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
-    now = datetime(2024, 2, 2, 2, 30, tzinfo=UTC)  # the newest closed hour starts at 01:00
+    progress = []
+
+    def made(*args):
+        progress.append(args)
+        return type("P", (), {"step": lambda s: None})()
+
+    monkeypatch.setattr(dk, "Progress", made)
+    now = datetime(2024, 2, 2, 2, tzinfo=UTC)  # the 01:00 bar has just closed
     files = _month("EURUSD", date(2024, 1, 1),
                    [(3600, 100000, 100010, 99990, 100020, 1.0)],
                    [(3600, 100002, 100012, 99992, 100022, 1.0)])  # fmt: skip
@@ -130,12 +136,16 @@ def test_fetch_reads_months_then_days_then_todays_ticks(monkeypatch):
                    (120, 110000, 110010, 109990, 110020, 1.0)],
                   [(60, 110002, 110002, 110002, 110002, 1.0)])  # fmt: skip
     files["EURUSD/2024/01/02/00h_ticks.bi5"] = _ticks([(0, 120002, 120000, 1.0, 1.0)])
+    files["EURUSD/2024/01/02/01h_ticks.bi5"] = _ticks([(0, 125002, 125000, 1.0, 1.0)])
     files["EURUSD/2024/01/02/02h_ticks.bi5"] = _ticks([(0, 130002, 130000, 1.0, 1.0)])
     feed = Feed(files)
     bars = dk.fetch("EURUSD", HOURLY, None, read=feed, now=now)
     assert [b.time for b in bars] == ["2024-01-01T01:00:00+00:00", "2024-02-01T00:00:00+00:00",
-                                      "2024-02-02T00:00:00+00:00"]  # fmt: skip
-    assert [b.values["Close"] for b in bars] == pytest.approx([1.00011, 1.10006, 1.20001])
+                                      "2024-02-02T00:00:00+00:00",
+                                      "2024-02-02T01:00:00+00:00"]  # fmt: skip
+    closes = pytest.approx([1.00011, 1.10006, 1.20001, 1.25001])
+    assert [b.values["Close"] for b in bars] == closes
+    assert progress == [("Dukascopy months read for EURUSD", 250)]
     # No request for 2003's months before the pair's history, beyond their month files.
     assert "EURUSD/2024/01/02/02h_ticks.bi5" not in feed.paths  # the hour still open
     assert "EURUSD/2024/01/02/01h_ticks.bi5" in feed.paths
@@ -148,12 +158,13 @@ def test_fetch_reads_a_recent_month_with_no_file_day_by_day(monkeypatch):
     now = datetime(2024, 2, 1, 1, 5, tzinfo=UTC)
     files = _day("USDJPY", date(2024, 1, 31), [(0, 150000, 150000, 150000, 150000, 1.0)],
                  [(0, 150010, 150010, 150010, 150010, 1.0)])  # fmt: skip
+    files["USDJPY/2024/01/01/00h_ticks.bi5"] = _ticks([(0, 151002, 151000, 1.0, 1.0)])
     feed = Feed(files)
     bars = dk.fetch("USDJPY", HOURLY, "2024-01-31T04:00:00+00:00", read=feed, now=now)
-    assert bars == []  # 00:00 is before the overlap
+    assert [b.time for b in bars] == ["2024-02-01T00:00:00+00:00"]  # Jan 31 00:00 is before it
     bars = dk.fetch("USDJPY", HOURLY, "2024-01-31T02:00:00+00:00", read=feed, now=now)
     assert feed.paths[0] == "USDJPY/2024/00/BID_candles_hour_1.bi5"
-    assert [b.time for b in bars] == ["2024-01-31T00:00:00+00:00"]
+    assert [b.time for b in bars] == ["2024-01-31T00:00:00+00:00", "2024-02-01T00:00:00+00:00"]
     assert bars[0].values["Open"] == bars[0].values["Close"] == pytest.approx(150.005)
 
 
@@ -165,6 +176,12 @@ def test_fetch_refuses_daily_bars_and_is_registered():
 
 
 class Reply(io.BytesIO):
+    sizes: list = []
+
+    def read(self, size=-1):
+        self.sizes.append(size)
+        return super().read(size)
+
     def __enter__(self):
         return self
 
@@ -178,6 +195,7 @@ def test_get_retries_then_returns_the_file_or_none(monkeypatch):
 
     def urlopen(request, timeout):
         calls.append((request.full_url, timeout))
+        assert request.get_header("User-agent") == dk.AGENT
         reply = replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
@@ -188,12 +206,14 @@ def test_get_retries_then_returns_the_file_or_none(monkeypatch):
     assert dk.get("EURUSD/2024/00/BID_candles_hour_1.bi5") == b"data"
     assert calls[0] == (dk.URL + "EURUSD/2024/00/BID_candles_hour_1.bi5", dk.TIMEOUT)
     assert sleeps == [dk.WAIT, 2 * dk.WAIT]
+    assert Reply.sizes[-1] == dk.MAX_BYTES + 1  # reads at most one byte past the cap
     replies.append(urllib.error.HTTPError("u", 404, "none", {}, None))
     assert dk.get("x") is None
 
 
-@pytest.mark.parametrize("error", [OSError("reset"),
-                                   urllib.error.HTTPError("u", 503, "busy", {}, None)])
+@pytest.mark.parametrize(
+    "error", [OSError("reset"), urllib.error.HTTPError("u", 503, "busy", {}, None)]
+)
 def test_get_gives_up_after_its_retries(monkeypatch, error):
     def urlopen(request, timeout):
         raise error
@@ -204,3 +224,45 @@ def test_get_gives_up_after_its_retries(monkeypatch, error):
     with pytest.raises(OSError):
         dk.get("x")
     assert len(sleeps) == dk.RETRIES
+
+
+def test_fetch_reads_a_month_file_once_its_last_hour_has_closed(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    now = datetime(2024, 2, 1, 0, 30, tzinfo=UTC)  # January's last hour, 23:00, has closed
+    files = _month("EURUSD", date(2024, 1, 1), [(2674800, 100000, 100010, 99990, 100020, 1.0)],
+                   [(2674800, 100002, 100012, 99992, 100022, 1.0)])  # fmt: skip
+    feed = Feed(files)
+    bars = dk.fetch("EURUSD", HOURLY, "2024-01-31T22:00:00+00:00", read=feed, now=now)
+    assert [b.time for b in bars] == ["2024-01-31T23:00:00+00:00"]
+    assert feed.paths == ["EURUSD/2024/00/BID_candles_hour_1.bi5",
+                          "EURUSD/2024/00/ASK_candles_hour_1.bi5"]  # fmt: skip
+
+
+def test_a_day_is_read_from_its_minute_files_once_it_has_ended():
+    day = date(2024, 2, 1)
+    feed = Feed(_day("EURUSD", day, [(0, 110000, 110000, 110000, 110000, 1.0)],
+                     [(0, 110002, 110002, 110002, 110002, 1.0)]))  # fmt: skip
+    ended = datetime(2024, 2, 2, tzinfo=UTC) - dk.HOUR  # the pull runs at 00:00 the next day
+    assert [b.time for b in dk.day_bars("EURUSD", day, ended, feed, 1e5)] == [
+        "2024-02-01T00:00:00+00:00"]  # fmt: skip
+    assert feed.paths[0] == "EURUSD/2024/01/01/BID_candles_min_1.bi5"
+
+
+def test_a_day_with_no_minute_files_reads_only_its_own_hours():
+    day = date(2024, 1, 31)
+    feed = Feed({"EURUSD/2024/00/31/00h_ticks.bi5": _ticks([(0, 110002, 110000, 1.0, 1.0)])})
+    until = datetime(2024, 2, 1, 5, tzinfo=UTC)
+    assert [b.time for b in dk.day_bars("EURUSD", day, until, feed, 1e5)] == [
+        "2024-01-31T00:00:00+00:00"]  # fmt: skip
+    assert len(feed.paths) == 1 + 24  # the missing BID minute file, then each hour's ticks
+
+
+def test_fetch_keeps_the_bars_of_each_month(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    files = _month("EURUSD", date(2024, 1, 1), [(0, 100000, 100000, 100000, 100000, 1.0)],
+                   [(0, 100000, 100000, 100000, 100000, 1.0)])  # fmt: skip
+    files |= _month("EURUSD", date(2024, 2, 1), [(0, 110000, 110000, 110000, 110000, 1.0)],
+                    [(0, 110000, 110000, 110000, 110000, 1.0)])  # fmt: skip
+    now = datetime(2024, 3, 1, 1, tzinfo=UTC)
+    bars = dk.fetch("EURUSD", HOURLY, "2024-01-01T03:00:00+00:00", read=Feed(files), now=now)
+    assert [b.time for b in bars] == ["2024-01-01T00:00:00+00:00", "2024-02-01T00:00:00+00:00"]

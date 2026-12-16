@@ -12,11 +12,11 @@ file's start, then open, close, low and high in points, then volume. A tick is f
 milliseconds after the hour's start, then ask and bid in points, then ask and bid volume.
 
 A month's file comes out some days after the month ends. So the pull reads a finished month's
-file, each finished day's minute file when the month has no file yet, and each finished hour's
-ticks for today. Each bar is the mean of the BID and ASK candles of its hour, so it is a mid
-price, like Yahoo's. The spread widens around 22:00 UTC, so one side alone would show false
-moves there. An hour with no volume on either side, such as a weekend hour, is left out.
-Each bar is stamped at its start in UTC, as Yahoo stamps a currency pair's hourly bars.
+file. When the month has no file yet, it reads each finished day's minute files. For today, it
+reads each finished hour's ticks. Each bar is the mean of the BID and ASK candles of its hour.
+So it is a mid price, like Yahoo's. The spread widens around 22:00 UTC, so one side alone
+would show false moves there. An hour with no volume on either side, such as a weekend hour, is
+left out. Each bar is stamped at its start in UTC, as Yahoo stamps a currency pair's hourly bars.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from labinacan.progress import Progress
 
+from open_familyoffice import web
 from open_familyoffice.bartime import HOUR
 from open_familyoffice.store import Bar
 
@@ -50,6 +51,7 @@ MAX_BYTES = 8_000_000  # the most that a file may hold when unpacked: an hour's 
 RETRIES = 8  # the retries of a request that fails or times out
 WAIT = 10.0  # the first pause before a retry, in seconds; each later pause is longer
 TIMEOUT = 60  # the most seconds that one request waits
+AGENT = f"open-familyoffice ({web.REPOSITORY})"  # the User-Agent: the project, not a browser
 
 Get = Callable[[str], bytes | None]  # reads one file's packed bytes, or None when there is none
 Candle = tuple[datetime, dict[str, float]]  # a side's candle: its start, prices and volume
@@ -58,17 +60,17 @@ Candle = tuple[datetime, dict[str, float]]  # a side's candle: its start, prices
 def get(path: str) -> bytes | None:
     """One file of the datafeed, tried again when the feed fails or is slow.
 
+    A request that fails :data:`RETRIES` + 1 times raises its last error, an ``OSError``.
+
     Args:
         path: The file's path under :data:`URL`.
 
     Returns:
         The file's packed bytes, or None when the feed has no such file (404).
-
-    Raises:
-        OSError: The request failed :data:`RETRIES` + 1 times.
     """
-    request = urllib.request.Request(URL + path, headers={"User-Agent": "Mozilla/5.0"})
-    for attempt in range(RETRIES + 1):
+    # A fixed https URL and a path that the module builds.
+    request = urllib.request.Request(URL + path, headers={"User-Agent": AGENT})  # noqa: S310
+    for attempt in range(RETRIES + 1):  # pragma: no mutate, equivalent: the last one raises
         try:
             with urllib.request.urlopen(request, timeout=TIMEOUT) as response:  # noqa: S310
                 return bytes(response.read(MAX_BYTES + 1))
@@ -81,7 +83,7 @@ def get(path: str) -> bytes | None:
             if attempt == RETRIES:
                 raise
         time.sleep(WAIT * (attempt + 1))
-    raise AssertionError("unreachable")  # pragma: no cover
+    return None  # pragma: no cover, the last attempt returns or raises
 
 
 def unpack(packed: bytes, record: struct.Struct) -> list[tuple[float, ...]]:
@@ -213,37 +215,54 @@ def months(first: date, last: date) -> list[date]:
     return out
 
 
-def folder(symbol: str, day: date, *, daily: bool) -> str:
-    """The datafeed's folder of a month, or of a day when ``daily``.
+def folder(symbol: str, day: date) -> str:
+    """The datafeed's folder of a month.
 
     Args:
         symbol: Dukascopy's symbol, such as "EURUSD".
-        day: A day in the month, or the day.
-        daily: Whether the folder is the day's.
+        day: A day in the month.
 
     Returns:
-        The folder, with the month counted from 00.
+        The folder, with the month counted from 00. A day's folder is this and the day.
 
     Examples:
-        >>> folder("EURUSD", date(2024, 1, 9), daily=False)
+        >>> folder("EURUSD", date(2024, 1, 9))
         'EURUSD/2024/00/'
-        >>> folder("EURUSD", date(2024, 12, 9), daily=True)
-        'EURUSD/2024/11/09/'
+        >>> folder("EURUSD", date(2024, 12, 9))
+        'EURUSD/2024/11/'
     """
-    path = f"{symbol}/{day.year:04d}/{day.month - 1:02d}/"
-    return f"{path}{day.day:02d}/" if daily else path
+    return f"{symbol}/{day.year:04d}/{day.month - 1:02d}/"
+
+
+def both(read: Get, prefix: str, suffix: str) -> dict[str, bytes] | None:
+    """The BID and ASK files of one candle file name, or None when either is missing.
+
+    Args:
+        read: Reads one file.
+        prefix: The path before the side, such as ``EURUSD/2024/00/``.
+        suffix: The name after the side, such as ``_candles_hour_1.bi5``.
+
+    Returns:
+        Each side's bytes, by side, or None.
+    """
+    out = {}
+    for side in SIDES:
+        if (packed := read(f"{prefix}{side}{suffix}")) is None:
+            return None
+        out[side] = packed
+    return out
 
 
 def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float) -> list[Bar]:
     """One day's bars: from its minute files, or from each closed hour's ticks.
 
-    A day whose minute files the feed doesn't have yet, such as today, is read from its tick
-    files, one an hour, up to ``until``.
+    Some days have no minute files yet, such as today. Such a day is read from its tick files,
+    one an hour, up to ``until``.
 
     Args:
         symbol: Dukascopy's symbol.
         day: The day.
-        until: The start of the newest closed hour, in UTC.
+        until: The pull's time less an hour: a bar that starts by then has closed, in UTC.
         read: Reads one file.
         points: Points a unit of price.
 
@@ -251,14 +270,14 @@ def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float) 
         The day's bars.
     """
     start = datetime.combine(day, datetime.min.time(), UTC)
-    if start + timedelta(days=1) <= until + HOUR:
-        packed = {s: read(f"{folder(symbol, day, daily=True)}{s}_candles_min_1.bi5") for s in SIDES}
-        if all(p is not None for p in packed.values()):
-            return mid({s: hours(candles(p or b"", start, points)) for s, p in packed.items()})
+    path = f"{folder(symbol, day)}{day.day:02d}/"
+    ended = start + timedelta(days=1) <= until + HOUR
+    if ended and (packed := both(read, path, "_candles_min_1.bi5")) is not None:
+        return mid({s: hours(candles(p, start, points)) for s, p in packed.items()})
     sides: dict[str, list[Candle]] = {s: [] for s in SIDES}
     hour = start
     while hour <= until and hour < start + timedelta(days=1):
-        if (packed_ticks := read(f"{folder(symbol, day, daily=True)}{hour.hour:02d}h_ticks.bi5")):
+        if packed_ticks := read(f"{path}{hour.hour:02d}h_ticks.bi5"):
             for side, rows in ticks(packed_ticks, hour, points).items():
                 sides[side] += rows
         hour += HOUR
@@ -271,7 +290,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
 
     A first pull starts at :data:`FIRST`. A later pull starts :data:`OVERLAP` before the last
     bar. A month before the current one is read from its two hourly files. When the feed has
-    no file for it, it is read day by day, but only if it ended in the last 31 days: an older
+    no file for the month before the current one, that month is read day by day. An older
     month with no file is before the pair's history. The current month is read day by day.
 
     Args:
@@ -290,7 +309,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
     if horizon != "hourly":
         raise ValueError(f"{DATASET} gives hourly bars, not {horizon!r}")
     now = now or datetime.now(UTC)
-    until = now.replace(minute=0, second=0, microsecond=0) - HOUR  # the newest closed hour
+    until = now - HOUR  # a bar that starts by then has closed
     first = datetime.combine(FIRST, datetime.min.time(), UTC)
     if last is not None:
         first = max(first, datetime.fromisoformat(last) - OVERLAP)
@@ -301,14 +320,15 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
     for month in wanted:
         progress.step()
         start = datetime.combine(month, datetime.min.time(), UTC)
-        end = datetime.combine((month + timedelta(days=32)).replace(day=1), datetime.min.time(), UTC)
+        # The next month's first day. Any day of the next month gives it.
+        following = (month + timedelta(days=32)).replace(day=1)  # pragma: no mutate, equivalent
+        end = datetime.combine(following, datetime.min.time(), UTC)
         if end <= until + HOUR:  # a finished month: its last hour has closed
-            path = folder(symbol, month, daily=False)
-            packed = {s: read(f"{path}{s}_candles_hour_1.bi5") for s in SIDES}
-            if all(p is not None for p in packed.values()):
-                bars += mid({s: candles(p or b"", start, points) for s, p in packed.items()})
+            packed = both(read, folder(symbol, month), "_candles_hour_1.bi5")
+            if packed is not None:
+                bars += mid({s: candles(p, start, points) for s, p in packed.items()})
                 continue
-            if end < until - timedelta(days=31):  # before the pair's history
+            if following < until.date().replace(day=1):  # older than last month: no history
                 continue
         day = max(month, first.date())
         while day < end.date() and day <= until.date():

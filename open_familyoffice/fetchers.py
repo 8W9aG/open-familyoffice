@@ -26,7 +26,6 @@ from open_familyoffice import (
     coinbase,
     cot,
     cups,
-    dukascopy,
     earnings,
     eia,
     filings,
@@ -51,6 +50,7 @@ from open_familyoffice import polymarket as polymarket
 from open_familyoffice import polymarket_prices as polymarket_prices
 from open_familyoffice.alpha_vantage_prices import alpha_vantage_prices as alpha_vantage_prices
 from open_familyoffice.bartime import HOUR
+from open_familyoffice.data import dukascopy
 from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.french_library import french
 from open_familyoffice.schedule import DAILY, HOURLY
@@ -86,10 +86,8 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             # A daily candle starts at 00:00 UTC and closes a day later (#935).
             coinbase.DATASET: timedelta(days=1)}  # fmt: skip
 # An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
-# of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
-# A dataset with no entry here keeps its daily delay for hourly bars, which is later.
-# Alpha Vantage's hourly bars sit on Yahoo's grid, stamped at their start too (#1360).
-# Dukascopy's currency-pair bars are stamped at their start, as Yahoo's are (#3287).
+# of a day starts at 15:30 New York time and closes at 16:00. It is public 30 minutes late.
+# Other datasets keep their later daily delay. Dukascopy (#3287) stamps a bar at its start too.
 HOURLY_BACKFILL = {"yahoo-finance": HOUR, coinbase.DATASET: HOUR,
                    alpha_vantage_intraday.DATASET: HOUR, dukascopy.DATASET: HOUR}  # fmt: skip
 _xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
