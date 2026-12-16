@@ -1,0 +1,17 @@
+{
+  "id": "draw-1216221447",
+  "drawn_at": "2026-12-16T22:14:47.543936+00:00",
+  "seed": 543936,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "weekly",
+  "unit": "fomc-week-dollar-short",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1216221447"
+}
