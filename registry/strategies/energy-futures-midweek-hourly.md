@@ -1,5 +1,11 @@
 # Energy futures held from Tuesday's close to Friday's close
 
+## In brief
+
+- **Claim:** Energy futures earn more from Tuesday's close to Friday's close than over the weekend and Monday.
+- **Rule:** Hold CL, HO and NG long in equal weights from Tuesday's close to Friday's close, found from the EIA report's release, else bills.
+- **Result:** Sharpe -0.31 against buy and hold's +0.13 from 2024 to 2026, with a drawdown of 45% against 35%; rejected.
+
 ## The claim
 
 Crude oil, heating oil and natural gas futures earn more from Tuesday's close to Friday's close than from Friday's close to Tuesday's close. So a rule that holds `CL`, `HO` and `NG` long only over the middle of the week, and bills over the weekend and Monday, earns a higher Sharpe ratio than holding the three futures all week.
@@ -32,3 +38,28 @@ Section 4 of both reports says that the latest build has no usable edge into `CL
 
 - **Expected:** a Sharpe ratio above that of the three futures held all week, with about 60% of the time in the market.
 - **Refuted** if the rule's Sharpe ratio is not above the benchmark's, after spreads and rolls. Also refuted if the held hours' mean return of `NG` alone is not above its mean in the other hours, because `NG` is the part that the reports did not see. The harness's verdict must also not be a rejection. A test of about 100 weeks has little power for an edge of this size, so a pass would still be weak evidence.
+
+## The test
+
+`scripts/backtest.py energy-futures-midweek-hourly` ran the spec on Yahoo's hourly bars of `CL=F`, `HO=F` and `NG=F` from 2024-07-15 to 2026-12-16, 13,956 hourly periods. The record is `backtests/energy-futures-midweek-hourly.json`.
+
+- **The held span.** The rule opened 125 positions. 104 of them opened on the first bar after Tuesday's close (Tuesday 18:00 New York time), and the others one day later, in weeks when the EIA report came on Thursday. 87 of them closed before Friday's last hour, and 32 held over the weekend, in weeks with a late report or a short Friday session. So the held span is Tuesday's close to Friday's close within about an hour, as the thesis says, except in holiday weeks.
+- **Net result:** −9.4% a year and a Sharpe ratio of −0.31, against +0.6% a year and +0.13 for the three futures bought and held, with a drawdown of 44.7% against 35.4%. It was in the market 57% of the time. Costs summed to 48% of capital, on spreads estimated from the hourly ranges (#1175).
+- **Verdict: rejected.** It failed the deflated Sharpe ratio (0.31 against 0.95), StepM, and the excess over the benchmark after costs and tax. It passed the look-ahead oracle and the drawdown cap.
+- **After the source:** the record has 18 hourly periods after 2026-12-15, too few to judge. Nearly all of the test is inside the report's sample.
+- **Gross, by future.** From the stored bars, the mean hourly return in the held hours, against the other hours: `CL` +0.61 ± 0.66 bp against −0.70 ± 0.84 bp; `HO` +0.23 ± 0.86 bp against +0.83 ± 1.02 bp; `NG` +1.44 ± 1.08 bp against +0.79 ± 1.17 bp. These are close-to-close returns of Yahoo's unadjusted front month, without bars that moved more than 15%, so they are rough. No difference is near two standard errors. `HO`, which the report found weak on Monday, was weaker in the held hours here.
+
+## Did the thesis hold?
+
+No. The rule's Sharpe ratio is below the benchmark's, so the first test refutes the thesis. `NG`, the part that the reports did not see, did a little better in the held hours, so the second test does not refute it. But the gap is 0.65 bp an hour with a standard error of about 1.6 bp, which is no evidence for the pattern. The benchmark's mean return was higher in the held hours (+0.22 bp an hour against +0.09 bp), but that gross gap is about 1.2% of capital over the test. That is far less than the 48% that the range-estimated costs took.
+
+## What it had to do without
+
+- **A short sample.** Yahoo keeps about 730 days of hourly bars, so the test has about 125 weeks. The report's Monday mean was 1.7 standard errors from zero over 26 years. A test of 2.4 years can't confirm an edge of that size.
+- **A weekday operator.** The grammar has none, so the rule reads the week from the EIA report's release time. In holiday weeks, the held span moves by a day.
+- **True spreads.** The futures' spreads are estimated from hourly ranges, which mostly measure volatility (#1175). A rule that trades twice a week pays that estimate 250 times a year on each of three futures.
+- **The gasoline future.** The report's check names it, but the repo has no `RB` registered.
+
+## Literature issues opened
+
+None. The thesis rests on the repo's own research reports, and cites no outside source.
