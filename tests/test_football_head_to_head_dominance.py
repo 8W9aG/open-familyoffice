@@ -47,9 +47,11 @@ def test_the_dominant_home_team_is_backed_at_the_best_price() -> None:
     assert (bet.outcome, bet.stake, bet.bookmaker, bet.odds) == (0, 1.0, "WH", 2.1)
 
 
-def test_the_dominant_away_team_is_backed() -> None:
-    bets, _ = _bets(DOMINANT, _fixture(home="Small", away="Big"))
-    assert [(b.outcome, b.odds) for b in bets] == [(2, 4.0)]
+def test_the_dominant_away_team_is_backed_at_the_best_price() -> None:
+    # B365 sorts before WH, so only the price picks B365 here.
+    odds = {**PRICES, "WH.pre.H": 2.1, "WH.pre.D": 3.6, "WH.pre.A": 3.8}
+    bets, _ = _bets(DOMINANT, _fixture(home="Small", away="Big", odds=odds))
+    assert [(b.outcome, b.bookmaker, b.odds) for b in bets] == [(2, "B365", 4.0)]
 
 
 @pytest.mark.parametrize(
@@ -58,6 +60,8 @@ def test_the_dominant_away_team_is_backed() -> None:
         ("one win for the other team", [*DOMINANT[:4], _meeting(400, "Big", "Small", (0, 1))]),
         ("only three wins", [*DOMINANT[:4], _meeting(400, "Big", "Small", (0, 0))]),
         ("only four meetings", DOMINANT[1:]),
+        ("no meetings", []),
+        ("five draws", [_meeting(d, "Big", "Small", (1, 1)) for d in (1500, 1300, 1100, 700, 400)]),
         ("a meeting outside the window", [_meeting(2191, "Big", "Small", (2, 0)), *DOMINANT[1:]]),
         ("another pair's meetings", [_meeting(400, "Big", "Other", (2, 0)), *DOMINANT[1:]]),
     ],
@@ -96,6 +100,9 @@ def test_a_match_without_a_result_is_not_a_meeting() -> None:
     )
     bets, _ = _bets([*DOMINANT[1:], unplayed], _fixture())
     assert bets == ()
+    # A played meeting after a match without a result is still read.
+    bets, _ = _bets([*DOMINANT[1:4], unplayed, DOMINANT[0], DOMINANT[4]], _fixture())
+    assert len(bets) == 1
 
 
 def test_the_state_reads_only_new_matches() -> None:
