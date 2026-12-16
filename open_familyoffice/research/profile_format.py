@@ -333,7 +333,7 @@ def ticker_verdicts(registry: Any, ticker: Any, folder: Path) -> list[tuple[str,
         unit = registry.strategies[sid]
         if ticker_units.touches(unit, ticker):
             path = folder / f"{sid}.json"
-            record = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+            record = json.loads(path.read_bytes()) if path.exists() else {}  # UTF-8 JSON
             found.append((sid, record.get("verdict")))
     return found
 

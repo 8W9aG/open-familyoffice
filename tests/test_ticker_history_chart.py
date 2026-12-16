@@ -95,7 +95,8 @@ def test_profile_history_feeds_the_chart_in_section_3(tmp_path):
     backtests.mkdir()
     out = pf.ticker_extras("tickers", reg.tickers["AAA"], {"AAA": _report()}, ctx, AT,
                            (NS(**{**vars(reg), "strategies": {}}), backtests))  # fmt: skip
-    assert "the growth of 1 in total return" in out["report"].html
+    assert f"{reg.tickers['AAA'].name}: the growth of 1 in total return" in out["report"].html
+    assert out["span"] == (prof.start, prof.end, prof.bars)
     level = pf.ticker_extras("tickers", reg.tickers["CPI"], {"CPI": _report()}, ctx, AT,
                              (NS(**{**vars(reg), "strategies": {}}), backtests))  # fmt: skip
     assert "the level" in level["report"].html
