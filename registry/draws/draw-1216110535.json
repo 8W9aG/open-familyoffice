@@ -1,0 +1,28 @@
+{
+  "id": "draw-1216110535",
+  "drawn_at": "2026-12-16T11:05:35.975789+00:00",
+  "seed": 975789,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodities-while-unemployment-falls",
+      "crypto-abnormal-fall-rebound-week",
+      "football-draw-prone-teams",
+      "kalshi-gdp-financial-conditions-downside",
+      "precious-metals-overnight"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1216110535"
+}

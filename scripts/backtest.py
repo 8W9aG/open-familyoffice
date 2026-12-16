@@ -46,6 +46,7 @@ from open_familyoffice.backtests import (
 from open_familyoffice.factors import kept as factor_fits
 from open_familyoffice.families import root as family_root
 from open_familyoffice.labels import summary
+from open_familyoffice.phases import simulated
 from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.tearsheet_members import in_market_kept
 
@@ -107,13 +108,8 @@ def check_fetchers(strategy: str, plan: Mapping[Any, str], fetchers: Mapping[str
         raise SystemExit(f"{strategy}: no fetcher for dataset(s): {', '.join(missing)}")
 
 
-def pull_strategy(
-    registry: Any,
-    unit: Any,
-    root: Path,
-    fetchers: Mapping[str, Any],
-    now: datetime,
-) -> dict[str, str]:
+def pull_strategy(registry: Any, unit: Any, root: Path, fetchers: Mapping[str, Any],
+                  now: datetime) -> dict[str, str]:  # fmt: skip
     """Validate fetchers and pull every series ``unit`` reads through the shared cache (#1121).
 
     Args:
@@ -357,7 +353,7 @@ def run(
     from open_familyoffice import betting, event_replay, units
     from open_familyoffice.costs import VENUES
     from open_familyoffice.fetchers import FETCHERS
-    from open_familyoffice.harness import Settings, evaluate
+    from open_familyoffice.harness import Settings, evaluated
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import filed, records, targets_for
 
@@ -387,8 +383,10 @@ def run(
         raise SystemExit(f"{strategy}: no bars pulled for {', '.join(missing)}; rerun to retry")
     print(f"running the harness on {strategy}", file=sys.stderr, flush=True)  # (#1120)
     # A revision's DSR counts every trial of its family (#1217).
-    result = evaluate(registry, data, unit, code, now, Settings(VENUES[venue], regime),
-                      family=None if lone else recorded_family(registry, unit))  # fmt: skip
+    settings = Settings(VENUES[venue], regime)
+    sim, result = evaluated(registry, data, unit, code, now, settings,
+                            family=None if lone else recorded_family(registry, unit))  # fmt: skip
+    simulated.keep(sim, registry, settings)  # so a change to the judging rejudges it (#3196)
     store.evaluate(result)
     return unit, result, data
 
@@ -412,7 +410,8 @@ def _returns_first(targets: list[str], root: Path, venue: str, regime: str, regi
         path = BACKTESTS / f"{strategy}.json"
         at = backtest_as_of.at(as_of, path, datetime.now(UTC))
         unit, result, _ = run(strategy, root, venue, regime, registry=registry, lone=True, at=at)
-        write_atomic(path, dumps(record(unit, result.to_dict(), at, registry)))  # (#3198)
+        write_atomic(path, text := dumps(record(unit, result.to_dict(), at, registry)))  # (#3198)
+        simulated.bind("strategies", strategy, at, text)  # the record its cache made (#3196)
 
 
 def record_all(targets: list[str], options: dict[str, Any],
@@ -439,7 +438,8 @@ def record_all(targets: list[str], options: dict[str, Any],
                               registry=registry, at=at)  # fmt: skip
         done = result.to_dict()
         kept = record(unit, done, at, registry)
-        write_atomic(path, dumps(kept))  # another worker may read it (#3198)
+        write_atomic(path, text := dumps(kept))  # another worker may read it (#3198)
+        simulated.bind("strategies", strategy, at, text)  # the record its cache made (#3196)
         if o["verbose"]:
             print_verbose(strategy, result, done, kept, path)
         else:

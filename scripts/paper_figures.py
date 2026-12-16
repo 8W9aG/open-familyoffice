@@ -45,6 +45,7 @@ import flb_portugal_figures as flb_portugal  # noqa: E402
 import fomc_hourly_figures as fomc_hr  # noqa: E402
 import fomc_overlay_figures as fomc_ov  # noqa: E402
 import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
+import gdp_stock_quarter_figures as gdp_stock  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
 import graph_build_dates_figures as graph_dates  # noqa: E402
 import graph_multileg_sprt_figures as graph_multileg_sprt  # noqa: E402
@@ -472,6 +473,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **depth.FIGURES,
     **regime_random.FIGURES,
     **cpi_nowcast.FIGURES,
+    **gdp_stock.FIGURES,
     **families.FIGURES,
     **bonds_events.FIGURES,
     **crypto_two_votes.FIGURES,

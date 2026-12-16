@@ -22,7 +22,7 @@ from __future__ import annotations
 import math
 import random
 import statistics
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from statistics import NormalDist
 
 import numpy as np
@@ -474,3 +474,18 @@ def bootstrapped(
     data = list(values)
     se = bootstrap_se(lambda idx: metric([data[i] for i in idx]), len(data), block, reps, seed)
     return Estimate(metric(data), se)
+
+
+def mean_gross(held: Sequence[Mapping[str, float]]) -> float:
+    """A run's mean gross exposure: the mean over its periods of Σ|w|.
+
+    It was in :mod:`verdict`, which still imports it. A report in the simulate phase reads it
+    too, so it is here, where a change to the verdict doesn't touch it (#3196).
+
+    Args:
+        held: The weights held over each period.
+
+    Returns:
+        The mean, or 0 for a run with no periods.
+    """
+    return statistics.fmean(sum(abs(w) for w in h.values()) for h in held) if held else 0.0

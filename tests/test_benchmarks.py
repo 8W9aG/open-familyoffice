@@ -384,7 +384,7 @@ def test_evaluate_reuses_buy_and_hold_when_strategy_trades_its_own_competitor_an
 
 
 def test_evaluate_sets_cash_benchmark_flag_only_for_cash_benchmark(monkeypatch):
-    import open_familyoffice.harness as harness
+    import open_familyoffice.phases.strategy_phases as harness
 
     seen: list[bool] = []
     real_judge = harness.judge

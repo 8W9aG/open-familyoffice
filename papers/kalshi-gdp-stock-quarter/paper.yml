@@ -1,0 +1,13 @@
+type: article
+title: Do Kalshi's GDP Markets Lag the Stock Market's Move in the Quarter?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-16'
+version: '1.0'
+url: https://open-familyoffice.com/research/kalshi-gdp-stock-quarter/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:16b53d16a8176548de8f5113aae7a7e0217b1aca9950c7cd1a1503746f2a1834
+  description: SHA-256 of the published text above its addenda, and of its results files

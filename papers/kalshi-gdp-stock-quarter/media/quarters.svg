@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 475" width="760" height="475" role="img">
+<title>Bars for the 18 quarters from 2021 to 2026 with a settled position, added one at a time with the running total. The largest are 2025 Q3, yes, $5,008; 2025 Q1, no, $3,678; 2022 Q1, no, $3,274. 5 quarters lost, the worst $-957.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes q0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.q0{animation:q0 12s step-end infinite;opacity:1}@keyframes q1{0%{opacity:0}4.7%{opacity:1}100%{opacity:1}}.q1{animation:q1 12s step-end infinite;opacity:1}@keyframes q2{0%{opacity:0}9.4%{opacity:1}100%{opacity:1}}.q2{animation:q2 12s step-end infinite;opacity:1}@keyframes q3{0%{opacity:0}14.2%{opacity:1}100%{opacity:1}}.q3{animation:q3 12s step-end infinite;opacity:1}@keyframes q4{0%{opacity:0}18.9%{opacity:1}100%{opacity:1}}.q4{animation:q4 12s step-end infinite;opacity:1}@keyframes q5{0%{opacity:0}23.6%{opacity:1}100%{opacity:1}}.q5{animation:q5 12s step-end infinite;opacity:1}@keyframes q6{0%{opacity:0}28.3%{opacity:1}100%{opacity:1}}.q6{animation:q6 12s step-end infinite;opacity:1}@keyframes q7{0%{opacity:0}33.1%{opacity:1}100%{opacity:1}}.q7{animation:q7 12s step-end infinite;opacity:1}@keyframes q8{0%{opacity:0}37.8%{opacity:1}100%{opacity:1}}.q8{animation:q8 12s step-end infinite;opacity:1}@keyframes q9{0%{opacity:0}42.5%{opacity:1}100%{opacity:1}}.q9{animation:q9 12s step-end infinite;opacity:1}@keyframes q10{0%{opacity:0}47.2%{opacity:1}100%{opacity:1}}.q10{animation:q10 12s step-end infinite;opacity:1}@keyframes q11{0%{opacity:0}51.9%{opacity:1}100%{opacity:1}}.q11{animation:q11 12s step-end infinite;opacity:1}@keyframes q12{0%{opacity:0}56.7%{opacity:1}100%{opacity:1}}.q12{animation:q12 12s step-end infinite;opacity:1}@keyframes q13{0%{opacity:0}61.4%{opacity:1}100%{opacity:1}}.q13{animation:q13 12s step-end infinite;opacity:1}@keyframes q14{0%{opacity:0}66.1%{opacity:1}100%{opacity:1}}.q14{animation:q14 12s step-end infinite;opacity:1}@keyframes q15{0%{opacity:0}70.8%{opacity:1}100%{opacity:1}}.q15{animation:q15 12s step-end infinite;opacity:1}@keyframes q16{0%{opacity:0}75.6%{opacity:1}100%{opacity:1}}.q16{animation:q16 12s step-end infinite;opacity:1}@keyframes q17{0%{opacity:0}80.3%{opacity:1}100%{opacity:1}}.q17{animation:q17 12s step-end infinite;opacity:1}@keyframes n0{0%{opacity:0}0.0%{opacity:1}4.7%{opacity:0}100%{opacity:0}}.n0{animation:n0 12s step-end infinite;opacity:0}@keyframes n1{0%{opacity:0}4.7%{opacity:1}9.4%{opacity:0}100%{opacity:0}}.n1{animation:n1 12s step-end infinite;opacity:0}@keyframes n2{0%{opacity:0}9.4%{opacity:1}14.2%{opacity:0}100%{opacity:0}}.n2{animation:n2 12s step-end infinite;opacity:0}@keyframes n3{0%{opacity:0}14.2%{opacity:1}18.9%{opacity:0}100%{opacity:0}}.n3{animation:n3 12s step-end infinite;opacity:0}@keyframes n4{0%{opacity:0}18.9%{opacity:1}23.6%{opacity:0}100%{opacity:0}}.n4{animation:n4 12s step-end infinite;opacity:0}@keyframes n5{0%{opacity:0}23.6%{opacity:1}28.3%{opacity:0}100%{opacity:0}}.n5{animation:n5 12s step-end infinite;opacity:0}@keyframes n6{0%{opacity:0}28.3%{opacity:1}33.1%{opacity:0}100%{opacity:0}}.n6{animation:n6 12s step-end infinite;opacity:0}@keyframes n7{0%{opacity:0}33.1%{opacity:1}37.8%{opacity:0}100%{opacity:0}}.n7{animation:n7 12s step-end infinite;opacity:0}@keyframes n8{0%{opacity:0}37.8%{opacity:1}42.5%{opacity:0}100%{opacity:0}}.n8{animation:n8 12s step-end infinite;opacity:0}@keyframes n9{0%{opacity:0}42.5%{opacity:1}47.2%{opacity:0}100%{opacity:0}}.n9{animation:n9 12s step-end infinite;opacity:0}@keyframes n10{0%{opacity:0}47.2%{opacity:1}51.9%{opacity:0}100%{opacity:0}}.n10{animation:n10 12s step-end infinite;opacity:0}@keyframes n11{0%{opacity:0}51.9%{opacity:1}56.7%{opacity:0}100%{opacity:0}}.n11{animation:n11 12s step-end infinite;opacity:0}@keyframes n12{0%{opacity:0}56.7%{opacity:1}61.4%{opacity:0}100%{opacity:0}}.n12{animation:n12 12s step-end infinite;opacity:0}@keyframes n13{0%{opacity:0}61.4%{opacity:1}66.1%{opacity:0}100%{opacity:0}}.n13{animation:n13 12s step-end infinite;opacity:0}@keyframes n14{0%{opacity:0}66.1%{opacity:1}70.8%{opacity:0}100%{opacity:0}}.n14{animation:n14 12s step-end infinite;opacity:0}@keyframes n15{0%{opacity:0}70.8%{opacity:1}75.6%{opacity:0}100%{opacity:0}}.n15{animation:n15 12s step-end infinite;opacity:0}@keyframes n16{0%{opacity:0}75.6%{opacity:1}80.3%{opacity:0}100%{opacity:0}}.n16{animation:n16 12s step-end infinite;opacity:0}@keyframes n17{0%{opacity:0}80.3%{opacity:1}100%{opacity:1}}.n17{animation:n17 12s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="475" rx="10"/>
+<text x="20.0" y="30.0" class="title">13 of 18 quarters made money, but three gave 78% of the $15,321:</text>
+<text x="20.0" y="53.0" class="title">the no side after the falls of 2022 and 2025, and the yes side in mid-2025</text>
+<text x="20.0" y="73.0" class="sub">The profit after fees of each quarter&#x27;s settled positions, by the quarter that the</text>
+<text x="20.0" y="91.0" class="sub">GDP print resolves; the colour is the side that the stock market&#x27;s move chose</text>
+<path class="grid" d="M68.0 375.0L628.0 375.0"/>
+<text x="61.0" y="379.0" class="small" text-anchor="end">−1</text>
+<path class="grid" d="M68.0 343.6L628.0 343.6"/>
+<text x="61.0" y="347.6" class="small" text-anchor="end">0</text>
+<path class="grid" d="M68.0 312.1L628.0 312.1"/>
+<text x="61.0" y="316.1" class="small" text-anchor="end">1</text>
+<path class="grid" d="M68.0 280.7L628.0 280.7"/>
+<text x="61.0" y="284.7" class="small" text-anchor="end">2</text>
+<path class="grid" d="M68.0 249.3L628.0 249.3"/>
+<text x="61.0" y="253.3" class="small" text-anchor="end">3</text>
+<path class="grid" d="M68.0 217.9L628.0 217.9"/>
+<text x="61.0" y="221.9" class="small" text-anchor="end">4</text>
+<path class="grid" d="M68.0 186.4L628.0 186.4"/>
+<text x="61.0" y="190.4" class="small" text-anchor="end">5</text>
+<path class="grid" d="M68.0 155.0L628.0 155.0"/>
+<text x="61.0" y="159.0" class="small" text-anchor="end">6</text>
+<text x="68.0" y="147.0" class="head">Profit, thousands of $</text>
+<path class="line sneutral" d="M68.0 343.6L628.0 343.6"/>
+<g class="q0">
+<rect class="fc1" x="72.7" y="340.8" width="21.8" height="2.8" rx="1.5"/>
+</g>
+<g class="q1">
+<rect class="fc1" x="103.8" y="343.6" width="21.8" height="2.3" rx="1.5"/>
+</g>
+<g class="q2">
+<rect class="fc1" x="134.9" y="333.6" width="21.8" height="10.0" rx="1.5"/>
+</g>
+<g class="q3">
+<rect class="fc2" x="166.0" y="240.7" width="21.8" height="102.9" rx="1.5"/>
+</g>
+<text x="176.9" y="391.0" class="small" text-anchor="middle">2022</text>
+<g class="q4">
+<rect class="fc2" x="197.1" y="287.7" width="21.8" height="55.9" rx="1.5"/>
+</g>
+<g class="q5">
+<rect class="fc1" x="228.2" y="339.4" width="21.8" height="4.2" rx="1.5"/>
+</g>
+<g class="q6">
+<rect class="fc1" x="259.3" y="329.3" width="21.8" height="14.3" rx="1.5"/>
+</g>
+<g class="q7">
+<rect class="fc1" x="290.4" y="343.6" width="21.8" height="8.6" rx="1.5"/>
+</g>
+<text x="301.3" y="391.0" class="small" text-anchor="middle">2023</text>
+<g class="q8">
+<rect class="fc1" x="321.6" y="342.3" width="21.8" height="1.2" rx="1.5"/>
+</g>
+<g class="q9">
+<rect class="fc1" x="352.7" y="325.6" width="21.8" height="18.0" rx="1.5"/>
+</g>
+<g class="q10">
+<rect class="fc1" x="383.8" y="343.6" width="21.8" height="30.1" rx="1.5"/>
+</g>
+<text x="394.7" y="391.0" class="small" text-anchor="middle">2024</text>
+<g class="q11">
+<rect class="fc2" x="414.9" y="329.7" width="21.8" height="13.9" rx="1.5"/>
+</g>
+<g class="q12">
+<rect class="fc1" x="446.0" y="343.6" width="21.8" height="1.1" rx="1.5"/>
+</g>
+<g class="q13">
+<rect class="fc2" x="477.1" y="228.0" width="21.8" height="115.6" rx="1.5"/>
+</g>
+<text x="488.0" y="391.0" class="small" text-anchor="middle">2025</text>
+<g class="q14">
+<rect class="fc1" x="508.2" y="327.1" width="21.8" height="16.5" rx="1.5"/>
+</g>
+<g class="q15">
+<rect class="fc1" x="539.3" y="186.2" width="21.8" height="157.4" rx="1.5"/>
+</g>
+<g class="q16">
+<rect class="fc2" x="570.4" y="327.9" width="21.8" height="15.7" rx="1.5"/>
+</g>
+<text x="581.3" y="391.0" class="small" text-anchor="middle">2026</text>
+<g class="q17">
+<rect class="fc1" x="601.6" y="343.6" width="21.8" height="4.8" rx="1.5"/>
+</g>
+<g class="n0">
+<text x="68.0" y="131.0" class="small">Through 2021 Q2: $88 summed</text>
+</g>
+<g class="n1">
+<text x="68.0" y="131.0" class="small">Through 2021 Q3: $15 summed</text>
+</g>
+<g class="n2">
+<text x="68.0" y="131.0" class="small">Through 2021 Q4: $333 summed</text>
+</g>
+<g class="n3">
+<text x="68.0" y="131.0" class="small">Through 2022 Q1: $3,607 summed</text>
+</g>
+<g class="n4">
+<text x="68.0" y="131.0" class="small">Through 2022 Q2: $5,386 summed</text>
+</g>
+<g class="n5">
+<text x="68.0" y="131.0" class="small">Through 2022 Q3: $5,519 summed</text>
+</g>
+<g class="n6">
+<text x="68.0" y="131.0" class="small">Through 2022 Q4: $5,974 summed</text>
+</g>
+<g class="n7">
+<text x="68.0" y="131.0" class="small">Through 2023 Q1: $5,701 summed</text>
+</g>
+<g class="n8">
+<text x="68.0" y="131.0" class="small">Through 2023 Q2: $5,741 summed</text>
+</g>
+<g class="n9">
+<text x="68.0" y="131.0" class="small">Through 2023 Q4: $6,314 summed</text>
+</g>
+<g class="n10">
+<text x="68.0" y="131.0" class="small">Through 2024 Q1: $5,357 summed</text>
+</g>
+<g class="n11">
+<text x="68.0" y="131.0" class="small">Through 2024 Q3: $5,798 summed</text>
+</g>
+<g class="n12">
+<text x="68.0" y="131.0" class="small">Through 2024 Q4: $5,763 summed</text>
+</g>
+<g class="n13">
+<text x="68.0" y="131.0" class="small">Through 2025 Q1: $9,441 summed</text>
+</g>
+<g class="n14">
+<text x="68.0" y="131.0" class="small">Through 2025 Q2: $9,966 summed</text>
+</g>
+<g class="n15">
+<text x="68.0" y="131.0" class="small">Through 2025 Q3: $14,973 summed</text>
+</g>
+<g class="n16">
+<text x="68.0" y="131.0" class="small">Through 2026 Q1: $15,473 summed</text>
+</g>
+<g class="n17">
+<text x="68.0" y="131.0" class="small">Through 2026 Q2: $15,321 summed</text>
+</g>
+<circle class="fc1" cx="25.0" cy="415.0" r="5"/>
+<text x="35.0" y="419.0">Bought yes, after a rise</text>
+<circle class="fc2" cx="209.4" cy="415.0" r="5"/>
+<text x="219.4" y="419.0">Bought no, after a fall</text>
+</svg>

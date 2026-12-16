@@ -184,6 +184,8 @@ Each strategy and portfolio that the evaluator gives the verdict "paper trade" g
 
 *So far* (2026-12-16): [Backing Portuguese Favourites at the Best Price](../papers/football-flb-calibration-portugal/README.md) tests `football-flb-calibration-portugal`. It fits the favourite–longshot curve of the Portuguese league on margin-free best prices, and bets 1% when the curve's lower edge is above the price. From 2003 to 2026, 1,530 bets returned +6.45% per unit (t = 3.93), with a DSR of 0.980 over eight trials. Its CLV is negative, but the closing line keeps the bias: the same bets return +5.83% at the best closing price. Four clubs take 85% of the bets, and Interwetten gives about half of the return. A paper trade needs about 612 bets, or six seasons.
 
+*So far* (2026-12-16): [Do Kalshi's GDP Markets Lag the Stock Market's Move in the Quarter?](../papers/kalshi-gdp-stock-quarter/README.md) tests `kalshi-gdp-stock-quarter`. After the S&P 500 fund moves 5% in a quarter, the rule buys that side of Kalshi's GDP markets on the quarter. From 2021 to 2026 it earned 6.2% a year against bills' 3.7% (Sharpe 1.14, DSR 0.957), with the verdict "paper trade". The sides bought won 68 of 102 positions against 51.2 implied, and the opposite side lost. But the evidence is 18 quarters, and three of them gave 78% of the profit.
+
 ## 14. Do published mood effects survive out of sample, on instruments the project can trade?
 
 A mood effect has an event outside the market, a known time and a sign that psychology gives before the test. Does such an effect hold after its source's sample ends, on funds that an investor outside each country can trade, after costs? Issue #1912.

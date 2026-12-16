@@ -27,23 +27,17 @@ from typing import Any
 from labinacan.progress import Stages
 
 from open_familyoffice import (
-    betas,
     cash,
     edges,
-    factors,
     fills,
     futures,
-    fxcarry,
     offshore_funds,
-    out_of_sample,
     paydates,
-    pointintime,
     quality,
-    survivorship,
 )
 from open_familyoffice.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.align import by_day, carry
-from open_familyoffice.benchmarks import CASH, Policy, named_runs, side_reports
+from open_familyoffice.benchmarks import Policy
 from open_familyoffice.benchmarks import _period as _period
 from open_familyoffice.benchmarks import buy_and_hold as buy_and_hold
 from open_familyoffice.benchmarks import inverse_volatility as inverse_volatility
@@ -54,29 +48,22 @@ from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental_scheduled
 from open_familyoffice.fetchers import backfill
-from open_familyoffice.fragility import for_strategy as _fragility
 from open_familyoffice.harness_checks import _excess as _excess
-from open_familyoffice.harness_checks import _versus
-from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.market_setup import Market as Market
 from open_familyoffice.market_setup import prepared
 from open_familyoffice.matching import Trade, reinvested
 from open_familyoffice.one_over_n import BenchmarkRuns, pair_runs
-from open_familyoffice.oracle import Oracle
 from open_familyoffice.overnight import opens
+from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.pointintime import Feature
 from open_familyoffice.quotes import Spread, quoted
 from open_familyoffice.ready import visible_records
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
-from open_familyoffice.searched import searched
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.spreads import lagged, monthly
-from open_familyoffice.storage import bad_prints, suspect_bars
 from open_familyoffice.strategies import Data, EarningsCache, Targets, _ticker_delays, checked
-from open_familyoffice.stress import report
 from open_familyoffice.units import Registry, Source, Strategy
-from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.vintages import releases
 
 Records = Mapping[Source, Sequence[dict[str, Any]]]  # each series' stored lines
@@ -418,11 +405,10 @@ def strategy_market(registry: Registry, records: Records, strategy: Strategy, at
     return prepared(m, registry, records, strategy, at, settings.regime, settings.feed)
 
 
-def evaluate(  # long-function: one run, then its benchmarks, its oracle and its checks
-    registry: Registry, records: Records, strategy: Strategy, targets: Targets, at: datetime,
-    settings: Settings, family: Family | FamilyOf | None = None,
-) -> Evaluation:  # fmt: skip
-    """Backtest a strategy, run its benchmarks and the oracle, and give the verdict.
+def evaluated(registry: Registry, records: Records, strategy: Strategy, targets: Targets,
+              at: datetime, settings: Settings, family: Family | FamilyOf | None = None,
+              ) -> tuple[Simulated, Evaluation]:  # fmt: skip
+    """Backtest a strategy and judge it: the simulate phase, then the judge phase (#3196).
 
     Args:
         registry: The registry.
@@ -438,61 +424,41 @@ def evaluate(  # long-function: one run, then its benchmarks, its oracle and its
             (#956). The variance is over the excess over the bills (#1562). None for one trial.
 
     Returns:
+        The simulate phase's bundle, which a cache can keep, and the evaluation record.
+    """
+    from open_familyoffice.phases import (
+        strategy_phases as phases,  # a cycle: it imports the harness
+    )
+
+    stages = Stages(len(STAGES))  # an evaluation can take minutes, so it says where it is (#1120)
+    # Only the simulate phase is watched: the files whose functions run key its cache (#3196).
+    with used_sources() as used:
+        sim = phases.simulated_strategy(registry, records, strategy, targets, at, settings, stages)
+    more: set[str] | None = set()
+    if phases.needs_reruns(sim, strategy, at, settings, family):  # a paper trade's (#3051)
+        with used_sources() as more:
+            sim = phases.with_reruns(sim, registry, records, strategy, targets, at, settings)
+    sim = replace(sim, used=watched(used, more))
+    stages.next(f"{strategy.id}: {STAGES[4]}")
+    return sim, phases.judged_strategy(sim, registry, strategy, at, settings, family)
+
+
+def evaluate(
+    registry: Registry, records: Records, strategy: Strategy, targets: Targets, at: datetime,
+    settings: Settings, family: Family | FamilyOf | None = None,
+) -> Evaluation:  # fmt: skip
+    """Backtest a strategy, run its benchmarks and the oracle, and give the verdict.
+
+    Args:
+        registry: The registry.
+        records: Each of the strategy's series' stored lines.
+        strategy: The strategy.
+        targets: Its ``targets`` function.
+        at: When the evaluation is made. Only what was known by then is used.
+        settings: The venue, the tax regime, the capital and StepM's seed.
+        family: The other trials of its ledger family (:func:`evaluated`).
+
+    Returns:
         The evaluation record, with the verdict and the harness's own checks.
     """
-    tickers = list(strategy.tickers)
-    firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
-    records, dropped = bad_prints.cleaned(records, firsts)  # for the market and the feed (#2414)
-    m = strategy_market(registry, records, strategy, at, settings)
-    stages = Stages(len(STAGES))  # an evaluation can take minutes, so it says where it is (#1120)
-    stages.next(f"{strategy.id}: {STAGES[0]}")
-    pol = strategy_policy(registry, strategy, records, targets, settings.feed)
-    run = simulate(m, pol, settings.venue, settings.capital, strategy.horizon, maker=settings.maker)
-    stages.next(f"{strategy.id}: {STAGES[1]}")
-    found = searched(registry, records, strategy, m, settings, run.bills)  # #435, #485
-    # On graph edges the verdict reads from k, after the build (#2744); the record from 0 (#2789).
-    k, window = edges.judged(strategy.edges, strategy.source, run.times)
-    if callable(family):  # it aligns the other trials on the window's times itself
-        given = family(run.times[k:], run.returns[k:], run.bills[k:])
-    else:
-        given = ([row[k:] for row in family[0]], family[1]) if family else None
-    family = given or (([row[k:] for row in found[0]], found[1]) if found else None)  # #956, #435
-    pm, pc = (found[2], found[3]) if found else ({}, ())
-    # The benchmarks, on the same times and costs. StepM takes the primary benchmark (#961).
-    held = (runs := named_runs(registry, records, strategy, m, at, settings))[0]
-    stages.next(f"{strategy.id}: {STAGES[2]}")
-    oracle = Oracle(tickers[0])
-    probe = strategy_policy(registry, strategy, records, oracle, settings.feed)
-    any(probe(t, {}) and oracle.saw_future for t in m.times[:-1])  # pragma: no mutate, equivalent
-    excess, gap = _versus(run, runs, settings, k)  # the mean, and the check's Sharpe gap (#2948)
-    # With no family there is one trial, whose DSR is its PSR, which takes no variance.
-    others, variance = family if family else ([], 0.0)  # pragma: no mutate, equivalent
-    n = len(run.returns) - k  # the periods that the verdict reads
-    case = Case("strategies", strategy.id, at.isoformat(), run.times[0], run.times[-1],
-                [*others, list(run.returns[k:])], len(others), variance, held.returns[k:],
-                excess, not oracle.saw_future, strategy.model is not None, min(5, n),
-                min(5, n - 1), settings.seed, exposure=mean_gross(run.held[k:]), sharpe_gap=gap,
-                cash_benchmark=strategy.benchmark == CASH, bills=run.bills[k:])  # fmt: skip
-    series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
-    stages.next(f"{strategy.id}: {STAGES[3]}")
-    cm, cc = side_reports(registry, records, strategy, run, runs, m, at, settings)  # #961, #1184
-    extra = (report(run, m, records, at, settings, strategy.horizon, held)
-             | betas.report(run, held, m.times, records, at)
-             | factors.report(run, m.times, records, at) | cm | pm  # factors: #1842
-             | _fragility(run, m, records, registry, strategy, targets, settings))  # fmt: skip
-    stages.next(f"{strategy.id}: {STAGES[4]}")
-    survivor = survivorship.of(registry, records, tickers, [strategy.rule], run.times, at)
-    judged = replace(judge(case), series=series, bills=run.bills, trades=spells(run.held))
-    e = _report(judged, run, registry, tickers, settings, extra, survivor, strategy.leverage)
-    extra_c = (cc + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
-               settings.bad_tick_sigmas) + bad_prints.checks(dropped)
-               + pointintime.checks(settings.features, m) + fxcarry.check(m, run)
-               + suspect_bars.checks(registry, records, firsts, strategy, targets, at, settings,
-                                     family, not oracle.saw_future, judged.verdict))  # fmt: skip
-    oos = (
-        (out_of_sample.check(out_of_sample.split(strategy.source, series)),)
-        if strategy.source is not None
-        else ()
-    )
-    return replace(e, checks=e.checks + extra_c + oos + window
-                   + edges.check(strategy.edges, settings.graphs, at))  # fmt: skip
+    return evaluated(registry, records, strategy, targets, at, settings, family)[1]

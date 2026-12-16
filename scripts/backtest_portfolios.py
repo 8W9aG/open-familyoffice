@@ -1,6 +1,6 @@
 """Evaluate registered portfolios (#614), compare with 1/N, and save recorded backtests.
 
-Runs ``portfolios.evaluate_portfolio`` on each registered portfolio and the 1/N baseline.
+Runs ``portfolios.evaluated_portfolio`` on each registered portfolio and the 1/N baseline.
 Logs every run to ``trials.Ledger``, computes #591 metrics, runs the #596 climb, and saves JSON.
 ``--as-of record`` evaluates each portfolio at its record's ``run`` time (#3197). ``--jobs N``
 evaluates the portfolios in ``N`` processes (``backtest_jobs``, #3198).
@@ -32,7 +32,8 @@ from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score
 from open_familyoffice.betting_portfolios import PRICES, held_kind, kind_of  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
-from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
+from open_familyoffice.phases import simulated  # noqa: E402
+from open_familyoffice.portfolios import evaluated_portfolio  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
@@ -55,10 +56,7 @@ def _extra_stats(result: Any, bills: list[float]) -> dict[str, float]:
         Dictionary of annualised return, vol, excess Sharpe, Sortino, drawdown, beta and overlap.
     """
     rets = [r for _t, r, _b in result.series]
-    start, end = (
-        datetime.fromisoformat(result.series[0][0]),
-        datetime.fromisoformat(result.series[-1][0]),
-    )
+    start, end = (datetime.fromisoformat(result.series[i][0]) for i in (0, -1))
     years = (end - start).days / bt.YEAR
     summ = bt.summary(rets, years)
     scale = math.sqrt(len(rets) / years)
@@ -210,7 +208,9 @@ def _evaluate_one(task: tuple[Portfolio, datetime]) -> tuple[Any, float]:
         The evaluation, and the seconds that it took.
     """
     (p, when), w, t0 = task, _WORKER, time.perf_counter()
-    ev = evaluate_portfolio(w["reg"], w["recs"], p, w["targets"], when, w["settings"])
+    sim, ev = evaluated_portfolio(w["reg"], w["recs"], p, w["targets"], when, w["settings"])
+    if p.id in w["reg"].portfolios:  # the 1/N baseline has no record to rejudge (#3196)
+        simulated.keep(sim, w["reg"], w["settings"])
     return ev, time.perf_counter() - t0
 
 
@@ -347,16 +347,16 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     strat_units = [reg.strategies[s] for s in strat_ids]
     recs = strategy_records(reg, store, strat_units)
     targets = {s.id: targets_for(s) for s in strat_units}
-    equal_p = equal_weight(strat_ids)
     stages.next(f"evaluating {len(pids) + 1} portfolios")
-    items = [*(reg.portfolios[p] for p in pids), equal_p]
+    items = [*(reg.portfolios[p] for p in pids), equal_p := equal_weight(strat_ids)]
     evals, timings = _evaluate_all(reg, recs, items, targets, settings, ledger, at, times,
                                    jobs, (store_root, strat_ids))  # fmt: skip
     stages.next(f"writing {len(pids)} records to {backtests.PORTFOLIO_BACKTESTS}")
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
-        rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid])
-        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(backtests.dumps(rec))
+        text = backtests.dumps(_portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid]))
+        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(text)
+        simulated.bind("portfolios", pid, times[pid], text)  # the record its cache made (#3196)
     all_ids = [*pids, equal_p.id]
     stages.next("comparing the portfolios and climbing the pool score")
     extra = _compare_and_climb(reg, recs, evals, all_ids, strat_ids, targets, settings, ledger, at)

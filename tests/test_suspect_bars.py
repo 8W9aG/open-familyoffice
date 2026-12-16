@@ -12,7 +12,7 @@ from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.contracts import Contract
 from open_familyoffice.costs import VENUES
 from open_familyoffice.harness import Settings
-from open_familyoffice.storage import suspect_bars
+from open_familyoffice.storage import suspect_bars, suspect_data
 from open_familyoffice.strategies import harness_series
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -136,10 +136,10 @@ def test_peer_sources_collects_etfs_and_secondary_sources():
         strategies=reg.strategies,
         portfolios={},
     )
-    peers = suspect_bars.peer_sources(reg_two, ["ES", "SPY", "UNKNOWN"])
+    peers = suspect_data.peer_sources(reg_two, ["ES", "SPY", "UNKNOWN"])
     assert peers == [sec, Source("yahoo-finance", "SPY")]
     # Non-futures ticker returns no peers
-    assert suspect_bars.peer_sources(_mini_registry(with_contract=False), ["ES"]) == []
+    assert suspect_data.peer_sources(_mini_registry(with_contract=False), ["ES"]) == []
 
 
 def test_harness_series_includes_futures_peers_before_spy():
@@ -160,7 +160,7 @@ def test_replace_bars_flattens_single_and_consecutive_flagged_dates():
         _bar(days[4], 103.0),
         _bar(days[5], 104.0),
     ]
-    replaced = suspect_bars.replace_bars(lines, {days[2].date(), days[3].date()})
+    replaced = suspect_data.replace_bars(lines, {days[2].date(), days[3].date()})
     closes = [row["values"]["Close"] for row in replaced]
     assert closes == [100.0, 102.0, 102.0, 102.0, 103.0, 104.0]
     assert replaced[2]["values"]["Open"] == 102.0
@@ -168,9 +168,9 @@ def test_replace_bars_flattens_single_and_consecutive_flagged_dates():
     assert replaced[2]["values"]["Low"] == 102.0
     assert replaced[3]["values"]["Open"] == 102.0
     # Empty dates returns identical lines
-    assert suspect_bars.replace_bars(lines, set()) == lines
+    assert suspect_data.replace_bars(lines, set()) == lines
     # First bar flagged with no previous close is left untouched
-    untouched = suspect_bars.replace_bars(lines, {days[0].date()})
+    untouched = suspect_data.replace_bars(lines, {days[0].date()})
     assert untouched[0]["values"]["Close"] == 100.0
 
 
@@ -189,14 +189,14 @@ def test_is_confirmed_and_unconfirmed_dates():
             }
         ]
     }
-    assert suspect_bars.is_confirmed(d1, -0.06, peers["ES"])
-    assert not suspect_bars.is_confirmed(d1, -0.06, [{d1: -0.029}])
-    assert not suspect_bars.is_confirmed(d1, 0.0, [{d1: 0.0}])
-    assert not suspect_bars.is_confirmed(d2, 0.08, peers["ES"])
-    assert not suspect_bars.is_confirmed(d3, -0.05, peers["ES"])
-    assert suspect_bars.unconfirmed_dates(flagged, peers) == {"ES": {d2, d3}}
+    assert suspect_data.is_confirmed(d1, -0.06, peers["ES"])
+    assert not suspect_data.is_confirmed(d1, -0.06, [{d1: -0.029}])
+    assert not suspect_data.is_confirmed(d1, 0.0, [{d1: 0.0}])
+    assert not suspect_data.is_confirmed(d2, 0.08, peers["ES"])
+    assert not suspect_data.is_confirmed(d3, -0.05, peers["ES"])
+    assert suspect_data.unconfirmed_dates(flagged, peers) == {"ES": {d2, d3}}
     # When all are confirmed, ticker is omitted
-    assert suspect_bars.unconfirmed_dates({"ES": [(t1, -0.06)]}, peers) == {}
+    assert suspect_data.unconfirmed_dates({"ES": [(t1, -0.06)]}, peers) == {}
 
 
 def test_flagged_bars_and_peer_returns_detect_spike_and_peer():
@@ -215,16 +215,16 @@ def test_flagged_bars_and_peer_returns_detect_spike_and_peer():
         es_src: _series_from_returns(days, rets),
         spy_src: _series_from_returns(days, peer_rets),
     }
-    flagged = suspect_bars.flagged_bars(recs, {"ES": es_src}, SEEN, "daily")
+    flagged = suspect_data.flagged_bars(recs, {"ES": es_src}, SEEN, "daily")
     assert set(flagged) == {"ES"}
     flagged_days = {t.date() for t, _ in flagged["ES"]}
     assert days[65].date() in flagged_days
     assert days[70].date() in flagged_days
 
-    p_maps = suspect_bars.peer_returns(reg, recs, "ES", SEEN)
+    p_maps = suspect_data.peer_returns(reg, recs, "ES", SEEN)
     assert len(p_maps) == 1
     assert p_maps[0][days[65].date()] == pytest.approx(0.05)
-    unconf = suspect_bars.unconfirmed_dates(flagged, {"ES": p_maps})
+    unconf = suspect_data.unconfirmed_dates(flagged, {"ES": p_maps})
     assert days[65].date() not in unconf["ES"]
     assert days[70].date() in unconf["ES"]
 
@@ -323,7 +323,7 @@ def test_checks_reports_zero_flagged_bars_without_rerunning():
     assert "0 flagged bars across ES; no rerun needed" in out[0].reason
 
 
-def test_diagnose_reuses_outcome_a_when_no_peers_available():
+def test_the_reruns_reuse_mode_a_when_no_peers_are_available():
     reg = _mini_registry(with_contract=True, with_peer=False)
     strat = reg.strategies["fut-long"]
     days = _trading_days(100)
@@ -332,25 +332,17 @@ def test_diagnose_reuses_outcome_a_when_no_peers_available():
     es_src = Source("yahoo-finance", "ES=F")
     recs = {es_src: _series_from_returns(days, rets)}
     settings = Settings(VENUES["ibkr-us-stocks"], "uk")
-    flagged = suspect_bars.flagged_bars(recs, {"ES": es_src}, SEEN, "daily")
-    diag = suspect_bars.diagnose(
-        reg,
-        recs,
-        {"ES": es_src},
-        strat,
-        lambda _d, _n: {"ES": 1.0},
-        SEEN,
-        settings,
-        None,
-        True,
-        flagged,
+    found = suspect_bars.simulated(
+        reg, recs, {"ES": es_src}, strat, lambda _d, _n: {"ES": 1.0}, SEEN, settings
     )
-    assert diag.flagged == 1
-    assert diag.all_replaced == diag.unconfirmed_replaced
-    assert diag.all_replaced.replaced == 1
-    assert diag.all_replaced.verdict == "paper trade"
-    assert diag.all_replaced.sharpe is not None and diag.all_replaced.sharpe > 0
-    assert diag.all_replaced.dsr is not None and diag.all_replaced.dsr > 0.95
+    assert found is not None and found.flagged == 1 and found.futures == ("ES",)
+    a, b = found.reruns
+    assert a is b and a.replaced == 1  # mode (b) is mode (a): no peer confirms a bar
+    out = suspect_bars.judged_rerun(a, strat, SEEN, settings, None, True)
+    assert out.replaced == 1
+    assert out.verdict == "paper trade"
+    assert out.sharpe is not None and out.sharpe > 0
+    assert out.dsr is not None and out.dsr > 0.95
 
 
 def test_flagged_bars_respects_sigmas_splits_and_backfill_delay():
@@ -361,8 +353,8 @@ def test_flagged_bars_respects_sigmas_splits_and_backfill_delay():
     es_src = Source("yahoo-finance", "ES=F")
     lines = _series_from_returns(days, rets)
     # Tight sigmas catches the 3.5-sigma bar; default 4.0 does not
-    tight = suspect_bars.flagged_bars({es_src: lines}, {"ES": es_src}, SEEN, "daily", sigmas=2.0)
-    wide = suspect_bars.flagged_bars({es_src: lines}, {"ES": es_src}, SEEN, "daily", sigmas=1000.0)
+    tight = suspect_data.flagged_bars({es_src: lines}, {"ES": es_src}, SEEN, "daily", sigmas=2.0)
+    wide = suspect_data.flagged_bars({es_src: lines}, {"ES": es_src}, SEEN, "daily", sigmas=1000.0)
     assert days[65].date() in {t.date() for t, _ in tight["ES"]}
     assert days[71].date() in {t.date() for t, _ in wide["ES"]}
     assert dict(wide["ES"])[days[71]] == pytest.approx(1.0)
@@ -372,10 +364,10 @@ def test_flagged_bars_respects_sigmas_splits_and_backfill_delay():
     # At days[71] + 2h (with seen_at 5 days later), hourly sees days[71] but daily does not.
     at_bar = days[71] + timedelta(hours=2)
     late_lines = [{**row, "seen_at": (at_bar + timedelta(days=5)).isoformat()} for row in lines]
-    daily_res = suspect_bars.flagged_bars(
+    daily_res = suspect_data.flagged_bars(
         {es_src: late_lines}, {"ES": es_src}, at_bar, "daily", sigmas=1000.0
     )
-    hourly_res = suspect_bars.flagged_bars(
+    hourly_res = suspect_data.flagged_bars(
         {es_src: late_lines}, {"ES": es_src}, at_bar, "hourly", sigmas=1000.0
     )
     assert daily_res == {}
@@ -407,14 +399,14 @@ def test_peer_returns_skips_missing_first_peer_and_reads_second():
     at_bar = days[3]
     ivv_lines = [{**row, "seen_at": (at_bar + timedelta(days=5)).isoformat()} for row in ivv_lines]
     recs = {ivv_src: ivv_lines}
-    maps = suspect_bars.peer_returns(reg2, recs, "ES", at_bar)
+    maps = suspect_data.peer_returns(reg2, recs, "ES", at_bar)
     assert len(maps) == 1
     assert days[0].date() not in maps[0]
     assert maps[0][days[1].date()] == pytest.approx(0.01)
     # Exactly 2 bars is enough for 1 return (kills len(bars) < 3); 1 bar is skipped
     two_bar = {ivv_src: _series_from_returns(days[:2], [0.02])}
-    assert len(suspect_bars.peer_returns(reg2, two_bar, "ES", SEEN)) == 1
-    assert suspect_bars.peer_returns(reg2, {ivv_src: [_bar(days[0], 100.0)]}, "ES", SEEN) == []
+    assert len(suspect_data.peer_returns(reg2, two_bar, "ES", SEEN)) == 1
+    assert suspect_data.peer_returns(reg2, {ivv_src: [_bar(days[0], 100.0)]}, "ES", SEEN) == []
 
 
 def test_replace_bars_ignores_invalid_closes_and_sorts_by_datetime():
@@ -437,7 +429,7 @@ def test_replace_bars_ignores_invalid_closes_and_sorts_by_datetime():
         },
         {"time": t_flag, "seen_at": SEEN.isoformat(), "values": {"Close": 200.0}},
     ]
-    out = suspect_bars.replace_bars(lines, {date(2020, 1, 3)})
+    out = suspect_data.replace_bars(lines, {date(2020, 1, 3)})
     assert out[-1]["values"]["Close"] == 100.0
 
 
@@ -450,6 +442,13 @@ def test_fmt_formats_values_and_none():
         suspect_bars._fmt(suspect_bars.Outcome(0, None, None, "rejected"))
         == "0 replaced -> Sharpe n/a, DSR n/a, verdict rejected"
     )
+
+
+def _rerun(reg, recs, strat, at, settings, family):
+    """One suspect-bar rerun, simulated and then judged, of a strategy holding ES."""
+    rerun = suspect_bars._simulate_rerun(reg, recs, strat, lambda _d, _n: {"ES": 1.0}, at,
+                                         settings, 1)  # fmt: skip
+    return suspect_bars.judged_rerun(rerun, strat, at, settings, family, True)
 
 
 def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
@@ -527,19 +526,18 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
     monkeypatch.setattr(harness, "strategy_policy", spy_policy)
     monkeypatch.setattr(suspect_bars.edges, "judged", spy_judged)
 
-    # Pre-sliced family (74 periods = 79 - 5) verifies _rerun does not double-slice when len <= need
+    # A pre-sliced family (74 periods = 79 - 5): judged_rerun does not slice it again
     pre_sliced = ([[0.001] * 74], 0.01)
-    out = suspect_bars._rerun(
-        reg2, recs, strat, lambda _d, _n: {"ES": 1.0}, SEEN, settings, pre_sliced, True, 1
-    )
+    out = _rerun(reg2, recs, strat, SEEN, settings, pre_sliced)
     assert seen_sim[0] == ("weekly", True)
     assert seen_k == [5]
     assert seen_feeds == [custom_feed]
     assert seen_sources == ["asness-2012"]
     assert len(seen_cases) == 1
     c = seen_cases[0]
-    assert c.unit == "fut-weekly"
+    assert (c.kind, c.unit) == ("strategies", "fut-weekly")
     assert c.end == days[-1].isoformat()
+    assert c.start == seen_runs[0].times[0] and c.cash_benchmark is True  # benchmark: cash
     assert c.block == min(5, len(c.rows[-1]))
     assert c.lags == min(5, len(c.rows[-1]) - 1)
     assert c.exposure is not None and c.exposure > 0
@@ -560,9 +558,22 @@ def test_rerun_passes_case_fields_horizon_maker_and_k_slice(monkeypatch):
         seen_fam_times.append(ts)
 
     monkeypatch.setattr(suspect_bars.edges, "judged", lambda _e, _s, _t: (76, ()))
-    suspect_bars._rerun(
-        reg2, recs, strat, lambda _d, _n: {"ES": 1.0}, SEEN, settings, fam_cb, True, 1
-    )
+    _rerun(reg2, recs, strat, SEEN, settings, fam_cb)
     assert seen_fam_times and len(seen_fam_times[0]) == 3
     assert seen_cases[-1].block == 3
     assert seen_cases[-1].lags == 2
+
+
+def test_a_rerun_s_benchmarks_read_the_registry(monkeypatch):
+    # The named benchmark is a registry ticker, so the rerun passes the registry on (#3196).
+    reg = _mini_registry(with_contract=True, with_peer=False)
+    strat = reg.strategies["fut-long"]
+    days = _trading_days(20)
+    recs = {Source("yahoo-finance", "ES=F"): _series_from_returns(days, [0.001] * 19)}
+    seen = []
+    real = suspect_bars.named_runs
+    monkeypatch.setattr(suspect_bars, "named_runs", lambda r, *a: seen.append(r) or real(r, *a))
+    settings = Settings(VENUES["ibkr-us-stocks"], "uk")
+    rerun = suspect_bars._simulate_rerun(reg, recs, strat, lambda _d, _n: {"ES": 1.0}, SEEN,
+                                         settings, 2)  # fmt: skip
+    assert seen == [reg] and rerun.replaced == 2 and rerun.benchmarks
