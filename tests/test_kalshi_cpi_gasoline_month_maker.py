@@ -45,3 +45,12 @@ def test_step_bids_nothing_when_the_taker_rule_orders_nothing():
     open_ = [Contract("KXCPI-25MAR-T0.7", "KXCPI", AT, AT + timedelta(days=5), (), None, None),
              _contract("KXCPI-25MAR-T0.3", 0.50, 0.55)]  # fmt: skip
     assert k.step(AT, open_, _params(0.03)) == ([], None)
+
+
+def test_step_bids_at_the_last_of_several_trades():
+    two = _contract("KXCPI-25MAR-T0.3", 0.40, 0.60)
+    three = Contract(two.market, two.series, two.opened, two.closes,
+                     (*two.trades, Trade(AT - timedelta(minutes=30), 0.64, 5, True)),
+                     None, None)  # fmt: skip
+    orders, _ = k.step(AT, [three], _params(0.03))
+    assert orders == [Order("KXCPI-25MAR-T0.3", YES, taker.STAKE, limit=0.64)]
