@@ -1,0 +1,15 @@
+name: Fade a day's volume-weighted Kalshi move and sell yes to takers' optimism as a maker, under inverse-volatility weights
+description: "A revision of kalshi-daily-fade-optimism-equal. It holds two daily Kalshi rules that bet against takers' errors as sleeves of one bankroll: kalshi-daily-vwap-reversal (fade a day's 10c move in the volume-weighted price of Fed, CPI and payrolls markets) and kalshi-macro-yes-optimism-maker (bid for no at mid prices as a maker, to sell yes to takers' YES optimism). Each sleeve's weight is in inverse proportion to the volatility of its last 250 daily returns less the bill rate, set again each day. The parent's fade sleeve lost to cash and took most of the risk, and its GDP sleeve seldom held a contract. The claim is that equal risk on the two rules gives a Sharpe ratio over cash above the parent's and above that of the best member alone. The benchmark is cash."
+status: prelive
+weighting: inverse_volatility
+window: 250
+strategies:
+  - strategy: kalshi-daily-vwap-reversal
+  - strategy: kalshi-macro-yes-optimism-maker
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes in each Fed, CPI and payrolls market, at each time, in place of trades alone."
+    expected: "Fills at the quoted prices for the fade rule's orders that found no later taker trade, and a check of the maker rule's fills against the queue at its bid. The members' edges are of the size of the gap between a last trade and the quotes, so the excess over cash could change sign either way."
+    impact: high

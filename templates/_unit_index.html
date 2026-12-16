@@ -28,10 +28,10 @@
 </div>
 {% endmacro %}
 
-{# A unit's first cell: its name, linked to its page, and its id in mono under it, with the pills that `tags` writes. #}
-{% macro name_cell(unit, tags) -%}
+{# A unit's first cell: its name, linked to its page, and its id in mono under it, with the pills that `tags` writes. `of` is the unit's kind when it isn't the page's, as on a ticker's page (#3121). #}
+{% macro name_cell(unit, tags, of=none) -%}
 <td class="min-w-[12rem] px-3 py-2">
-  <a class="font-medium underline-offset-2 hover:underline" href="{{ root }}{{ kind }}/{{ unit.id }}.html">{{ unit.name }}</a>
+  <a class="font-medium underline-offset-2 hover:underline" href="{{ root }}{{ of or kind }}/{{ unit.id }}.html">{{ unit.name }}</a>
   <div class="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-500"><span class="font-mono">{{ unit.id }}</span> {{ tags(unit) }}</div>
 </td>
 {%- endmacro %}
@@ -39,8 +39,8 @@
 {# The date a unit was added to the registry. #}
 {% macro added_cell(r) -%}<td class="whitespace-nowrap px-3 py-2 tabular-nums">{{ shown(r.added) }}</td>{%- endmacro %}
 
-{# One table of units, in the order given. `tags` writes the pills under a unit's name. `extra` is the kind's own columns: each a header, a macro that writes the cell's content from the row, and whether it is a number, set to the right. #}
-{% macro table(rows, noun, empty, tags, extra) %}
+{# One table of units, in the order given. `tags` writes the pills under a unit's name. `extra` is the kind's own columns: each a header, a macro that writes the cell's content from the row, and whether it is a number, set to the right. `of` is the units' kind when it isn't the page's (#3121). #}
+{% macro table(rows, noun, empty, tags, extra, of=none) %}
 {% set time_label = metric_label("time in market") %}
 {% set eff_label = metric_label("capital efficiency") %}
 {% set numbers = ["A year", "Sharpe", "Max drawdown", time_label, eff_label, "DSR", "Trials"] %}
@@ -49,7 +49,7 @@
 {% call frame([noun | capitalize, "Verdict"] + numbers + own + ["Added"], numbers + own_right) %}
       {% for r in rows %}
       <tr>
-        {{ name_cell(r.unit, tags) }}
+        {{ name_cell(r.unit, tags, of) }}
         <td class="whitespace-nowrap px-3 py-2">{{ verdict(r) }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ number(r.a_year, "{:+.1%}") }}</td>
         <td class="px-3 py-2 text-right tabular-nums">{{ number(r.sharpe, "{:+.2f}") }}</td>

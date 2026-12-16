@@ -1,0 +1,30 @@
+{
+  "id": "draw-1216155739",
+  "drawn_at": "2026-12-16T15:57:39.498912+00:00",
+  "seed": 498912,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in fx has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)",
+    "mode: no portfolios in fx at hourly to revise, so explore"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "fomc-week-dollar-short",
+      "football-winter-break-form",
+      "gold-real-value-zscore",
+      "polymarket-btc-daily-news-surge-favourites",
+      "time-series-momentum-long-commodities-vol-target"
+    ],
+    "weighting": [
+      "inverse_volatility"
+    ]
+  },
+  "branch": "experiment/draw-1216155739"
+}
