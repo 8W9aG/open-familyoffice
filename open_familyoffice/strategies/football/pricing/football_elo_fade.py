@@ -1,11 +1,11 @@
 """Back the side that the odds favour where a goal-based Elo rating disagrees with them.
 
 This revises :mod:`football_elo_disagreement`. It reuses that unit's ratings, its pools, its gap
-between the two expected home scores and its burn-in. It bets the other side of the same gap:
-when the Elo expected home score is ``threshold`` or more above the odds' expected home score,
-it bets the away team, and when it is ``threshold`` or more below, the home team. The two
-earlier trials of the family lost on the closing line, so the odds' side of the gap is the side
-that the late money moves toward. The bet is at the best price among the individual bookmakers.
+between the two expected home scores and its burn-in. It bets the other side of the same gap.
+When the Elo expected home score is ``threshold`` or more above the odds' expected home score,
+it bets the away team. When it is ``threshold`` or more below, it bets the home team. The two
+earlier trials of the family backed the rating's side and lost. This trial tests the odds' side.
+The bet is at the best price among the individual bookmakers.
 The draw is not bet.
 
 The forecast for the scoring checks is the mean odds across the individual bookmakers, as in the

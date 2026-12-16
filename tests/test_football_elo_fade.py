@@ -72,3 +72,12 @@ def test_step_places_no_bet_before_the_burn_in() -> None:
     forecasts, _ = fef.step(history, [_match()], params)
     assert len(forecasts) == 1
     assert forecasts[0].bets == ()
+
+
+def test_step_reads_only_the_matches_after_the_state() -> None:
+    history = [_match(goals=(4, 0), played=date(2023, 9, d)) for d in range(1, 6)]
+    params = {"k0": 10, "threshold": 0.05, "min_matches": 3}
+    # A state that says each match is read already, with no ratings, rates nobody: no bet.
+    forecasts, state = fef.step(history, [_match()], params, (len(history), fed.Ratings()))
+    assert [fc.bets for fc in forecasts] == [()]
+    assert state[1].played == {}
