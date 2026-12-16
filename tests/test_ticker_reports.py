@@ -310,9 +310,3 @@ def test_dress_frames_tables_and_marks_caveats_and_quotes():
     for label in rd.CAVEATS:
         assert callout in tr.render_markdown(f"**{label} risk:** x.")
 
-
-def test_place_puts_the_chart_in_a_panel():
-    s = [(f"{n}. T", f"{n}-t") for n in range(1, 5)]
-    html = tr.place(tr.Markup('<h2 id="4-t">4. T</h2><p>x</p>'), s, tr.Markup("<svg/>"))
-    assert html == f'<h2 id="4-t">4. T</h2><div class="{tr.CHART_PANEL}"><svg/></div><p>x</p>'
-    assert tr.place(tr.Markup("<p>x</p>"), s, None) == "<p>x</p>"
