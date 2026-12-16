@@ -31,8 +31,8 @@ def caveat(inline: Token) -> bool:
         inline: An ``inline`` token.
 
     Returns:
-        True when it is an ``inline`` token, its first token that is not empty text opens bold text, and that text
-        starts with a label of :data:`CAVEATS`.
+        True when it is an ``inline`` token, its first token that is not empty text opens
+        bold text, and that text starts with a label of :data:`CAVEATS`.
 
     Examples:
         >>> from markdown_it import MarkdownIt
