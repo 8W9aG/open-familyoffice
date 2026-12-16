@@ -31,7 +31,7 @@ def caveat(inline: Token) -> bool:
         inline: An ``inline`` token.
 
     Returns:
-        True when its first token that is not empty text opens bold text, and that text
+        True when it is an ``inline`` token, its first token that is not empty text opens bold text, and that text
         starts with a label of :data:`CAVEATS`.
 
     Examples:
@@ -42,6 +42,8 @@ def caveat(inline: Token) -> bool:
         >>> caveat(md.parse("**Shape:** wide.")[1]), caveat(md.parse("Survivorship.")[1])
         (False, False)
     """
+    if inline.type != "inline":
+        return False
     children = [c for c in inline.children or () if c.type != "text" or c.content][:2]
     return [c.type for c in children] == ["strong_open", "text"] and children[1].content.startswith(
         CAVEATS
@@ -83,7 +85,21 @@ def dress(tokens: Sequence[Token]) -> list[Token]:
             out.append(_frame("</div>\n"))
         if token.type == "blockquote_open":
             token.attrSet("class", CAVEAT_CLASS)
-        if token.type == "inline" and tokens[at - 1].type == "paragraph_open" and caveat(token):
-            item = at >= 2 and tokens[at - 2].type == "list_item_open"
-            tokens[at - 2 if item else at - 1].attrSet("class", CAVEAT_CLASS)
+        if caveat(token):
+            _callout(tokens, at)
     return out
+
+
+def _callout(tokens: Sequence[Token], at: int) -> None:
+    """Give a caveat's paragraph, or its list item, the class :data:`CAVEAT_CLASS`.
+
+    Args:
+        tokens: The tokens of a parsed document. The class is set in place.
+        at: The index of the caveat's ``inline`` token. Nothing changes when it isn't in a
+            paragraph, such as in a heading or a table cell.
+    """
+    opener = tokens[at - 1]
+    if opener.type != "paragraph_open":
+        return
+    item = tokens[at - 2] if at >= 2 else opener
+    (item if item.type == "list_item_open" else opener).attrSet("class", CAVEAT_CLASS)

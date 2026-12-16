@@ -307,5 +307,13 @@ def test_dress_frames_tables_and_marks_caveats_and_quotes():
     alone = rd.Token("inline", "", 0)
     alone.children = [rd.Token("text", "", 0), rd.Token("strong_open", "strong", 1)]
     assert rd.caveat(alone) is False and rd.caveat(rd.Token("inline", "", 0)) is False
+    strong = rd.Token("strong_open", "strong", 1)
+    strong.children = [strong, rd.Token("text", "", 0, content="Warning:")]
+    assert rd.caveat(strong) is False  # only a line of text is a caveat
+    # A caveat label in a heading or a table cell is no callout.
+    cells = tr.render_markdown(
+        "## **Warning:** h\n\n| **Caution:** a |\n| - |\n| **Caveat:** b |\n"
+    )
+    assert rd.CAVEAT_CLASS not in cells
     for label in rd.CAVEATS:
         assert callout in tr.render_markdown(f"**{label} risk:** x.")
