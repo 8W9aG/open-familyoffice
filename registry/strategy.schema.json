@@ -359,6 +359,22 @@
             "kelly": {
               "type": "string",
               "minLength": 1
+            },
+            "sprt_sharpe": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sprt_min_obs": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sprt_mode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sprt_start": {
+              "type": "string",
+              "minLength": 1
             }
           }
         }

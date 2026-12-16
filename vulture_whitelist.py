@@ -186,3 +186,7 @@ _.spinco  # unused function (open_familyoffice/spinoffs.py)
 _.statutory  # unused variable (open_familyoffice/withholding/__init__.py)
 _.refund  # unused variable (open_familyoffice/withholding/__init__.py)
 _.isin  # unused variable (open_familyoffice/offshore_funds/__init__.py): the record of HMRC's ISIN
+# Causal SPRT sizing and graph motif public API (#3039).
+_.MOTIF_KINDS  # unused variable (open_familyoffice/research/graph_motifs.py, #3039)
+_.scale_series  # unused function (open_familyoffice/sizing/sprt.py, #3039)
+_.last_llr  # unused attribute (open_familyoffice/sizing/sprt.py, #3039)
