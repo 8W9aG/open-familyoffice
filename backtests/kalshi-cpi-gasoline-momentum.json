@@ -2,8 +2,8 @@
   "strategy": "kalshi-cpi-gasoline-momentum",
   "fingerprint": "113a1065467f14031ac0e2d0f0c9c870fed24fe17e8c10a4f0517fac37519bdb",
   "family": "kalshi-momentum",
-  "context": "0d687d51da666817c63dd36b931fde187d9a52b284f64c9786ce8a8d2a085e45",
-  "run": "2026-12-16T03:47:03.110048+00:00",
+  "context": "f25409bc113c1e88dea144d323ca6ad3ed624cbc69bc72ccfc10638dfbc0b80c",
+  "run": "2026-12-16T01:43:55.405204+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
   "periods": 1994,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.876 against the level 0.95, over 7 trial(s)"
+      "reason": "DSR 0.884 against the level 0.95, over 8 trial(s)"
     },
     {
       "name": "StepM",
@@ -28,11 +28,6 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.047768 a period (#2948); its mean excess over the benchmark is 0.000095 a period"
-    },
-    {
-      "name": "maximum drawdown",
-      "passed": true,
-      "reason": "its maximum drawdown is 3.8%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -91,7 +86,7 @@
     "mean gross exposure": 0.01080799207483695,
     "time in market": 0.6107916911676813,
     "capital efficiency": 3.702258790374438,
-    "dsr": 0.876473620463659,
+    "dsr": 0.8835587766654371,
     "sharpe": 0.1074249127679652,
     "sharpe, excess": 0.05606658854504115,
     "in-market periods": 1248.0,

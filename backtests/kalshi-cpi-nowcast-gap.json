@@ -2,8 +2,8 @@
   "strategy": "kalshi-cpi-nowcast-gap",
   "fingerprint": "34ba4491d6750753e9c7d0868de9c282d9f7c8dece7ddd1d9b5d59f31503475e",
   "family": "kalshi-momentum",
-  "context": "0d687d51da666817c63dd36b931fde187d9a52b284f64c9786ce8a8d2a085e45",
-  "run": "2026-12-16T03:47:15.960592+00:00",
+  "context": "f25409bc113c1e88dea144d323ca6ad3ed624cbc69bc72ccfc10638dfbc0b80c",
+  "run": "2026-12-16T01:44:00.042464+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
   "periods": 1994,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.184 against the level 0.95, over 7 trial(s)"
+      "reason": "DSR 0.188 against the level 0.95, over 8 trial(s)"
     },
     {
       "name": "StepM",
@@ -28,11 +28,6 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.006817 a period (#2948); its mean excess over the benchmark is 0.000016 a period"
-    },
-    {
-      "name": "maximum drawdown",
-      "passed": true,
-      "reason": "its maximum drawdown is 8.6%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -91,7 +86,7 @@
     "mean gross exposure": 0.004472903179730996,
     "time in market": 0.37650760272545647,
     "capital efficiency": 1.298071422449069,
-    "dsr": 0.18386739194531343,
+    "dsr": 0.18847132858745064,
     "sharpe": 0.04987278548719342,
     "sharpe, excess": 0.006817053329031923,
     "in-market periods": 777.0,
