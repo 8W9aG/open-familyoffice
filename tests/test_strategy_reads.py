@@ -158,7 +158,7 @@ def test_registry_rejects_reads_overlap_unknown_duplicate_and_bad_type(tmp_path)
         tmp_path / "bad",
         "name: S\ndescription: D\nhorizon: daily\nstatus: prelive\ntickers: [ZN]\nreads: GC\n",
     )
-    with pytest.raises(RegistryError, match=r"reads is not a list of ids"):
+    with pytest.raises(RegistryError, match=r"\.yaml: reads is not a list of ids"):
         units.load(bad)
 
 

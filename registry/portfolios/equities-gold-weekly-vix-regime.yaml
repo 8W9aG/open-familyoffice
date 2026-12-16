@@ -1,0 +1,20 @@
+name: SPY in calm markets and gold in VIX stress, switched by a regime, weekly
+description: "A regime-switching portfolio (#3126) of two earning sleeves. While the z-score of the VIX (FRED VIXCLS) over 252 trading days is at or below 1, it holds volatility-managed-spy (SPY scaled by the inverse of last month's variance). While the z-score is above 1, it holds gold-real-yield-shock-exit (GLD, except after a sharp rise of the real yield). It reads the condition each week, when its finest sleeve acts, and keeps a new state for at least 4 weeks so that a noisy VIX can't flip it each week. The claim, after Baur and Lucey (2010), is that gold is a safe haven in the first weeks of equity stress, so a switch to gold in stress beats the static mixes of the same two sleeves. papers/regime-switching-portfolios tests it against those mixes and against the same switches at random times. Orders on the two sleeves net out before IBKR costs."
+status: prelive
+weighting: regime
+regime:
+  ticker: SPY
+  datasets:
+    - {dataset: fred, symbol: VIXCLS}
+  parameters:
+    window: 252
+    threshold: 1
+  when: zscore(series(fred.VIXCLS), window) > $threshold
+  hold: 4
+  then:
+    gold-real-yield-shock-exit: 1
+  otherwise:
+    volatility-managed-spy: 1
+strategies:
+  - strategy: volatility-managed-spy
+  - strategy: gold-real-yield-shock-exit

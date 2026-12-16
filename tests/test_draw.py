@@ -11,6 +11,7 @@ from click.testing import CliRunner
 
 from open_familyoffice import draw as d
 from open_familyoffice.research.markets import markets_of, priced, strategy_horizons
+from open_familyoffice.switching.regime import REGIME
 from open_familyoffice.units import (
     PREDICTION,
     SHARED_POOL,
@@ -254,13 +255,13 @@ def test_an_explore_portfolio_of_bets_never_draws_the_shared_pool():
         for seed in range(60):
             stub = d.Draw("x", "t", 0, "portfolios", "explore", market, "monthly")
             drawn |= set(d._portfolio(random.Random(seed), reg, stub)["weighting"])
-        assert drawn == set(WEIGHTINGS) - {SHARED_POOL}
+        assert drawn == set(WEIGHTINGS) - {SHARED_POOL, REGIME}
     reg = _registry()
     drawn = set()
     for seed in range(60):
         stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
         drawn |= set(d._portfolio(random.Random(seed), reg, stub)["weighting"])
-    assert SHARED_POOL in drawn
+    assert SHARED_POOL in drawn and REGIME not in drawn  # a regime needs a condition (#3126)
 
 
 def test_an_explore_portfolio_with_a_betting_member_in_another_market_never_draws_the_pool():
@@ -273,7 +274,7 @@ def test_an_explore_portfolio_with_a_betting_member_in_another_market_never_draw
         for seed in range(60):
             stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
             drawn |= set(d._portfolio(random.Random(seed), bets, stub)["weighting"])
-        assert drawn == set(WEIGHTINGS) - {SHARED_POOL}
+        assert drawn == set(WEIGHTINGS) - {SHARED_POOL, REGIME}
 
 
 # The ledger, the steps and the command

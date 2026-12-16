@@ -73,6 +73,7 @@ import price_beats_reference_figures as price_beats  # noqa: E402
 import purge_figures  # noqa: E402
 import range_breakout_channel_figures as rbc_channel  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
+import regime_switching_figures as regime_switching  # noqa: E402
 import risk_parity_vol_target_figures as risk_parity_vol_target  # noqa: E402
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
@@ -482,6 +483,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **unit_paper_figures.FIGURES,
     **price_beats.FIGURES,
     **commod3.FIGURES,
+    **regime_switching.FIGURES,
 }
 
 
