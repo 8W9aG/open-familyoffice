@@ -1,8 +1,8 @@
 {
   "strategy": "us-intl-dual-momentum-daily",
   "fingerprint": "a6c62e061c9b99132a7773d38ce36dea86104ac285078ca42e36e13a7493f848",
-  "context": "36e6dc82687699e6272950959dfb50397e9ff21129fa1b7a8f1f59635b8d3109",
-  "run": "2026-12-15T20:05:51.993723+00:00",
+  "context": "8ac2654290fbe078c05a100d254a0de179b4eef2486aa7d740c95f7aa7e39343",
+  "run": "2026-12-16T01:52:23.127628+00:00",
   "start": "2001-05-23T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6428,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.012595 a period (#2948); its mean excess over the benchmark is -0.000184 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 25.9%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -81,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000138 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000184 a period"
     },
     {
       "name": "data quality",
@@ -430,7 +435,7 @@
     "beta, market": 0.4425597743203908,
     "beta, market down": 0.5039169369775309,
     "beta, market up": 0.3768335689045309,
-    "excess over competitor": -0.00013812633691467134,
+    "excess over competitor": -0.00018395852705118285,
     "excess over exposure-matched buy and hold": -9.089377019142665e-05,
     "exposure null percentile": 0.434,
     "exposure null p-value": 0.5664335664335665,

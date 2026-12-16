@@ -1,8 +1,8 @@
 {
   "strategy": "es-vol-target",
   "fingerprint": "3252f460846a13eb5fa17eb2cc9c65e8d77f7becebf6ca60378b89a8b3083ffa",
-  "context": "c821a86cb2291d2ede6bd14bb8456d73d0ac71e8e60663a5dd3a7b12936334e6",
-  "run": "2026-12-15T23:15:10.725188+00:00",
+  "context": "e9b9136ee16203fc0ade61fdeb3674edd2bd14ec41f0f484779f03d9b9e9e2e9",
+  "run": "2026-12-16T04:57:11.702394+00:00",
   "start": "2000-12-14T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6565,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.004182 a period (#2948); its mean excess over the benchmark is -0.000141 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 31.4%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

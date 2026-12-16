@@ -1,8 +1,8 @@
 {
   "strategy": "tlt-cross-asset-momentum",
   "fingerprint": "ed0a94be06186ac639e8203fcdc38efcb9a5210d8927bfd4b8e5aaf9e36227c3",
-  "context": "99738ca8ac290a0ad8601b73dab3098216ac885c5b20438e673c8dfab49ef6d5",
-  "run": "2026-12-15T23:36:56.421760+00:00",
+  "context": "468a2f8a8a32d43744124126d49fa4b62cb0fd9edd30f49ef7b0f2d67ff8fd2f",
+  "run": "2026-12-16T01:59:24.328090+00:00",
   "start": "2002-10-02T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6089,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.014684 a period (#2948); its mean excess over the benchmark is -0.000094 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 35.3%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -86,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8527 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 6 times revised"
     },
     {
       "name": "bad tick",
@@ -365,7 +370,7 @@
     "beta, market": -0.10531356478942837,
     "beta, market down": -0.11641620764247382,
     "beta, market up": -0.09342288663207005,
-    "excess over exposure-matched buy and hold": -8.653745090485434e-05,
+    "excess over exposure-matched buy and hold": -9.489612243892592e-05,
     "exposure null percentile": 0.121,
     "exposure null p-value": 0.8791208791208791,
     "in-market periods": 1511.0,

@@ -2,8 +2,8 @@
   "strategy": "tlt-long-bond-post-auction",
   "fingerprint": "e3eaf475625557004f752378afce2c52f8d757bd663f27db2ca97f4d64f78d8a",
   "family": "tlt-post-auction",
-  "context": "d2a7aef605251e690dc91514ec5d95ce1c171cfbea8e484bf91395efe440d2e0",
-  "run": "2026-12-15T20:12:46.323119+00:00",
+  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "run": "2026-12-16T01:57:22.643330+00:00",
   "start": "2002-08-01T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6132,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.380 against the level 0.95, over 3 trial(s)"
+      "reason": "DSR 0.379 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.037149 a period (#2948); its mean excess over the benchmark is -0.000232 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 36.9%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -177,15 +182,15 @@
     "mean gross exposure": 0.22798434442270057,
     "time in market": 0.22798434442270057,
     "capital efficiency": 0.00782750090112693,
-    "dsr": 0.379777039913997,
+    "dsr": 0.3786609164792335,
     "sharpe": 0.017254196302766443,
     "sharpe, excess": 0.001578963062771449,
     "autocorrelation": -0.040487933331949576,
     "ljung-box p": 1.120170459064637e-05,
     "beta, benchmark": 0.25060233156536715,
-    "beta, market": -0.03697188662386066,
-    "beta, market down": -0.0414350904715845,
-    "beta, market up": -0.03218770532407411,
+    "beta, market": -0.037222473222198155,
+    "beta, market down": -0.041828635974894626,
+    "beta, market up": -0.03228090250924326,
     "excess over competitor": -0.00018106538225597812,
     "excess over exposure-matched buy and hold": -0.0001768620192487901,
     "exposure null percentile": 0.398,
@@ -199,65 +204,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.00415058,
-        0.0133125
+        0.00545859,
+        0.0133216
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0422334,
-          0.0146144
+          -0.0421802,
+          0.0145882
         ],
         "SMB": [
-          0.0213945,
-          0.0197856
+          0.0237051,
+          0.0198468
         ],
         "HML": [
-          -0.0525806,
-          0.0172583
+          -0.0550618,
+          0.0173728
         ],
         "RMW": [
-          -0.0148115,
-          0.0142504
+          -0.0108121,
+          0.0143131
         ],
         "CMA": [
-          -0.0142919,
-          0.0235389
+          -0.00802664,
+          0.0238784
         ],
         "Mom": [
-          -0.0194567,
-          0.00968077
+          -0.021532,
+          0.00977241
         ]
       },
-      "r2": 0.0186668,
-      "periods": 6084,
-      "left out": 48
+      "r2": 0.0188696,
+      "periods": 6102,
+      "left out": 30
     },
     "Carhart": {
       "alpha": [
-        0.00362406,
-        0.0133534
+        0.0050717,
+        0.0133754
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.039483,
-          0.0138279
+          -0.0402359,
+          0.0137705
         ],
         "SMB": [
-          0.0222987,
-          0.0197918
+          0.0236618,
+          0.0197539
         ],
         "HML": [
-          -0.0531884,
-          0.0164808
+          -0.0533176,
+          0.0164383
         ],
         "Mom": [
-          -0.0207084,
-          0.0094979
+          -0.0223916,
+          0.00954387
         ]
       },
-      "r2": 0.0181797,
-      "periods": 6084,
-      "left out": 48
+      "r2": 0.0185441,
+      "periods": 6102,
+      "left out": 30
     }
   },
   "in_market": {

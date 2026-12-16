@@ -1,8 +1,8 @@
 {
   "strategy": "cyclical-commodities-two-year-rising",
   "fingerprint": "95ac7f061e887338cfac767f67ece612811f9c198fdd202e4ddf3611da590d33",
-  "context": "8226ca3d746bd7d347c0a508f4afbf7b454b731834c000aa99df73df6d421496",
-  "run": "2026-12-15T22:36:51.642581+00:00",
+  "context": "9f423f7b0f10821759c439b1b81113138fffe079255d83e43cce84e0d5113d31",
+  "run": "2026-12-16T02:13:18.510950+00:00",
   "start": "2007-04-03T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 4957,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018633 a period (#2948); its mean excess over the benchmark is -0.000164 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 52.2%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 52.2% (#3118)"
     },
     {
       "name": "position",
@@ -81,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000370 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000439 a period"
     },
     {
       "name": "benchmark tickers",
@@ -370,7 +375,7 @@
     "beta, market": 0.17845430802437168,
     "beta, market down": 0.20134494063232417,
     "beta, market up": 0.15341391375853444,
-    "excess over competitor": -0.00037000520998801024,
+    "excess over competitor": -0.00043947456179446953,
     "excess over exposure-matched buy and hold": -0.00012352863059307713,
     "exposure null percentile": 0.126,
     "exposure null p-value": 0.8741258741258742,

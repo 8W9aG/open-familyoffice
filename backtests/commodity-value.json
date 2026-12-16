@@ -1,8 +1,8 @@
 {
   "strategy": "commodity-value",
   "fingerprint": "68aeb52b1d260daaf9cb8030430a2241b2658bb1b614bfb161522183c8ab9758",
-  "context": "0cebe0c782351a2f643a9beec85ca7e3d7c8cb06c01e67372381576bc609a713",
-  "run": "2026-12-15T20:34:37.220699+00:00",
+  "context": "bb298b54dff25b7e48e81ee5306d242df1b800b291578bb4f2e441d111653907",
+  "run": "2026-12-16T02:43:00.564930+00:00",
   "start": "2006-04-04T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5216,
@@ -26,7 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.016739 a period (#2948); its mean excess over the benchmark is -0.000170 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.016723 a period (#2948); its mean excess over the benchmark is -0.000170 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 73.4%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 73.4% (#3118)"
     },
     {
       "name": "position",
@@ -81,7 +86,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +99.0%, reset quarterly +99.0%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +98.8%, reset quarterly +98.8%)"
     },
     {
       "name": "benchmark tickers",
@@ -91,7 +96,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
@@ -1130,49 +1135,49 @@
     }
   ],
   "strategy, net": {
-    "total": -0.13251032665344364,
-    "a year": -0.0068452162412661055,
-    "volatility": 0.14989133848086367,
-    "sharpe": -0.08930440572640395,
-    "sortino": -0.12808030279469687,
-    "max drawdown": -0.7339647708960095
+    "total": -0.13251032665345241,
+    "a year": -0.00684521624126655,
+    "volatility": 0.14989133848086364,
+    "sharpe": -0.08930440572640795,
+    "sortino": -0.12808030279470262,
+    "max drawdown": -0.7339647708960102
   },
   "buy and hold": {
-    "total": 0.9898451934491388,
-    "a year": 0.033805678467050404,
-    "volatility": 0.16621950139109057,
-    "sharpe": 0.18166940033711024,
-    "sortino": 0.25064759986774027,
-    "max drawdown": -0.5497176971607095
+    "total": 0.9880573096441687,
+    "a year": 0.03376077596497029,
+    "volatility": 0.16622000498752365,
+    "sharpe": 0.18141102421133615,
+    "sortino": 0.2502918495046971,
+    "max drawdown": -0.5497176971607073
   },
   "1/N": {
-    "a year": 0.013469740562167987,
-    "sharpe": 0.061300807854492614,
-    "max drawdown": -0.6639198283233405
+    "a year": 0.013456298324671101,
+    "sharpe": 0.06122414412864709,
+    "max drawdown": -0.6639198283233407
   },
   "metrics": {
-    "costs": 0.9300099306941064,
+    "costs": 0.9300099306941065,
     "turnover": 0.007251982735573154,
     "mean gross exposure": 1.0068309242986857,
     "time in market": 1.0,
-    "capital efficiency": -0.012885084524482893,
-    "dsr": 0.34226940206372986,
-    "sharpe": 0.001824030301738927,
-    "sharpe, excess": -0.005450890553164367,
-    "autocorrelation": -0.03150364720660785,
-    "ljung-box p": 0.0021471304905757442,
-    "beta, benchmark": 0.09573975209539512,
-    "beta, market": 0.04844091963641629,
-    "beta, market down": 0.05286250152616693,
-    "beta, market up": 0.04360875031241852,
-    "excess over exposure-matched buy and hold": -0.00020327676101065666,
+    "capital efficiency": -0.012885084524483472,
+    "dsr": 0.34226940206372314,
+    "sharpe": 0.0018240303017386815,
+    "sharpe, excess": -0.005450890553164612,
+    "autocorrelation": -0.0315036472066078,
+    "ljung-box p": 0.0021471304905757833,
+    "beta, benchmark": 0.09566473265498912,
+    "beta, market": 0.04844091963641644,
+    "beta, market down": 0.052862501526167,
+    "beta, market up": 0.04360875031241882,
+    "excess over exposure-matched buy and hold": -0.00020298251757537144,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 5216.0,
-    "in-market return": -5.147338744415779e-05,
-    "in-market excess over benchmark": -0.00016967462647776648,
-    "in-market sharpe": -0.005450890553164367,
-    "in-market psr": 0.34226940206372986
+    "in-market return": -5.147338744416011e-05,
+    "in-market excess over benchmark": -0.00016950258717216433,
+    "in-market sharpe": -0.005450890553164612,
+    "in-market psr": 0.34226940206372314
   },
   "factors": {
     "FF5 + momentum": {
@@ -1245,24 +1250,24 @@
       0.000125362
     ],
     "benchmark_return": [
-      0.000118201,
-      0.00014268
+      0.000118029,
+      0.000142681
     ],
     "excess": [
-      -0.000169675,
-      0.000177521
+      -0.000169503,
+      0.000177525
     ],
     "sharpe": [
       -0.00545089,
       0.0138463
     ],
     "benchmark_sharpe": [
-      0.0112882,
+      0.0112718,
       0.0138467
     ],
     "sharpe_diff": [
-      -0.0167391,
-      0.0185133
+      -0.0167226,
+      0.0185142
     ],
     "psr": 0.342269,
     "null_percentile": 0.0,
@@ -1286,8 +1291,8 @@
     "after": {
       "periods": 3870,
       "sharpe": 0.045367371165521,
-      "benchmark sharpe": 0.1454223124299513,
-      "mean excess": -5.893509043927651e-05
+      "benchmark sharpe": 0.1450268070509961,
+      "mean excess": -5.8703204134366945e-05
     },
     "too short": false
   },
@@ -6508,7 +6513,7 @@
     ["2026-12-09T05:00:00+00:00", -0.0059264, 0.0009913],
     ["2026-12-10T05:00:00+00:00", 0.0024907, -0.008718],
     ["2026-12-11T05:00:00+00:00", 0.00011, -0.0152054],
-    ["2026-12-13T05:00:00+00:00", -0.0031704, 0.0038914],
-    ["2026-12-14T05:00:00+00:00", 0.0215032, 0.0023019]
+    ["2026-12-13T05:00:00+00:00", -0.0031704, 0.0048329],
+    ["2026-12-14T05:00:00+00:00", 0.0215032, 0.000463]
   ]
 }

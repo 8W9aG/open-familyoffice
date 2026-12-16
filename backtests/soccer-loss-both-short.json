@@ -1,8 +1,8 @@
 {
   "strategy": "soccer-loss-both-short",
   "fingerprint": "03e3ea951efe0ae4b2fcf37b8a845bb19134d5a0cfef8dd8b7a586ecc62db174",
-  "context": "61dbfeb737bd225d2e581f5fab8e0b3c2175a0358e98e5653713efd6f0e314e4",
-  "run": "2026-12-15T21:32:01.211295+00:00",
+  "context": "de88a90985a0c82973f4598c3c6170da98d8a37a4b978bfc668f3629afe28514",
+  "run": "2026-12-16T02:59:58.639115+00:00",
   "start": "1996-03-20T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 7734,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.093741 a period (#2948); its mean excess over the benchmark is -0.000332 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 86.8%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
     },
     {
       "name": "position",
@@ -81,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000677 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000676 a period"
     },
     {
       "name": "data quality",
@@ -4827,10 +4832,10 @@
     "autocorrelation": 0.1483922863966554,
     "ljung-box p": 6.674633379826314e-144,
     "beta, benchmark": 2.890156321595076e-21,
-    "beta, market": -0.03211768241869845,
-    "beta, market down": -0.033713039489427006,
-    "beta, market up": -0.030420120897660392,
-    "excess over competitor": -0.0006773984812650319,
+    "beta, market": -0.03214320598592489,
+    "beta, market down": -0.03375246276640853,
+    "beta, market up": -0.03043018087044325,
+    "excess over competitor": -0.000675919017392223,
     "excess over exposure-matched buy and hold": -0.00033749042986285416,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
@@ -4843,65 +4848,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.0815599,
-        0.0118511
+        -0.0814085,
+        0.0118274
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0295182,
-          0.0064691
+          -0.0295927,
+          0.00647343
         ],
         "SMB": [
-          -0.00960431,
-          0.00735417
+          -0.00933314,
+          0.00743278
         ],
         "HML": [
-          -0.0030632,
-          0.00774692
+          -0.00237802,
+          0.00766427
         ],
         "RMW": [
-          0.0169671,
-          0.0105347
+          0.0176315,
+          0.010794
         ],
         "CMA": [
-          0.00335261,
-          0.0123857
+          0.00116825,
+          0.0122484
         ],
         "Mom": [
-          -0.00479258,
-          0.00580601
+          -0.00451336,
+          0.00576751
         ]
       },
-      "r2": 0.0131671,
-      "periods": 7686,
-      "left out": 48
+      "r2": 0.0132275,
+      "periods": 7704,
+      "left out": 30
     },
     "Carhart": {
       "alpha": [
-        -0.0807122,
-        0.0118009
+        -0.0805772,
+        0.0117804
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.03213,
-          0.00658633
+          -0.0321353,
+          0.00657727
         ],
         "SMB": [
-          -0.0139603,
-          0.00628199
+          -0.0140781,
+          0.00625941
         ],
         "HML": [
-          -0.00207308,
-          0.00726323
+          -0.00198325,
+          0.00726157
         ],
         "Mom": [
-          -0.0042267,
-          0.00591432
+          -0.00420093,
+          0.00590682
         ]
       },
-      "r2": 0.0126452,
-      "periods": 7686,
-      "left out": 48
+      "r2": 0.0126956,
+      "periods": 7704,
+      "left out": 30
     }
   },
   "in_market": {

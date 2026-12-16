@@ -2,8 +2,8 @@
   "strategy": "tlt-auction-cycle",
   "fingerprint": "d88e50f9dcf462f1eb0d1f013b2745304eeebbac510caf3b928651a46f062f93",
   "family": "tlt-post-auction",
-  "context": "d2a7aef605251e690dc91514ec5d95ce1c171cfbea8e484bf91395efe440d2e0",
-  "run": "2026-12-15T20:15:54.320703+00:00",
+  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "run": "2026-12-16T02:00:06.054759+00:00",
   "start": "2002-07-31T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6133,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.002165 a period (#2948); its mean excess over the benchmark is -0.000018 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 49.2%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -91,8 +96,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6134 bars: 226 expected days missing in 224 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6134 bars: 226 expected days missing in 224 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -188,9 +193,9 @@
     "autocorrelation": -0.011353075725735353,
     "ljung-box p": 0.02578845315625077,
     "beta, benchmark": 0.24716606316022013,
-    "beta, market": -0.035504364995363406,
-    "beta, market down": -0.04796882481186975,
-    "beta, market up": -0.022138838947885753,
+    "beta, market": -0.03581999450954231,
+    "beta, market down": -0.04844608844166247,
+    "beta, market up": -0.02227427321964256,
     "excess over competitor": 3.8139514826219926e-05,
     "excess over exposure-matched buy and hold": 4.011313124361126e-05,
     "exposure null percentile": 0.755,
@@ -204,65 +209,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.0201398,
-        0.0179655
+        0.0213249,
+        0.0179442
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.045968,
-          0.015994
+          -0.0457001,
+          0.015957
         ],
         "SMB": [
-          0.0265611,
-          0.0226245
+          0.0290233,
+          0.0225077
         ],
         "HML": [
-          -0.0575188,
-          0.0209076
+          -0.0601403,
+          0.0211405
         ],
         "RMW": [
-          -0.0283873,
-          0.0193944
+          -0.0232216,
+          0.0190239
         ],
         "CMA": [
-          -0.0177399,
-          0.0294951
+          -0.010382,
+          0.0296308
         ],
         "Mom": [
-          -0.0340824,
-          0.0125181
+          -0.0359407,
+          0.0125503
         ]
       },
-      "r2": 0.0136426,
-      "periods": 6085,
-      "left out": 48
+      "r2": 0.0137417,
+      "periods": 6103,
+      "left out": 30
     },
     "Carhart": {
       "alpha": [
-        0.0191277,
-        0.0179859
+        0.0205283,
+        0.0179696
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0415993,
-          0.015352
+          -0.0422096,
+          0.0152589
         ],
         "SMB": [
-          0.0308667,
-          0.0221621
+          0.0320354,
+          0.0220178
         ],
         "HML": [
-          -0.058794,
-          0.0193186
+          -0.0587264,
+          0.0193637
         ],
         "Mom": [
-          -0.0357897,
-          0.012538
+          -0.0370254,
+          0.0125099
         ]
       },
-      "r2": 0.0129933,
-      "periods": 6085,
-      "left out": 48
+      "r2": 0.0132905,
+      "periods": 6103,
+      "left out": 30
     }
   },
   "in_market": {

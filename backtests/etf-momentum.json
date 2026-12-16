@@ -1,8 +1,8 @@
 {
   "strategy": "etf-momentum",
   "fingerprint": "572664586c52937a69f0fe96fd3a1762d01a9010b2575ee912ec88e32b437fd1",
-  "context": "0b16c28bc9c777e64c321122125302741e22e9c1c8ae45137c3c09d84139d378",
-  "run": "2026-12-15T23:22:20.250799+00:00",
+  "context": "dbc0a3681057a91b90d3c7da5002afdd86fbb1430e07a759231b9d4dcc2b7dc9",
+  "run": "2026-12-16T04:56:54.261455+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 8271,
@@ -26,7 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.017468 a period (#2948); its mean excess over the benchmark is -0.000216 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018016 a period (#2948); its mean excess over the benchmark is -0.000222 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 60.4%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 60.4% (#3118)"
     },
     {
       "name": "position",
@@ -76,7 +81,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +2603.5%, reset monthly +2183.0%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +2599.1%, reset monthly +2177.8%)"
     },
     {
       "name": "benchmark tickers",
@@ -86,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8527 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
@@ -708,16 +713,16 @@
     "max drawdown": -0.6039887677650629
   },
   "buy and hold": {
-    "total": 26.034819463576273,
-    "a year": 0.10553698811447054,
-    "volatility": 0.19754014005077927,
-    "sharpe": 0.5189780232290413,
-    "sortino": 0.7364043490312537,
+    "total": 25.99056710184011,
+    "a year": 0.10548187797188868,
+    "volatility": 0.19754297611164753,
+    "sharpe": 0.5187030630101716,
+    "sortino": 0.7360039490477935,
     "max drawdown": -0.5825703064588608
   },
   "1/N": {
-    "a year": 0.09880795845929136,
-    "sharpe": 0.5010510176357075,
+    "a year": 0.09873092911528891,
+    "sharpe": 0.5006401058526659,
     "max drawdown": -0.5987085790782467
   },
   "metrics": {
@@ -731,16 +736,16 @@
     "sharpe, excess": 0.023210085300768485,
     "autocorrelation": -0.045191129972690286,
     "ljung-box p": 4.350335955076281e-07,
-    "beta, benchmark": 0.880908662779652,
+    "beta, benchmark": 0.880898449216802,
     "beta, market": 0.8628668796039006,
     "beta, market down": 0.8669127589839702,
     "beta, market up": 0.8585539464569487,
-    "excess over exposure-matched buy and hold": -0.00018318776385097327,
+    "excess over exposure-matched buy and hold": -0.00022253365869672002,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 8271.0,
     "in-market return": 0.0002845167186813195,
-    "in-market excess over benchmark": -9.150826780977447e-05,
+    "in-market excess over benchmark": -9.131235766907624e-05,
     "in-market sharpe": 0.023210085300768485,
     "in-market psr": 0.9863949232128921
   },
@@ -815,24 +820,24 @@
       0.00012487
     ],
     "benchmark_return": [
-      0.000376025,
-      0.000123074
+      0.000375829,
+      0.000123079
     ],
     "excess": [
-      -9.15083e-05,
-      5.47643e-05
+      -9.13124e-05,
+      5.4761e-05
     ],
     "sharpe": [
       0.0232101,
       0.0109971
     ],
     "benchmark_sharpe": [
-      0.0301977,
+      0.0301816,
       0.0109982
     ],
     "sharpe_diff": [
-      -0.00698764,
-      0.0050448
+      -0.00697147,
+      0.00504473
     ],
     "psr": 0.986395,
     "null_percentile": 0.0,
@@ -9115,6 +9120,6 @@
     ["2026-12-09T05:00:00+00:00", 0.0085583, 0.0059513],
     ["2026-12-10T05:00:00+00:00", -0.0321896, -0.0298837],
     ["2026-12-11T05:00:00+00:00", 0.0009312, 0.0069876],
-    ["2026-12-14T05:00:00+00:00", -0.0117444, -0.0100758]
+    ["2026-12-14T05:00:00+00:00", -0.0117444, -0.0116961]
   ]
 }
