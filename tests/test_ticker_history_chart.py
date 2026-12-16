@@ -61,13 +61,14 @@ def test_place_puts_the_figure_under_section_4_only():
     html, sections = tr._render(EVERY, None)
     placed = tr.place(html, sections, tr.Markup("<svg/>"))
     head = '<h2 id="4-how-it-behaves">4. How it behaves</h2>'
-    assert f'{head}<div class="not-prose my-6"><svg/></div>' in placed
+    assert f'{head}<div class="{tr.CHART_PANEL}"><svg/></div>' in placed
     assert tr.place(html, sections, None) == html
     assert tr.place(html, sections[:3], tr.Markup("<svg/>")) == html  # no section 4
     s = [("a", "a"), ("b", "b"), ("b2", "b2"), ("c", "c")]
     twice = tr.Markup('<h2 id="c">C</h2><p>x</p><h2>D</h2><p id="c">y</p>')
+    panel = f'<div class="{tr.CHART_PANEL}"><i/></div>'
     assert tr.place(twice, s, tr.Markup("<i/>")) == (
-        '<h2 id="c">C</h2><div class="not-prose my-6"><i/></div><p>x</p><h2>D</h2><p id="c">y</p>'
+        f'<h2 id="c">C</h2>{panel}<p>x</p><h2>D</h2><p id="c">y</p>'
     )
     assert tr.CHART_SECTION == 3
     view = tr.render(_report(), NOW, figure=tr.Markup("<svg/>"))

@@ -18,8 +18,10 @@ The front matter has:
   reads a report without it, and :func:`problems` says that it is missing.
 
 The site shows the summary in a card at the top of the page (:func:`render`). It also shows
-a contents list of the sections, and it numbers the sources at the foot of the page. Under
-the heading of section 4, it shows a chart of the ticker's history (:func:`place`).
+a contents list of the sections, and it numbers the sources at the foot of the page, each
+with its host. Under the heading of section 4, it shows a chart of the ticker's history in a
+panel (:func:`place`). Each table scrolls in its own frame, and a caveat is a callout
+(:mod:`report_dress`, #3116).
 """
 
 from __future__ import annotations
@@ -30,6 +32,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
 import yaml
 from labinacan.site.maths import enable_maths
@@ -37,7 +40,7 @@ from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
 from markupsafe import Markup
 
-from open_familyoffice.research import report_links
+from open_familyoffice.research import report_dress, report_links
 
 REPORTS = Path("docs/tickers")  # one report per ticker, <TICKER>.md
 README = "README.md"  # the folder's description of the format, which is not a report
@@ -56,6 +59,9 @@ _HEADING = re.compile(r"^## (.*?)[ \t]*$", re.M)
 # A dated note patched into the text, such as "**Note, 2026-12-09:**" (#2433).
 _DATED = re.compile(r"\*\*(?:Note|Update|Correction|Erratum)\b[^*\n]*\d{4}-\d{2}-\d{2}[^*\n]*\*\*")
 _URL = re.compile(r"^https?://\S+$")
+# The panel round the chart under section 4's heading (#3116).
+CHART_PANEL = ("not-prose my-6 rounded-lg border border-slate-200 p-3 "
+               "dark:border-slate-800")  # fmt: skip
 
 
 @dataclass(frozen=True)
@@ -109,7 +115,7 @@ class ReportView:
         html: The report's body as safe HTML, with an anchor on each section.
         summary: The summary as safe HTML, or empty.
         sections: Each section's heading and anchor, in order, for a contents list.
-        sources: Each source's text, and its URL when it is one, in order.
+        sources: Each source's text, its URL when it is one, and the URL's host, in order.
     """
 
     report: Report
@@ -118,7 +124,7 @@ class ReportView:
     html: Markup
     summary: Markup = Markup()
     sections: tuple[tuple[str, str], ...] = ()
-    sources: tuple[tuple[str, str | None], ...] = ()
+    sources: tuple[tuple[str, str | None, str | None], ...] = ()
 
 
 def quarter_of(when: datetime) -> str:
@@ -363,6 +369,7 @@ def _render(text: str, units: report_links.Units | None) -> tuple[Markup, list[t
     enable_maths(md)
     tokens = md.parse(redact_text(text))
     sections = report_links.anchor(tokens)
+    tokens = report_dress.dress(tokens)
     if units is not None:
         report_links.link(tokens, units)
     options = md.options
@@ -372,16 +379,24 @@ def _render(text: str, units: report_links.Units | None) -> tuple[Markup, list[t
     return Markup(html), sections  # noqa: S704 (the renderer escapes the Markdown's raw HTML)
 
 
-def _sources(sources: Sequence[str]) -> tuple[tuple[str, str | None], ...]:
-    """Each source's text, and its URL when the whole text is one.
+def _sources(sources: Sequence[str]) -> tuple[tuple[str, str | None, str | None], ...]:
+    """Each source's text, its URL when the whole text is one, and the URL's host.
 
     Args:
         sources: The front matter's sources.
 
     Returns:
-        (text, URL or None) for each source, in order.
+        (text, URL or None, host or None) for each source, in order.
+
+    Examples:
+        >>> _sources(["https://www.sec.gov/a", "A book"])
+        (('https://www.sec.gov/a', 'https://www.sec.gov/a', 'www.sec.gov'), ('A book', None, None))
     """
-    return tuple((s, s if _URL.match(s) else None) for s in sources)
+    found = []
+    for s in sources:
+        url = s if _URL.match(s) else None
+        found.append((s, url, urlsplit(url or "").hostname))
+    return tuple(found)
 
 
 def place(html: Markup, sections: Sequence[tuple[str, str]], figure: Markup | None) -> Markup:
@@ -393,13 +408,13 @@ def place(html: Markup, sections: Sequence[tuple[str, str]], figure: Markup | No
         figure: The figure, or None.
 
     Returns:
-        The HTML with the figure after section 4's heading. The HTML as it is when there is
-        no figure or no third section.
+        The HTML with the figure, in a :data:`CHART_PANEL`, after section 4's heading. The
+        HTML as it is when there is no figure or no fourth section.
 
     Examples:
         >>> s = [("1. A", "1-a"), ("2. B", "2-b"), ("3. C", "3-c"), ("4. D", "4-d")]
-        >>> str(place(Markup('<h2 id="4-d">4. D</h2><p>x</p>'), s, Markup("<svg/>")))
-        '<h2 id="4-d">4. D</h2><div class="not-prose my-6"><svg/></div><p>x</p>'
+        >>> str(place(Markup('<h2 id="4-d">4. D</h2><p>x</p>'), s, Markup("<svg/>")))[:41]
+        '<h2 id="4-d">4. D</h2><div class="not-pro'
         >>> str(place(Markup("<p>x</p>"), s[:3], Markup("<svg/>")))
         '<p>x</p>'
     """
@@ -407,7 +422,8 @@ def place(html: Markup, sections: Sequence[tuple[str, str]], figure: Markup | No
         return html
     start = html.find(f'id="{sections[CHART_SECTION][1]}"')
     end = html.index("</h2>", start) + len("</h2>")
-    return Markup('{}<div class="not-prose my-6">{}</div>{}').format(html[:end], figure, html[end:])
+    frame = Markup('{}<div class="{}">{}</div>{}')
+    return frame.format(html[:end], CHART_PANEL, figure, html[end:])
 
 
 def render(
