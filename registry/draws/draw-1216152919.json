@@ -1,0 +1,19 @@
+{
+  "id": "draw-1216152919",
+  "drawn_at": "2026-12-16T15:29:19.246167+00:00",
+  "seed": 246167,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": "aud-nzd-sydney-hours-short",
+  "notes": [
+    "horizon hourly: no ticker in fx has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1216152919"
+}
