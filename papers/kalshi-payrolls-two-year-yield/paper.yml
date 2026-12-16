@@ -1,0 +1,13 @@
+type: article
+title: Do Kalshi's Payrolls Markets Lag the Move in the 2-Year Treasury Yield?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-16'
+version: '1.0'
+url: https://open-familyoffice.com/research/kalshi-payrolls-two-year-yield/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:aa797e294fdc6f1898f1bceec9145e321918637ea3aa52fb491f274b279d71cf
+  description: SHA-256 of the published text above its addenda, and of its results files
