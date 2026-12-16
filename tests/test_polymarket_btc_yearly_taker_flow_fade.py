@@ -61,3 +61,17 @@ def test_reads_the_spec_parameters():
     assert y.step(AT, [market], params | {"min_days_to_close": 300})[0] == []
     assert y.step(AT, [market], params | {"min_event_days": 400})[0] == []
     assert y.step(AT, [market], params | {"lookback": 0.5})[0] == []
+
+
+def test_bounds_are_strict_and_a_skipped_market_does_not_end_the_day():
+    yearly = _contract("y", datetime(2024, 12, 30, tzinfo=UTC), YEAR_END)
+    # An event that spans exactly min_event_days is not yearly.
+    exact = PARAMS | {"min_event_days": (YEAR_END - yearly.opened).days + 0.5}
+    assert y.step(AT, [yearly], exact)[0] == []
+    # A monthly market first in the list doesn't stop the rule from reading the next market.
+    monthly = _contract("m", datetime(2025, 6, 1, tzinfo=UTC), datetime(2025, 7, 1, tzinfo=UTC))
+    assert y.step(AT, [monthly, yearly], PARAMS)[0] == [Order("y", NO, 0.02)]
+    # A trade exactly one lookback before the decision is outside the lookback.
+    edge = Contract("e", "POLYMARKET-BTC-MONTHLY", yearly.opened, YEAR_END,
+                    (Trade(AT - timedelta(days=7), 0.5, 600, True),), None, None)  # fmt: skip
+    assert y.step(AT, [edge], PARAMS)[0] == []

@@ -1,9 +1,9 @@
 {
   "strategy": "polymarket-btc-yearly-taker-flow-fade",
-  "fingerprint": "d3ca5212069b465916afe4d7f16e9b31cda774a2dba9c870cd50ab117803f6de",
+  "fingerprint": "6d1f539078a603777c65d55d4115167c3b0d718223a96f933d162a5ac812c015",
   "family": "kalshi-taker-flow-fade",
   "context": "9033e0f68f27584b9d4eee8c41155011ace0cbc94283673f38923e8bbf2a05b6",
-  "run": "2026-12-16T13:47:29.703130+00:00",
+  "run": "2026-12-16T14:10:57.282052+00:00",
   "start": "2024-10-03T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
   "periods": 805,
