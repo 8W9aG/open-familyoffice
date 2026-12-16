@@ -9,9 +9,11 @@ repository.
 Usage::
 
     uv run python scripts/backtest.py <strategy> [more ...] [--family] [--verbose] [--as-of T]
+        [--jobs N]
 
 ``--as-of record`` reruns each strategy at its record's ``run`` time. So the record of a
-strategy that a change doesn't touch stays the same (``backtest_as_of``, #3197).
+strategy that a change doesn't touch stays the same (``backtest_as_of``, #3197). ``--jobs N``
+runs the strategies in ``N`` processes, with each family in one of them (``backtest_jobs``, #3198).
 """
 
 from __future__ import annotations
@@ -44,10 +46,12 @@ from open_familyoffice.backtests import (
 )
 from open_familyoffice.factors import kept as factor_fits
 from open_familyoffice.labels import summary
+from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.tearsheet_members import in_market_kept
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest_as_of  # noqa: E402
+import backtest_jobs  # noqa: E402
 from backtest_format import (  # noqa: E402
     SPLIT,
     YEAR,
@@ -408,7 +412,39 @@ def _returns_first(targets: list[str], root: Path, venue: str, regime: str, regi
         path = BACKTESTS / f"{strategy}.json"
         at = backtest_as_of.at(as_of, path, datetime.now(UTC))
         unit, result, _ = run(strategy, root, venue, regime, registry=registry, lone=True, at=at)
-        path.write_text(dumps(record(unit, result.to_dict(), at, registry)))
+        write_atomic(path, dumps(record(unit, result.to_dict(), at, registry)))  # (#3198)
+
+
+def record_all(targets: list[str], options: dict[str, Any],
+               registry: Any) -> list[str]:  # pragma: no cover (harness)  # fmt: skip
+    """Run and record each strategy in order: one task of ``--jobs`` (``backtest_jobs``).
+
+    Args:
+        targets: The strategies' ids. Each family's members are all in one task.
+        options: The command line's ``root``, ``venue``, ``regime``, ``verbose``, ``as_of``
+            and ``family``.
+        registry: The registry (``units.Registry``).
+
+    Returns:
+        The summary line of each strategy, or none with ``verbose``, which prints the reports.
+    """
+    o = options
+    if o["family"]:  # record each member's returns first (#1352)
+        _returns_first(targets, o["root"], o["venue"], o["regime"], registry, o["as_of"])
+    lines = []
+    for strategy in targets:
+        path = BACKTESTS / f"{strategy}.json"
+        at = backtest_as_of.at(o["as_of"], path, datetime.now(UTC))  # (#3197)
+        unit, result, _ = run(strategy, o["root"], o["venue"], o["regime"], verbose=o["verbose"],
+                              registry=registry, at=at)  # fmt: skip
+        done = result.to_dict()
+        kept = record(unit, done, at, registry)
+        write_atomic(path, dumps(kept))  # another worker may read it (#3198)
+        if o["verbose"]:
+            print_verbose(strategy, result, done, kept, path)
+        else:
+            lines.append(summary_line(kept, path))
+    return lines
 
 
 def main() -> None:  # pragma: no cover  # long-function: its CLI options, then one loop
@@ -427,6 +463,8 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
                         help="also rerun every member of the family (#1256)")  # fmt: skip
     parser.add_argument("--verbose", "-v", action="store_true",
                         help="print full checks, tables, and pull statuses")  # fmt: skip
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="run the strategies in N processes (#3198)")  # fmt: skip
     backtest_as_of.add_option(parser)
     args = parser.parse_args()
     if args.split_only:  # a source's date needs no new run (#1342)
@@ -442,21 +480,20 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
     registry = units.load()
     targets = family_members(registry, args.strategies) if args.family else args.strategies
     BACKTESTS.mkdir(exist_ok=True)
-    if args.family:  # record each member's returns first (#1352)
-        _returns_first(targets, root, args.venue, args.regime, registry, args.as_of)
+    options = {"root": root, "venue": args.venue, "regime": args.regime, "verbose": args.verbose,
+               "as_of": args.as_of, "family": args.family}  # fmt: skip
+    tasks = backtest_jobs.groups({s: registry.strategies[s].family for s in targets}, targets)
     # Record each strategy and print one line by default (or the full report with --verbose).
-    for strategy in targets:
-        path = BACKTESTS / f"{strategy}.json"
-        at = backtest_as_of.at(args.as_of, path, datetime.now(UTC))  # (#3197)
-        unit, result, _ = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
-                              registry=registry, at=at)  # fmt: skip
-        done = result.to_dict()
-        kept = record(unit, done, at, registry)
-        path.write_text(dumps(kept))
-        if args.verbose:
-            print_verbose(strategy, result, done, kept, path)
-        else:
-            print(summary_line(kept, path))
+    errors = []
+    for (group, _), lines, error in backtest_jobs.run_tasks(
+            [(group, options) for group in tasks], backtest_jobs.backtest_group, args.jobs,
+            "strategies backtested", size=lambda task: len(task[0])):  # fmt: skip
+        if error is not None:
+            errors.append((", ".join(group), error))
+        for line in lines or ():
+            print(line)
+    if (stop := backtest_jobs.failed(errors, "tasks")) is not None:
+        raise stop
 
 
 if __name__ == "__main__":

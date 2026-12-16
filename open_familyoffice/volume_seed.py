@@ -28,8 +28,8 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 
-from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.schedule import due
+from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.store import STATE, VOLUME, Store, series_key
 from open_familyoffice.units import Source
 
