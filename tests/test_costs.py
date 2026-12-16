@@ -1,25 +1,22 @@
 """The cost models per venue (#9)."""
 
 import math
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
 from open_familyoffice.costs import (
-    ALWAYS,
     CHECKED,
     EXTRACT,
     FX_VENUE,
     IBKR_FX_MINIMUM,
     IBKR_FX_RATE,
-    NEVER,
     SOURCINGS,
     VENUES,
     CostModel,
-    at_least,
-    percent,
-    up_to,
+    Rate,
 )
+from open_familyoffice.fee_rules import at_least, percent, polymarket, up_to
 
 READS = {"ibkr-us-futures": "2026-11-30", FX_VENUE: "2026-12-02"}  # else 2026-11-27
 
@@ -158,41 +155,87 @@ def test_at_least_takes_the_larger_of_the_rate_and_the_minimum():
 
 
 START = datetime(2026, 3, 6, tzinfo=UTC)
+LATER = datetime(2026, 7, 10, tzinfo=UTC)
+ONE, TWO = percent(0.0, 0.01), percent(0.0, 0.02)
 
 
-def _dated(new_markets: bool, since: str = "2026-03-06") -> CostModel:
-    return CostModel(
-        "v", percent(0.0, 0.01), "https://example.com", "2026-12-10", CHECKED,
-        since=since, since_source="https://example.com", new_markets=new_markets,
-    )  # fmt: skip
+def _dated(*rates: Rate) -> CostModel:
+    return CostModel("v", rates[-1].fee, "https://example.com", "2026-12-10", CHECKED,
+                     schedule=rates)  # fmt: skip
 
 
-def test_a_venue_with_no_start_date_charges_every_fill():
-    assert VENUES["kalshi"].charged_from(START) == ALWAYS
-    assert _dated(False, since="").charged_from(START) == ALWAYS
+def _paid(model: CostModel, opened: datetime, when: datetime) -> float:
+    return model.fee_at(opened)(when)(0.5, 100, False)
 
 
-def test_a_start_date_by_fill_charges_from_its_midnight_utc_whenever_the_market_opened():
-    model = _dated(False)
-    assert model.charged_from(START - timedelta(days=400)) == START
-    assert model.charged_from(START + timedelta(days=1)) == START
+def test_a_venue_with_no_schedule_charges_its_fee_at_every_time():
+    kalshi = VENUES["kalshi"]
+    assert kalshi.fee_at(START)(START - timedelta(days=400)) is kalshi.fee
 
 
-def test_a_start_date_for_new_markets_charges_a_market_listed_from_it_and_never_one_before():
-    model = _dated(True)
-    assert model.charged_from(START) == ALWAYS
-    assert model.charged_from(START + timedelta(days=1)) == ALWAYS
-    assert model.charged_from(START - timedelta(seconds=1)) == NEVER
+def test_a_period_by_fill_charges_from_its_midnight_utc_whenever_the_market_opened():
+    model = _dated(Rate("2026-03-06", ONE, "s"))
+    assert _paid(model, START - timedelta(days=400), START - timedelta(seconds=1)) == 0.0
+    assert _paid(model, START - timedelta(days=400), START) == 0.5
 
 
-def test_polymarkets_start_dates_come_from_its_changelog():
-    """Crypto from 2026-03-06 for new markets; elections from Fee Structure V2 (#2507)."""
-    economics, sports = VENUES["polymarket-economics"], VENUES["polymarket-sports"]
-    assert (economics.since, economics.new_markets) == ("2026-03-06", True)
-    assert (sports.since, sports.new_markets) == ("2026-03-30", False)
+def test_a_period_by_listing_charges_a_market_listed_from_it_and_never_one_before():
+    model = _dated(Rate("2026-03-06", ONE, "s", listed=True))
+    assert _paid(model, START, START) == 0.5
+    assert _paid(model, START - timedelta(seconds=1), LATER) == 0.0
+
+
+def test_a_later_period_by_listing_leaves_older_markets_at_the_earlier_rate():
+    """Sports' 0.05 from 2026-07-10 went only to markets listed from then (#2513)."""
+    model = _dated(Rate("2026-03-06", ONE, "s"), Rate("2026-07-10", TWO, "s", listed=True))
+    assert _paid(model, START, LATER + timedelta(days=1)) == 0.5
+    assert _paid(model, LATER, LATER) == 1.0
+    assert _paid(model, START, START - timedelta(days=1)) == 0.0
+
+
+def test_a_later_period_by_fill_moves_every_market_at_its_time():
+    """Elections' 0.05 from 2026-11-20 23:59 UTC went to the fills of every open market."""
+    model = _dated(Rate("2026-03-06", ONE, "s"), Rate("2026-11-20T23:59:00+00:00", TWO, "s"))
+    change = datetime(2026, 11, 20, 23, 59, tzinfo=UTC)
+    assert _paid(model, START, change - timedelta(seconds=1)) == 0.5
+    assert _paid(model, START, change) == 1.0
+
+
+def test_polymarkets_exponent_raises_the_price_component():
+    """Crypto of 2026-03 had rate 0.25 and exponent 2: 1.5625 cents a share at 0.5."""
+    assert polymarket(0.25, exponent=2)(0.5, 100, False) == pytest.approx(1.5625)
+    assert polymarket(0.25, exponent=2)(0.2, 100, False) == pytest.approx(0.64)
+    assert polymarket(0.25, exponent=2)(0.5, 100, True) == 0.0
+
+
+def test_polymarkets_schedules_follow_gamma_and_the_changelog():
+    """Each period of each Polymarket venue (#2513)."""
+    economics = VENUES["polymarket-economics"]
+    sports = VENUES["polymarket-sports"]
+    elections = VENUES["polymarket-elections"]
+    day = timedelta(days=1)
+    march_5 = datetime(2026, 3, 5, 17, 2, tzinfo=UTC)
+    march_29 = datetime(2026, 3, 29, 16, 2, tzinfo=UTC)
+    assert _paid(economics, march_5 - day, march_5) == 0.0
+    assert _paid(economics, march_5, march_5 + day) == pytest.approx(1.5625)
+    assert _paid(economics, march_5 + day, march_29 + day) == pytest.approx(1.5625)
+    assert _paid(economics, march_29, march_29 + day) == pytest.approx(0.25)
+    july_10 = datetime(2026, 7, 10, 4, tzinfo=UTC)
+    assert _paid(sports, START, START) == 0.0
+    assert _paid(sports, START, datetime(2026, 3, 30, tzinfo=UTC)) == pytest.approx(0.75)
+    assert _paid(sports, START, july_10 + day) == pytest.approx(0.75)
+    assert _paid(sports, july_10, july_10 + day) == pytest.approx(1.25)
+    november = datetime(2026, 11, 20, 23, 59, tzinfo=UTC)
+    assert _paid(elections, START, november - day) == pytest.approx(0.25)
+    assert _paid(elections, START, november) == pytest.approx(1.25)
+
+
+def test_each_schedule_names_its_sources_and_ends_at_todays_fee():
     for model in VENUES.values():
-        if model.since:
-            assert date.fromisoformat(model.since)
-            assert model.since_source == "https://docs.polymarket.com/changelog"
-        else:
-            assert not model.since_source and not model.new_markets
+        starts = [rate.begins() for rate in model.schedule]
+        assert starts == sorted(starts)
+        for rate in model.schedule:
+            assert rate.source
+        if model.schedule:
+            assert model.schedule[-1].fee(0.37, 100, False) == model.fee(0.37, 100, False)
+            assert all("polymarket.com" in rate.source for rate in model.schedule)

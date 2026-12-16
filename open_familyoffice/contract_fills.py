@@ -13,8 +13,9 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from open_familyoffice.costs import ALWAYS, VENUES, Fee
+from open_familyoffice.costs import VENUES, FeeAt
 from open_familyoffice.event_contracts import YES, Contract, Order
+from open_familyoffice.fee_rules import Fee
 
 FILL_WINDOW = timedelta(days=1)  # how long after a daily decision an order can still fill
 
@@ -75,21 +76,41 @@ class Pending:
     since: datetime | None = None
 
 
-def venue_fee(contract: Contract, fee: Fee | None) -> tuple[Fee, datetime]:
-    """The fee on a contract's fills, and the time from which its fills pay it (#2507).
+def venue_fee(contract: Contract, fee: Fee | None) -> FeeAt:
+    """The fee of each of a contract's fills, by the time of the fill (#2507, #2513).
 
     Args:
         contract: The contract.
         fee: The run's fee for every fill, or None for the fee of the contract's venue.
 
     Returns:
-        ``fee`` from :data:`~open_familyoffice.costs.ALWAYS` when it is given. Otherwise the
-        venue's fee, from the time that the venue's start date gives this contract.
+        ``fee`` at every time when it is given. Otherwise the fee that the venue's schedule
+        gives this contract at each time (:meth:`~open_familyoffice.costs.CostModel.fee_at`).
     """
     if fee is not None:
-        return fee, ALWAYS
-    model = VENUES[contract.venue]
-    return model.fee, model.charged_from(contract.opened)
+        return lambda _when: fee
+    return VENUES[contract.venue].fee_at(contract.opened)
+
+
+def _fee_at(fee: Fee | None, fee_at: FeeAt | None) -> FeeAt:
+    """The fee of a fill at each time, from exactly one of ``fee`` and ``fee_at``.
+
+    Args:
+        fee: The fee of every fill, or None.
+        fee_at: The fee of a fill at each time, or None.
+
+    Returns:
+        ``fee_at``, or ``fee`` at every time.
+
+    Raises:
+        TypeError: Both or neither are given.
+    """
+    if fee_at is not None and fee is None:
+        return fee_at
+    if fee is not None and fee_at is None:
+        flat = fee
+        return lambda _when: flat
+    raise TypeError("give exactly one of fee and fee_at")
 
 
 def fill(
@@ -97,11 +118,11 @@ def fill(
     side: str,
     after: datetime,
     budget: float,
-    fee: Fee,
+    fee: Fee | None = None,
     limit: float | None = None,
     window: timedelta = FILL_WINDOW,
     *,
-    charged_from: datetime = ALWAYS,
+    fee_at: FeeAt | None = None,
 ) -> Fill:
     """Buy one side of a contract as a taker or as a maker, at the trades after a decision.
 
@@ -115,24 +136,24 @@ def fill(
     strictly below the limit. It fills at the limit, up to the
     trade's size, and pays the maker fee. The contract's ``haircut`` cuts each trade's size,
     because that share of a match reverts on-chain at Polymarket (#1752). The fills stop
-    when the budget can't buy one more contract. Each fill pays the fee as one order, if its
-    trade is at or after ``charged_from``.
+    when the budget can't buy one more contract. Each fill pays the fee as one order: the fee
+    that ``fee_at`` gives at the time of its trade, or ``fee`` when ``fee_at`` is None.
 
     Args:
         contract: The contract, with its trades.
         side: :data:`YES` or :data:`NO`.
         after: The time of the decision.
         budget: The money to spend before fees.
-        fee: The venue's fee.
+        fee: The fee of every fill. Give ``fee`` or ``fee_at``.
         limit: None for a taker, or the maker's price of one contract of ``side``.
         window: How long after ``after`` a trade can still fill the order.
-        charged_from: The time from which a fill pays ``fee``, from
-            :meth:`~open_familyoffice.costs.CostModel.charged_from`. Earlier fills pay none.
+        fee_at: The fee of a fill at each time, from :func:`venue_fee`.
 
     Returns:
         What it bought, with the time of its last fill. Nothing is bought when no trade fits.
     """
     maker = limit is not None
+    at = _fee_at(fee, fee_at)
     quantity = cost = fees = 0.0
     last = None
     legs: list[tuple[datetime, float]] = []
@@ -155,7 +176,7 @@ def fill(
         take = min(size, math.floor((budget - (cost - fees)) / price))
         if take <= 0:
             break
-        charge = fee(price, take, maker) if t.time >= charged_from else 0.0
+        charge = at(t.time)(price, take, maker)
         leg_cost = price * take + charge
         quantity, cost, fees = quantity + take, cost + leg_cost, fees + charge
         last = t.time
@@ -164,12 +185,12 @@ def fill(
 
 
 def sell(contract: Contract, side: str, quantity: float, after: datetime, end: datetime,
-         fee: Fee, *, charged_from: datetime = ALWAYS) -> Sale:  # fmt: skip
+         fee: Fee | None = None, *, fee_at: FeeAt | None = None) -> Sale:  # fmt: skip
     """Sell one side of a contract as a taker, at the trades after ``after``.
 
     Each trade in which a taker bought the other side sold this side at its price. So it
-    fills the sale at that price, up to its size, and pays the taker fee if the trade is at or
-    after ``charged_from``. Only trades after
+    fills the sale at that price, up to its size, and pays the taker fee at the trade's time
+    (:func:`fill`). Only trades after
     ``after`` and before ``end`` and the close can fill. A real taker's sale fills at once, at
     the bid on the book. So it never gets a price from after a scheduled event of its series.
     Only trades before the first such event after ``after`` can fill it (:meth:`Contract.cut`,
@@ -181,12 +202,13 @@ def sell(contract: Contract, side: str, quantity: float, after: datetime, end: d
         quantity: The contracts to sell.
         after: The time from which the sale can fill.
         end: The time at which the sale stops for now, if no event comes first.
-        fee: The venue's fee.
-        charged_from: The time from which a fill pays ``fee``. Earlier fills pay none.
+        fee: The fee of every fill. Give ``fee`` or ``fee_at``.
+        fee_at: The fee of a fill at each time, from :func:`venue_fee`.
 
     Returns:
         What it sold. Nothing is sold when no trade fits.
     """
+    at = _fee_at(fee, fee_at)
     sold = proceeds = fees = 0.0
     legs: list[tuple[datetime, float]] = []
     end = contract.cut(after, min(end, contract.closes))
@@ -199,7 +221,7 @@ def sell(contract: Contract, side: str, quantity: float, after: datetime, end: d
         if take <= 0:
             break
         price = t.side_price(side)
-        charge = fee(price, take, False) if t.time >= charged_from else 0.0
+        charge = at(t.time)(price, take, False)
         sold, proceeds, fees = sold + take, proceeds + price * take - charge, fees + charge
         legs.append((t.time, take))
     return Sale(sold, proceeds, fees, tuple(legs))

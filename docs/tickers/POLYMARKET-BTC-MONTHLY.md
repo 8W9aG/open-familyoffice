@@ -57,8 +57,10 @@ yes share pays $1 if Bitcoin touches the strike, and a no share pays $1 if it do
   registry marks the venue as not regulated. The series has a field for each market, not a
   price, so it is a set of contracts and not one tradable price.
 - **Costs.** `open_familyoffice/costs.py` charges the model `polymarket-economics`: a taker
-  pays 0.01 × C × p × (1 − p) and a maker pays nothing. Only markets listed from 6 March 2026
-  pay, for their whole life. At 50c a taker pays 0.25c a share. Our copy has no quotes, so the
+  pays 0.01 × C × p × (1 − p) and a maker pays nothing. Only markets listed from 5 March 2026
+  pay, for their whole life. At 50c a taker pays 0.25c a share. Crypto markets listed from 5
+  to 28 March 2026 paid 0.25 × C × (p(1 − p))², but no market of this series was listed then
+  (#2513). Our copy has no quotes, so the
   spread is not known.
 - **Tax.** No government that `open_familyoffice/tax.py` models has guidance on prediction
   markets, so each regime takes the reading that charges tax. The US treats winnings as
@@ -255,7 +257,7 @@ so this section gives what the trades and Bitcoin's daily bars show.
 - **The next events.** Each monthly event in our copy opened on about its month's first
   day, so the January 2027 event should open on about 1 January 2027. Our copy holds no
   market of a 2027 yearly event yet. The 2026 yearly event first appears on 24 November 2025.
-- **The fee.** Every market listed from 6 March 2026 pays the taker fee, so all the new
+- **The fee.** Every market listed from 5 March 2026 pays the taker fee, so all the new
   events will.
 
 ## 8. Ideas
