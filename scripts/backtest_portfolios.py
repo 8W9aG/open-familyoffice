@@ -37,6 +37,7 @@ from open_familyoffice.portfolios import evaluated_portfolio  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
 from open_familyoffice.strategies import targets_for  # noqa: E402
+from open_familyoffice.switching.regime import signals  # noqa: E402
 from open_familyoffice.trials import Ledger  # noqa: E402
 from open_familyoffice.units import Holding, Portfolio  # noqa: E402
 
@@ -194,8 +195,9 @@ def _load_worker(store_root: Path, strat_ids: list[str], settings: Settings) -> 
     """
     reg = units.load()
     held = [reg.strategies[s] for s in strat_ids]
+    read = held + signals(reg.portfolios.values())  # and the regimes' conditions (#3126)
     _WORKER.update(reg=reg, settings=settings, targets={s.id: targets_for(s) for s in held},
-                   recs=strategy_records(reg, Store(store_root), held))  # fmt: skip
+                   recs=strategy_records(reg, Store(store_root), read))  # fmt: skip
 
 
 def _evaluate_one(task: tuple[Portfolio, datetime]) -> tuple[Any, float]:
@@ -345,7 +347,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     at = max(times.values(), default=now)
     strat_ids = list(dict.fromkeys(h.strategy for p in pids for h in reg.portfolios[p].holdings))
     strat_units = [reg.strategies[s] for s in strat_ids]
-    recs = strategy_records(reg, store, strat_units)
+    recs = strategy_records(reg, store, strat_units + signals(reg.portfolios[p] for p in pids))
     targets = {s.id: targets_for(s) for s in strat_units}
     stages.next(f"evaluating {len(pids) + 1} portfolios")
     items = [*(reg.portfolios[p] for p in pids), equal_p := equal_weight(strat_ids)]
@@ -443,7 +445,7 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
     held = {h.strategy for p in reg.portfolios.values() for h in p.holdings
             if kind_of(reg, reg.strategies[h.strategy]) == PRICES} | set(extra)  # fmt: skip
     plan = {}
-    for unit in (reg.strategies[s] for s in sorted(held)):
+    for unit in [*(reg.strategies[s] for s in sorted(held)), *signals(reg.portfolios.values())]:
         bars = bar_horizon(unit.horizon)
         plan |= {(source, bars): bars for source in reads(reg, unit)}
         plan |= {(rate, DAILY): DAILY for rate in harness_series(reg, unit)}  # #461, #1081

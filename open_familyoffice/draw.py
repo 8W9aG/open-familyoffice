@@ -38,6 +38,7 @@ from open_familyoffice.research import suggested_edges
 from open_familyoffice.research.draws import RESEARCH as RESEARCH
 from open_familyoffice.research.markets import markets_of, priced, strategy_horizons
 from open_familyoffice.research.reports import Report
+from open_familyoffice.switching.regime import REGIME
 from open_familyoffice.units import (
     ECONOMIC,
     HORIZONS,
@@ -347,7 +348,8 @@ def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, lis
     # A betting or contract member makes the portfolio sleeves, not targets: no shared pool.
     replayed = {SPORTS_BETTING, PREDICTION}
     bets = any(markets_of(registry, registry.strategies[s]) & replayed for s in held)
-    rules = [w for w in WEIGHTINGS if not (bets and w == SHARED_POOL)]
+    # A regime needs a condition that the draw can't write, so the draw never gives it (#3126).
+    rules = [w for w in WEIGHTINGS if not (bets and w == SHARED_POOL) and w != REGIME]
     return {"strategies": sorted(held), "weighting": [rng.choice(rules)]}
 
 

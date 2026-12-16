@@ -1,8 +1,9 @@
 """A portfolio's weighting rules, and the readers of its weighting, window and cap fields.
 
 A portfolio weighs its strategies by fixed weights, equal weights, a windowed rule
-(#612, #614), or the shared pool (#1427). In the shared pool, each strategy takes the
-capital that its targets use now.
+(#612, #614), the shared pool (#1427), or a regime (#3126). In the shared pool, each strategy
+takes the capital that its targets use now. A regime switches between two sets of weights
+(:mod:`switching.regime`).
 """
 
 from __future__ import annotations
@@ -11,12 +12,14 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice.fields import RegistryError, choice
+from open_familyoffice.switching.regime import REGIME
 
 # How a portfolio weighs its strategies when no holding has a fixed weight (#612, #614).
 WINDOWED_WEIGHTINGS = ("inverse_volatility", "hrp", "shrunk_min_variance")
 # Each strategy takes the capital its targets use now, from one pool (#1427).
 SHARED_POOL = "shared_pool"
-WEIGHTINGS = ("equal", *WINDOWED_WEIGHTINGS, SHARED_POOL)
+# The weights switch with a condition on the market (#3126).
+WEIGHTINGS = ("equal", *WINDOWED_WEIGHTINGS, SHARED_POOL, REGIME)
 
 
 def read_weighting(

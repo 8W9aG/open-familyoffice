@@ -395,22 +395,20 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
         code: Folder of coded strategy modules.
 
     Returns:
-        Hex SHA-256 digest covering holdings, weights, weighting, window, cap and strategy hashes.
+        Hex SHA-256 digest of holdings, weights, weighting, window, cap, regime and strategy hashes.
     """
     what: dict[str, Any] = {
-        "holdings": [
-            {
-                "strategy": h.strategy,
-                "weight": h.weight,
-                "fingerprint": fingerprint(registry.strategies[h.strategy], code),
-            }
-            for h in portfolio.holdings
-        ],
+        "holdings": [{"strategy": h.strategy, "weight": h.weight,
+                      "fingerprint": fingerprint(registry.strategies[h.strategy], code)}
+                     for h in portfolio.holdings],
         "weighting": portfolio.weighting,
         "window": portfolio.window,
-        # Only a shared pool has a cap, so the other portfolios keep their fingerprints.
+        # Only a shared pool has a cap, and only a regime portfolio a regime (#3126), so the
+        # other portfolios keep their fingerprints.
         **({"cap": portfolio.cap} if portfolio.cap is not None else {}),
-    }
+        **({"regime": {**r.hashed(), "signal": fingerprint(r.signal, code)}}
+           if (r := getattr(portfolio, "regime", None)) is not None else {}),
+    }  # fmt: skip
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 
