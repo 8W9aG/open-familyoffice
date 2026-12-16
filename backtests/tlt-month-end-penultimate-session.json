@@ -2,8 +2,8 @@
   "strategy": "tlt-month-end-penultimate-session",
   "fingerprint": "da5885c3c313851bad71a2d4019e3b8ee68aa936e6cf3f5051fb2de2be7416f0",
   "family": "treasury-month-end",
-  "context": "77b8cf215ed7c944c66b6e787b0181c39a27b58aa3fdde60679e3dce6d225ce3",
-  "run": "2026-12-15T23:35:52.808170+00:00",
+  "context": "3f3ba6db580ce7f86faf106f83249225a78345d082982672d41b81eb3529c03d",
+  "run": "2026-12-16T01:56:31.601606+00:00",
   "start": "2002-07-30T16:30:00+00:00",
   "end": "2026-12-14T20:30:00+00:00",
   "periods": 42834,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.009420 a period (#2948); its mean excess over the benchmark is -0.000006 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 7.6%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

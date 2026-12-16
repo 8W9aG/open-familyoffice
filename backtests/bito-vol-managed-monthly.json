@@ -2,8 +2,8 @@
   "strategy": "bito-vol-managed-monthly",
   "fingerprint": "a4f73a463315bd1b0e7628a05d4372171190d50260e7f2f22dc8f428a3531506",
   "family": "bito-vol-managed",
-  "context": "08d417d1f2f1146396ed5da486dbf81db9a4ab2aac9e58f21e8e2033aeaa6717",
-  "run": "2026-12-15T19:39:59.552985+00:00",
+  "context": "29bcf9382273b828b6a5e2c66878dcd1c923693b27f54c357c2dac8c8a807dbb",
+  "run": "2026-12-16T02:01:37.098228+00:00",
   "start": "2021-12-02T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 1263,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.003650 a period (#2948); its mean excess over the benchmark is 0.000023 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 58.5%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 58.5% (#3118)"
     },
     {
       "name": "position",
@@ -86,8 +91,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): BITO, 1293 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): BITO, 1293 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "bad tick",

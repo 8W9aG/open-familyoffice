@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-countries",
   "fingerprint": "511fd92b485c337c12c36a8745acf59e5efa719d119b94a8eab716b6a0edffd6",
   "family": "time-series-momentum",
-  "context": "61dbfeb737bd225d2e581f5fab8e0b3c2175a0358e98e5653713efd6f0e314e4",
-  "run": "2026-12-15T20:27:12.511774+00:00",
+  "context": "de88a90985a0c82973f4598c3c6170da98d8a37a4b978bfc668f3629afe28514",
+  "run": "2026-12-16T02:09:57.053699+00:00",
   "start": "1997-04-02T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 7473,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.011766 a period (#2948); its mean excess over the benchmark is -0.000179 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 30.8%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -82,7 +87,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000251 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000293 a period"
     },
     {
       "name": "benchmark tickers",
@@ -4832,7 +4837,7 @@
     "mean gross exposure": 0.6373873107847274,
     "time in market": 0.9606583701324769,
     "capital efficiency": 0.053095275085088794,
-    "dsr": 0.25166497621987194,
+    "dsr": 0.2523351025185526,
     "sharpe": 0.030699502813127996,
     "sharpe, excess": 0.018428724763645134,
     "autocorrelation": -0.039168980451297804,
@@ -4841,7 +4846,7 @@
     "beta, market": 0.35671839733074284,
     "beta, market down": 0.3878504782937327,
     "beta, market up": 0.3236061601354397,
-    "excess over competitor": -0.00025098867519421326,
+    "excess over competitor": -0.00029324428638484044,
     "excess over exposure-matched buy and hold": -7.657622769884678e-05,
     "exposure null percentile": 0.121,
     "exposure null p-value": 0.8791208791208791,

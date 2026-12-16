@@ -1,8 +1,8 @@
 {
   "strategy": "ief-macro-momentum",
   "fingerprint": "8bcd3a211c9affcf114bb98f7cc38721ede6df01dc5f70e7ac63a4218574dd66",
-  "context": "e2c74cd14e3bc8a4d96766c5ce9293082dbd0c205c2803af2f642980a1db141f",
-  "run": "2026-12-15T22:05:08.078295+00:00",
+  "context": "0fa127d9121726b54f03a2e558916e1b482ce984ea6f05078267e44b08da1772",
+  "run": "2026-12-16T03:04:12.923261+00:00",
   "start": "2007-01-04T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5018,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.003985 a period (#2948); its mean excess over the benchmark is -0.000026 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 10.6%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -86,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8527 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -370,7 +375,7 @@
     "beta, market": -0.05554845974832457,
     "beta, market down": -0.0590334344521939,
     "beta, market up": -0.051727735364038886,
-    "excess over exposure-matched buy and hold": -2.903269700148517e-05,
+    "excess over exposure-matched buy and hold": -3.8337234069672454e-05,
     "exposure null percentile": 0.645,
     "exposure null p-value": 0.35564435564435565,
     "in-market periods": 1385.0,

@@ -2,8 +2,8 @@
   "strategy": "index-futures-vix-fade",
   "fingerprint": "927cf183cbaf078b4807b9348e71ddb50bd6a21bfe11d4361c8d5e78792c0027",
   "family": "index-futures-vix-spike",
-  "context": "4426fbd51accfb82c4c304a070c06d788494b3651a167a099c8f7cdd066b008e",
-  "run": "2026-12-15T22:00:38.608107+00:00",
+  "context": "31cdd8fc24080a06e013f2222b1d6fcfca51d3481693c930b211ba53490cf2b8",
+  "run": "2026-12-16T03:27:14.112354+00:00",
   "start": "2000-09-26T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6621,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.017409 a period (#2948); its mean excess over the benchmark is -0.000276 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 25.6%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -442,7 +447,7 @@
     "mean gross exposure": 0.200402664581511,
     "time in market": 0.20042289684337714,
     "capital efficiency": 0.046982347232435794,
-    "dsr": 0.6523164268399546,
+    "dsr": 0.652331618104981,
     "sharpe": 0.01803750667154277,
     "sharpe, excess": 0.006021161370567511,
     "autocorrelation": 0.009015208712133984,

@@ -2,8 +2,8 @@
   "strategy": "spin-offs-capped-2y",
   "fingerprint": "ccfae481dcd9379af33e976cf84c2f027213164f167ccf590715381fa893ecda",
   "family": "spin-offs",
-  "context": "8e2005ee3ebf26d907304d5dc64654f0606cc655192f4f0fa4bfe2fcfffc2166",
-  "run": "2026-12-15T20:47:58.224030+00:00",
+  "context": "fb7b9935aa42b5edfe3598669d954a3f37b7809d1135b08f7313e7b282b2b811",
+  "run": "2026-12-16T02:27:23.676921+00:00",
   "start": "2001-07-03T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
   "periods": 6401,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.004333 a period (#2948); its mean excess over the benchmark is -0.000131 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 65.8%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 65.8% (#3118)"
     },
     {
       "name": "position",
@@ -82,7 +87,7 @@
     {
       "name": "competitor",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is 0.000039 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is 0.000041 a period"
     },
     {
       "name": "benchmark tickers",
@@ -6617,7 +6622,7 @@
     "mean gross exposure": 0.6635663001459449,
     "time in market": 0.8845492891735667,
     "capital efficiency": 0.1428234007936016,
-    "dsr": 0.9472914238747099,
+    "dsr": 0.947384790388144,
     "sharpe": 0.029318271671986404,
     "sharpe, excess": 0.024667451644114716,
     "autocorrelation": -0.09163259278944169,
@@ -6626,7 +6631,7 @@
     "beta, market": 0.7303733643748352,
     "beta, market down": 0.7604594111077893,
     "beta, market up": 0.6981766633518757,
-    "excess over competitor": 3.910744381328057e-05,
+    "excess over competitor": 4.076283819223988e-05,
     "excess over exposure-matched buy and hold": 3.7699549645839815e-05,
     "exposure null percentile": 0.53,
     "exposure null p-value": 0.47052947052947053,

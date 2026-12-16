@@ -11,6 +11,7 @@ change there is the maintainer's decision, with a ``PROTOCOL_VERSION`` bump.
 
 from __future__ import annotations
 
+import statistics
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 from itertools import pairwise
@@ -18,7 +19,7 @@ from typing import Any
 
 from open_familyoffice.costs import CostModel
 from open_familyoffice.evaluation import WARNING, Check, Estimate
-from open_familyoffice.metrics import sharpe
+from open_familyoffice.metrics import max_drawdown, sharpe
 from open_familyoffice.store import public
 from open_familyoffice.units import Source
 from open_familyoffice.vintages import estimated
@@ -204,3 +205,72 @@ def financing(target: Mapping[str, float], length: float, model: CostModel) -> f
     return model.carry(borrowed, length, model.margin_spread) + model.carry(
         shorts, length, model.borrow_fee
     )
+
+
+def vol_targeted(
+    returns: Sequence[float], benchmark: Sequence[float], bills: Sequence[float]
+) -> tuple[float, list[float]] | None:
+    """The returns scaled down to the benchmark's volatility, with the rest in bills (#3118).
+
+    This follows ``sizing.target_volatility``: unlevered, scale-down only, and the capital
+    that is scaled out earns the bill rate. Each period returns ``b + k·(r − b)``. The
+    scale ``k`` is the smaller of 1 and the benchmark's standard deviation over the bills
+    over the run's. A scale under 1 doesn't change the Sharpe ratio over the bills.
+
+    Args:
+        returns: The run's returns.
+        benchmark: The benchmark's returns, on the same times.
+        bills: The bill return of each period, on the same times, or none.
+
+    Returns:
+        The scale and the scaled returns. None when either excess over the bills doesn't
+        vary, such as with a ``cash`` benchmark: then there is no volatility to target.
+
+    Examples:
+        >>> vol_targeted([0.2, -0.2], [0.1, -0.1], [])
+        (0.5, [0.1, -0.1])
+        >>> vol_targeted([0.2, -0.2], [0.01, 0.01], [0.01, 0.01]) is None
+        True
+    """
+    ours, theirs = excess(returns, bills), excess(benchmark, bills)
+    spread, target = statistics.pstdev(ours), statistics.pstdev(theirs)
+    # A spread of exactly TOLERANCE is float error either way, so a mutant of < is equivalent.
+    if spread < TOLERANCE or target < TOLERANCE:  # pragma: no mutate
+        return None
+    k = min(1.0, target / spread)
+    # ours comes from returns, so the lengths are equal and a mutant of strict is equivalent.
+    return k, [r - x + k * x for r, x in zip(returns, ours, strict=True)]  # pragma: no mutate
+
+
+def drawdown_check(
+    returns: Sequence[float], benchmark: Sequence[float], bills: Sequence[float], cap: float
+) -> Check:
+    """Whether the run's maximum drawdown is at or under ``cap`` (#3118).
+
+    A run over the cap passes when it is at or under it once vol-targeted to the
+    benchmark's volatility (:func:`vol_targeted`).
+
+    Args:
+        returns: The judged returns, after costs.
+        benchmark: The benchmark's returns, on the same times.
+        bills: The bill return of each period, on the same times, or none.
+        cap: The largest drawdown that passes, as a share of the peak.
+
+    Returns:
+        The check, with the drawdown, the cap and, over the cap, the scale and the scaled
+        drawdown.
+    """
+    raw = max_drawdown(returns)
+    reason = f"its maximum drawdown is {raw:.1%}, " + ("at or under" if raw <= cap else "over")
+    reason += f" the cap of {cap:.0%}"
+    if raw <= cap:
+        return Check("maximum drawdown", True, reason + " (#3118)")
+    scaled = vol_targeted(returns, benchmark, bills)
+    if scaled is None:
+        return Check("maximum drawdown", False, reason + ", and the benchmark's excess over the "
+                     "bills doesn't vary, so there is no volatility to target (#3118)")  # fmt: skip
+    k, rows = scaled
+    worst = max_drawdown(rows)
+    reason += (f"; at {k:.2f} times its exposure, vol-targeted to the benchmark's volatility, "
+               f"it is {worst:.1%} (#3118)")  # fmt: skip
+    return Check("maximum drawdown", worst <= cap, reason)

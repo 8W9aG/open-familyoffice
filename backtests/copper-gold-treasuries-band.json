@@ -2,8 +2,8 @@
   "strategy": "copper-gold-treasuries-band",
   "fingerprint": "9b4b0076c7904ba0eea1c854e9fd44617603f9b4119e73c5e65046ecf4488fa3",
   "family": "copper-gold-treasuries",
-  "context": "d4f723926e9c5807a2a107d297ebf3a20cd75904dea5159b0100666bf13736f2",
-  "run": "2026-12-15T20:35:27.964208+00:00",
+  "context": "4536ba2b79b86761cdb4a3640e94159774aba520251ee1236bf0568f1f0fb53d",
+  "run": "2026-12-16T02:43:22.111479+00:00",
   "start": "2001-12-11T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6301,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.008739 a period (#2948); its mean excess over the benchmark is -0.000043 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 11.8%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -92,7 +97,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
@@ -506,7 +511,7 @@
     "beta, market": -0.019023658511153528,
     "beta, market down": -0.018452658744747278,
     "beta, market up": -0.019633258015118508,
-    "excess over exposure-matched buy and hold": -6.941743971509326e-05,
+    "excess over exposure-matched buy and hold": -6.910857645375157e-05,
     "exposure null percentile": 0.413,
     "exposure null p-value": 0.5874125874125874,
     "in-market periods": 2319.0,

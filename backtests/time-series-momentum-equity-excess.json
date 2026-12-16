@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-equity-excess",
   "fingerprint": "cbb87c381ad01442946fcd5bde807a82254d91a989fecc74beb3ac464a0e7ec2",
   "family": "time-series-momentum",
-  "context": "3441c2f8ae66a0e6f418d7f3e86db83e159b61fd05d6f801f013eed82df0fa1b",
-  "run": "2026-12-15T20:25:51.053039+00:00",
+  "context": "b0c8b61fd41f17018ff09fff4abf1a61c3c65ab17c6dfb232ea772bb6d381ca7",
+  "run": "2026-12-16T02:08:43.147760+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 8271,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.591 against the level 0.95, over 27 trial(s)"
+      "reason": "DSR 0.590 against the level 0.95, over 27 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,12 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.015542 a period (#2948); its mean excess over the benchmark is 0.000123 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.015880 a period (#2948); its mean excess over the benchmark is 0.000125 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 22.9%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -37,7 +42,7 @@
     {
       "name": "pool candidate",
       "passed": false,
-      "reason": "does not qualify for the shared pool (6,941 in-market periods, null p=0.830 vs 0.05, in-market return +0.026%, in-market PSR 0.997 vs 0.95)"
+      "reason": "does not qualify for the shared pool (6,941 in-market periods, null p=0.832 vs 0.05, in-market return +0.026%, in-market PSR 0.997 vs 0.95)"
     },
     {
       "name": "risk-free rate",
@@ -77,12 +82,12 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000179 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000215 a period"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8527 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
@@ -771,11 +776,11 @@
     }
   ],
   "strategy, net": {
-    "total": 9.834631957827673,
-    "a year": 0.07520006948362812,
-    "volatility": 0.12102157382361003,
-    "sharpe": 0.48618275864520527,
-    "sortino": 0.6757246372804825,
+    "total": 9.806263914988387,
+    "a year": 0.07511429526669766,
+    "volatility": 0.1210280190496556,
+    "sharpe": 0.48545407932733503,
+    "sortino": 0.6746790615250593,
     "max drawdown": -0.2287171805304552
   },
   "buy and hold": {
@@ -787,29 +792,29 @@
     "max drawdown": -4.722217592734168e-06
   },
   "metrics": {
-    "costs": 0.2033890731870972,
-    "turnover": 0.005606108383449508,
-    "mean gross exposure": 0.6148048684226842,
+    "costs": 0.20324697178806322,
+    "turnover": 0.005578671409903878,
+    "mean gross exposure": 0.6148323053962298,
     "time in market": 0.8391971950187401,
-    "capital efficiency": 0.08885358657804836,
-    "dsr": 0.5908358692870636,
-    "sharpe": 0.04158831401483983,
-    "sharpe, excess": 0.028451937501010438,
-    "autocorrelation": -0.07437692185260844,
-    "ljung-box p": 1.7410698941118635e-17,
-    "beta, benchmark": -1.732933752796078e-21,
+    "capital efficiency": 0.08872110513018672,
+    "dsr": 0.5901781554871283,
+    "sharpe": 0.04154494891038101,
+    "sharpe, excess": 0.028409231096971094,
+    "autocorrelation": -0.07437914686180257,
+    "ljung-box p": 1.7424536353004278e-17,
+    "beta, benchmark": -1.730427154480204e-21,
     "beta, market": 0.4556956559069401,
     "beta, market down": 0.47543290877526073,
     "beta, market up": 0.43465561883987053,
-    "excess over competitor": -0.00017853312363167844,
-    "excess over exposure-matched buy and hold": -3.2313019366091386e-05,
-    "exposure null percentile": 0.17,
-    "exposure null p-value": 0.8301698301698301,
+    "excess over competitor": -0.0002153515799089978,
+    "excess over exposure-matched buy and hold": -4.8689201710244035e-05,
+    "exposure null percentile": 0.168,
+    "exposure null p-value": 0.8321678321678322,
     "in-market periods": 6941.0,
-    "in-market return": 0.00025949465416547253,
-    "in-market excess over benchmark": 0.00025949465416548294,
-    "in-market sharpe": 0.03116391826324061,
-    "in-market psr": 0.9974274685725467
+    "in-market return": 0.0002591205499683461,
+    "in-market excess over benchmark": 0.00025912054996835645,
+    "in-market sharpe": 0.031117282811308575,
+    "in-market psr": 0.9973939721576472
   },
   "factors": {
     "FF5 + momentum": {
@@ -878,27 +883,27 @@
   "in_market": {
     "periods": 6941,
     "return": [
-      0.000259495,
-      9.23831e-05
+      0.000259121,
+      9.23998e-05
     ],
     "benchmark_return": [
       -1.03892e-17,
       1.04878e-18
     ],
     "excess": [
-      0.000259495,
-      9.23831e-05
+      0.000259121,
+      9.23998e-05
     ],
     "sharpe": [
-      0.0311639,
+      0.0311173,
       0.0120059
     ],
-    "psr": 0.997427,
-    "null_percentile": 0.17,
-    "null_p_value": 0.83017,
+    "psr": 0.997394,
+    "null_percentile": 0.168,
+    "null_p_value": 0.832168,
     "pool_candidate": {
       "passed": false,
-      "reason": "does not qualify for the shared pool (6,941 in-market periods, null p=0.830 vs 0.05, in-market return +0.026%, in-market PSR 0.997 vs 0.95)"
+      "reason": "does not qualify for the shared pool (6,941 in-market periods, null p=0.832 vs 0.05, in-market return +0.026%, in-market PSR 0.997 vs 0.95)"
     }
   },
   "out of sample": {
@@ -914,9 +919,9 @@
     },
     "after": {
       "periods": 4263,
-      "sharpe": 0.6706538130547135,
+      "sharpe": 0.6694455550301486,
       "benchmark sharpe": 5.742929495418532,
-      "mean excess": 0.0002907778794276331
+      "mean excess": 0.0002901687778559699
     },
     "too short": false
   },
@@ -9193,6 +9198,6 @@
     ["2026-12-09T05:00:00+00:00", 0.0045917, 0.0001175],
     ["2026-12-10T05:00:00+00:00", -0.0309997, 0.0001183],
     ["2026-12-11T05:00:00+00:00", 0.0022551, 0.0001183],
-    ["2026-12-14T05:00:00+00:00", -0.0082564, 0.000355]
+    ["2026-12-14T05:00:00+00:00", -0.010853, 0.000355]
   ]
 }

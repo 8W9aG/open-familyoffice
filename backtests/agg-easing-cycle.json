@@ -1,8 +1,8 @@
 {
   "strategy": "agg-easing-cycle",
   "fingerprint": "03aa5cba8df2d994c37810124fc4ff8450c756bcde795dc78e7bd6142f972dd1",
-  "context": "d44e3d57495556bd96b997fd25a2acbfe3fc34b1fae3cfae2225b06105ebcda3",
-  "run": "2026-12-15T19:32:50.592919+00:00",
+  "context": "60b231dba2b4d5a82d3e782ca3609005b6b385699d3252d3747efd9c7cdca37c",
+  "run": "2026-12-16T01:54:27.725723+00:00",
   "start": "2003-10-02T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5837,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.005224 a period (#2948); its mean excess over the benchmark is 0.000011 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 12.9%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -86,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AGG, 5840 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AGG, 5840 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -207,9 +212,9 @@
     "autocorrelation": -0.058980069197979934,
     "ljung-box p": 4.3809547558496315e-27,
     "beta, benchmark": 0.5987347333235067,
-    "beta, market": -0.005024113026926045,
-    "beta, market down": -0.017917111139085135,
-    "beta, market up": 0.009006876192091711,
+    "beta, market": -0.004988185896499813,
+    "beta, market down": -0.017861102511158748,
+    "beta, market up": 0.009028285352671401,
     "excess over competitor": 1.1042204469678541e-05,
     "excess over exposure-matched buy and hold": 1.4392985472674195e-05,
     "exposure null percentile": 0.867,
@@ -223,65 +228,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.0102652,
-        0.00801246
+        0.0102487,
+        0.00798831
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.00317181,
-          0.0120053
+          -0.00316054,
+          0.012002
         ],
         "SMB": [
-          -0.0121457,
-          0.0290028
+          -0.0116511,
+          0.0288496
         ],
         "HML": [
-          -0.0146254,
-          0.0148596
+          -0.0150949,
+          0.0149689
         ],
         "RMW": [
-          -0.0180955,
-          0.0126024
+          -0.0174339,
+          0.0122431
         ],
         "CMA": [
-          0.00303677,
-          0.0267867
+          0.00412308,
+          0.0267258
         ],
         "Mom": [
-          0.00562645,
-          0.00782942
+          0.00532127,
+          0.00792296
         ]
       },
-      "r2": 0.00616177,
-      "periods": 5789,
-      "left out": 48
+      "r2": 0.00611023,
+      "periods": 5807,
+      "left out": 30
     },
     "Carhart": {
       "alpha": [
-        0.00957871,
-        0.00785442
+        0.00962028,
+        0.00781456
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.00149285,
-          0.0105474
+          -0.00153516,
+          0.0105001
         ],
         "SMB": [
-          -0.008733,
-          0.0267258
+          -0.00844493,
+          0.0266224
         ],
         "HML": [
-          -0.0172029,
-          0.0129747
+          -0.0172455,
+          0.0129738
         ],
         "Mom": [
-          0.0060458,
-          0.00609098
+          0.00595878,
+          0.00612298
         ]
       },
-      "r2": 0.00517582,
-      "periods": 5789,
-      "left out": 48
+      "r2": 0.00515668,
+      "periods": 5807,
+      "left out": 30
     }
   },
   "in_market": {

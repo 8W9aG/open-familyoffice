@@ -1,12 +1,8 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
-The maintainer set the rule on 2026-11-28 (#12), and its version 2 the same day (#324).
-Version 3 came on 2026-11-30 (#882) and version 4 the same day (#861). Version 5 came on
-2026-12-01 (#961), version 6 on 2026-12-03 (#1562), and version 7 on 2026-12-04 (#1903).
-Version 8 came on 2026-12-11 (#2744), version 9 on 2026-12-12 (#2745), and version 10 on
-2026-12-13 (#2836). Version 11 came on 2026-12-14 (#2948), and version 12 on
-2026-12-15 (#3123). It is :data:`PROTOCOL_VERSION`. Any change to it bumps that number,
-which ``scripts/changelog.py`` counts as breaking.
+The maintainer set the rule on 2026-11-28 (#12). ``docs/soundness.md`` dates each version
+since. This is version 13, from 2026-12-16 (#3118), :data:`PROTOCOL_VERSION`. Any change to
+it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
   harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
@@ -24,7 +20,9 @@ which ``scripts/changelog.py`` counts as breaking.
 - **Paper trade** when the studentized StepM also rejects it at :data:`FWER`, on each
   trial's alpha against zero (:func:`alphas`). Also, its Sharpe ratio after costs and tax
   must beat the benchmark's. Version 1 tested the returns against the benchmark's, which
-  passed a trial for holding more of the benchmark (#324).
+  passed a trial for holding more of the benchmark (#324). From version 13 (#3118), its
+  maximum drawdown must be at most :data:`MAX_DRAWDOWN`. Over it, the unit passes when it is
+  under it at the benchmark's volatility (``cash.drawdown_check``). Else it is a candidate.
 
 - **Sharpe ratio, not mean** from version 11 (#2948). The check "excess after costs and
   tax" reads :attr:`Case.sharpe_gap`. That is the trial's Sharpe ratio over the bills,
@@ -77,13 +75,13 @@ import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from open_familyoffice.cash import TOLERANCE, excess_sharpe
+from open_familyoffice.cash import TOLERANCE, drawdown_check, excess_sharpe
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 12  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 13  # the decision rule's version: a change to the rule bumps it
 # The versions that changed the rule only for a strategy that names graph edges (#2744).
 EDGES_ONLY = frozenset({8})
 # The versions that changed the rule only for a strategy that trades or reads a future.
@@ -93,6 +91,7 @@ DSR_LEVEL = 0.95  # the least deflated Sharpe ratio for "candidate"
 FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
 MIN_BETS = 1  # the least bets or filled orders of a discrete event run that is judged (#3123)
+MAX_DRAWDOWN = 0.50  # the largest drawdown of a "paper trade", as a share of the peak (#3118)
 LEAKAGE = (
     "it calls a language model, so its backtest has a large amount of leakage: the model may "
     "have seen the outcomes. Its paper test should run longer than other strategies'."
@@ -462,24 +461,25 @@ def judge(case: Case) -> Evaluation:
                            "(#882)")  # fmt: skip
     excess = _excess(case)  # the PSR, the DSR and PBO are over the bills (#1562)
     over = excess[case.selected]
-    if max(over) - min(over) < TOLERANCE:  # it earned the bills and nothing else
-        return _flat(case, f"every period returned the bill rate plus {over[0]:.6g}, so its "
+    # Within TOLERANCE is float error, so mutants of the < and of the index are equivalent.
+    if max(over) - min(over) < TOLERANCE:  # pragma: no mutate
+        first = over[0]  # pragma: no mutate
+        return _flat(case, f"every period returned the bill rate plus {first:.6g}, so its "
                            "excess over the bills has no Sharpe ratio to test (#1562)")  # fmt: skip
-    deflated = _deflated(case, excess)
-    metrics = _metrics(case, excess, deflated)
-    chosen = _beats(case)
+    metrics = _metrics(case, excess, deflated := _deflated(case, excess))
     checks = [
         _oracle(case),
         Check("deflated Sharpe ratio", deflated >= DSR_LEVEL,
               f"DSR {deflated:.3f} against the level {DSR_LEVEL}, over {len(case.rows)} "
               f"trial(s)"),
-        Check("StepM", chosen,
+        Check("StepM", chosen := _beats(case),
               f"StepM on alpha at a family-wise error of {FWER:.0%} "
               + ("rejects" if chosen else "does not reject") + " it against zero"),
         Check("excess after costs and tax", (gap := sharpe_gap(case)) > 0,
               f"its Sharpe ratio over the bills beats the benchmark's by {gap:.6f} a period "
               f"(#2948); its mean excess over the benchmark is {case.excess_after_tax:.6f} "
               "a period"),
+        drawdown_check(returns, case.benchmark, case.bills, MAX_DRAWDOWN),
     ]  # fmt: skip
     if case.uses_model:
         checks.append(Check("language model", True, LEAKAGE))
@@ -487,7 +487,7 @@ def judge(case: Case) -> Evaluation:
         checks.append(_position(case))
     held = all(c.passed for c in checks if c.name == "position")
     candidate = checks[0].passed and checks[1].passed and held
-    paper = checks[2].passed and checks[3].passed
+    paper = checks[2].passed and checks[3].passed and checks[4].passed  # drawdown (#3118)
     verdict = "paper trade" if candidate and paper else "candidate" if candidate else "rejected"
     return Evaluation(case.kind, case.unit, case.at, case.start, case.end, len(case.rows),
                       metrics, tuple(checks), verdict)  # fmt: skip

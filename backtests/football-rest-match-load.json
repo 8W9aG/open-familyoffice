@@ -2,8 +2,8 @@
   "strategy": "football-rest-match-load",
   "fingerprint": "f7e6974b950bc86237a43016010ef54c9cd236a335997ef6c989948f728d6818",
   "family": "football-rest-advantage",
-  "context": "21d154b5833af073ee321d0e2b2ff3df9ac4df8165bb25695a1ffa870bfcc60b",
-  "run": "2026-12-15T20:25:15.929349+00:00",
+  "context": "df2168edb78a2ea8b282b8ea62ec48dc968cb9779cd3aa828bde70c0e1a866df",
+  "run": "2026-12-16T04:27:46.275871+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 6009,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.004662 a period (#2948); its mean excess over the benchmark is -0.000022 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 20.8%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

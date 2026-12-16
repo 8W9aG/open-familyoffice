@@ -4,6 +4,10 @@ Among stocks, the least volatile assets have earned more per unit of risk than t
 
 **Status:** Preprint. Work left: #2421 (the review of Burggraf and Rudolf).
 
+## Note of 16 December 2026
+
+From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 91.2%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 In US equities, a portfolio built for the least variance had about three quarters of the market's risk and no lower return (Clarke et al., 2006, [review](../../docs/literature/minimum-variance-us-equity.md)), so the calm assets earned more per unit of risk. Its usual explanation is a constraint on leverage. Investors who want more risk, and will not or cannot borrow, buy volatile assets instead and bid up their prices (Frazzini & Pedersen, 2014). Spot cryptocurrency is a natural place to test that account. A buyer of spot coins on a regulated US venue can borrow little, although offshore futures venues offer leverage to those who use them. A recent letter reports that concentrated portfolios of the calmest liquid coins earn returns that it calls significant (Kaya & Mostowfi, 2022), although no long portfolio in its main table reaches $t = 2$. Earlier work leaves open whether the effect survives a universe that a US investor can trade, monthly trading costs, and the years after the study's sample. It also leaves open whether the effect is distinct from the obvious alternative in crypto, that the calmest coins are simply the largest. The source's universe of 35 coins had some small calm coins, but it did not test size.

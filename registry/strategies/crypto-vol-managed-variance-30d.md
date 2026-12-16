@@ -6,7 +6,7 @@ Draw `draw-1210110015`: a revise draw for a quarterly strategy in the crypto mar
 
 - **Claim:** A month's variance, not a quarter's, makes the variance-managed BTC and ETH book earn more per unit of risk.
 - **Rule:** Each quarter, hold BTC-USD and ETH-USD by inverse 30-day volatility, scaled by min(1, 0.16 / variance), and bills for the rest.
-- **Result:** Sharpe +1.15 and +49.6% a year, against bills' +2.3% a year, from 2015 to 2026, with a drawdown of 64%; paper trade.
+- **Result:** Sharpe +1.15 and +49.6% a year, against bills' +2.3% a year, from 2015 to 2026, with a drawdown of 64%; candidate.
 
 ## What failed in `crypto-vol-managed-variance`
 

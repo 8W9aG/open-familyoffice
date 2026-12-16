@@ -4,6 +4,10 @@ A monthly rule holds platinum futures when the ratio of the gold price to the pl
 
 **Status:** Preprint. Work left: #2216 (the review of the source, Huang and Kilic, 2019).
 
+## Note of 16 December 2026
+
+From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 62.9%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 Gold and platinum are both precious metals. The rule's thesis rests on a premise that this paper does not test: that platinum has more industrial use than gold, so that its price is more exposed to the business cycle. The thesis takes the ratio of the two prices from Huang and Kilic (2019), whose title relates gold and platinum to expected stock returns. The thesis gives two readings of the ratio, which are its own conjectures. In the first, a high ratio is a time of high risk, when a risky, procyclical metal should pay a high expected return. In the second, a high ratio means that platinum is cheap against gold, and the ratio may revert. Each reading says that platinum should earn more after the ratio is high.

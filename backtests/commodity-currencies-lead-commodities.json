@@ -1,8 +1,8 @@
 {
   "strategy": "commodity-currencies-lead-commodities",
   "fingerprint": "6139aae5c8f50563c431441fd008d49892657bf2efe5870905d452eea38acf05",
-  "context": "c43acd58d358819d6f08e0a29646c41bcf1d21c4f03ec5e5269d28a37c1206d0",
-  "run": "2026-12-15T19:59:05.351669+00:00",
+  "context": "8d979ee8a1df06863f40046b4d77ca8a5e7ec713eefa0daf9d0e37e5139ac6cb",
+  "run": "2026-12-16T02:18:58.683547+00:00",
   "start": "2006-08-15T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5115,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.029399 a period (#2948); its mean excess over the benchmark is -0.000312 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 40.0%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -81,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000504 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000573 a period"
     },
     {
       "name": "benchmark tickers",
@@ -90,28 +95,28 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): DBA, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): DBA, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBB, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBB, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBE, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBE, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USO, 5203 bars: 193 expected days missing in 191 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USO, 5203 bars: 193 expected days missing in 191 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 5190 bars: 192 expected days missing in 190 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 5190 bars: 192 expected days missing in 190 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -615,7 +620,7 @@
     "beta, market": 0.13465669336725133,
     "beta, market down": 0.18157535104018258,
     "beta, market up": 0.08325287117415174,
-    "excess over competitor": -0.0005040943267918982,
+    "excess over competitor": -0.00057324529672023,
     "excess over exposure-matched buy and hold": -0.0002934587463235631,
     "exposure null percentile": 0.444,
     "exposure null p-value": 0.5564435564435565,

@@ -2,8 +2,8 @@
   "strategy": "metals-weekly-reversal-shock",
   "fingerprint": "114c1aaa8f3f900e2dbdb95e546c454e860380a7163886b811f3d0df60b261cb",
   "family": "metals-weekly-reversal",
-  "context": "56f870338cc5d95b3cb823eed8c152507c29a55340d0a032c824c99576d60809",
-  "run": "2026-12-15T22:44:52.294158+00:00",
+  "context": "bd771fc58c64da7d0572ee1b0051b6f1609fe3556ec74d26b07579d3f1d7d555",
+  "run": "2026-12-16T01:49:56.971096+00:00",
   "start": "2000-12-12T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6536,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.008117 a period (#2948); its mean excess over the benchmark is -0.000058 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 52.1%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
     },
     {
       "name": "position",
@@ -77,7 +82,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
@@ -602,7 +607,7 @@
     "mean gross exposure": 0.14293497598254012,
     "time in market": 0.15269277845777235,
     "capital efficiency": -0.09588658690547511,
-    "dsr": 0.07780947887039141,
+    "dsr": 0.0778120029375512,
     "sharpe": 0.0026192787887471237,
     "sharpe, excess": -0.0075868822202924,
     "autocorrelation": -0.12483969230533862,
@@ -611,7 +616,7 @@
     "beta, market": 0.043924063670713775,
     "beta, market down": 0.03237971006196233,
     "beta, market up": 0.05627720602407409,
-    "excess over exposure-matched buy and hold": -9.167306234596604e-05,
+    "excess over exposure-matched buy and hold": -9.243403857953303e-05,
     "exposure null percentile": 0.035,
     "exposure null p-value": 0.965034965034965,
     "in-market periods": 998.0,

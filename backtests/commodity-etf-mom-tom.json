@@ -1,8 +1,8 @@
 {
   "strategy": "commodity-etf-mom-tom",
   "fingerprint": "2c7650c39f652fdce82aadabd35a6ec8320858a4a07d49e9ddcae4feb05c84d8",
-  "context": "c43acd58d358819d6f08e0a29646c41bcf1d21c4f03ec5e5269d28a37c1206d0",
-  "run": "2026-12-15T20:14:19.444512+00:00",
+  "context": "8d979ee8a1df06863f40046b4d77ca8a5e7ec713eefa0daf9d0e37e5139ac6cb",
+  "run": "2026-12-16T02:29:08.818910+00:00",
   "start": "2007-04-16T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 4949,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.082311 a period (#2948); its mean excess over the benchmark is -0.000332 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 76.2%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
     },
     {
       "name": "position",
@@ -81,32 +86,32 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000662 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000659 a period"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBA, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBA, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBB, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBB, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBE, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBE, 5017 bars: 185 expected days missing in 184 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USO, 5203 bars: 193 expected days missing in 191 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USO, 5203 bars: 193 expected days missing in 191 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 5190 bars: 192 expected days missing in 190 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 5190 bars: 192 expected days missing in 190 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -602,10 +607,10 @@
     "autocorrelation": 0.0593480430256263,
     "ljung-box p": 7.687753539059343e-06,
     "beta, benchmark": 4.247609914149708e-21,
-    "beta, market": -0.012627543173611077,
-    "beta, market down": -0.01389812721958852,
-    "beta, market up": -0.011238400915413687,
-    "excess over competitor": -0.0006623209975849685,
+    "beta, market": -0.012328624985489785,
+    "beta, market down": -0.01337964424925073,
+    "beta, market up": -0.011178970453721803,
+    "excess over competitor": -0.0006590427957385436,
     "excess over exposure-matched buy and hold": -0.00032987560654721245,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
@@ -618,65 +623,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.083111,
-        0.0157786
+        -0.083588,
+        0.0157286
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.00451777,
-          0.010105
+          -0.00447222,
+          0.0100936
         ],
         "SMB": [
-          -0.0142066,
-          0.018375
+          -0.0143166,
+          0.0181868
         ],
         "HML": [
-          0.0115081,
-          0.0156008
+          0.0115995,
+          0.0155783
         ],
         "RMW": [
-          -0.012214,
-          0.0159444
+          -0.0120144,
+          0.0152145
         ],
         "CMA": [
-          -0.00223331,
-          0.0212494
+          -0.00306759,
+          0.0211663
         ],
         "Mom": [
-          0.0418637,
-          0.00947737
+          0.0417263,
+          0.00948237
         ]
       },
-      "r2": 0.0138302,
-      "periods": 4901,
-      "left out": 48
+      "r2": 0.013843,
+      "periods": 4919,
+      "left out": 30
     },
     "Carhart": {
       "alpha": [
-        -0.0836466,
-        0.0158817
+        -0.0841189,
+        0.0158365
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.00291797,
-          0.0109197
+          -0.00272507,
+          0.0108942
         ],
         "SMB": [
-          -0.0130899,
-          0.0179571
+          -0.013384,
+          0.0179176
         ],
         "HML": [
-          0.00724977,
-          0.0101344
+          0.00705091,
+          0.0101381
         ],
         "Mom": [
-          0.0418423,
-          0.00937587
+          0.0417591,
+          0.00935352
         ]
       },
-      "r2": 0.0136997,
-      "periods": 4901,
-      "left out": 48
+      "r2": 0.0137105,
+      "periods": 4919,
+      "left out": 30
     }
   },
   "in_market": {
