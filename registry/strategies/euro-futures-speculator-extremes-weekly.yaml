@@ -1,0 +1,29 @@
+name: Euro futures with the speculators at their extremes, weekly
+description: "A revision of eurusd-speculator-extremes (trial 2 of its family). Tornell and Yuan (2012) find that speculators' positions in currency futures forecast continuations of the spot rate. Each week it reads the non-commercials' net position in euro futures as a share of open interest, from the CFTC's legacy Commitments of Traders report (legacy.6E) as released by then. It takes that share's z-score over the last 156 reports. It holds 6E (CME euro FX futures, Yahoo's front month, back-adjusted by ratio at each roll) long when the z-score is above 1, short when it is below -1, and bills otherwise. The values are the family's, not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: eurusd-speculator-extremes
+tickers: [6E]
+benchmark: cash
+datasets:
+  - {dataset: cftc-cot, symbol: legacy.6E}
+parameters:
+  history: 156
+  band: 1
+  minus_band: -1
+rule:
+  score: zscore(ratio(series(cftc-cot.legacy.6E, noncomm_net), series(cftc-cot.legacy.6E, open_interest)), history)
+  when: zscore(ratio(series(cftc-cot.legacy.6E, noncomm_net), series(cftc-cot.legacy.6E, open_interest)), history) > $band or zscore(ratio(series(cftc-cot.legacy.6E, noncomm_net), series(cftc-cot.legacy.6E, open_interest)), history) < $minus_band
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Tornell and Yuan (2012)
+  published: 2012
+wanted:
+  - dataset: cftc-cot
+    provider: Commodity Futures Trading Commission
+    access: free
+    adds: the legacy and TFF reports for the other CME currency futures (6J, 6B, 6A, 6C, 6S, 6N), next to 6E, with their futures from Yahoo
+    expected: a cross-section of seven currency futures in place of one, as in Tornell and Yuan's major currencies, so a weekly rule is not a bet on one pair
+    impact: medium
