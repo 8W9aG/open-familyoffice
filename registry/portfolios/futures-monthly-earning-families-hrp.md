@@ -58,6 +58,8 @@ Each member's spec splits its own backtest at its own source's date. No source g
 
 No member names an edge in `edges`, and the portfolio rests on none. `docs/tickers/` has no report for `ES`, `PL`, `GC` or the softs, so there is no section 4 to read. The claim is about how four sleeves' returns move together, so the graph neither supports nor refutes it.
 
+**Note, 2026-12-16, after the test.** A report on `PL` merged to `main` while this PR was open (`docs/tickers/PL.md`, `data_through: 2026-12-15`). Its section 4 says the latest build has no usable edge for `PL`, so the paragraph above still holds. It also says that `PL`'s correlation with GLD is 0.489 and with SPY 0.167. That fits this run's result that `platinum-cheap-against-gold` clusters with the sleeve that holds `PL` and `MGC`, not with `es-gold-platinum`. Its section 8 proposes to rerun the two gold-platinum sleeves with `PL`'s gaps of 2006 to 2009 filled. Those gaps are in this run too.
+
 ## The exact rule
 
 - Holdings: `time-series-momentum-futures-slots`, `es-gold-platinum`, `platinum-cheap-against-gold` and `volatility-managed-softs-metals`, each with the parameters of its registered spec.
