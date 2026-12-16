@@ -2,7 +2,7 @@
   "strategy": "crypto-same-month-seasonal",
   "fingerprint": "c07969d75986b32eef540ff15e80cd9c91ab65872be5149a8a3b102758960602",
   "context": "94fc27e21e26df20cf7f665711358ae2993f94d2de3c6130064d4bd239c2a963",
-  "run": "2026-12-16T04:05:22.648136+00:00",
+  "run": "2026-12-16T10:29:24.940185+00:00",
   "start": "2016-08-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
   "periods": 3788,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.840 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.811 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -2056,7 +2056,7 @@
     "mean gross exposure": 0.9972677862641868,
     "time in market": 1.0,
     "capital efficiency": 0.24258838671830663,
-    "dsr": 0.8396687713534744,
+    "dsr": 0.8106637878576513,
     "sharpe": 0.016773084876926563,
     "sharpe, excess": 0.015222784087487107,
     "autocorrelation": -0.05817307466408959,

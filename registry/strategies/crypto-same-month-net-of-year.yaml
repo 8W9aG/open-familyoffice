@@ -1,0 +1,24 @@
+name: The four of the 14 coins Coinbase listed by 2019 whose same calendar month last year ranked highest against their last 12 months, monthly
+description: "A revision of crypto-same-month-seasonal, after the stock seasonality of Heston and Sadka (2008) and Keloharju, Linnainmaa and Nyberg (2016), on the same 14 Coinbase Exchange coins. At the start of each month it holds, in equal shares and long only, the four coins with the highest percentile of their return over the 30 daily bars that started 365 bars before, less the percentile of their return over the last 365 bars. So a coin that rose in that month a year before only because it rose all year gets no credit. Until more than four coins have a score it holds every coin that has one. No source tests the signal in coins, so the spec sets no source. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: crypto-same-month-seasonal
+tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+parameters:
+  month: 30
+  lag: 335
+  year: 365
+  top: 4
+rule:
+  score: difference(percentile(lag(return(price, month), lag)), percentile(return(price, year)))
+  sizing:
+    weights: equal
+    side: long
+    top: top
+wanted:
+  - dataset: crypto-token-unlocks
+    provider: "Token unlock schedules, such as Token Unlocks or Messari"
+    access: key
+    adds: "Each coin's scheduled releases of locked tokens, with their dates and sizes, as they were known before each release."
+    expected: "Tests the calendar flow of the mechanism directly, in place of one month's return a year before, which holds every other news of that month."
+    impact: medium
