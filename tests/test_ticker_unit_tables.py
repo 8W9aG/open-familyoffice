@@ -65,9 +65,20 @@ def test_on_ticker_gives_empty_tables_without_rows():
 
 def test_a_ticker_page_shows_both_tables_with_links_roles_and_dashes(root, tmp_path):  # noqa: F811
     _write(root, "strategies", "watch-a", STRATEGY.format(tickers="BBB") + "reads: [AAA]\n")
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    (reports / "AAA.md").write_text(
+        "---\nticker: AAA\nwritten: 2025-11-01T10:00:00Z\nquarter: 2025Q4\n"
+        "data_through: 2025-10-30\nsources: [https://example.com]\n---\n\n"
+        "## 1. What it is\n\nA report.\n",
+        encoding="utf-8",
+    )
     out = tmp_path / "dist"
-    site_build.build(out, templates=TEMPLATES, sections=(site.units_section(root),))
+    site_build.build(
+        out, templates=TEMPLATES, sections=(site.units_section(root, reports=reports),)
+    )
     page = (out / "tickers" / "AAA.html").read_text()
+    assert "The 3 strategies</summary>" in page  # the summary card still has its verdicts
     assert "Strategies that trade or read it</h2>" in page
     assert "Portfolios that hold it</h2>" in page
     for link in ('href="../strategies/hold-a.html"', 'href="../strategies/pair.html"',
