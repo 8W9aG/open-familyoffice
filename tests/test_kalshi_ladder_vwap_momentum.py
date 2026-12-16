@@ -52,9 +52,13 @@ def test_step_follows_a_move_only_when_the_rest_of_its_ladder_agrees():
         _contract("E-T1", 0.40, 0.60),
         _contract("F-B1", 0.40, 0.60),
         _contract("F-T1", 0.30, 0.40),
-        # Ladder G: a far market isn't bought, but its change still counts for the near one.
-        _contract("G-T1", 0.40, 0.60),
+        # Ladder G: a far market isn't bought, but its change counts for one in the window.
         _contract("G-T2", 0.40, 0.60, closes_in=30.1),
+        _contract("G-T1", 0.40, 0.60, closes_in=30),  # the last day of the window
+        # Ladder J: the others' mean change is 0, so a fall isn't followed either.
+        _contract("J-T1", 0.60, 0.40),
+        _contract("J-T2", 0.30, 0.40),
+        _contract("J-T3", 0.50, 0.40),
     ]
     orders, state = k.step(AT, open_, {}, "kept")
     assert orders == [
@@ -78,3 +82,11 @@ def test_step_reads_each_parameter():
     assert k.step(AT, open_, {**params, "cap": 0.50}) == ([], None)
     assert k.step(AT, open_, {**params, "days_to_close": 40}) == ([], None)
     assert k.step(AT, open_, {**params, "lookback": 2}) == ([], None)
+
+
+def test_step_reads_the_week_before_from_its_own_span_only():
+    # A trade 16 days old is before both spans, so the move is only +0.10.
+    trades = (_trade(16, 0.10, 1000), _trade(10, 0.50), _trade(3, 0.60))
+    old = Contract("I-T1", "KXCPI", AT - timedelta(days=60), AT + timedelta(days=10),
+                   trades, None, None)  # fmt: skip
+    assert k.step(AT, [old, _contract("I-T2", 0.20, 0.25)], {}) == ([], None)

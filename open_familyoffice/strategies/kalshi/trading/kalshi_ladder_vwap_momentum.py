@@ -91,8 +91,8 @@ def step(
             others = [n - b for m, n, b in rungs if m != market]
             if chosen is None or not others:
                 continue
-            # Rounded, so that changes of +0.10 and −0.10 have a mean of 0, not 3e-17.
-            mean = round(sum(others) / len(others), DIGITS)
-            if (mean > 0) if chosen == YES else (mean < 0):
+            # The sum has the sign of the mean. It is rounded, so +0.10 and −0.10 sum to 0.
+            total = round(sum(others), DIGITS)
+            if (total > 0) if chosen == YES else (total < 0):
                 orders.append(Order(market, chosen, stake))
     return orders, state
