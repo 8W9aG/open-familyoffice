@@ -26,6 +26,7 @@ from open_familyoffice import (
     coinbase,
     cot,
     cups,
+    dukascopy,
     earnings,
     eia,
     filings,
@@ -88,8 +89,9 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
 # of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
 # A dataset with no entry here keeps its daily delay for hourly bars, which is later.
 # Alpha Vantage's hourly bars sit on Yahoo's grid, stamped at their start too (#1360).
+# Dukascopy's currency-pair bars are stamped at their start, as Yahoo's are (#3287).
 HOURLY_BACKFILL = {"yahoo-finance": HOUR, coinbase.DATASET: HOUR,
-                   alpha_vantage_intraday.DATASET: HOUR}  # fmt: skip
+                   alpha_vantage_intraday.DATASET: HOUR, dukascopy.DATASET: HOUR}  # fmt: skip
 _xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
 
 
@@ -496,5 +498,5 @@ FETCHERS: dict[str, Fetcher] = {
     alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch, cups.DATASET: cups.fetch,
     filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced))),
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
-    cleveland_nowcast.DATASET: cleveland_nowcast.fetch,
+    cleveland_nowcast.DATASET: cleveland_nowcast.fetch, dukascopy.DATASET: dukascopy.fetch,
 }  # fmt: skip

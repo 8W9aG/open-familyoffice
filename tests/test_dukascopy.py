@@ -1,0 +1,206 @@
+"""Dukascopy's hourly mid bars of a currency pair, from its free datafeed (#3287)."""
+
+import io
+import lzma
+import urllib.error
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from open_familyoffice import dukascopy as dk
+from open_familyoffice.fetchers import FETCHERS, HOURLY_BACKFILL
+from open_familyoffice.schedule import HOURLY
+
+T0 = datetime(2024, 1, 1, tzinfo=UTC)
+
+
+def _candles(rows):
+    """A candle file: each row is (seconds, open, close, low, high, volume) in points."""
+    return lzma.compress(b"".join(dk.CANDLE.pack(*r) for r in rows))
+
+
+def _ticks(rows):
+    """A tick file: each row is (milliseconds, ask, bid, ask volume, bid volume)."""
+    return lzma.compress(b"".join(dk.TICK.pack(*r) for r in rows))
+
+
+class Feed:
+    """The datafeed: files by path. Records each path read. A missing path is a 404."""
+
+    def __init__(self, files):
+        self.files, self.paths = files, []
+
+    def __call__(self, path):
+        self.paths.append(path)
+        return self.files.get(path)
+
+
+def test_unpack_reads_records_and_refuses_bad_files():
+    assert dk.unpack(b"", dk.CANDLE) == []
+    assert dk.unpack(_candles([(0, 1, 2, 3, 4, 5.0)]), dk.CANDLE) == [(0, 1, 2, 3, 4, 5.0)]
+    with pytest.raises(ValueError, match="whole 24-byte records"):
+        dk.unpack(lzma.compress(b"x" * 25), dk.CANDLE)
+
+
+def test_unpack_refuses_a_file_that_unpacks_too_large(monkeypatch):
+    monkeypatch.setattr(dk, "MAX_BYTES", 48)
+    assert len(dk.unpack(lzma.compress(bytes(48)), dk.CANDLE)) == 2
+    with pytest.raises(ValueError, match="more than 48 bytes"):
+        dk.unpack(lzma.compress(bytes(72)), dk.CANDLE)
+
+
+def test_candles_scale_points_and_stamp_from_the_files_start():
+    (start, values), = dk.candles(_candles([(3600, 110000, 110500, 109000, 111000, 2.5)]),
+                                  T0, 1e5)  # fmt: skip
+    assert start == T0 + timedelta(hours=1)
+    assert values == {"Open": 1.1, "Close": 1.105, "Low": 1.09, "High": 1.11, "Volume": 2.5}
+
+
+def test_hours_join_minutes_into_hourly_candles():
+    def row(minute, o, h, lo, c, v):
+        return T0 + timedelta(minutes=minute), {"Open": o, "High": h, "Low": lo, "Close": c,
+                                                "Volume": v}  # fmt: skip
+
+    rows = [row(0, 1, 3, 1, 2, 1), row(1, 2, 5, 0.5, 4, 2), row(59, 4, 4, 4, 3, 1),
+            row(60, 7, 8, 6, 7, 1)]  # fmt: skip
+    assert dk.hours(rows) == [
+        (T0, {"Open": 1, "High": 5, "Low": 0.5, "Close": 3, "Volume": 4}),
+        (T0 + timedelta(hours=1), {"Open": 7, "High": 8, "Low": 6, "Close": 7, "Volume": 1}),
+    ]
+
+
+def test_ticks_make_each_sides_candle():
+    packed = _ticks([(1000, 1002, 1000, 1.0, 2.0), (2000, 1006, 1004, 0.5, 0.5),
+                     (3000, 1003, 999, 1.0, 1.0)])  # fmt: skip
+    sides = dk.ticks(packed, T0, 1e3)
+    assert sides["ASK"] == [(T0, {"Open": 1.002, "High": 1.006, "Low": 1.002, "Close": 1.003,
+                                  "Volume": 2.5})]  # fmt: skip
+    assert sides["BID"] == [(T0, {"Open": 1.0, "High": 1.004, "Low": 0.999, "Close": 0.999,
+                                  "Volume": 3.5})]  # fmt: skip
+    assert dk.ticks(b"", T0, 1e3) == {"ASK": [], "BID": []}
+
+
+def test_mid_averages_the_sides_and_drops_empty_and_one_sided_hours():
+    def candle(hour, price, volume):
+        return T0 + timedelta(hours=hour), {"Open": price, "High": price + 2, "Low": price - 2,
+                                            "Close": price + 1, "Volume": volume}  # fmt: skip
+
+    sides = {"BID": [candle(1, 10, 1), candle(0, 10, 0), candle(2, 10, 0), candle(3, 10, 1)],
+             "ASK": [candle(1, 12, 3), candle(0, 12, 0), candle(2, 12, 1),
+                     candle(4, 12, 1)]}  # fmt: skip
+    bars = dk.mid(sides)
+    assert [b.time for b in bars] == [(T0 + timedelta(hours=h)).isoformat() for h in (1, 2)]
+    assert bars[0].values == {"Open": 11, "Close": 12, "Low": 9, "High": 13, "Volume": 4}
+    assert dk.mid({}) == []
+
+
+def test_mid_drops_an_hour_that_is_not_finite():
+    hour = {"Open": float("nan"), "High": 1, "Low": 1, "Close": 1, "Volume": 1}
+    assert dk.mid({"BID": [(T0, hour)], "ASK": [(T0, hour)]}) == []
+
+
+def test_months_and_folders():
+    assert dk.months(date(2024, 1, 31), date(2024, 3, 1)) == [
+        date(2024, 1, 1), date(2024, 2, 1), date(2024, 3, 1)]  # fmt: skip
+    assert dk.months(date(2024, 3, 5), date(2024, 2, 1)) == []
+    assert dk.folder("USDJPY", date(2003, 5, 4), daily=True) == "USDJPY/2003/04/04/"
+
+
+def _month(symbol, month, rows_bid, rows_ask):
+    path = dk.folder(symbol, month, daily=False)
+    return {f"{path}BID_candles_hour_1.bi5": _candles(rows_bid),
+            f"{path}ASK_candles_hour_1.bi5": _candles(rows_ask)}  # fmt: skip
+
+
+def _day(symbol, day, rows_bid, rows_ask):
+    path = dk.folder(symbol, day, daily=True)
+    return {f"{path}BID_candles_min_1.bi5": _candles(rows_bid),
+            f"{path}ASK_candles_min_1.bi5": _candles(rows_ask)}  # fmt: skip
+
+
+def test_fetch_reads_months_then_days_then_todays_ticks(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    now = datetime(2024, 2, 2, 2, 30, tzinfo=UTC)  # the newest closed hour starts at 01:00
+    files = _month("EURUSD", date(2024, 1, 1),
+                   [(3600, 100000, 100010, 99990, 100020, 1.0)],
+                   [(3600, 100002, 100012, 99992, 100022, 1.0)])  # fmt: skip
+    # February has no month file: its first day is read from minutes, today from ticks.
+    files |= _day("EURUSD", date(2024, 2, 1),
+                  [(60, 110000, 110000, 110000, 110000, 1.0),
+                   (120, 110000, 110010, 109990, 110020, 1.0)],
+                  [(60, 110002, 110002, 110002, 110002, 1.0)])  # fmt: skip
+    files["EURUSD/2024/01/02/00h_ticks.bi5"] = _ticks([(0, 120002, 120000, 1.0, 1.0)])
+    files["EURUSD/2024/01/02/02h_ticks.bi5"] = _ticks([(0, 130002, 130000, 1.0, 1.0)])
+    feed = Feed(files)
+    bars = dk.fetch("EURUSD", HOURLY, None, read=feed, now=now)
+    assert [b.time for b in bars] == ["2024-01-01T01:00:00+00:00", "2024-02-01T00:00:00+00:00",
+                                      "2024-02-02T00:00:00+00:00"]  # fmt: skip
+    assert [b.values["Close"] for b in bars] == pytest.approx([1.00011, 1.10006, 1.20001])
+    # No request for 2003's months before the pair's history, beyond their month files.
+    assert "EURUSD/2024/01/02/02h_ticks.bi5" not in feed.paths  # the hour still open
+    assert "EURUSD/2024/01/02/01h_ticks.bi5" in feed.paths
+    assert not any(p.startswith("EURUSD/2003/04/0") for p in feed.paths)
+    assert feed.paths.count("EURUSD/2003/04/BID_candles_hour_1.bi5") == 1
+
+
+def test_fetch_reads_a_recent_month_with_no_file_day_by_day(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    now = datetime(2024, 2, 1, 1, 5, tzinfo=UTC)
+    files = _day("USDJPY", date(2024, 1, 31), [(0, 150000, 150000, 150000, 150000, 1.0)],
+                 [(0, 150010, 150010, 150010, 150010, 1.0)])  # fmt: skip
+    feed = Feed(files)
+    bars = dk.fetch("USDJPY", HOURLY, "2024-01-31T04:00:00+00:00", read=feed, now=now)
+    assert bars == []  # 00:00 is before the overlap
+    bars = dk.fetch("USDJPY", HOURLY, "2024-01-31T02:00:00+00:00", read=feed, now=now)
+    assert feed.paths[0] == "USDJPY/2024/00/BID_candles_hour_1.bi5"
+    assert [b.time for b in bars] == ["2024-01-31T00:00:00+00:00"]
+    assert bars[0].values["Open"] == bars[0].values["Close"] == pytest.approx(150.005)
+
+
+def test_fetch_refuses_daily_bars_and_is_registered():
+    with pytest.raises(ValueError, match="hourly bars"):
+        dk.fetch("EURUSD", "daily", None, read=Feed({}))
+    assert FETCHERS[dk.DATASET] is dk.fetch
+    assert HOURLY_BACKFILL[dk.DATASET] == timedelta(hours=1)
+
+
+class Reply(io.BytesIO):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def test_get_retries_then_returns_the_file_or_none(monkeypatch):
+    calls, sleeps = [], []
+    replies = [OSError("reset"), urllib.error.HTTPError("u", 503, "busy", {}, None), b"data"]
+
+    def urlopen(request, timeout):
+        calls.append((request.full_url, timeout))
+        reply = replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return Reply(reply)
+
+    monkeypatch.setattr(dk.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(dk.time, "sleep", sleeps.append)
+    assert dk.get("EURUSD/2024/00/BID_candles_hour_1.bi5") == b"data"
+    assert calls[0] == (dk.URL + "EURUSD/2024/00/BID_candles_hour_1.bi5", dk.TIMEOUT)
+    assert sleeps == [dk.WAIT, 2 * dk.WAIT]
+    replies.append(urllib.error.HTTPError("u", 404, "none", {}, None))
+    assert dk.get("x") is None
+
+
+@pytest.mark.parametrize("error", [OSError("reset"),
+                                   urllib.error.HTTPError("u", 503, "busy", {}, None)])
+def test_get_gives_up_after_its_retries(monkeypatch, error):
+    def urlopen(request, timeout):
+        raise error
+
+    sleeps = []
+    monkeypatch.setattr(dk.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(dk.time, "sleep", sleeps.append)
+    with pytest.raises(OSError):
+        dk.get("x")
+    assert len(sleeps) == dk.RETRIES

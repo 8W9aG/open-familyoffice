@@ -1,0 +1,317 @@
+"""A currency pair's hourly bars from Dukascopy's free datafeed, back to 2003 (#3287).
+
+Yahoo keeps only about 730 days of hourly bars. Dukascopy, a Swiss bank, serves its own quotes
+free at ``datafeed.dukascopy.com``. Each file is LZMA data of fixed records, big-endian:
+
+- a month's hourly candles, ``<SYM>/<YYYY>/<MM>/BID_candles_hour_1.bi5`` (and ``ASK_``),
+- a day's minute candles, ``<SYM>/<YYYY>/<MM>/<DD>/BID_candles_min_1.bi5`` (and ``ASK_``),
+- an hour's ticks, ``<SYM>/<YYYY>/<MM>/<DD>/<HH>h_ticks.bi5``, with both sides in one file.
+
+``MM`` counts from 00 for January. A candle is six numbers: its start in seconds after the
+file's start, then open, close, low and high in points, then volume. A tick is five: its time in
+milliseconds after the hour's start, then ask and bid in points, then ask and bid volume.
+
+A month's file comes out some days after the month ends. So the pull reads a finished month's
+file, each finished day's minute file when the month has no file yet, and each finished hour's
+ticks for today. Each bar is the mean of the BID and ASK candles of its hour, so it is a mid
+price, like Yahoo's. The spread widens around 22:00 UTC, so one side alone would show false
+moves there. An hour with no volume on either side, such as a weekend hour, is left out.
+Each bar is stamped at its start in UTC, as Yahoo stamps a currency pair's hourly bars.
+"""
+
+from __future__ import annotations
+
+import lzma
+import math
+import struct
+import time
+import urllib.error
+import urllib.request
+from collections.abc import Callable, Iterable
+from datetime import UTC, date, datetime, timedelta
+
+from labinacan.progress import Progress
+
+from open_familyoffice.bartime import HOUR
+from open_familyoffice.store import Bar
+
+DATASET = "dukascopy"  # the dataset's id in the registry
+URL = "https://datafeed.dukascopy.com/datafeed/"
+FIRST = date(2003, 5, 1)  # the first month of Dukascopy's major currency pairs
+OVERLAP = timedelta(hours=3)  # how far before the last bar a later pull starts
+SIDES = ("BID", "ASK")
+CANDLE = struct.Struct(">5if")  # start, open, close, low, high, volume
+TICK = struct.Struct(">3i2f")  # milliseconds, ask, bid, ask volume, bid volume
+FIELDS = ("Open", "Close", "Low", "High")  # a candle's prices, in the file's order
+# Points a unit of price: a yen pair quotes 3 decimals, the other pairs 5.
+POINTS = {"USDJPY": 1e3}
+DEFAULT_POINTS = 1e5
+MAX_BYTES = 8_000_000  # the most that a file may hold when unpacked: an hour's ticks are less
+RETRIES = 8  # the retries of a request that fails or times out
+WAIT = 10.0  # the first pause before a retry, in seconds; each later pause is longer
+TIMEOUT = 60  # the most seconds that one request waits
+
+Get = Callable[[str], bytes | None]  # reads one file's packed bytes, or None when there is none
+Candle = tuple[datetime, dict[str, float]]  # a side's candle: its start, prices and volume
+
+
+def get(path: str) -> bytes | None:
+    """One file of the datafeed, tried again when the feed fails or is slow.
+
+    Args:
+        path: The file's path under :data:`URL`.
+
+    Returns:
+        The file's packed bytes, or None when the feed has no such file (404).
+
+    Raises:
+        OSError: The request failed :data:`RETRIES` + 1 times.
+    """
+    request = urllib.request.Request(URL + path, headers={"User-Agent": "Mozilla/5.0"})
+    for attempt in range(RETRIES + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:  # noqa: S310
+                return bytes(response.read(MAX_BYTES + 1))
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return None
+            if attempt == RETRIES:
+                raise
+        except OSError:  # a timeout or a reset connection
+            if attempt == RETRIES:
+                raise
+        time.sleep(WAIT * (attempt + 1))
+    raise AssertionError("unreachable")  # pragma: no cover
+
+
+def unpack(packed: bytes, record: struct.Struct) -> list[tuple[float, ...]]:
+    """The records of one file.
+
+    Args:
+        packed: The file's LZMA bytes. An empty file has no records.
+        record: The record's layout: :data:`CANDLE` or :data:`TICK`.
+
+    Returns:
+        The records, in the file's order.
+
+    Raises:
+        ValueError: The file unpacks to more than :data:`MAX_BYTES`, or to a part record.
+    """
+    if not packed:
+        return []
+    decompressor = lzma.LZMADecompressor()
+    data = decompressor.decompress(packed, max_length=MAX_BYTES)
+    if not decompressor.eof:
+        raise ValueError(f"{DATASET}: a file unpacks to more than {MAX_BYTES} bytes")
+    if len(data) % record.size:
+        raise ValueError(f"{DATASET}: {len(data)} bytes is not whole {record.size}-byte records")
+    return list(record.iter_unpack(data))
+
+
+def candles(packed: bytes, start: datetime, points: float) -> list[Candle]:
+    """One side's candles from a candle file.
+
+    Args:
+        packed: The file's bytes.
+        start: The start of the file's month or day, in UTC.
+        points: Points a unit of price.
+
+    Returns:
+        Each candle's start and its fields ``Open``, ``High``, ``Low``, ``Close`` and
+        ``Volume``.
+    """
+    out = []
+    for seconds, *prices, volume in unpack(packed, CANDLE):
+        values = {name: price / points for name, price in zip(FIELDS, prices, strict=True)}
+        out.append((start + timedelta(seconds=seconds), values | {"Volume": volume}))
+    return out
+
+
+def hours(rows: Iterable[Candle]) -> list[Candle]:
+    """Join one side's candles, oldest first, into hourly candles.
+
+    Args:
+        rows: The candles, such as a day's minutes, oldest first.
+
+    Returns:
+        One candle an hour, stamped at the hour's start: the first open, the highest high,
+        the lowest low, the last close and the summed volume.
+    """
+    joined: dict[datetime, dict[str, float]] = {}
+    for start, row in rows:
+        hour = start.replace(minute=0, second=0, microsecond=0)
+        if (bar := joined.get(hour)) is None:
+            joined[hour] = dict(row)
+            continue
+        bar["High"], bar["Low"] = max(bar["High"], row["High"]), min(bar["Low"], row["Low"])
+        bar["Close"] = row["Close"]
+        bar["Volume"] += row["Volume"]
+    return list(joined.items())
+
+
+def ticks(packed: bytes, hour: datetime, points: float) -> dict[str, list[Candle]]:
+    """An hour's BID and ASK candles from its tick file.
+
+    Args:
+        packed: The tick file's bytes.
+        hour: The hour's start, in UTC.
+        points: Points a unit of price.
+
+    Returns:
+        Each side's candle for the hour, by side. A side is empty when the hour has no ticks.
+    """
+    rows = unpack(packed, TICK)
+    out: dict[str, list[Candle]] = {}
+    for side, price, volume in (("ASK", 1, 3), ("BID", 2, 4)):
+        quotes = [(hour, {"Open": r[price] / points, "High": r[price] / points,
+                          "Low": r[price] / points, "Close": r[price] / points,
+                          "Volume": float(r[volume])}) for r in rows]  # fmt: skip
+        out[side] = hours(quotes)
+    return out
+
+
+def mid(sides: dict[str, list[Candle]]) -> list[Bar]:
+    """The bars: the mean of each hour's BID and ASK candles.
+
+    Args:
+        sides: Each side's hourly candles.
+
+    Returns:
+        A bar for each hour that both sides have, with volume on either side and finite
+        prices, oldest first. Its volume is the sum of both sides'.
+    """
+    ask = dict(sides.get("ASK", []))
+    bars = []
+    for hour, bid in sorted(sides.get("BID", [])):
+        if (other := ask.get(hour)) is None or bid["Volume"] + other["Volume"] <= 0:
+            continue
+        values = {name: (bid[name] + other[name]) / 2 for name in FIELDS}
+        values["Volume"] = bid["Volume"] + other["Volume"]
+        if all(math.isfinite(v) for v in values.values()):
+            bars.append(Bar(hour.isoformat(), values))
+    return bars
+
+
+def months(first: date, last: date) -> list[date]:
+    """The first day of each month from ``first``'s to ``last``'s.
+
+    Args:
+        first: A day in the first month.
+        last: A day in the last month.
+
+    Returns:
+        The months, oldest first, or none when ``last`` is before ``first``'s month.
+
+    Examples:
+        >>> months(date(2023, 12, 5), date(2024, 1, 1))
+        [datetime.date(2023, 12, 1), datetime.date(2024, 1, 1)]
+    """
+    out, month = [], first.replace(day=1)
+    while month <= last:
+        out.append(month)
+        month = (month + timedelta(days=32)).replace(day=1)
+    return out
+
+
+def folder(symbol: str, day: date, *, daily: bool) -> str:
+    """The datafeed's folder of a month, or of a day when ``daily``.
+
+    Args:
+        symbol: Dukascopy's symbol, such as "EURUSD".
+        day: A day in the month, or the day.
+        daily: Whether the folder is the day's.
+
+    Returns:
+        The folder, with the month counted from 00.
+
+    Examples:
+        >>> folder("EURUSD", date(2024, 1, 9), daily=False)
+        'EURUSD/2024/00/'
+        >>> folder("EURUSD", date(2024, 12, 9), daily=True)
+        'EURUSD/2024/11/09/'
+    """
+    path = f"{symbol}/{day.year:04d}/{day.month - 1:02d}/"
+    return f"{path}{day.day:02d}/" if daily else path
+
+
+def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float) -> list[Bar]:
+    """One day's bars: from its minute files, or from each closed hour's ticks.
+
+    A day whose minute files the feed doesn't have yet, such as today, is read from its tick
+    files, one an hour, up to ``until``.
+
+    Args:
+        symbol: Dukascopy's symbol.
+        day: The day.
+        until: The start of the newest closed hour, in UTC.
+        read: Reads one file.
+        points: Points a unit of price.
+
+    Returns:
+        The day's bars.
+    """
+    start = datetime.combine(day, datetime.min.time(), UTC)
+    if start + timedelta(days=1) <= until + HOUR:
+        packed = {s: read(f"{folder(symbol, day, daily=True)}{s}_candles_min_1.bi5") for s in SIDES}
+        if all(p is not None for p in packed.values()):
+            return mid({s: hours(candles(p or b"", start, points)) for s, p in packed.items()})
+    sides: dict[str, list[Candle]] = {s: [] for s in SIDES}
+    hour = start
+    while hour <= until and hour < start + timedelta(days=1):
+        if (packed_ticks := read(f"{folder(symbol, day, daily=True)}{hour.hour:02d}h_ticks.bi5")):
+            for side, rows in ticks(packed_ticks, hour, points).items():
+                sides[side] += rows
+        hour += HOUR
+    return mid(sides)
+
+
+def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
+          now: datetime | None = None) -> list[Bar]:  # fmt: skip
+    """Pull a currency pair's hourly mid bars.
+
+    A first pull starts at :data:`FIRST`. A later pull starts :data:`OVERLAP` before the last
+    bar. A month before the current one is read from its two hourly files. When the feed has
+    no file for it, it is read day by day, but only if it ended in the last 31 days: an older
+    month with no file is before the pair's history. The current month is read day by day.
+
+    Args:
+        symbol: Dukascopy's symbol, such as "EURUSD".
+        horizon: "hourly", the only bars that the dataset gives.
+        last: The time of the series' last bar, or None for its whole history.
+        read: Reads one file of the datafeed.
+        now: The time of the pull, or None for the clock's time.
+
+    Returns:
+        The closed bars from the start, oldest first.
+
+    Raises:
+        ValueError: The horizon isn't hourly.
+    """
+    if horizon != "hourly":
+        raise ValueError(f"{DATASET} gives hourly bars, not {horizon!r}")
+    now = now or datetime.now(UTC)
+    until = now.replace(minute=0, second=0, microsecond=0) - HOUR  # the newest closed hour
+    first = datetime.combine(FIRST, datetime.min.time(), UTC)
+    if last is not None:
+        first = max(first, datetime.fromisoformat(last) - OVERLAP)
+    points = POINTS.get(symbol, DEFAULT_POINTS)
+    wanted = months(first.date(), until.date())
+    progress = Progress(f"Dukascopy months read for {symbol}", len(wanted))
+    bars: list[Bar] = []
+    for month in wanted:
+        progress.step()
+        start = datetime.combine(month, datetime.min.time(), UTC)
+        end = datetime.combine((month + timedelta(days=32)).replace(day=1), datetime.min.time(), UTC)
+        if end <= until + HOUR:  # a finished month: its last hour has closed
+            path = folder(symbol, month, daily=False)
+            packed = {s: read(f"{path}{s}_candles_hour_1.bi5") for s in SIDES}
+            if all(p is not None for p in packed.values()):
+                bars += mid({s: candles(p or b"", start, points) for s, p in packed.items()})
+                continue
+            if end < until - timedelta(days=31):  # before the pair's history
+                continue
+        day = max(month, first.date())
+        while day < end.date() and day <= until.date():
+            bars += day_bars(symbol, day, until, read, points)
+            day += timedelta(days=1)
+    return [b for b in bars if first <= datetime.fromisoformat(b.time) <= until]
