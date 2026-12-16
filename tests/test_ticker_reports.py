@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
 
+from open_familyoffice.research import report_dress as rd
 from open_familyoffice.research import reports as tr
 
 NOW = datetime(2026, 12, 7, 12, 0, tzinfo=UTC)
@@ -240,7 +241,10 @@ def test_render_gives_anchors_sources_summary_and_links():
     view = tr.render(_report(body, "Sum #5.", ("https://a.org/x", "A book (2001)")), NOW, units)
     assert view.sections[0] == ("1. What it is", "1-what-it-is")
     assert len(view.sections) == 8 and '<h2 id="8-ideas">' in view.html
-    assert view.sources == (("https://a.org/x", "https://a.org/x"), ("A book (2001)", None))
+    assert view.sources == (
+        ("https://a.org/x", "https://a.org/x", "a.org"),
+        ("A book (2001)", None, None),
+    )
     assert view.summary == f'<p>Sum <a href="{tr.report_links.ISSUES}5">#5</a>.</p>\n'
     assert (
         '<a href="../strategies/crypto-credit-calm.html"><code>crypto-credit-calm</code></a>'
@@ -274,3 +278,42 @@ def test_parse_splits_at_the_first_fence_and_wants_a_mapping_before_it(tmp_path)
     empty = _write(tmp_path, "AAA.md", "---\n---\nBody\n")
     with pytest.raises(ValueError, match="starts with front matter between --- lines"):
         tr.parse(empty)
+
+
+def test_dress_frames_tables_and_marks_caveats_and_quotes():
+    body = (
+        "| A | B |\n| - | -: |\n| 1 | 2 |\n\n"
+        "- **Survivorship:** gone.\n- **Shape:** wide.\n\n"
+        "**Hindsight.** Known now.\n\n**Shape.** Not a caveat.\n\n"
+        "Text with **Warning:** inside.\n\n> Quoted.\n"
+    )
+    html = tr.render_markdown(body)
+    frame = f'<div class="{rd.TABLE_CLASS}">\n<table>'
+    assert frame in html and "</table>\n</div>\n" in html
+    assert '<th style="text-align:right">B</th>' in html  # Markdown keeps the alignment
+    callout = f'class="{rd.CAVEAT_CLASS}"'
+    assert f"<li {callout}><strong>Survivorship:</strong> gone.</li>" in html
+    assert "<li><strong>Shape:</strong> wide.</li>" in html
+    assert f"<p {callout}><strong>Hindsight.</strong> Known now.</p>" in html
+    assert "<p><strong>Shape.</strong> Not a caveat.</p>" in html
+    assert "<p>Text with <strong>Warning:</strong> inside.</p>" in html
+    assert f"<blockquote {callout}>" in html
+    assert html.count(callout) == 3
+    # A loose list item, and a caveat as the second paragraph of an item.
+    loose = tr.render_markdown("- **Caveat:** a.\n\n  **Caution:** b.\n\n- c\n")
+    assert f"<li {callout}>\n<p><strong>Caveat:</strong> a.</p>" in loose
+    assert f"<p {callout}><strong>Caution:</strong> b.</p>" in loose
+    # A line that is only the opening of bold text is no caveat, and every label counts.
+    alone = rd.Token("inline", "", 0)
+    alone.children = [rd.Token("text", "", 0), rd.Token("strong_open", "strong", 1)]
+    assert rd.caveat(alone) is False and rd.caveat(rd.Token("inline", "", 0)) is False
+    strong = rd.Token("strong_open", "strong", 1)
+    strong.children = [strong, rd.Token("text", "", 0, content="Warning:")]
+    assert rd.caveat(strong) is False  # only a line of text is a caveat
+    # A caveat label in a heading or a table cell is no callout.
+    cells = tr.render_markdown(
+        "## **Warning:** h\n\n| **Caution:** a |\n| - |\n| **Caveat:** b |\n"
+    )
+    assert rd.CAVEAT_CLASS not in cells
+    for label in rd.CAVEATS:
+        assert callout in tr.render_markdown(f"**{label} risk:** x.")

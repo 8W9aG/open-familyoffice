@@ -19,7 +19,7 @@ def test_each_kind_has_an_index_page_and_each_unit_a_page(root, tmp_path):  # no
     for page in pages:
         assert (out / page).is_file(), page
     ticker = (out / "tickers" / "AAA.html").read_text()
-    assert '<h1 class="text-2xl font-semibold"><span class="font-mono">AAA</span>' in ticker
+    assert '<span class="font-mono text-3xl font-semibold tracking-tight">AAA</span>' in ticker
     assert 'href="../datasets/prices.html"' in ticker  # where it comes from
     assert (
         'href="../strategies/hold-a.html"' in ticker and 'href="../portfolios/mix.html"' in ticker
