@@ -1,5 +1,11 @@
 # Small-cap and emerging-market stocks at a volatility target, measured hourly
 
+## In brief
+
+- **Claim:** IWM and EEM scaled each hour to a constant volatility, measured on a week of hourly bars, earn a higher Sharpe ratio than the two held.
+- **Rule:** Each hour, hold IWM and EEM equally at the share that gives 12% volatility on 35 hourly bars, at most 1, kept within a 25% buffer, else bills.
+- **Result:** Sharpe +0.35 against 1/N's +0.30 from 2000 to 2026, with a drawdown of 30% against 60%; candidate.
+
 ## The claim
 
 A book of IWM (US small companies) and EEM (emerging-market stocks), scaled each hour to a constant volatility measured on its last week of hourly bars, earns a higher Sharpe ratio than the same two ETFs bought and held in equal shares. It also has a smaller drawdown.
@@ -39,3 +45,34 @@ The ones who lose are holders who keep the same exposure through turbulent spell
 Expected: a Sharpe ratio about 0.05 to 0.1 above 1/N's, as for SPY and as Harvey et al. find, with a drawdown well below 1/N's. The book's volatility is above 12% most of the time, so its average exposure is below 1 and its return a year is below 1/N's.
 
 Refuted if the net Sharpe ratio is at or below 1/N's, or if the drawdown is not smaller. Also refuted if the gain is gone in the span after 2018 (the after-the-source check). A higher Sharpe ratio that the deflated Sharpe ratio or StepM does not support is weak evidence, not a confirmation.
+
+## The result
+
+The harness ran the spec with `scripts/backtest.py iwm-eem-vol-target-hourly`, on 46,616 hourly bars from 2000-06-06 to 2026-12-14. The figures come from `backtests/iwm-eem-vol-target-hourly.json`.
+
+| | This unit, after costs and tax | 1/N of IWM and EEM | IWM and EEM bought and held |
+| --- | ---: | ---: | ---: |
+| Return a year | +5.8% | +6.3% | +7.0% |
+| Volatility a year | 12.8% | — | 22.3% |
+| Sharpe ratio | +0.35 | +0.30 | +0.33 |
+| Largest drawdown | 29.5% | 60.3% | 62.2% |
+
+- Mean gross exposure is 72%, and the book is in the market on almost every bar. Costs total 7.7% of capital over 26 years, at IWM's 1 bp and EEM's 2 bp spreads. The buffer keeps the trading low.
+- **Verdict label: candidate.** The deflated Sharpe ratio is 0.965 against the level 0.95, over 1 trial. StepM does not reject a zero alpha. The check "excess after costs and tax" fails: on the harness's per-period scale, the unit's Sharpe ratio over bills is 0.005 a period below the benchmark's. Those two checks fail, so the label is candidate, not paper trade.
+- **The timing adds nothing over a fixed share.** Against buy and hold scaled to the same mean exposure, its excess is −0.00002 a period. In the exposure null, random exposures with the same mean beat it 99% of the time (p = 0.992). So the gain in the Sharpe ratio comes from holding less of a volatile book, not from the hours it chose to hold less.
+- **Factors.** Against the Fama–French five factors and momentum, its alpha is +0.002 ± 0.014, which is zero. Its market loading is 0.52 and its small-company loading 0.37.
+- **After the source.** The split is at Harvey et al.'s sample end, 2017-12-31. Before it, the Sharpe ratio is +0.58 against the benchmark's +0.43 (30,867 periods). After it, it is +0.33 against +0.38 (15,749 periods). The gain is in the years before the source only. After 2018, the unit's Sharpe ratio is below the benchmark's.
+
+**Did the thesis hold?** No, as stated. Over the whole span, the Sharpe ratio after costs is 0.05 above 1/N's, and the drawdown is half of 1/N's. That is the size of gain that the thesis expected. But the thesis set two more tests, and the unit fails one of them: after 2018 the gain is gone, so the after-the-source check refutes it. The harness's own excess check also fails, and the exposure null shows no skill in the timing. The drawdown result holds in both halves. It is what any book with a lower share in IWM and EEM would show, and the exposure null says that a fixed lower share does as well.
+
+This differs from `spy-vol-target-hourly`, where the gain held after 2018. Harvey et al. warn against extending the effect beyond the assets that they test. On this evidence, their warning applies to US small companies and emerging markets together, at least after 2018. The two ETFs are tested together, so this test does not tell which of them loses the gain.
+
+## What it had to do without
+
+- **One book, not two.** The harness scales the whole book to its target, so IWM and EEM are not scaled one by one. Harvey et al. scale each asset. A test of each ETF alone would tell whether one of them carries the gain before 2018.
+- **Alpha Vantage's hourly grid.** The regular session has seven bars a day, and the first one merges the open with the next half-hour. The volatility on 35 bars leaves out the overnight gap's own size inside the bar.
+- **No EEM report.** EEM has no `docs/tickers/EEM.md`, so the dependency graph's view of it was not read.
+
+## Literature issues opened
+
+None. Harvey et al. (2018), Moreira and Muir (2017) and the reply to Moreira and Muir already have pages in `docs/literature/`.
