@@ -2,6 +2,12 @@
 
 Draw `draw-1216025300`: a revise draw for a quarterly strategy, on `tlt-unless-both-cross-asset-signals-bearish`. This is a new trial in the family of `tlt-cross-asset-momentum`, its third. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Each of two signals, falling bonds and rising stocks over the year, should move half of a Treasury book.
+- **Rule:** Each quarter, hold half of TLT for each vote: TLT's 252-day return above 0, SPY's at or below 0.
+- **Result:** Sharpe -0.04 against TLT's +0.13 from 2002 to 2026, with a drawdown of 34% against 49%; rejected.
+
 ## What failed in the units it revises
 
 `tlt-cross-asset-momentum` held TLT only while TLT's 12-month return was above SPY's. It was in TLT about a quarter of the time, and its verdict is rejected. `tlt-unless-both-cross-asset-signals-bearish` read the two signals by their signs, and held all of TLT unless both were bearish for bonds. It was in TLT 57% of the time, but its days in TLT earned nothing, and its Sharpe ratio was -0.03 against TLT's +0.13. Its verdict is rejected.
@@ -41,3 +47,35 @@ There is no research report for TLT (`docs/tickers/TLT.md` does not exist), and 
 Expected: a mean share of TLT of about 0.5. Half in TLT through the years of rising bonds and rising stocks, and through the second half of 2022, where the unit it revises was all in. All out in the first half of 2022 and in 2013–2014. A volatility well below TLT's, and a net Sharpe ratio above TLT's, with a smaller drawdown.
 
 Refuted if the net Sharpe ratio is at or below TLT held's, or the deflated Sharpe ratio, counted over the family's three trials, is below the harness's level.
+
+## The result
+
+The harness says **rejected**. Run on 2002-10-02 to 2026-12-15, 6,090 daily periods, as the third trial in the family of `tlt-cross-asset-momentum`.
+
+| Metric | Strategy, net | TLT bought and held |
+| --- | --- | --- |
+| A year | +1.2% | +2.6% |
+| Volatility | 7.7% | 14.2% |
+| Sharpe ratio | -0.04 | +0.13 |
+| Max drawdown | -33.6% | -48.9% |
+
+- The deflated Sharpe ratio is 0.341 over 3 trials, against the level of 0.95. StepM does not reject zero alpha. Its excess over TLT after costs and tax is negative. These are the failed gating checks.
+- Its mean share of TLT is 0.34, below the 0.5 expected, and it holds some TLT 57% of the time, as the unit it revises does. Its days in TLT earned nothing: the in-market return is -0.002% a day, and the exposure null puts it at the 15th percentile of random holdings with the same exposure (p = 0.85).
+- The sizing halved the cost of each wrong state, and it halved the gain of each right one. Its volatility is 7.7%, against 11.4% for the unit it revises, but its return a year is +1.2% against +0.8%, so its Sharpe ratio is no better (-0.04 against -0.03).
+- The two votes still left TLT before its rallies. It made -3% in 2010 and -1% in 2011, against +8% and +33% for TLT, and +7% in 2014 against TLT's +27%.
+- The state that both votes favour went against it once, and that cost the most. It was all in TLT for 2009, after a year of rising bonds and falling stocks, and lost 22% with TLT as stocks recovered.
+- **2022, the one event since publication, went better than in the unit it revises.** It was out in the first half of 2022 (+0.3% against TLT's -22.0%). From July 2022 to July 2023 it was half in TLT when the unit it revises was all in, and made -2.5% against TLT's -8.2%. Its 2022 return was -5.5%, against -12.8% for the unit it revises, -31.5% for TLT, and +2% for `tlt-cross-asset-momentum`.
+- **After the paper's publication** (2020-12-31), over 1,495 periods, its Sharpe ratio is +0.04, against -0.48 for TLT held, -0.36 for the unit it revises and +0.40 for `tlt-cross-asset-momentum`. Before it, its Sharpe ratio is 0.22 against TLT's 0.52. So the edge after the source holds against TLT, but only over one bond bear market, and it is below the family's first trial.
+- Costs are 0.2% of capital.
+
+Refuted. Its net Sharpe ratio is below TLT held's, and the DSR is far below the level. Sizing by the votes made the rule less volatile, but not more accurate: the two signals did not predict TLT's next quarter on the 2002 onward sample, so a sum of them did not either. The rerun of the family for its three trials keeps each earlier verdict: `tlt-cross-asset-momentum` is rejected (DSR 0.208), and `tlt-unless-both-cross-asset-signals-bearish` is rejected (DSR 0.360).
+
+## What it had to do without
+
+- The paper's own construction: its full text was not read, so its lookback, its sample end and how it combines the two signals are unknown. The sum of two equal votes is my construction.
+- Data before TLT's listing in 2002: the 1994 bond rout is not in the sample. A long Treasury total-return series from before 2002, recorded under `wanted`, would test the votes there.
+- A short side: the paper's signals are for long and short positions in bond futures, and this rule only holds TLT or bills.
+
+## Literature issues
+
+None opened. The paper is already named in the units this revises, and the run is unattended, so no new source was read. `docs/literature/time-series-momentum.md` covers Moskowitz, Ooi and Pedersen (2012).
