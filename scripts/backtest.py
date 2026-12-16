@@ -9,7 +9,6 @@ repository.
 Usage::
 
     uv run python scripts/backtest.py <strategy> [more ...] [--family] [--verbose] [--as-of T]
-        [--jobs N]
 
 ``--as-of record`` reruns each strategy at its record's ``run`` time. So the record of a
 strategy that a change doesn't touch stays the same (``backtest_as_of``, #3197). ``--jobs N``
@@ -482,7 +481,7 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
     BACKTESTS.mkdir(exist_ok=True)
     options = {"root": root, "venue": args.venue, "regime": args.regime, "verbose": args.verbose,
                "as_of": args.as_of, "family": args.family}  # fmt: skip
-    tasks = backtest_jobs.groups({s: registry.strategies[s].family for s in targets}, targets)
+    tasks = backtest_jobs.groups({s: root(registry.strategies[s]) for s in targets}, targets)
     # Record each strategy and print one line by default (or the full report with --verbose).
     errors = []
     for (group, _), lines, error in backtest_jobs.run_tasks(

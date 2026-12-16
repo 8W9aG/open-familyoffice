@@ -20,11 +20,12 @@ from typing import Any
 from labinacan.progress import Progress
 
 
-def groups(families: Mapping[str, str | None], targets: Sequence[str]) -> list[list[str]]:
-    """The strategies of a run as tasks: one task for each family, and one for each lone strategy.
+def groups(roots: Mapping[str, str], targets: Sequence[str]) -> list[list[str]]:
+    """The strategies of a run as tasks: one task for each family.
 
     Args:
-        families: Each strategy's family, or None when it has none.
+        roots: Each strategy's family root (``families.root``). A strategy with no family is
+            the root of its own.
         targets: The strategies, in the order of the run.
 
     Returns:
@@ -33,8 +34,7 @@ def groups(families: Mapping[str, str | None], targets: Sequence[str]) -> list[l
     """
     tasks: dict[str, list[str]] = {}
     for strategy in dict.fromkeys(targets):
-        family = families.get(strategy)
-        tasks.setdefault(strategy if family is None else f"family {family}", []).append(strategy)
+        tasks.setdefault(roots[strategy], []).append(strategy)
     return list(tasks.values())
 
 

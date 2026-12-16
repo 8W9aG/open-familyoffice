@@ -12,11 +12,18 @@ import backtest_jobs as jobs  # noqa: E402
 
 
 def test_each_family_is_one_task_in_the_order_of_the_run():
-    families = {"a1": "a", "b": None, "a2": "a", "c1": "c", "d": None}
-    targets = ["b", "a2", "c1", "a1", "d", "b"]
-    assert jobs.groups(families, targets) == [["b"], ["a2", "a1"], ["c1"], ["d"]]
-    assert jobs.groups({"x": "x"}, ["x"]) == [["x"]]  # a family named as a lone strategy
-    assert jobs.groups({"x": "y", "y": None}, ["x", "y"]) == [["x"], ["y"]]
+    roots = {"a": "a", "a1": "a", "b": "b", "a2": "a", "c1": "c", "d": "d"}
+    targets = ["b", "a2", "c1", "a1", "d", "b", "a"]
+    assert jobs.groups(roots, targets) == [["b"], ["a2", "a1", "a"], ["c1"], ["d"]]
+
+
+def test_a_family_s_root_is_its_family_or_its_own_id():
+    from types import SimpleNamespace
+
+    from open_familyoffice import families
+
+    assert families.root(SimpleNamespace(id="a1", family="a")) == "a"
+    assert families.root(SimpleNamespace(id="a", family=None)) == "a"
 
 
 def test_one_job_runs_the_tasks_here_in_order_and_keeps_going_after_a_failure(monkeypatch):
