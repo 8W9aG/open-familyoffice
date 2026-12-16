@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 467" width="760" height="467" role="img">
+<title>Two panels. The left panel shows six horizontal 95% intervals for the book&#x27;s Sharpe ratio less the gold sleeve&#x27;s, on daily and monthly returns over 2004-2026, 2008-2026 and 2020-2026. Every interval crosses zero. The right panel compares the largest falls: as run, 31.3% for the book against 37.8% for gold; with gold scaled down to the book&#x27;s risk, 31.3% against 25.5%; with the book scaled up to gold&#x27;s risk, 44.8% against 37.8%.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="467" rx="10"/>
+<text x="20.0" y="30.0" class="title">The book&#x27;s Sharpe gain over gold is +0.02, and every interval crosses zero;</text>
+<text x="20.0" y="53.0" class="title">at equal risk, the gold sleeve alone has the smaller fall</text>
+<text x="20.0" y="73.0" class="sub">Left: the book&#x27;s Sharpe ratio less the gold sleeve&#x27;s, with paired circular block bootstrap 95% intervals</text>
+<text x="20.0" y="91.0" class="sub">(5,000 draws). Right: the largest daily fall, 2004-2026, as run and at matched risk.</text>
+<path class="grid" d="M150.0 141.0L150.0 351.0"/>
+<text x="150.0" y="366.0" class="small" text-anchor="middle">−0.4</text>
+<path class="grid" d="M233.3 141.0L233.3 351.0"/>
+<text x="233.3" y="366.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M316.7 141.0L316.7 351.0"/>
+<text x="316.7" y="366.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M400.0 141.0L400.0 351.0"/>
+<text x="400.0" y="366.0" class="small" text-anchor="middle">0.8</text>
+<path class="dip" d="M233.3 141.0L233.3 351.0"/>
+<text x="150.0" y="133.0" class="head">Sharpe ratio, book less gold</text>
+<path class="line sc1" d="M187.4 158.5L285.5 158.5"/>
+<circle class="fc1" cx="237.7" cy="158.5" r="3.5"/>
+<text x="142.0" y="162.5" class="small" text-anchor="end">daily, 2004-2026</text>
+<text x="237.7" y="150.5" class="small" text-anchor="middle">+0.02</text>
+<path class="line sc1" d="M186.3 193.5L300.1 193.5"/>
+<circle class="fc1" cx="242.6" cy="193.5" r="3.5"/>
+<text x="142.0" y="197.5" class="small" text-anchor="end">daily, 2008-2026</text>
+<text x="242.6" y="185.5" class="small" text-anchor="middle">+0.04</text>
+<path class="line sc1" d="M188.5 228.5L357.5 228.5"/>
+<circle class="fc1" cx="277.0" cy="228.5" r="3.5"/>
+<text x="142.0" y="232.5" class="small" text-anchor="end">daily, 2020-2026</text>
+<text x="277.0" y="220.5" class="small" text-anchor="middle">+0.21</text>
+<path class="line sc1" d="M189.3 263.5L299.9 263.5"/>
+<circle class="fc1" cx="245.4" cy="263.5" r="3.5"/>
+<text x="142.0" y="267.5" class="small" text-anchor="end">monthly, 2004-2026</text>
+<text x="245.4" y="255.5" class="small" text-anchor="middle">+0.06</text>
+<path class="line sc1" d="M187.6 298.5L314.2 298.5"/>
+<circle class="fc1" cx="251.1" cy="298.5" r="3.5"/>
+<text x="142.0" y="302.5" class="small" text-anchor="end">monthly, 2008-2026</text>
+<text x="251.1" y="290.5" class="small" text-anchor="middle">+0.09</text>
+<path class="line sc1" d="M178.0 333.5L368.7 333.5"/>
+<circle class="fc1" cx="283.9" cy="333.5" r="3.5"/>
+<text x="142.0" y="337.5" class="small" text-anchor="end">monthly, 2020-2026</text>
+<text x="283.9" y="325.5" class="small" text-anchor="middle">+0.24</text>
+<path class="grid" d="M460.0 351.0L740.0 351.0"/>
+<text x="453.0" y="355.0" class="small" text-anchor="end">0</text>
+<path class="grid" d="M460.0 310.6L740.0 310.6"/>
+<text x="453.0" y="314.6" class="small" text-anchor="end">10</text>
+<path class="grid" d="M460.0 270.2L740.0 270.2"/>
+<text x="453.0" y="274.2" class="small" text-anchor="end">20</text>
+<path class="grid" d="M460.0 229.8L740.0 229.8"/>
+<text x="453.0" y="233.8" class="small" text-anchor="end">30</text>
+<path class="grid" d="M460.0 189.5L740.0 189.5"/>
+<text x="453.0" y="193.5" class="small" text-anchor="end">40</text>
+<path class="grid" d="M460.0 149.1L740.0 149.1"/>
+<text x="453.0" y="153.1" class="small" text-anchor="end">50</text>
+<text x="460.0" y="133.0" class="head">largest daily fall, %</text>
+<rect class="fc1" x="474.9" y="224.5" width="29.9" height="126.5" rx="1.5"/>
+<text x="489.9" y="220.5" class="small" text-anchor="middle">31.3</text>
+<rect class="fc2" x="508.5" y="198.5" width="29.9" height="152.5" rx="1.5"/>
+<text x="523.5" y="194.5" class="small" text-anchor="middle">37.8</text>
+<text x="506.7" y="367.0" class="small" text-anchor="middle">as run</text>
+<rect class="fc1" x="568.3" y="224.5" width="29.9" height="126.5" rx="1.5"/>
+<text x="583.2" y="220.5" class="small" text-anchor="middle">31.3</text>
+<rect class="fc2" x="601.9" y="248.0" width="29.9" height="103.0" rx="1.5"/>
+<text x="616.8" y="244.0" class="small" text-anchor="middle">25.5</text>
+<text x="600.0" y="367.0" class="small" text-anchor="middle">gold 0.65×</text>
+<rect class="fc1" x="661.6" y="170.2" width="29.9" height="180.8" rx="1.5"/>
+<text x="676.5" y="166.2" class="small" text-anchor="middle">44.8</text>
+<rect class="fc2" x="695.2" y="198.5" width="29.9" height="152.5" rx="1.5"/>
+<text x="710.1" y="194.5" class="small" text-anchor="middle">37.8</text>
+<text x="693.3" y="367.0" class="small" text-anchor="middle">book 1.53×</text>
+<circle class="fc1" cx="25.0" cy="389.0" r="5"/>
+<text x="35.0" y="393.0">three-sleeve book</text>
+<circle class="fc2" cx="163.2" cy="389.0" r="5"/>
+<text x="173.2" y="393.0">gold sleeve</text>
+</svg>
