@@ -9,6 +9,10 @@ repository.
 Usage::
 
     uv run python scripts/backtest.py <strategy> [more ...] [--family] [--verbose]
+        [--as-of record|<ISO time>]
+
+``--as-of record`` reruns each strategy at its record's ``run`` time, so the record of a
+strategy that a change doesn't touch stays the same (``backtest_as_of``, #3197).
 """
 
 from __future__ import annotations
@@ -44,6 +48,7 @@ from open_familyoffice.labels import summary
 from open_familyoffice.tearsheet_members import in_market_kept
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import backtest_as_of  # noqa: E402
 from backtest_format import (  # noqa: E402
     SPLIT,
     YEAR,
@@ -385,8 +390,8 @@ def run(
     return unit, result, data
 
 
-def _returns_first(targets: list[str], root: Path, venue: str, regime: str,
-                   registry: Any) -> None:  # pragma: no cover (network and harness)  # fmt: skip
+def _returns_first(targets: list[str], root: Path, venue: str, regime: str, registry: Any,
+                   as_of: str | None = None) -> None:  # pragma: no cover (harness)  # fmt: skip
     """Record each member's returns, with no family statistics, before the family's run.
 
     Each member's family statistics read the others' current returns. When a change touches
@@ -398,11 +403,13 @@ def _returns_first(targets: list[str], root: Path, venue: str, regime: str,
         venue: The cost model's venue.
         regime: The tax regime's code.
         registry: The registry (``units.Registry``).
+        as_of: The ``--as-of`` value (``backtest_as_of.at``), or None for now.
     """
     for strategy in targets:
-        unit, result, _ = run(strategy, root, venue, regime, registry=registry, lone=True)
         path = BACKTESTS / f"{strategy}.json"
-        path.write_text(dumps(record(unit, result.to_dict(), datetime.now(UTC), registry)))
+        at = backtest_as_of.at(as_of, path, datetime.now(UTC))
+        unit, result, _ = run(strategy, root, venue, regime, registry=registry, lone=True, at=at)
+        path.write_text(dumps(record(unit, result.to_dict(), at, registry)))
 
 
 def main() -> None:  # pragma: no cover  # long-function: its CLI options, then one loop
@@ -421,6 +428,7 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
                         help="also rerun every member of the family (#1256)")  # fmt: skip
     parser.add_argument("--verbose", "-v", action="store_true",
                         help="print full checks, tables, and pull statuses")  # fmt: skip
+    backtest_as_of.add_option(parser)
     args = parser.parse_args()
     if args.split_only:  # a source's date needs no new run (#1342)
         for strategy in args.strategies:
@@ -436,15 +444,15 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
     targets = family_members(registry, args.strategies) if args.family else args.strategies
     BACKTESTS.mkdir(exist_ok=True)
     if args.family:  # record each member's returns first (#1352)
-        _returns_first(targets, root, args.venue, args.regime, registry)
+        _returns_first(targets, root, args.venue, args.regime, registry, args.as_of)
     # Record each strategy and print one line by default (or the full report with --verbose).
     for strategy in targets:
-        at = datetime.now(UTC)
+        path = BACKTESTS / f"{strategy}.json"
+        at = backtest_as_of.at(args.as_of, path, datetime.now(UTC))  # (#3197)
         unit, result, _ = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
                               registry=registry, at=at)  # fmt: skip
         done = result.to_dict()
         kept = record(unit, done, at, registry)
-        path = BACKTESTS / f"{strategy}.json"
         path.write_text(dumps(kept))
         if args.verbose:
             print_verbose(strategy, result, done, kept, path)
