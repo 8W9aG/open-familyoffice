@@ -2,22 +2,30 @@
 
 ``scripts/accruals_study.py`` runs the harness and gives these functions the rule's books and
 the runs' daily returns. Each function reads plain lists, so the tests can check it on small
-inputs.
+inputs. :func:`variant` changes the registered rule for one diagnostic run, and :func:`until`
+cuts the stored lines at the record's last bar.
 """
 
 from __future__ import annotations
 
+import copy
 import math
 import random
 import statistics
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
+from datetime import datetime
 from typing import Any
+
+from open_familyoffice import units
 
 ANN = 252.0  # US stocks trade on about 252 days a year, so a year has 252 daily periods
 PAIRS = (("GOOG", "GOOGL"),)  # two share classes of one company in the universe
 Z_TEST = 1.6449  # one-sided 5% test
 Z_POWER = 0.8416  # 80% power
+ALL = 1000  # a count of names above the universe's, so the book holds every scored member
+LEFT_OUT = ("AMZN", "META")  # the two names whose non-cash charges the issue asks about
 
 
 def equal(book: Sequence[str]) -> dict[str, float]:
@@ -189,3 +197,79 @@ def years_for(ratio: float) -> float | None:
         The years, or None when no length can show the edge.
     """
     return (Z_TEST + Z_POWER) ** 2 / ratio**2 if ratio > 0 else None
+
+
+def until(data: Mapping[Any, Sequence[dict[str, Any]]],
+          end: str) -> dict[Any, list[dict[str, Any]]]:  # fmt: skip
+    """Each series' stored lines up to the record's last bar (#2398).
+
+    A bar after the record's last bar can have been public before the record's run time. But
+    the record's store did not yet hold it. Such a bar makes the rule's
+    run longer than the record, and changes the return on the record's last bar.
+
+    Args:
+        data: Each series' stored lines, each with its ``time``.
+        end: The record's last bar, as an ISO time.
+
+    Returns:
+        Each series' lines whose time is not after ``end``.
+    """
+    cut = datetime.fromisoformat(end)
+    return {k: [x for x in v if datetime.fromisoformat(x["time"]) <= cut]
+            for k, v in data.items()}  # fmt: skip
+
+
+def _filed(name: str) -> dict[str, Any]:
+    """The rule's node for one filed field.
+
+    Args:
+        name: The field.
+
+    Returns:
+        The node.
+    """
+    return {"filed": {"field": name}}
+
+
+def variant(unit: units.Strategy, name: str) -> units.Strategy:
+    """The unit with one thing changed, for one diagnostic run.
+
+    Args:
+        unit: The registered unit.
+        name: ``scored`` holds every scored member, ``high`` the highest accruals,
+            ``depreciation`` scores with depreciation added back, ``noncash`` with depreciation
+            and pay in shares added back (#2398), and ``without`` never holds the names in
+            :data:`LEFT_OUT`.
+
+    Returns:
+        The changed unit.
+
+    Raises:
+        ValueError: The name is not one of the five above.
+    """
+    rule = copy.deepcopy(unit.rule) or {}
+    cfo, ni, assets = _filed("operating_cash_flow"), _filed("net_income"), _filed("assets")
+    if name == "scored":
+        return replace(unit, parameters={**unit.parameters, "holdings": ALL})
+    if name == "high":
+        # Net income less cash from operations: the highest accruals rank first.
+        rule["score"] = {"ratio": {"a": {"difference": {"a": ni, "b": cfo}}, "b": assets}}
+        return replace(unit, rule=rule)
+    if name == "depreciation":
+        # Cash from operations less net income less depreciation: depreciation added back to
+        # the accruals, which leaves mostly working-capital and other non-cash items.
+        less = {"difference": {"a": {"difference": {"a": cfo, "b": ni}},
+                               "b": _filed("depreciation")}}  # fmt: skip
+        rule["score"] = {"ratio": {"a": less, "b": assets}}
+        return replace(unit, rule=rule)
+    if name == "noncash":
+        # Depreciation and pay in shares both added back (#2398): the two large non-cash
+        # charges of AMZN and META.
+        less = {"difference": {"a": {"difference": {"a": {"difference": {"a": cfo, "b": ni}},
+                                                    "b": _filed("depreciation")}},
+                               "b": _filed("share_based_compensation")}}  # fmt: skip
+        rule["score"] = {"ratio": {"a": less, "b": assets}}
+        return replace(unit, rule=rule)
+    if name == "without":
+        return replace(unit, tickers=tuple(t for t in unit.tickers if t not in LEFT_OUT))
+    raise ValueError(f"no variant {name!r}")

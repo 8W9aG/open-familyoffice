@@ -78,6 +78,12 @@ FIELDS: dict[str, tuple[tuple[str, ...], bool]] = {
     "shares_outstanding": (("dei:EntityCommonStockSharesOutstanding",), False),
     "shares_diluted": (("WeightedAverageNumberOfDilutedSharesOutstanding",), True),
     "net_fixed_assets": (("PropertyPlantAndEquipmentNet",), False),
+    # Pay in shares, a non-cash charge (#2398). The cash-flow statement's add-back comes first,
+    # because the accruals score reads that statement. The expense is the fallback.
+    "share_based_compensation": (
+        ("ShareBasedCompensation", "AllocatedShareBasedCompensationExpense"),
+        True,
+    ),  # fmt: skip
 }
 UNITS = ("USD", "USD/shares", "shares")  # the units read: dollars, per share, and shares
 YEAR = (350, 380)  # the days of a period that counts as a fiscal year, for a flow

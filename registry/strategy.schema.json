@@ -575,6 +575,7 @@
                     "shares_outstanding",
                     "shares_diluted",
                     "net_fixed_assets",
+                    "share_based_compensation",
                     "revenue_q",
                     "eps_diluted_q",
                     "dividends_per_share_q"
