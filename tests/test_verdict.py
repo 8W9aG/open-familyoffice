@@ -7,7 +7,7 @@ from dataclasses import replace
 import pytest
 
 from open_familyoffice import verdict as v
-from open_familyoffice.evaluation import Estimate, Evaluation
+from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import dsr, psr, sharpe_ratio
 from open_familyoffice.overfitting import Pbo
 
@@ -47,13 +47,14 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_12_with_the_maintainers_levels():
+def test_the_rule_is_version_13_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), and named benchmarks (#961).
     # Statistics over bills (#1562) and the harder of buy-and-hold and reset (#1903). The
     # window after the graph build for a strategy on edges (#2744). Futures without roll gaps
     # for a strategy that trades or reads one (#2836). The Sharpe ratio, not the mean, in the
-    # excess check (#2948). Bets, not exposure, for a discrete event run (#3123).
-    assert v.PROTOCOL_VERSION == 12
+    # excess check (#2948). Bets, not exposure, for a discrete event run (#3123). A 50% cap on
+    # the drawdown of a paper trade (#3118).
+    assert v.PROTOCOL_VERSION == 13 and v.MAX_DRAWDOWN == 0.50
     assert {8} == v.EDGES_ONLY and {10} == v.FUTURES_ONLY
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE, v.MIN_BETS) == (0.95, 0.10, 0.01, 1)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
@@ -213,7 +214,7 @@ def test_a_strategy_that_calls_a_language_model_is_flagged_for_leakage():
     assert (flag.name, flag.passed, flag.reason) == ("language model", True, v.LEAKAGE)
     assert "large amount of leakage" in v.LEAKAGE and "run longer" in v.LEAKAGE
     assert result.verdict == "paper trade"
-    assert len(v.judge(case(rows, bench, 0)).checks) == 4
+    assert len(v.judge(case(rows, bench, 0)).checks) == 5
 
 
 @pytest.mark.parametrize("selected", [-1, 10])
@@ -237,7 +238,25 @@ def test_the_checks_are_named_in_order():
         "deflated Sharpe ratio",
         "StepM",
         "excess after costs and tax",
+        "maximum drawdown",
     ]
+
+
+def test_a_paper_trade_over_the_drawdown_cap_is_a_candidate(monkeypatch):
+    # A unit that passes every other check but the drawdown cap is a candidate (#3118).
+    bench, rows = world()
+    seen = []
+
+    def gate(returns, benchmark, bills, cap):
+        seen.append((list(returns), list(benchmark), list(bills), cap))
+        return Check("maximum drawdown", False, "over")
+
+    monkeypatch.setattr(v, "drawdown_check", gate)
+    result = v.judge(case(rows, bench, len(rows) - 1, bills=[0.0001] * len(bench)))
+    assert [c.passed for c in result.checks[:4]] == [True] * 4
+    assert result.checks[4] == Check("maximum drawdown", False, "over")
+    assert result.verdict == "candidate"
+    assert seen == [(rows[-1], bench, [0.0001] * len(bench), 0.50)]
 
 
 def test_two_trials_are_deflated_and_get_a_pbo():

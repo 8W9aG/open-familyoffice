@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import harness_checks
+from open_familyoffice import cash, harness_checks
 from open_familyoffice.cash import (
     RISK_FREE,
     TOLERANCE,
@@ -338,3 +338,52 @@ def test_a_run_records_its_gaps():
     late = simulate(replace(m, cash={times[2]: 0.002}), lambda _n, _d: {"A": 0.5}, FREE, 100.0)
     assert late.bill_gaps == (1, 0)
     assert simulate(m, lambda _n, _d: {"A": 0.5}, FREE, 100.0).bill_gaps == (0, 0)
+
+
+def test_vol_targeted_scales_the_excess_down_and_keeps_the_bills():
+    # k = σ(benchmark − bills) / σ(returns − bills) = 0.05 / 0.1 (#3118).
+    k, rows = cash.vol_targeted([0.11, -0.09], [0.06, -0.04], [0.01, 0.01])
+    assert k == pytest.approx(0.5)
+    assert rows == pytest.approx([0.06, -0.04])
+
+
+def test_vol_targeted_never_levers_up():
+    k, rows = cash.vol_targeted([0.02, -0.02], [0.2, -0.2], [])
+    assert (k, rows) == (1.0, [0.02, -0.02])
+
+
+def test_vol_targeted_has_no_target_when_either_excess_is_flat():
+    assert cash.vol_targeted([0.02, -0.02], [0.01, 0.01], [0.01, 0.01]) is None
+    assert cash.vol_targeted([0.01, 0.01], [0.02, -0.02], [0.01, 0.01]) is None
+
+
+def test_a_drawdown_at_the_cap_passes():
+    check = cash.drawdown_check([0.1, -0.5, 0.2], [0.0, 0.0, 0.0], [], 0.5)
+    assert check == cash.Check(
+        "maximum drawdown", True, "its maximum drawdown is 50.0%, at or under the cap of 50% (#3118)"
+    )
+
+
+def test_a_drawdown_over_the_cap_passes_once_vol_targeted():
+    # The run falls 60%; at 0.25 times its exposure it falls 15%.
+    check = cash.drawdown_check([0.4, -0.6], [0.1, -0.15], [], 0.5)
+    assert check.passed
+    assert check.reason == (
+        "its maximum drawdown is 60.0%, over the cap of 50%; at 0.25 times its exposure, "
+        "vol-targeted to the benchmark's volatility, it is 15.0% (#3118)"
+    )
+
+
+def test_a_drawdown_over_the_cap_fails_when_still_over_once_vol_targeted():
+    check = cash.drawdown_check([0.4, -0.6], [0.4, -0.6], [], 0.5)
+    assert not check.passed
+    assert check.reason.endswith("at 1.00 times its exposure, vol-targeted to the benchmark's "
+                                 "volatility, it is 60.0% (#3118)")  # fmt: skip
+
+
+def test_a_drawdown_over_the_cap_fails_with_no_volatility_to_target():
+    check = cash.drawdown_check([0.4, -0.6], [0.01, 0.01], [0.01, 0.01], 0.5)
+    assert check == cash.Check(
+        "maximum drawdown", False, "its maximum drawdown is 60.0%, over the cap of 50%, and the "
+        "benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
+    )  # fmt: skip
