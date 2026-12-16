@@ -133,3 +133,11 @@ def test_reads_the_last_trade_at_or_before_the_settled_time():
     assert _orders(c, at, settled=4) == []
     assert _orders(c, at, settled=1.5) == []
     assert _orders(c, at, settled=2.5) == [Order("M", YES, m.STAKE)]
+
+
+def test_reads_the_price_now_from_the_last_trade_not_a_middle_one():
+    at = SATURDAY + 6 * HOUR
+    prices = ((4 * HOUR, 0.80), (2 * HOUR, 0.50), (HOUR / 2, 0.80))
+    trades = tuple(Trade(at - ago, price, 10, True) for ago, price in prices)
+    c = Contract("M", "btc-up-or-down-daily", START, END, trades, None, None)
+    assert _orders(c, at) == [Order("M", YES, m.STAKE)]
