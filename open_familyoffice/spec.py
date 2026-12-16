@@ -22,8 +22,9 @@ and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915), ``gr
 ``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read the market's condition
 from :mod:`conditions` (#1532). ``log_range``, ``log_hold``, ``overnight_news``, ``gap`` and
 ``panel_forecast`` are in :mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a
-child in a block of calendar months (:mod:`grammar.periods`, #2470). Each other node reads
-children at offset ``back``.
+child in a block of calendar months (:mod:`grammar.periods`, #2470). ``comps`` gives a
+ticker's value less that of its nearest peers (:mod:`grammar.comps`, #2533). Each other node
+reads children at offset ``back``.
 :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
@@ -109,6 +110,9 @@ GRAMMAR: dict[str, dict[str, str]] = {
     **{op: {"of": "node", "window": "param"} for op in WINDOWED},
     **{op: {"a": "node", "b": "node"} for op in PAIRS},
     "exp": {"of": "node"},
+    "log": {"of": "node"},  # the natural log, with no value at zero or below (#2533)
+    # A ticker's value less the mean of its k nearest peers by the by values (grammar/comps.py).
+    "comps": {"of": "node", "by": "nodes", "k": "param", "among?": "node"},
     # A side that opens at one line and closes at another (sizing/band.py).
     "band": {"of": "node", "open": "param", "close": "param", "window": "param"},
     **{op: {"of": "node", "months": "param"} for op in PERIODS},  # grammar/periods.py
@@ -147,7 +151,7 @@ _FIELD_CHOICES = (("filed", NAMES), ("cup", CUP_FIELDS), ("greenwald", GREENWALD
 CHECKS_FROM = {
     "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
     "panel_forecast": "overnight.panel", "band": "sizing.band", "gap": "overnight.gaps",
-    **dict.fromkeys(PERIODS, "grammar.periods"),
+    **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps",
 }  # fmt: skip
 
 

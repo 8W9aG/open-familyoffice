@@ -29,7 +29,7 @@ import numpy as np
 from open_familyoffice.bartime import per_year, per_year_stamps
 from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
-from open_familyoffice.grammar import periods
+from open_familyoffice.grammar import comps, periods
 from open_familyoffice.interpreter_context import (
     CLOSE,
     INPUTS,
@@ -64,6 +64,32 @@ __all__ = [
     "size",
     "value",
 ]
+
+
+# The operators whose own modules read them, each as read(args, ctx, back, value).
+_DELEGATED: dict[str, Callable[[Mapping[str, Any], Context, int, Callable[..., float]], float]] = {
+    "panel_forecast": panel.forecast, "band": band.state, "comps": comps.read,
+}  # fmt: skip
+
+
+def _exp_log(op: str, x: float) -> float:
+    """The natural exponential or log of a value.
+
+    Args:
+        op: ``exp`` or ``log``.
+        x: The value.
+
+    Returns:
+        The result.
+
+    Raises:
+        Short: ``log`` of zero or less, which has no value (#2533).
+    """
+    if op == "exp":
+        return math.exp(x)
+    if x <= 0:
+        raise Short
+    return math.log(x)
 
 
 def value(n: Node, ctx: Context, back: int = 0) -> float:
@@ -104,14 +130,12 @@ def value(n: Node, ctx: Context, back: int = 0) -> float:
         return event_window(op, args, ctx, back)
     if op == "forecast":
         return _forecast(args, ctx, back)
-    if op == "panel_forecast":
-        return panel.forecast(args, ctx, back, value)
-    if op == "band":
-        return band.state(args, ctx, back, value)
+    if op in _DELEGATED:
+        return _DELEGATED[op](args, ctx, back, value)
     if op in PERIODS:
         return periods.read(op, args, ctx, back, value)
-    if op == "exp":
-        return math.exp(value(args["of"], ctx, back))
+    if op in ("exp", "log"):
+        return _exp_log(op, value(args["of"], ctx, back))
     # A condition is 1.0 or 0.0, so and, or and not read any nonzero value as true.
     if op in ("and", "or"):
         found = [value(child, ctx, back) != 0 for child in args["of"]]

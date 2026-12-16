@@ -1,0 +1,73 @@
+name: Cheapest against financial comps, top 10 of the S&P 100
+description: "Jiang, Johnson and O'Cofaigh (2026) find that comps chosen on financial similarity fit valuation multiples far better than comps from the same industry, and that a firm's gap to its comps' multiple predicts its return. #1976 found the same ranking on the S&P 100: the 5 nearest firms on seven 10-K ratios fit log P/S with a mean R² of 0.225, against -0.052 for industry comps. Each quarter this strategy finds, for each non-financial member, the 5 other members nearest it on those ratios, as filed by then (the comps operator, #2533). Its score is its log P/S less the mean of its comps'. It holds the 10 members furthest below their comps in equal shares, long only. The universe is graham-defensive's without financial firms (SIC 6000 to 6999), with 17 departed members on Alpha Vantage's prices (#1352), so a little survivorship bias remains. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+source:
+  cite: Jiang, Johnson and O'Cofaigh (2026)
+  sample_end: 2025
+  published: 2026-12-03
+tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMZN, ANET, AVGO, BA, BKNG, BMY, CAT, CMCSA, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, HD, IBM, INTC, INTU, ISRG, JNJ, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNP, UPS, V, VZ, WMT, XOM, AEP, AES, APA, BAX, BIIB, CHTR, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HON, HPQ, IP, KHC, KMI, NKE, NOV, NSC, OXY, PYPL, SLB, TGT, TJX, WMB, XRX, AGN, AVP, BHI, CELG, COV, DD.OLD, DWDP, DD, HNZ, HSH, RTN, TWX, WAG, WBA, AA.OLD, DOW]
+wanted:
+  - dataset: delisted S&P 100 members' prices
+    provider: CRSP or Norgate Data
+    access: paid
+    adds: "Prices of the past members that were delisted or whose symbol now names another company (#830)."
+    expected: "Removes the survivorship bias in the universe, which flatters both this unit and its 1/N benchmark."
+    impact: high
+  - dataset: point-in-time SIC codes
+    provider: SEC EDGAR or Compustat
+    access: free
+    adds: "Each firm's SIC code at each date, where the universe now leaves out the firms whose code is financial today."
+    expected: "A firm that became or stopped being financial would enter the pool only while it was not."
+    impact: low
+parameters:
+  zero: 0
+  min_shares: 1000000
+  comps: 5
+  one: 1
+  holdings: 10
+rule:
+  when:
+    and:
+      of:
+        - gt:
+            a: {member: {index: sp100}}
+            b: {value: {name: zero}}
+        - ge:
+            a: {filed: {field: shares_diluted}}
+            b: {value: {name: min_shares}}
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b:
+        comps:
+          # log(market cap / revenue): the close over revenue per diluted share.
+          of:
+            log:
+              of:
+                ratio:
+                  a: {price: {}}
+                  b: {ratio: {a: {filed: {field: revenue}}, b: {filed: {field: shares_diluted}}}}
+          # The study's seven ratios (#1976): six over assets, and revenue over the year before's.
+          by:
+            - ratio: {a: {filed: {field: revenue}}, b: {filed: {field: assets}}}
+            - ratio: {a: {filed: {field: operating_income}}, b: {filed: {field: assets}}}
+            - ratio: {a: {filed: {field: net_income}}, b: {filed: {field: assets}}}
+            - ratio: {a: {filed: {field: operating_cash_flow}}, b: {filed: {field: assets}}}
+            - ratio: {a: {filed: {field: equity}}, b: {filed: {field: assets}}}
+            - ratio: {a: {filed: {field: long_term_debt}}, b: {filed: {field: assets}}}
+            - ratio: {a: {filed: {field: revenue}}, b: {lag: {of: {filed: {field: revenue}}, bars: one}}}
+          k: comps
+          among:
+            and:
+              of:
+                - gt:
+                    a: {member: {index: sp100}}
+                    b: {value: {name: zero}}
+                - ge:
+                    a: {filed: {field: shares_diluted}}
+                    b: {value: {name: min_shares}}
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
