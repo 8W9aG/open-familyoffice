@@ -1,0 +1,30 @@
+name: Altcoins held after a three-week rally, measured hourly
+description: "Time-series momentum on four Coinbase altcoins, measured each hour. It holds each of XRP-USD, XTZ-USD, EOS-USD and FIL-USD from the first hour that its return over the last 504 hours (three weeks) is above 20%, until that return is at or below zero, or 2,160 hours after its last hour above 20%. Each held coin takes a quarter of the book, and the rest is in three-month bills. Liu, Tsyvinski and Wu (2022) find three-week momentum in crypto, in coins above the median size. The 20% line and the exit at zero are this unit's own, a band so that the rule trades a few times a year a coin. The coins are regulated Coinbase pairs with coinbase-advanced-us fees and range-estimated spreads. The benchmark is 1/N of the four held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [XRP-USD, XTZ-USD, EOS-USD, FIL-USD]
+parameters:
+  window: 504
+  open: 0.20
+  close: 0
+  hold: 2160
+  zero: 0
+  quarter: 0.25
+rule:
+  score: price
+  when: band(return(price, window), open, close, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: quarter
+source:
+  cite: Liu, Tsyvinski and Wu (2022)
+  sample_end: 2018
+  published: 2019
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for XRP-USD, XTZ-USD, EOS-USD and FIL-USD by the hour, including the hours just after a rally."
+    expected: "Replaces the range-based spread estimate, which is widest in the hours that this rule buys, so each entry pays what the venue quoted and not the bar's volatility."
+    impact: medium

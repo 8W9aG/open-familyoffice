@@ -2,6 +2,12 @@
 
 Draw `draw-1216211828`: an explore draw for an hourly strategy in the crypto market. The draw suggested `XRP-USD`, `BITO`, `FIL-USD`, `XTZ-USD` and `EOS-USD`, from `coinbase-exchange` and `yahoo-finance`. No hourly unit holds XTZ-USD, EOS-USD or FIL-USD, and the registry's hourly crypto trend units hold BTC-USD and ETH-USD only. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Coinbase altcoins continue a strong three-week rise, so an hourly band on that rise beats holding them.
+- **Rule:** Hold each of XRP, XTZ, EOS and FIL at a quarter of the book from a 504-hour return above 20% until it is at or below zero, else bills.
+- **Result:** Sharpe −0.03 against buy and hold's +0.32 from 2019 to 2026, with a drawdown of 73% against 93%; rejected.
+
 ## The claim
 
 Large Coinbase altcoins continue a strong three-week rise. Measured each hour, hold each of XRP-USD, XTZ-USD, EOS-USD and FIL-USD from the first hour that its return over the last 504 hours (three weeks) is above 20%, until its 504-hour return is at or below zero. This rule earns a higher Sharpe ratio after costs than holding the four coins all the time in equal shares.
@@ -37,3 +43,34 @@ None of the four coins has a ticker report in `docs/tickers/`. `registry/graphs/
 
 - **Expected:** (1) a Sharpe ratio above the 1/N book's after costs; (2) a smaller drawdown than the 1/N book's, as the rule is out of each coin in long falls; (3) costs below a third of the Sharpe ratio before costs.
 - **Refuted:** a Sharpe ratio at or below the 1/N book's after costs. Costs above a third of the gross Sharpe ratio refute the claim that the band makes an hourly trend affordable.
+
+## The result
+
+The test: `scripts/backtest.py crypto-altcoin-rally-band-hourly`, on Coinbase Exchange's hourly bars from 2019-02-22 to 2026-12-16 (68,514 hourly periods), with idle cash at the three-month bill rate, the coinbase-advanced-us fees, range-estimated spreads and UK tax. It is the first trial of its family.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.462 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha. The mean excess over the benchmark is −0.000035 a period after costs and tax. The drawdown, 73%, is over the cap of 50%.
+
+**The thesis is refuted.** The benchmark that the verdict read is buy and hold, which buys each coin at its listing with an equal share and doesn't rebalance. The 1/N column rebalances each hour.
+
+| Metric | This rule, net | Buy and hold | 1/N, reset hourly |
+| --- | --- | --- | --- |
+| A year | −6.4% | −9.5% | −33.6% |
+| Volatility | 40.3% | 91.9% | |
+| Sharpe ratio | −0.03 | +0.32 | −0.13 |
+| Max drawdown | −73.3% | −93.0% | −98.5% |
+
+- **(1) Sharpe ratio above the benchmark's: fails.** −0.03 against +0.32. The rule beats only the hourly-rebalanced 1/N book, which loses most of its value to rebalancing among four coins that fell.
+- **(2) A smaller drawdown: holds,** 73% against 93%. The rule held a coin in 57% of hours, with a mean gross exposure of 26%, so this is mostly the cash it held.
+- **(3) Costs below a third of the Sharpe ratio before costs: fails.** Costs take 93% of the Sharpe ratio before costs. The band didn't cut trading enough: turnover is 0.22% of the book an hour, about 19 times the book a year, in coins with wide range-estimated spreads.
+- **After the source:** the whole span is after the source's sample end of 2018. The Sharpe ratio there is +0.04 against the benchmark's +0.36 on the harness's split.
+- The mean excess over buy and hold at the same exposure is −0.000011 a period, so the timing added nothing over holding a quarter of the coins.
+
+## What it had to do without
+
+- **Quoted spreads.** The coins' spreads are range-estimated from each hour's high and low (#1175). The estimate is widest in the volatile hours just after a rally, when the rule buys. Real quoted spreads may be smaller, but costs would have to fall by far more than half to lift the Sharpe ratio to buy and hold's.
+- **Few, short histories.** FIL-USD starts in December 2020, and XTZ-USD in August 2019. XRP-USD has a run of 21,413 equal closes, Coinbase's suspension of XRP from January 2021 to July 2023, so the rule held it in none of that span.
+- **No large-coin universe.** The source finds momentum only in coins above the median size. Four Coinbase altcoins, chosen by the draw, are not that universe.
+
+## Literature issues
+
+None opened. Both sources are reviewed in `docs/literature/`.
