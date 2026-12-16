@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 511" width="760" height="511" role="img">
+<title>A dot and an interval for each row. All 1,530 bets: +6.4% over 1,530 bets; To 2017: +5.8% over 652 bets; After 2017: +6.9% over 878 bets; Home team: +7.1% over 980 bets; Away team: +5.4% over 550 bets; Booksum 1.02 or more: +5.0% over 810 bets; Not the four large clubs: +3.3% over 234 bets; Without Interwetten: +3.7% over 1,071 bets; Same bets, average price: +3.7% over 1,529 bets; Same bets, best closing price: +5.8% over 1,453 bets; Control: every side below 1.50: +3.4% over 1,447 bets; Control: every favourite: -0.2% over 6,407 bets.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="511" rx="10"/>
+<text x="20.0" y="30.0" class="title">The edge holds after 2017 and at the closing price, but it rests on the large</text>
+<text x="20.0" y="53.0" class="title">clubs and on Interwetten, and every favourite at the best price earns nothing</text>
+<text x="20.0" y="73.0" class="sub">Mean profit per unit staked, with a 95% interval, of groups of the rule&#x27;s bets,</text>
+<text x="20.0" y="91.0" class="sub">of the same bets at other prices, and of two controls at the best prices</text>
+<path class="grid" d="M250.0 139.0L250.0 403.0"/>
+<text x="250.0" y="418.0" class="small" text-anchor="middle">−0.10</text>
+<path class="grid" d="M323.3 139.0L323.3 403.0"/>
+<text x="323.3" y="418.0" class="small" text-anchor="middle">−0.05</text>
+<path class="grid" d="M396.7 139.0L396.7 403.0"/>
+<text x="396.7" y="418.0" class="small" text-anchor="middle">0.00</text>
+<path class="grid" d="M470.0 139.0L470.0 403.0"/>
+<text x="470.0" y="418.0" class="small" text-anchor="middle">0.05</text>
+<path class="grid" d="M543.3 139.0L543.3 403.0"/>
+<text x="543.3" y="418.0" class="small" text-anchor="middle">0.10</text>
+<path class="grid" d="M616.7 139.0L616.7 403.0"/>
+<text x="616.7" y="418.0" class="small" text-anchor="middle">0.15</text>
+<path class="grid" d="M690.0 139.0L690.0 403.0"/>
+<text x="690.0" y="418.0" class="small" text-anchor="middle">0.20</text>
+<path class="line sneutral" d="M396.7 139.0L396.7 403.0"/>
+<path class="line sneutral" d="M444.1 150.0L538.4 150.0"/>
+<circle class="fc1" cx="491.3" cy="150.0" r="5"/>
+<text x="240.0" y="154.0" class="small" text-anchor="end">All 1,530 bets</text>
+<path class="line sneutral" d="M406.9 172.0L557.9 172.0"/>
+<circle class="fc1" cx="482.4" cy="172.0" r="5"/>
+<text x="240.0" y="176.0" class="small" text-anchor="end">To 2017</text>
+<path class="line sneutral" d="M437.7 194.0L558.0 194.0"/>
+<circle class="fc1" cx="497.8" cy="194.0" r="5"/>
+<text x="240.0" y="198.0" class="small" text-anchor="end">After 2017</text>
+<path class="line sneutral" d="M443.8 216.0L556.6 216.0"/>
+<circle class="fc1" cx="500.2" cy="216.0" r="5"/>
+<text x="240.0" y="220.0" class="small" text-anchor="end">Home team</text>
+<path class="line sneutral" d="M391.1 238.0L559.6 238.0"/>
+<circle class="fc1" cx="475.4" cy="238.0" r="5"/>
+<text x="240.0" y="242.0" class="small" text-anchor="end">Away team</text>
+<path class="line sneutral" d="M413.3 260.0L526.4 260.0"/>
+<circle class="fc1" cx="469.8" cy="260.0" r="5"/>
+<text x="240.0" y="264.0" class="small" text-anchor="end">Booksum 1.02 or more</text>
+<path class="line sneutral" d="M271.4 282.0L618.7 282.0"/>
+<circle class="fc1" cx="445.1" cy="282.0" r="5"/>
+<text x="240.0" y="286.0" class="small" text-anchor="end">Not the four large clubs</text>
+<path class="line sneutral" d="M395.5 304.0L507.7 304.0"/>
+<circle class="fc1" cx="451.6" cy="304.0" r="5"/>
+<text x="240.0" y="308.0" class="small" text-anchor="end">Without Interwetten</text>
+<path class="line sneutral" d="M405.7 326.0L496.9 326.0"/>
+<circle class="fc2" cx="451.3" cy="326.0" r="5"/>
+<text x="240.0" y="330.0" class="small" text-anchor="end">Same bets, average price</text>
+<path class="line sneutral" d="M433.7 348.0L530.5 348.0"/>
+<circle class="fc2" cx="482.1" cy="348.0" r="5"/>
+<text x="240.0" y="352.0" class="small" text-anchor="end">Same bets, best closing price</text>
+<path class="line sneutral" d="M406.5 370.0L485.5 370.0"/>
+<circle class="fc3" cx="446.0" cy="370.0" r="5"/>
+<text x="240.0" y="374.0" class="small" text-anchor="end">Control: every side below 1.50</text>
+<path class="line sneutral" d="M358.2 392.0L427.8 392.0"/>
+<circle class="fc3" cx="393.0" cy="392.0" r="5"/>
+<text x="240.0" y="396.0" class="small" text-anchor="end">Control: every favourite</text>
+<text x="470.0" y="434.0" class="small" text-anchor="middle">Mean profit per unit staked</text>
+<circle class="fc1" cx="25.0" cy="451.0" r="5"/>
+<text x="35.0" y="455.0">The rule&#x27;s bets</text>
+<circle class="fc2" cx="150.0" cy="451.0" r="5"/>
+<text x="160.0" y="455.0">The same bets at another price</text>
+<circle class="fc3" cx="374.0" cy="451.0" r="5"/>
+<text x="384.0" y="455.0">A control</text>
+</svg>

@@ -13,6 +13,11 @@ than a series' last bar, with an overlap for revisions. It also skips a series p
 its horizon. A copied bar is recorded as seen at the copy's time. That is never earlier than its
 first fetch, so no bar looks known earlier than it was.
 
+Several processes can pull through one shared store at once, such as the workers of
+``scripts/backtest.py --jobs`` (#3198). :func:`shared_store` opens it with a lock on its state,
+and :func:`pull_through` holds a lock on each series that it seeds, pulls and copies. So a
+second process waits, then finds the series not due, and copies the first one's bars.
+
 The cache stays outside the repo, and is never committed. :func:`clear` empties it, for a run
 that must see the provider's current revisions from scratch.
 """
@@ -21,12 +26,13 @@ from __future__ import annotations
 
 import os
 import shutil
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from pathlib import Path
 
 from open_familyoffice.fetchers import Fetcher
-from open_familyoffice.store import KNOWN, Bar, Store
+from open_familyoffice.storage.files import hold_locks
+from open_familyoffice.store import KNOWN, Bar, Store, series_key
 from open_familyoffice.tick import Series, pull
 from open_familyoffice.units import Source
 
@@ -50,6 +56,18 @@ def cache_root(env: Mapping[str, str] | None = None) -> Path:
 CACHE = cache_root()  # the default root of every local backtest's store
 
 
+def shared_store(root: Path) -> Store:
+    """The shared cache under ``root``, which several processes can write at once (#3198).
+
+    Args:
+        root: The root of the local stores, such as :data:`CACHE`.
+
+    Returns:
+        The store at ``<root>/shared``, which writes its state under a lock.
+    """
+    return Store(root / SHARED, locked=True)
+
+
 def _cached(shared: Store, source: Source, horizon: str) -> list[Bar]:
     """Bars to copy from ``shared``: every vintage when any line carries :data:`KNOWN` (#1128).
 
@@ -70,8 +88,13 @@ def _cached(shared: Store, source: Source, horizon: str) -> list[Bar]:
 
 
 def pull_through(store: Store, shared: Store, fetchers: Mapping[str, Fetcher],
-                 needed: dict[Series, str], now: datetime) -> dict[str, str]:  # fmt: skip
+                 needed: dict[Series, str], now: datetime,
+                 seed: Callable[[Store, dict[Series, str]], object] | None = None,
+                 ) -> dict[str, str]:  # fmt: skip
     """Pull each series into the shared cache, then copy it into a run's own store.
+
+    It holds the lock of each series (:func:`storage.files.hold_locks`) from the seed to the
+    copy. So another process that pulls a series of ``needed`` at the same time waits for it.
 
     Args:
         store: The run's own store, such as one strategy's.
@@ -80,6 +103,8 @@ def pull_through(store: Store, shared: Store, fetchers: Mapping[str, Fetcher],
         needed: Each series' horizon, with its bars', as ``tick.pull`` takes them.
         now: The time at which the pull runs, not a pinned evaluation time. Each pulled or
             copied bar is recorded as seen then.
+        seed: A function that fills the shared cache first, under the same locks, such as the
+            seed from the Modal Volume (``scripts/backtest.py``'s ``seed_cache``), or None.
 
     Returns:
         Each series' status from the shared pull: "ok", "not due", or why it failed.
@@ -89,18 +114,21 @@ def pull_through(store: Store, shared: Store, fetchers: Mapping[str, Fetcher],
             an earlier time once pulled at that time. Then the bars that it fetched were
             recorded as seen before they came out, and the rerun read them (#2834).
     """
-    for source, bars in needed:
-        last = shared.last_pull(source, bars)
-        if last is not None and now < last:
-            key = f"{source.dataset}/{source.symbol}"
-            raise ValueError(f"{key}: a pull at {now.isoformat()} is before its last pull at "
-                             f"{last.isoformat()}; pull at the real time")  # fmt: skip
-    statuses = pull(shared, fetchers, needed, now)
-    for source, bars in needed:
-        cached = _cached(shared, source, bars)
-        if cached:  # only new or revised bars are recorded
-            _follow(store, shared, source, bars)
-            store.record(source, cached, now, bars)
+    with hold_locks(shared.root, [series_key(s, b) for s, b in needed]):
+        if seed is not None:
+            seed(shared, needed)
+        for source, bars in needed:
+            last = shared.last_pull(source, bars)
+            if last is not None and now < last:
+                key = f"{source.dataset}/{source.symbol}"
+                raise ValueError(f"{key}: a pull at {now.isoformat()} is before its last pull "
+                                 f"at {last.isoformat()}; pull at the real time")  # fmt: skip
+        statuses = pull(shared, fetchers, needed, now)
+        for source, bars in needed:
+            cached = _cached(shared, source, bars)
+            if cached:  # only new or revised bars are recorded
+                _follow(store, shared, source, bars)
+                store.record(source, cached, now, bars)
     return statuses
 
 

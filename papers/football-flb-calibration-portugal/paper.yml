@@ -1,0 +1,13 @@
+type: article
+title: 'Backing Portuguese Favourites at the Best Price: A Favourite–Longshot Bias That the Closing Line Keeps'
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-16'
+version: '1.0'
+url: https://open-familyoffice.com/research/football-flb-calibration-portugal/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:8bab3b452412e41d0274087679721e17513c3f8da1854bf57b4f99f5bc97324f
+  description: SHA-256 of the published text above its addenda, and of its results files

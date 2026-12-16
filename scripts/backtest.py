@@ -11,7 +11,8 @@ Usage::
     uv run python scripts/backtest.py <strategy> [more ...] [--family] [--verbose] [--as-of T]
 
 ``--as-of record`` reruns each strategy at its record's ``run`` time. So the record of a
-strategy that a change doesn't touch stays the same (``backtest_as_of``, #3197).
+strategy that a change doesn't touch stays the same (``backtest_as_of``, #3197). ``--jobs N``
+runs the strategies in ``N`` processes, with each family in one of them (``backtest_jobs``, #3198).
 """
 
 from __future__ import annotations
@@ -43,12 +44,15 @@ from open_familyoffice.backtests import (
     with_split,
 )
 from open_familyoffice.factors import kept as factor_fits
+from open_familyoffice.families import root as family_root
 from open_familyoffice.labels import summary
 from open_familyoffice.phases import simulated
+from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.tearsheet_members import in_market_kept
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest_as_of  # noqa: E402
+import backtest_jobs  # noqa: E402
 from backtest_format import (  # noqa: E402
     SPLIT,
     YEAR,
@@ -123,7 +127,7 @@ def pull_strategy(
     Returns:
         Per-series pull statuses from :func:`pullcache.pull_through`.
     """
-    from open_familyoffice.pullcache import SHARED, pull_through
+    from open_familyoffice.pullcache import pull_through, shared_store
     from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import bars_of, harness_series, reads
@@ -134,8 +138,8 @@ def pull_strategy(
         (s, DAILY): DAILY for s in harness_series(registry, unit)
     }
     check_fetchers(unit.id, plan, fetchers)
-    seed_cache(Store(root / SHARED), plan)
-    return pull_through(Store(root / unit.id), Store(root / SHARED), fetchers, plan, now)
+    return pull_through(Store(root / unit.id), shared_store(root), fetchers, plan, now,
+                        seed=seed_cache)  # fmt: skip
 
 
 def seed_cache(shared: Any, plan: Any, volume: Any = None) -> None:
@@ -284,7 +288,7 @@ def _run_betting(
     from open_familyoffice import betting, football
     from open_familyoffice.cash import RISK_FREE
     from open_familyoffice.fetchers import FETCHERS
-    from open_familyoffice.pullcache import SHARED, pull_through
+    from open_familyoffice.pullcache import pull_through, shared_store
     from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store
 
@@ -293,8 +297,8 @@ def _run_betting(
         raise SystemExit(f"{unit.id} has no betting step() in strategies/")
     store = Store(root / unit.id)
     plan = {(RISK_FREE, DAILY): DAILY}
-    seed_cache(Store(root / SHARED), plan)
-    pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC))  # (#2834)
+    pull_through(store, shared_store(root), FETCHERS, plan, datetime.now(UTC),
+                 seed=seed_cache)  # the pull runs now (#2834)  # fmt: skip
     divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
     # Look for match tables in the strategy store, the root store, or the local staging folder.
     staging = Path.home() / ".cache/open-familyoffice/volume-staging/football-data"
@@ -411,8 +415,41 @@ def _returns_first(targets: list[str], root: Path, venue: str, regime: str, regi
         path = BACKTESTS / f"{strategy}.json"
         at = backtest_as_of.at(as_of, path, datetime.now(UTC))
         unit, result, _ = run(strategy, root, venue, regime, registry=registry, lone=True, at=at)
-        path.write_text(text := dumps(record(unit, result.to_dict(), at, registry)))
+        write_atomic(path, text := dumps(record(unit, result.to_dict(), at, registry)))  # (#3198)
         simulated.bind("strategies", strategy, at, text)  # the record its cache made (#3196)
+
+
+def record_all(targets: list[str], options: dict[str, Any],
+               registry: Any) -> list[str]:  # pragma: no cover (harness)  # fmt: skip
+    """Run and record each strategy in order: one task of ``--jobs`` (``backtest_jobs``).
+
+    Args:
+        targets: The strategies' ids. Each family's members are all in one task.
+        options: The command line's ``root``, ``venue``, ``regime``, ``verbose``, ``as_of``
+            and ``family``.
+        registry: The registry (``units.Registry``).
+
+    Returns:
+        The summary line of each strategy, or none with ``verbose``, which prints the reports.
+    """
+    o = options
+    if o["family"]:  # record each member's returns first (#1352)
+        _returns_first(targets, o["root"], o["venue"], o["regime"], registry, o["as_of"])
+    lines = []
+    for strategy in targets:
+        path = BACKTESTS / f"{strategy}.json"
+        at = backtest_as_of.at(o["as_of"], path, datetime.now(UTC))  # (#3197)
+        unit, result, _ = run(strategy, o["root"], o["venue"], o["regime"], verbose=o["verbose"],
+                              registry=registry, at=at)  # fmt: skip
+        done = result.to_dict()
+        kept = record(unit, done, at, registry)
+        write_atomic(path, text := dumps(kept))  # another worker may read it (#3198)
+        simulated.bind("strategies", strategy, at, text)  # the record its cache made (#3196)
+        if o["verbose"]:
+            print_verbose(strategy, result, done, kept, path)
+        else:
+            lines.append(summary_line(kept, path))
+    return lines
 
 
 def main() -> None:  # pragma: no cover  # long-function: its CLI options, then one loop
@@ -431,6 +468,8 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
                         help="also rerun every member of the family (#1256)")  # fmt: skip
     parser.add_argument("--verbose", "-v", action="store_true",
                         help="print full checks, tables, and pull statuses")  # fmt: skip
+    parser.add_argument("--jobs", type=int, default=1,
+                        help="run the strategies in N processes (#3198)")  # fmt: skip
     backtest_as_of.add_option(parser)
     args = parser.parse_args()
     if args.split_only:  # a source's date needs no new run (#1342)
@@ -446,22 +485,20 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
     registry = units.load()
     targets = family_members(registry, args.strategies) if args.family else args.strategies
     BACKTESTS.mkdir(exist_ok=True)
-    if args.family:  # record each member's returns first (#1352)
-        _returns_first(targets, root, args.venue, args.regime, registry, args.as_of)
+    options = {"root": root, "venue": args.venue, "regime": args.regime, "verbose": args.verbose,
+               "as_of": args.as_of, "family": args.family}  # fmt: skip
+    tasks = backtest_jobs.groups({s: family_root(registry.strategies[s]) for s in targets}, targets)
     # Record each strategy and print one line by default (or the full report with --verbose).
-    for strategy in targets:
-        path = BACKTESTS / f"{strategy}.json"
-        at = backtest_as_of.at(args.as_of, path, datetime.now(UTC))  # (#3197)
-        unit, result, _ = run(strategy, root, args.venue, args.regime, verbose=args.verbose,
-                              registry=registry, at=at)  # fmt: skip
-        done = result.to_dict()
-        kept = record(unit, done, at, registry)
-        path.write_text(text := dumps(kept))
-        simulated.bind("strategies", strategy, at, text)  # the record its cache made (#3196)
-        if args.verbose:
-            print_verbose(strategy, result, done, kept, path)
-        else:
-            print(summary_line(kept, path))
+    errors = []
+    for (group, _), lines, error in backtest_jobs.run_tasks(
+            [(group, options) for group in tasks], backtest_jobs.backtest_group, args.jobs,
+            "strategies backtested", size=lambda task: len(task[0])):  # fmt: skip
+        if error is not None:
+            errors.append((", ".join(group), error))
+        for line in lines or ():
+            print(line)
+    if (stop := backtest_jobs.failed(errors, "tasks")) is not None:
+        raise stop
 
 
 if __name__ == "__main__":

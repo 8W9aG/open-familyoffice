@@ -1,0 +1,16 @@
+{
+  "id": "draw-1216093716",
+  "drawn_at": "2026-12-16T09:37:16.245240+00:00",
+  "seed": 245240,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": "time-series-momentum-long-capped-trend",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1216093716"
+}

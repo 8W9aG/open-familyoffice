@@ -41,6 +41,7 @@ import edge_diversity_figures as edges  # noqa: E402
 import edge_strategy_figures as strategy_edges  # noqa: E402
 import emotion_volatility_figures as emotion_vol  # noqa: E402
 import fil_overnight_figures as fil  # noqa: E402
+import flb_portugal_figures as flb_portugal  # noqa: E402
 import fomc_hourly_figures as fomc_hr  # noqa: E402
 import fomc_overlay_figures as fomc_ov  # noqa: E402
 import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
@@ -481,6 +482,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **rbc_channel.FIGURES,
     **crypto_real_yield_6m.FIGURES,
     **graph_multileg_sprt.FIGURES,
+    **flb_portugal.FIGURES,
 }
 
 
