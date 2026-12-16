@@ -8,10 +8,9 @@ repository.
 
 Usage::
 
-    uv run python scripts/backtest.py <strategy> [more ...] [--family] [--verbose]
-        [--as-of record|<ISO time>]
+    uv run python scripts/backtest.py <strategy> [more ...] [--family] [--verbose] [--as-of T]
 
-``--as-of record`` reruns each strategy at its record's ``run`` time, so the record of a
+``--as-of record`` reruns each strategy at its record's ``run`` time. So the record of a
 strategy that a change doesn't touch stays the same (``backtest_as_of``, #3197).
 """
 

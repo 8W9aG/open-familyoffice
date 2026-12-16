@@ -2,9 +2,9 @@
 
 A rerun as of now reads the bars that came after the last run, so every record changes. A
 rerun with ``--as-of record`` evaluates each unit at its record's ``run`` time. The harness
-then sees only the bars known at that time, which cuts the data at the record's ``end``. So
-the rerun of a unit that a change doesn't touch writes the same record, and ``git diff``
-shows only the records that the change touched.
+then sees only the bars known at that time. This cuts the data at the record's ``end``. So a
+unit that a change doesn't touch gets the same record again. Then ``git diff`` shows only the
+records that the change touched.
 """
 
 from __future__ import annotations
