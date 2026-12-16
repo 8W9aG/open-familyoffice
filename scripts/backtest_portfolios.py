@@ -2,6 +2,7 @@
 
 Runs ``portfolios.evaluate_portfolio`` on each registered portfolio and the 1/N baseline.
 Logs every run to ``trials.Ledger``, computes #591 metrics, runs the #596 climb, and saves JSON.
+``--as-of record`` evaluates each portfolio at its record's ``run`` time (#3197).
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import math
 import statistics
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -22,10 +23,11 @@ from labinacan.progress import Stages
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
+import backtest_as_of  # noqa: E402
+from portfolio_record import portfolio_record as _portfolio_record  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
 from open_familyoffice.betting_portfolios import PRICES, held_kind, kind_of  # noqa: E402
-from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
 from open_familyoffice.portfolios import evaluate_portfolio  # noqa: E402
@@ -38,67 +40,6 @@ from open_familyoffice.units import Holding, Portfolio  # noqa: E402
 ANN_DAYS = 252.0
 CLIMB_RISK_ANN = 0.10  # 10%/yr risk target for the #596 pool-score greedy climb
 CLIMB_CAP = 1.0  # unlevered capital cap L = 1.0
-
-
-def _portfolio_record(  # long-function: one record, key by key
-    registry: units.Registry,
-    unit: Portfolio,
-    result: Any,
-    when: datetime,
-) -> dict[str, Any]:
-    """Build a serializable ``backtests/portfolios/<id>.json`` record, with its return series.
-
-    Args:
-        registry: Loaded registry.
-        unit: The portfolio unit.
-        result: Evaluation from ``portfolios.evaluate_portfolio``.
-        when: Evaluation timestamp.
-
-    Returns:
-        Derived summary dictionary for ``backtests/portfolios/<id>.json``, with each period's
-        net and benchmark returns and each held strategy's returns alone, which are derived
-        results.
-    """
-    done = result.to_dict()
-    series = done["series"]
-    start, end = datetime.fromisoformat(series[0][0]), datetime.fromisoformat(series[-1][0])
-    years = (end - start).days / bt.YEAR
-    bills = [float(b) for b in done.get(backtests.BILLS, [])]  # the ratios are over them (#1348)
-    return {
-        "portfolio": unit.id,
-        "fingerprint": backtests.portfolio_fingerprint(registry, unit),
-        "run": when.isoformat(),
-        "start": series[0][0],
-        "end": series[-1][0],
-        "periods": len(series),
-        "verdict": done["verdict"],
-        "checks": done["checks"],
-        backtests.NET: bt.summary([float(r[1]) for r in series], years, bills),
-        backtests.BENCHMARK: bt.summary([float(r[2]) for r in series], years, bills),
-        "metrics": {
-            k: v["value"]
-            for k, v in done["metrics"].items()
-            if k in backtests.KEPT or k.startswith(CAPITAL_USED)
-        },  # (#1427)
-        backtests.SERIES: backtests.compact(series),  # the page's charts are drawn from it (#1040)
-        **({backtests.BILLS: [round(b, backtests.DIGITS) for b in bills]} if bills else {}),
-        **bt.factor_fits(done["metrics"]),  # the factor fits (#1842)
-        # Each strategy alone on the portfolio's times, which the page draws beside it (#1351).
-        backtests.MEMBERS: {
-            sid: [round(float(r), backtests.DIGITS) for r in rs]
-            for sid, rs in done.get(backtests.MEMBERS, {}).items()
-        },
-        # Each strategy's mean weight, and its share of the mean return a period (#1519).
-        # The share uses the weight in force in each period. A rule such as HRP changes it.
-        backtests.WEIGHTS: {
-            sid: round(float(w), backtests.DIGITS) for sid, w in done.get("weights", {}).items()
-        },
-        backtests.CONTRIBUTIONS: {
-            sid: round(float(done["metrics"][key]["value"]), backtests.DIGITS)
-            for sid in done.get(backtests.MEMBERS, {})
-            if (key := f"contribution {sid} return") in done["metrics"]
-        },
-    }
 
 
 def _extra_stats(result: Any, bills: list[float]) -> dict[str, float]:
@@ -248,6 +189,7 @@ def _evaluate_all(
     settings: Settings,
     ledger: Ledger,
     at: datetime,
+    times: Mapping[str, datetime] | None = None,
 ) -> tuple[dict[str, Any], dict[str, float]]:
     """Evaluate every portfolio in ``items`` and record each trial in the ledger.
 
@@ -259,6 +201,7 @@ def _evaluate_all(
         settings: Cost, tax and seed settings.
         ledger: Experiment ledger to record portfolio trials.
         at: Evaluation timestamp.
+        times: Each portfolio's own evaluation time, by id, where it differs from ``at``.
 
     Returns:
         Tuple of ``(evals, timings)`` dictionaries keyed by portfolio id.
@@ -268,14 +211,14 @@ def _evaluate_all(
     stages = Stages(len(items))  # each portfolio can take a minute or more (#1531)
     for p in items:
         stages.next(f"evaluating portfolio {p.id}")
-        t0 = time.perf_counter()
-        ev = evaluate_portfolio(reg, recs, p, targets, at, settings)
+        t0, when = time.perf_counter(), (times or {}).get(p.id, at)
+        ev = evaluate_portfolio(reg, recs, p, targets, when, settings)
         timings[p.id] = time.perf_counter() - t0
         evals[p.id] = ev
         ledger.add(
             p.id,
             [(t, r) for t, r, _b in ev.series],
-            at,
+            when,
             family=f"portfolio-{p.id}",
             parameters={"weighting": p.weighting or "equal", "window": p.window or 0},
             agent="backtest_portfolios",
@@ -328,7 +271,7 @@ def chosen(registry: Any, only: Sequence[str] = ()) -> list[str]:
 
 
 def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
-            only: Sequence[str] = ()) -> dict[str, Any]:  # fmt: skip
+            only: Sequence[str] = (), as_of: str | None = None) -> dict[str, Any]:  # fmt: skip
     """Evaluate the registered portfolios, the 1/N baseline, and the #596 pool-score climb.
 
     Args:
@@ -336,6 +279,8 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
         venue: Cost model venue key.
         regime: Tax regime code.
         only: The portfolios to evaluate (:func:`chosen`), or none for all of them.
+        as_of: The ``--as-of`` value (``backtest_as_of.at``), or None for now. The baseline
+            and the climb run at the newest of the portfolios' times.
 
     Returns:
         Summary dictionary of all portfolio evaluations, pairwise correlations and climb results.
@@ -344,21 +289,23 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     stages.next("reading the strategies' records")
     reg = units.load()
     store, ledger = Store(store_root), Ledger(store_root)
-    settings, at = Settings(VENUES[venue], regime, seed=0), datetime.now(UTC)
+    settings, now = Settings(VENUES[venue], regime, seed=0), datetime.now(UTC)
     pids = chosen(reg, only)  # with no bets or contracts (#1529)
+    times = {p: backtest_as_of.at(as_of, backtests.PORTFOLIO_BACKTESTS / f"{p}.json", now)
+             for p in pids}  # fmt: skip
+    at = max(times.values(), default=now)
     strat_ids = list(dict.fromkeys(h.strategy for p in pids for h in reg.portfolios[p].holdings))
     strat_units = [reg.strategies[s] for s in strat_ids]
     recs = strategy_records(reg, store, strat_units)
     targets = {s.id: targets_for(s) for s in strat_units}
     equal_p = equal_weight(strat_ids)
     stages.next(f"evaluating {len(pids) + 1} portfolios")
-    evals, timings = _evaluate_all(
-        reg, recs, [*(reg.portfolios[p] for p in pids), equal_p], targets, settings, ledger, at
-    )
+    items = [*(reg.portfolios[p] for p in pids), equal_p]
+    evals, timings = _evaluate_all(reg, recs, items, targets, settings, ledger, at, times)
     stages.next(f"writing {len(pids)} records to {backtests.PORTFOLIO_BACKTESTS}")
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
-        rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], at)
+        rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid])
         (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(backtests.dumps(rec))
     all_ids = [*pids, equal_p.id]
     stages.next("comparing the portfolios and climbing the pool score")
@@ -378,9 +325,8 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     }
 
 
-def run_betting(
-    store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regime: str = "uk"
-) -> Any:  # pragma: no cover (it reads the store)
+def run_betting(store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regime: str = "uk",
+                as_of: str | None = None) -> Any:  # pragma: no cover (the store)  # fmt: skip
     """Evaluate one betting, contract or mixed portfolio, record its trial, and save its backtest.
 
     A betting portfolio (#1529) reads match tables. A contract portfolio reads Kalshi's
@@ -393,6 +339,7 @@ def run_betting(
         pid: The portfolio's id.
         venue: The cost model's venue of the price sleeves.
         regime: The tax regime's code of the price sleeves.
+        as_of: The ``--as-of`` value (``backtest_as_of.at``), or None for now.
 
     Returns:
         The evaluation.
@@ -404,8 +351,8 @@ def run_betting(
     from open_familyoffice import betting_portfolios as bp
     from open_familyoffice.mixed_portfolios import evaluate_mixed
 
-    reg, at = units.load(), datetime.now(UTC)
-    unit = reg.portfolios[pid]
+    reg, path = units.load(), backtests.PORTFOLIO_BACKTESTS / f"{pid}.json"
+    unit, at = reg.portfolios[pid], backtest_as_of.at(as_of, path, datetime.now(UTC))
     kind = held_kind(reg, unit)
     settings = Settings(VENUES[venue], regime, seed=0)
     try:
@@ -423,7 +370,7 @@ def run_betting(
                            agent="backtest_portfolios")  # fmt: skip
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     rec = _portfolio_record(reg, unit, ev, at)
-    (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(backtests.dumps(rec))
+    path.write_text(backtests.dumps(rec))
     return ev
 
 
@@ -472,11 +419,12 @@ def main() -> None:  # pragma: no cover
     parser.add_argument("--betting", default=None, metavar="ID",
                         help="record only this betting, contract or mixed portfolio "
                              "(#1529, #1709)")  # fmt: skip
+    backtest_as_of.add_option(parser)
     args = parser.parse_args()
     from open_familyoffice.pullcache import CACHE
 
     if args.betting:
-        ev = run_betting(args.store or CACHE / "portfolios", args.betting)
+        ev = run_betting(args.store or CACHE / "portfolios", args.betting, as_of=args.as_of)
         print(f"{args.betting}: {ev.verdict}")
         for check in ev.checks:
             print(f"  {'pass' if check.passed else 'fail'}  {check.name}: {check.reason}")
@@ -488,7 +436,7 @@ def main() -> None:  # pragma: no cover
     args.out = args.out or CACHE / "portfolios-summary.json"
     if args.pull:
         pull_held(args.store)
-    summary = run_all(args.store, only=args.only)
+    summary = run_all(args.store, only=args.only, as_of=args.as_of)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote full summary to {args.out}")
