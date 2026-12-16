@@ -9,7 +9,7 @@ import pytest
 from open_familyoffice import backtests, units
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings
-from open_familyoffice.portfolios import combined, evaluate_portfolio
+from open_familyoffice.portfolios import combined, evaluate_portfolio, regime_reader
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.switching.regime import REGIME, Switch, forced_at, signals, summary
 from open_familyoffice.units import Holding, _portfolio
@@ -164,6 +164,16 @@ def test_the_portfolio_holds_the_then_weights_while_the_condition_holds():
     assert states == {NOW: True}
     reg, p, records = _regime_world(when="price < $zero")
     assert combined(reg, p, records, TARGETS)(NOW, {}) == {"AAA": 0.0, "BBB": 1.0}
+
+
+def test_the_condition_reads_through_the_portfolio_s_feed():
+    reg, p, records = _regime_world()
+
+    def blind(_lines, _now, _horizon):
+        return []
+
+    state = regime_reader(reg, p.regime, records, blind, None)
+    assert state(NOW) == (False, {"a": 0.0, "b": 1.0})  # with no bars the condition can't hold
 
 
 def test_the_portfolio_reads_forced_states_in_place_of_its_condition():
