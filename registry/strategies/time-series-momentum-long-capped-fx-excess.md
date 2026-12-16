@@ -2,6 +2,12 @@
 
 A revision of `time-series-momentum-long-capped-trend`, from draw-1216093716 (a revise draw in the FX market at a monthly horizon). It is a new trial in the `time-series-momentum` family. Every earlier unit stays published unchanged. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Timing seven major currency pairs on their one-year excess return, spot move plus carry, lets the capped long-only trend rule beat bills.
+- **Rule:** Each month, hold each of seven major pairs long if its 252-day return plus its mean carry is positive, weighted by inverse volatility, capped at a third, else bills.
+- **Result:** Return +1.0% a year against bills' +1.8% from 2003 to 2026, with a Sharpe ratio of −0.10 and a drawdown of 25%; rejected.
+
 ## What failed in `time-series-momentum-long-capped-trend`
 
 It holds those of SPY, TLT, GLD, USO, EURUSD and BTC-USD whose return over the last 252 weekday bars is above zero, weighted inverse to their volatility, each capped at a third. It is rejected: on its latest record (`backtests/time-series-momentum-long-capped-trend.json`) its DSR is 0.764 over the family's 27 trials, and its mean excess over 1/N after costs and tax is negative.
@@ -48,3 +54,35 @@ The grammar has no sum, so the filter is written `return > 0 − mean(carry)/100
 Expected: a mean excess over bills above zero after costs and tax, and a net Sharpe ratio above `time-series-momentum-long-capped-fx-both`'s −0.09 on its latest record.
 
 Refuted if the mean excess over bills after costs and tax is zero or less, or the net Sharpe ratio is at or below −0.09.
+
+## The result
+
+The test: `uv run python scripts/backtest.py time-series-momentum-long-capped-fx-excess --family`, on Yahoo's FX closes from 2003-06-03 to 2026-12-15 (6,129 periods), with idle cash at the three-month bill rate, each held pair's short-rate gap (#1081), costs and UK tax. The record starts in 2003, not in 1997 as `time-series-momentum-long-capped-fx-both`'s does, because the filter also reads a year of each pair's carry.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.002 against the level 0.95, over the family's 28 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs and tax is −0.000168 a period, and the mean excess over cash is −0.000023 a period.
+
+| Metric | This trial, net | `time-series-momentum-long-capped-fx-both`, net (1997 to 2026) | Buy and hold (USDJPY only until the others list, #1184) | 1/N of the seven, from each listing | Bills |
+| --- | --- | --- | --- | --- | --- |
+| A year | +1.0% | +1.6% | +5.2% | −2.3% | +1.8% |
+| Volatility | 5.9% | 5.5% | 10.3% | | |
+| Sharpe ratio | −0.10 | −0.09 | +0.39 | −1.03 | |
+| Max drawdown | −24.8% | −23.6% | −32.4% | −46.4% | |
+
+Mean gross exposure was 86.6%, against 70.7% for `time-series-momentum-long-capped-fx-both`, and the book held some pair in 94.7% of periods, against 86.8%. The carry term kept more pairs above the line. Turnover was 1.19% a rebalance. Costs came to 4.6% of capital and took 14% of the Sharpe ratio before costs, within Carver's limit of a third.
+
+**After the source (2009-12-31).** Before the split (1,710 periods), the Sharpe ratio was 0.09 against the benchmark's 0.24. After it (4,419 periods, the same span as `time-series-momentum-long-capped-fx-both`'s), it was 0.25 against 0.74, with a mean excess of −0.000201 a period. `time-series-momentum-long-capped-fx-both` had 0.24 over that span. The edge did not hold after the source, and on the span that both trials share, adding the carry to the signal changed the Sharpe ratio by 0.01.
+
+**The thesis was refuted.** It named a mean excess over bills after costs of 0 or less, or a net Sharpe ratio at or below −0.09, as refutations, and both apply: the book earned +1.0% a year against bills' +1.8%, with a Sharpe ratio of −0.10. Timing each pair on its excess return, as Moskowitz, Ooi and Pedersen do, kept the book invested more of the time but didn't make the trend in the seven majors pay. This agrees with `time-series-momentum-long-capped-fx-both`, with `fx-majors-tsmom-carry-agree`, and with Menkhoff, Sarno, Schmeling and Schrimpf, who find most currency momentum outside the majors.
+
+**The family's trial count rose to 28.** The reruns of the family's members are committed with this trial, and they changed no verdict: every member was rejected before and stays rejected.
+
+## What it did without
+
+- **Forward rates.** The carry is the gap between OECD monthly three-month interbank rates, read as known at each bar, not the one-month forward discount that the sources use. The `wanted` entry for forward rates names the data that would close the gap.
+- **Minor and emerging currencies.** The only tradable pairs are the seven majors.
+- **A full 1/N column before each listing.** The buy-and-hold column holds only USDJPY until the others list (#1184).
+- **A sum operator.** The grammar has none, so the signal is written as the return less zero less the carry term. The two are the same number.
+
+## Literature issues opened
+
+None. Its sources are reviewed already, in `docs/literature/time-series-momentum.md`, `docs/literature/currency-momentum.md` and `docs/literature/carry.md`.
