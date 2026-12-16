@@ -108,13 +108,8 @@ def check_fetchers(strategy: str, plan: Mapping[Any, str], fetchers: Mapping[str
         raise SystemExit(f"{strategy}: no fetcher for dataset(s): {', '.join(missing)}")
 
 
-def pull_strategy(
-    registry: Any,
-    unit: Any,
-    root: Path,
-    fetchers: Mapping[str, Any],
-    now: datetime,
-) -> dict[str, str]:
+def pull_strategy(registry: Any, unit: Any, root: Path, fetchers: Mapping[str, Any],
+                  now: datetime) -> dict[str, str]:  # fmt: skip
     """Validate fetchers and pull every series ``unit`` reads through the shared cache (#1121).
 
     Args:

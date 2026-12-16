@@ -220,9 +220,10 @@ def test_a_bundle_is_bound_to_the_record_made_from_it_until_it_is_saved_again(tm
     assert not simulated.bound("strategies", "s", AT, "record", tmp_path)
 
 
-def test_the_default_root_is_beside_the_backtests_store():
+def test_the_default_root_is_beside_the_backtests_store(monkeypatch):
     from open_familyoffice.pullcache import CACHE
 
+    monkeypatch.undo()  # the real root, which conftest moves; this test only reads paths
     assert simulated.default_root() == CACHE.parent / "simulations"
     found = simulated.path("portfolios", "p", AT).parent
     assert found == CACHE.parent / "simulations" / "portfolios" / "p"

@@ -28,15 +28,7 @@ import backtest_as_of  # noqa: E402
 import backtest_jobs  # noqa: E402
 from portfolio_record import portfolio_record as _portfolio_record  # noqa: E402
 
-from open_familyoffice import (  # noqa: E402
-    backtests,
-    cash,
-    climb,
-    crash,
-    metrics,
-    pool_score,
-    units,
-)
+from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
 from open_familyoffice.betting_portfolios import PRICES, held_kind, kind_of  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
@@ -64,10 +56,7 @@ def _extra_stats(result: Any, bills: list[float]) -> dict[str, float]:
         Dictionary of annualised return, vol, excess Sharpe, Sortino, drawdown, beta and overlap.
     """
     rets = [r for _t, r, _b in result.series]
-    start, end = (
-        datetime.fromisoformat(result.series[0][0]),
-        datetime.fromisoformat(result.series[-1][0]),
-    )
+    start, end = (datetime.fromisoformat(result.series[i][0]) for i in (0, -1))
     years = (end - start).days / bt.YEAR
     summ = bt.summary(rets, years)
     scale = math.sqrt(len(rets) / years)
@@ -358,16 +347,15 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     strat_units = [reg.strategies[s] for s in strat_ids]
     recs = strategy_records(reg, store, strat_units)
     targets = {s.id: targets_for(s) for s in strat_units}
-    equal_p = equal_weight(strat_ids)
     stages.next(f"evaluating {len(pids) + 1} portfolios")
-    items = [*(reg.portfolios[p] for p in pids), equal_p]
+    items = [*(reg.portfolios[p] for p in pids), equal_p := equal_weight(strat_ids)]
     evals, timings = _evaluate_all(reg, recs, items, targets, settings, ledger, at, times,
                                    jobs, (store_root, strat_ids))  # fmt: skip
     stages.next(f"writing {len(pids)} records to {backtests.PORTFOLIO_BACKTESTS}")
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
     for pid in pids:
-        rec = _portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid])
-        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(text := backtests.dumps(rec))
+        text = backtests.dumps(_portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid]))
+        (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(text)
         simulated.bind("portfolios", pid, times[pid], text)  # the record its cache made (#3196)
     all_ids = [*pids, equal_p.id]
     stages.next("comparing the portfolios and climbing the pool score")
