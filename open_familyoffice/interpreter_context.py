@@ -88,7 +88,8 @@ def clock_of(n: Node, seen: dict[int, tuple[Node, str]]) -> str:
         # Any other node takes its clock from its children, in the fields that hold nodes.
         kids: list[Node] = []
         for raw, kind in GRAMMAR[op].items():
-            if (child := args.get(raw.rstrip("?"))) is not None:  # an optional one may be absent
+            name = raw.rstrip("?")  # pragma: no mutate, equivalent: no field name ends in X
+            if (child := args.get(name)) is not None:  # an optional field may be absent (#2533)
                 kids += [child] if kind == "node" else child if kind == "nodes" else []
         clocks = {clock_of(k, seen) for k in kids}
         out = BARS if BARS in clocks else OWN if OWN in clocks else ""
