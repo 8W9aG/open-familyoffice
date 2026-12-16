@@ -2,8 +2,8 @@
   "strategy": "pre-fomc-drift-levered",
   "fingerprint": "5d42727850d4ff9e2fb5c8be5289bbf284ea5a0355e5c3edae5b006595f6af40",
   "family": "pre-fomc-drift",
-  "context": "9462bcd531267792ef8076553aa42872cb807408c971167c7c2d15cd981b43f3",
-  "run": "2026-12-13T14:27:02.456674+00:00",
+  "context": "952f5449d6e87e9fc8c1adc6897f2910f170b50cdba5a6d70c5ab49867ce09f1",
+  "run": "2026-12-15T21:44:45.935945+00:00",
   "start": "1994-02-07T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 8267,
@@ -87,7 +87,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: 310 expected days missing in 305 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: 310 expected days missing in 305 runs, the longest 4, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -303,9 +303,9 @@
     "autocorrelation": 0.004687809384341585,
     "ljung-box p": 0.9999999363011766,
     "beta, benchmark": 0.15346565670715007,
-    "beta, market": 0.15454659512969096,
-    "beta, market down": 0.07530127877423373,
-    "beta, market up": 0.2389719637530023,
+    "beta, market": 0.154546595129691,
+    "beta, market down": 0.07530127877423369,
+    "beta, market up": 0.23897196375300223,
     "excess over competitor": -0.000423451794270916,
     "excess over exposure-matched buy and hold": -0.00011376760701083658,
     "exposure null percentile": 0.897,

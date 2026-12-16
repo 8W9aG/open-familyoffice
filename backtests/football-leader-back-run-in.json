@@ -2,8 +2,8 @@
   "strategy": "football-leader-back-run-in",
   "fingerprint": "aceb1acd34f2837e7f912a816691a53cae6ea404783742f1a338756d69c40959",
   "family": "football-leader-fade-run-in",
-  "context": "f8491b3b4afc65390a8f1c2f1beffbb00f2c4a4399ebdbc40509c47ceba2abbd",
-  "run": "2026-12-13T19:36:09.943636+00:00",
+  "context": "f42f9970272562f699deee30a3fb07744bcb003b04058649dfc43b3fc7227e51",
+  "run": "2026-12-15T19:57:46.964160+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-17T00:00:00+00:00",
   "periods": 5254,
@@ -31,8 +31,8 @@
     },
     {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.23%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 1220 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -100,7 +100,7 @@
     "sharpe": 0.024481122849689597,
     "sharpe, excess": 0.007406734777515534,
     "autocorrelation": 0.03584151513966941,
-    "ljung-box p": 7.363997376509177e-05,
+    "ljung-box p": 7.363997376508417e-05,
     "exposure null percentile": 0.993,
     "exposure null p-value": 0.007992007992007992,
     "in-market periods": 717.0,

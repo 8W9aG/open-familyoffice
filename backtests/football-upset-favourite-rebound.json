@@ -1,8 +1,8 @@
 {
   "strategy": "football-upset-favourite-rebound",
   "fingerprint": "be0f26dc33bb0901039c412d0e02db92b7afe41f5eb16a5c8fe0e4c728210a02",
-  "context": "5810cab877ae48c9bb3d2b7042f6cdddad36ae866ec98a918a0973898f16309c",
-  "run": "2026-12-15T22:05:51.246498+00:00",
+  "context": "0d2485b0f3de8a2b1e99bc62c46448635c3930d49ae14840072971f3f7cde5dc",
+  "run": "2026-12-15T23:37:59.802034+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-21T00:00:00+00:00",
   "periods": 5143,
@@ -30,8 +30,8 @@
     },
     {
       "name": "position",
-      "passed": false,
-      "reason": "its mean gross exposure is 0.09%, under the least of 1%: it held almost nothing, so its returns are mostly the bill rate (#861)"
+      "passed": true,
+      "reason": "it placed 467 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",

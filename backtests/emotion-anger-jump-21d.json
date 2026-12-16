@@ -2,8 +2,8 @@
   "strategy": "emotion-anger-jump-21d",
   "fingerprint": "4d0aaa56c02bd63581dfabed138446f906945f6207cf30ca9bd19207d9678a62",
   "family": "emotion-fear-jump-5d",
-  "context": "a424ebd6fabd95edd777c7584719cae69a0cef01481cc442b7c5d44f98ef26ba",
-  "run": "2026-12-15T04:24:14.949584+00:00",
+  "context": "6fe59b9f6ac3c876fc7d3d8a085047563b2f5016e0f73fd5b8a1661fcecf6aca",
+  "run": "2026-12-15T22:39:29.887933+00:00",
   "start": "2023-04-03T04:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 928,
@@ -162,7 +162,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6969 bars: 259 expected days missing in 254 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6969 bars: 259 expected days missing in 254 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
@@ -476,8 +476,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): SNDK, 460 bars: 17 expected days missing in 17 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): SNDK, 459 bars: 18 expected days missing in 18 runs, the longest 1, 0 runs of 5 or more equal closes, 0 suspect moves, 20 times revised"
     },
     {
       "name": "data quality",
@@ -547,7 +547,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMT, 13687 bars: 479 expected days missing in 474 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMT, 13687 bars: 479 expected days missing in 474 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
@@ -657,7 +657,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16346 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16346 bars: 598 expected days missing in 592 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
@@ -697,7 +697,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): OXY, 11328 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): OXY, 11328 bars: 399 expected days missing in 394 runs, the longest 4, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
@@ -717,7 +717,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPG, 8305 bars: 304 expected days missing in 299 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPG, 8305 bars: 304 expected days missing in 299 runs, the longest 4, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
@@ -732,7 +732,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMB, 11328 bars: 399 expected days missing in 394 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMB, 11328 bars: 399 expected days missing in 394 runs, the longest 4, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
@@ -36537,7 +36537,7 @@
     "mean gross exposure": 1.0,
     "time in market": 1.0,
     "capital efficiency": 0.04065953524850894,
-    "dsr": 0.0008312447006654788,
+    "dsr": 0.0008409132775240025,
     "sharpe": 0.03778645237947372,
     "sharpe, excess": 0.017852783439345637,
     "autocorrelation": -0.036912780524492615,

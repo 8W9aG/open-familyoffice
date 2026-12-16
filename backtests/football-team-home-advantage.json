@@ -1,8 +1,8 @@
 {
   "strategy": "football-team-home-advantage",
   "fingerprint": "5191760b01b6fedead0dfc752fc687929b701e1ac1633a9bf78585bcb250adde",
-  "context": "f0148de7aac743d2896bb7af1c836e57f279f75b6eb4fb29837d7571f4638bc0",
-  "run": "2026-12-13T19:14:32.856134+00:00",
+  "context": "5214a52c6236ecd116c3793524298ae03b246e697e3463b6e48f45b6be5129d3",
+  "run": "2026-12-15T20:32:48.990954+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6312,
@@ -31,7 +31,7 @@
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 2.41%, at least the least of 1%"
+      "reason": "it placed 15200 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -104,7 +104,7 @@
     "sharpe": -0.04133523314347344,
     "sharpe, excess": -0.04562826525919306,
     "autocorrelation": 0.002285782260207067,
-    "ljung-box p": 0.2684451260327348,
+    "ljung-box p": 0.2684451260327363,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 4181.0,

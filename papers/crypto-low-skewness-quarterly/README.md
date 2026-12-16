@@ -4,6 +4,10 @@ A study of 84 cryptocurrencies reports that coins with more right-skewed returns
 
 **Status:** Preprint. Work left: #2714 (the review of Jia, Liu and Yan).
 
+## Note of 15 December 2026
+
+On the rerun under protocol version 12 (#3123) of 15 December 2026, the rule's verdict is *candidate*, not *paper trade*. Protocol 12 changes only the position check of discrete event runs, so it is not the cause. Three more days of data and revised returns on 3 and 4 December move StepM at 10% from a rejection to no rejection. The rule's Sharpe ratio after tax still beats its benchmark's, by 0.0045 a day. This agrees with the finding below that the edge over the benchmark is not significant. The text below gives the record of 11 December 2026.
+
 ## Introduction
 
 A recent letter reports that, among cryptocurrencies, the coins with more right-skewed returns earn less later, and reads the result as a preference for lottery-like payoffs. On 84 coins, Jia et al. (2021) find that "the return predictability of skewness is negative", that volatility and kurtosis are "positively related to future returns", and that the evidence "implies that cryptocurrency investors have lottery–type preferences". Earlier work leaves three things open. The first is whether the sign survives a universe that a US investor can trade on a regulated venue, at the costs of that venue. The second is whether it survives a skewness measured from daily returns over a quarter, rather than from intraday returns. The third is whether skewness carries information of its own, or only restates a coin's volatility, whose ranking of these coins an earlier paper of this project tested, or its size.

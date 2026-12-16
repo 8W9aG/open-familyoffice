@@ -1,8 +1,8 @@
 {
   "strategy": "volatility-managed-spy",
   "fingerprint": "34bba9f4c455e8b5755f29388580566fd3c2a2895ba840b9dd81371b6efb09ff",
-  "context": "9462bcd531267792ef8076553aa42872cb807408c971167c7c2d15cd981b43f3",
-  "run": "2026-12-13T13:26:07.407409+00:00",
+  "context": "952f5449d6e87e9fc8c1adc6897f2910f170b50cdba5a6d70c5ab49867ce09f1",
+  "run": "2026-12-15T20:01:57.819744+00:00",
   "start": "1993-04-02T05:00:00+00:00",
   "end": "2026-12-11T05:00:00+00:00",
   "periods": 8482,
@@ -86,7 +86,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",
@@ -295,11 +295,11 @@
     "sharpe": 0.045600546315907556,
     "sharpe, excess": 0.03325974065062386,
     "autocorrelation": -0.060339272931596,
-    "ljung-box p": 7.229930678498632e-11,
-    "beta, benchmark": 0.603895118798245,
-    "beta, market": 0.5895965113443763,
-    "beta, market down": 0.6223984156904394,
-    "beta, market up": 0.5546301052672512,
+    "ljung-box p": 7.229930678498898e-11,
+    "beta, benchmark": 0.6038951187982451,
+    "beta, market": 0.5895965113443762,
+    "beta, market down": 0.6223984156904396,
+    "beta, market up": 0.5546301052672518,
     "excess over competitor": -0.00018454632985395882,
     "excess over exposure-matched buy and hold": -0.00010834339966043939,
     "exposure null percentile": 0.212,

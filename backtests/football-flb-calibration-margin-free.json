@@ -2,8 +2,8 @@
   "strategy": "football-flb-calibration-margin-free",
   "fingerprint": "a519b942f2653d508e564e3fc80abce1d45e49204054cee1fa869ecd7f9f8730",
   "family": "football-flb-calibration",
-  "context": "af27b8ea5014f6b047d3a305fb0b4234cb4f81aa53a45726bc73b9e44ad64527",
-  "run": "2026-12-13T19:39:27.330745+00:00",
+  "context": "c9e2b8fd115a85d1df4e9879d33521c9ba04717ce8057e1f12abd4b36c7c66ed",
+  "run": "2026-12-15T19:53:50.041371+00:00",
   "start": "2003-03-09T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3173,
@@ -32,7 +32,7 @@
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 1.52%, at least the least of 1%"
+      "reason": "it placed 4838 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -110,7 +110,7 @@
     "sharpe": 0.025936931753686557,
     "sharpe, excess": 0.013096129335072773,
     "autocorrelation": -0.0024154473894157243,
-    "ljung-box p": 0.6611754930213017,
+    "ljung-box p": 0.6611754930212923,
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999000999,
     "in-market periods": 1674.0,

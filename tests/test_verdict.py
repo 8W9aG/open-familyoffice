@@ -47,15 +47,15 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_11_with_the_maintainers_levels():
+def test_the_rule_is_version_12_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), and named benchmarks (#961).
     # Statistics over bills (#1562) and the harder of buy-and-hold and reset (#1903). The
     # window after the graph build for a strategy on edges (#2744). Futures without roll gaps
     # for a strategy that trades or reads one (#2836). The Sharpe ratio, not the mean, in the
-    # excess check (#2948).
-    assert v.PROTOCOL_VERSION == 11
+    # excess check (#2948). Bets, not exposure, for a discrete event run (#3123).
+    assert v.PROTOCOL_VERSION == 12
     assert {8} == v.EDGES_ONLY and {10} == v.FUTURES_ONLY
-    assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE) == (0.95, 0.10, 0.01)
+    assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE, v.MIN_BETS) == (0.95, 0.10, 0.01, 1)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
     assert (default.reps, default.pbo_blocks, default.exposure) == (1000, 16, None)
@@ -298,12 +298,23 @@ def test_mean_gross_is_the_mean_of_the_absolute_weights_held():
     assert v.mean_gross([]) == 0.0
 
 
+def _held(**given):
+    """The position check of a case with the given bets or exposure."""
+    return v._position(v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0,
+                              True, **given))  # fmt: skip
+
+
 def test_the_position_check_passes_at_the_least_exposure_and_fails_under_it():
-    edge = v._position(0.01)
+    edge = _held(exposure=0.01)
     assert (
         edge.passed and edge.reason == "its mean gross exposure is 1.00%, at least the least of 1%"
     )
-    assert not v._position(0.0099).passed
+    under = _held(exposure=0.0099)
+    assert not under.passed and under.reason == (
+        "its mean gross exposure is 0.99%, under the least of 1%: it held almost nothing, so its "
+        "returns are mostly the bill rate (#861)"
+    )
+    assert not _held(exposure=0.0).passed
 
 
 def test_a_case_under_the_least_exposure_is_rejected_whatever_its_statistics():
@@ -314,6 +325,35 @@ def test_a_case_under_the_least_exposure_is_rejected_whatever_its_statistics():
     assert v.judge(case).verdict == "paper trade"
     assert v.judge(replace(case, exposure=0.5)).verdict == "paper trade"
     assert v.judge(replace(case, exposure=0.005)).verdict == "rejected"
+
+
+def test_the_bets_check_passes_at_one_bet_and_fails_with_none():
+    edge = _held(bets=1, exposure=0.5)  # the bets, not the exposure (#3123)
+    assert edge.passed and edge.name == "position"
+    assert edge.reason == (
+        "it placed 1 bet(s) or filled order(s), at least the least of 1: a discrete event run "
+        "is judged on its bets, not on its mean gross exposure (#3123)"
+    )
+    none = _held(bets=0, exposure=0.5)
+    assert not none.passed
+    assert none.reason.startswith("it placed 0 bet(s) or filled order(s), under")
+
+
+def test_a_discrete_event_run_is_judged_on_its_bets_not_its_exposure():
+    # #3123: a betting run holds little of its bankroll, so its exposure is under 1%.
+    rng = random.Random(3)
+    rows = [[0.01 + rng.gauss(0, 0.001) for _ in range(250)]]
+    case = v.Case("strategies", "x", "a", "b", "c", rows, 0, 0.0, [0.0] * 250, 0.01, True,
+                  pbo_blocks=None, exposure=0.005)  # fmt: skip
+    assert v.judge(case).verdict == "rejected"
+    placed = v.judge(replace(case, bets=1530))
+    assert placed.verdict == "paper trade"
+    reason = _held(bets=1530).reason
+    assert [c.reason for c in placed.checks if c.name == "position"] == [reason]
+    assert v.judge(replace(case, bets=0)).verdict == "rejected"
+    # Bets with no exposure measured are still checked.
+    alone = v.judge(replace(case, exposure=None, bets=0))
+    assert [c.passed for c in alone.checks if c.name == "position"] == [False]
 
 
 def _bills_and_noise():

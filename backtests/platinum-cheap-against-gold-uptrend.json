@@ -2,8 +2,8 @@
   "strategy": "platinum-cheap-against-gold-uptrend",
   "fingerprint": "fb9e47ec070a6f223a1aa78bb48323ea0f7a56df6539e1dcf6e7a5fa6cd375fe",
   "family": "platinum-cheap-against-gold",
-  "context": "c7408bb6c959e875fc19278e0bddebb0e74c96a634839c2c674334e78ad40dca",
-  "run": "2026-12-15T17:39:49.989532+00:00",
+  "context": "f3ca7086b73f24dc8c21435d08048b53a09917dfcb5f1a3d72cc19453e3b8bbb",
+  "run": "2026-12-15T21:54:29.633216+00:00",
   "start": "2004-01-06T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5158,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.971 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.972 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -267,7 +267,7 @@
     {
       "name": "suspect bars",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#3051): 36 flagged futures bars; (a) all flattened: 36 replaced -> Sharpe 0.38, DSR 0.963, verdict paper trade; (b) unconfirmed only: 36 replaced -> Sharpe 0.38, DSR 0.963, verdict paper trade"
+      "reason": "a warning that doesn't change the verdict (#3051): 36 flagged futures bars; (a) all flattened: 36 replaced -> Sharpe 0.38, DSR 0.964, verdict paper trade; (b) unconfirmed only: 36 replaced -> Sharpe 0.38, DSR 0.964, verdict paper trade"
     },
     {
       "name": "after the source",
@@ -297,15 +297,15 @@
     "mean gross exposure": 0.34146444809014487,
     "time in market": 0.3633191159364095,
     "capital efficiency": 0.1875746223674649,
-    "dsr": 0.9713052844670685,
+    "dsr": 0.9717218896748909,
     "sharpe": 0.03542735677130013,
     "sharpe, excess": 0.0276580202827744,
     "autocorrelation": 0.02837808257980671,
-    "ljung-box p": 1.8721258263111267e-13,
-    "beta, benchmark": 0.3087885831111227,
-    "beta, market": 0.14465070317781925,
-    "beta, market down": 0.2076343928112837,
-    "beta, market up": 0.0765496529885273,
+    "ljung-box p": 1.8721258263115029e-13,
+    "beta, benchmark": 0.30878858311112267,
+    "beta, market": 0.14487477936584697,
+    "beta, market down": 0.20809199797956102,
+    "beta, market up": 0.07659276937105487,
     "excess over exposure-matched buy and hold": 0.00016955422964469785,
     "exposure null percentile": 0.946,
     "exposure null p-value": 0.054945054945054944,
@@ -318,65 +318,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.0486842,
-        0.034655
+        0.0485002,
+        0.0347447
       ],
       "loadings": {
         "Mkt-RF": [
-          0.141352,
-          0.0300183
+          0.14133,
+          0.0300313
         ],
         "SMB": [
-          0.0667694,
-          0.0345887
+          0.066201,
+          0.0346236
         ],
         "HML": [
-          0.0616343,
-          0.0366195
+          0.0622088,
+          0.0368361
         ],
         "RMW": [
-          -0.0140158,
-          0.0402358
+          -0.0160836,
+          0.0406908
         ],
         "CMA": [
-          -0.0293112,
-          0.0577252
+          -0.0312443,
+          0.0583914
         ],
         "Mom": [
-          0.0703835,
-          0.0358429
+          0.0707835,
+          0.0359842
         ]
       },
-      "r2": 0.0338475,
-      "periods": 5123,
-      "left out": 32
+      "r2": 0.0339126,
+      "periods": 5105,
+      "left out": 50
     },
     "Carhart": {
       "alpha": [
-        0.0481381,
-        0.0344672
+        0.0479418,
+        0.0345778
       ],
       "loadings": {
         "Mkt-RF": [
-          0.145111,
-          0.0290631
+          0.145384,
+          0.0291187
         ],
         "SMB": [
-          0.0638748,
-          0.0331565
+          0.0638146,
+          0.0332193
         ],
         "HML": [
-          0.0641711,
-          0.0295069
+          0.0639265,
+          0.0295671
         ],
         "Mom": [
-          0.0678978,
-          0.0347022
+          0.0681454,
+          0.0348237
         ]
       },
-      "r2": 0.0334415,
-      "periods": 5123,
-      "left out": 32
+      "r2": 0.0334868,
+      "periods": 5105,
+      "left out": 50
     }
   },
   "in_market": {

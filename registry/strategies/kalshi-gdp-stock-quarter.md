@@ -8,7 +8,7 @@ Draw `draw-1210090726`: an explore draw for a quarterly strategy in the predicti
 
 - **Claim:** Kalshi's GDP markets lag the stock market's move in the quarter.
 - **Rule:** After SPY moves 5% in a quarter, buy that quarter's GDP markets on the side of the move, at 15c to 85c, within 90 days of the close, with 3% each.
-- **Result:** Sharpe +1.09 and +6.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.4% and 0.81% exposure; rejected.
+- **Result:** Sharpe +1.09 and +6.0% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 1.4% and 0.81% exposure; paper trade.
 
 ## The claim
 
@@ -85,3 +85,7 @@ The breakdown below comes from the same rule and the same fills, read again with
 ## A note on 2026-12-12
 
 `kalshi-gdp-stock-prior-quarter` (draw-1212113309) is a second trial in this family. It reads the stock market's move in the quarter before the resolved quarter, and it was `rejected` with a Sharpe ratio over bills of −0.31. The family run on 2026-12-12 reran this unit through 2026-12-12, so its record now counts 2 trials. The verdict stays `rejected`: the Sharpe ratio is +1.07, the deflated Sharpe ratio is 0.937 against the level 0.95 over 2 trials, and the exposure is 0.81%. The In brief above gives the first run's numbers.
+
+## Note, 2026-12-15: protocol version 12
+
+From 2026-12-15 (#3123), the verdict's position check judges a discrete event run on its bets or filled orders, not on its mean gross exposure. One bet or filled order passes it. The DSR, StepM and the excess check still read the run's excess over the bills. On the rerun, the rule filled 105 orders, with a mean gross exposure of 0.83%. The position check was its only failed check, so the verdict moves from "rejected" to "paper trade". #3170 is its paper.

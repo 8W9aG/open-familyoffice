@@ -2,8 +2,8 @@
   "strategy": "football-relegated-clubs-opponents",
   "fingerprint": "b3f429d6c67f0354378cb527747e8146a9be03bef59bb5d83f9032e9a746ea04",
   "family": "football-relegated-clubs",
-  "context": "7e9d3f349705eda8901a092ad35a42f4717a8bf19be3083c363a05ed1f59d7aa",
-  "run": "2026-12-13T19:22:33.901019+00:00",
+  "context": "c70fa65d90cfa8f5cd0a4997d1bc8b0732692f54a4fe674498c989a76132cdbd",
+  "run": "2026-12-15T20:21:06.964388+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5879,
@@ -32,7 +32,7 @@
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 1.87%, at least the least of 1%"
+      "reason": "it placed 10995 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "pool candidate",
@@ -101,11 +101,11 @@
     "mean gross exposure": 0.01870216023133186,
     "time in market": 0.6951862561660146,
     "capital efficiency": -16.04856862657067,
-    "dsr": 1.659175172141758e-06,
+    "dsr": 1.6591751720862469e-06,
     "sharpe": -0.053542776190733506,
     "sharpe, excess": -0.05707081947659547,
     "autocorrelation": 0.010713180292506124,
-    "ljung-box p": 0.5766240331815833,
+    "ljung-box p": 0.576624033181595,
     "exposure null percentile": 0.901,
     "exposure null p-value": 0.0999000999000999,
     "in-market periods": 4087.0,

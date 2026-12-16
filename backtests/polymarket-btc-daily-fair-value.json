@@ -1,8 +1,8 @@
 {
   "strategy": "polymarket-btc-daily-fair-value",
   "fingerprint": "ab0f9041041644e600645e8837ade67f7e01540e30098c9cae8ae626cd26ea4f",
-  "context": "a3f45c4edfefeb31cd3e44d55695c745c8a4836d6c0fc05dd32a3a376f452906",
-  "run": "2026-12-15T18:01:32.214766+00:00",
+  "context": "d8b5e72948afc752ebef1c06a65f420237d0d34745c89cc714a36d7dacc2f1d9",
+  "run": "2026-12-15T21:53:52.053398+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-06T00:00:00+00:00",
   "periods": 631,
@@ -31,7 +31,7 @@
     {
       "name": "position",
       "passed": true,
-      "reason": "its mean gross exposure is 1.77%, at least the least of 1%"
+      "reason": "it placed 522 bet(s) or filled order(s), at least the least of 1: a discrete event run is judged on its bets, not on its mean gross exposure (#3123)"
     },
     {
       "name": "risk-free rate",

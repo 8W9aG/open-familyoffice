@@ -452,7 +452,7 @@ def evaluate(
         pbo_blocks=16 if len(rep.returns) >= 16 else None,
         # Over bills, a falsy cash_benchmark also gives r − b (verdict.alphas), so it's equivalent.
         exposure=exposure, cash_benchmark=True, bills=rep.bills,  # pragma: no mutate
-        sharpe_gap=gap,
+        sharpe_gap=gap, bets=rep.filled,
     )  # fmt: skip
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))
