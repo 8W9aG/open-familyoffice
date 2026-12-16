@@ -16,6 +16,7 @@ import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, units  # noqa: E402
 from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
+from open_familyoffice.switching.regime import ON_SHARE, SWITCHES  # noqa: E402
 from open_familyoffice.units import Portfolio  # noqa: E402
 
 
@@ -57,8 +58,8 @@ def portfolio_record(  # long-function: one record, key by key
         "metrics": {
             k: v["value"]
             for k, v in done["metrics"].items()
-            if k in backtests.KEPT or k.startswith(CAPITAL_USED)
-        },  # (#1427)
+            if k in backtests.KEPT or k.startswith(CAPITAL_USED) or k in (ON_SHARE, SWITCHES)
+        },  # (#1427, #3126)
         backtests.SERIES: backtests.compact(series),  # the page's charts are drawn from it (#1040)
         **({backtests.BILLS: [round(b, backtests.DIGITS) for b in bills]} if bills else {}),
         **bt.factor_fits(done["metrics"]),  # the factor fits (#1842)

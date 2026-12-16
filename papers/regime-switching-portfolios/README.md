@@ -1,0 +1,204 @@
+# Regime Switches That Static Mixes Beat: Six Portfolios That Move Between Two Sleeves
+
+A regime-switching portfolio holds one set of strategies in calm markets and another in stress, so it claims to know when each set earns more. We test that claim on six portfolios, fixed before any run. Each portfolio moves between an offensive sleeve and a defensive sleeve, and each uses one of three causal stress signals: a high VIX, SPY below its 200-day mean, or the two most turbulent states of a hidden Markov model. Every run covers 1993 to 2026, is net of costs and UK tax, and uses only data published before each decision. Five of the six portfolios have a lower Sharpe ratio than the equal mix of the same two sleeves, by 0.06 to 0.19. The mean gap is −0.11. Fourteen of the 18 comparisons with a static mix favour the static mix, but 17 of their 95% intervals include zero. The one switch that beats every static mix, the SPY trend on a momentum and credit pair, also beats 99 of 100 shifts of its own switches in time. Its one-sided p-value is 0.020, which does not survive a correction for six tests. In the other five portfolios, the real switches fall inside the range of their random shifts. The switches lose mainly because they hold one sleeve at a time: their returns are close to those of a static mix with the same mean weights, but their volatility is up to 3.5 points higher. A regime signal therefore has to be strong to pay for the diversification that a hard switch gives up, and none of these three was strong enough with confidence.
+
+**Status:** Preprint. Work left: #3274 (probability-weighted blends in place of the hard switch).
+
+## Introduction
+
+Many allocators change their mix of strategies when the market changes. They hold more of an equity strategy in calm markets, and more of a bond, credit or gold strategy in stress. The idea is attractive because many strategies earn different amounts in different conditions. But a switch has three costs that a static mix does not have. It trades each time the signal flips. It holds one sleeve at a time, so it gives up the diversification of a mix. And its gain depends on the signal's timing, which a backtest can fit by chance. A switch adds value only if its timing gain is larger than these three costs.
+
+Earlier work in this repository tested a regime model as a gate on single strategies. [Regime Timing That Random Timing Beats](../regime-gates-random/README.md) found that a hidden Markov gate on 49 strategies did worse than random gates that held as much. That paper did not ask whether a regime signal can choose between two strategies, which is the use that most allocators have in mind. A switch between two sleeves that earn in different conditions might succeed where a gate fails, because a gate can only cut exposure, whereas a switch can also move it to a sleeve that earns more in the new condition.
+
+The contributions are these:
+
+- A `regime` weighting for this repository's portfolios. A portfolio names a condition in the rule grammar of its strategies, two sets of weights and a minimum hold. The condition reads only data published before each decision, through the same feed as every strategy.
+- A test of six regime portfolios, fixed before any run, against three static mixes of the same sleeves on the same market and costs. One of the static mixes has the regime portfolio's own mean weights, so it holds as much of each sleeve, but at all times.
+- A randomisation test of each portfolio's timing, with 100 circular shifts of its own state path. Each shift keeps the number, the order and the lengths of the spells, and pays the same costs.
+- A decomposition of each sleeve's return by the state of each condition. It shows whether the premise of each switch held in the data.
+
+The paper bears on research question 1 in [`docs/research-questions.md`](../../docs/research-questions.md), on how to evaluate strategies and portfolios. It asks which controls a test of a regime switch needs.
+
+## Related work
+
+DeMiguel et al. (2009, [review](../../docs/literature/optimal-versus-naive-diversification.md)) show that out of sample, the 1/N rule usually has a higher Sharpe ratio than optimised portfolios, because the gain from optimal weights is smaller than the loss from estimating their inputs. A regime switch is an extreme form of an estimated allocation: it moves all the weight on one estimated signal. Their result therefore suggests the equal mix as the first control, and this paper uses it. It also uses inverse volatility, a rule that estimates only risk, and a matched mix that removes the timing but keeps the mean weights.
+
+Botte and Bao (2021, [review](../../docs/literature/regime-modeling-gmm.md)) fit a Gaussian mixture with four market conditions to 17 factors. They state that their model is not predictive, and propose it mainly for stress tests. This repository's model has four states too, and is fitted on past data only, so that it can drive a switch in real time. Baitinger and Hoch (2024, [review](../../docs/literature/hmm-vs-hsmm-regimes.md)) fit hidden Markov models to S&P 500 returns, and find that an advantage in sample "largely disappears in out-of-sample applications". Their model reads the asset that it trades. The switches here read the stock market or the VIX, and trade between two strategies in other assets.
+
+Moreira and Muir (2017, [review](../../docs/literature/volatility-managed-portfolios.md)) scale a factor by the inverse of last month's variance. One of the offensive sleeves here, `volatility-managed-spy`, uses their rule with a fixed target and no leverage. So that sleeve already holds less SPY in volatile months, and a VIX switch on top of it acts twice on the same risk. The paper returns to this in the Discussion.
+
+The random shifts follow the circular block bootstrap of Politis and Romano (1992, [review](../../docs/literature/circular-block-bootstrap.md)), as the earlier gate paper did: the whole state path moves in time and wraps at the end, so each spell keeps its length. The deflated Sharpe ratio of Bailey and López de Prado (2014, [review](../../docs/literature/deflated-sharpe-ratio.md)) counts the six portfolios as trials of one question.
+
+## Method
+
+**Terms.** A *sleeve* is one registered strategy, held inside a portfolio. A period's *excess return* is the net return less the return on three-month Treasury bills. The *Sharpe ratio* is the mean daily excess return over its standard deviation, times $\sqrt{252}$. All returns are net of the venue's fees and spreads and of UK tax, from the harness of this repository. Each sleeve sees only the data that was published before each decision.
+
+**The regime weighting.** A regime portfolio gives a condition $c_t$, read at each of the portfolio's decisions $t$, and two sets of weights. While the switch's state $s_t$ is on, the portfolio holds the weights $w^{\mathrm{on}}$. Otherwise, it holds $w^{\mathrm{off}}$:
+
+$$
+w_t = s_t \, w^{\mathrm{on}} + (1 - s_t) \, w^{\mathrm{off}}, \qquad s_t \in \{0, 1\}.
+$$
+
+The state follows the condition, but a new state is kept for at least $h$ decisions, the *hold*:
+
+$$
+s_t = \begin{cases} c_t & \text{if } t - \tau \geq h, \\ s_{t-1} & \text{otherwise,} \end{cases}
+$$
+
+where $\tau$ is the decision at which the state last changed. The first decision sets the state at once. Before the condition can be read, it does not hold, so the state is off. The registry reads the condition as a strategy on one ticker, so it uses the same grammar, the same feed and the same publication lags as any strategy. The portfolio reads the condition only when its finest sleeve is due, so a regime portfolio and its static mixes trade at the same times.
+
+**The pairs.** Each portfolio holds one of two pairs. The first is `volatility-managed-spy` (SPY at a target volatility, monthly) as the offensive sleeve, and `gold-real-yield-shock-exit` (gold, except after a sharp rise of the real yield, weekly) as the defensive one. It acts weekly, with a hold of 4 decisions, about a month. The second is `etf-momentum` (the two of five equity and bond ETFs with the best year, monthly) as the offensive sleeve, and `hyg-ief-relative-momentum` (high yield or Treasuries, by six-month return, monthly) as the defensive one. It acts monthly, with a hold of 1 decision. Each sleeve had the verdict "candidate" or "paper trade" in this repository when the study was fixed. While the condition holds, the portfolio holds only the defensive sleeve. Otherwise, it holds only the offensive one.
+
+**The conditions.** Each condition holds in stress, and each is read on SPY's bars:
+
+- *VIX*: the z-score of the VIX close (FRED `VIXCLS`) over 252 trading days is above 1.
+- *SPY trend*: SPY's close is below its mean over 200 trading days.
+- *Markov*: the most likely state of this repository's hidden Markov model is 2 or 3, the two most turbulent of four. The model reads the VIX and the 10-year less 2-year Treasury spread, and is refitted every 63 days on past rows only.
+
+The two pairs and the three conditions give six portfolios. Their hold, thresholds and windows were fixed before the first run, and none was changed after it.
+
+**The static mixes.** Each pair also runs as three static mixes on the same market: *equal* weights, *inverse volatility* over 60 trailing daily bars, and a *matched* mix with fixed weights equal to the regime portfolio's mean weights over the run. The matched mix holds as much of each sleeve on average as the regime portfolio, but at all times, so its gap to the regime portfolio is the value of the timing. Its weights are known only after the run, so it is a control and not a strategy.
+
+**The random shifts.** For each regime portfolio, the study takes its state path, one state per decision, and rotates it by a random number of decisions of at least a year from either end. The shifted path then runs in place of the condition, through the same switch and the same harness. A shift keeps the share of time in each state, the number of switches and the length of each spell. It changes only when the spells fall. The study draws 100 shifts for each portfolio with seed 3126. The one-sided p-value is $(1 + k)/(1 + 100)$, where $k$ is the number of shifts whose Sharpe ratio is at least the real one. With 100 shifts, the smallest possible p-value is 0.0099. That is above the Bonferroni level for six tests at 5%, 0.0083, so no single portfolio could pass that level. We fixed the number of shifts before we saw this. The same path, forced without a shift, reproduces each real run exactly (largest gap 0 in any day's return).
+
+**The gaps.** The gap between two Sharpe ratios has a 95% interval from a paired circular block bootstrap with 63-day blocks and 2,000 draws.
+
+**The animated figure.** Figure 1 shows the six portfolios one at a time, so that a reader sees each one against its own random shifts before the next one.
+
+## Do the regime portfolios beat the static mixes?
+
+The first question is whether a switch beats a mix of the same two sleeves that does not switch. Table 1 gives each regime portfolio and the static mixes of its pair. Five of the six regime portfolios have a lower Sharpe ratio than the equal mix of their pair. On the SPY and gold pair, the three switches have ratios of 0.47 to 0.50, whereas the equal mix has 0.65 and the matched mixes have 0.59 to 0.61. On the momentum and credit pair, the VIX switch has the lowest ratio of all, 0.24, against 0.43 for the equal mix.
+
+**Table 1.** Each regime portfolio and the static mixes of its pair, 1 February 1993 to 14 December 2026, 8,526 days, net of costs and UK tax. Sharpe: ratio over bills a year. Return and volatility: a year. Costs: trading costs a year, as a share of capital. On: share of decisions in the stress state.
+
+| Pair | Portfolio | Sharpe | Return | Volatility | Drawdown | Costs | On | Switches |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| SPY or gold | VIX switch | 0.47 | 8.2% | 13.2% | −35.6% | 0.70% | 20.8% | 132 |
+| SPY or gold | SPY trend switch | 0.50 | 8.8% | 13.7% | −27.4% | 0.52% | 26.3% | 87 |
+| SPY or gold | Markov switch | 0.47 | 8.5% | 13.9% | −37.8% | 0.32% | 70.6% | 61 |
+| SPY or gold | equal mix | 0.65 | 8.7% | 9.8% | −21.9% | 0.19% | | |
+| SPY or gold | inverse volatility | 0.60 | 9.0% | 11.2% | −43.8% | 0.33% | | |
+| SPY or gold | offensive sleeve alone | 0.49 | 8.2% | 12.5% | −43.8% | 0.16% | | |
+| SPY or gold | defensive sleeve alone | 0.46 | 8.5% | 14.4% | −37.8% | 0.12% | | |
+| momentum or credit | VIX switch | 0.24 | 5.2% | 16.0% | −69.8% | 0.70% | 17.6% | 87 |
+| momentum or credit | SPY trend switch | 0.51 | 9.6% | 15.5% | −40.3% | 0.45% | 24.3% | 43 |
+| momentum or credit | Markov switch | 0.37 | 6.3% | 11.2% | −30.4% | 0.43% | 69.9% | 43 |
+| momentum or credit | equal mix | 0.43 | 6.7% | 10.5% | −32.6% | 0.24% | | |
+| momentum or credit | inverse volatility | 0.31 | 6.0% | 13.4% | −60.4% | 0.27% | | |
+| momentum or credit | offensive sleeve alone | 0.36 | 8.0% | 19.2% | −60.4% | 0.24% | | |
+| momentum or credit | defensive sleeve alone | 0.40 | 4.8% | 5.8% | −25.6% | 0.19% | | |
+
+The gaps are consistent in sign but uncertain in size (Figure 2). Of the 18 gaps between a regime portfolio and a static mix, 14 are below zero, and the mean gap to the equal mix is −0.11. Yet 17 of the 18 intervals include zero, because 34 years of daily returns cannot separate two Sharpe ratios that differ by 0.1 to 0.2 when the two portfolios share a sleeve. The one interval that excludes zero is the VIX switch on the momentum and credit pair against the equal mix: the gap is −0.19 (95% interval −0.36 to −0.03). The SPY trend switch on the same pair beats all three static mixes, by 0.07 against the equal mix (−0.10 to 0.27), by 0.12 against the matched mix (−0.06 to 0.33) and by 0.19 against inverse volatility (−0.07 to 0.46).
+
+![Figure 2. The gap between each regime portfolio's Sharpe ratio and each static mix's, with 95% intervals.](media/gaps.svg)
+
+**Figure 2.** Each regime portfolio's Sharpe ratio minus that of each static mix of its pair, with 95% intervals from a paired circular block bootstrap (63-day blocks, 2,000 draws). Most marks are left of zero, but most intervals cross it. The three marks of the SPY trend on the momentum and credit pair are right of zero.
+
+Neither the matched mix nor the regime portfolio has an advantage of exposure, so the gap to the matched mix is the most direct test of timing. Five of the six regime portfolios trail their matched mix, by 0.10 to 0.14. On the SPY and gold pair, the gap comes from volatility and not from return: each switch earns within 0.3 points a year of its matched mix, but its volatility is 2.7 to 3.5 points higher. A switch holds one sleeve at a time, so it gives up the low correlation between SPY and gold that the matched mix keeps.
+
+The deflated Sharpe ratio asks a narrower question: whether the best of the six has a Sharpe ratio above what the best of six trials with no skill would show. The best is the SPY trend switch on the momentum and credit pair, with a ratio of 0.51 against an expected best of 0.13 under no skill, and a deflated Sharpe ratio of 0.99. That test is against bills, not against the static mixes. It shows that the portfolio earns more than bills, as each of its two sleeves also does, not that the switch adds to them.
+
+## Is each switch's timing better than chance?
+
+A static mix is one control. The random shifts are a second one, which keeps everything about the switch except when it falls. If the condition carries information about which sleeve will earn more, the real path should beat most of its shifts.
+
+Figure 1 places each real switch among its 100 shifts. In four portfolios, the real Sharpe ratio is above the median shift, but inside the 5th to 95th percentile. Their p-values are 0.32 to 0.43. In the VIX switch on the momentum and credit pair, the real ratio, 0.24, is below 96 of the shifts. Its timing was worse than chance: the switch moved to credit in the months when the momentum sleeve earned most (next section). The one exception is the SPY trend switch on the same pair. Its ratio of 0.51 is above the 95th percentile of its shifts, 0.44, and above all but one of them, so its p-value is 0.020. After a Holm correction for the six tests, it is 0.12.
+
+![Figure 1. Each regime portfolio against 100 random shifts of its own switches and against two static mixes.](media/shifts.svg)
+
+**Figure 1.** Net Sharpe ratio over bills, 1993–2026. For each regime portfolio, the bar runs from the 5th to the 95th percentile of 100 random shifts of its own state path, and the tick marks their median. The dot is the regime portfolio. The rings are the equal and the matched static mixes. The rows appear one at a time.
+
+The shifts pay about the same costs as the real switches: 0.39% to 0.68% a year, against 0.32% to 0.70%. So the gaps between the real switches and their shifts are gaps in timing, not in trading. The bars are wide, from 0.24 to 0.61 on the SPY and gold pair, which shows how much of a switch's Sharpe ratio depends on when its spells fall. A switch with the same spells at other times could have had a ratio as low as 0.24 or as high as 0.61.
+
+## Did the premise of each switch hold?
+
+Each switch assumes that, while its condition holds, the defensive sleeve earns more than the offensive one. Table 2 tests that premise directly. It splits each sleeve's daily excess return, from the sleeve run alone on the same market, by the state that each condition was in.
+
+**Table 2.** Each sleeve's mean excess return a year, in the days that each condition calls stress and calm. Each sleeve runs alone, on the same days as its portfolio.
+
+| Pair | Condition | Stress share | Offensive, stress | Offensive, calm | Defensive, stress | Defensive, calm |
+|---|---|---:|---:|---:|---:|---:|
+| SPY or gold | VIX | 20.9% | 3.4% | 6.8% | 6.6% | 6.7% |
+| SPY or gold | SPY trend | 26.4% | 5.2% | 6.4% | 9.3% | 5.8% |
+| SPY or gold | Markov | 70.7% | 5.3% | 7.9% | 6.3% | 7.7% |
+| momentum or credit | VIX | 17.6% | 19.6% | 4.2% | 4.4% | 1.9% |
+| momentum or credit | SPY trend | 24.2% | 0.0% | 9.2% | 4.6% | 1.6% |
+| momentum or credit | Markov | 69.9% | 5.7% | 9.9% | 2.0% | 3.1% |
+
+The premise held in four of the six cases (Figure 3). On the SPY and gold pair, the defensive sleeve earned more than the offensive one in stress under all three conditions. Under the VIX, gold earned 6.6% a year in stress, as much as it did in calm, whereas SPY at its target volatility earned only 3.4%. Yet the switch still lost to the static mixes, because a gain of about 3 points a year in the 21% of days in stress is too small to pay for holding one sleeve at a time.
+
+![Figure 3. Each sleeve's mean return over bills in the stress and the calm days of each condition.](media/states.svg)
+
+**Figure 3.** Each sleeve alone: its mean excess return a year, in percent, over the days that each condition calls stress (dark bar) and calm (light bar). Blue is the offensive sleeve, orange the defensive one.
+
+The premise failed worst under the VIX on the momentum and credit pair. In the days after a VIX spike, the momentum sleeve earned 19.6% a year, against 4.2% in calm days. We did not test why. One possible reason, which is our conjecture, is that a spike in the VIX often comes near a market low. A year-long momentum rule may then already hold bonds, so it gains in the flight to bonds and then in the rebound. The switch moved to credit in exactly those days. The SPY trend did the reverse: in the days when SPY was below its 200-day mean, the momentum sleeve earned nothing, and the credit sleeve earned 4.6% a year. This is the only case in which the defensive sleeve's gain in stress was large, and it is the only switch that beat its static mixes and its shifts.
+
+The Markov condition did not mark stress. Its two most turbulent states held on 70% of days, because the model sorts its states by the variance of the factors, not by their danger (#2230). Both sleeves earned less in those days than in the other 30%, but by similar amounts, so the switch had little to exploit.
+
+## Discussion
+
+The six regime portfolios point the same way. A hard switch between two earning sleeves did not beat the plain equal mix of the same sleeves in five of six cases. Most of the loss is from concentration, because a switch holds one sleeve at a time, whereas a mix keeps the low correlation between its sleeves at all times. On the SPY and gold pair, each switch earned about as much as its matched mix, but at 2.7 to 3.5 points more volatility. Trading costs added a smaller loss of 0.1 to 0.5 points a year. Timing was the third part, and it was close to chance in four of six portfolios, below chance in one and above it in one.
+
+This agrees with DeMiguel et al. (2009): the gain from an estimated allocation was smaller than its costs, here the cost of concentration and of trading. It also agrees with the earlier gate paper in this repository, in which the hidden Markov gate did worse than random gates. A switch did not rescue that model, because its two turbulent states did not separate the days in which either sleeve earned less.
+
+The one success has a plausible mechanism, which we state as a conjecture and did not test. When SPY is below its 200-day mean, a year-long equity momentum rule may be late: it can still hold the assets of the past year, which are falling. Credit momentum may then hold Treasuries, which tend to rise in such spells. The SPY trend would then give the switch an earlier signal than the momentum rule's own. Two facts keep this from being a finding. First, it is one of six trials, and its p-value of 0.020 does not survive a correction for the six. Second, its gap to the equal mix has an interval from −0.10 to 0.27. It is a candidate for a further test on new data, not a result.
+
+The overlap between the conditions and the sleeves also matters. Two sleeves here already read the same risk as a condition: `volatility-managed-spy` holds less SPY when its variance is high, and both momentum rules leave falling assets. A condition that reads the VIX or the trend of SPY then acts on a risk that the sleeve has partly handled. A switch is likely to add more when its sleeves do not time the same risk themselves.
+
+## Limitations
+
+- **Two pairs.** The study tests two pairs of sleeves. Other pairs, such as an equity carry sleeve and a Treasury sleeve, could gain from a switch.
+- **Known sleeves.** Each sleeve had earned in this repository before the study, so the sleeves are not out of sample. That is the same for the regime portfolios and the static mixes, so it does not favour either.
+- **Short defensive histories.** Gold has prices from November 2004, and high yield from April 2007. Before then, a defensive sleeve holds bills or Treasuries alone, and so does each static mix that holds it.
+- **One hold and one threshold.** The study fixed the holds, thresholds and windows before the run, and did not search them. Another choice could do better, but a search would need its own correction for the trials.
+- **Too few shifts for a Bonferroni level.** With 100 shifts, no single p-value can fall below 0.0099, which is above the Bonferroni level for six tests. The Holm-adjusted value is given instead.
+- **The matched mix uses the future.** Its weights are the regime portfolio's mean weights over the whole run. It is a control of timing, and not a rule that an allocator could follow.
+- **Hard switches only.** A blend that moves the weights by a probability can trade less and keep some diversification. Issue #3274 tests such blends.
+
+## Conclusion
+
+Six regime-switching portfolios, each moving between two earning sleeves on a causal signal of stress, did not reliably beat the static mixes of the same sleeves. Five of the six trailed the equal mix, and most trailed it because a switch holds one sleeve at a time. In four of six portfolios, the real switches did no better than the same switches moved to random times. The SPY trend on a momentum and credit pair beat its static mixes and its shifts. But it is one of six trials, and its evidence does not survive the correction for them. A regime signal must therefore earn more than the diversification that a hard switch gives up, and none of these three did so with confidence.
+
+## References
+
+- Bailey, D. H., & López de Prado, M. (2014). *The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting and non-normality*. Journal of Portfolio Management, 40(5), 94–107. [doi.org/10.3905/jpm.2014.40.5.094](https://doi.org/10.3905/jpm.2014.40.5.094).
+- Baitinger, E., & Hoch, L. (2024). *Simplicity versus complexity: A comparative analysis of HMM and HSMM for regime-based asset allocation*. SSRN working paper 4796238. [doi.org/10.2139/ssrn.4796238](https://doi.org/10.2139/ssrn.4796238).
+- Botte, A., & Bao, D. (2021). *A machine learning approach to regime modeling*. Two Sigma, Street View. [twosigma.com](https://www.twosigma.com/articles/a-machine-learning-approach-to-regime-modeling/).
+- DeMiguel, V., Garlappi, L., & Uppal, R. (2009). *Optimal versus naive diversification: How inefficient is the 1/N portfolio strategy?* Review of Financial Studies, 22(5), 1915–1953. [doi.org/10.1093/rfs/hhm075](https://doi.org/10.1093/rfs/hhm075).
+- Moreira, A., & Muir, T. (2017). *Volatility-managed portfolios*. Journal of Finance, 72(4), 1611–1644. [doi.org/10.1111/jofi.12513](https://doi.org/10.1111/jofi.12513).
+- Politis, D. N., & Romano, J. P. (1992). *A circular block-resampling procedure for stationary data*. In R. LePage & L. Billard (Eds.), Exploring the limits of bootstrap (pp. 263–270). Wiley. [Purdue Statistics, 1991 technical reports](https://www.stat.purdue.edu/research/technical-reports/1991).
+
+## Appendices
+
+### Appendix A: Reproduce
+
+The runs read the local store of the portfolio backtests (`pullcache.CACHE / "portfolios"`), which `scripts/backtest_portfolios.py --pull` fills. The study runs 626 simulations in about 10 minutes on one core.
+
+```bash
+uv run python scripts/backtest_portfolios.py --pull --only equities-gold-weekly-vix-regime
+uv run python scripts/regime_switching_study.py run
+uv run python scripts/regime_switching_study.py report
+uv run python scripts/paper_figures.py
+uv run pytest tests/test_regime_switch.py tests/test_regime_switching_study.py tests/test_paper_figures.py
+```
+
+The evaluation time is fixed at 16 December 2026, so a rerun on the same store gives the same results. The random shifts use seed 3126, and the bootstrap uses seed 3126 with 2,000 draws. The results are in [`results.jsonl`](results.jsonl): one row for each run, each comparison, each set of shifts with every shift's Sharpe ratio, and each split by state. The code is in [`scripts/regime_switching_study.py`](../../scripts/regime_switching_study.py), [`scripts/regime_switching_report.py`](../../scripts/regime_switching_report.py) and [`scripts/regime_switching_figures.py`](../../scripts/regime_switching_figures.py). The weighting is in [`open_familyoffice/switching/regime.py`](../../open_familyoffice/switching/regime.py).
+
+### Appendix B: The registered portfolio
+
+One of the six portfolios is registered as [`equities-gold-weekly-vix-regime`](../../registry/portfolios/equities-gold-weekly-vix-regime.md): the VIX switch on the SPY and gold pair. Its record in `backtests/portfolios/` has the verdict "candidate", with a net Sharpe ratio of 0.48 against bills. This paper shows that the switch trails the equal mix of its two sleeves, by 0.17 (95% interval −0.40 to 0.06). A regime portfolio cannot be paper traded yet, because the hourly tick keeps no switch state (#3272).
+
+### Appendix C: Each comparison
+
+**Table 3.** Each regime portfolio against each static mix and its random shifts. Gap: the regime portfolio's Sharpe ratio less the mix's, with its 95% interval. Shifts: the 5th percentile, the median and the 95th percentile of the shifts' Sharpe ratios, and the one-sided p-value.
+
+| Pair | Condition | Gap to equal | Gap to matched | Gap to inverse volatility | Shifts | p |
+|---|---|---|---|---|---|---:|
+| SPY or gold | VIX | −0.17 (−0.40 to 0.06) | −0.12 (−0.31 to 0.08) | −0.13 (−0.33 to 0.09) | 0.29, 0.43, 0.61 | 0.32 |
+| SPY or gold | SPY trend | −0.15 (−0.39 to 0.12) | −0.11 (−0.33 to 0.12) | −0.10 (−0.35 to 0.19) | 0.30, 0.45, 0.58 | 0.32 |
+| SPY or gold | Markov | −0.18 (−0.39 to 0.04) | −0.12 (−0.31 to 0.08) | −0.13 (−0.41 to 0.15) | 0.24, 0.45, 0.59 | 0.43 |
+| momentum or credit | VIX | −0.19 (−0.36 to −0.03) | −0.14 (−0.30 to 0.01) | −0.07 (−0.28 to 0.12) | 0.24, 0.33, 0.43 | 0.96 |
+| momentum or credit | SPY trend | 0.07 (−0.10 to 0.27) | 0.12 (−0.06 to 0.33) | 0.19 (−0.07 to 0.46) | 0.20, 0.33, 0.44 | 0.020 |
+| momentum or credit | Markov | −0.06 (−0.31 to 0.19) | −0.10 (−0.35 to 0.13) | 0.06 (−0.25 to 0.36) | 0.16, 0.32, 0.47 | 0.33 |
+
+The models that wrote this work are recorded here. A Claude model (Opus 5.5) designed the study, wrote the code and the text, and ran the study. The maintainer opened the issue that asked the question (#3126).
