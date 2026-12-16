@@ -2,13 +2,13 @@
 
 The idea is from section 8 of the research report on ``KALSHI-FED`` (draw-1216114622). Each
 day, the rule finds the last FOMC statement at or before the decision, from the contracts'
-``events``. It reads the daily effective federal funds rate as FRED's 3-month Treasury yield
-(``DGS3MO``) less FRED's ``T3MFF``, which is that yield less the funds rate, on each day that
-has both, as known then. The statement was a hike when the rate on the first day after the
-statement's UTC day is ``rise`` or more above the rate on the last day up to that day. After a
-hike, at each of the two meetings that close next, the rule reads the market of the lowest
-threshold above the new rate: the market that pays when the Fed hikes again. When its last
-yes trade is from ``low`` to ``high``, it buys yes with ``stake`` of the bankroll.
+``events``. ``T3MFF`` is FRED's 3-month Treasury yield less the federal funds rate. So the
+daily funds rate is FRED's ``DGS3MO`` less ``T3MFF``, on each day that has both, as known
+then. The statement was a hike when the rate rose by ``rise`` or more over it. The rule
+compares the first day after the statement's UTC day with the last day up to it. After a
+hike, the rule reads one market at each of the two meetings that close next. It is the
+market of the lowest threshold above the new rate, which pays when the Fed hikes again. When
+its last yes trade is from ``low`` to ``high``, the rule buys yes with ``stake`` of the bankroll.
 :mod:`open_familyoffice.event_replay` fills it as a taker within the day and holds it to its
 payout. The replay buys a market at most once, and the next statement ends the window.
 """
