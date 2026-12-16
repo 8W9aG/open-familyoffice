@@ -1,0 +1,17 @@
+{
+  "id": "draw-1216101451",
+  "drawn_at": "2026-12-16T10:14:51.904600+00:00",
+  "seed": 904600,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": "fx-carry-calm-dollar",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1216101451"
+}
