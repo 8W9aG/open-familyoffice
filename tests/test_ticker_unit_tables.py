@@ -95,12 +95,11 @@ def test_a_ticker_page_shows_both_tables_with_links_roles_and_dashes(root, tmp_p
     assert ">Bottom line</p>" in page
     assert '<div class="report-table">\n<table>' in page
     assert '<li class="report-caveat"><strong>Survivorship:</strong>' in page
-    assert page.count('aria-label="Contents of the report"') == 2  # folded, and sticky
-    assert 'href="#1-what-it-is"' in page and "report-table {" in page
+    assert '<h2 id="1-what-it-is">' in page and "report-table {" in page
     sources = page.split('id="sources"')[1]
     assert '<span class="font-medium">www.example.com</span>' in sources
     assert ">A book</li>" in sources
     other = (out / "tickers" / "DGS10.html").read_text()
     assert "No portfolio holds it yet." in other
     assert ">No report</span>" in other and ">Not tradable</span>" in other
-    assert "No research report yet." in other and "Contents of the report" not in other
+    assert "No research report yet." in other

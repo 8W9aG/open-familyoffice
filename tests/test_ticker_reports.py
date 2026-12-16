@@ -309,4 +309,3 @@ def test_dress_frames_tables_and_marks_caveats_and_quotes():
     assert rd.caveat(alone) is False and rd.caveat(rd.Token("inline", "", 0)) is False
     for label in rd.CAVEATS:
         assert callout in tr.render_markdown(f"**{label} risk:** x.")
-
