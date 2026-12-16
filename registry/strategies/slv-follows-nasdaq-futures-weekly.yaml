@@ -1,0 +1,20 @@
+name: Silver after a rising week for Nasdaq-100 futures
+description: "At the start of each week, holds SLV (iShares Silver Trust) when NQ=F (E-mini Nasdaq-100 futures, front month, back-adjusted) rose over the last five daily bars, and holds three-month Treasury bills when it fell. NQ=F is only read, never held. It rests on the dependency graph's edge from NQ=F to SLV, a daily Granger edge at a lag of one day with a positive sign, in the build as of 2020-01-01, so the span from 2020 is out of sample. The weekly window is this test's choice, from the draw's horizon. The benchmark is SLV bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [SLV]
+reads: [NQ]
+parameters:
+  lookback: 5
+  zero: 0
+rule:
+  score: price
+  when: return(ticker(NQ), lookback) > $zero
+  sizing:
+    weights: equal
+    side: long
+edges:
+  - {graph: all, source: yahoo-finance/NQ=F, target: yahoo-finance/SLV, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
