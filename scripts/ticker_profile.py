@@ -21,7 +21,7 @@ from typing import Any
 
 from open_familyoffice import cash, conditions, units
 from open_familyoffice.fetchers import FETCHERS
-from open_familyoffice.pullcache import CACHE, SHARED, clear, pull_through
+from open_familyoffice.pullcache import CACHE, clear, pull_through, shared_store
 from open_familyoffice.research import profile, profile_format
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store
@@ -69,7 +69,7 @@ def pull_profile(
     from open_familyoffice import volume_seed
 
     needed = {k: v for k, v in plan_for(registry, ticker).items() if k[0].dataset in fetchers}
-    shared = Store(root / SHARED)
+    shared = shared_store(root)
     if volume_seed.from_env() is not None:
         print(volume_seed.report(volume_seed.seed_apart(shared, needed)), file=sys.stderr)
     dest = Store(root / "profiles")

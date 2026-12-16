@@ -385,7 +385,7 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
     """
     from open_familyoffice.event_contracts import events_of
     from open_familyoffice.fetchers import FETCHERS
-    from open_familyoffice.pullcache import CACHE, SHARED, pull_through
+    from open_familyoffice.pullcache import CACHE, pull_through, shared_store
     from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.strategies import harness_series, reads
 
@@ -399,9 +399,9 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
         plan |= {(rate, DAILY): DAILY for rate in harness_series(reg, unit)}  # #461, #1081
     others = [reg.strategies[h.strategy] for p in reg.portfolios.values() for h in p.holdings]
     plan |= {(s, DAILY): DAILY for s in events_of(reg, others).values()}  # (#2852)
-    bt.seed_cache(Store(CACHE / SHARED), plan)  # from the Modal Volume, when it can be read (#1108)
-    print(pull_through(Store(store_root), Store(CACHE / SHARED), FETCHERS, plan,
-                       datetime.now(UTC)))  # fmt: skip
+    # The seed from the Modal Volume, when it can be read, runs under the pull's locks (#1108).
+    print(pull_through(Store(store_root), shared_store(CACHE), FETCHERS, plan,
+                       datetime.now(UTC), seed=bt.seed_cache))  # fmt: skip
 
 
 def main() -> None:  # pragma: no cover

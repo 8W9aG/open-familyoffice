@@ -28,6 +28,7 @@ from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 
+from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.schedule import due
 from open_familyoffice.store import STATE, VOLUME, Store, series_key
 from open_familyoffice.units import Source
@@ -158,8 +159,7 @@ def seed(volume: Volume, shared: Store, needed: Iterable[tuple[Source, str]],
             if found is None:
                 out[key] = LOCAL if local else MISSING
                 continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(found)
+            write_atomic(target, found)  # a reader in another process never sees a part (#3198)
             if key in pulls:  # so a series the tick pulled within its horizon is "not due"
                 shared.pulled(source, datetime.fromisoformat(pulls[key]), horizon)
             out[key] = REFRESHED if local else SEEDED
@@ -189,23 +189,26 @@ def seed_apart(shared: Store, needed: Iterable[tuple[Source, str]],
         return {series_key(s, h): LOCAL for s, h in needed}
     spawn = multiprocessing.get_context("spawn")  # a fork would copy this process's state
     with ProcessPoolExecutor(max_workers=1, mp_context=spawn) as child:
-        return child.submit(seed_from_env, shared.root, needed, now).result()
+        return child.submit(seed_from_env, shared.root, needed, now, shared.locked).result()
 
 
-def seed_from_env(root: Path, needed: list[tuple[Source, str]], now: datetime) -> dict[str, str]:
+def seed_from_env(root: Path, needed: list[tuple[Source, str]], now: datetime,
+                  locked: bool = False) -> dict[str, str]:  # fmt: skip
     """:func:`seed` from the credentials' Volume into the store at ``root``: the child's work.
 
     Args:
         root: The local shared cache's folder.
         needed: Each series, with its bars' horizon.
         now: The time of the run.
+        locked: True to write the state under a lock, as the parent's store does
+            (``Store``'s ``locked``, #3198).
 
     Returns:
         Each series' status by its key. With no credentials, each series that isn't local is
         :data:`MISSING`.
     """
     volume = from_env()
-    shared = Store(root)
+    shared = Store(root, locked)
     if volume is None:
         return {series_key(s, h): LOCAL if (root / shared.file(s, h)).is_file() else MISSING
                 for s, h in needed}  # fmt: skip

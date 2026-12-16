@@ -122,7 +122,7 @@ def pull_strategy(
     Returns:
         Per-series pull statuses from :func:`pullcache.pull_through`.
     """
-    from open_familyoffice.pullcache import SHARED, pull_through
+    from open_familyoffice.pullcache import pull_through, shared_store
     from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store
     from open_familyoffice.strategies import bars_of, harness_series, reads
@@ -133,8 +133,8 @@ def pull_strategy(
         (s, DAILY): DAILY for s in harness_series(registry, unit)
     }
     check_fetchers(unit.id, plan, fetchers)
-    seed_cache(Store(root / SHARED), plan)
-    return pull_through(Store(root / unit.id), Store(root / SHARED), fetchers, plan, now)
+    return pull_through(Store(root / unit.id), shared_store(root), fetchers, plan, now,
+                        seed=seed_cache)  # fmt: skip
 
 
 def seed_cache(shared: Any, plan: Any, volume: Any = None) -> None:
@@ -283,7 +283,7 @@ def _run_betting(
     from open_familyoffice import betting, football
     from open_familyoffice.cash import RISK_FREE
     from open_familyoffice.fetchers import FETCHERS
-    from open_familyoffice.pullcache import SHARED, pull_through
+    from open_familyoffice.pullcache import pull_through, shared_store
     from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store
 
@@ -292,8 +292,8 @@ def _run_betting(
         raise SystemExit(f"{unit.id} has no betting step() in strategies/")
     store = Store(root / unit.id)
     plan = {(RISK_FREE, DAILY): DAILY}
-    seed_cache(Store(root / SHARED), plan)
-    pull_through(store, Store(root / SHARED), FETCHERS, plan, datetime.now(UTC))  # (#2834)
+    pull_through(store, shared_store(root), FETCHERS, plan, datetime.now(UTC),
+                 seed=seed_cache)  # the pull runs now (#2834)  # fmt: skip
     divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
     # Look for match tables in the strategy store, the root store, or the local staging folder.
     staging = Path.home() / ".cache/open-familyoffice/volume-staging/football-data"
