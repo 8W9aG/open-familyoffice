@@ -1,8 +1,8 @@
 """Run the experiments of the paper on ``kalshi-gdp-stock-quarter`` (#3170).
 
 Each run is the harness's own contract replay (``event_replay.replay``) on the series that
-``scripts/backtest.py`` read. The study wraps the rule's ``step`` and the replay's ``fill``,
-so each position comes from the replay itself, with the stock move that the rule read
+``scripts/backtest.py`` read. The study wraps the rule's ``step`` and the replay's ``fill``.
+So each position comes from the replay itself, with the stock move that the rule read
 (``gdp_stock_quarter_measures``). The first run must match the recorded backtest
 (``backtests/kalshi-gdp-stock-quarter.json``) on each day. No run here is a new trial: each
 other run is a diagnostic of the recorded rule. The results go to

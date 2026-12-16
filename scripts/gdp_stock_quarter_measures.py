@@ -1,12 +1,12 @@
 """The measures of the paper on ``kalshi-gdp-stock-quarter`` (#3170).
 
-``scripts/gdp_stock_quarter_study.py`` runs the contract replays and gives their positions to
+``scripts/gdp_stock_quarter_study.py`` runs the contract replays. It gives their positions to
 these functions. Each function here reads only its arguments, so the tests can check it
 without the local store.
 
-The rule buys one side of each Kalshi GDP market after the S&P 500 fund moved 5% in the
-quarter that the market resolves on. All of a quarter's markets settle on one print of the
-BEA's advance estimate, so the positions of one quarter are not independent. These functions
+The rule buys one side of a Kalshi GDP market after the S&P 500 fund moves 5% in the market's
+quarter. All of a quarter's markets settle on one print of the BEA's advance estimate. So the
+positions of one quarter are not independent. These functions
 report each measure by position and by quarter.
 """
 
