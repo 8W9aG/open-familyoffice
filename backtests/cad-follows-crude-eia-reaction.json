@@ -1,8 +1,8 @@
 {
   "strategy": "cad-follows-crude-eia-reaction",
   "fingerprint": "a549f5c7877f1073136f79d86de601ed7fec679960a9410e83ba5bb972fb261b",
-  "context": "3d4c490485583645418a4c65bc8bed44ba82858b41308a72d9685a287603abc2",
-  "run": "2026-12-15T23:15:12.886048+00:00",
+  "context": "beaf08d6ac9b8b880fb802a66194d9edfa0e586a06ca30e15621d10417364a36",
+  "run": "2026-12-16T00:07:41.305420+00:00",
   "start": "2024-07-15T05:00:00+00:00",
   "end": "2026-12-15T22:00:00+00:00",
   "periods": 15035,
@@ -791,7 +791,7 @@
     {
       "name": "bad tick",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#439): CADUSD bar 2026-12-09T14:00:00+00:00 moved -0.33% (6.8\u03c3, over 4\u03c3)"
+      "reason": "a warning that doesn't change the verdict (#439): CADUSD bar 2026-12-09T14:00:00+00:00 moved -0.33% (6.9\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -830,13 +830,13 @@
     "sharpe": 0.03737474016535021,
     "sharpe, excess": -0.005293250848113518,
     "autocorrelation": -0.03480747874757757,
-    "ljung-box p": 0.00026712860921848994,
-    "beta, benchmark": 2.8294517714657003e-24,
-    "beta, market": 0.00011314792610450585,
-    "beta, market down": 0.00022833528103765203,
-    "beta, market up": 1.302630817276378e-06,
+    "ljung-box p": 0.0002671286092182808,
+    "beta, benchmark": 2.8294517714656544e-24,
+    "beta, market": 0.00011582958629303962,
+    "beta, market down": 0.00023477555315743376,
+    "beta, market up": 2.079748371183283e-06,
     "excess over competitor": -8.168749270358711e-07,
-    "excess over exposure-matched buy and hold": 2.6769636400823924e-07,
+    "excess over exposure-matched buy and hold": 2.676963819635103e-07,
     "exposure null percentile": 0.254,
     "exposure null p-value": 0.7462537462537463,
     "in-market periods": 494.0,
@@ -848,65 +848,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.00320057,
-        0.00819782
+        -0.00390291,
+        0.00835171
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.00311282,
-          0.00838238
+          -0.00283401,
+          0.00840102
         ],
         "SMB": [
-          -0.00121773,
-          0.00644144
+          -0.00173566,
+          0.00641662
         ],
         "HML": [
-          -0.00994285,
-          0.00489576
+          -0.00957166,
+          0.00495243
         ],
         "RMW": [
-          -0.000850987,
-          0.0053789
+          -0.000163148,
+          0.0054334
         ],
         "CMA": [
-          0.0143962,
-          0.00717132
+          0.0152829,
+          0.00743945
         ],
         "Mom": [
-          -0.00110065,
-          0.00409917
+          -0.000756584,
+          0.00412907
         ]
       },
-      "r2": 0.0135169,
-      "periods": 577,
-      "left out": 32
+      "r2": 0.0143376,
+      "periods": 560,
+      "left out": 51
     },
     "Carhart": {
       "alpha": [
-        -0.00278817,
-        0.00847006
+        -0.00378532,
+        0.00858181
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.00287922,
-          0.00821976
+          -0.00266522,
+          0.00827481
         ],
         "SMB": [
-          -0.000908131,
-          0.00651535
+          -0.00146642,
+          0.00655846
         ],
         "HML": [
-          -0.00753627,
-          0.00458174
+          -0.0073059,
+          0.00464329
         ],
         "Mom": [
-          -0.00250495,
-          0.00449483
+          -0.0023086,
+          0.00455875
         ]
       },
-      "r2": 0.00510452,
-      "periods": 577,
-      "left out": 32
+      "r2": 0.00486793,
+      "periods": 560,
+      "left out": 51
     }
   },
   "in_market": {
