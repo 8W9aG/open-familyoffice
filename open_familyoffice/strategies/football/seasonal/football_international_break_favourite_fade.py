@@ -91,8 +91,9 @@ class Breaks:
         """
         if self.is_end(match):
             return True
+        # A break read from history ended before the fixture's date, so the gap is positive.
         end = self.ends.get((match.division, match.season))
-        return end is not None and 0 <= (match.played - end).days <= round_days
+        return end is not None and (match.played - end).days <= round_days
 
 
 def forecast(
