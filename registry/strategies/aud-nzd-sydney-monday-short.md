@@ -1,5 +1,11 @@
 # Short the Australian and New Zealand dollars in the week's first Sydney session
 
+## In brief
+
+- **Claim:** AUD and NZD fall by more in the week's first Sydney session than in other Sydney sessions, by enough to pay the costs.
+- **Rule:** Hold AUDUSD and NZDUSD short from about noon to 17:00 Sydney time in the first session after a weekend or holiday, else bills.
+- **Result:** Sharpe -1.79 and +1.3% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 2.8%; rejected.
+
 ## The claim
 
 The Australian and New Zealand dollars fall against the US dollar in the first Sydney session after the weekend by more than in an average Sydney session. The fall is large enough to pay for one entry and one exit. A rule that holds AUDUSD and NZDUSD short only in that session, once a week, and bills at other times, earns more than bills after costs.
@@ -52,3 +58,48 @@ All values were chosen before the test: the close is the family's, `hours: 24` i
 Expected: about 145 held sessions over Yahoo's sample. Costs of about one round trip of the full book a week, about 5 bp a session, so about 7% of capital over the sample, near the follow unit's 7.0%. A mean fall in the held hours of more than about 1 bp an hour, about ten times the unconditional rule's 0.10 bp of capital an hour held, so that the five or six hours pay for the session's costs.
 
 Refuted: a return before costs in the held hours that is no larger, an hour held, than the unconditional rule's, about 0.10 bp of capital an hour held. That says the first session of the week has no larger local-hours pattern than the other sessions. A larger return before costs that the costs still remove refutes the rule as a trade, not the Monday effect.
+
+## The result
+
+The test: `scripts/backtest.py aud-nzd-sydney-monday-short`, on Yahoo's hourly `AUDUSD=X` and `NZDUSD=X` bars from 2024-02-16 to 2026-12-16 (17,572 periods). Idle cash earned the three-month bill rate, a short pair paid its carry, and costs came from the quoted spreads of 2 bp and 3 bp.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over 4 trials in the family. StepM doesn't reject a zero alpha, and the mean excess over cash is −0.000005 a period. The exposure-matched null puts the rule at its 0.4th percentile (p = 0.996).
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | +3.7% | +12.9% |
+| A year | +1.3% | +4.4% |
+| Volatility | 1.7% | 0.2% |
+| Sharpe ratio | −1.79 | n/a |
+| Max drawdown | −2.8% | 0.0% |
+
+**The timer did what it was for.** Mean gross exposure was 4.3%: 756 hours of the full book held, about 145 sessions of five or six hours. Turnover was 1.7% an hour, about 150 round trips of the full book, one a held session. Costs came to 7.4% of capital, as the thesis expected, against 42.8% for the first unit on the same data.
+
+**The thesis didn't hold.** The sum of the excess over bills before costs, which is the net excess plus the costs, was −1.08% of capital over the 756 hours held: about −0.14 bp an hour held. The rules of the family, each on its record after this rerun and by the same sum, earned before costs:
+
+| Unit | Hours held | Costs | Before costs, a held hour |
+| --- | --- | --- | --- |
+| `aud-nzd-sydney-hours-short` | 5,761 | 42.8% | +0.12 bp |
+| `aud-nzd-sydney-hours-fade` | 1,008 | 13.2% | +0.06 bp |
+| `aud-nzd-sydney-hours-follow` | 1,018 | 7.1% | +0.07 bp |
+| `aud-nzd-sydney-monday-short` | 756 | 7.4% | −0.14 bp |
+
+The thesis expected more than about 1 bp an hour held, and said that a return no larger than the unconditional rule's refutes it. The week's first Sydney session earned less than the average session, and below zero: AUD and NZD rose a little against the dollar in those hours over this sample. So neither more flow nor less depth on Monday morning made the local-hours concession larger, or the concession is too small to see against the moves of about 145 sessions. The rule held its costs to a seventh of the first unit's, as it was meant to, and still had no edge to pay them from.
+
+**After the source.** The spec gives only the publication year, 2013, so all 17,572 periods are after the source. The mean excess over cash after the date is not above 0, so the edge didn't hold after the source.
+
+**The family.** The rerun of the family with `--family` makes each of its four records count 4 trials. No earlier member's verdict changed: all four are rejected.
+
+**What the family says.** `aud-nzd-sydney-hours-follow` already said that a further trial on Yahoo's bars would add little evidence. This draw was a revise draw, so it was run, and it chose the sessions by the calendar in place of the price. Four trials on 2.8 years of hourly bars found a Sydney-hours fall of about 0.1 bp an hour before costs in all sessions, and no subset of sessions, by the overnight move or by the day of the week, where it is large enough to pay for a session's 5 to 6 bp of costs. The next useful step is still the longer data in `wanted`.
+
+## What it did without
+
+- **A long sample.** Yahoo keeps hourly FX bars from 2024 only, so the rule held about 145 sessions, and no crisis or other week with a thin Monday market. Dukascopy's free tick data would give hourly bars from 2003 (`wanted`).
+- **The start of the Monday session.** Yahoo's week starts at 23:00 UTC on Sunday, which is 09:00 or 10:00 in Sydney, and the rule can't fill before the second bar's close. So it misses the first two or three hours of Sydney's Monday, when the weekend's orders may meet the market. Wellington's Monday starts two hours earlier still, before any of Yahoo's bars.
+- **A weekday operator.** The grammar has no operator for the day of the week, so the rule finds Monday through `gap`'s weekend break. A holiday break of 24 hours or more, such as 25 December, also starts a held session.
+- **A source on the day of the week.** No source that was read tests the local-hours pattern by the day of the week. Only Breedon and Ranaldo's abstract was read, as for the rest of the family.
+- **Tax.** The UK tax rules here don't cover short positions, so the result is before tax.
+
+## Literature issues opened
+
+None. Issue #1176 already covers Breedon and Ranaldo (2013), and `docs/literature/fx-liquidity.md` covers Mancini, Ranaldo and Wrampelmeyer (2013).

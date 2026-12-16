@@ -1,0 +1,29 @@
+name: Short the Australian and New Zealand dollars in the week's first Sydney session
+description: "A revision of aud-nzd-sydney-hours-short, whose costs removed the Sydney-hours pattern of Breedon and Ranaldo (2013), and whose revisions that chose sessions by the move overnight earned less before costs. It holds AUDUSD and NZDUSD short in equal shares only in the first Sydney session after the weekend (or a holiday), from the close of the week's second hourly bar, about 11:00 or 12:00 Sydney time on Monday, to 17:00, and bills otherwise. So it trades once a week. The weekend break is found with the gap operator, used only as a timer. The values are the family's, not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of currency pairs, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: aud-nzd-sydney-hours-short
+tickers: [AUDUSD, NZDUSD]
+parameters:
+  close: 16
+  zero: 0
+  hours: 24
+  hold: 10
+  floor: -1
+rule:
+  score: difference($zero, price)
+  when: clock(Australia/Sydney) < $close and gap(hours, hold) > $floor
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Breedon and Ranaldo (2013)
+  published: 2013
+wanted:
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly AUDUSD and NZDUSD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
+    expected: "About a thousand Monday Sydney sessions in place of about 145, so a once-a-week pattern of a few basis points can be told from noise, and the sample has crises with thin Monday markets."
+    impact: high
