@@ -2,6 +2,12 @@
 
 Draw `draw-1216221723`: strategies, explore, futures, hourly. The draw suggested `PL`, `MGC`, `6E`, `HE` and `KC`, which no hourly strategy trades, or few do. No hourly strategy trades `PL`. This unit trades NYMEX platinum futures (`PL`) and reads COMEX gold futures (`GC`).
 
+## In brief
+
+- **Claim:** In the hour after a gold futures shock, platinum futures follow gold by the part of the move that they have not yet followed.
+- **Rule:** After an hourly bar in which gold moved over two standard deviations and platinum moved less, hold platinum in gold's direction for one hour, else bills.
+- **Result:** −19.7% a year against bills' +4.2% from 2024 to 2026, a Sharpe ratio of −3.55, with a drawdown of 41%; rejected.
+
 ## The claim
 
 In the hour after an hourly bar in which gold futures move by more than two standard deviations, platinum futures move in gold's direction by the part of gold's move that platinum did not yet follow. So a position in `PL` for one hour, in the sign of gold's move, after a bar in which platinum moved less than gold, earns more than bills after costs.
@@ -38,3 +44,31 @@ The `PL` report says that the latest build has no usable edge for `PL`. The draw
 
 - **Expected:** a mean return in the hours held in gold's direction, and a Sharpe ratio above bills' after costs.
 - **Refuted:** a net Sharpe ratio at or below 0 over bills, or a verdict that fails the deflated Sharpe ratio. A gross edge that the spread removes refutes it after costs too. With about two years of hourly bars, a small edge cannot be told apart from zero, so a weak positive result is not support.
+
+## The result
+
+The test: `scripts/backtest.py platinum-follows-gold-shock-hourly`, on Yahoo's hourly bars of `PL=F` and `GC=F` from 2024-08-09 to 2026-12-16 (13,494 hourly periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's per-contract futures costs, the range-estimated spread and UK tax.
+
+| | The strategy, net | Bills (the benchmark) |
+| --- | --- | --- |
+| A year | −19.7% | +4.2% |
+| Total | −40.2% | +10.1% |
+| Sharpe ratio | −3.55 | — |
+| Largest drawdown | 41.4% | 0% |
+
+**The verdict is rejected.** The deflated Sharpe ratio is 0.000 over 1 trial, against the level of 0.95. The rule was in the market in 364 hours, 2.7% of the time, over 324 trades. The mean return of a held hour was −0.086%.
+
+**The thesis didn't hold after costs.** The costs took 47% of capital over the test. The harness's trading-speed check finds that they take 570% of the Sharpe ratio before costs. So before costs the rule had a small positive Sharpe ratio, near +0.8 from that share, which is too small to tell apart from zero in two years. Every trade pays two spreads of a thin market for one hour of a move that is a fraction of that spread. Platinum may follow gold, but not by enough in an hour to pay for the trade.
+
+- **After the source.** The source's sample ends on 1987-12-31, so all 13,494 periods are after it. The harness gives a Sharpe ratio of −2.99 after it.
+
+## What it had to do without
+
+- **Short history.** Yahoo keeps about 730 days of hourly bars, so the test has 364 hours in the market. A lead-lag of a few basis points an hour cannot be measured on that.
+- **Stale closes.** Many of `PL`'s hourly bars are flat on tens of contracts (`docs/tickers/PL.md`, section 3). A fill at such a close may not be a price at which the trade could be made, so even the gross result may overstate what a trader could earn.
+- **No quoted spread.** The harness estimates `PL`'s spread from the bars' range. A thin market's range is wide, so the estimate may be too large or too small. Only quotes can tell.
+- **Hourly bars only.** If the lead-lag lasts minutes, an hourly bar takes it in before the rule can act. Minute bars of single contracts are in `wanted`.
+
+## Literature issues
+
+None opened. The thesis cites only Lo and MacKinlay (1990), which `docs/literature/contrarian-profits-overreaction.md` covers. No web search was made in this unattended run.
