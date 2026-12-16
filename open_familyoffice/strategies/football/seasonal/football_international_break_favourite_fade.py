@@ -4,12 +4,12 @@ The claim is that a big club sends most of its first team to the national teams.
 international break, a strong favourite wins less often than its price says. A division's
 match dates read before a fixture give the division's last date of play in the season. A
 fixture is after a break when its date is at least ``min_gap_days`` days after that last
-date, and its month is not December, January or February. Those months hold the winter
+date. Its month must not be December, January or February. Those months hold the winter
 breaks, when the national teams do not play. The break's end is the first date of play after
 the gap. A fixture is in the first round after the break when its date is at most
 ``round_days`` days after the break's end. In such a fixture, the rule bets one unit against
 a team whose market probability is at least ``min_prob``. The unit is split over the draw and
-the other team at their best prices, so the bet pays the same whichever of the two comes. The
+the other team at their best prices. So the bet pays the same whichever of the two comes. The
 market probabilities and the forecast for the scoring checks are the mean odds across the
 individual bookmakers, as probabilities scaled to sum to 1.
 """
@@ -29,9 +29,9 @@ from open_familyoffice.strategies.football.seasonal.football_winter_home import 
 from open_familyoffice.strategies.football_close_match_draws import forecast as market_forecast
 from open_familyoffice.strategies.football_season_start_reversion import AWAY, HOME
 
-MIN_GAP_DAYS = 12  # the least gap in days between two match dates that is a break
-ROUND_DAYS = 3  # the most days after a break's end that a fixture is in the first round
-MIN_PROB = 0.6  # the least market probability of a favourite that the rule bets against
+MIN_GAP_DAYS = 12  # a break: a gap of at least this many days between two match dates.
+ROUND_DAYS = 3  # the first round: the fixtures at most this many days after a break's end.
+MIN_PROB = 0.6  # the least market probability of a favourite that the rule bets against.
 
 
 class Breaks:
