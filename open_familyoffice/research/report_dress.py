@@ -42,9 +42,10 @@ def caveat(inline: Token) -> bool:
         >>> caveat(md.parse("**Shape:** wide.")[1]), caveat(md.parse("Survivorship.")[1])
         (False, False)
     """
-    children = [c for c in inline.children or () if c.type != "text" or c.content]
-    return (len(children) > 1 and children[0].type == "strong_open"
-            and children[1].content.startswith(CAVEATS))  # fmt: skip
+    children = [c for c in inline.children or () if c.type != "text" or c.content][:2]
+    return [c.type for c in children] == ["strong_open", "text"] and children[1].content.startswith(
+        CAVEATS
+    )
 
 
 def _frame(content: str) -> Token:
@@ -56,7 +57,7 @@ def _frame(content: str) -> Token:
     Returns:
         The token.
     """
-    token = Token("html_block", "", 0)
+    token = Token("html_block", "", 0)  # pragma: no mutate, equivalent: the renderer reads content
     token.content = content
     return token
 

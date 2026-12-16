@@ -395,7 +395,7 @@ def _sources(sources: Sequence[str]) -> tuple[tuple[str, str | None, str | None]
     found = []
     for s in sources:
         url = s if _URL.match(s) else None
-        found.append((s, url, urlsplit(url).hostname if url else None))
+        found.append((s, url, urlsplit(url or "").hostname))
     return tuple(found)
 
 
