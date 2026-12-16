@@ -1,0 +1,8 @@
+name: Gold, broad commodities and base metals on three different exits, equal weights, weekly
+description: "Three commodity strategies, each with a third of the capital at all times, that hold different parts of the market and leave it on different signals: gold-real-yield-shock-exit (GLD, out after a 0.5-point rise in the 10-year TIPS yield over 20 days), commodity-etfs-financial-conditions (DBA, DBB, DBE, GLD and SLV while the Chicago Fed's NFCI falls over 4 weeks) and dbb-danish-rate-easing (DBB, monthly, out while Denmark's three-month rate is above its level three months before). Fixed weights read no variance."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: gold-real-yield-shock-exit
+  - strategy: commodity-etfs-financial-conditions
+  - strategy: dbb-danish-rate-easing
