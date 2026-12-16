@@ -21,12 +21,12 @@ import math
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 import numpy as np
 
-from open_familyoffice.bartime import per_year
+from open_familyoffice.bartime import per_year, per_year_stamps
 from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.grammar import periods
@@ -47,6 +47,7 @@ from open_familyoffice.overnight import panel
 from open_familyoffice.regimes import reads as regime_reads
 from open_familyoffice.regimes.scale import scaled
 from open_familyoffice.sizing import band
+from open_familyoffice.sizing.sprt import MIN_OBS, SPRTTracker
 from open_familyoffice.sizing.weights import size as size
 from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, PERIODS, WINDOWED, Parameters
 
@@ -336,6 +337,47 @@ def _priced(ctx: Context) -> tuple[str, ...]:
     return tuple(t for t in ctx.tickers if replace(ctx, ticker=t).priced_stamps())
 
 
+def _sprt_tracker(sizing: Mapping[str, Any], parameters: Parameters) -> SPRTTracker | None:
+    """Build a causal SPRT tracker when ``rule.sizing`` enables SPRT sizing (#3039).
+
+    Args:
+        sizing: Checked ``rule.sizing`` mapping.
+        parameters: The strategy's named parameters.
+    """
+    if "sprt_sharpe" not in sizing:
+        return None
+    sharpe = float(parameters[sizing["sprt_sharpe"]])
+    mode = str(sizing.get("sprt_mode", "smooth"))
+    min_obs = (
+        int(float(parameters[sizing["sprt_min_obs"]])) if "sprt_min_obs" in sizing else MIN_OBS
+    )
+    start_raw = sizing.get("sprt_start")
+    start = date.fromisoformat(str(start_raw)) if start_raw is not None else None
+    return SPRTTracker(annual_sharpe=sharpe, mode=mode, min_obs=min_obs, start=start)
+
+
+def _apply_sprt(
+    tracker: SPRTTracker, out: dict[str, float], data: Feed, ctx: Context, now: datetime
+) -> dict[str, float]:
+    """Scale target weights causally through ``tracker`` using only prices visible at ``now``.
+
+    Args:
+        tracker: Stateful causal SPRT tracker.
+        out: Unscaled target weights for the upcoming period.
+        data: Feed of visible bars up to ``now``.
+        ctx: Evaluation context for bar frequency lookup.
+        now: Current rebalance timestamp.
+    """
+    prices: dict[str, float] = {}
+    for ticker in set(out) | set(tracker._prev_weights):
+        bars = data.ticker(ticker)
+        if bars and (close := bars[-1].values.get(CLOSE)) is not None:
+            prices[ticker] = float(close)
+    sample_ticker = next(iter(out), next(iter(ctx.tickers), None))
+    py = per_year_stamps(ctx.bar_stamps(sample_ticker)) if sample_ticker is not None else 252.0
+    return tracker.step(out, prices, now, py)
+
+
 def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
               parameters: Parameters) -> Callable[[Feed, datetime], dict[str, float]]:  # fmt: skip
     """The ``targets(data, now)`` function of a checked rule.
@@ -351,6 +393,7 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
     """
     history: dict[tuple[str, ...], _Track] = {}
     clocks: dict[int, tuple[Node, str]] = {}  # each node's clock, found once (#1074)
+    tracker = _sprt_tracker(rule["sizing"], parameters)
 
     def targets(data: Feed, now: datetime) -> dict[str, float]:
         """The rule's shares, from the bars in ``data`` at ``now``.
@@ -383,6 +426,7 @@ def interpret(rule: Mapping[str, Any], tickers: Sequence[str],
             if math.isfinite(score):
                 scores[ticker] = score
         out = size(scores, ctx, rule["sizing"], score_node=rule["score"], eval_node=value)
-        return scaled(rule.get("scale"), out, ctx, value)
+        out = scaled(rule.get("scale"), out, ctx, value)
+        return out if tracker is None else _apply_sprt(tracker, out, data, ctx, now)
 
     return targets
