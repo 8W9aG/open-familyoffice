@@ -253,7 +253,7 @@ def test_mixed_hourly_and_daily_portfolio_syncs_targets_and_falls_back_to_daily(
     )
     registry = _yahoo_registry(daily_s, hourly_s, portfolio=portfolio)
     src_tlt = registry.tickers["TLT"].sources[0]
-    src_eur = registry.tickers["EURUSD"].sources[0]
+    src_eur = registry.tickers["EURUSD"].price(HOURLY)
     store = Store(tmp_path)
 
     # Empty store: portfolio has no closed bar yet.
@@ -353,7 +353,7 @@ def test_weekly_portfolio_returns_not_due_on_subsequent_days_of_same_week(tmp_pa
     # By default (fallback=False), daily fills never read hourly bars (#840); fallback=True does.
     eur = replace(weekly_s, id="eur-only", tickers=("EURUSD",))
     reg_eur = _yahoo_registry(eur)
-    src_eur = reg_eur.tickers["EURUSD"].sources[0]
+    src_eur = reg_eur.tickers["EURUSD"].price(HOURLY)
     store.record(src_eur, [Bar(mon.isoformat(), {"Close": 1.15})], mon + HOUR, HOURLY)
     assert tick_reads.fills(reg_eur, store, ("EURUSD",), mon, DAILY) == {}
     assert tick_reads.fills(reg_eur, store, ("EURUSD",), mon, DAILY, fallback=True) == {
