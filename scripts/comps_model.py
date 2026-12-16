@@ -15,11 +15,11 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from open_familyoffice.grammar.comps import nearest, standardised
 from open_familyoffice.xbrl import MIN_SHARES
 
 INDEX = "sp100"
 K = 5  # the count of comps, fixed in advance (#1976)
-CLIP = 3.0  # a standardised ratio is clipped to this many standard deviations
 DRAWS = 200  # the random comps' draws each quarter
 SEED = 0
 FIRST, LAST = date(2010, 3, 31), date(2026, 9, 30)  # the quarter-ends tried
@@ -162,44 +162,6 @@ def is_member(bars: Sequence[tuple[datetime, float]], at: datetime) -> bool:
     """
     now = [m for t, m in bars if t <= at]
     return bool(now) and now[-1] > 0
-
-
-def standardised(rows: Sequence[Sequence[float | None]], clip: float = CLIP) -> list[list[float]]:
-    """Each column as z-scores across the rows, clipped, with a missing value at zero.
-
-    Args:
-        rows: One row a firm, one column a ratio. None is missing.
-        clip: The bound of each z-score.
-
-    Returns:
-        The z-scores. A column with fewer than two values, or no spread, is all zero.
-    """
-    out = [[0.0] * len(r) for r in rows]
-    for j in range(len(rows[0]) if rows else 0):
-        got = [r[j] for r in rows if r[j] is not None]
-        if len(got) < 2 or statistics.pstdev(got) == 0:
-            continue
-        mu, sd = statistics.fmean(got), statistics.pstdev(got)
-        for i, r in enumerate(rows):
-            if r[j] is not None:
-                out[i][j] = max(-clip, min(clip, (r[j] - mu) / sd))
-    return out
-
-
-def nearest(z: Sequence[Sequence[float]], i: int, among: Sequence[int], k: int = K) -> list[int]:
-    """The ``k`` rows of ``among`` nearest row ``i`` by Euclidean distance, ``i`` left out.
-
-    Args:
-        z: The standardised rows.
-        i: The target's row.
-        among: The rows that may be comps.
-        k: How many.
-
-    Returns:
-        The comps' rows, nearest first; ties go to the lower row.
-    """
-    others = [j for j in among if j != i]
-    return sorted(others, key=lambda j: (math.dist(z[i], z[j]), j))[:k]
 
 
 def division(sic: int) -> int | None:
@@ -363,7 +325,7 @@ def quarter(rows: Sequence[Row], name: str, rng: random.Random) -> dict[str, Any
     y = [r.logs[name] for r in have]
     sics = [r.firm.sic for r in have]
     among = range(len(have))
-    near = {i: nearest(zz, i, among) for i in among}
+    near = {i: nearest(zz, i, among, K) for i in among}
     same = [sics[j] // 100 == sics[i] // 100 for i in among for j in near[i]]
     draws = []  # the null: the R² of K random comps, over many draws
     for _ in range(DRAWS):
