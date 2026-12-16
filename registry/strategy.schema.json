@@ -1809,6 +1809,64 @@
         {
           "type": "object",
           "properties": {
+            "log": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of"
+              ]
+            }
+          },
+          "required": [
+            "log"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "comps": {
+              "type": "object",
+              "properties": {
+                "of": {
+                  "$ref": "#/$defs/node"
+                },
+                "by": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  }
+                },
+                "k": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "among": {
+                  "$ref": "#/$defs/node"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "by",
+                "k"
+              ]
+            }
+          },
+          "required": [
+            "comps"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "band": {
               "type": "object",
               "properties": {
