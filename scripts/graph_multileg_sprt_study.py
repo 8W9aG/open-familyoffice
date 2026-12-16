@@ -92,10 +92,9 @@ def _pull_series(sources: Sequence[Source]) -> None:
     from scripts.backtest import seed_cache
 
     store = Store(STORE_DIR)
-    shared = Store(pullcache.CACHE / pullcache.SHARED)
     plan = {(src, DAILY): DAILY for src in set(sources)}
-    seed_cache(shared, plan)
-    pullcache.pull_through(store, shared, fetchers.FETCHERS, plan, datetime.now(UTC))
+    pullcache.pull_through(store, pullcache.shared_store(pullcache.CACHE), fetchers.FETCHERS, plan,
+                           datetime.now(UTC), seed=seed_cache)  # fmt: skip
 
 
 def _build_market(

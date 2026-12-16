@@ -61,6 +61,18 @@ def check(strategies: Mapping[str, Any], strategy: Any) -> None:
         raise RegistryError(f"{where} {strategy.family!r} is in family {root!r}: name {root!r}")
 
 
+def root(strategy: Any) -> str:
+    """The id of a strategy's family: its ``family``, or its own id when it is the root.
+
+    Args:
+        strategy: The strategy (``units.Strategy``).
+
+    Returns:
+        The root's id.
+    """
+    return str(strategy.family or strategy.id)
+
+
 def members(strategies: Mapping[str, Any], strategy: Any) -> list[Any]:
     """The other strategies of a strategy's family, in the order of ``strategies``.
 
@@ -74,9 +86,9 @@ def members(strategies: Mapping[str, Any], strategy: Any) -> list[Any]:
     Returns:
         The family's strategies other than ``strategy``. None are left for a family of one.
     """
-    root = strategy.family or strategy.id
+    family = root(strategy)
     return [s for s in strategies.values()
-            if s.id != strategy.id and root in (s.id, s.family)]  # fmt: skip
+            if s.id != strategy.id and family in (s.id, s.family)]  # fmt: skip
 
 
 def aligned(times: Sequence[str], series: Sequence[tuple[str, float]]) -> list[float]:

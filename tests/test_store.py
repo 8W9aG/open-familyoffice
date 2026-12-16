@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import store as store_module
+from open_familyoffice.storage import files as files_module
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 
@@ -288,12 +288,12 @@ def test_state_is_swapped_in_whole_so_a_cut_write_keeps_the_old_file(tmp_path, m
     first = datetime(2026, 1, 1, tzinfo=UTC)
     store.pulled(source, first)
     before = (tmp_path / "state.json").read_text()
-    assert not (tmp_path / "state.json.part").exists()
+    assert not list(tmp_path.glob("*.part"))  # the new file was swapped in
 
     def cut(_src, _dst):
         raise OSError("the tick was stopped")
 
-    monkeypatch.setattr(store_module.os, "replace", cut)
+    monkeypatch.setattr(files_module.os, "replace", cut)
     with pytest.raises(OSError):
         store.pulled(source, datetime(2026, 1, 2, tzinfo=UTC))
     assert (tmp_path / "state.json").read_text() == before
@@ -312,8 +312,8 @@ def _journal(root):
 
 def _swaps(monkeypatch):
     """Count each swap of a new ``state.json``."""
-    swaps, real = [], store_module.os.replace
-    monkeypatch.setattr(store_module.os, "replace", lambda a, b: (swaps.append(b), real(a, b)))
+    swaps, real = [], files_module.os.replace
+    monkeypatch.setattr(files_module.os, "replace", lambda a, b: (swaps.append(b), real(a, b)))
     return swaps
 
 
@@ -459,7 +459,7 @@ def test_retain_keeps_only_the_lines_it_is_told_to_with_their_seen_at(tmp_path):
     assert path.read_text() == before.splitlines(keepends=True)[1]
     kept = {"time": two, "values": {"Close": 2.0}, "seen_at": NOW.isoformat()}
     assert store.records(SPY) == [kept]
-    assert not path.with_name("SPY.jsonl.part").exists()
+    assert not list(path.parent.glob("*.part"))
 
 
 def test_retain_reads_and_writes_the_horizon_s_own_file(tmp_path):
@@ -480,9 +480,8 @@ def test_retain_swaps_its_file_in_whole_so_a_cut_write_keeps_the_old_one(tmp_pat
     def cut(_src, _dst):
         raise OSError("the run was stopped")
 
-    monkeypatch.setattr(store_module.os, "replace", cut)
+    monkeypatch.setattr(files_module.os, "replace", cut)
     with pytest.raises(OSError):
         store.retain(SPY, lambda line: False)
     assert path.read_text() == before
-    assert sorted(f.name for f in path.parent.iterdir()) == ["SPY.jsonl", "SPY.jsonl.part"]
-    assert path.with_name("SPY.jsonl.part").read_text() == ""
+    assert [f.name for f in path.parent.iterdir()] == ["SPY.jsonl"]  # the part file is removed
