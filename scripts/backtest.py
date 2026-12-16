@@ -44,6 +44,7 @@ from open_familyoffice.backtests import (
     with_split,
 )
 from open_familyoffice.factors import kept as factor_fits
+from open_familyoffice.families import root as family_root
 from open_familyoffice.labels import summary
 from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.tearsheet_members import in_market_kept
@@ -481,7 +482,7 @@ def main() -> None:  # pragma: no cover  # long-function: its CLI options, then 
     BACKTESTS.mkdir(exist_ok=True)
     options = {"root": root, "venue": args.venue, "regime": args.regime, "verbose": args.verbose,
                "as_of": args.as_of, "family": args.family}  # fmt: skip
-    tasks = backtest_jobs.groups({s: root(registry.strategies[s]) for s in targets}, targets)
+    tasks = backtest_jobs.groups({s: family_root(registry.strategies[s]) for s in targets}, targets)
     # Record each strategy and print one line by default (or the full report with --verbose).
     errors = []
     for (group, _), lines, error in backtest_jobs.run_tasks(
