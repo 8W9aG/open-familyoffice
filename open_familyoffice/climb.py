@@ -25,8 +25,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betas, cash, crash, fee_venues, fxcarry, pool_score
+from open_familyoffice import betas, cash, crash, fxcarry, pool_score
 from open_familyoffice.dividend_tax import net_dividends
+from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.harness import (
     Records,
     Run,

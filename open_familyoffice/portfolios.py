@@ -25,7 +25,6 @@ from open_familyoffice import (
     betas,
     cash,
     factors,
-    fee_venues,
     fragility,
     futures,
     fxcarry,
@@ -38,6 +37,7 @@ from open_familyoffice.benchmarks import Policy
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled
+from open_familyoffice.fees import venues as fee_venues
 from open_familyoffice.harness import (
     Records,
     Settings,
