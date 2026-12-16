@@ -1,0 +1,29 @@
+name: IEF when the 10-year yield is above inflation
+description: "Revision of ief-real-yield-cpi, trial 3 in the ief-real-yield-value family. At the start of each quarter this holds IEF if FRED's 10-year Treasury yield (DGS10) is above the CPI inflation of the last 12 months (CPIAUCSL), so the real yield is above zero, and bills otherwise. The unit it revises compared the real yield with its own five-year mean, which followed the fall in yields and kept it out of bonds in 2002-2006 and 2016-2020. Zero is the fixed level that the claim gives, not a tuned one. The benchmark is IEF bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: ief-real-yield-value
+tickers: [IEF]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  year: 12
+  hundredth: 0.01
+rule:
+  score: price
+  when: series(fred.DGS10) > ratio(return(series(fred.CPIAUCSL), year), $hundredth)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: philadelphia-fed-spf
+    provider: Federal Reserve Bank of Philadelphia (Survey of Professional Forecasters)
+    access: free
+    adds: "The survey's 10-year CPI inflation forecast, each quarter as published, from 1991."
+    expected: "Gives the paper's own real yield, the 10-year yield less a survey inflation forecast, in place of trailing 12-month CPI inflation, which moves after the event."
+    impact: medium
