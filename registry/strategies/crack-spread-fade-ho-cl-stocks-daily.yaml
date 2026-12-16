@@ -1,0 +1,114 @@
+name: Fade a wide heating oil crack spread only when distillate stocks do not back it, daily
+description: "Holds CL (WTI crude futures) long and HO (NY Harbor ULSD futures) short, in equal dollar halves, when the crack spread (42 times the HO close in dollars a gallon, less the CL close) is more than 1.5 standard deviations above its mean of the past 252 daily bars and US distillate stocks are at or above their five-year same-week mean. It holds the reverse when the spread is more than 1.5 below and stocks are at or below that mean. A position closes when the z-score comes back to 0, or 126 bars after the last bar past the open line, or when stocks cross the mean, and the strategy holds three-month Treasury bills otherwise. The stocks come from macro-calendar's wpsr.distillate, the last EIA release visible when the rule acts, against the stocks 52, 104, 156, 208 and 260 reports back. It revises crack-spread-fade-ho-cl-daily, whose fade lost money while low stocks kept a wide margin wide: by the theory of storage, a stretch that stocks do not explain should fade, and one that they explain can last. The idea comes from docs/tickers/HO.md, which read the history to 2026-12-07. The stocks archive starts on 3 August 2011, so the gate has a value only from about August 2016. Both futures are Yahoo's continuous front months with unadjusted rolls. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: crack-spread-fade-ho-cl-daily
+tickers: [HO, CL]
+datasets:
+  - {dataset: macro-calendar, symbol: wpsr.distillate}
+parameters:
+  one: 1
+  gallons: 42
+  year: 252
+  open: 1.5
+  close: 0
+  hold: 126
+  zero: 0
+  weeks: 52
+  two_years: 104
+  three_years: 156
+  four_years: 208
+  five_years: 260
+  top: 1
+rule:
+  score:
+    ratio:
+      a:
+        difference:
+          a: {price: {}}
+          b: {ticker: {id: HO}}
+      b:
+        difference:
+          a:
+            and:
+              of:
+                - gt:
+                    a: &band
+                      band:
+                        of:
+                          zscore:
+                            of:
+                              difference:
+                                a:
+                                  ratio:
+                                    a: {ticker: {id: HO}}
+                                    b: {ratio: {a: {value: {name: one}}, b: {value: {name: gallons}}}}
+                                b: {ticker: {id: CL}}
+                            window: year
+                        open: open
+                        close: close
+                        window: hold
+                    b: {value: {name: zero}}
+                - ge:
+                    a: &stocks
+                      ratio:
+                        a:
+                          difference:
+                            a:
+                              difference:
+                                a:
+                                  difference:
+                                    a:
+                                      difference:
+                                        a:
+                                          difference:
+                                            a: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+                                            b: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: weeks}}
+                                        b:
+                                          difference:
+                                            a: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: two_years}}
+                                            b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+                                    b:
+                                      difference:
+                                        a: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: three_years}}
+                                        b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+                                b:
+                                  difference:
+                                    a: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: four_years}}
+                                    b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+                            b:
+                              difference:
+                                a: {lag: {of: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}, bars: five_years}}
+                                b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+                        b: {series: {dataset: macro-calendar, symbol: wpsr.distillate, field: stocks}}
+                    b: {value: {name: zero}}
+          b:
+            and:
+              of:
+                - lt:
+                    a: *band
+                    b: {value: {name: zero}}
+                - le:
+                    a: *stocks
+                    b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long_short
+    top: top
+benchmark: cash
+source:
+  cite: crack-spread-fade-ho-cl-daily and docs/tickers/HO.md, with the theory of storage in Gorton and Rouwenhorst (2006)
+  sample_end: 2026-12-07
+wanted:
+  - dataset: EIA weekly US distillate fuel oil stocks, the full history
+    provider: US Energy Information Administration (EIA open data API, series WDISTUS1)
+    access: free
+    adds: "Weekly distillate stocks from 1982, not only from the macro-calendar archive's start in August 2011, so that the gate has a value from about 1987 and the test runs on the parent's whole span."
+    expected: "A test on about 25 years, not ten. The gated fade earned little before costs here, so a longer span would most likely confirm the rejection."
+    impact: medium
+  - dataset: HO and CL futures curves, each listed contract's daily settle
+    provider: Norgate Futures or Databento CME Globex
+    access: paid
+    adds: "The slope between the first and second HO contracts, which tests the storage link directly in place of stocks, and back-adjusted legs with no roll jumps."
+    expected: "A cleaner gate and cleaner returns. The result here gives little reason to expect a pass."
+    impact: low
