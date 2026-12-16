@@ -1,0 +1,18 @@
+name: Back the team that dominated its last five league meetings with the opponent
+description: "On the thirteen registered divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2, G1 and P1. A bookmaker's rating gives each team one number, so its price may miss how two teams play against each other. The meetings of two teams are their league matches at either ground, in any of these divisions and seasons, at most 2,190 days (about six years) before the match date. When the two teams have at least 5 such meetings, and one of them won at least 4 of the last 5 while the other won none, it bets one unit, 1% of the bankroll, on that team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws and the other team aren't bet. The rule is this unit's own. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1, P1]
+benchmark: cash
+parameters:
+  meetings: 5
+  min_wins: 4
+  max_days: 2190
+  unit_stake: 0.01
+wanted:
+  - dataset: football-match-tactics
+    provider: StatsBomb open data or Opta (each team's pressing height, possession and set-piece shots in each match)
+    access: paid
+    adds: Each team's style of play in each match of the thirteen divisions, so that a matchup can be measured from style, not only from past results
+    expected: Tells a matchup effect that lasts from a run of results that came by chance, and bets only on the pairs whose styles explain the run
+    impact: low
