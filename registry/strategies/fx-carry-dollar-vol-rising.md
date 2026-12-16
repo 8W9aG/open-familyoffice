@@ -2,6 +2,12 @@
 
 Draw `draw-1216101451`: a revise draw for a monthly strategy in the fx market. It revises `fx-carry-calm-dollar`, as a new trial in its family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Carry loses while FX volatility rises, so step out of the carry book only while the dollar's volatility is high and still rising.
+- **Rule:** Each month, hold the two highest-carry dollar pairs long and the two lowest short, else bills while the dollar index's 21-day volatility is above its 252-day median and above its value a month ago.
+- **Result:** Sharpe +0.15 against the seven pairs' +0.13 from 2007 to 2026, with a drawdown of 24% against 14%; rejected.
+
 ## The claim
 
 Carry loses when FX volatility *rises*, not while it is merely high. So hold the carry book except while the broad dollar index's volatility is both above its median of the last year and above its own value a month ago. This gated book has a higher net Sharpe ratio than `fx-carry-calm-dollar`, which stepped out whenever volatility was above its median, over the same span.
@@ -38,3 +44,36 @@ No ticker report covers the seven pairs or DTWEXBGS, and the draw gives no sugge
 Expected: the book is in the market more often than the level gate's 52% of days, about two thirds. Its 2008 loss is larger than the level gate's 4.7% but well below the ungated book's 18.2%, and its 2009 return is well above the level gate's 3.0%. Its net Sharpe ratio is above +0.17.
 
 Refuted if the net Sharpe ratio is at or below `fx-carry-calm-dollar`'s +0.17, or if its 2009 return is not above the level gate's.
+
+## The result
+
+The harness says **rejected**. Run on 2007-02-02 to 2026-12-15, 5,173 daily periods, with each pair's carry, quoted spread and IBKR's FX commission.
+
+| Metric | Strategy, net | Buy and hold |
+| --- | --- | --- |
+| A year | +2.3% | +2.1% |
+| Volatility | 5.8% | 4.1% |
+| Sharpe ratio | +0.15 | +0.13 |
+| Max drawdown | -23.7% | -13.9% |
+
+- The deflated Sharpe ratio is 0.73, against the level 0.95, over the family's 2 trials. The FF5 and momentum alpha is not significant. The in-market periods don't pass the pool test: the null's p-value is 0.12 against 0.05.
+- The book was in the market 69% of the days, against the level gate's 52%, near the two thirds that the thesis expected.
+- **Against `fx-carry-calm-dollar`,** rerun on the same span with this revision in its family: Sharpe +0.18, +2.3% a year, drawdown -20.4%. The revision's Sharpe ratio is 0.03 lower, with more volatility and a deeper drawdown.
+- **2008 and 2009.** The revision lost 6.9% in 2008, against the level gate's 4.7% and the ungated book's 18.2%. It made 7.7% in 2009, against the level gate's 3.0%, and 11.6% in 2010, against 7.8%. So the part of the thesis about the crash and the recovery held.
+- **The months it adds back cost it after 2010.** The revision holds the book in every month that the level gate does, and also in the months when volatility is above its median but lower than a month before. So the gap between the two books comes from those added months. It lost 4.4% in 2015, where the level gate made 1.1%, lost 1.0% in 2020 against +2.8%, and made 2.9% in 2025 against +9.4%.
+- **After the source**, whose sample ends in August 2009: before the split, 666 periods have a Sharpe ratio of -0.06, against the benchmark's +0.33. After it, 4,507 periods have +0.51, against the benchmark's +0.63, with a mean excess just above 0. The level gate had +0.62 after the split. So after the paper's sample the revision did worse than both the level gate and the seven pairs bought and held.
+- Costs are 4.4% of capital over the run, against the level gate's 2.9%, from 47 spells in the market against 28.
+
+**The thesis is refuted.** Its net Sharpe ratio, +0.15, is below the level gate's +0.18, which was the test it set. Its 2009 return is above the level gate's, as it expected, so stepping back in once volatility falls did earn the recovery after 2008. But it also held carry in high-volatility months after 2009 when carry kept losing, and those months cost more than the recovery earned. On this sample, a fall in the dollar's volatility from a high level is not a sign that carry is safe again.
+
+## What it had to do without
+
+- **Global FX volatility.** As in `fx-carry-calm-dollar`, the rule reads the volatility of one dollar index, not the average absolute return across currencies that the paper uses.
+- **Innovations.** The paper prices AR(1) residuals fitted on the full sample. The rule reads the change in the 21-day volatility over 21 values, a crude stand-in for an unexpected rise that no rule can fit without looking ahead.
+- **Seven pairs.** One pair is a quarter of the book.
+
+The `wanted` dataset of `fx-carry-calm-dollar`, the H.10 daily spot rates, would serve this unit too.
+
+## Literature
+
+The source has a page, `docs/literature/carry-fx-volatility.md`, so no literature issue was opened.
