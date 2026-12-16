@@ -1,0 +1,31 @@
+name: Natural gas futures after micro gold rises
+description: "The dependency graph's build as of 2020-01-01 found that micro gold futures (Yahoo Finance MGC=F) predict natural gas futures (NG=F) two days later with a positive sign. Each day this holds NG long with the whole book when MGC's return over the past 2 daily bars is positive, and short when it is negative. The lag of 2 is the edge's lag, not tuned. The edge most likely comes from Yahoo's MGC scale break of 2012-04-27 (#2625), so the verdict reads only the span after the build. The benchmark is bills. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+benchmark: cash
+tickers: [NG]
+datasets:
+  - {dataset: yahoo-finance, symbol: MGC=F}
+parameters:
+  lag: 2
+rule:
+  score:
+    return:
+      of: {series: {dataset: yahoo-finance, symbol: MGC=F, field: Close}}
+      window: lag
+  sizing:
+    weights: equal
+    side: sign
+edges:
+  - {graph: all, source: yahoo-finance/MGC=F, target: yahoo-finance/NG=F, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Top-of-book quotes for NYMEX natural gas futures, so the harness charges a quoted spread near one tick in place of the range estimate of about 1% to 2% of the price (#1659)."
+    expected: "Cuts the cost of each flip from about 2% of capital to a few basis points. The edge before costs is near zero after the build, so the verdict most likely stays rejected."
+    impact: low
