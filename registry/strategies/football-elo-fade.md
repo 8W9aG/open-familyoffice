@@ -2,6 +2,12 @@
 
 Draw `draw-1216202024`: a revise draw of `football-elo-disagreement`, for a daily strategy in the sports betting market. This is the third trial of the family, after `football-elo-disagreement` and `football-elo-in-season`. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates, which is the daily horizon.
 
+## In brief
+
+- **Claim:** Where a goal-based Elo rating and the odds disagree by 0.10, the side that the odds favour is worth backing at the best price.
+- **Rule:** Bet one unit at the best pre-match price on the side that the odds rate above Elo, in D1, D2, SP1, SP2, F2 and G1.
+- **Result:** Sharpe -0.05 and -7.7% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 95%; rejected.
+
 ## The claim
 
 Where a goal-based Elo rating and the bookmakers' odds disagree by 0.10 or more in the home team's expected score, the odds are right more often than the rating. Then the side that the odds rate higher than Elo does is too short at the mean price, but not at the best price. So back that side, one unit, at the best pre-match price among the individual bookmakers. On the Bundesliga and the 2. Bundesliga (D1, D2), La Liga and the Segunda División (SP1, SP2), Ligue 2 (F2) and the Greek Super League (G1), the return per unit staked is above 0.
@@ -50,3 +56,34 @@ Two things work against the rule. First, the margin: the bookmakers' overround i
 Expected: a mean closing line value above 0, as the mirror of the first trial's -1.9%, and a return per unit staked near 0. The margin left at the best price is about the size of the closing line move, so the sign of the return is not clear before the test.
 
 The claim is refuted if the return per unit staked is at or below 0, or the deflated Sharpe ratio, over the family's three trials, is below the harness's level. It is weakened, but not refuted, if the closing line value is above 0 but the return is not: then the odds' side does take the late move, but the margin takes more.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 5,053 match dates, with 12,748 bets: the same matches as `football-elo-disagreement`, on the other side.
+
+| Measure | This unit | `football-elo-disagreement` | Reference |
+| --- | --- | --- | --- |
+| Return per unit staked | -0.4% | -4.1% | Price-matched random bets: -9.2%; the favourite at the average price: -5.7% |
+| Mean closing line value | -3.0% | -1.9% | 38.2% and 38.5% of the bets with a closing price beat it |
+| Bankroll Sharpe ratio | -0.05 | -0.78 | -7.7% a year, against bills' +1.9% a year |
+| Max drawdown | -94.7% | -99.8% | — |
+| Deflated Sharpe ratio | 0.03 | 0.00 | Level 0.95, over the family's 3 trials |
+| Mean gross exposure | 2.5% | 2.5% | — |
+
+The claim is refuted: the return per unit staked, -0.4%, is not above 0, and the deflated Sharpe ratio is far below its level. The bankroll still fell by 95% at its worst, as 12,748 bets of 1% each at a small loss per bet compound, with a long run of losses on the way.
+
+The result is not the mirror that the thesis expected. Of the two sides of the same gap, the odds' side lost much less: -0.4% against -4.1% per unit staked. That agrees with the family's finding that, where the two disagree, the odds are the better forecast. But the closing line value of this side is also below 0, at -3.0%, and worse than the Elo side's -1.9%. So the closing line value of the earlier trials did not mean that the price moved toward the odds' side before kick-off. Both sides of a bet lose on the closing line by this measure, so it holds a part common to every bet: the best pre-closing price against the closing price. The thesis's mechanism, a late move that this rule takes, is not supported. The weak form also fails: the closing line value is not above 0.
+
+What is left is the price. The bets lost 0.4% a unit, where price-matched random bets lost 9.2% (p = 0.001) and the favourite at the average price lost 5.7%. The best price among the books took back most of the margin, which was 7.6% on average. That is the favourite–longshot bias and the best price, which `football-favourites-best-price` and Angelini and De Angelis (2019) describe, more than any information in the gap.
+
+**After the source.** The spec gives only the published year, so the harness splits at 2010-12-31. The Sharpe ratio per match date is -0.24 before and +0.13 after, against the benchmark's +3.40. The rule did not earn its benchmark after the source either, though it lost less than before.
+
+**The family.** The reruns of `football-elo-disagreement` and `football-elo-in-season` with 3 trials in the family keep their verdicts, rejected.
+
+**What the unit did without.**
+
+- The paper itself, as for the revised unit (#1778). The Elo constants are the revised unit's own, unchanged.
+- Team news. The gap between the rating and the odds is a proxy for news that the rating can't see. Point-in-time line-ups and injuries, under `wanted` in the revised unit's spec, would test that directly. This unit adds no new `wanted` entry.
+- A closing price at each book. The closing line value compares the best pre-closing price with the closing odds, so it can't separate a move of the price from the gap between the best price and the closing price.
+
+**Literature issues opened:** none. Hvattum and Arntzen (2010) is #1778, and Angelini and De Angelis (2019) has its page in `docs/literature/`.
