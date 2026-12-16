@@ -2,7 +2,7 @@
   "strategy": "polymarket-btc-daily-favourites",
   "fingerprint": "e0b61528e2a30f9ea78bbbd58d81c3196b70691f3999536e9676b134885f2e6b",
   "context": "52f0f310336c4e8a38cb80741f67d862995a037ba125e01c3af8078a1713a572",
-  "run": "2026-12-16T13:41:05.169240+00:00",
+  "run": "2026-12-16T21:15:42.954948+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-05T00:00:00+00:00",
   "periods": 630,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.437 against the level 0.95, over 6 trial(s)"
+      "reason": "DSR 0.328 against the level 0.95, over 7 trial(s)"
     },
     {
       "name": "StepM",
@@ -80,7 +80,7 @@
     "mean gross exposure": 0.012021399072859528,
     "time in market": 0.26504320987626767,
     "capital efficiency": 22.853759100824735,
-    "dsr": 0.4371946485654913,
+    "dsr": 0.32790409485738836,
     "sharpe": 0.055220299422457195,
     "sharpe, excess": 0.04829118639321355,
     "in-market periods": 220.0,

@@ -8,6 +8,12 @@ What I read before it, and so what this thesis may have seen:
 - The write-up of `polymarket-btc-weekend-favourites`: +7.4% a dollar on 68 positions at 00:00 UTC, at a stale price.
 - The one-line results of the family's other members, `polymarket-btc-daily-favourites`, `polymarket-btc-daily-final-hours-favourites`, `polymarket-btc-release-day-underdogs` and `polymarket-btc-daily-news-surge-favourites`. Each was rejected.
 
+## In brief
+
+- **Claim:** At the weekend, a Polymarket daily Bitcoin favourite that has held for three hours wins more often than its price says.
+- **Rule:** Each weekend hour, buy a side at 70c to 95c now and three hours before, with 10% of the bankroll, as a taker, and hold it.
+- **Result:** Sharpe +1.85 and +34.2% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 10.0%; rejected.
+
 ## The claim
 
 On Saturday and Sunday in UTC, the side of the day's Polymarket Bitcoin up-or-down market that is a favourite at 70c to 95c now, at a price from the last hour, and was also a favourite in that band three hours before, wins more often than its price says, by more than Polymarket's taker fee. So buy that side as a taker, within the hour, and hold it to its resolution. The return on the money staked, after fees, is above 0.
@@ -56,3 +62,36 @@ The graph (`registry/graphs/all.json`) has no edge to or from `POLYMARKET-BTC-DA
 
 - **Expected:** fewer positions than the earlier unit's 189, but more than the 60 it bought at 00:00 UTC. The favourites win more often than their mean fill price by more than the fee, so the return a dollar staked is above 0, and above the earlier unit's -0.5%.
 - **Refuted:** the return a dollar staked is 0 or less after fees, or no better than the earlier unit's. Then the losses of the earlier unit's morning buys were not from chasing a move, or the weekend favourite has no edge at a fresh price at all. A verdict that is not `candidate` with a positive return a dollar doesn't refute the claim, but it means the claim is not shown.
+
+## The test
+
+The thesis above was committed before any test. `uv run python scripts/backtest.py polymarket-btc-weekend-settled-favourites` replayed the rule on the 630 days from 2025-03-16 to 2026-12-05. It is the seventh trial of the family `polymarket-btc-daily-favourites`, so `--family` reran the other six members, so that each record counts 7 trials. Their verdicts didn't change. The rule gave 730 orders, because an order that doesn't fill is offered again at the next hour, and 130 markets filled. The fees were 0.43% of the starting capital.
+
+## The result
+
+The verdict is **rejected**. The bankroll made 34.2% a year, against bills' 4.0% a year, with a Sharpe of +1.85, a Sortino of +2.77 and a drawdown of 10.0%. The checks of the excess after costs and tax, the drawdown and the position passed. Two checks failed:
+
+- **Deflated Sharpe ratio:** 0.717, under the level of 0.95, over 7 trials.
+- **StepM:** at a family-wise error of 10%, it doesn't reject a zero alpha.
+
+From the replay's own positions, with a scratch script that replays the rule with the harness's `event_replay.replay` and reads each settled position's return on its cost:
+
+| | Positions | Won | Return a dollar | t | Bootstrap 95% |
+|---|---|---|---|---|---|
+| This unit | 130 | 85.4% | +4.5% | 1.13 | -3.6% to +11.9% |
+| `polymarket-btc-weekend-fresh-favourites`, the same script | 189 | 77.2% | -0.6% | -0.14 | -8.5% to +7.3% |
+
+Of the 130 markets, the rule first ordered 28 at 00:00 UTC, 81 from 01:00 to 11:59 UTC, and 21 from 12:00 UTC, which are Sunday's markets bought on Saturday.
+
+The thesis held in its direction but is not shown. The condition did what it was meant to do: it left out 59 of the earlier unit's markets, and the favourites that were left won 85.4% of the time in place of 77.2%. The return a dollar after the fee rose from -0.6% to +4.5%, and the drawdown fell from 25.0% to 10.0%. Both of the expected results came: there are fewer positions than 189 and more than 60, and the return a dollar is above 0 and above the earlier unit's. But 130 positions can't separate +4.5% from 0: the t-statistic is 1.13, and the bootstrap interval holds 0. Over 7 trials of the family, the DSR is 0.717.
+
+The Sharpe of +1.85 overstates the evidence. Each bet is 10% of the bankroll and the bankroll holds cash at the bill rate on most days, so the daily returns are a few large binary payouts on top of a near-constant bill return. The bets themselves carry the t-statistic of 1.13.
+
+The source has no sample end, so the spec has no `source`, and there is no after-the-source check.
+
+## What it had to do without
+
+- **The quote at the decision, and three hours before.** There is no historical order book. Both prices are last trades, and the earlier one can be old on a thin weekend book.
+- **A longer sample.** The series starts in March 2025, so it has about 90 weekends. At this rate of about 1.5 positions a weekend, a t-statistic of 2 at the same mean return would need about three times the sample.
+
+The `wanted` entry in the spec gives the data that would help. No new source was cited, so no literature issue was opened. Each source is already in `docs/literature/`.

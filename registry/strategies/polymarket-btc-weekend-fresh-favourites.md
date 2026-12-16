@@ -99,3 +99,7 @@ The source has no sample end, so the spec has no `source`, and there is no after
 - **A longer sample.** The series starts in March 2025, so it has about 90 weekends.
 
 The `wanted` entry in the spec gives the data that would help. No new source was cited, so no literature issue was opened. Each source is already in `docs/literature/`.
+
+## Note, 2026-12-17 (draw-1216210735)
+
+`polymarket-btc-weekend-settled-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.205 against the level 0.95, over 7 trial(s). The verdict stays rejected.
