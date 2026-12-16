@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 491" width="760" height="491" role="img">
+<title>Two panels, the day before and the day itself. A diagonal marks a chance that comes true as often as it says. day before, price: mean 0.03, paid 0.02 (4329); mean 0.09, paid 0.08 (6793); mean 0.22, paid 0.22 (8427); mean 0.37, paid 0.37 (7399); mean 0.56, paid 0.55 (1274); mean 0.76, paid 0.75 (170); mean 0.89, paid 0.88 (43); mean 0.97, paid 1.00 (6). day before, forecast: mean 0.02, paid 0.09 (3586); mean 0.10, paid 0.17 (8068); mean 0.20, paid 0.24 (12632); mean 0.36, paid 0.28 (2871); mean 0.59, paid 0.32 (831); mean 0.77, paid 0.39 (294); mean 0.89, paid 0.50 (119); mean 0.98, paid 0.50 (40). day of, price: mean 0.03, paid 0.02 (3410); mean 0.09, paid 0.08 (4641); mean 0.22, paid 0.21 (4308); mean 0.40, paid 0.37 (4979); mean 0.57, paid 0.52 (3604); mean 0.76, paid 0.72 (618); mean 0.90, paid 0.92 (239); mean 0.97, paid 0.97 (104). day of, forecast: mean 0.02, paid 0.13 (2143); mean 0.10, paid 0.21 (5304); mean 0.21, paid 0.29 (11013); mean 0.37, paid 0.35 (2346); mean 0.59, paid 0.34 (644); mean 0.77, paid 0.44 (257); mean 0.90, paid 0.53 (148); mean 0.98, paid 0.54 (48).</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="491" rx="10"/>
+<text x="20.0" y="30.0" class="title">The price was close to the share of markets that paid; the forecast&#x27;s chance was not</text>
+<text x="20.0" y="53.0" class="title">(Brier score 0.143 against 0.173 the day before)</text>
+<text x="20.0" y="73.0" class="sub">Each band of chance: the share of markets that paid against the mean chance of the</text>
+<text x="20.0" y="91.0" class="sub">band, for the quote&#x27;s midpoint (filled) and the GFS forecast&#x27;s chance (open)</text>
+<path class="grid" d="M68.0 143.0L68.0 383.0"/>
+<text x="68.0" y="398.0" class="small" text-anchor="middle">0.00</text>
+<path class="grid" d="M128.0 143.0L128.0 383.0"/>
+<text x="128.0" y="398.0" class="small" text-anchor="middle">0.25</text>
+<path class="grid" d="M188.0 143.0L188.0 383.0"/>
+<text x="188.0" y="398.0" class="small" text-anchor="middle">0.50</text>
+<path class="grid" d="M248.0 143.0L248.0 383.0"/>
+<text x="248.0" y="398.0" class="small" text-anchor="middle">0.75</text>
+<path class="grid" d="M308.0 143.0L308.0 383.0"/>
+<text x="308.0" y="398.0" class="small" text-anchor="middle">1.00</text>
+<path class="grid" d="M68.0 383.0L308.0 383.0"/>
+<text x="61.0" y="387.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M68.0 323.0L308.0 323.0"/>
+<text x="61.0" y="327.0" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M68.0 263.0L308.0 263.0"/>
+<text x="61.0" y="267.0" class="small" text-anchor="end">0.50</text>
+<path class="grid" d="M68.0 203.0L308.0 203.0"/>
+<text x="61.0" y="207.0" class="small" text-anchor="end">0.75</text>
+<path class="grid" d="M68.0 143.0L308.0 143.0"/>
+<text x="61.0" y="147.0" class="small" text-anchor="end">1.00</text>
+<text x="68.0" y="135.0" class="head">Day before: share that paid</text>
+<path class="line sneutral" d="M68.0 383.0L308.0 143.0"/>
+<circle class="fc1" cx="75.2" cy="378.7" r="5"/>
+<circle class="fc1" cx="90.8" cy="363.3" r="5"/>
+<circle class="fc1" cx="121.6" cy="330.6" r="5"/>
+<circle class="fc1" cx="157.8" cy="293.9" r="5"/>
+<circle class="fc1" cx="202.3" cy="251.5" r="5"/>
+<circle class="fc1" cx="250.5" cy="203.7" r="5"/>
+<circle class="fc1" cx="281.1" cy="170.9" r="5"/>
+<circle class="fc1" cx="300.6" cy="143.0" r="5"/>
+<circle class="open sc2" cx="73.5" cy="360.4" r="5"/>
+<circle class="open sc2" cx="93.1" cy="341.6" r="5"/>
+<circle class="open sc2" cx="115.2" cy="324.2" r="5"/>
+<circle class="open sc2" cx="155.5" cy="315.0" r="5"/>
+<circle class="open sc2" cx="209.7" cy="306.8" r="5"/>
+<circle class="open sc2" cx="252.1" cy="289.9" r="5"/>
+<circle class="open sc2" cx="282.3" cy="264.0" r="5"/>
+<circle class="open sc2" cx="302.0" cy="263.0" r="5"/>
+<text x="188.0" y="414.0" class="small" text-anchor="middle">Mean chance of the band</text>
+<path class="grid" d="M368.0 143.0L368.0 383.0"/>
+<text x="368.0" y="398.0" class="small" text-anchor="middle">0.00</text>
+<path class="grid" d="M428.0 143.0L428.0 383.0"/>
+<text x="428.0" y="398.0" class="small" text-anchor="middle">0.25</text>
+<path class="grid" d="M488.0 143.0L488.0 383.0"/>
+<text x="488.0" y="398.0" class="small" text-anchor="middle">0.50</text>
+<path class="grid" d="M548.0 143.0L548.0 383.0"/>
+<text x="548.0" y="398.0" class="small" text-anchor="middle">0.75</text>
+<path class="grid" d="M608.0 143.0L608.0 383.0"/>
+<text x="608.0" y="398.0" class="small" text-anchor="middle">1.00</text>
+<path class="grid" d="M368.0 383.0L608.0 383.0"/>
+<path class="grid" d="M368.0 323.0L608.0 323.0"/>
+<path class="grid" d="M368.0 263.0L608.0 263.0"/>
+<path class="grid" d="M368.0 203.0L608.0 203.0"/>
+<path class="grid" d="M368.0 143.0L608.0 143.0"/>
+<text x="368.0" y="135.0" class="head">Day of: share that paid</text>
+<path class="line sneutral" d="M368.0 383.0L608.0 143.0"/>
+<circle class="fc1" cx="374.9" cy="378.2" r="5"/>
+<circle class="fc1" cx="390.2" cy="363.8" r="5"/>
+<circle class="fc1" cx="420.4" cy="331.4" r="5"/>
+<circle class="fc1" cx="463.2" cy="293.6" r="5"/>
+<circle class="fc1" cx="505.9" cy="259.1" r="5"/>
+<circle class="fc1" cx="549.5" cy="209.0" r="5"/>
+<circle class="fc1" cx="583.8" cy="161.1" r="5"/>
+<circle class="fc1" cx="600.0" cy="149.9" r="5"/>
+<circle class="open sc2" cx="373.7" cy="351.8" r="5"/>
+<circle class="open sc2" cx="392.7" cy="332.2" r="5"/>
+<circle class="open sc2" cx="418.3" cy="313.3" r="5"/>
+<circle class="open sc2" cx="455.9" cy="299.9" r="5"/>
+<circle class="open sc2" cx="509.3" cy="300.3" r="5"/>
+<circle class="open sc2" cx="552.0" cy="277.5" r="5"/>
+<circle class="open sc2" cx="583.5" cy="256.5" r="5"/>
+<circle class="open sc2" cx="602.1" cy="253.0" r="5"/>
+<text x="488.0" y="414.0" class="small" text-anchor="middle">Mean chance of the band</text>
+<circle class="fc1" cx="25.0" cy="431.0" r="5"/>
+<text x="35.0" y="435.0">Price (the quote&#x27;s midpoint)</text>
+<circle class="open sc2" cx="235.8" cy="431.0" r="5"/>
+<text x="245.8" y="435.0">GFS forecast&#x27;s chance</text>
+</svg>
