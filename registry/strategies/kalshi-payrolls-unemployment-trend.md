@@ -51,7 +51,7 @@ Refuted if the mean excess over bills is at or below 0 after fees, or if the har
 
 ## The test
 
-`uv run python scripts/backtest.py kalshi-payrolls-unemployment-trend`, one trial, from 2023-03-12 to 2026-12-16 (1,376 daily periods). The rule is `open_familyoffice/strategies/kalshi/kalshi_payrolls_unemployment_trend.py`. It used the parameters above, with no other run.
+`uv run python scripts/backtest.py kalshi-payrolls-unemployment-trend`, one trial, from 2023-03-12 to 2026-12-16 (1,376 daily periods). The rule is `open_familyoffice/strategies/kalshi/payrolls/kalshi_payrolls_unemployment_trend.py`. It used the parameters above, with no other run.
 
 ## The result
 
