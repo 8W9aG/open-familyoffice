@@ -4,6 +4,10 @@ Sloan (1996) found that firms whose earnings come more from cash than from accru
 
 **Status:** Preprint. Work left: #2390 (a review page for Sloan, 1996).
 
+## Note of 15 December 2026
+
+On the rerun under protocol version 12 (#3123) of 15 December 2026, the rule's Sharpe ratio after tax beats buy-and-hold's by 0.0013 a day. Its mean excess over buy-and-hold is $+0.0105\%$ a day. So its verdict is *paper trade* again. Protocol 12 changes only the position check of discrete event runs, so it is not the cause. The returns are the same as before up to 9 December 2026. #3174 checks why the gap changed sign. The text below gives the record of protocol version 10.
+
 ## Note of 14 December 2026
 
 From protocol version 11 (#2948), the verdict's check of the excess after costs and tax reads the Sharpe ratio over the bills, not the mean return. The rule passes it when its Sharpe ratio after costs and tax beats its benchmark's. On the rerun of 14 December 2026, the rule's mean excess over buy-and-hold is still $+0.0079\%$ a day, but its Sharpe ratio after tax trails buy-and-hold's by 0.0016 a day. So its verdict is now *candidate*. The returns did not change, and the text below gives the record of the earlier protocol.

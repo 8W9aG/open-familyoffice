@@ -242,3 +242,18 @@ With the session target, the count adds 0.159 bp a day before costs ($t = 2.33$)
 | `har-news-vol-managed-open` | 7.53% (13.27%) | 10.00% | 0.341 (0.861) | −11.6% | 17.6% | 6.95% |
 | `har-hold-vol-managed-open` | 7.86% (12.82%) | 9.98% | 0.372 (0.823) | −11.2% | 15.2% | 5.89% |
 | `har-news-hold-vol-managed-open` | 7.91% (13.29%) | 10.03% | 0.376 (0.861) | −11.5% | 16.5% | 6.44% |
+
+### 2026-12-15
+
+**A rerun under protocol version 12 moves the numbers of the addendum of 2026-12-14 a little (#3123).** Protocol version 12 changes only the position check of betting and prediction-market runs, so it does not change these four strategies. But every record was run again. The four records were run at their pinned times, from 3 January 2024 to 11 December 2026 (739 daily returns). The store of 15 December differs from the store of 14 December in the last bars, on 10 and 11 December 2026, and in small revisions to the benchmark's bars. So the two strategies with the news count changed a little. The two without it kept their Sharpe ratios to 0.0001. [`rerun.jsonl`](rerun.jsonl) now holds the replays of the new records. The text of the earlier addenda is kept as it was. The new values are below.
+
+With the session target, the count adds 0.165 bp a day before costs ($t = 2.43$), and its Sharpe ratio is higher by 0.040 (95% interval 0.004 to 0.074, $p = 0.023$). With the open-to-open target, it adds 0.171 bp a day ($t = 2.55$), and the Sharpe ratio is higher by 0.040 (0.007 to 0.078, $p = 0.022$). After all costs with USD 100,000, the count adds 0.029 bp a day with the session target ($t = 0.43$) and 0.026 with the open-to-open target ($t = 0.38$). The break-even flat cost is 34 bp (5 to 66) with the session target and 31 bp (7 to 61) with the open-to-open target. Without the count, the open-to-open target adds 0.000 bp a day before costs and 0.144 after all costs ($t = 2.73$), as before. So each conclusion of the addendum of 2026-12-12 stands. All four strategies are still rejected, with deflated Sharpe ratios of 0.591, 0.596, 0.617 and 0.621 over the family's five trials.
+
+**Table A3.** The four backtests of 15 December 2026, as Table A1.
+
+| Strategy | Return a year | Volatility | Sharpe ratio | Maximum drawdown | Costs | Turnover |
+| --- | --- | --- | --- | --- | --- | --- |
+| `har-vol-managed-open` | 7.47% (12.82%) | 9.97% | 0.336 (0.824) | −11.5% | 16.5% | 6.46% |
+| `har-news-vol-managed-open` | 7.55% (13.29%) | 10.00% | 0.343 (0.863) | −11.6% | 17.6% | 6.95% |
+| `har-hold-vol-managed-open` | 7.86% (12.82%) | 9.98% | 0.372 (0.823) | −11.2% | 15.2% | 5.89% |
+| `har-news-hold-vol-managed-open` | 7.93% (13.31%) | 10.03% | 0.377 (0.862) | −11.5% | 16.5% | 6.44% |

@@ -2,8 +2,8 @@
   "strategy": "crypto-momentum-180d",
   "fingerprint": "3906d27c42296e9ba3b71e4d4b6f434cea269f4ef059e32d4f6fd50ffd302960",
   "family": "crypto-momentum",
-  "context": "26b104ef51d369493b52b7083c425126d6fdff1a4703c443fed1cc3187d33e94",
-  "run": "2026-12-15T21:30:12.819278+00:00",
+  "context": "2b17fe017413c6c9c109c380c45dfd179be7879ddf735bc49fe8b6be1309ab0a",
+  "run": "2026-12-15T23:36:01.682373+00:00",
   "start": "2016-01-19T00:00:00+00:00",
   "end": "2026-12-14T00:00:00+00:00",
   "periods": 3983,
@@ -92,12 +92,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4166 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4166 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3863 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3863 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "bad tick",
@@ -516,11 +516,11 @@
     "sharpe": 0.057396916522032534,
     "sharpe, excess": 0.055430053684572225,
     "autocorrelation": -0.05943915062593596,
-    "ljung-box p": 1.497596105870018e-05,
-    "beta, benchmark": 0.7148506272266699,
-    "beta, market": 0.6852396929860649,
-    "beta, market down": 0.8257137089940614,
-    "beta, market up": 0.5311405792805628,
+    "ljung-box p": 1.4975961058701128e-05,
+    "beta, benchmark": 0.7148506272266708,
+    "beta, market": 0.6852396929860647,
+    "beta, market down": 0.8257137089940616,
+    "beta, market up": 0.5311405792805627,
     "excess over competitor": -6.0504628975078444e-05,
     "excess over exposure-matched buy and hold": 0.000523306551484364,
     "exposure null percentile": 0.772,

@@ -6,7 +6,7 @@ Draw `draw-1209135541`: an explore draw for a quarterly strategy in the equities
 
 - **Claim:** S&P 100 stocks whose earnings come mostly from cash, not accruals, beat the whole universe.
 - **Rule:** Each quarter, hold in equal shares the ten S&P 100 members with the highest annual cash from operations less net income, over total assets, as filed by then.
-- **Result:** Sharpe +0.99 against buy-and-hold's +0.86 from 2009 to 2026, with a drawdown of 32% against 31%; candidate.
+- **Result:** Sharpe +0.99 against buy-and-hold's +0.86 from 2009 to 2026, with a drawdown of 32% against 31%; paper trade.
 
 ## The claim
 
@@ -71,3 +71,7 @@ Refuted: a Sharpe ratio at or below 1/N's, or a verdict of `rejected`. Low accru
 ## Note, 2026-12-14: protocol version 11
 
 From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the rule's Sharpe ratio trails its benchmark's by 0.0016 a period, and its mean excess is +0.000079 a period. The returns are the same as before, apart from new data at the end. The verdict moves from "paper trade" to "candidate".
+
+## Note, 2026-12-15: protocol version 12
+
+Protocol 12 (#3123) changes only the position check of discrete event runs, so it does not change this rule. On its rerun under protocol 12, the rule's Sharpe ratio after tax beats its benchmark's by 0.0013 a period, against a gap of -0.0016 in the record of 13 December. Its mean excess is 0.000105 a period. Its returns are the same as before up to 9 December. The verdict moves from "candidate" to "paper trade". #3174 checks why the gap changed sign.
