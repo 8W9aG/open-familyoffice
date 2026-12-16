@@ -1,0 +1,36 @@
+name: The yen and the franc in the hours after a fall in S&P 500 futures
+description: "Menkhoff, Sarno, Schmeling and Schrimpf's carry risk (2012), read hour by hour: the yen and the franc fund carry trades, and gain when volatility jumps. Each hour, it reads the E-mini S&P 500 future's (Yahoo ES=F) return over the last bar over the standard deviation of its last 120 one-bar returns (about five trading days). A bar below -2 is a shock. It holds JPYUSD and CHFUSD long in equal shares for the 6 bars after each shock, and three-month Treasury bills otherwise, on the view that carry trades unwind over hours. Each pair earns or pays its short-rate gap as carry. ES is listed as a ticker only so that the rule can read it: a when-clause true only where the price over ES's is below 1 keeps it out of the book (#1411). The threshold, window and hold are this unit's own and were not tuned. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of currency pairs, so it waits for a longer one (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [JPYUSD, CHFUSD, ES]
+parameters:
+  one: 1
+  zero: 0
+  window: 120
+  low: -2
+  hold: 6
+rule:
+  score: price
+  when: sum(lt(ratio(return(ticker(ES), one), volatility(ticker(ES), window)), $low), hold) > $zero and ratio(price, ticker(ES)) < $one
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Menkhoff, Sarno, Schmeling and Schrimpf (2012)
+  sample_end: 2009-08-31
+  published: 2012
+wanted:
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly USDJPY and USDCHF bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which keeps about 730 days."
+    expected: "About twenty years of stock-market shocks, with 2008, the 2015 franc floor removal and 2020, so a lagged move of a few basis points after a shock can be told from noise."
+    impact: high
+  - dataset: ES hourly bars
+    provider: Databento (CME Globex, GLBX.MDP3)
+    access: paid
+    cost: "about USD 199 a month for CME Standard"
+    adds: "Long hourly history of the E-mini S&P 500 future, the signal, to match a longer FX source."
+    expected: "The signal over the same twenty years as the FX bars above."
+    impact: medium
