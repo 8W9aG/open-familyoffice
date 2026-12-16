@@ -1,0 +1,19 @@
+name: Lay the home longshot by backing the draw and the away team
+description: "The first idea in I1's research report (data_through 2026-05-24), tested out of league. In Serie A, home teams priced under 0.2 at Pinnacle's close returned −30.2% a bet from 2012 to 2025, against −9.8% for away teams at the same prices. This unit takes the twelve other registered divisions: E0 to E3, D1, D2, I2, SP1, SP2, F2, G1 and P1. Pinnacle's pre-closing home, draw and away odds, scaled to sum to 1, give the fair probabilities. When the home team's fair probability is below 0.2, it bets one unit, 1% of the bankroll, split between the draw and the away team in proportion to their inverse odds, at Pinnacle's pre-closing prices. The split pays the same whether the draw or the away team wins, so it is a lay of the home team. The home team is never bet. No bet without Pinnacle's prices, or from 23 July 2025, when football-data says Pinnacle's odds became out of date. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I2, SP1, SP2, F2, G1, P1]
+benchmark: cash
+parameters:
+  max_home: 0.2
+  unit_stake: 0.01
+source:
+  cite: "I1's research report, docs/tickers/I1.md (home longshots at Pinnacle's close, section 4, idea \"Home underdogs, out of league\")"
+  sample_end: 2026-05-24
+wanted:
+  - dataset: betfair-exchange-football-prices
+    provider: Betfair Exchange historical data
+    access: paid
+    adds: Matched back and lay prices with traded volume before kick-off in the twelve divisions, and the exchange commission
+    expected: Lays the home longshot directly at one price and one commission, in place of a dutch that pays Pinnacle's margin on the draw and the away team
+    impact: low

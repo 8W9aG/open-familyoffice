@@ -2,6 +2,12 @@
 
 Draw: `draw-1216035157` (explore, sports betting, quarterly).
 
+## In brief
+
+- **Claim:** Home teams that Pinnacle prices under 0.2 win less often than their price says, as in Serie A, so a lay of them pays in other divisions.
+- **Rule:** When Pinnacle's fair home probability is below 0.2, bet 1% split between the draw and the away team at Pinnacle's price, in twelve divisions other than Serie A.
+- **Result:** Sharpe -1.01 and -2.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 65.3%; rejected.
+
 ## The claim
 
 A home team that Pinnacle prices as a longshot, under 0.2 with the margin scaled out, wins less often than its price says, by more than the margin. So a bet against it pays. The harness can't lay an outcome. But one unit split between the draw and the away team, in proportion to their implied probabilities, pays the same amount whether the draw or the away team wins. That is a lay of the home team at Pinnacle's price. In the twelve registered divisions other than Serie A, this synthetic lay returns more than 0 a unit staked.
@@ -41,3 +47,43 @@ The I1 report says that `registry/graphs/all.json` has no edge into or out of a 
 Expected: a return per unit staked above 0 at Pinnacle's pre-closing price, and a verdict of at least `candidate`. Pinnacle's margin is about 2.5 to 3%, so the dutch costs about 2% at these prices. The home longshots must win at least about 2 points less often than their fair price, against about 4 points in Serie A, for the rule to earn.
 
 Refuted: a return per unit staked at or below 0, or a `rejected` verdict. That would say that the Serie A home longshots' shortfall doesn't carry to the other divisions, or that it is smaller there than the margin on the draw and the away team.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,301 match dates. Pinnacle's prices start in August 2012, so the bets run from 2012/13 to July 2025. The harness counts each leg as a bet: 6,098 bets on 3,049 matches.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -3.8% | Random bets at the same prices: -9.0% (p = 0.007); the favourite: -5.8% |
+| Mean closing line value | -3.6% | 30.4% of the bets beat the closing line |
+| Bankroll Sharpe ratio | -1.01 | -2.8% a year, against bills' +1.9% a year |
+| Max drawdown | -65.3% | — |
+| Deflated Sharpe ratio | 0.000 | Level 0.95 |
+| Bets' prices | 1.08 to 13.64 | — |
+
+The claim is refuted by its own test: the return per unit staked is -3.8%, below 0, and the verdict is `rejected`. The bets lost less than random bets at the same prices, and the price-matched null rejects chance (p = 0.007). That is because the bets are mostly on the away favourite, which loses least of the three outcomes, not because the home longshot was overpriced.
+
+A count of the same matches by division, with Pinnacle's prices from the local store, shows why. Over the twelve divisions, the home longshots at the pre-closing price won 14.7% of the time against a fair 14.1%. A flat bet on them returned +1.0% a bet. So the home longshots in these divisions weren't too short. They won a little more than their price said. Their return was below 0 in E0, E2, E3, G1 and P1, and above 0 in E1, D1, D2, I2, SP1, SP2 and F2. Each division has 40 to 630 matches, so no one division's figure is clear of the noise. The dutch on the draw and the away team returned between -16.4% (I2) and +1.2% (E2) by division at the pre-closing price.
+
+The same count on Serie A gives the report's figures: 584 home longshots at the close, which returned -30.2% a bet. But even there, the dutch at the close returned only +1.2%. A home longshot's flat loss is large because its price is long. The same shortfall in points of probability is a small gain on a lay, which pays at short odds. So the idea needed a shortfall in other divisions near that of Serie A, and they show none.
+
+The closing line moved against the bets: their mean closing line value is -3.6%, and fewer than a third beat the close. From the pre-closing price to the close, the home longshot shortened and the draw and the away team lengthened. At the close, the dutch returned -4.1% over the twelve divisions, about the same as at the pre-closing price. So a later bet doesn't help.
+
+The "after the source" check has no window. Pinnacle's prices are out of date from 23 July 2025, before the report's sample end of 24 May 2026. The out-of-league test is the test here, and it fails. Pinnacle's forecast scores worse than the closing odds on log score and Brier score, as every pre-closing forecast does. The rule bets in about 23% of match dates (mean gross exposure 0.48%).
+
+The result agrees with `football-strong-favourites-other-divisions` (rejected), which backed the away favourite alone in most of these matches. The home longshot's shortfall in Serie A is a feature of one league, and possibly of its last six seasons (-44.5% from 2019/20 against -15.6% before).
+
+## What the unit had to do without
+
+- No lay in the harness. The dutch at Pinnacle pays the margin on two outcomes, about 2 to 3 points at these prices, where a lay on the exchange pays a commission on the net win only.
+- Pinnacle's pre-closing price, not the close that the report measured. The close is the better price on the home team, but it can't be bet before it is known. The count above shows that the close doesn't change the result.
+- No bets after 23 July 2025, when football-data's Pinnacle prices became out of date, so no window after the source.
+- One parameter, the report's bucket edge of 0.2, set before the test. No other value was run.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: Betfair exchange prices with lay prices and the commission, to lay the home team at one price.
+
+## Literature
+
+The thesis cites the I1 research report, `docs/literature/football-betting-efficiency.md` and `docs/literature/favourite-longshot-bias.md`, all already in the repo. It cites no new source, so no new literature issue is opened.
