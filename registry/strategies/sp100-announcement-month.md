@@ -2,6 +2,12 @@
 
 Draw `draw-1216063652`: an explore draw for a weekly strategy in the equities market. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** S&P 100 stocks earn more in the weeks around their expected quarterly results.
+- **Rule:** Each week, hold the members 70 to 120 days after their last release or within 6 days of one, in equal shares.
+- **Result:** Sharpe +0.62 against buy-and-hold's +0.97 from 2009 to 2026, with a drawdown of 39% against 36%; candidate.
+
 ## The claim
 
 A stock earns more in the weeks when it is expected to announce its quarterly results than in other weeks. Each week, hold in equal shares the S&P 100 members that are in such a window. The strategy beats 1/N of the same members after costs and tax.
@@ -36,3 +42,32 @@ The graph gives no edge to this rule. The ABBV report (section 4) describes the 
 About a third of the members are in their window at a time, so the strategy holds about 30 stocks. Expected: a Sharpe ratio above that of 1/N of the members, with a similar drawdown, because the premium adds return without removing the market's risk. The weekly turns cost more than buy-and-hold.
 
 Refuted if its Sharpe ratio after costs and tax does not beat 1/N of the members, or if the deflated Sharpe ratio is under 0.95.
+
+## The result
+
+The test: `uv run python scripts/backtest.py sp100-announcement-month`. It ran on Yahoo Finance and Alpha Vantage daily bars, Wikipedia's `sp100` index history, SEC EDGAR 8-K Item 2.02 releases and real-time `sec-xbrl` `eps_diluted_q` filings, from 2009-08-04 to 2026-12-15 (4,369 periods). Three members have no `eps_diluted_q` series (CIKs 1067983, 1403161 and 65100), so they have no `since(earnings)` and are never held. Idle cash earns FRED's three-month bill rate, and fills pay IBKR costs and spreads, then UK tax.
+
+**Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (DSR 0.995 against 0.95, over 1 trial) and the position check passed. The DSR is measured over the bills, not over the benchmark. StepM and the excess after costs and tax failed: its Sharpe ratio over the bills was 0.022 a period below the benchmark's. So the label says only that the strategy earned more than bills. It does not say that it beat the market.
+
+| Metric | Strategy, net | 1/N, reset weekly | Buy and hold |
+| --- | --- | --- | --- |
+| A year | +11.7% | +13.6% | +17.6% |
+| Sharpe ratio | +0.62 | +0.79 | +0.97 |
+| Max drawdown | −38.9% | −38.1% | −36.2% |
+
+It held stocks on 93.9% of the periods. Turnover was 15.7% of capital a period, and the costs over the whole test came to 93% of the starting capital. The costs took 18% of the Sharpe ratio before costs, within Carver's third. So before costs its Sharpe ratio was about +0.75, still below 1/N's +0.79 after costs. On the periods it held stocks, it earned +0.050% a period, against +0.067% for the benchmark on the same periods. The exposure-matched null put its in-market return below every draw, so it does not qualify for the shared pool. On the Fama–French five factors and momentum, its alpha was −0.004 with a standard error of 0.032, which is no different from zero. Its market beta was 0.90, with a small positive loading on profitability (RMW, 0.18) and a small negative one on momentum (−0.09).
+
+**The thesis did not hold.** Both refutation conditions are about the benchmark, and the first triggered: its Sharpe ratio after costs and tax did not beat 1/N of the members, nor buy-and-hold. The DSR passed, but only against bills. The stocks near their releases earned less than the universe on the same days, also before costs. So in S&P 100 stocks from 2009, the run gives no evidence of the earnings announcement premium. That agrees with `pead-sp100-next-announcement`, which held a subset of these stocks in the same window and also lost to 1/N.
+
+**The `after the source` check.** The split is at the ABBV report's `data_through`, 2026-12-09. Only 4 periods come after it, too few to read, so this check says nothing. The whole test is in sample for the report's idea. The paper's own sample ends long before 2009, but this run gives no date for it (see the sources).
+
+## What it did without
+
+- **Announcement dates.** The rule has no calendar of expected releases. It uses a fixed 70 to 120 days after the last release, and 0 to 6 days after one. A release earlier than day 70 is held only from its own week. `since(earnings)` can start late, when the quarter's EPS was filed after the release. Recorded under `wanted`.
+- **The paper's prediction.** Frazzini and Lamont predict the month from the release a year before, and they also sort on the rise in volume at announcements. This rule uses the release a quarter before and no volume.
+- **Delisted members.** The universe is `pead-sp100-sue`'s, with 17 delisted members from Alpha Vantage. Sixteen former members are still missing, so a little survivorship bias remains.
+- **The source's dates.** No review of Frazzini and Lamont is in `docs/literature/`, and this unattended run read no external page. So the spec gives no sample end for the paper.
+
+## Literature issues opened
+
+- None. Frazzini and Lamont (2007) is already open as #1365. Its review would give the paper's sample end, so that a rerun could split the test there.
