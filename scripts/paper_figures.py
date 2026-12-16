@@ -41,6 +41,7 @@ import edge_diversity_figures as edges  # noqa: E402
 import edge_strategy_figures as strategy_edges  # noqa: E402
 import emotion_volatility_figures as emotion_vol  # noqa: E402
 import fil_overnight_figures as fil  # noqa: E402
+import flb_margin_free_equal_figures as flb_mix  # noqa: E402
 import flb_portugal_figures as flb_portugal  # noqa: E402
 import fomc_hourly_figures as fomc_hr  # noqa: E402
 import fomc_overlay_figures as fomc_ov  # noqa: E402
@@ -399,9 +400,6 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     congress_figures.PAPER / "media" / "trials.svg": congress_figures.trials,
     congress_figures.PAPER / "media" / "decay.svg": congress_figures.decay,
     congress_figures.PAPER / "media" / "factors.svg": congress_figures.factors,
-    bab_figures.BAB / "media" / "waterfall.svg": bab_figures.waterfall,
-    bab_figures.BAB / "media" / "trials.svg": bab_figures.trials,
-    bab_figures.BAB / "media" / "regimes.svg": bab_figures.regimes,
     volspy_figures.VOLSPY / "media" / "waterfall.svg": volspy_figures.waterfall,
     volspy_figures.VOLSPY / "media" / "century.svg": volspy_figures.century,
     volspy_figures.VOLSPY / "media" / "risk-margin.svg": volspy_figures.risk_margin,
@@ -432,6 +430,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
         p / "media" / f"{fn.__name__}.svg": fn
         for p, fns in (
             (lowvol.PAPER, (lowvol.wealth, lowvol.ranking, lowvol.placebo)),
+            (bab_figures.BAB, (bab_figures.waterfall, bab_figures.trials, bab_figures.regimes)),
             (lowskew.PAPER, (lowskew.wealth, lowskew.ranking, lowskew.placebo)),
             (hourly.PAPER, (hourly.grid, hourly.forecasts)),
             (cpi.PAPER, (cpi.wealth, cpi.cycles, cpi.years, cpi.timing)),
@@ -485,6 +484,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **crypto_real_yield_6m.FIGURES,
     **graph_multileg_sprt.FIGURES,
     **flb_portugal.FIGURES,
+    **flb_mix.FIGURES,
 }
 
 
