@@ -83,6 +83,7 @@ import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
 import unit_paper_figures  # noqa: E402
 import volspy_figures  # noqa: E402
+import weather_kalshi_figures as weather_kalshi  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
 from inference_figures import whisker as _whisker  # noqa: E402
@@ -484,6 +485,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **price_beats.FIGURES,
     **commod3.FIGURES,
     **regime_switching.FIGURES,
+    **weather_kalshi.FIGURES,
 }
 
 
