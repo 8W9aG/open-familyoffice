@@ -234,10 +234,12 @@ def vol_targeted(
     """
     ours, theirs = excess(returns, bills), excess(benchmark, bills)
     spread, target = statistics.pstdev(ours), statistics.pstdev(theirs)
-    if spread < TOLERANCE or target < TOLERANCE:
+    # A spread of exactly TOLERANCE is float error either way, so a mutant of < is equivalent.
+    if spread < TOLERANCE or target < TOLERANCE:  # pragma: no mutate
         return None
     k = min(1.0, target / spread)
-    return k, [r - x + k * x for r, x in zip(returns, ours, strict=True)]
+    # ours comes from returns, so the lengths are equal and a mutant of strict is equivalent.
+    return k, [r - x + k * x for r, x in zip(returns, ours, strict=True)]  # pragma: no mutate
 
 
 def drawdown_check(

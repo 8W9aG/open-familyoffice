@@ -368,11 +368,10 @@ def test_a_drawdown_at_the_cap_passes():
 def test_a_drawdown_over_the_cap_passes_once_vol_targeted():
     # The run falls 60%; at 0.25 times its exposure it falls 15%.
     check = cash.drawdown_check([0.4, -0.6], [0.1, -0.15], [], 0.5)
-    assert check.passed
-    assert check.reason == (
-        "its maximum drawdown is 60.0%, over the cap of 50%; at 0.25 times its exposure, "
-        "vol-targeted to the benchmark's volatility, it is 15.0% (#3118)"
-    )
+    assert check == cash.Check(
+        "maximum drawdown", True, "its maximum drawdown is 60.0%, over the cap of 50%; at 0.25 "
+        "times its exposure, vol-targeted to the benchmark's volatility, it is 15.0% (#3118)"
+    )  # fmt: skip
 
 
 def test_a_drawdown_over_the_cap_fails_when_still_over_once_vol_targeted():
@@ -389,3 +388,9 @@ def test_a_drawdown_over_the_cap_fails_with_no_volatility_to_target():
         "benchmark's excess over the bills doesn't vary, so there is no volatility to target "
         "(#3118)"
     )  # fmt: skip
+
+
+def test_vol_targeted_takes_the_benchmark_over_the_bills():
+    # The benchmark is the bills plus 0.05, then minus 0.05: over them, its spread is 0.05.
+    k, _ = cash.vol_targeted([0.11, -0.07], [0.06, -0.02], [0.01, 0.03])
+    assert k == pytest.approx(0.5)

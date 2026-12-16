@@ -462,7 +462,9 @@ def judge(case: Case) -> Evaluation:
     excess = _excess(case)  # the PSR, the DSR and PBO are over the bills (#1562)
     over = excess[case.selected]
     if max(over) - min(over) < TOLERANCE:  # it earned the bills and nothing else
-        return _flat(case, f"every period returned the bill rate plus {over[0]:.6g}, so its "
+        # Each value is the same within TOLERANCE, so a mutant of the index is equivalent.
+        first = over[0]  # pragma: no mutate
+        return _flat(case, f"every period returned the bill rate plus {first:.6g}, so its "
                            "excess over the bills has no Sharpe ratio to test (#1562)")  # fmt: skip
     deflated = _deflated(case, excess)
     metrics = _metrics(case, excess, deflated)
