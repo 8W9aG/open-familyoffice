@@ -56,6 +56,8 @@ def test_hiked_gives_the_new_rate_after_a_rise_over_the_statement():
     # A rise of exactly the least counts, read in whole basis points.
     assert k.hiked({date(2026, 9, 16): 3.63, date(2026, 9, 17): 3.78}, SAID, 0.15) == 3.78
     assert k.hiked({date(2026, 9, 16): 3.63, date(2026, 9, 17): 3.77}, SAID, 0.15) is None
+    # A rise of 0.99 is under a least of 1.00, however large the rise.
+    assert k.hiked({date(2026, 9, 16): 3.63, date(2026, 9, 17): 4.62}, SAID, 1.00) is None
     # A cut is not a hike.
     assert k.hiked({date(2026, 9, 16): 3.88, date(2026, 9, 17): 3.63}, SAID, 0.15) is None
 
