@@ -69,8 +69,10 @@ def test_a_ticker_page_shows_both_tables_with_links_roles_and_dashes(root, tmp_p
     reports.mkdir()
     (reports / "AAA.md").write_text(
         "---\nticker: AAA\nwritten: 2025-11-01T10:00:00Z\nquarter: 2025Q4\n"
-        "data_through: 2025-10-30\nsources: [https://example.com]\n---\n\n"
-        "## 1. What it is\n\nA report.\n",
+        "data_through: 2025-10-30\nsources: [https://www.example.com/a, A book]\n"
+        "summary: The bottom line.\n---\n\n"
+        "## 1. What it is\n\nA report.\n\n| A | B |\n| - | - |\n| 1 | 2 |\n\n"
+        "- **Survivorship:** it lived.\n",
         encoding="utf-8",
     )
     out = tmp_path / "dist"
@@ -88,5 +90,17 @@ def test_a_ticker_page_shows_both_tables_with_links_roles_and_dashes(root, tmp_p
     strategies = page.split('id="strategies"')[1].split('id="portfolios"')[0]
     assert ">held</td>" in strategies and ">signal</td>" in strategies
     assert "—" in strategies  # no record, so no Sharpe ratio
+    # The header, the callouts, the contents and the sources (#3116).
+    assert ">Report stale</span>" in page and ">Tradable on " in page
+    assert ">Bottom line</p>" in page
+    assert '<div class="report-table">\n<table>' in page
+    assert '<li class="report-caveat"><strong>Survivorship:</strong>' in page
+    assert page.count('aria-label="Contents of the report"') == 2  # folded, and sticky
+    assert 'href="#1-what-it-is"' in page and "report-table {" in page
+    sources = page.split('id="sources"')[1]
+    assert '<span class="font-medium">www.example.com</span>' in sources
+    assert ">A book</li>" in sources
     other = (out / "tickers" / "DGS10.html").read_text()
     assert "No portfolio holds it yet." in other
+    assert ">No report</span>" in other and ">Not tradable</span>" in other
+    assert "No research report yet." in other and "Contents of the report" not in other
