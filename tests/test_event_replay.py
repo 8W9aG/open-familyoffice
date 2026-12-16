@@ -1397,6 +1397,48 @@ def test_tax_shares_edge_cases_ruin_and_early_tax_year():
     assert shares == [pytest.approx(0.1), 0.0]
 
 
+def test_tax_shares_take_at_most_the_equity_left():
+    """A tax over the equity left takes all of it, so the return after tax is -1 (#2810)."""
+    from datetime import date
+
+    from open_familyoffice.harness_checks import tax_shares
+
+    times = ["2025-05-01T00:00:00+00:00", "2025-05-02T00:00:00+00:00",
+             "2025-05-03T00:00:00+00:00"]  # fmt: skip
+    # The equity falls from 1000 to 20 by the last period, which pays the year's tax of 50.
+    # Uncapped, the share is 50 / 20 = 2.5, and the return after tax is -0.6 - 2.5 = -3.1.
+    returns = [0.0, -0.95, -0.6]
+    shares = tax_shares(times, returns, {date(2025, 4, 6): 50.0}, "uk", 1000.0)
+    assert shares == [0.0, 0.0, pytest.approx(0.4)]
+    assert returns[2] - shares[2] == pytest.approx(-1.0)
+    # Two tax years that come off one period are capped on their total. Each alone is
+    # 1200 / 1500 = 0.8, under the cap of 1.5. Both are 1.6, over the cap.
+    two = tax_shares(times[:1], [0.5], {date(2024, 4, 6): 1200.0, date(2025, 4, 6): 1200.0},
+                     "uk", 1000.0)  # fmt: skip
+    assert two == [pytest.approx(1.5)]
+    # A share under the cap is not changed: 5 / 20 = 0.25, under 1 - 0.6 = 0.4.
+    assert tax_shares(times, returns, {date(2025, 4, 6): 5.0}, "uk", 1000.0)[2] == (
+        pytest.approx(0.25)
+    )
+    # A levered period that lost more than its equity has none left: the tax adds 0.
+    assert tax_shares(times[:1], [-1.5], {date(2025, 4, 6): 15.0}, "uk", 1000.0) == [0.0]
+
+
+def test_a_ruinous_tax_keeps_the_mean_excess_bounded():
+    """A ruined run's mean excess after tax is at least -1 plus its gap before tax (#2810)."""
+    from datetime import date
+
+    from open_familyoffice.harness_checks import after_tax_cash
+    from open_familyoffice.tax import PREDICTION, Payoff
+
+    times = [f"2025-05-0{d}T00:00:00+00:00" for d in range(1, 5)]
+    returns = [0.0, -0.9, -0.9, 0.0]  # 1000 to 10 by the end
+    # A large gain, taxed at 24%, of which only 10 of equity is left to pay it.
+    payoffs = [Payoff(date(2025, 5, 1), 100_000.0, PREDICTION)]
+    excess, _ = after_tax_cash(times, returns, [], payoffs, "uk", 1000.0)
+    assert excess == pytest.approx((0.0 - 0.9 - 0.9 - 1.0) / 4)
+
+
 def test_day_exposure_helpers_handle_intraday_overlap_clamping_and_edge_cases():
     from open_familyoffice.contract_fills import day_exposure, fill_events, sale_events
 

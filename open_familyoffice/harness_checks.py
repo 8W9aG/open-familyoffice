@@ -233,6 +233,13 @@ def tax_shares(
     no period ends in it, the tax comes off the first period. A period with no equity left
     (a ruin, #1069) adds 0, because there is no wealth to pay the tax from.
 
+    The tax is measured at the year's end because it is paid then, from the equity that is
+    left. It is not measured at the time of each gain. A run whose equity fell in the year
+    owes the same tax, and that tax can be more than the equity that is left. Then the tax
+    takes all of that equity. The period's share is capped at ``1 + r``. So its return
+    after tax is -1, a ruin (#2810). Without the cap, an offshore income gain (#2746) gave
+    a shrinking run a return of about -50 in one period.
+
     Args:
         times: The end of each period, ISO 8601.
         returns: Each period's return before tax.
@@ -241,7 +248,8 @@ def tax_shares(
         capital: The starting capital in currency.
 
     Returns:
-        One share for each period, 0 for a period that pays no tax.
+        One share for each period, 0 for a period that pays no tax, and at most
+        ``max(1 + r, 0)`` for a period with the return ``r``.
     """
     rules = REGIMES[regime]
     years = [rules.year_of(datetime.fromisoformat(t).date()) for t in times]
@@ -251,7 +259,9 @@ def tax_shares(
         k = max(bisect.bisect_right(years, start) - 1, 0)
         if wealth[k] > 0:
             shares[k] += amount / wealth[k]
-    return shares
+    # A tax takes at most the equity that is left (#2810). A levered period that lost more
+    # than its equity has no equity left, so a tax adds nothing to its loss.
+    return list(map(lambda share, r: min(share, max(1 + r, 0.0)), shares, returns))
 
 
 def after_tax_cash(
@@ -346,7 +356,7 @@ def _tax_shares(run: Run, settings: Settings) -> list[float]:
     Returns:
         One share for each of the run's periods, 0 for a period that pays no tax. A year
         whose period has no equity left (a ruin, #1069) adds 0, because there is no wealth to
-        pay the tax from.
+        pay the tax from. A tax larger than the equity left takes all of it (#2810).
     """
     taxes = dividend_tax.yearly(settings.regime, run.trades, run.dividends, run.marks)
     return tax_shares(run.times, run.returns, taxes, settings.regime, settings.capital)
