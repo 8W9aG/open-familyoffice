@@ -1,8 +1,8 @@
 {
   "strategy": "vnq-real-yield",
   "fingerprint": "29a525ecc2fb2d55e733a2e6a35f312dc3b2c7c25205b940aadef5831f05cb2f",
-  "context": "6b1df02d642fee7fad642c5e8aa063f443f0937271023cbb1c50829c77088da4",
-  "run": "2026-12-15T20:03:04.218354+00:00",
+  "context": "7f53fd880ae8f227aca4fefb376aa41631110ac3aeea1936413f2002bf1275ee",
+  "run": "2026-12-16T01:51:54.050897+00:00",
   "start": "2004-10-01T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5586,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.035181 a period (#2948); its mean excess over the benchmark is -0.000547 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 68.2%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 68.2% (#3118)"
     },
     {
       "name": "position",
@@ -81,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000557 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000612 a period"
     },
     {
       "name": "data quality",
@@ -240,7 +245,7 @@
     "beta, market": 0.5639001303448954,
     "beta, market down": 0.6141485619485487,
     "beta, market up": 0.5091277320404628,
-    "excess over competitor": -0.0005574868386133262,
+    "excess over competitor": -0.0006115514729789795,
     "excess over exposure-matched buy and hold": -0.00036035584900897817,
     "exposure null percentile": 0.001,
     "exposure null p-value": 0.999000999000999,

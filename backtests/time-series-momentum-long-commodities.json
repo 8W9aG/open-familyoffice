@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-long-commodities",
   "fingerprint": "a5790826e68b88532dfba694287da21495cf09e5bef44cdf89aa00c55113f366",
   "family": "time-series-momentum",
-  "context": "770ce1f7de0496e81724d2f9189c8319ab4a09d283ea084089d5956d6824a11a",
-  "run": "2026-12-15T20:20:27.455917+00:00",
+  "context": "cca427b1117bbdad247ab10f89f560d747229d611fa40bf86b7132169c7525be",
+  "run": "2026-12-16T02:03:25.014917+00:00",
   "start": "2005-12-02T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5290,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.212 against the level 0.95, over 27 trial(s)"
+      "reason": "DSR 0.213 against the level 0.95, over 27 trial(s)"
     },
     {
       "name": "StepM",
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.003136 a period (#2948); its mean excess over the benchmark is 0.000024 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 38.2%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -77,12 +82,12 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000260 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000333 a period"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5552 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
@@ -642,7 +647,7 @@
     "mean gross exposure": 0.5576697433244264,
     "time in market": 0.8860113421550094,
     "capital efficiency": 0.05303565524219244,
-    "dsr": 0.21232619141401055,
+    "dsr": 0.2127934710654943,
     "sharpe": 0.02527022472179118,
     "sharpe, excess": 0.015804152556765292,
     "autocorrelation": 0.02253179623420373,
@@ -651,8 +656,8 @@
     "beta, market": 0.12634183432299728,
     "beta, market down": 0.16062920402426706,
     "beta, market up": 0.08887460027479106,
-    "excess over competitor": -0.00026033020276404164,
-    "excess over exposure-matched buy and hold": -0.00012055212619258886,
+    "excess over competitor": -0.0003330341314983453,
+    "excess over exposure-matched buy and hold": -0.00013085065826721486,
     "exposure null percentile": 0.483,
     "exposure null p-value": 0.5174825174825175,
     "in-market periods": 4687.0,

@@ -320,3 +320,7 @@ The strategy stays `prelive`. Its status does not follow its verdict label (`reg
 ### 2026-12-14
 
 **The verdict is "paper trade" again (#2948).** From protocol version 11, the check of the excess after costs and tax reads the Sharpe ratio over the bills, not the mean return. This is the change that the addendum of 2026-12-11 asks for: a book with less exposure no longer fails for its lower mean. On the rerun of 2026-12-14, the rule's mean excess over the benchmark is still −0.000068 a day, but its Sharpe ratio after tax beats the benchmark's by 0.0122 a day. The DSR and StepM still pass, so the verdict is "paper trade". The comparison with the control at the same mean size stands as reported.
+
+### 2026-12-16
+
+**The verdict is now candidate, for its drawdown (#3118).** From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 66.6%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass.

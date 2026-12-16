@@ -1,8 +1,8 @@
 {
   "strategy": "metals-weekly-reversal",
   "fingerprint": "4bfbddf7a939a1724c1d60ea85ac2781f2c06cf7c4ec4f6a190d097d9144eee3",
-  "context": "56f870338cc5d95b3cb823eed8c152507c29a55340d0a032c824c99576d60809",
-  "run": "2026-12-15T22:45:07.899256+00:00",
+  "context": "bd771fc58c64da7d0572ee1b0051b6f1609fe3556ec74d26b07579d3f1d7d555",
+  "run": "2026-12-16T03:59:26.615173+00:00",
   "start": "2000-09-12T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6599,
@@ -26,7 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.039816 a period (#2948); its mean excess over the benchmark is -0.000569 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.041106 a period (#2948); its mean excess over the benchmark is -0.000585 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 95.7%, over the cap of 50%; at 0.73 times its exposure, vol-targeted to the benchmark's volatility, it is 88.6% (#3118)"
     },
     {
       "name": "position",
@@ -86,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
@@ -606,8 +611,8 @@
     "max drawdown": -0.5164422847898814
   },
   "1/N": {
-    "a year": 0.07314439412245322,
-    "sharpe": 0.36402430516194567,
+    "a year": 0.07365248677637548,
+    "sharpe": 0.3663588668993249,
     "max drawdown": -0.6071244209551625
   },
   "metrics": {

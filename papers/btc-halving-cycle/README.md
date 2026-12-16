@@ -274,3 +274,9 @@ Meynkhard (2019) was read in full from the publisher's open-access PDF, under a 
 ### The models used
 
 Claude Opus 5.5 ran the study, wrote the first draft of this paper and drew its figures, from the strategy that an earlier session of the same model proposed and tested. Gemini 4 Neon audited the numbers and tests, ran a fresh-agent citation and coverage review, revised the paper, and published it.
+
+## Addenda
+
+### 2026-12-16
+
+**The verdict is now candidate, for its drawdown (#3118).** From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 59.2%. The rule is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass.

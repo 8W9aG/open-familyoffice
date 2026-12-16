@@ -1,7 +1,7 @@
 {
   "portfolio": "football-slow-rules-invvol",
   "fingerprint": "e6e0cc025499c725b2664b8b17a464f8b66c32d4a8971517f30b8dd4edcfeb40",
-  "run": "2026-12-15T19:39:38.522883+00:00",
+  "run": "2026-12-16T06:32:23.562292+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 5285,
@@ -26,6 +26,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.010325 a period (#2948); its mean excess over the benchmark is -0.000087 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 39.2%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

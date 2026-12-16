@@ -1,8 +1,8 @@
 {
   "strategy": "gld-flight-after-spy-shock-hourly",
   "fingerprint": "3e0e42903544ce31a9347582654044b96eb32c461504ce00fb172c33982ca799",
-  "context": "2f72aaa3a62c253e1670dafbd253daf9415970e01f8003f4aaf37610adf785d2",
-  "run": "2026-12-15T21:57:50.025116+00:00",
+  "context": "72ee64cec943b16f4b7b5fe658178939a496ae2aa5f671a1a4b72d592d9f57c0",
+  "run": "2026-12-16T01:59:57.811298+00:00",
   "start": "2004-11-18T16:30:00+00:00",
   "end": "2026-12-14T20:30:00+00:00",
   "periods": 38849,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.015334 a period (#2948); its mean excess over the benchmark is -0.000047 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 48.0%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

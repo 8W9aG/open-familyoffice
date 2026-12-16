@@ -6,7 +6,7 @@ Draw `draw-1213230436`: a revise draw for a monthly strategy in the crypto marke
 
 - **Claim:** Giving half the share to the Nasdaq-100's trend and half to the coin's own trend beats the Nasdaq-100 gate alone.
 - **Rule:** Each month, each of BTC-USD and ETH-USD gets a quarter of the book for each trend vote it has, else bills.
-- **Result:** Sharpe +1.16 against 1/N's +0.98 from 2016 to 2026, with a drawdown of 69% against 89%; paper trade.
+- **Result:** Sharpe +1.16 against 1/N's +0.98 from 2016 to 2026, with a drawdown of 69% against 89%; candidate.
 
 ## The claim
 

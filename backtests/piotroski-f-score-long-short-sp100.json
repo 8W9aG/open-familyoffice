@@ -2,8 +2,8 @@
   "strategy": "piotroski-f-score-long-short-sp100",
   "fingerprint": "1f31e3834b362314c4288a7e48c5a7b0857d349ca5e5f413ef867324ca33416e",
   "family": "piotroski-f-score-sp100",
-  "context": "4cce76aabc18d6b0c7197aabe006deefeb8e161d9fc79105f25d2281d05efc9c",
-  "run": "2026-12-15T22:00:39.305385+00:00",
+  "context": "2b69bde16aa69c8e3f1d0c099e473d9397a760faf19d78d0565596952df9e0aa",
+  "run": "2026-12-16T03:23:53.098878+00:00",
   "start": "2010-10-04T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 4074,
@@ -57,517 +57,517 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000411 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000485 a period"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AAPL, 11593 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AAPL, 11594 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ABBV, 3508 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-01-26T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ABBV, 3509 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-01-26T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ABT, 11781 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1992-06-08T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ABT, 11782 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1992-06-08T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ACN, 6388 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-28T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ACN, 6389 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-06-28T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ADBE, 10161 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1990-05-25T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ADBE, 10162 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1990-05-25T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMAT, 11781 bars: gaps not counted, 9 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 2016-05-20T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMAT, 11782 bars: gaps not counted, 9 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 2016-05-20T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMD, 11781 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMD, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMGN, 10958 bars: gaps not counted, 8 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2005-07-20T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMGN, 10959 bars: gaps not counted, 8 runs of 5 or more equal closes, the longest 7, 4 suspect moves, first 2005-07-20T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMT, 7243 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2001-11-06T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMT, 7244 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2001-11-06T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AMZN, 7441 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 2005-07-27T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AMZN, 7442 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 2005-07-27T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ANET, 3149 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-02-17T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ANET, 3150 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-02-17T05:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AVGO, 4365 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-07-12T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AVGO, 4366 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-07-12T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AXP, 13747 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AXP, 13748 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BA, 16346 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-07-28T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BA, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-07-28T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BAC, 13567 bars: gaps not counted, 34 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BAC, 13568 bars: gaps not counted, 34 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6969 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BKNG, 6970 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 6, 8 suspect moves, first 2005-11-03T05:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BLK, 6841 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2002-04-12T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BLK, 6842 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2002-04-12T04:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BMY, 13747 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2002-03-20T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BMY, 13748 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2002-03-20T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BNY, 13517 bars: gaps not counted, 29 runs of 5 or more equal closes, the longest 9, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BNY, 13518 bars: gaps not counted, 29 runs of 5 or more equal closes, the longest 9, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BRK-B, 7698 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BRK-B, 7699 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): C, 12590 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): C, 12591 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CAT, 16346 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CAT, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 8, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CMCSA, 11781 bars: gaps not counted, 27 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 1997-06-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CMCSA, 11782 bars: gaps not counted, 27 runs of 5 or more equal closes, the longest 11, 2 suspect moves, first 1997-06-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COF, 8071 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1997-01-20T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COF, 8072 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1997-01-20T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COP, 11328 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 1985-07-05T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COP, 11329 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 6, 3 suspect moves, first 1985-07-05T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): COST, 10186 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1989-06-20T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): COST, 10187 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1989-06-20T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CRM, 5655 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-08-26T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CRM, 5656 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-08-26T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CSCO, 9272 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 2006-08-09T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CSCO, 9273 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 2006-08-09T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CVS, 13567 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CVS, 13568 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CVX, 16346 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CVX, 16347 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DE, 13747 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2005-08-16T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DE, 13748 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2005-08-16T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DELL, 2595 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-12-24T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DELL, 2596 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-12-24T05:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DHR, 12087 bars: gaps not counted, 44 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1990-04-03T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DHR, 12088 bars: gaps not counted, 44 runs of 5 or more equal closes, the longest 13, 3 suspect moves, first 1990-04-03T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DIS, 16346 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1983-11-10T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DIS, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1983-11-10T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DUK, 11781 bars: gaps not counted, 9 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DUK, 11782 bars: gaps not counted, 9 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EMR, 13747 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2001-07-11T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EMR, 13748 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 6, 4 suspect moves, first 2001-07-11T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FDX, 12269 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FDX, 12270 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GD, 16346 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 6, 10 suspect moves, first 1976-08-20T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GD, 16347 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 6, 10 suspect moves, first 1976-08-20T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GE, 16346 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GE, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GEV, 681 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GEV, 682 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GILD, 8785 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 6, 2 suspect moves, first 2007-02-01T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GILD, 8786 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 6, 2 suspect moves, first 2007-02-01T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GM, 4040 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-05-31T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GM, 4041 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2018-05-31T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GOOG, 5616 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GOOG, 5616 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GOOGL, 5615 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GOOGL, 5616 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GS, 6946 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-11-06T05:00:00+00:00, 23 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GS, 6947 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-11-06T05:00:00+00:00, 24 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HD, 11398 bars: gaps not counted, 28 runs of 5 or more equal closes, the longest 22, 4 suspect moves, first 1984-08-17T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HD, 11399 bars: gaps not counted, 28 runs of 5 or more equal closes, the longest 22, 4 suspect moves, first 1984-08-17T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IBM, 16346 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IBM, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): INTC, 11781 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): INTC, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 8 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): INTU, 8497 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 1994-10-14T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): INTU, 8498 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 1994-10-14T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ISRG, 6662 bars: gaps not counted, 0 runs of 5 or more equal closes, 12 suspect moves, first 2004-07-27T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ISRG, 6663 bars: gaps not counted, 0 runs of 5 or more equal closes, 12 suspect moves, first 2004-07-27T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JNJ, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1963-10-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JNJ, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1963-10-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JPM, 11781 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JPM, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KO, 16346 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KO, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LIN, 8683 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 1993-04-26T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LIN, 8684 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 1993-04-26T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LLY, 13747 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 1986-03-19T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LLY, 13748 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 1986-03-19T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LMT, 16345 bars: gaps not counted, 6 runs of 5 or more equal closes, the longest 7, 8 suspect moves, first 1986-11-14T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LMT, 16346 bars: gaps not counted, 6 runs of 5 or more equal closes, the longest 7, 8 suspect moves, first 1986-11-14T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LOW, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1981-11-02T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LOW, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1981-11-02T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LRCX, 10735 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 9, 0 suspect moves, 24 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LRCX, 10736 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 9, 0 suspect moves, 25 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MA, 5170 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-10-31T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MA, 5171 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-10-31T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MCD, 15212 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1968-05-21T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MCD, 15212 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1968-05-21T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MDLZ, 6413 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2003-01-29T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MDLZ, 6414 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2003-01-29T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MDT, 13518 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 7 suspect moves, first 1974-06-21T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MDT, 13519 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 7 suspect moves, first 1974-06-21T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): META, 3663 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-07-25T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): META, 3664 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2013-07-25T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MMM, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MMM, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MO, 16346 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1993-04-02T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MO, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1993-04-02T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MRK, 16346 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MRK, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MS, 8510 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-07-02T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MS, 8511 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-07-02T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MSFT, 10267 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MSFT, 10268 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MU, 10716 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2015-06-26T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MU, 10717 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2015-06-26T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NEE, 13567 bars: gaps not counted, 17 runs of 5 or more equal closes, the longest 8, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NEE, 13568 bars: gaps not counted, 17 runs of 5 or more equal closes, the longest 8, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NFLX, 6179 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2004-07-16T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NFLX, 6180 bars: gaps not counted, 0 runs of 5 or more equal closes, 14 suspect moves, first 2004-07-16T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NOW, 3634 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2016-01-28T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NOW, 3635 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2016-01-28T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NVDA, 7016 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 2000-03-07T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NVDA, 7017 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 2000-03-07T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ORCL, 10268 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 15 suspect moves, first 1990-03-28T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ORCL, 10269 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 15 suspect moves, first 1990-03-28T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PANW, 3620 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2017-03-01T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PANW, 3621 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2017-03-01T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PEP, 13747 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 8, 1 suspect moves, first 1997-01-23T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PEP, 13748 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 8, 1 suspect moves, first 1997-01-23T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PFE, 13747 bars: gaps not counted, 31 runs of 5 or more equal closes, the longest 18, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PFE, 13748 bars: gaps not counted, 31 runs of 5 or more equal closes, the longest 18, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PG, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PG, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PLTR, 1558 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-06T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PLTR, 1559 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-06T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PM, 4716 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-04-16T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PM, 4717 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2015-04-16T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): QCOM, 8811 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 1992-09-30T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): QCOM, 8812 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 1992-09-30T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RTX, 16283 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RTX, 16284 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SBUX, 8676 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-07-28T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SBUX, 8677 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2017-07-28T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SCHW, 9881 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SCHW, 9882 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SNDK, 459 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 21 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SNDK, 460 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 22 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SO, 11328 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SO, 11329 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 6, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): T, 10850 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-10-24T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): T, 10850 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-10-24T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TMO, 11781 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2005-02-03T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TMO, 11782 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 1 suspect moves, first 2005-02-03T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TMUS, 4945 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2009-08-06T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TMUS, 4946 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2009-08-06T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TSLA, 4140 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TSLA, 4141 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TXN, 13747 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TXN, 13748 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UBER, 1909 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-02-14T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UBER, 1910 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2024-02-14T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UNH, 10620 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 17, 8 suspect moves, first 1987-05-04T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UNH, 10621 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 17, 8 suspect moves, first 1987-05-04T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UNP, 11833 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UNP, 11834 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): UPS, 6813 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-12T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): UPS, 6814 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-12T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USB, 13517 bars: gaps not counted, 197 runs of 5 or more equal closes, the longest 34, 10 suspect moves, first 1973-09-06T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USB, 13518 bars: gaps not counted, 197 runs of 5 or more equal closes, the longest 34, 10 suspect moves, first 1973-09-06T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): V, 4714 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2010-12-16T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): V, 4715 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2010-12-16T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): VZ, 10849 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): VZ, 10850 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WFC, 13747 bars: gaps not counted, 32 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2008-07-16T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WFC, 13748 bars: gaps not counted, 32 runs of 5 or more equal closes, the longest 9, 2 suspect moves, first 2008-07-16T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMT, 13687 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMT, 13688 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 6, 9 suspect moves, first 1973-03-22T05:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XOM, 16346 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XOM, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AEP, 16346 bars: gaps not counted, 22 runs of 5 or more equal closes, the longest 9, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AEP, 16347 bars: gaps not counted, 22 runs of 5 or more equal closes, the longest 9, 1 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
@@ -577,187 +577,187 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AIG, 13601 bars: gaps not counted, 12 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AIG, 13602 bars: gaps not counted, 12 runs of 5 or more equal closes, the longest 7, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ALL, 8440 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2001-07-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ALL, 8441 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2001-07-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): APA, 11993 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): APA, 11994 bars: gaps not counted, 14 runs of 5 or more equal closes, the longest 7, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BAX, 11373 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BAX, 11374 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BIIB, 8873 bars: gaps not counted, 6 runs of 5 or more equal closes, the longest 8, 15 suspect moves, first 2004-02-18T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BIIB, 8874 bars: gaps not counted, 6 runs of 5 or more equal closes, the longest 8, 15 suspect moves, first 2004-02-18T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CHTR, 4261 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 2024-02-02T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CHTR, 4262 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 2024-02-02T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CI, 11266 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CI, 11267 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 14 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13518 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL.N, 13519 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 5, 7 suspect moves, first 1985-10-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CPB, 13568 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1989-04-10T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CPB, 13568 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 6, 6 suspect moves, first 1989-04-10T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CTSH, 7165 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-02-10T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CTSH, 7166 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-02-10T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DVN, 10429 bars: gaps not counted, 32 runs of 5 or more equal closes, the longest 14, 4 suspect moves, first 1987-10-21T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DVN, 10430 bars: gaps not counted, 32 runs of 5 or more equal closes, the longest 14, 4 suspect moves, first 1987-10-21T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EBAY, 7098 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-20T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EBAY, 7099 bars: gaps not counted, 0 runs of 5 or more equal closes, 8 suspect moves, first 2005-01-20T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETR, 13747 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 8, 5 suspect moves, first 1984-06-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETR, 13748 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 8, 5 suspect moves, first 1984-06-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EXC, 13518 bars: gaps not counted, 33 runs of 5 or more equal closes, the longest 8, 3 suspect moves, first 1974-04-23T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EXC, 13519 bars: gaps not counted, 33 runs of 5 or more equal closes, the longest 8, 3 suspect moves, first 1974-04-23T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): F, 13747 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): F, 13748 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FCX, 7910 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 1997-12-10T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FCX, 7911 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 1997-12-10T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HAL, 13747 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HAL, 13748 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HIG, 7798 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-12-05T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HIG, 7799 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-12-05T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HON, 16346 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1986-05-28T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HON, 16347 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1986-05-28T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16346 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HPQ, 16347 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 11 suspect moves, first 1978-11-01T05:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IP, 16346 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IP, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KHC, 2878 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2017-02-17T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KHC, 2879 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2017-02-17T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): KMI, 3982 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2014-08-11T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): KMI, 3983 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2014-08-11T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MET, 6712 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2005-05-04T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MET, 6713 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2005-05-04T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NKE, 11601 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 8, 8 suspect moves, first 2007-06-27T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NKE, 11602 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 8, 8 suspect moves, first 2007-06-27T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NOV, 7578 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-07-27T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NOV, 7579 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2018-07-27T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NSC, 11223 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2012-09-20T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NSC, 11224 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2012-09-20T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): OXY, 11328 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): OXY, 11329 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 7, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): PYPL, 2878 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-10-21T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): PYPL, 2879 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-10-21T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): RF, 11781 bars: gaps not counted, 66 runs of 5 or more equal closes, the longest 18, 6 suspect moves, first 1981-10-29T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): RF, 11782 bars: gaps not counted, 66 runs of 5 or more equal closes, the longest 18, 6 suspect moves, first 1981-10-29T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLB, 11328 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLB, 11329 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPG, 8305 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPG, 8306 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 2000-06-30T04:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TGT, 13567 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TGT, 13568 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 10 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TJX, 9941 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1989-06-14T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TJX, 9942 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 4 suspect moves, first 1989-06-14T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WMB, 11328 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WMB, 11329 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 1986-11-06T05:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): WY, 13517 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): WY, 13518 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 3 suspect moves, first 1987-10-19T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XRX, 16346 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 1984-01-31T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XRX, 16347 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 1984-01-31T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
@@ -797,7 +797,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DD, 1895 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2024-01-24T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DD, 1895 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2024-01-24T05:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
@@ -837,12 +837,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AA.OLD, 6821 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-11-01T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AA.OLD, 6821 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2016-11-01T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DOW, 1946 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DOW, 1946 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 3 times revised"
     },
     {
       "name": "bad tick",
@@ -5833,6 +5833,11 @@
       "name": "bad tick",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#439): BMY bar 2025-10-30T04:00:00+00:00 moved +7.09% (5.1\u03c3, over 4\u03c3)"
+    },
+    {
+      "name": "bad tick",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#439): BMY bar 2026-12-14T05:00:00+00:00 moved -8.40% (4.2\u03c3, over 4\u03c3)"
     },
     {
       "name": "bad tick",
@@ -41328,7 +41333,7 @@
     "beta, market": 4.8187797506321274e-17,
     "beta, market down": 8.587400080532012e-17,
     "beta, market up": 6.7736994861739946e-18,
-    "excess over competitor": -0.0004108989366797473,
+    "excess over competitor": -0.0004847803330801039,
     "excess over exposure-matched buy and hold": 0.0
   },
   "factors": {

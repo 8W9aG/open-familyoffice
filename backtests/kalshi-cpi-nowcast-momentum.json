@@ -2,8 +2,8 @@
   "strategy": "kalshi-cpi-nowcast-momentum",
   "fingerprint": "d398f0e4b22826e60ef890e327c1fc790db6e6212b6fce9a852adb13d16440db",
   "family": "kalshi-momentum",
-  "context": "f25409bc113c1e88dea144d323ca6ad3ed624cbc69bc72ccfc10638dfbc0b80c",
-  "run": "2026-12-16T01:44:02.104071+00:00",
+  "context": "0d687d51da666817c63dd36b931fde187d9a52b284f64c9786ce8a8d2a085e45",
+  "run": "2026-12-16T07:34:42.130294+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
   "periods": 1994,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.041169 a period (#2948); its mean excess over the benchmark is 0.000077 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 3.8%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

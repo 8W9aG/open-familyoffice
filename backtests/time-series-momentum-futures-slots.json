@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-futures-slots",
   "fingerprint": "15a0ed6510933faf6aea839cece0461262777d93ea3ba16e51f6e057b38ebd1d",
   "family": "time-series-momentum",
-  "context": "b3ca12665fca9401959e5e56c6914fdc335909130599ee93aa6876e1b0c84692",
-  "run": "2026-12-15T20:24:12.642665+00:00",
+  "context": "0fc3db11bec9128f0a34fe0a6fd41fcaeac163040a8037abc4c87bdf47c2814e",
+  "run": "2026-12-16T02:07:05.417642+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6392,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.033570 a period (#2948); its mean excess over the benchmark is 0.000140 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 15.8%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -102,7 +107,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
@@ -1036,12 +1041,12 @@
     }
   ],
   "strategy, net": {
-    "total": 3.3697288949259967,
-    "a year": 0.060086613057972915,
+    "total": 3.369728894926003,
+    "a year": 0.06008661305797314,
     "volatility": 0.06546304021651654,
-    "sharpe": 0.6563325806005286,
-    "sortino": 0.9135000338490875,
-    "max drawdown": -0.15758236111516644
+    "sharpe": 0.6563325806005298,
+    "sortino": 0.9135000338490893,
+    "max drawdown": -0.15758236111516666
   },
   "buy and hold": {
     "total": 0.5658446010986484,
@@ -1052,27 +1057,27 @@
     "max drawdown": -4.722217592623146e-06
   },
   "metrics": {
-    "costs": 0.8007319593757835,
+    "costs": 0.8007319593757828,
     "turnover": 0.005301825149602294,
     "mean gross exposure": 0.6244667857906546,
     "time in market": 1.0,
-    "capital efficiency": 0.0684700930013809,
-    "dsr": 0.8567690039262224,
-    "sharpe": 0.058110335806948174,
-    "sharpe, excess": 0.041078846651507094,
-    "autocorrelation": -0.004583257694805415,
-    "ljung-box p": 0.0009448809408926298,
-    "beta, benchmark": -1.5647210288278439e-21,
-    "beta, market": 0.1405630575995153,
-    "beta, market down": 0.1612965574157833,
-    "beta, market up": 0.11840685939043435,
-    "excess over exposure-matched buy and hold": -4.9159726838702545e-06,
+    "capital efficiency": 0.06847009300138104,
+    "dsr": 0.8572252457413201,
+    "sharpe": 0.05811033580694825,
+    "sharpe, excess": 0.04107884665150718,
+    "autocorrelation": -0.004583257694805361,
+    "ljung-box p": 0.0009448809408926337,
+    "beta, benchmark": -1.5647210288278465e-21,
+    "beta, market": 0.1405630575995152,
+    "beta, market down": 0.16129655741578322,
+    "beta, market up": 0.11840685939043431,
+    "excess over exposure-matched buy and hold": -9.745419940078173e-06,
     "exposure null percentile": 0.986,
     "exposure null p-value": 0.014985014985014986,
     "in-market periods": 6392.0,
-    "in-market return": 0.00016905732083572492,
-    "in-market excess over benchmark": 0.00016905732083573422,
-    "in-market sharpe": 0.041078846651507094,
+    "in-market return": 0.00016905732083572527,
+    "in-market excess over benchmark": 0.00016905732083573454,
+    "in-market sharpe": 0.04107884665150718,
     "in-market psr": 0.9995154383785465
   },
   "factors": {

@@ -1,8 +1,8 @@
 {
   "strategy": "ief-jobless-claims-trend",
   "fingerprint": "ba5532e374ca81feaffa67f38a2e8cd2a2d82599b69d42e99c5166c4797b1efd",
-  "context": "497dfce8f26c310ea9a6927700e7d81f8fad3e1118bba3d2e37b5a054f1a797e",
-  "run": "2026-12-15T22:04:56.878681+00:00",
+  "context": "9030dd4c2b9df86f81be9439b739a8b27b2b9360c8b3443b48611315f98db16e",
+  "run": "2026-12-16T02:13:34.652541+00:00",
   "start": "2002-08-06T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6129,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.017110 a period (#2948); its mean excess over the benchmark is -0.000060 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 12.1%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -85,8 +90,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): IEF, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): IEF, 6134 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -187,9 +192,9 @@
     "autocorrelation": -0.023507619893444777,
     "ljung-box p": 0.00975752842359559,
     "beta, benchmark": 0.39955747762057336,
-    "beta, market": -0.05652300087518119,
-    "beta, market down": -0.06026937487417535,
-    "beta, market up": -0.05252117421197539,
+    "beta, market": -0.05637755592976895,
+    "beta, market down": -0.060062968588390046,
+    "beta, market up": -0.05243880260107898,
     "excess over competitor": -3.67137115333604e-05,
     "excess over exposure-matched buy and hold": -3.754026797755141e-05,
     "exposure null percentile": 0.401,
@@ -203,65 +208,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.00891138,
-        0.00842804
+        0.00885816,
+        0.00840204
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0549718,
-          0.00661024
+          -0.0548774,
+          0.00660559
         ],
         "SMB": [
-          0.023212,
-          0.00863921
+          0.0234182,
+          0.00855884
         ],
         "HML": [
-          -0.0264167,
-          0.0105301
+          -0.026369,
+          0.0105314
         ],
         "RMW": [
-          -0.0017862,
-          0.0106951
+          -0.00173742,
+          0.0103639
         ],
         "CMA": [
-          0.00323367,
-          0.0145208
+          0.00251143,
+          0.01435
         ],
         "Mom": [
-          0.0112521,
-          0.00579351
+          0.0114252,
+          0.00576327
         ]
       },
-      "r2": 0.0722152,
-      "periods": 6081,
-      "left out": 48
+      "r2": 0.0721821,
+      "periods": 6099,
+      "left out": 30
     },
     "Carhart": {
       "alpha": [
-        0.00894333,
-        0.00839032
+        0.00888773,
+        0.00836222
       ],
       "loadings": {
         "Mkt-RF": [
-          -0.0552077,
-          0.00653941
+          -0.0550867,
+          0.00651765
         ],
         "SMB": [
-          0.0260579,
-          0.00821886
+          0.0261956,
+          0.00818073
         ],
         "HML": [
-          -0.0208466,
-          0.0082795
+          -0.0209379,
+          0.00827593
         ],
         "Mom": [
-          0.0112727,
-          0.00579928
+          0.01138,
+          0.00575535
         ]
       },
-      "r2": 0.0728312,
-      "periods": 6081,
-      "left out": 48
+      "r2": 0.0727952,
+      "periods": 6099,
+      "left out": 30
     }
   },
   "in_market": {
