@@ -118,3 +118,28 @@ def test_another_series_keeps_its_bars_before_the_day(tmp_path, source, horizon)
     store, bar = Store(tmp_path), _us(date(2012, 4, 25), 164.1)
     store.record(source, [bar], NOW, horizon)
     assert store.bars(source, horizon) == [bar]
+
+
+# The days of #3275: Friday, Saturday, Sunday and Monday. Yahoo gave CL=F a Sunday bar.
+FRIDAY, SATURDAY, SUNDAY, MONDAY = (date(2026, 12, 11) + timedelta(days=i) for i in range(4))
+
+
+@pytest.mark.parametrize("symbol", ["CL=F", "MGC=F"])  # MGC=F also has a first true day
+def test_a_read_leaves_out_a_futures_weekend_bars(tmp_path, symbol):
+    store, source = Store(tmp_path), Source("yahoo-finance", symbol)
+    bars = [_us(FRIDAY, 77.2), _us(SATURDAY, 77.3), _us(SUNDAY, 77.41), _us(MONDAY, 77.52)]
+    store.record(source, bars, NOW)
+    assert store.bars(source) == [bars[0], bars[3]]
+    assert len(store.raw_records(source)) == 4  # the file keeps them as Yahoo sent them
+
+
+@pytest.mark.parametrize(("source", "horizon"), [
+    (Source("yahoo-finance", "CL=F"), "hourly"),  # Monday's session opens on Sunday evening
+    (Source("yahoo-finance", "EURUSD=X"), "daily"),
+    (Source("yahoo-finance", "BTC-USD"), "daily"),  # it trades every day
+    (Source("another", "CL=F"), "daily"),
+])  # fmt: skip
+def test_another_series_keeps_its_weekend_bars(tmp_path, source, horizon):
+    store, bars = Store(tmp_path), [_us(SATURDAY, 1.0), _us(SUNDAY, 1.1)]
+    store.record(source, bars, NOW, horizon)
+    assert store.bars(source, horizon) == bars

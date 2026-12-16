@@ -231,3 +231,26 @@ def test_a_backtest_and_the_tick_read_a_future_adjusted_and_find_its_own_times(t
                                                           last_trading_day=None))  # fmt: skip
     bare = replace(reg, tickers={**reg.tickers, "HE": no_rule})
     assert futures_rolls.own_times(bare, {hogs: found}, ["HE"]) == {}
+
+
+def test_a_sunday_bar_in_the_store_does_not_move_a_roll(tmp_path):
+    # The check of #3275: NYMEX's last trading day of CL's February contract is 2027-01-20.
+    from open_familyoffice import units
+    from open_familyoffice.store import Bar, Store
+
+    reg = units.load()
+    crude, source = reg.tickers["CL"], reg.tickers["CL"].sources[0]
+
+    def rolls(times):
+        return [times[i].date() for i in roll_bars(times, crude.contract)]
+
+    weekdays = _weekdays(date(2026, 12, 1), date(2027, 2, 2))
+    sunday = datetime(2027, 1, 24, 5, tzinfo=UTC)  # in the three sessions before the 25th
+    stamped = sorted([*weekdays, sunday])
+    assert rolls(weekdays) == [date(2027, 1, 21)]
+    assert rolls(stamped) == [date(2027, 1, 22)]  # a Sunday bar counted as a session
+    store = Store(tmp_path)
+    store.record(source, [Bar(t.isoformat(), {"Close": 70.0}) for t in stamped],
+                 datetime(2027, 2, 3, tzinfo=UTC))  # fmt: skip
+    own = futures_rolls.own_times(reg, {source: store.records(source)}, ["CL"])
+    assert rolls(own["CL"]) == [date(2027, 1, 21)]
