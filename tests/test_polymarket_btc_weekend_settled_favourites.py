@@ -126,8 +126,8 @@ def test_buys_only_a_side_that_was_the_favourite_hours_before():
 
 def test_reads_the_last_trade_at_or_before_the_settled_time():
     at = SATURDAY + 6 * HOUR
-    trades = (Trade(at - 5 * HOUR, 0.50, 10, True), Trade(at - 3 * HOUR, 0.80, 10, True),
-              Trade(at - 2 * HOUR, 0.50, 10, True), Trade(at - HOUR / 2, 0.80, 10, True))  # fmt: skip
+    prices = ((5 * HOUR, 0.50), (3 * HOUR, 0.80), (2 * HOUR, 0.50), (HOUR / 2, 0.80))
+    trades = tuple(Trade(at - ago, price, 10, True) for ago, price in prices)
     c = Contract("M", "btc-up-or-down-daily", START, END, trades, None, None)
     assert _orders(c, at) == [Order("M", YES, m.STAKE)]
     assert _orders(c, at, settled=4) == []

@@ -7,7 +7,7 @@ noon to ``before`` hours before its second noon. So every hour from the decision
 in the weekend, when Bitcoin moves less. It reads the last traded Up price, which must be at
 most ``fresh`` hours old. Then :func:`open_familyoffice.strategies.kalshi_macro_favourites.side`
 chooses the favourite side in the band from ``low`` to ``high``. The last trade at or before
-``settled`` hours before the decision must choose the same side in the same band, so the rule
+``settled`` hours before the decision must choose the same side in the same band. So the rule
 doesn't buy a side that a move has just pushed into the band. Each order spends ``stake`` of the
 bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker within the hour and
 holds it to its payout. The replay buys a market at most once, so the rule buys at the first
@@ -80,6 +80,14 @@ def step(
 
 
 def _last_at(trades: Sequence[Trade], at: datetime) -> Trade | None:
-    """The last of ``trades``, in time order, at or before ``at``, or None when there is none."""
+    """The last trade at or before a time.
+
+    Args:
+        trades: The trades, in time order.
+        at: The time.
+
+    Returns:
+        The last of ``trades`` at or before ``at``, or None when there is none.
+    """
     i = bisect_right(trades, at, key=lambda t: t.time)
     return trades[i - 1] if i else None
