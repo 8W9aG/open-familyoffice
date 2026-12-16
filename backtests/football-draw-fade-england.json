@@ -1,8 +1,8 @@
 {
   "strategy": "football-draw-fade-england",
-  "fingerprint": "dc7ad3f54b7a2ec93babacab9859958f2ba4035eb99168a211e36a9b7b6cb99f",
+  "fingerprint": "96e27714617126d8cf467e3390c9109ef87e290d86e1d16ee521d18cda59e629",
   "context": "b1912a4dabf5ec2f90ad3cef0edaf6d6294b0b79abe795ae60e1df72e8386ed6",
-  "run": "2026-12-16T14:28:45.531929+00:00",
+  "run": "2026-12-16T14:32:57.736701+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4571,

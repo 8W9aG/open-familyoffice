@@ -1,14 +1,15 @@
 """Bet against the draw, split over the home and the away team.
 
-E3's research report found that, at Pinnacle's close, draws priced from 0.2 to 0.4 lost more a
+E3's research report looked at Pinnacle's close. There, draws priced from 0.2 to 0.4 lost more a
 bet than the home and away teams in the same band. So the draw may carry more than its share
 of the bookmakers' margin. This rule tests that idea out of sample: the spec lists E0, E1 and
 E2, not E3. The market probabilities of a fixture come from the individual bookmakers in
 :data:`BOOKS`. Each is the mean of 1 over the odds, and the three means are scaled to sum to 1.
-When the draw's probability is from ``low`` to ``high``, both ends included, the rule bets one
-unit against the draw. The unit is split over the home and the away team, each at its best
-price among the same bookmakers, in proportion to 1 over that price. So the bet pays the same
-whichever team wins. The forecast for the scoring checks is the market probabilities.
+The rule bets one unit against the draw when the draw's probability is from ``low`` to
+``high``. Both ends are included. The unit is split over the home and the away team. Each
+bet is at its team's best price among the same bookmakers, in proportion to 1 over that
+price. So the bet pays the same whichever team wins. The forecast for the scoring checks is
+the market probabilities.
 """
 
 from __future__ import annotations
