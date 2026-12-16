@@ -46,7 +46,11 @@ STORE = Path.home() / ".cache" / "open-familyoffice" / "scratch-3123"
 PINNACLE = "football-favourites-pinnacle-value-all-divisions"
 CONSENSUS = "football-odds-dispersion-all-divisions"
 # The other weightings of the portfolio's family, and the families of its two members.
-PORTFOLIOS = ("football-three-rules-hrp", "football-three-rules-equal", "football-three-rules-invvol")
+PORTFOLIOS = (
+    "football-three-rules-hrp",
+    "football-three-rules-equal",
+    "football-three-rules-invvol",
+)
 TOLERANCE = 1e-6  # the recorded returns keep 7 decimals
 SPLIT = date(2015, 12, 31)  # Kaunitz, Zhong and Kreiner's sample end, as the record splits it
 ODDS_EDGES = (1.5, 2.0, 3.0, 5.0)  # the bands of the price taken
@@ -98,7 +102,9 @@ def keeper(sleeve: str, step: Callable[..., Any], by_key: dict[Any, betting.Matc
     return kept
 
 
-def run(store: Path, recorded: dict[str, Any]) -> tuple[Any, dict[str, Any], list[pm.Placed]]:  # pragma: no cover
+def run(
+    store: Path, recorded: dict[str, Any]
+) -> tuple[Any, dict[str, Any], list[pm.Placed]]:  # pragma: no cover
     """Replay both sleeves, judge the portfolio, and check both against the record.
 
     Args:
@@ -219,9 +225,18 @@ def bankroll_lines(ev: Any, recorded: dict[str, Any]) -> list[dict[str, Any]]:  
     lines.append({"experiment": "correlation", "pearson":
                   statistics.correlation(excess[PINNACLE], excess[CONSENSUS])})  # fmt: skip
     sharpe = recorded["strategy, net"]["sharpe"]
-    lines.append({"experiment": "sharpe", "sharpe": sharpe, "periods": len(returns),
-                  "years": years, "se": sharpe_se(sharpe, len(returns), len(returns) / years)})
+    lines.append(
+        {
+            "experiment": "sharpe",
+            "sharpe": sharpe,
+            "periods": len(returns),
+            "years": years,
+            "se": sharpe_se(sharpe, len(returns), len(returns) / years),
+        }
+    )
     lines.append(pm.shuffled(returns, DRAWS, SEED))
+    net = recorded["strategy, net"]
+    lines.append(pm.expected_drawdown(net["a year"], net["volatility"], years))
     return lines
 
 
@@ -245,13 +260,17 @@ def family() -> list[dict[str, Any]]:  # pragma: no cover (the registry)
         """
         return json.loads((folder / f"{uid}.json").read_text())
 
+    # The portfolio's family is its three earlier weightings. The wider count adds each trial
+    # of the families that its two members come from, which the record does not count (#1554).
     folder = ROOT / "backtests" / "portfolios"
     own = {u: load(u, folder) for u in (UNIT, *PORTFOLIOS)}
     fams = {registry.strategies[s].family for s in (PINNACLE, CONSENSUS)}
     trials = sorted(s.id for s in registry.strategies.values() if s.family in fams or s.id in fams)
     wider = {**own, **{u: load(u, ROOT / "backtests") for u in trials}}
-    return [{**family_line(UNIT, own), "scope": "portfolio family"},
-            {**family_line(UNIT, wider), "scope": "with the members' families"}]
+    return [
+        {**family_line(UNIT, own), "scope": "portfolio family"},
+        {**family_line(UNIT, wider), "scope": "with the members' families"},
+    ]
 
 
 def main() -> None:  # pragma: no cover (local store)

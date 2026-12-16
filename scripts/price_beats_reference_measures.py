@@ -279,5 +279,28 @@ def yearly(times: Sequence[str], returns: Sequence[float], bills: Sequence[float
         g = grown.setdefault(int(t[:4]), [1.0, 1.0])
         g[0] *= 1.0 + r
         g[1] *= 1.0 + b
-    return [{"year": y, "return": g[0] - 1.0, "bills": g[1] - 1.0} for y, g in sorted(grown.items())]
+    return [
+        {"year": y, "return": g[0] - 1.0, "bills": g[1] - 1.0} for y, g in sorted(grown.items())
+    ]
 
+
+def expected_drawdown(growth: float, volatility: float, years: float) -> dict[str, Any]:
+    """Magdon-Ismail and Atiya's (2004) expected maximum drawdown of a long, profitable record.
+
+    It reads the bankroll's log value as a Brownian motion with drift. Their limit for a long
+    record is ``(s^2 / m) * (0.63519 + 0.5 * log(T) + log(m / s))``.
+
+    Args:
+        growth: The bankroll's return a year, compounded.
+        volatility: The standard deviation of its return a year.
+        years: The record's length in years.
+
+    Returns:
+        ``log_depth``, the expected drawdown of the log value; ``depth``, the same as a share of
+        the peak; and ``scale``, ``m^2 T / (2 s^2)``, which must be large for the limit to hold.
+    """
+    m, s = math.log1p(growth), volatility
+    log_depth = (s * s / m) * (0.63519 + 0.5 * math.log(years) + math.log(m / s))
+    scale = m * m * years / (2.0 * s * s)
+    return {"experiment": "expected drawdown", "log_depth": log_depth,
+            "depth": 1.0 - math.exp(-log_depth), "scale": scale}  # fmt: skip

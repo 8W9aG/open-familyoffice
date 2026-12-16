@@ -70,6 +70,7 @@ import payrolls_two_year_figures as payrolls_2y  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
 import platinum_uptrend_figures as platinum_uptrend  # noqa: E402
+import price_beats_reference_figures as price_beats  # noqa: E402
 import purge_figures  # noqa: E402
 import range_breakout_channel_figures as rbc_channel  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
@@ -400,9 +401,6 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     congress_figures.PAPER / "media" / "trials.svg": congress_figures.trials,
     congress_figures.PAPER / "media" / "decay.svg": congress_figures.decay,
     congress_figures.PAPER / "media" / "factors.svg": congress_figures.factors,
-    bab_figures.BAB / "media" / "waterfall.svg": bab_figures.waterfall,
-    bab_figures.BAB / "media" / "trials.svg": bab_figures.trials,
-    bab_figures.BAB / "media" / "regimes.svg": bab_figures.regimes,
     volspy_figures.VOLSPY / "media" / "waterfall.svg": volspy_figures.waterfall,
     volspy_figures.VOLSPY / "media" / "century.svg": volspy_figures.century,
     volspy_figures.VOLSPY / "media" / "risk-margin.svg": volspy_figures.risk_margin,
@@ -429,6 +427,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **{
         p / "media" / f"{fn.__name__}.svg": fn
         for p, fns in (
+            (bab_figures.BAB, (bab_figures.waterfall, bab_figures.trials, bab_figures.regimes)),
             (lowvol.PAPER, (lowvol.wealth, lowvol.ranking, lowvol.placebo)),
             (lowskew.PAPER, (lowskew.wealth, lowskew.ranking, lowskew.placebo)),
             (hourly.PAPER, (hourly.grid, hourly.forecasts)),
@@ -485,6 +484,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **graph_multileg_sprt.FIGURES,
     **flb_portugal.FIGURES,
     **payrolls_2y.FIGURES,
+    **price_beats.FIGURES,
 }
 
 
