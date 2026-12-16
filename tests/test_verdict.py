@@ -242,6 +242,12 @@ def test_the_checks_are_named_in_order():
     ]
 
 
+def test_a_run_of_one_period_is_flat_and_rejected():
+    result = v.judge(case([[0.01]], [0.0], 0))
+    assert result.verdict == "rejected"
+    assert result.checks[1].reason.startswith("every period returned 0.01, so it has no Sharpe")
+
+
 def test_a_paper_trade_over_the_drawdown_cap_is_a_candidate(monkeypatch):
     # A unit that passes every other check but the drawdown cap is a candidate (#3118).
     bench, rows = world()

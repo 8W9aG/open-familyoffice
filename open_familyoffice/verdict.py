@@ -461,20 +461,18 @@ def judge(case: Case) -> Evaluation:
                            "(#882)")  # fmt: skip
     excess = _excess(case)  # the PSR, the DSR and PBO are over the bills (#1562)
     over = excess[case.selected]
-    if max(over) - min(over) < TOLERANCE:  # it earned the bills and nothing else
-        # Each value is the same within TOLERANCE, so a mutant of the index is equivalent.
+    # Within TOLERANCE is float error, so mutants of the < and of the index are equivalent.
+    if max(over) - min(over) < TOLERANCE:  # pragma: no mutate
         first = over[0]  # pragma: no mutate
         return _flat(case, f"every period returned the bill rate plus {first:.6g}, so its "
                            "excess over the bills has no Sharpe ratio to test (#1562)")  # fmt: skip
-    deflated = _deflated(case, excess)
-    metrics = _metrics(case, excess, deflated)
-    chosen = _beats(case)
+    metrics = _metrics(case, excess, deflated := _deflated(case, excess))
     checks = [
         _oracle(case),
         Check("deflated Sharpe ratio", deflated >= DSR_LEVEL,
               f"DSR {deflated:.3f} against the level {DSR_LEVEL}, over {len(case.rows)} "
               f"trial(s)"),
-        Check("StepM", chosen,
+        Check("StepM", chosen := _beats(case),
               f"StepM on alpha at a family-wise error of {FWER:.0%} "
               + ("rejects" if chosen else "does not reject") + " it against zero"),
         Check("excess after costs and tax", (gap := sharpe_gap(case)) > 0,
