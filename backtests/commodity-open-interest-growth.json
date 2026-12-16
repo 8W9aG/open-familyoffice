@@ -1,8 +1,8 @@
 {
   "strategy": "commodity-open-interest-growth",
   "fingerprint": "fd11169d20762008fd31d870005796bbad9a273793d901757e25943aacbb25e4",
-  "context": "770ce1f7de0496e81724d2f9189c8319ab4a09d283ea084089d5956d6824a11a",
-  "run": "2026-12-15T20:34:16.181951+00:00",
+  "context": "cca427b1117bbdad247ab10f89f560d747229d611fa40bf86b7132169c7525be",
+  "run": "2026-12-16T02:42:35.696178+00:00",
   "start": "2006-07-05T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5144,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.000962 a period (#2948); its mean excess over the benchmark is -0.000065 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 31.9%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -81,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000182 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000251 a period"
     },
     {
       "name": "benchmark tickers",
@@ -91,22 +96,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBA, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBA, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBE, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBE, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBB, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBB, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 5190 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 5190 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -520,7 +525,7 @@
     "beta, market": 0.12176585174271784,
     "beta, market down": 0.15669774961809207,
     "beta, market up": 0.0835362457208904,
-    "excess over competitor": -0.0001821169085135212,
+    "excess over competitor": -0.000250965954165423,
     "excess over exposure-matched buy and hold": -5.111234186335007e-05,
     "exposure null percentile": 0.878,
     "exposure null p-value": 0.12287712287712288,

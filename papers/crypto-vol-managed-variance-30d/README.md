@@ -4,6 +4,10 @@ Moreira and Muir scale a portfolio by the inverse of last month's variance, on t
 
 **Status:** Preprint. Work left: #1919 (crypto factors).
 
+## Note of 16 December 2026
+
+From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the rule's maximum drawdown is 64.2%. Its benchmark is cash, so there is no volatility to target, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 A volatility-managed portfolio holds less of an asset when its recent risk was high. The rule rests on a forecast. Moreira and Muir (2017) scale each factor by $c/\hat\sigma^2_t$, where $\hat\sigma^2_t$ is the realised variance of the previous month. They argue that last month's volatility predicts this month's volatility well and barely predicts its return. The gain of the rule depends on that forecast. When the variance in the denominator is a poor forecast of the variance to come, the scale cuts the wrong periods.

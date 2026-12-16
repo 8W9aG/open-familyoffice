@@ -1,8 +1,8 @@
 {
   "strategy": "bito-vol-managed",
   "fingerprint": "0b3b6424f1c4c4b2df27172664aa90ffcbaa81434ca995e1917b223a416c161c",
-  "context": "08d417d1f2f1146396ed5da486dbf81db9a4ab2aac9e58f21e8e2033aeaa6717",
-  "run": "2026-12-15T19:39:41.518563+00:00",
+  "context": "29bcf9382273b828b6a5e2c66878dcd1c923693b27f54c357c2dac8c8a807dbb",
+  "run": "2026-12-16T02:01:23.538730+00:00",
   "start": "2021-11-22T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 1270,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018477 a period (#2948); its mean excess over the benchmark is -0.000283 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 53.3%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 53.3% (#3118)"
     },
     {
       "name": "position",
@@ -86,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BITO, 1293 bars: 589 expected days missing in 284 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BITO, 1293 bars: 589 expected days missing in 284 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -151,7 +156,7 @@
     "mean gross exposure": 0.622625260426233,
     "time in market": 1.0,
     "capital efficiency": -0.11728357256723504,
-    "dsr": 0.2607469286026851,
+    "dsr": 0.2608475911327245,
     "sharpe": -0.006387155867857393,
     "sharpe, excess": -0.013905439165860203,
     "autocorrelation": 0.011468283797034741,

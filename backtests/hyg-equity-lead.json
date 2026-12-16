@@ -1,8 +1,8 @@
 {
   "strategy": "hyg-equity-lead",
   "fingerprint": "5d010ab00946c030362c898209f8ef53a775928da4c86809da06c9f062277e53",
-  "context": "19b9d89048597bd512b1d5755ee9443e5d53804589617a222cd33f6a3098c57f",
-  "run": "2026-12-15T21:59:26.322555+00:00",
+  "context": "09c87db2b621f05a05d193d7484ae958ee538892d4b98d54eb8e96c1050de70c",
+  "run": "2026-12-16T03:22:06.835839+00:00",
   "start": "2007-04-17T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 4948,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.051704 a period (#2948); its mean excess over the benchmark is -0.000281 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 39.5%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -81,12 +86,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HYG, 4952 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HYG, 4952 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPY, 8526 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPY, 8527 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -490,7 +495,7 @@
     "beta, market": 0.14295981029532753,
     "beta, market down": 0.1634672437424421,
     "beta, market up": 0.12052615519268244,
-    "excess over exposure-matched buy and hold": -0.0003184398300948696,
+    "excess over exposure-matched buy and hold": -0.0003384045388729178,
     "exposure null percentile": 0.001,
     "exposure null p-value": 0.999000999000999,
     "in-market periods": 2848.0,

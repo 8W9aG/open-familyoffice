@@ -2,8 +2,8 @@
   "strategy": "tlt-announcement-day",
   "fingerprint": "9131255e755afa1f0e3ceadb0f25dc892baa3e4efbcc7eaa0341b7c907e64174",
   "family": "ief-announcement-day",
-  "context": "d2a7aef605251e690dc91514ec5d95ce1c171cfbea8e484bf91395efe440d2e0",
-  "run": "2026-12-15T20:16:29.425828+00:00",
+  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "run": "2026-12-16T02:00:17.092939+00:00",
   "start": "2002-08-01T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6132,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.052345 a period (#2948); its mean excess over the benchmark is -0.000347 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 16.8%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -172,7 +177,7 @@
     "mean gross exposure": 0.09686888454011741,
     "time in market": 0.09686888454011741,
     "capital efficiency": -0.0009889900730197206,
-    "dsr": 2.0326975775031286e-05,
+    "dsr": 2.0353871314604532e-05,
     "sharpe": 0.02304872658386768,
     "sharpe, excess": -0.00012543896628159794,
     "autocorrelation": 0.0015251245387467615,

@@ -1,8 +1,8 @@
 {
   "strategy": "copper-gold-treasuries",
   "fingerprint": "dcfb5154fd7032180cd74c08d00346747dfada34581d39214d6ed8c9514b42cf",
-  "context": "d4f723926e9c5807a2a107d297ebf3a20cd75904dea5159b0100666bf13736f2",
-  "run": "2026-12-15T20:35:06.063286+00:00",
+  "context": "4536ba2b79b86761cdb4a3640e94159774aba520251ee1236bf0568f1f0fb53d",
+  "run": "2026-12-16T02:43:54.712293+00:00",
   "start": "2000-12-05T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6557,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020695 a period (#2948); its mean excess over the benchmark is -0.000077 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 26.8%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -91,7 +96,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6599 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
@@ -496,7 +501,7 @@
     "mean gross exposure": 0.9977386097530258,
     "time in market": 0.9977123684611865,
     "capital efficiency": -0.003601343313652674,
-    "dsr": 0.2587731315720476,
+    "dsr": 0.2587839450156994,
     "sharpe": 0.015841211510291758,
     "sharpe, excess": -0.003827460248693081,
     "autocorrelation": -0.027061469991619062,
@@ -505,7 +510,7 @@
     "beta, market": -0.036483359419390904,
     "beta, market down": -0.037367843158197744,
     "beta, market up": -0.03554226887955214,
-    "excess over exposure-matched buy and hold": -0.0002387445792851887,
+    "excess over exposure-matched buy and hold": -0.00023795216009073143,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 6542.0,

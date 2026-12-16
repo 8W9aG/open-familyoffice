@@ -1,8 +1,8 @@
 {
   "strategy": "tlt-curve-inversion",
   "fingerprint": "c1965e5223abfa87f0171e85e6637184ac347ddd0f85f3eabbfd2d1671412c00",
-  "context": "d2a7aef605251e690dc91514ec5d95ce1c171cfbea8e484bf91395efe440d2e0",
-  "run": "2026-12-15T20:14:23.702875+00:00",
+  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "run": "2026-12-16T01:59:12.501464+00:00",
   "start": "2002-08-02T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6131,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.009014 a period (#2948); its mean excess over the benchmark is -0.000073 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 28.2%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

@@ -257,3 +257,9 @@ With the session target, the count adds 0.165 bp a day before costs ($t = 2.43$)
 | `har-news-vol-managed-open` | 7.55% (13.29%) | 10.00% | 0.343 (0.863) | −11.6% | 17.6% | 6.95% |
 | `har-hold-vol-managed-open` | 7.86% (12.82%) | 9.98% | 0.372 (0.823) | −11.2% | 15.2% | 5.89% |
 | `har-news-hold-vol-managed-open` | 7.93% (13.31%) | 10.03% | 0.377 (0.862) | −11.5% | 16.5% | 6.44% |
+
+### 2026-12-16
+
+**A rerun under protocol version 13 adds one day and keeps each conclusion (#3118).** Protocol version 13 adds a cap on the maximum drawdown of a paper trade. These four strategies are rejected, so the cap does not change them. But every record was run again. The four records now run from 3 January 2024 to 14 December 2026 (740 daily returns). [`rerun.jsonl`](rerun.jsonl) now holds the replays of the new records. The text of the earlier addenda is kept as it was. The new values are below.
+
+With the session target, the count adds 0.166 bp a day before costs ($t = 2.44$), and its Sharpe ratio is higher by 0.040 ($p = 0.022$). With the open-to-open target, it adds 0.169 bp a day ($t = 2.53$), and the Sharpe ratio is higher by 0.039 ($p = 0.022$). After all costs with USD 100,000, the count adds 0.031 bp a day with the session target ($t = 0.45$) and 0.025 with the open-to-open target ($t = 0.36$). The break-even flat cost is 35 bp with the session target and 31 bp with the open-to-open target. Without the count, the open-to-open target adds 0.001 bp a day before costs and 0.145 after all costs ($t = 2.74$). So each conclusion of the addendum of 2026-12-12 stands. All four strategies are still rejected, with deflated Sharpe ratios of 0.587, 0.593, 0.611 and 0.616 over the family's five trials.

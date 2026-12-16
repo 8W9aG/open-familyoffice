@@ -2,8 +2,8 @@
   "strategy": "kalshi-cpi-gasoline-month-momentum",
   "fingerprint": "55a4e3f2dee1d8d80593a894091b2d7e70f99536a85e44bfd3f3154485b27a5e",
   "family": "kalshi-momentum",
-  "context": "f25409bc113c1e88dea144d323ca6ad3ed624cbc69bc72ccfc10638dfbc0b80c",
-  "run": "2026-12-16T01:43:57.695712+00:00",
+  "context": "0d687d51da666817c63dd36b931fde187d9a52b284f64c9786ce8a8d2a085e45",
+  "run": "2026-12-16T07:34:57.394140+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
   "periods": 1994,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": true,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.048316 a period (#2948); its mean excess over the benchmark is 0.000108 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 4.3%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

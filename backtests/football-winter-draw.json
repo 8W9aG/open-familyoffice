@@ -2,8 +2,8 @@
   "strategy": "football-winter-draw",
   "fingerprint": "bfea7a506e36fa3eaee08c1a6adbd989ea2c578adf51bb592f1107083d7d0eb5",
   "family": "football-winter-home",
-  "context": "25dd7beb6eceac4e8bbd286bab01e12c5f711ad803eb7529abb97382f07d71e4",
-  "run": "2026-12-15T20:35:20.497520+00:00",
+  "context": "a367dfa2e16ff7e21956749eb96be4cad3d73c9c3f595fde1b4a26309bdb06b5",
+  "run": "2026-12-16T04:22:30.531741+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6353,
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.065236 a period (#2948); its mean excess over the benchmark is -0.002700 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 100.0%, over the cap of 50%, and the benchmark's excess over the bills doesn't vary, so there is no volatility to target (#3118)"
     },
     {
       "name": "position",

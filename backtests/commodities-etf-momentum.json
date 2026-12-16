@@ -1,8 +1,8 @@
 {
   "strategy": "commodities-etf-momentum",
   "fingerprint": "f843a78023cc1b1da02d4f96bf3244dad5e13c7bfd0dd61176162c786bc243fa",
-  "context": "770ce1f7de0496e81724d2f9189c8319ab4a09d283ea084089d5956d6824a11a",
-  "run": "2026-12-15T19:56:53.518765+00:00",
+  "context": "cca427b1117bbdad247ab10f89f560d747229d611fa40bf86b7132169c7525be",
+  "run": "2026-12-16T02:17:44.292553+00:00",
   "start": "2005-12-02T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5290,
@@ -26,7 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.008188 a period (#2948); its mean excess over the benchmark is -0.000106 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.010314 a period (#2948); its mean excess over the benchmark is -0.000131 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": false,
+      "reason": "its maximum drawdown is 53.6%, over the cap of 50%; at 1.00 times its exposure, vol-targeted to the benchmark's volatility, it is 53.6% (#3118)"
     },
     {
       "name": "position",
@@ -76,12 +81,12 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (monthly) (buy and hold +196.1%, reset monthly +215.6%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (monthly) (buy and hold +194.0%, reset monthly +214.5%)"
     },
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000221 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000294 a period"
     },
     {
       "name": "benchmark tickers",
@@ -91,27 +96,27 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5552 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 5190 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
-    },
-    {
-      "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): DBB, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
-    },
-    {
-      "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): DBA, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 5190 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBE, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBB, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): DBA, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+    },
+    {
+      "name": "data quality",
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): DBE, 5017 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -638,16 +643,16 @@
     "max drawdown": -0.535811676315068
   },
   "buy and hold": {
-    "total": 2.156261929221218,
-    "a year": 0.05616990174312475,
-    "volatility": 0.17680392143330137,
-    "sharpe": 0.30050588063923,
-    "sortino": 0.41043360667725737,
+    "total": 2.14536189746602,
+    "a year": 0.05599619378729459,
+    "volatility": 0.17681887315493297,
+    "sharpe": 0.29954136960114247,
+    "sortino": 0.40908663984578,
     "max drawdown": -0.5515596500810018
   },
   "1/N": {
-    "a year": 0.046616666342045976,
-    "sharpe": 0.24902574756060655,
+    "a year": 0.04645270610906116,
+    "sharpe": 0.24811053064316102,
     "max drawdown": -0.5901034405083596
   },
   "metrics": {
@@ -661,17 +666,17 @@
     "sharpe, excess": 0.017231634088934487,
     "autocorrelation": 0.03261961246540615,
     "ljung-box p": 0.04002347476304845,
-    "beta, benchmark": 0.7283420462607282,
+    "beta, benchmark": 0.7282974157582133,
     "beta, market": 0.1636137363742855,
     "beta, market down": 0.21267608856835216,
     "beta, market up": 0.11000126482495755,
-    "excess over competitor": -0.00022140161797165606,
-    "excess over exposure-matched buy and hold": -0.00012627454795963552,
+    "excess over competitor": -0.0002941055467059597,
+    "excess over exposure-matched buy and hold": -0.00015321588137695447,
     "exposure null percentile": 0.798,
     "exposure null p-value": 0.20279720279720279,
     "in-market periods": 4688.0,
     "in-market return": 0.00021474136910763008,
-    "in-market excess over benchmark": -1.6399045020967887e-05,
+    "in-market excess over benchmark": -1.5672958434447345e-05,
     "in-market sharpe": 0.01860410777788456,
     "in-market psr": 0.8911410876237154
   },
@@ -746,24 +751,24 @@
       0.000172607
     ],
     "benchmark_return": [
-      0.00023114,
-      0.000164942
+      0.000230414,
+      0.000164978
     ],
     "excess": [
-      -1.6399e-05,
-      0.000106228
+      -1.5673e-05,
+      0.000106233
     ],
     "sharpe": [
       0.0186041,
       0.0146064
     ],
     "benchmark_sharpe": [
-      0.020542,
+      0.0204755,
       0.0146067
     ],
     "sharpe_diff": [
-      -0.00193785,
-      0.00953284
+      -0.00187137,
+      0.00953256
     ],
     "psr": 0.891141,
     "null_percentile": 0.798,
@@ -787,8 +792,8 @@
     "after": {
       "periods": 1747,
       "sharpe": 0.7569179981348437,
-      "benchmark sharpe": 0.7633931260864399,
-      "mean excess": 0.0001352473955352032
+      "benchmark sharpe": 0.7603014016227918,
+      "mean excess": 0.0001371958214081282
     },
     "too short": false
   },
@@ -6084,6 +6089,6 @@
     ["2026-12-09T05:00:00+00:00", 0.0054288, 0.0161218],
     ["2026-12-10T05:00:00+00:00", -0.0100956, -0.0292225],
     ["2026-12-11T05:00:00+00:00", -0.0168593, -0.0089735],
-    ["2026-12-14T05:00:00+00:00", -0.0150443, -0.0143533]
+    ["2026-12-14T05:00:00+00:00", -0.0150443, -0.0177572]
   ]
 }

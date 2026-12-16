@@ -1,8 +1,8 @@
 {
   "strategy": "bond-futures-term-spread",
   "fingerprint": "74de7b773a084880f8f51c39e0c4282013beb536e5451afb1713097130661b32",
-  "context": "06ceba9c9df0b1e526dd729cdd6de9dfedd80cfeb4e824f294b28bb9886a9bfd",
-  "run": "2026-12-15T19:44:24.019345+00:00",
+  "context": "25b452e64e70f5f380f1a6e4a9919db1ec86c089599a39dcaa38d6b7e6f48a49",
+  "run": "2026-12-16T02:05:59.101199+00:00",
   "start": "2000-10-03T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6587,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.001445 a period (#2948); its mean excess over the benchmark is -0.000026 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 25.1%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",

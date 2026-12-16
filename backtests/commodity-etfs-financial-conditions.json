@@ -1,8 +1,8 @@
 {
   "strategy": "commodity-etfs-financial-conditions",
   "fingerprint": "a1d3831676a8351cbedf463a41d3cfc7c9ff216df735f76c6398e567a523cbe7",
-  "context": "770ce1f7de0496e81724d2f9189c8319ab4a09d283ea084089d5956d6824a11a",
-  "run": "2026-12-15T20:22:14.162273+00:00",
+  "context": "cca427b1117bbdad247ab10f89f560d747229d611fa40bf86b7132169c7525be",
+  "run": "2026-12-16T02:31:31.372278+00:00",
   "start": "2004-11-23T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5549,
@@ -26,7 +26,12 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018290 a period (#2948); its mean excess over the benchmark is -0.000209 a period"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020389 a period (#2948); its mean excess over the benchmark is -0.000233 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 44.9%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -76,12 +81,12 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (weekly) (buy and hold +231.4%, reset weekly +245.8%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read reset (weekly) (buy and hold +229.0%, reset weekly +244.7%)"
     },
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000322 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over GLD is -0.000394 a period"
     },
     {
       "name": "benchmark tickers",
@@ -106,7 +111,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5551 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5552 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
@@ -633,16 +638,16 @@
     "max drawdown": -0.4491700942650386
   },
   "buy and hold": {
-    "total": 2.4583576382222794,
-    "a year": 0.05786867368903126,
-    "volatility": 0.17436021543756638,
-    "sharpe": 0.30848430846167135,
-    "sortino": 0.42272455089688843,
+    "total": 2.4469134678817985,
+    "a year": 0.05770970782908624,
+    "volatility": 0.17437386934086654,
+    "sharpe": 0.307587497256485,
+    "sortino": 0.4214669655927279,
     "max drawdown": -0.5569942436808797
   },
   "1/N": {
-    "a year": 0.050401897255778705,
-    "sharpe": 0.2673634317287092,
+    "a year": 0.050244971054101084,
+    "sharpe": 0.26647771258599,
     "max drawdown": -0.5876829890187444
   },
   "metrics": {
@@ -656,12 +661,12 @@
     "sharpe, excess": 0.022115832791217545,
     "autocorrelation": -0.034576894773721,
     "ljung-box p": 0.00474815339460578,
-    "beta, benchmark": 0.5396463119523653,
+    "beta, benchmark": 0.5395611955772257,
     "beta, market": 0.16413477144656224,
     "beta, market down": 0.1965115564730117,
     "beta, market up": 0.12881479913034374,
-    "excess over competitor": -0.0003221593997868717,
-    "excess over exposure-matched buy and hold": -0.00019181790831163706,
+    "excess over competitor": -0.00039375567647617355,
+    "excess over exposure-matched buy and hold": -0.00020843117403319172,
     "exposure null percentile": 0.74,
     "exposure null p-value": 0.26073926073926074,
     "in-market periods": 3340.0,
@@ -6319,6 +6324,6 @@
     ["2026-12-09T05:00:00+00:00", 0.0001175, 0.0155708],
     ["2026-12-10T05:00:00+00:00", 0.0001183, -0.0282838],
     ["2026-12-11T05:00:00+00:00", 0.0001183, -0.0095727],
-    ["2026-12-14T05:00:00+00:00", 0.000355, -0.0141817]
+    ["2026-12-14T05:00:00+00:00", 0.000355, -0.0174439]
   ]
 }

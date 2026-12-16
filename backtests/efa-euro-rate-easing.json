@@ -1,8 +1,8 @@
 {
   "strategy": "efa-euro-rate-easing",
   "fingerprint": "330d59e515118925a101b8b7c5b093ff7cf7c30b0a5aa2f79e82a622de4c9c89",
-  "context": "924212d3c51bc6787832deb70b5486ea41c8219a32dc58df73fd9a53a9fbaddb",
-  "run": "2026-12-15T23:37:21.683739+00:00",
+  "context": "70855c5e16862e5993611f72fe08fcda739e898ecf2650aab14bb21152d1d3b3",
+  "run": "2026-12-16T04:21:54.530980+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 6356,
@@ -27,6 +27,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.019435 a period (#2948); its mean excess over the benchmark is -0.000233 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 33.9%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -81,7 +86,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000180 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.000227 a period"
     },
     {
       "name": "data quality",
@@ -260,7 +265,7 @@
     "beta, market": 0.3939650821796267,
     "beta, market down": 0.38640473031980604,
     "beta, market up": 0.4020456375000258,
-    "excess over competitor": -0.00017958425208481824,
+    "excess over competitor": -0.00022702548652970848,
     "excess over exposure-matched buy and hold": 3.8632129206175014e-05,
     "exposure null percentile": 0.889,
     "exposure null p-value": 0.11188811188811189,

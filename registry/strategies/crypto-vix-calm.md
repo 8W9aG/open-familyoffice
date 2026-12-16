@@ -6,7 +6,7 @@ Draw `draw-1203062232`: an explore draw for a monthly strategy in the crypto mar
 
 - **Claim:** Crypto earns more when equity fear is low, so holding it only then beats holding it always.
 - **Rule:** At the start of each month, hold BTC-USD and ETH-USD while the VIX is below its median over 252 days, else bills.
-- **Result:** Sharpe +0.99 against 1/N's +0.93 from 2014 to 2026, with a drawdown of 53% against 83%; paper trade.
+- **Result:** Sharpe +0.99 against 1/N's +0.93 from 2014 to 2026, with a drawdown of 53% against 83%; candidate.
 
 ## The claim
 

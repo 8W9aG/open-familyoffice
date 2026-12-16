@@ -2,8 +2,8 @@
   "strategy": "time-series-momentum-bonds",
   "fingerprint": "dda49e0bd9c5339887f1a6e450473f5e2127200e9b28186811c7493a660f07cb",
   "family": "time-series-momentum",
-  "context": "9b61daee1d494acf2c7ccca97b04d3d8bc74ffb8b1d5ee336978ecb7119a0af8",
-  "run": "2026-12-15T20:31:17.209299+00:00",
+  "context": "0e843b9d3152356135e7ff4891cd1706250c64701a676766d4c0a6a9687766bc",
+  "run": "2026-12-16T02:13:34.389848+00:00",
   "start": "2003-08-04T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 5879,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.055 against the level 0.95, over 27 trial(s)"
+      "reason": "DSR 0.056 against the level 0.95, over 27 trial(s)"
     },
     {
       "name": "StepM",
@@ -28,6 +28,11 @@
       "name": "excess after costs and tax",
       "passed": false,
       "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.006747 a period (#2948); its mean excess over the benchmark is -0.000035 a period"
+    },
+    {
+      "name": "maximum drawdown",
+      "passed": true,
+      "reason": "its maximum drawdown is 12.7%, at or under the cap of 50% (#3118)"
     },
     {
       "name": "position",
@@ -542,7 +547,7 @@
     "mean gross exposure": 0.9995143264165465,
     "time in market": 1.0,
     "capital efficiency": 0.007719701172107163,
-    "dsr": 0.05535185028048173,
+    "dsr": 0.0557288766866566,
     "sharpe": 0.028645113786867314,
     "sharpe, excess": 0.008628602543907866,
     "autocorrelation": -0.004944205078393429,
