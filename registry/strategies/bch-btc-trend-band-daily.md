@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** Each of bitcoin cash and bitcoin keeps a slow trend, so holding each with half of the book only inside its own 90-day trend band beats holding both.
+- **Rule:** Each coin holds half of the book from a 90-day return above 10% until that return is at or below 0, and the half is in bills otherwise.
+- **Result:** Sharpe +0.53 against buy and hold's +0.91 and 1/N's +0.73 from 2015 to 2026, with a drawdown of 74% against 91% and 95%; rejected.
+
 ## The claim
 
 Bitcoin cash and bitcoin each keep a slow trend, and a book that holds each coin with a fixed half of the book while that coin's own 90-day trend holds, and puts that half in bills when it ends, beats 1/N of the two after costs, with a smaller drawdown. The trend opens at a 90-day return above 10% and closes only at a 90-day return at or below 0, so a small move about one line doesn't trade.
@@ -38,3 +44,35 @@ Neither `docs/tickers/BCH-USD.md` nor `docs/tickers/BTC-USD.md` exists, and `reg
 Expected: turnover far below the parent's 0.15 of the book a day, costs below a third of the Sharpe ratio before costs, a Sharpe ratio after costs above 1/N's, and a maximum drawdown well below 1/N's.
 
 Refuted if the Sharpe ratio after costs is at or below 1/N's, or the harness's verdict is `rejected`.
+
+## The result
+
+The test: `scripts/backtest.py bch-btc-trend-band-daily`, on Coinbase Exchange daily bars from 2015-10-29 to 2026-12-15 (4,066 periods), with idle cash at the bill rate. BCH-USD lists on Coinbase in December 2017. Before that, only BTC-USD can be held, with at most half of the book.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.727 against the level 0.95, over 2 trials in the family. StepM doesn't reject zero alpha. The mean excess over the benchmark after costs and tax is −0.00097 a period, and the maximum drawdown of 73.5% is over the cap of 50%.
+
+| Metric | Strategy, net | Buy and hold | 1/N of the two |
+| --- | --- | --- | --- |
+| A year | +15.4% | +46.9% | +29.5% |
+| Sharpe ratio | 0.53 | 0.91 | 0.73 |
+| Maximum drawdown | −73.5% | −91.1% | −94.9% |
+
+The book is in a coin 61% of the time, and its mean gross exposure is 44%. Its turnover is 0.022 of the book a day, about 8 times the book a year, against the parent's 0.15 a day.
+
+**The revision fixed the costs, but the thesis didn't hold.** Turnover fell to a seventh of the parent's, and costs now take 34% of the Sharpe ratio before costs, just over Carver's limit of a third, against 137% for the parent. The Sharpe ratio after costs went from −0.36 to +0.53. But it is below 1/N's and buy and hold's, and the verdict is `rejected`, which the thesis named as refutations. The drawdown is smaller than 1/N's, as the thesis expected, but it is still 74%: the bands close only at a 90-day return of 0, so each half rides a large part of each fall. The exposure-matched check agrees: the rule did no better than buy and hold at the same exposure (exposure null p-value 0.64).
+
+**After the source.** The source's sample ends in 2018. Before that date, in 1,160 periods that are mostly bitcoin alone, the Sharpe ratio is +1.28 against the benchmark's +1.16. In the 2,906 periods after it, it is +0.38 against +0.84. So the trend gate helped only in the early bitcoin sample, and not after the source's date, when bitcoin cash is in the book.
+
+## What it had to do without
+
+- **Quoted spreads.** The cost of each trade comes from spreads estimated from each bar's high and low, not from Coinbase's real quotes.
+- **A longer sample for the pair.** BCH-USD lists on Coinbase in December 2017.
+- **Survivors.** Both coins are still listed.
+
+## Datasets that would make it better
+
+`crypto-quoted-spreads` is recorded under `wanted`, as in the parent. With costs at about a third of the Sharpe ratio before costs, real quotes would show whether the range estimate is too high.
+
+## Literature
+
+No new source. The thesis cites only Liu, Tsyvinski and Wu, which `docs/literature/crypto-risk-factors.md` reviews. So no literature issue was opened.
