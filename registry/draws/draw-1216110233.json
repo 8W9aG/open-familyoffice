@@ -1,0 +1,23 @@
+{
+  "id": "draw-1216110233",
+  "drawn_at": "2026-12-16T11:02:33.593002+00:00",
+  "seed": 593002,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [],
+  "suggestions": {
+    "strategies": [
+      "pead-sp100-sue",
+      "treasury-curve-carry",
+      "us-intl-dual-momentum-daily"
+    ],
+    "weighting": [
+      "hrp"
+    ]
+  },
+  "branch": "experiment/draw-1216110233"
+}

@@ -67,6 +67,7 @@ import news_count_figures as news  # noqa: E402
 import newsvol_figures as newsvol  # noqa: E402
 import newsvol_hold_figures as newsvol_hold  # noqa: E402
 import order_book_depth_figures as depth  # noqa: E402
+import payrolls_two_year_figures as payrolls_2y  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
 import platinum_uptrend_figures as platinum_uptrend  # noqa: E402
@@ -418,9 +419,6 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     trend12.PAPER / "media" / "placebo.svg": trend.placebo,
     trend12.PAPER / "media" / "coins.svg": trend.coins,
     trend12.PAPER / "media" / "speed.svg": trend.speed,
-    variance.PAPER / "media" / "wealth.svg": variance.wealth,
-    variance.PAPER / "media" / "sweep.svg": variance.sweep,
-    variance.PAPER / "media" / "thirds.svg": variance.thirds,
     window30.PAPER / "media" / "wealth.svg": window30.wealth,
     window30.PAPER / "media" / "forecast.svg": window30.forecast,
     window30.PAPER / "media" / "sweep.svg": window30.sweep,
@@ -433,6 +431,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
             (bab_figures.BAB, (bab_figures.waterfall, bab_figures.trials, bab_figures.regimes)),
             (lowskew.PAPER, (lowskew.wealth, lowskew.ranking, lowskew.placebo)),
             (hourly.PAPER, (hourly.grid, hourly.forecasts)),
+            (variance.PAPER, (variance.wealth, variance.sweep, variance.thirds)),
             (cpi.PAPER, (cpi.wealth, cpi.cycles, cpi.years, cpi.timing)),
             (mayer.PAPER, (mayer.multiples, mayer.growth, mayer.attribution, mayer.grid)),
             (accruals.PAPER, (accruals.held, accruals.growth, accruals.placebo)),
@@ -485,6 +484,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **graph_multileg_sprt.FIGURES,
     **flb_portugal.FIGURES,
     **flb_mix.FIGURES,
+    **payrolls_2y.FIGURES,
 }
 
 

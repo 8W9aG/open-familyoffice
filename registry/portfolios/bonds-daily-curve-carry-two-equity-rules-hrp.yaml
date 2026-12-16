@@ -1,0 +1,16 @@
+name: Treasury curve carry with two daily equity rules, under hierarchical risk parity
+description: "The three strategies that draw-1216110233 suggested: treasury-curve-carry (IEF and TLT while the 10-year yield is above the 3-month bill rate), us-intl-dual-momentum-daily (the better of IVV and EFA over 252 days while IVV's 252-day return is above 0) and pead-sp100-sue (the top 10 S&P 100 members by earnings surprise). Hierarchical risk parity over each sleeve's last 63 daily bars sets the weights. A sleeve in bills gets weight 0. The claim is that the Treasury sleeve hedges the two equity sleeves, so the book's Sharpe ratio over cash is above each member's."
+status: prelive
+weighting: hrp
+window: 63
+strategies:
+  - strategy: treasury-curve-carry
+  - strategy: us-intl-dual-momentum-daily
+  - strategy: pead-sp100-sue
+wanted:
+  - dataset: fed-gsw-treasury-curve
+    provider: Federal Reserve Board (Gurkaynak-Sack-Wright)
+    access: free
+    adds: "Daily zero-coupon US Treasury yields back to 1961, to build constant-maturity bond returns before IEF and TLT start in 2002."
+    expected: "The bond sleeve could trade from 1961, so the hedge would be tested through the 1980s and 1990s, when stocks and bonds moved together."
+    impact: high
