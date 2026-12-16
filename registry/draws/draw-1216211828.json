@@ -1,0 +1,38 @@
+{
+  "id": "draw-1216211828",
+  "drawn_at": "2026-12-16T21:18:28.749026+00:00",
+  "seed": 749026,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "hourly",
+  "unit": null,
+  "notes": [
+    "horizon hourly: no ticker in crypto has a long hourly source, so a backtest reads about 730 days of Yahoo's hourly bars, too few to judge (#1360)"
+  ],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "XRP-USD",
+      "BITO",
+      "FIL-USD",
+      "XTZ-USD",
+      "EOS-USD"
+    ],
+    "datasets": [
+      "coinbase-exchange",
+      "yahoo-finance"
+    ],
+    "signals": [
+      "sec-text",
+      "football-data",
+      "polymarket-prices",
+      "sec-narrative",
+      "alpha-vantage-intraday"
+    ]
+  },
+  "branch": "experiment/draw-1216211828"
+}
