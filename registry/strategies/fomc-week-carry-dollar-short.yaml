@@ -1,0 +1,44 @@
+name: The three highest-rate currencies against the dollar in FOMC weeks
+description: "Revision of fomc-week-dollar-short. Mueller, Tahbaz-Salehi and Vedolin (2017) find the dollar falls on scheduled FOMC days, most against high-rate currencies. The strategy acts at the first daily bar of each ISO week. When Friday's count of weekdays to the next scheduled FOMC statement (macro-calendar fomc.ahead) is from 2 to 4, it holds in equal shares the three of EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD and CHFUSD with the highest carry against the dollar, each long, which is short the dollar. In other weeks, it holds three-month bills. Each pair earns or pays its short-rate gap as carry (#1081). The bounds come from the calendar, and three of seven is the top tercile; none was tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: fomc-week-dollar-short
+benchmark: cash
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD, JPYUSD, CADUSD, CHFUSD]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.ahead}
+parameters:
+  near: 2
+  far: 4
+  holdings: 3
+rule:
+  score: carry
+  when:
+    and:
+      of:
+        - ge:
+            a: {series: {dataset: macro-calendar, symbol: fomc.ahead, field: days}}
+            b: {value: {name: near}}
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: fomc.ahead, field: days}}
+            b: {value: {name: far}}
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Mueller, Tahbaz-Salehi and Vedolin (2017)
+  published: 2017
+wanted:
+  - dataset: yahoo-finance
+    provider: Yahoo Finance
+    access: free
+    adds: "SEKUSD and NOKUSD as tradable pairs with their short rates, to complete the G10 set that the source sorts"
+    expected: "a carry sort over nine currencies, closer to the source's cross-section"
+    impact: low
+  - dataset: fx-intraday
+    provider: a dealer or a tick-data vendor
+    access: paid
+    adds: "hourly bars for the seven pairs back to 2003, to hold only the announcement day and not the week"
+    expected: "the premium on the day that the source measures, with less noise from the rest of the week"
+    impact: medium
