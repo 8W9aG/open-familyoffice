@@ -1,0 +1,17 @@
+{
+  "id": "draw-1217152731",
+  "drawn_at": "2026-12-17T15:27:31.159728+00:00",
+  "seed": 159728,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "quarterly",
+  "unit": "fx-dollar-industrial-production",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1217152731"
+}
