@@ -935,44 +935,44 @@
     }
   ],
   "strategy, net": {
-    "total": 1.5544081072839044,
-    "a year": 0.02809879380672875,
-    "volatility": 0.029886957778309436,
-    "sharpe": 0.07316344732362197,
-    "sortino": 0.11243608997831968,
-    "max drawdown": -0.1994780017648884
+    "total": 1.55440810728,
+    "a year": 0.0280987938067,
+    "volatility": 0.0298869577783,
+    "sharpe": 0.0731634473236,
+    "sortino": 0.112436089978,
+    "max drawdown": -0.199478001765
   },
   "buy and hold": {
-    "total": 4.105832892103355,
-    "a year": 0.04935482223585663,
-    "volatility": 0.04578378339713002,
-    "sharpe": 0.3756453631581006,
-    "sortino": 0.5232213765470601,
-    "max drawdown": -0.31370501481019075
+    "total": 4.1058328921,
+    "a year": 0.0493548222359,
+    "volatility": 0.0457837833971,
+    "sharpe": 0.375645363158,
+    "sortino": 0.523221376547,
+    "max drawdown": -0.31370501481
   },
   "metrics": {
-    "costs": 3.1851051755377835,
-    "turnover": 0.20023474178403755,
-    "mean gross exposure": 0.577112676056338,
-    "time in market": 0.577112676056338,
-    "capital efficiency": 0.004823750517553784,
-    "dsr": 0.6646463101820305,
-    "sharpe": 0.059377954301037435,
-    "sharpe, excess": 0.005854803796803311,
-    "autocorrelation": 0.23534638601530666,
-    "ljung-box p": 1.9447729308180103e-142,
-    "beta, benchmark": 0.4162928988983672,
-    "beta, market": 0.02915121308188785,
-    "beta, market down": 0.039200500902154004,
-    "beta, market up": 0.01843619090227671,
-    "excess over exposure-matched buy and hold": -0.00020607961913388686,
+    "costs": 3.18510517554,
+    "turnover": 0.200234741784,
+    "mean gross exposure": 0.577112676056,
+    "time in market": 0.577112676056,
+    "capital efficiency": 0.00482375051755,
+    "dsr": 0.664646310182,
+    "sharpe": 0.059377954301,
+    "sharpe, excess": 0.0058548037968,
+    "autocorrelation": 0.235346386015,
+    "ljung-box p": 1.94477293082e-142,
+    "beta, benchmark": 0.416292898898,
+    "beta, market": 0.0291512130819,
+    "beta, market down": 0.0392005009022,
+    "beta, market up": 0.0184361909023,
+    "excess over exposure-matched buy and hold": -0.000206079619134,
     "exposure null percentile": 0.008,
-    "exposure null p-value": 0.9920079920079921,
+    "exposure null p-value": 0.992007992008,
     "in-market periods": 4917.0,
-    "in-market return": 0.0001610172043495059,
-    "in-market excess over benchmark": -0.00014181890089167153,
-    "in-market sharpe": 0.0655300842906198,
-    "in-market psr": 0.9998216211756474
+    "in-market return": 0.00016101720435,
+    "in-market excess over benchmark": -0.000141818900892,
+    "in-market sharpe": 0.0655300842906,
+    "in-market psr": 0.999821621176
   },
   "factors": {
     "FF5 + momentum": {
@@ -1079,15 +1079,15 @@
     "minimum": 36,
     "before": {
       "periods": 2746,
-      "sharpe": 1.7463595141103745,
-      "benchmark sharpe": 1.2188873932666602,
-      "mean excess": -2.2112017479970868e-05
+      "sharpe": 1.74635951411,
+      "benchmark sharpe": 1.21888739327,
+      "mean excess": -2.211201748e-05
     },
     "after": {
       "periods": 5774,
-      "sharpe": 0.4090229252183418,
-      "benchmark sharpe": 0.6409089216836013,
-      "mean excess": -0.00011298945271908555
+      "sharpe": 0.409022925218,
+      "benchmark sharpe": 0.640908921684,
+      "mean excess": -0.000112989452719
     },
     "too short": false
   },
