@@ -87,10 +87,8 @@ def circular_batch(n: int, block: int, count: int, rng: random.Random) -> np.nda
         rng: The random source.
 
     Returns:
-        Array of shape ``(count, n)`` holding period indices modulo ``n``.
-
-    Raises:
-        ValueError: ``n`` is below 1, ``block`` is outside ``[1, n]``, or ``count`` is below 1.
+        Array of shape ``(count, n)`` holding period indices modulo ``n``. It refuses the
+        arguments that :func:`block_starts` refuses, with the same ``ValueError``.
     """
     return _indices(block_starts(n, block, count, rng), n, block)
 

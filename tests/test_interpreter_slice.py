@@ -83,6 +83,7 @@ def test_a_reading_off_the_bars_is_put_on_them_as_value_does():
     {"ratio": {"a": {"lag": {"of": GLD, "bars": "w"}}, "b": SLV}},  # a lag shifts the offset
     {"ratio": {"a": CPI, "b": CPI}},  # a series-only pair reads the series' own values
     {"ratio": {"a": GLD, "b": {"regime": {"model": "m"}}}},  # regime reads through its model
+    {"ratio": {"a": GLD, "b": {"calm": {"model": "m"}}}},  # and so does calm
     {"ratio": {"a": GLD, "b": {"value": {"name": "w"}}}},  # a number has no clock
 ])  # fmt: skip
 def test_other_children_are_read_a_bar_at_a_time(node):
