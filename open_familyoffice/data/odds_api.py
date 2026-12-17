@@ -1,0 +1,238 @@
+"""Pre-match odds and scores of football matches from The Odds API, as tables (#3252).
+
+football-data.co.uk posts its odds after a match, so a paper trade can't bet on them. The Odds
+API gives each bookmaker's price on each upcoming match, as it is now. The maintainer chose it
+on #3252. A pull reads one league. The store keeps it as a table, as :mod:`football` does,
+and not as bars. A match has team names, and several matches share a kick-off.
+
+**The cost.** The free plan gives 500 credits a month. One odds request costs 1 credit for
+each group of 10 named bookmakers, so :func:`quotes` names at most 10 (:data:`REQUESTED`).
+One scores request with ``daysFrom`` costs 2 credits. ``paper_trading.betting`` sets how
+often the tick pulls each table.
+
+**The bookmakers.** A row keeps each bookmaker's home, draw and away prices by its Odds API
+key. :data:`BOOKS` maps the bookmakers that football-data has too to football-data's codes,
+which a betting rule reads (``football_favourites_best_price.BOOKS``). The Odds API doesn't have
+Bet365, bwin or Interwetten. The exchanges (:data:`EXCHANGES`) are kept under their own keys,
+which no rule reads.
+
+**The tables.** ``odds/<division>.jsonl`` keeps every pull's rows, each with ``pulled``. So the
+price of each bet can be checked against the quote that the tick saw. ``scores/<division>.jsonl``
+keeps each completed match once.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import urllib.parse
+import urllib.request
+from collections.abc import Callable, Mapping
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+from open_familyoffice import web  # also installs the redirect rules for every request
+from open_familyoffice.fetchers import FetchSkipped
+
+DATASET = "the-odds-api"  # the dataset's id in registry/datasets/
+KEY = "ODDS_API_KEY"  # the environment variable of the API key
+URL = "https://api.the-odds-api.com/v4/sports/{sport}/{endpoint}"
+MAX_BYTES = 2 * 1024 * 1024  # the most one reply may hold: a league's odds are about 50 KB
+ODDS, SCORES = "odds", "scores"  # the two tables, and the endpoints that fill them
+DAYS_FROM = 3  # the days of completed matches that a scores request asks for: the API's most
+# Each football-data division and its Odds API sport key.
+SPORTS = {
+    "E0": "soccer_epl",
+    "E1": "soccer_efl_champ",
+    "E2": "soccer_england_league1",
+    "E3": "soccer_england_league2",
+    "SC0": "soccer_spl",
+    "D1": "soccer_germany_bundesliga",
+    "D2": "soccer_germany_bundesliga2",
+    "I1": "soccer_italy_serie_a",
+    "I2": "soccer_italy_serie_b",
+    "SP1": "soccer_spain_la_liga",
+    "SP2": "soccer_spain_segunda_division",
+    "F1": "soccer_france_ligue_one",
+    "N1": "soccer_netherlands_eredivisie",
+    "B1": "soccer_belgium_first_div",
+    "P1": "soccer_portugal_primeira_liga",
+    "T1": "soccer_turkey_super_league",
+    "G1": "soccer_greece_super_league",
+}
+# The bookmakers that football-data has too, by their Odds API key, with football-data's code.
+BOOKS = {"pinnacle": "PS", "williamhill": "WH", "ladbrokes_uk": "LB", "betvictor": "VC"}
+EXCHANGES = ("betfair_ex_uk", "smarkets", "matchbook")  # kept, and read by no rule
+REQUESTED = (*BOOKS, *EXCHANGES)  # at most 10, so that an odds request costs 1 credit
+DRAW = "Draw"  # the Odds API's name of the draw outcome
+
+Get = Callable[[str, Mapping[str, str]], Any]  # an endpoint's URL and query to its JSON reply
+
+
+def request(url: str, query: Mapping[str, str]) -> Any:
+    """One request to The Odds API, with the key from the environment.
+
+    Args:
+        url: The endpoint.
+        query: The query, without the key.
+
+    Returns:
+        The reply's JSON.
+
+    Raises:
+        FetchSkipped: :data:`KEY` isn't set.
+    """
+    key = os.environ.get(KEY)
+    if not key:
+        raise FetchSkipped(f"skipped: no {KEY}")
+    full = f"{url}?{urllib.parse.urlencode({**query, 'apiKey': key})}"
+    with urllib.request.urlopen(full, timeout=60) as response:  # noqa: S310 (a fixed https URL)
+        return json.loads(web.read(response, url, MAX_BYTES))
+
+
+def sport(division: str) -> str:
+    """The Odds API's sport key of a football-data division.
+
+    Args:
+        division: The division's code, such as "P1".
+
+    Returns:
+        The sport key.
+
+    Raises:
+        ValueError: :data:`SPORTS` has no key for the division.
+    """
+    if division not in SPORTS:
+        raise ValueError(f"no Odds API sport for division {division}")
+    return SPORTS[division]
+
+
+def _prices(event: Mapping[str, Any], book: Mapping[str, Any]) -> list[float] | None:
+    """One bookmaker's home, draw and away prices on an event.
+
+    Args:
+        event: The event, with its teams.
+        book: The bookmaker's entry, with its markets.
+
+    Returns:
+        ``[home, draw, away]``, or None when the head-to-head market lacks one of them.
+    """
+    names = (event["home_team"], DRAW, event["away_team"])
+    for market in book.get("markets", []):
+        if market.get("key") == "h2h":
+            found = {o["name"]: float(o["price"]) for o in market.get("outcomes", [])}
+            if all(n in found for n in names):
+                return [found[n] for n in names]
+    return None
+
+
+def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
+    """Each upcoming match of a division, with each requested bookmaker's prices now.
+
+    Args:
+        division: The division's code.
+        get: Makes a request (:func:`request`).
+
+    Returns:
+        One row per match: ``id``, ``kickoff`` (ISO 8601, UTC), ``home``, ``away``, and
+        ``books``, each bookmaker's ``[home, draw, away]`` by its Odds API key. A bookmaker
+        without the three prices is left out.
+    """
+    query = {"markets": "h2h", "oddsFormat": "decimal", "dateFormat": "iso",
+             "bookmakers": ",".join(REQUESTED)}  # fmt: skip
+    rows = []
+    for event in get(URL.format(sport=sport(division), endpoint=ODDS), query):
+        books = {b["key"]: p for b in event.get("bookmakers", []) if (p := _prices(event, b))}
+        rows.append({"id": event["id"], "kickoff": event["commence_time"],
+                     "home": event["home_team"], "away": event["away_team"],
+                     "books": books})  # fmt: skip
+    return rows
+
+
+def results(division: str, get: Get = request) -> list[dict[str, Any]]:
+    """Each match of a division completed in the last :data:`DAYS_FROM` days, with its score.
+
+    Args:
+        division: The division's code.
+        get: Makes a request (:func:`request`).
+
+    Returns:
+        One row per completed match: ``id``, ``kickoff``, ``home``, ``away``,
+        ``home_goals`` and ``away_goals``. A match not yet completed is left out.
+    """
+    query = {"daysFrom": str(DAYS_FROM), "dateFormat": "iso"}
+    rows = []
+    for event in get(URL.format(sport=sport(division), endpoint=SCORES), query):
+        goals = {s["name"]: int(s["score"]) for s in event.get("scores") or []}
+        home, away = event["home_team"], event["away_team"]
+        if event.get("completed") and home in goals and away in goals:
+            rows.append({"id": event["id"], "kickoff": event["commence_time"], "home": home,
+                         "away": away, "home_goals": goals[home],
+                         "away_goals": goals[away]})  # fmt: skip
+    return rows
+
+
+def _file(root: Path, table: str, division: str) -> Path:
+    """The file of one of a division's tables, under a store's root.
+
+    Args:
+        root: The store's root.
+        table: :data:`ODDS` or :data:`SCORES`.
+        division: The division's code.
+
+    Returns:
+        The path. Every reserved character is escaped, so a code is one file.
+    """
+    return root / table / f"{quote(division, safe='')}.jsonl"  # pragma: no mutate
+
+
+def read(root: Path, table: str, division: str) -> list[dict[str, Any]]:
+    """Every row of one of a division's tables, in the order they were kept.
+
+    Args:
+        root: The store's root.
+        table: :data:`ODDS` or :data:`SCORES`.
+        division: The division's code.
+
+    Returns:
+        The rows, each with ``pulled``. The list is empty when the table doesn't exist.
+    """
+    path = _file(root, table, division)
+    if not path.is_file():
+        return []
+    text = path.read_text(encoding="utf-8")  # pragma: no mutate (a codec's case)
+    return [json.loads(line) for line in text.splitlines()]
+
+
+def save(root: Path, table: str, division: str, found: list[dict[str, Any]],
+         pulled: datetime) -> int:  # fmt: skip
+    """Keep one pull's rows in one of a division's tables, after the earlier pulls.
+
+    The odds table keeps every row, so that it has each quote that the tick saw. The scores
+    table keeps a match only once.
+
+    Args:
+        root: The store's root: the Volume's mount, or a local folder.
+        table: :data:`ODDS` or :data:`SCORES`.
+        division: The division's code.
+        found: The rows, from :func:`quotes` or :func:`results`.
+        pulled: When they were pulled, with a time zone.
+
+    Returns:
+        How many rows were kept.
+
+    Raises:
+        ValueError: ``pulled`` has no time zone.
+    """
+    if pulled.tzinfo is None:
+        raise ValueError("pulled needs a time zone")
+    known = {r["id"] for r in read(root, table, division)} if table == SCORES else set()
+    new = [{**r, "pulled": pulled.isoformat()} for r in found if r["id"] not in known]
+    if new:
+        path = _file(root, table, division)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as f:  # pragma: no mutate (ASCII JSON, any codec)
+            f.writelines(json.dumps(r, sort_keys=True) + "\n" for r in new)
+    return len(new)
