@@ -84,6 +84,17 @@ def test_gdelt_s_spellings_of_the_companies_with_an_and_or_a_possessive():  # #2
     assert mentions == {"JNJ": 1, "PG": 1, "MCD": 2, "LOW": 1, "CPB": 2, "MMM": 1}
 
 
+def test_gdelt_s_spellings_of_the_companies_whose_name_keeps_a_word():  # #3425
+    from open_familyoffice import units
+
+    found = [_row("uber technologies inc", "wc:10"), _row("verizon communications", "wc:10"),
+             _row("verizon;honeywell international inc", "wc:10"),
+             _row("honeywell international", "wc:10")]  # fmt: skip
+    tickers, _ = g.bars(found, g.names(units.load()), AT)
+    mentions = {t: bar.values["mentions"] for t, bar in tickers.items()}
+    assert mentions == {"UBER": 1, "VZ": 2, "HON": 2}
+
+
 def test_names_cover_tradable_equities_and_an_alias_wins():
     named = g.names(REGISTRY)
     assert named == {"alphabet": "GOOGL", "google": "GOOGL", "nvidia": "NVDA",
