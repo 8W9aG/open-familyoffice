@@ -1,6 +1,7 @@
 """The disk memo of the site build's slow pure functions (site_cache/memo.py, #3353)."""
 
 import sqlite3
+import sys
 import textwrap
 from pathlib import Path
 
@@ -86,6 +87,14 @@ def test_the_key_is_the_arguments_and_the_order_of_keywords_does_not_count():
     assert site_memo.key((1,), {"a": 1, "b": 2}) == site_memo.key((1,), {"b": 2, "a": 1})
     assert site_memo.key((1,), {}) != site_memo.key((2,), {})
     assert len(site_memo.key((), {})) == 64
+
+
+@pytest.fixture(autouse=True)
+def _forget_test_packages():
+    """Drop the packages that a test imports, so a later run imports them from its own folder."""
+    yield
+    for name in [m for m in sys.modules if m.split(".")[0] in ("pkg", "vpkg")]:
+        del sys.modules[name]
 
 
 def _package(root: Path, files: dict[str, str]) -> None:
