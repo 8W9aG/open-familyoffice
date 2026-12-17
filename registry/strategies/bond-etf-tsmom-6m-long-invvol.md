@@ -2,6 +2,12 @@
 
 Draw `draw-1217232040`: a revise draw for a weekly strategy in the bonds market, revising `bond-etf-tsmom-6m-sign` (family `bond-etf-risk-adj-momentum`). This unit is the sixth trial in that family. This thesis is committed before any test.
 
+## In brief
+
+- **Claim:** The long leg alone of six-month bond trend, with inverse-volatility weights, should beat buy and hold where the long-short version failed.
+- **Rule:** Each week, hold each of AGG, IEF, HYG and TLT whose six-month total return beats bills, inverse-volatility weighted, else bills.
+- **Result:** Sharpe +0.07 against buy and hold's +0.21 from 2003 to 2026, with a drawdown of 18% against 26%; rejected.
+
 ## The claim
 
 Each week, hold long each of `AGG`, `IEF`, `HYG` and `TLT` whose trailing six-month (126-bar) total return, with dividends reinvested, is above the approximate six-month bill return (`DTB3` averaged over the same 126 observations, divided by 200). Weight the held funds inversely by their trailing 126-bar daily return volatility, at 1.0 gross exposure. When no fund qualifies, hold bills. Keeping the signal and the sizing of `bond-etf-tsmom-6m-sign` but dropping its short leg should beat buy and hold of the four funds on net Sharpe ratio over bills after costs and UK tax.
@@ -52,3 +58,57 @@ Those who lose to it are holders who keep long duration through a tightening cyc
 Expected: a net Sharpe ratio over bills after costs and UK tax above buy and hold's (about +0.21) and far above trial 5's −0.24; a maximum drawdown well below buy and hold's −25.7%, because the book goes to bills in 2008 credit and 2022 duration sell-offs; costs inside Carver's one-third limit; and a positive mean excess over buy and hold after the source's sample end (`2009-12-31`).
 
 Refuted if the net Sharpe ratio over bills is at or below buy and hold's (failing `excess after costs and tax`), or if the deflated Sharpe ratio over the family's six trials is below 0.95, or if the edge fails after `2009-12-31`. A result near trial 3's (+0.20) would say that neither the six-month window nor the inverse-volatility weights change what a long-only trend gate gives on these four funds.
+
+## The result
+
+The test: `uv run python scripts/backtest.py bond-etf-tsmom-6m-long-invvol --family`, on Yahoo Finance daily bars for `AGG`, `IEF`, `HYG` and `TLT` from 2003-02-04 to 2026-12-16 (6,006 periods), with a weekly rebalance. Idle cash earns FRED's three-month bill rate (`DTB3`). IBKR costs and UK tax apply. The benchmark is buy and hold of the four funds (it holds `IEF` and `TLT` from 2003-02-03 and buys `AGG` and `HYG` at their listings, #1184, #1422). The verdict read the weekly-reset buy and hold (+103.6% total) as the harder benchmark (#1903). Sharpe ratios are over the bills (#1562, #2948). The `--family` run updated the five earlier family records to count six trials. Every earlier member stays `rejected`.
+
+**Verdict label: rejected.** It failed three gating checks and the shared-pool screen:
+
+- **Deflated Sharpe ratio:** DSR 0.232 against 0.95, over 6 trials.
+- **StepM:** at a family-wise error of 10%, it does not reject zero alpha.
+- **Excess after costs and tax:** its Sharpe ratio over bills beats buy and hold's by −0.021 a period (#2948). Its mean excess is −0.000082 a period.
+- **Pool candidate:** it does not qualify (4,884 in-market periods, null p = 0.942 against 0.05, in-market PSR 0.669 against 0.95).
+
+It passed the look-ahead oracle, maximum drawdown (17.6% against the cap of 50%) and position (81.3% mean gross exposure). Its costs took 26% of its Sharpe ratio before costs, inside Carver's limit of a third. It gave warnings for competitor (−0.000064 a period against `AGG`), tail exponent (lower tail 2.77 ± 0.16) and `after the source`.
+
+| Metric | This unit, net | `-6m-sign`, net | `-tr`, net | `tsmom-12m`, net | Buy and hold | `1/N` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Total | +60.9% | +8.1% | +95.7% | +94.2% | +103.6% | — |
+| A year | +2.0% | +0.3% | +2.9% | +2.9% | +3.0% | +2.7% |
+| Volatility | 5.4% | 5.6% | 6.0% | 6.3% | 6.8% | — |
+| Sharpe ratio, over bills | +0.07 | −0.24 | +0.20 | +0.20 | +0.21 | +0.17 |
+| Max drawdown | −17.6% | −25.9% | −14.2% | −16.5% | −25.7% | −26.3% |
+| Time in market | 81.3% | 100.0% | 89.0% | 87.3% | — | — |
+| DSR, over 6 trials | 0.232 | 0.012 | 0.469 | 0.468 | — | — |
+
+The figures for the other members come from their six-trial family reruns in this PR. `bond-etf-risk-adj-rotation` (Sharpe +0.20, DSR 0.475) and `bond-etf-risk-adj-momentum` (Sharpe +0.14, DSR 0.362) also stay `rejected`. `bond-etf-tsmom-12m` starts on 2003-08-05.
+
+Compounded net return by subperiod, from each record's `series` (buy and hold from this unit's record):
+
+| Period | This unit | `-6m-sign` | `-tr` | `tsmom-12m` | Buy and hold |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2003–2007 | −1.7% | −17.1% | +7.6% | +11.5% | +21.5% |
+| 2008–2009 | +13.9% | −4.1% | +22.4% | +11.0% | +7.4% |
+| 2010–2020 | +33.5% | +10.9% | +37.2% | +62.4% | +78.1% |
+| 2021–2023 | +3.0% | +18.4% | +1.9% | −6.1% | −15.5% |
+| 2024–2026 | +4.5% | +3.7% | +6.3% | +2.9% | +3.6% |
+
+**After the source.** After the sample end of Moskowitz, Ooi and Pedersen (2012) (`2009-12-31`, 4,265 periods), the raw Sharpe ratio is +0.47 against buy and hold's +0.43, but the mean excess is −0.002% a period, so it fails the `after the source` check. Before that date (1,741 periods), the raw Sharpe ratio was +0.27 against buy and hold's +0.57.
+
+**The thesis is refuted.** Each refutation condition was met: the net Sharpe ratio over bills (+0.07) is below buy and hold's (+0.21), the DSR is 0.232, and the mean excess after 2009 is negative. Removing the short leg did what Huang, Li, Wang and Zhou (2020) predict in one way: the Sharpe ratio rose from −0.24 to +0.07, and the unit no longer lost in 2003–2009. But the long leg alone is not enough. It is also worse than the family's earlier long-only trials (+0.20), so the two other changes cost return:
+
+- **Inverse-volatility weights give `AGG` the largest share of the book,** because it is the fund with the lowest volatility. It also has the lowest return. That lowered the volatility (5.4%) but lowered the return more (+2.0% a year). In 2010–2020 it earned +33.5%, against +62.4% for the equal-weight `tsmom-12m`.
+- **The gate above bills probably kept the book out of the funds in 2005–2007,** when bills paid 4% to 5%. Funds with a six-month return below that were sold, and so the book lost their carry and paid for the trades. 2003–2007 ended at −1.7% against buy and hold's +21.5%. This test did not split that loss by fund.
+
+The gate still did its work in the sell-offs: +13.9% in 2008–2009 and +3.0% in 2021–2023, against +7.4% and −15.5% for buy and hold. That gives the drawdown of 17.6% against 25.7%. But across six trials, no rule in this family beats buy and hold of the four funds on the Sharpe ratio over bills. Each gate that cuts the drawdown gives up as much carry in the calm years.
+
+## What it did without
+
+- **Treasury futures excess returns.** The rule compares each fund's six-month total return with `mean(DTB3, 126) / 200`, which approximates the six-month bill return. Futures give the excess return directly (`wanted: us-treasury-futures-excess-returns`).
+- **Total-return volatility in `inverse_volatility`.** The interpreter's `inverse_volatility` weights read the volatility of ex-dividend closes (`price`), not of `price(dividends: reinvested)`.
+- **A full four-fund history before 2007 (#1184).** `AGG` lists in September 2003 and `HYG` in April 2007, so the first years trade two or three funds.
+
+## Literature issues opened
+
+None. Every source cited (Moskowitz, Ooi and Pedersen 2012; Huang, Li, Wang and Zhou 2020; Hurst, Ooi and Pedersen 2017; Carver 2023) already has a review in `docs/literature/`.
