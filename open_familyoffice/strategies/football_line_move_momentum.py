@@ -19,7 +19,8 @@ from collections.abc import Mapping, Sequence
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting
+from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football_favourites_best_price import BOOKS
 from open_familyoffice.strategies.football_favourites_pinnacle_value import (
     PINNACLE_STALE_FROM,

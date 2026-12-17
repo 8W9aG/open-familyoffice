@@ -8,7 +8,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import fetchers, membership
+from open_familyoffice import membership
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.store import KNOWN
 
 T0 = datetime(2020, 1, 1, tzinfo=UTC)
@@ -194,7 +195,7 @@ def test_renames_that_keep_their_cik_map_to_the_symbol_used_now():
 
 
 def test_revisions_cap_pages_and_ignore_non_continuation_keys(monkeypatch):
-    from open_familyoffice import web
+    from open_familyoffice.data.markets import web
 
     seen = []
 

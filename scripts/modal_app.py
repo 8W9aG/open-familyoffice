@@ -176,7 +176,7 @@ def _split_hourly(apply: bool) -> None:
 
 def _import_optionsdx() -> None:
     """Record the optionsDX files waiting in the Volume's inbox, then commit (#240)."""
-    from open_familyoffice.optionsdx import INBOX, import_folder
+    from open_familyoffice.data.markets.optionsdx import INBOX, import_folder
     from open_familyoffice.store import Store
 
     new, revised = import_folder(Store(Path(DATA)), Path(DATA) / INBOX)
@@ -190,7 +190,7 @@ def _pull_matches(spec: str) -> None:
     Args:
         spec: ``<division>:<seasons>`` such as ``E0:2425`` or ``E0:1213,1314``.
     """
-    from open_familyoffice.football import fetch, rows, save
+    from open_familyoffice.data.markets.football import fetch, rows, save
 
     division, _, seasons = (spec or "E0:2425").partition(":")
     for season in (seasons or "2425").split(","):

@@ -20,7 +20,7 @@ The project studies four kinds of unit. Each one is a YAML file in `registry/`, 
 The project's one Modal app, `scripts/modal_app.py`, runs `open_familyoffice/tick.py` at minute 7 of each hour, UTC. Each tick does four things:
 
 1. **Plan.** Each `prelive` or `live` strategy needs its tickers' series and its other series, at its horizon. A series that several strategies need is pulled at the finest of their horizons. A `retired` strategy needs nothing.
-2. **Pull.** A series is due once in each period of its horizon: each hour, day, ISO week, month or quarter, in UTC (`open_familyoffice/schedule.py`). The fetchers are in `open_familyoffice/fetchers.py`. A pull that fails is logged, and the tick goes on.
+2. **Pull.** A series is due once in each period of its horizon: each hour, day, ISO week, month or quarter, in UTC (`open_familyoffice/schedule.py`). The fetchers are in `open_familyoffice/data/markets/fetchers.py`. A pull that fails is logged, and the tick goes on.
 3. **Strategies.** Each `live` strategy that is due records its target shares, with the latest prices, in its paper ledger. A prediction-market strategy records its orders instead, at the newest 00:00 UTC, or the newest hour for an hourly strategy. The tick replays the ledger's orders through the backtest's own contract replay. That replay fills each order at later trades, marks each position at its last trade and settles it at its payout. The tick records the paper account's new daily periods with the orders (`open_familyoffice/contract_paper.py`).
 4. **Portfolios.** Each `live` portfolio records its combined targets in its own ledger. A live portfolio holds only live strategies, which the registry's checks enforce. A paper portfolio can't hold a prediction-market strategy yet.
 

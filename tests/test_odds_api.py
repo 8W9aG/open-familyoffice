@@ -8,9 +8,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import web
 from open_familyoffice.data import odds_api
-from open_familyoffice.fetchers import FetchSkipped
+from open_familyoffice.data.markets import web
+from open_familyoffice.data.markets.fetchers import FetchSkipped
 
 PULLED = datetime(2026, 12, 17, 9, 7, tzinfo=UTC)
 

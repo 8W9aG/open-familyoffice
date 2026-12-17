@@ -398,7 +398,7 @@ def test_the_command_passes_a_custom_gap_to_both_chambers(tmp_path, monkeypatch)
 
 
 def test_provider_ids_paths_redirects_and_reply_sizes_are_checked(monkeypatch):
-    from open_familyoffice import web
+    from open_familyoffice.data.markets import web
 
     assert any(isinstance(h, web.SameHostRedirects) for h in c.Session().opener.handlers)
     for bad in ("../1", "", "1/2"):

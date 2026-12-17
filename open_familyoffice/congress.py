@@ -29,7 +29,7 @@ from xml.etree import ElementTree
 
 from labinacan.progress import Progress
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 

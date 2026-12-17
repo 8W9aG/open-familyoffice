@@ -41,7 +41,8 @@ from xml.etree import ElementTree
 
 from labinacan.progress import Progress
 
-from open_familyoffice import spinoffs, web
+from open_familyoffice import spinoffs
+from open_familyoffice.data.markets import web
 from open_familyoffice.store import KNOWN, Bar
 
 URL = ("https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/"

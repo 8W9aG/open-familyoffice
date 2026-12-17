@@ -11,8 +11,8 @@ and clock windows mean the same on both sources.
 The intraday prices are asked for as traded (``adjusted=false``). One
 ``TIME_SERIES_DAILY_ADJUSTED`` request gives each split and dividend. As Yahoo does, the module
 divides the prices by each split after the bar. The first bar of an ex-date has ``Dividends`` or
-``Stock Splits``, which :mod:`open_familyoffice.actions` reads. A ``month`` before 2000-01 gives
-the latest month, not an error, so no request asks for one.
+``Stock Splits``, which :mod:`open_familyoffice.data.markets.actions` reads. A ``month``
+before 2000-01 gives the latest month, not an error, so no request asks for one.
 """
 
 from __future__ import annotations
@@ -30,9 +30,9 @@ from zoneinfo import ZoneInfo
 
 from labinacan.progress import Progress
 
-from open_familyoffice import web
-from open_familyoffice.alpha_vantage_prices import AV_DIVIDEND, AV_SPLIT
 from open_familyoffice.bartime import HOUR
+from open_familyoffice.data.markets import web
+from open_familyoffice.data.markets.alpha_vantage_prices import AV_DIVIDEND, AV_SPLIT
 from open_familyoffice.store import Bar
 
 DATASET = "alpha-vantage-intraday"  # the dataset's id in the registry
@@ -219,7 +219,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
             message gives the reply's note. A month with an error before the first bars is
             skipped instead: the fund's intraday history starts later.
     """
-    from open_familyoffice.fetchers import FetchSkipped  # fetchers imports this module
+    from open_familyoffice.data.markets.fetchers import FetchSkipped  # fetchers imports this module
 
     if horizon != "hourly":
         raise ValueError(f"{DATASET} gives hourly bars, not {horizon!r}")

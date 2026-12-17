@@ -17,7 +17,6 @@ from open_familyoffice import (
     backtests,
     dcf,
     dcf_reads,
-    fetchers,
     filings,
     harness,
     model_spec,
@@ -27,6 +26,7 @@ from open_familyoffice import (
     units,
     verdict,
 )
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Source

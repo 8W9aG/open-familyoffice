@@ -14,16 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import (
-    costs,
-    fetchers,
-    kalshi,
-    polymarket,
-    polymarket_prices,
-    prediction_series,
-    tick,
-    web,
-)
+from open_familyoffice import costs, prediction_series, tick
+from open_familyoffice.data.markets import fetchers, kalshi, polymarket, polymarket_prices, web
 from open_familyoffice.prediction_series import Listed, Member, members, membership, patient
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Bar, Store

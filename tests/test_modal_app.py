@@ -219,7 +219,7 @@ def test_one_off_modal_task_runner_has_no_schedule_and_calls_deployed_function(m
     for rel in (
         "scripts/modal_app.py",
         ".github/workflows/modal.yml",
-        "open_familyoffice/optionsdx.py",
+        "open_familyoffice/data/markets/optionsdx.py",
     ):
         assert "modal run scripts/modal_app.py" not in (ROOT / rel).read_text(encoding="utf-8")
 

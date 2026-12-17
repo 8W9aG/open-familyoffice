@@ -26,8 +26,8 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import kalshi, polymarket
-from open_familyoffice.fetchers import backfill
+from open_familyoffice.data.markets import kalshi, polymarket
+from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.fomc import SCHEDULED
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.records import known_times

@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import fetchers, kalshi, polymarket, web
+from open_familyoffice.data.markets import fetchers, kalshi, polymarket, web
 
 
 def _error(code):

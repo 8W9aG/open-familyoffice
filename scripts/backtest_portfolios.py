@@ -435,8 +435,8 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
         store_root: The local store.
         extra: More strategies to pull for, by id, such as a study's own portfolio (#1427).
     """
+    from open_familyoffice.data.markets.fetchers import FETCHERS
     from open_familyoffice.event_contracts import events_of
-    from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.pullcache import CACHE, pull_through, shared_store
     from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.strategies import harness_series, reads

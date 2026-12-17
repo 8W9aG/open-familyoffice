@@ -25,8 +25,9 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import coinbase, tick
-from open_familyoffice.fetchers import FETCHERS
+from open_familyoffice import tick
+from open_familyoffice.data.markets import coinbase
+from open_familyoffice.data.markets.fetchers import FETCHERS
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Store
 from open_familyoffice.units import Source

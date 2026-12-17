@@ -192,7 +192,8 @@ def test_a_spinco_that_yahoo_drops_takes_alpha_vantage_s_bars(tmp_path):
 
 
 def test_the_command_pulls_through_the_sec_and_yahoo(tmp_path, monkeypatch):
-    from open_familyoffice import cli, fetchers
+    from open_familyoffice import cli
+    from open_familyoffice.data.markets import fetchers
 
     store, sec, _ = _world(tmp_path)
     monkeypatch.setattr(fetchers, "_sec", sec)
@@ -231,7 +232,7 @@ def test_the_modal_function_runs_the_command_on_the_volume_then_commits(monkeypa
 def test_periodic_and_pull_skip_missing_timestamps_and_http_errors(tmp_path):
     import urllib.error
 
-    from open_familyoffice import fetchers
+    from open_familyoffice.data.markets import fetchers
 
     assert fetchers.BACKFILL[spincos.DATASET] == timedelta(days=1)
     assert fetchers.BACKFILL["sec-edgar"] == timedelta(0)
@@ -251,7 +252,8 @@ def test_periodic_and_pull_skip_missing_timestamps_and_http_errors(tmp_path):
 
 
 def test_the_command_pulls_spin_offs_first_when_missing(tmp_path, monkeypatch):
-    from open_familyoffice import cli, fetchers
+    from open_familyoffice import cli
+    from open_familyoffice.data.markets import fetchers
 
     pulled = []
     ev = _event(2, "2025-01-01T00:00:00+00:00")
@@ -297,7 +299,7 @@ def _form10_world(cik, ticker_body, form10_docs, older_form10=None):
 def test_fetch_reads_submissions_once_enforces_window_and_skips_form10_on_incremental():
     import urllib.error
 
-    from open_familyoffice import fetchers
+    from open_familyoffice.data.markets import fetchers
 
     assert spincos.DATASET in fetchers.FETCHERS
     with pytest.raises(ValueError, match="numeric CIK"):

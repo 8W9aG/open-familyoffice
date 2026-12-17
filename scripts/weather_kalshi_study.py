@@ -51,7 +51,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import weather_kalshi_measures as wm  # noqa: E402
 from weather_kalshi_results import CITIES, DECISIONS, results  # noqa: E402
 
-from open_familyoffice import kalshi  # noqa: E402
+from open_familyoffice.data.markets import kalshi  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = "weather-forecast-kalshi"

@@ -2,7 +2,7 @@
 
 **Citation.** Kalshi, [historical data](https://docs.kalshi.com/getting_started/historical_data) and API reference, docs.kalshi.com. Polymarket, [developer documentation](https://docs.polymarket.com/), docs.polymarket.com: the CLOB, Data and Gamma APIs, and the pages on resolution and blockchain data. Data sources, not papers. Read on 2026-11-29. Both are the venues' own documentation of their own data.
 
-**Status.** **Used.** `open_familyoffice/kalshi.py` and `open_familyoffice/polymarket.py` read each venue's trades, rules and results (#686), and the cost model prices both (`costs.py`). Polymarket's Data API v1 has since been retired, and its resolutions give `resolved_at` or `last_update_timestamp`, not always `resolved_at`.
+**Status.** **Used.** `open_familyoffice/data/markets/kalshi.py` and `open_familyoffice/data/markets/polymarket.py` read each venue's trades, rules and results (#686), and the cost model prices both (`costs.py`). Polymarket's Data API v1 has since been retired, and its resolutions give `resolved_at` or `last_update_timestamp`, not always `resolved_at`.
 
 **Read.** Read on 2026-11-29 through a `web-fetch` subagent, which read these pages verbatim:
 
@@ -65,6 +65,6 @@ I then checked two facts myself: Kalshi's live and historical split, and Polymar
 
 **Settlements (point 4, #109).** Kalshi's market record gives `result` and `settlement_ts`. Polymarket's `/v2/resolutions` gives the payouts and `resolved_at`. The known time of a result is its settlement or resolution time, not the market's close. A disputed Polymarket market can take 4 to 6 days. A 50/50 resolution needs its own score, since neither outcome won.
 
-**A fetcher and a registry entry (point 5, #686).** Both APIs are cursor-paginated JSON over HTTPS, so a fetcher fits the pattern in `open_familyoffice/fetchers.py`. That is a function of the symbol, the horizon and the last known time, returning bars. The symbol is a Kalshi ticker or a Polymarket condition id. #686 holds the work.
+**A fetcher and a registry entry (point 5, #686).** Both APIs are cursor-paginated JSON over HTTPS, so a fetcher fits the pattern in `open_familyoffice/data/markets/fetchers.py`. That is a function of the symbol, the horizon and the last known time, returning bars. The symbol is a Kalshi ticker or a Polymarket condition id. #686 holds the work.
 
 **Storage.** Data that the project pulls stays private on the Modal Volume, as for the other datasets, and the site shows only derived results (#330). So the venues' data needs no new decision.

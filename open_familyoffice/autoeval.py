@@ -26,10 +26,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betting, event_replay, football
+from open_familyoffice import betting, event_replay
 from open_familyoffice.backtests import fingerprint
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import VENUES
+from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import Family, FamilyOf, Settings, evaluate
 from open_familyoffice.metrics import sharpe_ratio

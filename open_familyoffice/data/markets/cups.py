@@ -54,7 +54,7 @@ from datetime import UTC, date, datetime, timedelta
 from datetime import time as clock
 from zoneinfo import ZoneInfo
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 from open_familyoffice.store import KNOWN, Bar
 
 DATASET = "international-results"  # the dataset's id in the registry

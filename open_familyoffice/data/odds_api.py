@@ -33,8 +33,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import quote
 
-from open_familyoffice import web  # also installs the redirect rules for every request
-from open_familyoffice.fetchers import FetchSkipped
+from open_familyoffice.data.markets import web  # also installs the redirect rules for every request
+from open_familyoffice.data.markets.fetchers import FetchSkipped
 
 DATASET = "the-odds-api"  # the dataset's id in registry/datasets/
 KEY = "ODDS_API_KEY"  # the environment variable of the API key

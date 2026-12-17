@@ -230,7 +230,7 @@ def test_a_rule_that_reads_emotion_reads_each_ticker_s_gdelt_series_hourly():
 
 
 def test_a_reader_keeps_the_gdelt_bars_that_the_store_holds():
-    from open_familyoffice.fetchers import FETCHERS
+    from open_familyoffice.data.markets.fetchers import FETCHERS
 
     # pull-gdelt writes every ticker's series at once, so one series' fetch adds nothing.
     assert FETCHERS[gdelt.DATASET] is gdelt.kept

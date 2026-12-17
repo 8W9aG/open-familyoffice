@@ -20,8 +20,8 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import tick
-from open_familyoffice.fetchers import FETCHERS
-from open_familyoffice.kalshi import PRICE
+from open_familyoffice.data.markets.fetchers import FETCHERS
+from open_familyoffice.data.markets.kalshi import PRICE
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store
 from open_familyoffice.units import PREDICTION, Registry, Source, load

@@ -16,7 +16,7 @@ def command(folder: Path, root: Path) -> None:
         folder: The folder of downloaded files.
         root: The store's root.
     """
-    from open_familyoffice.optionsdx import import_folder
+    from open_familyoffice.data.markets.optionsdx import import_folder
     from open_familyoffice.store import Store
 
     new, revised = import_folder(Store(root), folder)

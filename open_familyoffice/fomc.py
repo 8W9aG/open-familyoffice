@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 from open_familyoffice.store import KNOWN, Bar
 
 URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"

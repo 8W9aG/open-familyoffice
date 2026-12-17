@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import piotroski
-from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.records import known_times
 from open_familyoffice.spec import PIOTROSKI_FIELDS as FIELDS
 from open_familyoffice.spec import Parameters, SpecError

@@ -10,7 +10,8 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from open_familyoffice import fetchers, spinoffs
+from open_familyoffice import spinoffs
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.spinoffs import (
     AMENDMENT,
     DEBT_TO_ASSETS,

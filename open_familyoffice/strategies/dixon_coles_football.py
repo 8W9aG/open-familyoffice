@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting, dixon_coles, football
+from open_familyoffice import betting, dixon_coles
+from open_familyoffice.data.markets import football
 
 MIN_HALF_WEEKS = 60.0  # Dixon & Coles §4.3: minimum history span before betting
 DEFAULT_THRESHOLD = 1.10  # r > 1 ratio of model probability to implied probability

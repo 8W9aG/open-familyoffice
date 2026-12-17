@@ -36,14 +36,15 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import betting, cash, football
+from open_familyoffice import betting, cash
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data import odds_api
-from open_familyoffice.fetchers import FetchSkipped
+from open_familyoffice.data.markets import football
+from open_familyoffice.data.markets.fetchers import FetchSkipped
+from open_familyoffice.data.markets.web import redact
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source, Strategy
-from open_familyoffice.web import redact
 
 KIND = "strategies"  # the ledger kind of a betting strategy
 ODDS_EVERY = timedelta(hours=3)  # 8 odds pulls a day, about 240 credits a month for a league

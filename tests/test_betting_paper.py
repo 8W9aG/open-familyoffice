@@ -6,8 +6,9 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import betting, contract_paper, football, tick
+from open_familyoffice import betting, contract_paper, tick
 from open_familyoffice.data import odds_api
+from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker

@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import coinbase, fetchers
+from open_familyoffice.data.markets import coinbase, fetchers
 from open_familyoffice.schedule import DAILY, HOURLY
 
 NOW = datetime(2026, 12, 2, 12, tzinfo=UTC)
@@ -213,7 +213,7 @@ def _closes(bars):
 @pytest.mark.parametrize("spike", [50.18, 5.0])  # up, more than twice; down, under half
 def test_a_bad_print_between_two_closes_that_agree_is_dropped_and_logged(spike, caplog):
     bars = _bars(15.0, 15.86, spike, 15.9, 16.0)
-    with caplog.at_level("WARNING", logger="open_familyoffice.coinbase"):
+    with caplog.at_level("WARNING", logger="open_familyoffice.data.markets.coinbase"):
         kept = coinbase.bad_prints("ETH-USD", bars)
     assert _closes(kept) == [15.0, 15.86, 15.9, 16.0]
     assert caplog.messages == [f"coinbase ETH-USD: dropped the bad print at {bars[2].time}, "
@@ -255,7 +255,7 @@ def test_a_pull_drops_a_bad_print(caplog):
     start = int(first.timestamp())
     closes = [15.86, 15.86, 50.18, 15.86, 16.0]
     candles = [[start + i * 3600, c, c, c, c, 1.0] for i, c in enumerate(closes)]
-    with caplog.at_level("WARNING", logger="open_familyoffice.coinbase"):
+    with caplog.at_level("WARNING", logger="open_familyoffice.data.markets.coinbase"):
         bars = coinbase.fetch("BTC-USD", HOURLY, None, read=Fake({"BTC-USD": candles}, PRODUCTS),
                               now=NOW)  # fmt: skip
     assert _closes(bars) == [15.86, 15.86, 15.86, 16.0]

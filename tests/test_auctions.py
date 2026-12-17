@@ -206,7 +206,7 @@ def test_fetch_asks_with_the_project_s_agent(monkeypatch):
 
 
 def test_the_macro_calendar_reads_an_auction_series(monkeypatch):
-    from open_familyoffice import fetchers
+    from open_familyoffice.data.markets import fetchers
 
     found, asked = [a.from_history(_history_row())], []
     monkeypatch.setattr(a, "load", lambda get, now: asked.append(now) or found)

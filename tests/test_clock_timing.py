@@ -14,7 +14,7 @@ import pytest
 
 from open_familyoffice import tick, tick_reads, units
 from open_familyoffice.bartime import HOUR, acting
-from open_familyoffice.fetchers import backfill
+from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.harness import market, simulate, strategy_policy
 from open_familyoffice.interpreter_context import Context
 from open_familyoffice.schedule import HOURLY
