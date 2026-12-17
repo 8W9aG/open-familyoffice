@@ -79,3 +79,14 @@ def test_step_reads_its_parameters():
     assert m.step(AT, [c], _params(stake=0.02))[0] == [Order(c.market, NO, 0.02)]
     far = _contract("KXFED-25JUL-T4.25", 0.50, AT + timedelta(days=61))
     assert m.step(AT, [far], _params())[0] == []
+
+
+def test_step_buys_at_a_fall_of_exactly_the_move():
+    c = _contract("KXFED-25MAY-T4.25", 0.50)
+    edge = -m.log_change(_spy(-0.06), 14)
+    assert m.step(AT, [c], _params(-0.06, move=edge))[0] == [Order(c.market, NO, m.STAKE)]
+
+
+def test_step_reads_the_band_on_the_price_of_no():
+    c = _contract("KXFED-25MAY-T4.25", 0.30)  # yes at 30c, no at 70c
+    assert m.step(AT, [c], _params(low=0.5))[0] == [Order(c.market, NO, m.STAKE)]

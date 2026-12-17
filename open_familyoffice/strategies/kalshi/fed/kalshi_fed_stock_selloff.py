@@ -84,4 +84,4 @@ def step(
     stake = float(params.get("stake", STAKE))
     doubt = in_doubt(open_, at, float(params.get("days_to_close", DAYS_TO_CLOSE)))
     return [Order(c.market, NO, stake) for c in doubt
-            if low <= round(c.trades[-1].side_price(NO), 2) <= high], state  # fmt: skip
+            if low <= round(1.0 - c.trades[-1].price, 2) <= high], state  # fmt: skip
