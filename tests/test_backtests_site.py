@@ -3,6 +3,7 @@
 import hashlib
 import json
 from dataclasses import replace
+from datetime import UTC, datetime
 from pathlib import Path
 
 from labinacan.site import build as site_build
@@ -473,3 +474,30 @@ def test_strategy_and_portfolio_pages_collapse_repeated_warnings(root, tmp_path)
     port_page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
     assert ">Warnings</h3>" in port_page and "2 warnings (#439)" in port_page
     assert "Read more" in port_page and "AAA bar 2 moved -6%" in port_page
+
+
+def test_a_build_from_the_memo_is_byte_identical_to_one_without_it(root, tmp_path):  # noqa: F811
+    # #3353: the memo keeps the tearsheet's part, the summaries and the write-up's HTML.
+    from open_familyoffice.site_cache import memo as site_memo
+
+    _kept(root, tmp_path / "backtests")
+    (root / "strategies" / "pair.md").write_text("## Thesis\n\nCall 555-0100 for $1/N$.\n")
+    when = datetime(2026, 12, 1, tzinfo=UTC)  # the build reads the clock otherwise
+
+    def build(name):
+        out = tmp_path / name
+        section = site.units_section(root, None, tmp_path / "backtests", now=when)
+        site_build.build(out, templates=TEMPLATES, sections=(section,))
+        return {p.relative_to(out): p.read_bytes() for p in sorted(out.rglob("*")) if p.is_file()}
+
+    with site_memo.active(tmp_path / "cache"):
+        cold = build("cold")
+    for memo in site_memo._MEMOS:
+        memo._folder = None  # as the next build's process: read the files again
+    with site_memo.active(tmp_path / "cache"):
+        warm = build("warm")
+    plain = build("plain")
+    assert warm == cold == plain
+    assert b"<svg" in cold[Path("strategies/pair.html")]
+    kept = {p.name.rsplit("-", 1)[0] for p in (tmp_path / "cache" / site_memo.FOLDER).iterdir()}
+    assert {"open_familyoffice.tearsheet.part", "open_familyoffice.writeup.html"} <= kept
