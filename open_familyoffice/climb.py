@@ -5,7 +5,9 @@ strategy, the failures included. The verdict's labels stay, and are shown, but n
 is left out of the climb for its label (``docs/soundness.md`` §6, S7).
 
 - :func:`alone_runs` runs each strategy alone on one market of all their tickers, as
-  ``portfolios.evaluate_portfolio`` does.
+  ``portfolios.evaluate_portfolio`` does. :func:`members` turns the runs into the climb's
+  members. :func:`members_of` takes them from a 1/N portfolio's simulate phase instead. That
+  phase has run each strategy alone on the same market, so nothing runs again (#3199).
 - :func:`run` climbs: the greedy selection of the pool score (``pool_score.select``) over
   every strategy. It returns a :class:`Climb`, with each candidate scored at each step.
 - :class:`Climbs` keeps each climb in the store, ``climbs/<pool>.jsonl``, for the site.
@@ -20,26 +22,17 @@ import contextlib
 import math
 import statistics
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import betas, cash, crash, fxcarry, pool_score
-from open_familyoffice.dividend_tax import net_dividends
-from open_familyoffice.fees import venues as fee_venues
-from open_familyoffice.harness import (
-    Records,
-    Run,
-    Settings,
-    market,
-    simulate,
-    strategy_policy,
-)
+from open_familyoffice import betas, crash, pool_score, portfolios
+from open_familyoffice.harness import Records, Run, Settings, simulate, strategy_policy
+from open_familyoffice.phases.simulated import Simulated
 from open_familyoffice.store import Store
-from open_familyoffice.strategies import Targets, _ticker_delays
-from open_familyoffice.units import Registry
-from open_familyoffice.withholding import source_of
+from open_familyoffice.strategies import Targets
+from open_familyoffice.units import Holding, Portfolio, Registry
 
 CLIMBS = "climbs"  # the store's folder of each pool's climbs
 UNEVALUATED = "unevaluated"  # the label of a strategy with no evaluation yet
@@ -154,10 +147,28 @@ def entries(steps: Sequence[pool_score.Step], label: Mapping[str, str]) -> tuple
     )
 
 
+def one_over_n(strategies: Sequence[str]) -> Portfolio:
+    """The 1/N portfolio of the strategies, whose market the climb runs each strategy on.
+
+    Args:
+        strategies: The strategies' ids.
+
+    Returns:
+        A portfolio that holds each strategy with an equal weight, in the order given.
+    """
+    return Portfolio("equal-1-over-n", "Equal weight (1/N) baseline",
+                     "1/N benchmark over the held #425 strategies.", "prelive",
+                     tuple(Holding(s, None) for s in strategies), weighting="equal")  # fmt: skip
+
+
 def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
                targets_of: Mapping[str, Targets], at: datetime,
                settings: Settings) -> dict[str, Run]:  # fmt: skip
     """Each strategy's run alone, on one market of all their tickers and the same times.
+
+    The market is the 1/N portfolio's market (``portfolios.portfolio_market``). So each run
+    is the run that the portfolio's simulate phase makes for the strategy (:func:`members_of`).
+    Bad prints are dropped and futures pay their rolls, as in a strategy's own run.
 
     Args:
         registry: The registry.
@@ -170,26 +181,49 @@ def alone_runs(registry: Registry, records: Records, strategies: Sequence[str],
     Returns:
         Each run, by the strategy's id.
     """
+    m, records, _ = portfolios.portfolio_market(registry, records, one_over_n(strategies), at,
+                                                settings)  # fmt: skip
     units = [registry.strategies[s] for s in strategies]
-    tickers = sorted({t for u in units for t in u.tickers})
-    firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
-    m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, units),
-               {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
-    sources = {t: source_of(registry.tickers[t]) for t in tickers}
-    # Dividends net of the regime's withholding, and idle cash at the bill rate, as the
-    # harness charges a strategy alone.
-    m = replace(m, dividends=net_dividends(m.dividends, sources, settings.regime),
-                cash=cash.bill_returns(records.get(cash.RISK_FREE, ()), m.times))  # fmt: skip
-    m = fxcarry.carried(m, registry, records)  # each pair earns its rates' gap (#1081)
-    m = fee_venues.venued(m, registry)  # a spot crypto pair pays its exchange's fees (#1347)
     return {u.id: simulate(m, strategy_policy(registry, u, records, targets_of[u.id],
                                               settings.feed), settings.venue, settings.capital,
                            u.horizon)
             for u in units}  # fmt: skip
 
 
-def factor_returns(records: Records, at: datetime, runs: Mapping[str, Run]) -> list[float | None]:
-    """The market factor's excess return on the runs' periods, for the down beta (#609).
+def members(runs: Mapping[str, Run]) -> dict[str, pool_score.Member]:
+    """The climb's members from each strategy's run alone (:func:`alone_runs`).
+
+    Args:
+        runs: Each run, by the strategy's id.
+
+    Returns:
+        Each member (``pool_score.member``), by the strategy's id.
+    """
+    return {s: pool_score.member(r) for s, r in runs.items()}
+
+
+def members_of(sim: Simulated) -> dict[str, pool_score.Member]:
+    """The climb's members from a portfolio's simulate phase, with no run again (#3199).
+
+    The phase ran each holding alone on the portfolio's market. Take the 1/N portfolio of
+    the climb's strategies (:func:`one_over_n`), at the climb's time and settings. Then these
+    are the members that :func:`members` makes from :func:`alone_runs`. Each run on one market
+    earns the market's bill rate, so the portfolio's own bills are each holding's.
+
+    Args:
+        sim: The portfolio's bundle (``portfolios.simulated_portfolio``).
+
+    Returns:
+        Each member: its returns over the bills and its gross exposure, by the strategy's id.
+    """
+    bills = sim.run.bills or (0.0,) * len(sim.run.returns)
+    return {s: pool_score.Member(tuple(r - b for r, b in zip(returns, bills, strict=True)),
+                                 tuple(sim.exposure[s]))
+            for s, returns in sim.members.items()}  # fmt: skip
+
+
+def factor_returns(records: Records, at: datetime, times: Sequence[str]) -> list[float | None]:
+    """The market factor's excess return on the members' periods, for the down beta (#609).
 
     A run keeps only each period's end. So a period starts at the end before it, and the
     first period, whose start isn't kept, has no factor return.
@@ -197,12 +231,12 @@ def factor_returns(records: Records, at: datetime, runs: Mapping[str, Run]) -> l
     Args:
         records: Each series' stored lines, the factor's among them.
         at: When the climb is made.
-        runs: Each strategy's run alone, on the same times (:func:`alone_runs`).
+        times: The end of each period of the members, as ISO 8601 times.
 
     Returns:
         One return per period, or None where the factor isn't known.
     """
-    ends = [datetime.fromisoformat(t) for t in next(iter(runs.values())).times] if runs else []
+    ends = [datetime.fromisoformat(t) for t in times]
     return [None, *betas.market_returns(records, at, ends)] if ends else []
 
 
@@ -255,14 +289,15 @@ def tie_breaks(members: Mapping[str, pool_score.Member],
     return ties
 
 
-def run(runs: Mapping[str, Run], pool: str, at: datetime, risk: float, cap: float,
-        label: Mapping[str, str], start: Sequence[str] = (), *, reps: int = 1000,
+def run(members: Mapping[str, pool_score.Member], pool: str, at: datetime, risk: float,
+        cap: float, label: Mapping[str, str], start: Sequence[str] = (), *, reps: int = 1000,
         seed: int = 0,
         factor: Sequence[float | None] = ()) -> tuple[Climb, list[pool_score.Step]]:  # fmt: skip
     """Climb the pool score over every strategy's run, whatever its label.
 
     Args:
-        runs: Each strategy's run alone, on the same times (:func:`alone_runs`).
+        members: Each strategy's member, on the same periods (:func:`members` or
+            :func:`members_of`).
         pool: The pool's name.
         at: When the climb is made.
         risk: The risk target, per period.
@@ -271,13 +306,13 @@ def run(runs: Mapping[str, Run], pool: str, at: datetime, risk: float, cap: floa
         start: The pool's members at the start.
         reps: The bootstrap's draws.
         seed: The random seed.
-        factor: The market factor's excess return on the runs' periods (:func:`factor_returns`), for
-            the down beta that breaks a tie. None of it leaves ties to the crash correlation.
+        factor: The market factor's excess return on the members' periods
+            (:func:`factor_returns`), for the down beta that breaks a tie. None of it leaves
+            ties to the crash correlation.
 
     Returns:
         The climb, and the selection's steps for the ledger (``pool_score.record``).
     """
-    members = {s: pool_score.member(r) for s, r in runs.items()}
     steps = pool_score.select(members, start, risk, cap, reps=reps, seed=seed,
                               ties=tie_breaks(members, factor))  # fmt: skip
     climb = Climb(pool, at.isoformat(), risk, cap, tuple(start), entries(steps, label))

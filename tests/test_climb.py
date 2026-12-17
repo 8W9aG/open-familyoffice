@@ -4,6 +4,7 @@ import random
 import statistics
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from click.testing import CliRunner
@@ -46,7 +47,7 @@ def test_a_rejected_strategy_is_scored_can_join_and_keeps_its_label():
     runs = {"good": run_of(0.003, 1, 1000), "rejected": run_of(0.003, 2, 1000),
             "poor": run_of(-0.002, 3, 1000)}  # fmt: skip
     label = {"good": "candidate", "rejected": "rejected"}
-    result, steps = climb.run(runs, "main", NOW, 0.01, LOOSE, label, reps=100)
+    result, steps = climb.run(climb.members(runs), "main", NOW, 0.01, LOOSE, label, reps=100)
     assert set(result.members) == {"good", "rejected"}  # the label doesn't keep it out
     by = {(e.step, e.strategy): e for e in result.entries}
     assert by[(0, "rejected")].label == "rejected" and by[(0, "poor")].label == "unevaluated"
@@ -55,7 +56,7 @@ def test_a_rejected_strategy_is_scored_can_join_and_keeps_its_label():
 
 def test_a_candidate_that_lowers_the_score_is_still_recorded():
     runs = {"good": run_of(0.002, 1), "poor": run_of(-0.002, 3)}
-    result, _ = climb.run(runs, "main", NOW, 0.01, LOOSE, {}, reps=100)
+    result, _ = climb.run(climb.members(runs), "main", NOW, 0.01, LOOSE, {}, reps=100)
     last = [e for e in result.entries if e.strategy == "poor"][-1]
     assert last.score < 0 and not last.chosen and last.low is not None and last.low <= 0
     assert result.members == ["good"]
@@ -63,7 +64,8 @@ def test_a_candidate_that_lowers_the_score_is_still_recorded():
 
 def test_a_climb_starts_from_a_given_pool_and_names_it():
     runs = {"good": run_of(0.002, 1), "other": run_of(0.002, 2)}
-    result, _ = climb.run(runs, "main", NOW, 0.01, LOOSE, {}, ["good"], reps=50, seed=2)
+    result, _ = climb.run(climb.members(runs), "main", NOW, 0.01, LOOSE, {}, ["good"], reps=50,
+                          seed=2)  # fmt: skip
     assert result.start == ("good",) and result.members[0] == "good"
     assert {e.strategy for e in result.entries} == {"other"}
     assert (result.at, result.risk, result.cap) == (NOW.isoformat(), 0.01, LOOSE)
@@ -77,8 +79,8 @@ def test_the_climb_passes_its_seed_and_draws_to_the_selection(monkeypatch):
         return []
 
     monkeypatch.setattr(climb.pool_score, "select", spy)
-    climb.run({"a": run_of(0.001, 1)}, "p", NOW, 0.01, 1.0, {}, reps=7, seed=3)
-    climb.run({"a": run_of(0.001, 1)}, "p", NOW, 0.01, 1.0, {})
+    climb.run(climb.members({"a": run_of(0.001, 1)}), "p", NOW, 0.01, 1.0, {}, reps=7, seed=3)
+    climb.run(climb.members({"a": run_of(0.001, 1)}), "p", NOW, 0.01, 1.0, {})
     assert seen == [(7, 3), (1000, 0)]
 
 
@@ -93,16 +95,55 @@ def test_each_strategy_runs_alone_on_one_market_of_all_their_tickers():
 def test_the_market_takes_each_ticker_s_back_fill_delay(monkeypatch):
     reg, _p, records = _world()
     seen = []
-    real = climb.market
+    real = climb.portfolios.market
 
     def spy(lines, at, delays, quotes):
         seen.append(delays)
         return real(lines, at, delays, quotes)
 
-    monkeypatch.setattr(climb, "market", spy)
+    monkeypatch.setattr(climb.portfolios, "market", spy)
     monkeypatch.setitem(fetchers.BACKFILL, "prices", timedelta(days=3))
     climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, Settings(FREE))
     assert seen == [{"AAA": timedelta(days=3), "BBB": timedelta(days=3)}]
+
+
+def _spiked(records):
+    """The test world's records with one bad print in AAA's closes (#2414)."""
+    lines = records[units.Source("prices", "AAA")]
+    bad = {**lines[60], "values": {**lines[60]["values"],
+                                   "Close": lines[59]["values"]["Close"] * 3}}  # fmt: skip
+    return {**records, units.Source("prices", "AAA"): [*lines[:60], bad, *lines[61:]]}
+
+
+@pytest.mark.parametrize("spike", [False, True])
+def test_the_1_over_n_portfolio_s_run_gives_the_members_that_alone_runs_gives(spike):
+    from open_familyoffice.portfolios import simulated_portfolio
+
+    reg, _p, records = _world()
+    records = _spiked(records) if spike else records
+    sim = simulated_portfolio(reg, records, climb.one_over_n(["a", "b"]), TARGETS, AT,
+                              Settings(FREE))  # fmt: skip
+    runs = climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, Settings(FREE))
+    assert climb.members_of(sim) == climb.members(runs)
+    assert sim.run.times == runs["a"].times
+    if spike:  # the bad print is dropped from the climb's run, as from the portfolio's
+        assert max(runs["a"].returns) < 0.5
+
+
+def test_the_members_of_a_run_are_its_returns_over_its_bills():
+    run = Run(("t0", "t1"), (0.03, -0.01), 0.0, 0.0, (), False, ({"A": 1.0}, {"A": -0.5}),
+              (0.01, 0.02))  # fmt: skip
+    sim = SimpleNamespace(run=run, members={"a": run.returns}, exposure={"a": [1.0, 0.5]})
+    want = climb.pool_score.Member((pytest.approx(0.02), pytest.approx(-0.03)), (1.0, 0.5))
+    assert climb.members_of(sim) == {"a": want} == climb.members({"a": run})
+    bare = SimpleNamespace(run=replace(run, bills=()), members=sim.members, exposure=sim.exposure)
+    assert climb.members_of(bare)["a"].returns == (0.03, -0.01)  # no bills: the raw returns
+
+
+def test_the_1_over_n_portfolio_holds_each_strategy_with_an_equal_weight():
+    p = climb.one_over_n(["b", "a"])
+    assert (p.id, p.weighting) == ("equal-1-over-n", "equal")
+    assert [(h.strategy, h.weight) for h in p.holdings] == [("b", None), ("a", None)]
 
 
 def test_the_labels_are_each_strategy_s_latest_verdict(tmp_path):
@@ -318,7 +359,7 @@ def test_the_climb_passes_its_tie_breaks_with_the_factor(monkeypatch):
     monkeypatch.setattr(climb.pool_score, "select", spy)
     runs = {"a": run_of(0.001, 1, n=200)}
     m = _noise(200, 7)
-    climb.run(runs, "p", NOW, 0.01, 1.0, {}, factor=m)
+    climb.run(climb.members(runs), "p", NOW, 0.01, 1.0, {}, factor=m)
     y = runs["a"].returns
     assert got["ties"]([], "a")[1] == pytest.approx(
         climb.betas.split(list(y), m, climb.betas.LAGS)[0].value)  # fmt: skip
@@ -331,10 +372,10 @@ def test_the_factor_is_on_the_runs_periods():
     records = factor([(d, 0.01 * i) for i, d in enumerate(days)])
     ends = days[1::2]  # the 2nd and the 4th day
     run = Run(tuple(e.isoformat() for e in ends), (0.0, 0.0), 0.0, 0.0, (), False)
-    got = climb.factor_returns(records, NOW, {"a": run})
+    got = climb.factor_returns(records, NOW, run.times)
     assert got[0] is None  # the first period's start isn't kept
     assert got[1] == pytest.approx((1.02) * (1.03) - 1)  # the 3rd and 4th days
-    assert climb.factor_returns(records, NOW, {}) == []
+    assert climb.factor_returns(records, NOW, ()) == []
 
 
 def test_the_down_beta_needs_two_factor_days_on_each_side_of_0():

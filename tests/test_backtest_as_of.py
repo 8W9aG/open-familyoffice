@@ -102,6 +102,6 @@ def test_a_portfolio_rerun_as_of_its_record_with_newer_bars_writes_the_same_reco
     path = tmp_path / "p.json"
     path.write_text(backtests.dumps(old))
     times, ledger = {p.id: as_of.at(as_of.RECORD, path, NOW)}, _Ledger()
-    evals, _ = bp._evaluate_all(reg, records, [p], TARGETS, Settings(FREE), ledger, AT, times)
+    evals, _, _ = bp._evaluate_all(reg, records, [p], TARGETS, Settings(FREE), ledger, AT, times)
     assert ledger.times == [first]  # the trial is logged at the portfolio's own time
     assert backtests.dumps(bp._portfolio_record(reg, p, evals[p.id], first)) == path.read_text()
