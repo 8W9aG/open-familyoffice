@@ -1,0 +1,31 @@
+name: Fade a jump in Polymarket's daily Bitcoin market when Bitcoin itself didn't move
+description: "A price that jumps with no news should come back. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. Each hour, the rule reads Coinbase's hourly closes of Bitcoin. When Bitcoin's move over the last 3 hours is at most half a standard deviation, from the last 168 hourly returns, it compares each market's last Up price, from the last hour, with its last price before that hour, from the last 3 hours. When Up fell by 10c or more it buys Up, and when Up rose by 10c or more it buys Down, at a price from 15c to 85c, with 5% of the bankroll, as a taker who pays Polymarket's fee. It holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY]
+datasets:
+  - {dataset: coinbase-exchange, symbol: BTC-USD}
+benchmark: cash
+parameters:
+  days: 7
+  lookback: 3
+  quiet: 0.5
+  fresh: 1
+  base: 3
+  move: 0.10
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each hour, in place of a last trade up to an hour old and fills at later trades on the side bought."
+    expected: "A jump read from the quotes, not from one trade, and fills for the 461 of 863 orders that found no later taker trade on their side."
+    impact: high
+  - dataset: Bitcoin's minute bars from Binance, the markets' resolution source
+    provider: Binance
+    access: free
+    adds: "Bitcoin's move from the venue that resolves the markets, read to the minute, in place of Coinbase's hourly closes."
+    expected: "A quiet filter that also sees a move inside the hour, which may drop jumps that were news after all."
+    impact: low
