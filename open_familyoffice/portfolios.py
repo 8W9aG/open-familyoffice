@@ -142,7 +142,7 @@ def _tail_closes(bars: Sequence[Bar], need: int) -> list[float]:
 
 
 Dropped = dict[str, list[datetime]]  # each ticker's bad prints, by the times dropped (#2414)
-State = Callable[[datetime], tuple[bool, dict[str, float]]]  # a regime's state and its weights
+State = Callable[[datetime], tuple[float, dict[str, float]]]  # a regime's state and its weights
 
 
 def regime_reader(registry: Registry, regime: Regime, records: Records, read: Feed,
@@ -158,27 +158,31 @@ def regime_reader(registry: Registry, regime: Regime, records: Records, read: Fe
 
     Returns:
         A function of the time that gives whether the state is on, and that state's weights.
-        It steps the switch, so call it once at each act, in time order. A regime with
-        ``forced`` states reads them in place of its condition.
+        A blend's state is its weight on the on state (#3274). It steps the switch, so call
+        it once at each act, in time order. A regime with ``forced`` states reads them in
+        place of its condition.
     """
     switch, forced, signal = regime_switch.Switch(regime.hold), regime.forced, regime.signal
     times = sorted(forced or {})
     policy = strategy_policy(registry, signal, records, cast(Targets, targets_for(signal)), read,
                              events=events)  # fmt: skip
 
-    def state(now: datetime) -> tuple[bool, dict[str, float]]:
+    def state(now: datetime) -> tuple[float, dict[str, float]]:
         """The state at ``now``, and its weights.
 
         Args:
             now: The time of the act.
 
         Returns:
-            Whether the state is on, and each strategy's weight.
+            Whether the state is on, or a blend's weight on it, and each strategy's weight.
         """
-        # pragma: no mutate, equivalent: the condition's rule ignores the drifted weights
-        reading = (regime_switch.holds(policy(now, {})) if forced is None  # pragma: no mutate
-                   else regime_switch.forced_at(times, forced, now))  # fmt: skip
-        on = switch.step(reading)
+        if forced is not None:
+            reading = regime_switch.forced_at(times, forced, now)
+        else:
+            targets = policy(now, {})  # pragma: no mutate (its rule ignores the drifted weights)
+            reading = (regime_switch.blended(targets) if regime.blend
+                       else regime_switch.holds(targets))  # fmt: skip
+        on = reading if regime.blend else switch.step(bool(reading))
         return on, regime_switch.weights(regime, on)
 
     return state
@@ -189,7 +193,7 @@ def combined(  # long-function: the policy closure, with the weights and demands
     targets_of: Mapping[str, Targets], feed: Feed = basis,
     seen: MutableMapping[datetime, dict[str, float]] | None = None,
     asked: MutableMapping[datetime, dict[str, float]] | None = None,
-    states: MutableMapping[datetime, bool] | None = None,
+    states: MutableMapping[datetime, float] | None = None,
 ) -> Policy:  # fmt: skip
     """The portfolio as one policy: each strategy's checked targets times its weight, summed.
 
@@ -380,7 +384,7 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
     horizon = finest([s.horizon for s in held])  # it acts when its finest strategy is due
     seen: dict[datetime, dict[str, float]] = {}
     asked: dict[datetime, dict[str, float]] = {}  # each strategy's demand, for a shared pool
-    states: dict[datetime, bool] = {}  # a regime portfolio's state at each act (#3126)
+    states: dict[datetime, float] = {}  # a regime portfolio's state at each act (#3126)
     stages = Stages(len(STAGES))  # an hourly run can take minutes, so it says where it is (#1748)
     stages.next(f"{portfolio.id}: {STAGES[0]} on {len(m.times)} times")
     run = simulate(m, combined(registry, portfolio, records, targets_of, feed, seen, asked, states),

@@ -259,15 +259,16 @@ With `regime`, the `regime` block has these fields:
 | Field | Meaning |
 | --- | --- |
 | `ticker` | the registered ticker whose bars clock the condition. It need not be tradable, and the portfolio never trades it |
-| `when` | the condition, in the rule grammar of a strategy (`spec.py`), for example `zscore(series(fred.VIXCLS), window) > $threshold` |
+| `when` | the condition, in the rule grammar of a strategy (`spec.py`), for example `zscore(series(fred.VIXCLS), window) > $threshold`. Give `when` or `blend`, not both |
+| `blend` | in place of `when`: a node of the rule grammar whose value, clipped to [0, 1], is the weight `b` on `then`, for example `difference($one, calm(markov))`. The portfolio holds `b × then + (1 − b) × otherwise` (#3274) |
 | `datasets` | optional: the series that the condition reads, as a strategy's `datasets` |
 | `parameters` | optional: the condition's named parameters, as a strategy's |
 | `horizon` | optional: the bars that the condition reads, `daily` by default |
-| `hold` | optional: the fewest decisions that a new state is kept, 1 or more (1 by default) |
+| `hold` | optional, with `when` only: the fewest decisions that a new state is kept, 1 or more (1 by default) |
 | `then` | the weights while the condition holds: some of the portfolio's strategies, each 0 or more, summing to 1 |
 | `otherwise` | the weights while it doesn't hold, in the same form. YAML reads `on` and `off` as true and false, so the block doesn't use them |
 
-The registry reads the condition as a strategy on `ticker` that holds it while the condition holds, so the condition reads only data published before each decision (`switching.regime.read`). The portfolio reads it each time its finest strategy is due, and a new state is kept for `hold` decisions (`switching.regime.Switch`). Before the condition can be read, it doesn't hold. A record keeps the share of decisions in the `then` state (`regime on share`) and the number of changes (`regime switches`). The hourly tick keeps no switch state, so a regime portfolio can't be `live` yet (#3272).
+The registry reads the condition as a strategy on `ticker` that holds it while the condition holds, so the condition reads only data published before each decision (`switching.regime.read`). The portfolio reads it each time its finest strategy is due, and a new state is kept for `hold` decisions (`switching.regime.Switch`). Before the condition can be read, it doesn't hold. A record keeps the share of decisions in the `then` state (`regime on share`) and the number of changes (`regime switches`). The registry reads a `blend` as the `scale` of a strategy that holds `ticker`, so the signal's target is `b`, and the portfolio reads it at each decision with no switch (#3274). For a blend, `regime on share` is the mean of `b`, and `regime switches` is the sum of its changes, in full switches. The hourly tick keeps no switch state, so a regime portfolio can't be `live` yet (#3272).
 
 A strategy whose spread can't be read yet, or is 0 (as in cash), gets weight 0. If no strategy has positive spread, the weights fall back to equal. The harness (`portfolios.combined`) and the hourly tick use the same rule (`portfolios.weights`).
 

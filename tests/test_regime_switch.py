@@ -23,16 +23,27 @@ BLOCK = {"ticker": "AAA", "when": "price > $zero", "parameters": {"zero": 0},
 
 
 def _read(**block):
+    full = {k: v for k, v in {**BLOCK, **block}.items() if v is not None}  # None drops a key
     return _portfolio(Path("p.yaml"), {
         "name": "P", "description": "D", "status": "prelive", "weighting": REGIME,
-        "strategies": [{"strategy": "a"}, {"strategy": "b"}], "regime": {**BLOCK, **block},
+        "strategies": [{"strategy": "a"}, {"strategy": "b"}], "regime": full,
     })  # fmt: skip
 
 
-def _regime_world(when="price > $zero", hold=1):
+BLENDED = {"when": None, "blend": "ratio(price, $top)", "parameters": {"top": 200}}
+
+
+def _regime_world(when="price > $zero", hold=1, **block):
     """The two-strategy world of the portfolio tests, with a regime on AAA's price."""
     reg, p, records = _world(weights=(None, None))
-    regime = _read(when=when, hold=hold).regime
+    regime = _read(when=when, hold=hold, **block).regime
+    return reg, replace(p, weighting=REGIME, regime=regime), records
+
+
+def _blend_world(**block):
+    """The same world, with a blend on AAA's price over 200."""
+    reg, p, records = _world(weights=(None, None))
+    regime = _read(**{**BLENDED, **block}).regime
     return reg, replace(p, weighting=REGIME, regime=regime), records
 
 
@@ -71,6 +82,10 @@ def test_the_registry_reads_the_condition_as_a_strategy_on_its_ticker():
         ({"otherwise": {"a": 0.5}}, r"^p\.yaml: regime otherwise sums to 0\.5, not 1$"),
         ({"when": "price > nothing"}, r"^p\.yaml: the regime's condition: .*unknown operator"),
         ({"colour": "red"}, r"^p\.yaml: unknown colour$"),
+        ({"when": None}, r"^p\.yaml: a regime gives a when or a blend: give one of them$"),
+        ({"blend": "price"}, r"^p\.yaml: a regime gives a when or a blend: give one of them$"),
+        ({**BLENDED, "hold": 2}, r"^p\.yaml: a regime blend has no switch, so it takes no hold$"),
+        ({**BLENDED, "blend": "price > nothing"}, "the regime's condition: .*unknown operator"),
     ],
 )  # fmt: skip
 def test_a_bad_regime_is_refused(block, match):
@@ -120,6 +135,16 @@ def test_a_regime_portfolio_can_t_be_live_yet(root):  # noqa: F811
         units.load(root)
 
 
+def test_the_registry_reads_a_blend_as_the_scale_of_a_holding_of_its_ticker():
+    r = _read(**BLENDED).regime
+    assert r.blend and r.hold == 1 and "when" not in r.signal.rule
+    assert r.signal.rule["scale"] == {"ratio": {"a": {"price": {}},
+                                                "b": {"value": {"name": "top"}}}}  # fmt: skip
+    assert not _read().regime.blend
+    assert r.hashed() == {"hold": 1, "on": r.on, "off": r.off, "blend": True}
+    assert "blend" not in _read().regime.hashed()  # a switch's fingerprint is as before
+
+
 def test_signals_lists_only_the_regime_portfolios_conditions():
     regime = _read()
     plain = replace(regime, regime=None)
@@ -152,6 +177,26 @@ def test_a_forced_reading_is_false_before_the_first_and_the_last_one_after():
 def test_the_summary_is_empty_for_a_portfolio_without_a_regime():
     assert summary({}) == {}
     assert summary({AT: True}) == {"regime on share": 1.0, "regime switches": 0.0}
+
+
+def test_a_blend_s_summary_is_its_mean_weight_and_the_sum_of_its_moves():
+    days = [AT + timedelta(days=d) for d in range(4)]
+    out = summary(dict(zip(days, (0.2, 0.6, 0.1, 0.1), strict=True)))
+    assert out == {"regime on share": pytest.approx(0.25), "regime switches": pytest.approx(0.9)}
+
+
+def test_a_blend_is_the_signal_s_target_clipped_to_0_and_1():
+    assert regime_switch.blended({}) == 0.0
+    assert regime_switch.blended({"AAA": 0.3}) == 0.3
+    assert regime_switch.blended({"AAA": -0.5}) == 0.0
+    assert regime_switch.blended({"AAA": 2.0}) == 1.0
+
+
+def test_a_blend_s_weights_mix_the_two_states():
+    r = _read(**BLENDED, then={"a": 0.8, "b": 0.2}).regime
+    assert regime_switch.weights(r, 0.5) == pytest.approx({"a": 0.4, "b": 0.6})
+    assert regime_switch.weights(r, 0.0) == {"a": 0.0, "b": 1.0}
+    assert regime_switch.weights(r, 1.0) == pytest.approx({"a": 0.8, "b": 0.2})
 
 
 # The harness
@@ -187,6 +232,31 @@ def test_the_portfolio_reads_forced_states_in_place_of_its_condition():
     assert list(states.values()) == [False, False, True]
 
 
+def test_a_blend_portfolio_holds_each_strategy_by_the_blend():
+    reg, p, records = _blend_world()
+    states = {}
+    out = combined(reg, p, records, TARGETS, states=states)(NOW, {})
+    b = states[NOW]
+    assert 0 < b < 1  # AAA's walk stays below 200
+    assert out == pytest.approx({"AAA": b, "BBB": 1 - b})
+    reg, p, records = _blend_world(parameters={"top": 1})  # far above 1: all on then
+    assert combined(reg, p, records, TARGETS)(NOW, {}) == pytest.approx({"AAA": 1.0, "BBB": 0.0})
+
+
+def test_a_blend_reads_no_switch_and_takes_forced_weights():
+    reg, p, records = _blend_world()
+
+    def blind(_lines, _now, _horizon):
+        return []
+
+    assert regime_reader(reg, p.regime, records, blind, None)(NOW) == (0.0, {"a": 0.0, "b": 1.0})
+    later = NOW + timedelta(days=1)
+    forced = replace(p, regime=replace(p.regime, forced={NOW: 0.25, later: 0.75}))
+    state = regime_reader(reg, forced.regime, records, blind, None)
+    assert state(NOW) == (0.25, {"a": 0.25, "b": 0.75})
+    assert state(later) == (0.75, {"a": 0.75, "b": 0.25})  # no hold keeps the first weight
+
+
 def test_a_regime_portfolio_s_record_has_its_on_share_and_its_switches():
     reg, p, records = _regime_world()
     settings = Settings(FREE)
@@ -214,7 +284,8 @@ def test_the_fingerprint_reads_the_regime_and_keeps_the_others():
     assert base != backtests.portfolio_fingerprint(reg, plain)
     for changed in (replace(p.regime, hold=2), replace(p.regime, on={"a": 0.5, "b": 0.5}),
                     replace(p.regime, off={"a": 1.0, "b": 0.0}),
-                    _regime_world(when="price < $zero")[1].regime):  # fmt: skip
+                    _regime_world(when="price < $zero")[1].regime,
+                    replace(p.regime, blend=True)):  # fmt: skip
         assert backtests.portfolio_fingerprint(reg, replace(p, regime=changed)) != base
 
 

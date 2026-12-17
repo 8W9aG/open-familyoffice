@@ -19,9 +19,11 @@ from figure_svg import Figure, Panel  # noqa: E402
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "regime-switching-portfolios"
 CYCLE = "9s"  # the animated figure's loop
 HOLD = 75.0  # the share of the loop, in percent, when the last row shows; the rest holds it
-PAIR_NAMES = {"equities-gold": "SPY or gold", "momentum-credit": "ETF momentum or credit"}
+PAIR_NAMES = {"equities-gold": "SPY or gold", "momentum-credit": "momentum or credit"}
 CONDITION_NAMES = {"vix": "VIX z-score above 1", "trend": "SPY below its 200-day mean",
-                   "markov": "Markov condition 2 or 3"}  # fmt: skip
+                   "markov": "Markov condition 2 or 3", "vix blend": "blend on the VIX z-score",
+                   "trend blend": "blend on SPY's 200-day gap",
+                   "markov blend": "blend on not the calmest"}  # fmt: skip
 MIXES = (("equal", "open sc2", "equal weights"), ("matched", "open sc3", "matched weights"),
          ("inverse volatility", "open sneutral", "inverse volatility"))  # fmt: skip
 SHORT_PAIRS = {"equities-gold": "SPY or gold", "momentum-credit": "momentum or credit"}
@@ -40,6 +42,18 @@ def _of(lines: list[dict[str, Any]], kind: str) -> list[dict[str, Any]]:
         The rows, in the file's order.
     """
     return [x for x in lines if x["kind"] == kind]
+
+
+def _ordered(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The rows of the regime portfolios, the six switches first and then the six blends.
+
+    Args:
+        rows: Rows with a condition, in the file's order.
+
+    Returns:
+        The rows, each group in the file's order.
+    """
+    return sorted(rows, key=lambda r: r["condition"].endswith(" blend"))
 
 
 def _label(row: dict[str, Any]) -> str:
@@ -81,20 +95,21 @@ def shifts(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, it
     Returns:
         The SVG.
     """
-    rows = _of(lines, "random")
+    rows = _ordered(_of(lines, "random"))
     below = sum(r["sharpe"] < _static(lines, r["pair"], r["condition"])["equal"] for r in rows)
     above = sum(r["sharpe"] > r["hi"] for r in rows)
     fig = Figure(
-        [f"{below} of {len(rows)} regime switches trail the equal mix of the same two sleeves,",
-         f"and {above} is above the 95th percentile of its own switches moved in time"],
+        [f"{below} of {len(rows)} regime portfolios trail the equal mix of the same two sleeves,",
+         f"and {above} of {len(rows)} beat the 95th percentile of their own switches moved in "
+         "time"],
         ["Net Sharpe ratio over bills, 1993-2026. Bar: 5th to 95th percentile of 100 random "
          "shifts of the",
          "portfolio's own switches; tick: their median; dot: the regime portfolio; rings: two "
          "static mixes"],
-        f"Six rows, one for each regime portfolio. In {below} rows the dot is left of the ring "
-        f"of the equal mix. In {len(rows) - above} rows it is inside the bar of its random "
-        "shifts. In the row of the SPY trend on the momentum and credit pair, the dot is "
-        "right of the bar and of every ring.",
+        f"{len(rows)} rows, one for each regime portfolio: six switches, then six blends. In "
+        f"{below} rows the dot is left of the ring of the equal mix. In {len(rows) - above} "
+        "rows it is inside the bar of its random shifts. In the two rows of the SPY trend on "
+        "the momentum and credit pair, the dot is right of the bar and of every ring.",
     )  # fmt: skip
     values = [
         v
@@ -129,7 +144,7 @@ def shifts(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, it
     fig.legend(
         legend_y,
         [
-            ("fc1", "regime switch"),
+            ("fc1", "regime portfolio"),
             ("fneutral", "random shifts"),
             ("fc2", "equal weights"),
             ("fc3", "matched weights"),
@@ -148,8 +163,9 @@ def gaps(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, its 
     Returns:
         The SVG.
     """
-    rows = _of(lines, "versus")
-    order = [(r["pair"], r["condition"]) for r in _of(lines, "random")]
+    names = {name for name, _cls, _text in MIXES}  # a blend's gap to its switch is in Table 4
+    rows = [r for r in _of(lines, "versus") if r["mix"] in names]
+    order = [(r["pair"], r["condition"]) for r in _ordered(_of(lines, "random"))]
     covers = sum(r["lo"] <= 0 <= r["hi"] for r in rows)
     negative = sum(r["gap"] < 0 for r in rows)
     fig = Figure(
@@ -159,8 +175,9 @@ def gaps(lines: list[dict[str, Any]]) -> str:  # long-function: one figure, its 
          "paired circular",
          "block bootstrap (63-day blocks, 2,000 draws). Each row has three marks, one for "
          "each mix"],
-        "Six groups of three intervals. Most marks are left of zero; the three marks of the "
-        "SPY trend on the momentum and credit pair are right of it.",
+        f"{len(order)} groups of three intervals: six switches, then six blends. Most marks "
+        "are left of zero; the three marks of the SPY trend on the momentum and credit pair "
+        "are right of it, for the switch and for the blend.",
     )  # fmt: skip
     lo = math.floor(min(r["lo"] for r in rows) * 10) / 10
     hi = math.ceil(max(r["hi"] for r in rows) * 10) / 10
