@@ -1,0 +1,27 @@
+name: Buy the side of Kalshi's GDP markets that the 2-year Treasury yield's move in the quarter favours
+description: "The 2-year Treasury yield is the bond market's running forecast of the policy rate, and it moves each day on news about demand. A thin Kalshi market may price that news late. Each day, it reads the 2-year yield (FRED's DGS2) as known then. For each Kalshi GDP market that closes within 90 days, it reads the yield's change in percentage points over the quarter that the market resolves on, from the last day before the quarter to the newest day known in it. After a rise of 0.25 points or more it buys yes, and after a fall of 0.25 points or more it buys no, if that side's last traded price is from 15c to 85c. Each order is 3% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-GDP]
+datasets:
+  - {dataset: fred, symbol: DGS2}
+benchmark: cash
+parameters:
+  days_to_close: 90
+  move: 0.25
+  low: 0.15
+  high: 0.85
+  stake: 0.03
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
+    expected: "Fills on the 3,582 of 3,698 orders that found no later taker trade on their side, so that the test reads more than 116 bets."
+    impact: high
+  - dataset: 5-year breakeven inflation rate (T5YIE)
+    provider: Federal Reserve Bank of St. Louis, through FRED
+    access: free
+    adds: "The bond market's expected inflation, to take out of the 2-year yield's move and leave its part about real growth."
+    expected: "Fewer trades in quarters where the yield moved on inflation or the Fed and not on demand, as in the first half of 2022."
+    impact: medium
