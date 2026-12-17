@@ -28,6 +28,8 @@ sources:
     symbol: "701221@..2018-12-19"
   - dataset: sec-insiders
     symbol: "1739940@2018-12-20.."
+  - dataset: alpha-vantage-earnings
+    symbol: "CI"
 wikipedia: "The_Cigna_Group"
 spread:
   bps: 3.05
