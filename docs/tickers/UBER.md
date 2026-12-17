@@ -205,7 +205,7 @@ Papers with open issues and no review yet:
 
 ## 6. What the project knows
 
-46 strategies trade or read `UBER`. None trades it alone, so no verdict below is about `UBER` itself. Most hold S&P 100 members as known at the time. Our copy has `UBER` as a member only from 2025-09-21 (section 3), so these rules could hold it only in their last 15 months. The emotion and news rules read `gdelt`, where `UBER` has almost no mentions (#3425). The table gives the net results in `backtests/`, against equal weights in the same universe (1/N) where the record has them.
+48 strategies trade or read `UBER`. None trades it alone, so no verdict below is about `UBER` itself. Most hold S&P 100 members as known at the time. Our copy has `UBER` as a member only from 2025-09-21 (section 3), so these rules could hold it only in their last 15 months. The emotion and news rules read `gdelt`, where `UBER` has almost no mentions (#3425). The table gives the net results in `backtests/`, against equal weights in the same universe (1/N) where the record has them.
 
 | Strategy | Start | Net return a year | Net Sharpe | 1/N Sharpe | Verdict |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -220,6 +220,8 @@ Papers with open issues and no review yet:
 | `sp100-attention-spike-skip` | 2016 | 11.7% | 0.67 | 0.75 | candidate |
 | `sp100-momentum-12-1` | 2009 | 13.4% | 0.63 | 0.79 | candidate |
 | `sp100-announcement-month` | 2009 | 11.7% | 0.62 | 0.79 | candidate |
+| `fund-copy-hashed` | 2008 | 8.1% | 0.59 | 0.81 | candidate |
+| `fund-copy-skilled` | 2008 | 8.0% | 0.58 | 0.81 | candidate |
 | `financial-comps-sp100` | 2010 | 10.9% | 0.53 | 0.79 | candidate |
 | `greenwald-epv-sp100` | 2011 | 8.7% | 0.45 | 0.74 | candidate |
 | `emotion-sadness-tail-drop-21d` | 2023 | 19.4% | 0.97 | none | **rejected** |
