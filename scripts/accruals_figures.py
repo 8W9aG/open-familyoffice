@@ -21,14 +21,17 @@ CYCLE = "10s"  # the animated figure's loop
 # The growth figure's runs: key, line class, legend dot class, legend name, end label.
 RUNS = (("rule", "line sc1", "fc1", "the rule", "rule"),
         ("depreciation", "line sc3", "fc3", "depreciation added back", "depreciation"),
+        ("noncash", "line sc3 dash", "fc3", "pay in shares also added back, dashed", "both charges"),
         ("without", "line sc2", "fc2", "never AMZN or META", "no AMZN, META"),
         ("buy-and-hold", "line sneutral", "fneutral", "buy-and-hold of the universe",
          "buy-and-hold"))  # fmt: skip
 # The placebo figure's marked runs: key, label, line class.
 MARKS = (("rule", "the rule", "line sc1"), ("depreciation", "depreciation", "line sc3"),
+         ("noncash", "both charges", "line sc3 dash"),
          ("without", "no AMZN, META", "line sc2"), ("scored", "all scored", "line sneutral"),
          ("high", "high accruals", "line sneutral"))  # fmt: skip
 BINS = 30  # the placebo histogram's bins
+DASH = ".dash{stroke-dasharray:6 3}"  # the style of the score with both charges added back
 
 
 def _first(lines: list[dict], kind: str, **match: object) -> dict:
@@ -133,7 +136,7 @@ def held(lines: list[dict]) -> str:  # long-function: one animated figure, its t
 
 
 def growth(lines: list[dict]) -> str:
-    """Figure 2: the growth of 1 in the rule, its two diagnostics and buy-and-hold.
+    """Figure 2: the growth of 1 in the rule, its three diagnostics and buy-and-hold.
 
     Args:
         lines: The paper's results.
@@ -151,9 +154,10 @@ def growth(lines: list[dict]) -> str:
         ["The growth of 1, net of costs, before tax, each week, on a log scale. Each "
          "diagnostic changes one thing in the rule",
          "and is not a trial. In late 2009 the book without AMZN and META held cash"],
-        "Four rising lines on a log scale from October 2009 to December 2026. The rule's line "
-        "and the line with depreciation added back end highest. The line that never holds AMZN "
-        "or META and buy-and-hold's line end close together, below them.",
+        "Five rising lines on a log scale from October 2009 to December 2026. The rule's line "
+        "and the line with depreciation added back end highest, and the line with pay in "
+        "shares also added back ends a little below them. The line that never holds AMZN or "
+        "META and buy-and-hold's line end close together, below them.",
     )  # fmt: skip
     (panel,) = columns(fig, 1, 50, fig.body_top + 24, 300, (2009.6, 2027.0),
                        (math.log10(0.6), math.log10(40)), right=120)  # fmt: skip
@@ -172,8 +176,9 @@ def growth(lines: list[dict]) -> str:
         fig.text(panel.x(2027.0) + 6, y, f"{label} {end[key]:.0f}", "small")
         last_y = y
     below = panel.top + panel.height
-    fig.legend(below + 40, [(r[2], r[3]) for r in RUNS[:2]])
-    fig.legend(below + 60, [(r[2], r[3]) for r in RUNS[2:]])
+    fig.motion = DASH
+    fig.legend(below + 40, [(r[2], r[3]) for r in RUNS[:3]])
+    fig.legend(below + 60, [(r[2], r[3]) for r in RUNS[3:]])
     fig.bottom += 40
     return fig.render()
 
@@ -208,8 +213,9 @@ def placebo(lines: list[dict]) -> str:  # long-function: one figure, its text fi
          "members with a score. Lines: the rule and its diagnostics, which are not trials"],
         f"A histogram of {pl['draws']:,} Sharpe ratios, centred near "
         f"{pl['sharpes']['rule']['p50']:.2f}, from about {lo:.1f} to {hi:.1f}. Vertical "
-        f"lines mark the rule at {own['rule']:.2f} and depreciation added back at "
-        f"{own['depreciation']:.2f}, both at the right tail; the book without AMZN and META at "
+        f"lines mark the rule at {own['rule']:.2f}, depreciation added back at "
+        f"{own['depreciation']:.2f} and both charges added back at {own['noncash']:.2f}, all "
+        f"at the right tail; the book without AMZN and META at "
         f"{own['without']:.2f}; every scored member at {own['scored']:.2f}; and the highest "
         f"accruals at {own['high']:.2f}, near the middle.",
     )  # fmt: skip
@@ -228,6 +234,7 @@ def placebo(lines: list[dict]) -> str:  # long-function: one figure, its text fi
         x, y = panel.x(own[key]), panel.top + 12 + 14 * k
         fig.line(x, y - 10, x, panel.y(0), cls)
         fig.text(x + 4, y, f"{label} {own[key]:.2f}", "small")
+    fig.motion = DASH
     fig.text(panel.x((lo + hi) / 2), panel.y(0) + 36, "Sharpe ratio over bills, net of costs",
              "small", "middle")  # fmt: skip
     fig.bottom += 50
