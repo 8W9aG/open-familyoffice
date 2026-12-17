@@ -83,6 +83,7 @@ The maintainer decided on 2026-12-02 that these PRs merge like any other, when e
    ```bash
    python3 scripts/next_issue.py --pull
    ```
+   A runner-up from the backlog has a `pull it in: python3 scripts/next_issue.py --pull <number>` line under its claim command (#1841). That happens after an answered pick, when the release has no candidate. Run that line only after the claim exits 0, so that an issue another agent holds stays out of the release.
    Pull one issue at a time, and only when the release has nothing left. The release cadence (`release` skill, *When to release*) decides when the release goes out, not how full it is.
 5. **Claim it, then work it with `work-an-issue`.** Run the claim command that the script printed for the pick. The claim is a branch, `claim/issue-<number>`, and GitHub lets only one agent create it (#6725). Exit 3 means another agent took the issue since the script ran. Then claim the next runner-up the same way, and do step 3's checks on it. Exit 0 means the issue is yours, and the claim set it In Progress. While holding the claim, post a `**Progress** (agent <id>)` comment at least once every hour (#2125). That skill then posts the plan, posts deviations, opens the PR and posts what shipped. Its eligibility check runs again there. For an issue that adds a dataset, a ticker, or a series of an existing dataset, also follow the `add-dataset` skill (#1162).
 6. **Land the PR.** Don't move on while the issue's PR is open. The maintainer decided on 2026-11-14 that this skill merges its own PR once CI passes.
