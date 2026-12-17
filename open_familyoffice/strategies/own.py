@@ -43,9 +43,10 @@ XBRL = "sec-xbrl"  # a ticker's source here has its CIK, and a rule reads it by 
 EDGAR = "sec-edgar"  # a ticker's source here has its CIK, for 8-K Item 2.02 releases (#915)
 INDEX = "index-history"  # a ticker's source here is its index symbol, read by index (#865)
 INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
+OWNERS = "sec-insider-owners"  # each insider's Form 4 trades, by the sec-insiders CIK (#3385)
 TEXT = filings.DATASET  # a ticker's source here, or else its sec-xbrl one, has its CIK (#1255)
 NARRATIVE = narrative.DATASET  # a ticker's dated 10-K/8-K DCF inputs (#800)
-DAILY_ONLY = (INSIDERS, wikipedia.DATASET, TEXT, NARRATIVE, cot.DATASET)  # daily bars only
+DAILY_ONLY = (INSIDERS, OWNERS, wikipedia.DATASET, TEXT, NARRATIVE, cot.DATASET)  # daily bars
 # 15-minute bars kept as hourly, read so at any horizon. pull-gdelt pulls them, not the tick.
 HOURLY_ONLY = (gdelt.DATASET,)
 
@@ -171,7 +172,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that a rule reads from its tickers' own sources: filings and memberships.
 
     These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
-    and each ticker's ``sec-insiders`` series (#908). With ``views``, they are also the page
+    and each ticker's ``sec-insiders`` series (#908), or with ``copied`` its
+    ``sec-insider-owners`` series (#3385). With ``views``, they are also the page
     views of each ticker's Wikipedia article (#1334). With ``emotion``, they are also each
     ticker's ``gdelt`` series (#1986), as with ``overnight_news``, which also reads the batches
     that GDELT served (#2092). With ``cup``, they are also the
@@ -202,9 +204,11 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     if text_fields(strategy.rule):  # each ticker's filing-text measures (#1255)
         tciks = [c for t in strategy.tickers for c in _text_parts(registry, t)]
         found += [Source(TEXT, cik) for cik in tciks]
+    iciks = [c for t in strategy.tickers for c in _parts(registry, t, INSIDERS)]
     if insider_fields(strategy.rule):
-        iciks = [c for t in strategy.tickers for c in _parts(registry, t, INSIDERS)]
         found += [Source(INSIDERS, cik) for cik in iciks]
+    if uses(strategy.rule, "copied"):  # each insider's trades, by the same CIKs (#3385)
+        found += [Source(OWNERS, cik) for cik in iciks]
     found += _ticker_series(registry, strategy)
     found += _narrative_sources(strategy, ciks)
     if earnings_fields(strategy.rule) or EARNINGS in events(strategy.rule):

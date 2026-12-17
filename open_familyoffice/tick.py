@@ -50,6 +50,7 @@ from open_familyoffice import (
     contract_paper,
     event_replay,
     holdings,
+    insider_owners,
     insiders,
     wikipedia,
 )
@@ -216,6 +217,7 @@ def pull(
     """
     clear_xbrl()
     insiders.clear()
+    insider_owners.clear()
     holdings.clear()
     statuses = {}
     with store.batch():  # one write of the state, not one for each series (#2229)

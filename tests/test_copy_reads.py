@@ -1,0 +1,170 @@
+"""The ``copied`` input: what the chosen insiders of a company bought (#3385)."""
+
+import math
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from open_familyoffice import copy_reads, expr, spec, strategies
+from open_familyoffice.insider_owners import DATASET, OWNER
+from open_familyoffice.interpreter import Context, interpret
+from open_familyoffice.store import KNOWN, Bar
+from open_familyoffice.strategies import own
+from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+
+DAY = timedelta(days=1)
+START = datetime(2025, 1, 1, tzinfo=UTC)
+PX = Source("prices", "A")
+OWNERS = Source(DATASET, "100")
+ARGS = {"pick": "skill", "least": "least", "hold": "hold", "share": "share"}
+PARAMETERS = {"least": 2, "hold": 2, "share": 0.5}
+
+
+def _registry():
+    datasets = {n: Dataset(n, "N", "d", "p", "u", "free", ("daily",), "free", "raw")
+                for n in ("prices", "sec-insiders", DATASET)}  # fmt: skip
+    sources = (PX, Source("sec-insiders", "100"))
+    return Registry(datasets, {"A": Ticker("A", "A", "equities", "NYSE", True, "USD", sources)},
+                    {}, {})  # fmt: skip
+
+
+def _closes(count):
+    return [Bar((START + i * DAY).isoformat(), {"Close": 10.0 + i}) for i in range(count)]
+
+
+def _event(day, owner, net, n=0, known=None):
+    """An owner's day: filed on ``day``, public at the start of the next unless ``known``."""
+    at = START + day * DAY + n * timedelta(microseconds=1)
+    public = known if known is not None else (START + (day + 1) * DAY).timestamp()
+    return Bar(at.isoformat(), {OWNER: float(owner), "buy_value": max(net, 0.0),
+                                "sell_value": max(-net, 0.0), KNOWN: public})  # fmt: skip
+
+
+# Owner 9 buys on days 0 and 1, and the stock rises: a skill above 0. Owner 10 sells then:
+# a skill below 0. Both buy on day 4. The hash at a share of 0.5 chooses 10, not 9.
+EVENTS = [_event(0, 9, 100.0), _event(0, 10, -40.0, 1), _event(1, 9, 50.0),
+          _event(1, 10, -30.0, 1), _event(4, 9, 100.0), _event(4, 10, 50.0, 1)]  # fmt: skip
+
+
+def _ctx(series, now, history=None):
+    data = strategies.Data(_registry(), series)
+    return Context(data, ("A",), PARAMETERS, "A", now, history={} if history is None else history)
+
+
+def test_the_chosen_insiders_are_ranked_only_on_outcomes_that_ended():
+    series = {PX: _closes(7), OWNERS: EVENTS}
+    now = START + 7 * DAY
+    # Day 0's events are public at bar 1, and their outcomes end at bar 3; day 1's at bar 4.
+    # So at bar 5 each owner has two outcomes, and is eligible.
+    assert copy_reads.on_bars(_ctx(series, now), ARGS) == [0, 0, 0, 0, 0, 100.0, 0]
+    assert copy_reads.on_bars(_ctx(series, now), ARGS | {"pick": "hash"}) == [0, 0, 0, 0, 0,
+                                                                             50.0, 0]  # fmt: skip
+    # With a hold of 3, day 1's outcomes end at bar 5, at its close: they count at bar 5.
+    # With a hold of 4, they end at bar 6, after the choice: nobody is eligible at bar 5.
+    three = Context(strategies.Data(_registry(), series), ("A",), {**PARAMETERS, "hold": 3},
+                    "A", now)  # fmt: skip
+    assert copy_reads.on_bars(three, ARGS)[5] == 100.0
+    late = {**PARAMETERS, "hold": 4}
+    ctx = Context(strategies.Data(_registry(), series), ("A",), late, "A", now)
+    assert copy_reads.on_bars(ctx, ARGS) == [0.0] * 7
+
+
+def test_the_records_are_the_signed_returns_after_each_event():
+    series = {PX: _closes(7), OWNERS: EVENTS}
+    kept = copy_reads.book(_ctx(series, START + 7 * DAY), ARGS)
+    nine, ten = kept.records[9], kept.records[10]
+    first, second = 13 / 11 - 1, 14 / 12 - 1  # bars 1 to 3, and 2 to 4
+    assert nine.n == ten.n == 2  # day 4's outcomes end at bar 7, after the newest bar
+    assert nine.total == pytest.approx(first + second)
+    assert ten.total == pytest.approx(-first - second)
+    assert ten.squares == pytest.approx(first**2 + second**2)
+
+
+def test_an_event_public_after_the_newest_bar_counts_there_by_now():
+    events = [*EVENTS[:4], _event(4, 9, 100.0, known=(START + 4 * DAY).timestamp() + 1)]
+    series = {PX: _closes(5), OWNERS: events}
+    # Public a second after bar 4's time: not yet at bar 4, but by now it shows there.
+    assert copy_reads.on_bars(_ctx(series, START + 4 * DAY + timedelta(hours=1)), ARGS)[-1] == 100
+    assert copy_reads.on_bars(_ctx(series, START + 4 * DAY), ARGS)[-1] == 0
+    assert copy_reads.on_bars(_ctx({PX: [], OWNERS: events}, START), ARGS) == []
+
+
+def test_the_reading_keeps_its_work_and_agrees_with_a_fresh_one():
+    closes, feed = _closes(8), []
+    series = {PX: feed, OWNERS: EVENTS}
+    history: dict = {}
+    kept = None
+    for n in range(1, 9):
+        feed.extend(closes[len(feed) : n])
+        now = START + (n - 1) * DAY + timedelta(hours=21)
+        got = copy_reads.on_bars(_ctx(series, now, history=history), ARGS)
+        fresh = copy_reads.on_bars(_ctx({PX: closes[:n], OWNERS: EVENTS}, now), ARGS)
+        assert got == fresh
+        book = copy_reads.book(_ctx(series, now, history=history), ARGS)
+        assert kept is None or book is kept
+        kept = book
+    assert kept.done == 8 and kept.seen == len(EVENTS)
+
+
+def test_an_event_behind_a_later_one_counts_late_never_early():
+    slow = _event(0, 9, 100.0, known=(START + 3 * DAY).timestamp())
+    fast = _event(0, 10, 100.0, 1)
+    book = copy_reads.Book([(START + i * DAY).timestamp() for i in range(6)], [slow, fast])
+    book.done = 4
+    copy_reads._place(book, (START + 5 * DAY).timestamp())
+    assert book.at == {4: {9: 100.0, 10: 100.0}}
+
+
+def test_skill_and_the_hash():
+    record = copy_reads.Record()
+    assert record.t() == 0.0
+    for r in (0.1, 0.3):
+        record.add(r)
+    assert record.t() == pytest.approx(0.2 / (math.sqrt(0.02) / math.sqrt(2)))
+    flat = copy_reads.Record(2, 0.2, 0.02)
+    assert flat.t() == math.inf
+    assert copy_reads.Record(2, -0.2, 0.02).t() == -math.inf
+    assert copy_reads.Record(2, 0.0, 0.0).t() == 0.0
+    assert copy_reads.hashed(7, 0.5) and not copy_reads.hashed(8, 0.5)
+    records = {1: copy_reads.Record(3, 0.3, 0.05), 2: copy_reads.Record(3, 0.6, 0.2),
+               3: copy_reads.Record(3, -0.3, 0.05), 4: copy_reads.Record(1, 9.0, 81.0)}  # fmt: skip
+    assert copy_reads.chosen(records, "skill", 3, 0.5) == {1, 2}
+    assert copy_reads.chosen(records, "skill", 3, 0.1) == {1}  # at least one: the best
+    only_bad = {3: records[3]}
+    assert copy_reads.chosen(only_bad, "skill", 3, 1.0) == set()  # a skill above 0 only
+    assert copy_reads.chosen(records, "hash", 3, 0.5) == {o for o in (1, 2, 3)
+                                                          if copy_reads.hashed(o, 0.5)}  # fmt: skip
+
+
+def test_copied_parses_and_checks_its_numbers():
+    node = {"copied": ARGS}
+    assert expr.parse("copied(skill, least, hold, share)") == node
+    rule = {"score": node, "sizing": {"weights": "equal", "side": "long"}}
+    assert spec.check(rule, PARAMETERS) == rule
+    for args, parameters, error in (
+        (ARGS | {"pick": "best"}, PARAMETERS, "pick: one of skill, hash"),
+        (ARGS, {**PARAMETERS, "least": 1}, "least: a whole number, at least 2"),
+        (ARGS, {**PARAMETERS, "least": 2.5}, "least: a whole number, at least 2"),
+        (ARGS, {**PARAMETERS, "hold": 0}, "hold: a whole number, at least 1"),
+        (ARGS, {**PARAMETERS, "hold": 1.5}, "hold: a whole number, at least 1"),
+        (ARGS, {**PARAMETERS, "share": 0}, "share: above 0 and at most 1"),
+        (ARGS, {**PARAMETERS, "share": 1.5}, "share: above 0 and at most 1"),
+    ):
+        with pytest.raises(spec.SpecError, match=error):
+            spec.check({**rule, "score": {"copied": args}}, parameters)
+    assert spec.check(rule, {**PARAMETERS, "share": 1, "hold": 1}) == rule
+
+
+def test_a_rule_reads_copied_and_the_strategy_pulls_each_owner_series():
+    parameters = {**PARAMETERS, "window": 2, "zero": 0}
+    rule = spec.check(expr.compile_rule({
+        "score": "price", "when": "sum(copied(skill, least, hold, share), window) > $zero",
+        "sizing": {"weights": "equal", "side": "long"}}), parameters)  # fmt: skip
+    held = interpret(rule, ("A",), parameters)
+    data = strategies.Data(_registry(), {PX: _closes(6), OWNERS: EVENTS})
+    assert held(data, START + 5 * DAY + timedelta(hours=21)) == {"A": 1.0}
+    early = strategies.Data(_registry(), {PX: _closes(5), OWNERS: EVENTS})
+    assert held(early, START + 4 * DAY + timedelta(hours=21)) == {}
+    unit = Strategy("s", "s", "d", "weekly", "prelive", ("A",), (), parameters, rule=rule)
+    assert OWNERS in own.filed(_registry(), unit)
+    assert Source("sec-insiders", "100") not in own.filed(_registry(), unit)
