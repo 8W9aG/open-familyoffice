@@ -1,0 +1,13 @@
+type: article
+title: Does Copying Skilled Wallets Pay in Polymarket's Daily Bitcoin Markets?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-17'
+version: '1.0'
+url: https://open-familyoffice.com/research/polymarket-wallet-copy/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:f2c3e6fcf5c0df17266e0096f5dece88f0d3dd64ab5f5eb2c872719effce9c63
+  description: SHA-256 of the published text above its addenda, and of its results files
