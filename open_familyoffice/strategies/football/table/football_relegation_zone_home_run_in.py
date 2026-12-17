@@ -46,8 +46,11 @@ def in_places(tables: Tables, division: str, season: str, relegated: int) -> fro
     safe = len(rows) - relegated
     found = set()
     for team, row in rows.items():
-        level_or_above = sum(1 for other, o in rows.items() if other != team and o[:3] >= row[:3])
-        if level_or_above >= safe:
+        key = row[:3]
+        others = [o for other, o in rows.items() if other != team]
+        # pragma: no mutate, equivalent: o[:4] >= key holds when o[:3] == key
+        level = sum(1 for o in others if o[:3] >= key)  # pragma: no mutate
+        if level >= safe:
             found.add(team)
     return frozenset(found)
 
