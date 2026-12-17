@@ -21,6 +21,8 @@ from dataclasses import replace
 from datetime import datetime
 from typing import cast
 
+from labinacan.progress import Stages
+
 from open_familyoffice import (
     betas,
     cash,
@@ -62,6 +64,10 @@ from open_familyoffice.switching.regime import Regime
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.withholding import source_of
+
+# The steps of one portfolio's simulate phase, which :func:`simulated_portfolio` names (#1748).
+STAGES = ("running the portfolio", "its benchmarks, the oracle and each strategy alone",
+          "its fragility", "its reports")  # fmt: skip
 
 
 def weight(portfolio: Portfolio, holding: Holding) -> float:
@@ -375,8 +381,11 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
     seen: dict[datetime, dict[str, float]] = {}
     asked: dict[datetime, dict[str, float]] = {}  # each strategy's demand, for a shared pool
     states: dict[datetime, bool] = {}  # a regime portfolio's state at each act (#3126)
+    stages = Stages(len(STAGES))  # an hourly run can take minutes, so it says where it is (#1748)
+    stages.next(f"{portfolio.id}: {STAGES[0]} on {len(m.times)} times")
     run = simulate(m, combined(registry, portfolio, records, targets_of, feed, seen, asked, states),
                    model, capital, horizon)  # fmt: skip
+    stages.next(f"{portfolio.id}: {STAGES[1]}")
     benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
     # The oracle runs through the first strategy's feed, which every holding shares.
     oracle = Oracle(held[0].tickers[0])
@@ -386,10 +395,12 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
     ids = [h.strategy for h in portfolio.holdings]
     path = in_force(seen, m.times[:-1], ids)
     means = {sid: statistics.fmean(ws) for sid, ws in path.items()}  # each mean weight (#1519)
+    stages.next(f"{portfolio.id}: {STAGES[2]}")
     frag = fragility.for_portfolio(run, m, records, registry, portfolio, targets_of, settings)
     shares = contributions({sid: r.returns for sid, r in alone.items()}, path, run.returns)
     pool = (use.pool_report(path, in_force(asked, m.times[:-1], ids), portfolio.cap)
             if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
+    stages.next(f"{portfolio.id}: {STAGES[3]}")
     reports = {**report(run, m, records, at, settings, benchmarks[0]),
                **shares, **pool, **betas.report(run, benchmarks[0], m.times, records, at),
                **factors.report(run, m.times, records, at),

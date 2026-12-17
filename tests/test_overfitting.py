@@ -354,6 +354,32 @@ def test_circular_batch_matches_circular_and_validates():
         circular_batch(4, 2, 0, random.Random(0))
 
 
+def test_block_starts_give_the_rows_of_circular_and_the_same_bootstrap_error():
+    from open_familyoffice import bootstrap_blocks as bootstrap
+    from open_familyoffice import metrics
+
+    for n, block, count in ((5, 3, 12), (10, 10, 8), (17, 5, 15), (3, 1, 6)):
+        r1, r2 = random.Random(7), random.Random(7)
+        expected = [circular(n, block, r1) for _ in range(count)]
+        starts = bootstrap.block_starts(n, block, count, r2)
+        assert starts.shape == (count, -(-n // block))
+        assert list(bootstrap.rows(starts, n, block)) == expected
+        # The rows are lists of Python ints, as circular gives them.
+        assert all(type(i) is int for row in bootstrap.rows(starts, n, block) for i in row)
+    xs = [random.Random(3).gauss(0.0, 1.0) for _ in range(40)]
+
+    def mean(idx):
+        return statistics.fmean(xs[i] for i in idx)
+
+    rng, n, block, reps = random.Random(11), 40, 5, 50
+    reference = statistics.stdev(mean(circular(n, block, rng)) for _ in range(reps))
+    starts = metrics.bootstrap_starts(n, block, reps, seed=11)
+    assert metrics.bootstrap_se(mean, n, block, reps, 11) == reference
+    assert metrics.bootstrap_se(mean, n, block, reps, 11, starts) == reference
+    with pytest.raises(ValueError, match="count 0: need count ≥ 1"):
+        bootstrap.block_starts(4, 2, 0, random.Random(0))
+
+
 def test_vectorized_spa_and_stepm_match_scalar_reference_and_chunks(monkeypatch):
     rng = random.Random(42)
     n, m, reps = 90, 5, 120

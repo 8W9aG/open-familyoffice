@@ -272,7 +272,7 @@ def test_the_command_evaluates_a_portfolio_and_records_it(tmp_path, monkeypatch)
     args = ["evaluate-portfolio", "mix", "--store", str(tmp_path / "store"), "--registry", str(reg)]
     out = CliRunner().invoke(cli.main, args)
     assert out.exit_code == 0, out.output
-    assert out.output.startswith("mix: ") and "look-ahead oracle" in out.output
+    assert out.stdout.startswith("mix: ") and "look-ahead oracle" in out.stdout
     assert len(store.evaluations("portfolios", "mix")) == 1
 
 

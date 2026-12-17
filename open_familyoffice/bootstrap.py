@@ -19,6 +19,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from open_familyoffice.bootstrap_blocks import circular_batch as circular_batch  # its old home
+
 BLOCK = 5  # default circular block length, matching StepM (verdict.Case.block)
 REPS = 1000  # default alternative paths drawn for drawdown and ruin
 RUIN = 0.5  # default drawdown fraction counted as ruin (50% of peak capital)
@@ -104,38 +106,6 @@ def circular(n: int, block: int, rng: random.Random) -> list[int]:
         start = rng.randrange(n)
         idx.extend((start + k) % n for k in range(block))
     return idx[:n]
-
-
-def circular_batch(n: int, block: int, count: int, rng: random.Random) -> np.ndarray:
-    """Draw ``count`` circular block bootstrap index rows matching :func:`circular`.
-
-    Uses the same ``rng.randrange(n)`` call sequence as repeated calls to :func:`circular`,
-    returning an integer array of shape ``(count, n)``.
-
-    Args:
-        n: The number of periods, at least 1.
-        block: The block length, from 1 to n.
-        count: How many index rows to draw, at least 1.
-        rng: The random source.
-
-    Returns:
-        Array of shape ``(count, n)`` holding period indices modulo ``n``.
-
-    Raises:
-        ValueError: ``n`` is below 1, ``block`` is outside ``[1, n]``, or ``count`` is below 1.
-    """
-    if n < 1 or not 1 <= block <= n:
-        raise ValueError(f"n {n} and block {block}: need n ≥ 1 and 1 ≤ block ≤ n")
-    if count < 1:
-        raise ValueError(f"count {count}: need count ≥ 1")
-    blocks = math.ceil(n / block)
-    total = count * blocks
-    # Consume the exact same randrange sequence as calling circular() count times.
-    starts = np.fromiter(
-        (rng.randrange(n) for _ in range(total)), dtype=np.intp, count=total
-    ).reshape(count, blocks, 1)
-    offsets = np.arange(block, dtype=np.intp)
-    return ((starts + offsets) % n).reshape(count, blocks * block)[:, :n]
 
 
 def stationary(n: int, q: float, rng: random.Random) -> list[int]:

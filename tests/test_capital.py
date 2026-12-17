@@ -129,7 +129,7 @@ def test_one_period_gives_no_error():
 def test_a_draw_in_which_a_strategy_holds_nothing_counts_as_0(monkeypatch):
     seen = []
 
-    def fake(statistic, n, block, reps, seed):
+    def fake(statistic, n, block, reps, seed, starts):
         # A draw of the flat period twice, then of the part-held period twice.
         seen.append((statistic([1, 1]), statistic([0, 0]), block, reps, seed))
         return 0.0

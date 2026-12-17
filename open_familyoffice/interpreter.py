@@ -50,6 +50,7 @@ from open_familyoffice.sizing import band
 from open_familyoffice.sizing.sprt import MIN_OBS, SPRTTracker
 from open_familyoffice.sizing.weights import size as size
 from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, PERIODS, WINDOWED, Parameters
+from open_familyoffice.window_slices import SLICED, sliceable, sliced
 
 __all__ = [
     "CLOSE",
@@ -236,6 +237,9 @@ def _window_slice(child: Node, count: int, ctx: Context, back: int) -> list[floa
         if start < 0:
             raise Short
         return xs[start:end]
+    if c_op in SLICED and sliceable(child, ctx):
+        # A pair of bar inputs reads each input once, not once a bar (#1748).
+        return sliced(child, count, ctx if ctx.on_bars else replace(ctx, on_bars=True), back)
     return [value(child, ctx, back + k) for k in range(count - 1, -1, -1)]
 
 
