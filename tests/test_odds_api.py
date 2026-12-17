@@ -1,0 +1,142 @@
+"""Tests for The Odds API's quotes and scores, and their tables (#3252)."""
+
+from __future__ import annotations
+
+import io
+import json
+from datetime import UTC, datetime
+
+import pytest
+
+from open_familyoffice.data import odds_api
+from open_familyoffice.data.markets import web
+from open_familyoffice.data.markets.fetchers import FetchSkipped
+
+PULLED = datetime(2026, 12, 17, 9, 7, tzinfo=UTC)
+
+
+def _book(key, home, draw, away, names=("Braga", "Draw", "Arouca"), market="h2h"):
+    outcomes = [{"name": n, "price": p} for n, p in zip(names, (home, draw, away), strict=True)]
+    return {"key": key, "markets": [{"key": "other", "outcomes": []},
+                                    {"key": market, "outcomes": outcomes}]}  # fmt: skip
+
+
+EVENT = {"id": "ev1", "commence_time": "2026-12-19T18:00:00Z", "home_team": "Braga",
+         "away_team": "Arouca",
+         "bookmakers": [_book("pinnacle", 1.5, 4.2, 6.5), _book("betfair_ex_uk", 1.52, 4.4, 7.0),
+                        _book("williamhill", 1.5, 4.0, 6.0, names=("Braga", "Draw", "X")),
+                        _book("betvictor", 1.4, 4.0, 6.0, market="spreads")]}  # fmt: skip
+
+
+def test_quotes_keep_each_bookmaker_with_the_three_prices_and_cost_one_credit():
+    asked = []
+
+    def get(url, query):
+        asked.append((url, dict(query)))
+        return [EVENT]
+
+    rows = odds_api.quotes("P1", get)
+    assert rows == [{"id": "ev1", "kickoff": "2026-12-19T18:00:00Z", "home": "Braga",
+                     "away": "Arouca", "books": {"pinnacle": [1.5, 4.2, 6.5],
+                                                 "betfair_ex_uk": [1.52, 4.4, 7.0]}}]  # fmt: skip
+    url, query = asked[0]
+    assert url == "https://api.the-odds-api.com/v4/sports/soccer_portugal_primeira_liga/odds"
+    assert query["markets"] == "h2h" and query["oddsFormat"] == "decimal"
+    assert query["dateFormat"] == "iso"
+    named = query["bookmakers"].split(",")
+    assert len(named) <= 10  # one credit for each group of 10
+    assert set(named) == {*odds_api.BOOKS, *odds_api.EXCHANGES}
+
+
+def test_an_event_with_no_bookmakers_has_none():
+    rows = odds_api.quotes("P1", lambda u, q: [{**EVENT, "bookmakers": []}])
+    assert rows[0]["books"] == {}
+    rows = odds_api.quotes("P1", lambda u, q: [{k: v for k, v in EVENT.items()
+                                                 if k != "bookmakers"}])  # fmt: skip
+    assert rows[0]["books"] == {}
+
+
+def test_a_division_with_no_sport_is_refused():
+    with pytest.raises(ValueError, match="no Odds API sport for division XX"):
+        odds_api.quotes("XX", lambda u, q: [])
+
+
+def test_results_keep_only_completed_matches_with_both_scores():
+    def get(url, query):
+        assert url.endswith("/soccer_portugal_primeira_liga/scores")
+        assert query == {"daysFrom": "3", "dateFormat": "iso"}
+        done = {"id": "a", "commence_time": "t", "home_team": "H", "away_team": "A",
+                "completed": True, "scores": [{"name": "H", "score": "2"},
+                                              {"name": "A", "score": "1"}]}  # fmt: skip
+        return [done,
+                {**done, "id": "b", "completed": False},
+                {**done, "id": "c", "scores": None},
+                {**done, "id": "d", "scores": [{"name": "H", "score": "1"}]}]  # fmt: skip
+
+    assert odds_api.results("P1", get) == [{"id": "a", "kickoff": "t", "home": "H", "away": "A",
+                                            "home_goals": 2, "away_goals": 1}]  # fmt: skip
+
+
+def test_save_keeps_every_odds_pull_but_each_score_once(tmp_path):
+    later = PULLED.replace(hour=12)
+    row = {"id": "ev1", "books": {}}
+    assert odds_api.save(tmp_path, odds_api.ODDS, "P1", [row], PULLED) == 1
+    assert odds_api.save(tmp_path, odds_api.ODDS, "P1", [row], later) == 1
+    assert [r["pulled"] for r in odds_api.read(tmp_path, odds_api.ODDS, "P1")] == [
+        PULLED.isoformat(),
+        later.isoformat(),
+    ]
+    assert odds_api.save(tmp_path, odds_api.SCORES, "P1", [row], PULLED) == 1
+    assert odds_api.save(tmp_path, odds_api.SCORES, "P1", [row], later) == 0
+    assert len(odds_api.read(tmp_path, odds_api.SCORES, "P1")) == 1
+    assert odds_api.save(tmp_path, odds_api.SCORES, "P1", [], later) == 0
+    assert odds_api.read(tmp_path, odds_api.ODDS, "E0") == []
+    assert (tmp_path / "odds" / "P1.jsonl").is_file()
+
+
+def test_save_needs_a_time_zone(tmp_path):
+    with pytest.raises(ValueError, match="^pulled needs a time zone$"):
+        odds_api.save(tmp_path, odds_api.ODDS, "P1", [], PULLED.replace(tzinfo=None))
+
+
+def test_a_request_with_no_key_is_skipped(monkeypatch):
+    monkeypatch.delenv(odds_api.KEY, raising=False)
+    with pytest.raises(FetchSkipped, match="skipped: no ODDS_API_KEY"):
+        odds_api.request(odds_api.URL, {})
+
+
+def test_a_request_sends_the_key_and_caps_the_reply(monkeypatch):
+    monkeypatch.setenv(odds_api.KEY, "secret")
+    opened = []
+
+    def urlopen(url, timeout):
+        opened.append((url, timeout))
+        return io.BytesIO(json.dumps([1]).encode())
+
+    caps = []
+    real = web.read
+    monkeypatch.setattr(odds_api.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(
+        odds_api.web, "read", lambda r, what, cap: caps.append((what, cap)) or real(r, what, cap)
+    )
+    assert odds_api.request("https://x/odds", {"a": "b"}) == [1]
+    assert opened == [("https://x/odds?a=b&apiKey=secret", 60)]
+    assert caps == [("https://x/odds", odds_api.MAX_BYTES)]
+    assert "ODDS_API_KEY" in web.KEYS  # a logged error never shows it
+
+
+def test_a_bookmaker_with_no_markets_is_left_out():
+    event = {**EVENT, "bookmakers": [{"key": "pinnacle"}]}
+    assert odds_api.quotes("P1", lambda u, q: [event])[0]["books"] == {}
+
+
+def test_save_makes_the_store_s_folders_and_sorts_each_row_s_keys(tmp_path):
+    root = tmp_path / "new" / "store"
+    odds_api.save(root, odds_api.ODDS, "P1", [{"id": "e", "books": {}}], PULLED)
+    text = (root / "odds" / "P1.jsonl").read_text(encoding="utf-8")
+    assert text.startswith('{"books": {}, "id": "e", "pulled": ')
+
+
+def test_a_market_with_no_outcomes_has_no_prices():
+    event = {**EVENT, "bookmakers": [{"key": "pinnacle", "markets": [{"key": "h2h"}]}]}
+    assert odds_api.quotes("P1", lambda u, q: [event])[0]["books"] == {}

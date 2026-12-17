@@ -19,7 +19,8 @@ tick does this, in order:
    backtest's decision at that bar's start and fills at its close (:func:`act_strategy`, #1235,
    #1262). A prediction-market strategy records its orders instead. It records them at the
    replay's newest decision time, with its paper account's new periods
-   (:func:`contract_paper.act`, #1755).
+   (:func:`contract_paper.act`, #1755). A betting strategy pulls The Odds API's quotes and
+   scores, bets before kick-off and settles from the scores (:mod:`paper_trading.betting`, #3252).
 4. **Portfolios.** A live portfolio acts at the start of the newest closed bar in each period of
    its holdings' finest horizon (:func:`act_portfolio`, #1262). Its strategies are all live
    (:func:`units.load` checks it). It combines each strategy's targets as of that bar by its
@@ -44,8 +45,16 @@ from typing import Any
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import contract_paper, event_replay, holdings, insiders, wikipedia
+from open_familyoffice import (
+    betting,
+    contract_paper,
+    event_replay,
+    holdings,
+    insiders,
+    wikipedia,
+)
 from open_familyoffice import strategies as code
+from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -55,6 +64,7 @@ from open_familyoffice.data.markets.fetchers import (
 )
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.graphs import HORIZON, Graph, graph
+from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
@@ -395,6 +405,7 @@ def run(
     now: datetime,
     fetchers: Mapping[str, Fetcher] = FETCHERS,
     implementation: Callable[[str], code.Targets | None] = code.implementation,
+    odds: odds_api.Get = odds_api.request,
 ) -> Report:
     """Run one tick: plan, pull, then let the strategies and the portfolios act.
 
@@ -404,6 +415,7 @@ def run(
         now: The tick's time.
         fetchers: The fetcher of each dataset.
         implementation: Finds a strategy's code.
+        odds: Makes a request of The Odds API for a betting strategy (:mod:`paper_trading.betting`).
 
     Returns:
         What the tick did.
@@ -416,11 +428,14 @@ def run(
         raise ValueError(f"no fetcher for dataset(s): {', '.join(missing)}")
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, needs(registry), now))
+        report.pulls.update(betting_paper.pull(registry, store, now, odds))  # #3252
         for s in registry.strategies.values():
             if s.status != LIVE:
                 continue
             if event_replay.is_contracts(registry, s):  # a list of orders, not targets (#1755)
                 report.actions[f"strategies/{s.id}"] = contract_paper.act(registry, store, s, now)
+            elif betting.is_betting(registry, s):  # bets on matches, not targets (#3252)
+                report.actions[f"strategies/{s.id}"] = betting_paper.act(registry, store, s, now)
             else:
                 report.actions[f"strategies/{s.id}"] = act_strategy(registry, store, s, now,
                                                                     implementation)  # fmt: skip
