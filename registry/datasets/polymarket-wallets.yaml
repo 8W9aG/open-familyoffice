@@ -1,0 +1,8 @@
+name: Polymarket's trades with the taker's wallet
+description: "The polymarket dataset's trades, each with one more field: wallet, the taker's proxy wallet as Polymarket's public Data API (/v2/trades, no key) gives it on each trade (#3041). It is for tests of copy trading, which rank wallets by their record in markets already resolved. A bar holds numbers only, so wallet is the first 52 bits of the address as an integer, which a float holds exactly. It takes the polymarket dataset's symbols: a market's condition id, series:<slug> or tag:<slug>. Each trade is a bar at its own time with the price of the outcome traded, the shares, whether the taker bought, the outcome's index and the wallet. The rules are a bar at the market's start, and the resolution a bar at its resolution time with the first outcome's payout and whether it was disputed. It is a dataset of its own so that the polymarket dataset's stored trades stay as they are. The trades endpoint serves a fixed three-year window, and there is no historical order book."
+provider: Polymarket
+url: https://docs.polymarket.com/
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily, hourly]
