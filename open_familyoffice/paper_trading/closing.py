@@ -137,10 +137,10 @@ def record(bet: Mapping[str, Any], row: Mapping[str, Any] | None) -> dict[str, A
         pairs = zip(betting.OUTCOMES, three, strict=True)  # pragma: no mutate
         keyed |= {f"{code}.{football.CLOSING}.{outcome}": price for outcome, price in pairs}
     kickoff = datetime.fromisoformat(row["kickoff"])
-    # Shin's probabilities read only the odds, so the match needs no season, and its teams
-    # are there only for a reader of the record. A mutant of them is equivalent.
-    home, away = bet["home"], bet["away"]  # pragma: no mutate
-    match = betting.Match(bet["division"], "", kickoff.date(), home, away, None, None, keyed)
+    # Shin's probabilities read only the odds. The match's other fields are there for a reader,
+    # so a mutant of them is equivalent. A mutant of the odds fails the tests of the Shin value.
+    match = betting.Match(bet["division"], "", kickoff.date(),  # pragma: no mutate
+                          bet["home"], bet["away"], None, None, keyed)  # fmt: skip
     probs = betting._closing_probs(match)  # noqa: SLF001 (the backtest's closing line)
     if probs is not None:
         record["shin"] = probs[side]

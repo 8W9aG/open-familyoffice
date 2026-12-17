@@ -511,3 +511,16 @@ def test_closing_numbers_need_a_settled_bet_and_skip_rows_with_no_close():
     assert closing.numbers(ledger) == [
         ("Return a unit staked, at the price taken", "+66.67% over 3 settled bets")
     ]
+
+
+def test_lines_written_before_the_close_existed_still_close_and_count(tmp_path):
+    bet = {"event": "m", "division": "P1", "kickoff": CLOSE_KICKOFF, "home": "Braga",
+           "away": "Arouca", "outcome": "H", "bookmaker": "PS", "odds": 1.8}  # fmt: skip
+    old = [{"at": T0.isoformat(), "bets": [bet], "decided": ["m"], "settled": []}]  # no "closed"
+    after = datetime.fromisoformat(CLOSE_KICKOFF) + timedelta(hours=1)
+    [record] = closing.close(Store(tmp_path), old, after)
+    assert record["event"] == "m" and record["odds"] is None
+    old.append({"at": after.isoformat(), "settled": [{"event": "m", "result": "H"}]})
+    assert closing.numbers(old) == [
+        ("Return a unit staked, at the price taken", "+80.00% over 1 settled bets")
+    ]
