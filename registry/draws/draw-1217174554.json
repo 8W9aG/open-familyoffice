@@ -1,0 +1,17 @@
+{
+  "id": "draw-1217174554",
+  "drawn_at": "2026-12-17T17:45:54.778855+00:00",
+  "seed": 778855,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "quarterly",
+  "unit": "kalshi-gdp-industrial-production",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1217174554"
+}
