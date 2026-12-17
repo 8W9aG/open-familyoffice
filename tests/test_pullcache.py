@@ -12,6 +12,7 @@ from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 
 SPY, TLT = Source("prices", "SPY"), Source("prices", "TLT")
+BTC = Source("coinbase-exchange", "BTC-USD")
 DAY0 = datetime(2026, 11, 2, tzinfo=UTC)
 
 
@@ -79,7 +80,7 @@ def test_daily_and_hourly_bars_stay_apart(tmp_path):
     assert store.bars(SPY, DAILY) != store.bars(SPY, HOURLY)
 
 
-def test_a_copied_bar_is_never_seen_before_its_fetch(tmp_path):
+def test_a_copied_line_keeps_the_time_of_its_fetch_not_of_the_copy(tmp_path):
     prices = Prices()
     shared, store = Store(tmp_path / pullcache.SHARED), Store(tmp_path / "s1")
     fetched = DAY0 + timedelta(days=4, hours=12)
@@ -89,10 +90,56 @@ def test_a_copied_bar_is_never_seen_before_its_fetch(tmp_path):
     pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, DAILY): DAILY}, copied)
     assert len(prices.calls) == 1
     seen = {line["seen_at"] for line in store.records(SPY)}
-    assert seen == {copied.isoformat()}  # known from the copy, after the fetch
+    assert seen == {fetched.isoformat()}  # known from the fetch, as in the shared cache (#3429)
     again = copied + timedelta(hours=1)
     pullcache.pull_through(store, shared, {"prices": prices}, {(SPY, DAILY): DAILY}, again)
-    assert len(store.records(SPY)) == 5  # an unchanged bar isn't recorded twice
+    assert store.raw_records(SPY) == shared.raw_records(SPY)  # no line recorded twice
+
+
+DAYS = [(DAY0 + timedelta(days=d)).isoformat() for d in range(2)]
+BTC_STEPS = [  # the shared cache's history: two bars, then a revision of each (as in #3429)
+    ([Bar(t, {"Close": 1.0}) for t in DAYS], DAY0 + timedelta(days=2)),
+    ([Bar(DAYS[0], {"Close": 2.0})], DAY0 + timedelta(days=3)),
+    ([Bar(DAYS[1], {"Close": 3.0})], DAY0 + timedelta(days=4)),
+]
+
+
+def _btc_history(shared, copy=None):
+    """Write :data:`BTC_STEPS` to the shared cache, with ``copy`` called after each step."""
+    for bars, seen in BTC_STEPS:
+        shared.record(BTC, bars, seen)
+        if copy is not None:
+            copy(seen + timedelta(hours=1))
+
+
+def test_stores_copied_at_other_times_have_the_shared_cache_s_revisions(tmp_path):
+    from open_familyoffice import quality
+
+    shared = Store(tmp_path / pullcache.SHARED)
+    pull, plan = {"coinbase-exchange": lambda *_: []}, {(BTC, DAILY): DAILY}
+    often, once = Store(tmp_path / "often"), Store(tmp_path / "once")
+    # One strategy runs after each step of the shared cache, the other only at the end.
+    _btc_history(shared, lambda now: pullcache.pull_through(often, shared, pull, plan, now))
+    pullcache.pull_through(once, shared, pull, plan, DAY0 + timedelta(days=9))
+    assert often.raw_records(BTC) == once.raw_records(BTC) == shared.raw_records(BTC)
+    at = DAY0 + timedelta(days=10)
+    assert quality.revisions(shared.records(BTC), at) == 2
+    assert quality.revisions(often.records(BTC), at) == 2
+    assert quality.revisions(once.records(BTC), at) == 2  # the old copy gave 0: latest only
+
+
+def test_a_store_with_copy_stamped_lines_is_rewritten_to_the_shared_lines(tmp_path):
+    shared, stale = Store(tmp_path / pullcache.SHARED), Store(tmp_path / "stale")
+    _btc_history(shared)
+    # The old copy stamped the latest bar of each time with the time of the copy.
+    stale.record(BTC, shared.bars(BTC), DAY0 + timedelta(days=7))
+    now = DAY0 + timedelta(days=8)
+    pullcache.pull_through(stale, shared, {"coinbase-exchange": lambda *_: []},
+                           {(BTC, DAILY): DAILY}, now)  # fmt: skip
+    assert stale.raw_records(BTC) == shared.raw_records(BTC)
+    assert stale.as_of(BTC, DAY0 + timedelta(days=3)) == [
+        Bar(DAY0.isoformat(), {"Close": 2.0}), Bar((DAY0 + timedelta(days=1)).isoformat(),
+                                                    {"Close": 1.0})]  # fmt: skip
 
 
 def test_clearing_the_cache_fetches_from_scratch(tmp_path):
@@ -173,7 +220,7 @@ def test_series_with_known_copies_every_vintage_and_repairs_stale_stores(tmp_pat
     assert stale.bars(cpi) == [all_vintages[-1]]
 
 
-def test_revised_series_without_known_copies_latest_bar_only(tmp_path):
+def test_a_revised_series_without_known_copies_each_revision_with_its_time(tmp_path):
     shared, store = Store(tmp_path / pullcache.SHARED), Store(tmp_path / "s1")
     bar_day = DAY0.isoformat()
     shared.record(SPY, [Bar(bar_day, {"Close": 100.0})], DAY0 + timedelta(days=1))
@@ -182,17 +229,19 @@ def test_revised_series_without_known_copies_latest_bar_only(tmp_path):
     shared.pulled(SPY, now)
 
     pullcache.pull_through(store, shared, {"prices": lambda *_: []}, {(SPY, DAILY): DAILY}, now)
-    assert [r["values"]["Close"] for r in store.records(SPY)] == [99.5]
+    assert [r["values"]["Close"] for r in store.records(SPY)] == [100.0, 99.5]
+    assert store.as_of(SPY, DAY0 + timedelta(days=1)) == [Bar(bar_day, {"Close": 100.0})]
     # Rerunning does not duplicate lines.
     pullcache.pull_through(
         store, shared, {"prices": lambda *_: []}, {(SPY, DAILY): DAILY}, now + timedelta(hours=1)
     )
-    assert [r["values"]["Close"] for r in store.records(SPY)] == [99.5]
+    assert [r["values"]["Close"] for r in store.records(SPY)] == [100.0, 99.5]
 
 
-def _rewrite(shared, source, keep):
+def _rewrite(shared, source, keep, horizon=DAILY):
     """Repair the shared cache by hand: rewrite its file with only the lines ``keep`` passes."""
-    shared.retain(source, keep)
+    shared.mirror(source, [line for line in shared.raw_records(source, horizon) if keep(line)],
+                  horizon)  # fmt: skip
 
 
 def test_a_bar_the_shared_cache_dropped_is_dropped_from_the_run_s_store(tmp_path):
@@ -209,7 +258,7 @@ def test_a_bar_the_shared_cache_dropped_is_dropped_from_the_run_s_store(tmp_path
     assert len(prices.calls) == 1
     assert store.bars(SPY) == shared.bars(SPY) and len(store.bars(SPY)) == 4
     assert dropped not in {line["time"] for line in store.records(SPY)}
-    # The kept bars keep the time they were first copied.
+    # The kept bars keep the time they were fetched.
     assert {line["time"]: line["seen_at"] for line in store.records(SPY)} == {
         t: s for t, s in seen.items() if t != dropped}  # fmt: skip
 
@@ -263,7 +312,7 @@ def test_an_hourly_series_follows_the_shared_cache_apart_from_the_daily_one(tmp_
     daily = store.records(SPY, DAILY)
     hourly = store.records(SPY, HOURLY)
     dropped = (DAY0 + timedelta(hours=5)).isoformat()
-    shared.retain(SPY, lambda line: line["time"] != dropped, HOURLY)
+    _rewrite(shared, SPY, lambda line: line["time"] != dropped, HOURLY)
     copied = first + timedelta(minutes=1)  # not due: a copy, which keeps each bar's seen_at
     pullcache.pull_through(store, shared, {"prices": prices}, plan, copied)
     assert len(prices.calls) == 2  # each horizon fetched once, on the first run
@@ -360,17 +409,18 @@ def test_the_shared_store_locks_its_state_and_the_seed_runs_under_the_series_loc
 
     shared = pullcache.shared_store(tmp_path)
     assert shared.root == tmp_path / pullcache.SHARED and shared.locked
-    held = []
+    held, names = [], ("prices%2FSPY", "prices%2FTLT%40hourly")  # each series' own lock
 
     def seed(store, needed):
-        lock = tmp_path / pullcache.SHARED / "locks" / "prices%2FSPY.lock"
-        with lock.open("a") as f:
-            try:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                held.append((store, list(needed)))
+        for name in names:
+            lock = tmp_path / pullcache.SHARED / "locks" / f"{name}.lock"
+            with lock.open("a") as f:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    held.append((name, store, list(needed)))
 
-    plan = {(SPY, DAILY): DAILY}
+    plan = {(SPY, DAILY): DAILY, (TLT, HOURLY): HOURLY}
     pullcache.pull_through(Store(tmp_path / "s1"), shared, {"prices": Prices()}, plan,
                            DAY0 + timedelta(days=4, hours=12), seed=seed)  # fmt: skip
-    assert held == [(shared, [(SPY, DAILY)])]
+    assert held == [(name, shared, list(plan)) for name in names]
