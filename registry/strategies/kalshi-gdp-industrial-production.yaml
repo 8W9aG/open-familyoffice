@@ -12,3 +12,16 @@ parameters:
   low: 0.15
   high: 0.85
   stake: 0.03
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each GDP market each day, in place of the later taker trades."
+    expected: "Fills on the 689 of 738 orders that found no later taker trade on their side, so that the test reads more than 49 bets."
+    impact: high
+  - dataset: advance international trade in goods
+    provider: US Census Bureau, through FRED
+    access: free
+    adds: "The monthly balance of trade in goods, released before the advance estimate of GDP, beside industrial production."
+    expected: "A rule that skips a quarter when net exports move against output, as in the first quarter of 2025, when imports came in ahead of the tariffs and the yes side won 1 of 6."
+    impact: medium
