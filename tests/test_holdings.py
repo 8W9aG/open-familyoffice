@@ -28,13 +28,71 @@ def fresh_cache():
     holdings.clear()
 
 
-def _zip(subs: list[str], covers: list[str], infos: list[str]) -> bytes:
+def _zip(subs: list[str], covers: list[str], infos: list[str], folder: str = "") -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("SUBMISSION.tsv", SUB_HEAD + "".join(subs))
-        zf.writestr("COVERPAGE.tsv", COV_HEAD + "".join(covers))
-        zf.writestr("INFOTABLE.tsv", INFO_HEAD + "".join(infos))
+        zf.writestr(f"{folder}SUBMISSION.tsv", SUB_HEAD + "".join(subs))
+        zf.writestr(f"{folder}COVERPAGE.tsv", COV_HEAD + "".join(covers))
+        zf.writestr(f"{folder}INFOTABLE.tsv", INFO_HEAD + "".join(infos))
     return buf.getvalue()
+
+
+def test_parse_zip_reads_tables_in_a_folder_as_at_the_top():
+    # The SEC zip of 2025-06 to 2025-08 holds its tables in a folder (#3410).
+    tables = (
+        ["a1\t10-FEB-2024\t13F-HR\t100\t31-DEC-2023\n"],
+        ["a1\t31-DEC-2023\tN\t\t\n"],
+        ["a1\t1\t3M\tCOM\t88579Y101\t\t100\t10\tSH\t\tSOLE\n"],
+    )
+    top = holdings.parse_zip(_zip(*tables), "88579Y101")
+    nested = holdings.parse_zip(_zip(*tables, folder="01JUN2025-31AUG2025_form13f/"), "88579Y101")
+    assert nested == top
+    assert [e.holding for e in nested] == [(10.0, 100.0, 0.0, 0.0)]
+
+
+def test_zip_table_matches_the_whole_file_name_and_refuses_a_missing_table():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("OLD_INFOTABLE.tsv", "x")
+        zf.writestr("dir/INFOTABLE.tsv", "y")
+    with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as archive:
+        assert holdings.zip_table(archive, "INFOTABLE.tsv").filename == "dir/INFOTABLE.tsv"
+        with pytest.raises(KeyError, match="no SUBMISSION.tsv in the zip"):
+            holdings.zip_table(archive, "SUBMISSION.tsv")
+
+
+def test_scan_infotable_codec_empty_table_and_unknown_accession():
+    sub = "a1\t10-FEB-2024\t13F-HR\t100\t31-DEC-2023\n"
+    cover = "a1\t31-DEC-2023\tN\t\t\n"
+
+    def zip_with(info_body: str, info_codec: int = zipfile.ZIP_DEFLATED) -> bytes:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("SUBMISSION.tsv", SUB_HEAD + sub)
+            zf.writestr("COVERPAGE.tsv", COV_HEAD + cover)
+            zf.writestr("INFOTABLE.tsv", info_body, compress_type=info_codec)
+        return buf.getvalue()
+
+    # A codec that ignores bounded reads is refused, with the table's name.
+    lzma = zip_with(INFO_HEAD, zipfile.ZIP_LZMA)
+    with pytest.raises(ValueError, match=r"^INFOTABLE\.tsv: unsupported zip compression 14$"):
+        holdings.parse_zip(lzma, "88579Y101")
+
+    # An empty table has no header line to index.
+    with pytest.raises(IndexError):
+        holdings.parse_zip(zip_with(""), "88579Y101")
+
+    # The scan skips each bad row and goes on. The bad rows are: another CUSIP; too few columns;
+    # the CUSIP in another column; an unknown accession.
+    rows = (
+        "a1\t0\tApple\tCOM\t037833100\t\t9\t9\tSH\t\tSOLE\n"
+        "a1\t88579Y101\n"
+        "a1\t1\t88579Y101 INC\tCOM\t037833100\t\t7\t7\tSH\t\tSOLE\n"
+        "zz\t1\t3M\tCOM\t88579Y101\t\t5\t5\tSH\t\tSOLE\n"
+        "a1\t2\t3M\tCOM\t88579Y101\t\t100\t10\tSH\t\tSOLE\n"
+    )
+    events = holdings.parse_zip(zip_with(INFO_HEAD + rows), "88579Y101")
+    assert [(e.accession, e.holding) for e in events] == [("a1", (10.0, 100.0, 0.0, 0.0))]
 
 
 def test_cusip_and_date_and_number_and_window_end_validation():
