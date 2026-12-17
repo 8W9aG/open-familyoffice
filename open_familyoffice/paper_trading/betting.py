@@ -6,9 +6,12 @@ A price strategy gives target shares, and a contract strategy gives orders
 match. So the paper trade reads the prices of The Odds API (:mod:`odds_api`) before kick-off.
 The tick does this for each live betting strategy:
 
-- **Pull.** It pulls the odds of each of the strategy's divisions every :data:`ODDS_EVERY`. It
-  pulls the scores every :data:`SCORES_EVERY` while a bet whose match has kicked off is open.
-  The free plan's credits set both intervals (:mod:`odds_api`, *The cost*).
+- **Pull.** It pulls the odds of each of the strategy's divisions every :data:`ODDS_EVERY`.
+  It also pulls a division's odds once in the hour before an open bet's kick-off (:mod:`closing`,
+  #3307). It doesn't when a pull in that hour was made already. One pull reads the whole league,
+  so the bets of one kick-off share it. It pulls the scores every :data:`SCORES_EVERY` while a bet
+  whose match has kicked off is open. The free plan's credits set the intervals
+  (:mod:`odds_api`, *The cost*).
 - **Decide.** A match is decided once. That is at the first tick whose own pull quotes the
   match with a kick-off in the next :data:`DECIDE_WITHIN`. football-data's pre-match odds are
   taken about as early, on the Tuesday or Friday afternoon before a match. The strategy's
@@ -17,6 +20,10 @@ The tick does this for each live betting strategy:
 - **Record.** Each bet is recorded at the decision, before kick-off. It has the event, the
   kick-off, the teams and the side. It also has the bookmaker's code and Odds API key, the
   price, the units, and its share of the bankroll (``units × unit_stake``).
+- **Close.** At the first tick at or after a bet's kick-off, the bet gets its closing record
+  (:mod:`closing`). That is the event's newest quote pulled before kick-off. The record has the
+  best price of the bet's side over the bookmakers that a rule can bet with. It also has Shin's
+  probability of the side from the sharpest closing book (``betting.CLOSING_BOOKS``).
 - **Settle.** A bet settles when the scores table has its match. A win pays the wager times
   ``odds − 1``, and a loss loses the wager, as :func:`betting.replay` settles a bet.
 - **Returns.** Each ledger line holds the paper account's new daily periods, as
@@ -24,15 +31,24 @@ The tick does this for each live betting strategy:
   the start of its day. Idle cash earns the bill rate. So the site's paper part comes from
   :func:`contract_paper.part_of`.
 
-The ledger line is ``{"at", "bets", "decided", "settled", "returns"}``. ``decided`` lists each
-event decided at ``at``, with a bet or not. A tick with nothing to record writes no line.
+The ledger line is ``{"at", "bets", "decided", "settled", "closed", "returns"}``. ``decided``
+lists each event decided at ``at``, with a bet or not. ``closed`` lists the closing records
+made at ``at``. A tick with nothing to record writes no line. :func:`closing.numbers` gives
+the paper record's return at the bet's price and at the best closing price. It also gives the
+closing line value (CLV), as ``betting_checks.score_reports`` does for a backtest.
+
+**The credits.** One live league costs about 240 credits a month for the 3-hourly odds. The
+daily scores cost up to 60 more while a started bet is open. A closing pull costs 1 for each
+kick-off time with a bet, when no 3-hourly pull falls in its hour. The Primeira Liga strategy
+bets about twice a week. So the closing pulls add at most about 9 credits a month, and the
+total stays under 320 of the 500.
 
 No real money moves.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -40,6 +56,9 @@ from open_familyoffice import betting, cash, football
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data import odds_api
 from open_familyoffice.fetchers import FetchSkipped
+from open_familyoffice.paper_trading import closing
+from open_familyoffice.paper_trading.closing import placed as _bets
+from open_familyoffice.paper_trading.closing import results as _settled
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source, Strategy
@@ -90,31 +109,6 @@ def source(division: str, table: str) -> Source:
         The source, such as ``the-odds-api`` and ``P1/odds``.
     """
     return Source(odds_api.DATASET, f"{division}/{table}")
-
-
-def _bets(ledger: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Every bet in a ledger, each with the time of its decision as ``placed``.
-
-    Args:
-        ledger: The ledger's lines.
-
-    Returns:
-        The bets, in order.
-    """
-    return [{**b, "placed": line["at"]} for line in ledger for b in line.get("bets", [])]
-
-
-def _settled(ledger: Iterable[Mapping[str, Any]]) -> dict[str, tuple[str, str]]:
-    """Each settled event's result and the time it was settled.
-
-    Args:
-        ledger: The ledger's lines.
-
-    Returns:
-        ``(result, at)`` by event id. The result is "H", "D" or "A".
-    """
-    return {e["event"]: (e["result"], line["at"]) for line in ledger
-            for e in line.get("settled", [])}  # fmt: skip
 
 
 def open_bets(ledger: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
@@ -194,23 +188,22 @@ def pull(registry: Registry, store: Store, now: datetime,
         skipped or failed. A division's scores are listed only while a bet on a match that has
         kicked off is open.
     """
-    wanted: dict[str, bool] = {}  # each division, and whether it has a started open bet
+    pending: dict[str, list[dict[str, Any]]] = {}  # each division's open bets
     for s in live(registry):
-        started = {b["division"] for b in open_bets(store.ledger(KIND, s.id))
-                   if datetime.fromisoformat(b["kickoff"]) <= now}  # fmt: skip
+        bets = open_bets(store.ledger(KIND, s.id))
         for division in divisions(registry, s):
-            # None or False as the default gives one value, so its mutant is equivalent.
-            wanted[division] = (
-                wanted.get(division, False) or division in started
-            )  # pragma: no mutate
+            pending.setdefault(division, []).extend(b for b in bets if b["division"] == division)
     statuses = {}
-    for division, started_bet in wanted.items():
+    for division, bets in pending.items():
+        started = any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets)
         tables = [(odds_api.ODDS, ODDS_EVERY)]
-        if started_bet:
+        if started:
             tables.append((odds_api.SCORES, SCORES_EVERY))
         for table, every in tables:
             series = source(division, table)
             due = _due(store, series, every, now)
+            if table == odds_api.ODDS and not due:
+                due = closing.due(store, store.last_pull(series), division, bets, now)
             status = _pull_table(store, division, table, now, get) if due else "not due"
             statuses[series_key(series)] = status
     return statuses
@@ -421,6 +414,7 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         decided = {e for line in ledger for e in line.get("decided", [])}
         events, bets = decide(registry, store, s, now, step, decided)
         settled = settle(store, ledger)
+        closed = closing.close(store, ledger, now)
         # periods() reads no bet of this line: one placed now is in no day that has ended.
         line = {"at": now.isoformat(), "bets": bets,  # pragma: no mutate
                 "decided": events, "settled": settled}  # fmt: skip
@@ -431,8 +425,8 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         new = [r for r in done if not ends or r[0] > max(ends)]
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
-    if not (events or settled or new):
+    if not (events or settled or closed or new):
         return "nothing new"
-    store.act_bets(KIND, s.id, now, bets, events, settled, new)
+    store.act_bets(KIND, s.id, now, bets, events, settled, new, closed)
     store.acted(KIND, s.id, now)
     return "acted"

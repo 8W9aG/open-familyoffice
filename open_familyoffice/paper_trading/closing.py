@@ -1,0 +1,218 @@
+"""The closing price of each bet in a betting strategy's paper trade (#3307).
+
+The backtest measures a bet against the closing line in two ways. One is the bet's return at
+the best closing price. The other is its closing line value (CLV), ``odds × shin − 1``. Here
+``shin`` is Shin's probability of the side from the sharpest closing book
+(``betting_checks.score_reports``). The paper trade measures the same from The Odds API's
+quotes (:mod:`paper_trading.betting`):
+
+- **The pull.** A division's odds are pulled once in the :data:`CLOSE_WITHIN` before the
+  kick-off of an open bet (:func:`due`). This pull is skipped when a pull in that time was made
+  already. One pull reads the whole league, so the bets of one kick-off time share it.
+- **The record.** At the first tick at or after a bet's kick-off, the bet gets one record
+  (:func:`close`). It comes from the event's newest quote pulled before kick-off. A kick-off
+  comes from the event's newest quote, so a moved match closes at its new time.
+- **The numbers.** :func:`numbers` gives the settled bets' return at the price taken and at the
+  best closing price. It also gives their CLV, for the paper part of the strategy's page.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence
+from datetime import datetime, timedelta
+from typing import Any
+
+from open_familyoffice import betting, football
+from open_familyoffice.betting_checks import mean_estimate
+from open_familyoffice.data import odds_api
+from open_familyoffice.store import Store
+
+CLOSE_WITHIN = timedelta(hours=1)  # the closing pull comes in this time before a kick-off
+
+
+def placed(ledger: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Every bet in a ledger, each with the time of its decision as ``placed``.
+
+    Args:
+        ledger: The ledger's lines.
+
+    Returns:
+        The bets, in order.
+    """
+    return [{**b, "placed": line["at"]} for line in ledger for b in line.get("bets", [])]
+
+
+def results(ledger: Iterable[Mapping[str, Any]]) -> dict[str, tuple[str, str]]:
+    """Each settled event's result and the time it was settled.
+
+    Args:
+        ledger: The ledger's lines.
+
+    Returns:
+        ``(result, at)`` by event id. The result is "H", "D" or "A".
+    """
+    return {e["event"]: (e["result"], line["at"]) for line in ledger
+            for e in line.get("settled", [])}  # fmt: skip
+
+
+def _latest(store: Store, division: str) -> dict[str, dict[str, Any]]:
+    """Each event's newest quote in a division's odds table.
+
+    Args:
+        store: The store.
+        division: The division's code.
+
+    Returns:
+        The row of the newest pull that quotes each event, by event id.
+    """
+    return {row["id"]: row for row in odds_api.read(store.root, odds_api.ODDS, division)}
+
+
+def _kickoff(bet: Mapping[str, Any], latest: Mapping[str, Mapping[str, Any]]) -> datetime:
+    """A bet's kick-off, from its event's newest quote, so that a moved match counts.
+
+    Args:
+        bet: The bet.
+        latest: Each event's newest quote (:func:`_latest`).
+
+    Returns:
+        The kick-off in the newest quote, or the bet's own when no quote has the event.
+    """
+    return datetime.fromisoformat(latest.get(bet["event"], bet)["kickoff"])
+
+
+def due(store: Store, last: datetime | None, division: str,
+        bets: Sequence[Mapping[str, Any]], now: datetime) -> bool:  # fmt: skip
+    """Whether a division needs its closing pull now.
+
+    Args:
+        store: The store.
+        last: When the division's odds were last pulled, or None.
+        division: The division's code.
+        bets: The division's open bets.
+        now: The tick's time.
+
+    Returns:
+        True when a bet kicks off in the next :data:`CLOSE_WITHIN`, and the division's odds
+        were last pulled before the start of that time.
+    """
+    latest = _latest(store, division)
+    for bet in bets:
+        kickoff = _kickoff(bet, latest)
+        if now < kickoff <= now + CLOSE_WITHIN and (last is None or last < kickoff - CLOSE_WITHIN):
+            return True
+    return False
+
+
+def record(bet: Mapping[str, Any], row: Mapping[str, Any] | None) -> dict[str, Any]:
+    """A bet's closing record, from its event's last quote before kick-off.
+
+    Args:
+        bet: The bet.
+        row: The event's newest row in the odds table pulled before its kick-off, or None.
+
+    Returns:
+        ``{"event", "outcome", "bookmaker", "odds", "quoted", "shin"}``. ``odds`` is the best
+        price of the bet's side over the bookmakers of :data:`odds_api.BOOKS`, and
+        ``bookmaker`` is football-data's code of the bookmaker that gives it. ``quoted`` is the
+        time of the pull. ``shin`` is Shin's probability of the side from the first closing
+        book of ``betting.CLOSING_BOOKS`` that has a price. A value is None when the quote
+        doesn't give it.
+    """
+    record: dict[str, Any] = {"event": bet["event"], "outcome": bet["outcome"],
+                              "bookmaker": None, "odds": None, "quoted": None,
+                              "shin": None}  # fmt: skip
+    if row is None:
+        return record
+    side = betting.OUTCOMES.index(bet["outcome"])
+    prices = {odds_api.BOOKS[key]: [float(p) for p in three] for key, three in row["books"].items()
+              if key in odds_api.BOOKS and all(float(p) > 1.0 for p in three)}  # fmt: skip
+    record["quoted"] = row["pulled"]
+    if prices:
+        book = max(prices, key=lambda code: prices[code][side])
+        record["bookmaker"], record["odds"] = book, prices[book][side]
+    keyed = {f"{book}.{football.CLOSING}.{outcome}": price for book, three in prices.items()
+             for outcome, price in zip(betting.OUTCOMES, three, strict=True)}  # fmt: skip
+    kickoff = datetime.fromisoformat(row["kickoff"])
+    # Shin's probabilities read only the odds, so the match needs no season.
+    match = betting.Match(bet["division"], "", kickoff.date(), bet["home"],
+                          bet["away"], None, None, keyed)  # fmt: skip
+    probs = betting._closing_probs(match)  # noqa: SLF001 (the backtest's closing line)
+    if probs is not None:
+        record["shin"] = probs[side]
+    return record
+
+
+def close(store: Store, ledger: Sequence[Mapping[str, Any]], now: datetime) -> list[dict[str, Any]]:
+    """The closing records of the bets whose match has kicked off and that have none yet.
+
+    Args:
+        store: The store, with the odds tables.
+        ledger: The strategy's ledger's lines.
+        now: The tick's time.
+
+    Returns:
+        One record (:func:`record`) for each event and side, in the order of its first bet.
+    """
+    done = {(c["event"], c["outcome"]) for line in ledger for c in line.get("closed", [])}
+    tables: dict[str, list[dict[str, Any]]] = {}
+    found = []
+    for bet in placed(ledger):
+        if (bet["event"], bet["outcome"]) in done:
+            continue
+        division = bet["division"]
+        if division not in tables:
+            tables[division] = odds_api.read(store.root, odds_api.ODDS, division)
+        rows = [r for r in tables[division] if r["id"] == bet["event"]]
+        if now < _kickoff(bet, {bet["event"]: rows[-1]} if rows else {}):
+            continue
+        before = [
+            r
+            for r in rows
+            if datetime.fromisoformat(r["pulled"]) < datetime.fromisoformat(r["kickoff"])
+        ]
+        found.append(record(bet, before[-1] if before else None))
+        done.add((bet["event"], bet["outcome"]))
+    return found
+
+
+def numbers(ledger: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
+    """The paper record's settled bets at their price and at the close, and their CLV.
+
+    Args:
+        ledger: The strategy's ledger's lines.
+
+    Returns:
+        Each number's label and text, for the paper part's table. A bet's return is per unit
+        staked: ``odds − 1`` when its side won, and −1 when it lost. The closing return is
+        over the settled bets that have a closing price, beside their return at their own
+        price. CLV is ``odds × shin − 1`` (``betting._settle_bet``). There are no numbers
+        before a bet settles.
+    """
+    done = results(ledger)
+    closed = {(c["event"], c["outcome"]): c for line in ledger for c in line.get("closed", [])}
+    taken, at_close, own, clvs = [], [], [], []
+    for bet in placed(ledger):
+        if bet["event"] not in done:
+            continue
+        won = done[bet["event"]][0] == bet["outcome"]
+        taken.append(bet["odds"] - 1.0 if won else -1.0)
+        c = closed.get((bet["event"], bet["outcome"]), {})
+        if c.get("odds") is not None:
+            at_close.append(c["odds"] - 1.0 if won else -1.0)
+            own.append(taken[-1])
+        if c.get("shin") is not None:
+            clvs.append(bet["odds"] * c["shin"] - 1.0)
+    if not taken:
+        return []
+    rows = [("Return a unit staked, at the price taken",
+             f"{mean_estimate(taken).value:+.2%} over {len(taken)} settled bets")]  # fmt: skip
+    if at_close:
+        rows.append(("Return a unit staked, at the best closing price",
+                     f"{mean_estimate(at_close).value:+.2%} over {len(at_close)} bets "
+                     f"({mean_estimate(own).value:+.2%} at the price taken)"))  # fmt: skip
+    if clvs:
+        clv, beat = mean_estimate(clvs), sum(v > 0 for v in clvs) / len(clvs)
+        rows.append(("Closing line value", f"mean CLV {clv.value:+.2%} across {len(clvs)} bets "
+                     f"({beat:.1%} beat closing line)"))  # fmt: skip
+    return rows
