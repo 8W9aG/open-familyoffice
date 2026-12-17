@@ -134,7 +134,7 @@ This agrees with Reichenbach and Walther (2026), who find that by late 2025 the 
 
 Two other readings fit the data. First, the top wallets may be market makers who take liquidity at times, so their taker trades alone show a poor picture of their skill. The data hold no maker wallets, so we cannot test this. Second, a skill ranking over one series may be too noisy, because a wallet needs 25 settled markets, which is 25 days of trading in this series. A ranking across all of Polymarket's markets, as Reichenbach and Walther use, would see more of each wallet's record. Issue #3386 holds that test.
 
-The same framework applies to equities, where public positions arrive with a lag of days to months. Our result suggests that the lag is not the only problem: even with a lag of seconds, the follower must find leaders whose edge is larger than the cost of the delay. Issue #3385 holds a test on Form 13F and Form 4 filings, with the same point-in-time ranking and a hashed control.
+The same framework applies to equities, where public positions arrive with a lag of days to months. Our result suggests that the lag is not the only problem: even with a lag of seconds, the follower must find leaders whose edge is larger than the cost of the delay. [Does Copying Skilled Insiders Pay in S&P 100 Stocks?](../insider-copy/README.md) tests Form 4 filings, with the same point-in-time ranking and a hashed control, and #3391 holds the test on Form 13F.
 
 ## Limitations
 
