@@ -1,0 +1,54 @@
+# Crypto at the start of the month, through BITO
+
+Draw `draw-1217203345`: a revise draw for a daily strategy in the crypto market, on `crypto-turn-of-month-bito`. This unit is a new trial in the family `crypto-turn-of-month`, the family's third. This thesis was written before any test.
+
+## The claim
+
+Bitcoin's turn-of-the-month gain, where it still exists, comes at the start of the month and not on the month's last day. So hold BITO, the ProShares Bitcoin Strategy ETF, for the returns of the first two trading days of each month only, and hold bills on all other days. This rule earns more a unit of risk, after costs, than holding BITO all the time.
+
+## What failed before, and what this changes
+
+`crypto-turn-of-month-bito` held BITO for the returns of the trading days `t = −1`, `+1`, `+2` and `+3`. It was rejected, with a Sharpe ratio of −1.17 against BITO held's −0.04. Its write-up gives two causes:
+
+1. **The window lost money before costs.** In its diagnostic, BITO's mean return was −0.98% on day −1 (t = −2.90), +0.19% on day +1, +0.37% on day +2 and −0.12% on day +3, against +0.07% on other days.
+2. **Costs.** The harness charges about 1% for each round trip on BITO, from a spread estimated from each bar's range.
+
+This unit changes the window. It keeps the days that the crypto mechanism names, and drops the days that only the equity literature names:
+
+- **Day −1 is dropped.** In equities, the month's last day gains from institutional flows at the month end, such as window dressing and pension contributions (Lakonishok and Smidt 1988, McConnell and Xu 2008). Few of those flows buy bitcoin. The rule took day −1 from `equity-turn-of-month`, not from a crypto mechanism.
+- **Day +3 is dropped.** The mechanism below puts the buying on the first days of the month. By day +3, those orders are done.
+- **Days +1 and +2 are kept.** Retail recurring purchases and salaries paid at the month end put new money into bitcoin on the first days of the month.
+
+**This change carries hindsight.** I chose the window after I read the parent's diagnostic, which shows these two days as the only positive days of the four. So this unit is a split found after a test. It is a trial in the family, the DSR counts three trials, and the result must be read with that bias. The diagnostic's numbers on days +1 and +2 are not significant (t = +0.51 and +1.00). So the hindsight selects days that may only be noise, and a refutation is the likelier result.
+
+I checked one more fact in the cached Yahoo Finance bars before this thesis: BITO goes ex-dividend on the first trading day of almost every month, with distributions of up to 7% of the price in 2024. The harness pays the distribution to a holder on the ex-date, so day +1's total return is +0.21% on my count, and its price return is −1.70%. The record's series uses the total return. So the distribution doesn't bias the test, but a holder on day +1 gets each month's distribution and pays UK tax on it.
+
+This unit does not change the costs. It makes the same number of round trips as the parent, about one a month, and it is in the market half as many days. BITO's issuer quotes a 30-day median spread of 0.10% (read on 2026-12-03, as the parent records), but `registry/tickers/BITO.yaml` has no `spread`. A `spread` would change `bito-vol-managed`'s records too, so it belongs in its own PR.
+
+## The mechanism
+
+Retail investors schedule recurring bitcoin purchases, and many of them are paid at the month end. So new money comes into bitcoin on the first days of each month. If no sellers time the calendar against these orders, the price rises in the days after them. The scheduled buyers lose to the rule, because they buy on a calendar day and not at a chosen price. BITO holds front-month CME bitcoin futures, which follow spot bitcoin closely over a few days. BITO trades only on weekdays, so its first bar of a month also carries the weekend's move when the month turns on a weekend.
+
+## The sources
+
+- Kumar, S. (2022). Turn-of-the-month effect in cryptocurrencies. *Managerial Finance* 48(5): 821–829. <https://doi.org/10.1108/MF-02-2022-0084>. This is the main source, as in the parent. Its abstract gives its sample as "from August 2015 to August 2021", which is a month and not a day, so the spec gives only its publication date, 2022-03-18.
+- Lakonishok and Smidt (1988) and McConnell and Xu (2008), for the equity window and its month-end flows, as the parent cites them.
+- The parent's write-up, `registry/strategies/crypto-turn-of-month-bito.md`, for the diagnostic of the window. This is the hindsight above.
+- Literature issues #1313, #1314 and #1644 to #1647 cover these sources. This run is unattended, so I read no new source.
+
+## What the dependency graph says
+
+`BITO` has no ticker research report in `docs/tickers/`, so there is no section 4 to read. The rule reads only the calendar, so it uses no edge from the dependency graph.
+
+## The exact rule
+
+- Ticker: `BITO`, daily bars from Yahoo Finance.
+- Condition (`when`): `month_end(weekdays) <= $end_days`, with `end_days: 2`. The harness holds the return of the second bar after a signal. In the parent, the signals on the days −3, −2, −1 and +1 held the returns of the days −1, +1, +2 and +3. So the signals on the days −2 and −1 hold the returns of the days +1 and +2.
+- Sizing: long only, the whole book in BITO in the window. Bills (DTB3) on all other days.
+- Parameters: `end_days: 2`. One trial, the family's third. No other window is tried.
+- Benchmark: the default, BITO held long.
+
+## The result expected, and what refutes it
+
+- **Expected:** a mean daily return on the two held days above the mean on other days, and a Sharpe ratio above BITO held long's. The rule is in the market about 2 days in 21 (10% of days).
+- **Refuted:** a Sharpe ratio at or below BITO held long after costs, or a mean excess over the benchmark after 2022-03-18 that isn't above 0 (the harness's `after the source` check). With about 1% of costs for each round trip and a gross gain of about 0.5% a month in the parent's diagnostic, a refutation after costs is the likelier result. The return before costs, in the `trading speed` check, tells whether the window has a gain at all.
