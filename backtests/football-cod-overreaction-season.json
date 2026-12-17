@@ -3,7 +3,7 @@
   "fingerprint": "9a36fdbc3dca80552ff4a0b3353e57d2ed43940b612fd929e879f9b5f37c35c1",
   "family": "football-cod-overreaction",
   "context": "04d603f70946c2db5169d64d9cbb7339769a99f9f2bbaa86685b573ebdded5f3",
-  "run": "2026-12-17T19:59:55.932292+00:00",
+  "run": "2026-12-17T20:06:08.830916+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 4820,
@@ -107,27 +107,15 @@
     "max drawdown": -5.8333215277e-06
   },
   "metrics": {
-<<<<<<< HEAD
-    "costs": 2.0549021635157763,
-    "mean gross exposure": 0.020184647302904566,
-    "time in market": 0.5371369294605809,
-    "capital efficiency": -5.709563645002491,
-    "dsr": 8.592362477632953e-07,
-    "sharpe": -0.02565867435481443,
-    "sharpe, excess": -0.030557643804272203,
-    "autocorrelation": 0.02494778618754974,
-    "ljung-box p": 0.21877722584366927,
-=======
     "costs": 2.05490216352,
     "mean gross exposure": 0.0201846473029,
     "time in market": 0.537136929461,
     "capital efficiency": -5.709563645,
-    "dsr": 4.55328016463e-06,
+    "dsr": 8.59236247763e-07,
     "sharpe": -0.0256586743548,
     "sharpe, excess": -0.0305576438043,
     "autocorrelation": 0.0249477861875,
     "ljung-box p": 0.218777225844,
->>>>>>> origin/main
     "exposure null percentile": 1.0,
     "exposure null p-value": 0.000999000999001,
     "in-market periods": 2589.0,
