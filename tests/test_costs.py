@@ -1,7 +1,9 @@
 """The cost models per venue (#9)."""
 
 import math
+import re
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlparse
 
 import pytest
 
@@ -238,4 +240,7 @@ def test_each_schedule_names_its_sources_and_ends_at_todays_fee():
             assert rate.source
         if model.schedule:
             assert model.schedule[-1].fee(0.37, 100, False) == model.fee(0.37, 100, False)
-            assert all("polymarket.com" in rate.source for rate in model.schedule)
+            for rate in model.schedule:
+                hosts = {urlparse(url).hostname for url in re.findall(r"https://\S+", rate.source)}
+                assert hosts
+                assert all(host.endswith(".polymarket.com") for host in hosts)
