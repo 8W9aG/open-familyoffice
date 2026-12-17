@@ -237,7 +237,7 @@ def combined(  # long-function: the policy closure, with the weights and demands
         """
         # pragma: no mutate, equivalent: each strategy's policy ignores the drifted weights
         shares = {sid: part(now, drifted) for sid, part in parts.items()}  # pragma: no mutate
-        closes = {}
+        closes = {}  # pragma: no mutate (only a windowed weighting reads the closes)
         if portfolio.window is not None:
             need = portfolio.window + 1
             closes = {

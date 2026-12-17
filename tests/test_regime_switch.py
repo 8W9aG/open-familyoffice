@@ -98,7 +98,8 @@ def test_the_block_and_the_weighting_go_together():
     base = {"name": "P", "description": "D", "status": "prelive", "strategies": held}
     alone = ({"weighting": REGIME}, {"regime": BLOCK}, {"weighting": "equal", "regime": BLOCK})
     for fields in alone:
-        with pytest.raises(RegistryError, match="a regime block goes with the regime weighting"):
+        with pytest.raises(RegistryError, match=r"^p\.yaml: a regime block goes with the regime "
+                                                "weighting, and only with it$"):  # fmt: skip
             _portfolio(Path("p.yaml"), {**base, **fields})
 
 
@@ -172,6 +173,8 @@ def test_a_forced_reading_is_false_before_the_first_and_the_last_one_after():
     assert not forced_at(times, f, AT - timedelta(days=1))
     assert forced_at(times, f, AT + timedelta(days=1))
     assert not forced_at(times, f, AT + timedelta(days=3))
+    last_on = {AT: False, AT + timedelta(days=2): True}
+    assert not forced_at(sorted(last_on), last_on, AT - timedelta(days=1))  # not the last one
 
 
 def test_the_summary_is_empty_for_a_portfolio_without_a_regime():
