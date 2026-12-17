@@ -1,12 +1,11 @@
 """Incremental reading context and series cache for the rule interpreter (#1036).
 
-Tracks each input's extracted values across forward rebalances of a rule. When the feed
-appends bars in place to the same view list, only the new tail is extracted.
+Tracks each input's values across a rule's rebalances; a feed grown in place extracts its tail.
 
-Each node has a clock (:func:`clock_of`, #1074). Inside a node that reads the ticker's bars,
-an offset counts those bars. A ``series`` is read on them: at each bar, the last value that
-was visible then (:meth:`Context.aligned`). A node that reads only series keeps each
-series' own index. Read at an earlier bar, it sees only the values visible at that bar.
+Each node has a clock (:func:`clock_of`, #1074). Inside a node that reads the ticker's bars, an
+offset counts those bars. A ``series`` is read on them: at each bar, the last value that was
+visible then (:meth:`Context.aligned`). A node that reads only series keeps each series' own
+index. Read at an earlier bar, it sees only the values visible at that bar.
 """
 
 from __future__ import annotations
@@ -34,8 +33,9 @@ from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
-BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "views", "carry", "since", "ticker",
-              *EVENT_WINDOWS, "emotion", "cup", "regime", "calm", *nights.INPUTS)  # fmt: skip
+BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "copied", "views", "carry", "since",
+              "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm",
+              *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
 # Seconds after its time, the day's end, that a views bar with no known release is public.
@@ -110,8 +110,7 @@ class Context:
     stamps: dict[tuple[str, ...], list[float]] = field(default_factory=dict)
     history: dict[tuple[str, ...], _Track] = field(default_factory=dict)
     series_index: dict[tuple[str, str], Any] | None = None
-    # The clock of the node being read (#1074). With on_bars, offsets count the ticker's
-    # bars. asof is a bar's time, inside a series-only node read at that earlier bar.
+    # The read node's clock (#1074): on_bars counts the ticker's bars, asof is an earlier bar.
     on_bars: bool = False
     asof: float | None = None
     clocks: dict[int, tuple[Node, str]] = field(default_factory=dict)
@@ -313,8 +312,9 @@ class Context:
                     "field": args["field"]}  # fmt: skip
             op = "series"
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
-                  "regime", "calm", *nights.INPUTS):  # fmt: skip
+                  "regime", "calm", "copied", *nights.INPUTS):  # fmt: skip
             from open_familyoffice import piotroski_reads, regimes
+            from open_familyoffice.grammar import copy_reads
 
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"
@@ -322,6 +322,7 @@ class Context:
                   else dcf_reads.read(self, args) if op == "narrative"
                   else piotroski_reads.read(self, args) if op == "piotroski"
                   else emotion_reads.on_bars(self, args["name"]) if op == "emotion"
+                  else copy_reads.on_bars(self, args) if op == "copied"
                   else nights.read(self, op, args) if op in nights.INPUTS
                   else regimes.reads.on_bars(self, op, args["model"]))  # fmt: skip
             return xs, len(xs)
