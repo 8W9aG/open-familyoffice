@@ -1,4 +1,4 @@
-"""Tests for industrial production's side of Kalshi GDP markets, when GDPNow agrees (draw-1217174554)."""
+"""Tests for the side that industrial production favours, when GDPNow agrees (draw-1217174554)."""
 
 from __future__ import annotations
 
@@ -57,6 +57,7 @@ def test_agrees_reads_the_side_against_the_threshold():
     assert not m.agrees(NO, 2.0, 2.1, 0.0)
     assert not m.agrees(YES, 2.0, None, 0.0)
     assert not m.agrees(NO, 2.0, None, 0.0)
+    assert not m.agrees(YES, None, 2.0, 0.0)
 
 
 def test_step_keeps_yes_only_where_the_nowcast_is_above_the_threshold():
