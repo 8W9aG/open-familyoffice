@@ -18,6 +18,8 @@ sources:
     symbol: "AMT"
   - dataset: sec-13f-filers
     symbol: "03027X100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "03027X100"
 wikipedia: "American_Tower"
 spread:
   bps: 9.13

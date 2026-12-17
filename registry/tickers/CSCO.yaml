@@ -18,6 +18,8 @@ sources:
     symbol: "CSCO"
   - dataset: sec-13f-filers
     symbol: "17275R102"
+  - dataset: sec-13f-filer-sizes
+    symbol: "17275R102"
 wikipedia: "Cisco"
 spread:
   bps: 4.47

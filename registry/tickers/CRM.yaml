@@ -18,6 +18,8 @@ sources:
     symbol: "CRM"
   - dataset: sec-13f-filers
     symbol: "79466L302"
+  - dataset: sec-13f-filer-sizes
+    symbol: "79466L302"
 wikipedia: "Salesforce"
 spread:
   bps: 3.42

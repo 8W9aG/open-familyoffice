@@ -18,6 +18,8 @@ sources:
     symbol: "NSC"
   - dataset: sec-13f-filers
     symbol: "655844108"
+  - dataset: sec-13f-filer-sizes
+    symbol: "655844108"
 wikipedia: "Norfolk_Southern_Corporation"
 spread:
   bps: 2.49

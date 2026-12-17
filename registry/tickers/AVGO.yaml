@@ -18,9 +18,15 @@ sources:
     symbol: "AVGO"
   - dataset: sec-13f-filers
     symbol: "Y0486S104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "Y0486S104"
   - dataset: sec-13f-filers
     symbol: "Y09827109"
+  - dataset: sec-13f-filer-sizes
+    symbol: "Y09827109"
   - dataset: sec-13f-filers
+    symbol: "11135F101"
+  - dataset: sec-13f-filer-sizes
     symbol: "11135F101"
 wikipedia: "Broadcom"
 spread:

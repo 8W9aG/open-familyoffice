@@ -18,6 +18,8 @@ sources:
     symbol: "ISRG"
   - dataset: sec-13f-filers
     symbol: "46120E602"
+  - dataset: sec-13f-filer-sizes
+    symbol: "46120E602"
 wikipedia: "Intuitive_Surgical"
 spread:
   bps: 11.28

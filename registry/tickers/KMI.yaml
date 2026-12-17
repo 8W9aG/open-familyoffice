@@ -18,6 +18,8 @@ sources:
     symbol: "KMI"
   - dataset: sec-13f-filers
     symbol: "49456B101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "49456B101"
 wikipedia: "Kinder_Morgan"
 spread:
   bps: 2.83

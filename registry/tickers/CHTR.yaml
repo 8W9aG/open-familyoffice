@@ -18,7 +18,11 @@ sources:
     symbol: "CHTR"
   - dataset: sec-13f-filers
     symbol: "16117M305"
+  - dataset: sec-13f-filer-sizes
+    symbol: "16117M305"
   - dataset: sec-13f-filers
+    symbol: "16119P108"
+  - dataset: sec-13f-filer-sizes
     symbol: "16119P108"
 wikipedia: "Charter_Communications"
 spread:

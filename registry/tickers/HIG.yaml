@@ -18,6 +18,8 @@ sources:
     symbol: "HIG"
   - dataset: sec-13f-filers
     symbol: "416515104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "416515104"
 wikipedia: "The_Hartford"
 spread:
   bps: 3.42

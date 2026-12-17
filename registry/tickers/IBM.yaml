@@ -18,6 +18,8 @@ sources:
     symbol: "IBM"
   - dataset: sec-13f-filers
     symbol: "459200101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "459200101"
 wikipedia: "IBM"
 spread:
   bps: 1.96

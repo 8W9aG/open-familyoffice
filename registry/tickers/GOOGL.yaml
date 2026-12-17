@@ -32,7 +32,11 @@ sources:
     symbol: "GOOGL"
   - dataset: sec-13f-filers
     symbol: "38259P508"
+  - dataset: sec-13f-filer-sizes
+    symbol: "38259P508"
   - dataset: sec-13f-filers
+    symbol: "02079K305"
+  - dataset: sec-13f-filer-sizes
     symbol: "02079K305"
 wikipedia: "Alphabet_Inc."
 aliases: ["alphabet", "google"]  # news names it so (#963)

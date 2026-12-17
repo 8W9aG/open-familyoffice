@@ -18,6 +18,8 @@ sources:
     symbol: "ORCL"
   - dataset: sec-13f-filers
     symbol: "68389X105"
+  - dataset: sec-13f-filer-sizes
+    symbol: "68389X105"
 wikipedia: "Oracle_Corporation"
 spread:
   bps: 2.97

@@ -18,6 +18,8 @@ sources:
     symbol: "CTSH"
   - dataset: sec-13f-filers
     symbol: "192446102"
+  - dataset: sec-13f-filer-sizes
+    symbol: "192446102"
 wikipedia: "Cognizant"
 spread:
   bps: 2.68

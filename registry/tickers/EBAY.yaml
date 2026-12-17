@@ -18,6 +18,8 @@ sources:
     symbol: "EBAY"
   - dataset: sec-13f-filers
     symbol: "278642103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "278642103"
 wikipedia: "EBay"
 spread:
   bps: 1.97

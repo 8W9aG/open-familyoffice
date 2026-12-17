@@ -18,6 +18,8 @@ sources:
     symbol: "COF"
   - dataset: sec-13f-filers
     symbol: "14040H105"
+  - dataset: sec-13f-filer-sizes
+    symbol: "14040H105"
 wikipedia: "Capital_One"
 spread:
   bps: 2.16

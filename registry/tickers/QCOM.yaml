@@ -18,6 +18,8 @@ sources:
     symbol: "QCOM"
   - dataset: sec-13f-filers
     symbol: "747525103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "747525103"
 wikipedia: "Qualcomm"
 spread:
   bps: 1.55

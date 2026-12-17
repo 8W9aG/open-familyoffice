@@ -18,6 +18,8 @@ sources:
     symbol: "CVS"
   - dataset: sec-13f-filers
     symbol: "126650100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "126650100"
 wikipedia: "CVS_Health"
 spread:
   bps: 1.82

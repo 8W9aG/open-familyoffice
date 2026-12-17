@@ -18,6 +18,8 @@ sources:
     symbol: "NOW"
   - dataset: sec-13f-filers
     symbol: "81762P102"
+  - dataset: sec-13f-filer-sizes
+    symbol: "81762P102"
 wikipedia: "ServiceNow"
 spread:
   bps: 7.38

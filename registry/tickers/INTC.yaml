@@ -18,6 +18,8 @@ sources:
     symbol: "INTC"
   - dataset: sec-13f-filers
     symbol: "458140100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "458140100"
 wikipedia: "Intel"
 spread:
   bps: 4.31

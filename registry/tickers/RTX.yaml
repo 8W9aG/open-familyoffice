@@ -18,7 +18,11 @@ sources:
     symbol: "RTX"
   - dataset: sec-13f-filers
     symbol: "913017109"
+  - dataset: sec-13f-filer-sizes
+    symbol: "913017109"
   - dataset: sec-13f-filers
+    symbol: "75513E101"
+  - dataset: sec-13f-filer-sizes
     symbol: "75513E101"
 wikipedia: "RTX_Corporation"
 spread:

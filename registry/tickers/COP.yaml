@@ -18,6 +18,8 @@ sources:
     symbol: "COP"
   - dataset: sec-13f-filers
     symbol: "20825C104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "20825C104"
 wikipedia: "ConocoPhillips"
 spread:
   bps: 1.72

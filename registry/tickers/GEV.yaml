@@ -18,6 +18,8 @@ sources:
     symbol: "GEV"
   - dataset: sec-13f-filers
     symbol: "36828A101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "36828A101"
 wikipedia: "GE_Vernova"
 spread:
   bps: 9.13

@@ -18,6 +18,8 @@ sources:
     symbol: "KHC"
   - dataset: sec-13f-filers
     symbol: "500754106"
+  - dataset: sec-13f-filer-sizes
+    symbol: "500754106"
 wikipedia: "Kraft_Heinz"
 spread:
   bps: 9.13

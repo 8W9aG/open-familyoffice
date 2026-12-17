@@ -684,6 +684,14 @@
                 "share": {
                   "type": "string",
                   "minLength": 1
+                },
+                "events": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "weight": {
+                  "type": "string",
+                  "minLength": 1
                 }
               },
               "additionalProperties": false,

@@ -18,6 +18,8 @@ sources:
     symbol: "UNH"
   - dataset: sec-13f-filers
     symbol: "91324P102"
+  - dataset: sec-13f-filer-sizes
+    symbol: "91324P102"
 wikipedia: "UnitedHealth_Group"
 spread:
   bps: 1.94

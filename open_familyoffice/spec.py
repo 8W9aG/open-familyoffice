@@ -84,7 +84,8 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "filed": {"field": "text"},
     "insider": {"field": "text"},
     "copied": {"pick": "text", "least": "param", "hold": "param", "share": "param"},  # #3385
-    "followed": {"pick": "text", "least": "param", "hold": "param", "share": "param"},  # #3391
+    "followed": {"pick": "text", "least": "param", "hold": "param", "share": "param",
+                 "events?": "text", "weight?": "text"},  # #3391, #3411
     "text": {"field": "text"},  # a measure of the ticker's own 10-K and 10-Q text (#1255)
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
     "emotion": {"name": "text"},  # a jump in one emotion in the ticker's news (#1986)
@@ -155,7 +156,7 @@ CHECKS_FROM = {
     "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
     "panel_forecast": "overnight.panel", "band": "sizing.band", "gap": "overnight.gaps",
     **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps",
-    "copied": "grammar.copy_reads", "followed": "grammar.copy_reads",
+    "copied": "grammar.copy_reads", "followed": "grammar.filer_reads",
 }  # fmt: skip
 
 

@@ -18,6 +18,8 @@ sources:
     symbol: "PM"
   - dataset: sec-13f-filers
     symbol: "718172109"
+  - dataset: sec-13f-filer-sizes
+    symbol: "718172109"
 wikipedia: "Philip_Morris_International"
 spread:
   bps: 1.67

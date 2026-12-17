@@ -56,6 +56,8 @@ DATASET = "sec-13f-filers"  # the dataset's registry id
 FILER, SIGN, SHARES, VALUE = "filer", "sign", "shares", "value"
 FIELDS = (FILER, SIGN, SHARES, VALUE)
 FORM = "13F-HR"  # the original report: amendments are left out
+AMENDMENT = "13F-HR/A"  # an amendment: only filer_sizes reads it, and only a NEW HOLDINGS one
+NEW_HOLDINGS = "NEW HOLDINGS"  # the cover page's type of an amendment that adds positions (#3411)
 REPORT = "13F HOLDINGS REPORT"  # the cover page's type of a report with every position
 TICK = timedelta(microseconds=1)  # the gap between two bars of one day
 # A pull after the first reads the zips from this long before the series' last bar. It covers
@@ -68,7 +70,7 @@ Position = tuple[float, float]  # shares and US dollars
 Row = tuple[str, int, float, float, float]  # filing date, filer, sign, shares, dollars
 
 
-@dataclass(frozen=True)
+@dataclass
 class Report:
     """One filer's holdings report: its positions in the wanted CUSIPs.
 
@@ -78,6 +80,8 @@ class Report:
         period: The quarter's last day, YYYY-MM-DD.
         filer: The filer's CIK.
         positions: Each wanted CUSIP that the report holds, with its shares and dollars.
+        amended: Whether the report is a NEW HOLDINGS amendment, not an original report.
+        total: The US dollars of every row of the report, in any security (#3411).
     """
 
     filed: str
@@ -85,6 +89,8 @@ class Report:
     period: str
     filer: int
     positions: dict[str, Position] = field(default_factory=dict)
+    amended: bool = False
+    total: float = 0.0
 
 
 @dataclass
@@ -102,7 +108,7 @@ class Built:
 
 # Each process's bars, by the wanted CUSIPs and the first zip read.
 _built: dict[tuple[frozenset[str], str], Built] = {}
-_registered: list[frozenset[str]] = []  # the registry's CUSIPs, once read in this process
+_registered: dict[str, frozenset[str]] = {}  # each dataset's CUSIPs, once read in this process
 
 
 def clear() -> None:
@@ -111,25 +117,28 @@ def clear() -> None:
     _registered.clear()
 
 
-def registered() -> frozenset[str]:
-    """Each CUSIP that a ticker names in this dataset, without its window.
+def registered(dataset: str = DATASET) -> frozenset[str]:
+    """Each CUSIP that a ticker names in a dataset, without its window.
 
-    The registry is read once in each process.
+    The registry is read once in each process for each dataset.
+
+    Args:
+        dataset: The dataset: this one, or ``sec-13f-filer-sizes`` (#3411).
 
     Returns:
         The CUSIPs.
     """
     from open_familyoffice import units
 
-    if not _registered:
+    if dataset not in _registered:
         registry = units.load()
-        _registered.append(frozenset(
+        _registered[dataset] = frozenset(
             symbol_windows.window(s.symbol)[0]
             for t in registry.tickers.values()
             for s in t.sources
-            if s.dataset == DATASET
-        ))  # fmt: skip
-    return _registered[0]
+            if s.dataset == dataset
+        )  # fmt: skip
+    return _registered[dataset]
 
 
 def _member(archive: zipfile.ZipFile, name: str) -> zipfile.ZipInfo:
@@ -168,7 +177,10 @@ def _rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:
 
 
 def _reports(archive: zipfile.ZipFile) -> dict[str, Report]:
-    """The zip's original holdings reports, by accession number, with no positions yet.
+    """The zip's holdings reports, by accession number, with no positions yet.
+
+    These are the original 13F-HR holdings reports, and the 13F-HR/A amendments of the type
+    NEW HOLDINGS (#3411). An amendment's report has ``amended`` set.
 
     Args:
         archive: The zip.
@@ -176,17 +188,22 @@ def _reports(archive: zipfile.ZipFile) -> dict[str, Report]:
     Returns:
         The reports.
     """
-    full = {(r.get("ACCESSION_NUMBER") or "").strip() for r in _rows(archive, "COVERPAGE.tsv")
-            if (r.get("REPORTTYPE") or "").strip().upper() == REPORT}  # fmt: skip
+    full: dict[str, bool] = {}  # each holdings report's accession: whether it adds positions
+    for r in _rows(archive, "COVERPAGE.tsv"):
+        if (r.get("REPORTTYPE") or "").strip().upper() == REPORT:
+            kind = (r.get("AMENDMENTTYPE") or "").strip().upper()
+            full[(r.get("ACCESSION_NUMBER") or "").strip()] = kind == NEW_HOLDINGS
     out: dict[str, Report] = {}
     for row in _rows(archive, "SUBMISSION.tsv"):
         accession = (row.get("ACCESSION_NUMBER") or "").strip()
         filed = holdings._iso_date(row.get("FILING_DATE"))
         period = holdings._iso_date(row.get("PERIODOFREPORT"))
         cik = (row.get("CIK") or "").strip()
-        if (str(row.get("SUBMISSIONTYPE")).strip() == FORM and accession in full
-                and filed and period and cik.isdigit()):  # fmt: skip
-            out[accession] = Report(filed, accession, period, int(cik))
+        form = str(row.get("SUBMISSIONTYPE")).strip()
+        if not (accession in full and filed and period and cik.isdigit()):
+            continue
+        if form == FORM or (form == AMENDMENT and full[accession]):
+            out[accession] = Report(filed, accession, period, int(cik), amended=form != FORM)
     return out
 
 
@@ -200,6 +217,7 @@ def parse_zip(raw: bytes, wanted: frozenset[str]) -> list[Report]:
     Returns:
         The reports, in the order of their filing dates and accession numbers. A report with
         none of the wanted CUSIPs is kept too, with no positions: its filer closed them all.
+        Each report's ``total`` sums the dollars of all its rows, in every security.
     """
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         reports = _reports(archive)
@@ -215,17 +233,19 @@ def parse_zip(raw: bytes, wanted: frozenset[str]) -> list[Report]:
                 parts = line.decode(errors="replace").rstrip("\r\n").split("\t")
                 if len(parts) <= need:
                     continue
-                cusip = parts[i_cusip].strip().upper()
                 report = reports.get(parts[i_acc].strip())
-                if (cusip not in wanted or report is None or parts[i_putcall].strip()
-                        or parts[i_type].strip().upper() != "SH"):  # fmt: skip
+                if report is None:
                     continue
                 scale = 1000.0 if report.filed < holdings.DOLLAR_CUTOFF else 1.0
+                dollars = holdings._number(parts[i_value]) * scale
+                report.total += dollars
+                cusip = parts[i_cusip].strip().upper()
+                if (cusip not in wanted or parts[i_putcall].strip()
+                        or parts[i_type].strip().upper() != "SH"):  # fmt: skip
+                    continue
                 shares, value = report.positions.get(cusip, (0.0, 0.0))
-                report.positions[cusip] = (
-                    shares + holdings._number(parts[i_shares]),
-                    value + holdings._number(parts[i_value]) * scale,
-                )
+                report.positions[cusip] = (shares + holdings._number(parts[i_shares]),
+                                           value + dollars)  # fmt: skip
     return sorted(reports.values(), key=lambda r: (r.filed, r.accession))
 
 
@@ -258,6 +278,8 @@ def replay(built: Built, reports: Iterable[Report]) -> None:
         reports: The reports, in filing order.
     """
     for report in reports:
+        if report.amended:
+            continue  # an amendment: only filer_sizes reads it (#3411)
         before = built.last.get(report.filer)
         if before is not None and report.period <= before[0]:
             continue  # a second report for a quarter, or an older quarter

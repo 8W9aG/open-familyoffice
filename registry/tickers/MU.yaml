@@ -18,6 +18,8 @@ sources:
     symbol: "MU"
   - dataset: sec-13f-filers
     symbol: "595112103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "595112103"
 wikipedia: "Micron_Technology"
 spread:
   bps: 7.54

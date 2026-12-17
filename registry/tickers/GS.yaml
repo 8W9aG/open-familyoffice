@@ -18,6 +18,8 @@ sources:
     symbol: "GS"
   - dataset: sec-13f-filers
     symbol: "38141G104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "38141G104"
 wikipedia: "Goldman_Sachs"
 spread:
   bps: 2.88

@@ -32,9 +32,15 @@ sources:
     symbol: "XRX"
   - dataset: sec-13f-filers
     symbol: "984121103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "984121103"
   - dataset: sec-13f-filers
     symbol: "984121608"
+  - dataset: sec-13f-filer-sizes
+    symbol: "984121608"
   - dataset: sec-13f-filers
+    symbol: "98421M106"
+  - dataset: sec-13f-filer-sizes
     symbol: "98421M106"
 wikipedia: "Xerox"
 spread:

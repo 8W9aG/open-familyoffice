@@ -168,3 +168,65 @@ def since(series: Sequence[Sequence[Any]], day: str, per_year: float = 252.0
     return {"days": len(kept), "unit": unit, "benchmark": bench,
             "unit a year": unit ** (1 / years) - 1.0,
             "benchmark a year": bench ** (1 / years) - 1.0}  # fmt: skip
+
+
+# The events of sec-13f-filer-sizes (#3411), by kind and sign: each name's kind and sign.
+KINDS = {"opened": (0.0, 1.0), "closed": (0.0, -1.0), "increased": (1.0, 1.0),
+         "cut": (1.0, -1.0), "amended": (2.0, 1.0)}  # fmt: skip
+Sized = tuple[float, int, float, float, float]  # when public, filer, sign, kind and weight
+
+
+def sized(stamps: Sequence[float], found: Iterable[Sized]) -> list[tuple[int, int, str, float]]:
+    """Each filer's net events of one stock in ``sec-13f-filer-sizes``, by bar and kind.
+
+    Two events of one filer, bar and kind net out, as when the stock's CUSIP changed between
+    two reports. An event before the first bar, or after the last, is left out.
+
+    Args:
+        stamps: The POSIX times of the stock's bars with a close.
+        found: Each event: when it was public, the filer's CIK, the sign, the kind and the
+            weight.
+
+    Returns:
+        Each net event's bar, filer, name (one of :data:`KINDS`) and weight, in order.
+    """
+    names = {v: k for k, v in KINDS.items()}
+    nets: dict[tuple[int, int, float], list[float]] = {}
+    for known, filer, sign, kind, weight in found:
+        j = bisect.bisect_left(stamps, known)
+        if stamps and known >= stamps[0] and j < len(stamps):
+            net = nets.setdefault((j, filer, kind), [0.0, 0.0])
+            net[0] += sign
+            net[1] += sign * weight
+    out = []
+    for (j, filer, kind), (sign, weight) in sorted(nets.items()):
+        side = (kind, 1.0 if sign > 0 else -1.0)
+        if sign and side in names:
+            out.append((j, filer, names[side], abs(weight)))
+    return out
+
+
+def paired(a: Sequence[Mapping[str, Any]], b: Sequence[Mapping[str, Any]], key: str,
+           lags: int = 6) -> dict[str, Any]:  # fmt: skip
+    """The monthly mean of one group's outcome less another's, with Newey-West errors.
+
+    Args:
+        a: The first group's rows, each with a ``month`` and the outcome under ``key``.
+        b: The second group's rows.
+        key: The outcome's field. An outcome of None is left out.
+        lags: The Newey-West lags, in months.
+
+    Returns:
+        ``n`` (the months with both groups), ``mean``, ``se`` and ``t`` of the differences.
+    """
+    from insider_copy_measures import newey_west
+
+    def means(rows: Sequence[Mapping[str, Any]]) -> dict[str, float]:
+        months: dict[str, list[float]] = {}
+        for row in rows:
+            if row[key] is not None:
+                months.setdefault(row["month"], []).append(row[key])
+        return {m: sum(v) / len(v) for m, v in months.items()}
+
+    first, second = means(a), means(b)
+    return newey_west([first[m] - second[m] for m in sorted(first) if m in second], lags)

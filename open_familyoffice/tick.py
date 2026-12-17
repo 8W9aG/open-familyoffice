@@ -55,7 +55,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import strategies as code
 from open_familyoffice.data import odds_api
-from open_familyoffice.data.markets import filer_holdings, insider_owners
+from open_familyoffice.data.markets import filer_holdings, filer_sizes, insider_owners
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -219,6 +219,7 @@ def pull(
     insiders.clear()
     insider_owners.clear()
     filer_holdings.clear()
+    filer_sizes.clear()
     holdings.clear()
     statuses = {}
     with store.batch():  # one write of the state, not one for each series (#2229)

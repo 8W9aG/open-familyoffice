@@ -45,9 +45,11 @@ INDEX = "index-history"  # a ticker's source here is its index symbol, read by i
 INSIDERS = "sec-insiders"  # a ticker's source here has its CIK, daily Form 4 sums (#908)
 OWNERS = "sec-insider-owners"  # each insider's Form 4 trades, by the sec-insiders CIK (#3385)
 FILERS = "sec-13f-filers"  # each 13F filer's opened and closed positions, by CUSIP (#3391)
+SIZES = "sec-13f-filer-sizes"  # the same, with increases, cuts, amendments and weights (#3411)
 TEXT = filings.DATASET  # a ticker's source here, or else its sec-xbrl one, has its CIK (#1255)
 NARRATIVE = narrative.DATASET  # a ticker's dated 10-K/8-K DCF inputs (#800)
-DAILY_ONLY = (INSIDERS, OWNERS, FILERS, wikipedia.DATASET, TEXT, NARRATIVE, cot.DATASET)  # daily
+DAILY_ONLY = (INSIDERS, OWNERS, FILERS, SIZES, wikipedia.DATASET, TEXT, NARRATIVE,
+              cot.DATASET)  # daily bars only
 # 15-minute bars kept as hourly, read so at any horizon. pull-gdelt pulls them, not the tick.
 HOURLY_ONLY = (gdelt.DATASET,)
 
@@ -175,7 +177,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
     and each ticker's ``sec-insiders`` series (#908). With ``copied``, they are also each
     ticker's ``sec-insider-owners`` series (#3385). With ``followed``, they are also each
-    ticker's ``sec-13f-filers`` series (#3391). With ``views``, they are also the page
+    ticker's ``sec-13f-filers`` series (#3391), or its ``sec-13f-filer-sizes`` series with
+    ``events`` or ``weight`` (#3411). With ``views``, they are also the page
     views of each ticker's Wikipedia article (#1334). With ``emotion``, they are also each
     ticker's ``gdelt`` series (#1986), as with ``overnight_news``, which also reads the batches
     that GDELT served (#2092). With ``cup``, they are also the
@@ -211,8 +214,11 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
         found += [Source(INSIDERS, cik) for cik in iciks]
     if uses(strategy.rule, "copied"):  # each insider's trades, by the same CIKs (#3385)
         found += [Source(OWNERS, cik) for cik in iciks]
-    if uses(strategy.rule, "followed"):  # each 13F filer's positions, by CUSIP (#3391)
-        found += [Source(FILERS, c) for t in strategy.tickers for c in _parts(registry, t, FILERS)]
+    if uses(strategy.rule, "followed"):  # each 13F filer's positions, by CUSIP (#3391, #3411)
+        from open_familyoffice.grammar.filer_reads import datasets
+
+        found += [Source(d, c) for d in sorted(datasets(strategy.rule))
+                  for t in strategy.tickers for c in _parts(registry, t, d)]  # fmt: skip
     found += _ticker_series(registry, strategy)
     found += _narrative_sources(strategy, ciks)
     if earnings_fields(strategy.rule) or EARNINGS in events(strategy.rule):

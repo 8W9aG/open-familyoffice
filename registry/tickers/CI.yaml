@@ -32,7 +32,11 @@ sources:
     symbol: "CI"
   - dataset: sec-13f-filers
     symbol: "125509109"
+  - dataset: sec-13f-filer-sizes
+    symbol: "125509109"
   - dataset: sec-13f-filers
+    symbol: "125523100"
+  - dataset: sec-13f-filer-sizes
     symbol: "125523100"
 wikipedia: "The_Cigna_Group"
 spread:

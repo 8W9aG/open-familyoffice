@@ -32,7 +32,11 @@ sources:
     symbol: "APA"
   - dataset: sec-13f-filers
     symbol: "037411105"
+  - dataset: sec-13f-filer-sizes
+    symbol: "037411105"
   - dataset: sec-13f-filers
+    symbol: "03743Q108"
+  - dataset: sec-13f-filer-sizes
     symbol: "03743Q108"
 wikipedia: "APA_Corporation"
 spread:

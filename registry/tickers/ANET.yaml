@@ -18,7 +18,11 @@ sources:
     symbol: "ANET"
   - dataset: sec-13f-filers
     symbol: "040413106"
+  - dataset: sec-13f-filer-sizes
+    symbol: "040413106"
   - dataset: sec-13f-filers
+    symbol: "040413205"
+  - dataset: sec-13f-filer-sizes
     symbol: "040413205"
 wikipedia: "Arista_Networks"
 spread:

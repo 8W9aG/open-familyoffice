@@ -18,6 +18,8 @@ sources:
     symbol: "ABBV"
   - dataset: sec-13f-filers
     symbol: "00287Y109"
+  - dataset: sec-13f-filer-sizes
+    symbol: "00287Y109"
 wikipedia: "AbbVie"
 spread:
   bps: 2.98

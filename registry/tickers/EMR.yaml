@@ -18,6 +18,8 @@ sources:
     symbol: "EMR"
   - dataset: sec-13f-filers
     symbol: "291011104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "291011104"
 wikipedia: "Emerson_Electric"
 spread:
   bps: 1.92

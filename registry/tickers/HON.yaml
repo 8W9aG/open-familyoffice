@@ -18,7 +18,11 @@ sources:
     symbol: "HON"
   - dataset: sec-13f-filers
     symbol: "438516106"
+  - dataset: sec-13f-filer-sizes
+    symbol: "438516106"
   - dataset: sec-13f-filers
+    symbol: "438516205"
+  - dataset: sec-13f-filer-sizes
     symbol: "438516205"
 wikipedia: "Honeywell"
 spread:

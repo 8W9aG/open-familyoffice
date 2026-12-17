@@ -18,6 +18,8 @@ sources:
     symbol: "IP"
   - dataset: sec-13f-filers
     symbol: "460146103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "460146103"
 wikipedia: "International_Paper"
 spread:
   bps: 2.53

@@ -18,7 +18,11 @@ sources:
     symbol: "LRCX"
   - dataset: sec-13f-filers
     symbol: "512807108"
+  - dataset: sec-13f-filer-sizes
+    symbol: "512807108"
   - dataset: sec-13f-filers
+    symbol: "512807306"
+  - dataset: sec-13f-filer-sizes
     symbol: "512807306"
 wikipedia: "Lam_Research"
 spread:

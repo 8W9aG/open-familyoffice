@@ -18,6 +18,8 @@ sources:
     symbol: "CMCSA"
   - dataset: sec-13f-filers
     symbol: "20030N101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "20030N101"
 wikipedia: "Comcast"
 spread:
   bps: 2.37

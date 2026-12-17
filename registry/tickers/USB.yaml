@@ -18,6 +18,8 @@ sources:
     symbol: "USB"
   - dataset: sec-13f-filers
     symbol: "902973304"
+  - dataset: sec-13f-filer-sizes
+    symbol: "902973304"
 wikipedia: "U.S._Bancorp"
 spread:
   bps: 2.77

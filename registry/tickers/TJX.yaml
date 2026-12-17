@@ -18,6 +18,8 @@ sources:
     symbol: "TJX"
   - dataset: sec-13f-filers
     symbol: "872540109"
+  - dataset: sec-13f-filer-sizes
+    symbol: "872540109"
 wikipedia: "TJX"
 spread:
   bps: 2.13

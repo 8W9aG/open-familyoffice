@@ -18,6 +18,8 @@ sources:
     symbol: "LLY"
   - dataset: sec-13f-filers
     symbol: "532457108"
+  - dataset: sec-13f-filer-sizes
+    symbol: "532457108"
 wikipedia: "Eli_Lilly_and_Company"
 spread:
   bps: 2.01

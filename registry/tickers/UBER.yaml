@@ -18,6 +18,8 @@ sources:
     symbol: "UBER"
   - dataset: sec-13f-filers
     symbol: "90353T100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "90353T100"
 wikipedia: "Uber"
 spread:
   bps: 9.13

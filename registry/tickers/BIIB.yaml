@@ -18,6 +18,8 @@ sources:
     symbol: "BIIB"
   - dataset: sec-13f-filers
     symbol: "09062X103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "09062X103"
 wikipedia: "Biogen"
 spread:
   bps: 8.68

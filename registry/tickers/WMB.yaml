@@ -18,6 +18,8 @@ sources:
     symbol: "WMB"
   - dataset: sec-13f-filers
     symbol: "969457100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "969457100"
 wikipedia: "Williams_Companies"
 spread:
   bps: 2.89

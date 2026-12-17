@@ -18,6 +18,8 @@ sources:
     symbol: "ADBE"
   - dataset: sec-13f-filers
     symbol: "00724F101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "00724F101"
 wikipedia: "Adobe_Inc."
 spread:
   bps: 2.33

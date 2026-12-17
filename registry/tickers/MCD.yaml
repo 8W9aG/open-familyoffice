@@ -18,6 +18,8 @@ sources:
     symbol: "MCD"
   - dataset: sec-13f-filers
     symbol: "580135101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "580135101"
 wikipedia: "McDonald's"
 aliases: ["mcdonalds"]  # GDELT writes "mcdonalds" as well as "mcdonald" (#2007)
 spread:
