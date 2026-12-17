@@ -37,9 +37,10 @@ def block_starts(n: int, block: int, count: int, rng: random.Random) -> np.ndarr
         raise ValueError(f"n {n} and block {block}: need n ≥ 1 and 1 ≤ block ≤ n")
     if count < 1:
         raise ValueError(f"count {count}: need count ≥ 1")
-    total = count * math.ceil(n / block)
+    blocks = math.ceil(n / block)
+    total = count * blocks
     return np.fromiter((rng.randrange(n) for _ in range(total)), dtype=np.intp,
-                       count=total).reshape(count, -1)  # fmt: skip
+                       count=total).reshape(count, blocks)  # fmt: skip
 
 
 def _indices(starts: np.ndarray, n: int, block: int) -> np.ndarray:

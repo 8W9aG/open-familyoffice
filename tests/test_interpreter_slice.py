@@ -71,6 +71,12 @@ def test_a_zero_denominator_anywhere_in_the_window_has_no_value():
 def test_a_reading_off_the_bars_is_put_on_them_as_value_does():
     ctx = replace(_ctx(GLD_CLOSES, SLV_CLOSES), on_bars=False)
     assert interpreter._window_slice(SPREAD, 4, ctx, 1) == _per_bar(SPREAD, 4, ctx, 1)
+    # A series reads its own values off the bars, and its values on the bars below a bar node.
+    node = {"ratio": {"a": GLD, "b": CPI}}
+    ctx = replace(_ctx(GLD_CLOSES, SLV_CLOSES, [2.0, 4.0, 5.0]), on_bars=False)
+    on_bars = _per_bar(node, 6, ctx, 0)
+    assert interpreter._window_slice(node, 6, ctx, 0) == on_bars
+    assert on_bars[-1] == GLD_CLOSES[-1] / 5.0
 
 
 @pytest.mark.parametrize("node", [

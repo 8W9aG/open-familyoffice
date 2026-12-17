@@ -273,6 +273,7 @@ def test_the_command_evaluates_a_portfolio_and_records_it(tmp_path, monkeypatch)
     out = CliRunner().invoke(cli.main, args)
     assert out.exit_code == 0, out.output
     assert out.stdout.startswith("mix: ") and "look-ahead oracle" in out.stdout
+    assert "[1/4] mix: running the portfolio on 40 times" in out.stderr  # its stages (#1748)
     assert len(store.evaluations("portfolios", "mix")) == 1
 
 

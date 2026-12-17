@@ -358,7 +358,7 @@ def test_block_starts_give_the_rows_of_circular_and_the_same_bootstrap_error():
     from open_familyoffice import bootstrap_blocks as bootstrap
     from open_familyoffice import metrics
 
-    for n, block, count in ((5, 3, 12), (10, 10, 8), (17, 5, 15), (3, 1, 6)):
+    for n, block, count in ((5, 3, 12), (10, 10, 8), (17, 5, 15), (3, 1, 6), (1, 1, 1)):
         r1, r2 = random.Random(7), random.Random(7)
         expected = [circular(n, block, r1) for _ in range(count)]
         starts = bootstrap.block_starts(n, block, count, r2)

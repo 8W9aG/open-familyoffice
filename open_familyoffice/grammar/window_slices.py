@@ -64,8 +64,9 @@ def sliced(n: Node, count: int, ctx: Context, back: int) -> list[float]:
             raise Short
         return xs[end - back - count : end - back]
     a, b = sliced(args["a"], count, ctx, back), sliced(args["b"], count, ctx, back)
+    # pragma: no mutate, equivalent: both slices hold count values, so zip's strict is moot
     if op == "difference":
-        return [x - y for x, y in zip(a, b, strict=True)]
+        return [x - y for x, y in zip(a, b, strict=True)]  # pragma: no mutate
     if 0.0 in b:
         raise Short
-    return [x / y for x, y in zip(a, b, strict=True)]
+    return [x / y for x, y in zip(a, b, strict=True)]  # pragma: no mutate, equivalent: as above
