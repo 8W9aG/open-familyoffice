@@ -93,7 +93,7 @@ The rule's lead over the market depends on Amazon and Meta. Over the whole recor
 
 ![Figure 2: the growth of 1 in the rule, its three diagnostics and buy-and-hold](media/growth.svg)
 
-**Figure 2.** The growth of 1, net of costs and before tax, each week, on a log scale, for the rule, the score with depreciation added back, the score with pay in shares also added back, the rule without Amazon and Meta, and buy-and-hold of the universe. The book without Amazon and Meta held cash in the fourth quarter of 2009, when the rule held Amazon alone.
+**Figure 2.** The growth of 1, net of costs and before tax, each week, on a log scale. It shows the rule, the score with depreciation added back, the score with pay in shares also added back, the rule without Amazon and Meta, and buy-and-hold of the universe. The book without Amazon and Meta held cash in the fourth quarter of 2009, when the rule held Amazon alone.
 
 The ranking still has some value without the two names. Over the whole record, the book without them beats 92.3% of the random books, which can hold Amazon and Meta, although in 2009 it held cash while each random book held Amazon. From April 2010, its Sharpe ratio of 0.85 is above every scored member's 0.71. So the accrual ranking selects better than chance among the rest of the members. But it does not beat the market's own buy-and-hold, which the verdict reads. The rule's lead over buy-and-hold, 0.09 in the Sharpe ratio, has an interval from −0.19 to 0.34, and from April 2010 its lead of 0.06 has an interval from −0.21 to 0.32. The quarterly gap of 0.62 points has a t-statistic of only 0.99.
 
@@ -195,7 +195,7 @@ Other explanations fit some of the facts. The rule's negative loading on momentu
 
 ## Conclusion
 
-The rule's ranking by accruals selected better than chance among the scored members of the S&P 100. Its Sharpe ratio of 0.98 beat 999 of 1,000 random books of ten, every scored member's 0.78 and the highest accruals' 0.66, and it passed its thesis's test against 1/N. Its lead over buy-and-hold rests on Amazon and Meta. From April 2010, the rule's Sharpe ratio is 0.93, the book without the two names 0.85, and the market 0.86. The two firms' non-cash charges do not explain the ranking's result: with depreciation added back the ratio is 0.99, and with pay in shares also added back it is 0.96, from a book that holds the two firms much less often. After tax the rule trails buy-and-hold by a small margin, so its verdict is "candidate". A paper trade of about 13 years could test the lead over every scored member, but the lead over the market would need decades.
+The rule's ranking by accruals selected better than chance among the scored members of the S&P 100. Its Sharpe ratio of 0.98 beat 999 of 1,000 random books of ten, every scored member's 0.78 and the highest accruals' 0.66, and it passed its thesis's test against 1/N. Its lead over buy-and-hold rests on Amazon and Meta. From April 2010, the rule's Sharpe ratio is 0.93, the book without the two names 0.85, and the market 0.86. The two firms' non-cash charges do not explain the ranking's result. With depreciation added back the ratio is 0.99. With pay in shares also added back it is 0.96, from a book that holds the two firms much less often. After tax the rule trails buy-and-hold by a small margin, so its verdict is "candidate". A paper trade of about 13 years could test the lead over every scored member, but the lead over the market would need decades.
 
 ## References
 

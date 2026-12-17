@@ -21,7 +21,8 @@ CYCLE = "10s"  # the animated figure's loop
 # The growth figure's runs: key, line class, legend dot class, legend name, end label.
 RUNS = (("rule", "line sc1", "fc1", "the rule", "rule"),
         ("depreciation", "line sc3", "fc3", "depreciation added back", "depreciation"),
-        ("noncash", "line sc3 dash", "fc3", "pay in shares also added back, dashed", "both charges"),
+        ("noncash", "line sc3 dash", "fc3", "pay in shares also added back, dashed",
+         "both charges"),
         ("without", "line sc2", "fc2", "never AMZN or META", "no AMZN, META"),
         ("buy-and-hold", "line sneutral", "fneutral", "buy-and-hold of the universe",
          "buy-and-hold"))  # fmt: skip
