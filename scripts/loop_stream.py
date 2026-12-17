@@ -12,8 +12,11 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterable, Mapping
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+from loop_clock import Clock, duration_text, stamp, stamp_ms, utc_now
 
 
 def result_tokens(record: Mapping[str, Any]) -> dict[str, int | float]:
@@ -66,26 +69,33 @@ def extract_result_line(text: str) -> str:
     return lines[-1][:LAST_WIDTH] if lines else "(no output)"
 
 
-def format_run_line(run_index: int, record: Mapping[str, Any], driver: str = "anthropic") -> str:
+def format_run_line(
+    run_index: int,
+    record: Mapping[str, Any],
+    driver: str = "anthropic",
+    seconds: float | None = None,
+) -> str:
     """Format one headless loop run as a single status and token line.
 
     Args:
         run_index: 1-based run counter.
         record: Parsed JSON result from ``claude -p --output-format json``.
         driver: ``<provider>/<model>`` from ``scripts/provider.py``, or "anthropic".
+        seconds: The length of the run, or None to show no length.
 
     Returns:
-        One-line summary with status, total input tokens, output tokens, cost, and result.
-        For another provider, the line names the driver and gives no cost: Claude Code
-        prices each model as an Anthropic model.
+        One-line summary with the run's length (when given), status, total input tokens,
+        output tokens, cost, and result. For another provider, the line names the driver
+        and gives no cost: Claude Code prices each model as an Anthropic model.
     """
     tokens = result_tokens(record)
     status = "error" if record.get("is_error") else "ok"
     summary = extract_result_line(str(record.get("result") or ""))
     anthropic = driver == "anthropic"
     cost = f"cost=${tokens['cost_usd']:.2f}" if anthropic else f"driver={driver} | cost=unpriced"
+    length = "" if seconds is None else f"{duration_text(seconds)} | "
     return (
-        f"run {run_index}: {status} | "
+        f"run {run_index}: {length}{status} | "
         f"in={tokens['total_input']:,} | out={tokens['output_tokens']:,} | "
         f"{cost} | {summary}"
     )
@@ -337,7 +347,14 @@ def agy_result(event: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def _finish(last: Mapping[str, Any] | None, run_index: int, log: Path, driver: str) -> int:
+def _finish(
+    last: Mapping[str, Any] | None,
+    run_index: int,
+    log: Path,
+    driver: str,
+    started: datetime,
+    clock: Clock,
+) -> int:
     """Keep a run's last result in the log, and print the run's summary line.
 
     Args:
@@ -345,17 +362,49 @@ def _finish(last: Mapping[str, Any] | None, run_index: int, log: Path, driver: s
         run_index: The 1-based run counter.
         log: The JSONL file of result lines.
         driver: ``<provider>/<model>``, or "anthropic", for the summary line.
+        started: When the run started.
+        clock: Gives the time now.
 
     Returns:
         0 when the last result has no error, else 1. A run with no result fails.
     """
+    ended = clock()
+    seconds = (ended - started).total_seconds()
     if last is None:
-        print(f"run {run_index}: error | no result event from the CLI", flush=True)
+        line = f"run {run_index}: {duration_text(seconds)} | error | no result event from the CLI"
+        print(f"{stamp(ended)} {line}", flush=True)
         return 1
+    record = {**last, "started": stamp_ms(started), "ended": stamp_ms(ended)}
     with log.open("a", encoding="utf-8") as handle:
-        handle.write(json.dumps(last) + "\n")
-    print(format_run_line(run_index, last, driver), flush=True)
+        handle.write(json.dumps(record) + "\n")
+    print(f"{stamp(ended)} {format_run_line(run_index, last, driver, seconds)}", flush=True)
     return 1 if last.get("is_error") else 0
+
+
+def _keep_event(raw: str, events: Path | None, clock: Clock) -> dict[str, Any] | None:
+    """Parse one line of the stream, and keep it in ``events`` with the time it came.
+
+    Args:
+        raw: One non-empty line of the CLI's output.
+        events: The JSONL file of every event, or None to keep no events.
+        clock: Gives the time now.
+
+    Returns:
+        The event, or None when the line isn't a JSON object. Such a line goes to ``events``
+        as ``{"unparsed": <line>, "received": ...}`` (#1811).
+    """
+    received = stamp_ms(clock())
+    try:
+        event = json.loads(raw)
+    except json.JSONDecodeError:
+        event = None
+    if not isinstance(event, dict):
+        event = None
+    if events is not None:
+        kept = {"unparsed": raw} if event is None else event
+        with events.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps({**kept, "received": received}) + "\n")
+    return event
 
 
 def stream(
@@ -365,13 +414,17 @@ def stream(
     events: Path | None,
     quiet: bool,
     driver: str = "anthropic",
+    clock: Clock = utc_now,
 ) -> int:
     """Show a stream-json run as it happens, and keep its result line (#1448).
 
-    Each event goes to ``events`` unchanged. Each tool call and text block prints one
-    progress line, unless ``quiet``. The ``result`` event goes to ``log``, so the log keeps
-    one result line per run, and prints the run's summary line. The events of agy, the
-    Antigravity CLI, are read too: :func:`agy_lines` and :func:`agy_result`.
+    Each event goes to ``events``, with the UTC time it came as ``received`` (#1811). A line
+    that isn't JSON goes there as ``{"unparsed": <line>, "received": ...}``. Each tool call
+    and text block prints one progress line, unless ``quiet``. Each printed line starts with
+    the UTC time. The last ``result`` event goes to ``log`` with the run's ``started`` and
+    ``ended`` times. So the log keeps one result line per run. Then the run's summary line
+    prints, with the run's length. The events of agy, the Antigravity CLI, are read too:
+    :func:`agy_lines` and :func:`agy_result`.
 
     Args:
         source: The lines of ``claude -p --output-format stream-json --verbose``, or of
@@ -381,10 +434,21 @@ def stream(
         events: The JSONL file of every event, or None to keep no events.
         quiet: True to print only the summary line.
         driver: ``<provider>/<model>``, or "anthropic", for the summary line.
+        clock: Gives the time now. The tests give a fixed clock.
 
     Returns:
         0 when the run gave a result with no error, else 1.
     """
+    started = clock()  # the CLI pipes into this, so this starts with the run
+
+    def show(line: str) -> None:
+        """Print one progress line of the run, after the UTC time.
+
+        Args:
+            line: The progress line.
+        """
+        print(f"{stamp(clock())} [run {run_index}] {line}", flush=True)
+
     last: dict[str, Any] | None = None  # the newest result; the run's own is the last one
     ended = False  # a result came, and nothing since: the run may have ended
     texts: dict[int, str] = {}  # agy's text steps, in parts
@@ -392,14 +456,10 @@ def stream(
         raw = raw.strip()
         if not raw:
             continue
-        if events is not None:
-            with events.open("a", encoding="utf-8") as handle:
-                handle.write(raw + "\n")
-        try:
-            event = json.loads(raw)
-        except json.JSONDecodeError:
+        event = _keep_event(raw, events, clock)
+        if event is None:
             if not quiet:
-                print(f"[run {run_index}] {_short(raw)}", flush=True)
+                show(_short(raw))
             continue
         agy = "event" in event
         # A turn can end while background work goes on. The CLI then waits, and wakes the
@@ -408,13 +468,13 @@ def stream(
         # one is the run's.
         if ended and last is not None and not quiet:
             said = extract_result_line(str(last.get("result") or ""))
-            print(f"[run {run_index}] turn ended, the run goes on: {said}", flush=True)
+            show(f"turn ended, the run goes on: {said}")
         ended = False
         if not quiet:
             for line in agy_lines(event, texts) if agy else progress_lines(event):
-                print(f"[run {run_index}] {line}", flush=True)
+                show(line)
         record = agy_result(event) if agy and event.get("event") == "result" else event
         if record.get("type") == "result":
             last = dict(record)
             ended = True
-    return _finish(last, run_index, log, driver)
+    return _finish(last, run_index, log, driver, started, clock)

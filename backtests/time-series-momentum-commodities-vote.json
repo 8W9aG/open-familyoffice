@@ -3,7 +3,7 @@
   "fingerprint": "7cb675a920e9b52efaa0d4d27ec591c65cca8a21ae781445977e98fc8e4588c3",
   "family": "time-series-momentum",
   "context": "cca427b1117bbdad247ab10f89f560d747229d611fa40bf86b7132169c7525be",
-  "run": "2026-12-17T05:17:52.095881+00:00",
+  "run": "2026-12-17T05:11:00.541087+00:00",
   "start": "2005-12-02T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
   "periods": 5292,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.075 against the level 0.95, over 30 trial(s)"
+      "reason": "DSR 0.061 against the level 0.95, over 30 trial(s)"
     },
     {
       "name": "StepM",
@@ -102,7 +102,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 5192 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 5192 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
@@ -662,15 +662,15 @@
     "mean gross exposure": 0.5652115048505679,
     "time in market": 0.9170445956160241,
     "capital efficiency": 0.02984102332387109,
-    "dsr": 0.07489167711532901,
+    "dsr": 0.060925247111330016,
     "sharpe": 0.01942548832424864,
     "sharpe, excess": 0.009472063194919354,
     "autocorrelation": 0.01090024769689847,
-    "ljung-box p": 0.1004895364074646,
-    "beta, benchmark": 0.4830101142869546,
-    "beta, market": 0.11455738017311924,
-    "beta, market down": 0.13694425803383015,
-    "beta, market up": 0.09009430821036098,
+    "ljung-box p": 0.1004895364074623,
+    "beta, benchmark": 0.4830101142869545,
+    "beta, market": 0.11455738017311926,
+    "beta, market down": 0.1369442580338301,
+    "beta, market up": 0.09009430821036096,
     "excess over competitor": -0.0004115707463955687,
     "excess over exposure-matched buy and hold": -0.00021189576139932464,
     "exposure null percentile": 0.186,

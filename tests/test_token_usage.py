@@ -10,6 +10,7 @@ import re
 import stat
 import subprocess
 import time
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,22 @@ RESULT_EVENT = {
 _spec = importlib.util.spec_from_file_location("token_usage", SCRIPT)
 token_usage = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(token_usage)
+loop_clock = token_usage.sys.modules["loop_clock"]
+START = datetime(2026, 12, 3, 17, 50, 40, 123_000, tzinfo=UTC)
+# A UTC time at the start of a line, as agent_loop.sh and loop_stream.py print it (#1811).
+STAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z ")
+
+
+def ticking(step: float = 1.0):
+    """Return a fixed clock: START, then ``step`` seconds later at each call."""
+    calls = iter(range(10_000))
+    return lambda: START + timedelta(seconds=step * next(calls))
+
+
+def unstamped(lines: list[str]) -> list[str]:
+    """Check that each line starts with a UTC time, and return the lines without it."""
+    assert all(STAMP.match(line) for line in lines), lines
+    return [STAMP.sub("", line) for line in lines]
 
 
 def test_result_tokens_reads_model_usage_for_forked_skills_and_falls_back_to_usage():
@@ -280,21 +297,25 @@ fi
         check=False,
     )
     assert res.returncode == 1
-    lines = res.stdout.strip().splitlines()
+    lines = unstamped(res.stdout.strip().splitlines())
     assert lines == [
         "[run 1] Bash: make test",
         lines[1],
         "[run 2] Bash: make test",
         lines[3],
     ]
-    assert "run 1: ok | in=55,005" in lines[1]
+    assert re.match(r"run 1: \d+ s \| ok \| in=55,005", lines[1])
     assert "RESULT: #1 #2 merged ok" in lines[1]
-    assert "run 2: error | in=22,005" in lines[3]
+    assert re.match(r"run 2: \d+ s \| error \| in=22,005", lines[3])
+    assert all(STAMP.match(line) for line in res.stderr.splitlines()), res.stderr
     # The log keeps only the result lines, so token_usage.py still reads it as a loop log.
     assert len(log_file.read_text(encoding="utf-8").splitlines()) == 2
     assert token_usage.is_loop_log(log_file)
     events = tmp_path / "next-issue.events.jsonl"
-    assert len(events.read_text(encoding="utf-8").splitlines()) == 4
+    kept = [json.loads(line) for line in events.read_text(encoding="utf-8").splitlines()]
+    assert len(kept) == 4 and all("received" in event for event in kept)
+    for record in map(json.loads, log_file.read_text(encoding="utf-8").splitlines()):
+        assert record["started"] <= record["ended"]
 
 
 def test_progress_lines_name_each_tool_call_and_text_block():
@@ -325,29 +346,89 @@ def test_progress_lines_name_each_tool_call_and_text_block():
 def test_stream_keeps_events_and_the_result_and_reports_status(tmp_path, capsys):
     log, events = tmp_path / "l.jsonl", tmp_path / "e.jsonl"
     source = ["", "not json", json.dumps(STEP_EVENT), json.dumps(RESULT_EVENT)]
-    assert token_usage.stream(source, 4, log, events, quiet=False) == 0
+    assert token_usage.stream(source, 4, log, events, quiet=False, clock=ticking()) == 0
     shown = capsys.readouterr().out.splitlines()
-    assert shown[:2] == ["[run 4] not json", "[run 4] Bash: make test"]
-    assert shown[2].startswith("run 4: ok | in=7 | out=3")
-    assert len(events.read_text(encoding="utf-8").splitlines()) == 3
-    assert json.loads(log.read_text(encoding="utf-8")) == RESULT_EVENT
+    # Each line starts with the UTC time it is printed at; the clock ticks once a call.
+    assert shown[:2] == [
+        "2026-12-03T17:50:42Z [run 4] not json",
+        "2026-12-03T17:50:44Z [run 4] Bash: make test",
+    ]
+    assert shown[2].startswith("2026-12-03T17:50:46Z run 4: 6 s | ok | in=7 | out=3")
+    # Each event gets the time it came, to the millisecond. The CLI's fields stay as they are.
+    kept = [json.loads(line) for line in events.read_text(encoding="utf-8").splitlines()]
+    assert kept == [
+        {"unparsed": "not json", "received": "2026-12-03T17:50:41.123Z"},
+        {**STEP_EVENT, "received": "2026-12-03T17:50:43.123Z"},
+        {**RESULT_EVENT, "received": "2026-12-03T17:50:45.123Z"},
+    ]
+    # The result keeps the run's start and end.
+    assert json.loads(log.read_text(encoding="utf-8")) == {
+        **RESULT_EVENT,
+        "started": "2026-12-03T17:50:40.123Z",
+        "ended": "2026-12-03T17:50:46.123Z",
+    }
 
     # Quiet shows only the summary line. An error result fails, and no events file is kept.
     failed = {**RESULT_EVENT, "is_error": True}
     assert token_usage.stream(["junk", json.dumps(STEP_EVENT), json.dumps(failed)],
-                              5, log, None, quiet=True) == 1  # fmt: skip
-    assert capsys.readouterr().out.splitlines() == [token_usage.format_run_line(5, failed)]
+                              5, log, None, quiet=True, clock=ticking(60)) == 1  # fmt: skip
+    assert capsys.readouterr().out.splitlines() == [
+        f"2026-12-03T17:54:40Z {token_usage.format_run_line(5, failed, seconds=240)}"
+    ]
 
     # A run that ends with no result event fails.
-    assert token_usage.stream([json.dumps(STEP_EVENT)], 6, log, None, quiet=True) == 1
-    assert capsys.readouterr().out.strip() == "run 6: error | no result event from the CLI"
+    assert token_usage.stream([json.dumps(STEP_EVENT)], 6, log, None, True, clock=ticking()) == 1
+    assert capsys.readouterr().out.strip() == (
+        "2026-12-03T17:50:42Z run 6: 2 s | error | no result event from the CLI"
+    )
+
+
+def test_a_json_line_that_is_not_an_object_is_kept_as_unparsed(tmp_path, capsys):
+    events = tmp_path / "e.jsonl"
+    assert (
+        token_usage.stream(["[1, 2]"], 1, tmp_path / "l.jsonl", events, False, clock=ticking()) == 1
+    )
+    assert json.loads(events.read_text(encoding="utf-8")) == {
+        "unparsed": "[1, 2]",
+        "received": "2026-12-03T17:50:41.123Z",
+    }
+    assert capsys.readouterr().out.splitlines()[0] == "2026-12-03T17:50:42Z [run 1] [1, 2]"
+
+
+def test_the_summary_line_gives_the_run_length_in_seconds_or_minutes():
+    assert token_usage.format_run_line(3, RESULT_EVENT).startswith("run 3: ok |")
+    line = token_usage.format_run_line(3, RESULT_EVENT, seconds=41 * 60 + 59)
+    assert line.startswith("run 3: 41 min | ok |")
+    assert loop_clock.duration_text(59.9) == "59 s"
+    assert loop_clock.duration_text(60) == "1 min"
+
+
+def test_the_loop_and_the_stream_write_the_time_in_one_form():
+    """The loop's say() and loop_clock.STAMP_FORMAT give the same time (#1811)."""
+    helper = ROOT / "scripts" / "agent_loop_worktree.sh"
+    assert f"date -u +{loop_clock.STAMP_FORMAT}" in helper.read_text(encoding="utf-8")
+    assert loop_clock.stamp(START) == "2026-12-03T17:50:40Z"
+    assert loop_clock.stamp_ms(START) == "2026-12-03T17:50:40.123Z"
+    # Another time zone is written in UTC.
+    later = START.astimezone(datetime.now().astimezone().tzinfo)
+    assert loop_clock.stamp(later) == "2026-12-03T17:50:40Z"
+
+
+def test_the_token_report_reads_results_with_and_without_their_times(tmp_path):
+    log = tmp_path / "next-issue.jsonl"
+    times = {"started": "2026-12-03T17:50:40.123Z", "ended": "2026-12-03T18:31:40.123Z"}
+    timed = {**RESULT_EVENT, **times}
+    log.write_text(json.dumps(RESULT_EVENT) + "\n" + json.dumps(timed) + "\n", encoding="utf-8")
+    assert token_usage.is_loop_log(log)
+    runs = token_usage.summarize_loop_log(log)
+    assert [run["total_input"] for run in runs] == [7, 7]
 
 
 def test_stream_mode_of_main_reads_stdin(tmp_path, monkeypatch, capsys):
     log = tmp_path / "l.jsonl"
     monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(RESULT_EVENT) + "\n"))
     assert token_usage.main(["--stream", str(log), "--run", "2", "--quiet"]) == 0
-    assert capsys.readouterr().out.startswith("run 2: ok")
+    assert unstamped(capsys.readouterr().out.splitlines())[0].startswith("run 2: ")
 
 
 def _fake_claude(tmp_path: Path, delay: float) -> dict[str, str]:
@@ -398,7 +479,10 @@ def test_agent_loop_stops_after_the_run_when_the_stop_file_exists(tmp_path):
     assert proc.returncode == 0
     assert "removed an old stop file" in err
     assert "stopped after run 1: found" in err
-    assert out.splitlines() == [token_usage.format_run_line(1, RESULT_EVENT)]
+    (summary,) = unstamped(out.splitlines())
+    assert re.sub(r"^run 1: \d+ s \| ", "run 1: ", summary) == token_usage.format_run_line(
+        1, RESULT_EVENT
+    )
     assert not (tmp_path / "stop").exists()
 
 
@@ -418,7 +502,7 @@ def test_agent_loop_one_ctrl_c_finishes_the_run_and_two_stop_at_once(
     run = int(found.group(1))
     assert f"stopped after run {run}\n" in err
     assert f"[run {run}] Bash: make test" in out  # the run finished, so its progress was shown
-    assert f"run {run}: ok" in out
+    assert re.search(rf"run {run}: \d+ s \| ok", out)
     assert f"[run {run + 1}]" not in out  # and no run started after it
 
     # A second Ctrl-C ends a long run at once.
@@ -539,17 +623,18 @@ def test_a_run_with_several_turns_logs_only_its_last_result(tmp_path, capsys):
               "usage": {"input_tokens": 180, "output_tokens": 2}}  # fmt: skip
     lines = [json.dumps(first), json.dumps(STEP_EVENT), json.dumps(second)]
     assert token_usage.stream(lines, 1, log, None, quiet=False) == 0
-    shown = capsys.readouterr().out.splitlines()
+    shown = unstamped(capsys.readouterr().out.splitlines())
     assert shown == [
         "[run 1] turn ended, the run goes on: The backtest is at company 3. I'll wait.",
         "[run 1] Bash: make test",
         shown[2],
     ]
-    assert shown[2].startswith("run 1: ok | in=180 | out=2")
+    assert re.match(r"run 1: \d+ s \| ok \| in=180 \| out=2", shown[2])
     assert shown[2].endswith("RESULT: draw-1 s1 rejected #9 merged")
     (kept,) = log.read_text(encoding="utf-8").splitlines()  # one line for the run
     assert json.loads(kept)["usage"]["input_tokens"] == 180
     # The run's status is its last result's: an error at the end fails the run.
     failed = {**second, "is_error": True}
     assert token_usage.stream([json.dumps(first), json.dumps(failed)], 2, log, None, True) == 1
-    assert capsys.readouterr().out.startswith("run 2: error")
+    (summary,) = unstamped(capsys.readouterr().out.splitlines())
+    assert re.match(r"run 2: \d+ s \| error \| ", summary)

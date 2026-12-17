@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 393" width="760" height="393" role="img">
+<title>Two panels of four horizontal 95% intervals each, on daily and monthly returns over 2000-2026 and 2013-2026. The left panel is the book less the risk-parity sleeve alone, the right panel the book less fixed thirds of the three sleeves. Every interval crosses zero. less risk parity daily, 2000-2026: -0.05 (-0.25 to +0.15); less risk parity daily, 2013-2026: +0.02 (-0.23 to +0.28); less risk parity monthly, 2000-2026: -0.03 (-0.23 to +0.17); less risk parity monthly, 2013-2026: -0.00 (-0.23 to +0.26); less fixed thirds daily, 2000-2026: +0.07 (-0.14 to +0.26); less fixed thirds daily, 2013-2026: -0.09 (-0.32 to +0.14); less fixed thirds monthly, 2000-2026: +0.02 (-0.18 to +0.24); less fixed thirds monthly, 2013-2026: -0.11 (-0.32 to +0.14).</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="393" rx="10"/>
+<text x="20.0" y="30.0" class="title">The book&#x27;s Sharpe ratio differs from its risk-parity sleeve&#x27;s by -0.05 and from fixed</text>
+<text x="20.0" y="53.0" class="title">thirds&#x27; by +0.07; every interval crosses zero</text>
+<text x="20.0" y="73.0" class="sub">The book&#x27;s Sharpe ratio over bills less the reference&#x27;s, with paired circular block bootstrap 95%</text>
+<text x="20.0" y="91.0" class="sub">intervals (5,000 draws; blocks of 63 days or 6 months). 2013-2026 is after the members&#x27; sources.</text>
+<text x="160.0" y="147.0" class="head">book less risk-parity sleeve</text>
+<text x="530.0" y="147.0" class="head">book less fixed thirds</text>
+<path class="grid" d="M172.2 155.0L172.2 305.0"/>
+<text x="172.2" y="320.0" class="small" text-anchor="middle">−0.4</text>
+<path class="grid" d="M221.1 155.0L221.1 305.0"/>
+<text x="221.1" y="320.0" class="small" text-anchor="middle">−0.2</text>
+<path class="grid" d="M270.0 155.0L270.0 305.0"/>
+<text x="270.0" y="320.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M318.9 155.0L318.9 305.0"/>
+<text x="318.9" y="320.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M367.8 155.0L367.8 305.0"/>
+<text x="367.8" y="320.0" class="small" text-anchor="middle">0.4</text>
+<path class="dip" d="M270.0 155.0L270.0 305.0"/>
+<path class="line sc2" d="M209.4 173.8L305.7 173.8"/>
+<circle class="fc1" cx="258.0" cy="173.8" r="3.5"/>
+<text x="152.0" y="177.8" class="small" text-anchor="end">daily, 2000-2026</text>
+<text x="258.0" y="165.8" class="small" text-anchor="middle">-0.05</text>
+<path class="line sc2" d="M213.7 211.2L338.3 211.2"/>
+<circle class="fc1" cx="273.8" cy="211.2" r="3.5"/>
+<text x="152.0" y="215.2" class="small" text-anchor="end">daily, 2013-2026</text>
+<text x="273.8" y="203.2" class="small" text-anchor="middle">+0.02</text>
+<path class="line sc2" d="M212.6 248.8L310.9 248.8"/>
+<circle class="fc1" cx="262.4" cy="248.8" r="3.5"/>
+<text x="152.0" y="252.8" class="small" text-anchor="end">monthly, 2000-2026</text>
+<text x="262.4" y="240.8" class="small" text-anchor="middle">-0.03</text>
+<path class="line sc2" d="M214.5 286.2L333.1 286.2"/>
+<circle class="fc1" cx="269.9" cy="286.2" r="3.5"/>
+<text x="152.0" y="290.2" class="small" text-anchor="end">monthly, 2013-2026</text>
+<text x="269.9" y="278.2" class="small" text-anchor="middle">-0.00</text>
+<path class="grid" d="M542.2 155.0L542.2 305.0"/>
+<text x="542.2" y="320.0" class="small" text-anchor="middle">−0.4</text>
+<path class="grid" d="M591.1 155.0L591.1 305.0"/>
+<text x="591.1" y="320.0" class="small" text-anchor="middle">−0.2</text>
+<path class="grid" d="M640.0 155.0L640.0 305.0"/>
+<text x="640.0" y="320.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M688.9 155.0L688.9 305.0"/>
+<text x="688.9" y="320.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M737.8 155.0L737.8 305.0"/>
+<text x="737.8" y="320.0" class="small" text-anchor="middle">0.4</text>
+<path class="dip" d="M640.0 155.0L640.0 305.0"/>
+<path class="line sc3" d="M605.5 173.8L703.9 173.8"/>
+<circle class="fc1" cx="658.0" cy="173.8" r="3.5"/>
+<text x="522.0" y="177.8" class="small" text-anchor="end">daily, 2000-2026</text>
+<text x="658.0" y="165.8" class="small" text-anchor="middle">+0.07</text>
+<path class="line sc3" d="M560.9 211.2L673.6 211.2"/>
+<circle class="fc1" cx="618.5" cy="211.2" r="3.5"/>
+<text x="522.0" y="215.2" class="small" text-anchor="end">daily, 2013-2026</text>
+<text x="618.5" y="203.2" class="small" text-anchor="middle">-0.09</text>
+<path class="line sc3" d="M595.3 248.8L698.9 248.8"/>
+<circle class="fc1" cx="645.9" cy="248.8" r="3.5"/>
+<text x="522.0" y="252.8" class="small" text-anchor="end">monthly, 2000-2026</text>
+<text x="645.9" y="240.8" class="small" text-anchor="middle">+0.02</text>
+<path class="line sc3" d="M560.9 286.2L674.5 286.2"/>
+<circle class="fc1" cx="614.2" cy="286.2" r="3.5"/>
+<text x="522.0" y="290.2" class="small" text-anchor="end">monthly, 2013-2026</text>
+<text x="614.2" y="278.2" class="small" text-anchor="middle">-0.11</text>
+</svg>

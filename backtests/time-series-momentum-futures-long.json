@@ -3,7 +3,7 @@
   "fingerprint": "c9e1621ef9fc9bd2f30ceb17edf850412147f7dee05c985d77833e4f7560b696",
   "family": "time-series-momentum",
   "context": "0fc3db11bec9128f0a34fe0a6fd41fcaeac163040a8037abc4c87bdf47c2814e",
-  "run": "2026-12-17T05:21:28.859043+00:00",
+  "run": "2026-12-17T05:15:22.378405+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
   "periods": 6391,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.549 against the level 0.95, over 30 trial(s)"
+      "reason": "DSR 0.499 against the level 0.95, over 30 trial(s)"
     },
     {
       "name": "StepM",
@@ -82,42 +82,42 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ES, 6627 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2007-02-27T05:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ES, 6627 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2007-02-27T05:00:00+00:00, 8 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NQ, 6627 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NQ, 6627 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 9 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZN, 6589 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZN, 6589 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 9 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZB, 6595 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZB, 6595 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 9 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): 6E, 6629 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): 6E, 6629 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 9 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 6600 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2001-09-14T04:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 6604 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 6604 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 8 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZC, 6611 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZC, 6611 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 9 times revised"
     },
     {
       "name": "bad tick",
@@ -1062,15 +1062,15 @@
     "mean gross exposure": 0.8102793967786478,
     "time in market": 1.0,
     "capital efficiency": 0.04365737165585146,
-    "dsr": 0.5488862464372624,
+    "dsr": 0.4993751464409137,
     "sharpe": 0.04744207307047879,
     "sharpe, excess": 0.031598511672533955,
     "autocorrelation": 0.010472154093899247,
-    "ljung-box p": 0.007280151681167501,
-    "beta, benchmark": -1.2903807109417671e-21,
-    "beta, market": 0.12798219786434012,
-    "beta, market down": 0.14945180732663849,
-    "beta, market up": 0.10503937938537727,
+    "ljung-box p": 0.007280151681167527,
+    "beta, benchmark": -1.2903807109417675e-21,
+    "beta, market": 0.12798219786433998,
+    "beta, market down": 0.14945180732663838,
+    "beta, market up": 0.10503937938537725,
     "excess over exposure-matched buy and hold": -9.065868973976305e-05,
     "exposure null percentile": 0.244,
     "exposure null p-value": 0.7562437562437563,
