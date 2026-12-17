@@ -173,3 +173,11 @@ def test_memo_registers_each_function_it_wraps(tmp_path):
         assert len(list((tmp_path / site_memo.FOLDER).iterdir())) == 1  # saved at the end
     finally:
         site_memo._MEMOS.pop()
+
+
+def test_two_builds_in_one_process_and_folder_keep_adding_results(tmp_path):
+    with site_memo.active(tmp_path):
+        _square(7)
+    with site_memo.active(tmp_path):  # the same memo, after its save
+        assert _square(8) == {"value": 64} and _square(7) == {"value": 49}
+    assert CALLS == [(7, 0), (8, 0)]

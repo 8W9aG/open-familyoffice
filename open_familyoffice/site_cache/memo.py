@@ -35,6 +35,11 @@ from typing import Any, ParamSpec, TypeVar
 
 PACKAGE = "open_familyoffice"  # the modules that a version follows
 FOLDER = "site-memo"  # the memo's subfolder of the cache folder
+# The SQL of each function's file. SQL reads its words in any case, so no mutant of their case
+# changes what a file holds.
+CREATE = "CREATE TABLE IF NOT EXISTS memo (key TEXT PRIMARY KEY, value BLOB)"  # pragma: no mutate
+INSERT = "INSERT OR IGNORE INTO memo VALUES (?, ?)"  # pragma: no mutate, equivalent: case
+SELECT = "SELECT key, value FROM memo"  # pragma: no mutate, equivalent: case
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -145,7 +150,9 @@ def key(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
     Returns:
         64 hexadecimal digits.
     """
-    return hashlib.sha256(pickle.dumps((args, sorted(kwargs.items())), protocol=5)).hexdigest()
+    # Any protocol keys each call alike, and the version covers the Python that pickles.
+    found = pickle.dumps((args, sorted(kwargs.items())), protocol=5)  # pragma: no mutate
+    return hashlib.sha256(found).hexdigest()
 
 
 class _Memo:
@@ -161,7 +168,7 @@ class _Memo:
         self.name = f"{fn.__module__}.{fn.__qualname__}"
         # The folder that :attr:`_stored` was read from. Any value that is not a folder works.
         self._folder: Path | None = None  # pragma: no mutate, equivalent: never a folder
-        self._stored: dict[str, bytes] = {}
+        self._stored: dict[str, bytes] = {}  # pragma: no mutate, equivalent: set by lookup
         # lookup sets it before any use, and save keeps nothing while it is empty.
         self._new: dict[str, bytes] = {}  # pragma: no mutate, equivalent: set by lookup
         self._version: str | None = None  # read at the first call, as the code then is
@@ -216,10 +223,8 @@ class _Memo:
         path.parent.mkdir(parents=True, exist_ok=True)
         # The timeout is only how long to wait for another build's lock.
         with sqlite3.connect(path, timeout=30) as db:  # pragma: no mutate, equivalent: lock wait
-            db.execute("CREATE TABLE IF NOT EXISTS memo (key TEXT PRIMARY KEY, value BLOB)")
-            # SQL's names are the same in any case.
-            rows = self._new.items()
-            db.executemany("INSERT OR IGNORE INTO memo VALUES (?, ?)", rows)  # pragma: no mutate
+            db.execute(CREATE)
+            db.executemany(INSERT, self._new.items())
         db.close()  # the context manager commits, but leaves the connection open
         self._stored.update(self._new)
         self._new = {}
@@ -237,8 +242,7 @@ def _read(path: Path) -> dict[str, bytes]:
     if not path.is_file():
         return {}
     with sqlite3.connect(path, timeout=30) as db:  # pragma: no mutate, equivalent: lock wait
-        # SQL's names are the same in any case.
-        rows = dict(db.execute("SELECT key, value FROM memo"))  # pragma: no mutate
+        rows = dict(db.execute(SELECT))
     db.close()
     return rows
 
