@@ -2,6 +2,12 @@
 
 Draw `draw-1217160852`: a revise draw for a quarterly strategy in the sports betting market, of `football-flb-calibration-pinnacle-england`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-flb-calibration`).
 
+## In brief
+
+- **Claim:** The favourite–longshot curve of each English division, fitted at Pinnacle, finds sides whose second-best bookmaker price earns more than zero.
+- **Rule:** Bet 1% on a home or away team at the second-best of 14 bookmakers' prices when the 95% lower edge of the Pinnacle curve is above 1 / that price.
+- **Result:** Sharpe −0.30 and +0.6% a year, against bills' +2.0% a year, from 2014 to 2026, with a drawdown of 15%; rejected.
+
 ## What failed before
 
 `football-flb-calibration-pinnacle-england` fitted the favourite–longshot curve of each English division on Pinnacle's margin-free probabilities, and bet only at Pinnacle's price. It placed no bets from 2014 to 2026, and it was rejected. Its write-up found the cause:
@@ -46,3 +52,42 @@ There is no ticker report for `E0`, `E1`, `E2` or `E3` in `docs/tickers/`, and t
 Expected: some bets, fewer than the 1,438 of `football-flb-calibration-margin-free-england`, mostly on favourites, and more of them before 2019, when the files list more bookmakers. A soft bookmaker's margin is wider than Pinnacle's, so the second-best price is often below Pinnacle's own. My prior is that the return per unit staked is near zero: Angelini and De Angelis (2019) found no profitable bias in England, and the earlier trial's return came from quotes that this rule removes.
 
 Refuted if the return per unit staked is at or below zero, if the deflated Sharpe ratio is below 0.95, if StepM doesn't reject against `cash`, if the closing line value is negative, or if the return after 2017 is at or below zero. Too few bets to meet the 1% exposure gate also refutes it.
+
+## The result
+
+The test: `scripts/backtest.py football-flb-calibration-pinnacle-second-best --family`, on `E0`, `E1`, `E2` and `E3` (`football-data`). The unit forecast 22,936 matches with closing prices, from March 2014 to May 2026. The run also refreshed the records of the family's eight earlier trials, so each record counts nine trials.
+
+**Verdict label: rejected.** It placed 99 bets, which lost 14.85% per unit staked. The bankroll earned +0.6% a year against bills' +2.0%, with a Sharpe ratio of −0.30 and a drawdown of 15.1%. The DSR is 0.000 over nine trials, and StepM doesn't reject.
+
+| Measure | Value |
+| --- | --- |
+| Bets; return per unit staked | 99; −14.85% |
+| Random bets at the same prices; the favourite, per unit staked | −7.33% (the rule's p = 0.70); −3.63% |
+| Closing line value; share that beat the close | −1.84%; 42.4% |
+| Bankroll, a year | +0.6% (bills +2.0%) |
+| Sharpe; drawdown | −0.30; 15.1% |
+| DSR (9 trials); StepM | 0.000; doesn't reject |
+| Log score against closing | 1.0238 against 1.0205 (DM `z = +7.07`) |
+| Brier score against closing | 0.6141 against 0.6119 (DM `z = +6.95`) |
+
+The forecast is the same as `football-flb-calibration-pinnacle-england`'s, so its scores are the same. A replay of the rule outside the harness gave the same 99 bets, and showed where they came from:
+
+- **Not favourites.** 73 bets were on the away team and 26 on the home team. The odds ran from 2.00 to 6.50, with a median of 3.0. 68 bets were in `E2` and 27 in `E3`; `E0` had one.
+- **Soft prices above Pinnacle's.** Every bet's second-best price was above Pinnacle's own, by a median of 5.8%. The curves are near zero at these probabilities, so the bets came from soft bookmakers' prices that were longer than Pinnacle's, not from the curve. William Hill gave 44 of the prices, Bwin 18, Bet365 15 and BetVictor 13.
+- **The bets stopped.** 80 bets came from 2014 to 2018, and 19 from 2019 to 2023. None came after 2023. The files list fewer bookmakers after 2019, as the earlier trials found.
+- **After the source.** The 63 bets to the end of 2017 returned −7.3% per unit, and the 36 after it returned −28%. The harness's check gives a Sharpe ratio of +0.62 after 2017, but that is of the bankroll with its bills. Its mean excess over bills was below zero both before and after the source's sample end.
+
+The thesis is refuted on every clause: the return per unit staked is below zero, the DSR is below 0.95, StepM doesn't reject, the CLV is negative, and the return after 2017 is below zero. When two soft bookmakers priced an outsider longer than Pinnacle did, the bet still lost, by twice as much as random bets at the same prices. But 99 bets are few. The standard error of the return per unit is about 14 points, so the loss doesn't show that the soft prices were wrong by much.
+
+With nine trials, all rejected, the family's rule hasn't found a bias in English football that a price at two bookmakers pays for. The ninth trial also moves `football-flb-calibration-portugal` from "paper trade" to "rejected": with the same returns, its DSR over nine trials is 0.9495, just below 0.95. Its write-up and its paper have a dated note.
+
+## What it did without
+
+- **Pinnacle's prices before 2012/13.** The files have them only from August 2012, so the first fit came in March 2014.
+- **Pinnacle's prices from 23 July 2025.** The files call them stale, so the rule bets nothing after that day.
+- **Stakes and limits.** The second-best price is a check on stale quotes, but the files don't say whether a soft bookmaker would take the bet.
+- **Exchange prices.** The files give Betfair's exchange prices only for 2024/25 and 2025/26, too few seasons to fit and test the rule. The `exchange-executable-odds` entry in `wanted` covers this.
+
+## Literature issues opened
+
+None. The thesis cites Angelini and De Angelis (2019), Shin (1991, 1993) and football-data.co.uk's notes, which `docs/literature/football-betting-efficiency.md`, `docs/literature/shin-betting-odds.md` and `docs/literature/football-data.md` already review.
