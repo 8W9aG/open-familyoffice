@@ -2,6 +2,12 @@
 
 Draw `draw-1217003329`: a revise draw for an hourly strategy in the equities market, on [`spy-vol-target-hourly`](spy-vol-target-hourly.md). This unit is a new trial in that unit's family, after [`spy-vol-target-hourly-levered`](spy-vol-target-hourly-levered.md). This thesis was written before any test.
 
+## In brief
+
+- **Claim:** SPY scaled each hour by the inverse of its 35-bar variance, not its volatility, beats SPY held through the timing of its share.
+- **Rule:** Each hour, hold SPY at min(1, 0.12² / σ²) on 35 hourly bars, kept within a 25% buffer, with bills for the rest.
+- **Result:** Sharpe +0.45 against SPY's +0.39 from 2000 to 2026, with a drawdown of 37% against 56%; candidate.
+
 ## The claim
 
 SPY held each hour at the share c / σ², with σ² the annualised variance of its last 35 hourly bars and c = 0.12², capped at 1, earns a higher Sharpe ratio than SPY held. Its gain comes from the timing of the share, so the exposure null rejects, or at least moves toward a rejection, from the parent's p = 0.69.
@@ -42,3 +48,45 @@ SPY has no ticker research report in `docs/tickers/`. The graph has SPY as a mem
 Expected: a Sharpe ratio a little above the parent's +0.45 and SPY's +0.39, a mean share below the parent's 79%, a smaller drawdown than the parent's 41%, and an exposure null p below the parent's 0.69. Turnover above the parent's 4 a year, because the share moves twice as fast in σ.
 
 Refuted if the Sharpe ratio after costs is at or below SPY's over the whole span, or after the source's sample end (2016 on). The timing claim is refuted if the exposure null p is not below the parent's 0.69, or if the excess over an exposure-matched SPY holding is at or below 0. The harness's deflated Sharpe ratio, over the family's trials, decides the verdict label.
+
+## The result
+
+The test: `scripts/backtest.py spy-variance-target-hourly`, on Alpha Vantage's hourly SPY bars from 2000-01-10 to 2026-12-15 (47,369 periods), with idle cash at the three-month bill rate and UK tax. Then `scripts/backtest.py spy-variance-target-hourly --family` reran the two earlier members, so that all three records count the family's 3 trials. No member's verdict changed.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.988 against the level 0.95, over 3 trials. StepM does not reject a zero alpha, and the Sharpe ratio over the bills falls short of SPY's by 0.008 a period after costs and tax. Those two checks fail, but the verdict label is candidate, not paper trade.
+
+| Metric | This unit, net | The parent, net (rerun) | The levered trial, net (rerun) | SPY bought and held |
+| --- | --- | --- | --- | --- |
+| Total | +367.8% | +457.9% | +504.6% | +605.0% |
+| A year | +5.9% | +6.6% | +6.9% | +7.5% |
+| Volatility | 9.2% | 11.2% | 12.9% | 17.8% |
+| Sharpe ratio | +0.45 | +0.44 | +0.42 | +0.39 |
+| Sortino ratio | +0.62 | +0.62 | +0.59 | +0.55 |
+| Max drawdown | −36.8% | −41.0% | −43.1% | −56.2% |
+| Mean share of SPY | 70% | 79% | 98% | 100% |
+| Beta to SPY | 0.40 | 0.57 | 0.63 | 1 |
+| Exposure null p | 0.72 | 0.68 | 0.83 | — |
+
+The power of 2 did what the rule asked: the mean share fell from the parent's 79% to 70%, the beta from 0.57 to 0.40, and the drawdown from 41% to 37%. The book turns over about 9 times a year, against the parent's 4, and costs take 2% of its Sharpe ratio before costs. On Fama and French's five factors and momentum, its daily alpha has a t-statistic of about 1.0, with a market loading of 0.39.
+
+**After the source.** Split at Moreira and Muir's sample end, 2015-12-31: before it, Sharpe +0.43 against SPY's +0.29; after it, +0.99 against SPY's +0.85 (19,278 periods). The Sharpe ratio stays above SPY's after the source. But the harness's `after the source` check warns: the mean excess over SPY after 2015 is −0.003% a period, as a book that holds 70% of SPY must show in a rising market.
+
+**Did the thesis hold?** In part. The Sharpe ratio after costs is above SPY's over the whole span and after 2015, and the drawdown is the family's smallest, so the first refutation does not apply. But the claim of this revision was that the gain comes from the timing, and that claim is refuted:
+
+- The exposure null p is 0.72, not below the parent's 0.68 in the same rerun. Its in-market return sits at the 28th percentile of random exposures with the same profile.
+- The excess over an exposure-matched SPY holding is −0.002% a period, at or below 0, as in both earlier trials.
+- The Sharpe ratio rose by only 0.003 over the parent's. That is far below the gain of 0.09 that Moreira and Muir's capped market rule implies, and within the noise of a 27-year test.
+
+So across three trials, the power of σ and the cap change how much SPY the book holds, and so its volatility and drawdown. They do not change how well it times SPY. A 1/σ² share cuts harder in the turbulent hours, but those hours did not pay less per unit of risk by enough to show. This agrees with Cederburg et al. (2020), who find the market's gain from variance scaling not significant (p = 0.30). The hourly measurement does not rescue it. The family's gain in the Sharpe ratio comes from holding less SPY with bills.
+
+## What it did without
+
+- The variance is a simple variance of 35 bars, not Moreira and Muir's realised variance of the past month, and the first bar of each day mixes the overnight gap with the first hour. These are the parent's choices, kept so that the trials differ in the power of σ only.
+- The level c is the parent's 12% squared, fixed before the test, not Moreira and Muir's c fitted on the whole sample. The cap of 1 means the book never levers up, as the paper's uncapped rule does.
+- The costs use SPY's spread model, not quoted spreads at each hour.
+
+No dataset would change the result much, so the spec lists none under `wanted`.
+
+## Literature issues
+
+None opened. Moreira and Muir (2017), Cederburg et al. (2020) and Harvey et al. (2018) are already reviewed in `docs/literature/`.
