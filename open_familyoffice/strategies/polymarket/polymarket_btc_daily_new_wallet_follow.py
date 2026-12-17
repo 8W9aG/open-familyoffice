@@ -11,9 +11,9 @@ is new in a market when that market is the first in which the rule saw it. For e
 wallet, it sums the dollars that the wallet paid in that market: + for yes (Up), - for no
 (Down).
 
-After ``burn_in`` days from its first decision, for each market that closes within
-``days_to_close`` days, it adds the sums of the new wallets whose sum is at least
-``min_dollars`` either way. When the total is above 0 it buys yes, and below 0 it buys no,
+The rule trades only from ``burn_in`` days after its first decision. Then it takes each market
+that closes within ``days_to_close`` days. It adds the sums of the new wallets whose sum is at
+least ``min_dollars`` either way. When the total is above 0 it buys yes, and below 0 it buys no,
 if that side last traded from ``low`` to ``high``. Each order spends ``stake`` of the
 bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its
 payout. The replay buys a market at most once.
