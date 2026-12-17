@@ -27,7 +27,7 @@ No real money moves.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -35,6 +35,7 @@ from open_familyoffice import betting, event_replay, tearsheet
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import CostModel
 from open_familyoffice.event_contracts import Contract, Order, Sell, StepFn, with_signals
+from open_familyoffice.paper_trading import closing
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import PAPER_TITLE, Part, part
@@ -238,7 +239,12 @@ def paper(registry: Registry, kind: str, unit: Any, store: Store, model: CostMod
     """
     ledger = store.ledger(kind, unit.id)
     # A betting strategy's ledger has periods too (paper_trading.betting, #3252).
-    if kind == KIND and (event_replay.is_contracts(registry, unit)
-                         or betting.is_betting(registry, unit)):  # fmt: skip
+    if kind == KIND and betting.is_betting(registry, unit):
+        found = part_of(ledger)
+        if found is None:
+            return None
+        # The bets at the close and their CLV, beside the return (#3307).
+        return replace(found, numbers=(*found.numbers, *closing.numbers(ledger)))
+    if kind == KIND and event_replay.is_contracts(registry, unit):
         return part_of(ledger)
     return tearsheet.paper(ledger, model, store.records(RISK_FREE))

@@ -361,7 +361,8 @@ class Store(GraphVersions, TickState):
 
     def act_bets(self, kind: str, unit: str, now: datetime, bets: list[dict[str, Any]],
                  decided: list[str], settled: list[dict[str, str]],
-                 returns: list[list[Any]]) -> None:  # fmt: skip
+                 returns: list[list[Any]],
+                 closed: list[dict[str, Any]] | None = None) -> None:  # fmt: skip
         """Record one betting strategy's paper-trading line (#3252).
 
         Args:
@@ -372,10 +373,12 @@ class Store(GraphVersions, TickState):
             decided: The events decided now, with a bet or not.
             settled: The events settled now, each with its result.
             returns: The paper account's new periods, each ``[end, return, bill]``.
+            closed: The closing records made now (``paper_trading.betting.close``, #3307).
         """
         self._append(Path(LEDGERS) / kind / f"{unit}.jsonl",
                      {"at": now.isoformat(), "bets": bets, "decided": decided,
-                      "settled": settled, "returns": returns})  # fmt: skip
+                      "settled": settled, "closed": closed or [],
+                      "returns": returns})  # fmt: skip
 
     def evaluate(self, evaluation: Evaluation) -> None:
         """Keep one evaluation, after the unit's earlier ones.
