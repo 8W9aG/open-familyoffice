@@ -49,6 +49,7 @@ from open_familyoffice.data.markets import (
     kalshi,
     polymarket,
     polymarket_prices,
+    polymarket_wallets,
     web,
     yahoo_fx,
 )
@@ -480,12 +481,13 @@ _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 # Datasets keeping side files beside their series; the tick passes store.root as ``root``.
 ROOTED = frozenset({filings.DATASET, narrative.DATASET, kalshi.DATASET, polymarket.DATASET,
-                    polymarket_prices.DATASET})  # fmt: skip
+                    polymarket_prices.DATASET, polymarket_wallets.DATASET})  # fmt: skip
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar), "sec-xbrl": windowed(sec_xbrl),
     "sec-insiders": windowed(functools.partial(insiders.fetch, get=_sec_paced)),  # #2531
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), kalshi.DATASET: kalshi.fetch,
     polymarket.DATASET: polymarket.fetch, polymarket_prices.DATASET: polymarket_prices.fetch,
+    polymarket_wallets.DATASET: polymarket_wallets.fetch,
     "macro-calendar": macro_calendar, "index-history": membership.windowed(membership.fetch),
     "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices, "fred": fred,
     wikipedia.DATASET: wikipedia.fetch, "aqr-data-library": aqr.fetch, "french-library": french,

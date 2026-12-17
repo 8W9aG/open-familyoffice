@@ -144,22 +144,36 @@ def payout(resolution: dict[str, Any]) -> float:
     return int(resolution["price"]) / SCALE
 
 
+def trade_values(trade: dict[str, Any]) -> dict[str, float]:
+    """A trade's values: the price of the outcome traded, the shares, a buy flag and the outcome.
+
+    Args:
+        trade: One trade from ``/v2/trades``.
+
+    Returns:
+        The values of its bar.
+    """
+    return {PRICE: float(trade["price"]), SIZE: float(trade["size"]),
+            BUY: float(trade["side"] == "BUY"), OUTCOME: float(trade["outcome_index"])}  # fmt: skip
+
+
+Values = Callable[[dict[str, Any]], dict[str, float]]  # a trade's values, such as trade_values
+
+
 def bars(market: dict[str, Any] | None, resolution: dict[str, Any] | None,
-         found: list[dict[str, Any]]) -> list[Bar]:  # fmt: skip
+         found: list[dict[str, Any]], values: Values = trade_values) -> list[Bar]:  # fmt: skip
     """A market's bars: its trades, its rules at its start, and its resolution once resolved.
 
     Args:
         market: The market's Gamma record, or None.
         resolution: Its resolution record, or None.
         found: Its trades.
+        values: A trade's values. The ``polymarket-wallets`` dataset adds the taker's wallet.
 
     Returns:
         The bars, in time order. Two at one time are a microsecond apart.
     """
-    events = [(_at(t["timestamp"]), {PRICE: float(t["price"]), SIZE: float(t["size"]),
-                                     BUY: float(t["side"] == "BUY"),
-                                     OUTCOME: float(t["outcome_index"])})
-              for t in found]  # fmt: skip
+    events = [(_at(t["timestamp"]), values(t)) for t in found]
     return ordered(events + edges(market, resolution))
 
 
@@ -218,7 +232,7 @@ def since(last: str | None) -> datetime | None:
 
 
 def _market_bars(condition: str, market: dict[str, Any] | None, last: str | None,
-                 read: Get) -> list[Bar]:  # fmt: skip
+                 read: Get, values: Values = trade_values) -> list[Bar]:  # fmt: skip
     """A market's bars, from its Gamma record, its resolution and its trades.
 
     Args:
@@ -226,11 +240,13 @@ def _market_bars(condition: str, market: dict[str, Any] | None, last: str | None
         market: Its Gamma record, or None.
         last: The time of its last bar, or None for the whole window.
         read: Reads a URL as JSON.
+        values: A trade's values (:func:`bars`).
 
     Returns:
         The bars (:func:`bars`).
     """
-    return bars(market, resolution(condition, read), trades(condition, since(last), read))
+    found = resolution(condition, read)
+    return bars(market, found, trades(condition, since(last), read), values)
 
 
 def resolution(condition: str, read: Get) -> dict[str, Any] | None:
@@ -337,7 +353,8 @@ def members(records: dict[str, dict[str, Any]]) -> list[Listed]:
 
 
 def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
-          root: Path | None = None) -> list[Bar]:  # fmt: skip
+          root: Path | None = None, *, dataset: str = DATASET,
+          values: Values = trade_values) -> list[Bar]:  # fmt: skip
     """Pull one Polymarket market's trades, rules and resolution, or each market of a series.
 
     Args:
@@ -348,6 +365,8 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
             reads each market's own last bar instead.
         read: Reads a URL as JSON.
         root: The store's root, where a series records its markets (``fetchers.ROOTED``).
+        dataset: The dataset whose folder a series records its markets in.
+        values: A trade's values (:func:`bars`).
 
     Returns:
         A market's bars (:func:`bars`), or a series' membership bars
@@ -356,8 +375,8 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
     """
     which = series_filter(symbol, read)
     if which is None:
-        return _market_bars(symbol, market(symbol, read), last, read)
+        return _market_bars(symbol, market(symbol, read), last, read, values)
     records = series_markets(*which, read)
     listed = members(records)
-    return pull(root, DATASET, listed,
-                lambda c, end: _market_bars(c, records[c], end, read), horizon)  # fmt: skip
+    return pull(root, dataset, listed,
+                lambda c, end: _market_bars(c, records[c], end, read, values), horizon)  # fmt: skip

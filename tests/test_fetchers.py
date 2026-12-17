@@ -27,6 +27,7 @@ from open_familyoffice.data.markets import (
     kalshi,
     polymarket,
     polymarket_prices,
+    polymarket_wallets,
     web,
 )
 from open_familyoffice.data.markets import alpha_vantage_prices as alpha_vantage_prices_module
@@ -365,6 +366,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "aqr-data-library": aqr.fetch, "index-history": membership.fetch,
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
             "polymarket": polymarket.fetch, "polymarket-prices": polymarket_prices.fetch,
+            "polymarket-wallets": polymarket_wallets.fetch,
             "spinco-prices": None, "sec-text": None, "sec-narrative": None,
             "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch,
             "alpha-vantage-prices": fetchers.alpha_vantage_prices,

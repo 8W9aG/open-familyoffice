@@ -24,9 +24,10 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any
 
-from open_familyoffice.data.markets import kalshi, polymarket
+from open_familyoffice.data.markets import kalshi, polymarket, polymarket_wallets
 from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.fomc import SCHEDULED
 from open_familyoffice.prediction_series import PAYOUT
@@ -38,10 +39,15 @@ from open_familyoffice.units import PREDICTION, Registry, Source, Strategy
 
 YES, NO = "yes", "no"  # the two sides of a contract
 FEE_VENUE = "kalshi"  # the costs.VENUES key of a series whose ticker names no fees
-DATASETS = (kalshi.DATASET, polymarket.DATASET)  # the venues that the replay reads
+# The datasets of Polymarket's trades: without and with the taker's wallet (#3041).
+POLYMARKETS = (polymarket.DATASET, polymarket_wallets.DATASET)
+DATASETS = (kalshi.DATASET, *POLYMARKETS)  # the venues that the replay reads
 # The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
-HAIRCUTS = {polymarket.DATASET: polymarket.REVERT_HAIRCUT}
+HAIRCUTS = dict.fromkeys(POLYMARKETS, polymarket.REVERT_HAIRCUT)
 SIGNALS = "signals"  # the key of the signals' bars in the params that step gets
+# The key of the payouts known at a decision in the params that step gets (#3041): each
+# contract that settled by then, by its market id (event_replay.replay).
+SETTLED = "settled"
 _STRATEGIES = Path(__file__).parent / "strategies"  # root folder of strategy modules
 
 
@@ -54,12 +60,15 @@ class Trade:
         price: The yes price in dollars. The no price is 1 less this.
         size: The contracts traded.
         yes_taker: True when the taker bought yes, False when the taker bought no.
+        wallet: The taker's wallet id (``polymarket_wallets.wallet_id``), or None when the
+            dataset doesn't give it.
     """
 
     time: datetime
     price: float
     size: float
     yes_taker: bool
+    wallet: float | None = None
 
     def side_price(self, side: str) -> float:
         """The price of one contract of a side at this trade.
@@ -333,6 +342,42 @@ class SignalFeed:
         return {**params, SIGNALS: {s: list(bars) for s, bars in self._bars.items()}}
 
 
+class SettledFeed:
+    """The payouts known at each decision, for decisions in time order (#3041).
+
+    A contract's payout is known from its ``settled`` time, and not before. A strategy that
+    ranks traders by their record, such as a copy-trading rule, reads them.
+    """
+
+    def __init__(self, contracts: Sequence[Contract]) -> None:
+        """Sort the settled contracts by when they settled.
+
+        Args:
+            contracts: The contracts, with their payouts (:func:`load`).
+        """
+        done = [(c.settled, c.market, c.payout) for c in contracts
+                if c.settled is not None and c.payout is not None]  # fmt: skip
+        self._waiting = sorted(done, key=lambda d: d[0])[::-1]  # the newest first, for pop()
+        self._known: dict[str, float] = {}
+        self._view = MappingProxyType(self._known)
+
+    def params(self, params: Mapping[str, Any], at: datetime) -> Mapping[str, Any]:
+        """The params that ``step`` gets at ``at``, with :data:`SETTLED`.
+
+        Args:
+            params: The params so far, such as :meth:`SignalFeed.params`' result.
+            at: The time of the decision. It can't be before the last call's.
+
+        Returns:
+            A copy of ``params`` with :data:`SETTLED`: each payout known at ``at``, by its
+            market id. It is a read-only view, which later decisions add to.
+        """
+        while self._waiting and self._waiting[-1][0] <= at:
+            _, market, payout = self._waiting.pop()
+            self._known[market] = payout
+        return {**params, SETTLED: self._view}
+
+
 def with_signals(params: Mapping[str, Any], records: Signals, at: datetime,
                  bars: str = DAILY) -> Mapping[str, Any]:  # fmt: skip
     """The params that ``step`` gets at one decision, from a new :class:`SignalFeed`.
@@ -409,7 +454,8 @@ def _trade(dataset: str, bar: Bar) -> Trade:
     A Kalshi bar gives the yes price and the taker's side. A Polymarket bar gives the price of
     the outcome traded, whether the taker bought or sold it, and the outcome's index. Its book
     is one book for both outcomes: a bid for the second at p is an ask for the first at 1 - p.
-    So a taker who sold the second outcome bought the first, as at Kalshi.
+    So a taker who sold the second outcome bought the first, as at Kalshi. A bar of
+    ``polymarket-wallets`` also gives the taker's wallet.
 
     Args:
         dataset: The bar's dataset.
@@ -419,11 +465,12 @@ def _trade(dataset: str, bar: Bar) -> Trade:
         The trade.
     """
     v = bar.values
-    if dataset != polymarket.DATASET:
+    if dataset not in POLYMARKETS:
         return Trade(_when(bar.time), v[kalshi.PRICE], v[kalshi.SIZE], v[kalshi.YES_TAKER] == 1.0)
     first = v[polymarket.OUTCOME] == 0.0
     price = v[kalshi.PRICE] if first else 1.0 - v[kalshi.PRICE]
-    return Trade(_when(bar.time), price, v[kalshi.SIZE], first == (v[polymarket.BUY] == 1.0))
+    return Trade(_when(bar.time), price, v[kalshi.SIZE], first == (v[polymarket.BUY] == 1.0),
+                 v.get(polymarket_wallets.WALLET))  # fmt: skip
 
 
 def _when(text: str) -> datetime:
