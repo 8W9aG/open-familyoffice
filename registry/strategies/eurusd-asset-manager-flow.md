@@ -1,0 +1,42 @@
+# The euro follows the asset managers' slow buying in euro futures
+
+Draw `draw-1217014438`: an explore draw for a weekly strategy in the FX market. Its suggested ideas on CADUSD and its graph edges into JPYUSD and CHFUSD are each tested already (`cad-decision-days-gap-trend`, `cad-rate-gap-change`, `cad-out-in-turbulent`, `cad-oil-catch-up`, `jpy-follows-gold-weekly`, `haven-fx-weekly-continuation`, `chf-us-rate-easing`). So this test takes a weekly signal that no strategy reads yet: the asset managers' net position in euro futures, from the CFTC's Traders in Financial Futures report (`cftc-cot` symbol `tff.6E`). This thesis was written before any test, and this run read no web pages (an unattended run, #1528).
+
+## The claim
+
+When asset managers added to their net long position in euro futures over the last four weekly reports, the euro rises against the dollar over the next week. When they cut it, the euro falls. So each week, hold EURUSD long when the asset managers' net share of open interest is higher than four reports before, and short when it is lower. The book earns more than bills, after carry and costs.
+
+## The mechanism
+
+Asset managers are pension funds, insurers, mutual funds and their managers. They hedge or add currency exposure slowly, on committee decisions and on hedge-ratio reviews, and they spread a large change over weeks so as not to move the price. So a change in their position over the last month is often only part of a larger change, and the rest of it is still to come. Order flow in currencies moves the price (the order-flow literature that Evans and Lyons started), and flow that persists should move the price in the same direction over the next week. The ones who lose are the dealers and the short-horizon traders who sell to the slow buyer at a price that hasn't yet moved to where the whole order takes it.
+
+This differs from `eurusd-speculator-extremes` and its weekly revision, which read the legacy report's non-commercials (mostly leveraged funds) at an extreme level of their position. This rule reads a different group, the asset managers, and the change in their position, not its level. So it is a new unit, not a trial of that family.
+
+The risk is the other reading: the asset managers' change is the hedge of a move that is already in the price, so the position follows the price and predicts nothing. The test can't tell the two apart from its sign alone, but a result near zero supports this reading.
+
+## The sources
+
+- The order-flow mechanism comes from Evans and Lyons, "Order flow and exchange rate dynamics", *Journal of Political Economy*, 2002. This run read no page of it, so the thesis gives no sample end or publication date for it, and the spec gives none. A literature issue asks for its review.
+- `docs/literature/fx-liquidity.md` (Mancini, Ranaldo and Wrampelmeyer) gives the costs and their rise in a crisis. EUR/USD is the cheapest pair to trade.
+- `docs/literature/currency-momentum.md` (Menkhoff, Sarno, Schmeling and Schrimpf 2012) says that price momentum in liquid currencies is close to zero after costs. So a gain here, if any, must come from the flow, not from the price's own trend.
+- The CFTC's Traders in Financial Futures report. Its history before July 2010 came out on 3 December 2010, so the rule has no signal before then (`registry/datasets/cftc-cot.yaml`).
+
+## What the dependency graph says
+
+The repo has no research report on EURUSD (`docs/tickers/EURUSD.md` doesn't exist). The build as of 2020-01-01 has four edges into `yahoo-finance/EURUSD=X`: from 6E=F, DX-Y.NYB and fred/DEXUSEU, each a quote of the same rate at another time, and none from a COT series. So the thesis uses no edge of the graph, and it sets no `edges`.
+
+## The exact rule
+
+- Ticker: EURUSD, Yahoo Finance's daily close of the euro in dollars. It earns the euro rate less the dollar rate as carry, and pays its quoted spread and IBKR's FX commission.
+- Signal: `cftc-cot` symbol `tff.6E`, the asset managers' net position (`asset_net`, long less short) divided by open interest (`open_interest`). Each report is read only from its release.
+- Score: that share now less its value `reports: 4` reports before, which is about a month.
+- Sizing: `side: sign`. Hold EURUSD long with the whole book when the score is above zero, and short when it is below.
+- Horizon: weekly. The rule reads the latest released report at each weekly rebalance.
+- Benchmark: cash (three-month bills), because the book is long or short the pair and has no fixed side.
+- The value 4 was chosen before the test and is not tuned. No other value is tried in this run.
+
+## The result expected, and what refutes it
+
+Expected: a small positive excess return over bills, with a Sharpe ratio below 0.3. EUR/USD is the most liquid pair, so any slow-flow premium in it should be small.
+
+Refuted if the mean excess return over bills is at or below zero after carry and costs, or if the harness's verdict is not a candidate. A clearly negative excess would support a contrarian reading, that the asset managers are the slow side that pays for liquidity at turns, and it would suggest that rule as a new trial in this unit's family. The signal starts in late 2010, so the sample has about 16 years of weekly bars.
