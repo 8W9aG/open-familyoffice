@@ -74,4 +74,4 @@ The spec has no `source`, because the main source (Evans and Lyons 2002) was not
 
 ## Literature issues opened
 
-- #3330: Evans and Lyons (2002), order flow and exchange rate dynamics.
+- Issue #3330: Evans and Lyons (2002), order flow and exchange rate dynamics.
