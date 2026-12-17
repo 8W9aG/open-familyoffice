@@ -1,0 +1,22 @@
+name: Coffee and cocoa futures held while ICE is shut
+description: "ICE coffee (KC) and cocoa (CC) futures trade from about 04:15 to 13:30 New York time, so the market is shut for about 15 hours each weekday and over the weekend. The thesis is that a long holder who carries that closure, when no one can hedge or exit, earns a premium that session-only traders pay away. The rule acts at the 12:00 bar, so it buys both futures in equal shares at that bar's close, 13:00, and holds them through the session's last half hour and the closure to the close of the next session's first hourly bar, about 05:00, and over the weekend on a Friday. The gate opens an hour before the thesis's 13:00 bar, because Yahoo gives that bar a volume of 0 on most weekdays and the harness fills nothing in it (#2646); the first trial, which held only over weekends, is in the write-up. It holds bills (DTB3) at every other hour, which are also the benchmark. Lou, Polk and Skouras (2019) found the same split in US stocks, but no cited source tested softs. It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them, with unadjusted rolls, and the futures' spreads are range-estimated. No free source has long hourly bars of ICE futures, so it waits for a paid one (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [KC, CC]
+parameters:
+  from: 11.75
+  to: 13.75
+rule:
+  score: price
+  when: clock(America/New_York) >= $from and clock(America/New_York) < $to
+  sizing:
+    weights: equal
+    side: long
+wanted:
+  - dataset: databento-ice-us
+    provider: Databento
+    access: paid
+    adds: "Hourly or minute bars of each ICE coffee and cocoa contract over 10 or more years, with a stated roll, and their quoted bid and ask, in place of Yahoo's 730 days of a front-month series and a spread estimated from hourly ranges."
+    expected: "About 2,500 closures in place of about 500, so a premium of a few basis points a night could be told from zero, at the spread that a trade pays."
+    impact: medium
