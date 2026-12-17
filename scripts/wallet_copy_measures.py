@@ -126,27 +126,44 @@ def deciles(records: Mapping[float, Record], count: int = DECILES) -> dict[float
 
 
 def persistence(markets: Sequence[Settled], cutoffs: Sequence[datetime],
-                min_markets: int = MIN_MARKETS, horizon: timedelta = HORIZON
+                min_markets: int = MIN_MARKETS, horizon: timedelta = HORIZON,
+                ranked_on: Sequence[Settled] | None = None, same_wallets: bool = False
                 ) -> list[dict[str, Any]]:  # fmt: skip
     """Each cut-off's mean return in the next ``horizon``, by decile of skill at the cut-off.
 
+    The return in the window always comes from ``markets``. The skill that sorts the wallets
+    into deciles comes from ``ranked_on``, so a ranking across many series can be tested on
+    one series (#3386).
+
     Args:
-        markets: The settled markets, from :func:`settled_markets`.
+        markets: The settled markets of the outcome, from :func:`settled_markets`.
         cutoffs: The cut-offs, in order.
         min_markets: The fewest settled markets of an eligible wallet.
         horizon: The window after each cut-off.
+        ranked_on: The settled markets that give each wallet its skill, in the order that
+            they settled. None ranks on ``markets``.
+        same_wallets: When True, a wallet is eligible when it has ``min_markets`` settled
+            markets in ``markets``, as with no ``ranked_on``. Then a wider ranking sorts the
+            same wallets as the narrow one. When False, the markets of ``ranked_on`` count.
 
     Returns:
         One row a cut-off and decile: the eligible wallets, those that traded in the window,
         and the mean over them of each one's mean return in the window's markets.
     """
-    records: dict[float, Record] = {}
-    rows, k = [], 0
+    ranking = markets if ranked_on is None else ranked_on
+    records: dict[float, Record] = {}  # each wallet's record in ``ranking``
+    own: dict[float, Record] = {}  # each wallet's record in ``markets``
+    rows, k, j = [], 0, 0
     for cut in cutoffs:
         while k < len(markets) and markets[k].settled <= cut:
-            add(records, markets[k])
+            add(own, markets[k])
             k += 1
-        eligible = {w: r for w, r in records.items() if r.n >= min_markets}
+        while j < len(ranking) and ranking[j].settled <= cut:
+            add(records, ranking[j])
+            j += 1
+        pool = own if same_wallets else records
+        eligible = {w: records[w] for w, r in pool.items()
+                    if r.n >= min_markets and w in records}  # fmt: skip
         if len(eligible) < DECILES:
             continue
         group = deciles(eligible)
@@ -269,7 +286,8 @@ class Followed:
 
 
 def follow_gains(contracts: Sequence[Contract], fee_of: FeeOf, min_markets: int = MIN_MARKETS,
-                 top: int = TOP) -> dict[tuple[str, str], dict[str, list[float]]]:  # fmt: skip
+                 top: int = TOP, ranked_on: Sequence[Settled] | None = None
+                 ) -> dict[tuple[str, str], dict[str, list[float]]]:  # fmt: skip
     """Each group's follower gains at each delay, by market.
 
     The trades and the settlements are read in time order. A wallet's group at a trade comes
@@ -281,23 +299,26 @@ def follow_gains(contracts: Sequence[Contract], fee_of: FeeOf, min_markets: int 
         fee_of: The fee of one share of a contract, at a time and a price.
         min_markets: The fewest settled markets of an eligible wallet.
         top: The wallets in the ranked groups.
+        ranked_on: The settled markets that rank the wallets, from :func:`settled_markets`.
+            None ranks on ``contracts``. A wider set ranks across series (#3386).
 
     Returns:
         For each (group, delay), each market's list of gains.
     """
     done = [c for c in contracts if c.payout is not None and c.settled is not None]
-    events = sorted([(c.settled, 0, i, -1) for i, c in enumerate(done)]
+    ranking = settled_markets(done) if ranked_on is None else ranked_on
+    events = sorted([(m.settled, 0, i, -1) for i, m in enumerate(ranking)]
                     + [(t.time, 1, i, j) for i, c in enumerate(done)
                        for j, t in enumerate(c.trades) if t.wallet is not None])  # fmt: skip
     followed = Followed({}, {})
     found: dict[tuple[str, str], dict[str, list[float]]] = {}
     stale = False
     for when, kind, i, j in events:
-        c = done[i]
         if kind == 0:
-            add(followed.records, Settled(c.market, when, market_flows(c.trades, c.payout)))
+            add(followed.records, ranking[i])
             stale = True
             continue
+        c = done[i]
         if stale:
             followed.rank(min_markets, top)
             stale = False

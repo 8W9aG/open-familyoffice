@@ -175,3 +175,65 @@ def test_gain_lines_cluster_by_market():
     (line,) = wm.gain_lines(found)
     assert line["trades"] == 3 and line["n"] == 2 and line["mean"] == pytest.approx(1.0)
     assert line["group"] == "g" and line["delay"] == "d" and line["experiment"] == "latency"
+
+
+def _named(name, day, flows):
+    return wm.Settled(name, T0 + timedelta(days=day), flows)
+
+
+def test_persistence_ranks_on_the_wider_markets_when_given():
+    wallets = [float(w) for w in range(10)]
+    # In the outcome's series, wallet w returns w/100 then w/100 + 0.01: wallet 9 ranks top.
+    before = [_settled(d, {w: (w / 100 + d / 100, 1.0) for w in wallets}) for d in (0, 1)]
+    after = _settled(5, {9.0: (0.5, 1.0), 0.0: (-0.5, 1.0)})
+    # In another series, wallet w loses w at two markets in a row: wallet 0 ranks top there.
+    other = [_named(f"x{d}", d, {w: (-w - d / 100, 1.0) for w in wallets}) for d in (0, 1)]
+    cut = [T0 + timedelta(days=2)]
+    narrow = {r["decile"]: r["mean"] for r in wm.persistence([*before, after], cut, 2)}
+    assert narrow[10] == 0.5 and narrow[1] == -0.5
+    wide = sorted([*before, *other], key=lambda m: (m.settled, m.market))
+    rows = wm.persistence([*before, after], cut, 2, ranked_on=wide)
+    by = {r["decile"]: r["mean"] for r in rows}
+    assert by[10] == -0.5 and by[1] == 0.5  # the outcome is still the series' own window
+
+
+def test_persistence_same_wallets_keeps_the_series_eligibility():
+    wallets = [float(w) for w in range(10)]
+    before = [_settled(d, {w: (w / 100 + d / 100, 1.0) for w in wallets}) for d in (0, 1)]
+    after = _settled(5, {42.0: (1.0, 1.0)})
+    # Wallet 42 has two settled markets only in the other series.
+    other = [_named(f"x{d}", d, {42.0: (1.0 + d / 1000, 1.0)}) for d in (0, 1)]
+    wide = sorted([*before, *other], key=lambda m: (m.settled, m.market))
+    cut = [T0 + timedelta(days=2)]
+    wider = wm.persistence([*before, after], cut, 2, ranked_on=wide)
+    assert sum(r["wallets"] for r in wider) == 11
+    assert {r["decile"] for r in wider if r["traded"]} == {10}  # wallet 42 ranks top
+    same = wm.persistence([*before, after], cut, 2, ranked_on=wide, same_wallets=True)
+    assert sum(r["wallets"] for r in same) == 10
+    assert all(r["traded"] == 0 for r in same)
+
+
+def test_persistence_same_wallets_skips_a_wallet_missing_from_the_ranking():
+    wallets = [float(w) for w in range(10)]
+    own = [_settled(d, {w: (w / 100 + d / 100, 1.0) for w in wallets}) for d in (0, 1)]
+    # The ranking's markets hold only wallets 1 to 9 and 42, so wallet 0 can't be ranked.
+    other = [_named(f"x{d}", d, {w: (w + d, 1.0) for w in [*wallets[1:], 42.0]})
+             for d in (0, 1)]  # fmt: skip
+    cut = [T0 + timedelta(days=2)]
+    rows = wm.persistence(own, cut, 2, ranked_on=other, same_wallets=True)
+    assert len(rows) == 0  # 9 wallets are fewer than the 10 deciles
+    rows = wm.persistence(own, cut, 2, ranked_on=other)
+    assert sum(r["wallets"] for r in rows) == 10  # wallets 1 to 9 and 42
+
+
+def test_follow_gains_ranks_on_the_wider_markets_when_given():
+    # In the series, wallet 1 wins and wallet 2 loses. In the wider set, wallet 2 wins.
+    first = _two(T0 + 24 * H)
+    trade = Trade(T0 + 30 * H, 0.4, 1.0, False, 2.0)
+    second = _contract("b", [trade], payout=0.0, settled=T0 + 48 * H)
+    wide = [_named(f"x{d}", 0.5, {2.0: (1.0 + d, 1.0), 1.0: (-1.0 - d, 1.0)}) for d in (0, 1)]
+    fee = lambda c, when, price: 0.0  # noqa: E731
+    narrow = wm.follow_gains([*first, second], fee, min_markets=2, top=1)
+    assert ("top 20 by skill", "leader's price") not in narrow  # wallet 2 ranks last
+    found = wm.follow_gains([*first, second], fee, min_markets=2, top=1, ranked_on=wide)
+    assert found[("top 20 by skill", "leader's price")] == {"b": [pytest.approx(1 / 0.6 - 1)]}
