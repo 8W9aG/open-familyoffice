@@ -14,6 +14,8 @@ sources:
     symbol: "VZ"
   - dataset: sec-insiders
     symbol: "732712"
+  - dataset: alpha-vantage-earnings
+    symbol: "VZ"
 wikipedia: "Verizon"
 spread:
   bps: 2.06

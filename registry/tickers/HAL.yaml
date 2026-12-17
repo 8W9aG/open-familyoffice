@@ -14,6 +14,8 @@ sources:
     symbol: "HAL"
   - dataset: sec-insiders
     symbol: "45012"
+  - dataset: alpha-vantage-earnings
+    symbol: "HAL"
 wikipedia: "Halliburton"
 spread:
   bps: 2.35

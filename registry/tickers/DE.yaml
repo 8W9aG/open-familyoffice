@@ -14,6 +14,8 @@ sources:
     symbol: "DE"
   - dataset: sec-insiders
     symbol: "315189"
+  - dataset: alpha-vantage-earnings
+    symbol: "DE"
 wikipedia: "John_Deere"
 spread:
   bps: 2.04

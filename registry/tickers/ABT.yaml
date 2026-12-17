@@ -14,6 +14,8 @@ sources:
     symbol: "ABT"
   - dataset: sec-insiders
     symbol: "1800"
+  - dataset: alpha-vantage-earnings
+    symbol: "ABT"
 wikipedia: "Abbott_Laboratories"
 spread:
   bps: 2.83

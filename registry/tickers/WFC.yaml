@@ -14,6 +14,8 @@ sources:
     symbol: "WFC"
   - dataset: sec-insiders
     symbol: "72971"
+  - dataset: alpha-vantage-earnings
+    symbol: "WFC"
 wikipedia: "Wells_Fargo"
 spread:
   bps: 2.43

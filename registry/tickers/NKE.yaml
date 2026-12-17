@@ -14,6 +14,8 @@ sources:
     symbol: "NKE"
   - dataset: sec-insiders
     symbol: "320187"
+  - dataset: alpha-vantage-earnings
+    symbol: "NKE"
 wikipedia: "Nike,_Inc."
 spread:
   bps: 2.06
