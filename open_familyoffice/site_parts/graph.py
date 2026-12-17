@@ -23,7 +23,7 @@ from open_familyoffice.graphs import BUILDERS, Graph
 
 FOLDER = "graph"  # the page's folder in the site
 DATA = "edges.json"  # the page's data file, beside it
-VENDOR = Path(__file__).resolve().parents[1] / "vendor" / "cytoscape"
+VENDOR = Path(__file__).resolve().parents[2] / "vendor" / "cytoscape"
 LIBRARY = ("cytoscape.min.js", "LICENSE")  # the files the site serves from VENDOR
 TITLE = "Dependency graph"  # the page's headline
 SHOWN = 0.01  # the highest q that the drawing shows at first; the reader can raise it
