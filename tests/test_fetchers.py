@@ -25,6 +25,7 @@ from open_familyoffice.data.markets import (
     cups,
     fetchers,
     french_library,
+    insider_owners,
     kalshi,
     polymarket,
     polymarket_prices,
@@ -358,12 +359,13 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 # Read through windowed (#2531), and index-history through membership.windowed (#2615).
 WINDOWED = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text", "index-history",
-            "alpha-vantage-earnings")  # fmt: skip
+            "alpha-vantage-earnings", "sec-insider-owners")  # fmt: skip
 
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
-            "sec-insiders": None, "sec-13f": None, "macro-calendar": macro_calendar,
+            "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
+            "macro-calendar": macro_calendar,
             "french-library": french, "alpha-vantage": alpha_vantage,
             "aqr-data-library": aqr.fetch, "index-history": membership.fetch,
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
@@ -377,7 +379,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             "cleveland-fed-nowcast": cleveland_nowcast.fetch,
             } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {
-                "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
+                "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
+                "spinco-prices": None,
                 "sec-text": None, "sec-narrative": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
     assert "sec-13f" in FETCHERS  # a partial of holdings.fetch (tests/test_holdings.py)
@@ -390,6 +393,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
                                  "history": fetchers.alpha_vantage_prices}  # fmt: skip
     text = FETCHERS["sec-text"].__wrapped__  # paced and retried, as sec-text's reader is
     assert text.func is filings.fetch and set(text.keywords) == {"get"}
+    owners = FETCHERS["sec-insider-owners"].__wrapped__  # paced and retried (#3385)
+    assert owners.func is insider_owners.fetch and owners.keywords == {"get": fetchers._sec_paced}
     narr = FETCHERS["sec-narrative"]
     assert narr.func.__module__ == "open_familyoffice.narrative" and set(narr.keywords) == {"get"}
 
