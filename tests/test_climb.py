@@ -138,12 +138,18 @@ def test_the_members_of_a_run_are_its_returns_over_its_bills():
     assert climb.members_of(sim) == {"a": want} == climb.members({"a": run})
     bare = SimpleNamespace(run=replace(run, bills=()), members=sim.members, exposure=sim.exposure)
     assert climb.members_of(bare)["a"].returns == (0.03, -0.01)  # no bills: the raw returns
+    short = SimpleNamespace(run=replace(run, bills=(0.01,)), members=sim.members,
+                            exposure=sim.exposure)  # fmt: skip
+    with pytest.raises(ValueError):  # bills on other periods are refused, not cut short
+        climb.members_of(short)
 
 
 def test_the_1_over_n_portfolio_holds_each_strategy_with_an_equal_weight():
     p = climb.one_over_n(["b", "a"])
     assert (p.id, p.weighting) == ("equal-1-over-n", "equal")
     assert [(h.strategy, h.weight) for h in p.holdings] == [("b", None), ("a", None)]
+    assert (p.name, p.status) == ("Equal weight (1/N) baseline", "prelive")
+    assert p.description == "1/N benchmark over the held #425 strategies."
 
 
 def test_the_labels_are_each_strategy_s_latest_verdict(tmp_path):
