@@ -122,3 +122,15 @@ def test_a_request_sends_the_key_and_caps_the_reply(monkeypatch):
     assert opened == [("https://x/odds?a=b&apiKey=secret", 60)]
     assert caps == [("https://x/odds", odds_api.MAX_BYTES)]
     assert "ODDS_API_KEY" in web.KEYS  # a logged error never shows it
+
+
+def test_a_bookmaker_with_no_markets_is_left_out():
+    event = {**EVENT, "bookmakers": [{"key": "pinnacle"}]}
+    assert odds_api.quotes("P1", lambda u, q: [event])[0]["books"] == {}
+
+
+def test_save_makes_the_store_s_folders_and_sorts_each_row_s_keys(tmp_path):
+    root = tmp_path / "new" / "store"
+    odds_api.save(root, odds_api.ODDS, "P1", [{"id": "e", "books": {}}], PULLED)
+    text = (root / "odds" / "P1.jsonl").read_text(encoding="utf-8")
+    assert text.startswith('{"books": {}, "id": "e", "pulled": ')

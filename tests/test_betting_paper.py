@@ -93,6 +93,8 @@ def test_the_tick_bets_before_kick_off_settles_from_the_score_and_records_period
     report = _run(registry, store, T0, api, monkeypatch)
     assert report.actions == {f"strategies/{SID}": "acted"}
     assert report.pulls == {"the-odds-api/P1/odds": "ok"}  # no score while no bet has started
+    assert store.last_action("strategies", SID) == T0
+    assert store.pulls()[-1]["status"] == "ok" and store.pulls()[-1]["new"] == 3
     [line] = store.ledger("strategies", SID)
     assert line["decided"] == ["soon"] and line["settled"] == [] and line["returns"] == []
     assert line["bets"] == [{"event": "soon", "division": "P1",
@@ -121,6 +123,7 @@ def test_the_tick_bets_before_kick_off_settles_from_the_score_and_records_period
     report = _run(registry, store, datetime(2026, 12, 19, 9, 7, tzinfo=UTC), api, monkeypatch)
     assert "the-odds-api/P1/scores" not in report.pulls
     line = store.ledger("strategies", SID)[-1]
+    assert line["decided"] == []  # "far" is quoted afresh, and was decided once already
     assert line["returns"] == [["2026-12-19T00:00:00+00:00", pytest.approx(0.02 * 0.5), 0.0]]
     assert api.asked == ["odds", "odds", "scores", "odds"]
 
@@ -243,6 +246,10 @@ def test_a_settled_event_is_settled_once_and_an_unscored_bet_stays_open(tmp_path
         {"id": "x", "home_goals": 1, "away_goals": 1},
         {"id": "z", "home_goals": 0, "away_goals": 2}], T0)  # fmt: skip
     assert betting_paper.settle(store, ledger) == [{"event": "x", "result": "D"}]
+    odds_api.save(tmp_path, odds_api.SCORES, "P1", [
+        {"id": "y", "home_goals": 0, "away_goals": 2}], T0)  # fmt: skip
+    assert betting_paper.settle(store, ledger) == [{"event": "x", "result": "D"},
+                                                   {"event": "y", "result": "A"}]  # fmt: skip
     done = [*ledger, {"at": T0.isoformat(), "settled": [{"event": "x", "result": "D"}]}]
     assert [b["event"] for b in betting_paper.open_bets(done)] == ["y"]
 
@@ -264,3 +271,29 @@ def test_the_registry_check_spends_no_credit(tmp_path, monkeypatch):
     report = _run(_registry(_strategy()), Store(tmp_path), T0, check_registry.no_odds, monkeypatch)
     assert report.pulls == {"the-odds-api/P1/odds": "ok"}
     assert report.actions == {f"strategies/{SID}": "nothing new"}
+
+
+def test_the_edge_of_the_window_is_decided_and_the_default_stake_is_one_percent(tmp_path):
+    s = Strategy(SID, "Test", "A test betting rule.", "quarterly", "live", ("P1",), (), {},
+                 benchmark="cash")  # fmt: skip
+    registry, store = _registry(s), Store(tmp_path)
+    _history(tmp_path)
+    edge = (T0 + betting_paper.DECIDE_WITHIN).isoformat()
+    rows = odds_api.quotes("P1", lambda u, q: [_event("edge", edge, 1.5)])
+    odds_api.save(tmp_path, odds_api.ODDS, "P1", rows, T0)
+    events, bets = betting_paper.decide(registry, store, s, T0, step, set())
+    assert events == ["edge"]
+    assert bets[0]["share"] == betting.UNIT_STAKE
+
+
+def test_scores_are_pulled_when_any_strategy_on_the_league_has_a_started_bet(tmp_path):
+    first, second = _strategy(), Strategy("other", "Other", "Another rule.", "quarterly",
+                                          "live", ("P1",), (), {}, benchmark="cash")  # fmt: skip
+    registry = _registry(first)
+    registry.strategies["other"] = second
+    store = Store(tmp_path)
+    store.act_bets("strategies", SID, T0, [{"event": "x", "division": "P1",
+                                            "kickoff": T0.isoformat()}], ["x"], [], [])  # fmt: skip
+    api = Api()
+    statuses = betting_paper.pull(registry, store, T0 + timedelta(hours=1), api)
+    assert statuses == {"the-odds-api/P1/odds": "ok", "the-odds-api/P1/scores": "ok"}
