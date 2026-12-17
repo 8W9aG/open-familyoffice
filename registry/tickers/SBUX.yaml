@@ -16,6 +16,8 @@ sources:
     symbol: "829224"
   - dataset: alpha-vantage-earnings
     symbol: "SBUX"
+  - dataset: sec-13f-filers
+    symbol: "855244109"
 wikipedia: "Starbucks"
 spread:
   bps: 1.9

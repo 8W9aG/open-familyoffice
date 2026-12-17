@@ -30,6 +30,10 @@ sources:
     symbol: "1739940@2018-12-20.."
   - dataset: alpha-vantage-earnings
     symbol: "CI"
+  - dataset: sec-13f-filers
+    symbol: "125509109"
+  - dataset: sec-13f-filers
+    symbol: "125523100"
 wikipedia: "The_Cigna_Group"
 spread:
   bps: 3.05

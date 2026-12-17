@@ -16,6 +16,8 @@ sources:
     symbol: "936468"
   - dataset: alpha-vantage-earnings
     symbol: "LMT"
+  - dataset: sec-13f-filers
+    symbol: "539830109"
 wikipedia: "Lockheed_Martin"
 spread:
   bps: 2.38

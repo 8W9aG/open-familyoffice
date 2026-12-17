@@ -16,6 +16,8 @@ sources:
     symbol: "21665"
   - dataset: alpha-vantage-earnings
     symbol: "CL"
+  - dataset: sec-13f-filers
+    symbol: "194162103"
 wikipedia: "Colgate-Palmolive"
 spread:
   bps: 2.03

@@ -16,6 +16,8 @@ sources:
     symbol: "37996"
   - dataset: alpha-vantage-earnings
     symbol: "F"
+  - dataset: sec-13f-filers
+    symbol: "345370860"
 wikipedia: "Ford_Motor_Company"
 spread:
   bps: 6.4

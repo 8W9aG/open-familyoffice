@@ -16,6 +16,8 @@ sources:
     symbol: "78003"
   - dataset: alpha-vantage-earnings
     symbol: "PFE"
+  - dataset: sec-13f-filers
+    symbol: "717081103"
 wikipedia: "Pfizer"
 spread:
   bps: 3.47

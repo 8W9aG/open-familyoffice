@@ -16,6 +16,8 @@ sources:
     symbol: "310158"
   - dataset: alpha-vantage-earnings
     symbol: "MRK"
+  - dataset: sec-13f-filers
+    symbol: "58933Y105"
 wikipedia: "Merck_&_Co."
 spread:
   bps: 2.14

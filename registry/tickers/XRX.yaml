@@ -30,6 +30,12 @@ sources:
     symbol: "1770450@2019-07-31.."
   - dataset: alpha-vantage-earnings
     symbol: "XRX"
+  - dataset: sec-13f-filers
+    symbol: "984121103"
+  - dataset: sec-13f-filers
+    symbol: "984121608"
+  - dataset: sec-13f-filers
+    symbol: "98421M106"
 wikipedia: "Xerox"
 spread:
   bps: 10.68

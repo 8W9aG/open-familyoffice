@@ -16,6 +16,8 @@ sources:
     symbol: "93410"
   - dataset: alpha-vantage-earnings
     symbol: "CVX"
+  - dataset: sec-13f-filers
+    symbol: "166764100"
 wikipedia: "Chevron_Corporation"
 spread:
   bps: 1.31

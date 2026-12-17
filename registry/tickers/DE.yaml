@@ -16,6 +16,8 @@ sources:
     symbol: "315189"
   - dataset: alpha-vantage-earnings
     symbol: "DE"
+  - dataset: sec-13f-filers
+    symbol: "244199105"
 wikipedia: "John_Deere"
 spread:
   bps: 2.04

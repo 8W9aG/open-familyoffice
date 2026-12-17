@@ -16,6 +16,8 @@ sources:
     symbol: "1373715"
   - dataset: alpha-vantage-earnings
     symbol: "NOW"
+  - dataset: sec-13f-filers
+    symbol: "81762P102"
 wikipedia: "ServiceNow"
 spread:
   bps: 7.38

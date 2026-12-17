@@ -16,6 +16,8 @@ sources:
     symbol: "1103982"
   - dataset: alpha-vantage-earnings
     symbol: "MDLZ"
+  - dataset: sec-13f-filers
+    symbol: "609207105"
 wikipedia: "Mondelez_International"
 spread:
   bps: 3.25

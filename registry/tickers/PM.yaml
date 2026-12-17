@@ -16,6 +16,8 @@ sources:
     symbol: "1413329"
   - dataset: alpha-vantage-earnings
     symbol: "PM"
+  - dataset: sec-13f-filers
+    symbol: "718172109"
 wikipedia: "Philip_Morris_International"
 spread:
   bps: 1.67

@@ -16,6 +16,8 @@ sources:
     symbol: "1543151"
   - dataset: alpha-vantage-earnings
     symbol: "UBER"
+  - dataset: sec-13f-filers
+    symbol: "90353T100"
 wikipedia: "Uber"
 spread:
   bps: 9.13

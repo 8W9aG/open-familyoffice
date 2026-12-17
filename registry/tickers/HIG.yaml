@@ -16,6 +16,8 @@ sources:
     symbol: "874766"
   - dataset: alpha-vantage-earnings
     symbol: "HIG"
+  - dataset: sec-13f-filers
+    symbol: "416515104"
 wikipedia: "The_Hartford"
 spread:
   bps: 3.42

@@ -6,7 +6,7 @@ Draw `draw-1204223115`: a revise draw for a monthly strategy in the futures mark
 
 - **Claim:** The commodity seasonal edge shows when the book holds all sixteen futures at equal risk, not the extremes at equal capital.
 - **Rule:** Each month, hold long every commodity future with a five-year return over the next three months above the mean, and short every one below it, weighted by inverse volatility.
-- **Result:** Return −5.6% a year against bills' +1.8% from 2005 to 2026, Sharpe −1.01, with a drawdown of 75%; rejected.
+- **Result:** Return −5.5% a year against bills' +1.8% from 2005 to 2026, Sharpe −1.01, with a drawdown of 75%; rejected.
 
 ## What failed in the earlier units
 

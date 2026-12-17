@@ -16,6 +16,8 @@ sources:
     symbol: "1109357"
   - dataset: alpha-vantage-earnings
     symbol: "EXC"
+  - dataset: sec-13f-filers
+    symbol: "30161N101"
 wikipedia: "Exelon"
 spread:
   bps: 3.29

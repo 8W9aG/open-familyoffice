@@ -6,7 +6,7 @@ Draw `draw-1203201159`: a revise draw for a monthly strategy in the futures mark
 
 - **Claim:** Ranking commodity futures on the same three-month season of past years keeps the seasonal edge at a lower cost than one month.
 - **Rule:** Each month, hold long the two of eight CME commodity futures with the highest five-year return over the next three months, and short the two lowest.
-- **Result:** Return −5.5% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.47, with a drawdown of 85%; rejected.
+- **Result:** Return −5.4% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.46, with a drawdown of 85%; rejected.
 
 ## What failed in the earlier unit
 

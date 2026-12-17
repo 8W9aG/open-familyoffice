@@ -16,6 +16,10 @@ sources:
     symbol: "1021860"
   - dataset: alpha-vantage-earnings
     symbol: "NOV"
+  - dataset: sec-13f-filers
+    symbol: "637071101"
+  - dataset: sec-13f-filers
+    symbol: "62955J103"
 wikipedia: "NOV_Inc."
 spread:
   bps: 2.41

@@ -2,7 +2,7 @@
 
 Company insiders must report each trade in their own company's shares on Form 4 within two business days, so a follower can copy them soon after they trade. We test whether a follower earns more by copying the insiders with the best record, in 140 stocks that are or were S&P 100 members, from 2006 to 2026. An insider's skill at each time is the t-statistic of the stock's signed return over the 126 trading days after each past trade, from trades whose 126 days had ended by then, so no ranking reads a later price. Skill does not persist. Across 240 months, the top fifth of eligible insiders by skill beat the bottom fifth by 1.5 points over the next 126 days (t = 0.8). Purchases by the insiders that the rule chose trailed an equal-weighted book of the universe by 2.8% after 126 days (t = −1.3). A pre-registered weekly rule that holds the members that these insiders bought grew 1 to 4.0 from December 2008, with a Sharpe ratio of 0.38, against 21.8 and 0.99 for buy-and-hold of the universe. The harness rejects it. A control that copies insiders chosen by a hash grew 1 to 17.2, but it held about one or two stocks at a time, and it also trailed buy-and-hold.
 
-**Status:** Preprint. Work left: #3391 (copying fund holdings on Form 13F).
+**Status:** Published 2026-12-17. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -119,7 +119,7 @@ The control's result is a warning about the gates, not a finding about insiders.
 - **Sales in the record.** Skill counts sales, which are mostly routine, so it is a noisy measure of the information in purchases.
 - **Joint filings.** A filing with two reporting owners gives its trades to each. A fund and its partner then count as two insiders with the same record.
 - **No dividends.** The closes are not adjusted for dividends, for each stock and for the universe alike. So an outcome leaves out the gap between a stock's dividend yield and the universe's.
-- **One equity copy test.** The comparison with fund holdings on Form 13F, and with the fund-implied alpha that #3032 reviews, is left to issue #3391.
+- **One equity copy test.** The companion paper [Does Copying Skilled Fund Managers' 13F Positions Pay in S&P 100 Stocks?](../fund-copy/README.md) runs the same test on fund holdings from Form 13F. The fund-implied alpha that #3032 reviews is not tested.
 
 ## Conclusion
 

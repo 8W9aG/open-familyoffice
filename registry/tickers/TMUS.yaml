@@ -16,6 +16,8 @@ sources:
     symbol: "1283699"
   - dataset: alpha-vantage-earnings
     symbol: "TMUS"
+  - dataset: sec-13f-filers
+    symbol: "872590104"
 wikipedia: "T-Mobile_US"
 spread:
   bps: 4.58

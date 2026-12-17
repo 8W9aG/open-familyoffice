@@ -16,6 +16,8 @@ sources:
     symbol: "63908"
   - dataset: alpha-vantage-earnings
     symbol: "MCD"
+  - dataset: sec-13f-filers
+    symbol: "580135101"
 wikipedia: "McDonald's"
 aliases: ["mcdonalds"]  # GDELT writes "mcdonalds" as well as "mcdonald" (#2007)
 spread:

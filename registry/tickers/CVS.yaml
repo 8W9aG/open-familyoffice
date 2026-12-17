@@ -16,6 +16,8 @@ sources:
     symbol: "64803"
   - dataset: alpha-vantage-earnings
     symbol: "CVS"
+  - dataset: sec-13f-filers
+    symbol: "126650100"
 wikipedia: "CVS_Health"
 spread:
   bps: 1.82

@@ -16,6 +16,8 @@ sources:
     symbol: "104169"
   - dataset: alpha-vantage-earnings
     symbol: "WMT"
+  - dataset: sec-13f-filers
+    symbol: "931142103"
 wikipedia: "Walmart"
 spread:
   bps: 1.46

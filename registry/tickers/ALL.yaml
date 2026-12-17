@@ -16,6 +16,8 @@ sources:
     symbol: "899051"
   - dataset: alpha-vantage-earnings
     symbol: "ALL"
+  - dataset: sec-13f-filers
+    symbol: "020002101"
 wikipedia: "Allstate"
 spread:
   bps: 2.17

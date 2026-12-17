@@ -16,6 +16,8 @@ sources:
     symbol: "732717"
   - dataset: alpha-vantage-earnings
     symbol: "T"
+  - dataset: sec-13f-filers
+    symbol: "00206R102"
 wikipedia: "AT&T"
 spread:
   bps: 2.83

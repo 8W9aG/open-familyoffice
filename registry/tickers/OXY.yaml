@@ -16,6 +16,8 @@ sources:
     symbol: "797468"
   - dataset: alpha-vantage-earnings
     symbol: "OXY"
+  - dataset: sec-13f-filers
+    symbol: "674599105"
 wikipedia: "Occidental_Petroleum"
 spread:
   bps: 2.12
