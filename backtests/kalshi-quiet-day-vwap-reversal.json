@@ -71,34 +71,34 @@
     }
   ],
   "strategy, net": {
-    "total": 0.5882882536183909,
-    "a year": 0.08848788687537557,
-    "volatility": 0.07321231784963793,
-    "sharpe": 0.752854630259055,
-    "sortino": 1.6155562618534425,
-    "max drawdown": -0.07068747821592791
+    "total": 0.588288253618,
+    "a year": 0.0884878868754,
+    "volatility": 0.0732123178496,
+    "sharpe": 0.752854630259,
+    "sortino": 1.61555626185,
+    "max drawdown": -0.0706874782159
   },
   "buy and hold": {
-    "total": 0.22149264382625478,
-    "a year": 0.03734729109052859,
-    "volatility": 0.0008992501637433582,
+    "total": 0.221492643826,
+    "a year": 0.0373472910905,
+    "volatility": 0.000899250163743,
     "sharpe": NaN,
     "sortino": NaN,
     "max drawdown": 0.0
   },
   "metrics": {
     "costs": 0.0385944,
-    "mean gross exposure": 0.006247627114670444,
-    "time in market": 0.3735713726060009,
-    "capital efficiency": 8.120791124359057,
-    "dsr": 0.8436732876446901,
-    "sharpe": 0.06243636648364702,
-    "sharpe, excess": 0.03625207039969254,
+    "mean gross exposure": 0.00624762711467,
+    "time in market": 0.373571372606,
+    "capital efficiency": 8.12079112436,
+    "dsr": 0.843673287645,
+    "sharpe": 0.0624363664836,
+    "sharpe, excess": 0.0362520703997,
     "in-market periods": 766.0,
-    "in-market return": 0.00036141131532461984,
-    "in-market excess over benchmark": 0.00036141131532461984,
-    "in-market sharpe": 0.05852810707023784,
-    "in-market psr": 0.9634918947324602
+    "in-market return": 0.000361411315325,
+    "in-market excess over benchmark": 0.000361411315325,
+    "in-market sharpe": 0.0585281070702,
+    "in-market psr": 0.963491894732
   },
   "in_market": {
     "periods": 766,
@@ -133,9 +133,9 @@
     },
     "after": {
       "periods": 1994,
-      "sharpe": 1.295872278246592,
-      "benchmark sharpe": 3.3727213156596427,
-      "mean excess": 0.00013883696088264795
+      "sharpe": 1.29587227825,
+      "benchmark sharpe": 3.37272131566,
+      "mean excess": 0.000138836960883
     },
     "too short": false
   },
