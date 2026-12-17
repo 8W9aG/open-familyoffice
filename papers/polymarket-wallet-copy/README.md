@@ -2,7 +2,7 @@
 
 On Polymarket, each trade shows the wallet of its taker as soon as it settles on-chain, so a follower can copy a trader within minutes, not weeks as with fund filings. We test whether a follower earns money by copying the wallets with the best record, in Polymarket's 643 daily Bitcoin up-or-down markets from March 2025 to December 2026. A wallet's skill at each time is the t-statistic of its return per dollar in markets that settled by then, so no ranking reads a later result. Skill persists in rank. Across 20 monthly cut-offs, the top decile of wallets lost 0.6% a market in the next 30 days, and the bottom decile lost 15.4%, a spread of 14.8 points (t = 2.1). But the best wallets only break even, and a follower cannot take their edge. Copying the top 20 wallets pays +0.2% a dollar at the next trade, −0.7% a minute later and −7.0% an hour later (t = −3.6), after the taker fee. Three pre-registered rules, replayed hourly with fees and tax, are all rejected. Following the top 20 wallets lost 20.9% a year. A rule that waits for three skilled wallets to agree made 7.9% a year against 4.0% for bills, but its deflated Sharpe ratio is 0.58 over three trials. A control that follows 20 wallets chosen by a hash lost 5.7% a year.
 
-**Status:** Preprint. Work left: #3041 (the paper itself).
+**Status:** Published 2026-12-17. Changes since are in the addenda at the end.
 
 ## Introduction
 
