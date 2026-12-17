@@ -15,6 +15,7 @@ from open_familyoffice import backtests, out_of_sample, units
 from open_familyoffice.evaluation import WARNING
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings, evaluate
+from open_familyoffice.labels import rounded
 from open_familyoffice.metrics import eta, lag1
 from open_familyoffice.out_of_sample import MIN_PERIODS, NAME, SECTION, check, heading, split, table
 from open_familyoffice.source_dates import PUBLICATION, SAMPLE_END, Source, parse
@@ -277,7 +278,8 @@ def test_every_record_holds_the_split_that_its_series_and_source_give(strategy):
     unit = REGISTRY.strategies[strategy]
     kept = json.loads((backtests.BACKTESTS / f"{strategy}.json").read_text())
     run = f"uv run python scripts/backtest.py {strategy} --split-only"
-    assert kept.get(SECTION) == json.loads(json.dumps(split(unit.source, kept["series"]))), (
+    found = rounded(split(unit.source, kept["series"]))  # as the record's file holds it (#3211)
+    assert kept.get(SECTION) == json.loads(json.dumps(found)), (
         f"{strategy}'s record lacks the split at its source's date: run `{run}`"
     )
     assert [c for c in kept["checks"] if c["name"] == NAME], f"run `{run}`"
