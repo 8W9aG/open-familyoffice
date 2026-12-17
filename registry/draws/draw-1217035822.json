@@ -1,0 +1,17 @@
+{
+  "id": "draw-1217035822",
+  "drawn_at": "2026-12-17T03:58:22.207620+00:00",
+  "seed": 207620,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "monthly",
+  "unit": "time-series-momentum-slow-weights",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1217035822"
+}
