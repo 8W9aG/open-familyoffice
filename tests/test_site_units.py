@@ -125,6 +125,7 @@ def test_an_empty_kind_says_it_has_none_yet(tmp_path):
 
 
 def test_the_command_line_builds_with_the_units_section(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))  # not the real cache
     seen = {}
     out = tmp_path / "site"
     index = out / "research" / "literature" / "index.html"
@@ -148,6 +149,7 @@ def test_main_skips_literature_index_when_folder_is_absent(monkeypatch, tmp_path
     monkeypatch.setattr(site.literature, "write_index", lambda: called.append("lit"))
     monkeypatch.setattr(site.paper_index, "PAPERS", tmp_path / "missing_papers")
     monkeypatch.setattr(site.paper_index, "write_index", lambda: called.append("papers"))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     monkeypatch.setattr(site.build, "main", lambda argv, sections: None)
     site.main(["--output-dir", str(tmp_path / "out")])
     assert called == []
@@ -162,12 +164,13 @@ def test_the_about_page_describes_each_kind_and_links_to_its_index(tmp_path):
     assert 'href="about.html" class=' in (out / "index.html").read_text()  # in the top bar
 
 
-def test_the_module_runs_as_a_script(monkeypatch):
+def test_the_module_runs_as_a_script(monkeypatch, tmp_path):
     # `make build` runs `python -m open_familyoffice.site`.
     import runpy
     import sys
 
     seen = {}
+    monkeypatch.setenv("XDG_CACHE_HOME", str(Path(tmp_path) / "cache"))
     monkeypatch.setattr(site_build, "main", lambda argv, sections: seen.update(s=sections))
     monkeypatch.setattr(sys, "argv", ["site"])
     monkeypatch.delitem(sys.modules, "open_familyoffice.site", raising=False)

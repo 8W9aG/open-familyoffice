@@ -55,6 +55,24 @@ def test_ticker_verdicts_by_ticker_read_or_source(tmp_path):
     assert pf.ticker_verdicts(_registry(), NS(id="CCC", sources=()), tmp_path) == []
 
 
+def test_a_verdict_is_read_once_and_again_when_its_record_changes(tmp_path, monkeypatch):
+    # #3353: each ticker's page asks for the same records' verdicts.
+    reads = []
+    real = pf.json.loads
+    monkeypatch.setattr(pf.json, "loads", lambda b: reads.append(b) or real(b))
+    ticker = NS(id="AAA", sources=())
+    path = tmp_path / "s-trade.json"
+    assert dict(pf.ticker_verdicts(_registry(), ticker, tmp_path))["s-trade"] is None
+    path.write_text(json.dumps({"verdict": "rejected"}), encoding="utf-8")
+    for _ in range(3):
+        assert dict(pf.ticker_verdicts(_registry(), ticker, tmp_path))["s-trade"] == "rejected"
+    assert len(reads) == 1
+    path.write_text(json.dumps({"verdict": "candidate"}), encoding="utf-8")  # a new size
+    assert dict(pf.ticker_verdicts(_registry(), ticker, tmp_path))["s-trade"] == "candidate"
+    assert len(reads) == 2
+    assert pf._stamp(tmp_path / "none.json") == (-1, -1)
+
+
 def test_verdict_counts_order_best_first_then_others_then_none():
     pairs = [
         ("a", None),

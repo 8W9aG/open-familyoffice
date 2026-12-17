@@ -72,6 +72,9 @@ class MonteCarloView:
     seed: int
 
 
+FOLDER = "monte-carlo"  # the project cache folder's subfolder of the bands
+
+
 def default_cache() -> Path:
     """Return the persistent Monte Carlo cache folder inside the project cache directory.
 
@@ -80,7 +83,7 @@ def default_cache() -> Path:
         ``~/.cache/open-familyoffice/monte-carlo``.
     """
     base = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")
-    return base / "open-familyoffice" / "monte-carlo"
+    return base / "open-familyoffice" / FOLDER
 
 
 @contextmanager

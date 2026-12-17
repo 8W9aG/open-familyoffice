@@ -35,7 +35,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.capital import used_by
-from open_familyoffice.charts import monte_carlo, zoom
+from open_familyoffice.charts import zoom
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
@@ -44,6 +44,7 @@ from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.portfolios import weight
 from open_familyoffice.research import profile, profile_format
 from open_familyoffice.research import reports as ticker_reports
+from open_familyoffice.site_cache import caches as site_caches
 from open_familyoffice.site_parts import graph as site_graph
 from open_familyoffice.site_parts import stages as site_stages
 from open_familyoffice.store import Store
@@ -477,7 +478,7 @@ def main(argv: list[str] | None = None) -> None:
     if paper_index.PAPERS.is_dir():
         paper_index.write_index()
     folder = Path(store) if (store := os.environ.get(STORE_ENV)) else None
-    with monte_carlo.disk_cache():
+    with site_caches.on():  # what earlier builds kept (#3353)
         sections = (units_section(store=folder), graphs_section(store=folder), zoom.section)
         build.main(argv, sections=site_stages.staged(site_stages.BUILD_STAGES, sections))
     literature.patch_source_link(site_stages.output_dir(argv))
