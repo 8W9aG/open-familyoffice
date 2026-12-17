@@ -264,3 +264,6 @@ def factors(lines: list[dict]) -> str:
     )  # fmt: skip
     fig.bottom += 42
     return fig.render()
+
+
+FIGURES = {PAPER / "media" / f"{f.__name__}.svg": f for f in (path, trials, decay, factors)}
