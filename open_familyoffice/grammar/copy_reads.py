@@ -1,10 +1,10 @@
 """The ``copied`` input: what the chosen insiders of a company bought, on its bars (#3385).
 
-A copy-trading rule follows the insiders who did well before. An insider's record here is
-each of their past days with a net open-market trade in the company, from
-``sec-insider-owners`` (:mod:`insider_owners`). Such a day is an *event*. It is signed +1 for
-a net purchase and -1 for a net sale. Its outcome is the signed return of the company's stock
-from the close of the first bar at which the filing was public to the close ``hold`` bars
+A copy-trading rule follows the insiders who did well before. An insider's record here is each
+of their past days with a net open-market trade in the company, from ``sec-insider-owners``
+(:mod:`open_familyoffice.data.markets.insider_owners`). Such a day is an *event*. It is signed
++1 for a net purchase and -1 for a net sale. Its outcome is the signed return of the company's
+stock from the close of the first bar at which the filing was public to the close ``hold`` bars
 later. An outcome counts only from the bar at which it ends, so no choice reads a later price.
 
 An insider's *skill* is the t-statistic of their outcomes: the mean over its standard error.
@@ -32,7 +32,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
-from open_familyoffice.insider_owners import DATASET, OWNER
+from open_familyoffice.data.markets.insider_owners import DATASET, OWNER
 from open_familyoffice.insiders import BUY_VALUE, SELL_VALUE
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tracks import _extend_track
@@ -218,7 +218,8 @@ def book(ctx: Any, args: Mapping[str, Any]) -> Book:
     stamps = ctx.priced_stamps()
     closes = _extend_track(
         ctx.history,
-        (ctx.ticker, CLOSE, "closes"),
+        # pragma: no mutate, equivalent: any key but the stamps' own works too
+        (ctx.ticker, CLOSE, "closes"),  # pragma: no mutate
         ctx.data.ticker(ctx.ticker),
         lambda bs: [float(b.values[CLOSE]) for b in bs if CLOSE in b.values],
     )

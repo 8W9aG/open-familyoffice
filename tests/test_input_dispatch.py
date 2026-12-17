@@ -9,7 +9,6 @@ from datetime import UTC, datetime
 import pytest
 
 from open_familyoffice import (
-    copy_reads,
     dcf_reads,
     greenwald,
     piotroski,
@@ -18,6 +17,7 @@ from open_familyoffice import (
     strategies,
 )
 from open_familyoffice.cot import DATASET as COT
+from open_familyoffice.grammar import copy_reads
 from open_familyoffice.interpreter_context import Context
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.store import Bar

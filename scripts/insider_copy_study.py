@@ -20,8 +20,9 @@ Then draw the figures with ``scripts/paper_figures.py``.
 from __future__ import annotations
 
 import json
+import math
 import sys
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +32,7 @@ import insider_copy_measures as cm  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.insider_owners import DATASET, OWNER  # noqa: E402
+from open_familyoffice.data.markets.insider_owners import DATASET, OWNER  # noqa: E402
 from open_familyoffice.insiders import BUY_VALUE, SELL_VALUE  # noqa: E402
 from open_familyoffice.pullcache import CACHE  # noqa: E402
 from open_familyoffice.store import KNOWN, Store  # noqa: E402
@@ -70,18 +71,27 @@ def record(unit: str) -> dict[str, Any]:  # pragma: no cover (reads the recorded
             "wealth": [*wealth[:-1:5], wealth[-1]]}  # fmt: skip
 
 
-def main() -> None:  # pragma: no cover (reads the local store)
-    """Write the study's results."""
-    registry = units.load()
-    unit = registry.strategies[FAMILY]
+Closes = dict[str, tuple[list[str], list[float]]]  # each stock's dates and closes
+
+
+def read_events(
+    registry: units.Registry, unit: units.Strategy
+) -> tuple[list[dict[str, Any]], Closes]:  # pragma: no cover (reads the local store)
+    """Each company's insider events, with their raw outcomes, from the local store.
+
+    Args:
+        registry: The registry.
+        unit: The skilled member, whose tickers and parameters the study reads.
+
+    Returns:
+        One row per event (:func:`insider_copy_measures.events`), and each stock's closes.
+    """
     store = Store(STORE)
     series = {src: store.bars(src) for src in records(registry, store, [unit])}
     data = Data(registry, series)
     p = unit.parameters
-    hold, least, share = int(p["hold"]), int(p["least"]), float(p["share"])
-    closes_by: dict[str, tuple[list[str], list[float]]] = {}
+    closes_by: Closes = {}
     rows: list[dict[str, Any]] = []
-    owners_seen: set[int] = set()
     progress = Progress("companies read", len(unit.tickers))
     for ticker in unit.tickers:
         progress.step()
@@ -95,36 +105,61 @@ def main() -> None:  # pragma: no cover (reads the local store)
         owned = _series_of(series, DATASET, _parts(registry, ticker, INSIDERS))
         days = [(b.values[KNOWN], int(b.values[OWNER]),
                  b.values[BUY_VALUE] - b.values[SELL_VALUE]) for b in owned]  # fmt: skip
-        for e in cm.events(stamps, closes, sorted(days), hold, least, share):
-            owners_seen.add(e.owner)
+        found = cm.events(stamps, closes, sorted(days), int(p["hold"]), int(p["least"]),
+                          float(p["share"]))  # fmt: skip
+        for e in found:
             row = {"ticker": ticker, "bar": e.bar, "date": dates[e.bar], "month": dates[e.bar][:7],
                    "owner": e.owner, "net": e.net, "n": e.n, "t": e.t, "skilled": e.skilled,
                    "hashed": e.hashed}  # fmt: skip
             for h, key in zip(cm.HORIZONS, KEYS, strict=True):
                 row[key] = cm.forward(closes, e.bar, h)
             rows.append(row)
+    return rows, closes_by
+
+
+def add_excess(rows: list[dict[str, Any]], closes_by: Closes) -> None:  # pragma: no cover
+    """Add each row's outcomes over the equal-weighted universe, under :data:`EXCESS`.
+
+    Args:
+        rows: The events' rows, changed in place.
+        closes_by: Each stock's dates and closes.
+    """
     index = cm.index_levels(closes_by)
     for row in rows:
         dates = closes_by[row["ticker"]][0]
         for h, key, excess in zip(cm.HORIZONS, KEYS, EXCESS, strict=True):
-            end = row["bar"] + h
-            moved = index[dates[min(end, len(dates) - 1)]] / index[dates[row["bar"]]] - 1.0
+            end = min(row["bar"] + h, len(dates) - 1)
+            moved = index[dates[end]] / index[dates[row["bar"]]] - 1.0
             row[excess] = None if row[key] is None else row[key] - moved
-    out: list[dict[str, Any]] = [record(m) for m in (*MEMBERS, REFERENCE)]
+
+
+def experiments(
+    rows: list[dict[str, Any]], companies: int, p: dict[str, Any]
+) -> list[dict[str, Any]]:  # pragma: no cover (on the local store's events)
+    """The sample, persistence and follow lines of the results.
+
+    Args:
+        rows: The events' rows, with their outcomes.
+        companies: The companies with closes.
+        p: The skilled member's parameters.
+
+    Returns:
+        The lines.
+    """
+    least = int(p["least"])
     buys = [r for r in rows if r["net"] > 0]
     eligible = [r for r in rows if r["n"] >= least]
-    out.append({"experiment": "sample", "companies": len(closes_by), "insiders": len(owners_seen),
-                "events": len(rows), "purchases": len(buys),
-                "sales": sum(r["net"] < 0 for r in rows), "eligible events": len(eligible),
-                "eligible purchases": sum(r["net"] > 0 for r in eligible),
-                "skilled purchases": sum(r["skilled"] and r["net"] > 0 for r in rows),
-                "hashed purchases": sum(r["hashed"] and r["net"] > 0 for r in rows),
-                "first": min(r["date"] for r in rows), "last": max(r["date"] for r in rows),
-                "hold": hold, "least": least, "share": share})  # fmt: skip
-    signed = [
-        r | {"s126": None if r["x126"] is None else (r["x126"] if r["net"] > 0 else -r["x126"])}
-        for r in eligible
-    ]
+    out = [{"experiment": "sample", "companies": companies,
+            "insiders": len({r["owner"] for r in rows}), "events": len(rows),
+            "purchases": len(buys), "sales": sum(r["net"] < 0 for r in rows),
+            "eligible events": len(eligible),
+            "eligible purchases": sum(r["net"] > 0 for r in eligible),
+            "skilled purchases": sum(r["skilled"] and r["net"] > 0 for r in rows),
+            "hashed purchases": sum(r["hashed"] and r["net"] > 0 for r in rows),
+            "first": min(r["date"] for r in rows), "last": max(r["date"] for r in rows),
+            "hold": int(p["hold"]), "least": least, "share": float(p["share"])}]  # fmt: skip
+    signed = [r | {"s126": None if r["x126"] is None else math.copysign(1, r["net"]) * r["x126"]}
+              for r in eligible]  # fmt: skip
     out.append({"experiment": "persistence", "outcome": "signed excess, 126 bars",
                 **cm.persistence(signed, "s126")})  # fmt: skip
     out.append({"experiment": "persistence", "outcome": "purchases, excess, 126 bars",
@@ -134,7 +169,17 @@ def main() -> None:  # pragma: no cover (reads the local store)
               "hashed": [r for r in buys if r["hashed"]]}  # fmt: skip
     for name, found in groups.items():
         out.append({"experiment": "follow", "group": name, **cm.follow(found, EXCESS)})
-    out.append({"experiment": "study", "run": datetime.now(UTC).isoformat(timespec="seconds")})
+    return out
+
+
+def main() -> None:  # pragma: no cover (reads the local store)
+    """Write the study's results."""
+    registry = units.load()
+    unit = registry.strategies[FAMILY]
+    rows, closes_by = read_events(registry, unit)
+    add_excess(rows, closes_by)
+    out = [record(m) for m in (*MEMBERS, REFERENCE)]
+    out += experiments(rows, len(closes_by), dict(unit.parameters))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", encoding="utf-8") as fh:
         for row in out:

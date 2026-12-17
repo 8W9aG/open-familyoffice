@@ -6,9 +6,10 @@ outcome (:func:`persistence`)? Second, what does a follower earn after a purchas
 rule chose the insider, and by how long the follower holds (:func:`follow`)?
 
 An insider's record, skill and choice are those of the ``copied`` input
-(:mod:`open_familyoffice.copy_reads`), worked out in the same order: at each bar, the outcomes
-that end there are added, and then the bar's events are read. So no measure here ranks an
-insider on a price after the event.
+(:mod:`open_familyoffice.grammar.copy_reads`), worked out in the same order: at each bar, the
+outcomes that end there are added, and then the bar's events are read. So no measure here ranks
+an insider on a price after the event.
+
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from open_familyoffice.copy_reads import Record, chosen, hashed
+from open_familyoffice.grammar.copy_reads import Record, chosen, hashed
 
 HORIZONS = (5, 21, 63, 126)  # the bars that a follower holds a stock after a purchase
 QUINTILES = 5

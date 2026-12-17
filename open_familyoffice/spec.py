@@ -153,7 +153,7 @@ CHECKS_FROM = {
     "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
     "panel_forecast": "overnight.panel", "band": "sizing.band", "gap": "overnight.gaps",
     **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps",
-    "copied": "copy_reads",
+    "copied": "grammar.copy_reads",
 }  # fmt: skip
 
 

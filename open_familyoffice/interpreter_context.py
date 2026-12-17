@@ -314,7 +314,8 @@ class Context:
             op = "series"
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
                   "regime", "calm", "copied", *nights.INPUTS):  # fmt: skip
-            from open_familyoffice import copy_reads, piotroski_reads, regimes
+            from open_familyoffice import piotroski_reads, regimes
+            from open_familyoffice.grammar import copy_reads
 
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"

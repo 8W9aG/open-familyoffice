@@ -50,12 +50,12 @@ from open_familyoffice import (
     contract_paper,
     event_replay,
     holdings,
-    insider_owners,
     insiders,
     wikipedia,
 )
 from open_familyoffice import strategies as code
 from open_familyoffice.data import odds_api
+from open_familyoffice.data.markets import insider_owners
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
