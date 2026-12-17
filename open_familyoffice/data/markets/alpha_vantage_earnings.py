@@ -64,12 +64,13 @@ def fetch(symbol: str, horizon: str, last: str | None,
     return quarter_bars(reply[QUARTERS])
 
 
-def reacting_close(reported: str, report_time: str) -> str:
+def reacting_close(reported: str, report_time: str | None) -> str:
     """The first New York close that can react to a report, in this store's UTC form.
 
     Args:
         reported: The report's day, YYYY-MM-DD.
-        report_time: The reply's ``reportTime``: "pre-market", "post-market" or another value.
+        report_time: The reply's ``reportTime``: "pre-market", "post-market", another value,
+            or None when the reply has none.
 
     Returns:
         The close's time, ISO 8601 with "+00:00".
@@ -104,7 +105,7 @@ def quarter_bars(rows: list[dict[str, str]]) -> list[Bar]:
                   if (number := _number(row.get(field))) is not None}  # fmt: skip
         reported = row.get("reportedDate", "None")
         if values and reported != "None":
-            bars.append(Bar(reacting_close(reported, row.get("reportTime", "")), values))
+            bars.append(Bar(reacting_close(reported, row.get("reportTime")), values))
     return sorted(bars, key=lambda b: b.time)
 
 
@@ -117,8 +118,10 @@ def _number(text: str | None) -> float | None:
     Returns:
         The number, or None when the text isn't a finite number.
     """
+    if not text:
+        return None
     try:
-        number = float(text or "nan")
+        number = float(text)
     except ValueError:
         return None
     return number if math.isfinite(number) else None

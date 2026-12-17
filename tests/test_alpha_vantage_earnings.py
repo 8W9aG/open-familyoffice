@@ -48,6 +48,12 @@ def test_fetch_gives_the_replys_note_when_it_has_no_quarters():
         ae.fetch("AAPL", "daily", None, read=Fake(note))
 
 
+def test_fetch_joins_each_value_of_the_note_with_a_space():
+    note = Fake({"Note": "slow down", "Information": "try later"})
+    with pytest.raises(FetchSkipped, match="^no quarters: slow down try later$"):
+        ae.fetch("AAPL", "daily", None, read=note)
+
+
 def test_fetch_skips_without_a_key(monkeypatch):
     monkeypatch.delenv("ALPHA_VANTAGE_API_KEY", raising=False)
     with pytest.raises(FetchSkipped, match="^no key: set ALPHA_VANTAGE_API_KEY$"):
