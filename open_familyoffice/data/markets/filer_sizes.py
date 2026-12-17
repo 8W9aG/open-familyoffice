@@ -190,7 +190,9 @@ def build(get: holdings.Get, wanted: frozenset[str], since: str = "") -> Built:
     key = (wanted, files[0][0] if files else "")
     if key not in _built:
         built = Built()
-        progress = Progress("13F zips read for the filers' position sizes", len(files))
+        # pragma: no mutate, equivalent: the label only names the bar on the terminal
+        label = "13F zips read for the filers' position sizes"  # pragma: no mutate
+        progress = Progress(label, len(files))
         for _end, url in files:
             progress.step()
             replay(built, fh.parse_zip(get(url), wanted))

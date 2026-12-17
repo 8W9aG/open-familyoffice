@@ -2,7 +2,7 @@
   "strategy": "fund-copy-skilled",
   "fingerprint": "cc306bd5056a53dbde0296bb877056b4c855ea68601f2390ed351874231b13f4",
   "context": "4461c522e0b93b3014d9cd3211cdb5c7825393ceb062db19c0bebad50ca31d0e",
-  "run": "2026-12-17T16:42:26.279480+00:00",
+  "run": "2026-12-17T21:14:18.277808+00:00",
   "start": "2008-12-09T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
   "periods": 4533,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": true,
-      "reason": "DSR 0.993 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.993 against the level 0.95, over 1 trial(s)"
     },
     {
       "name": "StepM",
@@ -39346,7 +39346,7 @@
     "mean gross exposure": 0.728656280586,
     "time in market": 0.728656518862,
     "capital efficiency": 0.100274924321,
-    "dsr": 0.992771526771,
+    "dsr": 0.993095179422,
     "sharpe": 0.0382048709712,
     "sharpe, excess": 0.0318423775587,
     "autocorrelation": -0.137556049621,

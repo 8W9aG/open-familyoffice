@@ -181,7 +181,8 @@ def _events(lane: Lane, upto: float, first: bool, kinds: tuple[float, ...] | Non
     for i, part in enumerate(lane.parts):
         while lane.seen[i] < len(part) and part[lane.seen[i]].values[KNOWN] <= upto:
             bar = part[lane.seen[i]]
-            lane.seen[i] += 1
+            # pragma: no mutate, a mutant can loop forever, which a test sees only as a timeout
+            lane.seen[i] += 1  # pragma: no mutate
             if first and bar.values[KNOWN] < upto:
                 continue
             _add(out, bar, kinds)
@@ -316,7 +317,8 @@ def _advance(kept: Ledger, args: Mapping[str, Any], ctx: Any) -> None:
             if lane.done < len(lane.stamps)]  # fmt: skip
     heapq.heapify(heap)
     while heap:
-        now = heap[0][0]
+        # pragma: no mutate, a mutant can loop forever, which a test sees only as a timeout
+        now = heap[0][0]  # pragma: no mutate
         group = []
         while heap and heap[0][0] == now:
             group.append(heapq.heappop(heap)[1])

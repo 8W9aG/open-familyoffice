@@ -32,6 +32,8 @@ def _report(filed, filer, period, total, amended=False, **positions):
     ((1.0, 0.0), (1.0, 40.0), 100.0, 200.0, None),  # held at no dollars before
     ((1.0, 10.0), (1.0, 40.0), 0.0, 200.0, None),  # a report with no dollars before
     ((0.0, 0.0), (0.0, 5.0), 100.0, 200.0, None),  # held in neither report
+    ((0.0, 10.0), (0.0, 40.0), 100.0, 200.0, None),  # dollars but no shares in either
+    ((0.0, 0.0), (5.0, 0.0), 100.0, 200.0, (1.0, fs.OPENED, (5.0, 0.0), 0.0)),  # at no dollars
 ])  # fmt: skip
 def test_an_event_reads_the_share_of_the_portfolio(old, new, before, after, want):
     assert fs._event(old, new, before, after) == want
@@ -174,3 +176,23 @@ def test_the_tick_clears_the_bars_built_and_the_fetcher_is_registered(tmp_path):
     tick.pull(Store(tmp_path), {fs.DATASET: lambda _s, _h, _l: []}, {(src, "daily"): "weekly"},
               datetime(2024, 2, 15, tzinfo=UTC))  # fmt: skip
     assert fs._built == {}
+
+
+def test_a_position_that_the_next_report_lacks_is_closed():
+    built = fs.Built()
+    fs.replay(built, [_report("2023-02-01", 7, "2022-12-31", 100.0, a=(1.0, 10.0)),
+                      _report("2023-05-01", 7, "2023-03-31", 100.0)])  # fmt: skip
+    assert built.rows == {"a": [("2023-05-01", 7, -1.0, fs.OPENED, 1.0, 10.0, 0.1)]}
+
+
+def test_the_holdings_table_s_codec_is_checked_by_its_name(monkeypatch):
+    seen = []
+    monkeypatch.setattr(fh.web, "check_zip_member", lambda info, what: seen.append(what))
+    fh.parse_zip(ZIPS["https://sec.gov/c.zip"], WANTED)
+    assert "INFOTABLE.tsv" in seen
+
+
+def test_a_cusip_with_letters_is_read_in_capitals():
+    raw = _sized_zip(["g1\t10-NOV-2023\t13F-HR\t0000000007\t30-SEP-2023"],
+                     ["g1\t13F HOLDINGS REPORT\t"], ["g1\t38259p508\t10\t1\tSH\t"])  # fmt: skip
+    assert fh.parse_zip(raw, frozenset({"38259P508"}))[0].positions == {"38259P508": (1.0, 10.0)}

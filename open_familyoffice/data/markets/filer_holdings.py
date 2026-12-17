@@ -191,7 +191,8 @@ def _reports(archive: zipfile.ZipFile) -> dict[str, Report]:
     full: dict[str, bool] = {}  # each holdings report's accession: whether it adds positions
     for r in _rows(archive, "COVERPAGE.tsv"):
         if (r.get("REPORTTYPE") or "").strip().upper() == REPORT:
-            kind = (r.get("AMENDMENTTYPE") or "").strip().upper()
+            # pragma: no mutate, equivalent: any default but NEW HOLDINGS reads the same
+            kind = (r.get("AMENDMENTTYPE") or "").strip().upper()  # pragma: no mutate
             full[(r.get("ACCESSION_NUMBER") or "").strip()] = kind == NEW_HOLDINGS
     out: dict[str, Report] = {}
     for row in _rows(archive, "SUBMISSION.tsv"):
@@ -225,7 +226,9 @@ def parse_zip(raw: bytes, wanted: frozenset[str]) -> list[Report]:
         web.check_zip_member(info, "INFOTABLE.tsv")
         with archive.open(info) as stream:
             lines = web.read_lines(stream, "INFOTABLE.tsv", holdings.MAX_TABLE)
-            header = next(lines, b"").decode(errors="replace").strip().split("\t")
+            # pragma: no mutate, equivalent: a table with no header fails on its columns anyway
+            first = next(lines, b"")  # pragma: no mutate
+            header = first.decode(errors="replace").strip().split("\t")
             at = {name.strip(): i for i, name in enumerate(header)}
             i_acc, i_cusip, i_value, i_shares, i_type, i_putcall = (at[c] for c in COLUMNS)
             need = max(at[c] for c in COLUMNS)

@@ -109,7 +109,9 @@ def test_an_event_public_after_the_newest_bar_counts_there_by_now():
 
 def test_late_events_net_by_filer_and_are_chosen_by_the_node_s_pick():
     late = (START + 6 * DAY).timestamp() + 1
-    events = [*A1_EVENTS[:2], _event(6, 10, -1.0, known=late), _event(6, 9, 1.0, 1, known=late),
+    # Filer 12's outcome ends at bar 6, so the late events choose the filers afresh.
+    events = [*A1_EVENTS[:2], _event(3, 12, 1.0), _event(6, 10, -1.0, known=late),
+              _event(6, 9, 1.0, 1, known=late),
               _event(6, 9, -1.0, 2, known=late)]  # fmt: skip
     series = _series() | {A1: events}
     now = START + 6 * DAY + timedelta(hours=1)
@@ -336,3 +338,59 @@ def test_the_new_fields_are_checked_and_choose_the_dataset():
                     rule=spec.check(rule, PARAMETERS))  # fmt: skip
     found = set(own.filed(_sizes_registry(), unit))
     assert {S1, SB} <= found and not {A1, B1} & found
+
+
+def test_each_weight_of_one_reading_has_its_own_ledger():
+    ctx = _sized_ctx(START + 7 * DAY)
+    args = ARGS | {"events": "resized"}
+    counted = filer_reads.ledger(ctx, args | {"weight": "count"})
+    assert filer_reads.ledger(ctx, args | {"weight": "portfolio"}) is not counted
+
+
+def test_a_rule_that_counts_days_from_earnings_pulls_each_edgar_cik():
+    datasets = {n: Dataset(n, "N", "d", "p", "u", "free", ("daily",), "free", "raw")
+                for n in ("prices", own.EDGAR)}  # fmt: skip
+    edgar = Source(own.EDGAR, "123")
+    tickers = {"A": Ticker("A", "A", "equities", "NYSE", True, "USD", (PA, edgar))}
+    registry = Registry(datasets, tickers, {}, {})
+    rule = {"score": {"since": {"event": "earnings"}}, "sizing": {"weights": "equal"}}
+    unit = Strategy("s", "s", "d", "weekly", "prelive", ("A",), (), {}, rule=rule)
+    assert edgar in own.filed(registry, unit)
+
+
+@pytest.mark.parametrize(("field", "other"), [("least", "half"), ("hold", "half"),
+                                              ("share", "half"), ("events", "resized"),
+                                              ("weight", "portfolio")])  # fmt: skip
+def test_each_field_of_one_reading_has_its_own_ledger(field, other):
+    ctx = _ctx(_series(), START + 7 * DAY, parameters={**PARAMETERS, "half": 2})
+    kept = filer_reads.ledger(ctx, ARGS)
+    assert filer_reads.ledger(ctx, ARGS | {field: other}) is not kept
+
+
+def test_a_later_reading_of_the_same_feed_works_out_the_new_bars():
+    full, history = _series(8), {}
+    feed = {PA: full[PA][:6], PB: full[PB][:6], A1: A1_EVENTS, A2: A2_EVENTS, B1: B1_EVENTS}
+    data = strategies.Data(_registry(), feed)
+    first = Context(data, ("A", "B"), PARAMETERS, "A", START + 5 * DAY, history=history)
+    filer_reads.on_bars(first, ARGS)
+    feed[PA].extend(full[PA][6:])
+    feed[PB].extend(full[PB][6:])
+    later = Context(data, ("A", "B"), PARAMETERS, "A", START + 7 * DAY, history=history)
+    assert filer_reads.on_bars(later, ARGS) == filer_reads.on_bars(_ctx(full, START + 7 * DAY),
+                                                                    ARGS)  # fmt: skip
+
+
+def test_a_narrative_rule_pulls_its_xbrl_fields():
+    datasets = {n: Dataset(n, "N", "d", "p", "u", "free", ("daily",), "free", "raw")
+                for n in ("prices", own.XBRL)}  # fmt: skip
+    tickers = {"A": Ticker("A", "A", "equities", "NYSE", True, "USD", (PA, Source(own.XBRL, "7")))}
+    rule = {"score": {"narrative": {"field": "value"}}, "sizing": {"weights": "equal"}}
+    unit = Strategy("s", "s", "d", "weekly", "prelive", ("A",), (), {}, rule=rule)
+    found = own.filed(Registry(datasets, tickers, {}, {}), unit)
+    assert {Source(own.XBRL, f"7.{f}") for f in own.dcf.XBRL_FIELDS} <= set(found)
+
+
+def test_a_reading_with_no_ticker_works_out_the_rule_s_tickers():
+    data = strategies.Data(_registry(), _series())
+    ctx = Context(data, ("A", "B"), PARAMETERS, "", START + 7 * DAY, history={})
+    assert set(filer_reads.ledger(ctx, ARGS).lanes) == {"A", "B"}
