@@ -2,6 +2,12 @@
 
 Draw: `draw-1217213921` (revise, sports betting, daily). It revises `football-draw-prone-teams`, as a new trial in its family.
 
+## In brief
+
+- **Claim:** The draw between two teams that each drew at least 9 of their last 20 league matches is too long.
+- **Rule:** Bet one unit on the draw, at the best pre-match price, when both teams drew at least 9 of their last 20 league matches in the division.
+- **Result:** Sharpe -0.14 and +0.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 23.1%; rejected.
+
 ## The claim
 
 The draw between two teams that each drew at least 9 of their last 20 league matches is too long. This is the claim of `football-draw-prone-teams`, read over a longer window. A team's tendency to draw comes from the way it plays, and the market prices the draw mostly from the gap between the two teams. When two teams that draw often meet, the draw comes more often than its price says.
@@ -46,3 +52,32 @@ The divisions P1, F2, SP2, I2 and G1 have no ticker report in `docs/tickers/`, a
 Expected: a return per unit staked above 0 after the best-price margin, a return above the parent's -4.5%, and a verdict of at least `candidate`.
 
 Refuted: a return per unit staked at or below 0, or a `rejected` verdict. A return no better than the parent's -4.5% would say that the longer window doesn't pick out more real draw tendency, or that the market already prices it.
+
+## The result
+
+Rejected. Run on 2000-08-12 to 2026-05-31, 5,029 match dates, with 693 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -3.7% | Random bets at the same prices: -10.0% (p = 0.112); the favourite: -6.2%; the parent: -4.5% |
+| Mean closing line value | -0.9% | 44.5% of the 328 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.14 | +0.6% a year, against bills' +1.9% a year |
+| Max drawdown | -23.1% | — |
+| Deflated Sharpe ratio | 0.21 | Level 0.95, over 2 trials |
+| Mean gross exposure | 0.14% | — |
+
+The claim is refuted. The draw between two teams that each drew at least 9 of their last 20 matches lost 3.7% per unit staked. That is a little better than the parent's -4.5%, as the thesis expected, but it is still below zero, and the gap is small against the noise of 693 bets. The gap to random bets at the same prices (-10.0%) is no more significant than the parent's (p = 0.112, against 0.094). StepM does not reject a zero alpha, and the deflated Sharpe ratio is 0.21.
+
+So the longer window removed some of the chance selections, and the loss fell by less than one point per unit. The market's margin, 8.2% on these prices, is still more than twice the information that a team's run of draws adds. The closing line value is -0.9%, the same as the parent's: the late money does not move toward these draws. The mean-odds forecast scores worse than the closing odds on log score and Brier score, as every pre-closing forecast does.
+
+The family now has two trials. The parent's record was rerun with this one, and its verdict stays `rejected`.
+
+## What the unit had to do without
+
+- No totals odds (over and under 2.5 goals), as in the parent. The parent's spec records them under `wanted`. A team that draws because its matches have few goals is priced through the totals market.
+- Only league matches in the same division. A team promoted or relegated needs 20 matches in its new division before it can pass, so the rule bets less often than the parent.
+- One set of parameters, chosen before the test. No other value was run.
+
+## Literature
+
+The thesis cites only pages already in `docs/literature/` and units in this registry, so no new literature issue is opened.
