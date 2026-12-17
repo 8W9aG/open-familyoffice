@@ -16,6 +16,8 @@ sources:
     symbol: "1067983"
   - dataset: alpha-vantage-earnings
     symbol: "BRK-B"
+  - dataset: sec-13f-filers
+    symbol: "084670702"
 wikipedia: "Berkshire_Hathaway"
 spread:
   bps: 1.85

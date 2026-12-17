@@ -16,6 +16,8 @@ sources:
     symbol: "107263"
   - dataset: alpha-vantage-earnings
     symbol: "WMB"
+  - dataset: sec-13f-filers
+    symbol: "969457100"
 wikipedia: "Williams_Companies"
 spread:
   bps: 2.89

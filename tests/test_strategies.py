@@ -287,3 +287,20 @@ def test_a_ticker_with_a_cik_for_each_window_reads_both_as_one_series():
     assert data.insider("XOM", "buys") == data.insider("ONE", "buys") != []
     assert data.filed("XOM", "revenue") == []  # neither part has a series
     assert data.text("XOM", "jaccard_full") == []
+
+
+def test_two_tickers_of_one_company_read_its_earnings_once():
+    from open_familyoffice.earnings import EPS_FIELD
+    from open_familyoffice.strategies import own
+    from open_familyoffice.units import Dataset
+
+    datasets = {n: Dataset(n, "N", "d", "p", "u", "free", ("daily",), "free", "raw")
+                for n in ("prices", "sec-edgar", "sec-xbrl")}  # fmt: skip
+    parts = (Source("sec-edgar", "1"), Source("sec-xbrl", "1"))
+    reg = Registry(datasets=datasets, tickers={
+        t: Ticker(t, t, "equities", "NASDAQ", True, "USD", (Source("prices", t), *parts))
+        for t in ("GOOG", "GOOGL")}, strategies={}, portfolios={})  # fmt: skip
+    rule = {"score": {"earnings": {"field": "change"}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    s = Strategy("s", "S", "d", "prelive", "daily", ("GOOG", "GOOGL"), (), {}, rule=rule)
+    assert own.filed(reg, s).count(Source("sec-xbrl", f"1.{EPS_FIELD}")) == 1

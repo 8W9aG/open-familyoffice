@@ -16,6 +16,8 @@ sources:
     symbol: "1321655"
   - dataset: alpha-vantage-earnings
     symbol: "PLTR"
+  - dataset: sec-13f-filers
+    symbol: "69608A108"
 wikipedia: "Palantir"
 spread:
   bps: 9.13

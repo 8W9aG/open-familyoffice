@@ -16,6 +16,8 @@ sources:
     symbol: "796343"
   - dataset: alpha-vantage-earnings
     symbol: "ADBE"
+  - dataset: sec-13f-filers
+    symbol: "00724F101"
 wikipedia: "Adobe_Inc."
 spread:
   bps: 2.33

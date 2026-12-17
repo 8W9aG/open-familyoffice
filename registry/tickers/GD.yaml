@@ -16,6 +16,8 @@ sources:
     symbol: "40533"
   - dataset: alpha-vantage-earnings
     symbol: "GD"
+  - dataset: sec-13f-filers
+    symbol: "369550108"
 wikipedia: "General_Dynamics"
 spread:
   bps: 2.46

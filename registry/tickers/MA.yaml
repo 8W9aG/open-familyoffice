@@ -16,6 +16,8 @@ sources:
     symbol: "1141391"
   - dataset: alpha-vantage-earnings
     symbol: "MA"
+  - dataset: sec-13f-filers
+    symbol: "57636Q104"
 wikipedia: "Mastercard"
 spread:
   bps: 6.41

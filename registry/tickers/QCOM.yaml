@@ -16,6 +16,8 @@ sources:
     symbol: "804328"
   - dataset: alpha-vantage-earnings
     symbol: "QCOM"
+  - dataset: sec-13f-filers
+    symbol: "747525103"
 wikipedia: "Qualcomm"
 spread:
   bps: 1.55

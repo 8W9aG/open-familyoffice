@@ -16,6 +16,8 @@ sources:
     symbol: "1326160"
   - dataset: alpha-vantage-earnings
     symbol: "DUK"
+  - dataset: sec-13f-filers
+    symbol: "26441C204"
 wikipedia: "Duke_Energy"
 spread:
   bps: 1.94

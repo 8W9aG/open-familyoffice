@@ -16,6 +16,8 @@ sources:
     symbol: "886982"
   - dataset: alpha-vantage-earnings
     symbol: "GS"
+  - dataset: sec-13f-filers
+    symbol: "38141G104"
 wikipedia: "Goldman_Sachs"
 spread:
   bps: 2.88

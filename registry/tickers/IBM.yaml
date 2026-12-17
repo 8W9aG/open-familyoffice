@@ -16,6 +16,8 @@ sources:
     symbol: "51143"
   - dataset: alpha-vantage-earnings
     symbol: "IBM"
+  - dataset: sec-13f-filers
+    symbol: "459200101"
 wikipedia: "IBM"
 spread:
   bps: 1.96

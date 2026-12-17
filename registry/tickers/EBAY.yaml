@@ -16,6 +16,8 @@ sources:
     symbol: "1065088"
   - dataset: alpha-vantage-earnings
     symbol: "EBAY"
+  - dataset: sec-13f-filers
+    symbol: "278642103"
 wikipedia: "EBay"
 spread:
   bps: 1.97

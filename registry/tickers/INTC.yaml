@@ -16,6 +16,8 @@ sources:
     symbol: "50863"
   - dataset: alpha-vantage-earnings
     symbol: "INTC"
+  - dataset: sec-13f-filers
+    symbol: "458140100"
 wikipedia: "Intel"
 spread:
   bps: 4.31

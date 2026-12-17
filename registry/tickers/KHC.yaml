@@ -16,6 +16,8 @@ sources:
     symbol: "1637459"
   - dataset: alpha-vantage-earnings
     symbol: "KHC"
+  - dataset: sec-13f-filers
+    symbol: "500754106"
 wikipedia: "Kraft_Heinz"
 spread:
   bps: 9.13

@@ -16,6 +16,8 @@ sources:
     symbol: "1048911"
   - dataset: alpha-vantage-earnings
     symbol: "FDX"
+  - dataset: sec-13f-filers
+    symbol: "31428X106"
 wikipedia: "FedEx"
 spread:
   bps: 3.05

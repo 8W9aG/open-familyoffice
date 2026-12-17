@@ -16,6 +16,8 @@ sources:
     symbol: "6951"
   - dataset: alpha-vantage-earnings
     symbol: "AMAT"
+  - dataset: sec-13f-filers
+    symbol: "038222105"
 wikipedia: "Applied_Materials"
 spread:
   bps: 6.5

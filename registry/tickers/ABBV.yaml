@@ -16,6 +16,8 @@ sources:
     symbol: "1551152"
   - dataset: alpha-vantage-earnings
     symbol: "ABBV"
+  - dataset: sec-13f-filers
+    symbol: "00287Y109"
 wikipedia: "AbbVie"
 spread:
   bps: 2.98

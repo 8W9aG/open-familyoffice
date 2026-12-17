@@ -46,6 +46,7 @@ from open_familyoffice.data.markets import (
     aqr,
     coinbase,
     cups,
+    filer_holdings,
     insider_owners,
     kalshi,
     polymarket,
@@ -436,6 +437,7 @@ FETCHERS: dict[str, Fetcher] = {
     "sec-insiders": windowed(functools.partial(insiders.fetch, get=_sec_paced)),  # #2531
     insider_owners.DATASET: windowed(functools.partial(insider_owners.fetch, get=_sec_paced)),
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced),
+    filer_holdings.DATASET: functools.partial(filer_holdings.fetch, get=_sec_paced),  # #3391
     "macro-calendar": macro_calendar, "index-history": membership.windowed(membership.fetch),
     "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices, "fred": fred,
     wikipedia.DATASET: wikipedia.fetch, "aqr-data-library": aqr.fetch, "french-library": french,

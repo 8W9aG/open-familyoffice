@@ -16,6 +16,8 @@ sources:
     symbol: "1108524"
   - dataset: alpha-vantage-earnings
     symbol: "CRM"
+  - dataset: sec-13f-filers
+    symbol: "79466L302"
 wikipedia: "Salesforce"
 spread:
   bps: 3.42

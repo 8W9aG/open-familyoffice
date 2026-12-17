@@ -30,6 +30,10 @@ sources:
     symbol: "1652044@2015-10-02.."
   - dataset: alpha-vantage-earnings
     symbol: "GOOGL"
+  - dataset: sec-13f-filers
+    symbol: "38259P508"
+  - dataset: sec-13f-filers
+    symbol: "02079K305"
 wikipedia: "Alphabet_Inc."
 aliases: ["alphabet", "google"]  # news names it so (#963)
 spread:

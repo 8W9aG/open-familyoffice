@@ -2,6 +2,7 @@
 
 import importlib.util
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -131,6 +132,23 @@ def test_main_prints_the_changed_files(monkeypatch, capsys):
     assert capsys.readouterr().out == "scripts/changed_files.py\n"
 
 
+# The variables that labinacan.mk takes from the environment: those it sets with ``?=``.
+MK_DEFAULTS = frozenset(
+    re.findall(r"^([A-Za-z_][A-Za-z0-9_]*)\s*\?=", (ROOT / "labinacan.mk").read_text(), re.M)
+)
+
+
+def probe_env() -> dict[str, str]:
+    """The caller's environment, less the variables of an outer make and of labinacan.mk.
+
+    make exports a command-line variable such as ``BASE`` to its children (#3414). Without
+    this, ``make coverage BASE=origin/main`` gives that ``BASE`` to the inner make.
+    """
+    return {
+        k: v for k, v in os.environ.items() if not k.startswith("MAKE") and k not in MK_DEFAULTS
+    }
+
+
 @pytest.fixture
 def probe(repo: Path):
     """``make -s probe <args>`` in ``repo``: a target that runs labinacan.mk's on_changed.
@@ -147,11 +165,14 @@ def probe(repo: Path):
     )
     git(repo, "add", ".")
     git(repo, "commit", "-q", "-m", "the probe")
-    env = {k: v for k, v in os.environ.items() if not k.startswith("MAKE")}
 
     def run(*args: str) -> str:
         result = subprocess.run(
-            ["make", "-s", "probe", *args], cwd=repo, env=env, capture_output=True, text=True
+            ["make", "-s", "probe", *args],
+            cwd=repo,
+            env=probe_env(),
+            capture_output=True,
+            text=True,
         )
         assert result.returncode == 0, result.stderr
         return result.stdout
@@ -164,4 +185,16 @@ def test_make_runs_the_command_on_the_changed_files_only(repo, probe):
     write(repo, "docs/a.md", "changed\n")
     write(repo, "docs/notes.txt", "not Markdown\n")
     assert probe("BASE=HEAD") == "echo RAN docs/a.md\nRAN docs/a.md\n"
+    assert probe() == "RAN docs pyproject.toml\n"
+
+
+def test_labinacan_mk_defaults_include_base():
+    assert "BASE" in MK_DEFAULTS
+
+
+def test_a_base_in_the_callers_environment_does_not_reach_the_probe(repo, probe, monkeypatch):
+    monkeypatch.setenv("BASE", "HEAD")
+    monkeypatch.setenv("MAKEFLAGS", "BASE=HEAD")
+    write(repo, "docs/a.md", "changed\n")
+    assert "BASE" not in probe_env() and "MAKEFLAGS" not in probe_env()
     assert probe() == "RAN docs pyproject.toml\n"

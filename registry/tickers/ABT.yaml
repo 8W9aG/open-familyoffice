@@ -16,6 +16,8 @@ sources:
     symbol: "1800"
   - dataset: alpha-vantage-earnings
     symbol: "ABT"
+  - dataset: sec-13f-filers
+    symbol: "002824100"
 wikipedia: "Abbott_Laboratories"
 spread:
   bps: 2.83

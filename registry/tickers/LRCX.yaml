@@ -16,6 +16,10 @@ sources:
     symbol: "707549"
   - dataset: alpha-vantage-earnings
     symbol: "LRCX"
+  - dataset: sec-13f-filers
+    symbol: "512807108"
+  - dataset: sec-13f-filers
+    symbol: "512807306"
 wikipedia: "Lam_Research"
 spread:
   bps: 3.42

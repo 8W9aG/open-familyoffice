@@ -16,6 +16,8 @@ sources:
     symbol: "1326801"
   - dataset: alpha-vantage-earnings
     symbol: "META"
+  - dataset: sec-13f-filers
+    symbol: "30303M102"
 wikipedia: "Meta_Platforms"
 aliases: ["facebook", "meta"]  # news names it so (#963)
 spread:

@@ -16,6 +16,8 @@ sources:
     symbol: "909832"
   - dataset: alpha-vantage-earnings
     symbol: "COST"
+  - dataset: sec-13f-filers
+    symbol: "22160K105"
 wikipedia: "Costco"
 spread:
   bps: 2.43

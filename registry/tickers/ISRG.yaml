@@ -16,6 +16,8 @@ sources:
     symbol: "1035267"
   - dataset: alpha-vantage-earnings
     symbol: "ISRG"
+  - dataset: sec-13f-filers
+    symbol: "46120E602"
 wikipedia: "Intuitive_Surgical"
 spread:
   bps: 11.28

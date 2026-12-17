@@ -16,6 +16,8 @@ sources:
     symbol: "896878"
   - dataset: alpha-vantage-earnings
     symbol: "INTU"
+  - dataset: sec-13f-filers
+    symbol: "461202103"
 wikipedia: "Intuit"
 spread:
   bps: 2.38

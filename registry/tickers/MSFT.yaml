@@ -16,6 +16,8 @@ sources:
     symbol: "789019"
   - dataset: alpha-vantage-earnings
     symbol: "MSFT"
+  - dataset: sec-13f-filers
+    symbol: "594918104"
 wikipedia: "Microsoft"
 spread:
   bps: 3.04

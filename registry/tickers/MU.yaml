@@ -16,6 +16,8 @@ sources:
     symbol: "723125"
   - dataset: alpha-vantage-earnings
     symbol: "MU"
+  - dataset: sec-13f-filers
+    symbol: "595112103"
 wikipedia: "Micron_Technology"
 spread:
   bps: 7.54

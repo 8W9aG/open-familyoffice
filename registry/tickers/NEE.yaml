@@ -16,6 +16,8 @@ sources:
     symbol: "753308"
   - dataset: alpha-vantage-earnings
     symbol: "NEE"
+  - dataset: sec-13f-filers
+    symbol: "65339F101"
 wikipedia: "NextEra_Energy"
 spread:
   bps: 2.71
