@@ -48,9 +48,9 @@ Refuted if the drawdown is deeper than −20.7%, or the net Sharpe ratio is belo
 
 ## The result
 
-The test: `uv run python scripts/backtest.py time-series-momentum-long-capped-risk-fast --family`, on Yahoo's prices (Coinbase Exchange's for BTC-USD) from 1994-02-02 to 2026-12-16 (9,929 periods), with idle cash at the three-month bill rate, FX carry and UK tax. The family now counts 30 trials, and every member was rerun to count them.
+The test: `uv run python scripts/backtest.py time-series-momentum-long-capped-risk-fast --family`, on Yahoo's prices (Coinbase Exchange's for BTC-USD) from 1994-02-02 to 2026-12-16 (9,929 periods), with idle cash at the three-month bill rate, FX carry and UK tax. The family now counts 31 trials, with `time-series-momentum-fx-long-short`, which landed on main during this run, and every member was rerun to count them.
 
-**Verdict label: rejected.** The deflated Sharpe ratio is 0.746 against the level 0.95, over the family's 30 trials. StepM does not reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000470 a period.
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.685 against the level 0.95, over the family's 31 trials. StepM does not reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000470 a period.
 
 | Metric | This trial, net | `time-series-momentum-long-capped-risk`, net | Buy and hold (each at its listing, an equal share, #1422) | 1/N |
 | --- | --- | --- | --- | --- |

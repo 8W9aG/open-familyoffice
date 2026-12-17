@@ -3,7 +3,7 @@
   "fingerprint": "07e7298b1a31a12fe835a8fc95fca682353343b402e1847d107f45803f9b73ee",
   "family": "time-series-momentum",
   "context": "a0893b74b3d5f4b4031a8153e8703fcd112fb78c2377b3d6a023f5c964a5a461",
-  "run": "2026-12-17T05:20:53.266022+00:00",
+  "run": "2026-12-17T06:37:04.585868+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
   "periods": 9929,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.632 against the level 0.95, over 30 trial(s)"
+      "reason": "DSR 0.624 against the level 0.95, over 31 trial(s)"
     },
     {
       "name": "StepM",
@@ -102,7 +102,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5554 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5554 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
@@ -112,12 +112,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5971 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5971 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4168 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4168 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",
@@ -947,15 +947,15 @@
     "mean gross exposure": 0.6541889350974149,
     "time in market": 0.9149964749723034,
     "capital efficiency": 0.06427877804455182,
-    "dsr": 0.6321090789572973,
+    "dsr": 0.6244231043371424,
     "sharpe": 0.04862880376708022,
     "sharpe, excess": 0.03040260226586007,
     "autocorrelation": -0.009443941888185313,
-    "ljung-box p": 0.15899113926711708,
-    "beta, benchmark": 0.11122177196425752,
-    "beta, market": 0.1674937823509108,
-    "beta, market down": 0.17706376779531177,
-    "beta, market up": 0.1572921170115214,
+    "ljung-box p": 0.1589911392671168,
+    "beta, benchmark": 0.11122177196425746,
+    "beta, market": 0.16749378235091092,
+    "beta, market down": 0.1770637677953116,
+    "beta, market up": 0.1572921170115213,
     "excess over exposure-matched buy and hold": -7.458556420843391e-05,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
