@@ -9,10 +9,8 @@ go to ``papers/accruals-sp100/results.jsonl``:
 
     uv run python scripts/accruals_study.py
 
-The record of the paper's addendum was later than the paper's own, so its results go to a
-separate file (#2398):
-
-    uv run python scripts/accruals_study.py --out papers/accruals-sp100/results-2026-12-17.jsonl
+Pass ``--out`` to write the results to another file, for example to compare a rerun with the
+paper's results (#3305).
 
 The store can hold bars from after the record's last bar. The record's own run did not have
 them, so the study leaves them out (:func:`until`).
