@@ -8,7 +8,8 @@ bet on. This module replays such a strategy day by day:
 - **Choose.** At 00:00 UTC each day, the strategy's ``step`` gets each open contract. It gets
   only the trades up to that time, and never a payout. An hourly strategy's ``step`` also runs
   at each hour between, as :data:`STEPS` says. A strategy with signals gets each one's bars
-  as they were known then, in ``params[SIGNALS]`` (:mod:`event_contracts`).
+  as they were known then, in ``params[SIGNALS]`` (:mod:`event_contracts`). Each ``step`` also
+  gets the payouts of the contracts that settled by then, in ``params[SETTLED]`` (#3041).
 - **Enter.** An order with no limit fills as a taker. It fills only at the prices of later
   trades in which a taker bought the same side. So it pays a price that someone asked. An
   order with a limit rests on the book as a maker, and it fills at its limit. It fills only
@@ -67,6 +68,7 @@ from open_familyoffice.contract_fills import (
 from open_familyoffice.contract_fills import Sale as Sale
 from open_familyoffice.contract_fills import _add as _add
 from open_familyoffice.contract_fills import _Position as _Position
+from open_familyoffice.contract_replay.feeds import SettledFeed, SignalFeed
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import FEE_VENUE as FEE_VENUE
 from open_familyoffice.event_contracts import NO as NO
@@ -75,7 +77,7 @@ from open_familyoffice.event_contracts import YES as YES
 from open_familyoffice.event_contracts import Contract as Contract
 from open_familyoffice.event_contracts import Order as Order
 from open_familyoffice.event_contracts import Sell as Sell
-from open_familyoffice.event_contracts import SignalFeed, Signals
+from open_familyoffice.event_contracts import Signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
 from open_familyoffice.event_contracts import event_times as event_times
@@ -254,6 +256,7 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
     by_id = {c.market: c for c in contracts}
     bill_by = cash.bill_returns(bill_records, days)
     feed_signals = SignalFeed(signals or {}, DAILY if every >= DAY else HOURLY)
+    feed_settled = SettledFeed(contracts)
     state: Any = None
     money, equity, caught = capital, capital, True
     held: dict[str, _Position] = {}
@@ -297,7 +300,8 @@ def replay(  # long-function: one causal day loop that settles, marks, decides a
         for when in _times(t, every, at):
             visible = [feed(c, when) for c in contracts if c.opened <= when < c.closes]
             caught = caught and not _leaks(visible, when)
-            chosen, state = step(when, visible, feed_signals.params(params, when), state)
+            given = feed_settled.params(feed_signals.params(params, when), when)
+            chosen, state = step(when, visible, given, state)
             for order in chosen:
                 if isinstance(order, Sell):
                     # An earlier exit has sold from then on, so the exit can start now.

@@ -307,3 +307,34 @@ def test_the_deploy_writes_every_key_that_the_package_reads():
     assert {k: v for k, v in step["env"].items() if not k.startswith("MODAL_")} == {
         key: f"${{{{ secrets.{key} }}}}" for key in read
     }
+
+
+def test_pull_polymarket_wallets_pulls_one_series_into_the_volume_then_commits(monkeypatch):
+    """The task pulls one series of polymarket-wallets, commits, and fails on a failed pull."""
+    from open_familyoffice import tick
+    from open_familyoffice.data.markets.fetchers import FETCHERS
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.units import Source
+
+    modal_app, calls = _app(), []
+    status = {"key": "ok"}
+
+    def pull(store, fetchers, needed, now):
+        calls.append((store.root, fetchers, needed, now.tzinfo is not None))
+        return dict(status)
+
+    monkeypatch.setattr(tick, "pull", pull)
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    modal_app.tick.local("pull-polymarket-wallets", "series:btc-up-or-down-daily")
+    wanted = {(Source("polymarket-wallets", "series:btc-up-or-down-daily"), DAILY): DAILY}
+    assert calls == [(Path("/data"), FETCHERS, wanted, True), "commit"]
+
+    status["key"] = "error: ConnectError: blocked"
+    with pytest.raises(RuntimeError) as error:
+        modal_app.tick.local("pull-polymarket-wallets", "series:x")
+    assert str(error.value) == "the pull failed: {'key': 'error: ConnectError: blocked'}"
+    assert calls[-1] == "commit"  # what it pulled before the failure stays on the Volume
+
+    with pytest.raises(ValueError, match="needs a series"):
+        modal_app.tick.local("pull-polymarket-wallets")
+    assert len(calls) == 4
