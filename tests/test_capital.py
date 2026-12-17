@@ -108,6 +108,27 @@ def test_the_errors_come_from_one_seeded_draw_of_the_same_periods_for_every_stra
     assert first["capital peak"].se > 0
 
 
+def test_every_error_of_the_report_shares_one_draw(monkeypatch):
+    from open_familyoffice import metrics
+
+    r = random.Random(5)
+    held = [{"A": r.random()} if r.random() < 0.7 else OFF for _ in range(40)]
+    alone = {"a": run(held, [r.gauss(0, 0.01) for _ in held]),
+             "b": run(list(reversed(held)), [r.gauss(0, 0.01) for _ in held])}  # fmt: skip
+    expected = capital.report(alone, {"a": 0.6, "b": 0.4}, reps=100, seed=1)
+    drawn, draw = [], metrics.bootstrap_starts
+
+    def counted(*args):
+        drawn.append(args)
+        return draw(*args)
+
+    monkeypatch.setattr(capital, "bootstrap_starts", counted)
+    monkeypatch.setattr(metrics, "bootstrap_starts", counted)
+    # Five errors (the peak, and each strategy's overlap and return), one draw (#1748).
+    assert capital.report(alone, {"a": 0.6, "b": 0.4}, reps=100, seed=1) == expected
+    assert drawn == [(40, capital.BLOCK, 100, 1)]
+
+
 def test_a_strategy_that_holds_nothing_or_has_no_weight_gets_no_overlap():
     alone = {"a": run([ON, ON]), "flat": run([OFF, OFF]), "none": run([ON, ON])}
     out = capital.report(alone, {"a": 1.0, "flat": 0.5, "none": 0.0}, reps=10)

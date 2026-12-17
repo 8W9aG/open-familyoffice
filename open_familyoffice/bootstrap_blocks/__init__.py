@@ -95,7 +95,7 @@ def circular_batch(n: int, block: int, count: int, rng: random.Random) -> np.nda
     return _indices(block_starts(n, block, count, rng), n, block)
 
 
-def bootstrap_starts(n: int, block: int, reps: int = 1000, seed: int = 0) -> np.ndarray:
+def bootstrap_starts(n: int, block: int, reps: int, seed: int) -> np.ndarray:
     """The draws of ``metrics.bootstrap_se``, as their blocks' starts, to share between statistics.
 
     Args:
