@@ -2,6 +2,12 @@
 
 Draw `draw-1217020952`: an explore draw for a monthly strategy in the commodities market. `SLV` is one of the draw's suggested tickers. No strategy holds silver on a slow gold-to-silver ratio yet: `gold-silver-ratio-hourly` trades the ratio within hours, and `platinum-cheap-against-gold` holds platinum, not silver. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** silver earns more in the month after the gold-to-silver ratio is above its three-year mean.
+- **Rule:** Each month, hold SLV while the ratio of GLD to SLV is above its mean of the past 756 daily bars, else bills.
+- **Result:** Sharpe +0.41 against SLV's +0.32 from 2009 to 2026, with a drawdown of 54% against 76%; candidate.
+
 ## The claim
 
 When the ratio of the gold price to the silver price is above its mean of the past three years, silver earns more in the next month than it does at other times. So a rule that holds `SLV` only then earns a higher Sharpe ratio than `SLV` held all the time.
@@ -40,3 +46,39 @@ The latest build of the dependency graph has no usable edge into `SLV` (`scripts
 Expected: a Sharpe ratio above `SLV`'s, with a smaller drawdown, because the rule is out of silver for about half the months.
 
 Refuted if the Sharpe ratio is not above `SLV`'s over the full span, or if it is not above `SLV`'s after 2019, the source's year.
+
+## The result
+
+The test: `scripts/backtest.py silver-cheap-against-gold`, on Yahoo's daily `SLV` and `GLD` bars, from 2009-05-04 to 2026-12-16 (4,434 periods), rebalanced monthly. The first three years of `SLV` went to the 756-bar window. Idle cash earned the three-month bill rate. It was run once, with the rule above.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.956 against the level 0.95, over one trial. But StepM does not reject a zero alpha at a family-wise error of 10%. After costs and tax, the mean excess over `SLV` bought and held is −0.000187 a period, and the maximum drawdown of 53.8% is over the cap of 50%. Against a random exposure of the same size, the rule's timing is at the 70.2nd percentile (p = 0.30), so the timing is not shown to be better than chance.
+
+| Metric | Strategy, net | SLV bought and held |
+| --- | --- | --- |
+| Total | +333.0% | +209.7% |
+| A year | +8.7% | +6.7% |
+| Volatility | 21.5% | 32.1% |
+| Sharpe ratio | 0.41 | 0.32 |
+| Max drawdown | −53.8% | −76.3% |
+
+The rule held `SLV` 66.1% of the time, in 12 spells. Costs were small, because the turnover is low.
+
+**After the source.** The harness splits at 2019-12-31, the year of publication of Huang and Kilic (2019). Before it, the Sharpe ratio was 0.26 against `SLV`'s 0.24. After it, over 1,749 periods, it was 0.76 against 0.52. So the Sharpe ratio stayed above `SLV`'s after the source's date, but the mean excess per period was −0.003%, below zero.
+
+**The thesis held on its own tests, but only on the Sharpe ratio.** The Sharpe ratio is above `SLV`'s over the full span and after 2019, which the thesis asked for. The drawdown is smaller, as the thesis expected. These readings, made after the test from the recorded series, show where the lead comes from. None of them is a trial or changes the verdict:
+
+- **Held and out.** `SLV` earned about +16.0% a year in the periods held and +3.4% in the periods out. This points the way the thesis says, but silver's volatility is high, and the timing null puts the gap within chance (p = 0.30).
+- **Year by year.** The rule was out of most of 2026, when `SLV` lost 40.1% (one day, 2026-01-30, lost 28.5%), and earned +2.4%. It lost to `SLV` in its two best years: 2010 (+30.6% against +82.5%) and 2025 (+64.5% against +144.7%). In a rally, silver gets dear against gold, so the rule leaves it early.
+- **Lower risk, not a higher return a unit of exposure.** The excess over a buy and hold matched to the rule's exposure is about zero. Most of the gain in the Sharpe ratio comes from a lower volatility and from the 2026 fall, not from a premium in the months held.
+
+So, as with `platinum-cheap-against-gold`, the gain came from the second channel of the thesis more than the first: the rule left silver when silver was dear against gold, and one of those times came before a large fall. Unlike the platinum unit, the timing does not beat a random exposure, and the return after costs does not beat `SLV`.
+
+## What it did without
+
+- **The paper's own text.** Only the abstract of Huang and Kilic (2019) was read, by an earlier unit. The paper is about gold, platinum and stocks. The use of a gold-to-silver ratio for silver, the sign, the three-year mean and the on-off gate are this thesis's.
+- **A longer history.** `SLV` starts in 2006, and the window uses three years of it, so the test starts in 2009. The ratio moves slowly, so 17 years hold only a few independent swings of it. Spot silver and gold prices back to the 1970s would give more swings (`wanted`), but no registered dataset has them, and an unattended run does not add a source.
+- **Silver futures.** `SI=F` is not used. Its unadjusted rolls would put jumps in the ratio (#464).
+
+## Literature issues opened
+
+None. The only source is covered by the open issue #2216 (Huang and Kilic 2019). No web search was made in this unattended run.
