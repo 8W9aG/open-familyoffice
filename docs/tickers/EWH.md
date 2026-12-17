@@ -59,8 +59,8 @@ sources:
 
 **What our copy cannot show, and better sources:**
 
-- **Net asset value and premium** (the issuer's daily files, free, high): they would split a fund return into a Hong Kong part and a US-session part, and show whether the reversal of section 4 is in the premium.
-- **A Hong Kong index at its own close** (an exchange or index provider, key or paid, high): it would date each move to the session that made it.
+- **Net asset value and premium** (the issuer's daily files, free, high). They would split a fund return into a Hong Kong part and a US-session part. They would also show whether the reversal of section 4 is in the premium.
+- **A Hong Kong index at its own close** (an exchange or index provider, key or paid, high). It would date each move to the session that made it.
 - **The Hong Kong dollar against the US dollar** (Yahoo Finance or FRED, free, low): to check how much of a dollar return is currency.
 - **The fund's holdings, as known then** (the issuer's daily files, free, medium): a test of the fund's sectors or its largest companies needs them.
 - **Quotes and borrow rates** (Polygon.io or NYSE TAQ, paid, medium): daily bars only estimate the spread, and the borrow fee is a default.
@@ -75,7 +75,7 @@ These numbers come from `scripts/ticker_profile.py EWH` through 2026-12-16. They
 - **Autocorrelation:** at lag 1 the daily return is −0.113, against a standard error of 0.011. So about a tenth of a day's move reverses the next day. That is nearly twice `EWG`'s −0.059 ([EWG](EWG.md)). At lag 5 it is −0.052, and at lag 21 −0.030. Absolute returns show 0.329, 0.308 and 0.215 at lags 1, 5 and 21, so volatility clusters strongly.
 - **Calendar:** Friday has the highest daily mean (+0.123% ± 0.042%) and Monday the lowest (−0.081% ± 0.046%). April and November have the highest monthly means (+0.127% each) and August the lowest (−0.074% ± 0.060%). These are the extremes of 17 means, so they are not evidence of a pattern.
 - **Market conditions:** condition 1 is the calmest and condition 4 the most turbulent, by `VIXCLS` and `T10Y2Y`. The daily mean was +0.066% ± 0.024% in condition 1 and +0.033% ± 0.030% in condition 2, which hold 75% of the days. It was −0.036% ± 0.104% in condition 3 and −0.010% ± 0.061% in condition 4. The daily standard deviation rose from 1.270% in condition 1 to 2.319% in condition 3.
-- **Benchmarks:** the correlation with `SPY` is 0.636, with a beta of 0.90 ± 0.03. With `AGG` it is −0.038, with `GLD` 0.120 and with `BTC-USD` 0.146. Monthly returns from the store move more with Asia than with the US: the correlation is 0.83 with `MCHI` (189 months from 2011), 0.79 with `EEM` (285 months from 2003) and 0.60 with `SPY` (370 months).
+- **Benchmarks:** the correlation with `SPY` is 0.636, with a beta of 0.90 ± 0.03. With `AGG` it is −0.038, with `GLD` 0.120 and with `BTC-USD` 0.146. Monthly returns from the store move more with Asia than with the US. The monthly correlation is 0.83 with `MCHI` (189 months from 2011) and 0.79 with `EEM` (285 months from 2003). With `SPY` it is 0.60 (370 months).
 - **Dependency graph:** the latest build has no usable edge.
 
 **Year by year.** In total return from the store, `EWH` beat `SPY` by most in 1999 (+56.6% against +20.4%), 2007 (+39.4% against +5.1%) and 2009 (+55.1% against +26.4%). It lagged by most in 1997 (−26.0% against +33.5%), 1998 (−9.1% against +28.7%), 2021 (−3.5% against +28.7%) and 2023 (−13.8% against +26.2%). From 2019 to 2024 it lagged `SPY` in every year except 2022, when it fell 6.8% and `SPY` 18.2%. In 2025 it gained 34.5%, about as much as `EEM` (+34.0%). In 2026 to 2026-12-16 it gained 1.5%, against 2.9% for `SPY` and 4.1% for `EEM`.
@@ -100,7 +100,7 @@ These numbers come from `scripts/ticker_profile.py EWH` through 2026-12-16. They
 | 1998-09-08 | +17.48% | +5.37% | Not checked |
 | 1997-10-28 | +20.24% | +5.77% | Not checked |
 
-Seven of the fifteen days are from October 1997 to September 1998, the span of the largest loss, and six are from the autumn of 2008. In late October 1997 the fund fell 8.70%, rose 20.24% and fell 12.38% on three sessions in a row, while `SPY` fell 7.25%, rose 5.77% and fell 0.27%. Moves of that size against each other on adjacent days feed the lag-1 autocorrelation above. On 2020-03-16 the fund fell less than `SPY`, the only day of the ten where it did.
+Seven of the fifteen days are from October 1997 to September 1998, the span of the largest loss. Six are from the autumn of 2008. In late October 1997 the fund fell 8.70%, rose 20.24% and fell 12.38% on three sessions in a row. On the same sessions `SPY` fell 7.25%, rose 5.77% and fell 0.27%. Moves of that size against each other on adjacent days feed the lag-1 autocorrelation above. On 2020-03-16 the fund fell less than `SPY`, the only day of the ten where it did.
 
 ## 5. What drives it
 
@@ -112,7 +112,7 @@ Seven of the fifteen days are from October 1997 to September 1998, the span of t
 6. **Short-term reversal.** Lehmann finds that weekly returns of US shares reverse ([Fads, Martingales, and Market Efficiency](../literature/weekly-reversal-lehmann.md)). The fund's lag-5 autocorrelation of −0.052 is in the same direction, but a fund is not one of his shares, and this report tests nothing.
 7. **Football.** Edmans, García and Norli find that a loss by a national team lowers its country's index the next day ([Sports Sentiment and Stock Returns](../literature/sports-sentiment.md)). The project's test from 2005 did not find the effect (section 6).
 
-**Literature.** Three open issues with no review yet bear on this fund: #2226 (Levy and Lieberman, 2013), #1378 (Brusa, Savor and Wilson, 2020) and #1576 (Cliff, Cooper and Gulen, 2008, on returns in trading and non-trading hours). This report opened no issue, because an unattended run can't check a new source.
+**Literature.** Three open issues with no review yet bear on this fund: #2226 (Levy and Lieberman, 2013) and #1378 (Brusa, Savor and Wilson, 2020). The third is #1576 (Cliff, Cooper and Gulen, 2008), on returns in trading and non-trading hours. This report opened no issue, because an unattended run can't check a new source.
 
 ## 6. What the project knows
 
@@ -125,9 +125,9 @@ Four strategies have `EWH` in their tickers, each as one of the 39 country funds
 | `soccer-loss-short` | 1996 to 2026 | −3.1% | −0.89 | 67% | cash 2.4% a year | **rejected** |
 | `soccer-loss-both-short` | 1996 to 2026 | −6.0% | −1.28 | 87% | cash 2.4% a year | **rejected** |
 
-- **`country-etf-momentum-12-1`:** it holds the third of the funds with the highest return from 12 months to 1 month before, in equal weights. Its Sharpe ratio was below buy and hold of the same funds, its deflated Sharpe ratio was 0.942, under 0.95, and it failed StepM and the 50% drawdown cap.
-- **`time-series-momentum-countries`:** it holds each fund whose 252-day return is positive, else bills, in the family `time-series-momentum`. It cut the largest loss to 31%, but its return and Sharpe ratio were below buy and hold, and its deflated Sharpe ratio was 0.138 over 31 trials.
-- **The soccer strategies (`family: soccer-loss-both-short`):** each shorts country funds for one session after a cup match. The paper [Does the Soccer Loss Effect Survive Out of Sample?](../../papers/soccer-loss-effect/README.md) did not find the source's effect from 2005, and costs took more than the whole of each rule's return before costs.
+- **`country-etf-momentum-12-1`:** it holds the third of the funds with the highest return from 12 months to 1 month before, in equal weights. Its Sharpe ratio was below buy and hold of the same funds. Its deflated Sharpe ratio was 0.942, under 0.95, and it failed StepM and the 50% drawdown cap.
+- **`time-series-momentum-countries`:** it holds each fund whose 252-day return is positive, else bills, in the family `time-series-momentum`. It cut the largest loss to 31%, but its return and Sharpe ratio were below buy and hold. Its deflated Sharpe ratio was 0.138 over 31 trials.
+- **The soccer strategies (`family: soccer-loss-both-short`):** each shorts country funds for one session after a cup match. The paper [Does the Soccer Loss Effect Survive Out of Sample?](../../papers/soccer-loss-effect/README.md) did not find the source's effect from 2005. Costs took more than the whole of each rule's return before costs.
 - **`eem-overnight-spy-overreaction`** does not hold `EWH`. It trades `EEM` after `SPY`'s moves, and was **rejected**, with a deflated Sharpe ratio of 0.465. Its `wanted` block asks for hourly bars of the single-country funds of Levy and Lieberman (2013), `EWH` among them, in place of `EEM`.
 
 The lesson for `EWH`: the country-fund rules that trade once a month fail on the signal, and those that trade for one session fail on costs. No rule has yet tested `EWH`'s own daily reversal.
