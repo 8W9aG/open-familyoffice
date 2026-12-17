@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.fields import RegistryError, choice, positive, read_fields
 
@@ -22,6 +22,9 @@ ADJUSTMENTS = ("ratio", "difference", "none")
 # The weekdays that a last trading day can be counted from, Monday first (#2836).
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday")
 ORDINALS = ("first", "second", "third", "fourth")  # which of a month's weekdays
+
+if TYPE_CHECKING:
+    from open_familyoffice.units import Registry, Strategy
 
 
 @dataclass(frozen=True)
@@ -148,6 +151,27 @@ def hashed(c: Contract) -> dict[str, Any]:
     if (rule := c.last_trading_day) is not None:
         out["last_trading_day"] = {"month": rule.month, "from": rule.anchor, "bars": rule.bars}
     return out
+
+
+def reads_future(registry: Registry, strategy: Strategy) -> bool:
+    """Return whether a strategy trades or reads a future (#2836, #3176).
+
+    A strategy reads a future when a ticker with a contract is one of its tickers or its
+    ``reads``. It also reads one when a series in its ``datasets`` is a source of such a
+    ticker. A rule's ``series:`` operand on ``HG=F`` is an example. Storage back-adjusts that
+    series too, so protocol 10 changed the strategy's returns.
+
+    Args:
+        registry: The registry, whose tickers give each contract.
+        strategy: The strategy.
+
+    Returns:
+        True when the strategy trades or reads a future.
+    """
+    named = {*strategy.tickers, *strategy.reads}
+    read = set(strategy.datasets)
+    return any(t.contract is not None and (t.id in named or not read.isdisjoint(t.sources))
+               for t in registry.tickers.values())  # fmt: skip
 
 
 def chain(path: Path, data: Any) -> Chain:

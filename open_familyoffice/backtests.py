@@ -19,7 +19,7 @@ from typing import Any
 from open_familyoffice import labels
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.capital import SCALED_DOWN
-from open_familyoffice.contracts import hashed
+from open_familyoffice.contracts import hashed, reads_future
 from open_familyoffice.data.markets import legacy_source
 from open_familyoffice.families import aligned, members, spanned
 from open_familyoffice.labels import SUMMARY, periods_a_year, rho_of, yearly
@@ -155,7 +155,7 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
         if unit.horizon == HOURLY and ticker.hourly is not None:
             tickers[name]["hourly"] = f"{ticker.hourly.dataset}/{ticker.hourly.symbol}"
     # Protocol 10 changed the rule only for a unit that trades or reads a future (#2836).
-    futured = any(registry.tickers[t].contract for t in (*unit.tickers, *unit.reads))
+    futured = reads_future(registry, unit)
     what: dict[str, Any] = {
         "protocol": applies(
             bool(unit.edges), PROTOCOL_VERSION if protocol is None else protocol, futures=futured

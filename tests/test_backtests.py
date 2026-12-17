@@ -236,6 +236,18 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
         REGISTRY, read, 9
     )
 
+    # A rule that reads a future only through a series: operand reads a future too (#3176).
+    oil = REGISTRY.strategies["cad-oil-catch-up"]
+    assert Source("yahoo-finance", "CL=F") in oil.datasets
+    assert not any(REGISTRY.tickers[t].contract for t in (*oil.tickers, *oil.reads))
+    v10, v9 = (backtests.context_fingerprint(REGISTRY, oil, v) for v in (10, 9))
+    assert v10 != v9
+    for other in ((), (Source("fred", "CPIAUCSL"),)):
+        plain = replace(oil, datasets=other)
+        assert backtests.context_fingerprint(REGISTRY, plain, 10) == (
+            backtests.context_fingerprint(REGISTRY, plain, 9)
+        )
+
     # Spread bps or since change flips the hash; ticker name / checked date does not.
     spy = REGISTRY.tickers["SPY"]
     assert spy.spread is not None
