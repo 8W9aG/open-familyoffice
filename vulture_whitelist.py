@@ -189,5 +189,3 @@ _.isin  # unused variable (open_familyoffice/offshore_funds/__init__.py): the re
 _.MOTIF_KINDS  # unused variable (open_familyoffice/research/graph_motifs.py, #3039)
 _.scale_series  # unused function (open_familyoffice/sizing/sprt.py, #3039)
 _.last_llr  # unused attribute (open_familyoffice/sizing/sprt.py, #3039)
-# The taker's wallet on a contract trade, which the wallet-copy strategies read (#3041).
-_.wallet  # unused variable (open_familyoffice/event_contracts.py, #3041)
