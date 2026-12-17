@@ -54,6 +54,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import cash, exposure_benchmark, stress, tails
+from open_familyoffice.contract_feeds import SettledFeed, SignalFeed
 from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
 from open_familyoffice.contract_fills import Fill as Fill
 from open_familyoffice.contract_fills import (
@@ -76,7 +77,7 @@ from open_familyoffice.event_contracts import YES as YES
 from open_familyoffice.event_contracts import Contract as Contract
 from open_familyoffice.event_contracts import Order as Order
 from open_familyoffice.event_contracts import Sell as Sell
-from open_familyoffice.event_contracts import SettledFeed, SignalFeed, Signals
+from open_familyoffice.event_contracts import Signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
 from open_familyoffice.event_contracts import event_times as event_times

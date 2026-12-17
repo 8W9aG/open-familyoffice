@@ -480,14 +480,12 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form 13F (#566, #909)
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 # Datasets keeping side files beside their series; the tick passes store.root as ``root``.
-ROOTED = frozenset({filings.DATASET, narrative.DATASET, kalshi.DATASET, polymarket.DATASET,
-                    polymarket_prices.DATASET, polymarket_wallets.DATASET})  # fmt: skip
+_MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets)  # each records its markets
+ROOTED = frozenset({filings.DATASET, narrative.DATASET, *(m.DATASET for m in _MARKETS)})
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar), "sec-xbrl": windowed(sec_xbrl),
     "sec-insiders": windowed(functools.partial(insiders.fetch, get=_sec_paced)),  # #2531
-    "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced), kalshi.DATASET: kalshi.fetch,
-    polymarket.DATASET: polymarket.fetch, polymarket_prices.DATASET: polymarket_prices.fetch,
-    polymarket_wallets.DATASET: polymarket_wallets.fetch,
+    "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced),
     "macro-calendar": macro_calendar, "index-history": membership.windowed(membership.fetch),
     "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices, "fred": fred,
     wikipedia.DATASET: wikipedia.fetch, "aqr-data-library": aqr.fetch, "french-library": french,
@@ -498,5 +496,5 @@ FETCHERS: dict[str, Fetcher] = {
     alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch, cups.DATASET: cups.fetch,
     filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced))),
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
-    cleveland_nowcast.DATASET: cleveland_nowcast.fetch,
+    cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
 }  # fmt: skip
