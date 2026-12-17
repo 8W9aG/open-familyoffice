@@ -225,3 +225,9 @@ How much of a market's volume does each strategy's size take? Which model of dep
 Which free data let a backtest read weather forecasts as they were issued? Does such a forecast hold information that prediction markets, natural gas or grains lack, after costs? Issue #3119.
 
 *So far* (2026-12-16): [Does a Day-Old Weather Forecast Beat Kalshi's Prices for a Day's High Temperature?](../papers/weather-forecast-kalshi/README.md) surveys the free sources. Only Open-Meteo's archive of forecasts at set leads reaches back before 2024 for a US model, with the GFS from March 2021. On 70,552 decisions in Kalshi's daily-high markets in four cities, the price scored better than the forecast (Brier 0.143 against 0.173 the day before). The forecast still added information (logistic coefficient 0.136, standard error 0.018). But a taker who bought the forecast's side lost 2.3 to 3.3 cents a contract after the spread and the fee, in all six settings. The project must record forecasts live to test anything better (#3267).
+
+## 18. Can a follower earn by copying other investors' public positions?
+
+Do the traders whose public positions did best keep doing better? Can a follower who copies them when their positions become public earn after costs? Issue #3041.
+
+*So far* (2026-12-17): [Does Copying Skilled Wallets Pay in Polymarket's Daily Bitcoin Markets?](../papers/polymarket-wallet-copy/README.md) studies 643 daily Bitcoin markets. It ranks wallets only on the markets that settled by each decision. Skill persists in rank. The top decile lost 0.6% a market in the next 30 days, and the bottom decile 15.4% (spread t = 2.1). A follower of the top 20 wallets earns +0.2% a dollar at the next trade. An hour later it earns −7.0%, after the taker fee. The harness rejects all three pre-registered copy rules. Next: a ranking across categories (#3386), and a test on 13F and Form 4 filings (#3385).

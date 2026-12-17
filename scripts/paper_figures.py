@@ -83,6 +83,7 @@ import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
 import unit_paper_figures  # noqa: E402
 import volspy_figures  # noqa: E402
+import wallet_copy_figures as wallet_copy  # noqa: E402
 import weather_kalshi_figures as weather_kalshi  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
@@ -399,10 +400,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     clv_nfl_figures.NFL / "media" / "calibration.svg": clv_nfl_figures.calibration,
     clv_nfl_figures.NFL / "media" / "slopes.svg": clv_nfl_figures.slopes,
     clv_nfl_figures.NFL / "media" / "bettors.svg": clv_nfl_figures.bettors,
-    congress_figures.PAPER / "media" / "path.svg": congress_figures.path,
-    congress_figures.PAPER / "media" / "trials.svg": congress_figures.trials,
-    congress_figures.PAPER / "media" / "decay.svg": congress_figures.decay,
-    congress_figures.PAPER / "media" / "factors.svg": congress_figures.factors,
+    **congress_figures.FIGURES,
     volspy_figures.VOLSPY / "media" / "waterfall.svg": volspy_figures.waterfall,
     volspy_figures.VOLSPY / "media" / "century.svg": volspy_figures.century,
     volspy_figures.VOLSPY / "media" / "risk-margin.svg": volspy_figures.risk_margin,
@@ -486,6 +484,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **commod3.FIGURES,
     **regime_switching.FIGURES,
     **weather_kalshi.FIGURES,
+    **wallet_copy.FIGURES,
 }
 
 
