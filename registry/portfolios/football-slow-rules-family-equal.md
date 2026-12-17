@@ -2,6 +2,12 @@
 
 Draw `draw-1217140525`: a revise draw for a monthly portfolio in the sports betting market. It revises `football-slow-rules-all-hrp`, so this portfolio is a new trial in the family of `football-slow-rules-invvol`, which that unit revised. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Equal weight for each family of slow football betting rules gives a Sharpe ratio over cash above 0 and above each rule alone.
+- **Rule:** Hold the 42 football rules that act monthly or quarterly, each of their 21 families with 1/21 of the bankroll split equally among its members, with monthly rebalancing.
+- **Result:** Sharpe −3.39 and −22.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99.9%; rejected.
+
 ## What failed, and what this revision changes
 
 `football-slow-rules-all-hrp` held the 18 football rules that acted monthly or quarterly on 2026-12-09, under hierarchical risk parity (HRP) over 500 match dates. It was rejected, with a Sharpe ratio over cash of +0.10 a year, below its best member's +0.34. Three things failed:
@@ -66,3 +72,52 @@ Expected: the claim does not hold. Most single football rules in this registry w
 Refuted if the portfolio's Sharpe ratio over cash is at or below 0, or at or below the best member's sleeve Sharpe ratio over cash on the same calendar. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level, its excess over cash is above 0, and it passes the position check.
 
 Hindsight: I read the revised unit's write-up, with its members' results, before this thesis. The rule that chooses the members and the weights reads no results. But many members are revisions written after earlier trials failed. A portfolio spec can't yet name its family (#1554), so the deflated Sharpe ratio counts fewer trials than there were.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting football-slow-rules-family-equal`, one run, through the betting-portfolio harness. Each member was replayed alone on its own leagues' matches from football-data, with idle cash at the three-month bill rate. The calendar has 6,353 match dates from 2000-08-11 to 2026-05-31, about 25.8 years, with 611,888 bets in all.
+
+**Verdict label: rejected.** The harness caught the look-ahead oracle. The deflated Sharpe ratio is 0.000, against the level 0.95, over 1 trial. The mean excess over cash is −0.0011 a period, and StepM doesn't reject a zero alpha. The maximum drawdown is 99.9%, over the cap of 50%. The position check passed: since #3123, a betting run is judged on its bets, not on its mean gross exposure.
+
+| Metric | Portfolio | `football-slow-rules-all-hrp` | Cash |
+| --- | --- | --- | --- |
+| Return in all | −99.9% | +71.3% | +61.2% |
+| Return a year | −22.6% | +2.1% | +1.9% |
+| Volatility, a year | 8.0% | 2.8% | |
+| Max drawdown | −99.9% | −12.7% | |
+| Sharpe ratio over cash, a year | −3.39 | +0.10 | |
+| Sharpe ratio over cash, to 2018 / after 2018 | −3.56 / −2.97 | +0.18 / −0.19 | |
+
+The bankroll fell every year: to 0.30 of its start by the end of 2003, to 0.033 by the end of 2009, and to 0.0014 by May 2026.
+
+Where the loss came from, as each sleeve's share of the portfolio's mean return of −0.00103 a period (its weight in each period times its return):
+
+| Sleeve | Share of the loss | Sharpe over cash, a year | To 2018 / after 2018 | Its own drawdown |
+| --- | --- | --- | --- | --- |
+| `football-draws-other-divisions` | 34% | −1.80 | −2.14 / −1.03 | −100% |
+| `football-mid-priced-fade` | 26% | −2.87 | −3.19 / −2.04 | −100% |
+| `football-low-home-share-away` | 15% | −1.23 | −1.12 / −1.45 | −100% |
+| `football-odds-beaters` | 8% | −1.28 | −1.37 / −1.06 | −100% |
+| `football-winter-draw` | 6% | −1.02 | −1.28 / −0.49 | −100% |
+| `football-winter-home` | 4% | −1.06 | −0.95 / −1.31 | −100% |
+| The other 36 sleeves | 7% | | | |
+
+The best sleeve on this calendar is `football-flb-calibration-portugal`, at +0.74 (+0.63 to 2018 and +0.95 after). Then come `football-flb-calibration-southern-europe` at +0.34, `football-outcome-bias-lower-edge` at +0.27 and `football-flb-calibration-margin-free-england` at +0.25. Eleven of the 42 sleeves have a Sharpe ratio over cash above 0. Three `football-flb-calibration` sleeves placed no bet, so they stayed cash. The excess returns of the sleeves are close to uncorrelated: the median correlation of two sleeves is −0.00005. The exceptions are revisions in one family, up to +0.94.
+
+**The thesis did not hold, as the thesis expected, but the loss was far larger than expected.** The thesis named a Sharpe ratio over cash at or below 0 as a refutation. The portfolio's is −3.39 a year, and the best member's is +0.74. The thesis expected −0.4 to 0, and a larger drawdown than −12.7%. It did not expect a total loss.
+
+**Why.** Fixed weights with a monthly rebalance hold a constant mix, so each month they put money back into the sleeves that lost it. Four single rules bet often: `football-draws-other-divisions` alone placed 117,723 bets. Each of them lost its whole sleeve, and has a Sharpe ratio over cash from −1.2 to −2.9. Each had 1/21 of the bankroll, and each month the rebalance restored its share. So the portfolio lost about 4.8% of the bankroll for each of them again and again: the four of them made 83% of the loss. The families did spread the risk, as the mechanism said: the sleeves are close to uncorrelated. But the mean edge of the families is below 0, so the mix spread a loss. With weights that do not read returns, the sleeves with the largest variance hold most of the risk, and here they are the sleeves that lost most.
+
+**What this says about the revised unit.** The four sleeves that made most of the loss were not among the revised unit's 18 members: they were added to the registry from 2026-12-09 to 2026-12-11. Its HRP weights read the variance, so they would have given such high-variance sleeves little weight. Its write-up named the weight on the sleeves that bet least as a failure. This test shows the other side of that: weights that read variance also kept the portfolio out of the high-variance losers. Weights that ignore variance gave the losers a full share each month. So the revised unit's +0.10 depended on its weighting more than on its members.
+
+**The split.** There is no `source`, so there is no `after the source` check. To 2018 and after 2018, the Sharpe ratio over cash is −3.56 and −2.97, so the loss is not limited to one period.
+
+## What it did without
+
+- **Its family's trials.** A portfolio spec has no `family` field (#1554), so the deflated Sharpe ratio counts 1 trial. This is the third trial in the family of `football-slow-rules-invvol` at least.
+- **A cap on each sleeve's loss.** A sleeve that has lost its money gets its full share again at the next rebalance. The grammar has no rule that stops a sleeve after a drawdown. The fixed weights read no returns, so they could not use one.
+- **A quarterly rebalance for the quarterly members.** The harness rebalances at the finest horizon of the members, monthly here. A slower rebalance would refill the losing sleeves less often, but it would not change their sign.
+
+## Literature issues opened
+
+None. DeMiguel, Garlappi and Uppal (2009) is reviewed in `docs/literature/optimal-versus-naive-diversification.md`, and López de Prado (2016) in `docs/literature/hierarchical-risk-parity.md`. The members' sources are reviewed or have issues, as the revised unit's write-up lists.
