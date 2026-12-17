@@ -62,6 +62,7 @@ def step(
     hours = int(params.get("lookback", LOOKBACK))
     bars = params.get(SIGNALS, {}).get(SIGNAL, [])
     days, limit = int(params.get("days", DAYS)), float(params.get("quiet", QUIET))
+    # A jump while Bitcoin moved may be news, so the rule fades only jumps in quiet hours.
     if not quiet(bars, at, hours, days, limit):
         return [], state
     fresh = timedelta(hours=float(params.get("fresh", FRESH)))
@@ -71,6 +72,7 @@ def step(
     stake = float(params.get("stake", STAKE))
     orders = []
     for c in open_:
+        # The quiet hours must be in the market's life, and the market must not be in its last hour.
         noons = window(c.closes)
         if noons is None or not noons[0] + hours * HOUR <= at <= noons[1] - HOUR:
             continue
