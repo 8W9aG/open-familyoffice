@@ -1,0 +1,28 @@
+name: Short the Australian dollar from the Sydney open to the London open
+description: "A revision of aud-nzd-sydney-hours-short, whose costs removed the Sydney-hours pattern of Breedon and Ranaldo (2013), and whose revisions that held fewer sessions earned less before costs. It holds AUDUSD alone, the cheaper of the two pairs, short each weekday from 09:00 Sydney time to 08:00 London time, the London open, and bills otherwise. So the same two fills a session pay for a hold over all of the Australian dollar's local hours. The hours are the two markets' opens, not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars come from Yahoo, which keeps about 730 days of them. No free source has long hourly bars of currency pairs, so it waits for a paid one, such as Databento's CME data (#1360, #464, #1175)."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: aud-nzd-sydney-hours-short
+tickers: [AUDUSD]
+parameters:
+  open: 8
+  evening: 20
+  london: 7
+  zero: 0
+rule:
+  score: difference($zero, price)
+  when: clock(Australia/Sydney) >= $open and (clock(Europe/London) >= $evening or clock(Europe/London) < $london)
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Breedon and Ranaldo (2013)
+  published: 2013
+wanted:
+  - dataset: historical hourly FX bars
+    provider: Dukascopy
+    access: free
+    adds: "Hourly AUDUSD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024 (#3287)."
+    expected: "About twenty years of sessions from the Sydney open to the London open, so the test covers 2008 and other crises, and the deflated Sharpe ratio has enough data to separate a few basis points a session from noise."
+    impact: high
