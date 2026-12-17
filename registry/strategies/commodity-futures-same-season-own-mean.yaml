@@ -1,0 +1,42 @@
+name: Commodity futures in the same three-month season as past years, less each contract's own mean
+description: "A revision of commodity-futures-same-season, whose score was mostly each contract's five-year return, not its season. It scores each of sixteen CME and ICE commodity futures (CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC) by the mean of its 63-bar returns over the next three months in each of the past five years (lags of 252k - 63 weekday bars), less the mean of all its 63-bar returns in the same five years. Each month it holds the four highest long and the four lowest short in equal shares. Yahoo's continuous front-month series are back-adjusted at each future's stated last trading day. The benchmark is cash (DTB3)."
+horizon: monthly
+status: prelive
+benchmark: cash
+family: commodity-futures-same-month
+tickers: [CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC]
+parameters:
+  season: 63
+  lag1: 189
+  lag2: 441
+  lag3: 693
+  lag4: 945
+  lag5: 1197
+  holdings: 4
+  zero: 0
+  five: 5
+  span: 1009
+rule:
+  score: >-
+    difference(
+      ratio(
+        difference(lag(return(price(weekdays), season), lag1),
+          difference(difference(difference(difference(value(zero),
+            lag(return(price(weekdays), season), lag2)),
+            lag(return(price(weekdays), season), lag3)),
+            lag(return(price(weekdays), season), lag4)),
+            lag(return(price(weekdays), season), lag5))),
+        value(five)),
+      lag(mean(return(price(weekdays), season), span), lag1))
+  sizing: {weights: equal, side: long_short, top: holdings}
+source:
+  cite: Keloharju, Linnainmaa and Nyberg (2014)
+  sample_end: 2011-07-31
+  published: 2014
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: back-adjusted continuous commodity futures with a stated roll, and the deferred contract months
+    expected: seasonal returns from traded contracts, and a wider cross-section of commodities
+    impact: medium

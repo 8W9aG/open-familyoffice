@@ -2,6 +2,12 @@
 
 Draw `draw-1217164603`: a revise draw for a monthly strategy in the futures market, of `commodity-futures-same-season`. This unit is a new trial in that unit's family (`family: commodity-futures-same-month`), the fifth. The earlier units' results stay published. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The family's seasonal score less each contract's own five-year mean ranks seasons, not trends, and earns more than bills.
+- **Rule:** Each month, hold long the four of sixteen commodity futures whose next three months beat their own five-year mean the most, and short the four lowest.
+- **Result:** Return −7.1% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.69, with a drawdown of 86%; rejected.
+
 ## What failed in the earlier units
 
 The records below are the reruns of 2026-12-16, on Yahoo's series back-adjusted at each future's stated last trading day (#2836). Each daily Sharpe ratio in the records is below 0.
@@ -62,3 +68,48 @@ The latest build has no usable edge for `CL`, `HO`, `PL`, `SB` or `ZC` (section 
 
 - **Expected:** a correlation between this book's daily returns and the broad unit's well below 1, because the legs no longer follow the five-year return. A mean return above bills after costs, with an annualised Sharpe ratio between 0 and 0.3.
 - **Refuted:** a mean excess return over bills at or below 0 after costs, or a mean excess after the source's sample end, July 2011, that isn't above 0 (the harness's `after the source` check).
+
+## The test
+
+`uv run python scripts/backtest.py commodity-futures-same-season-own-mean`, on Yahoo Finance's daily continuous front-month series for the sixteen contracts, back-adjusted at each future's stated last trading day (#2836). The record runs from 2005-02-02 to 2026-12-16 (5,510 days), the span of the broad unit. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay half a spread estimated from each bar's range (#1175), and shorts pay the default borrow fee. The tax rules don't cover shorts, so the result is before tax. The benchmark is cash. It is the fifth trial in the family, so `scripts/backtest.py commodity-futures-same-season-own-mean --family` ran all five members again. Each record now counts five trials. No earlier unit's verdict changed.
+
+## The result
+
+**Rejected.** The record is `backtests/commodity-futures-same-season-own-mean.json`.
+
+| | This unit, net | `commodity-futures-same-season-broad`, net |
+|---|---|---|
+| Return a year | −7.1% | −9.4% |
+| Sharpe ratio | −0.69 | −0.86 |
+| Volatility a year | 12.4% | 13.0% |
+| Max drawdown | −85.7% | −92.3% |
+| Turnover (the record's `turnover`) | 0.048 | 0.045 |
+| Mean return a year, before 2011-08 | +1.1% | +5.8% |
+| Mean return a year, from 2011-08 | −9.8% | −15.3% |
+
+- The deflated Sharpe ratio is 0.000 over 5 trials, against the level 0.95. StepM doesn't reject a zero alpha. The mean excess over bills is −0.033% a day. The drawdown of 86% is over the cap of 50%.
+- **The subtraction changed the book less than the thesis expected.** The correlation of this book's daily returns with the broad unit's is 0.77 over 5,510 common days. So the two books held mostly the same legs, and the five-year trend was not most of the family's score, as the thesis said it was. This test did not measure the two parts of the score apart.
+- **The loss is smaller, and it is still a loss.** The loss a year fell from 9.4% to 7.1%, and the drawdown from 92% to 86%. Turnover rose a little, from 0.045 to 0.048, as the thesis said it could. The trading-speed check says that costs take 308% of the Sharpe ratio before costs. So before costs the book earned a little, and costs turned that into a large loss.
+- **After the source.** The harness split the backtest at the source's sample end, 2011-07-31. Before it (1,641 days), the book had a Sharpe ratio of +0.10 and a mean excess over bills of −0.004% a day. After it (3,869 days), a Sharpe ratio of −0.78 and a mean excess of −0.046% a day. The broad unit earned more before the split (+5.8% a year against +1.1%), so the subtraction took away a part of what earned money before 2011 too.
+- **The thesis did not hold.** The mean excess after costs is below 0, and the mean excess after the source's sample end is below 0. The correlation with the broad unit is not well below 1.
+
+Across the five members, the family's result does not change. On the back-adjusted series, the seasonal signal in commodity front months earned little or nothing before costs, and lost after costs, most of all after 2011. The window, the cross-section, the weights and now the score each changed the size of the loss, not its sign.
+
+## What it had to do without
+
+- **Prices of traded contracts.** The harness back-adjusts Yahoo's continuous series at each future's stated last trading day (#2836), but Yahoo's own roll day is not stated. A roll gap that falls in the same months each year can still look like a seasonal return.
+- **The source's cross-section.** Sixteen contracts, against the source's 24.
+- **The source's rule.** The source ranks on one calendar month over all past years. This unit keeps the family's three-month window over five years, and its four extremes, so that it changes one thing from the broad unit.
+- **Bars as a calendar.** The lag of 252·k − 63 bars stands for "the same three months k years ago". Holidays and the count of trading days in a year move it by a few days over five years.
+
+## Datasets that would make it better
+
+`wanted` in the YAML lists Norgate Futures: back-adjusted continuous contracts with a stated roll and the deferred months, so that the signal reads returns of traded contracts, and the cross-section can be wider.
+
+## Literature issues
+
+No new source. The sources are open already, or have a page:
+
+- #1651: Keloharju, Linnainmaa and Nyberg (2016), *Return seasonalities*.
+- #1652: Heston and Sadka (2008), *Seasonality in the cross-section of stock returns*.
+- `docs/literature/value-momentum-everywhere.md`: Asness, Moskowitz and Pedersen (2013).
