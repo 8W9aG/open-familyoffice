@@ -131,6 +131,11 @@ def test_a_first_pull_starts_at_the_first_daily_bar_or_at_2000():
         == "2026-12-01T14:30:00+00:00"  # fmt: skip
 
 
+def test_a_pull_with_no_time_given_keeps_the_closed_bars_by_the_clock_in_utc():
+    bars = av.fetch("SPYD", HOURLY, None, read=Fake({"2026-11-15": _day()}, MONTHS))
+    assert bars[0].time == "2026-11-30T20:30:00+00:00"
+
+
 def test_a_pull_is_refused_off_hourly_and_skipped_with_no_series():
     with pytest.raises(ValueError, match="alpha-vantage-intraday gives hourly bars, not 'daily'"):
         av.fetch("SPY", "daily", None, read=Fake(DAYS, MONTHS))
