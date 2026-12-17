@@ -2,6 +2,12 @@
 
 Draw `draw-1217191120`: an explore draw for a quarterly strategy in the sports betting market. The draw suggested P1, I1, F2, SP2 and I2, the divisions that the fewest strategies use. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The quarterly horizon is the rule's clock: the rule acts only in the last quarter of each season.
 
+## In brief
+
+- **Claim:** In the run-in, a home team in the relegation places that can still escape wins more often than its odds say.
+- **Rule:** In the last quarter of the season, bet one unit at the best price on that home team when its opponent is not in the places, in five divisions.
+- **Result:** Sharpe -0.04 and +0.9% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 37.1%; rejected.
+
 ## The claim
 
 In the last quarter of the season, a team that is in the relegation places, and can still escape them, wins at home more often than its odds say. Back it to win, one unit, at the best pre-match price, when its opponent is not in the relegation places too. The return per unit staked is above 0.
@@ -42,3 +48,45 @@ Nothing. `docs/tickers/I1.md` says that `registry/graphs/all.json` has no edge i
 Expected: a return per unit staked above 0, with a closing line value above 0, from about 1,000 bets over the five divisions and 25 seasons.
 
 The claim is refuted if the return per unit staked is at or below the return of random bets at the best price, or the deflated Sharpe ratio is below the harness's level. A return above that of random bets but below 0 would mean that the home team in danger beats other outsiders but not the bookmakers' margin.
+
+## The result
+
+Rejected. Run on 2000-08-12 to 2026-05-31, 5,109 match dates, with 1,373 bets. This is the first trial of the unit, which has no family.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -0.8% | Random bets at the same prices: -9.8% (p = 0.014); the favourite: -5.3% |
+| Mean closing line value | -1.4% | 752 bets have closing odds; 40.7% of them beat the closing line |
+| Log score / Brier score | 1.0075 / 0.6034 | Closing odds: 1.0026 / 0.6004 |
+| Bankroll Sharpe ratio | -0.04 | +0.9% a year, against bills' +1.9% |
+| Max drawdown | -37.1% | The cap: 50% |
+| Deflated Sharpe ratio | 0.416 over 1 trial | The level: 0.95 |
+
+The checks that failed: the deflated Sharpe ratio, StepM, the excess after costs and tax, the pool candidate, the log and Brier scores against the closing odds, and the closing line value. The checks that passed: the look-ahead oracle, the drawdown, the position check and the betting benchmarks.
+
+So the thesis did not hold. The thesis said that a return above that of random bets but below 0 would mean that the home team in danger beats other outsiders but not the bookmakers' margin, and that is the result: it beat random bets at the same prices by 9 points per unit. Its closing line value was below 0: the odds were longer at the close than at the bet, so the market did not move toward the home team before kick-off.
+
+A diagnostic outside the harness replayed the same 1,373 bets, with the same rule and the same prices. "Implied" is the mean odds across the individual bookmakers, scaled to sum to 1. These splits were made after the test, so they are not evidence.
+
+| Bets | Number | Home team won | Implied | Return per unit |
+| --- | --- | --- | --- | --- |
+| All | 1,373 | 36.6% | 35.3% | -0.8% (s.e. 4.0%) |
+| Primeira Liga (P1) | 168 | 32.1% | 32.5% | -12.0% (s.e. 11.1%) |
+| Serie A (I1) | 229 | 31.0% | 30.2% | +4.9% (s.e. 12.7%) |
+| Ligue 2 (F2) | 263 | 37.6% | 37.4% | -1.6% (s.e. 8.4%) |
+| Segunda División (SP2) | 375 | 42.7% | 38.0% | +6.5% (s.e. 6.7%) |
+| Serie B (I2) | 338 | 34.9% | 35.4% | -6.6% (s.e. 7.4%) |
+| 2000 to 2012 | 621 | 37.5% | 37.2% | -5.6% (s.e. 5.4%) |
+| 2013 to 2026 | 752 | 35.8% | 33.7% | +3.2% (s.e. 5.7%) |
+
+The home team won 1.3 points more often than its price said, over all bets, which is less than one standard error. Only the Segunda División shows a gap of more than a few points, and its return is within one standard error of 0. The other four divisions priced the home team in danger close to its record.
+
+## What the unit had to do without
+
+- **Point deductions.** football-data has none, so a club that lost points sits higher in the table here than it did in fact. The `wanted` entry asks for each league's official deductions.
+- **The number of relegation places in each season.** One value is used for each division in every season. It is wrong for I1 to 2002/03 (4 places), for some P1 seasons (3 places), and for F2 from 2024/25 (2 places and a play-off).
+- **Tie-breaks.** The rule orders level teams by goal difference and goals scored, but the leagues of Italy and Spain use head-to-head results first. A team level on points with the team just above the places can be put on the wrong side.
+
+## Literature
+
+No new literature issue. The two sources are already in open issues: Goddard and Asimakopoulos (2004) in #1601, and Elaad, Kantor and Krumer (2018) in #1499.
