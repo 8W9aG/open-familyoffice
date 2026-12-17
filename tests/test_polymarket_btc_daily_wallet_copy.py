@@ -74,6 +74,13 @@ def test_the_book_scores_a_wallet_s_profit_per_dollar_once_the_market_settles():
     assert book.eligible(1).keys() == {1.0, 2.0} and book.eligible(2) == {}
 
 
+def test_the_book_gives_no_record_to_a_wallet_that_paid_nothing():
+    book = Book()
+    book.read([_c("M", [Trade(_at(1), 1.0, 5.0, False, 3.0)])], _at(1), HOUR)  # no at 0
+    book.settle({"M": 0.0})
+    assert 3.0 not in book.records and book.scored == 1
+
+
 def test_the_book_keeps_only_the_window_s_recent_trades():
     book = Book()
     trades = [Trade(_at(1), 0.4, 10.0, True, 1.0), Trade(_at(2), 0.4, 5.0, False, 1.0),
