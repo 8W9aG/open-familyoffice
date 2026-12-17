@@ -71,34 +71,34 @@
     }
   ],
   "strategy, net": {
-    "total": 0.05149925722506099,
-    "a year": 0.023046354776526057,
-    "volatility": 0.03906999617917664,
-    "sharpe": -0.47093177352830007,
-    "sortino": -0.6087452967269039,
-    "max drawdown": -0.0657527165827867
+    "total": 0.0514992572251,
+    "a year": 0.0230463547765,
+    "volatility": 0.0390699961792,
+    "sharpe": -0.470931773528,
+    "sortino": -0.608745296727,
+    "max drawdown": -0.0657527165828
   },
   "buy and hold": {
-    "total": 0.0930670589731224,
-    "a year": 0.041202226839387235,
-    "volatility": 0.0001564700397942512,
+    "total": 0.0930670589731,
+    "a year": 0.0412022268394,
+    "volatility": 0.000156470039794,
     "sharpe": NaN,
     "sortino": NaN,
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.00027197579999999993,
-    "mean gross exposure": 0.06178276277217397,
-    "time in market": 0.8870643639141622,
-    "capital efficiency": -0.2723735430362121,
-    "dsr": 0.021840720207814524,
-    "sharpe": 0.031500576909925256,
-    "sharpe, excess": -0.022507845617285235,
+    "costs": 0.0002719758,
+    "mean gross exposure": 0.0617827627722,
+    "time in market": 0.887064363914,
+    "capital efficiency": -0.272373543036,
+    "dsr": 0.0218407202078,
+    "sharpe": 0.0315005769099,
+    "sharpe, excess": -0.0225078456173,
     "in-market periods": 715.0,
-    "in-market return": -5.187186454658426e-05,
-    "in-market excess over benchmark": -5.187186454658426e-05,
-    "in-market sharpe": -0.023896159706133815,
-    "in-market psr": 0.24231061185458913
+    "in-market return": -5.18718645466e-05,
+    "in-market excess over benchmark": -5.18718645466e-05,
+    "in-market sharpe": -0.0238961597061,
+    "in-market psr": 0.242310611855
   },
   "in_market": {
     "periods": 715,
@@ -127,15 +127,15 @@
     "minimum": 36,
     "before": {
       "periods": 804,
-      "sharpe": 0.6572310359691012,
-      "benchmark sharpe": 21.338184124062124,
-      "mean excess": -4.610472636815921e-05
+      "sharpe": 0.657231035969,
+      "benchmark sharpe": 21.3381841241,
+      "mean excess": -4.61047263682e-05
     },
     "after": {
       "periods": 2,
-      "sharpe": 8257.476207494758,
-      "benchmark sharpe": 7560.110222393653,
-      "mean excess": -1.0650000000000001e-05
+      "sharpe": 8257.47620749,
+      "benchmark sharpe": 7560.11022239,
+      "mean excess": -1.065e-05
     },
     "too short": true
   },

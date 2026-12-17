@@ -71,34 +71,34 @@
     }
   ],
   "strategy, net": {
-    "total": 0.44607217456254133,
-    "a year": 0.06993512249108669,
-    "volatility": 0.03527381398190191,
-    "sharpe": 0.979852769982603,
-    "sortino": 1.7331765571349498,
-    "max drawdown": -0.038410579767102604
+    "total": 0.446072174563,
+    "a year": 0.0699351224911,
+    "volatility": 0.0352738139819,
+    "sharpe": 0.979852769983,
+    "sortino": 1.73317655713,
+    "max drawdown": -0.0384105797671
   },
   "buy and hold": {
-    "total": 0.22149264382625478,
-    "a year": 0.03734729109052859,
-    "volatility": 0.0008992501637433582,
+    "total": 0.221492643826,
+    "a year": 0.0373472910905,
+    "volatility": 0.000899250163743,
     "sharpe": NaN,
     "sortino": NaN,
     "max drawdown": 0.0
   },
   "metrics": {
     "costs": 0.0201665,
-    "mean gross exposure": 0.00959491815473373,
-    "time in market": 0.45652997124318556,
-    "capital efficiency": 3.2885154360632822,
-    "dsr": 0.700972187144083,
-    "sharpe": 0.10114848881353007,
-    "sharpe, excess": 0.04678709523066245,
+    "mean gross exposure": 0.00959491815473,
+    "time in market": 0.456529971243,
+    "capital efficiency": 3.28851543606,
+    "dsr": 0.700972187144,
+    "sharpe": 0.101148488814,
+    "sharpe, excess": 0.0467870952307,
     "in-market periods": 935.0,
-    "in-market return": 0.0001841393570852689,
-    "in-market excess over benchmark": 0.0001841393570852689,
-    "in-market sharpe": 0.0683909657561305,
-    "in-market psr": 0.989874792637127
+    "in-market return": 0.000184139357085,
+    "in-market excess over benchmark": 0.000184139357085,
+    "in-market sharpe": 0.0683909657561,
+    "in-market psr": 0.989874792637
   },
   "in_market": {
     "periods": 935,
@@ -133,9 +133,9 @@
     },
     "after": {
       "periods": 1994,
-      "sharpe": 2.117828817361338,
-      "benchmark sharpe": 3.3727213156596427,
-      "mean excess": 8.634302908726178e-05
+      "sharpe": 2.11782881736,
+      "benchmark sharpe": 3.37272131566,
+      "mean excess": 8.63430290873e-05
     },
     "too short": false
   },

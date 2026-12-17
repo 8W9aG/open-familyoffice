@@ -65,34 +65,34 @@
     }
   ],
   "strategy, net": {
-    "total": 0.22235812129115917,
-    "a year": 0.037481953501734555,
-    "volatility": 0.032272520983320285,
-    "sharpe": 0.020653998667731592,
-    "sortino": 0.032604804061462295,
-    "max drawdown": -0.061993424446803
+    "total": 0.222358121291,
+    "a year": 0.0374819535017,
+    "volatility": 0.0322725209833,
+    "sharpe": 0.0206539986677,
+    "sortino": 0.0326048040615,
+    "max drawdown": -0.0619934244468
   },
   "buy and hold": {
-    "total": 0.22149264382625478,
-    "a year": 0.03734729109052859,
-    "volatility": 0.0008992501637433582,
+    "total": 0.221492643826,
+    "a year": 0.0373472910905,
+    "volatility": 0.000899250163743,
     "sharpe": NaN,
     "sortino": NaN,
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.016013799999999998,
-    "mean gross exposure": 0.004668732639672088,
-    "time in market": 0.6236550322311843,
-    "capital efficiency": 0.13857165640596972,
-    "dsr": 0.37502773075478724,
-    "sharpe": 0.06047124166738704,
-    "sharpe, excess": 0.0010491504907393302,
+    "costs": 0.0160138,
+    "mean gross exposure": 0.00466873263967,
+    "time in market": 0.623655032231,
+    "capital efficiency": 0.138571656406,
+    "dsr": 0.375027730755,
+    "sharpe": 0.0604712416674,
+    "sharpe, excess": 0.00104915049074,
     "in-market periods": 1268.0,
-    "in-market return": 2.7840128348330803e-06,
-    "in-market excess over benchmark": 2.7840128348330803e-06,
-    "in-market sharpe": 0.0013154625345905106,
-    "in-market psr": 0.5191721537168301
+    "in-market return": 2.78401283483e-06,
+    "in-market excess over benchmark": 2.78401283483e-06,
+    "in-market sharpe": 0.00131546253459,
+    "in-market psr": 0.519172153717
   },
   "in_market": {
     "periods": 1268,

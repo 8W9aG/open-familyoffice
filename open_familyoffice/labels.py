@@ -122,6 +122,32 @@ SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
            "max drawdown": ("Max drawdown", "{:.1%}")}  # fmt: skip
 
 
+# A record's float metrics are written to this many significant digits (#3211). Two machines
+# can differ in the 16th or 17th digit of the same metric, by their BLAS or summation order.
+SIGNIFICANT = 12
+
+
+def rounded(value: Any) -> Any:
+    """A record's value with each float in it rounded to :data:`SIGNIFICANT` digits (#3211).
+
+    Then a rerun on another machine writes the same text. Bools, ints, strings and floats
+    that are not finite stay as they are.
+
+    Args:
+        value: A record's value, such as its metrics: a dict, list, float or other value.
+
+    Returns:
+        The value, with the same shape.
+    """
+    if isinstance(value, float) and math.isfinite(value):
+        return float(f"{value:.{SIGNIFICANT}g}")
+    if isinstance(value, dict):
+        return {k: rounded(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [rounded(v) for v in value]
+    return value
+
+
 # Each per-period ratio that a record keeps, and its label once annualised: the site shows
 # every Sharpe ratio a year (#1348). The records keep them per period for the DSR and PSR.
 ANNUAL = {

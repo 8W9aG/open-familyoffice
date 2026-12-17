@@ -71,34 +71,34 @@
     }
   ],
   "strategy, net": {
-    "total": 0.17982370522355695,
-    "a year": 0.030769755113629227,
-    "volatility": 0.02502238415365915,
-    "sharpe": -0.2195403606825695,
-    "sortino": -0.266856037560173,
-    "max drawdown": -0.07841273524744952
+    "total": 0.179823705224,
+    "a year": 0.0307697551136,
+    "volatility": 0.0250223841537,
+    "sharpe": -0.219540360683,
+    "sortino": -0.26685603756,
+    "max drawdown": -0.0784127352474
   },
   "buy and hold": {
-    "total": 0.22149264382625478,
-    "a year": 0.03734729109052859,
-    "volatility": 0.0008992501637433582,
+    "total": 0.221492643826,
+    "a year": 0.0373472910905,
+    "volatility": 0.000899250163743,
     "sharpe": NaN,
     "sortino": NaN,
     "max drawdown": 0.0
   },
   "metrics": {
     "costs": 0.0048485,
-    "mean gross exposure": 0.005293114173278859,
-    "time in market": 0.6363429406853257,
-    "capital efficiency": -1.142324892109061,
-    "dsr": 0.07768111523902965,
-    "sharpe": 0.06400292920338464,
-    "sharpe, excess": -0.012642821874667698,
+    "mean gross exposure": 0.00529311417328,
+    "time in market": 0.636342940685,
+    "capital efficiency": -1.14232489211,
+    "dsr": 0.077681115239,
+    "sharpe": 0.0640029292034,
+    "sharpe, excess": -0.0126428218747,
     "in-market periods": 1279.0,
-    "in-market return": -2.5795706800122447e-05,
-    "in-market excess over benchmark": -2.5795706800122447e-05,
-    "in-market sharpe": -0.01578446332026719,
-    "in-market psr": 0.3035939272095318
+    "in-market return": -2.57957068001e-05,
+    "in-market excess over benchmark": -2.57957068001e-05,
+    "in-market sharpe": -0.0157844633203,
+    "in-market psr": 0.30359392721
   },
   "in_market": {
     "periods": 1279,
@@ -133,9 +133,9 @@
     },
     "after": {
       "periods": 1994,
-      "sharpe": 1.110590188790826,
-      "benchmark sharpe": 3.3727213156596427,
-      "mean excess": -1.6544332998996988e-05
+      "sharpe": 1.11059018879,
+      "benchmark sharpe": 3.37272131566,
+      "mean excess": -1.6544332999e-05
     },
     "too short": false
   },
