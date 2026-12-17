@@ -4,7 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from open_familyoffice import interpreter, window_slices
+from open_familyoffice import interpreter
+from open_familyoffice.grammar import window_slices
 from open_familyoffice.interpreter import Context, Short, value
 from tests.test_spec import Fake
 

@@ -30,6 +30,7 @@ from open_familyoffice.bartime import per_year, per_year_stamps
 from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.grammar import comps, periods
+from open_familyoffice.grammar.window_slices import SLICED, sliceable, sliced
 from open_familyoffice.interpreter_context import (
     CLOSE,
     INPUTS,
@@ -50,7 +51,6 @@ from open_familyoffice.sizing import band
 from open_familyoffice.sizing.sprt import MIN_OBS, SPRTTracker
 from open_familyoffice.sizing.weights import size as size
 from open_familyoffice.spec import EVENT_WINDOWS, PAIRS, PERIODS, WINDOWED, Parameters
-from open_familyoffice.window_slices import SLICED, sliceable, sliced
 
 __all__ = [
     "CLOSE",
