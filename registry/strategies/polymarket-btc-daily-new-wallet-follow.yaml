@@ -1,0 +1,23 @@
+name: Follow new wallets' large bets in Polymarket's daily Bitcoin up-or-down markets
+description: "Mitts and Ofir (2026) flag informed bets on Polymarket by screens such as a bet's size and a new wallet. This tests those two screens alone, in a market with no insiders. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. At 00:00 UTC each day, after a first month of reading, the rule takes the market that closes that day. It adds the net dollars of each wallet that is new to the series in that market and holds USD 500 or more on one side. It buys the side that their sum favours, when that side last traded at 5c to 95c, with 5% of the bankroll, as a taker who pays Polymarket's fee. It holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY-WALLETS]
+benchmark: cash
+parameters:
+  burn_in: 30
+  days_to_close: 1
+  min_dollars: 500
+  low: 0.05
+  high: 0.95
+  stake: 0.05
+source:
+  cite: Mitts and Ofir (2026)
+  published: 2026-03-25
+wanted:
+  - dataset: each wallet's first transaction on Polygon
+    provider: a Polygon indexer, such as Polygonscan's API
+    access: key
+    adds: "Each taker wallet's age on the chain at each trade, in place of its first trade in this series as the rule read it."
+    expected: "A test of Mitts and Ofir's new-wallet screen on wallets new to Polymarket, not only new to one series. Here the side that wallets new to the series bought won 52.9% of the time at a mean fill of 54.8c."
+    impact: low
