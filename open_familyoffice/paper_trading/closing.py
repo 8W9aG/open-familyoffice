@@ -131,12 +131,16 @@ def record(bet: Mapping[str, Any], row: Mapping[str, Any] | None) -> dict[str, A
     if prices:
         book = max(prices, key=lambda code: prices[code][side])
         record["bookmaker"], record["odds"] = book, prices[book][side]
-    keyed = {f"{book}.{football.CLOSING}.{outcome}": price for book, three in prices.items()
-             for outcome, price in zip(betting.OUTCOMES, three, strict=True)}  # fmt: skip
+    keyed = {}
+    for code, three in prices.items():
+        # Each quote holds three prices, so zip's strict flag can't change the result.
+        pairs = zip(betting.OUTCOMES, three, strict=True)  # pragma: no mutate
+        keyed |= {f"{code}.{football.CLOSING}.{outcome}": price for outcome, price in pairs}
     kickoff = datetime.fromisoformat(row["kickoff"])
-    # Shin's probabilities read only the odds, so the match needs no season.
-    match = betting.Match(bet["division"], "", kickoff.date(), bet["home"],
-                          bet["away"], None, None, keyed)  # fmt: skip
+    # Shin's probabilities read only the odds, so the match needs no season, and its teams
+    # are there only for a reader of the record. A mutant of them is equivalent.
+    home, away = bet["home"], bet["away"]  # pragma: no mutate
+    match = betting.Match(bet["division"], "", kickoff.date(), home, away, None, None, keyed)
     probs = betting._closing_probs(match)  # noqa: SLF001 (the backtest's closing line)
     if probs is not None:
         record["shin"] = probs[side]
@@ -158,14 +162,18 @@ def close(store: Store, ledger: Sequence[Mapping[str, Any]], now: datetime) -> l
     tables: dict[str, list[dict[str, Any]]] = {}
     found = []
     for bet in placed(ledger):
+        # Two bets on one side of one event share one closing price, so they share one record.
         if (bet["event"], bet["outcome"]) in done:
             continue
         division = bet["division"]
+        # Read each division's odds table once, however many bets it holds.
         if division not in tables:
             tables[division] = odds_api.read(store.root, odds_api.ODDS, division)
         rows = [r for r in tables[division] if r["id"] == bet["event"]]
+        # The newest quote gives the kick-off, so a moved match waits for its new time.
         if now < _kickoff(bet, {bet["event"]: rows[-1]} if rows else {}):
             continue
+        # A quote at or after kick-off is in play, so it is not the closing price.
         before = [
             r
             for r in rows

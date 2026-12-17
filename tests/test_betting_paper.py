@@ -180,6 +180,13 @@ def test_act_reports_no_code_and_an_error_without_a_match_file(tmp_path):
     assert status.startswith("error: FileNotFoundError: no match file")
     assert store.ledger("strategies", SID) == []
 
+    def long_error(*_):
+        raise ValueError("x" * 400)
+
+    _history(tmp_path)
+    status = betting_paper.act(registry, store, s, T0, lambda _: long_error)
+    assert len(status) == 300  # a long error is cut to 300 characters
+
 
 def test_a_fixture_keeps_the_shared_bookmakers_codes_and_the_others_keys():
     row = {"id": "e", "kickoff": "2026-08-01T19:30:00Z", "home": "H", "away": "A",
@@ -361,9 +368,9 @@ def test_a_pull_already_in_the_hour_before_kick_off_is_the_closing_pull(tmp_path
     now = kickoff - timedelta(minutes=30)
     assert betting_paper.pull(registry, store, now, api) == {"the-odds-api/P1/odds": "not due"}
     assert not closing.due(store, _last(store), "P1", [], now)  # no open bet: no pull
-    # A bet whose kick-off is now has started: its close is past.
-    assert not closing.due(store, _last(store), "P1", [{"event": "x", "kickoff":
-                                                          now.isoformat()}], now)  # fmt: skip
+    # A bet whose kick-off is now has started: its close is past, even with no pull logged.
+    started = [{"event": "x", "kickoff": now.isoformat()}]
+    assert not closing.due(Store(tmp_path / "new"), None, "P1", started, now)
 
 
 def test_the_closing_pull_follows_a_moved_kick_off(tmp_path):
@@ -390,6 +397,7 @@ def test_a_bet_closes_at_its_last_quote_before_kick_off_over_the_rule_s_bookmake
     kickoff = datetime.fromisoformat(CLOSE_KICKOFF)
     _quote(tmp_path, kickoff - timedelta(hours=4), books={"pinnacle": [1.6, 4.0, 6.0]})
     _quote(tmp_path, kickoff - timedelta(minutes=53))
+    _quote(tmp_path, kickoff, books={"pinnacle": [1.2, 8.0, 15.0]})  # at kick-off: in play
     _quote(tmp_path, kickoff + timedelta(minutes=7), books={"pinnacle": [1.1, 9.0, 20.0]})
     ledger = store.ledger("strategies", SID)
     assert closing.close(store, ledger, kickoff - timedelta(minutes=1)) == []
@@ -403,10 +411,20 @@ def test_a_bet_closes_at_its_last_quote_before_kick_off_over_the_rule_s_bookmake
                     "shin": pytest.approx(fair[0])}  # fmt: skip
     assert (away["outcome"], away["bookmaker"], away["odds"]) == ("A", "PS", 5.5)
     assert away["shin"] == pytest.approx(fair[2])
-    # Once recorded, a bet doesn't close again.
-    store.act_bets("strategies", SID, kickoff, [], [], [], [], [home, away])
+    # Once recorded, a bet doesn't close again, and the bets after it still close.
+    store.act_bets("strategies", SID, kickoff, [], [], [], [], [home])
     later = kickoff + timedelta(hours=2)
+    assert closing.close(store, store.ledger("strategies", SID), later) == [away]
+    store.act_bets("strategies", SID, later, [], [], [], [], [away])
     assert closing.close(store, store.ledger("strategies", SID), later) == []
+
+
+def test_two_bets_on_one_side_of_one_event_share_one_closing_record(tmp_path):
+    store = Store(tmp_path)
+    _open_bet(store)
+    _open_bet(store)
+    after = datetime.fromisoformat(CLOSE_KICKOFF) + timedelta(hours=1)
+    assert len(closing.close(store, store.ledger("strategies", SID), after)) == 1
 
 
 def test_a_bet_with_no_quote_before_kick_off_or_no_pinnacle_closes_with_gaps(tmp_path):
@@ -431,8 +449,11 @@ def test_the_tick_records_the_close_at_the_first_tick_after_kick_off(tmp_path, m
     _history(tmp_path)
     api.events = [_event("soon", "2026-12-18T19:00:00Z", 1.5)]
     _run(registry, store, T0, api, monkeypatch)
+    regular = datetime(2026, 12, 18, 16, 7, tzinfo=UTC)
+    assert _run(registry, store, regular, api, monkeypatch).pulls == {
+        "the-odds-api/P1/odds": "ok"}  # fmt: skip
     api.events = [_event("soon", "2026-12-18T19:00:00Z", 1.45)]
-    close_tick = datetime(2026, 12, 18, 18, 7, tzinfo=UTC)
+    close_tick = datetime(2026, 12, 18, 18, 7, tzinfo=UTC)  # 2 hours on: not due by the 3
     report = _run(registry, store, close_tick, api, monkeypatch)
     assert report.pulls == {"the-odds-api/P1/odds": "ok"}  # the closing pull
     after = datetime(2026, 12, 18, 19, 7, tzinfo=UTC)
@@ -460,8 +481,18 @@ def _ledger_with_closes():
 DAY = timedelta(days=1)
 
 
+def betting_paper_clv(ledger):
+    return dict(closing.numbers(ledger))["Closing line value"]
+
+
 def test_closing_numbers_set_the_close_and_clv_beside_the_return():
     rows = closing.numbers(_ledger_with_closes())
+    ledger = _ledger_with_closes()
+    ledger[1]["closed"][1]["shin"] = 0.6666666666666666  # 1.5 × 2/3 − 1 = 0: no beat
+    clv = (2.0 * 0.55 - 1 + 1.5 * 0.6666666666666666 - 1) / 2
+    assert (
+        betting_paper_clv(ledger) == f"mean CLV {clv:+.2%} across 2 bets (50.0% beat closing line)"
+    )
     assert rows == [
         ("Return a unit staked, at the price taken", "+66.67% over 3 settled bets"),
         (

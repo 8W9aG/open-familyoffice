@@ -411,13 +411,14 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         return "no code"
     try:
         ledger = store.ledger(KIND, s.id)
-        decided = {e for line in ledger for e in line.get("decided", [])}
+        # Every line that act() writes has "decided", so a mutant of the default is equivalent.
+        decided = {e for line in ledger for e in line.get("decided", [])}  # pragma: no mutate
         events, bets = decide(registry, store, s, now, step, decided)
         settled = settle(store, ledger)
         closed = closing.close(store, ledger, now)
-        # periods() reads no bet of this line: one placed now is in no day that has ended.
+        # periods() reads no bet or result of this line: each is in no day that has ended.
         line = {"at": now.isoformat(), "bets": bets,  # pragma: no mutate
-                "decided": events, "settled": settled}  # fmt: skip
+                "decided": events, "settled": settled}  # fmt: skip # pragma: no mutate
         ends = [r[0] for row in ledger for r in row.get("returns", [])]
         # DAILY is the default of records(), so a mutant that drops it is equivalent.
         bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate
