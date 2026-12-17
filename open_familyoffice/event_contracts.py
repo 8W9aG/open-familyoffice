@@ -11,7 +11,7 @@ A Polymarket market has two outcomes, such as Up and Down. Here its first outcom
 A contract strategy can also read signals: the series that its spec's ``datasets`` names,
 such as FRED's GDPNow nowcast. At each decision, ``step`` gets each signal's bars as they
 were known then. They are in ``params[SIGNALS]``, by each signal's :class:`Source`
-(:func:`signal_records`, ``contract_feeds.SignalFeed``). An hourly strategy gets a signal's
+(:func:`signal_records`, ``contract_replay.feeds.SignalFeed``). An hourly strategy gets a signal's
 hourly bars, such as Bitcoin's from Coinbase, each from the end of its hour.
 """
 
@@ -26,9 +26,9 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice.contract_feeds import SETTLED as SETTLED
-from open_familyoffice.contract_feeds import SIGNALS as SIGNALS
-from open_familyoffice.contract_feeds import Signals as Signals
+from open_familyoffice.contract_replay.feeds import SETTLED as SETTLED
+from open_familyoffice.contract_replay.feeds import SIGNALS as SIGNALS
+from open_familyoffice.contract_replay.feeds import Signals as Signals
 from open_familyoffice.data.markets import kalshi, polymarket, polymarket_wallets
 from open_familyoffice.fomc import SCHEDULED
 from open_familyoffice.prediction_series import PAYOUT
@@ -261,7 +261,7 @@ def series_of(registry: Registry, strategy: Strategy) -> list[Source]:
 
 
 def signal_records(store: Store, strategy: Strategy) -> dict[Source, list[dict[str, Any]]]:
-    """Each signal's stored lines, for ``contract_feeds.SignalFeed``.
+    """Each signal's stored lines, for ``contract_replay.feeds.SignalFeed``.
 
     Args:
         store: The store with each signal's series.

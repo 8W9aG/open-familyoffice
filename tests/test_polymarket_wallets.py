@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import event_replay
-from open_familyoffice.contract_feeds import SettledFeed
+from open_familyoffice.contract_replay.feeds import SettledFeed
 from open_familyoffice.data.markets import fetchers, kalshi, polymarket, polymarket_wallets
 from open_familyoffice.event_contracts import HAIRCUTS, SETTLED
 from open_familyoffice.event_replay import YES, Contract, Order, Trade
