@@ -2,10 +2,10 @@
 
 Each market of the series asks whether Bitcoin touches one strike in one month. The rule acts
 each hour. It reads Coinbase's hourly closes of Bitcoin, as known then (``params["signals"]``,
-from the spec's ``datasets``). When :func:`.polymarket_btc_daily_quiet_flow_fade.quiet` says that
-Bitcoin's move over the last ``lookback`` hours was small, the flow has no news behind it. Then,
-for each open market that closes within ``days_to_close`` days, the rule adds the contracts that
-takers bought on each side in the last ``lookback`` hours.
+from the spec's ``datasets``). :func:`.polymarket_btc_daily_quiet_flow_fade.quiet` tells whether
+Bitcoin's move over the last ``lookback`` hours was small. Then the flow has no news behind it.
+The rule then reads each open market that closes within ``days_to_close`` days. It adds the
+contracts that takers bought on each side in the last ``lookback`` hours.
 :func:`open_familyoffice.strategies.kalshi_taker_flow_fade.side` chooses the side against the
 flow, with ``min_volume``, ``imbalance``, ``low`` and ``high``. Each order spends ``stake`` of the
 bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker within the hour and holds it
