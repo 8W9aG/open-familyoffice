@@ -220,9 +220,11 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                     capped, retry[ticker] = capped + 1, aim
                     moved = math.copysign(quantity * price / capital, change)
                     target[ticker] = fills.partial(weights.get(ticker, 0.0), moved, aim)
-                if not quantity:  # nothing traded in the bar, so the order makes no trade (#2646)
-                    fills.hold(target, weights, ticker)
-                    continue
+            # An order of 0 units makes no trade. Either nothing traded in the bar (#2646), or
+            # the weight is so small that its quantity rounds to 0 (#2304).
+            if not quantity:
+                fills.hold(target, weights, ticker)
+                continue
             units[ticker] = owned + math.copysign(quantity, change)
             fill = futures.fill(fills.payer(m, ticker, model), price, quantity, spread,
                                 m.multipliers.get(ticker, 1.0), maker=maker)  # fmt: skip

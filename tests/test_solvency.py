@@ -288,3 +288,14 @@ def test_a_bar_of_0_in_one_ticker_still_lets_the_others_trade():
     assert run.held[1] == {"B": pytest.approx(0.5)}
     assert [(t.asset, t.day) for t in run.trades] == [("B", m.times[1].date()),
                                                         ("A", m.times[2].date())]  # fmt: skip
+
+
+# An order of 0 units makes no trade (#2304)
+
+
+def test_a_weight_that_rounds_to_0_units_makes_no_trade_and_the_run_goes_on():
+    # 5e-324 of a capital of 10, at a price of 100, is a quantity that rounds to 0.
+    m = _market({"A": [100.0] * 3, "B": [100.0] * 3})
+    run = simulate(m, lambda _n, _w: {"A": 0.5, "B": 5e-324}, FREE, 10.0)
+    assert [t.asset for t in run.trades] == ["A"]
+    assert all("B" not in h for h in run.held)
