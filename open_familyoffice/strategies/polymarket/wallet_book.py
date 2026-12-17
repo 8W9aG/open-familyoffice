@@ -260,8 +260,11 @@ def follow(
     agree = int(params.get("agree", 1))
     low, high = float(params.get("low", LOW)), float(params.get("high", HIGH))
     stake = float(params.get("stake", STAKE))
+    # Score the markets that settled since the last hour first, so that the ranking below
+    # reads every payout known now and nothing later.
     book.settle(params.get(SETTLED, {}))
     book.read(open_, at, window)
+    # A ranking changes only when a market settles, so rank again only then.
     if book.ranked_at != book.scored:
         book.ranked = rank(book.eligible(min_markets), top)
         book.ranked_at = book.scored

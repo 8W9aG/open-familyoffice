@@ -1,10 +1,10 @@
 """The measures of the paper on the wallet-copy family (#3041).
 
 The paper asks two questions of Polymarket's daily Bitcoin markets, beside the family's three
-backtests. First, does a wallet's skill in the markets that settled by a date predict its
-return in the markets that settle in the next 30 days (:func:`persistence`)? Second, what
-does a follower earn when it buys the side that a followed wallet bought, at the leader's own
-price, at the next trade, a minute later or an hour later (:func:`follow_gains`)?
+backtests. First, does a wallet's skill at a date predict its return in the next 30 days
+(:func:`persistence`)? Second, a follower buys the side that a followed wallet bought. What
+does it earn at the leader's price, the next trade, a minute later or an hour later
+(:func:`follow_gains`)?
 
 A wallet's return in one market is its profit over the dollars that it paid, as in
 :mod:`open_familyoffice.strategies.polymarket.wallet_book`. Its skill is the t-statistic of

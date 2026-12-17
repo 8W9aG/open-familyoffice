@@ -148,6 +148,42 @@ def persistence(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
+def _build_up(fig: Figure, panel: Panel, by: dict[tuple[str, str], dict[str, Any]],
+              delays: list[str]) -> str:  # fmt: skip
+    """Draw each group's marks at each delay, one delay at a time, with a counter.
+
+    Args:
+        fig: The figure.
+        panel: The panel.
+        by: Each (group, delay)'s line of the results.
+        delays: The delays, in order.
+
+    Returns:
+        The motion's CSS.
+    """
+    starts = [HOLD * i / (len(delays) - 1) for i in range(len(delays))]
+    styles = [reveal(f"d{i}", at, CYCLE) for i, at in enumerate(starts)]
+    for i, d in enumerate(delays):
+        fig.text(panel.x(i), panel.top + panel.height + 16, d, "small", "middle")
+        fig.marks.append(f'<g class="d{i}">')
+        for k, (group, colour, hollow, _) in enumerate(GROUPS):
+            x, row = panel.x(i + (k - 1) * 0.08), by[(group, d)]
+            fig.line(x, panel.y(row["mean"] - 2 * row["se"]), x,
+                     panel.y(row["mean"] + 2 * row["se"]), f"range s{colour}")  # fmt: skip
+            if i:
+                prev = by[(group, delays[i - 1])]
+                fig.line(panel.x(i - 1 + (k - 1) * 0.08), panel.y(prev["mean"]), x,
+                         panel.y(row["mean"]), f"line s{colour}")  # fmt: skip
+            fig.dot(x, panel.y(row["mean"]), 5, f"open s{colour}" if hollow else f"f{colour} ring")
+        fig.marks.append("</g>")
+    for (cls, css), d in zip(counter("n", starts, CYCLE), delays, strict=True):
+        styles.append(css)
+        fig.marks.append(f'<g class="{cls}">')
+        fig.text(panel.left + panel.width, panel.top - 8, f"Delay: {d}", "head", "end")
+        fig.marks.append("</g>")
+    return "".join(styles)
+
+
 def latency(lines: list[dict[str, Any]]) -> str:
     """Figure 3, animated: a follower's return at each delay, built up one delay at a time.
 
@@ -181,27 +217,7 @@ def latency(lines: list[dict[str, Any]]) -> str:
     panel.grid_y([round(low + 0.05 * k, 2) for k in range(round((high - low) * 20) + 1)], 2)
     panel.head("Mean return per dollar, after the fee")
     panel.horizontal(0.0, "axis")
-    starts = [HOLD * i / (len(delays) - 1) for i in range(len(delays))]
-    styles = [reveal(f"d{i}", at, CYCLE) for i, at in enumerate(starts)]
-    for i, d in enumerate(delays):
-        fig.text(panel.x(i), panel.top + panel.height + 16, d, "small", "middle")
-        fig.marks.append(f'<g class="d{i}">')
-        for k, (group, colour, hollow, _) in enumerate(GROUPS):
-            x, row = panel.x(i + (k - 1) * 0.08), by[(group, d)]
-            fig.line(x, panel.y(row["mean"] - 2 * row["se"]), x,
-                     panel.y(row["mean"] + 2 * row["se"]), f"range s{colour}")  # fmt: skip
-            if i:
-                prev = by[(group, delays[i - 1])]
-                fig.line(panel.x(i - 1 + (k - 1) * 0.08), panel.y(prev["mean"]), x,
-                         panel.y(row["mean"]), f"line s{colour}")  # fmt: skip
-            fig.dot(x, panel.y(row["mean"]), 5, f"open s{colour}" if hollow else f"f{colour} ring")
-        fig.marks.append("</g>")
-    for (cls, css), d in zip(counter("n", starts, CYCLE), delays, strict=True):
-        styles.append(css)
-        fig.marks.append(f'<g class="{cls}">')
-        fig.text(panel.left + panel.width, panel.top - 8, f"Delay: {d}", "head", "end")
-        fig.marks.append("</g>")
-    fig.motion = "".join(styles)
+    fig.motion = _build_up(fig, panel, by, delays)
     _labels(
         fig,
         panel.left + panel.width + 10,

@@ -1,14 +1,14 @@
 """Follow the 20 most skilled wallets in Polymarket's daily Bitcoin markets (#3041).
 
-Each market asks whether Bitcoin's price at noon New York time is above its price at noon the
-day before. Each hour, :mod:`open_familyoffice.strategies.polymarket.wallet_book` ranks each
-wallet by its record in the markets that settled by then: the t-statistic of its return per
+Each market asks if Bitcoin's price at noon New York time is above its price a day before.
+Each hour, :mod:`open_familyoffice.strategies.polymarket.wallet_book` ranks each wallet by its
+record in the markets that settled by then. The record is the t-statistic of its return per
 dollar, over at least ``min_markets`` markets. The rule follows the ``top`` wallets with the
-highest. When they bought one side of an open market on net in the last ``window`` hours, and
-that side last traded from ``low`` to ``high``, it buys that side with ``stake`` of the
+highest. They may have bought one side of an open market on net in the last ``window`` hours.
+If that side last traded from ``low`` to ``high``, the rule buys it with ``stake`` of the
 bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker at the trades of the next
-hour, so never at a leader's own trade, and holds it to its payout. It buys each market at
-most once.
+hour, so never at a leader's own trade. It holds the side to its payout, and it buys each
+market at most once.
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """Run the experiments of the paper on the wallet-copy family (#3041).
 
 Each member's run is the harness's own contract replay (``event_replay.replay``) on the series
-that ``scripts/backtest.py`` read, and it must match the member's recorded backtest
+that ``scripts/backtest.py`` read. It must match the member's recorded backtest
 (``backtests/<member>.json``) in each period. The two other experiments read the same
 contracts. :func:`wallet_copy_measures.persistence` asks whether skill at a cut-off predicts
 the next 30 days. :func:`wallet_copy_measures.follow_gains` asks what a follower earns at each
@@ -11,8 +11,8 @@ recorded rules. The results go to ``papers/polymarket-wallet-copy/results.jsonl`
     uv run python scripts/wallet_copy_study.py
 
 The series is in the store of ``scripts/pull_series.py``
-(``volume-staging/prediction-markets``), copied there from the Volume's
-``observations/polymarket-wallets``, or in a member's local backtest store. The bills are in
+(``volume-staging/prediction-markets``), or in a member's local backtest store. Copy it there
+from the Volume's ``observations/polymarket-wallets``. The bills are in
 the shared local cache.
 """
 

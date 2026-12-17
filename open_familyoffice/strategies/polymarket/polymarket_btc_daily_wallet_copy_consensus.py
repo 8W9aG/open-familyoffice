@@ -4,11 +4,11 @@ Each market asks whether Bitcoin's price at noon New York time is above its pric
 day before. Each hour, :mod:`open_familyoffice.strategies.polymarket.wallet_book` ranks each
 wallet by its record in the markets that settled by then. A wallet is skilled when the
 t-statistic of its return per dollar is at least ``t_min``, over at least ``min_markets``
-markets. When at least ``agree`` skilled wallets bought one side of an open market on net in
-the last ``window`` hours, and none bought the other side, and that side last traded from
-``low`` to ``high``, the rule buys it with ``stake`` of the bankroll.
-:mod:`open_familyoffice.event_replay` fills it as a taker at the trades of the next hour, and
-holds it to its payout. It buys each market at most once.
+markets. The rule reads each open market's trades of the last ``window`` hours. At least
+``agree`` skilled wallets must have bought one side on net, and none the other side. That side
+must have last traded from ``low`` to ``high``. Then the rule buys it with ``stake`` of the
+bankroll. :mod:`open_familyoffice.event_replay` fills it as a taker at the trades of the next
+hour, and holds it to its payout. It buys each market at most once.
 """
 
 from __future__ import annotations
@@ -46,6 +46,15 @@ def step(
     t_min = float(params.get("t_min", T_MIN))
 
     def skilled(eligible: dict[float, Record], _top: int) -> frozenset[float]:
+        """Every eligible wallet whose skill is at least ``t_min``.
+
+        Args:
+            eligible: The wallets with enough settled markets, and their records.
+            _top: Not read: this member follows every skilled wallet.
+
+        Returns:
+            The wallets.
+        """
         return frozenset(w for w, r in eligible.items() if r.t() >= t_min)
 
     return follow(at, open_, params, state, skilled)
