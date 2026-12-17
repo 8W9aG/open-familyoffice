@@ -1,0 +1,28 @@
+name: Buy no on the Fed threshold in doubt after a stock sell-off
+description: "The Fed has eased, or held back from tightening, after large falls in stocks, and a thin Kalshi market may price that late. Each day, it reads SPY's close as known then, and its log change over 14 days. After a fall of 5% or more, for each FOMC meeting whose Kalshi markets close within 60 days, it takes only the threshold whose last trade is nearest 50c, and buys no, the side of a lower rate, if that side's last traded price is from 15c to 85c. Each order is 5% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to the decision. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [KALSHI-FED]
+datasets:
+  - {dataset: yahoo-finance, symbol: SPY}
+benchmark: cash
+parameters:
+  days_to_close: 60
+  lookback: 14
+  move: 0.05
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+wanted:
+  - dataset: 30-day fed funds futures (ZQ)
+    provider: CME, through Databento
+    access: paid
+    adds: "The futures-implied probability of each FOMC decision, each day after a sell-off, beside Kalshi's price for the same meeting."
+    expected: "A direct test of the lag: no bought only where Kalshi's price is above the futures' probability. Here the side lost at 7 of 10 positions, mostly in the hikes of 2022."
+    impact: high
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each Fed market, in place of trades alone."
+    expected: "Fills on the day of the signal. Here 74 of 84 orders found no later taker trade on their side."
+    impact: medium
