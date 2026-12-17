@@ -1,0 +1,31 @@
+name: Commodity futures against last week's move
+description: "Lo and MacKinlay's (1990) weekly contrarian book, moved from US stocks to the sixteen registered commodity futures (CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC). Each week it scores each future by minus its return over the last 5 weekday bars, and weights it by the score's distance from the mean of the sixteen, half the gross long and half short. So it buys the futures that fell most against the others last week and sells those that rose most. Yahoo's continuous front-month series are back-adjusted at each future's stated last trading day. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: cash
+tickers: [CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC]
+parameters:
+  week: 5
+  zero: 0
+rule:
+  score: difference(value(zero), return(price(weekdays), week))
+  sizing: {weights: score, side: long_short}
+source:
+  cite: Lo and MacKinlay (1990)
+  sample_end: 1987-12-31
+  published: 1990
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: about USD 199 a month
+    adds: quoted bid/ask spreads and every single contract of the CME and ICE-listed futures, in place of the spread that the harness estimates from Yahoo's daily ranges
+    expected: "The range estimate charged this weekly book about 84% a year, eighteen times its return before costs. Measured spreads of liquid futures are a tick or two, so the net result could change sign; the gross edge, near +4.7% a year, would still need to pass the deflated Sharpe ratio"
+    impact: high
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted continuous futures with a stated roll for all sixteen contracts
+    expected: removes the roll gaps that Yahoo's front months may still carry where the stated last trading day is wrong, which a weekly sort reads as last week's move
+    impact: medium
