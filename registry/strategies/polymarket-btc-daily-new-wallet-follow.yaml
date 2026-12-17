@@ -14,3 +14,10 @@ parameters:
 source:
   cite: Mitts and Ofir (2026)
   published: 2026-03-25
+wanted:
+  - dataset: each wallet's first transaction on Polygon
+    provider: a Polygon indexer, such as Polygonscan's API
+    access: key
+    adds: "Each taker wallet's age on the chain at each trade, in place of its first trade in this series as the rule read it."
+    expected: "A test of Mitts and Ofir's new-wallet screen on wallets new to Polymarket, not only new to one series. Here the side that wallets new to the series bought won 52.9% of the time at a mean fill of 54.8c."
+    impact: low
