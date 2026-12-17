@@ -50,7 +50,7 @@ def quarter_change(bars: Sequence[Bar] | None, first: str) -> float | None:
     end = next_quarter(first)
     before = inside = None
     for b in bars or ():
-        day = b.time[:10]
+        day = b.time[:10]  # pragma: no mutate, equivalent: [:11] adds "T", which sorts the same
         if day < first:
             before = b.values[FIELD]
         elif day < end:
