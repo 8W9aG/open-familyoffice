@@ -187,8 +187,7 @@ class Context:
             back: The offset, in the ticker's bars with a close.
 
         Returns:
-            The time, in seconds since 1970. It is infinite at offset 0 when the reading has
-            no ``now``.
+            The time, in seconds since 1970: infinite at offset 0 when the reading has no ``now``.
 
         Raises:
             Short: The ticker has no bar at ``back``.
@@ -322,8 +321,8 @@ class Context:
                   else dcf_reads.read(self, args) if op == "narrative"
                   else piotroski_reads.read(self, args) if op == "piotroski"
                   else emotion_reads.on_bars(self, args["name"]) if op == "emotion"
-                  else copy_reads.on_bars(self, args) if op == "copied"
-                  else filer_reads.on_bars(self, args) if op == "followed"
+                  else (copy_reads if op == "copied" else filer_reads).on_bars(self, args)
+                  if op in ("copied", "followed")
                   else nights.read(self, op, args) if op in nights.INPUTS
                   else regimes.reads.on_bars(self, op, args["model"]))  # fmt: skip
             return xs, len(xs)

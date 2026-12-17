@@ -1,22 +1,23 @@
 """The ``followed`` input: the positions that the chosen 13F filers opened and closed (#3391).
 
 A copy-trading rule follows the fund managers who did well before. A filer's record here is
-each position that it opened or closed in any ticker of the rule, from ``sec-13f-filers``
-(:mod:`open_familyoffice.data.markets.filer_holdings`). Such a position is an *event*. It is
+each position that it opened or closed in any ticker of the rule. The positions come from
+``sec-13f-filers`` (:mod:`open_familyoffice.data.markets.filer_holdings`). Such a position is
+an *event*. It is
 signed +1 when opened and -1 when closed. Its outcome is the signed return of the ticker over
 ``hold`` bars. The return starts at the close of the first bar at which the filing was public.
 An outcome counts only from the bar at which it ends, so no choice reads a later price.
 
-A filer opens or closes one stock only a few times, so its record pools its events in every
-ticker of the rule. That is the difference from ``copied`` (:mod:`copy_reads`), which ranks an
-insider on the trades in one company. The skill, the eligible filers and the two ways to
-choose them (``skill`` and ``hash``) are those of ``copied``: :func:`copy_reads.chosen`.
+A filer opens or closes one stock only a few times. So its record pools its events in every
+ticker of the rule. ``copied`` (:mod:`copy_reads`) is different: it ranks an insider on the
+trades in one company only. The skill and the eligible filers are those of ``copied``. So are
+the two ways to choose them, ``skill`` and ``hash`` (:func:`copy_reads.chosen`).
 
-At each bar, the value is the number of chosen filers that opened a position made public at
-that bar, less the number that closed one. A filer whose events of one bar cancel, as when
-the ticker's CUSIP changed between two reports, counts 0. An event made public before the
-ticker's first bar with a close is left out. The newest bar also takes the events made public
-after it, up to the reading's time, as ``series`` does.
+At each bar, the value counts the chosen filers whose report was made public at that bar. Each
+filer that opened a position adds 1, and each that closed one takes 1 away. A filer whose
+events of one bar cancel, as when the ticker's CUSIP changed between two reports, counts 0. An
+event made public before the ticker's first bar with a close is left out. The newest bar also
+takes the events made public after it, up to the reading's time, as ``series`` does.
 
 The records are pooled, so the bars of all tickers are read in time order. At one time, the
 outcomes that end then come first, in every ticker, and the values come after. A backtest reads

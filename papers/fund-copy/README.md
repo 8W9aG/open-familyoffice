@@ -126,11 +126,11 @@ The small gain after all opened positions is the one result that the data almost
 - **Original reports only.** A confidential position that an amendment discloses later is not an event, and a filer that skipped a quarter gives no events for the next one.
 - **No factors.** The excess return is over an equal-weighted book of the same stocks, not over the market's factors.
 - **No dividends.** The closes are not adjusted for dividends, for each stock and for the universe alike.
-- **Late start.** The SEC's tables begin in 2013, so a filer becomes eligible only after five outcomes, and the record covers 13 years.
+- **Late start.** The SEC's tables start in 2013, so a filer becomes eligible only after five outcomes, and the record covers 13 years.
 
 ## Conclusion
 
-In the S&P 100's stocks from 2013 to 2026, a 13F filer's past record of disclosed positions does not predict the outcome of its next ones, and the positions opened by the filers that look most skilled earn no more than those of filers chosen by a hash. The pre-registered rule that copies them grew 1 to 4.00 from October 2013, against 7.84 for buy-and-hold, and its control grew 1 to 4.03. For these stocks, copying skilled fund managers from their 13F reports does not pay.
+In the S&P 100's stocks from 2013 to 2026, a 13F filer's past record of disclosed positions does not predict the outcome of its next ones. The positions opened by the filers that look most skilled earn no more than those of filers chosen by a hash. The pre-registered rule that copies them grew 1 to 4.00 from October 2013, against 7.84 for buy-and-hold, and its control grew 1 to 4.03. For these stocks, copying skilled fund managers from their 13F reports does not pay.
 
 ## References
 

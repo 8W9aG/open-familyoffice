@@ -32,8 +32,8 @@ Long shares only count: a row of principal amounts, puts or calls is left out. A
 filers' CIKs. A bar is known from 00:00 UTC on the next day, as in ``sec-13f``.
 
 A position is known for each security of :func:`registered`: each CUSIP that a ticker names in
-this dataset. The SEC's zips are each read once in each process, for all those CUSIPs together,
-because one zip is about 300 MB and a pass for each CUSIP would read each zip many times.
+this dataset. Each process reads each of the SEC's zips once, for all those CUSIPs together.
+One zip is about 300 MB, so a pass for each CUSIP would take too long.
 """
 
 from __future__ import annotations
