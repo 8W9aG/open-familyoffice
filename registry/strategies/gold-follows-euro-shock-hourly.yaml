@@ -1,0 +1,35 @@
+name: Micro gold in the euro's direction for an hour after a euro futures shock
+description: "Lo and MacKinlay's lead-lag (1990), from CME Euro FX futures (6E) to COMEX micro gold futures (MGC), hourly. A rise in the euro is a fall in the dollar, in which gold is priced. Each hour it reads the euro future's return over the last bar over the standard deviation of its last 120 one-bar returns (about five sessions). After a bar above 2 it holds MGC long for the next bar, and after a bar below -2 it holds MGC short for the next bar. Otherwise bills. 6E is read, not traded. The window and threshold are those of haven-fx-after-es-shock-hourly and were not tuned. The benchmark is cash (DTB3). Its hourly bars come from Yahoo, which keeps about 730 days of them, and the futures' spreads are range-estimated (#1360, #464, #1175). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [MGC]
+reads: [6E]
+parameters:
+  one: 1
+  window: 120
+  high: 2
+  low: -2
+rule:
+  # 6E is written as a tree, not an expression: the expression parser reads a leading digit as a number.
+  score: {return: {of: {ticker: {id: "6E"}}, window: one}}
+  when:
+    or:
+      of:
+        - gt: {a: {ratio: {a: {return: {of: {ticker: {id: "6E"}}, window: one}}, b: {volatility: {of: {ticker: {id: "6E"}}, window: window}}}}, b: {value: {name: high}}}
+        - lt: {a: {ratio: {a: {return: {of: {ticker: {id: "6E"}}, window: one}}, b: {volatility: {of: {ticker: {id: "6E"}}, window: window}}}}, b: {value: {name: low}}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Lo and MacKinlay (1990)
+  sample_end: 1987-12-31
+  published: 1990
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Minute bars and top-of-book quotes of single 6E and MGC (or GC) contracts from 2010, in place of Yahoo's 730 days of hourly front-month bars and a range-estimated spread."
+    expected: "About fifteen years of euro shocks, so a lead of about two basis points an hour can be told from zero, and the minutes that gold takes to follow the euro can be measured."
+    impact: high

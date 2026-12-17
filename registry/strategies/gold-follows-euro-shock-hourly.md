@@ -2,6 +2,12 @@
 
 Draw `draw-1217221829`: an explore draw for an hourly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** In the hour after a large hourly move in euro futures, micro gold futures move in the euro's direction.
+- **Rule:** Hold MGC for one hour in the direction of a 6E hourly return beyond two standard deviations of its last 120 bars, else bills.
+- **Result:** +6.4% a year against bills' +4.2% from 2024 to 2026, Sharpe +0.40, with a drawdown of 5.9%; rejected.
+
 ## The claim
 
 In the hour after an hourly bar in which Euro FX futures (`6E`) move by more than two standard deviations, COMEX micro gold futures (`MGC`) move in the euro's direction. A rise in the euro is a fall in the dollar, and gold is priced in dollars. So a position in `MGC` for one hour, long after a euro up-shock and short after a euro down-shock, earns more than bills after costs.
@@ -36,3 +42,33 @@ No ticker report exists for `MGC` or `6E` in `docs/tickers/`. The draw's suggest
 
 - **Expected:** a mean return in the hours held in the euro's direction above zero, and a Sharpe ratio above bills' after costs.
 - **Refuted:** a net Sharpe ratio at or below 0 over bills, or a verdict that fails the deflated Sharpe ratio. A gross edge that the spread removes refutes it after costs too. With about two years of hourly bars, a small edge cannot be told apart from zero, so a weak positive result is not support.
+
+## The result
+
+The test: `scripts/backtest.py gold-follows-euro-shock-hourly`, on Yahoo's hourly bars of `MGC=F` and `6E=F` from 2024-07-22 to 2026-12-17 (13,846 hourly periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's per-contract futures costs and the range-estimated spread.
+
+| | The strategy, net | Bills (the benchmark) |
+| --- | --- | --- |
+| A year | +6.4% | +4.2% |
+| Total | +16.2% | +10.4% |
+| Sharpe ratio | +0.40 | — |
+| Largest drawdown | 5.9% | 0% |
+
+**The verdict is rejected.** The deflated Sharpe ratio is 0.731 over 1 trial, against the level of 0.95. StepM does not reject a zero alpha at a family-wise error of 10%. The rule was in the market in 718 hours, 5.2% of the time, over 616 spells. The mean net return of a held hour was +1.27 basis points, with an in-market probabilistic Sharpe ratio of 0.85 against 0.95. Against random hours at the same exposure, the rule's result is at the 65th percentile (p = 0.35).
+
+A check outside the harness, on the same cached bars, split the 714 euro shocks by side. After the 386 up-shocks, `MGC` rose by a mean of 1.89 basis points in the held hour (standard error 1.60). After the 328 down-shocks, it fell by a mean of 2.35 basis points (standard error 1.94). Together, the gross return in the euro's direction was +2.1 basis points an hour, with a standard error of 1.24, a t-statistic near 1.7. `MGC`'s mean hourly return over the whole sample was +0.35 basis points, so the result does not come from gold's rise in 2024 to 2026.
+
+**The thesis held in sign but not in strength.** Both sides moved the way the thesis expects, and the rule beat bills after costs. But the edge is about one and a half standard errors from zero before costs, and the costs take 34% of the Sharpe ratio before costs (the harness's trading-speed check, over Carver's limit of a third). The costs took 8.1% of capital over the test. Two years of hourly bars cannot tell a lead of two basis points an hour from noise. Unlike `platinum-follows-gold-shock-hourly`, the micro gold future's spread is small enough that the costs do not take the whole gross edge.
+
+- **After the source.** The source's sample ends on 1987-12-31, so all 13,846 periods are after it. The harness gives a Sharpe ratio of +1.12 after it, as its check reports it. There is no span before it to compare.
+
+## What it had to do without
+
+- **Short history.** Yahoo keeps about 730 days of hourly bars (#1360), so the test has 718 hours in the market. A lead of two basis points an hour needs several times as many to be told apart from zero.
+- **Hourly bars only.** If most of the lead lasts minutes, the shock bar takes it in before the rule can act. Minute bars would show how long gold takes to follow the euro.
+- **No quoted spread.** The harness estimates `MGC`'s spread from the bars' range. Micro gold is thinner than the full `GC` contract, so the true spread in the quiet hours may differ.
+- **A tree in place of an expression.** The expression parser reads the leading digit of `6E` as a number, so the rule is written as a canonical tree. The tree is the same rule, and hashes to the same trial.
+
+## Literature issues
+
+None opened. The thesis rests only on Lo and MacKinlay (1990), which `docs/literature/contrarian-profits-overreaction.md` covers. No web search was made.
