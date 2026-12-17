@@ -85,3 +85,19 @@ def test_step_reads_its_lookback_and_days():
     assert _orders(_contract(900, 100), lookback=6) == [Order("M", YES, m.STAKE)]
     assert _orders(_contract(900, 100), bars=_bars(count=25)) == []
     assert _orders(_contract(900, 100), bars=_bars(count=25), days=1) == [Order("M", NO, m.STAKE)]
+
+
+def test_step_leaves_out_a_trade_at_the_start_of_the_lookback():
+    c = _contract(900, 100)
+    edge = Trade(AT - 3 * HOUR, 0.5, 10_000, False)  # exactly 3 hours old, so not counted
+    c = Contract(c.market, c.series, c.opened, c.closes, (edge, *c.trades[1:]), None, None)
+    assert _orders(c) == [Order("M", NO, m.STAKE)]
+
+
+def test_step_reads_the_last_traded_price():
+    c = _contract(900, 100)
+    # The first two trades are out of the band. Only the last trade's price is read.
+    trades = (Trade(AT - 5 * HOUR, 0.95, 10, False), Trade(AT - 2 * HOUR, 0.9, 900, True),
+              Trade(AT - HOUR, 0.5, 100, False))  # fmt: skip
+    c = Contract(c.market, c.series, c.opened, c.closes, trades, None, None)
+    assert _orders(c) == [Order("M", NO, m.STAKE)]
