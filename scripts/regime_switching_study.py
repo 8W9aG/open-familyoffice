@@ -13,6 +13,11 @@ number, the order and the lengths of the spells, and changes only when they fall
 goes through the harness's own ``simulate``, on the market of ``portfolios.portfolio_market``.
 So each run pays the same costs.
 
+Each condition also has a blend (#3274), fixed before any blend ran (:data:`BLENDS`). A blend
+holds the defensive sleeve with a weight ``b`` in [0, 1] and the offensive one with ``1 − b``.
+Each blend is centred on its condition's threshold, so ``b`` is 0.5 where the switch flips. A
+blend has no hold. It runs against the same static mixes and its own shifts, as a switch does.
+
 ``run`` writes each run's returns to :data:`RUNS`. ``report`` writes
 ``papers/regime-switching-portfolios/results.jsonl`` from them.
 """
@@ -66,24 +71,43 @@ CONDITIONS = {
     "trend": ([], {"window": 200}, "price < mean(price, window)"),
     "markov": ([], {"turbulent": 2}, "regime(markov) >= $turbulent"),
 }  # fmt: skip
+# Each condition's blend: its datasets, parameters and weight on the defensive sleeve (#3274).
+# VIX: 0 at a z-score of 0 or less, 0.5 at 1 and 1 at 2 or more. Trend: 0 at 10% above the
+# 200-day mean, 0.5 at it and 1 at 10% below it. Markov: the chance that the market isn't in
+# its calmest state, since the grammar gives only that state's chance (#1532).
+BLENDS = {
+    "vix": ([{"dataset": "fred", "symbol": "VIXCLS"}], {"window": 252, "width": 2},
+            "ratio(zscore(series(fred.VIXCLS), window), $width)"),
+    "trend": ([], {"window": 200, "top": 1.1, "width": 0.2},
+              "ratio(difference($top, ratio(price, mean(price, window))), $width)"),
+    "markov": ([], {"one": 1}, "difference($one, calm(markov))"),
+}  # fmt: skip
+BLEND = " blend"  # a blend's name is its condition's, then this
+REGIMES = (*CONDITIONS, *(f"{c}{BLEND}" for c in BLENDS))  # every regime portfolio of a pair
 STATIC = ("equal", "inverse volatility", "matched")
 
 
 def regime_portfolio(pair: str, condition: str) -> Portfolio:
-    """One of the six regime portfolios, read as the registry reads a portfolio's file.
+    """One of the twelve regime portfolios, read as the registry reads a portfolio's file.
 
     Args:
         pair: A key of :data:`PAIRS`.
-        condition: A key of :data:`CONDITIONS`.
+        condition: One of :data:`REGIMES`: a key of :data:`CONDITIONS` for a switch, or of
+            :data:`BLENDS` then :data:`BLEND` for a blend.
 
     Returns:
         The portfolio, with its tickers set as ``units.load`` sets them.
     """
     offence, defence, hold = PAIRS[pair]
-    datasets, parameters, when = CONDITIONS[condition]
-    block = {"ticker": "SPY", "datasets": datasets, "parameters": parameters, "when": when,
-             "hold": hold, "then": {defence: 1}, "otherwise": {offence: 1}}  # fmt: skip
-    return units._portfolio(Path(f"{pair}-{condition}.yaml"), {
+    if condition.endswith(BLEND):
+        datasets, parameters, blend = BLENDS[condition.removesuffix(BLEND)]
+        reads: dict[str, Any] = {"blend": blend}
+    else:
+        datasets, parameters, when = CONDITIONS[condition]
+        reads = {"when": when, "hold": hold}
+    block = {"ticker": "SPY", "datasets": datasets, "parameters": parameters, **reads,
+             "then": {defence: 1}, "otherwise": {offence: 1}}  # fmt: skip
+    return units._portfolio(Path(f"{pair}-{condition.replace(' ', '-')}.yaml"), {
         "name": f"{pair} {condition}", "description": "The regime study (#3126).",
         "status": "prelive", "weighting": REGIME, "regime": block,
         "strategies": [{"strategy": offence}, {"strategy": defence}],
@@ -112,11 +136,11 @@ def static_portfolio(pair: str, kind: str, defence_weight: float = 0.5) -> Portf
                      weighting="inverse_volatility", window=WINDOW)  # fmt: skip
 
 
-def shifted(path: list[bool], k: int) -> list[bool]:
+def shifted(path: list[float], k: int) -> list[float]:
     """The state path rotated by ``k`` acts, so that its last ``k`` states come first.
 
     Args:
-        path: The state at each act.
+        path: The state at each act, or a blend's weight.
         k: The shift.
 
     Returns:
@@ -158,7 +182,7 @@ class World:
         self.reg = units.load()
         self.settings = Settings(VENUES[VENUE], TAX, seed=0)
         held = [self.reg.strategies[s] for pair in PAIRS.values() for s in pair[:2]]
-        signals = [regime_portfolio(p, c).regime.signal for p in PAIRS for c in CONDITIONS]
+        signals = [regime_portfolio(p, c).regime.signal for p in PAIRS for c in REGIMES]
         self.records = strategy_records(self.reg, Store(store), held + signals)
         self.targets = {s.id: targets_for(s) for s in held}
         self.markets: dict[str, Any] = {}
@@ -184,7 +208,7 @@ class World:
             self.markets[pair] = portfolio_market(self.reg, self.records, p, AT, self.settings)
         m, recs, _dropped = self.markets[pair]
         horizon = finest([self.reg.strategies[h.strategy].horizon for h in p.holdings])
-        states: dict[datetime, bool] = {}
+        states: dict[datetime, float] = {}
         seen: dict[datetime, dict[str, float]] = {}
         policy = combined(self.reg, p, recs, self.targets, self.settings.feed, seen, states=states)
         run = simulate(m, policy, self.settings.venue, self.settings.capital, horizon)
@@ -198,7 +222,7 @@ class World:
 
 
 def run_all(store: Path, draws: int = DRAWS) -> dict[str, Any]:
-    """Run the six regime portfolios, the static mixes and the random shifts.
+    """Run the twelve regime portfolios, the static mixes and the random shifts.
 
     Args:
         store: The local store.
@@ -210,7 +234,7 @@ def run_all(store: Path, draws: int = DRAWS) -> dict[str, Any]:
     """
     world, out = World(store), {}
     progress = Progress("regime study runs",
-                        len(PAIRS) * len(CONDITIONS) * (draws + 3) + len(PAIRS) * 4)  # fmt: skip
+                        len(PAIRS) * len(REGIMES) * (draws + 3) + len(PAIRS) * 4)  # fmt: skip
     for pair in PAIRS:
         for kind in ("equal", "inverse volatility"):
             out[f"{pair} {kind}"] = world.run(static_portfolio(pair, kind), pair)
@@ -218,7 +242,7 @@ def run_all(store: Path, draws: int = DRAWS) -> dict[str, Any]:
         for sleeve, weight in (("offence", 0.0), ("defence", 1.0)):  # each alone, on the market
             out[f"{pair} {sleeve}"] = world.run(static_portfolio(pair, "matched", weight), pair)
             progress.step()
-        for condition in CONDITIONS:
+        for condition in REGIMES:
             p = regime_portfolio(pair, condition)
             real = out[f"{pair} {condition}"] = world.run(p, pair)
             on = sum(real["states"]) / len(real["states"])

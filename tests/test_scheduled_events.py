@@ -357,3 +357,20 @@ def test_a_portfolio_s_holdings_see_scheduled_events_ahead(tmp_path):
     records = {src: store.records(src) for src in (ev_src, px_src)}
     policy = combined(reg, p, records, {s.id: targets_for(s)})
     assert policy(datetime(2024, 1, 30, 21, tzinfo=UTC), {}) == {"SPY": 1.0}
+
+
+def test_a_regime_portfolio_s_condition_sees_scheduled_events_ahead(tmp_path):
+    from open_familyoffice.portfolios import combined
+    from open_familyoffice.switching.regime import Regime
+    from open_familyoffice.units import Holding, Portfolio
+
+    reg, s, store, ev_src, px_src = _ahead(tmp_path)
+    regime = Regime(s, 1, {s.id: 1.0}, {s.id: 0.0})  # the condition is the meeting ahead
+    p = Portfolio("p", "P", "D", "prelive", (Holding(s.id, None),), ["SPY"],
+                  weighting="regime", regime=regime)  # fmt: skip
+    records = {src: store.records(src) for src in (ev_src, px_src)}
+    states = {}
+    policy = combined(reg, p, records, {s.id: targets_for(s)}, states=states)
+    now = datetime(2024, 1, 30, 21, tzinfo=UTC)
+    assert policy(now, {}) == {"SPY": 1.0}
+    assert states == {now: True}  # the condition read the scheduled meeting before its time
