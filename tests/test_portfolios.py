@@ -18,6 +18,7 @@ from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
 from open_familyoffice.portfolios import (
+    STAGES,
     combined,
     contributions,
     evaluate_portfolio,
@@ -272,7 +273,10 @@ def test_the_command_evaluates_a_portfolio_and_records_it(tmp_path, monkeypatch)
     args = ["evaluate-portfolio", "mix", "--store", str(tmp_path / "store"), "--registry", str(reg)]
     out = CliRunner().invoke(cli.main, args)
     assert out.exit_code == 0, out.output
-    assert out.output.startswith("mix: ") and "look-ahead oracle" in out.output
+    assert out.stdout.startswith("mix: ") and "look-ahead oracle" in out.stdout
+    stages = [f"[{i + 1}/4] mix: {s}" for i, s in enumerate(STAGES)]  # (#1748)
+    stages[0] += " on 40 times"
+    assert [line for line in out.stderr.splitlines() if line.startswith("[")] == stages
     assert len(store.evaluations("portfolios", "mix")) == 1
 
 

@@ -30,6 +30,7 @@ from open_familyoffice.bartime import per_year, per_year_stamps
 from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.grammar import comps, periods
+from open_familyoffice.grammar.window_slices import SLICED, sliceable, sliced
 from open_familyoffice.interpreter_context import (
     CLOSE,
     INPUTS,
@@ -236,6 +237,9 @@ def _window_slice(child: Node, count: int, ctx: Context, back: int) -> list[floa
         if start < 0:
             raise Short
         return xs[start:end]
+    if c_op in SLICED and sliceable(child, ctx):
+        # A pair of bar inputs reads each input once, not once a bar (#1748).
+        return sliced(child, count, ctx if ctx.on_bars else replace(ctx, on_bars=True), back)
     return [value(child, ctx, back + k) for k in range(count - 1, -1, -1)]
 
 
