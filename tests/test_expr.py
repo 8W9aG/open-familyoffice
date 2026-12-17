@@ -95,6 +95,10 @@ OPERATOR_CASES = [
     ),
     ("filed(revenue)", {"filed": {"field": "revenue"}}),
     ("insider(buys)", {"insider": {"field": "buys"}}),
+    (
+        "copied(skill, w, step, tg)",
+        {"copied": {"pick": "skill", "least": "w", "hold": "step", "share": "tg"}},
+    ),
     ("text(jaccard_full)", {"text": {"field": "jaccard_full"}}),
     ("emotion(fear)", {"emotion": {"name": "fear"}}),
     ("regime(markov)", {"regime": {"model": "markov"}}),

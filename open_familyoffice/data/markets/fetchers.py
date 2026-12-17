@@ -46,6 +46,7 @@ from open_familyoffice.data.markets import (
     aqr,
     coinbase,
     cups,
+    insider_owners,
     kalshi,
     polymarket,
     polymarket_prices,
@@ -433,6 +434,7 @@ ROOTED = frozenset({filings.DATASET, narrative.DATASET, *(m.DATASET for m in _MA
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar), "sec-xbrl": windowed(sec_xbrl),
     "sec-insiders": windowed(functools.partial(insiders.fetch, get=_sec_paced)),  # #2531
+    insider_owners.DATASET: windowed(functools.partial(insider_owners.fetch, get=_sec_paced)),
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced),
     "macro-calendar": macro_calendar, "index-history": membership.windowed(membership.fetch),
     "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices, "fred": fred,

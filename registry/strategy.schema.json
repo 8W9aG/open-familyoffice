@@ -629,6 +629,43 @@
         {
           "type": "object",
           "properties": {
+            "copied": {
+              "type": "object",
+              "properties": {
+                "pick": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "least": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "hold": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "share": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pick",
+                "least",
+                "hold",
+                "share"
+              ]
+            }
+          },
+          "required": [
+            "copied"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "text": {
               "type": "object",
               "properties": {
