@@ -445,33 +445,36 @@ def test_a_daily_bar_doesnt_hide_an_hourly_bar_at_the_same_time(tmp_path):
     assert store.bars(SPY, "hourly") == [bar]
 
 
-def test_retain_keeps_only_the_lines_it_is_told_to_with_their_seen_at(tmp_path):
+def test_mirror_makes_the_file_hold_exactly_the_lines_with_their_seen_at(tmp_path):
     store = Store(tmp_path)
-    assert store.retain(SPY, lambda line: False) == 0  # no file: nothing to drop
+    assert store.mirror(SPY, []) is False  # no file and no lines: nothing to write
     assert not (tmp_path / "observations").exists()
     one, two = "2026-01-01T00:00:00+00:00", "2026-01-02T00:00:00+00:00"
     store.record(SPY, [Bar(one, {"Close": 1.0}), Bar(two, {"Close": 2.0})], NOW)
     path = tmp_path / "observations" / "yahoo-finance" / "SPY.jsonl"
     before = path.read_text()
-    assert store.retain(SPY, lambda line: True) == 0
+    assert store.mirror(SPY, store.raw_records(SPY)) is False
     assert path.read_text() == before
-    assert store.retain(SPY, lambda line: line["time"] == two) == 1
-    assert path.read_text() == before.splitlines(keepends=True)[1]
-    kept = {"time": two, "values": {"Close": 2.0}, "seen_at": NOW.isoformat()}
-    assert store.records(SPY) == [kept]
+    earlier = "2025-12-31T00:00:00+00:00"
+    kept = {"time": two, "values": {"Close": 2.0}, "seen_at": earlier}
+    assert store.mirror(SPY, [kept]) is True
+    assert len(path.read_text().splitlines()) == 1 and store.raw_records(SPY) == [kept]
     assert not list(path.parent.glob("*.part"))
 
 
-def test_retain_reads_and_writes_the_horizon_s_own_file(tmp_path):
+def test_mirror_reads_and_writes_the_horizon_s_own_file(tmp_path):
     store = Store(tmp_path)
     days = [Bar(f"2026-01-0{d}T05:00:00+00:00", {"Close": 1.0}) for d in (2, 3)]
     store.record(SPY, days, NOW)
     store.record(SPY, [Bar("2026-01-02T15:30:00+00:00", {"Close": 2.0})], NOW, "hourly")
-    assert store.retain(SPY, lambda line: False, "hourly") == 1
+    assert store.mirror(SPY, [], "hourly") is True
     assert store.records(SPY, "hourly") == [] and len(store.records(SPY)) == 2
+    # The daily file holds these lines, but the hourly one doesn't: so the hourly one is written.
+    assert store.mirror(SPY, store.raw_records(SPY), "hourly") is True
+    assert store.raw_records(SPY, "hourly") == store.raw_records(SPY)
 
 
-def test_retain_swaps_its_file_in_whole_so_a_cut_write_keeps_the_old_one(tmp_path, monkeypatch):
+def test_mirror_swaps_its_file_in_whole_so_a_cut_write_keeps_the_old_one(tmp_path, monkeypatch):
     store = Store(tmp_path)
     store.record(SPY, [Bar("2026-01-02T05:00:00+00:00", {"Close": 1.0})], NOW)
     path = tmp_path / "observations" / "yahoo-finance" / "SPY.jsonl"
@@ -482,6 +485,6 @@ def test_retain_swaps_its_file_in_whole_so_a_cut_write_keeps_the_old_one(tmp_pat
 
     monkeypatch.setattr(files_module.os, "replace", cut)
     with pytest.raises(OSError):
-        store.retain(SPY, lambda line: False)
+        store.mirror(SPY, [])
     assert path.read_text() == before
     assert [f.name for f in path.parent.iterdir()] == ["SPY.jsonl"]  # the part file is removed
