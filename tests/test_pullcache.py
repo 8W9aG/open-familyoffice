@@ -409,17 +409,18 @@ def test_the_shared_store_locks_its_state_and_the_seed_runs_under_the_series_loc
 
     shared = pullcache.shared_store(tmp_path)
     assert shared.root == tmp_path / pullcache.SHARED and shared.locked
-    held = []
+    held, names = [], ("prices%2FSPY", "prices%2FTLT%40hourly")  # each series' own lock
 
     def seed(store, needed):
-        lock = tmp_path / pullcache.SHARED / "locks" / "prices%2FSPY.lock"
-        with lock.open("a") as f:
-            try:
-                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                held.append((store, list(needed)))
+        for name in names:
+            lock = tmp_path / pullcache.SHARED / "locks" / f"{name}.lock"
+            with lock.open("a") as f:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    held.append((name, store, list(needed)))
 
-    plan = {(SPY, DAILY): DAILY}
+    plan = {(SPY, DAILY): DAILY, (TLT, HOURLY): HOURLY}
     pullcache.pull_through(Store(tmp_path / "s1"), shared, {"prices": Prices()}, plan,
                            DAY0 + timedelta(days=4, hours=12), seed=seed)  # fmt: skip
-    assert held == [(shared, [(SPY, DAILY)])]
+    assert held == [(name, shared, list(plan)) for name in names]

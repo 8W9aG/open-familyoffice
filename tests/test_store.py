@@ -469,6 +469,9 @@ def test_mirror_reads_and_writes_the_horizon_s_own_file(tmp_path):
     store.record(SPY, [Bar("2026-01-02T15:30:00+00:00", {"Close": 2.0})], NOW, "hourly")
     assert store.mirror(SPY, [], "hourly") is True
     assert store.records(SPY, "hourly") == [] and len(store.records(SPY)) == 2
+    # The daily file holds these lines, but the hourly one doesn't: so the hourly one is written.
+    assert store.mirror(SPY, store.raw_records(SPY), "hourly") is True
+    assert store.raw_records(SPY, "hourly") == store.raw_records(SPY)
 
 
 def test_mirror_swaps_its_file_in_whole_so_a_cut_write_keeps_the_old_one(tmp_path, monkeypatch):
