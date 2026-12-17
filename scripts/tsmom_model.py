@@ -18,7 +18,7 @@ from typing import Any
 import numpy as np
 
 from open_familyoffice import cash, metrics
-from open_familyoffice.actions import CLOSE, DIVIDEND
+from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import Data, Targets
 

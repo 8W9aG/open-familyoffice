@@ -8,7 +8,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import fetchers, insiders, spinoffs
+from open_familyoffice import insiders, spinoffs
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source

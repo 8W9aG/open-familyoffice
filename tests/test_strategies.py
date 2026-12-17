@@ -197,8 +197,8 @@ def test_own_sources_add_up_and_a_shared_cik_s_eps_is_read_once(monkeypatch):
 def test_an_hourly_strategy_reads_a_tickers_hourly_source_and_a_daily_one_its_first(tmp_path):
     from dataclasses import replace
 
-    from open_familyoffice import alpha_vantage_intraday as intraday
-    from open_familyoffice.fetchers import HOUR
+    from open_familyoffice.data.markets import alpha_vantage_intraday as intraday
+    from open_familyoffice.data.markets.fetchers import HOUR
     from open_familyoffice.store import Store
     from tests.test_harness import _registry
 

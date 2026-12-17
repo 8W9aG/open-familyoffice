@@ -15,7 +15,7 @@ sources:
   - registry/tickers/KALSHI-FED.yaml
   - registry/datasets/kalshi.yaml
   - "Registry dataset kalshi, series KXFED and each FED- and KXFED- market (660 markets, trades from 2021-07-02 to 2026-12-14), read from the Modal Volume on 2026-12-14"
-  - open_familyoffice/kalshi.py
+  - open_familyoffice/data/markets/kalshi.py
   - open_familyoffice/costs.py
   - open_familyoffice/tax.py
   - open_familyoffice/fomc.py
@@ -71,7 +71,7 @@ of its rules. The FOMC sets the rate that settles the markets, and its calendar 
 ## 3. The data
 
 The source is the registered dataset `kalshi`, from Kalshi's public API with no key
-(`registry/datasets/kalshi.yaml`, `open_familyoffice/kalshi.py`).
+(`registry/datasets/kalshi.yaml`, `open_familyoffice/data/markets/kalshi.py`).
 
 - **The series' bars are membership, not prices.** A bar of `KXFED` lists the markets that
   opened at its time, with each market's close time as the field's value. So

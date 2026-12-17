@@ -30,7 +30,7 @@ from collections.abc import Callable, Mapping
 from datetime import datetime
 from pathlib import Path
 
-from open_familyoffice.fetchers import Fetcher
+from open_familyoffice.data.markets.fetchers import Fetcher
 from open_familyoffice.storage.files import hold_locks
 from open_familyoffice.store import KNOWN, Bar, Store, series_key
 from open_familyoffice.tick import Series, pull

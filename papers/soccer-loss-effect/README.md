@@ -161,7 +161,7 @@ uv run python scripts/paper_figures.py
 uv run pytest tests/test_soccer_model.py tests/test_cups.py tests/test_cup_input.py tests/test_paper_figures.py
 ```
 
-The model and the trades are in [`scripts/soccer_model.py`](../../scripts/soccer_model.py), the study in [`scripts/soccer_study.py`](../../scripts/soccer_study.py) and the figures in [`scripts/soccer_figures.py`](../../scripts/soccer_figures.py). The match data and its public times are in [`open_familyoffice/cups.py`](../../open_familyoffice/cups.py), and the rule input `cup` in [`open_familyoffice/cup_reads.py`](../../open_familyoffice/cup_reads.py). The strategies are [`registry/strategies/soccer-loss-both-short.yaml`](../../registry/strategies/soccer-loss-both-short.yaml) and [`registry/strategies/soccer-loss-short.yaml`](../../registry/strategies/soccer-loss-short.yaml), and their records are in [`backtests/`](../../backtests/).
+The model and the trades are in [`scripts/soccer_model.py`](../../scripts/soccer_model.py), the study in [`scripts/soccer_study.py`](../../scripts/soccer_study.py) and the figures in [`scripts/soccer_figures.py`](../../scripts/soccer_figures.py). The match data and its public times are in [`open_familyoffice/data/markets/cups.py`](../../open_familyoffice/data/markets/cups.py), and the rule input `cup` in [`open_familyoffice/cup_reads.py`](../../open_familyoffice/cup_reads.py). The strategies are [`registry/strategies/soccer-loss-both-short.yaml`](../../registry/strategies/soccer-loss-both-short.yaml) and [`registry/strategies/soccer-loss-short.yaml`](../../registry/strategies/soccer-loss-short.yaml), and their records are in [`backtests/`](../../backtests/).
 
 ### Appendix B: The subgroups
 

@@ -25,7 +25,8 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import spinoff_sections, web
+from open_familyoffice import spinoff_sections
+from open_familyoffice.data.markets import web
 from open_familyoffice.spinoff.parent import ANNOUNCEMENT, COMPLETED, PARENT, load_lookup
 from open_familyoffice.spinoff.size import (
     RELATIVE_SIZE,

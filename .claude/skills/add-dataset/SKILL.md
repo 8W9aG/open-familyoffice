@@ -19,7 +19,7 @@ A new dataset's or ticker's first pull runs on this machine. You upload its file
 
 2. **Add the fetcher and its tests.**
 
-   - Register the fetcher in `open_familyoffice/fetchers.FETCHERS` (and `fetchers.BACKFILL` if needed).
+   - Register the fetcher in `open_familyoffice/data/markets/fetchers.py` (`FETCHERS`) (and `fetchers.BACKFILL` if needed).
    - Write unit tests with fakes for the network so `pytest` makes no live requests.
    - Run the `test-new-paths` skill and `make mutation BASE=origin/main` until no mutant survives.
 

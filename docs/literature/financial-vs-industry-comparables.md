@@ -72,7 +72,7 @@ P/E and EV/EBITDA gaps did not predict the next quarter's return. The paper says
 
 ## Use in this repo
 
-**The 78 items are not on `sec-xbrl` (point 1).** `registry/datasets/sec-xbrl.yaml` has about 30 fields, most of them annual, and only revenue, diluted EPS and dividends per share each quarter. Its values are point-in-time, each public the day after its filing. That is stricter than the paper's timing. But XBRL starts in about 2009, so twelve quarters of history start in about 2012. The repo has no industry code. The EDGAR submissions file that `open_familyoffice/fetchers.py` already reads gives each filer's SIC code, but only the current one.
+**The 78 items are not on `sec-xbrl` (point 1).** `registry/datasets/sec-xbrl.yaml` has about 30 fields, most of them annual, and only revenue, diluted EPS and dividends per share each quarter. Its values are point-in-time, each public the day after its filing. That is stricter than the paper's timing. But XBRL starts in about 2009, so twelve quarters of history start in about 2012. The repo has no industry code. The EDGAR submissions file that `open_familyoffice/data/markets/fetchers.py` already reads gives each filer's SIC code, but only the current one.
 
 **It fits multiples, and predicts returns only weakly (point 2).** The paper's main result is a better estimate of a firm's multiple, which is a valuation tool, not a signal. The return test gives a small slope for P/B and P/S, with no portfolio and no cost. Prices closed about 3% of the gap in a year. So a strategy from it is a hypothesis, and the paper doesn't test it. A screen on the gap would turn over slowly, since comps persist, so costs would be small. That is a point for a test, not evidence of a profit.
 

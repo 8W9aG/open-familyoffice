@@ -11,7 +11,7 @@ import pytest
 
 from open_familyoffice import portfolios, spec, tearsheet, tick, tick_reads, units
 from open_familyoffice.bartime import HOUR
-from open_familyoffice.fetchers import backfill
+from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.harness import CAPITAL, market, simulate, strategy_policy
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Bar, Store

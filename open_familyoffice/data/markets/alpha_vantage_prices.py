@@ -25,7 +25,7 @@ import urllib.request
 from datetime import UTC, date, datetime
 from zoneinfo import ZoneInfo
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 from open_familyoffice.storage.symbol_windows import window
 from open_familyoffice.store import Bar
 
@@ -65,7 +65,10 @@ def alpha_vantage_prices(symbol: str, horizon: str, last: str | None) -> list[Ba
             gives the reply's note. A window that isn't two dates gets the ValueError of
             :func:`symbol_windows.window`.
     """
-    from open_familyoffice.fetchers import ALPHA_VANTAGE_URL, FetchSkipped  # fetchers imports this
+    from open_familyoffice.data.markets.fetchers import (  # fetchers imports this
+        ALPHA_VANTAGE_URL,
+        FetchSkipped,
+    )
 
     del horizon, last  # one request reads the whole daily history
     symbol, start, end = window(symbol)

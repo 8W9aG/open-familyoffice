@@ -24,9 +24,9 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from open_familyoffice import evaluation
-from open_familyoffice.actions import consistent, suspect_splits
+from open_familyoffice.data.markets.actions import consistent, suspect_splits
+from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.evaluation import Check
-from open_familyoffice.fetchers import backfill
 from open_familyoffice.schedule import bar_horizon
 from open_familyoffice.store import known_times
 

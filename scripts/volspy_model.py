@@ -15,7 +15,7 @@ from typing import Any
 
 import numpy as np
 
-from open_familyoffice.actions import CLOSE, DIVIDEND
+from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND
 from open_familyoffice.store import Bar
 
 TARGET_VOL = 0.16  # 16% annual long-run US equity volatility target, fixed in advance

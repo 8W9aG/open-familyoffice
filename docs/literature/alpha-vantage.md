@@ -43,7 +43,7 @@ The premium page labels the annual prices "/month". Ten times the monthly price,
 
 **FRED at one remove.** The economic series come from the FRED API. The docs don't say which vintage, so they are likely the latest, the problem that #295 fixed for FRED's own fetcher. Section 20 also binds the user to FRED's terms, so these series give nothing that `fetchers.fred` doesn't.
 
-**Credit.** The docs state plainly which endpoints and history lengths are premium. They give raw prices as well as adjusted ones, which is the design that `open_familyoffice/actions.py` needs (#272). The prices are public, with no hidden overage charges.
+**Credit.** The docs state plainly which endpoints and history lengths are premium. They give raw prices as well as adjusted ones, which is the design that `open_familyoffice/data/markets/actions.py` needs (#272). The prices are public, with no hidden overage charges.
 
 ## Use in this repo
 

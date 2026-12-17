@@ -7,14 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import (
-    autoeval,
-    betting,
-    betting_checks,
-    football,
-    tick,
-)
+from open_familyoffice import autoeval, betting, betting_checks, tick
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import dixon_coles_football as dcf

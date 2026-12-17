@@ -9,8 +9,9 @@ import pytest
 from click.testing import CliRunner
 from labinacan.site import build as site_build
 
-from open_familyoffice import cli, climb, fetchers, site, strategies, units
+from open_familyoffice import cli, climb, site, strategies, units
 from open_familyoffice.climb import Climb, Climbs, Entry
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.harness import Run, Settings
 from open_familyoffice.trials import Ledger

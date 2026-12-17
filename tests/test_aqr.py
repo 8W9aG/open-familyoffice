@@ -9,7 +9,7 @@ from datetime import timedelta
 
 import pytest
 
-from open_familyoffice import aqr, fetchers
+from open_familyoffice.data.markets import aqr, fetchers
 from open_familyoffice.store import Bar
 
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"

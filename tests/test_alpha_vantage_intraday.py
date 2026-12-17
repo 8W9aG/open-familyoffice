@@ -7,8 +7,8 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from open_familyoffice import alpha_vantage_intraday as av
-from open_familyoffice.fetchers import FETCHERS, HOURLY_BACKFILL, FetchSkipped
+from open_familyoffice.data.markets import alpha_vantage_intraday as av
+from open_familyoffice.data.markets.fetchers import FETCHERS, HOURLY_BACKFILL, FetchSkipped
 from open_familyoffice.schedule import HOURLY
 
 

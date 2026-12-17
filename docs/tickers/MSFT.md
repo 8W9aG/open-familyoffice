@@ -64,7 +64,7 @@ The price source is `yahoo-finance`, symbol `MSFT`: 10,263 daily bars from 1986-
 
 - **Gaps:** none is longer than 7 days. The longest is from 2001-09-10 to 2001-09-17, when the US exchanges closed after the attacks of 11 September.
 - **Splits:** the store has nine, from 1987-09-21 to 2003-02-18. Microsoft's own page also calls the 2003 split its ninth. The check for missed splits (`actions.suspect_splits`) flags no bar.
-- **Dividends:** the store has 92, the first on 2003-02-19. The one on 2004-11-15 was $3.08 a share, far above the others. A return from closes alone shows a false fall on that day. `open_familyoffice/actions.py` adds the dividend back.
+- **Dividends:** the store has 92, the first on 2003-02-19. The one on 2004-11-15 was $3.08 a share, far above the others. A return from closes alone shows a false fall on that day. `open_familyoffice/data/markets/actions.py` adds the dividend back.
 - **Price level:** Yahoo divides old prices by later splits. A rule that reads the price level in the 1990s sees a level that no one traded at.
 - **Timing:** earnings releases usually come after the close, so the next session shows the reaction.
 - **Survivorship:** `MSFT` is in the registry because it is large today. Its own history is whole, but the choice of this company is hindsight. Its past return says little about a stock picked in 1986.

@@ -79,4 +79,4 @@ The mean unit gain at k = 0 falls too, from 3.93 cents a contract in January 202
 
 **It is a reference for the review of Jia and Sun (#2110).** Both papers find a small set of skilled Polymarket wallets. This paper adds that the market prices their public trades within seconds, so a slow follower does not earn their edge. A comment on #2110 records the comparison for that review.
 
-**Wallet data.** The repo's Polymarket fetcher (`open_familyoffice/polymarket.py`) stores trades for named series, not each wallet's history. A copy-trading unit would need the full on-chain history, as this paper uses. With the paper's own result, such a unit would need fills within seconds, which the repo's daily replay cannot model. So this review opens no issue for it.
+**Wallet data.** The repo's Polymarket fetcher (`open_familyoffice/data/markets/polymarket.py`) stores trades for named series, not each wallet's history. A copy-trading unit would need the full on-chain history, as this paper uses. With the paper's own result, such a unit would need fills within seconds, which the repo's daily replay cannot model. So this review opens no issue for it.

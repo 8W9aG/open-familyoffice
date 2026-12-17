@@ -29,7 +29,6 @@ import volspy_model as vm  # noqa: E402
 from open_familyoffice import (  # noqa: E402
     cash,
     dividend_tax,
-    fetchers,
     harness,
     metrics,
     overfitting,
@@ -39,6 +38,7 @@ from open_familyoffice import (  # noqa: E402
     withholding,
 )
 from open_familyoffice.costs import VENUES  # noqa: E402
+from open_familyoffice.data.markets import fetchers  # noqa: E402
 from open_familyoffice.harness import Market, Run, Settings, evaluate, simulate  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.units import Source, Strategy  # noqa: E402

@@ -8,7 +8,8 @@ from datetime import date
 import pandas as pd
 import pytest
 
-from open_familyoffice import fetchers, migrations, units, yahoo_fx
+from open_familyoffice import migrations, units
+from open_familyoffice.data.markets import fetchers, yahoo_fx
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
 

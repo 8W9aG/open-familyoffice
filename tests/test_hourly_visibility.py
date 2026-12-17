@@ -8,7 +8,8 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import pytest
 
-from open_familyoffice import fetchers, units
+from open_familyoffice import units
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.feed import basis
 from open_familyoffice.harness import strategy_policy
 from open_familyoffice.schedule import DAILY, HOURLY

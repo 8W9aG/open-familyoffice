@@ -18,14 +18,10 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import (
-    alpha_vantage_intraday,
-    aqr,
     auctions,
     central_bank_pages,
     central_banks,
-    coinbase,
     cot,
-    cups,
     earnings,
     eia,
     filings,
@@ -37,27 +33,35 @@ from open_familyoffice import (
     releases,
     spincos,
     spinoffs,
-    web,
     wikipedia,
     xbrl,
-    yahoo_fx,
 )
 from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
 from open_familyoffice import holdings as sec13f
-from open_familyoffice import kalshi as kalshi
-from open_familyoffice import polymarket as polymarket
-from open_familyoffice import polymarket_prices as polymarket_prices
-from open_familyoffice.alpha_vantage_prices import alpha_vantage_prices as alpha_vantage_prices
 from open_familyoffice.bartime import HOUR
 from open_familyoffice.data.macro import cleveland_nowcast
-from open_familyoffice.french_library import french
+from open_familyoffice.data.markets import (
+    alpha_vantage_intraday,
+    aqr,
+    coinbase,
+    cups,
+    kalshi,
+    polymarket,
+    polymarket_prices,
+    web,
+    yahoo_fx,
+)
+from open_familyoffice.data.markets.alpha_vantage_prices import (
+    alpha_vantage_prices as alpha_vantage_prices,
+)
+from open_familyoffice.data.markets.french_library import french
+from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
+from open_familyoffice.data.markets.yahoo_rows import kept as _kept
+from open_familyoffice.data.markets.yahoo_rows import utc as _utc
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import KNOWN, Bar
-from open_familyoffice.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
-from open_familyoffice.yahoo_rows import kept as _kept
-from open_familyoffice.yahoo_rows import utc as _utc
 
 OVERLAP = timedelta(days=7)  # how far back a later pull starts, to see revisions
 # Only the store's bar horizons: a 3-month bar once went into a daily file (#1548).
@@ -144,8 +148,8 @@ def yahoo(symbol: str, horizon: str, last: str | None,
     The fields are Yahoo's own: Open, High, Low, Close, Adj Close and Volume. Yahoo adjusts
     Close for the splits it knows when it is pulled, and Adj Close for dividends too. An
     ex-date's bar also has ``Dividends`` or ``Stock Splits`` (:data:`YAHOO_ACTIONS`), which
-    :mod:`open_familyoffice.actions` reads. A field with no value, or an event field of 0, is
-    left out of its bar.
+    :mod:`open_familyoffice.data.markets.actions` reads. A field with no value, or an event
+    field of 0, is left out of its bar.
 
     Yahoo also gives the hourly bar that is still open. The pull leaves it out, so the tick
     reads only closed hourly bars, as a backtest does (:data:`HOURLY_BACKFILL`, #1229). The
@@ -221,12 +225,8 @@ def fred(symbol: str, horizon: str, last: str | None) -> list[Bar]:
             continue
         val = float(obs["value"])
         if math.isfinite(val):
-            out.append(
-                Bar(
-                    f"{obs['date']}T00:00:00+00:00",
-                    {"value": val, KNOWN: fred_known(obs["realtime_start"])},
-                )
-            )
+            known = fred_known(obs["realtime_start"])
+            out.append(Bar(f"{obs['date']}T00:00:00+00:00", {"value": val, KNOWN: known}))
     return out
 
 

@@ -7,9 +7,9 @@ divided the bars seen after it by the split. With no correction, a 4-for-1 split
 75% crash.
 
 An ex-date's bar carries the event: ``Stock Splits`` or ``Dividends``
-(:data:`open_familyoffice.yahoo_rows.YAHOO_ACTIONS`). :func:`consistent` puts every bar on the
-share basis of a time t. It uses only the bars and events seen by t, so a backtest at t sees no
-later split.
+(:data:`open_familyoffice.data.markets.yahoo_rows.YAHOO_ACTIONS`). :func:`consistent` puts
+every bar on the share basis of a time t. It uses only the bars and events seen by t, so a
+backtest at t sees no later split.
 
 Its first pull can back-fill a series. Each back-filled bar is visible from its own time plus
 the dataset's delay, which is in fetchers.BACKFILL (#302). Its values are on the share basis

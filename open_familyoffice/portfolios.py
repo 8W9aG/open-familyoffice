@@ -32,8 +32,8 @@ from open_familyoffice import (
     survivorship,
 )
 from open_familyoffice import capital as use
-from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
+from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled

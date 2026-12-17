@@ -14,28 +14,23 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import (
+from open_familyoffice import cot, filings, gdelt, membership, spincos, wikipedia
+from open_familyoffice import fred as fredapi
+from open_familyoffice.data.macro import cleveland_nowcast
+from open_familyoffice.data.markets import (
     alpha_vantage_intraday,
     aqr,
     coinbase,
-    cot,
     cups,
     fetchers,
-    filings,
     french_library,
-    gdelt,
     kalshi,
-    membership,
     polymarket,
     polymarket_prices,
-    spincos,
     web,
-    wikipedia,
 )
-from open_familyoffice import alpha_vantage_prices as alpha_vantage_prices_module
-from open_familyoffice import fred as fredapi
-from open_familyoffice.data.macro import cleveland_nowcast
-from open_familyoffice.fetchers import (
+from open_familyoffice.data.markets import alpha_vantage_prices as alpha_vantage_prices_module
+from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     FetchSkipped,
     alpha_vantage,
@@ -47,7 +42,7 @@ from open_familyoffice.fetchers import (
     sec_xbrl,
     yahoo,
 )
-from open_familyoffice.french_library import french, french_bars
+from open_familyoffice.data.markets.french_library import french, french_bars
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 

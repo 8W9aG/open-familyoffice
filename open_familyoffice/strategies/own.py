@@ -12,7 +12,6 @@ from datetime import timedelta
 from open_familyoffice import (
     conditions,
     cot,
-    cups,
     dcf,
     filings,
     fxcarry,
@@ -23,7 +22,8 @@ from open_familyoffice import (
     wikipedia,
 )
 from open_familyoffice import earnings as pead
-from open_familyoffice.fetchers import backfill
+from open_familyoffice.data.markets import cups
+from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.schedule import bar_horizon
 from open_familyoffice.spec import (
     EARNINGS,

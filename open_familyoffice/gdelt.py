@@ -28,7 +28,7 @@ from datetime import UTC, datetime, timedelta
 
 from labinacan.progress import Progress
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Registry, Source
