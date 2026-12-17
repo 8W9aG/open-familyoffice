@@ -4,8 +4,8 @@ The ``sec-insiders`` dataset (:mod:`insiders`) sums an issuer's Form 4 filings b
 loses who traded. This dataset reads the same SEC quarterly zips and keeps the reporting owner.
 A rule can then rank each insider on the trades that the insider made public before.
 
-A bar is one reporting owner's Form 4 and 4/A filings of one day in one issuer, when they hold
-an open-market purchase (code P) or sale (code S). Its fields:
+A bar is one reporting owner's Form 4 and 4/A filings of one day in one issuer. The filings
+must hold an open-market purchase (code P) or sale (code S). Its fields:
 
 - :data:`OWNER`: the owner's central index key (CIK), as a float. A float64 holds a CIK of ten
   digits exactly.
@@ -188,7 +188,8 @@ def bars(rows: Iterable[Found]) -> list[Bar]:
     Returns:
         The bars, in time order: by day, then by owner.
     """
-    out, place = [], {}  # place: each day's next bar's microseconds
+    out: list[Bar] = []
+    place: dict[str, int] = {}  # each day's next bar's microseconds
     for filed, owner, fields, known in sorted(rows, key=lambda r: (r[0], r[1])):
         n = place.get(filed, 0)
         place[filed] = n + 1

@@ -46,6 +46,7 @@ MEMBERS = (FAMILY, "insider-copy-hashed")
 REFERENCE = "insider-open-market-buyers"  # every purchase, with no choice of insider
 OUT = ROOT / "papers" / SLUG / "results.jsonl"
 STORE = CACHE / "shared"  # the shared local store of scripts/backtest.py
+START = "2008-12-09"  # the first day of the family's backtests
 KEYS = tuple(f"r{h}" for h in cm.HORIZONS)  # the raw outcomes, by holding
 EXCESS = tuple(f"x{h}" for h in cm.HORIZONS)  # the outcomes over the equal-weighted universe
 
@@ -57,13 +58,14 @@ def record(unit: str) -> dict[str, Any]:  # pragma: no cover (reads the recorded
         unit: The strategy's id.
 
     Returns:
-        Its verdict, checks, metrics, net run and 1/N, and its wealth and 1/N's at every
-        fifth bar.
+        Its verdict, checks, metrics, net run, buy-and-hold and 1/N, and its wealth and
+        buy-and-hold's at every fifth bar.
     """
     found = json.loads((ROOT / "backtests" / f"{unit}.json").read_text(encoding="utf-8"))
-    keep = ("verdict", "checks", "metrics", "strategy, net", "1/N", "start", "end", "periods",
+    keep = ("verdict", "checks", "metrics", "strategy, net", "buy and hold", "1/N", "start",
+            "end", "periods",
             "trades", "family")  # fmt: skip
-    wealth, w, b = [], 1.0, 1.0  # the unit's wealth and its benchmark's (1/N)
+    wealth, w, b = [], 1.0, 1.0  # the unit's wealth and its benchmark's (buy-and-hold)
     for when, net, bench in found["series"]:
         w, b = w * (1.0 + net), b * (1.0 + bench)
         wealth.append([when[:10], w, b])
@@ -134,13 +136,13 @@ def add_excess(rows: list[dict[str, Any]], closes_by: Closes) -> None:  # pragma
 
 
 def experiments(
-    rows: list[dict[str, Any]], companies: int, p: dict[str, Any]
+    rows: list[dict[str, Any]], dates: dict[str, list[str]], p: dict[str, Any]
 ) -> list[dict[str, Any]]:  # pragma: no cover (on the local store's events)
     """The sample, persistence and follow lines of the results.
 
     Args:
         rows: The events' rows, with their outcomes.
-        companies: The companies with closes.
+        dates: Each company's dates with a close.
         p: The skilled member's parameters.
 
     Returns:
@@ -149,7 +151,7 @@ def experiments(
     least = int(p["least"])
     buys = [r for r in rows if r["net"] > 0]
     eligible = [r for r in rows if r["n"] >= least]
-    out = [{"experiment": "sample", "companies": companies,
+    out = [{"experiment": "sample", "companies": len(dates),
             "insiders": len({r["owner"] for r in rows}), "events": len(rows),
             "purchases": len(buys), "sales": sum(r["net"] < 0 for r in rows),
             "eligible events": len(eligible),
@@ -169,6 +171,11 @@ def experiments(
               "hashed": [r for r in buys if r["hashed"]]}  # fmt: skip
     for name, found in groups.items():
         out.append({"experiment": "follow", "group": name, **cm.follow(found, EXCESS)})
+        bars: dict[str, list[int]] = {}
+        for r in found:
+            bars.setdefault(r["ticker"], []).append(r["bar"])
+        out.append({"experiment": "held", "group": name,
+                    **cm.held(bars, dates, int(p["window"]), START)})  # fmt: skip
     return out
 
 
@@ -179,7 +186,8 @@ def main() -> None:  # pragma: no cover (reads the local store)
     rows, closes_by = read_events(registry, unit)
     add_excess(rows, closes_by)
     out = [record(m) for m in (*MEMBERS, REFERENCE)]
-    out += experiments(rows, len(closes_by), dict(unit.parameters))
+    dates = {t: d for t, (d, _) in closes_by.items()}
+    out += experiments(rows, dates, dict(unit.parameters))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", encoding="utf-8") as fh:
         for row in out:

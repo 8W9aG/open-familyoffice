@@ -1,7 +1,6 @@
 """Incremental reading context and series cache for the rule interpreter (#1036).
 
-Tracks each input's extracted values across forward rebalances of a rule. When the feed
-appends bars in place to the same view list, only the new tail is extracted.
+Tracks each input's values across a rule's rebalances; a feed grown in place extracts its tail.
 
 Each node has a clock (:func:`clock_of`, #1074). Inside a node that reads the ticker's bars, an
 offset counts those bars. A ``series`` is read on them: at each bar, the last value that was

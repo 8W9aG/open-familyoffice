@@ -90,3 +90,14 @@ def test_the_index_averages_the_stocks_with_a_close_each_day():
     assert got["d1"] == 1.0
     assert got["d2"] == pytest.approx(1.1)  # B's first close has no return
     assert got["d3"] == pytest.approx(1.1 * (1 + (0.0 + 0.2) / 2))
+
+
+def test_held_counts_the_stocks_with_a_recent_purchase_each_day():
+    dates = {"A": ["d1", "d2", "d3"], "B": ["d2", "d3"]}
+    got = cm.held({"A": [0], "B": [1]}, dates, window=2)
+    # d1: A. d2: A (1 bar after). d3: B only (A's purchase is 2 bars back).
+    assert got == {"mean": 1.0, "zero": 0.0}
+    assert cm.held({}, dates, 2) == {"mean": 0.0, "zero": 1.0}
+    assert cm.held({}, {}, 2) == {"mean": None, "zero": None}
+    assert cm.held({"A": [0], "B": [1]}, dates, 2, since="d3") == {"mean": 1.0, "zero": 0.0}
+    assert cm.held({"A": [0]}, dates, 2, since="d2") == {"mean": 0.5, "zero": 0.5}

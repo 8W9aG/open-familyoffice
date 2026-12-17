@@ -50,7 +50,7 @@ def _ticks(low: float, high: float, step: float) -> list[float]:
 
 
 def wealth(lines: list[dict[str, Any]]) -> str:
-    """Figure 1: each unit's wealth against the equal-weighted universe's.
+    """Figure 1: each unit's wealth against buy-and-hold of the universe.
 
     Args:
         lines: The paper's results.
@@ -65,13 +65,13 @@ def wealth(lines: list[dict[str, Any]]) -> str:
     fig = Figure(
         [f"Copying skilled insiders grew 1 to {skilled:.2f}, against {hashed:.2f} for insiders "
          "chosen",
-         f"by a hash and {base[-1][2]:.2f} for the equal-weighted universe"],
-        [f"Wealth of each unit and of 1/N, from 1 on {base[0][0]}, after costs and tax; "
+         f"by a hash and {base[-1][2]:.2f} for buy-and-hold of the universe"],
+        [f"Wealth of each unit and of buy-and-hold, from 1 on {base[0][0]}, net of costs; "
          "weekly holdings",
          "of S&P 100 members whose chosen insiders bought on the open market in 126 bars"],
         f"Four lines of wealth from {base[0][0][:4]} to {base[-1][0][:4]}. Copying the skilled "
         f"insiders ends at {skilled:.2f}, insiders chosen by a hash at {hashed:.2f}, any "
-        f"insider purchase at {anyone:.2f}, and the equal-weighted universe at "
+        f"insider purchase at {anyone:.2f}, and buy-and-hold of the universe at "
         f"{base[-1][2]:.2f}.",
     )  # fmt: skip
     values = [w for rows in curves.values() for _, w, _ in rows] + [b for _, _, b in base]
@@ -87,7 +87,7 @@ def wealth(lines: list[dict[str, Any]]) -> str:
     for unit, colour, _ in UNITS:
         rows = curves[unit]
         panel.curve([_year(d) for d, _, _ in rows], [w for _, w, _ in rows], f"line sc{colour}")
-    _labels(fig, panel.left + panel.width + 6, [(panel.y(base[-1][2]), "1/N")]
+    _labels(fig, panel.left + panel.width + 6, [(panel.y(base[-1][2]), "Buy-and-hold")]
             + [(panel.y(ends[u]), label) for u, _, label in UNITS])  # fmt: skip
     fig.legend(panel.top + panel.height + 40, [(f"fc{c}", label) for _, c, label in UNITS])
     fig.bottom = panel.top + panel.height + 48
@@ -182,12 +182,12 @@ def follow(lines: list[dict[str, Any]]) -> str:
         The SVG.
     """
     by = {x["group"]: x for x in lines if x["experiment"] == "follow"}
-    keys = [k for k in by["skilled"] if k.startswith("x")]
+    keys = sorted((k for k in by["skilled"] if k.startswith("x")), key=lambda k: int(k[1:]))
     skilled, everyone = by["skilled"][keys[-1]], by["all purchases"][keys[-1]]
     fig = Figure(
-        [f"After 126 bars, purchases by skilled insiders beat the universe by "
-         f"{skilled['mean']:+.1%},",
-         f"against {everyone['mean']:+.1%} for every insider purchase"],
+        [f"Copying skilled insiders' purchases earns no edge: {skilled['mean']:+.1%} over the "
+         "universe",
+         f"after 126 bars, against {everyone['mean']:+.1%} for every insider purchase"],
         ["Mean return over the equal-weighted universe from the close of the first bar at "
          "which a purchase",
          "was public, by holding, with each month's purchases averaged first; each bar spans "
@@ -198,10 +198,10 @@ def follow(lines: list[dict[str, Any]]) -> str:
         f"{everyone['mean']:+.1%}. The lines build up one holding at a time.",
     )  # fmt: skip
     marks = [by[g][k] for g, *_ in GROUPS for k in keys]
-    low = min(0.0, math.floor(min(x["mean"] - 2 * x["se"] for x in marks) * 50) / 50)
-    high = math.ceil(max(x["mean"] + 2 * x["se"] for x in marks) * 50) / 50
+    low = min(0.0, math.floor(min(x["mean"] - 2 * x["se"] for x in marks) * 25) / 25)
+    high = math.ceil(max(x["mean"] + 2 * x["se"] for x in marks) * 25) / 25
     panel = Panel(fig, (68, fig.body_top + 44, 500, 220), (-0.4, len(keys) - 0.6), (low, high))
-    panel.grid_y(_ticks(low, high, 0.02), 2)
+    panel.grid_y(_ticks(low, high, 0.04), 2)
     panel.head("Mean excess return after a purchase")
     panel.horizontal(0.0, "axis")
     fig.motion = _build_up(fig, panel, by, keys)

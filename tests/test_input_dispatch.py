@@ -1,7 +1,7 @@
-"""``interpreter_context.Context.input`` hands each input to its reader, with the reading (#3385).
+"""``interpreter_context.Context.input`` gives each input to its reader (#3385).
 
-Each reader has its own tests. These check only the dispatch: that ``input`` passes the reading
-and the node's fields to the right reader, and returns its values with their count.
+Each reader has its own tests. These check only that ``input`` passes the reading and the
+node's fields to the right reader. They also check that it returns the values and their count.
 """
 
 from datetime import UTC, datetime

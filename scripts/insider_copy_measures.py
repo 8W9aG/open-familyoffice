@@ -6,8 +6,8 @@ outcome (:func:`persistence`)? Second, what does a follower earn after a purchas
 rule chose the insider, and by how long the follower holds (:func:`follow`)?
 
 An insider's record, skill and choice are those of the ``copied`` input
-(:mod:`open_familyoffice.grammar.copy_reads`), worked out in the same order: at each bar, the
-outcomes that end there are added, and then the bar's events are read. So no measure here ranks
+(:mod:`open_familyoffice.grammar.copy_reads`), worked out in the same order. At each bar, the
+outcomes that end there are added first. Then the bar's events are read. So no measure here ranks
 an insider on a price after the event.
 
 """
@@ -128,7 +128,7 @@ def summary(values: Sequence[float]) -> dict[str, Any]:
 def newey_west(values: Sequence[float], lags: int = LAGS) -> dict[str, Any]:
     """The mean of a series, with a standard error robust to its autocorrelation.
 
-    The weights are Bartlett's: ``1 - k / (lags + 1)`` at lag ``k`` (Newey and West, 1987).
+    The weights are Bartlett's: ``1 - k / (lags + 1)`` at lag ``k`` (Newey & West, 1987).
 
     Args:
         values: The series, such as a spread in each month.
@@ -250,3 +250,32 @@ def index_levels(series: Mapping[str, tuple[Sequence[str], Sequence[float]]]) ->
             level *= 1.0 + statistics.fmean(returns[day])
         out[day] = level
     return out
+
+
+def held(bars: Mapping[str, Sequence[int]], dates: Mapping[str, Sequence[str]],
+         window: int, since: str = "") -> dict[str, Any]:  # fmt: skip
+    """How many stocks had a purchase in the last ``window`` bars, on each date.
+
+    Args:
+        bars: Each stock's bars with a purchase.
+        dates: Each stock's dates, one per bar.
+        window: The bars that a purchase keeps a stock held.
+        since: The first date counted, YYYY-MM-DD.
+
+    Returns:
+        ``mean``: the mean count over every date from ``since`` that any stock has, and
+        ``zero``: the share of those dates with none.
+    """
+    counts: dict[str, int] = {}
+    for ticker, days in dates.items():
+        marks = set(bars.get(ticker, ()))
+        last = None
+        for i, day in enumerate(days):
+            if i in marks:
+                last = i
+            if day >= since:
+                counts[day] = counts.get(day, 0) + (last is not None and i - last < window)
+    found = list(counts.values())
+    if not found:
+        return {"mean": None, "zero": None}
+    return {"mean": statistics.fmean(found), "zero": sum(c == 0 for c in found) / len(found)}

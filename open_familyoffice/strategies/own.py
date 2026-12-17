@@ -172,8 +172,8 @@ def filed(registry: Registry, strategy: Strategy) -> list[Source]:
     """The series that a rule reads from its tickers' own sources: filings and memberships.
 
     These are each ``sec-xbrl`` field of each ticker (#828), each index membership (#865),
-    and each ticker's ``sec-insiders`` series (#908), or with ``copied`` its
-    ``sec-insider-owners`` series (#3385). With ``views``, they are also the page
+    and each ticker's ``sec-insiders`` series (#908). With ``copied``, they are also each
+    ticker's ``sec-insider-owners`` series (#3385). With ``views``, they are also the page
     views of each ticker's Wikipedia article (#1334). With ``emotion``, they are also each
     ticker's ``gdelt`` series (#1986), as with ``overnight_news``, which also reads the batches
     that GDELT served (#2092). With ``cup``, they are also the

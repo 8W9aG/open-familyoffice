@@ -1,11 +1,12 @@
 """The ``copied`` input: what the chosen insiders of a company bought, on its bars (#3385).
 
 A copy-trading rule follows the insiders who did well before. An insider's record here is each
-of their past days with a net open-market trade in the company, from ``sec-insider-owners``
-(:mod:`open_familyoffice.data.markets.insider_owners`). Such a day is an *event*. It is signed
-+1 for a net purchase and -1 for a net sale. Its outcome is the signed return of the company's
-stock from the close of the first bar at which the filing was public to the close ``hold`` bars
-later. An outcome counts only from the bar at which it ends, so no choice reads a later price.
+of their past days with a net open-market trade in the company. The days come from
+``sec-insider-owners`` (:mod:`open_familyoffice.data.markets.insider_owners`). Such a day is an
+*event*. It is signed +1 for a net purchase and -1 for a net sale. Its outcome is the signed
+return of the company's stock over ``hold`` bars. The return starts at the close of the first
+bar at which the filing was public. An outcome counts only from the bar at which it ends, so no
+choice reads a later price.
 
 An insider's *skill* is the t-statistic of their outcomes: the mean over its standard error.
 An insider is *eligible* with at least ``least`` outcomes. ``pick`` chooses among the eligible
@@ -160,9 +161,9 @@ def _place(book: Book, upto: float) -> None:
     """Place the events made public by ``upto`` on the first bar at or after their time.
 
     An event is placed no earlier than the first bar not worked out yet. Events are in the
-    order of their filing dates, and a filing read from its XML can be public before one of
-    the same day read from a zip. So an event can wait behind a later one, and then counts
-    late, never early.
+    order of their filing dates. A filing read from its XML can be public before one of the
+    same day read from a zip. So an event can wait behind a later one, and then counts late,
+    never early.
 
     Args:
         book: The company's book.
@@ -226,7 +227,7 @@ def book(ctx: Any, args: Mapping[str, Any]) -> Book:
     named = (str(args[k]) for k in ("pick", "least", "hold", "share"))
     # pragma: no mutate, equivalent: any other first part of the key works too
     key = ("copied", ctx.ticker, *named)  # pragma: no mutate
-    kept = ctx.history.get(key)
+    kept: Book | None = ctx.history.get(key)
     if (kept is None or kept.stamps is not stamps or kept.events is not events
             or kept.done > len(stamps)):  # fmt: skip
         kept = Book(stamps, events)
