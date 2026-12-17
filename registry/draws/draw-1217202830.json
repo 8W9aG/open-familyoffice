@@ -1,0 +1,17 @@
+{
+  "id": "draw-1217202830",
+  "drawn_at": "2026-12-17T20:28:30.310062+00:00",
+  "seed": 310062,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": "hyg-200-day-trend",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1217202830"
+}
