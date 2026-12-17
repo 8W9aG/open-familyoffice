@@ -45,8 +45,8 @@ def _tables(history: list[betting.Match]) -> Tables:
 # 9, so it is not doomed. C is third.
 LOW = _days([("A", "Z", (1, 0)), ("B", "C", (1, 0)), ("A", "B", (1, 0)), ("C", "Z", (1, 0)),
              ("A", "C", (1, 0)), ("B", "Z", (1, 0))])  # fmt: skip
-# After LEVEL, each team has played 3: A 9, B 3, C 3, Z 3, and B, C and Z each have goal
-# difference -1 and 1 goal scored: all three are level on every count.
+# After LEVEL, each team has played 3: A 9, B 3, C 3, Z 3. B, C and Z each have goal
+# difference -1 and 1 goal scored, so all three are level on every count.
 LEVEL = _days([("A", "Z", (1, 0)), ("A", "B", (1, 0)), ("A", "C", (1, 0)), ("B", "C", (1, 0)),
                ("C", "Z", (1, 0)), ("Z", "B", (1, 0))])  # fmt: skip
 # After DOOMED, Z has 0 points with 1 match left (at most 3), and A, B and C have 8, 8 and 5.

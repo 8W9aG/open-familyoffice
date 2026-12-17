@@ -1,18 +1,18 @@
 """Back the home team in the relegation places in the last quarter of the season.
 
 The claim is that a team in the relegation places in the run-in plays each home match for its
-place in the division, and that its price, set from its bad season, leaves out that motive.
+place in the division. Its price comes from its bad season, so the price leaves out that motive.
 The rule keeps each division's table for the season from the matches before the date, with the
 :class:`football_leader_fade_run_in.Tables` of that unit. The order is points, then goal
 difference, then goals scored. The parameter ``<division>_relegated`` gives the number of
 relegation places, ``R``. A team is in the places when at least ``teams - R`` other teams are
 above it or level with it on all three. So a team level with the team just above the places
-counts as in them. The
-home team is bet when it is in the places, has played at least ``run_in`` of the season's
-rounds, and is not doomed by :func:`football_doomed_team_fade.doomed`, and when the away team
-is not in the places. The bet is one unit on the home team to win, at the best price among the
-individual bookmakers. The forecast for the scoring checks is the mean odds across the same
-bookmakers, as probabilities scaled to sum to 1. The forecast and the bet come from
+counts as in them. The rule bets on the home team when four things are true. The home team is
+in the places. It has played at least ``run_in`` of the season's rounds. It is not doomed by
+:func:`football_doomed_team_fade.doomed`. The away team is not in the places. The bet is one
+unit on the home team to win, at the best price among the individual bookmakers. The forecast
+for the scoring checks is the mean odds across the same bookmakers, as probabilities scaled to
+sum to 1. The forecast and the bet come from
 :mod:`football_heavy_defeat_rebound`.
 """
 
