@@ -61,6 +61,40 @@ def test_zip_table_matches_the_whole_file_name_and_refuses_a_missing_table():
             holdings.zip_table(archive, "SUBMISSION.tsv")
 
 
+def test_scan_infotable_codec_empty_table_and_unknown_accession():
+    sub = "a1\t10-FEB-2024\t13F-HR\t100\t31-DEC-2023\n"
+    cover = "a1\t31-DEC-2023\tN\t\t\n"
+
+    def zip_with(info_body: str, info_codec: int = zipfile.ZIP_DEFLATED) -> bytes:
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("SUBMISSION.tsv", SUB_HEAD + sub)
+            zf.writestr("COVERPAGE.tsv", COV_HEAD + cover)
+            zf.writestr("INFOTABLE.tsv", info_body, compress_type=info_codec)
+        return buf.getvalue()
+
+    # A codec that ignores bounded reads is refused, with the table's name.
+    lzma = zip_with(INFO_HEAD, zipfile.ZIP_LZMA)
+    with pytest.raises(ValueError, match=r"^INFOTABLE\.tsv: unsupported zip compression 14$"):
+        holdings.parse_zip(lzma, "88579Y101")
+
+    # An empty table has no header line to index.
+    with pytest.raises(IndexError):
+        holdings.parse_zip(zip_with(""), "88579Y101")
+
+    # The scan skips each bad row and goes on. The bad rows are: another CUSIP; too few columns;
+    # the CUSIP in another column; an unknown accession.
+    rows = (
+        "a1\t0\tApple\tCOM\t037833100\t\t9\t9\tSH\t\tSOLE\n"
+        "a1\t88579Y101\n"
+        "a1\t1\t88579Y101 INC\tCOM\t037833100\t\t7\t7\tSH\t\tSOLE\n"
+        "zz\t1\t3M\tCOM\t88579Y101\t\t5\t5\tSH\t\tSOLE\n"
+        "a1\t2\t3M\tCOM\t88579Y101\t\t100\t10\tSH\t\tSOLE\n"
+    )
+    events = holdings.parse_zip(zip_with(INFO_HEAD + rows), "88579Y101")
+    assert [(e.accession, e.holding) for e in events] == [("a1", (10.0, 100.0, 0.0, 0.0))]
+
+
 def test_cusip_and_date_and_number_and_window_end_validation():
     assert holdings._cusip(" 037833100 ") == "037833100"
     assert holdings._cusip("88579y101") == "88579Y101"
