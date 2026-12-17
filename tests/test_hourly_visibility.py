@@ -202,7 +202,7 @@ def test_a_climb_charges_each_run_the_net_dividends(monkeypatch):
     reg, _p, records = _world()
     net = {"AAA": {}, "BBB": {}}
     seen = []
-    monkeypatch.setattr(climb, "net_dividends", lambda *_a: net)
+    monkeypatch.setattr(climb.portfolios, "net_dividends", lambda *_a: net)
     monkeypatch.setattr(climb, "simulate", lambda m, *_a, **_k: seen.append(m.dividends))
     climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, climb.Settings(FREE))
     assert seen and all(d is net for d in seen)
