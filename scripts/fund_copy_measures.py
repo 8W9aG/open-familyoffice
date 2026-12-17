@@ -206,6 +206,23 @@ def sized(stamps: Sequence[float], found: Iterable[Sized]) -> list[tuple[int, in
     return out
 
 
+def monthly(rows: Sequence[Mapping[str, Any]], key: str) -> dict[str, float]:
+    """Each month's mean outcome.
+
+    Args:
+        rows: The rows, each with a ``month`` and the outcome under ``key``.
+        key: The outcome's field. An outcome of None is left out.
+
+    Returns:
+        The mean of each month with an outcome.
+    """
+    months: dict[str, list[float]] = {}
+    for row in rows:
+        if row[key] is not None:
+            months.setdefault(row["month"], []).append(row[key])
+    return {m: sum(v) / len(v) for m, v in months.items()}
+
+
 def paired(a: Sequence[Mapping[str, Any]], b: Sequence[Mapping[str, Any]], key: str,
            lags: int = 6) -> dict[str, Any]:  # fmt: skip
     """The monthly mean of one group's outcome less another's, with Newey-West errors.
@@ -221,12 +238,5 @@ def paired(a: Sequence[Mapping[str, Any]], b: Sequence[Mapping[str, Any]], key: 
     """
     from insider_copy_measures import newey_west
 
-    def means(rows: Sequence[Mapping[str, Any]]) -> dict[str, float]:
-        months: dict[str, list[float]] = {}
-        for row in rows:
-            if row[key] is not None:
-                months.setdefault(row["month"], []).append(row[key])
-        return {m: sum(v) / len(v) for m, v in months.items()}
-
-    first, second = means(a), means(b)
+    first, second = monthly(a, key), monthly(b, key)
     return newey_west([first[m] - second[m] for m in sorted(first) if m in second], lags)

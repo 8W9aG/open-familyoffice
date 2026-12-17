@@ -48,8 +48,7 @@ FILERS = "sec-13f-filers"  # each 13F filer's opened and closed positions, by CU
 SIZES = "sec-13f-filer-sizes"  # the same, with increases, cuts, amendments and weights (#3411)
 TEXT = filings.DATASET  # a ticker's source here, or else its sec-xbrl one, has its CIK (#1255)
 NARRATIVE = narrative.DATASET  # a ticker's dated 10-K/8-K DCF inputs (#800)
-DAILY_ONLY = (INSIDERS, OWNERS, FILERS, SIZES, wikipedia.DATASET, TEXT, NARRATIVE,
-              cot.DATASET)  # daily bars only
+DAILY_ONLY = (INSIDERS, OWNERS, FILERS, SIZES, wikipedia.DATASET, TEXT, NARRATIVE, cot.DATASET)
 # 15-minute bars kept as hourly, read so at any horizon. pull-gdelt pulls them, not the tick.
 HOURLY_ONLY = (gdelt.DATASET,)
 

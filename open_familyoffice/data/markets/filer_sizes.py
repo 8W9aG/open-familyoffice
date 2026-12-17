@@ -160,9 +160,9 @@ def replay(built: Built, reports: Iterable[fh.Report]) -> None:
         quarters = built.quarters.setdefault(report.filer, {})
         before = quarters.get(last) if last is not None else None
         quarters[report.period] = (dict(report.positions), report.total)
-        for old in sorted(quarters)[:-KEEP]:
-            del quarters[old]
-        if before is None or fh._next_quarter(last) != report.period:
+        for stale in sorted(quarters)[:-KEEP]:
+            del quarters[stale]
+        if last is None or before is None or fh._next_quarter(last) != report.period:
             continue  # no quarter before to compare with
         held, total = before
         for cusip in sorted(set(held) | set(report.positions)):

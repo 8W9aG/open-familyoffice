@@ -45,8 +45,11 @@ HOLD = 63  # the holding of the paper's main outcome, as in the rules
 SIGNED = tuple(f"s{k[1:]}" for k in EXCESS)  # the outcomes over the universe, times the sign
 
 
+Found = list[tuple[str, int, int, str, float]]  # each event's stock, bar, filer, name and weight
+
+
 def read_events(registry: units.Registry, unit: units.Strategy
-                ) -> tuple[list[tuple[str, int, int, str, float]], Closes]:  # fmt: skip  # pragma: no cover
+                ) -> tuple[Found, Closes]:  # fmt: skip  # pragma: no cover
     """Each stock's net events, and its dates and closes, from the local store.
 
     Args:
@@ -59,7 +62,7 @@ def read_events(registry: units.Registry, unit: units.Strategy
     store = Store(STORE)
     series = {src: store.bars(src) for src in records(registry, store, [unit])}
     data = Data(registry, series)
-    found: list[tuple[str, int, int, str, float]] = []
+    found: Found = []
     closes_by: Closes = {}
     progress = Progress("stocks read", len(unit.tickers))
     for ticker in unit.tickers:
@@ -77,8 +80,7 @@ def read_events(registry: units.Registry, unit: units.Strategy
     return found, closes_by
 
 
-def rows_of(found: list[tuple[str, int, int, str, float]], closes_by: Closes
-            ) -> list[dict[str, Any]]:  # fmt: skip
+def rows_of(found: Found, closes_by: Closes) -> list[dict[str, Any]]:
     """One row per event, with its signed outcomes over the universe at each holding.
 
     Args:
@@ -95,7 +97,9 @@ def rows_of(found: list[tuple[str, int, int, str, float]], closes_by: Closes
         dates, closes = closes_by[ticker]
         sign = fm.KINDS[name][1]
         row: dict[str, Any] = {"ticker": ticker, "bar": bar, "month": dates[bar][:7],
-                               "date": dates[bar], "filer": filer, "kind": name, "t": weight}
+                               "date": dates[bar], "filer": filer, "kind": name,
+                               "t": weight}  # fmt: skip
+        # The stock's return less the universe's over the same bars, times the event's sign.
         for h, key in zip(cm.HORIZONS, SIGNED, strict=True):
             raw = cm.forward(closes, bar, h)
             end = min(bar + h, len(dates) - 1)
@@ -138,8 +142,11 @@ def main() -> None:  # pragma: no cover (reads the local store)
     found, closes_by = read_events(registry, registry.strategies[MEMBERS[0]])
     out = experiments(rows_of(found, closes_by))
     out += [record(m) for m in MEMBERS]
-    first = next(x["first"] for x in map(json.loads, OUT.read_text("utf-8").splitlines())
-                 if x["experiment"] == "since")  # the first date that the first rules held a stock
+    first = next(
+        x["first"]
+        for x in map(json.loads, OUT.read_text("utf-8").splitlines())
+        if x["experiment"] == "since"
+    )  # the first date that the first rules held a stock
     for member in MEMBERS:
         kept = json.loads((OUT.parents[2] / "backtests" / f"{member}.json").read_text("utf-8"))
         out.append({"experiment": "since", "member": member, "first": first,

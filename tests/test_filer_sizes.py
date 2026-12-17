@@ -1,5 +1,7 @@
 """Each Form 13F filer's opened, closed, increased, cut and amended positions (#3411)."""
 
+import io
+import zipfile
 from datetime import UTC, datetime
 
 import pytest
@@ -9,7 +11,7 @@ from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets import filer_holdings as fh
 from open_familyoffice.data.markets import filer_sizes as fs
 from open_familyoffice.store import KNOWN, Source, Store
-from tests.test_filer_holdings import A, B, WANTED, _zip
+from tests.test_filer_holdings import WANTED, A, B, _zip
 
 COVER = ("ACCESSION_NUMBER", "REPORTTYPE", "AMENDMENTTYPE")
 
@@ -100,9 +102,6 @@ def test_the_bars_of_a_day_are_a_microsecond_apart_by_filer():
 def _sized_zip(submissions, covers, rows):
     """A zip whose cover page has the amendment's type."""
     raw = _zip(submissions, [], rows)
-    import io
-    import zipfile
-
     with zipfile.ZipFile(io.BytesIO(raw)) as old:
         tables = {name: old.read(name) for name in old.namelist()}
     tables["COVERPAGE.tsv"] = ("\n".join(["\t".join(COVER), *covers]) + "\n").encode()

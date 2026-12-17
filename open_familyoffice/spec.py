@@ -75,6 +75,7 @@ PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosse
 EVENT_WINDOWS = ("before", "after")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
 PERIODS = ("period_first", "period_min")  # a child read in a block of calendar months (#2470)
+COPIED = {"pick": "text", "least": "param", "hold": "param", "share": "param"}  # copy trading
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
@@ -83,9 +84,8 @@ GRAMMAR: dict[str, dict[str, str]] = {
     **{op: {"days": "text"} for op in MONTH_DAYS},
     "filed": {"field": "text"},
     "insider": {"field": "text"},
-    "copied": {"pick": "text", "least": "param", "hold": "param", "share": "param"},  # #3385
-    "followed": {"pick": "text", "least": "param", "hold": "param", "share": "param",
-                 "events?": "text", "weight?": "text"},  # #3391, #3411
+    "copied": COPIED,  # #3385
+    "followed": {**COPIED, "events?": "text", "weight?": "text"},  # #3391, #3411
     "text": {"field": "text"},  # a measure of the ticker's own 10-K and 10-Q text (#1255)
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
     "emotion": {"name": "text"},  # a jump in one emotion in the ticker's news (#1986)

@@ -39,7 +39,7 @@ def test_paired_differences_the_months_with_both_groups():
          {"month": "2020-04", "x": 0.0}]  # fmt: skip
     got = fm.paired(a, b, "x", lags=0)
     assert got["n"] == 2 and got["mean"] == pytest.approx(0.015)  # 0.02 and 0.01
-    assert got["se"] == pytest.approx(0.0025 ** 0.5 / 10 / 2 ** 0.5)
+    assert got["se"] == pytest.approx(0.0025**0.5 / 10 / 2**0.5)
     assert fm.paired(a, [], "x")["n"] == 0
 
 
