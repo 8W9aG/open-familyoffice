@@ -39,7 +39,7 @@ def test_a_second_build_reads_each_result_from_disk(tmp_path):
     assert CALLS == [(3, 0), (3, 1)]
     assert folder == tmp_path / site_memo.FOLDER
     (file,) = folder.iterdir()
-    assert file.name.startswith(f"{__name__}._square-") and file.suffix == ".sqlite"
+    assert file.name == f"{__name__}._square-{site_memo.version(_square.__wrapped__)}.sqlite"
     with sqlite3.connect(file) as db:
         assert db.execute("SELECT count(*) FROM memo").fetchone() == (2,)
     db.close()
@@ -109,17 +109,20 @@ def test_the_closure_follows_the_package_s_imports_at_any_depth(tmp_path, monkey
     _package(pkg, {
         "__init__.py": "",
         "a.py": "import os\nfrom pkg import b\nfrom pkg.sub.c import thing\n",
-        "b.py": "from . import d\nfrom .missing import x\n",
-        "d.py": "import pkg.e\n",
-        "e.py": "",
+        "b.py": "from . import d\nfrom .missing import x\n",  # relative, in a module
+        "d.py": "import pkg.dd\n",  # absolute
+        "dd.py": "",
+        "e.py": "",  # only from the package sub's own relative import
+        "g.py": "y = 1\n",  # only from two levels up in sub/c.py
         "lone.py": "",
         "sub/__init__.py": "from .. import e\n",
-        "sub/c.py": "from ..b import nothing\nthing = 1\n",
+        "sub/c.py": "from ..g import y\nthing = 1\n",
     })  # fmt: skip
     monkeypatch.syspath_prepend(str(tmp_path))
     monkeypatch.setattr(site_memo, "PACKAGE", "pkg")
     found = site_memo.closure("pkg.a")
-    assert sorted(found) == ["pkg", "pkg.a", "pkg.b", "pkg.d", "pkg.e", "pkg.sub", "pkg.sub.c"]
+    assert sorted(found) == ["pkg", "pkg.a", "pkg.b", "pkg.d", "pkg.dd", "pkg.e", "pkg.g",
+                             "pkg.sub", "pkg.sub.c"]  # fmt: skip
     assert found["pkg.sub"] == pkg / "sub" / "__init__.py"
     assert site_memo.closure("pkg.nothing") == {}
 
@@ -154,3 +157,18 @@ def test_the_site_s_slow_functions_are_memoed(tmp_path):
         warm = (tearsheet.part("t", series), labels.summary([0.1, -0.05], 1.0),
                 writeup.html("Call 555-0100.\n"))  # fmt: skip
     assert warm == cold and str(warm[0].equity) == str(cold[0].equity)
+
+
+def test_memo_registers_each_function_it_wraps(tmp_path):
+    def double(x: int) -> int:
+        return 2 * x
+
+    memoed = site_memo.memo(double)
+    try:
+        assert site_memo._MEMOS[-1].fn is double and memoed.__wrapped__ is double
+        assert site_memo._MEMOS[-1].name == f"{__name__}.{double.__qualname__}"
+        with site_memo.active(tmp_path):
+            assert memoed(4) == 8
+        assert len(list((tmp_path / site_memo.FOLDER).iterdir())) == 1  # saved at the end
+    finally:
+        site_memo._MEMOS.pop()

@@ -209,9 +209,12 @@ class _Memo:
             return
         path = self.path(self._folder)
         path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(path, timeout=30) as db:
+        # The timeout is only how long to wait for another build's lock.
+        with sqlite3.connect(path, timeout=30) as db:  # pragma: no mutate, equivalent: lock wait
             db.execute("CREATE TABLE IF NOT EXISTS memo (key TEXT PRIMARY KEY, value BLOB)")
-            db.executemany("INSERT OR IGNORE INTO memo VALUES (?, ?)", self._new.items())
+            # SQL's names are the same in any case.
+            rows = self._new.items()
+            db.executemany("INSERT OR IGNORE INTO memo VALUES (?, ?)", rows)  # pragma: no mutate
         db.close()  # the context manager commits, but leaves the connection open
         self._stored.update(self._new)
         self._new = {}
@@ -228,8 +231,9 @@ def _read(path: Path) -> dict[str, bytes]:
     """
     if not path.is_file():
         return {}
-    with sqlite3.connect(path, timeout=30) as db:
-        rows = dict(db.execute("SELECT key, value FROM memo"))
+    with sqlite3.connect(path, timeout=30) as db:  # pragma: no mutate, equivalent: lock wait
+        # SQL's names are the same in any case.
+        rows = dict(db.execute("SELECT key, value FROM memo"))  # pragma: no mutate
     db.close()
     return rows
 
