@@ -2,6 +2,12 @@
 
 Draw `draw-1217174554`: a revise draw for a quarterly strategy in the prediction markets market, on `kalshi-gdp-industrial-production`. This unit is a new trial in that unit's family (`family: kalshi-gdp-industrial-production`). The earlier unit's result stays published. This thesis is committed before any code is written and before any backtest is run.
 
+## In brief
+
+- **Claim:** Kalshi's GDP markets lag the change in industrial production in the quarter when GDPNow agrees with its side.
+- **Rule:** After the index moves 1% in a quarter, buy its side at 15c to 85c, within 90 days of the close, with 3% each, if GDPNow is past the threshold.
+- **Result:** Sharpe +0.15 and +3.8% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 0.2%; rejected.
+
 ## What failed in the earlier unit
 
 `kalshi-gdp-industrial-production` bought the side of each Kalshi GDP market that the change of industrial production (FRED's `INDPRO`) in the market's quarter favoured. The harness rejected it: Sharpe −0.41 and +3.5% a year against bills' +3.7%. Its write-up found these faults:
@@ -53,3 +59,37 @@ Each day at the replay's decision time, read `INDPRO` and `GDPNOW` as known then
 
 - **Expected:** fewer positions than the earlier unit's 49, a win rate of the side above its mean price, and a mean excess over bills above 0 after fees.
 - **Refuted by:** a return a year at or below bills', a `rejected` verdict, or a Sharpe ratio over bills at or below 0. With fewer positions than the earlier unit, the test may lack power: an exposure or a count of positions below the harness's least would say that the replay can't judge the claim, not that the claim is false.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-gdp-industrial-production-nowcast-agree --family`, on 2026-12-17. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-17 (1,995 days). The parameters are the thesis's, fixed before the run. The family now has 2 trials, so the run also wrote the earlier unit's record again with 2 trials. Its verdict stays `rejected`, and its deflated Sharpe ratio falls from 0.169 to 0.102.
+
+## The result
+
+- **Verdict:** `rejected`. A return of +3.8% a year against bills' +3.7% a year, a Sharpe ratio of +0.15, and a drawdown of 0.2% (`backtests/kalshi-gdp-industrial-production-nowcast-agree.json`).
+- **The checks that failed:** the deflated Sharpe ratio (0.420 against the level 0.95, over 2 trials) and StepM. The excess after costs passed, by a Sharpe ratio over bills of 0.008 a day. The in-market Sharpe ratio was +0.02 a day, with a PSR of 0.636 over 241 days in the market. The mean gross exposure was 0.02%.
+- **Fills:** 28 of 338 orders filled at a later taker trade. The fees were 0.05% of the starting capital.
+- **After the source:** all 1,995 days are after Higgins (2014), so the check has no span before it to compare.
+
+The breakdown below comes from the same rule and the same fills, read again with each fill recorded, through the replay of `scripts/gdp_stock_quarter_study.py` with the unit's id (my own diagnostic, not a harness check). It is not a third trial. The same replay of the earlier unit gives its recorded 49 positions and its loss of $1,675, so the breakdown matches the harness.
+
+- **Positions:** 28 positions in 9 quarters, all settled, all on yes. The side won 17 of them, 61%, at a mean cost of 69c a contract with fees. The positions made $193 on a cost of $2,719.
+- **What the filter removed:** all 6 positions of the first quarter of 2025, which lost $1,704 in the earlier unit, and 3 of the 5 of the second quarter of 2026. It also removed the 5 positions on no in the fourth quarter of 2022, which made $151: GDPNow was above those thresholds.
+- **What it did not remove:** the first and second quarters of 2022, where the yes side won 0 of 5 and lost $507. GDPNow was above the thresholds then too, and the advance estimates were negative, by inventories and trade.
+- **The quarters that paid:** the third quarter of 2023 (6 of 6 won, $457) and the fourth of 2021 (2 of 3, $129).
+
+**Did the thesis hold?** No. The verdict is `rejected`, which the thesis named as a refutation. The return a year and the Sharpe ratio over bills are above bills' by a small margin, so the other two tests of refutation are not met. The filter did what the earlier unit's write-up asked: it removed the quarter that lost most. But that quarter was the one that the filter was chosen after, and the side still won less often (61%) than its cost (69c). The two quarters of 2022, in which GDPNow also missed, kept their losses. With 28 bets in 9 quarters, the deflated Sharpe ratio over 2 trials is far from the level.
+
+## What the unit had to do without
+
+- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. 310 of 338 orders found none.
+- **Net exports and inventories as data.** GDPNow stands in for them. In 2022 it missed them too.
+- **Few quarters.** Kalshi's GDP markets start in 2021. The filter leaves 9 quarters, and none on the no side.
+
+## The datasets that would make it better
+
+The earlier unit's `wanted` holds them still: Kalshi's historical order book, for fills at the quotes, and the Census Bureau's advance report on trade in goods, to read net exports directly in place of through GDPNow. The spec gives the order book again.
+
+## The literature issues opened
+
+None. Higgins (2014) is in #1769, and Giannone, Reichlin and Small (2008) are in #3376, both open.
