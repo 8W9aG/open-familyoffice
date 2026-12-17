@@ -131,7 +131,7 @@ def record(bet: Mapping[str, Any], row: Mapping[str, Any] | None) -> dict[str, A
     if prices:
         book = max(prices, key=lambda code: prices[code][side])
         record["bookmaker"], record["odds"] = book, prices[book][side]
-    keyed = {}
+    keyed: dict[str, float] = {}
     for code, three in prices.items():
         # Each quote holds three prices, so zip's strict flag can't change the result.
         pairs = zip(betting.OUTCOMES, three, strict=True)  # pragma: no mutate
