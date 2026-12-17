@@ -122,7 +122,7 @@ def wealth(lines: list[dict]) -> str:  # long-function: two-panel animated wealt
     return fig.render()
 
 
-def _intervals(fig: Figure, panel: Panel, vs: dict, ref: str, cls: str) -> None:
+def _intervals(fig: Figure, panel: Panel, vs: dict, ref: str, mark: str) -> None:
     """Draw one panel of bootstrap intervals for the book less a reference.
 
     Args:
@@ -130,14 +130,14 @@ def _intervals(fig: Figure, panel: Panel, vs: dict, ref: str, cls: str) -> None:
         panel: The panel to draw in.
         vs: The ``versus`` rows by (reference, frequency, span).
         ref: The reference series.
-        cls: The class of the marks.
+        mark: The class of the interval lines.
     """
     panel.grid_x([-0.4, -0.2, 0.0, 0.2, 0.4], 1)
     panel.vertical(0.0, "dip")
     for i, (freq, span, label) in enumerate(BOOT_ROWS):
         b = vs[(ref, freq, span)]["boot"]
         y = panel.y(len(BOOT_ROWS) - 1 - i)
-        fig.line(panel.x(b["ci_lo"]), y, panel.x(b["ci_hi"]), y, f"line {cls}")
+        fig.line(panel.x(b["ci_lo"]), y, panel.x(b["ci_hi"]), y, f"line {mark}")
         fig.dot(panel.x(b["sr_diff"]), y, 3.5, "fc1")
         fig.text(panel.left - 8, y + 4, label, "small", "end")
         fig.text(panel.x(b["sr_diff"]), y - 8, f"{b['sr_diff']:+.2f}", "small", "middle")
