@@ -1,0 +1,29 @@
+name: The dollar on US industrial production growth, once the pair's trend agrees, four majors, quarterly
+description: "A revision of fx-dollar-industrial-production. At the start of each quarter, it holds each of EURUSD, GBPUSD, AUDUSD and NZDUSD long when the 12-month growth of US industrial production (FRED's INDPRO) is below its mean over the last 120 monthly values and the pair rose over its last 63 daily bars, short when growth is above its mean and the pair fell, and not at all otherwise, in equal shares. So it waits for the dollar to stop rising before it buys foreign currencies in a downturn. Each pair earns its own carry and pays its quoted spread and IBKR's FX commission. The benchmark is the four pairs bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: fx-dollar-industrial-production
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD]
+datasets:
+  - {dataset: fred, symbol: INDPRO}
+parameters:
+  year: 12
+  cycle: 120
+  trend: 63
+  zero: 0
+rule:
+  score: "difference(and(gt(difference(mean(return(series(fred.INDPRO), year), cycle), return(series(fred.INDPRO), year)), $zero), gt(return(price, trend), $zero)), and(lt(difference(mean(return(series(fred.INDPRO), year), cycle), return(series(fred.INDPRO), year)), $zero), lt(return(price, trend), $zero)))"
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Lustig, Roussanov and Verdelhan (2014)
+  sample_end: 2010-06-30
+  published: 2014
+wanted:
+  - dataset: monthly industrial production indices of the other developed countries, as first published
+    provider: OECD
+    access: free
+    adds: the part of US output growth that other countries do not share, which the paper finds holds most of the forecast
+    expected: a signal on the US cycle alone, in place of one that also moves with the world's
+    impact: medium
