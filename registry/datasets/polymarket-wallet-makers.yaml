@@ -1,0 +1,8 @@
+name: Polymarket's maker rows with the maker's wallet
+description: "The maker's side of each of Polymarket's fills, from its public Data API (/v2/trades with taker_only=false, no key) (#3408). The polymarket-wallets dataset gives each fill once, on its taker's side. This dataset gives the other rows: the full set of rows less the taker rows. Each has the maker's own proxy wallet and side. Together the two datasets give each fill from both sides, for tests that rank wallets on all their fills. A bar holds numbers only, so wallet is the first 52 bits of the address as an integer, which a float holds exactly. It takes the polymarket dataset's symbols: a market's condition id, series:<slug> or tag:<slug>. Each maker row is a bar at its own time with the price of the outcome traded, the shares, whether the maker bought, the outcome's index and the wallet. A fill can match one taker order against several maker orders, so a maker row is not linked to one taker row. The rules are a bar at the market's start, and the resolution a bar at its resolution time with the first outcome's payout and whether it was disputed. It is not a venue of the contract replay, which would count each fill twice. The trades endpoint serves a fixed three-year window, and there is no historical order book."
+provider: Polymarket
+url: https://docs.polymarket.com/
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily, hourly]

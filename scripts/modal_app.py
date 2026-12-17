@@ -55,6 +55,7 @@ TASKS = (
     "pull-filings",
     "pull-congress",
     "pull-polymarket-wallets",
+    "pull-polymarket-wallet-makers",
 )
 
 # Read only when Modal builds the image. Modal imports this file again in the container,
@@ -257,8 +258,11 @@ def _pull_gdelt() -> None:
     volume.commit()
 
 
-def _pull_polymarket_wallets(symbol: str) -> None:
+def _pull_polymarket_wallets(symbol: str, makers: bool = False) -> None:
     """Pull one series of the ``polymarket-wallets`` dataset into the Volume, then commit (#3041).
+
+    The task ``pull-polymarket-wallet-makers`` pulls the ``polymarket-wallet-makers`` dataset
+    in the same way (#3408).
 
     The tick pulls every registered prediction-market series. The first pull of this dataset
     reads hundreds of markets, so this task makes it before a ticker reads the series. The
@@ -267,6 +271,7 @@ def _pull_polymarket_wallets(symbol: str) -> None:
 
     Args:
         symbol: The series, such as ``series:btc-up-or-down-daily``.
+        makers: True pulls ``polymarket-wallet-makers``, the maker's side of each fill.
 
     Raises:
         ValueError: ``symbol`` is empty.
@@ -275,8 +280,8 @@ def _pull_polymarket_wallets(symbol: str) -> None:
     """
     import json
 
+    from open_familyoffice.data.markets import polymarket_wallet_makers, polymarket_wallets
     from open_familyoffice.data.markets.fetchers import FETCHERS
-    from open_familyoffice.data.markets.polymarket_wallets import DATASET
     from open_familyoffice.schedule import DAILY
     from open_familyoffice.store import Store
     from open_familyoffice.tick import pull
@@ -284,7 +289,8 @@ def _pull_polymarket_wallets(symbol: str) -> None:
 
     if not symbol:
         raise ValueError("pull-polymarket-wallets needs a series in arg")
-    wanted = {(Source(DATASET, symbol), DAILY): DAILY}
+    dataset = polymarket_wallet_makers.DATASET if makers else polymarket_wallets.DATASET
+    wanted = {(Source(dataset, symbol), DAILY): DAILY}
     statuses = pull(Store(Path(DATA)), FETCHERS, wanted, datetime.now(UTC))
     print(json.dumps(statuses, sort_keys=True))
     volume.commit()
@@ -342,7 +348,7 @@ def tick(
         task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``evaluate``,
             ``split-hourly``, ``restamp-fx``, ``evaluation-starts``, ``import-optionsdx``,
             ``pull-matches``, ``pull-filings``, ``pull-congress``, ``pull-spinco-prices``,
-            ``pull-gdelt`` or ``pull-polymarket-wallets``.
+            ``pull-gdelt``, ``pull-polymarket-wallets`` or ``pull-polymarket-wallet-makers``.
         arg: Task argument (strategy id, CIKs, year, ``division:seasons``, or a series).
         venue: Cost model venue for ``evaluate``.
         regime: Tax regime code for ``evaluate``.
@@ -382,5 +388,7 @@ def tick(
         _pull_congress(arg)
     elif task == "pull-polymarket-wallets":
         _pull_polymarket_wallets(arg)
+    elif task == "pull-polymarket-wallet-makers":
+        _pull_polymarket_wallets(arg, makers=True)
     else:
         raise ValueError(f"unknown task {task!r}")

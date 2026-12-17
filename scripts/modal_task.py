@@ -36,6 +36,7 @@ TASKS = (
     "pull-filings",
     "pull-congress",
     "pull-polymarket-wallets",
+    "pull-polymarket-wallet-makers",
 )
 
 

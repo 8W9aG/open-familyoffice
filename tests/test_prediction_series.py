@@ -413,7 +413,7 @@ def test_a_polymarket_series_records_each_market_and_returns_its_membership(tmp_
 def test_a_polymarket_series_reads_an_open_market_from_its_last_bar(tmp_path, monkeypatch):
     seen = {}
 
-    def market_bars(condition, market, last, read, values):
+    def market_bars(condition, market, last, read, values, listed):
         seen[condition] = last
         return []
 
