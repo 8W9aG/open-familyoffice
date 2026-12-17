@@ -16,6 +16,8 @@ sources:
     symbol: "875045"
   - dataset: alpha-vantage-earnings
     symbol: "BIIB"
+  - dataset: sec-13f-filers
+    symbol: "09062X103"
 wikipedia: "Biogen"
 spread:
   bps: 8.68

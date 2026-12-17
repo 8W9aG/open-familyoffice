@@ -16,6 +16,8 @@ sources:
     symbol: "895421"
   - dataset: alpha-vantage-earnings
     symbol: "MS"
+  - dataset: sec-13f-filers
+    symbol: "617446448"
 wikipedia: "Morgan_Stanley"
 spread:
   bps: 3.86

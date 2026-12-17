@@ -16,6 +16,8 @@ sources:
     symbol: "1467858"
   - dataset: alpha-vantage-earnings
     symbol: "GM"
+  - dataset: sec-13f-filers
+    symbol: "37045V100"
 wikipedia: "General_Motors"
 spread:
   bps: 2.93

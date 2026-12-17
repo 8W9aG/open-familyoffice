@@ -16,6 +16,8 @@ sources:
     symbol: "1390777"
   - dataset: alpha-vantage-earnings
     symbol: "BNY"
+  - dataset: sec-13f-filers
+    symbol: "064058100"
 wikipedia: "BNY"
 spread:
   bps: 3.4

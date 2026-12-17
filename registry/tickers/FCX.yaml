@@ -16,6 +16,8 @@ sources:
     symbol: "831259"
   - dataset: alpha-vantage-earnings
     symbol: "FCX"
+  - dataset: sec-13f-filers
+    symbol: "35671D857"
 wikipedia: "Freeport-McMoRan"
 spread:
   bps: 3.05

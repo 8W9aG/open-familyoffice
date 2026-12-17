@@ -16,6 +16,8 @@ sources:
     symbol: "1058290"
   - dataset: alpha-vantage-earnings
     symbol: "CTSH"
+  - dataset: sec-13f-filers
+    symbol: "192446102"
 wikipedia: "Cognizant"
 spread:
   bps: 2.68

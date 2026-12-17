@@ -99,6 +99,10 @@ OPERATOR_CASES = [
         "copied(skill, w, step, tg)",
         {"copied": {"pick": "skill", "least": "w", "hold": "step", "share": "tg"}},
     ),
+    (
+        "followed(hash, w, step, tg)",
+        {"followed": {"pick": "hash", "least": "w", "hold": "step", "share": "tg"}},
+    ),
     ("text(jaccard_full)", {"text": {"field": "jaccard_full"}}),
     ("emotion(fear)", {"emotion": {"name": "fear"}}),
     ("regime(markov)", {"regime": {"model": "markov"}}),

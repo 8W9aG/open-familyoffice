@@ -16,6 +16,8 @@ sources:
     symbol: "4962"
   - dataset: alpha-vantage-earnings
     symbol: "AXP"
+  - dataset: sec-13f-filers
+    symbol: "025816109"
 wikipedia: "American_Express"
 spread:
   bps: 1.69

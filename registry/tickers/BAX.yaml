@@ -16,6 +16,8 @@ sources:
     symbol: "10456"
   - dataset: alpha-vantage-earnings
     symbol: "BAX"
+  - dataset: sec-13f-filers
+    symbol: "071813109"
 wikipedia: "Baxter_International"
 spread:
   bps: 2.03

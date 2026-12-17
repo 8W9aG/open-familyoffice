@@ -33,8 +33,8 @@ from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
-BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "copied", "views", "carry", "since",
-              "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm",
+BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views", "carry",
+              "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm",
               *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
@@ -312,9 +312,9 @@ class Context:
                     "field": args["field"]}  # fmt: skip
             op = "series"
         if op in ("views", "carry", "emotion", "cup", "greenwald", "narrative", "piotroski",
-                  "regime", "calm", "copied", *nights.INPUTS):  # fmt: skip
+                  "regime", "calm", "copied", "followed", *nights.INPUTS):  # fmt: skip
             from open_familyoffice import piotroski_reads, regimes
-            from open_familyoffice.grammar import copy_reads
+            from open_familyoffice.grammar import copy_reads, filer_reads
 
             xs = (self.views() if op == "views" else fxcarry.on_bars(self) if op == "carry"
                   else cup_reads.on_bars(self, args["field"]) if op == "cup"
@@ -323,6 +323,7 @@ class Context:
                   else piotroski_reads.read(self, args) if op == "piotroski"
                   else emotion_reads.on_bars(self, args["name"]) if op == "emotion"
                   else copy_reads.on_bars(self, args) if op == "copied"
+                  else filer_reads.on_bars(self, args) if op == "followed"
                   else nights.read(self, op, args) if op in nights.INPUTS
                   else regimes.reads.on_bars(self, op, args["model"]))  # fmt: skip
             return xs, len(xs)

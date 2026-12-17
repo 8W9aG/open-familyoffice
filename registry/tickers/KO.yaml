@@ -16,6 +16,8 @@ sources:
     symbol: "21344"
   - dataset: alpha-vantage-earnings
     symbol: "KO"
+  - dataset: sec-13f-filers
+    symbol: "191216100"
 wikipedia: "The_Coca-Cola_Company"
 spread:
   bps: 2.51

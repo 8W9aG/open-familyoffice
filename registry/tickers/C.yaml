@@ -16,6 +16,8 @@ sources:
     symbol: "831001"
   - dataset: alpha-vantage-earnings
     symbol: "C"
+  - dataset: sec-13f-filers
+    symbol: "172967424"
 wikipedia: "Citigroup"
 spread:
   bps: 2.04

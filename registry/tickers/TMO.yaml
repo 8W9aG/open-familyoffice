@@ -16,6 +16,8 @@ sources:
     symbol: "97745"
   - dataset: alpha-vantage-earnings
     symbol: "TMO"
+  - dataset: sec-13f-filers
+    symbol: "883556102"
 wikipedia: "Thermo_Fisher_Scientific"
 spread:
   bps: 2.62

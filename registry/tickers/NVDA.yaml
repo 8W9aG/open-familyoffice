@@ -16,6 +16,8 @@ sources:
     symbol: "1045810"
   - dataset: alpha-vantage-earnings
     symbol: "NVDA"
+  - dataset: sec-13f-filers
+    symbol: "67066G104"
 wikipedia: "Nvidia"
 spread:
   bps: 6.92

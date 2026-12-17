@@ -24,6 +24,10 @@ sources:
     symbol: "2115436@2026-07-01.."
   - dataset: alpha-vantage-earnings
     symbol: "XOM"
+  - dataset: sec-13f-filers
+    symbol: "30231G102"
+  - dataset: sec-13f-filers
+    symbol: "30233Q108"
 wikipedia: "ExxonMobil"
 aliases: ["exxon mobil", "exxon"]  # news names it so (#963)
 spread:

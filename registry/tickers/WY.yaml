@@ -16,6 +16,8 @@ sources:
     symbol: "106535"
   - dataset: alpha-vantage-earnings
     symbol: "WY"
+  - dataset: sec-13f-filers
+    symbol: "962166104"
 wikipedia: "Weyerhaeuser"
 spread:
   bps: 9.13

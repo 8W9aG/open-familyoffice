@@ -30,6 +30,10 @@ sources:
     symbol: "1841666@2021-03-01.."
   - dataset: alpha-vantage-earnings
     symbol: "APA"
+  - dataset: sec-13f-filers
+    symbol: "037411105"
+  - dataset: sec-13f-filers
+    symbol: "03743Q108"
 wikipedia: "APA_Corporation"
 spread:
   bps: 2.48

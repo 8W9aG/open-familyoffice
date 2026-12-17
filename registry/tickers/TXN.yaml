@@ -16,6 +16,8 @@ sources:
     symbol: "97476"
   - dataset: alpha-vantage-earnings
     symbol: "TXN"
+  - dataset: sec-13f-filers
+    symbol: "882508104"
 wikipedia: "Texas_Instruments"
 spread:
   bps: 2.72

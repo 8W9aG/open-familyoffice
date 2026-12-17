@@ -1,0 +1,8 @@
+name: SEC EDGAR Form 13F positions by filer
+description: "Each Form 13F filer's opened and closed positions in a security (#3391). It reads the same quarterly Form 13F data sets from 2013 Q2 as sec-13f, but keeps who held the shares. A symbol is the security's 9-character CUSIP. A ticker whose CUSIP changed, such as after a merger into a new holding company or a reverse split, names each CUSIP, and a rule reads them together. A bar is one filer's opened position (no shares in its report for the quarter before, shares now) or closed position (the reverse). Only original 13F-HR holdings reports count: amendments, notices and combination reports are left out. A filer's first report, and a report whose quarter doesn't follow its last reported quarter, give no bars. A bar sits at 00:00 UTC on the filing date, and two bars of one day are a microsecond apart, in the order of the filers' CIKs. A bar is known from 00:00 UTC on the next day. Its fields are the filer's CIK, the sign (+1 opened, -1 closed), and the shares and US dollars of the position. Values before 2023-01-03 are in thousands of dollars, so they are multiplied by 1,000. Form 13F holds long positions only, and a report is due up to 45 days after the quarter ends. A rule reads it with followed, which ranks each filer on the positions that it made public before. Free with no key, but each client must give a contact in its User-Agent."
+provider: U.S. Securities and Exchange Commission
+url: https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets
+access: free
+survivorship: free
+publish: raw
+frequencies: [quarterly]

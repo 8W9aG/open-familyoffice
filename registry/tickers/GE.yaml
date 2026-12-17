@@ -16,6 +16,10 @@ sources:
     symbol: "40545"
   - dataset: alpha-vantage-earnings
     symbol: "GE"
+  - dataset: sec-13f-filers
+    symbol: "369604103"
+  - dataset: sec-13f-filers
+    symbol: "369604301"
 wikipedia: "GE_Aerospace"
 spread:
   bps: 4.23

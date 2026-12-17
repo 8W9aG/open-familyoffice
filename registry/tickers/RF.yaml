@@ -16,6 +16,8 @@ sources:
     symbol: "1281761"
   - dataset: alpha-vantage-earnings
     symbol: "RF"
+  - dataset: sec-13f-filers
+    symbol: "7591EP100"
 wikipedia: "Regions_Financial_Corporation"
 spread:
   bps: 10.78

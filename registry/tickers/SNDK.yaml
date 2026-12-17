@@ -16,6 +16,8 @@ sources:
     symbol: "2023554"
   - dataset: alpha-vantage-earnings
     symbol: "SNDK"
+  - dataset: sec-13f-filers
+    symbol: "80004C200"
 wikipedia: "Sandisk"
 spread:
   bps: 9.13

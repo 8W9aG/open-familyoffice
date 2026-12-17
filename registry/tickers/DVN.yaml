@@ -16,6 +16,8 @@ sources:
     symbol: "1090012"
   - dataset: alpha-vantage-earnings
     symbol: "DVN"
+  - dataset: sec-13f-filers
+    symbol: "25179M103"
 wikipedia: "Devon_Energy"
 spread:
   bps: 2.77

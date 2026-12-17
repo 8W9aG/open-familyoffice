@@ -16,6 +16,8 @@ sources:
     symbol: "18230"
   - dataset: alpha-vantage-earnings
     symbol: "CAT"
+  - dataset: sec-13f-filers
+    symbol: "149123101"
 wikipedia: "Caterpillar_Inc."
 spread:
   bps: 1.72

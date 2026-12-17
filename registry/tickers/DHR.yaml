@@ -16,6 +16,8 @@ sources:
     symbol: "313616"
   - dataset: alpha-vantage-earnings
     symbol: "DHR"
+  - dataset: sec-13f-filers
+    symbol: "235851102"
 wikipedia: "Danaher_Corporation"
 spread:
   bps: 1.91

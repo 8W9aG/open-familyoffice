@@ -16,6 +16,8 @@ sources:
     symbol: "1090727"
   - dataset: alpha-vantage-earnings
     symbol: "UPS"
+  - dataset: sec-13f-filers
+    symbol: "911312106"
 wikipedia: "United_Parcel_Service"
 spread:
   bps: 1.53

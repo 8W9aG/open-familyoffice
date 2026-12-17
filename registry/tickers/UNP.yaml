@@ -16,6 +16,8 @@ sources:
     symbol: "100885"
   - dataset: alpha-vantage-earnings
     symbol: "UNP"
+  - dataset: sec-13f-filers
+    symbol: "907818108"
 wikipedia: "Union_Pacific_Corporation"
 spread:
   bps: 3.12

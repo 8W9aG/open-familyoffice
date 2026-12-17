@@ -16,6 +16,8 @@ sources:
     symbol: "87347"
   - dataset: alpha-vantage-earnings
     symbol: "SLB"
+  - dataset: sec-13f-filers
+    symbol: "806857108"
 wikipedia: "SLB"
 spread:
   bps: 9.13
