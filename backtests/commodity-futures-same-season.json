@@ -3,7 +3,7 @@
   "fingerprint": "26cfe4617bf196ffd2bd1d8a94d7c00f0a074f42dddd950c1057d5d27dd70bec",
   "family": "commodity-futures-same-month",
   "context": "bb298b54dff25b7e48e81ee5306d242df1b800b291578bb4f2e441d111653907",
-  "run": "2026-12-17T16:48:46.089309+00:00",
+  "run": "2026-12-17T16:50:50.559615+00:00",
   "start": "2005-10-04T04:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
   "periods": 5341,
@@ -87,7 +87,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL, 6607 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL, 6607 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
@@ -112,17 +112,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZW, 6623 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZW, 6623 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZS, 6603 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-09-12T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZS, 6603 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2008-09-12T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LE, 6466 bars: gaps not counted, 8 runs of 5 or more equal closes, the longest 21, 3 suspect moves, first 2003-06-02T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LE, 6466 bars: gaps not counted, 8 runs of 5 or more equal closes, the longest 21, 3 suspect moves, first 2003-06-02T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "bad tick",
@@ -1126,8 +1126,8 @@
     }
   ],
   "strategy, net": {
-    "total": -0.6929416141320612,
-    "a year": -0.05417372959540556,
+    "total": -0.6929416141320615,
+    "a year": -0.05417372959540567,
     "volatility": 0.14191774913951838,
     "sharpe": -0.4626707712011759,
     "sortino": -0.6372912340228422,
@@ -1142,20 +1142,20 @@
     "max drawdown": -4.722217592734168e-06
   },
   "metrics": {
-    "costs": 1.8521153695812513,
+    "costs": 1.8521153695812516,
     "turnover": 0.04316324067349444,
     "mean gross exposure": 1.002430139059781,
     "time in market": 1.0,
     "capital efficiency": -0.06333400304682216,
-    "dsr": 0.0002600741703585596,
-    "sharpe": -0.020243479517310554,
+    "dsr": 0.0002638999787721308,
+    "sharpe": -0.02024347951731055,
     "sharpe, excess": -0.028185421124559962,
-    "autocorrelation": -0.033635309219454845,
-    "ljung-box p": 0.009969347784824908,
-    "beta, benchmark": 3.1623363346745044e-21,
-    "beta, market": 0.0031399648923363978,
-    "beta, market down": 0.02826713259900258,
-    "beta, market up": -0.024292721208460676,
+    "autocorrelation": -0.03363530921945487,
+    "ljung-box p": 0.00996934778482495,
+    "beta, benchmark": 3.1623363346745037e-21,
+    "beta, market": 0.0031399648923363874,
+    "beta, market down": 0.028267132599002633,
+    "beta, market up": -0.024292721208460703,
     "excess over exposure-matched buy and hold": -0.0004196289915321757,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
@@ -1163,7 +1163,7 @@
     "in-market return": -0.0002519937955803045,
     "in-market excess over benchmark": -0.0002519937955802919,
     "in-market sharpe": -0.028185421124559962,
-    "in-market psr": 0.016571769276964354
+    "in-market psr": 0.0165717692769643
   },
   "factors": {
     "FF5 + momentum": {
