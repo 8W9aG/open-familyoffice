@@ -1,6 +1,7 @@
 """Comments that start with a step number fail the lint (scripts/check_step_comments.py)."""
 
 import importlib.util
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -40,3 +41,24 @@ def test_a_numbered_step_comment_fails(path, line):
 )
 def test_other_numbers_pass(path, text):
     assert check.offences(path, text) == []
+
+
+def test_the_changed_mode_reads_only_the_changed_files(tmp_path, monkeypatch, capsys):
+    for name in ("old.py", "new.py"):
+        (tmp_path / name).write_text("# 1. Scan.\n")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    monkeypatch.chdir(tmp_path)
+    bases = []
+
+    def changed(base):
+        bases.append(base)
+        return None if base is None else {"new.py"}
+
+    monkeypatch.setattr(check, "changed", changed)
+    assert check.main(["--base", "origin/main"]) == 1
+    out = capsys.readouterr().out
+    assert "new.py:1" in out and "old.py" not in out
+    assert check.main([]) == 1
+    assert "old.py:1" in capsys.readouterr().out
+    assert bases == ["origin/main", None]
