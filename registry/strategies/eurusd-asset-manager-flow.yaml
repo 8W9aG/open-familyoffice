@@ -1,0 +1,28 @@
+name: The euro follows the asset managers' last month of buying in euro futures
+description: "Asset managers hedge or add currency exposure slowly, over weeks, so a change in their position may be only part of a larger order still to come. Each week it reads the asset managers' net position in euro futures as a share of open interest, from the CFTC's Traders in Financial Futures report (tff.6E) as released by then. It holds EURUSD long with the whole book when that share is higher than four reports before, and short when it is lower. The value 4 was chosen before the test, not tuned. The report's history is known only from December 2010. The pair earns the euro rate less the dollar rate as carry, and pays its quoted spread and IBKR's FX commission. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [EURUSD]
+benchmark: cash
+datasets:
+  - {dataset: cftc-cot, symbol: tff.6E}
+parameters:
+  reports: 4
+rule:
+  score: difference(ratio(series(cftc-cot.tff.6E, asset_net), series(cftc-cot.tff.6E, open_interest)), lag(ratio(series(cftc-cot.tff.6E, asset_net), series(cftc-cot.tff.6E, open_interest)), reports))
+  sizing:
+    weights: equal
+    side: sign
+wanted:
+  - dataset: cftc-cot
+    provider: Commodity Futures Trading Commission
+    access: free
+    adds: the TFF reports for the other CME currency futures (6J, 6B, 6A, 6C, 6S, 6N), next to 6E, with their pairs
+    expected: a cross-section of seven currencies in place of one, so the rule is not a bet on one pair over 16 years; the one-pair result gives little hope of a gain
+    impact: low
+  - dataset: FX settlement volumes and flows by customer type
+    provider: CLS Group
+    access: paid
+    adds: real-money (fund) net flows in EUR/USD each day, in the spot and forward markets where asset managers trade most of their currency, in place of their futures position
+    expected: a direct test of the slow-flow mechanism, with the whole of the asset managers' flow in place of the part that they hedge in futures
+    impact: medium

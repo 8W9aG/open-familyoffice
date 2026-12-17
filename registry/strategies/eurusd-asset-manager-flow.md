@@ -2,6 +2,12 @@
 
 Draw `draw-1217014438`: an explore draw for a weekly strategy in the FX market. Its suggested ideas on CADUSD and its graph edges into JPYUSD and CHFUSD are each tested already (`cad-decision-days-gap-trend`, `cad-rate-gap-change`, `cad-out-in-turbulent`, `cad-oil-catch-up`, `jpy-follows-gold-weekly`, `haven-fx-weekly-continuation`, `chf-us-rate-easing`). So this test takes a weekly signal that no strategy reads yet: the asset managers' net position in euro futures, from the CFTC's Traders in Financial Futures report (`cftc-cot` symbol `tff.6E`). This thesis was written before any test, and this run read no web pages (an unattended run, #1528).
 
+## In brief
+
+- **Claim:** A month of asset managers' buying in euro futures predicts a stronger euro against the dollar over the next week.
+- **Rule:** Each week, hold EURUSD long when the asset managers' net share of euro-futures open interest rose over four reports, and short when it fell.
+- **Result:** Return -2.5% a year against bills' +1.6% from 2010 to 2026, with a Sharpe of -0.49 and a drawdown of 55%; rejected.
+
 ## The claim
 
 When asset managers added to their net long position in euro futures over the last four weekly reports, the euro rises against the dollar over the next week. When they cut it, the euro falls. So each week, hold EURUSD long when the asset managers' net share of open interest is higher than four reports before, and short when it is lower. The book earns more than bills, after carry and costs.
@@ -40,3 +46,32 @@ The repo has no research report on EURUSD (`docs/tickers/EURUSD.md` doesn't exis
 Expected: a small positive excess return over bills, with a Sharpe ratio below 0.3. EUR/USD is the most liquid pair, so any slow-flow premium in it should be small.
 
 Refuted if the mean excess return over bills is at or below zero after carry and costs, or if the harness's verdict is not a candidate. A clearly negative excess would support a contrarian reading, that the asset managers are the slow side that pays for liquidity at turns, and it would suggest that rule as a new trial in this unit's family. The signal starts in late 2010, so the sample has about 16 years of weekly bars.
+
+## The test and the result
+
+`uv run python scripts/backtest.py eurusd-asset-manager-flow` ran the spec once, on weekly bars from 2010-12-07 to 2026-12-16 (4,172 daily periods), with no other parameter value tried. From `backtests/eurusd-asset-manager-flow.json`:
+
+| Measure | The rule | Bills |
+| --- | --- | --- |
+| Return a year, net | -2.5% | +1.6% |
+| Total return, net | -33.4% | +29.7% |
+| Volatility a year | 8.2% | 0.1% |
+| Sharpe ratio | -0.49 | — |
+| Maximum drawdown | -55.1% | 0.0% |
+| Deflated Sharpe ratio (PSR in the market) | 0.026 | — |
+
+The book was long or short the pair at all times (time in market 1.0), and turned over about 10% a period. Its beta to the stock market is near zero (-0.007), and the FF5 and momentum factors explain almost nothing of it (R² 0.002). The exposure null puts it at the 0th percentile of random books with the same exposure (p = 1.0).
+
+**Verdict: rejected.** The thesis failed. The mean excess over bills is below zero, which is the refutation that the thesis set, and the verdict is not a candidate. The loss is larger than the costs alone explain: the rule lost money before its spread and commission too, so the asset managers' change in position doesn't lead the euro by a week in the direction that the thesis expected. That fits the risk named above, that the asset managers' position follows the price, or the contrarian reading, that they are the slow side at turns. The second reading is a new trial in this unit's family, and this run didn't test it. A test of it now would be fitted to this result, so it must count as trial 2 of the family.
+
+The spec has no `source`, because the main source (Evans and Lyons 2002) was not read in this run and the thesis gives no dates for it. So there is no `after the source` check.
+
+## What the unit had to do without
+
+- **One pair.** The repo's COT data cover only one currency future, 6E. A rule over seven currency futures would not be a bet on one pair's 16 years.
+- **A short sample.** The TFF report's history is known only from December 2010, so the test has about 16 years of weekly signals.
+- **Futures positions, not spot flows.** Asset managers trade most of their currency in the spot and forward markets, which the CFTC doesn't report. Their futures position is only a part of their flow, and it may be the part that hedges.
+
+## Literature issues opened
+
+- #3330: Evans and Lyons (2002), order flow and exchange rate dynamics.
