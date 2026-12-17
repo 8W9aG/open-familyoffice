@@ -20,7 +20,7 @@ tick does this, in order:
    #1262). A prediction-market strategy records its orders instead. It records them at the
    replay's newest decision time, with its paper account's new periods
    (:func:`contract_paper.act`, #1755). A betting strategy pulls The Odds API's quotes and
-   scores, bets before kick-off and settles from the scores (:mod:`betting_paper`, #3252).
+   scores, bets before kick-off and settles from the scores (:mod:`paper_trading.betting`, #3252).
 4. **Portfolios.** A live portfolio acts at the start of the newest closed bar in each period of
    its holdings' finest horizon (:func:`act_portfolio`, #1262). Its strategies are all live
    (:func:`units.load` checks it). It combines each strategy's targets as of that bar by its
@@ -47,17 +47,17 @@ from labinacan.progress import Stages, quiet
 
 from open_familyoffice import (
     betting,
-    betting_paper,
     contract_paper,
     event_replay,
     holdings,
     insiders,
-    odds_api,
     wikipedia,
 )
 from open_familyoffice import strategies as code
+from open_familyoffice.data import odds_api
 from open_familyoffice.fetchers import FETCHERS, ROOTED, Fetcher, FetchSkipped, clear_xbrl
 from open_familyoffice.graphs import HORIZON, Graph, graph
+from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
@@ -409,7 +409,7 @@ def run(
         now: The tick's time.
         fetchers: The fetcher of each dataset.
         implementation: Finds a strategy's code.
-        odds: Makes a request of The Odds API for a betting strategy (:mod:`betting_paper`).
+        odds: Makes a request of The Odds API for a betting strategy (:mod:`paper_trading.betting`).
 
     Returns:
         What the tick did.

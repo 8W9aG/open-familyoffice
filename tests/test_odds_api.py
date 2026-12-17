@@ -8,7 +8,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import odds_api, web
+from open_familyoffice import web
+from open_familyoffice.data import odds_api
 from open_familyoffice.fetchers import FetchSkipped
 
 PULLED = datetime(2026, 12, 17, 9, 7, tzinfo=UTC)
@@ -94,7 +95,7 @@ def test_save_keeps_every_odds_pull_but_each_score_once(tmp_path):
 
 
 def test_save_needs_a_time_zone(tmp_path):
-    with pytest.raises(ValueError, match="time zone"):
+    with pytest.raises(ValueError, match="^pulled needs a time zone$"):
         odds_api.save(tmp_path, odds_api.ODDS, "P1", [], PULLED.replace(tzinfo=None))
 
 
@@ -134,3 +135,8 @@ def test_save_makes_the_store_s_folders_and_sorts_each_row_s_keys(tmp_path):
     odds_api.save(root, odds_api.ODDS, "P1", [{"id": "e", "books": {}}], PULLED)
     text = (root / "odds" / "P1.jsonl").read_text(encoding="utf-8")
     assert text.startswith('{"books": {}, "id": "e", "pulled": ')
+
+
+def test_a_market_with_no_outcomes_has_no_prices():
+    event = {**EVENT, "bookmakers": [{"key": "pinnacle", "markets": [{"key": "h2h"}]}]}
+    assert odds_api.quotes("P1", lambda u, q: [event])[0]["books"] == {}

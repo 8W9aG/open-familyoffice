@@ -6,7 +6,9 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import betting, betting_paper, contract_paper, football, odds_api, tick
+from open_familyoffice import betting, contract_paper, football, tick
+from open_familyoffice.data import odds_api
+from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -52,6 +54,7 @@ def _event(eid, kickoff, home_price, home="Braga", away="Arouca"):
 def step(history, upcoming, params, state):
     """Bet one unit on the home team at Pinnacle's price when it is below 2."""
     assert history and all(m.outcome is not None for m in history)
+    assert isinstance(params, dict)  # the strategy's parameters
     found = []
     for m in upcoming:
         assert m.home_goals is None and m.away_goals is None
@@ -235,6 +238,10 @@ def test_periods_stake_each_bet_at_its_day_s_bankroll_and_pay_bills_on_idle_cash
 def test_periods_need_a_ledger_and_a_full_day():
     assert betting_paper.periods([], T0) == []
     assert betting_paper.periods([_bet("a", T0.isoformat())], T0 + timedelta(hours=1)) == []
+    midnight = datetime(2026, 12, 18, tzinfo=UTC)  # a tick at 00:00 UTC ends the day
+    assert [r[0] for r in betting_paper.periods([_bet("a", T0.isoformat())], midnight)] == [
+        midnight.isoformat()
+    ]
 
 
 def test_a_settled_event_is_settled_once_and_an_unscored_bet_stays_open(tmp_path):
@@ -295,5 +302,5 @@ def test_scores_are_pulled_when_any_strategy_on_the_league_has_a_started_bet(tmp
     store.act_bets("strategies", SID, T0, [{"event": "x", "division": "P1",
                                             "kickoff": T0.isoformat()}], ["x"], [], [])  # fmt: skip
     api = Api()
-    statuses = betting_paper.pull(registry, store, T0 + timedelta(hours=1), api)
+    statuses = betting_paper.pull(registry, store, T0, api)  # kick-off is now: started
     assert statuses == {"the-odds-api/P1/odds": "ok", "the-odds-api/P1/scores": "ok"}

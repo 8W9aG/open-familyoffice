@@ -36,8 +36,9 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import betting, cash, football, odds_api
+from open_familyoffice import betting, cash, football
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data import odds_api
 from open_familyoffice.fetchers import FetchSkipped
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store, series_key
@@ -198,7 +199,10 @@ def pull(registry: Registry, store: Store, now: datetime,
         started = {b["division"] for b in open_bets(store.ledger(KIND, s.id))
                    if datetime.fromisoformat(b["kickoff"]) <= now}  # fmt: skip
         for division in divisions(registry, s):
-            wanted[division] = wanted.get(division, False) or division in started
+            # None or False as the default gives one value, so its mutant is equivalent.
+            wanted[division] = (
+                wanted.get(division, False) or division in started
+            )  # pragma: no mutate
     statuses = {}
     for division, started_bet in wanted.items():
         tables = [(odds_api.ODDS, ODDS_EVERY)]
@@ -374,7 +378,8 @@ def periods(ledger: Sequence[Mapping[str, Any]], now: datetime,
     bets = _bets(ledger)
     results = _settled(ledger)
     wagers: dict[int, float] = {}  # each placed bet's wager, by its place in ``bets``
-    equity, rows = 1.0, []
+    # Each return scales with the bankroll, so any starting bankroll gives the same returns.
+    equity, rows = 1.0, []  # pragma: no mutate
     for start, end in zip(times, times[1:], strict=False):  # pragma: no mutate (one shorter)
         for i, b in enumerate(bets):
             if i not in wagers and datetime.fromisoformat(b["placed"]) < end:
@@ -416,7 +421,9 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         decided = {e for line in ledger for e in line.get("decided", [])}
         events, bets = decide(registry, store, s, now, step, decided)
         settled = settle(store, ledger)
-        line = {"at": now.isoformat(), "bets": bets, "decided": events, "settled": settled}
+        # periods() reads no bet of this line: one placed now is in no day that has ended.
+        line = {"at": now.isoformat(), "bets": bets,  # pragma: no mutate
+                "decided": events, "settled": settled}  # fmt: skip
         ends = [r[0] for row in ledger for r in row.get("returns", [])]
         # DAILY is the default of records(), so a mutant that drops it is equivalent.
         bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate

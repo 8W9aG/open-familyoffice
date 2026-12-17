@@ -368,7 +368,7 @@ class Store(GraphVersions, TickState):
             kind: "strategies".
             unit: The unit's id.
             now: The tick's time.
-            bets: The bets placed now (``betting_paper.decide``).
+            bets: The bets placed now (``paper_trading.betting.decide``).
             decided: The events decided now, with a bet or not.
             settled: The events settled now, each with its result.
             returns: The paper account's new periods, each ``[end, return, bill]``.

@@ -7,8 +7,8 @@ and not as bars. A match has team names, and several matches share a kick-off.
 
 **The cost.** The free plan gives 500 credits a month. One odds request costs 1 credit for
 each group of 10 named bookmakers, so :func:`quotes` names at most 10 (:data:`REQUESTED`).
-One scores request with ``daysFrom`` costs 2 credits. ``betting_paper`` sets how often the tick
-pulls each table.
+One scores request with ``daysFrom`` costs 2 credits. ``paper_trading.betting`` sets how
+often the tick pulls each table.
 
 **The bookmakers.** A row keeps each bookmaker's home, draw and away prices by its Odds API
 key. :data:`BOOKS` maps the bookmakers that football-data has too to football-data's codes,

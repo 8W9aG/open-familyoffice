@@ -237,7 +237,7 @@ def paper(registry: Registry, kind: str, unit: Any, store: Store, model: CostMod
         The part, or None with too few periods or actions.
     """
     ledger = store.ledger(kind, unit.id)
-    # A betting strategy's ledger has periods too (betting_paper, #3252).
+    # A betting strategy's ledger has periods too (paper_trading.betting, #3252).
     if kind == KIND and (event_replay.is_contracts(registry, unit)
                          or betting.is_betting(registry, unit)):  # fmt: skip
         return part_of(ledger)
