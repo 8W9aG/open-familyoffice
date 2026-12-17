@@ -1,0 +1,40 @@
+name: Time-series momentum, long and short, on seven major currency pairs timed by their excess return
+description: "A revision of time-series-momentum-slow-weights (draw-1217035822) moved to the seven major dollar pairs. At the start of each month, each of EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD and USDCHF is long if its return over the last 252 weekday bars plus its mean carry over those bars is above zero, and short if below. Weights are inverse to each pair's volatility over 252 bars, at a gross of 1. Held pairs earn, and shorts pay, FRED OECD three-month carry (#1081). The record starts in 2003, when a year of each pair's carry is known. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [EURUSD, USDJPY, GBPUSD, AUDUSD, NZDUSD, USDCAD, USDCHF]
+parameters:
+  lookback: 252
+  vol_window: 252
+  zero: 0
+  hundred: 100
+rule:
+  score:
+    difference:
+      a:
+        return:
+          of: {price: {days: weekdays}}
+          window: lookback
+      b:
+        difference:
+          a: {value: {name: zero}}
+          b:
+            ratio:
+              a: {mean: {of: {carry: {}}, window: lookback}}
+              b: {value: {name: hundred}}
+  sizing:
+    weights: inverse_volatility
+    side: sign
+    window: vol_window
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: wm-reuters-fx-forwards
+    provider: "LSEG / Datastream"
+    access: paid
+    adds: "Daily spot and one-month forward rates for G10 and emerging currencies, so the excess return comes from the forward discount each day, not from monthly OECD interbank rates."
+    expected: "A truer excess-return signal for the majors, and minor currencies, where Menkhoff et al. find most of currency momentum."
+    impact: medium
