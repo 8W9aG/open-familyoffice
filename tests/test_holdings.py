@@ -28,13 +28,37 @@ def fresh_cache():
     holdings.clear()
 
 
-def _zip(subs: list[str], covers: list[str], infos: list[str]) -> bytes:
+def _zip(subs: list[str], covers: list[str], infos: list[str], folder: str = "") -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("SUBMISSION.tsv", SUB_HEAD + "".join(subs))
-        zf.writestr("COVERPAGE.tsv", COV_HEAD + "".join(covers))
-        zf.writestr("INFOTABLE.tsv", INFO_HEAD + "".join(infos))
+        zf.writestr(f"{folder}SUBMISSION.tsv", SUB_HEAD + "".join(subs))
+        zf.writestr(f"{folder}COVERPAGE.tsv", COV_HEAD + "".join(covers))
+        zf.writestr(f"{folder}INFOTABLE.tsv", INFO_HEAD + "".join(infos))
     return buf.getvalue()
+
+
+def test_parse_zip_reads_tables_in_a_folder_as_at_the_top():
+    # The SEC zip of 2025-06 to 2025-08 holds its tables in a folder (#3410).
+    tables = (
+        ["a1\t10-FEB-2024\t13F-HR\t100\t31-DEC-2023\n"],
+        ["a1\t31-DEC-2023\tN\t\t\n"],
+        ["a1\t1\t3M\tCOM\t88579Y101\t\t100\t10\tSH\t\tSOLE\n"],
+    )
+    top = holdings.parse_zip(_zip(*tables), "88579Y101")
+    nested = holdings.parse_zip(_zip(*tables, folder="01JUN2025-31AUG2025_form13f/"), "88579Y101")
+    assert nested == top
+    assert [e.holding for e in nested] == [(10.0, 100.0, 0.0, 0.0)]
+
+
+def test_zip_table_matches_the_whole_file_name_and_refuses_a_missing_table():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("OLD_INFOTABLE.tsv", "x")
+        zf.writestr("dir/INFOTABLE.tsv", "y")
+    with zipfile.ZipFile(io.BytesIO(buf.getvalue())) as archive:
+        assert holdings.zip_table(archive, "INFOTABLE.tsv").filename == "dir/INFOTABLE.tsv"
+        with pytest.raises(KeyError, match="no SUBMISSION.tsv in the zip"):
+            holdings.zip_table(archive, "SUBMISSION.tsv")
 
 
 def test_cusip_and_date_and_number_and_window_end_validation():

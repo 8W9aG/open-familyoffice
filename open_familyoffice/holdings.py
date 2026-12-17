@@ -219,6 +219,28 @@ def _download(get: Get, url: str) -> bytes:
     return raw
 
 
+def zip_table(archive: zipfile.ZipFile, name: str) -> zipfile.ZipInfo:
+    """Find a table of a 13F zip by its file name, at the top of the zip or in a folder.
+
+    The SEC zip of 2025-06 to 2025-08 holds its tables in a folder (#3410). Every other zip
+    holds them at the top.
+
+    Args:
+        archive: The open zip archive.
+        name: The table's file name, such as ``SUBMISSION.tsv``.
+
+    Returns:
+        The entry of the first member whose last path part is ``name``.
+
+    Raises:
+        KeyError: The zip has no such table.
+    """
+    for info in archive.infolist():
+        if info.filename.rpartition("/")[2] == name:
+            return info
+    raise KeyError(f"no {name} in the zip")
+
+
 def _tsv_rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:
     """Yield rows of a small metadata TSV table from a 13F zip.
 
@@ -229,7 +251,7 @@ def _tsv_rows(archive: zipfile.ZipFile, name: str) -> Iterator[dict[str, str]]:
     Yields:
         Each row keyed by column header.
     """
-    body = web.unzip(archive, name, name, MAX_META)
+    body = web.unzip(archive, zip_table(archive, name), name, MAX_META)
     buf = io.BytesIO(body)
     # pragma: no mutate, equivalent: utf-8 case and default encoding on UTF-8 systems
     text = io.TextIOWrapper(buf, encoding="utf-8", errors="replace")  # pragma: no mutate
@@ -257,7 +279,7 @@ def _scan_infotable(
     needle = cusip.encode("ascii")
     by_acc: dict[str, list[float]] = {}
     # Stream line by line in bounded chunks so newline-free payloads cannot bypass MAX_TABLE.
-    info = archive.getinfo("INFOTABLE.tsv")
+    info = zip_table(archive, "INFOTABLE.tsv")
     web.check_zip_member(info, "INFOTABLE.tsv")
     with archive.open(info) as raw:
         lines = web.read_lines(raw, "INFOTABLE.tsv", MAX_TABLE)
