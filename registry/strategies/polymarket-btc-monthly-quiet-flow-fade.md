@@ -4,6 +4,12 @@ Draw `draw-1217123354`: an explore draw for an hourly strategy in the prediction
 
 It is a new trial in the family `kalshi-taker-flow-fade` (`family: kalshi-taker-flow-fade`): its rule fades one-sided taker flow, as that unit and `polymarket-btc-monthly-taker-flow-fade` do. It was chosen knowing the results of those units and of `polymarket-btc-daily-quiet-flow-fade` (Sharpe +1.00, rejected on its deflated Sharpe ratio and its exposure). So its idea is not free of those results, and the family's DSR counts it.
 
+## In brief
+
+- **Claim:** One-sided taker buying in Polymarket's monthly Bitcoin markets, while Bitcoin is quiet, leaves the other side cheap.
+- **Rule:** Each hour, when Bitcoin barely moved in 3 hours and 85% of a market's takers' contracts bought one side, buy the other side with 2% of the bankroll.
+- **Result:** Sharpe -0.13 and +2.9% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 8.4%; rejected.
+
 ## The claim
 
 In Polymarket's monthly Bitcoin hit-price markets, a burst of one-sided taker buying in hours when Bitcoin's own price barely moved is noise, not news. So the side that takers crowded into in those hours is too dear, and the other side, bought as a taker and held to resolution, earns more than the bill rate after Polymarket's fee.
@@ -55,3 +61,42 @@ The benchmark is cash. The parameters are those of `polymarket-btc-daily-quiet-f
 Expected: a return a year above bills', with the side bought winning more often than its price says, net of the fee.
 
 Refuted: a return a year at or below bills', or a mean return of a position on its cost, after the fee, at or below 0.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-monthly-quiet-flow-fade --family`, once, with the parameters above. It is the unit's only trial, and the family's sixth. The contract replay decides each hour, fills each order as a taker at later trades on its side within the hour, charges Polymarket's fee, and holds each position to its payout. Idle cash earns the three-month bill rate. The positions' figures below come from a rerun of the same replay in a scratch script, which read `Replay.position_returns` and `Replay.payoffs`. It gave the same 6,793 orders and 281 fills as the record.
+
+## The result
+
+**Rejected**, from 2024-10-03 to 2026-12-17 (806 days), in `backtests/polymarket-btc-monthly-quiet-flow-fade.json`:
+
+| Measure | Value |
+| --- | --- |
+| Return a year, net | +2.9%, against bills' +4.1% |
+| Sharpe ratio | -0.13 |
+| Maximum drawdown | 8.4% |
+| Deflated Sharpe ratio (6 trials in the family) | 0.080, against the level 0.95 |
+| Orders, and orders that filled | 6,793 and 281 |
+| Settled positions that won | 151 of 274 (55%) |
+| Mean return of a position on its cost, after the fee | +8.0% (median +17.9%) |
+| Net result of the settled positions, on USD 121,011 paid | USD -1,772, or -1.5% a dollar |
+| Fees | 0.17% of the starting capital |
+
+Three checks fail: the deflated Sharpe ratio, StepM, and the excess over bills after costs and tax. The position check passes on its 281 fills. The tail exponent is 1.54, and no crisis window is covered.
+
+**Did the thesis hold?** No. Its refutation was a return a year at or below bills', or a return on each dollar staked, after the fee, at or below 0. Both happened: the bankroll earned 2.9% a year against bills' 4.1%, and the positions lost 1.5% of each dollar paid. The mean position earned 8.0% on its cost, but the positions that filled for more money lost. So the side against quiet-hour flow was cheap only in the small fills. Where the fade could buy much, the flow was right, or the later trades it filled at were dear. The daily series' result (`polymarket-btc-daily-quiet-flow-fade`, +16.6% a position) did not carry over to the monthly markets. A month gives Bitcoin time to swamp a few cents of mispricing, as the thesis feared. No `source` is set, so there is no after-the-source check.
+
+The family's rerun changed no member's verdict: all six are rejected.
+
+## What it did without
+
+- **No order book.** A side is bought only at later taker trades on that side within the hour, and 6,512 of 6,793 orders found none. Those are the orders against the flow, which takers weren't buying.
+- **No strike.** The stored markets have no question text, so the rule can't tell a strike above Bitcoin's price from one below it, or weigh the time value that a quiet hour takes from yes.
+- **Coinbase, not the resolution source.** The quiet filter reads Coinbase's BTC-USD, and the markets resolve on Binance's price. In an hour their moves are nearly the same.
+- **A short sample.** The series starts in October 2024, so the test has 806 days and no crisis window.
+
+The `wanted` entries in the spec list the data that would help.
+
+## Literature
+
+Both sources are already reviewed in `docs/literature/` (`kalshi-makers-takers.md`, `kalshi-contract-efficiency.md`). This unattended run read no new source, so it opened no literature issue.
