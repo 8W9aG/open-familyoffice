@@ -1,0 +1,17 @@
+{
+  "id": "draw-1217140525",
+  "drawn_at": "2026-12-17T14:05:25.285897+00:00",
+  "seed": 285897,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "monthly",
+  "unit": "football-slow-rules-all-hrp",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1217140525"
+}
