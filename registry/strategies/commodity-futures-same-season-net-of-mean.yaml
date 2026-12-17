@@ -1,0 +1,41 @@
+name: Commodity futures in the same three-month season as past years, less each contract's own five-year mean
+description: "A revision of commodity-futures-same-season-broad, whose score mixed a contract's seasonal return with its five-year drift. It scores each of sixteen CME and ICE commodity futures (CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC) by the sum of its daily returns over the next three months in each of the past five years (lags of 252k - 63 weekday bars), less a quarter of the sum of its daily returns over the past 1,260 bars, so that the score measures the season against the contract's own mean. Each month it holds the four highest long and the four lowest short in equal shares. Yahoo's continuous front-month series roll on an unstated rule (#464). The benchmark is cash (DTB3)."
+horizon: monthly
+status: prelive
+benchmark: cash
+family: commodity-futures-same-month
+tickers: [CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, LE, HE, KC, SB, CT, CC]
+parameters:
+  day: 1
+  season: 63
+  lag1: 189
+  lag2: 441
+  lag3: 693
+  lag4: 945
+  lag5: 1197
+  years: 1260
+  quarters: 4
+  holdings: 4
+  zero: 0
+rule:
+  score: >-
+    difference(
+      difference(lag(sum(return(price(weekdays), day), season), lag1),
+        difference(difference(difference(difference(value(zero),
+          lag(sum(return(price(weekdays), day), season), lag2)),
+          lag(sum(return(price(weekdays), day), season), lag3)),
+          lag(sum(return(price(weekdays), day), season), lag4)),
+          lag(sum(return(price(weekdays), day), season), lag5))),
+      ratio(sum(return(price(weekdays), day), years), value(quarters)))
+  sizing: {weights: equal, side: long_short, top: holdings}
+source:
+  cite: Keloharju, Linnainmaa and Nyberg (2014)
+  sample_end: 2011-07-31
+  published: 2014
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    adds: back-adjusted continuous commodity futures with a stated roll, and the deferred contract months
+    expected: seasonal returns with no roll gap in the signal, the mean or the result
+    impact: medium

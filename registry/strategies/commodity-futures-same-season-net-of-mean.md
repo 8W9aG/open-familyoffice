@@ -2,6 +2,12 @@
 
 Draw `draw-1217164033`: a revise draw for a monthly strategy in the futures market, on `commodity-futures-same-month`. That unit's family has four members, and all four were rejected. This is the fifth trial in the family. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Ranking commodity futures on a season of past years less each contract's own five-year mean shows the seasonal edge that the raw sum hid.
+- **Rule:** Each month, hold long the four of sixteen commodity futures whose next three months beat their own five-year mean most in past years, and short the four that fell furthest below it.
+- **Result:** Return −7.2% a year against bills' +1.8% from 2005 to 2026, Sharpe −0.69, with a drawdown of 88%; rejected.
+
 ## What failed in the earlier units
 
 - `commodity-futures-same-month` ranked eight CME commodity futures each month by the sum of their returns in the same calendar month over the past five years. It held the two highest long and the two lowest short. Rejected. Costs took 260% of its Sharpe ratio before costs.
@@ -50,3 +56,49 @@ The reports in `docs/tickers/` for `CL`, `HO`, `PL`, `ZC` and `SB` each say that
 
 - **Expected:** a mean return a little above bills after costs, with a Sharpe ratio between 0 and 0.3, and a smaller gap between the Sharpe ratio before July 2011 and the one after it than the broad unit's (+0.70 against −0.10). Turnover near the broad unit's: the mean part changes slowly, so it should add little.
 - **Refuted:** a mean excess return over bills at or below 0 after costs, or a mean excess after the source's sample end, 2011-07-31, that isn't above 0 (the harness's `after the source` check). If the result is close to the broad unit's, the drift was not what hid the seasonal part, and the mechanism of the revision is refuted too.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-futures-same-season-net-of-mean`, on Yahoo Finance's daily continuous front-month series for the sixteen contracts. The five-year sums need 1,260 bars before the first score, so the record runs from 2005-02-02 to 2026-12-16 (5,510 days). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay half a spread estimated from each bar's range (#1175), and shorts pay the default borrow fee. The tax rules don't cover shorts, so the result is before tax. The benchmark is cash. One trial, the fifth in the family, so the earlier four members were run again with `--family`, to count five trials. None of their verdicts changed. Their summaries now give the numbers of the new run, which moved by at most 0.1 point.
+
+## The result
+
+**Rejected.** The record is `backtests/commodity-futures-same-season-net-of-mean.json`. The broad unit's numbers are from its record in the same family run.
+
+| | This unit, net | `commodity-futures-same-season-broad`, net | Bills |
+|---|---|---|---|
+| Return a year | −7.2% | −9.4% | +1.8% |
+| Sharpe ratio | −0.69 | −0.86 | — |
+| Volatility a year | 12.8% | 13.0% | — |
+| Max drawdown | −87.6% | −92.3% | — |
+| Turnover (the record's `turnover`) | 0.048 | 0.045 | — |
+| Costs, as a share of the starting capital | 1.79 | 1.55 | — |
+| Costs' share of the Sharpe ratio before costs | 316% | 1,581% | — |
+| Sharpe ratio before 2011-07-31 (1,641 days) | +0.41 | +0.49 | — |
+| Sharpe ratio after it (3,869 days) | −0.94 | −1.20 | — |
+
+- The deflated Sharpe ratio is 0.000 over 5 trials, against the level 0.95. StepM doesn't reject a zero alpha. The mean excess over bills is −0.034% a day.
+- **Before costs, the revision helped.** From the trading-speed check, the Sharpe ratio before costs was about +0.3, against about +0.06 for the broad unit. So taking each contract's own mean out of its score left a ranking that earned more before costs than the raw sum did. That agrees with the mechanism of the revision: the drift in the raw sum was noise, not signal.
+- **After costs, it lost.** Costs came to about 1.8 times the starting capital over 22 years, and took about three times the Sharpe ratio before costs. The mean part changes slowly, as the thesis expected, but turnover still rose a little, from 0.045 to 0.048. The cost is the harness's estimate from each bar's range, which for a future is mostly its volatility, not its one-tick spread, so the real cost may be lower. But an edge of about +0.3 before costs, in a book whose legs change most months, would not pay a realistic cost by much.
+- **After the source.** The harness split the backtest at the source's sample end, 2011-07-31. Before it, the book had a Sharpe ratio of +0.41 and a mean excess over bills of +0.011% a day. After it, a Sharpe ratio of −0.94 and a mean excess of −0.053% a day. The gap between the two periods (1.35) is a little smaller than the broad unit's (1.69), as the thesis expected, but the edge after the source is still well below zero.
+- **The thesis did not hold.** The mean excess after costs is below 0, and so is the mean excess after the source's sample end. The revision's own mechanism held in part: the signal less the mean was better before costs than the raw sum. It was not enough.
+
+Across five members, the family's result does not change: the seasonal signal in Yahoo's commodity front months earned a little up to 2011 and lost after it. A slower signal, a wider cross-section, equal risk and now a signal net of drift each changed the book as their theses said, and none made it earn more than bills after costs. The family's open question is still the data: whether the edge before costs is in the contracts or in roll gaps that fall in the same months each year.
+
+## What it had to do without
+
+- **A stated roll.** Yahoo's continuous series rolls on its own day and is unadjusted (#464). A roll gap that falls in the same months each year is a seasonal return in this signal too. Subtracting the contract's mean removes the average of its roll gaps over the year, but not the gap in the month that it falls in.
+- **Sums of daily returns.** The grammar has no log, so the score adds simple daily returns. For a contract that moves 50% a year, a sum of daily returns differs from the compounded return. The seasonal part and the mean part are both sums of the same daily returns, so the two parts are in the same units, and the difference cancels in the score.
+- **The source's rule.** The source ranks on one calendar month over all past years. This unit keeps the family's three-month window over five years, so that it changes one thing at a time from the broad unit.
+- **Bars as a calendar.** The lag of 252·k − 63 bars stands for "the same three months k years ago". Holidays and the count of trading days in a year move it by a few days over five years.
+
+## Datasets that would make it better
+
+`wanted` in the YAML lists Norgate Futures: back-adjusted continuous contracts with a stated roll and the deferred months, so that the seasonal part, the mean part and the result read returns with no roll gap. After five trials on Yahoo's front months, that is the change that this family needs next.
+
+## Literature issues
+
+No new source. The sources are open already:
+
+- #1651: Keloharju, Linnainmaa and Nyberg (2016), *Return seasonalities*.
+- #1652: Heston and Sadka (2008), *Seasonality in the cross-section of stock returns*.
