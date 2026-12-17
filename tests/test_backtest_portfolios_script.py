@@ -121,7 +121,7 @@ def _evaluate_twice(monkeypatch, capsys, quiet):
         monkeypatch.delenv(QUIET_ENV, raising=False)
     reg, p, records = _world()
     items, ledger = [p, replace(p, id="second")], _Ledger()
-    evals, timings = bp._evaluate_all(reg, records, items, TARGETS, Settings(FREE), ledger, AT)
+    evals, timings, _ = bp._evaluate_all(reg, records, items, TARGETS, Settings(FREE), ledger, AT)
     assert list(evals) == list(timings) == ledger.ids == [p.id, "second"]
     return p.id, capsys.readouterr().err
 
@@ -135,12 +135,6 @@ def test_each_portfolio_says_when_its_evaluation_starts(monkeypatch, capsys):
 def test_the_quiet_option_silences_the_portfolio_lines(monkeypatch, capsys):
     _first, err = _evaluate_twice(monkeypatch, capsys, quiet=True)
     assert "evaluating portfolio" not in err
-
-
-def test_the_baseline_holds_each_strategy_with_equal_weight():
-    p = bp.equal_weight(["a", "b"])
-    assert (p.id, p.weighting) == ("equal-1-over-n", "equal")
-    assert [(h.strategy, h.weight) for h in p.holdings] == [("a", None), ("b", None)]
 
 
 def test_only_the_named_portfolios_are_chosen_and_a_bad_name_is_refused():
@@ -187,10 +181,10 @@ def _pool_world(monkeypatch):
 def test_a_pool_gives_the_serial_evaluations_and_ledger_order(monkeypatch, tmp_path):
     reg, records, items, settings, at, targets, seen = _pool_world(monkeypatch)
     serial_ledger, pool_ledger = _Ledger(), _Ledger()
-    serial, _ = bp._evaluate_all(reg, records, items, targets, settings, serial_ledger, at)
+    serial, _, _ = bp._evaluate_all(reg, records, items, targets, settings, serial_ledger, at)
     load = (tmp_path, ["a", "b"])
-    pooled, timings = bp._evaluate_all(reg, {}, items, targets, settings, pool_ledger, at,
-                                       None, 2, load)  # fmt: skip
+    pooled, timings, _ = bp._evaluate_all(reg, {}, items, targets, settings, pool_ledger, at,
+                                          None, 2, load)  # fmt: skip
     assert seen == [(2, "portfolios evaluated", (tmp_path, ["a", "b"], settings))]
     assert list(pooled) == list(timings) == pool_ledger.ids == serial_ledger.ids
     assert [e.series for e in pooled.values()] == [e.series for e in serial.values()]
@@ -224,3 +218,49 @@ def test_a_worker_reads_the_registry_and_the_store_once(tmp_path):
     assert set(bp._WORKER) == {"reg", "recs", "targets", "settings"}
     assert list(bp._WORKER["targets"]) == held and bp._WORKER["settings"] == Settings(FREE)
     assert bp._WORKER["reg"].strategies.keys() == units.load().strategies.keys()
+
+
+def test_the_baseline_s_run_gives_the_climb_each_strategy_alone(monkeypatch):
+    from open_familyoffice import climb
+    from open_familyoffice.harness import Settings
+    from tests.test_harness import AT, FREE
+    from tests.test_portfolios import TARGETS, _world
+
+    reg, p, records = _world()
+    items = [p, climb.one_over_n(["a", "b"])]
+    _evals, _times, alone = bp._evaluate_all(reg, records, items, TARGETS, Settings(FREE),
+                                             _Ledger(), AT)  # fmt: skip
+    assert list(alone) == ["equal-1-over-n"]  # a registered portfolio gives none
+    runs = climb.alone_runs(reg, records, ["a", "b"], TARGETS, AT, Settings(FREE))
+    assert alone["equal-1-over-n"] == (climb.members(runs), runs["a"].times)
+
+
+def test_the_climb_runs_no_strategy_again(monkeypatch, tmp_path):
+    from open_familyoffice import climb
+    from open_familyoffice.harness import Settings
+    from open_familyoffice.trials import Ledger
+    from tests.test_harness import AT, FREE
+    from tests.test_portfolios import TARGETS, _world
+
+    reg, p, records = _world()
+    items = [p, climb.one_over_n(["a", "b"])]
+    evals, _times, alone = bp._evaluate_all(reg, records, items, TARGETS, Settings(FREE),
+                                            _Ledger(), AT)  # fmt: skip
+    for s in ("a", "b"):
+        (tmp_path / f"{s}.json").write_text('{"verdict": "candidate"}')
+    monkeypatch.setattr(bp.backtests, "BACKTESTS", tmp_path)
+
+    def refused(*_a, **_k):
+        raise AssertionError("the climb ran a strategy again")
+
+    monkeypatch.setattr(climb, "alone_runs", refused)
+    monkeypatch.setattr(climb, "simulate", refused)
+    ids = [p.id, "equal-1-over-n"]
+    got = bp._compare_and_climb(records, evals, ids, ["a", "b"], alone["equal-1-over-n"],
+                                Ledger(tmp_path), AT)  # fmt: skip
+    members, times = alone["equal-1-over-n"]
+    want, _ = climb.run(members, "pool-score-climb", AT, bp.CLIMB_RISK_ANN / math.sqrt(bp.ANN_DAYS),
+                        bp.CLIMB_CAP, {"a": "candidate", "b": "candidate"}, reps=500, seed=0,
+                        factor=climb.factor_returns(records, AT, times))  # fmt: skip
+    assert got["climb"] == want.to_dict()
+    assert {e["label"] for e in got["climb"]["entries"]} == {"candidate"}

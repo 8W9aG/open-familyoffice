@@ -391,8 +391,7 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
                    model, capital, horizon)  # fmt: skip
     stages.next(f"{portfolio.id}: {STAGES[1]}")
     benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
-    # The oracle runs through the first strategy's feed, which every holding shares.
-    oracle = Oracle(held[0].tickers[0])
+    oracle = Oracle(held[0].tickers[0])  # through the first strategy's feed, which all share
     simulate(m, strategy_policy(registry, held[0], records, oracle, feed), model, capital)
     alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
                             model, capital, s.horizon) for s in held}  # fmt: skip
@@ -416,6 +415,7 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
         excess_runs(run, m, settings, horizon),
         checks=(benchmarks.check,) + fxcarry.check(m, run) + bad_prints.checks(dropped),
         members={sid: tuple(r.returns) for sid, r in alone.items()},  # on the same m.times
+        exposure={sid: tuple(use.gross(r)) for sid, r in alone.items()},  # for the climb (#3199)
         weights=means,
     )  # fmt: skip
 

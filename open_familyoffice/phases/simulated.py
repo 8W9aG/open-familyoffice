@@ -105,6 +105,7 @@ class Simulated:  # the attributes are the simulate phase's outputs, one by one
         search: The search family's other trials and variance (``searched``), or None.
         suspect: The suspect-bar diagnostic, or None for a unit that trades no future.
         members: A portfolio's holdings' returns alone, by id.
+        exposure: A portfolio's holdings' gross exposure alone in each period, by id (#3199).
         weights: A portfolio's holdings' mean weights, by id.
         used: The source files whose functions ran in the simulate phase
             (:func:`used_sources`), or None when they couldn't be collected.
@@ -126,6 +127,7 @@ class Simulated:  # the attributes are the simulate phase's outputs, one by one
     search: tuple[list[list[float]], float] | None = None
     suspect: Suspect | None = None
     members: Mapping[str, tuple[float, ...]] = field(default_factory=dict)
+    exposure: Mapping[str, tuple[float, ...]] = field(default_factory=dict)
     weights: Mapping[str, float] = field(default_factory=dict)
     used: frozenset[str] | None = None
 
@@ -139,8 +141,7 @@ class Cached:
         fingerprint: The unit's spec fingerprint (``backtests.fingerprint``).
         context: The cost context without the protocol (``backtests.cost_context``).
         settings: The evaluation's settings (``harness.Settings``).
-        sources: Each package source file that the simulate phase used, by its path in
-            the package, with its SHA-256.
+        sources: The SHA-256 of each package source file that the simulate phase used, by path.
     """
 
     simulated: Simulated
@@ -452,11 +453,8 @@ def unit_keys(registry: Any, kind: str, unit: str) -> tuple[str, str]:
     Returns:
         The fingerprint and the context. A portfolio's context covers each held strategy.
     """
-    from open_familyoffice.backtests import (  # a cycle through the harness
-        context_fingerprint,
-        fingerprint,
-        portfolio_fingerprint,
-    )
+    # Imported here: a cycle through the harness.
+    from open_familyoffice.backtests import context_fingerprint, fingerprint, portfolio_fingerprint
 
     if kind == "strategies":
         strategy = registry.strategies[unit]
