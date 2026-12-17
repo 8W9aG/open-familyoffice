@@ -40,6 +40,7 @@ from open_familyoffice.metrics import (
     sharpe,
     sortino,
 )
+from open_familyoffice.site_memo import memo
 from open_familyoffice.tearsheet_members import (
     GREY,
     MEMBER_CSS,
@@ -317,6 +318,7 @@ def years(
     return out
 
 
+@memo  # the slowest call of the site's build: bootstrap paths and charts (#3353)
 def part(title: str, series: Sequence[tuple[str, float, float]],
          extra: Sequence[tuple[str, str]] = (),
          bills: Sequence[float] = (),

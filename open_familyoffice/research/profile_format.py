@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 from collections import Counter
 from collections.abc import Mapping
@@ -333,9 +334,44 @@ def ticker_verdicts(registry: Any, ticker: Any, folder: Path) -> list[tuple[str,
         unit = registry.strategies[sid]
         if ticker_units.touches(unit, ticker):
             path = folder / f"{sid}.json"
-            record = json.loads(path.read_bytes()) if path.exists() else {}  # UTF-8 JSON
-            found.append((sid, record.get("verdict")))
+            found.append((sid, _verdict(path, *_stamp(path))))
     return found
+
+
+def _stamp(path: Path) -> tuple[int, int]:
+    """A file's change time and size, so a file that changes is read again (#3353).
+
+    Args:
+        path: The file.
+
+    Returns:
+        Its ``st_mtime_ns`` and ``st_size``, or (-1, -1) when there is no file.
+    """
+    try:
+        found = path.stat()
+    except FileNotFoundError:
+        return -1, -1
+    return found.st_mtime_ns, found.st_size
+
+
+@functools.lru_cache(maxsize=4096)
+def _verdict(path: Path, mtime: int, size: int) -> str | None:
+    """A recorded backtest's verdict, read once for each of the many tickers it touches (#3353).
+
+    Each ticker's page asks for the verdicts of the strategies that trade it. A record holds
+    its whole series, so reading it again for each ticker took most of a build's minute.
+
+    Args:
+        path: The record, ``<strategy>.json``.
+        mtime: Its change time (:func:`_stamp`), only for the cache's key.
+        size: Its size, only for the cache's key.
+
+    Returns:
+        The verdict, or None with no record or no verdict in it.
+    """
+    del mtime, size  # they only make the key
+    record = json.loads(path.read_bytes()) if path.exists() else {}  # UTF-8 JSON
+    return record.get("verdict")
 
 
 def ticker_extras(

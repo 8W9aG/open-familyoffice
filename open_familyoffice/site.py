@@ -7,6 +7,7 @@ It passes :func:`units_section` to labinacan's build, which writes the rest of t
 
 from __future__ import annotations
 
+import argparse
 import math
 import os
 from collections.abc import Callable, Sequence
@@ -25,6 +26,7 @@ from open_familyoffice import (
     home,
     literature,
     paper_index,
+    site_caches,
     site_graph,
     tearsheet_view,
     ticker_index,
@@ -35,7 +37,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.capital import used_by
-from open_familyoffice.charts import monte_carlo, zoom
+from open_familyoffice.charts import zoom
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
@@ -470,8 +472,6 @@ def _output_dir(argv: list[str] | None) -> Path:
     Returns:
         The output directory path.
     """
-    import argparse
-
     # None is falsy in argparse too, so False and None disable --help identically.
     parser = argparse.ArgumentParser(add_help=False)  # pragma: no mutate
     parser.add_argument("--output-dir", default="dist")
@@ -490,7 +490,7 @@ def main(argv: list[str] | None = None) -> None:
     if paper_index.PAPERS.is_dir():
         paper_index.write_index()
     folder = Path(store) if (store := os.environ.get(STORE_ENV)) else None
-    with monte_carlo.disk_cache():
+    with site_caches.on():  # what earlier builds kept (#3353)
         build.main(argv, sections=(units_section(store=folder), graphs_section(store=folder),
                                    zoom.section))  # fmt: skip
     literature.patch_source_link(_output_dir(argv))

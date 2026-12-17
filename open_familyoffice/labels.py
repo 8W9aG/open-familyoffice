@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from open_familyoffice.autocorrelation import eta, lag1
+from open_familyoffice.site_memo import memo
 
 # How each kind of value is written.
 FORMATS = {
@@ -227,6 +228,7 @@ def text(name: str, value: float, error: float | None = None) -> str:
     return f"{shown} ± {form.replace(':+', ':').format(error)}"
 
 
+@memo  # the site calls it thousands of times on the same series (#3353)
 def summary(returns: Sequence[float], years: float,
             bills: Sequence[float] = ()) -> dict[str, float]:  # fmt: skip
     """The metrics of one series of period returns.

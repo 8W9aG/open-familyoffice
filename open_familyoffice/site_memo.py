@@ -1,0 +1,280 @@
+"""A disk memo of the slow pure functions of the site's build (#3353).
+
+The build calls a few functions again for each page, such as a tearsheet's part and a
+series' summary. These take most of its time. Their arguments stay the same from one build
+to the next until the records change. :func:`memo` keeps each result on disk, by a hash of
+the function's arguments. The results go in the project's cache folder (``make -s
+cache-dir``), which the deploy restores.
+
+A memo is on only inside :func:`active`, which ``site.main`` enters. Anywhere else, such
+as in the harness and in the tests, each call computes its result as before.
+
+A function that is memoed must be pure: its result depends only on its arguments. It must
+not read a file, the store or the clock. Its arguments and its result must pickle.
+
+Each function's file name holds its code's version (:func:`version`). The version is a hash
+of the function's module and of each module of the package that it imports, at any depth.
+It also covers the installed distributions. So a change to the function's code starts a new
+file, and a change to another module does not.
+"""
+
+from __future__ import annotations
+
+import ast
+import functools
+import hashlib
+import importlib.metadata
+import importlib.util
+import pickle  # noqa: S403  (the memo reads only the files that this module writes)
+import sqlite3
+import sys
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, ParamSpec, TypeVar
+
+PACKAGE = "open_familyoffice"  # the modules that a version follows
+FOLDER = "site-memo"  # the memo's subfolder of the cache folder
+
+P = ParamSpec("P")
+R = TypeVar("R")
+
+# The folder of the active memo, or None when no memo is active (:func:`active`).
+_ACTIVE: list[Path | None] = [None]
+# The memoed functions, so that :func:`active` saves each one's new results when it ends.
+_MEMOS: list[_Memo] = []
+
+
+def _imports(path: Path, name: str) -> set[str]:
+    """The modules of :data:`PACKAGE` that one module's source imports.
+
+    Args:
+        path: The module's file.
+        name: The module's dotted name. A package's ``__init__`` has the package's name.
+
+    Returns:
+        The dotted names. A name in ``from package import x`` counts when ``x`` is a module.
+    """
+    is_package = path.name == "__init__.py"
+    base = name if is_package else name.rpartition(".")[0]  # what a relative import starts from
+    found: set[str] = set()
+    for node in ast.walk(ast.parse(path.read_bytes())):
+        if isinstance(node, ast.Import):
+            found.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            parts = base.split(".")
+            # level 1 is the base itself, each further level one package up
+            head = ".".join(parts[: len(parts) - node.level + 1]) if node.level else ""
+            module = ".".join(p for p in (head, node.module or "") if p)
+            found.add(module)
+            found.update(f"{module}.{a.name}" for a in node.names)
+    # An import runs each package above the module too, such as ``a/__init__.py`` for ``a.b``.
+    parents = {".".join(m.split(".")[:i]) for m in found for i in range(1, m.count(".") + 1)}
+    return {m for m in found | parents if m == PACKAGE or m.startswith(PACKAGE + ".")}
+
+
+def _file(name: str) -> Path | None:
+    """The source file of a module of :data:`PACKAGE`, or None when no module has that name.
+
+    Args:
+        name: The module's dotted name, or the name of a thing in a module.
+
+    Returns:
+        The file.
+    """
+    try:
+        spec = importlib.util.find_spec(name)
+    except ModuleNotFoundError:  # a thing in a module of a package: its parent is no package
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
+def closure(module: str) -> dict[str, Path]:
+    """The source files of a module and of each module of :data:`PACKAGE` that it imports.
+
+    Args:
+        module: The module's dotted name.
+
+    Returns:
+        Each module's file, by its dotted name, at any depth of imports.
+    """
+    found: dict[str, Path] = {}
+    todo = [module]
+    while todo:
+        name = todo.pop()
+        if name in found or (path := _file(name)) is None:
+            continue
+        found[name] = path
+        todo.extend(_imports(path, name) - found.keys())
+    return found
+
+
+@functools.cache
+def _distributions() -> bytes:
+    """The Python version and each installed distribution's name and version."""
+    names = sorted(f"{d.metadata['Name']}=={d.version}" for d in importlib.metadata.distributions())
+    return "\n".join([sys.version, *names]).encode()
+
+
+def version(fn: Callable[..., Any]) -> str:
+    """The version of a function's code: a hash of its module's :func:`closure`.
+
+    Args:
+        fn: The function.
+
+    Returns:
+        16 hexadecimal digits. The hash covers each module's name and source, and
+        the installed distributions.
+    """
+    digest = hashlib.sha256(_distributions())
+    for name, path in sorted(closure(fn.__module__).items()):
+        digest.update(f"\0{name}\0".encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:16]
+
+
+def key(args: tuple[Any, ...], kwargs: dict[str, Any]) -> str:
+    """The key of one call: a hash of its pickled arguments.
+
+    Args:
+        args: The positional arguments.
+        kwargs: The keyword arguments.
+
+    Returns:
+        64 hexadecimal digits.
+    """
+    return hashlib.sha256(pickle.dumps((args, sorted(kwargs.items())), protocol=5)).hexdigest()
+
+
+class _Memo:
+    """One function's results: read from its file at its first call, and new ones to save."""
+
+    def __init__(self, fn: Callable[..., Any]) -> None:
+        self.fn = fn
+        self.name = f"{fn.__module__}.{fn.__qualname__}"
+        self._folder: Path | None = None  # the folder that :attr:`_stored` was read from
+        self._stored: dict[str, bytes] = {}
+        self._new: dict[str, bytes] = {}
+        self._version: str | None = None  # read at the first call, as the code then is
+
+    def path(self, folder: Path) -> Path:
+        """The function's file in a folder, which names its version.
+
+        Args:
+            folder: The memo's folder.
+
+        Returns:
+            The file.
+        """
+        if self._version is None:
+            self._version = version(self.fn)
+        return folder / f"{self.name}-{self._version}.sqlite"
+
+    def lookup(self, folder: Path, found: str) -> bytes | None:
+        """The pickled result of one call, or None when it hasn't run.
+
+        Args:
+            folder: The active memo's folder.
+            found: The call's :func:`key`.
+
+        Returns:
+            The bytes.
+        """
+        if self._folder != folder:  # the first call in this folder: read the file once
+            self._folder, self._new = folder, {}
+            self._stored = _read(self.path(folder))
+        return self._new.get(found, self._stored.get(found))
+
+    def keep(self, found: str, result: Any) -> bytes:
+        """Keep a new result, to add to the file at the next :meth:`save`.
+
+        Args:
+            found: The call's :func:`key`.
+            result: What the function gave.
+
+        Returns:
+            The pickled result.
+        """
+        stored = self._new[found] = pickle.dumps(result, protocol=5)
+        return stored
+
+    def save(self) -> None:
+        """Add the results kept since the last save to the function's file."""
+        if self._folder is None or not self._new:
+            return
+        path = self.path(self._folder)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(path, timeout=30) as db:
+            db.execute("CREATE TABLE IF NOT EXISTS memo (key TEXT PRIMARY KEY, value BLOB)")
+            db.executemany("INSERT OR IGNORE INTO memo VALUES (?, ?)", self._new.items())
+        db.close()  # the context manager commits, but leaves the connection open
+        self._stored.update(self._new)
+        self._new = {}
+
+
+def _read(path: Path) -> dict[str, bytes]:
+    """Every result in a function's file, or none when there is no file yet.
+
+    Args:
+        path: The file.
+
+    Returns:
+        The pickled results, by key.
+    """
+    if not path.is_file():
+        return {}
+    with sqlite3.connect(path, timeout=30) as db:
+        rows = dict(db.execute("SELECT key, value FROM memo"))
+    db.close()
+    return rows
+
+
+def memo(fn: Callable[P, R]) -> Callable[P, R]:
+    """Keep a pure function's results on disk while a memo is :func:`active`.
+
+    Each call that hits gives a new copy of the result, unpickled from its bytes. So a
+    caller that changes the result does not change what the memo keeps.
+
+    Args:
+        fn: The function. Its result must depend only on its arguments.
+
+    Returns:
+        The function, memoed.
+    """
+    kept = _Memo(fn)
+    _MEMOS.append(kept)
+
+    @functools.wraps(fn)
+    def memoed(*args: P.args, **kwargs: P.kwargs) -> R:
+        folder = _ACTIVE[0]
+        if folder is None:
+            return fn(*args, **kwargs)
+        found = key(args, kwargs)
+        stored = kept.lookup(folder, found)
+        if stored is None:
+            stored = kept.keep(found, fn(*args, **kwargs))
+        result: R = pickle.loads(stored)  # noqa: S301  (bytes that this module pickled)
+        return result
+
+    return memoed
+
+
+@contextmanager
+def active(folder: Path) -> Iterator[Path]:
+    """Turn on every memo, kept in a folder, and save their new results at the end.
+
+    Args:
+        folder: The cache folder. The memo keeps its files in its :data:`FOLDER`.
+
+    Yields:
+        The memo's folder.
+    """
+    chosen = folder / FOLDER
+    previous = _ACTIVE[0]
+    _ACTIVE[0] = chosen
+    try:
+        yield chosen
+    finally:
+        _ACTIVE[0] = previous
+        for kept in _MEMOS:
+            kept.save()
