@@ -28,12 +28,19 @@ def _t(hours: float, price: float, size: float, yes: bool, wallet: float | None)
 
 def test_newcomers_sum_each_new_wallet_s_dollars_by_side():
     book = Newcomers()
-    book.read([_c("M", [
-        _t(5, 0.40, 1000.0, True, 1.0),  # wallet 1 pays 400 for yes
-        _t(4, 0.40, 500.0, False, 1.0),  # and 300 for no: net +100
-        _t(3, 0.70, 2000.0, False, 2.0),  # wallet 2 pays 600 for no: net -600
-        _t(2, 0.50, 99.0, True, None),  # no wallet: skipped
-    ])])
+    book.read(
+        [
+            _c(
+                "M",
+                [
+                    _t(5, 0.40, 1000.0, True, 1.0),  # wallet 1 pays 400 for yes
+                    _t(4, 0.40, 500.0, False, 1.0),  # and 300 for no: net +100
+                    _t(3, 0.70, 2000.0, False, 2.0),  # wallet 2 pays 600 for no: net -600
+                    _t(2, 0.50, 99.0, True, None),  # no wallet: skipped
+                ],
+            )
+        ]
+    )
     assert book.nets["M"] == pytest.approx({1.0: 100.0, 2.0: -600.0})
     assert book.first == {1.0: "M", 2.0: "M"} and book.seen == {"M": 4}
 
@@ -108,6 +115,4 @@ def test_step_skips_markets_far_from_close_without_trades_or_out_of_band():
     assert step(T0, [at_low], PARAMS)[0] == [Order("LOW", YES, rule.STAKE)]
     small = _c("SMALL", [_t(5, 0.60, 100.0, True, 1.0)])  # 60 dollars: under the floor
     assert step(T0, [small], PARAMS)[0] == []
-    assert step(T0, [small], {**PARAMS, "min_dollars": 50})[0] == [
-        Order("SMALL", YES, rule.STAKE)
-    ]
+    assert step(T0, [small], {**PARAMS, "min_dollars": 50})[0] == [Order("SMALL", YES, rule.STAKE)]

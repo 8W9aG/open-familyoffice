@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, YES, Contract, Order
+from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
 
 __all__ = ["Newcomers", "step"]
 
@@ -59,7 +59,7 @@ class Newcomers:
         Args:
             contracts: The open contracts, each with its trades up to the decision.
         """
-        new = []
+        new: list[tuple[datetime, str, Trade]] = []
         for c in contracts:
             new.extend((t.time, c.market, t) for t in c.trades[self.seen.get(c.market, 0) :])
             self.seen[c.market] = len(c.trades)
