@@ -1,0 +1,14 @@
+name: Buy the side of Kalshi's GDP markets that industrial production in the quarter favours
+description: "Industrial production is the most cyclical part of US output, and the Fed publishes it each month, before the BEA's advance estimate of the quarter's GDP. A thin Kalshi market may price it late. Each day, it reads the index (FRED's INDPRO, as known then from its vintages). For each Kalshi GDP market that closes within 90 days, it reads the index's log change over the quarter that the market resolves on, from the last month before the quarter to the newest month known in it. After a rise of 1% or more it buys yes, and after a fall of 1% or more it buys no, if that side's last traded price is from 15c to 85c. Each order is 3% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [KALSHI-GDP]
+datasets:
+  - {dataset: fred, symbol: INDPRO}
+benchmark: cash
+parameters:
+  days_to_close: 90
+  move: 0.01
+  low: 0.15
+  high: 0.85
+  stake: 0.03
