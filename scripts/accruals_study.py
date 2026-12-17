@@ -9,12 +9,20 @@ go to ``papers/accruals-sp100/results.jsonl``:
 
     uv run python scripts/accruals_study.py
 
+The record of the paper's addendum was later than the paper's own, so its results go to a
+separate file (#2398):
+
+    uv run python scripts/accruals_study.py --out papers/accruals-sp100/results-2026-12-17.jsonl
+
+The store can hold bars from after the record's last bar. The record's own run did not have
+them, so the study leaves them out (:func:`until`).
+
 Then draw the figures with ``scripts/paper_figures.py``.
 """
 
 from __future__ import annotations
 
-import copy
+import argparse
 import json
 import sys
 from dataclasses import dataclass, replace
@@ -51,8 +59,6 @@ RECORD = ROOT / "backtests" / f"{UNIT}.json"
 OUT = ROOT / "papers" / UNIT / "results.jsonl"
 STORE = CACHE / "shared"  # the shared local store, which holds the closes and the filings
 TOLERANCE = 1e-6  # the recorded returns keep 7 decimals
-ALL = 1000  # a count of names above the universe's, so the book holds every scored member
-LEFT_OUT = ("AMZN", "META")  # the two names whose non-cash charges the issue asks about
 PERIODS = (("2009-2017", "2009-01-01", "2017-12-31"), ("2018-2026", "2018-01-01", "2026-12-31"))
 # From the first quarter in which the book held ten names. Before it, one or six names were
 # scored, and the book without AMZN and META held cash in 2009-Q4.
@@ -63,56 +69,10 @@ REPLICATES = 5000  # the bootstrap's replicates
 DRAWS = 1000  # the random books
 SEED = 0  # the seed of every random draw
 # The runs that change the rule, with what each one changes.
-VARIANTS = ("scored", "high", "depreciation", "without")
-NAMES = ("rule", "scored", "high", "depreciation", "without", "buy-and-hold", "one-over-n")
+VARIANTS = ("scored", "high", "depreciation", "noncash", "without")
+NAMES = ("rule", "scored", "high", "depreciation", "noncash", "without", "buy-and-hold",
+         "one-over-n")  # fmt: skip
 FOLLOWED = ("AMZN", "META", "COP", "INTC", "OXY", "VZ", "BKNG", "UPS")  # the figure's names
-
-
-def _filed(name: str) -> dict[str, Any]:
-    """The rule's node for one filed field.
-
-    Args:
-        name: The field.
-
-    Returns:
-        The node.
-    """
-    return {"filed": {"field": name}}
-
-
-def variant(unit: units.Strategy, name: str) -> units.Strategy:
-    """The unit with one thing changed, for one diagnostic run.
-
-    Args:
-        unit: The registered unit.
-        name: ``scored`` holds every scored member, ``high`` the highest accruals,
-            ``depreciation`` scores with depreciation added back, and ``without`` never holds
-            the names in :data:`LEFT_OUT`.
-
-    Returns:
-        The changed unit.
-
-    Raises:
-        ValueError: The name is not one of :data:`VARIANTS`.
-    """
-    rule = copy.deepcopy(unit.rule) or {}
-    cfo, ni, assets = _filed("operating_cash_flow"), _filed("net_income"), _filed("assets")
-    if name == "scored":
-        return replace(unit, parameters={**unit.parameters, "holdings": ALL})
-    if name == "high":
-        # Net income less cash from operations: the highest accruals rank first.
-        rule["score"] = {"ratio": {"a": {"difference": {"a": ni, "b": cfo}}, "b": assets}}
-        return replace(unit, rule=rule)
-    if name == "depreciation":
-        # Cash from operations less net income less depreciation: depreciation added back to
-        # the accruals, which leaves mostly working-capital and other non-cash items.
-        less = {"difference": {"a": {"difference": {"a": cfo, "b": ni}},
-                               "b": _filed("depreciation")}}  # fmt: skip
-        rule["score"] = {"ratio": {"a": less, "b": assets}}
-        return replace(unit, rule=rule)
-    if name == "without":
-        return replace(unit, tickers=tuple(t for t in unit.tickers if t not in LEFT_OUT))
-    raise ValueError(f"no variant {name!r}")
 
 
 @dataclass(frozen=True)
@@ -201,8 +161,8 @@ def lab(recorded: dict[str, Any]) -> Lab:  # pragma: no cover (harness and local
     registry = units.load()
     unit = registry.strategies[UNIT]
     settings = Settings(VENUES["ibkr-us-stocks"], "uk")
-    changed = {name: variant(unit, name) for name in VARIANTS}
-    data = records(registry, Store(STORE), [unit, *changed.values()])
+    changed = {name: am.variant(unit, name) for name in VARIANTS}
+    data = am.until(records(registry, Store(STORE), [unit, *changed.values()]), recorded["end"])
     m = strategy_market(registry, data, unit, datetime.fromisoformat(recorded["run"]), settings)
     rule, seen = spied(registry, unit, data, m, settings)
     worst = max(abs(a - b[1]) for a, b in zip(rule.returns, recorded["series"], strict=True))
@@ -326,20 +286,23 @@ def book_lines(lab_: Lab, returns: dict[str, list[float]]) -> list[dict[str, Any
     by_run = {k: dm.period_returns(returns[k], spans) for k in NAMES}
     out: list[dict[str, Any]] = [{
         "experiment": "held", "decisions": len(starts),
-        "counts": {k: am.held_counts(books[k]) for k in ("rule", "depreciation", "without")},
+        "counts": {k: am.held_counts(books[k])
+                   for k in ("rule", "depreciation", "noncash", "without")},
         "scored": [len(b) for b in books["scored"]], "rule_size": [len(b) for b in books["rule"]],
         "doubled": am.doubled(books["rule"]),
-        "overlap": {k: am.overlap(books["rule"], books[k]) for k in ("depreciation", "without")},
+        "overlap": {k: am.overlap(books["rule"], books[k])
+                    for k in ("depreciation", "noncash", "without")},
     }]  # fmt: skip
     full = [i for i, b in enumerate(books["rule"]) if len(b) == lab_.unit.parameters["holdings"]]
     for a, b in (("rule", "scored"), ("rule", "high"), ("depreciation", "scored"),
-                 ("rule", "buy-and-hold")):  # fmt: skip
+                 ("noncash", "scored"), ("rule", "buy-and-hold")):  # fmt: skip
         got = am.paired_t([by_run[a][i] for i in full], [by_run[b][i] for i in full])
         out.append({"experiment": "spread", "a": a, "b": b, "first": starts[full[0]][:10], **got})
     for i, at in enumerate(starts):
         out.append({"experiment": "quarter", "quarter": am.quarter_label(at), "start": at[:10],
                     "scored": len(books["scored"][i]),
-                    "books": {k: sorted(books[k][i]) for k in ("rule", "high", "depreciation")},
+                    "books": {k: sorted(books[k][i])
+                              for k in ("rule", "high", "depreciation", "noncash")},
                     "returns": {k: v[i] for k, v in by_run.items()}})  # fmt: skip
     out.append({"experiment": "frames", "names": list(FOLLOWED),
                 "rows": am.frames(books["rule"], starts, FOLLOWED)})  # fmt: skip
@@ -426,7 +389,7 @@ def placebo_line(
         years.append(got["a_year"])
         bar.step()
     own = {k: cm.risk(returns[k], bills, dd_se=False, ann=am.ANN)["excess_sharpe"]
-           for k in ("rule", "high", "depreciation", "without", "scored")}  # fmt: skip
+           for k in ("rule", "high", "depreciation", "noncash", "without", "scored")}  # fmt: skip
     return {
         "experiment": "placebo",
         "draws": DRAWS,
@@ -474,8 +437,16 @@ def free(model: Any) -> Any:
     return replace(model, fee=lambda _price, _quantity, _maker: 0.0)
 
 
-def main() -> None:  # pragma: no cover (harness and local store)
-    """Run every experiment and write the results."""
+def main(argv: list[str] | None = None) -> None:  # pragma: no cover (harness and local store)
+    """Run every experiment and write the results.
+
+    Args:
+        argv: The command line's arguments, or None for ``sys.argv``.
+    """
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, default=OUT,
+                        help="the results file (default: %(default)s)")  # fmt: skip
+    out = parser.parse_args(argv).out.resolve()
     recorded = json.loads(RECORD.read_text())
     print("running the rule and its variants, and checking the rule against the record",
           file=sys.stderr, flush=True)  # fmt: skip
@@ -487,9 +458,9 @@ def main() -> None:  # pragma: no cover (harness and local store)
              *gap_lines(times, returns, bills), *lead_lines(times, returns, bills),
              *summary_lines(lab_, returns),
              placebo_line(lab_, returns, bills)]  # fmt: skip
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
-    print(f"wrote {len(lines)} lines to {OUT.relative_to(ROOT)}", file=sys.stderr)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
+    print(f"wrote {len(lines)} lines to {out}", file=sys.stderr)
 
 
 if __name__ == "__main__":  # pragma: no cover (the script, which needs the local store)

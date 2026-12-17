@@ -97,23 +97,28 @@ def test_sharpe_gap_scales_by_the_given_year():
 
 def test_variants_change_one_thing_in_the_registered_rule():
     unit = units.load().strategies[st.UNIT]
-    scored = st.variant(unit, "scored")
-    assert scored.parameters["holdings"] == st.ALL and scored.rule == unit.rule
-    high = st.variant(unit, "high")
+    scored = am.variant(unit, "scored")
+    assert scored.parameters["holdings"] == am.ALL and scored.rule == unit.rule
+    high = am.variant(unit, "high")
     assert high.rule["score"]["ratio"]["a"]["difference"] == {
         "a": {"filed": {"field": "net_income"}},
         "b": {"filed": {"field": "operating_cash_flow"}},
     }
     assert high.rule["sizing"] == unit.rule["sizing"]
     assert unit.rule["score"] != high.rule["score"]  # the unit's own rule is not changed
-    dep = st.variant(unit, "depreciation")
+    dep = am.variant(unit, "depreciation")
     assert dep.rule["score"]["ratio"]["a"]["difference"]["b"] == {
         "filed": {"field": "depreciation"}
     }
-    without = st.variant(unit, "without")
-    assert set(unit.tickers) - set(without.tickers) == set(st.LEFT_OUT)
+    noncash = am.variant(unit, "noncash")
+    outer = noncash.rule["score"]["ratio"]["a"]["difference"]
+    assert outer["b"] == {"filed": {"field": "share_based_compensation"}}
+    assert outer["a"] == dep.rule["score"]["ratio"]["a"]  # depreciation's score, less pay
+    assert noncash.rule["score"]["ratio"]["b"] == {"filed": {"field": "assets"}}
+    without = am.variant(unit, "without")
+    assert set(unit.tickers) - set(without.tickers) == set(am.LEFT_OUT)
     with pytest.raises(ValueError, match="no variant"):
-        st.variant(unit, "other")
+        am.variant(unit, "other")
 
 
 def test_record_line_keeps_the_verdict_and_counts_bad_ticks():
@@ -170,7 +175,7 @@ def test_run_lines_and_gap_lines_cover_every_run():
     assert {x["periods"] for x in lines if x["span"] == st.FULL[0]} == {30}
     gaps = st.gap_lines(times, returns, bills)
     assert [g["against"] for g in gaps] == list(st.NAMES[1:]) * 2
-    assert [g["span"] for g in gaps] == ["all"] * 6 + [st.FULL[0]] * 6
+    assert [g["span"] for g in gaps] == ["all"] * 7 + [st.FULL[0]] * 7
     assert all(g["low"] <= g["high"] for g in gaps)
     leads = st.lead_lines(times, returns, bills)
     assert leads[0]["over"] == "bills" and leads[0]["span"] == "all"
@@ -194,3 +199,12 @@ def test_years_for_follows_the_fixed_length_and_refuses_no_edge():
     assert am.years_for(0.5) == pytest.approx(4 * am.years_for(1.0))
     assert am.years_for(0.0) is None
     assert am.years_for(-0.3) is None
+
+
+def test_until_keeps_each_series_lines_up_to_the_record_s_last_bar():
+    data = {"a": [{"time": "2026-12-11T05:00:00+00:00"}, {"time": "2026-12-14T05:00:00+00:00"},
+                  {"time": "2026-12-15T05:00:00+00:00"}],
+            "b": [{"time": "2026-12-15T00:00:00+00:00"}]}  # fmt: skip
+    got = am.until(data, "2026-12-14T05:00:00+00:00")
+    assert [x["time"][:10] for x in got["a"]] == ["2026-12-11", "2026-12-14"]
+    assert got["b"] == [] and len(data["a"]) == 3  # the input is not changed
