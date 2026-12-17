@@ -3,11 +3,11 @@
 This is a trial in the family of :mod:`football_promoted_away_start`, which backed promoted
 clubs away from home early in the season. The D2 report found that clubs new to D2 from the
 third tier won less often than their prices said. This unit bets on the other club. A newly
-promoted club is a club in this season's division that played no match in the same division
-the season before, and no match in the division above it (:data:`ABOVE`) the season before.
-So a club relegated from above is not promoted. The rule bets one unit on the other club to
-win in each league match of a promoted club, at home and away, at the best price among the
-individual bookmakers. A match between two promoted clubs isn't bet. The forecast for the
+promoted club is in this season's division. The season before, it played no match in that
+division, and no match in the division above it (:data:`ABOVE`).
+So a club relegated from above is not promoted. In each league match of a promoted club, at
+home and away, the rule bets one unit on the other club to win. The bet is at the best price
+among the individual bookmakers. A match between two promoted clubs isn't bet. The forecast for the
 scoring checks is the mean odds across the same bookmakers, as probabilities scaled to sum
 to 1.
 """
