@@ -2,9 +2,15 @@
 
 Draw `draw-1217115024`: a revise draw for a daily strategy in the fx market, on `fx-month-end-equity-hedge`. This unit is a new trial in that unit's family (`family: fx-month-end-equity-hedge`). The parent's result stays published. This thesis was written before any test of this unit.
 
+## In brief
+
+- **Claim:** After the month-end fix, the dollar moves back against the equity hedgers' order on the next month's first weekday.
+- **Rule:** On each month's first weekday, hold EURUSD, GBPUSD, AUDUSD and NZDUSD short when SPY beat EFA over 20 days, long when it lagged, else bills.
+- **Result:** Sharpe -0.37 and +1.0% a year, against bills' +1.8% a year, from 2003 to 2026, with a drawdown of 9%; rejected.
+
 ## What failed in the parent
 
-`fx-month-end-equity-hedge` held EURUSD, GBPUSD, AUDUSD and NZDUSD over the month's last weekday, on the side of the equity hedgers' order at the London 4pm fix. It was rejected: Sharpe -2.40, and its return before costs was not positive. Its write-up gives two causes:
+`fx-month-end-equity-hedge` held EURUSD, GBPUSD, AUDUSD and NZDUSD over the month's last weekday, on the side of the equity hedgers' order at the London 4pm fix. It was rejected. Its write-up reports Sharpe -2.40, and a return before costs that was not positive. Its record, rerun since under the current harness and again with this unit's family, gives Sharpe -0.85 and +0.1% a year, against bills' +1.8%, still rejected. Its write-up gives two causes:
 
 - **The move reverses inside the day held.** The source finds that 72% of the move in the hour before the fix is reversed by noon the next day. Yahoo's daily bar closes at 00:00 UTC, eight hours after the fix, so the parent's day held the move into the fix and much of its reversal.
 - **Costs.** Each month end paid about 11 basis points to enter and 11 to leave before 2024, from the range estimate of the spread.
@@ -53,3 +59,42 @@ The rule rests on no graph edge. The signal is an equity return gap read at one 
 
 - **Expected:** a small positive mean return before costs on the days held, and most probably a Sharpe ratio below bills' after costs, because the costs before 2024 are larger than the part of the reversal left after 00:00 UTC. It most probably doesn't clear the deflated Sharpe ratio.
 - **Refuted:** a mean return before costs on the days held at or below 0 (the harness's `trading speed` check), or a mean excess after the source's sample end (2012-12-31) that isn't above 0 (the `after the source` check). A positive return before costs that costs remove supports the mechanism but rejects the unit.
+
+## The test
+
+`uv run python scripts/backtest.py fx-month-end-hedge-reversal`, on Yahoo Finance daily closes for the four pairs and for SPY and EFA, from 2003-12-03 to 2026-12-16 (5,996 bars). Idle cash earns FRED's three-month bill rate (`DTB3`). A held pair earns or pays its carry. Fills pay half a spread: the quoted spread from 2024-01-01, and before that an estimate from each bar's range. The benchmark is cash. The family now has two trials, so the parent was rerun with `--family`.
+
+The record's trades confirm the timing: the rule holds the bar of each month's first weekday (such as 2004-02-02 and 2004-03-01). When a holiday is missing from the bars, it holds two bars.
+
+## The result
+
+**Rejected.** The record is `backtests/fx-month-end-hedge-reversal.json`.
+
+| | Strategy, net | Bills |
+|---|---|---|
+| Return a year | +1.0% | +1.8% |
+| Sharpe ratio | -0.37 | |
+| Max drawdown | -8.6% | |
+
+- The rule was in the market on 4.7% of bars (281 bars), about one day a month, as planned. Its deflated Sharpe ratio is 0.004 over 2 trials, against the level 0.95. StepM doesn't reject a zero alpha. Its mean excess over bills is negative.
+- **After the source.** The mean excess over bills is negative both to the source's sample end (2012-12-31) and after it, so the `after the source` check fails.
+- **The reversal is there before costs, but small and not significant.** The harness's `trading speed` check says that costs take 53% of the Sharpe ratio before costs, so the return before costs is positive. A separate check on the same closes, outside the harness, finds the same. On the 276 first weekdays from 2004 to December 2026, the mean signed return of the four pairs is +4.2 basis points (t = 1.15). It is +6.8 basis points (t = 0.94) to the end of 2012, and +2.5 basis points (t = 0.66) after it. The slope of the pairs' return on the signal is +0.021, the sign that the thesis expects. The parent's last weekday had a slope of -0.017 and a mean of -1.1 basis points (t = -0.38). So the two units agree on one reading: the daily bars move back against the hedgers' order, on the fix day and on the day after it. But neither move is distinguishable from 0.
+- **The thesis held only in part.** Its sign held before costs, on both sides of the source's sample end, as the thesis expected. It doesn't refute the mechanism. But the move is a few basis points a month, smaller than the costs, and not significant, so the unit is rejected, as expected.
+- **Costs.** Costs took 27.6% of the book over the test, about 1.2% a year, which is about 10 basis points a month. That is more than twice the move before costs.
+
+## What the unit had to do without
+
+- **The fix hour and the morning after it.** The source measures the reversal from 16:00 London to noon the next day. Yahoo's daily bars cut it at 00:00 UTC, so this rule holds only the part after midnight, and also the afternoon and evening of the next day, which add noise.
+- **Each country's own equity index,** as in the parent. The rule has one dollar signal, SPY against EFA in dollars, so it can't trade a pair on its own country's equities, nor the three pairs quoted in other currencies.
+- **Quoted spreads before 2024.** The range estimate of the spread is larger than a dealer's quoted spread, and it decides this unit's verdict (#1358).
+
+## Wanted
+
+The spec's `wanted` lists hourly FX bars from the fix to noon the next day, and quoted spreads of the four pairs before 2024 (#1358).
+
+## Literature
+
+- Issue #1857: Melvin and Prins (2015), already open.
+- Issue #1858: Evans (2014), already open.
+
+No new source was read, so no new literature issue was opened.
