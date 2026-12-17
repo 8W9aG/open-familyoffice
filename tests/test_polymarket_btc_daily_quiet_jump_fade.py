@@ -93,3 +93,20 @@ def test_step_trades_from_lookback_hours_after_the_first_noon_to_an_hour_before_
 def test_step_skips_a_market_with_no_trades():
     empty = Contract("M", "btc-up-or-down-daily", START, END, (), None, None)
     assert _orders(empty) == []
+
+
+def test_step_reads_the_price_in_whole_cents_and_the_days_of_volatility():
+    assert _orders(_contract(0.30, 0.146)) == [Order("M", YES, m.STAKE)]  # 14.6c is 15c
+    day = _bars()[-25:]  # one day of bars, too few for the default week
+    assert _orders(_contract(0.50, 0.40), bars=day) == []
+    assert _orders(_contract(0.50, 0.40), bars=day, days=1) == [Order("M", YES, m.STAKE)]
+
+
+def test_step_buys_nothing_with_no_signals_and_reads_every_market():
+    orders, _ = m.step(AT, [_contract(0.50, 0.40)], {})
+    assert orders == []
+    still = Contract("S", "btc-up-or-down-daily", START - HOUR, END,
+                     (Trade(AT - HOUR / 2, 0.5, 10, True),), None, None)  # fmt: skip
+    early = _contract(0.50, 0.40, closes=datetime(2025, 7, 2, 11, tzinfo=UTC))
+    orders, _ = m.step(AT, [early, still, _contract(0.50, 0.40)], {SIGNALS: {m.SIGNAL: _bars()}})
+    assert orders == [Order("M", YES, m.STAKE)]
