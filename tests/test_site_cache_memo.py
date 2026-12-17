@@ -116,13 +116,14 @@ def test_the_closure_follows_the_package_s_imports_at_any_depth(tmp_path, monkey
         "g.py": "y = 1\n",  # only from two levels up in sub/c.py
         "lone.py": "",
         "sub/__init__.py": "from .. import e\n",
-        "sub/c.py": "from ..g import y\nthing = 1\n",
+        "sub/c.py": "from ..g import y\nfrom . import f\nthing = 1\n",
+        "sub/f.py": "",  # only from its neighbour, one level up
     })  # fmt: skip
     monkeypatch.syspath_prepend(str(tmp_path))
     monkeypatch.setattr(site_memo, "PACKAGE", "pkg")
     found = site_memo.closure("pkg.a")
     assert sorted(found) == ["pkg", "pkg.a", "pkg.b", "pkg.d", "pkg.dd", "pkg.e", "pkg.g",
-                             "pkg.sub", "pkg.sub.c"]  # fmt: skip
+                             "pkg.sub", "pkg.sub.c", "pkg.sub.f"]  # fmt: skip
     assert found["pkg.sub"] == pkg / "sub" / "__init__.py"
     assert site_memo.closure("pkg.nothing") == {}
 

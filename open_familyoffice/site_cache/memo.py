@@ -69,7 +69,9 @@ def _imports(path: Path, name: str) -> set[str]:
             found.add(module)
             found.update(f"{module}.{a.name}" for a in node.names)
     # An import runs each package above the module too, such as ``a/__init__.py`` for ``a.b``.
-    parents = {".".join(m.split(".")[:i]) for m in found for i in range(1, m.count(".") + 1)}
+    # One more step would add only the name itself, which the set has already.
+    parents = {".".join(m.split(".")[:i])
+               for m in found for i in range(1, m.count(".") + 1)}  # pragma: no mutate  # fmt: skip
     return {m for m in found | parents if m == PACKAGE or m.startswith(PACKAGE + ".")}
 
 
@@ -157,9 +159,11 @@ class _Memo:
         """
         self.fn = fn
         self.name = f"{fn.__module__}.{fn.__qualname__}"
-        self._folder: Path | None = None  # the folder that :attr:`_stored` was read from
+        # The folder that :attr:`_stored` was read from. Any value that is not a folder works.
+        self._folder: Path | None = None  # pragma: no mutate, equivalent: never a folder
         self._stored: dict[str, bytes] = {}
-        self._new: dict[str, bytes] = {}
+        # lookup sets it before any use, and save keeps nothing while it is empty.
+        self._new: dict[str, bytes] = {}  # pragma: no mutate, equivalent: set by lookup
         self._version: str | None = None  # read at the first call, as the code then is
 
     def path(self, folder: Path) -> Path:
@@ -200,7 +204,8 @@ class _Memo:
         Returns:
             The pickled result.
         """
-        stored = self._new[found] = pickle.dumps(result, protocol=5)
+        # Any protocol gives back the same value.
+        stored = self._new[found] = pickle.dumps(result, protocol=5)  # pragma: no mutate
         return stored
 
     def save(self) -> None:
