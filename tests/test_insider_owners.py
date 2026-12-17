@@ -284,3 +284,9 @@ def test_a_first_fetch_starts_in_2006(monkeypatch):
 
 def test_the_registry_reads_the_dataset_through_the_sec_s_contact():
     assert io_.DATASET in fetchers.FETCHERS
+
+
+def test_an_owner_s_day_sums_its_trades_and_keeps_each_role_once():
+    day = {"buys": 1.0, "officer": 1.0, "director": 0.0}
+    io_._add(day, {"buys": 2.0, "officer": 1.0, "director": 1.0})
+    assert day == {"buys": 3.0, "officer": 1.0, "director": 1.0}

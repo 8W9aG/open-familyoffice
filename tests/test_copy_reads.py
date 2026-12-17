@@ -117,6 +117,14 @@ def test_the_reading_keeps_its_work_and_agrees_with_a_fresh_one():
     assert kept.done == 8 and kept.seen == len(EVENTS)
 
 
+def test_a_new_list_of_events_on_the_same_bars_starts_a_new_book():
+    closes, history = _closes(7), {}
+    now = START + 7 * DAY
+    copy_reads.on_bars(_ctx({PX: closes, OWNERS: []}, now, history=history), ARGS)
+    got = copy_reads.on_bars(_ctx({PX: closes, OWNERS: EVENTS}, now, history=history), ARGS)
+    assert got == [0, 0, 0, 0, 0, 100.0, 0]
+
+
 def test_an_event_behind_a_later_one_counts_late_never_early():
     slow = _event(0, 9, 100.0, known=(START + 3 * DAY).timestamp())
     fast = _event(0, 10, 100.0, 1)

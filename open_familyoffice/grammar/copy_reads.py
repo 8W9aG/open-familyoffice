@@ -199,7 +199,9 @@ def _bought(book: Book, events: Mapping[int, float], pick: str, least: int,
         return 0.0
     if book.picked is None:
         book.picked = chosen(book.records, pick, least, share)
-    return sum(net for owner, net in events.items() if net > 0 and owner in book.picked)
+    nets = [net for owner, net in events.items() if owner in book.picked]
+    # pragma: no mutate, equivalent: a net of 0 adds nothing to the sum
+    return sum(net for net in nets if net > 0)  # pragma: no mutate
 
 
 def book(ctx: Any, args: Mapping[str, Any]) -> Book:
