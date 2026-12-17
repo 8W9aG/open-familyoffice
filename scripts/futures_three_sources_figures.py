@@ -178,6 +178,7 @@ def versus(lines: list[dict]) -> str:
         )
         + ".",
     )
+    # Both panels share one scale, so that a reader can compare the two references by eye.
     box = (-0.45, 0.45), (-0.5, len(BOOT_ROWS) - 0.5)
     p_left = Panel(fig, (160, fig.body_top + 40, 220, 150), *box)
     p_right = Panel(fig, (530, fig.body_top + 40, 220, 150), *box)
