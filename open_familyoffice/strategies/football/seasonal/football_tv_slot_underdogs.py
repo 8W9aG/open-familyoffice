@@ -1,9 +1,9 @@
-"""Back the underdog in league matches moved to a Friday or a Monday for television.
+"""Back the underdog in league matches on a Friday or a Monday, the television slots.
 
-The claim is that a match alone on a Friday or a Monday evening gets more recreational bets
-on the favourite, and that bookmakers shade the favourite's price for it. A fixture is in a
-television slot when its date is a Friday or a Monday and its division has at most
-``max_matches`` fixtures on that date. The bound leaves out full rounds on public holidays.
+The claim is that a televised match gets more recreational bets on the favourite. So
+bookmakers shade the favourite's price, and the underdog's price is too long. A fixture is
+in a television slot when its date is a Friday or a Monday. Its division must also have at
+most ``max_matches`` fixtures on that date. The bound leaves out full rounds on public holidays.
 The underdog is the team, home or away, with the lower mean-odds probability. The rule bets
 one unit on the underdog to win at the best price among the individual bookmakers. The
 forecast for the scoring checks is the mean odds across the same bookmakers, as
@@ -36,7 +36,8 @@ def underdog(probs: tuple[float, float, float]) -> int | None:
     """
     if probs[HOME] == probs[AWAY]:
         return None
-    return HOME if probs[HOME] < probs[AWAY] else AWAY
+    # pragma: no mutate, equivalent: the check above already returns for equal probabilities
+    return HOME if probs[HOME] < probs[AWAY] else AWAY  # pragma: no mutate
 
 
 def forecast(match: betting.Match, in_slot: bool) -> betting.Forecast | None:

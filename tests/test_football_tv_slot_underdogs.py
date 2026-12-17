@@ -59,6 +59,12 @@ def test_a_full_round_on_a_monday_is_not_a_television_slot() -> None:
     assert [fc.bets for fc in forecasts] == [(), (), ()]
 
 
+def test_the_bound_is_read_from_the_parameters() -> None:
+    round_ = [_match(home=f"H{i}") for i in range(3)]
+    forecasts, _ = ftv.step([], round_, {"max_matches": 3})
+    assert [len(fc.bets) for fc in forecasts] == [1, 1, 1]
+
+
 def test_the_bound_counts_each_division_apart_and_includes_its_limit() -> None:
     # Two E0 matches are at the bound; three E1 matches are over it.
     e0 = [_match(home=f"A{i}") for i in range(2)]
