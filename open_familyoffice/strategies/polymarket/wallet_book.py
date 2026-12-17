@@ -117,7 +117,7 @@ class Book:
             window: How far back a trade stays recent.
         """
         for c in contracts:
-            start = self.seen.get(c.market, 0)
+            start = self.seen.get(c.market, 0)  # pragma: no mutate, equivalent: [None:] is [0:]
             flows = self.flows.setdefault(c.market, {})
             recent = self.recent.setdefault(c.market, deque())
             for trade in c.trades[start:]:
@@ -196,6 +196,18 @@ def skill_rank(eligible: dict[float, Record], top: int) -> frozenset[float]:
     return frozenset(best[:top])
 
 
+def _hash(wallet: float) -> float:
+    """The fractional part of ``wallet * GOLDEN``, the control's fixed order.
+
+    Args:
+        wallet: The wallet's id, an integer.
+
+    Returns:
+        A number from 0 to 1.
+    """
+    return (wallet * GOLDEN) % 1.0  # pragma: no mutate, equivalent: 1 / GOLDEN = GOLDEN - 1
+
+
 def hashed_rank(eligible: dict[float, Record], top: int) -> frozenset[float]:
     """``top`` wallets chosen by a hash of their id, not by their record: the control.
 
@@ -206,7 +218,7 @@ def hashed_rank(eligible: dict[float, Record], top: int) -> frozenset[float]:
     Returns:
         The wallets whose ``id * GOLDEN`` has the smallest fractional part.
     """
-    return frozenset(sorted(eligible, key=lambda w: ((w * GOLDEN) % 1.0, w))[:top])
+    return frozenset(sorted(eligible, key=lambda w: (_hash(w), w))[:top])
 
 
 def chosen(net: Mapping[float, float], agree: int) -> str | None:

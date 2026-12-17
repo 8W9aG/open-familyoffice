@@ -178,3 +178,41 @@ def test_the_members_use_their_defaults_and_their_ranks():
     got, book = consensus.step(_at(10), [now], agree | {"t_min": 0.0, "agree": 2,
                                                        SETTLED: settled}, book)  # fmt: skip
     assert book.ranked == {1.0, 3.0} and got == []  # one skilled wallet traded: 2 needed
+
+
+def test_follow_reads_its_window_and_its_band_from_the_params():
+    old, settled = _history()
+    _, book = follow(_at(1.5), old, PARAMS, None, skill_rank)
+    params = PARAMS | {SETTLED: settled}
+    earlier = _c("N", [Trade(_at(7.5), 0.3, 10.0, False, 1.0)])  # 2.5 hours before
+    assert follow(_at(10), [earlier], params, book, skill_rank)[0] == []
+    wide = params | {"window": 3}
+    book3 = follow(_at(1.5), old, PARAMS, None, skill_rank)[1]
+    assert follow(_at(10), [earlier], wide, book3, skill_rank)[0] == [Order("N", NO, 0.1)]
+    dear = _c("D", [Trade(_at(9.5), 0.3, 10.0, False, 1.0)])  # no at 70c
+    assert follow(_at(10), [dear], params | {"high": 0.6}, book, skill_rank)[0] == []
+
+
+def test_follow_skips_a_contract_with_no_trade_and_reads_the_next():
+    old, settled = _history()
+    _, book = follow(_at(1.5), old, PARAMS, None, skill_rank)
+    now = _c("N", [Trade(_at(9.5), 0.3, 10.0, False, 1.0)])
+    orders, _ = follow(_at(10), [_c("E", []), now], PARAMS | {SETTLED: settled}, book, skill_rank)
+    assert orders == [Order("N", NO, 0.1)]
+
+
+def test_the_book_settles_a_market_that_it_never_read():
+    book = Book()
+    book.settle({"X": 1.0})
+    assert book.records == {} and book.scored == 1
+
+
+def test_net_sums_a_wallets_trades_and_follow_keeps_only_the_top():
+    book = Book()
+    trades = [Trade(_at(9.2), 0.5, 10.0, True, 1.0), Trade(_at(9.4), 0.5, 4.0, True, 1.0),
+              Trade(_at(9.6), 0.5, 2.0, False, 2.0)]  # fmt: skip
+    book.read([_c("N", trades)], _at(10), HOUR)
+    assert book.net("N", frozenset({1.0, 2.0})) == {1.0: 7.0, 2.0: -1.0}
+    ranked = Book(records={1.0: _record(0.5, 0.6), 2.0: _record(0.1, 0.3)})
+    _, ranked = follow(_at(10), [], PARAMS | {"min_markets": 2, "top": 1}, ranked, skill_rank)
+    assert ranked.ranked == {1.0}
