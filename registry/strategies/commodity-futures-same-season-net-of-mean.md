@@ -59,7 +59,7 @@ The reports in `docs/tickers/` for `CL`, `HO`, `PL`, `ZC` and `SB` each say that
 
 ## The test
 
-`uv run python scripts/backtest.py commodity-futures-same-season-net-of-mean`, on Yahoo Finance's daily continuous front-month series for the sixteen contracts. The five-year sums need 1,260 bars before the first score, so the record runs from 2005-02-02 to 2026-12-16 (5,510 days). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay half a spread estimated from each bar's range (#1175), and shorts pay the default borrow fee. The tax rules don't cover shorts, so the result is before tax. The benchmark is cash. One trial, the fifth in the family, so the earlier four members were run again with `--family`, to count five trials. None of their verdicts changed. Their summaries now give the numbers of the new run, which moved by at most 0.1 point.
+`uv run python scripts/backtest.py commodity-futures-same-season-net-of-mean`, on Yahoo Finance's daily continuous front-month series for the sixteen contracts. The five-year sums need 1,260 bars before the first score, so the record runs from 2005-02-02 to 2026-12-16 (5,510 days). Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay half a spread estimated from each bar's range (#1175), and shorts pay the default borrow fee. The tax rules don't cover shorts, so the result is before tax. The benchmark is cash. One trial in the family. While this test ran, another draw (`draw-1217164603`, #3417) landed `commodity-futures-same-season-own-mean`, a twin of this unit (see below). So this unit is the sixth trial in the family, not the fifth, and the five other members were run again with `--family`, to count six trials. None of their verdicts changed. Their summaries now give the numbers of the new run, which moved by at most 0.1 point.
 
 ## The result
 
@@ -77,24 +77,37 @@ The reports in `docs/tickers/` for `CL`, `HO`, `PL`, `ZC` and `SB` each say that
 | Sharpe ratio before 2011-07-31 (1,641 days) | +0.41 | +0.49 | — |
 | Sharpe ratio after it (3,869 days) | −0.94 | −1.20 | — |
 
-- The deflated Sharpe ratio is 0.000 over 5 trials, against the level 0.95. StepM doesn't reject a zero alpha. The mean excess over bills is −0.034% a day.
+- The deflated Sharpe ratio is 0.000 over 6 trials, against the level 0.95. StepM doesn't reject a zero alpha. The mean excess over bills is −0.034% a day.
 - **Before costs, the revision helped.** From the trading-speed check, the Sharpe ratio before costs was about +0.3, against about +0.06 for the broad unit. So taking each contract's own mean out of its score left a ranking that earned more before costs than the raw sum did. That agrees with the mechanism of the revision: the drift in the raw sum was noise, not signal.
 - **After costs, it lost.** Costs came to about 1.8 times the starting capital over 22 years, and took about three times the Sharpe ratio before costs. The mean part changes slowly, as the thesis expected, but turnover still rose a little, from 0.045 to 0.048. The cost is the harness's estimate from each bar's range, which for a future is mostly its volatility, not its one-tick spread, so the real cost may be lower. But an edge of about +0.3 before costs, in a book whose legs change most months, would not pay a realistic cost by much.
 - **After the source.** The harness split the backtest at the source's sample end, 2011-07-31. Before it, the book had a Sharpe ratio of +0.41 and a mean excess over bills of +0.011% a day. After it, a Sharpe ratio of −0.94 and a mean excess of −0.053% a day. The gap between the two periods (1.35) is a little smaller than the broad unit's (1.69), as the thesis expected, but the edge after the source is still well below zero.
 - **The thesis did not hold.** The mean excess after costs is below 0, and so is the mean excess after the source's sample end. The revision's own mechanism held in part: the signal less the mean was better before costs than the raw sum. It was not enough.
 
-Across five members, the family's result does not change: the seasonal signal in Yahoo's commodity front months earned a little up to 2011 and lost after it. A slower signal, a wider cross-section, equal risk and now a signal net of drift each changed the book as their theses said, and none made it earn more than bills after costs. The family's open question is still the data: whether the edge before costs is in the contracts or in roll gaps that fall in the same months each year.
+## A twin trial
+
+`commodity-futures-same-season-own-mean` (#3417) was drawn about 5 minutes after this unit's draw, and it tests the same idea: the family's seasonal score less each contract's own five-year mean, on the same sixteen contracts and the same sizing. This unit's thesis and test were done before that unit landed on `main`, and without reading it. The rules differ in how they measure a return. That unit takes the mean of the five 63-bar returns, less the mean of the rolling 63-bar return over the same five years. This unit adds sums of daily returns. The two results are close:
+
+| | This unit | `commodity-futures-same-season-own-mean` |
+|---|---|---|
+| Return a year | −7.2% | −7.1% |
+| Sharpe ratio | −0.69 | −0.69 |
+| Max drawdown | −87.6% | −85.7% |
+| Costs' share of the Sharpe ratio before costs | 316% | 308% |
+
+Their daily returns have a correlation of 0.77. So the result does not depend on how the return is measured. Both are trials in the ledger, and the family's DSR counts both. A second trial of one idea is a cost: it raises the bar for every later member of the family.
+
+Across six members, the family's result does not change: the seasonal signal in Yahoo's commodity front months earned a little up to 2011 and lost after it. A slower signal, a wider cross-section, equal risk and now a signal net of drift each changed the book as their theses said, and none made it earn more than bills after costs. The family's open question is still the data: whether the edge before costs is in the contracts or in roll gaps that fall in the same months each year.
 
 ## What it had to do without
 
-- **A stated roll.** Yahoo's continuous series rolls on its own day and is unadjusted (#464). A roll gap that falls in the same months each year is a seasonal return in this signal too. Subtracting the contract's mean removes the average of its roll gaps over the year, but not the gap in the month that it falls in.
+- **A stated roll.** The harness back-adjusts Yahoo's continuous series at each future's stated last trading day (#2836), but Yahoo's own roll day is not stated (#464). A roll gap that falls in the same months each year is a seasonal return in this signal too. Subtracting the contract's mean removes the average of its roll gaps over the year, but not the gap in the month that it falls in.
 - **Sums of daily returns.** The grammar has no log, so the score adds simple daily returns. For a contract that moves 50% a year, a sum of daily returns differs from the compounded return. The seasonal part and the mean part are both sums of the same daily returns, so the two parts are in the same units, and the difference cancels in the score.
 - **The source's rule.** The source ranks on one calendar month over all past years. This unit keeps the family's three-month window over five years, so that it changes one thing at a time from the broad unit.
 - **Bars as a calendar.** The lag of 252·k − 63 bars stands for "the same three months k years ago". Holidays and the count of trading days in a year move it by a few days over five years.
 
 ## Datasets that would make it better
 
-`wanted` in the YAML lists Norgate Futures: back-adjusted continuous contracts with a stated roll and the deferred months, so that the seasonal part, the mean part and the result read returns with no roll gap. After five trials on Yahoo's front months, that is the change that this family needs next.
+`wanted` in the YAML lists Norgate Futures: back-adjusted continuous contracts with a stated roll and the deferred months, so that the seasonal part, the mean part and the result read returns with no roll gap. After six trials on Yahoo's front months, that is the change that this family needs next.
 
 ## Literature issues
 

@@ -3,7 +3,7 @@
   "fingerprint": "44d9e3e2fbb89cf287e0bef490d75662606b5326d8b5833b433783a5041428aa",
   "family": "commodity-futures-same-month",
   "context": "c9846b839ebc181b5fecb97e039358ec84d31b3aaf7c9c336f90840fbbbb9146",
-  "run": "2026-12-17T16:50:04.287822+00:00",
+  "run": "2026-12-17T17:24:21.232026+00:00",
   "start": "2005-02-02T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
   "periods": 5510,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 6 trial(s)"
     },
     {
       "name": "StepM",
@@ -2005,7 +2005,7 @@
     "a year": -0.07067912359034023,
     "volatility": 0.12419271391981639,
     "sharpe": -0.6870193940658862,
-    "sortino": -0.9290945305350843,
+    "sortino": -0.9290945305350844,
     "max drawdown": -0.8574136614002946
   },
   "buy and hold": {
@@ -2021,24 +2021,24 @@
     "turnover": 0.047542966527179334,
     "mean gross exposure": 0.9996980420932551,
     "time in market": 1.0,
-    "capital efficiency": -0.08385105908695667,
-    "dsr": 4.754212108271094e-06,
-    "sharpe": -0.033254869354569366,
-    "sharpe, excess": -0.04251548907138561,
-    "autocorrelation": -0.017806386645108443,
-    "ljung-box p": 0.05817267302850268,
-    "beta, benchmark": 4.056301112247433e-21,
-    "beta, market": -0.012840223012216821,
-    "beta, market down": -0.002769374442905546,
-    "beta, market up": -0.023827723253600254,
+    "capital efficiency": -0.08385105908695668,
+    "dsr": 4.8194858152106335e-06,
+    "sharpe": -0.03325486935456937,
+    "sharpe, excess": -0.042515489071385616,
+    "autocorrelation": -0.017806386645108432,
+    "ljung-box p": 0.05817267302850264,
+    "beta, benchmark": 4.056301112247436e-21,
+    "beta, market": -0.012840223012216816,
+    "beta, market down": -0.0027693744429055324,
+    "beta, market up": -0.023827723253600216,
     "excess over exposure-matched buy and hold": -0.0004207598085345411,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 5510.0,
-    "in-market return": -0.0003326743024175593,
+    "in-market return": -0.00033267430241755934,
     "in-market excess over benchmark": -0.0003326743024175471,
-    "in-market sharpe": -0.04251548907138561,
-    "in-market psr": 0.000657690696089841
+    "in-market sharpe": -0.042515489071385616,
+    "in-market psr": 0.0006576906960897855
   },
   "factors": {
     "FF5 + momentum": {
