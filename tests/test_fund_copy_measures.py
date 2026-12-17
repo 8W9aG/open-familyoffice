@@ -84,9 +84,24 @@ def test_held_counts_the_stocks_whose_net_is_above_zero_over_the_window():
     dates = {"A": ["d0", "d1", "d2", "d3"], "B": ["d0", "d1", "d2", "d3"]}
     nets = {"A": {0: 1.0, 2: -1.0}, "B": {1: 2.0}}
     # Window 2: A is held on d0 and d1; B on d1 and d2.
-    assert fm.held(nets, dates, 2) == {"mean": 1.0, "zero": 0.25}
-    assert fm.held(nets, dates, 2, since="d2") == {"mean": 0.5, "zero": 0.5}
-    assert fm.held(nets, dates, 2, since="d9") == {"mean": None, "zero": None}
+    assert fm.held(nets, dates, 2) == {"mean": 1.0, "zero": 0.25, "first": "d0"}
+    assert fm.held(nets, dates, 2, since="d2") == {"mean": 0.5, "zero": 0.5, "first": "d2"}
+    assert fm.held(nets, dates, 2, since="d9") == {"mean": None, "zero": None, "first": None}
+    assert fm.held({}, dates, 2)["first"] is None
+
+
+def test_since_grows_the_unit_and_its_benchmark_from_a_date():
+    series = [
+        ["2020-01-01T00", 0.5, 0.1],
+        ["2020-01-02T00", 0.1, 0.0],
+        ["2020-01-03T00", -0.5, 0.2],
+    ]
+    got = fm.since(series, "2020-01-02", per_year=2.0)
+    assert got["days"] == 2
+    assert got["unit"] == pytest.approx(0.55) and got["benchmark"] == pytest.approx(1.2)
+    assert got["unit a year"] == pytest.approx(-0.45) and got["benchmark a year"] == pytest.approx(
+        0.2
+    )
 
 
 def _row(ticker, bar, filer, net, n, skilled=False, hashed=False):
@@ -129,4 +144,10 @@ def test_the_study_s_rows_nets_and_lines():
     assert follows["skilled"]["x5"]["purchases"] == 2
     assert follows["hashed"]["x5"]["purchases"] == 1
     # d0: A only; d1: A and B.
-    assert lines[7] == {"experiment": "held", "group": "skilled", "mean": 1.5, "zero": 0.0}
+    assert lines[7] == {
+        "experiment": "held",
+        "group": "skilled",
+        "mean": 1.5,
+        "zero": 0.0,
+        "first": "d0",
+    }

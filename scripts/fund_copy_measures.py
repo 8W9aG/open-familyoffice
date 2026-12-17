@@ -17,8 +17,10 @@ from __future__ import annotations
 
 import bisect
 import heapq
+import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from open_familyoffice.grammar.copy_reads import Record, chosen, hashed
 
@@ -129,8 +131,8 @@ def held(nets: Mapping[str, Mapping[int, float]], dates: Mapping[str, Sequence[s
         since: The first date counted, YYYY-MM-DD.
 
     Returns:
-        ``mean``: the mean count over every date from ``since`` that any stock has, and
-        ``zero``: the share of those dates with none.
+        ``mean``: the mean count over every date from ``since`` that any stock has,
+        ``zero``: the share of those dates with none, and ``first``: the first date with one.
     """
     counts: dict[str, int] = {}
     for ticker, days in dates.items():
@@ -142,5 +144,27 @@ def held(nets: Mapping[str, Mapping[int, float]], dates: Mapping[str, Sequence[s
                 counts[day] = counts.get(day, 0) + (total > 0)
     found = list(counts.values())
     if not found:
-        return {"mean": None, "zero": None}
-    return {"mean": sum(found) / len(found), "zero": sum(c == 0 for c in found) / len(found)}
+        return {"mean": None, "zero": None, "first": None}
+    return {"mean": sum(found) / len(found), "zero": sum(c == 0 for c in found) / len(found),
+            "first": min((d for d, c in counts.items() if c), default=None)}  # fmt: skip
+
+
+def since(series: Sequence[Sequence[Any]], day: str, per_year: float = 252.0
+          ) -> dict[str, float]:  # fmt: skip
+    """A unit's and its benchmark's growth and return a year from ``day`` on.
+
+    Args:
+        series: The record's rows: the time, the unit's net return and the benchmark's.
+        day: The first date, YYYY-MM-DD.
+        per_year: The periods in a year.
+
+    Returns:
+        ``days``, ``unit`` and ``benchmark`` (the growth of 1), and each one's ``a year``.
+    """
+    kept = [row for row in series if row[0][:10] >= day]
+    unit = math.prod(1.0 + row[1] for row in kept)
+    bench = math.prod(1.0 + row[2] for row in kept)
+    years = len(kept) / per_year
+    return {"days": len(kept), "unit": unit, "benchmark": bench,
+            "unit a year": unit ** (1 / years) - 1.0,
+            "benchmark a year": bench ** (1 / years) - 1.0}  # fmt: skip

@@ -24,7 +24,7 @@ CYCLE = "8s"  # the animated figure's loop
 HOLD = 80.0  # the share of the loop, in percent, when the last holding shows
 # Each unit's key, its colour and its label.
 UNITS = (("fund-copy-skilled", "1", "Skilled filers"),
-         ("fund-copy-hashed", "3", "Filers by hash (control)"))  # fmt: skip
+         ("fund-copy-hashed", "3", "Filers by hash"))  # fmt: skip
 # Each follow group, its colour class, whether its dots are open, and its label.
 GROUPS = (
     ("skilled", "c1", False, "Skilled filers"),
@@ -55,7 +55,9 @@ def wealth(lines: list[dict[str, Any]]) -> str:
          "S&P 100 members that more chosen filers opened than closed in the last 63 bars"],
         f"Three lines of wealth from {base[0][0][:4]} to {base[-1][0][:4]}. Copying the skilled "
         f"filers ends at {skilled:.2f}, filers chosen by a hash at {hashed:.2f}, and "
-        f"buy-and-hold of the universe at {base[-1][2]:.2f}.",
+        f"buy-and-hold of the universe at {base[-1][2]:.2f}. A vertical line marks "
+        f"{_line(lines, 'since', member=UNITS[0][0])['first']}, the first day that a rule held "
+        "stocks.",
     )  # fmt: skip
     values = [w for rows in curves.values() for _, w, _ in rows] + [b for _, _, b in base]
     high = math.ceil(max(values))
@@ -65,6 +67,9 @@ def wealth(lines: list[dict[str, Any]]) -> str:
     panel.head("Wealth, from 1")
     for year in range(math.ceil(x0 / 2) * 2, int(x1) + 1, 2):
         fig.text(panel.x(year), panel.top + panel.height + 16, str(year), "small", "middle")
+    first = _line(lines, "since", member=UNITS[0][0])["first"]
+    panel.vertical(_year(first), "axis")
+    fig.text(panel.x(_year(first)) + 4, panel.top + 12, "First 13F positions", "small")
     panel.curve([_year(d) for d, _, _ in base], [b for _, _, b in base], "line sneutral")
     for unit, colour, _ in UNITS:
         rows = curves[unit]
@@ -88,22 +93,23 @@ def persistence(lines: list[dict[str, Any]]) -> str:
     found = _line(lines, "persistence", outcome="signed excess, 63 bars")
     groups, spread = found["quintiles"], found["spread"]
     fig = Figure(
-        [f"A filer's skill barely ranks its next positions: the top fifth beat the bottom by "
+        [f"A filer's skill does not rank its next positions: the top fifth less the bottom is "
          f"{spread['mean']:+.2%}",
          f"over the next 63 bars (t = {spread['t']:.1f}, Newey-West, {spread['n']} months)"],
         ["Mean signed return over the equal-weighted universe in the 63 bars after each "
          "eligible filer's opened",
          "or closed position, by quintile of skill that month; a closed position counts with "
-         "its sign turned; each bar spans 2 standard errors"],
+         "its sign turned;",
+         "each bar spans 2 standard errors"],
         f"Five bars, one per quintile of skill. The bottom quintile is at "
         f"{groups[0]['mean']:+.2%} and the top at {groups[-1]['mean']:+.2%}. The monthly "
         f"spread of the top over the bottom is {spread['mean']:+.2%}, with a t-statistic of "
         f"{spread['t']:.1f}.",
     )  # fmt: skip
-    low = min(0.0, math.floor(min(g["mean"] - 2 * g["se"] for g in groups) * 200) / 200)
-    high = max(0.0, math.ceil(max(g["mean"] + 2 * g["se"] for g in groups) * 200) / 200)
+    low = min(0.0, math.floor(min(g["mean"] - 2 * g["se"] for g in groups) * 1000) / 1000)
+    high = max(0.0, math.ceil(max(g["mean"] + 2 * g["se"] for g in groups) * 1000) / 1000)
     panel = Panel(fig, (68, fig.body_top + 28, 520, 220), (0.5, 5.5), (low, high))
-    panel.grid_y(_ticks(low, high, 0.005), 3)
+    panel.grid_y(_ticks(low, high, 0.001), 3)
     panel.head("Mean signed excess return, next 63 bars")
     panel.horizontal(0.0, "axis")
     for g in groups:

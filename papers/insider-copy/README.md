@@ -119,7 +119,7 @@ The control's result is a warning about the gates, not a finding about insiders.
 - **Sales in the record.** Skill counts sales, which are mostly routine, so it is a noisy measure of the information in purchases.
 - **Joint filings.** A filing with two reporting owners gives its trades to each. A fund and its partner then count as two insiders with the same record.
 - **No dividends.** The closes are not adjusted for dividends, for each stock and for the universe alike. So an outcome leaves out the gap between a stock's dividend yield and the universe's.
-- **One equity copy test.** The comparison with fund holdings on Form 13F, and with the fund-implied alpha that #3032 reviews, is left to issue #3391.
+- **One equity copy test.** The companion paper [Does Copying Skilled Fund Managers' 13F Positions Pay in S&P 100 Stocks?](../fund-copy/README.md) runs the same test on fund holdings from Form 13F. The fund-implied alpha that #3032 reviews is not tested.
 
 ## Conclusion
 

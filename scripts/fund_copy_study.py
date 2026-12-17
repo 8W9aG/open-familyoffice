@@ -165,9 +165,11 @@ def experiments(rows: list[dict[str, Any]], dates: dict[str, list[str]], p: dict
               "hashed": [r for r in opened if r["hashed"]]}  # fmt: skip
     for name, found in groups.items():
         out.append({"experiment": "follow", "group": name, **cm.follow(found, EXCESS)})
-    for which in ("skilled", "hashed"):
+    for which in ("skilled", "hashed"):  # counted from the first date with a stock held
+        nets, window = _nets(rows, which), int(p["window"])
+        first = fm.held(nets, dates, window, start)["first"] or start
         out.append({"experiment": "held", "group": which,
-                    **fm.held(_nets(rows, which), dates, int(p["window"]), start)})  # fmt: skip
+                    **fm.held(nets, dates, window, first)})  # fmt: skip
     return out
 
 
@@ -182,6 +184,11 @@ def main() -> None:  # pragma: no cover (reads the local store)
     out = [record(m) for m in MEMBERS]
     dates = {t: d for t, (d, _) in closes_by.items()}
     out += experiments(rows, dates, p, out[0]["start"][:10])
+    first = min(x["first"] for x in out if x["experiment"] == "held")
+    for member in MEMBERS:  # from the first date that a rule could hold a stock
+        found = json.loads((ROOT / "backtests" / f"{member}.json").read_text(encoding="utf-8"))
+        out.append({"experiment": "since", "member": member, "first": first,
+                    **fm.since(found["series"], first)})  # fmt: skip
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with OUT.open("w", encoding="utf-8") as fh:
         for row in out:
