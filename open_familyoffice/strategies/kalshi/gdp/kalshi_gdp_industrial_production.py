@@ -23,8 +23,8 @@ from typing import Any
 
 from open_familyoffice.event_contracts import SIGNALS, Contract, Order
 from open_familyoffice.store import Bar
-from open_familyoffice.strategies.kalshi_gdp_nowcast import quarter_of, threshold
 from open_familyoffice.strategies.kalshi.kalshi_gdp_stock_quarter import next_quarter, side_of
+from open_familyoffice.strategies.kalshi_gdp_nowcast import quarter_of, threshold
 from open_familyoffice.units import Source
 
 SIGNAL = Source("fred", "INDPRO")  # the index, as the spec's datasets names it
