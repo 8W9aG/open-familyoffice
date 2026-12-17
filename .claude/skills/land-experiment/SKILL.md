@@ -32,7 +32,7 @@ The maintainer decided on 2026-12-02 that these PRs merge like any other, when e
    ```
 3. **Run the checks quietly:**
    ```bash
-   mkdir -p logs && make lint > logs/lint.log 2>&1 || tail -50 logs/lint.log
+   mkdir -p logs && make lint BASE=origin/main > logs/lint.log 2>&1 || tail -50 logs/lint.log
    make test
    ```
    Run mutation testing only when a package file changed (`work-an-issue`, step 6):
