@@ -61,7 +61,8 @@ class Newcomers:
         """
         new: list[tuple[datetime, str, Trade]] = []
         for c in contracts:
-            new.extend((t.time, c.market, t) for t in c.trades[self.seen.get(c.market, 0) :])
+            start = self.seen.get(c.market, 0)  # pragma: no mutate, equivalent: [None:] is [0:]
+            new.extend((t.time, c.market, t) for t in c.trades[start:])
             self.seen[c.market] = len(c.trades)
         for _, market, trade in sorted(new, key=lambda x: (x[0], x[1])):
             if trade.wallet is None:

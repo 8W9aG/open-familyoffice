@@ -116,3 +116,38 @@ def test_step_skips_markets_far_from_close_without_trades_or_out_of_band():
     small = _c("SMALL", [_t(5, 0.60, 100.0, True, 1.0)])  # 60 dollars: under the floor
     assert step(T0, [small], PARAMS)[0] == []
     assert step(T0, [small], {**PARAMS, "min_dollars": 50})[0] == [Order("SMALL", YES, rule.STAKE)]
+
+
+def test_a_tie_in_time_goes_to_the_market_named_first():
+    book = Newcomers()
+    same = [_t(3, 0.5, 2000.0, True, 1.0), _t(3, 0.5, 10.0, True, 2.0)]
+    book.read([_c("B", same), _c("A", same)])  # equal times: sorted by market, never by trade
+    assert book.first == {1.0: "A", 2.0: "A"}
+    assert book.nets == {"A": {1.0: 1000.0, 2.0: 5.0}}
+
+
+def test_a_trade_with_no_wallet_doesn_t_stop_the_read():
+    book = Newcomers()
+    book.read([_c("M", [_t(5, 0.5, 9.0, True, None), _t(4, 0.5, 2000.0, False, 1.0)])])
+    assert book.nets == {"M": {1.0: -1000.0}}
+
+
+def test_the_side_counts_a_wallet_at_the_floor_and_any_total_above_0():
+    assert Newcomers(nets={"M": {1.0: 500.0}}).side("M", 500.0) == YES
+    assert Newcomers(nets={"M": {1.0: 500.5, 2.0: -500.0}}).side("M", 500.0) == YES
+
+
+def test_step_reads_the_window_and_band_from_its_parameters():
+    big = [_t(5, 0.60, 1000.0, True, 1.0)]
+    far = _c("FAR", big, closes=T0 + 2 * DAY)
+    assert step(T0, [far], {**PARAMS, "days_to_close": 2})[0] == [Order("FAR", YES, rule.STAKE)]
+    mid = _c("MID", big)  # yes last traded at 60c, no at 40c
+    assert step(T0, [mid], {**PARAMS, "low": 0.5})[0] == [Order("MID", YES, rule.STAKE)]
+    assert step(T0, [mid], {**PARAMS, "low": 0.61})[0] == []
+    assert step(T0, [mid], {**PARAMS, "high": 0.59})[0] == []
+
+
+def test_step_goes_on_past_a_market_that_it_skips():
+    empty = _c("EMPTY", [])
+    big = _c("M", [_t(5, 0.60, 1000.0, True, 1.0)])
+    assert step(T0, [empty, big], PARAMS)[0] == [Order("M", YES, rule.STAKE)]
