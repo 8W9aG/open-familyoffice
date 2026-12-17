@@ -1,5 +1,11 @@
 # Short the Australian dollar from the Sydney open to the London open
 
+## In brief
+
+- **Claim:** The Australian dollar falls against the US dollar from the Sydney open to the London open, by enough to pay the costs.
+- **Rule:** Each weekday, hold AUDUSD short from 09:00 Sydney time to 08:00 London time, else bills.
+- **Result:** Sharpe -1.61 and -4.2% a year, against bills' +4.4% a year, from 2024 to 2026, with a drawdown of 16%; rejected.
+
 ## What failed in `aud-nzd-sydney-hours-short`
 
 `aud-nzd-sydney-hours-short` held AUDUSD and NZDUSD short from 09:00 to 17:00 Sydney time. Before costs it earned about +20% of capital over 2.8 years, so the two currencies did fall in Sydney hours, as Breedon and Ranaldo (2013) predict. The costs took about 42% of capital, about 5.9 bp a session against about 2.8 bp of pattern. The rule was rejected because each session's move was too small to pay one entry and one exit.
@@ -49,3 +55,38 @@ No ticker report exists for AUDUSD (`docs/tickers/`). The graph's edges into `AU
 Expected: a return before costs of more than about 2.5 bp of capital a session, above the first unit's 2.8 bp a session for half the capital in each of two pairs. The costs should come to about 2.4 bp a session, one fill at each end at half the 2 bp spread plus the fee, so the net return a session should be above 0.
 
 Refuted: a return before costs that is not above the costs. A return before costs that is below the first unit's per unit of capital says that the longer hours add nothing, or that AUD alone carries less of the pattern than the pair. A net mean excess that is not above 0 refutes the rule as a trade.
+
+## The result
+
+The test: `scripts/backtest.py aud-sydney-to-london-short`, on Yahoo's hourly `AUDUSD=X` bars from 2024-02-16 to 2026-12-17 (17,589 periods). Idle cash earned the three-month bill rate, the short paid its carry (#1081), and costs came from the quoted spread of 2 bp and IBKR's fee (#1175, #1189).
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's 5 trials. StepM doesn't reject a zero alpha, and the mean excess over cash is −0.000014 a period.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | −11.5% | +13.0% |
+| A year | −4.2% | +4.4% |
+| Volatility | 5.2% | n/a |
+| Sharpe ratio | −1.61 | n/a |
+| Max drawdown | −16.1% | 0.0% |
+
+Mean gross exposure was 36.4%, about 8.7 hours of each 24. Turnover was 8.5% an hour, and costs came to 28.5% of capital.
+
+**The thesis did not hold.** The return before costs, the net total plus the costs, is about +17% of capital over 2.8 years, or about 2.3 bp a session over about 740 sessions. So the Australian dollar still fell in these hours, as Breedon and Ranaldo's local-hours depreciation predicts. But the costs were about 3.9 bp a session, not the 2.4 bp that the thesis expected, and the move before costs was below the first unit's 2.8 bp a session. The thesis said that this refutes it: the longer hours, or the Australian dollar alone, added nothing to the pattern. The change cut the share of the Sharpe ratio before costs that the costs take, from 241% in the first unit to 165%, but that is still far over the limit of a third.
+
+The costs came out larger than the thesis's estimate. Turnover was about 2.0 of capital a weekday, one entry and one exit, so the harness charged about 1.9 bp a fill. The thesis expected 1.2 bp: half the 2 bp spread and IBKR's 0.2 bp fee. This run did not find which part of the cost model charges the rest. The costs count only fills, so the carry is not part of them.
+
+**After the source.** The spec gives only the publication year, 2013, so all 17,589 periods are after the source. The harness's out-of-sample report gives a Sharpe ratio of −0.79 after the date, and the mean excess over cash after the date is not above 0. The edge didn't hold after the source.
+
+**What the family says now.** Five trials have tested the local-hours pattern on AUD and NZD. Each one found a small fall before costs, from about 1 to 3 bp a session, and none paid its costs. Choosing fewer sessions removed the pattern, and a longer hold on the cheaper pair did not add to it. On Yahoo's 2.8 years of hourly bars, the pattern is too small to trade at a dealer's quoted spread. A further trial in this family needs a cheaper fill or a longer sample, not a new rule.
+
+## What it did without
+
+- **A long sample.** Yahoo keeps hourly FX bars from 2024 only, so the test has about 740 sessions and no crisis. Dukascopy's free tick data would give hourly bars from 2003 (#3287, `wanted`).
+- **The paper's own text.** Only the abstract was read, in the family's first unit. It doesn't name AUD, the Sydney session or the London open. The hours are this thesis's choice.
+- **The hours of the London open.** The rule closes at 08:00 London time. Europe's dealers start earlier, from about 07:00, so the last hour may be past the end of the local flow.
+- **Tax.** The UK tax rules here don't cover short positions, so the result is before tax.
+
+## Literature issues opened
+
+None. Issue #1176 already covers Breedon and Ranaldo (2013), and `docs/literature/fx-liquidity.md` covers FX costs. This was an unattended run, so no new source was read.
