@@ -8,11 +8,14 @@ import numpy as np
 import pytest
 
 from open_familyoffice import conditions, expr, ready, spec, strategies
+from open_familyoffice.harness import simulate
 from open_familyoffice.interpreter import Context, Short, interpret, value
 from open_familyoffice.regimes import reads as regime_reads
 from open_familyoffice.regimes import scale
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+from tests.test_harness import FREE
+from tests.test_stress import _market
 
 DAY = timedelta(days=1)
 START = datetime(2020, 1, 1, tzinfo=UTC)
@@ -261,6 +264,21 @@ def test_scale_multiplies_each_share_by_calm():
     tiny = {**parameters, "held": scale.HELD / 2}
     assert interpret(_scaled_rule("$held"), ("A",), tiny)(data, _at(3)) == {}
     assert interpret(_scaled_rule("$nan"), ("A",), parameters)(data, _at(3)) == {}
+
+
+def test_a_scale_that_rounds_a_share_to_0_units_makes_no_trade_and_the_run_completes(monkeypatch):
+    # HELD is patched to 0, so the scale keeps the share and the harness must skip the order.
+    monkeypatch.setattr(scale, "HELD", 0.0)
+    rule = _scaled_rule("$held")
+    tiny = {"two": 2, "nan": math.nan, "half": 0.5, "held": 5e-324}
+    policy = interpret(rule, ("A",), tiny)
+    data = _data(5)
+    assert policy(data, _at(3)) == {"A": 5e-324}
+    m = _market({"A": [100.0] * 3, "B": [100.0] * 3})
+    # 5e-324 of a capital of 10, at a price of 100, rounds to 0 units.
+    run = simulate(m, lambda _n, _w: {"B": 0.5} | policy(data, _at(3)), FREE, 10.0)
+    assert [t.asset for t in run.trades] == ["B"]
+    assert len(run.returns) == 2 and all("A" not in h for h in run.held)
 
 
 def test_a_scale_with_no_value_passes_over_its_ticker_and_not_the_next():
