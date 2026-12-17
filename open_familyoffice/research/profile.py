@@ -14,7 +14,7 @@ from datetime import date, datetime
 from itertools import pairwise
 from typing import Any
 
-from open_familyoffice import betas, cash, conditions, graphs, site_graph
+from open_familyoffice import betas, cash, conditions, graphs
 from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.evaluation import Estimate
@@ -28,6 +28,7 @@ from open_familyoffice.research.profile_types import (
     Profile,
 )
 from open_familyoffice.schedule import DAILY
+from open_familyoffice.site_parts import graph as site_graph
 from open_familyoffice.storage import futures_rolls
 from open_familyoffice.store import Store
 from open_familyoffice.units import Registry, Source, Ticker
