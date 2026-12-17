@@ -170,7 +170,8 @@ def test_memo_registers_each_function_it_wraps(tmp_path):
         assert site_memo._MEMOS[-1].name == f"{__name__}.{double.__qualname__}"
         with site_memo.active(tmp_path):
             assert memoed(4) == 8
-        assert len(list((tmp_path / site_memo.FOLDER).iterdir())) == 1  # saved at the end
+        (file,) = (tmp_path / site_memo.FOLDER).iterdir()  # saved at the end
+        assert file.name == f"{__name__}.{double.__qualname__}-{site_memo.version(double)}.sqlite"
     finally:
         site_memo._MEMOS.pop()
 
