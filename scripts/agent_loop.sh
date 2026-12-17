@@ -4,7 +4,11 @@
 #
 # Each iteration starts from zero conversation context. The script shows each tool call and
 # text block as it happens, keeps every event in logs/<skill>.events.jsonl, keeps the run's
-# result in logs/<skill>.jsonl, and prints one summary line with the token counts.
+# result in logs/<skill>.jsonl, and prints one summary line with the run's length and token
+# counts. Each line it prints, and each message of the loop, starts with the UTC time, such
+# as 2026-12-03T17:50:40Z (#1811). Each event in the events log gets "received", the UTC
+# time at which it came, to the millisecond; the CLI's own "timestamp" stays as it is. Each
+# result in logs/<skill>.jsonl gets "started" and "ended", the run's UTC start and end.
 #
 # The loop works in its own worktree, ../<repo>-<skill> next to the main checkout, so it
 # never switches branches in a checkout that a person uses. The script makes the worktree
@@ -216,16 +220,12 @@ case "$max_runs" in
     ;;
 esac
 
-# A path given relative to the current folder, made absolute before the script moves.
-absolute() {
-  case "$1" in
-    /*) printf '%s\n' "$1" ;;
-    *) printf '%s\n' "$PWD/$1" ;;
-  esac
-}
-
 # The scripts next to this one: the worktree's copies may be older or missing.
 scripts=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# say, absolute, and the worktree's functions: claim_worktree, release_lock, choose_worktree,
+# fresh_worktree.
+# shellcheck source=scripts/agent_loop_worktree.sh
+source "$scripts/agent_loop_worktree.sh"
 [ -z "$log_file" ] || log_file=$(absolute "$log_file")
 [ -z "$stop_file" ] || stop_file=$(absolute "$stop_file")
 
@@ -233,7 +233,7 @@ common=""
 main=""
 if [ "$here" != true ]; then
   if ! common=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
-    echo "not in a git repository: run from the repository, or pass --here" >&2
+    say "not in a git repository: run from the repository, or pass --here"
     exit 2
   fi
   main=$(dirname "$common")
@@ -254,10 +254,6 @@ set_paths() {
   stop_file=${given_stop:-"$place/logs/${skill}.stop"}
 }
 set_paths
-
-# The worktree's functions: claim_worktree, release_lock, choose_worktree, fresh_worktree.
-# shellcheck source=scripts/agent_loop_worktree.sh
-source "$scripts/agent_loop_worktree.sh"
 
 # The prompt asks Claude to follow the skill in this session, not as "/<skill>" or as a
 # subagent: claude -p streams almost nothing of a subagent's work. Each run here already
@@ -342,14 +338,14 @@ if [ -n "$provider" ] && [ "$provider" != anthropic ]; then
 fi
 
 if [ "$dry_run" = true ]; then
-  echo "folder: $place" >&2
+  say "folder: $place"
   printf '%q ' "${cmd[@]}"
   printf '>> %q\n' "$log_file"
   exit 0
 fi
 
 if [ "$cli" = agy ] && [ ! -x "$agy" ]; then
-  echo "agy not found at $agy: install the Antigravity CLI, or set AGY to its path" >&2
+  say "agy not found at $agy: install the Antigravity CLI, or set AGY to its path"
   exit 2
 fi
 if [ "$here" != true ]; then
@@ -374,7 +370,7 @@ if [ -f .env ]; then
     fi
   done
 fi
-echo "folder: $place | log: $log_file | stop file: $stop_file" >&2
+say "folder: $place | log: $log_file | stop file: $stop_file"
 
 mkdir -p "$(dirname "$log_file")" "$(dirname "$stop_file")"
 events_file="${log_file%.jsonl}.events.jsonl"
@@ -383,7 +379,7 @@ if [ "$quiet" = true ]; then
   filter+=(--quiet)
 fi
 if [ -e "$stop_file" ]; then
-  echo "removed an old stop file: $stop_file" >&2
+  say "removed an old stop file: $stop_file"
   rm -f "$stop_file"
 fi
 
@@ -403,7 +399,7 @@ on_interrupt() {
   if [ "$stopping" = true ]; then
     # Ignore further presses, so that one can't break into release_lock on the way out.
     trap '' INT
-    echo "stopping now" >&2
+    say "stopping now"
     if [ -n "$job" ]; then
       end_run
     fi
@@ -434,7 +430,7 @@ end_run() {
 announce_stop() {
   if [ "$stopping" = true ] && [ "$announced" != true ]; then
     announced=true
-    echo "stopping after run ${run} finishes (press Ctrl-C again to stop now)" >&2
+    say "stopping after run ${run} finishes (press Ctrl-C again to stop now)"
   fi
 }
 
@@ -448,10 +444,10 @@ while :; do
   # agy with no --model: the model with quota left, chosen again for each run.
   if [ "$cli" = agy ] && [ -z "$model" ]; then
     if ! chosen=$(python3 "$scripts/agy_model.py" choose --agy "$agy"); then
-      echo "stopped before run ${run}: no agy model to use (see above)" >&2
+      say "stopped before run ${run}: no agy model to use (see above)"
       exit 3
     fi
-    echo "run ${run}: agy model ${chosen}, chosen by quota" >&2
+    say "run ${run}: agy model ${chosen}, chosen by quota"
     agy_cmd "$chosen"
   fi
   # The run reads no input: a job in the background that reads the terminal stops.
@@ -485,12 +481,12 @@ while :; do
     exit "$status"
   fi
   if [ "$stopping" = true ]; then
-    echo "stopped after run ${run}" >&2
+    say "stopped after run ${run}"
     exit "$status"
   fi
   if [ -e "$stop_file" ]; then
     rm -f "$stop_file"
-    echo "stopped after run ${run}: found ${stop_file}" >&2
+    say "stopped after run ${run}: found ${stop_file}"
     exit "$status"
   fi
   if [ "$max_runs" -gt 0 ] && [ "$run" -ge "$max_runs" ]; then
