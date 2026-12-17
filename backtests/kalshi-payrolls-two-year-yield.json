@@ -70,34 +70,34 @@
     }
   ],
   "strategy, net": {
-    "total": 0.536882823521643,
-    "a year": 0.12093020494627948,
-    "volatility": 0.07886964316114635,
-    "sharpe": 0.9224747706201026,
-    "sortino": 1.8687831031981448,
-    "max drawdown": -0.0667291351855982
+    "total": 0.536882823522,
+    "a year": 0.120930204946,
+    "volatility": 0.0788696431611,
+    "sharpe": 0.92247477062,
+    "sortino": 1.8687831032,
+    "max drawdown": -0.0667291351856
   },
   "buy and hold": {
-    "total": 0.18626634186893432,
-    "a year": 0.04641869988469094,
-    "volatility": 0.000339900511563118,
+    "total": 0.186266341869,
+    "a year": 0.0464186998847,
+    "volatility": 0.000339900511563,
     "sharpe": NaN,
     "sortino": NaN,
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.03718880000000001,
-    "mean gross exposure": 0.004217792119059582,
-    "time in market": 0.1451641194819256,
-    "capital efficiency": 17.038729127435094,
-    "dsr": 0.963211636210482,
-    "sharpe": 0.07772549052830359,
-    "sharpe, excess": 0.04763371687379857,
+    "costs": 0.0371888,
+    "mean gross exposure": 0.00421779211906,
+    "time in market": 0.145164119482,
+    "capital efficiency": 17.0387291274,
+    "dsr": 0.96321163621,
+    "sharpe": 0.0777254905283,
+    "sharpe, excess": 0.0476337168738,
     "in-market periods": 220.0,
-    "in-market return": 0.0012297367801589344,
-    "in-market excess over benchmark": 0.0012297367801589344,
-    "in-market sharpe": 0.11961545965315111,
-    "in-market psr": 0.9551112864434432
+    "in-market return": 0.00122973678016,
+    "in-market excess over benchmark": 0.00122973678016,
+    "in-market sharpe": 0.119615459653,
+    "in-market psr": 0.955111286443
   },
   "in_market": {
     "periods": 220,
@@ -132,9 +132,9 @@
     },
     "after": {
       "periods": 1376,
-      "sharpe": 1.5058506698864604,
-      "benchmark sharpe": 11.041523375147804,
-      "mean excess": 0.0001966156976744186
+      "sharpe": 1.50585066989,
+      "benchmark sharpe": 11.0415233751,
+      "mean excess": 0.000196615697674
     },
     "too short": false
   },

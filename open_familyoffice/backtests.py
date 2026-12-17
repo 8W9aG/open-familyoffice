@@ -450,8 +450,8 @@ def dumps(record: Mapping[str, Any]) -> str:
     """A record as its file holds it: indented, with each series row on one line.
 
     The bills and the trades, when it has them, are each on one line before the series
-    (#1348, #2757). Each member's
-    returns in a portfolio's record are on one line too (#1351).
+    (#1348, #2757). Each member's returns in a portfolio's record are on one line too (#1351).
+    Each other float is rounded to ``labels.SIGNIFICANT`` digits (#3211).
 
     Args:
         record: The record.
@@ -459,9 +459,8 @@ def dumps(record: Mapping[str, Any]) -> str:
     Returns:
         The JSON text, ending in a new line.
     """
-    head = json.dumps(
-        {k: v for k, v in record.items() if k not in (SERIES, BILLS, MEMBERS, TRADES)}, indent=2
-    )
+    kept = {k: v for k, v in record.items() if k not in (SERIES, BILLS, MEMBERS, TRADES)}
+    head = json.dumps(labels.rounded(kept), indent=2)  # no machine's last digits (#3211)
     for key in (BILLS, TRADES):  # each on one line (#1348, #2757)
         if key in record:
             head = f'{head[:-2]},\n  "{key}": {json.dumps(record[key])}\n}}'

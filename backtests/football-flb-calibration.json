@@ -60,36 +60,36 @@
     }
   ],
   "strategy, net": {
-    "total": 0.4132655690603826,
-    "a year": 0.01709851762918846,
-    "volatility": 0.005822169527133497,
+    "total": 0.41326556906,
+    "a year": 0.0170985176292,
+    "volatility": 0.00582216952713,
     "sharpe": NaN,
     "sortino": NaN,
-    "max drawdown": -6.666651543141278e-06
+    "max drawdown": -6.66665154314e-06
   },
   "buy and hold": {
-    "total": 0.41326556906031797,
-    "a year": 0.017098517629186016,
-    "volatility": 0.005822169527133521,
+    "total": 0.41326556906,
+    "a year": 0.0170985176292,
+    "volatility": 0.00582216952713,
     "sharpe": NaN,
     "sortino": NaN,
-    "max drawdown": -6.666651543141278e-06
+    "max drawdown": -6.66665154314e-06
   },
   "metrics": {
     "costs": 0.0,
     "mean gross exposure": 0.0,
     "time in market": 0.0,
     "sharpe, excess": 0.0,
-    "autocorrelation": -0.010456235941583068,
-    "ljung-box p": 0.0690420756358756,
+    "autocorrelation": -0.0104562359416,
+    "ljung-box p": 0.0690420756359,
     "bets": 0.0,
-    "log score": 1.02525177679526,
-    "closing log score": 1.0219661769567756,
-    "brier score": 0.6151812428940194,
-    "closing brier score": 0.6129370902193801,
-    "random null roi": -0.027232338824437426,
-    "mean margin": 0.021864352319067172,
-    "favourite roi": -0.014262559996140955
+    "log score": 1.0252517768,
+    "closing log score": 1.02196617696,
+    "brier score": 0.615181242894,
+    "closing brier score": 0.612937090219,
+    "random null roi": -0.0272323388244,
+    "mean margin": 0.0218643523191,
+    "favourite roi": -0.0142625599961
   },
   "out of sample": {
     "cite": "Angelini and De Angelis (2019)",
@@ -98,14 +98,14 @@
     "minimum": 36,
     "before": {
       "periods": 2123,
-      "sharpe": 1.9597840485359512,
-      "benchmark sharpe": 1.9597840485359512,
+      "sharpe": 1.95978404854,
+      "benchmark sharpe": 1.95978404854,
       "mean excess": 0.0
     },
     "after": {
       "periods": 1642,
-      "sharpe": 3.616622939313142,
-      "benchmark sharpe": 3.616622939313142,
+      "sharpe": 3.61662293931,
+      "benchmark sharpe": 3.61662293931,
       "mean excess": 0.0
     },
     "too short": false
