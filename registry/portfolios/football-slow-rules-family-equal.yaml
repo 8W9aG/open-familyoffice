@@ -1,0 +1,88 @@
+name: Every slow football betting rule, with equal weight for each family
+description: "A revision of football-slow-rules-all-hrp (draw-1209055032), whose HRP weights put 87% of the bankroll on four football-flb-calibration revisions that bet least, so its mean gross exposure was 0.19% and its result rested on them. This portfolio applies the same rule for its members to the registry on 2026-12-17: every football rule with a betting replay that acts monthly or quarterly, revisions included, 42 rules in 21 families. Its weights are fixed and read no returns: each family (a rule and its revisions, as each spec's family field names it) has 1/21 of the bankroll, split equally among its members, the 1/N rule of DeMiguel, Garlappi and Uppal (2009) with the families as the assets. The sleeves are rebalanced to these weights once each month. The claim is that the portfolio's Sharpe ratio over cash is above 0 and above each member's. The benchmark is cash."
+status: prelive
+strategies:
+  - strategy: football-big-club-favourites
+    weight: 0.047619047619
+  - strategy: football-clinched-champion-fade
+    weight: 0.047619047619
+  - strategy: football-cod-overreaction
+    weight: 0.006802721088
+  - strategy: football-cod-overreaction-contrast
+    weight: 0.006802721088
+  - strategy: football-cod-overreaction-deciles
+    weight: 0.006802721088
+  - strategy: football-cod-overreaction-europe
+    weight: 0.006802721088
+  - strategy: football-cod-overreaction-europe-opponent
+    weight: 0.006802721088
+  - strategy: football-cod-overreaction-favourites
+    weight: 0.006802721088
+  - strategy: football-cod-overreaction-season
+    weight: 0.006802721088
+  - strategy: football-draws-other-divisions
+    weight: 0.047619047619
+  - strategy: football-flb-calibration
+    weight: 0.005952380952
+  - strategy: football-flb-calibration-by-division
+    weight: 0.005952380952
+  - strategy: football-flb-calibration-margin-free
+    weight: 0.005952380952
+  - strategy: football-flb-calibration-margin-free-england
+    weight: 0.005952380952
+  - strategy: football-flb-calibration-pinnacle-england
+    weight: 0.005952380952
+  - strategy: football-flb-calibration-portugal
+    weight: 0.005952380952
+  - strategy: football-flb-calibration-rolling
+    weight: 0.005952380952
+  - strategy: football-flb-calibration-southern-europe
+    weight: 0.005952380952
+  - strategy: football-head-to-head-dominance
+    weight: 0.047619047619
+  - strategy: football-home-longshot-lay
+    weight: 0.047619047619
+  - strategy: football-international-break-favourite-fade
+    weight: 0.047619047619
+  - strategy: football-leader-back-run-in
+    weight: 0.015873015873
+  - strategy: football-leader-back-run-in-other-divisions
+    weight: 0.015873015873
+  - strategy: football-leader-fade-run-in
+    weight: 0.015873015873
+  - strategy: football-line-move-momentum
+    weight: 0.02380952381
+  - strategy: football-line-move-reversal
+    weight: 0.02380952381
+  - strategy: football-low-home-share-away
+    weight: 0.047619047619
+  - strategy: football-match-significance
+    weight: 0.047619047619
+  - strategy: football-mid-priced-fade
+    weight: 0.047619047619
+  - strategy: football-mutual-draw-last-day
+    weight: 0.047619047619
+  - strategy: football-odds-beaters
+    weight: 0.047619047619
+  - strategy: football-outcome-bias-lower-edge
+    weight: 0.02380952381
+  - strategy: football-outcome-bias-persistence
+    weight: 0.02380952381
+  - strategy: football-promoted-away-start
+    weight: 0.047619047619
+  - strategy: football-season-start-continuity
+    weight: 0.011904761905
+  - strategy: football-season-start-goal-difference
+    weight: 0.011904761905
+  - strategy: football-season-start-goal-difference-gap
+    weight: 0.011904761905
+  - strategy: football-season-start-reversion
+    weight: 0.011904761905
+  - strategy: football-strong-favourites-other-divisions
+    weight: 0.047619047619
+  - strategy: football-winter-break-form
+    weight: 0.047619047619
+  - strategy: football-winter-draw
+    weight: 0.02380952381
+  - strategy: football-winter-home
+    weight: 0.02380952381
