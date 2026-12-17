@@ -28,6 +28,8 @@ sources:
     symbol: "1288776@..2015-10-01"
   - dataset: sec-insiders
     symbol: "1652044@2015-10-02.."
+  - dataset: alpha-vantage-earnings
+    symbol: "GOOGL"
 wikipedia: "Alphabet_Inc."
 aliases: ["alphabet", "google"]  # news names it so (#963)
 spread:

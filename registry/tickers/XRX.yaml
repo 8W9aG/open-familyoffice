@@ -28,6 +28,8 @@ sources:
     symbol: "108772@..2019-07-30"
   - dataset: sec-insiders
     symbol: "1770450@2019-07-31.."
+  - dataset: alpha-vantage-earnings
+    symbol: "XRX"
 wikipedia: "Xerox"
 spread:
   bps: 10.68

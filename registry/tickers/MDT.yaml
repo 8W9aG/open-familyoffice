@@ -28,6 +28,8 @@ sources:
     symbol: "64670@..2015-01-25"
   - dataset: sec-insiders
     symbol: "1613103@2015-01-26.."
+  - dataset: alpha-vantage-earnings
+    symbol: "MDT"
 wikipedia: "Medtronic"
 spread:
   bps: 1.96

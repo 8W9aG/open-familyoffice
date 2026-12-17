@@ -14,6 +14,8 @@ sources:
     symbol: "IP"
   - dataset: sec-insiders
     symbol: "51434"
+  - dataset: alpha-vantage-earnings
+    symbol: "IP"
 wikipedia: "International_Paper"
 spread:
   bps: 2.53

@@ -28,6 +28,8 @@ sources:
     symbol: "1288776@..2015-10-01"
   - dataset: sec-insiders
     symbol: "1652044@2015-10-02.."
+  - dataset: alpha-vantage-earnings
+    symbol: "GOOG"
 wikipedia: "Alphabet_Inc."
 spread:
   bps: 3.71

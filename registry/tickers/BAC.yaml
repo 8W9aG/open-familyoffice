@@ -14,6 +14,8 @@ sources:
     symbol: "BAC"
   - dataset: sec-insiders
     symbol: "70858"
+  - dataset: alpha-vantage-earnings
+    symbol: "BAC"
 wikipedia: "Bank_of_America"
 spread:
   bps: 7.42

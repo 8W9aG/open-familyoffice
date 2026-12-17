@@ -14,6 +14,8 @@ sources:
     symbol: "BRK.B"
   - dataset: sec-insiders
     symbol: "1067983"
+  - dataset: alpha-vantage-earnings
+    symbol: "BRK-B"
 wikipedia: "Berkshire_Hathaway"
 spread:
   bps: 1.85

@@ -14,6 +14,8 @@ sources:
     symbol: "TGT"
   - dataset: sec-insiders
     symbol: "27419"
+  - dataset: alpha-vantage-earnings
+    symbol: "TGT"
 wikipedia: "Target_Corporation"
 spread:
   bps: 1.78

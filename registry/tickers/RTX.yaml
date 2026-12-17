@@ -14,6 +14,8 @@ sources:
     symbol: "RTX"
   - dataset: sec-insiders
     symbol: "101829"
+  - dataset: alpha-vantage-earnings
+    symbol: "RTX"
 wikipedia: "RTX_Corporation"
 spread:
   bps: 1.96

@@ -14,6 +14,8 @@ sources:
     symbol: "GILD"
   - dataset: sec-insiders
     symbol: "882095"
+  - dataset: alpha-vantage-earnings
+    symbol: "GILD"
 wikipedia: "Gilead_Sciences"
 spread:
   bps: 2.17

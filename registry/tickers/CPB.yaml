@@ -14,6 +14,8 @@ sources:
     symbol: "CPB"
   - dataset: sec-insiders
     symbol: "16732"
+  - dataset: alpha-vantage-earnings
+    symbol: "CPB"
 wikipedia: "Campbell's"
 aliases: ["campbell soup"]  # its name to 2024-11-19, for the back-fill (#2007)
 spread:
