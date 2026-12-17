@@ -61,6 +61,10 @@ class Ledger:
     lanes: dict[str, Lane] = field(default_factory=dict)
     records: dict[int, Record] = field(default_factory=dict)
     picked: set[int] | None = None  # the chosen filers, or None once an outcome came
+    # The feed and the time of the reading that the ledger last worked out. The other tickers
+    # of the same reading then find it done, and don't check each lane again.
+    data: Any = None
+    now: Any = None
 
 
 def _events(lane: Lane, upto: float, first: bool) -> dict[int, float]:
@@ -146,6 +150,9 @@ def ledger(ctx: Any, args: Mapping[str, Any]) -> Ledger:
     # pragma: no mutate, equivalent: any other first part of the key works too
     key = ("followed", *named)  # pragma: no mutate
     kept: Ledger | None = ctx.history.get(key)
+    if (kept is not None and kept.data is ctx.data and kept.now == ctx.now
+            and ctx.ticker in kept.lanes):  # fmt: skip
+        return kept
     tickers: Sequence[str] = sorted({*ctx.tickers, ctx.ticker} - {""})
     feeds = {t: _lane(ctx, t) for t in tickers}
     if kept is None or any(_moved(kept.lanes.get(t), *feeds[t]) for t in tickers):
@@ -156,6 +163,7 @@ def ledger(ctx: Any, args: Mapping[str, Any]) -> Ledger:
             stamps, closes, parts = feeds[t]
             kept.lanes[t] = Lane(stamps, closes, parts, [0] * len(parts))
     _advance(kept, args, ctx)
+    kept.data, kept.now = ctx.data, ctx.now
     return kept
 
 

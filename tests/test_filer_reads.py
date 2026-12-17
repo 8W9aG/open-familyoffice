@@ -181,3 +181,21 @@ def test_a_rule_reads_followed_and_the_strategy_pulls_each_cusip():
     assert held(early, START + 4 * DAY + timedelta(hours=21)) == {}
     unit = Strategy("s", "s", "d", "weekly", "prelive", ("A", "B"), (), parameters, rule=rule)
     assert {A1, A2, B1} <= set(own.filed(_registry(), unit))
+
+
+def test_the_other_tickers_of_one_reading_find_the_ledger_done():
+    now, history = START + 7 * DAY, {}
+    data = strategies.Data(_registry(), _series())
+    first = Context(data, ("A", "B"), PARAMETERS, "A", now, history=history)
+    kept = filer_reads.ledger(first, ARGS)
+    assert (kept.data, kept.now) == (data, now)
+    kept.lanes["B"].values.append(9.0)  # a mark: a check of the lanes would not undo it
+    other = Context(data, ("A", "B"), PARAMETERS, "B", now, history=history)
+    assert filer_reads.on_bars(other, ARGS)[-1] == 9.0
+    later = Context(data, ("A", "B"), PARAMETERS, "B", now + DAY, history=history)
+    assert filer_reads.ledger(later, ARGS) is kept
+    alone = {}
+    only = Context(data, ("A",), PARAMETERS, "A", now, history=alone)
+    assert set(filer_reads.ledger(only, ARGS).lanes) == {"A"}
+    both = Context(data, ("A", "B"), PARAMETERS, "B", now, history=alone)
+    assert set(filer_reads.ledger(both, ARGS).lanes) == {"A", "B"}  # a ticker it lacks

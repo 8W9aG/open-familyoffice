@@ -44,6 +44,7 @@ import emotion_volatility_figures as emotion_vol  # noqa: E402
 import fil_overnight_figures as fil  # noqa: E402
 import fomc_hourly_figures as fomc_hr  # noqa: E402
 import fomc_overlay_figures as fomc_ov  # noqa: E402
+import fund_copy_figures as fcopy  # noqa: E402
 import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
 import gdp_stock_quarter_figures as gdp_stock  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
@@ -439,10 +440,11 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
             (fomc_ov.OVERLAY, (fomc_ov.eves, fomc_ov.placebo, fomc_ov.periods)),
             (fomc_hr.PAPER, (fomc_hr.windows, fomc_hr.parts, fomc_hr.placebo)),
             (trend12.PAPER, (trend12.gap, trend.placebo, trend.coins, trend.speed)),
-            (icopy.PAPER, (icopy.wealth, icopy.persistence, icopy.follow)),
         )
         for fn in fns
     },
+    **icopy.FIGURES,
+    **fcopy.FIGURES,
     **lending_figures.FIGURES,
     **curve_exit.FIGURES,
     **hyg.FIGURES,

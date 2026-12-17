@@ -17,6 +17,6 @@ rule:
     weights: equal
     side: long
 source:
-  cite: Chen, Jegadeesh and Wermers (2000)
-  sample_end: 1995
-  published: 2000
+  cite: Frazzini, Kabiller and Pedersen (2018)
+  sample_end: 2017
+  published: 2018
