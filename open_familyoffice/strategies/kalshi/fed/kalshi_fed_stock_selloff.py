@@ -4,9 +4,9 @@ Draw-1217102521. At each decision, the rule reads SPY's daily closes from Yahoo 
 known then (``params["signals"]``, from the spec's ``datasets``). It reads the log change of
 the close over ``lookback`` days (:func:`log_change`). When the change is at or below
 ``-move``, the side is no, the side of a lower rate. Otherwise the rule buys nothing. A rise
-buys nothing, because the rule tests only the Fed's answer to a fall. For each meeting that
-closes within ``days_to_close`` days, the rule takes the threshold whose last trade is
-nearest 50c (:func:`~open_familyoffice.strategies.kalshi.fed.kalshi_fed_doubt_bill_lead.in_doubt`).
+buys nothing, because the rule tests only the Fed's answer to a fall. The rule reads each
+meeting that closes within ``days_to_close`` days. For each, it takes the threshold whose
+last trade is nearest 50c, as :func:`kalshi_fed_doubt_bill_lead.in_doubt` finds it.
 It buys no when that price is from ``low`` to ``high``, with ``stake`` of the bankroll.
 :mod:`open_familyoffice.event_replay` fills it as a taker and holds it to its payout. The
 replay buys a market at most once.
