@@ -18,6 +18,7 @@ from open_familyoffice import cot, filings, gdelt, membership, spincos, wikipedi
 from open_familyoffice import fred as fredapi
 from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.data.markets import (
+    alpha_vantage_earnings,
     alpha_vantage_intraday,
     aqr,
     coinbase,
@@ -356,7 +357,8 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 
 # Read through windowed (#2531), and index-history through membership.windowed (#2615).
-WINDOWED = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text", "index-history")
+WINDOWED = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text", "index-history",
+            "alpha-vantage-earnings")  # fmt: skip
 
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
@@ -371,6 +373,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch,
             "alpha-vantage-prices": fetchers.alpha_vantage_prices,
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
+            "alpha-vantage-earnings": alpha_vantage_earnings.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             "cleveland-fed-nowcast": cleveland_nowcast.fetch,
             } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {

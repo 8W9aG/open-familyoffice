@@ -28,6 +28,8 @@ sources:
     symbol: "29915@..2019-03-31"
   - dataset: sec-insiders
     symbol: "1751788@2019-04-01.."
+  - dataset: alpha-vantage-earnings
+    symbol: "DOW"
 spread:
   bps: 9.13
   since: 2013-01-01

@@ -14,6 +14,8 @@ sources:
     symbol: "ORCL"
   - dataset: sec-insiders
     symbol: "1341439"
+  - dataset: alpha-vantage-earnings
+    symbol: "ORCL"
 wikipedia: "Oracle_Corporation"
 spread:
   bps: 2.97

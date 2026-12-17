@@ -11,7 +11,6 @@ import functools
 import json
 import math
 import os
-import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta
@@ -42,6 +41,7 @@ from open_familyoffice import holdings as sec13f
 from open_familyoffice.bartime import HOUR
 from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.data.markets import (
+    alpha_vantage_earnings,
     alpha_vantage_intraday,
     aqr,
     coinbase,
@@ -52,6 +52,14 @@ from open_familyoffice.data.markets import (
     polymarket_wallets,
     web,
     yahoo_fx,
+)
+from open_familyoffice.data.markets.alpha_vantage_dividends import DIVIDEND as DIVIDEND
+from open_familyoffice.data.markets.alpha_vantage_dividends import PAY_LAG as PAY_LAG
+from open_familyoffice.data.markets.alpha_vantage_dividends import (
+    alpha_vantage as alpha_vantage,
+)
+from open_familyoffice.data.markets.alpha_vantage_dividends import (
+    dividend_bars as dividend_bars,
 )
 from open_familyoffice.data.markets.alpha_vantage_prices import (
     alpha_vantage_prices as alpha_vantage_prices,
@@ -77,7 +85,6 @@ NAME_CHANGE = "name change"  # the field of a former name's end
 EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (#567)
 # Back-fill delays (#302): Yahoo's daily close is out that evening, French's ~56d on (70d margin).
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
-DIVIDEND, PAY_LAG = "Dividend", "Pay lag"  # an Alpha Vantage dividend's fields (#274)
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
             "spinco-prices-av": timedelta(days=1), "alpha-vantage-prices": timedelta(days=1),
             filings.DATASET: timedelta(0),  # accepted (#928)
@@ -85,6 +92,7 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
+            alpha_vantage_earnings.DATASET: timedelta(0),  # at the reacting close (#3333)
             wikipedia.DATASET: timedelta(days=1),  # views come out hours after the day (#964)
             cleveland_nowcast.DATASET: cleveland_nowcast.DELAY,
             # A daily candle starts at 00:00 UTC and closes a day later (#935).
@@ -371,66 +379,6 @@ def _utc_text(stamp: str) -> str:
     return datetime.fromisoformat(stamp).astimezone(UTC).isoformat()
 
 
-def alpha_vantage(symbol: str, horizon: str, last: str | None) -> list[Bar]:
-    """Pull a stock's or a fund's dividends from Alpha Vantage's ``DIVIDENDS`` (#274).
-
-    Args:
-        symbol: The ticker, such as "AAPL".
-        horizon: Unused: a dividend has no horizon.
-        last: The time of the series' last known value, or None.
-
-    Returns:
-        The dividends from a week before ``last``, or all of them (:func:`dividend_bars`).
-
-    Raises:
-        FetchSkipped: ALPHA_VANTAGE_API_KEY isn't set, or the reply has no data, such as
-            when the day's limit of requests is used up. The message gives the reply's note.
-    """
-    del horizon  # a dividend has no horizon
-    if not (key := os.environ.get("ALPHA_VANTAGE_API_KEY")):
-        raise FetchSkipped("no key: set ALPHA_VANTAGE_API_KEY")
-    query = {"function": "DIVIDENDS", "symbol": symbol, "apikey": key}
-    url = f"{ALPHA_VANTAGE_URL}?{urllib.parse.urlencode(query)}"
-    with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310 (a fixed https URL)
-        reply = json.loads(web.read(response, "alpha-vantage"))
-    if "data" not in reply:
-        raise FetchSkipped(f"no data: {' '.join(str(v) for v in reply.values())[:200]}")
-    return dividend_bars(reply["data"], _start(last))
-
-
-def dividend_bars(rows: list[dict[str, str]], start: str | None) -> list[Bar]:
-    """Alpha Vantage's dividends as bars, each at its ex-date.
-
-    Each bar has :data:`DIVIDEND`, the amount per share. When the reply gives the pay date,
-    the bar has :data:`PAY_LAG`, the days from the ex-date to the pay date. When it gives the
-    declaration date, the bar has :data:`KNOWN`, the start of the next day. Before about 2020
-    the reply gives these dates as "None".
-
-    Args:
-        rows: The reply's ``data``.
-        start: The first ex-date (YYYY-MM-DD) to keep, or None for all.
-
-    Returns:
-        The bars, in time order.
-    """
-    bars = []
-    for row in rows:
-        ex = row["ex_dividend_date"]
-        if start is not None and ex < start:
-            continue
-        amount = float(row["amount"])
-        if not math.isfinite(amount):
-            continue
-        values = {DIVIDEND: amount}
-        if row.get("payment_date", "None") != "None":
-            lag = date.fromisoformat(row["payment_date"]) - date.fromisoformat(ex)
-            values[PAY_LAG] = float(lag.days)
-        if row.get("declaration_date", "None") != "None":
-            values[KNOWN] = fred_known(row["declaration_date"])
-        bars.append(Bar(f"{ex}T00:00:00+00:00", values))
-    return sorted(bars, key=lambda b: b.time)
-
-
 def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     """Pull one series of the macro calendar: the FOMC, a release, EIA, a bank or NYSE.
 
@@ -494,6 +442,7 @@ FETCHERS: dict[str, Fetcher] = {
                                         history=alpha_vantage_prices),  # fmt: skip
     coinbase.DATASET: coinbase.fetch, cot.DATASET: cot.pull, gdelt.DATASET: gdelt.kept,
     alpha_vantage_intraday.DATASET: alpha_vantage_intraday.fetch, cups.DATASET: cups.fetch,
+    alpha_vantage_earnings.DATASET: windowed(alpha_vantage_earnings.fetch),  # #3333
     filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced))),
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},

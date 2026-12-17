@@ -14,6 +14,8 @@ sources:
     symbol: "GE"
   - dataset: sec-insiders
     symbol: "40545"
+  - dataset: alpha-vantage-earnings
+    symbol: "GE"
 wikipedia: "GE_Aerospace"
 spread:
   bps: 4.23
