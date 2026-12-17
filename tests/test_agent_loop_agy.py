@@ -152,9 +152,10 @@ def test_stream_reads_an_agy_run(tmp_path, capsys):
     log = tmp_path / "l.jsonl"
     lines = [json.dumps(e) for e in EVENTS]
     assert token_usage.stream(lines, 1, log, None, False, "agy/claude-sonnet-5-5-low") == 0
-    out = capsys.readouterr().out.splitlines()
+    # Each line starts with the UTC time (#1811), the same with agy as with claude.
+    out = [line.split(" ", 1)[1] for line in capsys.readouterr().out.splitlines()]
     assert out[:2] == ["[run 1] run_command: make test", "[run 1] text: RESULT: draw ok"]
-    assert out[2].startswith("run 1: ok | in=1,000 | out=25 | driver=agy/claude-sonnet-5-5-low")
+    assert out[2].startswith("run 1: 0 s | ok | in=1,000 | out=25 | driver=agy/claude-sonnet-5-5")
     assert token_usage.is_loop_log(log)  # the token report reads it as a loop log
     (run,) = token_usage.summarize_loop_log(log)
     assert run["total_input"] == 1000 and run["result"] == "RESULT: draw ok"
@@ -376,7 +377,7 @@ def test_agent_loop_stops_when_agy_returns_denied_actions(tmp_path):
     )  # fmt: skip
     assert done.returncode == 1
     assert "warning: agy permission_mode is request-review" in done.stdout
-    assert "run 1: error |" in done.stdout and "denied actions: Bash (command)" in done.stdout
+    assert "s | error |" in done.stdout and "denied actions: Bash (command)" in done.stdout
     assert len((tmp_path / "runs").read_text().splitlines()) == 1  # stopped before run 2
 
 

@@ -1,13 +1,27 @@
 #!/usr/bin/env bash
 # The worktree of scripts/agent_loop.sh: choose one, lock it, and refresh it before each run.
 # agent_loop.sh sources this file. The functions read its variables: main, common, worktree,
-# named and lock.
+# named and lock. Its messages go through say(), which adds the UTC time.
 # shellcheck disable=SC2154  # main, common and named are set in agent_loop.sh
 
 MAX_WORKTREES=9  # ../<repo>-<skill> and -2 to -9
 FETCH_TRIES=5  # fetches of origin/main before the loop gives up
 FETCH_WAIT=${AGENT_LOOP_FETCH_WAIT:-3}  # seconds before the first retry; each wait is longer
 lock=""  # the lock this loop holds, removed when it exits
+
+# Write one message to stderr, after the UTC time (#1811). The form is STAMP_FORMAT in
+# scripts/loop_clock.py, which starts each line of a run: a test checks that they match.
+say() {
+  printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*" >&2
+}
+
+# A path given relative to the current folder, made absolute before the script moves.
+absolute() {
+  case "$1" in
+    /*) printf '%s\n' "$1" ;;
+    *) printf '%s\n' "$PWD/$1" ;;
+  esac
+}
 
 # Fetch origin's main into the checkout $1, and try again when it fails.
 # Every worktree shares refs/remotes/origin/main. So when two loops fetch at once, git can
@@ -20,11 +34,11 @@ fetch_main() {
       return 0
     fi
     if [ "$n" -lt "$FETCH_TRIES" ]; then
-      echo "fetch of origin/main failed (try $n of $FETCH_TRIES): trying again" >&2
+      say "fetch of origin/main failed (try $n of $FETCH_TRIES): trying again"
       sleep $((FETCH_WAIT * n))
     fi
   done
-  echo "fetch of origin/main failed $FETCH_TRIES times: stopping" >&2
+  say "fetch of origin/main failed $FETCH_TRIES times: stopping"
   return 1
 }
 
@@ -39,15 +53,15 @@ claim_worktree() {
     if ! git -C "$main" worktree add -q --detach "$path" origin/main 2>/dev/null; then
       return 1
     fi
-    echo "created the worktree $path" >&2
+    say "created the worktree $path"
   fi
   found=$(git -C "$path" rev-parse --path-format=absolute --git-common-dir 2>/dev/null || true)
   if [ "$found" != "$common" ]; then
-    echo "$path is not a worktree of $main" >&2
+    say "$path is not a worktree of $main"
     return 2
   fi
   if [ "$(cd "$path" && pwd -P)" = "$(cd "$main" && pwd -P)" ]; then
-    echo "$path is the main checkout: pass --here to work in it" >&2
+    say "$path is the main checkout: pass --here to work in it"
     return 2
   fi
   # The lock is a link whose target is the process ID: "ln -s" makes it in one step, or
@@ -58,7 +72,7 @@ claim_worktree() {
     if [ -n "$holder" ] && kill -0 "$holder" 2>/dev/null; then
       return 1
     fi
-    echo "took over the lock of process ${holder:-unknown}, which has ended, in $path" >&2
+    say "took over the lock of process ${holder:-unknown}, which has ended, in $path"
     rm -f "$path/logs/agent_loop.lock"
     ln -s "$$" "$path/logs/agent_loop.lock" 2>/dev/null || return 1
   fi
@@ -89,8 +103,8 @@ choose_worktree() {
     claim_worktree "$worktree" || status=$?
     case "$status" in
       0) return 0 ;;
-      1) echo "$worktree is in use by another loop (process $(readlink "$worktree/logs/agent_loop.lock"))" >&2 ;;
-      3) echo "$worktree has uncommitted changes. Commit or discard them, then start again." >&2
+      1) say "$worktree is in use by another loop (process $(readlink "$worktree/logs/agent_loop.lock"))" ;;
+      3) say "$worktree has uncommitted changes. Commit or discard them, then start again."
          git -C "$worktree" status --short >&2 ;;
     esac
     exit 2
@@ -104,18 +118,18 @@ choose_worktree() {
     claim_worktree "$worktree" || status=$?
     case "$status" in
       0) return 0 ;;
-      1) echo "$worktree is in use by another loop: trying the next" >&2 ;;
-      3) echo "$worktree has uncommitted changes: trying the next. Look at them when you can." >&2 ;;
+      1) say "$worktree is in use by another loop: trying the next" ;;
+      3) say "$worktree has uncommitted changes: trying the next. Look at them when you can." ;;
     esac
   done
-  echo "no free worktree among $base to $base-$MAX_WORKTREES" >&2
+  say "no free worktree among $base to $base-$MAX_WORKTREES"
   exit 2
 }
 
 # Before each run: stop on uncommitted changes, else move to the newest origin/main.
 fresh_worktree() {
   if [ -n "$(git -C "$worktree" status --porcelain)" ]; then
-    echo "$worktree has uncommitted changes. Commit or discard them, then start again." >&2
+    say "$worktree has uncommitted changes. Commit or discard them, then start again."
     git -C "$worktree" status --short >&2
     exit 2
   fi
