@@ -8,28 +8,28 @@ A new fetcher fails here until it does one or the other.
 import functools
 import inspect
 
-from open_familyoffice.fetchers import FETCHERS
+from open_familyoffice.data.markets.fetchers import FETCHERS
 
 # The modules whose fetchers read one document, or one short listing, for each series. The
 # tick's own line for each series (``tick.pull``, #1150) is their progress.
+MARKETS = "open_familyoffice.data.markets"
 QUICK = {
-    "open_familyoffice.fetchers": "Yahoo, FRED, Alpha Vantage, EDGAR's submissions, XBRL facts "
-                                  "and the macro calendar: one request or a few for a series. "
-                                  "sec-edgar's spin-off reader reports from spinoffs.py",
+    f"{MARKETS}.fetchers": "Yahoo, FRED, Alpha Vantage, EDGAR's submissions, XBRL facts and "
+                           "the macro calendar: one request or a few for a series. sec-edgar's "
+                           "spin-off reader reports from spinoffs.py",
     "open_familyoffice.cot": "one query of the CFTC's API for a series, and the schedule "
                              "page once an hour",
-    "open_familyoffice.alpha_vantage_prices": "one request of Alpha Vantage's for a series",
-    "open_familyoffice.cups": "two files of a few MB, read once an hour for every team",
+    f"{MARKETS}.alpha_vantage_prices": "one request of Alpha Vantage's for a series",
+    f"{MARKETS}.cups": "two files of a few MB, read once an hour for every team",
     "open_familyoffice.data.macro.cleveland_nowcast": "one file of 8 MB for a series",
-    "open_familyoffice.aqr": "one of the AQR library's files for a series",
-    "open_familyoffice.french_library": "one of the French library's files for a series",
-    "open_familyoffice.kalshi": "one market's rules and its pages of trades. A series "
-                                "reports each market from prediction_series.py",
-    "open_familyoffice.polymarket": "one market's pages of trades. A series reports each "
-                                    "market from prediction_series.py",
-    "open_familyoffice.polymarket_prices": "one market's spans of 14 days, about 20 for a "
-                                           "year. A series reports each market from "
-                                           "prediction_series.py",
+    f"{MARKETS}.aqr": "one of the AQR library's files for a series",
+    f"{MARKETS}.french_library": "one of the French library's files for a series",
+    f"{MARKETS}.kalshi": "one market's rules and its pages of trades. A series reports each "
+                         "market from prediction_series.py",
+    f"{MARKETS}.polymarket": "one market's pages of trades. A series reports each market from "
+                             "prediction_series.py",
+    f"{MARKETS}.polymarket_prices": "one market's spans of 14 days, about 20 for a year. A "
+                                    "series reports each market from prediction_series.py",
     "open_familyoffice.wikipedia": "one request for a series",
 }  # fmt: skip
 

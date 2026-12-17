@@ -13,7 +13,7 @@ import os
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from open_familyoffice import yahoo_fx
+from open_familyoffice.data.markets import yahoo_fx
 from open_familyoffice.records import line_text
 from open_familyoffice.schedule import HOURLY
 from open_familyoffice.store import EVALUATIONS, Store

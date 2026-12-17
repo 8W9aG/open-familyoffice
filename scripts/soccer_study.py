@@ -1,8 +1,8 @@
 """Run the registered event study of the soccer loss effect, from 2005 (#1912).
 
 #1912 registered the test before any return was read. The events are the wins and losses of
-national teams from 2005 (``open_familyoffice/cups.py``). The cups are the World Cup, the
-UEFA Euro, the Copa América and the AFC Asian Cup. Each event's abnormal return is the
+national teams from 2005 (``open_familyoffice/data/markets/cups.py``). The cups are the World
+Cup, the UEFA Euro, the Copa América and the AFC Asian Cup. Each event's abnormal return is the
 residual of the paper's model 1 on the first trading day after the match. The fit uses the
 earlier days only (``scripts/soccer_model.py``). The instruments are the registry's country
 funds whose ticker names a ``team``. Each country's main index is a second instrument, where
@@ -29,8 +29,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import soccer_model as sm  # noqa: E402
 
-from open_familyoffice import cups, units  # noqa: E402
-from open_familyoffice.fetchers import yahoo  # noqa: E402
+from open_familyoffice import units
+from open_familyoffice.data.markets import cups  # noqa: E402
+from open_familyoffice.data.markets.fetchers import yahoo  # noqa: E402
 from open_familyoffice.pullcache import CACHE  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.units import Source  # noqa: E402

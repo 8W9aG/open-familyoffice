@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import soccer_model as sm  # noqa: E402
 
-from open_familyoffice import cups  # noqa: E402
+from open_familyoffice.data.markets import cups  # noqa: E402
 
 
 def _match(day, home, away, hg, ag, cup="UEFA Euro", shootout=None):

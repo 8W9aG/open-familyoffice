@@ -32,7 +32,7 @@ Section 4 of the report says that the latest build has no usable edge into `CADU
 
 ## The rule
 
-- **Ticker:** `CADUSD`, at the daily horizon. A daily bar is stamped at 00:00 UTC on the day of its close (`open_familyoffice/yahoo_fx.py`). From 2010-08-04, the bar that closes at D+1 00:00 UTC holds the New York day D.
+- **Ticker:** `CADUSD`, at the daily horizon. A daily bar is stamped at 00:00 UTC on the day of its close (`open_familyoffice/data/markets/yahoo_fx.py`). From 2010-08-04, the bar that closes at D+1 00:00 UTC holds the New York day D.
 - **When:** hold the pair at a close when a Bank of Canada decision or an FOMC statement falls in the next 24 hours: `before(macro-calendar boc.decision, 24 hours)` or `before(macro-calendar fomc.statement, 24 hours, field statement)`. At other closes, hold bills.
 - **Side:** the sign of the change in `carry` over the last 63 bars, about three months: `difference(carry, lag(carry, 63))`. Long when the Canadian rate rose against the US rate, short when it fell. No position when it did not change.
 - **Sizing:** the whole book in the one pair.

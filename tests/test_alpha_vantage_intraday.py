@@ -7,8 +7,8 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from open_familyoffice import alpha_vantage_intraday as av
-from open_familyoffice.fetchers import FETCHERS, HOURLY_BACKFILL, FetchSkipped
+from open_familyoffice.data.markets import alpha_vantage_intraday as av
+from open_familyoffice.data.markets.fetchers import FETCHERS, HOURLY_BACKFILL, FetchSkipped
 from open_familyoffice.schedule import HOURLY
 
 
@@ -129,6 +129,11 @@ def test_a_first_pull_starts_at_the_first_daily_bar_or_at_2000():
     late = Fake({"2026-12-01": _day()}, MONTHS)
     assert av.fetch("X", HOURLY, None, read=late, now=datetime(2026, 12, 2, tzinfo=UTC))[0].time \
         == "2026-12-01T14:30:00+00:00"  # fmt: skip
+
+
+def test_a_pull_with_no_time_given_keeps_the_closed_bars_by_the_clock_in_utc():
+    bars = av.fetch("SPYD", HOURLY, None, read=Fake({"2026-11-15": _day()}, MONTHS))
+    assert bars[0].time == "2026-11-30T20:30:00+00:00"
 
 
 def test_a_pull_is_refused_off_hourly_and_skipped_with_no_series():

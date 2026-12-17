@@ -12,8 +12,9 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import autoeval, event_replay, kalshi
+from open_familyoffice import autoeval, event_replay
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data.markets import kalshi
 from open_familyoffice.event_contracts import SignalFeed, daily_closes, events_of, with_signals
 from open_familyoffice.event_replay import NO, SIGNALS, YES, Contract, Order, Sell, Trade
 from open_familyoffice.prediction_series import PAYOUT

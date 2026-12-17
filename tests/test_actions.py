@@ -4,7 +4,7 @@ from datetime import datetime
 
 import pytest
 
-from open_familyoffice.actions import (
+from open_familyoffice.data.markets.actions import (
     Adjusted,
     basis,
     consistent,

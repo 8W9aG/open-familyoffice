@@ -21,6 +21,7 @@ from __future__ import annotations
 import ast
 import gzip
 import hashlib
+import io
 import pickle
 import sys
 from collections.abc import Iterator, Mapping, Sequence
@@ -31,6 +32,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.data.markets import Unpickler, moved_path
 from open_familyoffice.evaluation import Check, Estimate
 from open_familyoffice.runs import Run
 
@@ -294,7 +296,7 @@ def stale(sources: Mapping[str, str]) -> list[str]:
         Returns:
             The hash, or None.
         """
-        path = PACKAGE / name
+        path = PACKAGE / moved_path(name)  # a bundle from before #2151 names the old path
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
     return sorted(name for name, sha in sources.items() if now(name) != sha)
@@ -415,7 +417,7 @@ def load(kind: str, unit: str, at: datetime, root: Path | None = None) -> Cached
     if not found.is_file():
         return None
     try:  # this machine's own file (module docstring)
-        cached: Cached = pickle.loads(gzip.decompress(found.read_bytes()))  # noqa: S301
+        cached: Cached = Unpickler(io.BytesIO(gzip.decompress(found.read_bytes()))).load()
     except (AttributeError, ImportError, EOFError, pickle.UnpicklingError, TypeError):
         return None
     return cached
@@ -482,7 +484,7 @@ def keep(simulated: Simulated, registry: Any, settings: Any,
         settings can't be kept or pickled, such as a cost model with a lambda. Then an older
         bundle at the same time is removed.
     """
-    from open_familyoffice.actions import basis  # a cycle through the harness
+    from open_familyoffice.data.markets.actions import basis  # a cycle through the harness
 
     used, where = simulated.used, (simulated.kind, simulated.unit, simulated.at, root)
     if used is not None and settings.feed is basis and settings.graphs is None:

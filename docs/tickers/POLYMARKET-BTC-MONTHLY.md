@@ -15,7 +15,7 @@ sources:
   - registry/datasets/polymarket.yaml
   - "Registry dataset polymarket, symbol series:bitcoin-hit-price-monthly and each of its 670 markets (3,476,587 trades from 2024-10-01 to 2026-12-16), read from the Modal Volume on 2026-12-16"
   - "Registry dataset coinbase-exchange, BTC-USD daily bars to 2026-12-12, from the local store on 2026-12-16"
-  - open_familyoffice/polymarket.py
+  - open_familyoffice/data/markets/polymarket.py
   - open_familyoffice/prediction_series.py
   - open_familyoffice/costs.py
   - open_familyoffice/tax.py
@@ -79,7 +79,7 @@ resolution is marked as disputed.
 ## 3. The data
 
 The source is the registered dataset `polymarket`, from Polymarket's public Data and Gamma
-APIs with no key (`registry/datasets/polymarket.yaml`, `open_familyoffice/polymarket.py`).
+APIs with no key (`registry/datasets/polymarket.yaml`, `open_familyoffice/data/markets/polymarket.py`).
 
 - **The series' bars are membership, not prices.** A bar of the series lists the markets
   that opened at its time, with each market's close as the field's value
@@ -285,7 +285,7 @@ to test, not an edge.
   the 2025 and 2026 yearly events. Source: section 6 here. Refuted if the return on each
   dollar staked after fees is at or below 0. `data_through: 2026-12-15`.
 - **Data first.** Store each market's question text, so that its strike and direction are
-  known, in `open_familyoffice/polymarket.py`. Then split the results of section 6 into
+  known, in `open_familyoffice/data/markets/polymarket.py`. Then split the results of section 6 into
   "reach" and "dip to" strikes. Source: section 3 here and the write-ups of
   `polymarket-btc-monthly-yes-optimism-fade` and `polymarket-btc-monthly-no-maker`. Refuted if
   the two directions give the same result in every unit. `data_through: 2026-12-15`.

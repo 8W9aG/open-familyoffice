@@ -6,8 +6,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import fetchers, xbrl
-from open_familyoffice.fetchers import FetchSkipped, fred_known, sec_xbrl
+from open_familyoffice import xbrl
+from open_familyoffice.data.markets import fetchers
+from open_familyoffice.data.markets.fetchers import FetchSkipped, fred_known, sec_xbrl
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source
 

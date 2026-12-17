@@ -22,9 +22,10 @@ from collections.abc import Iterable, Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting
 from open_familyoffice.betting_checks import mean_estimate
 from open_familyoffice.data import odds_api
+from open_familyoffice.data.markets import football
 from open_familyoffice.store import Store
 
 CLOSE_WITHIN = timedelta(hours=1)  # the closing pull comes in this time before a kick-off

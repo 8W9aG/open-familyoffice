@@ -16,8 +16,8 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import benchmarks, cli, dividend_tax, harness, tax, verdict
-from open_familyoffice.actions import known_at
 from open_familyoffice.costs import CHECKED, FX_VENUE, IBKR_FX_MINIMUM, VENUES, CostModel
+from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.fxcarry import resized
 from open_familyoffice.harness import (

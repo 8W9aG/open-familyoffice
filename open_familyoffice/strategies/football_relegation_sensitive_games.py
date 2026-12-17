@@ -21,7 +21,8 @@ import statistics
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting
+from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football_favourites_best_price import BOOKS
 
 ROUNDS_LEFT = 1  # team A's matches left, with this one: 1 is its last match

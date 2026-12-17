@@ -5,7 +5,8 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import dividend_tax, paydates, units
+from open_familyoffice import dividend_tax, units
+from open_familyoffice.data.markets import paydates
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.harness import Market, Settings, evaluate, simulate
 from open_familyoffice.strategies import reads

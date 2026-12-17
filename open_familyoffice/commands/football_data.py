@@ -20,7 +20,7 @@ def command(division: str, seasons: tuple[str, ...], root: Path) -> None:
     """
     from datetime import UTC, datetime
 
-    from open_familyoffice.football import fetch, rows, save
+    from open_familyoffice.data.markets.football import fetch, rows, save
 
     for season in seasons:
         found = rows(fetch(division, season), division, season)

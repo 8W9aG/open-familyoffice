@@ -220,7 +220,8 @@ def sample(keys: list[str], cap: int = CAP, seed: int = SEED) -> list[str]:
     return keys if len(keys) <= cap else sorted(random.Random(seed).sample(keys, cap))
 
 
-def selected(paths: list[str], base: str, root: Path = Path(".")) -> tuple[list[str], int]:
+def selected(paths: list[str], base: str,
+             root: Path = Path(".")) -> tuple[list[str], int, list[str]]:  # fmt: skip
     """The mutants to run: those in the changed functions of ``paths``, at most :data:`CAP`.
 
     Args:
@@ -229,19 +230,22 @@ def selected(paths: list[str], base: str, root: Path = Path(".")) -> tuple[list[
         root: The repository's root.
 
     Returns:
-        The mutants' full names, and how many the changed functions hold before the cap.
+        The mutants' full names, how many the changed functions hold before the cap, and the
+        files that hold any. A file changed only outside its functions, such as in its imports,
+        holds none. mutmut then copies it as it is, so a strategy module whose text a
+        fingerprint hashes keeps its record current in ``mutants/`` (#2151).
     """
     from mutmut.mutation.file_mutation import mutate_file_contents
     from mutmut.utils.format_utils import get_mutant_name
 
-    keys = []
+    keys, files = [], []
     for path in paths:
         source = (root / path).read_text(encoding="utf-8")
         names = mutate_file_contents(path, source).mutant_names
-        lines = changed_lines(base, path, root)
-        keys += [get_mutant_name(Path(path), n)
-                 for n in touched(names, function_spans(source), lines)]  # fmt: skip
-    return sample(keys), len(keys)
+        found = touched(names, function_spans(source), changed_lines(base, path, root))
+        keys += [get_mutant_name(Path(path), n) for n in found]
+        files += [path] if found else []
+    return sample(keys), len(keys), files
 
 
 def module_name(path: str) -> str:
@@ -450,6 +454,9 @@ def main(argv: list[str]) -> int:
         paths = changed_files(base)
         if not paths:
             return _nothing(f"No package file changes against {base}: nothing to mutate.")
+        names, total, paths = selected(paths, base)
+        if not paths:
+            return _nothing("No mutant in the changed functions: nothing to run.")
         selection = tests_for(paths)
         if not command:
             print(f"Mutating {len(paths)} files with {len(selection)} test files:", *paths,
@@ -462,9 +469,6 @@ def main(argv: list[str]) -> int:
         return 0
     run = ["run"]
     if base is not None:
-        names, total = selected(paths, base)
-        if not names:
-            return _nothing("No mutant in the changed functions: nothing to run.")
         print(f"Running {len(names)} of the {total} mutants in the changed functions"
               f" (at most {CAP}, sampled with seed {SEED}).")  # fmt: skip
         run += names

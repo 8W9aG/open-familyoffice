@@ -203,7 +203,7 @@ def vixcls(days: Sequence[date]) -> list[float | None]:  # pragma: no cover (net
     Returns:
         Each day's close, or None where FRED has none.
     """
-    from open_familyoffice.fetchers import fred
+    from open_familyoffice.data.markets.fetchers import fred
 
     first: dict[date, float] = {}
     for bar in fred("VIXCLS", "daily", None):

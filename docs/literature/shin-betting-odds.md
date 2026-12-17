@@ -2,7 +2,7 @@
 
 **Citation.** Erik Štrumbelj (University of Ljubljana, Faculty of Computer and Information Science). `On determining probability forecasts from betting odds`. *International Journal of Forecasting* 30(4), 2014, pp. 934–943. [doi.org/10.1016/j.ijforecast.2014.02.008](https://doi.org/10.1016/j.ijforecast.2014.02.008). Crossref and the PDF's own header give the volume, issue and pages, which match the issue and the `shin` package's citation. The paper gives no funding or tool disclosure. The data are not released.
 
-**Status.** **Planned.** RQ6 (#33) and every betting strategy need the market's probability from odds that include a margin. The repo has no code for it yet: `open_familyoffice/football.py` keeps the raw odds. #746 adds one definition, by this paper's method.
+**Status.** **Planned.** RQ6 (#33) and every betting strategy need the market's probability from odds that include a margin. The repo has no code for it yet: `open_familyoffice/data/markets/football.py` keeps the raw odds. #746 adds one definition, by this paper's method.
 
 **Read.** Read on 2026-11-29 from the PDF that the maintainer attached to the issue, 10 pages, with a text layer. I read all of it, with Tables 1 to 4 as the text layer gives them. I didn't see Figures 1 to 5, which show the methods' ranks, the calibration plots and the market-size fits. I checked the paper's formulas by running them (see *Use in this repo*). I also read the `shin` package's metadata on PyPI.
 

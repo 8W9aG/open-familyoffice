@@ -19,9 +19,9 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.actions import CLOSE, known_at
 from open_familyoffice.contracts import ADJUSTMENTS, MONTH_CODES, Contract
 from open_familyoffice.costs import CostModel
+from open_familyoffice.data.markets.actions import CLOSE, known_at
 from open_familyoffice.storage.futures_rolls import roll_bars
 from open_familyoffice.store import Bar
 

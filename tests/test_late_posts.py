@@ -4,7 +4,8 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from open_familyoffice import fetchers, pullcache
+from open_familyoffice import pullcache
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.storage import late_posts
 from open_familyoffice.store import KNOWN, Bar, Store

@@ -7,7 +7,8 @@ registered the same test from 2005, with one change. The fit uses the days befor
 only, never later days. This module holds the pure steps. ``scripts/soccer_study.py`` reads
 the prices and runs them.
 
-- :func:`events`: each win or loss of a team in a cup, from :mod:`open_familyoffice.cups`.
+- :func:`events`: each win or loss of a team in a cup, from
+  :mod:`open_familyoffice.data.markets.cups`.
 - :func:`series`: an instrument's log returns on its trading days, with the world's.
 - :func:`design`: model 1's rows.
 - :func:`abnormal`: the residual on one day, from a fit on the earlier days.
@@ -29,7 +30,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 from scipy import stats
 
-from open_familyoffice import cups
+from open_familyoffice.data.markets import cups
 
 START = date(2005, 1, 1)  # the first match of the registered test: after the paper's sample
 MIN_FIT = 250  # the fewest earlier days that a fit needs

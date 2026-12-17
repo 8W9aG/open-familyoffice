@@ -33,7 +33,7 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN, Bar
 

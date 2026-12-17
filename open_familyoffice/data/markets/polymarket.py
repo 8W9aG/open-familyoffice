@@ -29,8 +29,16 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import web
-from open_familyoffice.kalshi import AGENT, OVERLAP, PAYOUT, PRICE, RULES, SIZE, rules_hash
+from open_familyoffice.data.markets import web
+from open_familyoffice.data.markets.kalshi import (
+    AGENT,
+    OVERLAP,
+    PAYOUT,
+    PRICE,
+    RULES,
+    SIZE,
+    rules_hash,
+)
 from open_familyoffice.prediction_series import Listed, patient, pull
 from open_familyoffice.store import Bar
 

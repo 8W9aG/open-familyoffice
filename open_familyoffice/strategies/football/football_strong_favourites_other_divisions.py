@@ -18,7 +18,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting
+from open_familyoffice.data.markets import football
 from open_familyoffice.strategies import football_favourites_best_price as best_price
 from open_familyoffice.strategies import football_favourites_pinnacle_value as pinnacle_value
 

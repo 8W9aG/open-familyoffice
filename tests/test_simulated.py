@@ -5,6 +5,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import pickle
 import sys
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -14,6 +15,7 @@ import pytest
 
 from open_familyoffice import cash, portfolios
 from open_familyoffice.costs import CostModel
+from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.evaluation import Check
 from open_familyoffice.harness import Run, Settings, evaluate, evaluated
 from open_familyoffice.phases import simulated, strategy_phases
@@ -176,6 +178,17 @@ def test_source_hashes_follow_one_import_but_not_into_a_judging_module(tmp_path,
     assert simulated.stale(found) == ["far2.py", "near.py"]
 
 
+def test_a_bundle_from_before_2151_compares_a_moved_file_at_its_new_path(tmp_path, monkeypatch):
+    root = _package(tmp_path, monkeypatch)
+    moved = root / "data" / "markets" / "actions.py"
+    moved.parent.mkdir(parents=True)
+    moved.write_text("Z = 1\n")
+    old = {"actions.py": hashlib.sha256(moved.read_bytes()).hexdigest()}
+    assert simulated.stale(old) == []
+    moved.write_text("Z = 2\n")
+    assert simulated.stale(old) == ["actions.py"]
+
+
 def test_a_judging_module_that_ran_is_hashed_like_any_other(tmp_path, monkeypatch):
     root = _package(tmp_path, monkeypatch)
     assert "verdict.py" in simulated.source_hashes({str(root / "verdict.py")})
@@ -206,6 +219,16 @@ def test_save_and_load_round_trip_and_load_gives_none_for_no_file_or_a_bad_one(t
     assert simulated.load("strategies", "other", AT, tmp_path) is None
     out.write_bytes(gzip.compress(b"not a pickle"))
     assert simulated.load("strategies", "s", AT, tmp_path) is None
+
+
+def test_a_bundle_pickled_before_2151_loads_with_the_moved_module_s_names(tmp_path):
+    cached = simulated.Cached(_sim(), "f", "c", Settings(FREE, feed=basis), {"actions.py": "x"})
+    out = simulated.save(cached, tmp_path)
+    text = pickle.dumps(cached, protocol=0)  # protocol 0 names each global as plain text
+    old = text.replace(b"open_familyoffice.data.markets.actions\n", b"open_familyoffice.actions\n")
+    assert old != text
+    out.write_bytes(gzip.compress(old))
+    assert simulated.load("strategies", "s", AT, tmp_path) == cached
 
 
 def test_a_bundle_is_bound_to_the_record_made_from_it_until_it_is_saved_again(tmp_path):

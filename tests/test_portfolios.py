@@ -11,10 +11,11 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betas, cli, fetchers, metrics, verdict
+from open_familyoffice import betas, cli, metrics, verdict
 from open_familyoffice import exposure_benchmark as eb
-from open_familyoffice.actions import known_at
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data.markets import fetchers
+from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
 from open_familyoffice.portfolios import (
     combined,

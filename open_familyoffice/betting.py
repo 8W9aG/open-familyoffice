@@ -2,9 +2,8 @@
 
 Replays a betting strategy match-by-match on pre-match odds into daily bankroll returns.
 Judges that series with :func:`verdict.judge` using DSR, StepM against cash, and a planted
-look-ahead oracle. Bookmaker margin (Shin's method, :mod:`odds`) is the cost model.
-Proper scoring vs closing odds, CLV, and random/favourite benchmarks come from
-:mod:`open_familyoffice.betting_checks`.
+look-ahead oracle. Bookmaker margin (Shin's method, :mod:`odds`) is the cost model. Proper
+scoring vs closing odds, CLV, and random/favourite benchmarks come from :mod:`betting_checks`.
 """
 
 from __future__ import annotations
@@ -18,8 +17,9 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import cash, football, odds, scoring
+from open_familyoffice import cash, odds, scoring
 from open_familyoffice.betting_checks import extra_reports
+from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.units import Registry, Strategy
@@ -35,7 +35,7 @@ PRE_BOOKS = ("Avg", "PS", "B365", "Max", "WH", "BFE", "BW")  # fallback pre-matc
 
 @dataclass(frozen=True)
 class Match:
-    """One football match from :mod:`open_familyoffice.football`.
+    """One football match from :mod:`open_familyoffice.data.markets.football`.
 
     Attributes:
         division: Division code, such as ``"E0"``.

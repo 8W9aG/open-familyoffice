@@ -90,8 +90,8 @@ _.PROTOCOL_VERSION  # unused variable (open_familyoffice/verdict.py): scripts/ch
 _.survivorship  # unused variable (open_familyoffice/units.py)
 _.regulated  # unused variable (open_familyoffice/units.py)
 # Corporate actions (#272): the harness (#87) and the data checks (#181) will call them.
-_.total_returns  # unused function (open_familyoffice/actions.py)
-_.suspect_splits  # unused function (open_familyoffice/actions.py)
+_.total_returns  # unused function (open_familyoffice/data/markets/actions.py)
+_.suspect_splits  # unused function (open_familyoffice/data/markets/actions.py)
 _.records  # unused method (open_familyoffice/store.py)
 # The independent-trial estimates (#89): the harness (#87) and the verdict (#12) will call them.
 _.interpolated  # unused function (open_familyoffice/independence.py)

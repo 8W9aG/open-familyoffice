@@ -19,7 +19,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting
+from open_familyoffice.data.markets import football
 from open_familyoffice.strategies import football_season_start_reversion as parent
 from open_familyoffice.strategies.football import football_season_start_goal_difference as gd
 from open_familyoffice.strategies.football_favourites_best_price import BOOKS

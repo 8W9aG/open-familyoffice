@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import cups
+from open_familyoffice.data.markets import cups
 from open_familyoffice.store import KNOWN
 from open_familyoffice.units import Source
 

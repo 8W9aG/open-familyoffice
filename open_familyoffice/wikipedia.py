@@ -22,7 +22,8 @@ from datetime import UTC, date, datetime, timedelta
 from datetime import time as clock
 from typing import Any
 
-from open_familyoffice import __version__, web
+from open_familyoffice import __version__
+from open_familyoffice.data.markets import web
 from open_familyoffice.store import Bar
 
 URL = ("https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/"

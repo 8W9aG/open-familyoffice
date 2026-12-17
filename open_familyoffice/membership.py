@@ -31,7 +31,7 @@ from typing import Any
 
 from labinacan.progress import quiet
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 from open_familyoffice.storage import symbol_windows
 from open_familyoffice.store import KNOWN, Bar
 

@@ -61,7 +61,7 @@ The price source is `yahoo-finance`, symbol `AAPL`: 11,591 daily bars from 1980-
 
 - **Gaps:** none is longer than 7 days. The longest is from 2001-09-10 to 2001-09-17, when the US exchanges closed after the attacks of 11 September.
 - **Splits:** Yahoo's closes are already divided by every later split, so the first close is $0.128. The check for missed splits (`actions.suspect_splits`) flags no bar. `alpha-vantage` shows two splits in its dividends as paid. The dividend went from $3.29 a share on 2014-05-08 to $0.47 on 2014-08-07 (seven for one). It went from $0.82 on 2020-08-07 to $0.205 on 2020-11-06 (four for one).
-- **Dividends:** Yahoo's adjusted close changes on 93 days. 35 are from 1987-05-11 to 1995-11-21, and 58 are from 2012-08-09. So the company paid no dividend from 1996 to mid-2012. A return from closes alone misses them. `open_familyoffice/actions.py` adds them back.
+- **Dividends:** Yahoo's adjusted close changes on 93 days. 35 are from 1987-05-11 to 1995-11-21, and 58 are from 2012-08-09. So the company paid no dividend from 1996 to mid-2012. A return from closes alone misses them. `open_familyoffice/data/markets/actions.py` adds them back.
 - **A false dividend:** `alpha-vantage` has a dividend of $0.00 on 2022-12-23, with a pay lag of 17 days. It is between two real dividends and adds nothing to a return. A rule that counts dividends must skip it.
 - **Price level:** a rule that reads the price level before 2020 sees a level that no one traded at.
 - **Timing:** the one Item 2.02 in our copy came at 21:30 UTC on 2026-11-02, after the close, so the next session shows the reaction. The quarterly EPS in `sec-xbrl` is known about a month after the quarter ends: on 2026-01-31, 2026-05-02 and 2026-08-01 for the last three.
