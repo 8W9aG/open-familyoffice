@@ -3,7 +3,7 @@
   "fingerprint": "31773bbf07c6f89e9147a506c72fd94b1bbdb62863859ffd10db888e55fd0efc",
   "family": "time-series-momentum",
   "context": "0fc3db11bec9128f0a34fe0a6fd41fcaeac163040a8037abc4c87bdf47c2814e",
-  "run": "2026-12-17T03:41:59.450447+00:00",
+  "run": "2026-12-17T05:17:27.962650+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
   "periods": 6391,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.592 against the level 0.95, over 29 trial(s)"
+      "reason": "DSR 0.534 against the level 0.95, over 30 trial(s)"
     },
     {
       "name": "StepM",
@@ -82,27 +82,27 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ES, 6627 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2007-02-27T05:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ES, 6627 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2007-02-27T05:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NQ, 6627 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NQ, 6627 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZN, 6589 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZN, 6589 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZB, 6595 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZB, 6595 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): 6E, 6629 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): 6E, 6629 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
     },
     {
       "name": "data quality",
@@ -112,12 +112,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HG, 6604 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HG, 6604 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-07-31T04:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZC, 6611 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZC, 6611 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
     },
     {
       "name": "bad tick",
@@ -1062,15 +1062,15 @@
     "mean gross exposure": 0.5938047255738439,
     "time in market": 0.9851353465811297,
     "capital efficiency": 0.05314036789164165,
-    "dsr": 0.5916746890596103,
+    "dsr": 0.5344769222413522,
     "sharpe": 0.05107380142710189,
     "sharpe, excess": 0.03270069158487052,
     "autocorrelation": -0.008293967207449376,
-    "ljung-box p": 0.21986626032979492,
-    "beta, benchmark": -1.15104866783981e-21,
-    "beta, market": 0.11880954899918793,
-    "beta, market down": 0.13917774145867756,
-    "beta, market up": 0.09704372493223148,
+    "ljung-box p": 0.21986626032979528,
+    "beta, benchmark": -1.1510486678398104e-21,
+    "beta, market": 0.11880954899918797,
+    "beta, market down": 0.13917774145867762,
+    "beta, market up": 0.09704372493223151,
     "excess over exposure-matched buy and hold": -4.0367196681814886e-05,
     "exposure null percentile": 0.528,
     "exposure null p-value": 0.4725274725274725,

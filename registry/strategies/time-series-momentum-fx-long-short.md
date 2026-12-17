@@ -54,7 +54,7 @@ Refuted if the mean excess over bills after costs is 0 or less, or the net Sharp
 
 The test: `uv run python scripts/backtest.py time-series-momentum-fx-long-short --family`, on Yahoo's FX closes from 2003-06-03 to 2026-12-16 (6,130 periods), with idle cash at the three-month bill rate, each pair's short-rate gap earned long and paid short (#1081), and costs. Tax isn't applied, because the rules here don't cover shorts. The record starts in 2003, because the score reads a year of each pair's carry.
 
-**Verdict label: rejected.** The deflated Sharpe ratio is 0.001 against the level 0.95, over the family's 29 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs is −0.000180 a period, and the mean excess over cash is −0.000035 a period.
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.001 against the level 0.95, over the family's 30 trials. StepM doesn't reject a zero alpha. The mean excess over the benchmark after costs is −0.000180 a period, and the mean excess over cash is −0.000035 a period.
 
 | Metric | This trial, net | `time-series-momentum-long-capped-fx-excess`, net | Buy and hold (USDJPY only until the others list, #1184) | 1/N of the seven, from each listing | Bills |
 | --- | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ Mean gross exposure was 100.0%: the book always held every pair, long or short. 
 
 **The thesis was refuted.** It named a mean excess over bills after costs of 0 or less, or a net Sharpe ratio of 0 or less, as refutations, and both apply: the book earned +0.7% a year against bills' +1.8%, with a Sharpe ratio of −0.14. Costs were not the problem here, as they were in `time-series-momentum-slow-weights`: they stayed under a third of the Sharpe ratio. The problem is that the trend in the seven majors does not pay. Taking the short side of each trend as well as the long side made the result worse than the long-only `time-series-momentum-long-capped-fx-excess`, not better. This agrees with `fx-majors-tsmom`, `g10-fx-momentum-3m` and the three long-only FX trials in this family, and with Menkhoff, Sarno, Schmeling and Schrimpf, who find most currency momentum outside the majors.
 
-**The family's trial count rose to 29.** The reruns of the family's members are committed with this trial, and they changed no verdict: every member was rejected before and stays rejected.
+**The family's trial count rose to 30.** `time-series-momentum-long-capped-risk` (draw-1217031001) joined the family on main while this trial ran, so the family has 30 trials. The reruns of the family's members are committed with this trial, and they changed no verdict: every member was rejected before and stays rejected.
 
 ## What it did without
 

@@ -3,7 +3,7 @@
   "fingerprint": "7c8bec29265c9c364cc7c947e937f6df8735b0e97b48297253bbfae477037ba3",
   "family": "time-series-momentum",
   "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
-  "run": "2026-12-17T03:36:59.534212+00:00",
+  "run": "2026-12-17T05:13:31.779382+00:00",
   "start": "2016-08-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
   "periods": 3789,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.305 against the level 0.95, over 29 trial(s)"
+      "reason": "DSR 0.276 against the level 0.95, over 30 trial(s)"
     },
     {
       "name": "StepM",
@@ -102,12 +102,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4168 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4168 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3865 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3865 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "bad tick",
@@ -522,15 +522,15 @@
     "mean gross exposure": 0.7354962219861956,
     "time in market": 1.0,
     "capital efficiency": 0.33431504868815765,
-    "dsr": 0.30516401401615334,
+    "dsr": 0.27594347093397786,
     "sharpe": 0.03292066512299044,
     "sharpe, excess": 0.029921038506369506,
     "autocorrelation": -0.027472650465644375,
-    "ljung-box p": 0.0002167949780166637,
-    "beta, benchmark": 0.18060721240539396,
-    "beta, market": 0.11490244428364874,
+    "ljung-box p": 0.00021679497801666364,
+    "beta, benchmark": 0.18060721240539387,
+    "beta, market": 0.11490244428364879,
     "beta, market down": 0.216490417262445,
-    "beta, market up": 0.002824723446133827,
+    "beta, market up": 0.0028247234461338117,
     "excess over competitor": -0.0010132976902197514,
     "excess over exposure-matched buy and hold": -0.0008056237472715571,
     "exposure null percentile": 0.0,
