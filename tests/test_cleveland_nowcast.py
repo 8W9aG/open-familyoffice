@@ -7,7 +7,7 @@ from datetime import timedelta
 import pytest
 
 from open_familyoffice.data.macro import cleveland_nowcast as n
-from open_familyoffice.fetchers import BACKFILL
+from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.store import Bar
 
 
@@ -83,7 +83,7 @@ def test_fetch_reads_the_measure_of_its_symbol(monkeypatch):
 
 def test_fetch_caps_the_reply_and_names_the_dataset(monkeypatch):
     monkeypatch.setattr("urllib.request.urlopen", lambda request, timeout: io.BytesIO(b"[]   "))
-    monkeypatch.setattr("open_familyoffice.web.MAX_BYTES", 4)
+    monkeypatch.setattr("open_familyoffice.data.markets.web.MAX_BYTES", 4)
     with pytest.raises(ValueError, match="^cleveland-fed-nowcast: the reply is over 4 bytes$"):
         n.fetch("CPI", "daily", None)
 

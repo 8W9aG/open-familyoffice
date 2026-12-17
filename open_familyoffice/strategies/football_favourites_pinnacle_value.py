@@ -18,7 +18,8 @@ from collections.abc import Mapping, Sequence
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting
+from open_familyoffice.data.markets import football
 from open_familyoffice.strategies import football_favourites_best_price as best_price
 
 REFERENCE = "PS"  # Pinnacle, the sharp bookmaker whose margin-free odds are the fair price

@@ -208,7 +208,7 @@ def by_condition(unit: str) -> dict[str, Any]:  # pragma: no cover (reads the lo
         The strategy, its span and its rows from :func:`split`.
     """
     from open_familyoffice import vintages
-    from open_familyoffice.fetchers import BACKFILL
+    from open_familyoffice.data.markets.fetchers import BACKFILL
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.store import Store
 

@@ -35,8 +35,9 @@ from flb_portugal_measures import monthly  # noqa: E402
 from payrolls_two_year_measures import family_line  # noqa: E402
 from taker_flow_fade_study import factor_line  # noqa: E402
 
-from open_familyoffice import betting, football, units  # noqa: E402
+from open_familyoffice import betting, units
 from open_familyoffice import betting_portfolios as bp  # noqa: E402
+from open_familyoffice.data.markets import football  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "football-price-beats-reference-equal"

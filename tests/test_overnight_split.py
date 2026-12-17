@@ -6,9 +6,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.align import trading_date
 from open_familyoffice.betas import regression
 from open_familyoffice.costs import CHECKED, CostModel
+from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.harness import Market, Run, Settings, evaluate, market
 from open_familyoffice.overnight import split
 from open_familyoffice.overnight.opens import AT_OPEN

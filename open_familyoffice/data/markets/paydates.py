@@ -14,8 +14,8 @@ from collections.abc import Mapping, Sequence
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from open_familyoffice.data.markets.fetchers import PAY_LAG
 from open_familyoffice.dividend_tax import Dividend
-from open_familyoffice.fetchers import PAY_LAG
 
 DATASET = "alpha-vantage"  # the dataset whose dividends give the pay lags
 Receivable = tuple[datetime, float]  # its pay time, and its share of wealth

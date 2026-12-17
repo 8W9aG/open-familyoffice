@@ -6,7 +6,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli, football
+from open_familyoffice import cli
+from open_familyoffice.data.markets import football
 
 # A 2012/13 file: two-digit years, no kickoff time, and Pinnacle's closing odds only.
 # It also has an over/under column, which is not 1X2 odds, and ends with an empty row.

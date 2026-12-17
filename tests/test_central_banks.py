@@ -145,7 +145,7 @@ def test_pull_defaults_to_now(monkeypatch):
 
 
 def test_the_macro_calendar_reads_a_bank_series(monkeypatch):
-    from open_familyoffice import fetchers
+    from open_familyoffice.data.markets import fetchers
 
     asked = []
     monkeypatch.setattr(

@@ -11,9 +11,10 @@ from typing import Any
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betting_portfolios, cli, event_replay, kalshi, units
+from open_familyoffice import betting_portfolios, cli, event_replay, units
 from open_familyoffice.betting_portfolios import BETS, CONTRACTS, PRICES
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data.markets import kalshi
 from open_familyoffice.event_replay import YES, Contract, Order
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store

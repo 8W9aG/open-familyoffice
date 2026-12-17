@@ -45,7 +45,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
-from open_familyoffice import releases, web
+from open_familyoffice import releases
 from open_familyoffice.cot_calendar import (
     CHECKED,
     FIRST,
@@ -58,6 +58,7 @@ from open_familyoffice.cot_calendar import (
     release_time,
     schedule_days,
 )
+from open_familyoffice.data.markets import web
 from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN, Bar
 from open_familyoffice.units import Source

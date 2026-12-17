@@ -20,7 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import tsmom_model as tm  # noqa: E402
 
-from open_familyoffice import aqr, pool_score  # noqa: E402
+from open_familyoffice import pool_score
+from open_familyoffice.data.markets import aqr  # noqa: E402
 from open_familyoffice.harness import Market, Run  # noqa: E402
 
 ANN_DAYS = 252.0

@@ -40,7 +40,7 @@ from clv_experiments import (
     slope,
 )
 
-from open_familyoffice.football import _day
+from open_familyoffice.data.markets.football import _day
 
 EXPERIMENTS = ("market", "reference", "stale", "null")  # this module's lines in the results
 GAPS = (0.0, 0.01, 0.03, 0.06, math.inf)  # bins of ln(best / second best)

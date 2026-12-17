@@ -1,6 +1,6 @@
 # Fade a week of one-sided taker buying in Polymarket's monthly Bitcoin hit-price markets
 
-Draw `draw-1204122459`: an explore draw for a monthly strategy in the prediction markets market. Its suggestions put `POLYMARKET-US-ELECTIONS` first, because no strategy trades it yet. That ticker comes from the `polymarket-prices` dataset, a price history with no size and no side. The contract replay can't fill an order on it (`open_familyoffice/polymarket_prices.py`), and a fill at a price with no size would be a guess. So this unit takes the next suggestion with trades: `POLYMARKET-BTC-MONTHLY`, Polymarket's monthly Bitcoin hit-price markets. Its trades give each taker's side. No strategy has read that side on Polymarket yet. This thesis was written before any test.
+Draw `draw-1204122459`: an explore draw for a monthly strategy in the prediction markets market. Its suggestions put `POLYMARKET-US-ELECTIONS` first, because no strategy trades it yet. That ticker comes from the `polymarket-prices` dataset, a price history with no size and no side. The contract replay can't fill an order on it (`open_familyoffice/data/markets/polymarket_prices.py`), and a fill at a price with no size would be a guess. So this unit takes the next suggestion with trades: `POLYMARKET-BTC-MONTHLY`, Polymarket's monthly Bitcoin hit-price markets. Its trades give each taker's side. No strategy has read that side on Polymarket yet. This thesis was written before any test.
 
 ## In brief
 

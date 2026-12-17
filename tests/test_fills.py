@@ -214,7 +214,7 @@ def test_evaluate_reports_bad_ticks_and_limit_fills_without_changing_verdict():
 
 
 def test_oracle_catches_lookahead_on_penultimate_bar():
-    from open_familyoffice.actions import basis
+    from open_familyoffice.data.markets.actions import basis
 
     reg, s = _registry(["AAA"])
     lines = [_bar(d, 100.0 + d, high=102.0 + d, low=98.0 + d) for d in range(10)]

@@ -27,9 +27,9 @@ from itertools import combinations, pairwise
 from typing import TYPE_CHECKING
 
 from open_familyoffice import bootstrap, conditions, exposure_benchmark, futures
-from open_familyoffice.actions import basis
+from open_familyoffice.data.markets.actions import basis
+from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.evaluation import WARNING, Check, Estimate
-from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.metrics import capital_efficiency, max_drawdown, sortino
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks

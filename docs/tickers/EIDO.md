@@ -57,7 +57,7 @@ The one registered source is `yahoo-finance`, symbol `EIDO`: 4,172 daily bars fr
 
 - **Gaps:** none is longer than 7 days. The longest is 5 days, when Hurricane Sandy closed the US exchanges in October 2012.
 - **Thin early bars:** the first bar traded 1,600 shares. One of the best days, 2010-05-26 (+9.71%), traded 300 shares. Three bars have no volume, and eight have an equal high and low. Such closes can be stale, so treat the 2010 returns with care.
-- **Splits and dividends:** the store has no split. It has semi-annual dividends, in June and December, and some years have a second small payment on 30 December. `open_familyoffice/actions.py` builds total returns from the close and the dividends.
+- **Splits and dividends:** the store has no split. It has semi-annual dividends, in June and December, and some years have a second small payment on 30 December. `open_familyoffice/data/markets/actions.py` builds total returns from the close and the dividends.
 - **Timing:** the close is at 16:00 New York time, hours after Jakarta closed. A fund return on one date mixes that day's Jakarta session with US news that Jakarta has not yet priced.
 - **Survivorship:** the dataset drops delisted assets. EIDO is alive, so its own history is whole. A study of all country funds would miss the closed ones.
 

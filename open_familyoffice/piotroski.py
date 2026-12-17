@@ -12,7 +12,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime
 
-from open_familyoffice.actions import CLOSE
+from open_familyoffice.data.markets.actions import CLOSE
 from open_familyoffice.store import KNOWN, Bar
 
 # Annual flows and balances read from sec-xbrl (#589, #811).

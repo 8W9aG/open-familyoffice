@@ -12,7 +12,7 @@ import math
 import urllib.request
 import zipfile
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 from open_familyoffice.store import Bar
 
 FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/"

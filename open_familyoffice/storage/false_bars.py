@@ -41,7 +41,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import yahoo_fx
+from open_familyoffice.data.markets import yahoo_fx
 
 if TYPE_CHECKING:
     from open_familyoffice.units import Source

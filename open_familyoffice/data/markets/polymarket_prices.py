@@ -6,8 +6,8 @@ A big market has too many trades to read. The 2024 presidential market has more 
 Polymarket retired the CLOB's ``/prices-history``, which this module read until December 2026:
 it now answers HTTP 410 (#3183).
 
-This dataset takes the symbols of :mod:`open_familyoffice.polymarket`: a market's condition
-id, ``series:<slug>`` or ``tag:<slug>``. A market's bars are:
+This dataset takes the symbols of :mod:`open_familyoffice.data.markets.polymarket`: a
+market's condition id, ``series:<slug>`` or ``tag:<slug>``. A market's bars are:
 
 - the first outcome's price (usually "Yes") at each point of the history, at the point's own
   time. That is when the price was public, so the bars need no back-fill delay. The second
@@ -44,8 +44,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import polymarket, web
-from open_familyoffice.kalshi import PRICE
+from open_familyoffice.data.markets import polymarket, web
+from open_familyoffice.data.markets.kalshi import PRICE
 from open_familyoffice.prediction_series import pull
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.store import Bar

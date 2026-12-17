@@ -4,8 +4,9 @@ from datetime import UTC, date, datetime, time, timedelta
 
 import pytest
 
-from open_familyoffice import fetchers, fomc, nyse_calendar
+from open_familyoffice import fomc, nyse_calendar
 from open_familyoffice import market_calendar as mc
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.fomc import NONE_KNOWN
 from open_familyoffice.market_calendar import ET, Calendar
 from open_familyoffice.store import KNOWN

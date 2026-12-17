@@ -148,10 +148,12 @@ def test_main_with_a_base_mutates_the_changed_files(monkeypatch, capsys):
     calls: list = []
     configuration = _fake_mutmut(monkeypatch, "", calls)
     script = _script()
-    monkeypatch.setattr(script, "changed_files", lambda base: ["aproject/x.py"])
-    monkeypatch.setattr(script, "tests_for", lambda paths: ["tests/test_x.py"])
+    changed = ["aproject/imports_only.py", "aproject/x.py"]
+    monkeypatch.setattr(script, "changed_files", lambda base: changed)
+    monkeypatch.setattr(script, "tests_for", lambda paths: ["tests/test_x.py"] * len(paths))
     monkeypatch.setattr(script, "copied", lambda: ["scripts"])
-    monkeypatch.setattr(script, "selected", lambda paths, base: (["x.x_f__mutmut_1"], 7))
+    picked = (["x.x_f__mutmut_1"], 7, ["aproject/x.py"])
+    monkeypatch.setattr(script, "selected", lambda paths, base: picked if paths == changed else 0)
     assert script.main(["--base", "origin/main"]) == 0
     out = capsys.readouterr().out
     assert "Mutating 1 files with 1 test files" in out and "Running 1 of the 7 mutants" in out
@@ -199,10 +201,29 @@ def test_selected_runs_only_the_changed_functions_mutants_and_caps_them(repo, mo
     utils.get_mutant_name = lambda path, name: f"{str(path)[:-3].replace('/', '.')}.{name}"
     monkeypatch.setitem(sys.modules, "mutmut.mutation.file_mutation", mutation)
     monkeypatch.setitem(sys.modules, "mutmut.utils.format_utils", utils)
-    keys, total = m.selected(["aproject/core/stats.py"], "main", repo)
+    keys, total, files = m.selected(["aproject/core/stats.py"], "main", repo)
     assert total == 3 and all(".x_g__mutmut_" in k for k in keys)
+    assert files == ["aproject/core/stats.py"]
     monkeypatch.setattr(m, "CAP", 2)
     assert m.sample(keys, cap=m.CAP) == m.sample(keys, cap=2) and len(m.sample(keys, cap=2)) == 2
+
+
+def test_selected_leaves_out_a_file_changed_only_outside_its_functions(repo, monkeypatch):
+    m = _script()
+    stats = repo / "aproject" / "core" / "stats.py"
+    stats.write_text("import os\n\n\ndef f():\n    return 1\n")
+    _git(repo, "commit", "-qam", "imports")
+    _git(repo, "checkout", "-qb", "work")
+    stats.write_text("import sys\n\n\ndef f():\n    return 1\n")  # a new import, as in #2151
+    mutation = types.ModuleType("mutmut.mutation.file_mutation")
+    mutation.mutate_file_contents = lambda path, source: types.SimpleNamespace(
+        mutant_names=["x_f__mutmut_1"]
+    )
+    utils = types.ModuleType("mutmut.utils.format_utils")
+    utils.get_mutant_name = lambda path, name: name
+    monkeypatch.setitem(sys.modules, "mutmut.mutation.file_mutation", mutation)
+    monkeypatch.setitem(sys.modules, "mutmut.utils.format_utils", utils)
+    assert m.selected(["aproject/core/stats.py"], "main", repo) == ([], 0, [])
 
 
 def test_main_with_no_mutant_in_the_changed_functions_runs_nothing(monkeypatch, capsys):
@@ -212,7 +233,7 @@ def test_main_with_no_mutant_in_the_changed_functions_runs_nothing(monkeypatch, 
     monkeypatch.setattr(script, "changed_files", lambda base: ["aproject/x.py"])
     monkeypatch.setattr(script, "tests_for", lambda paths: [])
     monkeypatch.setattr(script, "copied", lambda: [])
-    monkeypatch.setattr(script, "selected", lambda paths, base: ([], 0))
+    monkeypatch.setattr(script, "selected", lambda paths, base: ([], 0, []))
     assert script.main(["--base", "origin/main"]) == 0
     assert "nothing to run" in capsys.readouterr().out and not any(
         c[:1] == ["run"] for c in calls if isinstance(c, list)

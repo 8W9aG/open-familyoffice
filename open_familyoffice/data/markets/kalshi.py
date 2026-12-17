@@ -31,7 +31,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 from open_familyoffice.prediction_series import PAYOUT as PAYOUT
 from open_familyoffice.prediction_series import Listed, patient, pull
 from open_familyoffice.store import Bar

@@ -21,11 +21,11 @@ import numpy as np
 
 from open_familyoffice import cup_reads, dcf_reads, emotion_reads, fxcarry, greenwald, pair_reads
 from open_familyoffice import wikipedia as wikipedia
-from open_familyoffice.actions import DIVIDEND, total_index
 from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
 from open_familyoffice.cot import DATASET as COT_DATASET
+from open_familyoffice.data.markets.actions import DIVIDEND, total_index
+from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.feed import Readings as Feed
-from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
 from open_familyoffice.store import KNOWN

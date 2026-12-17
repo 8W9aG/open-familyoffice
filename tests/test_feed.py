@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.actions import SPLIT, basis
+from open_familyoffice.data.markets.actions import SPLIT, basis
 from open_familyoffice.feed import Basis, incremental
 from open_familyoffice.store import KNOWN
 
@@ -131,7 +131,7 @@ def test_a_read_back_in_time_keeps_the_back_fill_delay():
 
 
 def test_a_split_scales_prices_and_volume_and_nothing_else():
-    from open_familyoffice.actions import Known, scaled
+    from open_familyoffice.data.markets.actions import Known, scaled
 
     t = T0
     bar = scaled(Known(t, {"Close": 10.0, "Volume": 100.0, SPLIT: 2.0, "Other": 5.0}, t), 2.0)

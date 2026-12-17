@@ -55,7 +55,14 @@ from open_familyoffice import (
 )
 from open_familyoffice import strategies as code
 from open_familyoffice.data import odds_api
-from open_familyoffice.fetchers import FETCHERS, ROOTED, Fetcher, FetchSkipped, clear_xbrl
+from open_familyoffice.data.markets.fetchers import (
+    FETCHERS,
+    ROOTED,
+    Fetcher,
+    FetchSkipped,
+    clear_xbrl,
+)
+from open_familyoffice.data.markets.web import redact
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.portfolios import weights as holding_weights
@@ -81,7 +88,6 @@ from open_familyoffice.units import (
     Strategy,
     load,
 )
-from open_familyoffice.web import redact
 
 ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
 Series = tuple[Source, str]  # a series and its bars' horizon, which the store keeps apart

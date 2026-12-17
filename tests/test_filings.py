@@ -6,7 +6,8 @@ from datetime import UTC, datetime
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import cli, fetchers, filings, spinoffs
+from open_familyoffice import cli, filings, spinoffs
+from open_familyoffice.data.markets import fetchers
 from open_familyoffice.storage.symbol_windows import windowed
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source
@@ -529,7 +530,7 @@ def test_a_pull_with_word_lists_records_tone(tmp_path):
 
 
 def test_a_filing_s_measures_are_known_at_its_acceptance_time_not_when_pulled(tmp_path):
-    from open_familyoffice.actions import known_at
+    from open_familyoffice.data.markets.actions import known_at
 
     accepted = datetime(2015, 10, 28, 20, 31, tzinfo=UTC)
     store, source = Store(tmp_path), Source(filings.DATASET, "320193")

@@ -11,7 +11,7 @@ import urllib.request
 from collections.abc import Callable
 from datetime import date
 
-from open_familyoffice import web
+from open_familyoffice.data.markets import web
 
 AGENT = "open-familyoffice"  # a generic client name, with no personal details
 PAGE_MAX = 16 * 1024 * 1024  # the most bytes a page may have: each is under 2 MB
