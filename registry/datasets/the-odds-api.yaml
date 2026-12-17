@@ -1,0 +1,8 @@
+name: The Odds API
+description: "Bookmakers' pre-match decimal odds on football matches, as they are at the time of the pull, and the scores of completed matches, from The Odds API with a key (ODDS_API_KEY, #3252). The paper trade of a betting strategy needs a price that a bettor could take before kick-off, and football-data.co.uk posts its odds after the match. A pull reads one league's upcoming matches: the head-to-head prices of Pinnacle, William Hill, Ladbrokes and BetVictor, which football-data has too, and of the Betfair, Smarkets and Matchbook exchanges. The store keeps them as tables, not as bar series: odds_api.save keeps every pull's rows in odds/<division>.jsonl, and each completed match once in scores/<division>.jsonl. The free plan gives 500 credits a month. An odds pull costs 1 credit and a scores pull 2, so the tick pulls a league's odds every 3 hours and its scores once a day while a bet on a started match is open (paper_trading.betting). The Odds API has no Bet365, bwin or Interwetten, which football-data has. The rows stay private on the Modal Volume, and the site shows only results derived from them."
+provider: The Odds API
+url: https://the-odds-api.com/liveapi/guides/v4/
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]
