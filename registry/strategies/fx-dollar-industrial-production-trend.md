@@ -2,6 +2,12 @@
 
 Draw `draw-1217152731`: a revise draw for a quarterly strategy in the fx market, on `fx-dollar-industrial-production`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Foreign currencies earn more than the dollar after low US output growth, once the dollar has stopped rising against them.
+- **Rule:** Each quarter, hold each of four major pairs long when US output growth is below its ten-year mean and the pair rose over three months, short in the mirror case, else not at all.
+- **Result:** Sharpe -0.07 against the four pairs' buy and hold's +0.01 from 2004 to 2026, with a drawdown of 37% against 29%; rejected.
+
 ## The claim
 
 `fx-dollar-industrial-production` held EURUSD, GBPUSD, AUDUSD and NZDUSD long when 12-month US industrial production growth was below its ten-year mean, and short when it was above. It was rejected: Sharpe +0.04 against the benchmark's +0.01, deflated Sharpe ratio 0.584. Its write-up found that the losses came where the thesis feared: the rule bought foreign currencies as output fell in 2008 and in early 2020, while the dollar still rose.
@@ -41,3 +47,37 @@ No ticker report exists for EURUSD, GBPUSD, AUDUSD or NZDUSD in `docs/tickers/`.
 Expected: a net Sharpe ratio from 0.1 to 0.3, with a smaller drawdown than the parent's 30.5%, because the rule holds less of the time. It should be flat in the fourth quarter of 2008 and the second quarter of 2020, and long in the quarters after.
 
 Refuted if the net Sharpe ratio is at or below 0, at or below the benchmark's, or at or below the parent's +0.04; if the deflated Sharpe ratio over the family's two trials is below the harness's level; or if the mean excess over the benchmark after 2010-06-30 is not above 0.
+
+## The result
+
+The harness says **rejected**. It ran on 2004-04-02 to 2026-12-16, 5,909 daily periods, with each pair's carry, its quoted spread and IBKR's FX commission. The first 63 bars of each pair go to the trend, so the run starts four months after the parent's. The rule held a position 73% of the time, with a mean gross exposure of 73%. This was the only run of the rule: no other window was tried.
+
+| | Strategy, net | Buy and hold |
+| --- | --- | --- |
+| Total return | +24.8% | +41.0% |
+| Return a year | +1.0% | +1.5% |
+| Volatility | 7.8% | 9.1% |
+| Sharpe ratio | -0.07 | +0.01 |
+| Max drawdown | -37.3% | -29.0% |
+
+- Deflated Sharpe ratio 0.304 over the family's 2 trials, against the level 0.95: failed.
+- StepM at a family-wise error of 10% does not reject a zero alpha: failed.
+- Excess over the benchmark after costs: its Sharpe ratio over the bills is below the benchmark's, and its mean excess is -0.000025 a period: failed.
+- Tax: the rule holds shorts, which the tax rules here don't cover, so the result is before tax: failed.
+- The look-ahead oracle was caught. Costs take 12% of the Sharpe ratio before costs. The beta to the benchmark is -0.10.
+
+**After the source (split at 2010-06-30, the sample end).** Before the split, 1,621 periods: Sharpe ratio +0.12 against the benchmark's +0.39, mean excess -0.00013 a period. After the split, 4,288 periods: Sharpe ratio +0.19 against the benchmark's +0.12, mean excess +0.000016 a period. So the mean excess was above 0 after the source's date, but less than the parent's +0.000075 there. The split's Sharpe ratios don't take off the bill rate.
+
+**The thesis did not hold.** Its net Sharpe ratio of -0.07 is below 0, below the benchmark's +0.01 and below the parent's +0.04, and its drawdown is larger than the parent's, not smaller.
+
+**The quarters that the gate was meant to fix.** These were worked out after the test, from the recorded daily returns, compounded over each calendar quarter. The gate did what it was built to do in one quarter: in the fourth quarter of 2008 the rule lost 0.4% while the benchmark lost 10.0%. But it was long in the third quarter of 2008, because the pairs had risen in the quarter before, and lost 12.6% there. And it was flat in the second quarter of 2009, because the pairs had still fallen over the three months before, so it missed the benchmark's gain of 13.6%. In 2020 it lost 8.1% in the first quarter, and was flat in the second while the benchmark gained 5.5%. A three-month trend read once a quarter is too slow for these turns. It turns the rule off after a fall has happened, and keeps it off through the rebound. So the gate removes the paid part of the premium as well as the crash, which is the opposite of the mechanism's claim.
+
+## What it had to do without
+
+- **The US part of output growth,** as in the parent. The registry has no foreign industrial production. The `wanted` entry in the spec asks for it.
+- **A faster test of the dollar's turn.** The rule decides once a quarter, so the trend that it reads can be up to three months old when a crash starts. A monthly rule could read a turn sooner, but it is another horizon, and so another draw.
+- **The paper's years before 2004** and the paper's wider developed basket, as in the parent.
+
+## Literature
+
+- Issue #1506, already open, covers Lustig, Roussanov and Verdelhan (2014). No other source was used, so no issue was opened.
