@@ -143,6 +143,22 @@ def test_the_reading_keeps_its_work_and_agrees_with_a_fresh_one():
     assert kept.lanes["A"].done == 8 and kept.lanes["A"].seen == [5, 1]
 
 
+def test_each_pick_of_one_reading_has_its_own_ledger():
+    history: dict = {}
+    ctx = _ctx(_series(), START + 7 * DAY, history=history)
+    skilled = filer_reads.ledger(ctx, ARGS)
+    hashed = filer_reads.ledger(ctx, ARGS | {"pick": "hash"})
+    assert hashed is not skilled and sum(k[0] == "followed" for k in history) == 2
+    assert filer_reads.ledger(ctx, ARGS) is skilled
+
+
+def test_a_cusip_with_no_series_yet_has_no_events():
+    now = START + 7 * DAY
+    series = {k: v for k, v in _series().items() if k != A2}
+    got = filer_reads.on_bars(_ctx(series, now), ARGS)
+    assert got == filer_reads.on_bars(_ctx(_series() | {A2: []}, now), ARGS)
+
+
 def test_a_new_list_or_fewer_bars_start_a_new_ledger():
     now, history = START + 7 * DAY, {}
     series = _series() | {A1: []}

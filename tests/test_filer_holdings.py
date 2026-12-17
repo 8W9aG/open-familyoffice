@@ -68,6 +68,24 @@ def test_a_zip_reads_its_tables_from_a_folder_and_sums_rows_in_whole_dollars():
     assert fh.parse_zip(Q2, frozenset({A}))[0].positions == {}  # filer 8 holds no A
 
 
+def test_a_row_that_is_not_utf_8_is_read_with_a_replacement():
+    with zipfile.ZipFile(io.BytesIO(Q1)) as old:
+        tables = {name: old.read(name) for name in old.namelist()}
+    tables["INFOTABLE.tsv"] += b"a1\t\xff\t1\t1\tSH\t\n"
+    data = io.BytesIO()
+    with zipfile.ZipFile(data, "w") as archive:
+        for name, body in tables.items():
+            archive.writestr(name, body)
+    assert [r.positions for r in fh.parse_zip(data.getvalue(), WANTED)] == [
+        r.positions for r in fh.parse_zip(Q1, WANTED)]  # fmt: skip
+
+
+def test_a_holdings_table_over_the_cap_is_an_error(monkeypatch):
+    monkeypatch.setattr(fh.holdings, "MAX_TABLE", 10)
+    with pytest.raises(ValueError, match="INFOTABLE.tsv"):
+        fh.parse_zip(Q1, WANTED)
+
+
 def test_a_missing_table_is_an_error():
     data = io.BytesIO()
     with zipfile.ZipFile(data, "w") as archive:
@@ -92,19 +110,20 @@ def _report(filed, filer, period, **positions):
 def test_a_filer_s_opened_and_closed_positions_need_the_quarter_before():
     built = fh.Built()
     fh.replay(built, [
-        _report("2023-02-01", 7, "2022-12-31", a=(5.0, 50.0)),  # first: nothing to compare
+        _report("2023-02-01", 7, "2022-12-31", a=(1.0, 50.0)),  # first: nothing to compare
         _report("2023-05-01", 7, "2023-03-31", b=(3.0, 30.0)),  # opened b, closed a
         _report("2023-05-02", 7, "2023-03-31", a=(1.0, 1.0)),  # a second report: left out
         _report("2023-05-03", 7, "2022-12-31"),  # an older quarter: left out
         _report("2023-11-01", 7, "2023-09-30"),  # a quarter was missed: no rows
-        _report("2024-02-01", 7, "2023-12-31", b=(2.0, 2.0), c=(0.0, 0.0)),  # opened b
-        _report("2024-05-01", 7, "2024-03-31", b=(4.0, 8.0)),  # held b: no row
+        _report("2024-02-01", 7, "2023-12-31", b=(2.0, 0.0), c=(0.0, 0.0)),  # opened b, at $0
+        _report("2024-05-01", 7, "2024-03-31", b=(4.0, 8.0), c=(1.0, 1.0)),  # held b, opened c
     ])  # fmt: skip
     assert built.rows == {
-        "a": [("2023-05-01", 7, -1.0, 5.0, 50.0)],
-        "b": [("2023-05-01", 7, 1.0, 3.0, 30.0), ("2024-02-01", 7, 1.0, 2.0, 2.0)],
+        "a": [("2023-05-01", 7, -1.0, 1.0, 50.0)],  # one share is held
+        "b": [("2023-05-01", 7, 1.0, 3.0, 30.0), ("2024-02-01", 7, 1.0, 2.0, 0.0)],
+        "c": [("2024-05-01", 7, 1.0, 1.0, 1.0)],
     }
-    assert built.last[7] == ("2024-03-31", {"b": (4.0, 8.0)})
+    assert built.last[7] == ("2024-03-31", {"b": (4.0, 8.0), "c": (1.0, 1.0)})
 
 
 def test_the_bars_of_a_day_are_a_microsecond_apart_by_filer():

@@ -61,6 +61,7 @@ TICK = timedelta(microseconds=1)  # the gap between two bars of one day
 # A pull after the first reads the zips from this long before the series' last bar. It covers
 # at least two quarters, so each filer's quarter before is known again.
 OVERLAP = timedelta(days=200)
+NONE = (0.0, 0.0)  # the shares and dollars of a stock that a report does not hold
 COLUMNS = ("ACCESSION_NUMBER", "CUSIP", "VALUE", "SSHPRNAMT", "SSHPRNAMTTYPE", "PUTCALL")
 
 Position = tuple[float, float]  # shares and US dollars
@@ -183,7 +184,7 @@ def _reports(archive: zipfile.ZipFile) -> dict[str, Report]:
         filed = holdings._iso_date(row.get("FILING_DATE"))
         period = holdings._iso_date(row.get("PERIODOFREPORT"))
         cik = (row.get("CIK") or "").strip()
-        if ((row.get("SUBMISSIONTYPE") or "").strip() == FORM and accession in full
+        if (str(row.get("SUBMISSIONTYPE")).strip() == FORM and accession in full
                 and filed and period and cik.isdigit()):  # fmt: skip
             out[accession] = Report(filed, accession, period, int(cik))
     return out
@@ -265,7 +266,7 @@ def replay(built: Built, reports: Iterable[Report]) -> None:
             continue  # no quarter before to compare with
         held = before[1]
         for cusip in sorted(set(held) | set(report.positions)):
-            old, new = held.get(cusip, (0.0, 0.0)), report.positions.get(cusip, (0.0, 0.0))
+            old, new = held.get(cusip, NONE), report.positions.get(cusip, NONE)
             if (old[0] > 0) == (new[0] > 0):
                 continue
             sign, (shares, value) = (1.0, new) if new[0] > 0 else (-1.0, old)
