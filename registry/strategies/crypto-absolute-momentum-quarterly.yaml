@@ -1,0 +1,25 @@
+name: Quarterly 12-month absolute momentum across the 14 coins Coinbase listed by 2019
+description: "Moskowitz, Ooi and Pedersen's (2012) 12-month time-series momentum, long only, on crypto-reversal-quarterly's 14 Coinbase Exchange coins quoted in US dollars that traded in the 300 days to 2019-12-31, delisted ones too, less stablecoins and XRP. At the start of each quarter it holds, in equal shares, every coin whose return over its last 365 daily bars is above zero, and bills when none is. A coin with fewer than 366 bars isn't held. One look-back and one threshold are tried. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+parameters:
+  lookback: 365
+  zero: 0
+rule:
+  score: return(price, lookback)
+  when: return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: crypto-market-values
+    provider: CoinGecko
+    access: key
+    adds: "Each coin's daily market value, as known each day, for the coins Coinbase lists."
+    expected: "Lets the rule run on a wider universe of large coins, chosen each year by market value, so the trend filter is tested on more coins that died."
+    impact: medium
