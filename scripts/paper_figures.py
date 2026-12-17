@@ -1,7 +1,6 @@
 """Draw the papers' figures from their recorded results (``papers/<slug>/media/*.svg``).
 
-``tests/test_paper_figures.py`` redraws each figure from ``results.jsonl`` and fails if stale.
-Run ``uv run python scripts/paper_figures.py`` after changing any paper's results.
+``tests/test_paper_figures.py`` fails on a stale figure: run this script after results change.
 """
 
 from __future__ import annotations
@@ -111,9 +110,10 @@ def results(paper: Path) -> list[dict]:
         paper: The paper's folder.
 
     Returns:
-        The lines.
+        The lines of ``results.jsonl``, then of each study's ``results-*.jsonl`` (#3408).
     """
-    return [json.loads(line) for line in (paper / "results.jsonl").read_text().splitlines()]
+    files = [paper / "results.jsonl", *sorted(paper.glob("results-*.jsonl"))]
+    return [json.loads(x) for f in files for x in f.read_text().splitlines()]
 
 
 def null_rates(lines: list[dict]) -> str:
