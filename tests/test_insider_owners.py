@@ -290,3 +290,10 @@ def test_an_owner_s_day_sums_its_trades_and_keeps_each_role_once():
     day = {"buys": 1.0, "officer": 1.0, "director": 0.0}
     io_._add(day, {"buys": 2.0, "officer": 1.0, "director": 1.0})
     assert day == {"buys": 3.0, "officer": 1.0, "director": 1.0}
+
+
+def test_a_purchase_of_no_shares_gives_its_owner_no_row():
+    submission = [*SUBMISSION[:1], "b1\t12-AUG-2025\t4\t0000320193"]
+    owners = [*OWNERS[:1], "b1\t9\tOfficer"]
+    trades = [*TRADES[:1], "b1\tP\t0\t10"]
+    assert io_.owners(_zip(submission, owners, trades)) == {}

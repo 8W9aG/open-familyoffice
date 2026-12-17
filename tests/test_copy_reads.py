@@ -125,6 +125,12 @@ def test_a_new_list_of_events_on_the_same_bars_starts_a_new_book():
     assert got == [0, 0, 0, 0, 0, 100.0, 0]
 
 
+def test_an_insider_whose_buys_and_sells_cancel_out_gets_no_outcome():
+    events = [*EVENTS, _event(0, 11, 0.0, 2)]
+    kept = copy_reads.book(_ctx({PX: _closes(7), OWNERS: events}, START + 7 * DAY), ARGS)
+    assert set(kept.records) == {9, 10}
+
+
 def test_an_event_behind_a_later_one_counts_late_never_early():
     slow = _event(0, 9, 100.0, known=(START + 3 * DAY).timestamp())
     fast = _event(0, 10, 100.0, 1)
