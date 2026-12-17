@@ -478,7 +478,7 @@ def test_strategy_and_portfolio_pages_collapse_repeated_warnings(root, tmp_path)
 
 def test_a_build_from_the_memo_is_byte_identical_to_one_without_it(root, tmp_path):  # noqa: F811
     # #3353: the memo keeps the tearsheet's part, the summaries and the write-up's HTML.
-    from open_familyoffice import site_memo
+    from open_familyoffice.site_cache import memo as site_memo
 
     _kept(root, tmp_path / "backtests")
     (root / "strategies" / "pair.md").write_text("## Thesis\n\nCall 555-0100 for $1/N$.\n")

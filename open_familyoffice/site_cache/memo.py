@@ -150,6 +150,11 @@ class _Memo:
     """One function's results: read from its file at its first call, and new ones to save."""
 
     def __init__(self, fn: Callable[..., Any]) -> None:
+        """Start with no results read.
+
+        Args:
+            fn: The function whose results these are.
+        """
         self.fn = fn
         self.name = f"{fn.__module__}.{fn.__qualname__}"
         self._folder: Path | None = None  # the folder that :attr:`_stored` was read from
@@ -246,6 +251,15 @@ def memo(fn: Callable[P, R]) -> Callable[P, R]:
 
     @functools.wraps(fn)
     def memoed(*args: P.args, **kwargs: P.kwargs) -> R:
+        """The function's result: from the memo when it is active and has it.
+
+        Args:
+            *args: The function's positional arguments.
+            **kwargs: The function's keyword arguments.
+
+        Returns:
+            What the function gives for them.
+        """
         folder = _ACTIVE[0]
         if folder is None:
             return fn(*args, **kwargs)

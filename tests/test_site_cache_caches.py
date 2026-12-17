@@ -1,10 +1,11 @@
-"""The caches that the site's build keeps between builds (open_familyoffice/site_caches.py)."""
+"""The caches that the site's build keeps between builds (site_cache/caches.py, #3353)."""
 
 import pytest
 from labinacan.site import pii
 
-from open_familyoffice import site_caches, site_memo
 from open_familyoffice.charts import monte_carlo
+from open_familyoffice.site_cache import caches as site_caches
+from open_familyoffice.site_cache import memo as site_memo
 
 
 def test_the_build_keeps_the_personal_data_matches_and_then_turns_that_off(tmp_path):

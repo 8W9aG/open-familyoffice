@@ -40,7 +40,7 @@ from open_familyoffice.metrics import (
     sharpe,
     sortino,
 )
-from open_familyoffice.site_memo import memo
+from open_familyoffice.site_cache.memo import memo
 from open_familyoffice.tearsheet_members import (
     GREY,
     MEMBER_CSS,

@@ -26,7 +26,6 @@ from open_familyoffice import (
     home,
     literature,
     paper_index,
-    site_caches,
     site_graph,
     tearsheet_view,
     ticker_index,
@@ -46,6 +45,7 @@ from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.portfolios import weight
 from open_familyoffice.research import profile, profile_format
 from open_familyoffice.research import reports as ticker_reports
+from open_familyoffice.site_cache import caches as site_caches
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest
 from open_familyoffice.tearsheet import recorded as from_repo

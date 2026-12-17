@@ -1,4 +1,4 @@
-"""The disk memo of the site build's slow pure functions (open_familyoffice/site_memo.py, #3353)."""
+"""The disk memo of the site build's slow pure functions (site_cache/memo.py, #3353)."""
 
 import sqlite3
 import textwrap
@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import labels, site_memo, tearsheet, writeup
+from open_familyoffice import labels, tearsheet, writeup
+from open_familyoffice.site_cache import memo as site_memo
 
 CALLS: list[tuple] = []
 

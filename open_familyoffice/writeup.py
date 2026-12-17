@@ -23,7 +23,7 @@ from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
 from markupsafe import Markup
 
-from open_familyoffice.site_memo import memo
+from open_familyoffice.site_cache.memo import memo
 
 HEADING = "In brief"  # the heading of the summary's section
 LABELS = ("Claim", "Rule", "Result")  # the summary's lines, in their order

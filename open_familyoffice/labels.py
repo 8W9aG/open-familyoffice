@@ -13,7 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from open_familyoffice.autocorrelation import eta, lag1
-from open_familyoffice.site_memo import memo
+from open_familyoffice.site_cache.memo import memo
 
 # How each kind of value is written.
 FORMATS = {

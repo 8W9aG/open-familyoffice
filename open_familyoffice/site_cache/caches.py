@@ -4,7 +4,7 @@ The deploy restores the folder that ``make -s cache-dir`` prints before its buil
 it after. :func:`on` turns on each cache in it for one build. The caches are these:
 
 - the Monte Carlo bands (:mod:`charts.monte_carlo`).
-- the memo of the slow pure functions (:mod:`site_memo`).
+- the memo of the slow pure functions (:mod:`.memo`).
 - labinacan's personal-data matches (:func:`pii_cache`).
 """
 
@@ -16,8 +16,8 @@ from pathlib import Path
 
 from labinacan.site import pii
 
-from open_familyoffice import site_memo
 from open_familyoffice.charts import monte_carlo
+from open_familyoffice.site_cache import memo as site_memo
 
 PII_FOLDER = "pii"  # the cache folder's subfolder of the personal-data matches
 PII_NAME = "open_familyoffice.sensitive"  # the project's name for the search (labinacan)
