@@ -142,6 +142,8 @@ def test_the_registry_reads_a_blend_as_the_scale_of_a_holding_of_its_ticker():
     assert r.signal.rule["scale"] == {"ratio": {"a": {"price": {}},
                                                 "b": {"value": {"name": "top"}}}}  # fmt: skip
     assert not _read().regime.blend
+    bare = _read(when=None, blend="calm(markov)", parameters=None).regime  # no parameters
+    assert bare.blend and dict(bare.signal.parameters) == {}
     assert r.hashed() == {"hold": 1, "on": r.on, "off": r.off, "blend": True}
     assert "blend" not in _read().regime.hashed()  # a switch's fingerprint is as before
 
