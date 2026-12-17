@@ -22,7 +22,6 @@ scripts/check_body_comments.py::offenders.visit
 scripts/check_line_limit.py::function_lengths
 scripts/check_line_limit.py::function_lengths.visit
 scripts/check_line_limit.py::check_functions
-scripts/check_markdown.py::style_problems
 scripts/check_markdown.py::in_maths
 scripts/check_markdown.py::outside_fences
 scripts/check_markdown.py::heading_anchors
