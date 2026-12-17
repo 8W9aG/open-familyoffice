@@ -222,7 +222,9 @@ def book(ctx: Any, args: Mapping[str, Any]) -> Book:
         ctx.data.ticker(ctx.ticker),
         lambda bs: [float(b.values[CLOSE]) for b in bs if CLOSE in b.values],
     )
-    key = ("copied", ctx.ticker, *(str(args[k]) for k in ("pick", "least", "hold", "share")))
+    named = (str(args[k]) for k in ("pick", "least", "hold", "share"))
+    # pragma: no mutate, equivalent: any other first part of the key works too
+    key = ("copied", ctx.ticker, *named)  # pragma: no mutate
     kept = ctx.history.get(key)
     if (kept is None or kept.stamps is not stamps or kept.events is not events
             or kept.done > len(stamps)):  # fmt: skip

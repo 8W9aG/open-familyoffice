@@ -58,6 +58,7 @@ import hog_corn_figures as hog_corn  # noqa: E402
 import hyg_ief_figures as hyg_ief  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
+import insider_copy_figures as icopy  # noqa: E402
 import lending_figures  # noqa: E402
 import level_or_easing_figures as loe  # noqa: E402
 import market_psychology_figures as mpsych  # noqa: E402
@@ -412,10 +413,6 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     trend.PAPER / "media" / "placebo.svg": trend.placebo,
     trend.PAPER / "media" / "coins.svg": trend.coins,
     trend.PAPER / "media" / "speed.svg": trend.speed,
-    trend12.PAPER / "media" / "gap.svg": trend12.gap,
-    trend12.PAPER / "media" / "placebo.svg": trend.placebo,
-    trend12.PAPER / "media" / "coins.svg": trend.coins,
-    trend12.PAPER / "media" / "speed.svg": trend.speed,
     window30.PAPER / "media" / "wealth.svg": window30.wealth,
     window30.PAPER / "media" / "forecast.svg": window30.forecast,
     window30.PAPER / "media" / "sweep.svg": window30.sweep,
@@ -441,6 +438,8 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
             (loe.PAPER, (loe.wealth, loe.cycles, loe.classes, loe.timing)),
             (fomc_ov.OVERLAY, (fomc_ov.eves, fomc_ov.placebo, fomc_ov.periods)),
             (fomc_hr.PAPER, (fomc_hr.windows, fomc_hr.parts, fomc_hr.placebo)),
+            (trend12.PAPER, (trend12.gap, trend.placebo, trend.coins, trend.speed)),
+            (icopy.PAPER, (icopy.wealth, icopy.persistence, icopy.follow)),
         )
         for fn in fns
     },

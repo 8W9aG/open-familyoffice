@@ -176,6 +176,13 @@ def test_an_unpublished_quarter_is_read_from_the_issuer_s_filings():
     assert io_.from_filings(320193, {(2025, 4)}, lambda url: pages[url], since="2025-10-03") == []
 
 
+def test_a_bad_accession_number_is_refused_by_name():
+    rows = [("4", "2025-10-02", "", "../x", "a.xml")]
+    pages = {spinoffs.SUBMISSIONS_URL.format(name="CIK0000320193.json"): _submissions(rows)}
+    with pytest.raises(ValueError, match="unexpected SEC accession: '../x'"):
+        io_.from_filings(320193, {(2025, 4)}, lambda url: pages[url])
+
+
 class _Now(datetime):
     @classmethod
     def now(cls, tz=None):

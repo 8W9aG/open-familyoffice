@@ -1,0 +1,70 @@
+"""``interpreter_context.Context.input`` hands each input to its reader, with the reading (#3385).
+
+Each reader has its own tests. These check only the dispatch: that ``input`` passes the reading
+and the node's fields to the right reader, and returns its values with their count.
+"""
+
+from datetime import UTC, datetime
+
+import pytest
+
+from open_familyoffice import copy_reads, dcf_reads, greenwald, regimes, strategies
+from open_familyoffice.cot import DATASET as COT
+from open_familyoffice.interpreter_context import Context
+from open_familyoffice.store import Bar
+from open_familyoffice.strategies import own
+from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+
+NOW = datetime(2025, 1, 3, tzinfo=UTC)
+PX = Source("prices", "A")
+
+
+def _registry():
+    datasets = {n: Dataset(n, "N", "d", "p", "u", "free", ("daily",), "free", "raw")
+                for n in ("prices", "sec-xbrl", COT)}  # fmt: skip
+    sources = (PX, Source("sec-xbrl", "100"))
+    return Registry(datasets, {"A": Ticker("A", "A", "equities", "NYSE", True, "USD", sources)},
+                    {}, {})  # fmt: skip
+
+
+def _ctx(series=None):
+    data = strategies.Data(_registry(), series or {PX: []})
+    return Context(data, ("A",), {}, "A", NOW)
+
+
+@pytest.mark.parametrize(("op", "module", "name", "args"), [
+    ("greenwald", greenwald, "read", {"field": "floor"}),
+    ("narrative", dcf_reads, "read", {"field": "value"}),
+    ("copied", copy_reads, "on_bars", {"pick": "skill"}),
+])  # fmt: skip
+def test_each_reader_gets_the_reading_and_the_node_s_fields(monkeypatch, op, module, name, args):
+    seen = []
+    monkeypatch.setattr(module, name, lambda ctx, a: seen.append((ctx, a)) or [1.0, 2.0])
+    ctx = _ctx()
+    assert ctx.input(op, args) == ([1.0, 2.0], 2)
+    assert seen == [(ctx, args)]
+
+
+@pytest.mark.parametrize("op", ["regime", "calm"])
+def test_the_market_s_condition_is_read_with_its_model(monkeypatch, op):
+    seen = []
+    monkeypatch.setattr(regimes.reads, "on_bars",
+                        lambda ctx, o, model: seen.append((ctx, o, model)) or [0.5])  # fmt: skip
+    ctx = _ctx()
+    assert ctx.input(op, {"model": "m"}) == ([0.5], 1)
+    assert seen == [(ctx, op, "m")]
+
+
+def test_cot_reads_the_ticker_s_own_report_as_a_series():
+    bars = [Bar("2025-01-01T00:00:00+00:00", {"net": 3.0}),
+            Bar("2025-01-02T00:00:00+00:00", {"net": 4.0})]  # fmt: skip
+    ctx = _ctx({PX: [], Source(COT, "legacy.A"): bars})
+    assert ctx.input("cot", {"report": "legacy", "field": "net"}) == ([3.0, 4.0], 2)
+
+
+def test_a_greenwald_rule_reads_its_xbrl_fields():
+    rule = {"score": {"greenwald": {"field": "floor", "cost_of_capital": "k", "years": "y"}},
+            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+    unit = Strategy("s", "s", "d", "weekly", "prelive", ("A",), (), {"k": 0.1, "y": 5}, rule=rule)
+    found = own.filed(_registry(), unit)
+    assert {Source("sec-xbrl", f"100.{f}") for f in greenwald.XBRL_FIELDS} <= set(found)

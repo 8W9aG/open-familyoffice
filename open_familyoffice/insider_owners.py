@@ -218,9 +218,10 @@ def from_filings(cik: int, missing: set[insiders.Quarter], get: insiders.Get,
     days: dict[tuple[str, int], dict[str, float]] = {}
     known: dict[tuple[str, int], float] = {}
     for page in insiders._pages(cik, cutoff, get):
+        # pragma: no mutate, equivalent: EDGAR's columns of a page have one length
         for form, filed, accepted, accession, doc in zip(
             page["form"], page["filingDate"], page["acceptanceDateTime"],
-            page["accessionNumber"], page["primaryDocument"], strict=True,
+            page["accessionNumber"], page["primaryDocument"], strict=True,  # pragma: no mutate
         ):  # fmt: skip
             if (form not in insiders.FORMS or filed < cutoff or not doc
                     or insiders._quarter_of(filed) not in missing):  # fmt: skip
@@ -273,7 +274,8 @@ def fetch(symbol: str, horizon: str, last: str | None, get: insiders.Get) -> lis
             continue
         for filed, owner, values in found.get(cik, []):
             day = datetime.fromisoformat(filed).replace(tzinfo=UTC)
-            fields = dict(zip(FIELDS[1:], values, strict=True))
+            # pragma: no mutate, equivalent: owners() makes each tuple from FIELDS[1:]
+            fields = dict(zip(FIELDS[1:], values, strict=True))  # pragma: no mutate
             rows.append((filed, owner, fields, (day + timedelta(days=1)).timestamp()))
     if missing:
         rows += from_filings(cik, missing, get, since=since)

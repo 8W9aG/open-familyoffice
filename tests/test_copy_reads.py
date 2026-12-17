@@ -130,6 +130,8 @@ def test_skill_and_the_hash():
                3: copy_reads.Record(3, -0.3, 0.05), 4: copy_reads.Record(1, 9.0, 81.0)}  # fmt: skip
     assert copy_reads.chosen(records, "skill", 3, 0.5) == {1, 2}
     assert copy_reads.chosen(records, "skill", 3, 0.1) == {1}  # at least one: the best
+    best_last = {1: copy_reads.Record(3, 0.3, 0.05), 5: copy_reads.Record(3, 0.9, 0.3)}
+    assert copy_reads.chosen(best_last, "skill", 3, 0.5) == {5}  # by skill, not by CIK
     only_bad = {3: records[3]}
     assert copy_reads.chosen(only_bad, "skill", 3, 1.0) == set()  # a skill above 0 only
     assert copy_reads.chosen(records, "hash", 3, 0.5) == {o for o in (1, 2, 3)
