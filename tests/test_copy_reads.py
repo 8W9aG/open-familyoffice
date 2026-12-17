@@ -89,6 +89,16 @@ def test_an_event_public_after_the_newest_bar_counts_there_by_now():
     assert copy_reads.on_bars(_ctx({PX: [], OWNERS: events}, START), ARGS) == []
 
 
+def test_late_events_sum_by_insider_and_are_chosen_by_the_node_s_pick():
+    late = (START + 6 * DAY).timestamp() + 1
+    events = [*EVENTS[:4], _event(6, 10, 20.0, known=late), _event(6, 10, 30.0, 1, known=late)]
+    series = {PX: _closes(7), OWNERS: events}
+    now = START + 6 * DAY + timedelta(hours=1)
+    # The hash chooses 10, and skill doesn't: the two late purchases add up for the hash only.
+    assert copy_reads.on_bars(_ctx(series, now), ARGS | {"pick": "hash"})[-1] == 50.0
+    assert copy_reads.on_bars(_ctx(series, now), ARGS)[-1] == 0.0
+
+
 def test_the_reading_keeps_its_work_and_agrees_with_a_fresh_one():
     closes, feed = _closes(8), []
     series = {PX: feed, OWNERS: EVENTS}
@@ -115,6 +125,12 @@ def test_an_event_behind_a_later_one_counts_late_never_early():
     assert book.at == {4: {9: 100.0, 10: 100.0}}
 
 
+def test_a_purchase_of_under_a_dollar_still_counts():
+    book = copy_reads.Book([], [], picked={9})
+    assert copy_reads._bought(book, {9: 0.5, 10: -3.0}, "skill", 2, 0.5) == 0.5
+    assert copy_reads._bought(book, {9: -0.5}, "skill", 2, 0.5) == 0.0
+
+
 def test_skill_and_the_hash():
     record = copy_reads.Record()
     assert record.t() == 0.0
@@ -131,6 +147,11 @@ def test_skill_and_the_hash():
     assert copy_reads.chosen(records, "skill", 3, 0.5) == {1, 2}
     assert copy_reads.chosen(records, "skill", 3, 0.1) == {1}  # at least one: the best
     best_last = {1: copy_reads.Record(3, 0.3, 0.05), 5: copy_reads.Record(3, 0.9, 0.3)}
+    # A skill of exactly 0 is not chosen; a skill between 0 and 1 is.
+    zero, small = copy_reads.Record(2, 0.0, 2.0), copy_reads.Record(3, 0.3, 0.33)
+    assert zero.t() == 0.0 and 0 < small.t() < 1
+    assert copy_reads.chosen({1: zero}, "skill", 2, 1.0) == set()
+    assert copy_reads.chosen({1: small}, "skill", 2, 1.0) == {1}
     assert copy_reads.chosen(best_last, "skill", 3, 0.5) == {5}  # by skill, not by CIK
     only_bad = {3: records[3]}
     assert copy_reads.chosen(only_bad, "skill", 3, 1.0) == set()  # a skill above 0 only

@@ -22,7 +22,8 @@ SUBMISSION = ["ACCESSION_NUMBER\tFILING_DATE\tDOCUMENT_TYPE\tISSUERCIK",
               "a6\t01-SEP-2025\t4\t0000789019"]  # another issuer  # fmt: skip
 OWNERS = ["ACCESSION_NUMBER\tRPTOWNERCIK\tRPTOWNER_RELATIONSHIP",
           "a1\t9\tOfficer", "a1\t2\tTenPercentOwner",
-          "a2\t3\tDirector", "a3\t3\tOfficer", "a3\tx\tDirector",  # no CIK: left out
+          "a2\t3\tDirector,TenPercentOwner", "a3\t3\tOfficer",
+          "a3\tx\tDirector",  # no CIK: left out
           "a4\t4\tDirector", "a5\t5\tDirector", "a6\t6\tDirector"]  # fmt: skip
 TRADES = ["ACCESSION_NUMBER\tTRANS_CODE\tTRANS_SHARES\tTRANS_PRICEPERSHARE",
           "a1\tS\t100\t10", "a2\tP\t20\t5", "a3\tP\t10\t6", "a3\tM\t500\t1",
@@ -51,7 +52,11 @@ def test_a_quarter_keeps_each_owner_s_day_with_a_trade():
     assert set(got) == {320193, 789019}
     assert _rows(got[320193]) == [
         ("2025-08-12", 2, _fields(sells=100.0, sell_value=1000.0, ten_percent=1.0)),
-        ("2025-08-12", 3, _fields(buys=30.0, buy_value=160.0, officer=1.0, director=1.0)),
+        (
+            "2025-08-12",
+            3,
+            _fields(buys=30.0, buy_value=160.0, officer=1.0, director=1.0, ten_percent=1.0),
+        ),
         ("2025-08-12", 9, _fields(sells=100.0, sell_value=1000.0, officer=1.0)),
     ]
     assert _rows(got[789019]) == [("2025-09-01", 6, _fields(buys=7.0, buy_value=14.0,
@@ -136,7 +141,9 @@ def test_an_xml_filing_gives_each_owner_with_a_cik_its_trades_and_roles():
 def _submissions(rows):
     cols = ("form", "filingDate", "acceptanceDateTime", "accessionNumber", "primaryDocument")
     recent = {k: [r[i] for r in rows] for i, k in enumerate(cols)}
-    return json.dumps({"filings": {"recent": recent, "files": []}}).encode()
+    # An older page of filings, which ends before the missing quarter: never read.
+    files = [{"name": "CIK0000320193-submissions-001.json", "filingTo": "2025-09-15"}]
+    return json.dumps({"filings": {"recent": recent, "files": files}}).encode()
 
 
 def _filing(accession, name):
@@ -174,6 +181,53 @@ def test_an_unpublished_quarter_is_read_from_the_issuer_s_filings():
     assert got == [("2025-10-02", 7, _fields(buys=10.0, buy_value=30.0, sells=4.0,
                                              sell_value=20.0, director=1.0), late)]  # fmt: skip
     assert io_.from_filings(320193, {(2025, 4)}, lambda url: pages[url], since="2025-10-03") == []
+
+
+def test_a_day_with_a_fraction_of_a_share_traded_counts():
+    assert io_._traded(_fields(buys=0.5))
+    assert io_._traded(_fields(sells=0.5))
+    assert not io_._traded(_fields(buy_value=9.0))
+
+
+def test_a_later_pull_starts_at_the_quarter_of_a_week_before_the_last(monkeypatch):
+    monkeypatch.setattr(io_, "_read", {})
+    monkeypatch.setattr(io_, "datetime", _Now)
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        return _zip(submission=SUBMISSION[:1])
+
+    io_.fetch("320193", "daily", "2025-06-20T00:00:00+00:00", get)
+    assert asked[0] == insiders.URL.format(year=2025, quarter=2)
+
+
+def test_a_later_pull_reads_filings_from_a_week_before_the_last(monkeypatch):
+    monkeypatch.setattr(io_, "_read", {(2025, 4): None})
+    monkeypatch.setattr(io_, "datetime", _Now)
+    pages = _pages()
+    got = io_.fetch("320193", "daily", "2025-10-10T00:00:00+00:00", lambda url: pages[url])
+    assert got == []  # the filings of 2 October are before 3 October, a week before the last
+
+
+class _NewYear(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        # New Year's Day in UTC, but still the old year on a clock behind UTC.
+        return datetime(2025, 12, 31, 20) if tz is None else datetime(2026, 1, 1, 1, tzinfo=tz)
+
+
+def test_the_quarter_of_today_is_the_quarter_in_utc(monkeypatch):
+    monkeypatch.setattr(io_, "_read", {})
+    monkeypatch.setattr(io_, "datetime", _NewYear)
+    asked = []
+
+    def get(url):
+        asked.append(url)
+        return _zip(submission=SUBMISSION[:1])
+
+    io_.fetch("320193", "daily", "2025-12-20T00:00:00+00:00", get)
+    assert asked[-1] == insiders.URL.format(year=2026, quarter=1)
 
 
 def test_a_bad_accession_number_is_refused_by_name():

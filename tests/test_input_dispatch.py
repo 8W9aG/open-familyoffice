@@ -8,9 +8,18 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import copy_reads, dcf_reads, greenwald, regimes, strategies
+from open_familyoffice import (
+    copy_reads,
+    dcf_reads,
+    greenwald,
+    piotroski,
+    piotroski_reads,
+    regimes,
+    strategies,
+)
 from open_familyoffice.cot import DATASET as COT
 from open_familyoffice.interpreter_context import Context
+from open_familyoffice.overnight import reads as nights
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import own
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -36,6 +45,7 @@ def _ctx(series=None):
     ("greenwald", greenwald, "read", {"field": "floor"}),
     ("narrative", dcf_reads, "read", {"field": "value"}),
     ("copied", copy_reads, "on_bars", {"pick": "skill"}),
+    ("piotroski", piotroski_reads, "read", {"field": "score"}),
 ])  # fmt: skip
 def test_each_reader_gets_the_reading_and_the_node_s_fields(monkeypatch, op, module, name, args):
     seen = []
@@ -55,6 +65,14 @@ def test_the_market_s_condition_is_read_with_its_model(monkeypatch, op):
     assert seen == [(ctx, op, "m")]
 
 
+def test_an_overnight_input_gets_its_name_and_fields(monkeypatch):
+    seen = []
+    monkeypatch.setattr(nights, "read", lambda ctx, op, a: seen.append((ctx, op, a)) or [1.0])
+    ctx = _ctx()
+    assert ctx.input("gap", {"hours": "h"}) == ([1.0], 1)
+    assert seen == [(ctx, "gap", {"hours": "h"})]
+
+
 def test_cot_reads_the_ticker_s_own_report_as_a_series():
     bars = [Bar("2025-01-01T00:00:00+00:00", {"net": 3.0}),
             Bar("2025-01-02T00:00:00+00:00", {"net": 4.0})]  # fmt: skip
@@ -62,9 +80,21 @@ def test_cot_reads_the_ticker_s_own_report_as_a_series():
     assert ctx.input("cot", {"report": "legacy", "field": "net"}) == ([3.0, 4.0], 2)
 
 
-def test_a_greenwald_rule_reads_its_xbrl_fields():
-    rule = {"score": {"greenwald": {"field": "floor", "cost_of_capital": "k", "years": "y"}},
-            "sizing": {"weights": "equal", "side": "long"}}  # fmt: skip
+def _filed(score):
+    rule = {"score": score, "sizing": {"weights": "equal", "side": "long"}}
     unit = Strategy("s", "s", "d", "weekly", "prelive", ("A",), (), {"k": 0.1, "y": 5}, rule=rule)
-    found = own.filed(_registry(), unit)
-    assert {Source("sec-xbrl", f"100.{f}") for f in greenwald.XBRL_FIELDS} <= set(found)
+    return set(own.filed(_registry(), unit))
+
+
+@pytest.mark.parametrize(("score", "module"), [
+    ({"greenwald": {"field": "floor", "cost_of_capital": "k", "years": "y"}}, greenwald),
+    ({"piotroski": {"field": "score"}}, piotroski),
+])  # fmt: skip
+def test_a_rule_reads_the_xbrl_fields_of_its_model(score, module):
+    assert {Source("sec-xbrl", f"100.{f}") for f in module.XBRL_FIELDS} <= _filed(score)
+
+
+def test_a_rule_with_filed_and_text_reads_both():
+    found = _filed({"difference": {"a": {"filed": {"field": "revenue"}},
+                                   "b": {"text": {"field": "jaccard_full"}}}})  # fmt: skip
+    assert {Source("sec-xbrl", "100.revenue"), Source("sec-text", "100")} <= found
