@@ -29,7 +29,12 @@ from typing import Any
 from open_familyoffice.contract_replay.feeds import SETTLED as SETTLED
 from open_familyoffice.contract_replay.feeds import SIGNALS as SIGNALS
 from open_familyoffice.contract_replay.feeds import Signals as Signals
-from open_familyoffice.data.markets import kalshi, polymarket, polymarket_wallets
+from open_familyoffice.data.markets import (
+    kalshi,
+    polymarket,
+    polymarket_wallet_makers,
+    polymarket_wallets,
+)
 from open_familyoffice.fomc import SCHEDULED
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
@@ -41,6 +46,9 @@ FEE_VENUE = "kalshi"  # the costs.VENUES key of a series whose ticker names no f
 # The datasets of Polymarket's trades: without and with the taker's wallet (#3041).
 POLYMARKETS = (polymarket.DATASET, polymarket_wallets.DATASET)
 DATASETS = (kalshi.DATASET, *POLYMARKETS)  # the venues that the replay reads
+# The datasets whose bars are in Polymarket's form. The maker rows are one of them, but not a
+# venue: with the taker rows they would give each fill twice (#3408).
+POLYMARKET_BARS = (*POLYMARKETS, polymarket_wallet_makers.DATASET)
 # The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
 HAIRCUTS = dict.fromkeys(POLYMARKETS, polymarket.REVERT_HAIRCUT)
 _STRATEGIES = Path(__file__).parent / "strategies"  # root folder of strategy modules
@@ -54,9 +62,10 @@ class Trade:
         time: When it traded.
         price: The yes price in dollars. The no price is 1 less this.
         size: The contracts traded.
-        yes_taker: True when the taker bought yes, False when the taker bought no.
+        yes_taker: True when the taker bought yes, False when the taker bought no. On a
+            maker's row of ``polymarket-wallet-makers``, the side is the maker's.
         wallet: The taker's wallet id (``polymarket_wallets.wallet_id``), or None when the
-            dataset doesn't give it.
+            dataset doesn't give it. On a maker's row, it is the maker's wallet id.
     """
 
     time: datetime
@@ -335,7 +344,9 @@ def _trade(dataset: str, bar: Bar) -> Trade:
     the outcome traded, whether the taker bought or sold it, and the outcome's index. Its book
     is one book for both outcomes: a bid for the second at p is an ask for the first at 1 - p.
     So a taker who sold the second outcome bought the first, as at Kalshi. A bar of
-    ``polymarket-wallets`` also gives the taker's wallet.
+    ``polymarket-wallets`` also gives the taker's wallet. A bar of ``polymarket-wallet-makers``
+    gives a maker's row, where the side and the wallet are the maker's. There ``yes_taker``
+    says whether the maker bought yes (#3408).
 
     Args:
         dataset: The bar's dataset.
@@ -345,7 +356,7 @@ def _trade(dataset: str, bar: Bar) -> Trade:
         The trade.
     """
     v = bar.values
-    if dataset not in POLYMARKETS:
+    if dataset not in POLYMARKET_BARS:
         return Trade(_when(bar.time), v[kalshi.PRICE], v[kalshi.SIZE], v[kalshi.YES_TAKER] == 1.0)
     first = v[polymarket.OUTCOME] == 0.0
     price = v[kalshi.PRICE] if first else 1.0 - v[kalshi.PRICE]
