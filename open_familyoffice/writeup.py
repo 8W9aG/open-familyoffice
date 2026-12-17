@@ -23,6 +23,8 @@ from labinacan.site.pii import redact_text
 from markdown_it import MarkdownIt
 from markupsafe import Markup
 
+from open_familyoffice.site_cache.memo import memo
+
 HEADING = "In brief"  # the heading of the summary's section
 LABELS = ("Claim", "Rule", "Result")  # the summary's lines, in their order
 MAX_WORDS = 80  # the most words that the three lines can have together, labels excluded
@@ -97,10 +99,23 @@ def render(root: Path, kind: str, unit_id: str) -> dict[str, Any]:
     path = root / kind / f"{unit_id}.md"
     if not path.is_file():
         return {"writeup": None, "brief": None}
+    # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
+    return html(path.read_text(encoding="utf-8"))  # pragma: no mutate
+
+
+@memo  # its personal-data search is slow, and a write-up seldom changes (#3353)
+def html(markdown: str) -> dict[str, Any]:
+    """A write-up's HTML, from its Markdown, as :func:`render` gives it.
+
+    Args:
+        markdown: The write-up's text.
+
+    Returns:
+        ``writeup`` and ``brief``, as :func:`render` describes them.
+    """
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     enable_maths(md)
-    # UTF-8 is explicit for non-UTF-8 locales, which is equivalent on UTF-8 hosts.
-    text = redact_text(path.read_text(encoding="utf-8"))  # pragma: no mutate
+    text = redact_text(markdown)
     brief, rest = split(text)
     lines = None
     if brief is not None:
