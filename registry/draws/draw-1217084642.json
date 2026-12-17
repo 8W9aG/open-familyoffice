@@ -1,0 +1,16 @@
+{
+  "id": "draw-1217084642",
+  "drawn_at": "2026-12-17T08:46:42.626574+00:00",
+  "seed": 626574,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "weekly",
+  "unit": "bonds-weekly-hedging-pressure-relegation-minvar",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1217084642"
+}

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 447" width="760" height="447" role="img">
-<title>Six groups of three intervals. Most marks are left of zero; the three marks of the SPY trend on the momentum and credit pair are right of it.</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 651" width="760" height="651" role="img">
+<title>12 groups of three intervals: six switches, then six blends. Most marks are left of zero; the three marks of the SPY trend on the momentum and credit pair are right of it, for the switch and for the blend.</title>
 <style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
 .bg{fill:var(--surface)}
 text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
@@ -28,81 +28,125 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
-<rect class="bg" width="760" height="447" rx="10"/>
-<text x="20.0" y="30.0" class="title">14 of 18 gaps to a static mix are below zero,</text>
-<text x="20.0" y="53.0" class="title">but 17 of the 18 intervals include zero</text>
+<rect class="bg" width="760" height="651" rx="10"/>
+<text x="20.0" y="30.0" class="title">28 of 36 gaps to a static mix are below zero,</text>
+<text x="20.0" y="53.0" class="title">but 31 of the 36 intervals include zero</text>
 <text x="20.0" y="73.0" class="sub">Regime portfolio&#x27;s Sharpe ratio minus the static mix&#x27;s, with 95% intervals from a paired circular</text>
 <text x="20.0" y="91.0" class="sub">block bootstrap (63-day blocks, 2,000 draws). Each row has three marks, one for each mix</text>
-<path class="grid" d="M300.0 137.0L300.0 341.0"/>
-<text x="300.0" y="356.0" class="small" text-anchor="middle">−0.5</text>
-<path class="grid" d="M343.0 137.0L343.0 341.0"/>
-<text x="343.0" y="356.0" class="small" text-anchor="middle">−0.4</text>
-<path class="grid" d="M386.0 137.0L386.0 341.0"/>
-<text x="386.0" y="356.0" class="small" text-anchor="middle">−0.3</text>
-<path class="grid" d="M429.0 137.0L429.0 341.0"/>
-<text x="429.0" y="356.0" class="small" text-anchor="middle">−0.2</text>
-<path class="grid" d="M472.0 137.0L472.0 341.0"/>
-<text x="472.0" y="356.0" class="small" text-anchor="middle">−0.1</text>
-<path class="grid" d="M515.0 137.0L515.0 341.0"/>
-<text x="515.0" y="356.0" class="small" text-anchor="middle">0.0</text>
-<path class="grid" d="M558.0 137.0L558.0 341.0"/>
-<text x="558.0" y="356.0" class="small" text-anchor="middle">0.1</text>
-<path class="grid" d="M601.0 137.0L601.0 341.0"/>
-<text x="601.0" y="356.0" class="small" text-anchor="middle">0.2</text>
-<path class="grid" d="M644.0 137.0L644.0 341.0"/>
-<text x="644.0" y="356.0" class="small" text-anchor="middle">0.3</text>
-<path class="grid" d="M687.0 137.0L687.0 341.0"/>
-<text x="687.0" y="356.0" class="small" text-anchor="middle">0.4</text>
-<path class="grid" d="M730.0 137.0L730.0 341.0"/>
-<text x="730.0" y="356.0" class="small" text-anchor="middle">0.5</text>
-<path class="axis" d="M515.0 137.0L515.0 341.0"/>
+<path class="grid" d="M300.0 137.0L300.0 545.0"/>
+<text x="300.0" y="560.0" class="small" text-anchor="middle">−0.6</text>
+<path class="grid" d="M339.1 137.0L339.1 545.0"/>
+<text x="339.1" y="560.0" class="small" text-anchor="middle">−0.5</text>
+<path class="grid" d="M378.2 137.0L378.2 545.0"/>
+<text x="378.2" y="560.0" class="small" text-anchor="middle">−0.4</text>
+<path class="grid" d="M417.3 137.0L417.3 545.0"/>
+<text x="417.3" y="560.0" class="small" text-anchor="middle">−0.3</text>
+<path class="grid" d="M456.4 137.0L456.4 545.0"/>
+<text x="456.4" y="560.0" class="small" text-anchor="middle">−0.2</text>
+<path class="grid" d="M495.5 137.0L495.5 545.0"/>
+<text x="495.5" y="560.0" class="small" text-anchor="middle">−0.1</text>
+<path class="grid" d="M534.5 137.0L534.5 545.0"/>
+<text x="534.5" y="560.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M573.6 137.0L573.6 545.0"/>
+<text x="573.6" y="560.0" class="small" text-anchor="middle">0.1</text>
+<path class="grid" d="M612.7 137.0L612.7 545.0"/>
+<text x="612.7" y="560.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M651.8 137.0L651.8 545.0"/>
+<text x="651.8" y="560.0" class="small" text-anchor="middle">0.3</text>
+<path class="grid" d="M690.9 137.0L690.9 545.0"/>
+<text x="690.9" y="560.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M730.0 137.0L730.0 545.0"/>
+<text x="730.0" y="560.0" class="small" text-anchor="middle">0.5</text>
+<path class="axis" d="M534.5 137.0L534.5 545.0"/>
 <text x="290.0" y="158.0" class="small" text-anchor="end">SPY or gold: VIX z-score above 1</text>
-<path class="line sc2" d="M342.0 146.0L542.9 146.0"/>
-<circle class="fc2" cx="439.8" cy="146.0" r="3.2"/>
-<path class="line sc3" d="M383.2 154.0L547.5 154.0"/>
-<circle class="fc3" cx="464.6" cy="154.0" r="3.2"/>
-<path class="line sneutral" d="M371.9 162.0L554.5 162.0"/>
-<circle class="fneutral" cx="460.5" cy="162.0" r="3.2"/>
+<path class="line sc2" d="M377.3 146.0L559.9 146.0"/>
+<circle class="fc2" cx="466.2" cy="146.0" r="3.2"/>
+<path class="line sc3" d="M414.7 154.0L564.1 154.0"/>
+<circle class="fc3" cx="488.7" cy="154.0" r="3.2"/>
+<path class="line sneutral" d="M404.4 162.0L570.5 162.0"/>
+<circle class="fneutral" cx="485.0" cy="162.0" r="3.2"/>
 <text x="290.0" y="192.0" class="small" text-anchor="end">SPY or gold: SPY below its 200-day mean</text>
-<path class="line sc2" d="M348.9 180.0L565.1 180.0"/>
-<circle class="fc2" cx="450.9" cy="180.0" r="3.2"/>
-<path class="line sc3" d="M374.9 188.0L565.9 188.0"/>
-<circle class="fc3" cx="465.9" cy="188.0" r="3.2"/>
-<path class="line sneutral" d="M364.9 196.0L595.0 196.0"/>
-<circle class="fneutral" cx="471.6" cy="196.0" r="3.2"/>
+<path class="line sc2" d="M383.5 180.0L580.1 180.0"/>
+<circle class="fc2" cx="476.3" cy="180.0" r="3.2"/>
+<path class="line sc3" d="M407.2 188.0L580.8 188.0"/>
+<circle class="fc3" cx="489.9" cy="188.0" r="3.2"/>
+<path class="line sneutral" d="M398.1 196.0L607.3 196.0"/>
+<circle class="fneutral" cx="495.1" cy="196.0" r="3.2"/>
 <text x="290.0" y="226.0" class="small" text-anchor="end">SPY or gold: Markov condition 2 or 3</text>
-<path class="line sc2" d="M345.8 214.0L532.6 214.0"/>
-<circle class="fc2" cx="439.0" cy="214.0" r="3.2"/>
-<path class="line sc3" d="M379.7 222.0L549.7 222.0"/>
-<circle class="fc3" cx="465.1" cy="222.0" r="3.2"/>
-<path class="line sneutral" d="M336.7 230.0L580.0 230.0"/>
-<circle class="fneutral" cx="459.6" cy="230.0" r="3.2"/>
-<text x="290.0" y="260.0" class="small" text-anchor="end">ETF momentum or credit: VIX z-score above 1</text>
-<path class="line sc2" d="M361.6 248.0L500.0 248.0"/>
-<circle class="fc2" cx="431.6" cy="248.0" r="3.2"/>
-<path class="line sc3" d="M383.9 256.0L518.6 256.0"/>
-<circle class="fc3" cx="453.9" cy="256.0" r="3.2"/>
-<path class="line sneutral" d="M395.1 264.0L565.3 264.0"/>
-<circle class="fneutral" cx="482.9" cy="264.0" r="3.2"/>
-<text x="290.0" y="294.0" class="small" text-anchor="end">ETF momentum or credit: SPY below its 200-day mean</text>
-<path class="line sc2" d="M472.8 282.0L631.3 282.0"/>
-<circle class="fc2" cx="546.7" cy="282.0" r="3.2"/>
-<path class="line sc3" d="M488.1 290.0L657.1 290.0"/>
-<circle class="fc3" cx="565.5" cy="290.0" r="3.2"/>
-<path class="line sneutral" d="M485.6 298.0L712.1 298.0"/>
-<circle class="fneutral" cx="598.1" cy="298.0" r="3.2"/>
-<text x="290.0" y="328.0" class="small" text-anchor="end">ETF momentum or credit: Markov condition 2 or 3</text>
-<path class="line sc2" d="M383.1 316.0L595.7 316.0"/>
-<circle class="fc2" cx="490.1" cy="316.0" r="3.2"/>
-<path class="line sc3" d="M364.1 324.0L572.4 324.0"/>
-<circle class="fc3" cx="471.8" cy="324.0" r="3.2"/>
-<path class="line sneutral" d="M407.1 332.0L667.7 332.0"/>
-<circle class="fneutral" cx="541.4" cy="332.0" r="3.2"/>
-<text x="515.0" y="372.0" class="small" text-anchor="middle">Gap in Sharpe ratio over bills, a year</text>
-<circle class="fc2" cx="25.0" cy="389.0" r="5"/>
-<text x="35.0" y="393.0">equal weights</text>
-<circle class="fc3" cx="136.8" cy="389.0" r="5"/>
-<text x="146.8" y="393.0">matched weights</text>
-<circle class="fneutral" cx="261.8" cy="389.0" r="5"/>
-<text x="271.8" y="393.0">inverse volatility</text>
+<path class="line sc2" d="M380.7 214.0L550.6 214.0"/>
+<circle class="fc2" cx="465.4" cy="214.0" r="3.2"/>
+<path class="line sc3" d="M411.6 222.0L566.1 222.0"/>
+<circle class="fc3" cx="489.2" cy="222.0" r="3.2"/>
+<path class="line sneutral" d="M372.5 230.0L593.6 230.0"/>
+<circle class="fneutral" cx="484.2" cy="230.0" r="3.2"/>
+<text x="290.0" y="260.0" class="small" text-anchor="end">momentum or credit: VIX z-score above 1</text>
+<path class="line sc2" d="M395.1 248.0L520.9 248.0"/>
+<circle class="fc2" cx="458.8" cy="248.0" r="3.2"/>
+<path class="line sc3" d="M415.4 256.0L537.8 256.0"/>
+<circle class="fc3" cx="479.0" cy="256.0" r="3.2"/>
+<path class="line sneutral" d="M425.5 264.0L580.3 264.0"/>
+<circle class="fneutral" cx="505.4" cy="264.0" r="3.2"/>
+<text x="290.0" y="294.0" class="small" text-anchor="end">momentum or credit: SPY below its 200-day mean</text>
+<path class="line sc2" d="M496.2 282.0L640.3 282.0"/>
+<circle class="fc2" cx="563.4" cy="282.0" r="3.2"/>
+<path class="line sc3" d="M510.1 290.0L663.8 290.0"/>
+<circle class="fc3" cx="580.5" cy="290.0" r="3.2"/>
+<path class="line sneutral" d="M507.8 298.0L713.7 298.0"/>
+<circle class="fneutral" cx="610.0" cy="298.0" r="3.2"/>
+<text x="290.0" y="328.0" class="small" text-anchor="end">momentum or credit: Markov condition 2 or 3</text>
+<path class="line sc2" d="M414.7 316.0L607.9 316.0"/>
+<circle class="fc2" cx="511.9" cy="316.0" r="3.2"/>
+<path class="line sc3" d="M397.3 324.0L586.7 324.0"/>
+<circle class="fc3" cx="495.3" cy="324.0" r="3.2"/>
+<path class="line sneutral" d="M436.4 332.0L673.4 332.0"/>
+<circle class="fneutral" cx="558.6" cy="332.0" r="3.2"/>
+<text x="290.0" y="362.0" class="small" text-anchor="end">SPY or gold: blend on the VIX z-score</text>
+<path class="line sc2" d="M330.4 350.0L510.1 350.0"/>
+<circle class="fc2" cx="415.5" cy="350.0" r="3.2"/>
+<path class="line sc3" d="M371.1 358.0L509.5 358.0"/>
+<circle class="fc3" cx="439.3" cy="358.0" r="3.2"/>
+<path class="line sneutral" d="M355.9 366.0L519.3 366.0"/>
+<circle class="fneutral" cx="434.3" cy="366.0" r="3.2"/>
+<text x="290.0" y="396.0" class="small" text-anchor="end">SPY or gold: blend on SPY&#x27;s 200-day gap</text>
+<path class="line sc2" d="M438.7 384.0L577.1 384.0"/>
+<circle class="fc2" cx="504.2" cy="384.0" r="3.2"/>
+<path class="line sc3" d="M449.5 392.0L576.0 392.0"/>
+<circle class="fc3" cx="510.5" cy="392.0" r="3.2"/>
+<path class="line sneutral" d="M445.7 400.0L608.1 400.0"/>
+<circle class="fneutral" cx="523.0" cy="400.0" r="3.2"/>
+<text x="290.0" y="430.0" class="small" text-anchor="end">SPY or gold: blend on not the calmest</text>
+<path class="line sc2" d="M362.4 418.0L541.0 418.0"/>
+<circle class="fc2" cx="453.9" cy="418.0" r="3.2"/>
+<path class="line sc3" d="M430.5 426.0L562.9 426.0"/>
+<circle class="fc3" cx="499.1" cy="426.0" r="3.2"/>
+<path class="line sneutral" d="M349.5 434.0L588.2 434.0"/>
+<circle class="fneutral" cx="472.7" cy="434.0" r="3.2"/>
+<text x="290.0" y="464.0" class="small" text-anchor="end">momentum or credit: blend on the VIX z-score</text>
+<path class="line sc2" d="M423.2 452.0L526.1 452.0"/>
+<circle class="fc2" cx="474.4" cy="452.0" r="3.2"/>
+<path class="line sc3" d="M444.2 460.0L544.0 460.0"/>
+<circle class="fc3" cx="493.7" cy="460.0" r="3.2"/>
+<path class="line sneutral" d="M443.5 468.0L594.2 468.0"/>
+<circle class="fneutral" cx="521.1" cy="468.0" r="3.2"/>
+<text x="290.0" y="498.0" class="small" text-anchor="end">momentum or credit: blend on SPY&#x27;s 200-day gap</text>
+<path class="line sc2" d="M495.1 486.0L603.7 486.0"/>
+<circle class="fc2" cx="546.6" cy="486.0" r="3.2"/>
+<path class="line sc3" d="M506.9 494.0L617.7 494.0"/>
+<circle class="fc3" cx="559.3" cy="494.0" r="3.2"/>
+<path class="line sneutral" d="M508.3 502.0L676.6 502.0"/>
+<circle class="fneutral" cx="593.3" cy="502.0" r="3.2"/>
+<text x="290.0" y="532.0" class="small" text-anchor="end">momentum or credit: blend on not the calmest</text>
+<path class="line sc2" d="M419.0 520.0L641.1 520.0"/>
+<circle class="fc2" cx="532.8" cy="520.0" r="3.2"/>
+<path class="line sc3" d="M418.5 528.0L596.7 528.0"/>
+<circle class="fc3" cx="512.8" cy="528.0" r="3.2"/>
+<path class="line sneutral" d="M440.6 536.0L709.0 536.0"/>
+<circle class="fneutral" cx="579.4" cy="536.0" r="3.2"/>
+<text x="515.0" y="576.0" class="small" text-anchor="middle">Gap in Sharpe ratio over bills, a year</text>
+<circle class="fc2" cx="25.0" cy="593.0" r="5"/>
+<text x="35.0" y="597.0">equal weights</text>
+<circle class="fc3" cx="136.8" cy="593.0" r="5"/>
+<text x="146.8" y="597.0">matched weights</text>
+<circle class="fneutral" cx="261.8" cy="593.0" r="5"/>
+<text x="271.8" y="597.0">inverse volatility</text>
 </svg>

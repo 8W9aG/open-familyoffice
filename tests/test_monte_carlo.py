@@ -161,7 +161,11 @@ def test_ordinal_and_default_cache_and_disk_cache(monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
     assert mc_charts.default_cache() == tmp_path / "xdg" / "open-familyoffice" / "monte-carlo"
     monkeypatch.delenv("XDG_CACHE_HOME", raising=False)
-    assert mc_charts.default_cache().parts[-2:] == ("open-familyoffice", "monte-carlo")
+    monkeypatch.setattr(mc_charts.Path, "home", lambda: tmp_path / "home")
+    assert (
+        mc_charts.default_cache()
+        == tmp_path / "home" / ".cache" / "open-familyoffice" / "monte-carlo"
+    )
     # Context manager sets and restores active cache even on exception.
     assert mc_charts._ACTIVE_CACHE[0] is None
     with mc_charts.disk_cache(tmp_path / "mc") as active:

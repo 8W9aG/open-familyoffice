@@ -3,7 +3,7 @@
   "fingerprint": "a5790826e68b88532dfba694287da21495cf09e5bef44cdf89aa00c55113f366",
   "family": "time-series-momentum",
   "context": "cca427b1117bbdad247ab10f89f560d747229d611fa40bf86b7132169c7525be",
-  "run": "2026-12-17T05:21:18.280837+00:00",
+  "run": "2026-12-17T06:37:28.027587+00:00",
   "start": "2005-12-02T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
   "periods": 5292,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.138 against the level 0.95, over 30 trial(s)"
+      "reason": "DSR 0.131 against the level 0.95, over 31 trial(s)"
     },
     {
       "name": "StepM",
@@ -87,7 +87,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 5554 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 5554 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2013-04-15T04:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
@@ -97,7 +97,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBA, 5019 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBA, 5019 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
     },
     {
       "name": "data quality",
@@ -647,14 +647,14 @@
     "mean gross exposure": 0.5577045199475027,
     "time in market": 0.8860544217687075,
     "capital efficiency": 0.05300538640520744,
-    "dsr": 0.13783904201948838,
+    "dsr": 0.13096613270264879,
     "sharpe": 0.025266952195980078,
     "sharpe, excess": 0.015796880921054496,
     "autocorrelation": 0.022579381611852353,
-    "ljung-box p": 0.25488442828553876,
-    "beta, benchmark": -1.4734375624762812e-21,
-    "beta, market": 0.12634183432299728,
-    "beta, market down": 0.16062920402426706,
+    "ljung-box p": 0.25488442828553864,
+    "beta, benchmark": -1.4734375624762834e-21,
+    "beta, market": 0.12634183432299734,
+    "beta, market down": 0.1606292040242672,
     "beta, market up": 0.08887460027479106,
     "excess over competitor": -0.00033276580929291133,
     "excess over exposure-matched buy and hold": -0.0001307387561642559,
