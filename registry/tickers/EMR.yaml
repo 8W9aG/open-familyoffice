@@ -16,6 +16,8 @@ sources:
     symbol: "32604"
   - dataset: alpha-vantage-earnings
     symbol: "EMR"
+  - dataset: sec-13f-filers
+    symbol: "291011104"
 wikipedia: "Emerson_Electric"
 spread:
   bps: 1.92

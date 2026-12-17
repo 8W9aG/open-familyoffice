@@ -16,6 +16,8 @@ sources:
     symbol: "5272"
   - dataset: alpha-vantage-earnings
     symbol: "AIG"
+  - dataset: sec-13f-filers
+    symbol: "026874784"
 wikipedia: "American_International_Group"
 spread:
   bps: 2.24

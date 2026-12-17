@@ -16,6 +16,8 @@ sources:
     symbol: "59478"
   - dataset: alpha-vantage-earnings
     symbol: "LLY"
+  - dataset: sec-13f-filers
+    symbol: "532457108"
 wikipedia: "Eli_Lilly_and_Company"
 spread:
   bps: 2.01

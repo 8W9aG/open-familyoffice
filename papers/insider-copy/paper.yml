@@ -4,6 +4,10 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-12-17'
-version: preprint
+version: '1.0'
 url: https://open-familyoffice.com/research/insider-copy/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:c27751dc1338200d0d4f160ac67c51b0941910371d5f562d8733d8bb6d5a8966
+  description: SHA-256 of the published text above its addenda, and of its results files

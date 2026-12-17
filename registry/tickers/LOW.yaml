@@ -16,6 +16,8 @@ sources:
     symbol: "60667"
   - dataset: alpha-vantage-earnings
     symbol: "LOW"
+  - dataset: sec-13f-filers
+    symbol: "548661107"
 wikipedia: "Lowe's"
 aliases: ["lowe's companies"]  # GDELT writes "lowe companies" (#2007)
 spread:

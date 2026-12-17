@@ -16,6 +16,8 @@ sources:
     symbol: "80424"
   - dataset: alpha-vantage-earnings
     symbol: "PG"
+  - dataset: sec-13f-filers
+    symbol: "742718109"
 wikipedia: "Procter_&_Gamble"
 spread:
   bps: 1.34

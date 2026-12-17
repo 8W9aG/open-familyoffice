@@ -16,6 +16,8 @@ sources:
     symbol: "1467373"
   - dataset: alpha-vantage-earnings
     symbol: "ACN"
+  - dataset: sec-13f-filers
+    symbol: "G1151C101"
 wikipedia: "Accenture"
 spread:
   bps: 9.13

@@ -30,6 +30,10 @@ sources:
     symbol: "1613103@2015-01-26.."
   - dataset: alpha-vantage-earnings
     symbol: "MDT"
+  - dataset: sec-13f-filers
+    symbol: "585055106"
+  - dataset: sec-13f-filers
+    symbol: "G5960L103"
 wikipedia: "Medtronic"
 spread:
   bps: 1.96

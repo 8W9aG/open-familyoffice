@@ -16,6 +16,8 @@ sources:
     symbol: "1633917"
   - dataset: alpha-vantage-earnings
     symbol: "PYPL"
+  - dataset: sec-13f-filers
+    symbol: "70450Y103"
 wikipedia: "PayPal"
 spread:
   bps: 9.13

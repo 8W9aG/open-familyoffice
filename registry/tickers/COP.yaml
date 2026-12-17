@@ -16,6 +16,8 @@ sources:
     symbol: "1163165"
   - dataset: alpha-vantage-earnings
     symbol: "COP"
+  - dataset: sec-13f-filers
+    symbol: "20825C104"
 wikipedia: "ConocoPhillips"
 spread:
   bps: 1.72

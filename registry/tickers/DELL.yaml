@@ -30,6 +30,8 @@ sources:
     symbol: "1571996@2013-10-30.."
   - dataset: alpha-vantage-earnings
     symbol: "DELL"
+  - dataset: sec-13f-filers
+    symbol: "24703L202"
 wikipedia: "Dell_Technologies"
 spread:
   bps: 9.13

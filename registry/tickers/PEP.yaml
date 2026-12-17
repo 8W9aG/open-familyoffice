@@ -16,6 +16,8 @@ sources:
     symbol: "77476"
   - dataset: alpha-vantage-earnings
     symbol: "PEP"
+  - dataset: sec-13f-filers
+    symbol: "713448108"
 wikipedia: "PepsiCo"
 spread:
   bps: 1.38

@@ -16,6 +16,8 @@ sources:
     symbol: "65984"
   - dataset: alpha-vantage-earnings
     symbol: "ETR"
+  - dataset: sec-13f-filers
+    symbol: "29364G103"
 wikipedia: "Entergy"
 spread:
   bps: 3.36

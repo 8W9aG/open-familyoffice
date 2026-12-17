@@ -16,6 +16,8 @@ sources:
     symbol: "2488"
   - dataset: alpha-vantage-earnings
     symbol: "AMD"
+  - dataset: sec-13f-filers
+    symbol: "007903107"
 wikipedia: "AMD"
 spread:
   bps: 27.63

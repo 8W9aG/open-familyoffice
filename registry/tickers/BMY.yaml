@@ -16,6 +16,8 @@ sources:
     symbol: "14272"
   - dataset: alpha-vantage-earnings
     symbol: "BMY"
+  - dataset: sec-13f-filers
+    symbol: "110122108"
 wikipedia: "Bristol_Myers_Squibb"
 spread:
   bps: 2.36

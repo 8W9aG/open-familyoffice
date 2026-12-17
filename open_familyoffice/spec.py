@@ -17,7 +17,8 @@ A node is a mapping with one key, its operator. ``price`` is the ticker's close 
 ``days: weekdays`` for Mon–Fri in UTC, #823). ``series`` reads a dataset aligned on bars
 (:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821), ``month_start`` and
 ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824). Ticker inputs
-read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``copied`` (#3385), ``views``
+read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``copied`` (#3385), ``followed``
+(#3391), ``views``
 (#1334), ``emotion`` (#1986) and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings``
 (#915), ``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865). ``regime`` and
 ``calm`` read the market's condition from :mod:`conditions` (#1532). ``log_range``,
@@ -83,6 +84,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     "filed": {"field": "text"},
     "insider": {"field": "text"},
     "copied": {"pick": "text", "least": "param", "hold": "param", "share": "param"},  # #3385
+    "followed": {"pick": "text", "least": "param", "hold": "param", "share": "param"},  # #3391
     "text": {"field": "text"},  # a measure of the ticker's own 10-K and 10-Q text (#1255)
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
     "emotion": {"name": "text"},  # a jump in one emotion in the ticker's news (#1986)
@@ -153,7 +155,7 @@ CHECKS_FROM = {
     "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
     "panel_forecast": "overnight.panel", "band": "sizing.band", "gap": "overnight.gaps",
     **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps",
-    "copied": "grammar.copy_reads",
+    "copied": "grammar.copy_reads", "followed": "grammar.copy_reads",
 }  # fmt: skip
 
 

@@ -30,6 +30,8 @@ sources:
     symbol: "1744489@2019-03-20.."
   - dataset: alpha-vantage-earnings
     symbol: "DIS"
+  - dataset: sec-13f-filers
+    symbol: "254687106"
 wikipedia: "The_Walt_Disney_Company"
 spread:
   bps: 1.68

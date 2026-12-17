@@ -16,6 +16,8 @@ sources:
     symbol: "4904"
   - dataset: alpha-vantage-earnings
     symbol: "AEP"
+  - dataset: sec-13f-filers
+    symbol: "025537101"
 wikipedia: "American_Electric_Power"
 spread:
   bps: 2.32

@@ -16,6 +16,10 @@ sources:
     symbol: "47217"
   - dataset: alpha-vantage-earnings
     symbol: "HPQ"
+  - dataset: sec-13f-filers
+    symbol: "428236103"
+  - dataset: sec-13f-filers
+    symbol: "40434L105"
 wikipedia: "HP_Inc."
 spread:
   bps: 4.4

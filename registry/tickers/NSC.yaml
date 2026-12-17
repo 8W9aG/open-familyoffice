@@ -16,6 +16,8 @@ sources:
     symbol: "702165"
   - dataset: alpha-vantage-earnings
     symbol: "NSC"
+  - dataset: sec-13f-filers
+    symbol: "655844108"
 wikipedia: "Norfolk_Southern_Corporation"
 spread:
   bps: 2.49

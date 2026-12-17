@@ -16,6 +16,8 @@ sources:
     symbol: "1996810"
   - dataset: alpha-vantage-earnings
     symbol: "GEV"
+  - dataset: sec-13f-filers
+    symbol: "36828A101"
 wikipedia: "GE_Vernova"
 spread:
   bps: 9.13

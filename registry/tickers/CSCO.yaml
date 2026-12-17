@@ -16,6 +16,8 @@ sources:
     symbol: "858877"
   - dataset: alpha-vantage-earnings
     symbol: "CSCO"
+  - dataset: sec-13f-filers
+    symbol: "17275R102"
 wikipedia: "Cisco"
 spread:
   bps: 4.47

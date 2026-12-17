@@ -16,6 +16,8 @@ sources:
     symbol: "1018724"
   - dataset: alpha-vantage-earnings
     symbol: "AMZN"
+  - dataset: sec-13f-filers
+    symbol: "023135106"
 wikipedia: "Amazon_(company)"
 spread:
   bps: 4.47

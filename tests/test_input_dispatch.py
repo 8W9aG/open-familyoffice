@@ -17,7 +17,7 @@ from open_familyoffice import (
     strategies,
 )
 from open_familyoffice.cot import DATASET as COT
-from open_familyoffice.grammar import copy_reads
+from open_familyoffice.grammar import copy_reads, filer_reads
 from open_familyoffice.interpreter_context import Context
 from open_familyoffice.overnight import reads as nights
 from open_familyoffice.store import Bar
@@ -45,6 +45,7 @@ def _ctx(series=None):
     ("greenwald", greenwald, "read", {"field": "floor"}),
     ("narrative", dcf_reads, "read", {"field": "value"}),
     ("copied", copy_reads, "on_bars", {"pick": "skill"}),
+    ("followed", filer_reads, "on_bars", {"pick": "hash"}),
     ("piotroski", piotroski_reads, "read", {"field": "score"}),
 ])  # fmt: skip
 def test_each_reader_gets_the_reading_and_the_node_s_fields(monkeypatch, op, module, name, args):

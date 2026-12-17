@@ -16,6 +16,8 @@ sources:
     symbol: "12927"
   - dataset: alpha-vantage-earnings
     symbol: "BA"
+  - dataset: sec-13f-filers
+    symbol: "097023105"
 wikipedia: "Boeing"
 spread:
   bps: 2.04

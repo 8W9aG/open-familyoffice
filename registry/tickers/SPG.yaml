@@ -16,6 +16,8 @@ sources:
     symbol: "1063761"
   - dataset: alpha-vantage-earnings
     symbol: "SPG"
+  - dataset: sec-13f-filers
+    symbol: "828806109"
 wikipedia: "Simon_Property_Group"
 spread:
   bps: 9.13

@@ -16,6 +16,8 @@ sources:
     symbol: "354950"
   - dataset: alpha-vantage-earnings
     symbol: "HD"
+  - dataset: sec-13f-filers
+    symbol: "437076102"
 wikipedia: "Home_Depot"
 spread:
   bps: 1.57
