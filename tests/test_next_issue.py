@@ -371,6 +371,7 @@ def test_an_answered_pick_takes_runners_up_from_the_backlog(monkeypatch):
     assert result["resume"] and not result["pulled"] and result["pick"]["number"] == 4
     assert [i["number"] for i in result["runners_up"]] == [8, 9]
     assert result["resumed"] == {}
+    assert all(i["backlog"] for i in result["runners_up"])  # so the agent pulls it in (#1841)
 
 
 def test_an_answered_pick_keeps_the_releases_best_as_a_runner_up(monkeypatch):
@@ -385,6 +386,7 @@ def test_an_answered_pick_keeps_the_releases_best_as_a_runner_up(monkeypatch):
     )
     result = next_issue.choose()
     assert [i["number"] for i in result["runners_up"]] == [5, 6]
+    assert not any(i.get("backlog") for i in result["runners_up"])
 
 
 def test_main_lists_an_answered_issue_that_another_agent_resumed(monkeypatch):
@@ -603,3 +605,59 @@ def test_preflight_reports_missing_and_stale_graph_records_and_skips_fresh(tmp_p
     monkeypatch.setattr(next_issue, "linear_states", dict)
     monkeypatch.setattr(graph_versions, "rebuild_due", lambda issues: due_line)
     assert next_issue.preflight() == [due_line]
+
+
+def test_open_issues_splits_by_milestone(monkeypatch):
+    """One ``gh`` call lists every open issue, and the milestone is matched by its title."""
+    issues = [_issue(1, "a") | {"milestone": {"title": "v9.9.9"}},
+              _issue(2, "a") | {"milestone": None}, _issue(3, "a")]  # fmt: skip
+    monkeypatch.setattr(next_issue, "gh_json", lambda *a: issues)
+    assert [i["number"] for i in next_issue.open_issues("v9.9.9")] == [1]
+    assert [i["number"] for i in next_issue.open_issues(None)] == [2, 3]
+
+
+def test_main_tells_how_to_pull_in_a_backlog_runner_up(monkeypatch):
+    """After an answered pick, a backlog runner-up is claimed, then pulled in (#1841)."""
+    result = {"milestone": "v9.9.9", "pulled": False, "resume": True,
+              "pick": _issue(4, "a") | {"answer": "yes", "reply_at": "T"},
+              "runners_up": [_issue(5, "a"), _issue(8, "site") | {"backlog": True}]}  # fmt: skip
+    monkeypatch.setattr(next_issue, "choose", lambda: result)
+    monkeypatch.setattr(sys, "argv", ["next_issue.py"])
+    printed = []
+    monkeypatch.setattr("builtins.print", printed.append)
+    next_issue.main()
+    pulls = [line for line in printed if "--pull" in line]
+    assert pulls == ["    pull it in: python3 scripts/next_issue.py --pull 8"]
+    assert printed.index(pulls[0]) == len(printed) - 1  # after the claim of #8
+
+
+def test_pull_with_a_number_adds_that_issue_to_the_release(monkeypatch):
+    pulled = []
+    monkeypatch.setattr(next_issue, "next_milestone", lambda: "v9.9.9")
+    monkeypatch.setattr(next_issue, "pull_into", lambda m, issue: pulled.append((m, issue)))
+    monkeypatch.setattr(next_issue, "choose", lambda: pytest.fail("--pull N must not choose"))
+    monkeypatch.setattr(sys, "argv", ["next_issue.py", "--pull", "#8"])
+    printed = []
+    monkeypatch.setattr("builtins.print", printed.append)
+    next_issue.main()
+    assert pulled == [("v9.9.9", {"number": "8"})] and printed == ["Added #8 to v9.9.9."]
+
+
+def test_pull_with_a_number_and_no_milestone_exits(monkeypatch):
+    monkeypatch.setattr(next_issue, "next_milestone", lambda: None)
+    monkeypatch.setattr(next_issue, "pull_into", lambda m, issue: pytest.fail("nothing to pull"))
+    monkeypatch.setattr(sys, "argv", ["next_issue.py", "--pull", "8"])
+    with pytest.raises(SystemExit, match="No open milestone"):
+        next_issue.main()
+
+
+def test_pull_with_another_flag_is_not_read_as_an_issue_number(monkeypatch):
+    result = {"milestone": "v9.9.9", "pulled": False, "resume": False,
+              "pick": _issue(8, "site"), "runners_up": []}  # fmt: skip
+    monkeypatch.setattr(next_issue, "choose", lambda: result)
+    monkeypatch.setattr(next_issue, "pull_into", lambda m, issue: pytest.fail("not an issue"))
+    monkeypatch.setattr(sys, "argv", ["next_issue.py", "--pull", "--json"])
+    printed = []
+    monkeypatch.setattr("builtins.print", printed.append)
+    next_issue.main()
+    assert '"number": 8' in printed[0]
