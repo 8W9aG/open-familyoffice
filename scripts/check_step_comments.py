@@ -5,11 +5,14 @@ order. Write ``# Scan evidence.`` instead. Only a comment on a line of its own c
 ``#`` in Python, shell, YAML and the Makefile, ``//`` in JavaScript, ``{#`` in templates.
 Docstrings, Markdown and references such as "§3 step 9" are not comments, so they pass.
 
-Run with ``make lint``; CI runs it in the lint step.
+Run with ``make lint``; CI runs it in the lint step. With ``--base REF``
+(``make lint BASE=REF``), it reads only the files that the branch changes
+(scripts/changed_files.py, #3340).
 """
 
 from __future__ import annotations
 
+import argparse
 import re
 import subprocess
 import sys
@@ -17,6 +20,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from changed_files import changed  # noqa: E402  (a script beside this one)
 from repo_config import generated  # noqa: E402  (a script beside this one)
 
 GENERATED = generated(Path(__file__).resolve().parents[1])  # skipped: a tool writes them
@@ -49,13 +53,24 @@ def offences(path: str, text: str) -> list[str]:
     return found
 
 
-def main() -> int:
-    """Check every tracked file but the generated ones. Exit 1 on any offence."""
+def main(argv: list[str] | None = None) -> int:
+    """Check every tracked file but the generated ones. Exit 1 on any offence.
+
+    Args:
+        argv: The command line, without the program's name.
+
+    Returns:
+        The exit code: 1 when a comment starts with a step number, else 0.
+    """
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--base", help="check only the files changed since this ref")
+    names = changed(parser.parse_args(argv).base)
     files = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True)
     found = []
     for name in files.stdout.splitlines():
         path = Path(name)
-        if any(fnmatch(name, p) for p in GENERATED) or not path.is_file():
+        skip = any(fnmatch(name, p) for p in GENERATED) or (names is not None and name not in names)
+        if skip or not path.is_file():
             continue
         try:
             found += offences(name, path.read_text(encoding="utf-8"))

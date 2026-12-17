@@ -1,6 +1,8 @@
 """Tests for scripts/check_markdown.py."""
 
 import importlib.util
+import shutil
+import subprocess
 from fnmatch import fnmatch
 from pathlib import Path
 
@@ -80,10 +82,10 @@ def test_style_problems_raises_when_pymarkdown_fails(tmp_path):
 def test_main_returns_one_on_a_problem(tmp_path, monkeypatch, capsys):
     page = _write(tmp_path / "page.md", "# Title\n\n[bad](gone.md)\n")
     monkeypatch.setattr(check_markdown, "markdown_files", lambda: [page])
-    assert check_markdown.main() == 1
+    assert check_markdown.main([]) == 1
     assert "no such file" in capsys.readouterr().out
     monkeypatch.setattr(check_markdown, "markdown_files", list)
-    assert check_markdown.main() == 0
+    assert check_markdown.main([]) == 0
 
 
 # mutmut's copy of the repo, mutants/, is git-ignored, so git lists no Markdown file there.
@@ -106,3 +108,76 @@ def test_emphasis_findings_inside_latex_are_dropped(tmp_path):
     assert check_markdown.in_maths(inside)
     assert not check_markdown.in_maths(outside)
     assert not check_markdown.in_maths(other)  # only the emphasis rules are excused
+
+
+def test_style_problems_splits_the_files_and_keeps_their_order(tmp_path, monkeypatch):
+    calls = []
+
+    def scan(files):
+        calls.append(files)
+        return [f"{f.name}: problem" for f in files]
+
+    monkeypatch.setattr(check_markdown, "_scan", scan)
+    monkeypatch.setattr(check_markdown, "CHUNK", 2)
+    monkeypatch.setattr(check_markdown.os, "cpu_count", lambda: 3)
+    files = [tmp_path / f"{n}.md" for n in range(7)]
+    assert check_markdown.style_problems(files) == [f"{n}.md: problem" for n in range(7)]
+    assert [len(c) for c in calls] == [3, 3, 1]
+    calls.clear()
+    assert check_markdown.style_problems(files[:3]) == [
+        "0.md: problem",
+        "1.md: problem",
+        "2.md: problem",
+    ]
+    assert len(calls) == 1  # three files are too few for a second process
+
+
+BAD_STYLE = "# Title\n\nText\n- item\n"  # MD032: no blank line before the list
+
+
+def _git(root, *args):
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+        cwd=root,
+        check=True,
+        capture_output=True,
+    )
+
+
+@pytest.fixture
+def repo(tmp_path, monkeypatch):
+    """A repository on branch ``work`` from ``main``, whose ``old.md`` breaks a style rule."""
+    shutil.copy(check_markdown.REPO / check_markdown.CONFIG, tmp_path)
+    _write(tmp_path / "page.md", "# Page\n\n[target](target.md)\n")
+    _write(tmp_path / "target.md", "# Target\n")
+    _write(tmp_path / "old.md", BAD_STYLE)
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    _git(tmp_path, "checkout", "-q", "-b", "work")
+    monkeypatch.setattr(check_markdown, "REPO", tmp_path)
+    real = check_markdown.changed
+    monkeypatch.setattr(check_markdown, "changed", lambda base: real(base, tmp_path))
+    return tmp_path
+
+
+def test_the_changed_mode_skips_the_style_of_an_unchanged_file(repo, capsys):
+    _write(repo / "new.md", "# New\n")
+    assert check_markdown.main(["--base", "main"]) == 0
+    assert check_markdown.main([]) == 1
+    assert "old.md" in capsys.readouterr().out
+
+
+def test_a_style_problem_in_a_changed_file_fails_the_changed_mode(repo, capsys):
+    _write(repo / "page.md", BAD_STYLE)
+    assert check_markdown.main(["--base", "main"]) == 1
+    out = capsys.readouterr().out
+    assert "page.md" in out and "MD032" in out and "old.md" not in out
+
+
+def test_a_deleted_link_target_fails_the_changed_mode(repo, capsys):
+    _git(repo, "rm", "-q", "target.md")
+    _git(repo, "commit", "-q", "-m", "delete the target")
+    assert check_markdown.main(["--base", "main"]) == 1
+    out = capsys.readouterr().out
+    assert "page.md: broken link target.md: no such file" in out and "old.md" not in out

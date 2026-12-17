@@ -75,6 +75,10 @@ jobs:
       contents: read
       pull-requests: read  # the PR's closing issues, for the paper status step (#5395)
       issues: read
+    env:
+      # The base of a pull request, for the lint's changed-files mode (#3340). Empty on main,
+      # which gives the full run.
+      CHANGED_SINCE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -93,19 +97,23 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
         run: python scripts/ifttt_lint.py --base "origin/$BASE_REF"
       - name: Lint
+        # On a pull request, the checks that read one file at a time read only the files that
+        # it changes (scripts/changed_files.py, #3340). On main, every check reads every file,
+        # so a finding that the changed-files mode misses shows the same day. A change to a
+        # lint configuration file gives the full run on a pull request too.
         run: |
           ruff check .
           ruff format --check .
-          python scripts/check_line_limit.py
+          python scripts/check_line_limit.py ${CHANGED_SINCE:+--base "$CHANGED_SINCE"}
           python scripts/check_folder_files.py
-          python scripts/check_step_comments.py
+          python scripts/check_step_comments.py ${CHANGED_SINCE:+--base "$CHANGED_SINCE"}
           python scripts/check_body_comments.py
           python scripts/check_docstring_args.py
           python scripts/check_docstring_sections.py
           python scripts/exchange.py check
           python scripts/changelog.py check
           interrogate $(make -s packages) scripts
-          python scripts/check_markdown.py
+          python scripts/check_markdown.py ${CHANGED_SINCE:+--base "$CHANGED_SINCE"}
       - name: The project's own checks (make project-lint)
         env:
           UV_NO_SYNC: "1"  # keep the packages that ci-install.sh put in .venv
@@ -139,9 +147,9 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP/vale" vale
           echo "$RUNNER_TEMP/vale" >> "$GITHUB_PATH"
       - name: Comment and docstring prose (Vale)
-        run: make vale
+        run: make vale BASE="$CHANGED_SINCE"
       - name: Markdown prose (STE linter)
-        run: make ste
+        run: make ste BASE="$CHANGED_SINCE"
       - name: Tests, with branch coverage
         # Side by side, one process per core (#3266). It fails if the total is below
         # fail_under in .coveragerc (#3166). The packages come from `make -s packages`.

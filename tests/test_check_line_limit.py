@@ -56,3 +56,23 @@ def test_function_at_limit_passes(tmp_path, monkeypatch):
 def test_marked_long_function_passes(tmp_path, monkeypatch):
     source = _function("f", 60, marker="  # long-function: a table that reads better whole")
     assert _check(tmp_path, monkeypatch, source) == []
+
+
+def test_the_changed_mode_reads_only_the_changed_files(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    for name in ("old.py", "new.py"):
+        (tmp_path / name).write_text(_function("f", 41))
+    monkeypatch.setattr(check_line_limit, "tracked_files", lambda: ["old.py", "new.py"])
+    bases = []
+
+    def changed(base):
+        bases.append(base)
+        return None if base is None else {"new.py"}
+
+    monkeypatch.setattr(check_line_limit, "changed", changed)
+    assert check_line_limit.main(["--base", "origin/main"]) == 1
+    out = capsys.readouterr().out
+    assert "new.py::f" in out and "old.py" not in out
+    assert check_line_limit.main([]) == 1
+    assert "old.py::f" in capsys.readouterr().out
+    assert bases == ["origin/main", None]

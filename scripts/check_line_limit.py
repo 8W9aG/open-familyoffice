@@ -9,11 +9,13 @@ option lists are free. Tests are exempt, as for files. For the rare function
 that reads better whole, put `# long-function: <reason>` on its `def` line.
 (Ruff warns on unknown `# noqa` codes, so the marker is not a noqa.)
 
-Run with `make lint`; CI runs it in the lint step.
+Run with `make lint`; CI runs it in the lint step. With ``--base REF`` (`make lint BASE=REF`),
+it reads only the files that the branch changes (scripts/changed_files.py, #3340).
 """
 
 from __future__ import annotations
 
+import argparse
 import ast
 import re
 import subprocess
@@ -22,6 +24,7 @@ from fnmatch import fnmatch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from changed_files import changed  # noqa: E402  (a script beside this one)
 from repo_config import generated  # noqa: E402  (a script beside this one)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -121,9 +124,19 @@ def check_functions(files: list[str]) -> list[str]:
     return errors
 
 
-def main() -> int:
-    """Print every file and function over its limit; return 1 if any is."""
-    files = tracked_files()
+def main(argv: list[str] | None = None) -> int:
+    """Print every file and function over its limit; return 1 if any is.
+
+    Args:
+        argv: The command line, without the program's name.
+
+    Returns:
+        The exit code: 1 when a file or a function is over its limit, else 0.
+    """
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--base", help="check only the files changed since this ref")
+    names = changed(parser.parse_args(argv).base)
+    files = [f for f in tracked_files() if names is None or f in names]
     too_long = []
     for name in files:
         try:

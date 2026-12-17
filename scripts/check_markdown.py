@@ -5,20 +5,27 @@ This checks hand-written Markdown only. The project's generated pages are skippe
 tests/test_markdown_templates.py lints their templates through a rendered sample. The style
 rules are in `.pymarkdown.yml` (#6630).
 
-Run with `make lint`. CI runs it in the lint step.
+Run with `make lint`. CI runs it in the lint step. With ``--base REF`` (`make lint BASE=REF`),
+PyMarkdown reads only the files that the branch changes (scripts/changed_files.py, #3340).
+The link check always reads every file, because a renamed or deleted file breaks the links
+of files that did not change. The full run splits PyMarkdown into one process per core.
 """
 
 from __future__ import annotations
 
+import argparse
+import os
 import re
 import subprocess
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from fnmatch import fnmatch
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from changed_files import changed  # noqa: E402  (a script beside this one)
 from repo_config import generated  # noqa: E402  (a script beside this one)
 
 REPO = Path(__file__).resolve().parents[1]
@@ -50,16 +57,57 @@ def markdown_files() -> list[Path]:
     return [REPO / f for f in names if (REPO / f).exists()]
 
 
+def rel(path: Path) -> str:
+    """``path`` relative to the repository's root, as git names it.
+
+    Args:
+        path: A file in the repository.
+
+    Returns:
+        The relative name, with forward slashes.
+    """
+    return path.relative_to(REPO).as_posix()
+
+
 CONFIG = ".pymarkdown.yml"  # PyMarkdown's rules, relative to the root
+CHUNK = 50  # the fewest files that are worth a PyMarkdown process of their own
 
 
 def style_problems(files: list[Path]) -> list[str]:
-    """One line for each PyMarkdown finding in ``files``. PyMarkdown errors raise.
+    """One line for each PyMarkdown finding in ``files``, in the order of ``files``.
 
-    The working directory is the repository root, where `.pymarkdown.yml` is.
+    PyMarkdown reads one file after another, so the files go to one process for each core.
+    Each process gets at least :data:`CHUNK` files, because each one takes time to start.
+
+    Args:
+        files: The Markdown files to scan.
+
+    Returns:
+        The findings, without those that inline LaTeX causes.
     """
     if not files:
         return []
+    workers = max(1, min(os.cpu_count() or 1, len(files) // CHUNK))
+    size = -(-len(files) // workers)  # rounded up, so no file is left out
+    chunks = [files[i : i + size] for i in range(0, len(files), size)]
+    with ThreadPoolExecutor(workers) as pool:
+        return [line for found in pool.map(_scan, chunks) for line in found]
+
+
+def _scan(files: list[Path]) -> list[str]:
+    """One line for each PyMarkdown finding in ``files``, from one process.
+
+    The working directory is the repository root, where `.pymarkdown.yml` is.
+
+    Args:
+        files: The Markdown files to scan.
+
+    Returns:
+        The findings, without those that inline LaTeX causes.
+
+    Raises:
+        RuntimeError: PyMarkdown failed, or wrote to its error stream.
+    """
     result = subprocess.run(
         [sys.executable, "-m", "pymarkdown", "--config", CONFIG, "scan", *map(str, files)],
         capture_output=True,
@@ -169,10 +217,21 @@ def link_problems(files: list[Path]) -> list[str]:
     return problems
 
 
-def main() -> int:
-    """Print every problem; return 1 if there is one."""
+def main(argv: list[str] | None = None) -> int:
+    """Print every problem; return 1 if there is one.
+
+    Args:
+        argv: The command line, without the program's name.
+
+    Returns:
+        The exit code: 1 when there is a problem, else 0.
+    """
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--base", help="check the style of the files changed since this ref")
+    names = changed(parser.parse_args(argv).base)
     files = markdown_files()
-    problems = style_problems(files) + link_problems(files)
+    styled = files if names is None else [f for f in files if rel(f) in names]
+    problems = style_problems(styled) + link_problems(files)
     for problem in problems:
         print(problem)
     return 1 if problems else 0
