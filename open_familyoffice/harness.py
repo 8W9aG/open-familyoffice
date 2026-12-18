@@ -56,6 +56,7 @@ from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.spreads import lagged, monthly
+from open_familyoffice.storage.insider_days import InsiderCache
 from open_familyoffice.strategies import Data, EarningsCache, Targets, _ticker_delays, checked
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.vintages import releases
@@ -321,6 +322,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     first = releases(delays := backfill(bar_horizon(strategy.horizon)))  # once, #1074, #1229
     splits_at = carried(shown, delays)  # each price series' splits, indexed once (#2311)
     earnings_cache: EarningsCache = {}
+    insider_cache: InsiderCache = {}  # the insider sums, kept across acts (#3494)
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The strategy's checked targets at ``now``, buffered when configured (#1429).
@@ -334,7 +336,7 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
         """
         lazy = Lazy(shown, now, read, delays, events=ev)
         data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
-                    now, splits_at(now))  # fmt: skip
+                    now, splits_at(now), _insider=insider_cache)  # fmt: skip
         out = checked(strategy, targets(data, now))
         if (buf := buffer_of(strategy)) is not None:
             return checked(strategy, apply_buffer(out, drifted, buf, strategy.leverage))

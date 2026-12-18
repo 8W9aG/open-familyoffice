@@ -4,9 +4,9 @@ A strategy reads each series as it was known at each bar (:func:`actions.basis`)
 scratch at each bar, that costs the length of the series each time. So a backtest costs its
 length squared: about 30 minutes for 8,500 daily bars. :class:`Basis` indexes a series once.
 As the reads move forward, it takes in only the lines that became public since the last read.
-It adds only the bars that came into view. A line that changes a bar in view rebuilds it, and
-so does a line before its end, or a new split. Each read gives the same bars as
-:func:`actions.basis` (``tests/test_feed.py``).
+It adds only the bars that came into view. A line that changes a bar in view, or comes before
+its end, rebuilds the view from that bar on (#3494). A change to the splits in view rebuilds all
+of it. Each read gives the same bars as :func:`actions.basis` (``tests/test_feed.py``).
 """
 
 from __future__ import annotations
@@ -49,6 +49,9 @@ class Basis:
         self.times: list[datetime] = []  # the times in self.latest, in order
         self.view: list[Bar] = []  # the bars of the first len(self.view) times, scaled
         self.last: datetime | None = None
+        self.splits: dict[datetime, float] = {}  # each time's split, as known by the last read
+        self.based: list[tuple[datetime, float]] = []  # the splits that the view is scaled by
+        self.stale: datetime | None = None  # the earliest bar in view that a later line changed
 
     def at(self, t: datetime) -> list[Bar]:
         """The bars up to ``t``, as known at ``t``, on the share basis of ``t``.
@@ -75,25 +78,29 @@ class Basis:
         self.last = t
         self._take(t.timestamp())
         shown = bisect.bisect_right(self.times, t)
-        slice_times = self.times[len(self.view) : shown]
-        new = [self.latest[time] for time in slice_times]
-        found = [(b.time, b.values[SPLIT]) for b in new if b.values.get(SPLIT)]
-        # A new split changes the basis of the bars before it, so the view is built again.
-        # When no split is present in this batch, skip split scaling and reuse unscaled bars.
+        found = sorted((time, ratio) for time, ratio in self.splits.items() if time <= t)
+        if found != self.based:  # a new split changes the basis of every bar before it
+            keep = 0
+        elif self.stale is not None:  # the bars before the earliest changed bar stay (#3494)
+            keep = bisect.bisect_left(self.times, self.stale)
+        else:  # each new bar is after every split in view, so its factor is 1
+            self.view += [self.raw[time] for time in self.times[len(self.view) : shown]]
+            return self.view
+        self.based, self.stale = found, None
+        times = self.times[keep:shown]
         if found:
-            self.view = []
-            new = [self.latest[time] for time in self.times[:shown]]
-            found = [(b.time, b.values[SPLIT]) for b in new if b.values.get(SPLIT)]
-            self.view += [scaled(b, _factor(b, found)) for b in new]
+            new = [self.latest[time] for time in times]
+            tail = [scaled(b, f) for b, f in zip(new, _factors(new, found), strict=True)]
         else:
-            self.view += [self.raw[time] for time in slice_times]
+            tail = [self.raw[time] for time in times]
+        self.view = self.view[:keep] + tail  # a new list: a reader that kept the old one sees it
         return self.view
 
     def _take(self, cutoff: float) -> None:
         """Take in each line that became public by ``cutoff``.
 
-        A line that changes a bar already in view, or comes before its end, empties the view,
-        so the next read builds it again.
+        A line can change a bar already in view, or come before the view's end. Then the
+        view is stale from that bar on, and the next read builds that part again.
 
         Args:
             cutoff: The time of the read, in seconds since 1970.
@@ -104,25 +111,36 @@ class Basis:
             time = datetime.fromisoformat(line["time"])
             # Check before insort: self.times[len(self.view) - 1] is the last bar in view.
             if self.view and time <= self.times[len(self.view) - 1]:
-                self.view = []
+                self.stale = time if self.stale is None else min(self.stale, time)
             # A later line wins, as in store.known_lines: the queue is in that order.
             if time not in self.latest:
                 bisect.insort(self.times, time)
             self.latest[time] = Known(time, line["values"], datetime.fromisoformat(line["seen_at"]))
             self.raw[time] = Bar(time.isoformat(), line["values"])
+            if line["values"].get(SPLIT):
+                self.splits[time] = line["values"][SPLIT]
+            else:  # a later line with no split replaces one that had a split
+                self.splits.pop(time, None)
 
 
-def _factor(bar: Known, splits: list[tuple[datetime, float]]) -> float:
-    """A bar's split factor: the product of the splits that went ex after it and its seen_at.
+def _factors(bars: Sequence[Known], splits: list[tuple[datetime, float]]) -> list[float]:
+    """Each bar's split factor: the product of the splits that went ex after it and its seen_at.
+
+    The splits are in time order, so the splits after a time are a suffix of them. Each
+    suffix's product multiplies in the same order as :func:`actions._factors`, so the floats
+    are the same. A bar costs a search, not a pass over every split (#3494).
 
     Args:
-        bar: The bar as it was known.
-        splits: The splits in view, each with its ex-date.
+        bars: The bars as they were known.
+        splits: The splits in view, each with its ex-date, in time order.
 
     Returns:
-        The factor, as :func:`actions._factors` gives it.
+        Each bar's factor, as :func:`actions._factors` gives it.
     """
-    return math.prod(r for ex, r in splits if ex > max(bar.time, bar.seen_at))
+    exes = [ex for ex, _ in splits]
+    ratios = [r for _, r in splits]
+    after = [math.prod(ratios[k:]) for k in range(len(ratios) + 1)]
+    return [after[bisect.bisect_right(exes, max(b.time, b.seen_at))] for b in bars]
 
 
 def incremental() -> Feed:
