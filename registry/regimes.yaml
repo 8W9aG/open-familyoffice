@@ -1,0 +1,38 @@
+# The market regimes that the climb over every kind of strategy can gate a strategy by (#3484).
+# They are fixed here before any climb reads them. Each is a rule on one FRED series that we
+# already store. The rules have no fitted parameters, so each gate adds one trial and no more.
+# A regime's label at a period reads only the values known by the day that the period starts.
+regimes:
+  - id: fear
+    series: {dataset: fred, symbol: VIXCLS}
+    test: zscore-above
+    window: 252
+    level: 1.0
+    reason: >-
+      Equity fear is high: VIX is more than one standard deviation above its mean of the last
+      252 values. Volatility and hedge strategies earn in such markets, and carry strategies
+      lose.
+  - id: calm
+    series: {dataset: fred, symbol: VIXCLS}
+    test: zscore-at-most
+    window: 252
+    level: 1.0
+    reason: >-
+      Equity fear is at its usual level or lower. It is the complement of fear, so a strategy
+      that loses only in a panic can be held in every other period.
+  - id: rates-rising
+    series: {dataset: fred, symbol: DGS10}
+    test: change-above
+    window: 63
+    level: 0.0
+    reason: >-
+      The 10-year Treasury yield is above its value 63 values (about one quarter) before.
+      Bonds lose and value and commodity strategies tend to earn.
+  - id: rates-falling
+    series: {dataset: fred, symbol: DGS10}
+    test: change-at-most
+    window: 63
+    level: 0.0
+    reason: >-
+      The 10-year Treasury yield is at most its value 63 values before. It is the complement
+      of rates-rising, so bond and duration strategies can be held only then.

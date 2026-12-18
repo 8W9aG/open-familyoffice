@@ -194,13 +194,16 @@ def test_the_command_climbs_from_the_records(tmp_path, monkeypatch):
     reg = type("R", (), {"strategies": {"good": None, "bet": None, "old": None}})()
     monkeypatch.setattr(units, "load", lambda *_a: reg)
     monkeypatch.setattr("open_familyoffice.backtests.BACKTESTS", tmp_path)
+    monkeypatch.setattr("open_familyoffice.pullcache.CACHE", tmp_path / "cache")  # no series
     out = tmp_path / "climb.json"
     result = CliRunner().invoke(cli.main, ["climb-pool", "p", "--cap", "2", "--reps", "30",
                                            "--since", "2001-01-01", "--store", str(tmp_path),
                                            "--out", str(out)])  # fmt: skip
     assert result.exit_code == 0, result.output
-    assert result.output.startswith(f"2 strategies over 2001-01-01 to {DAYS[-1]}; 0 span too "
-                                    "little of it, 1 have no exposures in their records")
+    assert result.output.startswith(
+        f"2 strategies over 2001-01-01 to {DAYS[-1]}; 0 span too "
+        "little of it, 1 have no exposures in their records"
+    )
     assert json.loads(out.read_text())["climbs"][0]["cap"] == 2.0
     late = CliRunner().invoke(cli.main, ["climb-pool", "p", "--since", DAYS[-2]])
     assert late.exit_code == 0, late.output  # a window of one day: every sleeve spans it

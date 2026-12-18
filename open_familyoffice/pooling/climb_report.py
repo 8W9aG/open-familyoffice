@@ -17,7 +17,13 @@ from typing import Any
 
 from open_familyoffice.pool_score import Step
 from open_familyoffice.pool_score import record as record_trials
-from open_familyoffice.pooling.climb_pool import calendar_of, climb, per_year, summary
+from open_familyoffice.pooling.climb_pool import (
+    calendar_of,
+    climb,
+    per_year,
+    summary,
+    with_variants,
+)
 from open_familyoffice.pooling.sleeves import Sleeve
 
 
@@ -38,8 +44,8 @@ def _step_row(k: int, s: Step) -> dict[str, Any]:
 
 
 def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: float,
-        caps: Sequence[float], reps: int, seed: int,
-        echo: Callable[[str], None] = print) -> dict[str, Any]:  # fmt: skip
+        caps: Sequence[float], reps: int, seed: int, echo: Callable[[str], None] = print,
+        gated: Mapping[str, Sleeve] | None = None) -> dict[str, Any]:  # fmt: skip
     """Climb at each cap, and say each step as it ends.
 
     Args:
@@ -51,13 +57,14 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
         reps: The bootstrap's draws.
         seed: The bootstrap's seed.
         echo: Where each line goes.
+        gated: Each gated variant, by its id (:mod:`pooling.regimes`), or None for none.
 
     Returns:
         The report: the inputs, and for each cap its steps and its pool's figures a year.
         Its ``steps`` key keeps each climb's :class:`Step` objects, for the ledger.
     """
     daily = risk / math.sqrt(per_year(days))
-    cal = calendar_of(sleeves, days, daily)
+    cal = with_variants(calendar_of(sleeves, days, daily), gated or {})
     climbs: list[dict[str, Any]] = []
     steps: dict[float, list[Step]] = {}
     for cap in caps:
@@ -75,7 +82,7 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
                 return
             e, low = s.scores[s.chosen], s.low[s.chosen]
             echo(f"cap {cap:g}: step {len(s.pool)}: {s.chosen} "
-                 f"({sleeves[s.chosen].label}) +{e.value * cal.per_year:.4%} a year, "
+                 f"({cal.sleeves[s.chosen].label}) +{e.value * cal.per_year:.4%} a year, "
                  f"5% quantile {(low or 0.0) * cal.per_year:+.4%}")  # fmt: skip
 
         found = climb(cal, daily, cap, reps=reps, seed=seed, tick=tick)
@@ -85,10 +92,10 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
              f"{figures.excess:+.2%} a year over bills at k={figures.scale:.2f}")  # fmt: skip
         steps[cap] = found
         climbs.append({"cap": cap, **asdict(figures),
-                       "labels": {m: sleeves[m].label for m in members},
+                       "labels": {m: cal.sleeves[m].label for m in members},
                        "steps": [_step_row(k, s) for k, s in enumerate(found)]})  # fmt: skip
     return {"pool": pool, "risk": risk, "days": [days[0], days[-1], len(days)],
-            "candidates": len(sleeves), "reps": reps, "seed": seed, "climbs": climbs,
+            "candidates": len(cal.sleeves), "reps": reps, "seed": seed, "climbs": climbs,
             "_steps": steps}  # fmt: skip
 
 

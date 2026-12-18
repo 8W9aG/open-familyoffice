@@ -277,6 +277,10 @@ A strategy whose spread can't be read yet, or is 0 (as in cash), gets weight 0. 
 
 A `live` portfolio holds only `live` strategies. So a strategy that a live portfolio holds can't be retired, or go back to prelive, until the portfolio retires or drops it. A `prelive` portfolio holds no `retired` strategy. A `retired` portfolio may hold any strategy.
 
+## Regimes
+
+`registry/regimes.yaml` holds the market regimes that the climb over every kind of strategy can gate a strategy by (`open-familyoffice climb-pool`, #3484). Each regime is a rule on one stored series, with no fitted parameters, and a reason. A `zscore-above` or `zscore-at-most` rule compares the last value's z-score over the last `window` values with `level`. A `change-above` or `change-at-most` rule compares the last value less the value `window` values before it with `level`. Write a regime here before a climb reads it. A regime added after a climb is a new trial of every pool that it gates.
+
 ## Evaluations
 
 An evaluation is the record of how a strategy or a portfolio performed, and how far to trust it (`open_familyoffice/evaluation.py`). The harness (#87) writes it, not a person, so it lives in the store, not in this folder: `evaluations/<kind>/<id>.jsonl`, one record per line, oldest first.
