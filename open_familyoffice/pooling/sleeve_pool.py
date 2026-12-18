@@ -145,7 +145,7 @@ def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequ
     paid = 0.0
     for sid, k in starting.items():
         d = exposures[sid][k]
-        _, was, had = before.get(sid, (0, 0.0, 0.0))
+        _, was, had = before.get(sid, (0, 0.0, 0.0))  # pragma: no mutate, equivalent: _ unread
         if d <= 0:  # it leaves its positions at its last size, and holds no capital
             held[sid] = (k, was, 0.0)
             continue

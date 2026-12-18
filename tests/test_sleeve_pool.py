@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 
+from types import SimpleNamespace
+
 import pytest
 
 from open_familyoffice import betting_portfolios, capital
-from open_familyoffice.pooling.sleeve_pool import grants, pooled, spans
+from open_familyoffice.pooling.sleeve_pool import grants, pooled, spans, weighed
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio
 from tests.test_betting_portfolios import NOW, _rep
 
@@ -192,3 +194,21 @@ def test_another_weighting_reports_no_pool_and_the_pool_never_rebalances():
     shared = Portfolio("p", "P", "D", "prelive", held, weighting=SHARED_POOL)
     with pytest.raises(ValueError, match="doesn't rebalance"):
         betting_portfolios.rebalance(shared, {"a": [0.1]})
+
+
+def test_weighed_charges_a_move_and_reports_the_pool():
+    a = SimpleNamespace(times=tuple(T), exposures=(1.0,) * 5)
+    b = SimpleNamespace(times=("t2",), exposures=(1.0,))
+    excess = {"a": [0.0] * 5, "b": [0.0] * 5}
+    returns, used, path, report = weighed({"a": a, "b": b}, excess, T, NO_BILLS, None,
+                                          lambda _s, _k, moved: 0.01 * moved)  # fmt: skip
+    assert returns[2] == pytest.approx(-0.005)  # a moves half of the pool out, at 1%
+    assert used == pytest.approx([1.0] * 5) and path["b"] == [0.0, 0.0, 0.5, 0.0, 0.0]
+    assert report[capital.SCALED_DOWN].value == pytest.approx(0.2)
+    assert report["capital used b"].value == pytest.approx(0.1)
+
+
+def test_weighed_on_no_calendar_reports_nothing_scaled():
+    returns, used, path, report = weighed({}, {}, [], [], None, None)
+    assert (returns, used, path) == ([], [], {})
+    assert report[capital.SCALED_DOWN].value == 0.0
