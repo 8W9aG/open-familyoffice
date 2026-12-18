@@ -1,0 +1,29 @@
+name: SMH at a 12% volatility target, measured on a week of hourly bars
+description: "Harvey et al.'s volatility targeting (2018) on the VanEck Semiconductor ETF (SMH), with the rule of spy-vol-target-hourly unchanged. Each hour it holds SMH at the share that gives a 12% volatility a year on its last 35 hourly bars (five sessions), never above 1, and holds three-month Treasury bills with the rest. It keeps a held position while its target is within 25% of it. Equity volatility rises after losses while the expected return does not, and this tests whether that holds for one volatile US industry as well as for the market. The hourly bars come from Alpha Vantage (#1360). The benchmark is SMH bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [SMH]
+benchmark: SMH
+parameters:
+  window: 35
+  target: 0.12
+  buffer: 0.25
+rule:
+  score: price
+  sizing:
+    weights: equal
+    side: long
+    window: window
+    target_volatility: target
+    buffer: buffer
+source:
+  cite: Harvey et al. (2018)
+  sample_end: 2017
+  published: 2018
+wanted:
+  - dataset: SMH quoted spread
+    provider: VanEck
+    access: free
+    adds: "SMH's published median bid-ask spread, in registry/tickers/SMH.yaml, in place of the range estimate on hourly bars (#1871)."
+    expected: "Costs of a few percent of capital in place of 42.6% over 26 years, and a net Sharpe ratio a little higher. The exposure null would not change."
+    impact: low
