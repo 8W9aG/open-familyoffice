@@ -7,7 +7,9 @@ from datetime import date
 import pytest
 
 from open_familyoffice import betting
-from open_familyoffice.strategies.football.pricing import football_odds_dispersion_named_books as fdn
+from open_familyoffice.strategies.football.pricing import (
+    football_odds_dispersion_named_books as fdn,
+)
 
 Odds = tuple[float, float, float]
 BEFORE = date(2024, 1, 6)  # before Pinnacle's prices went out of date
@@ -15,7 +17,9 @@ AFTER = date(2025, 8, 9)  # after them
 
 
 def _match(books: dict[str, Odds], played: date = BEFORE) -> betting.Match:
-    odds = {f"{b}.pre.{o}": p for b, prices in books.items() for o, p in zip("HDA", prices, strict=True)}
+    odds = {
+        f"{b}.pre.{o}": p for b, prices in books.items() for o, p in zip("HDA", prices, strict=True)
+    }
     return betting.Match("E0", "2526", played, "Home", "Away", None, None, odds)
 
 
@@ -23,7 +27,13 @@ def test_each_outcome_is_backed_at_its_best_named_price_over_the_bound() -> None
     # Home: pcons = 0.5, bound 2.222; B365's 2.30 is the best named price and over it.
     # Draw: pcons = 0.25, bound 5.0; WH's 4.50 is the best and under it.
     # Away: pcons = 0.25, bound 5.0; WH's 5.20 is over it. Max's 9.0 names no bookmaker.
-    m = _match({"Avg": (2.0, 4.0, 4.0), "Max": (9.0, 9.0, 9.0), "B365": (2.30, 4.0, 4.0), "WH": (2.1, 4.5, 5.2)})
+    books = {
+        "Avg": (2.0, 4.0, 4.0),
+        "Max": (9.0, 9.0, 9.0),
+        "B365": (2.30, 4.0, 4.0),
+        "WH": (2.1, 4.5, 5.2),
+    }
+    m = _match(books)
     fc = fdn.forecast(m, 0.05)
     assert fc is not None
     assert fc.bets == (betting.Bet(0, 1.0, "B365", 2.30), betting.Bet(2, 1.0, "WH", 5.2))
