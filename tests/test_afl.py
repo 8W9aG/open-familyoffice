@@ -188,8 +188,17 @@ def test_seasons_refuse_a_malformed_spec(spec, why):
         afl.seasons(spec)
 
 
-def test_pull_keeps_each_season_and_waits_between_pages(tmp_path):
-    pages, waits = [], []
+def test_pull_keeps_each_season_and_waits_between_pages(tmp_path, monkeypatch):
+    pages, waits, bars = [], [], []
+
+    class Bar:
+        def __init__(self, what, total):
+            bars.append((what, total))
+
+        def step(self):
+            bars.append("step")
+
+    monkeypatch.setattr(afl, "Progress", Bar)
 
     def get(year):
         pages.append(year)
@@ -202,7 +211,9 @@ def test_pull_keeps_each_season_and_waits_between_pages(tmp_path):
         "AFL 2025: 0 matches, 0 new or changed",
     ]
     assert pages == [2024, 2025] and waits == [2.5]
-    assert {r["pulled"] for r in football.read(tmp_path, "AFL", PULLED)} == {PULLED.isoformat()}
+    kept = football.read(tmp_path, "AFL", PULLED)
+    assert {(r["pulled"], r["season"]) for r in kept} == {(PULLED.isoformat(), "2024")}
+    assert bars == [("AFL Tables seasons", 2), "step", "step"]
     assert afl.PAUSE >= 1  # fetch slowly, as the issue asks
 
 
