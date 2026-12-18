@@ -60,3 +60,27 @@ def test_a_rise_vetoes_the_no_favourite():
 
 def test_a_fall_vetoes_the_yes_favourite():
     assert k.step(AT, OPEN, _params(-0.20))[0] == [BOTH[1]]
+
+
+def test_params_with_no_signals_veto_nothing():
+    params = {k: v for k, v in _params(None).items() if k != SIGNALS}
+    assert k.step(AT, OPEN, params)[0] == BOTH
+
+
+def test_lookback_and_move_default_to_the_bill_lead_units():
+    # A rise of 0.20 over 29 days is read with the default 28-day lookback, and passes the
+    # default move of 0.15, so the no favourite is vetoed.
+    params = {"min_days_to_close": 30, "days_to_close": 120, "low": 0.75, "high": 0.95,
+              "stake": 0.02, SIGNALS: {SIGNAL: _bills(0.20)}}  # fmt: skip
+    assert k.step(AT, OPEN, params)[0] == [BOTH[0]]
+
+
+def test_the_specs_lookback_is_read():
+    # The older bar is 29 days back, so a 40-day lookback finds no bar that old.
+    params = _params(0.20) | {"lookback": 40}
+    assert k.step(AT, OPEN, params)[0] == BOTH
+
+
+def test_the_specs_move_is_read():
+    params = _params(0.20) | {"move": 0.30}
+    assert k.step(AT, OPEN, params)[0] == BOTH
