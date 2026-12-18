@@ -1,0 +1,17 @@
+{
+  "id": "draw-1218041615",
+  "drawn_at": "2026-12-18T04:16:15.870084+00:00",
+  "seed": 870084,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "monthly",
+  "unit": "fx-daily-cross-asset-invvol",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1218041615"
+}
