@@ -75,4 +75,3 @@ The cause is the pro-rata scaling, not the members. The volatility sleeve asks f
 - **A slower member that decides at its own horizon.** Inside the pool, the monthly member computes its targets again each hour from the daily bars known then (#3552). Its gate changes only when a daily bar comes in, so this adds little of the turnover above. The scaling adds most of it.
 - **Quoted spreads.** The coins' spreads are estimated from each hour's range (#1175).
 - **No family field.** A portfolio spec has no `family` yet (#1554), so the deflated Sharpe ratio counts 1 trial. This pairing is the draw's first thesis, and `crypto-hourly-vol-rebound-pool` was its second.
-
