@@ -38,13 +38,13 @@ def test_month_index_counts_months_in_order() -> None:
 def test_records_sum_draw_returns_at_the_best_price_by_month() -> None:
     records = fdp.Records()
     history = [
+        _match(date(2015, 9, 1), None),  # unplayed: not counted
+        _match(date(2015, 9, 2), (0, 0), books={"Avg": (2.5, 3.2, 2.9)}),  # no book: skipped
         _match(date(2015, 9, 5), (1, 1)),  # a draw at WH's 3.5: +2.5
         _match(date(2015, 9, 12), (2, 0)),  # not a draw: -1
-        _match(date(2015, 9, 19), None),  # unplayed: not counted
-        _match(date(2015, 9, 26), (0, 0), books={"Avg": (2.5, 3.2, 2.9)}),  # no book: skipped
     ]
     records.read(history)
-    sep = fdp.month_index(history[0])
+    sep = fdp.month_index(history[2])
     assert records.count[("D2", sep)] == 2
     assert abs(records.total[("D2", sep)] - 1.5) < 1e-12
     assert records.seen == 4
@@ -85,8 +85,19 @@ def test_step_skips_the_draw_after_a_window_with_a_negative_draw_return() -> Non
     history = [_match(date(2015, 3, 7), (1, 0)), _match(date(2015, 4, 4), (2, 0))]
     fixture = _match(date(2015, 10, 14), None)
     (fc,), _ = fdp.step(history, [fixture], PARAMS)
+    assert fc.match_key == fixture.key
     assert fc.bets == ()
     assert abs(sum(fc.probs) - 1.0) < 1e-12
+
+
+def test_step_compares_the_mean_draw_return_with_the_threshold() -> None:
+    # The window sums to +1.5 over 2 matches: a mean of 0.75, below a threshold of 1.
+    history = [_match(date(2015, 3, 7), (1, 1)), _match(date(2015, 4, 4), (2, 0))]
+    fixture = _match(date(2015, 10, 14), None)
+    (fc,), _ = fdp.step(history, [fixture], {**PARAMS, "min_return": 1.0})
+    assert fc.bets == ()
+    (fc,), _ = fdp.step(history, [fixture], {**PARAMS, "min_return": 0.7})
+    assert fc.bets == (betting.Bet(1, 1.0, "WH", 3.5),)
 
 
 def test_step_skips_the_draw_at_a_return_of_exactly_the_threshold() -> None:
