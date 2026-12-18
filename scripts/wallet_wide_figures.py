@@ -232,8 +232,58 @@ def latency(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
+# The rankings of the figure on both sides of each fill (#3408): (ranking, colour, label).
+SIDES = (
+    ("taker side, series only", "c1", "Taker side only"),
+    ("both sides, series only, same wallets", "c2", "Both sides, same wallets"),
+    ("both sides, series only, every wallet", "c3", "Both sides, every wallet"),
+)
+
+
+def sides(lines: list[dict[str, Any]]) -> str:
+    """Figure 4: each decile's next 30 days, ranked on the taker side and on both sides.
+
+    Args:
+        lines: The paper's results, with those of ``scripts/wallet_both_sides_study.py``.
+
+    Returns:
+        The SVG.
+    """
+    by = {r: _line(lines, "deciles", ranking=r)["rows"] for r, _, _ in SIDES}
+    one, same, every = (by[r][-1] for r, _, _ in SIDES)
+    fig = Figure(
+        [f"Ranking on both sides of each fill gives a top-less-bottom spread of "
+         f"{same['mean'] * 100:+.1f} points (t = {same['t']:.1f}),",
+         f"against {one['mean'] * 100:+.1f} points (t = {one['t']:.1f}) on the taker side, "
+         f"and the top decile still loses {-by[SIDES[1][0]][-2]['mean']:.1%}"],
+        ["Mean return per dollar in the daily Bitcoin markets that settled in the 30 days after",
+         "each cut-off, by decile of skill in that series at the cut-off, before fees"],
+        "Ten groups of three bars, one group per decile of skill at the cut-off. Ranked on the "
+        f"taker side, the top decile less the bottom is {one['mean'] * 100:+.1f} points, with a "
+        f"t-statistic of {one['t']:.1f}. Ranked on both sides, for the same wallets, it is "
+        f"{same['mean'] * 100:+.1f} points (t = {same['t']:.1f}). Ranked on both sides, for "
+        f"every wallet, it is {every['mean'] * 100:+.1f} points (t = {every['t']:.1f}).",
+    )  # fmt: skip
+    groups = [g for rows in by.values() for g in rows[:-1]]
+    low, high = _scale([g["mean"] for g in groups], 0.05)
+    panel = Panel(fig, (68, fig.body_top + 28, 590, 220), (0.5, 10.5), (low, high))
+    panel.grid_y([round(low + 0.05 * k, 2) for k in range(round((high - low) * 20) + 1)], 2)
+    panel.head("Mean return per dollar, next 30 days")
+    panel.horizontal(0.0, "axis")
+    for i, (ranking, colour, _) in enumerate(SIDES):
+        for g in by[ranking][:-1]:
+            x = panel.x(g["decile"]) + (i - 1) * 14
+            fig.bar(x - 6, panel.y(0.0), 12, panel.y(g["mean"]) - panel.y(0.0), f"f{colour}")
+    for d in range(1, 11):
+        fig.text(panel.x(d), panel.top + panel.height + 16, str(d), "small", "middle")
+    panel.x_title("Decile of skill at the cut-off: 1 is the lowest t-statistic, 10 the highest")
+    fig.legend(panel.top + panel.height + 52, [(f"f{c}", label) for _, c, label in SIDES])
+    fig.bottom = panel.top + panel.height + 60
+    return fig.render()
+
+
 # This paper's figures, and the earlier paper's, so that paper_figures.py imports one module.
 FIGURES = {
     **wallet_copy_figures.FIGURES,
-    **{PAPER / "media" / f"{f.__name__}.svg": f for f in (deciles, coverage, latency)},
+    **{PAPER / "media" / f"{f.__name__}.svg": f for f in (deciles, coverage, latency, sides)},
 }
