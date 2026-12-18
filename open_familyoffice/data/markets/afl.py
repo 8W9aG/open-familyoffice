@@ -48,7 +48,8 @@ MAX_BYTES = 2 * 1024 * 1024  # the most a season page may hold: the largest are 
 AEST = timezone(timedelta(hours=10))  # the zone of the page's bracketed times
 MELBOURNE, SYDNEY, BRISBANE = "Australia/Melbourne", "Australia/Sydney", "Australia/Brisbane"
 ADELAIDE, PERTH, HOBART = "Australia/Adelaide", "Australia/Perth", "Australia/Hobart"
-# Each AFL Tables venue and its time zone. A venue that isn't here falls back to AEST.
+# Each AFL Tables venue and its time zone: every venue from 1897 to 2026. A venue that isn't
+# here falls back to the page's AEST time.
 VENUES = {
     # Victoria
     "M.C.G.": MELBOURNE, "Docklands": MELBOURNE, "Princes Park": MELBOURNE,
@@ -58,10 +59,10 @@ VENUES = {
     "Arden St": MELBOURNE, "Punt Rd": MELBOURNE, "Corio Oval": MELBOURNE,
     "East Melbourne": MELBOURNE, "Coburg Oval": MELBOURNE, "Moorabbin Oval": MELBOURNE,
     "Waverley Park": MELBOURNE, "Toorak Park": MELBOURNE, "Olympic Park": MELBOURNE,
-    "Yarraville Oval": MELBOURNE, "Euroa": MELBOURNE, "Albury": SYDNEY,
+    "Yarraville Oval": MELBOURNE, "Euroa": MELBOURNE, "Yallourn": MELBOURNE,
     # New South Wales and the ACT
     "S.C.G.": SYDNEY, "Sydney Showground": SYDNEY, "Stadium Australia": SYDNEY,
-    "Blacktown": SYDNEY, "Manuka Oval": SYDNEY, "North Hobart": HOBART,
+    "Blacktown": SYDNEY, "Manuka Oval": SYDNEY, "Bruce Stadium": SYDNEY, "Albury": SYDNEY,
     # Queensland
     "Gabba": BRISBANE, "Carrara": BRISBANE, "Cazaly's Stadium": BRISBANE,
     "Riverway Stadium": BRISBANE, "Brisbane Exhibition": BRISBANE,
@@ -71,7 +72,7 @@ VENUES = {
     # Western Australia
     "Perth Stadium": PERTH, "Subiaco": PERTH, "W.A.C.A.": PERTH, "Hands Oval": PERTH,
     # Tasmania and the Northern Territory
-    "Bellerive Oval": HOBART, "York Park": HOBART,
+    "Bellerive Oval": HOBART, "York Park": HOBART, "North Hobart": HOBART,
     "Marrara Oval": "Australia/Darwin", "Traeger Park": "Australia/Darwin",
     # Overseas
     "Wellington": "Pacific/Auckland", "Jiangwan Stadium": "Asia/Shanghai",
