@@ -122,8 +122,8 @@ Held = dict[str, tuple[int, float, float]]  # each running sleeve: (period, mult
 
 
 def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequence[float]],
-           limit: float, charge: Charge | None, j: int,
-           wealth: float) -> tuple[float, bool]:  # fmt: skip
+           limit: float, charge: Charge | None, j: int, wealth: float,
+           budget: float = BUDGET) -> tuple[float, bool]:  # fmt: skip
     """Grant the requests of the sleeves whose periods start at one time, in ``held``.
 
     Args:
@@ -134,6 +134,7 @@ def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequ
         charge: The cost of moving money in or out of a sleeve, or None.
         j: The calendar's index of the time.
         wealth: The pool's value at the time, as a share of its start.
+        budget: The capital that the pool holds.
 
     Returns:
         The charges paid, as a share of the starting bankroll, and whether a request was cut.
@@ -141,7 +142,7 @@ def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequ
     before = {sid: held.pop(sid) for sid in starting if sid in held}  # their capital is free
     locked = sum(c for _, _, c in held.values())
     asks = {sid: min(exposures[sid][k], limit) for sid, k in starting.items()}
-    given, cut = grants({s: a for s, a in asks.items() if a > 0}, max(BUDGET - locked, 0.0))
+    given, cut = grants({s: a for s, a in asks.items() if a > 0}, max(budget - locked, 0.0))
     paid = 0.0
     for sid, k in starting.items():
         d = exposures[sid][k]
@@ -159,7 +160,7 @@ def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequ
 def pooled(times: Sequence[str], owns: Mapping[str, Sequence[str]],
            exposures: Mapping[str, Sequence[float]], excess: Mapping[str, Sequence[float]],
            bills: Sequence[float], cap: float | None = None,
-           charge: Charge | None = None) -> Pooled:  # fmt: skip
+           charge: Charge | None = None, budget: float = BUDGET) -> Pooled:  # fmt: skip
     """Run the sleeves as one shared pool of capital.
 
     Args:
@@ -172,12 +173,13 @@ def pooled(times: Sequence[str], owns: Mapping[str, Sequence[str]],
         cap: The most capital that one sleeve can take, or None for no cap.
         charge: The cost of moving money in or out of a sleeve, or None when every move is
             free.
+        budget: The capital that the pool holds: 1, or a cap on leverage (#3483).
 
     Returns:
         The pool's path.
     """
     covers = {sid: spans(own, times) for sid, own in owns.items()}
-    limit = BUDGET if cap is None else cap
+    limit = budget if cap is None else cap
     held: Held = {}
     wealth = 1.0
     returns: list[float] = []
@@ -190,7 +192,7 @@ def pooled(times: Sequence[str], owns: Mapping[str, Sequence[str]],
         starting = {sid: k for sid, k in now.items() if sid not in held or held[sid][0] != k}
         for sid in [s for s in held if s not in now]:
             del held[sid]  # past its last date, so its capital is free
-        paid, cut = _start(held, starting, exposures, limit, charge, j, wealth)
+        paid, cut = _start(held, starting, exposures, limit, charge, j, wealth, budget)
         r = bill + sum(m * excess[sid][j] for sid, (_, m, _) in held.items()) - paid / wealth
         wealth *= 1 + r
         returns.append(r)
