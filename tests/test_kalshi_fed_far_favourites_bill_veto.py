@@ -68,8 +68,8 @@ def test_params_with_no_signals_veto_nothing():
 
 
 def test_lookback_and_move_default_to_the_bill_lead_units():
-    # A rise of 0.20 over 29 days is read with the default 28-day lookback, and passes the
-    # default move of 0.15, so the no favourite is vetoed.
+    # The yield rose 0.20 over 29 days. The default lookback of 28 days reads that rise. It is
+    # more than the default move of 0.15, so the rule vetoes the no favourite.
     params = {"min_days_to_close": 30, "days_to_close": 120, "low": 0.75, "high": 0.95,
               "stake": 0.02, SIGNALS: {SIGNAL: _bills(0.20)}}  # fmt: skip
     assert k.step(AT, OPEN, params)[0] == [BOTH[0]]
