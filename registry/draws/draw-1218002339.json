@@ -1,0 +1,17 @@
+{
+  "id": "draw-1218002339",
+  "drawn_at": "2026-12-18T00:23:39.891266+00:00",
+  "seed": 891266,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": "perennial-softs-five-year-value",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1218002339"
+}

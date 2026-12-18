@@ -1,0 +1,31 @@
+name: Coffee, sugar and cocoa when each is cheap against five years ago and its trend has turned up
+description: "A revision of perennial-softs-five-year-value, after Asness, Moskowitz and Pedersen (2013), used on each ticker against its own past. At the start of each quarter it holds each of ICE coffee (KC), sugar (SB) and cocoa (CC) futures while two conditions hold: the mean of its closes over 252 bars that end 1,134 bars ago (about 4.5 to 5.5 years ago) is above today's close, and its return over the 231 bars that end 21 bars ago (12-1 momentum) is above zero. The book is split equally between the tickers held, and holds bills when none is held. The momentum filter waits for the supply cycle to turn before it buys a cheap soft. The windows come from the source and were set before the test. Yahoo's continuous front months carry roll jumps (#464). The benchmark is the three bought and held equally. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: perennial-softs-five-year-value
+tickers: [KC, SB, CC]
+parameters:
+  value_near: 1134
+  value_window: 252
+  mom_window: 231
+  skip: 21
+  one: 1
+  zero: 0
+rule:
+  score: price
+  when: ratio(mean(lag(price, value_near), value_window), price) > $one and return(lag(price, skip), mom_window) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: back-adjusted continuous coffee, sugar and cocoa futures with a stated roll, from the 1970s
+    expected: removes the roll jumps of Yahoo's front months from the five-year value ratio, the 12-1 momentum and the returns, and adds about five supply cycles before 2000
+    impact: high
