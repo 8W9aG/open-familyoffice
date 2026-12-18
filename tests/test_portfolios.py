@@ -459,7 +459,9 @@ def test_a_portfolio_acts_when_its_most_frequent_strategy_is_due():
     assert monthly.metrics["turnover"].value < daily.metrics["turnover"].value / 5
     reg.strategies["b"] = replace(reg.strategies["b"], horizon="daily")
     mixed = evaluate_portfolio(reg, records, p, swing, AT, Settings(FREE))
-    assert mixed.metrics["turnover"].value == pytest.approx(daily.metrics["turnover"].value)
+    # Only the daily member's half swings each day: the monthly one keeps its targets (#3552).
+    turnovers = [e.metrics["turnover"].value for e in (monthly, mixed, daily)]
+    assert turnovers[0] * 5 < turnovers[1] < turnovers[2] / 2
 
 
 def test_shared_pool_evaluate_portfolio_passes_cap_to_pool_report():
