@@ -1,0 +1,15 @@
+name: Back a division's draws for a month after its draws paid over the last twelve months
+description: "A revision of football-draws-other-divisions, which backed every draw in eleven divisions and lost. On the twelve registered divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2 and G1. A match's draw return is the price less 1 when it was drawn and -1 when it was not, at the best draw price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). For a fixture in calendar month M, when the division had at least 100 played, priced matches in the twelve calendar months before M and their mean draw return was above 0, it bets one unit, 1% of the bankroll, on the draw at the same best price. Home and away wins aren't bet. The idea is the second one in D2's research report (data_through 2026-05-17). The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-draws-other-divisions
+horizon: monthly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]
+benchmark: cash
+parameters:
+  window_months: 12
+  min_matches: 100
+  min_return: 0.0
+  unit_stake: 0.01
+source:
+  cite: D2's research report, docs/tickers/D2.md (section 8, "The second-division draw")
+  sample_end: 2026-05-17

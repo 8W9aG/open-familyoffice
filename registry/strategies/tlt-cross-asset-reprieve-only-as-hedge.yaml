@@ -1,0 +1,29 @@
+name: Long Treasuries unless they fell, with falling stocks a reprieve only while bonds hedge stocks
+description: "At the start of each quarter, holds TLT (20+ year Treasury ETF) unless its return over the last 252 daily bars is negative and either SPY's is positive or the correlation of TLT's and SPY's daily returns over the same 252 bars is positive; then it holds three-month Treasury bills. After Campbell, Sunderam and Viceira (2017), a falling stock market is a reprieve for bonds only while bonds hedge stocks. The grammar has no correlation operator, so the rule compares the spread of the one-bar changes of SPY divided by TLT with that of SPY times TLT: the first is larger exactly when the correlation is below zero. SPY is listed as a ticker only so that the rule can read it: a when-clause true only on TLT keeps it out of the book (#1411). The benchmark is TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: tlt-cross-asset-momentum
+tickers: [TLT, SPY]
+benchmark: TLT
+parameters:
+  lookback: 252
+  window: 252
+  one: 1
+  zero: 0
+rule:
+  score: price
+  when: (return(price, lookback) > $zero or (return(ticker(SPY), lookback) <= $zero and volatility(ratio(ticker(SPY), price), window) > volatility(ratio(ticker(SPY), ratio($one, price)), window))) and ratio(price, ticker(TLT)) >= $one and ratio(price, ticker(TLT)) <= $one
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Campbell, Sunderam and Viceira (2017)
+  sample_end: 2014-12-31
+  published: 2017-09-05
+wanted:
+  - dataset: long Treasury total-return index before 2002
+    provider: Federal Reserve Bank of St. Louis (constant-maturity yields) or Ibbotson/Morningstar
+    access: free
+    adds: a 20-year Treasury return series from before TLT's listing in 2002, so the rule meets the positive stock-bond correlation of the 1970s to the 1990s
+    expected: more than the one spell of positive correlation with falling stocks that the 2002 onward sample holds, so the correlation gate is tested on more than a single year
+    impact: high
