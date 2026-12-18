@@ -410,8 +410,9 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         (#332) are after tax, so the judge phase adds them from :func:`excess_runs` (#3196).
     """
     from open_familyoffice.fees import capacity  # a cycle: impact reads VOLUME_DAYS (#1382)
+
     out = {**leverage(run), **liquidity(run, m, settings.capital),
-           **capacity.report(run, m, settings.capital), **crises(run, m)}
+           **capacity.report(run, m, settings.capital), **crises(run, m)}  # fmt: skip
     if settings.factor is not None:
         known = _levels(records, settings.factor, at)
         out["stress factor share"] = Estimate(

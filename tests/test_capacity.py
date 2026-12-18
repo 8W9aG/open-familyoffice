@@ -43,7 +43,8 @@ def _buy(m, day, quantity=1000.0):
 
 def _share(day, quantity):
     """Impact as a share of price, worked by hand: σ of the 20 daily returns before the day."""
-    ratios = [b / a for a, b in zip(CLOSES[day - 21 : day - 1], CLOSES[day - 20 : day], strict=True)]
+    window = CLOSES[day - 21 : day]
+    ratios = [b / a for a, b in zip(window, window[1:], strict=False)]
     return statistics.stdev(ratios) * math.sqrt(quantity / VOLUME)
 
 
@@ -62,8 +63,9 @@ def test_capacity_is_the_capital_where_the_scaled_fills_take_the_whole_edge():
     # Charge the cost step again at that capital, on the same fills scaled: no edge is left.
     k = at / CAPITAL
     cost = Impact(m, y=1.0)
-    scaled = (cost.share("A", m.times[day], q * k) * CLOSES[day] * q * k / (opened * k)
-              + cost.share("A", m.times[periods], q * k) * CLOSES[periods] * q * k / (closed * k))
+    scaled = cost.share("A", m.times[day], q * k) * CLOSES[day] * q * k / (opened * k) + cost.share(
+        "A", m.times[periods], q * k
+    ) * CLOSES[periods] * q * k / (closed * k)
     assert mu - scaled / periods == pytest.approx(0.0, abs=1e-12)
 
 

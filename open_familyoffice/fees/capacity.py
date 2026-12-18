@@ -1,16 +1,16 @@
 """A run's capacity: the capital at which square-root impact takes its whole edge (#1382).
 
 Under the square-root law (:mod:`impact`), a fill's impact as a share of its price grows with
-the square root of its size. Scale every fill of a run by k, and each fill's impact cost, as a
-share of the wealth, grows by √k. The other costs stay the same share. So at a capital C, with
-the same fills scaled to it, the run's net mean return a period is::
+the square root of its size. Scale every fill of a run by k. Then each fill's impact cost, as a
+share of the wealth, grows by √k. The other costs stay the same share. Take a capital C, with
+the same fills scaled to it. Then the run's net mean return a period is μ(C)::
 
-    μ(C) = μ − Y × D × √(C / C₀)
+    μ(C) = μ − Y × D × √(C / C₀).
 
-μ is the run's net mean return over bills, C₀ its capital, and D the mean impact cost a period
-at Y = 1, as a share of the wealth, when the run's own fills are charged again. μ(C) is 0 at::
+Here μ is the run's net mean return over bills, and C₀ is its capital. D is the mean impact
+cost a period at Y = 1, as a share of the wealth, on the run's own fills. μ(C) is 0 at C*::
 
-    C* = C₀ × (μ / (Y × D))²
+    C* = C₀ × (μ / (Y × D))².
 
 The Sharpe ratio is 0 at the same capital. The strategy's decisions don't run again, so the
 scaled fills ignore the harness's volume cap (``fills.capped``).
@@ -22,7 +22,7 @@ capital of the most pnl, not of zero pnl. Under the square-root law it is C*/2.2
 from __future__ import annotations
 
 import statistics
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING
 
 from open_familyoffice.evaluation import Estimate
@@ -37,8 +37,8 @@ YS = (1.0, 0.5, 2.0)  # the constants of the square-root law that the report giv
 def drag(run: Run, m: Market, capital: float) -> float:
     """The mean impact cost a period at Y = 1, as a share of the wealth, on the run's fills.
 
-    Each fill pays :class:`impact.Impact`'s share of its price. Its wealth is the run's wealth
-    at the start of the first period on the fill's day, because a fill holds its day only.
+    Each fill pays :class:`impact.Impact`'s share of its price. A fill holds its day only. So
+    its wealth is the run's wealth at the start of the first period on the fill's day.
     The position left at the run's end pays the impact to close it, at the last close, against
     the last wealth. The harness marks it at the close with no cost, which flatters a position
     that moves the price (``docs/literature/price-impact-handbook.md``).
@@ -52,7 +52,7 @@ def drag(run: Run, m: Market, capital: float) -> float:
         The sum of each fill's impact cost over its wealth, over the run's periods. 0 when no
         fill pays impact.
     """
-    wealth, starts = capital, {}
+    wealth, starts = capital, dict[date, float]()
     for start, r in zip(m.times, run.returns, strict=False):
         starts.setdefault(start.date(), wealth)
         wealth *= 1 + r
@@ -84,8 +84,7 @@ def report(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
     """
     if not run.returns or not (d := drag(run, m, capital)):
         return {}
-    bills = run.bills or [0.0] * len(run.returns)  # over bills, as stress.leverage reads it
+    bills = run.bills or [0.0] * len(run.returns)  # over bills, as the capital efficiency is
     mu = statistics.fmean(r - b for r, b in zip(run.returns, bills, strict=True))
     return {f"capacity (Y={y:g})": Estimate(capital * (mu / (y * d)) ** 2 if mu > 0 else 0.0)
             for y in YS}  # fmt: skip
-
