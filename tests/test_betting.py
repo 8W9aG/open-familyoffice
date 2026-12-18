@@ -149,6 +149,7 @@ def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
     ev = betting.evaluate(strat, matches, simple_step, NOW, bill_records=bills)
     assert ev.verdict in ("rejected", "candidate", "paper trade")
     assert len(ev.series) == 12
+    assert len(ev.exposures) == 12 and any(x > 0 for x in ev.exposures)  # each day's stake (#3483)
     # The record keeps its bills, the cash benchmark's returns, as the harness's do (#1534).
     assert ev.bills == tuple(r[2] for r in ev.series) and max(ev.bills) > 0
     assert ev.metrics["bets"].value == 13.0

@@ -430,6 +430,7 @@ def test_evaluate_judges_against_cash_with_the_replays_reports():
     markets = [_market(k, rng) for k in range(25)]
     ev = event_replay.evaluate(_strategy(), markets, _buy_all(stake=0.05), NOW)
     assert ev.unit == "test-contracts" and ev.series
+    assert len(ev.exposures) == len(ev.series) and any(x > 0 for x in ev.exposures)  # #3483
     names = {c.name for c in ev.checks}
     assert {"contract fills", "risk-free rate"} <= names
     assert ev.metrics["contracts bought"].value == 25.0

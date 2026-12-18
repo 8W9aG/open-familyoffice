@@ -231,6 +231,18 @@ def test_bad_bills_are_refused(bills, message):
         Evaluation.from_dict(_with(series=SERIES, bills=bills))
 
 
+def test_a_record_carries_its_exposures_and_reads_them_back():
+    e = Evaluation.from_dict(_with(series=SERIES, exposures=[0.5, 0.0]))
+    assert e.exposures == (0.5, 0.0)
+    assert Evaluation.from_dict(e.to_dict()) == e
+    assert e.to_dict()["exposures"] == [0.5, 0.0]
+    assert "exposures" not in Evaluation.from_dict(_with(series=SERIES)).to_dict()  # before #3483
+    with pytest.raises(EvaluationError, match="^exposures has 1 rows, and the series 2$"):
+        Evaluation.from_dict(_with(series=SERIES, exposures=[0.5]))
+    with pytest.raises(EvaluationError, match="^an exposure nan is not a finite number$"):
+        Evaluation.from_dict(_with(series=SERIES, exposures=[0.5, math.nan]))
+
+
 def test_a_record_carries_its_members_and_reads_them_back():
     e = Evaluation.from_dict(_with(series=SERIES, members={"a": [0.01, -0.01], "b": [0, 0.02]}))
     assert e.members == {"a": (0.01, -0.01), "b": (0.0, 0.02)}

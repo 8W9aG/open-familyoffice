@@ -224,7 +224,8 @@ def judged_strategy(sim: Simulated, registry: Registry, strategy: Strategy, at: 
     held = sim.benchmarks[0]
     series = tuple((run.times[i], run.returns[i], held.returns[i]) for i in range(len(run.times)))
     over = {name: Estimate(_excess(run, b, settings)) for name, b in sim.excess_over.items()}
-    judged = replace(judge(case), series=series, bills=run.bills, trades=harness.spells(run.held))
+    judged = replace(judge(case), series=series, bills=run.bills, trades=harness.spells(run.held),
+                     exposures=tuple(sum(abs(w) for w in h.values()) for h in run.held))  # fmt: skip
     e = with_checks(judged, run, registry, list(strategy.tickers), settings,
                     {**sim.reports, **over}, sim.survivor, strategy.leverage)  # fmt: skip
     rival = (competitor_check(sim.competitor, over[COMPETITOR].value),) if sim.competitor else ()
