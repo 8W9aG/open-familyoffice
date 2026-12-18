@@ -2,6 +2,12 @@
 
 Draw `draw-1218061523`: revise, commodities, quarterly. A revision of [`commodity-etf-relative-volatility`](commodity-etf-relative-volatility.md), a new trial in the family of [`commodity-etf-low-volatility`](commodity-etf-low-volatility.md).
 
+## In brief
+
+- **Claim:** Commodity funds held 1/N earn more per unit of risk when each is cut in the quarters it is turbulent against its own past.
+- **Rule:** Each quarter, hold DBA, DBB, DBE, USO, SLV and GLD at 1/6 each, times the fund's 504-day over 63-day volatility, clipped at 1, with the rest in bills.
+- **Result:** Sharpe +0.23 against the six funds' +0.23 from 2007 to 2026, with a drawdown of 61.8% against 63.1%; rejected.
+
 ## Thesis
 
 **What failed in the unit revised.** `commodity-etf-relative-volatility` scored DBA, DBB, DBE, USO, SLV and GLD on their 504-day over 63-day volatility. It held the two highest scores long and the two lowest short, and it was rejected: Sharpe ratio −0.25, and −0.06 after the source's sample end. The ranking changed from quarter to quarter as planned, but the rotation earned nothing. Its write-up gave a reading: a fund that is turbulent against its own past has often just fallen hard, and when it rebounds, the short leg loses. It also said that Moreira and Muir's result is about the timing of risk in one asset, and says nothing about which of six funds earns more. So the unit revised used the volatility signal in a form that its mechanism does not support.
@@ -23,3 +29,45 @@ Draw `draw-1218061523`: revise, commodities, quarterly. A revision of [`commodit
 **The result expected.** A Sharpe ratio above the 1/N benchmark's over the full sample, and a mean gross exposure below 100%, with a smaller maximum drawdown than the benchmark's.
 
 **What refutes it.** A Sharpe ratio at or below the 1/N benchmark's over the full sample, or after 2011.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-etf-vol-managed`, on Yahoo's daily bars from 2007-01-04 to 2026-12-17 (5,021 periods), rebalanced at the start of each quarter. USO, SLV and GLD have prices before 2007, so the book starts with them, and the DB funds join when their 504-day windows fill. The family now has 3 trials. `--family` reran both earlier members to count them. Their verdicts stay rejected: `commodity-etf-low-volatility` Sharpe +0.04, `commodity-etf-relative-volatility` Sharpe −0.25.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.550 against the level 0.95, over 3 trials. StepM does not reject a zero alpha at a family-wise error of 10%. The maximum drawdown, 61.8%, is over the cap of 50%. After costs and tax, its Sharpe ratio over bills is below the benchmark's.
+
+| Metric | The strategy, net | The six, reset each quarter (the verdict's benchmark) | 1/N of the six, held |
+| --- | --- | --- | --- |
+| A year | +4.2% | +4.3% | +2.3% |
+| Volatility | 16.5% | 18.4% | — |
+| Sharpe ratio | +0.23 | +0.23 | +0.13 |
+| Max drawdown | −61.8% | −63.1% | −71.3% |
+| Beta to the benchmark | 0.86 | 1 | — |
+| Mean gross exposure | 92.9% | 100% | 100% |
+
+The costs take 3% of its Sharpe ratio before costs. The FF5 and momentum alpha is +1.6% a year, with a standard error of 3.5%.
+
+**The `after the source` check.** Split at the source's sample end, 2011-12-31:
+
+| Span | Periods | Sharpe ratio | The benchmark's | Mean excess a period |
+| --- | --- | --- | --- | --- |
+| 2007-01 to 2011-12 | 1,259 | +0.50 | +0.42 | +0.000031 |
+| 2012-01 to 2026-12 | 3,762 | +0.26 | +0.28 | −0.000031 |
+
+The small edge before the source's date did not hold after it.
+
+**The thesis did not hold.** Its second refutation happened: after 2011 the Sharpe ratio is +0.26 against the benchmark's +0.28. Over the full sample the two Sharpe ratios are the same to two decimals, +0.234 against +0.233, which is not the gain the claim expected. The change did what it was made for, in its mechanics: the short leg is gone, and with it the loss from the rebounds. The book made +4.2% a year, where the unit revised made −3.4% on the same data. But cutting the turbulent funds bought only a lower volatility, 16.5% against 18.4%, and the return fell with it. The drawdown fell by only 1.3 points. So, in these six funds, a quarter that is turbulent against the fund's own past was not followed by a worse return per unit of risk. This agrees with Cederburg et al. (2020): out of sample, the time-series rule helps about as often as it hurts. Across the three trials of the family, no use of volatility, level, rank against the fund's past, or time-series scale, has earned more than holding the six funds.
+
+## What it did without
+
+- **Scaling up.** Moreira and Muir scale exposure up in calm times as well as down in turbulent ones. The grammar's `scale` is clipped at 1, and the book has no leverage, so this unit scales down only. A scale up in calm quarters would need leverage, which this family does not take.
+- **Variance and a month.** Moreira and Muir scale by the inverse of last month's variance, each month. The draw fixed a quarterly horizon, and the unit uses the ratio of two volatilities, as the unit revised did, so that only the form changed.
+- **History.** The DB funds start in 2007, and the 504-day window uses two of those years, so for most of the years before the source's sample end, only USO, SLV and GLD are held.
+
+## Datasets wanted
+
+None new. The family's root already records continuous commodity futures with stated rolls (Norgate Data, paid), which would give a longer test over the paper's own years.
+
+## Literature issues opened
+
+None. Fuertes, Miffre and Fernandez-Perez (2015) has [issue 1544](https://github.com/8W9aG/open-familyoffice/issues/1544). Moreira and Muir (2017) and the reply of Cederburg et al. (2020) already have pages in `docs/literature/`.
