@@ -2,6 +2,12 @@
 
 Draw `draw-1218174447`: a revise draw for an hourly strategy in the prediction markets market. It revises `polymarket-btc-daily-wallet-copy-top`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A bid that rests at the last price of the side that the 20 most skilled wallets bought earns more than bills, where the taker copy lost.
+- **Rule:** Each hour, bid for the side that the top 20 wallets bought on net in the last hour, at its last price, with 5% of the bankroll, and hold it to resolution.
+- **Result:** Sharpe -1.70 and -52.9% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 78.7%; rejected.
+
 ## The claim
 
 When the 20 most skilled wallets in Polymarket's daily Bitcoin up-or-down markets buy a side on net in the last hour, a bid for that side that rests on the book at its last price for the next hour earns more than the bill rate. It earns more than the taker copy of `polymarket-btc-daily-wallet-copy-top` did.
@@ -54,3 +60,29 @@ Every parameter is that of `polymarket-btc-daily-wallet-copy-top`. The only chan
 Expected: fewer fills than the taker copy, and a return a year below bills, because of adverse selection. A verdict of rejected.
 
 Refuted if the mean return on each dollar staked is at or below 0, or if the bankroll earns at or below bills over the test.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-daily-wallet-copy-top-maker --family`, on the series' 643 markets from 16 March 2025 to 18 December 2026, each trade with its taker's wallet, from the local copy of the Modal Volume's series (`volume-staging/prediction-markets`). The contract replay rests each bid as a maker for the hour after the decision. It fills the bid at its price, at the trades of that hour below it, up to each trade's size. Idle cash earns the three-month bill rate, and the verdict is after United Kingdom tax. It is one trial, with no search. The run also reran the family's other three members, so that each record counts four trials. No member's verdict changed. A replay of the rule from a scratch script matched the record within 5 × 10⁻⁸ in each period, and gave the position counts below.
+
+## The result
+
+**Rejected.** The thesis is refuted: the bankroll lost 73.4% in all, -52.9% a year, against bills' +4.0% a year. The Sharpe ratio was -1.70 and the drawdown 78.7%. The deflated Sharpe ratio was 0.000 over the family's four trials. StepM didn't reject zero, and the excess after costs and tax and the drawdown cap both failed. The maker's copy did worse than the taker's copy, which lost 20.3% a year in the same rerun.
+
+- **Fills.** The rule sent 4,628 orders, the same as the taker copy, because the ranking and the side are the same. 494 filled, against the taker copy's 503. It paid no fees.
+- **The positions.** Of 493 settled positions, 267 won, or 54.2%. The mean return on a dollar staked was -1.0% (t = -0.2), against the taker copy's -2.7%. The median position gained 16.3%. Five cheap contracts that won, each at 2 to 4.3 times their cost, add 2.8 points to the mean. Without them the mean is -3.8%. So the bid filled at a better price than the taker paid, but the bankroll lost more. The bankroll compounds its losses, so the mean per dollar is a poor guide to it here.
+- **After the source.** Split at 28 April 2026, the end of Reichenbach and Walther's data: before it, a Sharpe ratio of -1.27 over 409 days, with a mean excess of -0.16% a day. After it, -2.22 over 234 days, with -0.26% a day. The rule lost in both spans, and more after.
+
+The expected cause holds: adverse selection. The bid fills only when a taker sells the side below its last price, which is when Bitcoin has moved against the side. A maker's bid keeps the price at the decision, but it fills on the trades that carry the bad news. This agrees with the `polymarket-wallet-copy` paper: the top wallets only break even, so there is little edge to copy at any price an hour later. It also agrees with `polymarket-btc-monthly-no-maker`, which lost as a maker in the monthly series.
+
+## What it did without
+
+- **An order book.** The replay fills a bid only at later trades below it, not by its place in the queue. It can't see when a bid at the last price would have been first in the queue, or when it would have been last.
+- **A faster copier.** The rule decides on the hour. The paper finds that a follower earns about zero at the next trade and a minute later, so a faster maker might keep more of the leaders' price.
+- **The makers' records.** The data give only the taker's wallet, so the ranking can't see wallets that mostly make.
+
+Under `wanted`, the spec asks for Polymarket's on-chain fills with both counterparties.
+
+## Literature
+
+The thesis rests on `docs/literature/polymarket-market-selection.md` and the repo's `polymarket-wallet-copy` paper, both already here. No new source was read, so no literature issue was opened.
