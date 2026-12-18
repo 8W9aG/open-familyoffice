@@ -90,3 +90,7 @@ The harness says **candidate**. The run covers 1993-02-01 to 2026-12-16, 9,857 d
 ## Literature
 
 No new issue. Maillard, Roncalli and Teïletche (2010) is reviewed in `docs/literature/equal-risk-contribution.md`. Moskowitz, Ooi and Pedersen (2012) and the other sleeves' sources are covered by their write-ups.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.65 to +0.65, the maximum drawdown from 17% to 17%, and the turnover from 0.64% to 0.62% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
