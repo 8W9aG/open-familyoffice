@@ -190,7 +190,7 @@ def _import_optionsdx() -> None:
 
 def _import_aussportsbetting() -> None:
     """Keep the prices of the AFL spreadsheet waiting in the Volume's inbox, then commit (#3507)."""
-    from open_familyoffice.data.markets.aussportsbetting import FILE, INBOX, import_file
+    from open_familyoffice.data.aussportsbetting import FILE, INBOX, import_file
 
     found, kept, missing = import_file(Path(DATA), Path(DATA) / INBOX / FILE, datetime.now(UTC))
     print(f"{found} matches in the sheet, {kept} rows new or changed")

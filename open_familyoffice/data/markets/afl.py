@@ -21,8 +21,9 @@ Adelaide and Adelaide matches are wrong.
 
 **The odds.** AFL Tables has none, so a row's ``odds`` are empty. :data:`ODDS_API_TEAMS` maps The
 Odds API's team names to AFL Tables' names, so that its quotes join these rows.
-:mod:`aussportsbetting` puts prices in the rows (#3507). A new row from :func:`pull` must not hide
-them. So it takes the prices and the other added fields of the match's last kept row.
+``open_familyoffice.data.aussportsbetting`` puts prices in the rows (#3507). A new row from
+:func:`pull` must not hide them. So it takes the prices and the other added fields of the
+match's last kept row.
 """
 
 from __future__ import annotations

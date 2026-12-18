@@ -122,6 +122,20 @@ def _prices(row: dict[str, str], columns: dict[str, str], day: date) -> dict[str
     return out
 
 
+def _cell(row: dict[str, str], columns: dict[str, str], name: str) -> str | None:
+    """One cell's text, by its column's name.
+
+    Args:
+        row: The row's cells, by column letters.
+        columns: Each column name's letters.
+        name: The column's name.
+
+    Returns:
+        The text, or None when the cell is empty or the sheet has no such column.
+    """
+    return row.get(columns[name]) if name in columns else None
+
+
 def read(data: bytes) -> list[dict[str, Any]]:
     """The sheet's matches, with their prices.
 
@@ -151,12 +165,12 @@ def read(data: bytes) -> list[dict[str, Any]]:
         if not (serial := row.get(columns[DATE])):
             continue  # a blank row
         day = EPOCH + timedelta(days=int(float(serial)))
-        count = row.get(columns.get(BOOKMAKERS, ""))
+        count = _cell(row, columns, BOOKMAKERS)
         out.append({
             "date": day.isoformat(), "home": team(row[columns[HOME]]),
             "away": team(row[columns[AWAY]]), "odds": _prices(row, columns, day),
             "odds_bookmakers": int(float(count)) if count else None,
-            "odds_note": row.get(columns.get(NOTES, "")),
+            "odds_note": _cell(row, columns, NOTES),
         })  # fmt: skip
     return out
 
@@ -180,7 +194,9 @@ def join(
         key = (match["date"], match["home"], match["away"])
         if key not in rows:
             day = date.fromisoformat(match["date"])
-            either = [((day + timedelta(days=d)).isoformat(), *key[1:]) for d in (-1, 1)]
+            # pragma: no mutate, equivalent: day - d over (-1, 1) gives the same two days
+            days = [day + timedelta(days=d) for d in (-1, 1)]  # pragma: no mutate
+            either = [(d.isoformat(), *key[1:]) for d in days]
             near = [k for k in either if k in rows]
             key = near[0] if len(near) == 1 else key
         if (row := rows.get(key)) is None:
@@ -197,6 +213,9 @@ def join(
 def import_file(root: Path, path: Path, pulled: datetime) -> tuple[int, int, list[str]]:
     """Read the sheet, and keep its prices in the store's AFL match rows.
 
+    A store with no AFL match rows, or no file at ``path``, gives ``FileNotFoundError``. A file
+    that is not the sheet gives ``ValueError`` (:func:`read`).
+
     Args:
         root: The store's root: the Volume's mount, or a local folder.
         path: The file, such as ``<root>/inbox/aussportsbetting/afl.xlsx``.
@@ -205,10 +224,6 @@ def import_file(root: Path, path: Path, pulled: datetime) -> tuple[int, int, lis
     Returns:
         The sheet's matches, how many rows were new or changed, and one line for each sheet
         match with no AFL Tables row.
-
-    Raises:
-        FileNotFoundError: The store has no AFL match rows, or the file is not there.
-        ValueError: The file is not the sheet (:func:`read`).
     """
     football.require(root, [afl.DIVISION])
     found = read(path.read_bytes())

@@ -17,7 +17,7 @@ def command(path: Path, root: Path) -> None:
         path: The spreadsheet, ``afl.xlsx``, as the maintainer downloaded it.
         root: The store's root, which has AFL Tables' match rows.
     """
-    from open_familyoffice.data.markets import aussportsbetting
+    from open_familyoffice.data import aussportsbetting
 
     found, kept, missing = aussportsbetting.import_file(root, path, datetime.now(UTC))
     click.echo(f"{found} matches in the sheet, {kept} rows new or changed")

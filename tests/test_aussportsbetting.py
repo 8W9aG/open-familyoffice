@@ -13,7 +13,8 @@ from click.testing import CliRunner
 
 from open_familyoffice import betting
 from open_familyoffice.cli import main
-from open_familyoffice.data.markets import afl, aussportsbetting, football
+from open_familyoffice.data import aussportsbetting
+from open_familyoffice.data.markets import afl, football
 from tests.test_aqr import workbook
 
 PULLED = datetime(2026, 12, 18, 9, tzinfo=UTC)
@@ -120,6 +121,15 @@ def test_cloudflares_challenge_page_in_place_of_the_file_fails_with_a_clear_mess
     page = b"<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>"
     with pytest.raises(ValueError, match="not a workbook.*Cloudflare"):
         aussportsbetting.read(page)
+
+
+def test_a_sheet_with_only_the_needed_columns_gives_matches_with_no_prices():
+    data = workbook([[("A1", "Date", True), ("B1", "Home Team", True), ("C1", "Away Team", True)],
+                     [("A2", _serial(date(2010, 1, 1)), False), ("B2", "Sydney", True),
+                      ("C2", "Carlton", True)]], sheet="Data")  # fmt: skip
+    assert aussportsbetting.read(data) == [
+        {"date": "2010-01-01", "home": "Sydney", "away": "Carlton", "odds": {},
+         "odds_bookmakers": None, "odds_note": None}]  # fmt: skip
 
 
 def test_a_sheet_with_no_header_row_fails():

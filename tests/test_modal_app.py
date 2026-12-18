@@ -375,7 +375,7 @@ def test_pull_afl_pulls_the_given_seasons_or_this_year_into_the_volume_then_comm
 
 def test_import_aussportsbetting_keeps_the_inbox_sheet_then_commits(monkeypatch, capsys):
     """The task reads the sheet in the Volume's inbox, prints what it kept, and commits (#3507)."""
-    from open_familyoffice.data.markets import aussportsbetting
+    from open_familyoffice.data import aussportsbetting
 
     modal_app, calls = _app(), []
 
