@@ -2,6 +2,12 @@
 
 Draw `draw-1218205238`: a revise draw of `tlt-month-end-last-session` for an hourly strategy in the bonds market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Long Treasuries rise in the daytime of the last session of February, May, August and November, when new long bonds extend the index most.
+- **Rule:** Hold TLT from 10:30 to 16:00 New York time on the last session of a refunding month, else bills.
+- **Result:** Sharpe +0.38 and +2.2% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 2%; rejected.
+
 ## The claim
 
 The month-end demand for duration is largest in the months when the Treasury issues new long bonds: February, May, August and November, the quarterly refunding months. In those months the index adds new 10-, 20- and 30-year issues, and its duration extends most. So long-term Treasuries rise in the daytime of the last session of those four months. Hold TLT from 10:30 to 16:00 New York time on the last session of a refunding month, and hold bills at all other hours. The book earns more than bills after costs, and it does so also after 2019.
@@ -53,3 +59,53 @@ The same section gives August as TLT's month with the highest mean daily return,
 Expected: the held sessions earn more over bills than the parent's sessions did, about 15 to 25 bp a session, and they earn more than bills also from 2020. The rule holds about 98 sessions in 24 years, so its t will be small. The book is exposed less than 1% of the time, so its return a year will be close to bills'.
 
 Refuted if the return a year after costs is not above bills', if the deflated Sharpe ratio is below the harness's level, or if the held sessions from 2020 earn less than bills. A mean a session that is not above the parent's mean would refute the mechanism's claim that the extension's size sets the demand, whatever the verdict.
+
+## The result
+
+The test: `scripts/backtest.py tlt-month-end-refunding-last-session --family`, on Alpha Vantage's hourly TLT bars from 2002-07-30 to 2026-12-17 (42,855 bars), with idle cash at the three-month bill rate and UK tax. The rule held TLT in 98 sessions, 484 bars, all of them the last sessions of February, May, August and November.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.341 against the level 0.95, over 5 trials in the family. StepM does not reject a zero alpha. The harness's check of the excess after costs and tax passes, but only just: the mean excess over bills rounds to 0.000000 a period.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | +71.0% | +54.0% |
+| A year | +2.2% | +1.8% |
+| Volatility | 1.2% | 0.2% |
+| Sharpe ratio | +0.38 | — |
+| Max drawdown | −2.1% | −0.0% |
+
+Time in the market was 1.4%. Costs came to 2.5% of capital. The held bars earned +0.020% each, with an in-market PSR of 0.981. A null of random entries with the same exposure puts that at its 90th percentile (p = 0.11), so the shared pool's test at p = 0.05 fails.
+
+Each held session earned this much more than bills over the same bars, after costs. The same count, on the refreshed record of `tlt-month-end-last-session`, gives its sessions in the other eight months:
+
+| Span | Refunding sessions | Mean a session | Share above bills | t | Other months, sessions | Other months, mean | Other months, t |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2002 to 2014 | 50 | +0.095% | 64% | +1.13 | 100 | +0.079% | +1.49 |
+| 2015 to 2019 | 20 | −0.034% | 70% | −0.33 | 40 | +0.079% | +1.68 |
+| 2020 to 2026 | 28 | +0.159% | 64% | +1.36 | 55 | −0.177% | −2.97 |
+| All | 98 | +0.087% | 65% | +1.49 | 195 | +0.007% | +0.19 |
+
+By this count the parent's 293 sessions earned +0.033% each. That differs from its own write-up's +0.053%, because the two counts take the bars of a session differently, as the write-up of `tlt-month-end-penultimate-session` also found.
+
+**The thesis did not hold.** Two of its three tests pass: the return a year is above bills', and the sessions from 2020 earn more than bills, +0.16% each. The third fails: the deflated Sharpe ratio is 0.341, far below the level. The mean a session is above the parent's, +0.087% against +0.033%, so the mechanism's claim is not refuted. But it is about half of the 15 to 25 bp that the thesis expected, and its t of +1.5 over 98 sessions is not significant.
+
+**The after the source check passes.** The split is at the source's publication, 2019-12-31. Before it, the mean excess over bills is +0.0000020 a bar. After it, it is +0.0000037 a bar. This is the only member of the family whose excess is larger after the paper than before.
+
+What the split shows: the parent's reversal after 2019 came from the eight months with small extensions. Those sessions earned −0.18% each from 2020, with a t of −3.0, and the refunding months' sessions earned +0.16%. That is the pattern that the mechanism predicts. But the refunding months did not show it from 2015 to 2019, when they earned less than the other months. With 28 sessions from 2020, the difference may be chance. A sixth trial in this family would also have to beat a DSR that counts six trials.
+
+A caution on the order of work: the thesis and this rule were committed and pushed (in the claim commit) before the test. But the parent's existing record was then split by month before this unit's run finished. That could not change the rule, but it is reported here. The split of the other months from 2020 is now known, so a later trial that holds only those months short, or that changes the months, was fitted after the fact and must count as a trial here.
+
+## What it did without
+
+- **The extension itself.** The rule uses the month as a proxy for the size of the index's extension. The index's own month-end duration change is not free, and the auction data give new issues but not the index's weights. In a month with a small refunding or a large reopening, the proxy is wrong.
+- **The opening hour and the index's pricing time.** Alpha Vantage's first bar closes at 10:30, and the window holds to 16:00, an hour after the index prices at about 15:00. Minute bars would let the rule start at 09:30 and sell at 15:00.
+- **A short sample.** 98 sessions in 24 years, 28 of them from 2020. No test on this sample can separate an edge of a few basis points a session from zero.
+- **The source.** Only summaries of Hartley and Schwarz (2019) were read, and no new source was read in this unattended run.
+
+## Wanted
+
+`polygon-us-etf-intraday` (Polygon.io, paid, $29/month) is recorded under `wanted` in the spec: minute bars of TLT, to end the window at the index's 15:00 pricing and to start it at 09:30.
+
+## Literature issues opened
+
+None. Issue #1207 (Hartley & Schwarz, 2019, with the New York Fed's 2024 post) is open and covers both sources.
