@@ -2,7 +2,7 @@
   "strategy": "tlt-cross-asset-momentum",
   "fingerprint": "ed0a94be06186ac639e8203fcdc38efcb9a5210d8927bfd4b8e5aaf9e36227c3",
   "context": "468a2f8a8a32d43744124126d49fa4b62cb0fd9edd30f49ef7b0f2d67ff8fd2f",
-  "run": "2026-12-18T00:49:42.099158+00:00",
+  "run": "2026-12-18T03:23:53.048775+00:00",
   "start": "2002-10-02T04:00:00+00:00",
   "end": "2026-12-17T05:00:00+00:00",
   "periods": 6092,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.134 against the level 0.95, over 4 trial(s)"
+      "reason": "DSR 0.136 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -361,7 +361,7 @@
     "mean gross exposure": 0.248030203546,
     "time in market": 0.248030203546,
     "capital efficiency": -0.0374349007784,
-    "dsr": 0.134298779379,
+    "dsr": 0.136161546432,
     "sharpe": 0.00692302492446,
     "sharpe, excess": -0.00762146079978,
     "autocorrelation": -0.00958948843012,

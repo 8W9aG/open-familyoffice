@@ -2,6 +2,12 @@
 
 Draw `draw-1218032111`: a revise draw for a quarterly bonds strategy, on `tlt-unless-both-cross-asset-signals-bearish`. This is a new trial in the family of `tlt-cross-asset-momentum`, its fifth. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Falling stocks are good news for falling Treasuries only while bonds hedge stocks, so otherwise leave on the bonds' own fall.
+- **Rule:** Each quarter, hold TLT unless its 252-day return is negative and SPY's is positive or their correlation is positive, else bills.
+- **Result:** Sharpe -0.03 against TLT's +0.13 from 2002 to 2026, with a drawdown of 35% against 49%; rejected.
+
 ## What failed in the unit it revises
 
 `tlt-unless-both-cross-asset-signals-bearish` held TLT unless TLT's 252-day return was negative and SPY's was positive, and then held bills. It was rejected: a net Sharpe ratio of -0.03 against TLT's +0.13 from 2002 to 2026, with a DSR of 0.377. Two things failed:
@@ -44,3 +50,34 @@ Pitkäjärvi, Suominen and Vaittinen (2020) say that past stock returns predict 
 Expected: the same as the unit it revises in most quarters, because the correlation was negative from 2000 to 2021. It differs only when both TLT and SPY fell over the year while the correlation was positive. That is the second half of 2022 and some quarters of 2023, so it should stay out of TLT then and lose less than -13% in 2022. It keeps the losses of 2010, 2011 and 2014. So a net Sharpe ratio a little above the unit it revises, and perhaps not above TLT's.
 
 Refuted if the net Sharpe ratio is at or below TLT held's, or the deflated Sharpe ratio, counted over the family's five trials, is below the harness's level.
+
+## The result
+
+The harness says **rejected**. Run on 2002-10-02 to 2026-12-17, 6,092 daily periods, as the fifth trial in the family of `tlt-cross-asset-momentum`.
+
+| Metric | Strategy, net | TLT bought and held |
+| --- | --- | --- |
+| A year | +0.8% | +2.5% |
+| Volatility | 11.1% | 14.2% |
+| Sharpe ratio | -0.03 | +0.13 |
+| Max drawdown | -35.2% | -48.9% |
+
+- The deflated Sharpe ratio is 0.258 over 5 trials, against the level of 0.95. StepM does not reject zero alpha. Its excess over TLT after costs and tax is negative. These are the failed gating checks.
+- **The correlation gate changed one half-year in 24 years.** The rule holds TLT in the same spells as the unit it revises, except that it is in bills from 2023-01-03 to 2023-07-03, where the unit it revises held TLT. Its whole return is +22.3% against +21.7%, and its 2023 return is +7.2% against +6.6%. In every other year the two rules have the same return.
+- **The gate did not act when the thesis said it would.** In July 2022 TLT's and SPY's 252-day returns were both negative, but the correlation of their daily returns over the 252 bars was still negative: the year from July 2021 held more days of the old hedge than of the new co-movement. So the rule went back into TLT on 2022-07-05, as the unit it revises did, and lost the same: its 2022 return is -13%, against -31% for TLT. The correlation turned positive only by the start of 2023, when TLT had stopped its fall. From January to early July 2023 the rule made +4.4% and TLT made +4.5%. So the late exit neither cost nor gave much.
+- It is in TLT 55% of the time. Its days in TLT earned nothing: the in-market return is -0.002% a day, and the exposure null puts it at the 16th percentile of random holdings with the same exposure (p = 0.84).
+- **After the source's sample end** (2014-12-31), over 3,008 periods, its Sharpe ratio is +0.11, against -0.02 for TLT held, and its mean excess over TLT is positive (+0.006% a period). Before it, its Sharpe ratio is 0.15 against TLT's 0.54. This after-source excess is not the gate's: the unit it revises has the same excess after 2014-12-31 to within 0.0001% a period. It comes from the exit of the first half of 2022, which both rules share.
+- Costs are 0.3% of capital.
+
+Refuted. Its net Sharpe ratio is below TLT held's, and the DSR is far below the level. The idea may be right, but a one-year correlation is too slow to act on it: the correlation of TLT and SPY turned positive about a year after the inflation regime began, and so the gate closed after TLT's fall had ended. In the 2002 onward sample there is only one spell in which both funds fell over a year, so the gate has one chance to act. The rerun of the family for its five trials keeps each earlier verdict: `tlt-cross-asset-momentum` is rejected (DSR 0.136), `tlt-unless-both-cross-asset-signals-bearish` is rejected (DSR 0.259), `tlt-two-cross-asset-votes` is rejected (DSR 0.245) and `tlt-cross-asset-exit-unless-steep` is rejected (DSR 0.524).
+
+## What it had to do without
+
+- A correlation operator. The rule measures the sign of the correlation by the spread of the one-bar changes of SPY divided by TLT against SPY times TLT, as `ief-stock-bond-hedge` does. This gives the sign of the covariance of the log changes, which is the sign of the correlation.
+- A faster measure of the stock–bond regime. A shorter window, or a measure of inflation news such as survey forecasts of inflation, could close the gate earlier in 2022. That is a new trial, and its window would be chosen with knowledge of 2022.
+- Data before TLT's listing in 2002. The 1970s to the 1990s held long spells of positive stock–bond correlation, the regime that the gate is for. A long Treasury total-return series from before 2002, recorded under `wanted`, would test it there.
+- The paper of Pitkäjärvi, Suominen and Vaittinen (2020): its full text was not read, so its lookback and sizing are unknown, as in the units it revises.
+
+## Literature issues
+
+None opened. Campbell, Sunderam and Viceira (2017) has a page in `docs/literature/campbell-sunderam-viceira-bonds.md`. Pitkäjärvi, Suominen and Vaittinen (2020) is already named in the units this revises, and the run is unattended, so no new source was read.
