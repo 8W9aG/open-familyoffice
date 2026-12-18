@@ -8,7 +8,7 @@ import pytest
 
 from open_familyoffice import holdings, tick
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.data.markets import filer_holdings as fh
+from open_familyoffice.data.markets.filers import holdings as fh
 from open_familyoffice.store import KNOWN, Source, Store
 
 A, B = "037833100", "594918104"  # two wanted CUSIPs

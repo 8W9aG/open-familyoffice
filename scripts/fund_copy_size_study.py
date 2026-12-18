@@ -34,7 +34,7 @@ from insider_copy_study import STORE, record  # noqa: E402
 from labinacan.progress import Progress  # noqa: E402
 
 from open_familyoffice import units  # noqa: E402
-from open_familyoffice.data.markets import filer_sizes as fs  # noqa: E402
+from open_familyoffice.data.markets.filers import sizes as fs  # noqa: E402
 from open_familyoffice.store import KNOWN, Store  # noqa: E402
 from open_familyoffice.strategies import Data, records  # noqa: E402
 from open_familyoffice.strategies.own import _parts  # noqa: E402

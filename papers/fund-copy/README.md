@@ -187,7 +187,7 @@ No step draws at random. The control's filers come from a hash that never change
 
 ### The units
 
-The two rules are [`fund-copy-skilled`](https://open-familyoffice.com/strategies/fund-copy-skilled.html) and [`fund-copy-hashed`](https://open-familyoffice.com/strategies/fund-copy-hashed.html). The rule input `followed` is in `open_familyoffice/grammar/filer_reads.py`, and the fetcher in `open_familyoffice/data/markets/filer_holdings.py`. The measures are in `scripts/fund_copy_measures.py`, and the 162 identifiers of the 140 stocks are in their files in `registry/tickers/`.
+The two rules are [`fund-copy-skilled`](https://open-familyoffice.com/strategies/fund-copy-skilled.html) and [`fund-copy-hashed`](https://open-familyoffice.com/strategies/fund-copy-hashed.html). The rule input `followed` is in `open_familyoffice/grammar/filer_reads.py`, and the fetchers in `open_familyoffice/data/markets/filers/holdings.py` and `open_familyoffice/data/markets/filers/sizes.py`. The size study is `scripts/fund_copy_size_study.py`. The measures are in `scripts/fund_copy_measures.py`, and the 162 identifiers of the 140 stocks are in their files in `registry/tickers/`.
 
 ### The models
 

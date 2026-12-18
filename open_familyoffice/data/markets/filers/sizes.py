@@ -1,6 +1,6 @@
 """Each Form 13F filer's opened, closed, increased, cut and amended positions (#3411).
 
-``sec-13f-filers`` (:mod:`filer_holdings`) keeps only a filer's opened and closed positions,
+``sec-13f-filers`` (:mod:`holdings`) keeps only a filer's opened and closed positions,
 each with the same weight. This dataset reads the same SEC zips and adds three things:
 
 - An *increase* or a *cut* of a position that the filer held in both reports. The test reads
@@ -27,7 +27,7 @@ A bar is one event. Its fields:
   the event, or before it for a closed position or a cut.
 - :data:`WEIGHT`: the event's weight, from 0 to 1.
 
-This module reads the original reports as :mod:`filer_holdings` does, with the same quarters
+This module reads the original reports as :mod:`holdings` does, with the same quarters
 and the same times. An amendment's bar sits at 00:00 UTC on its filing date. It is known from
 00:00 UTC on the next day. An amendment gives no bars when its quarter has no original
 report. It also gives none when its quarter is more than :data:`KEEP` quarters old.
@@ -42,7 +42,7 @@ from datetime import UTC, datetime, timedelta
 from labinacan.progress import Progress
 
 from open_familyoffice import holdings
-from open_familyoffice.data.markets import filer_holdings as fh
+from open_familyoffice.data.markets.filers import holdings as fh
 from open_familyoffice.store import KNOWN, Bar
 
 DATASET = "sec-13f-filer-sizes"  # the dataset's registry id
@@ -224,7 +224,7 @@ def bars(rows: Iterable[Row]) -> list[Bar]:
 
 
 def _registered() -> frozenset[str]:
-    """Each CUSIP that a ticker names in this dataset (:func:`filer_holdings.registered`).
+    """Each CUSIP that a ticker names in this dataset (:func:`holdings.registered`).
 
     Returns:
         The CUSIPs.

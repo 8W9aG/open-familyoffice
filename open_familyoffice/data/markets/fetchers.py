@@ -46,8 +46,6 @@ from open_familyoffice.data.markets import (
     aqr,
     coinbase,
     cups,
-    filer_holdings,
-    filer_sizes,
     insider_owners,
     kalshi,
     polymarket,
@@ -68,6 +66,8 @@ from open_familyoffice.data.markets.alpha_vantage_dividends import (
 from open_familyoffice.data.markets.alpha_vantage_prices import (
     alpha_vantage_prices as alpha_vantage_prices,
 )
+from open_familyoffice.data.markets.filers import holdings as filer_holdings
+from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept

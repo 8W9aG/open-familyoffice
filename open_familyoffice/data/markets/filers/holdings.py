@@ -56,7 +56,7 @@ DATASET = "sec-13f-filers"  # the dataset's registry id
 FILER, SIGN, SHARES, VALUE = "filer", "sign", "shares", "value"
 FIELDS = (FILER, SIGN, SHARES, VALUE)
 FORM = "13F-HR"  # the original report: amendments are left out
-AMENDMENT = "13F-HR/A"  # an amendment: only filer_sizes reads it, and only a NEW HOLDINGS one
+AMENDMENT = "13F-HR/A"  # an amendment: only filers.sizes reads it, and only a NEW HOLDINGS one
 NEW_HOLDINGS = "NEW HOLDINGS"  # the cover page's type of an amendment that adds positions (#3411)
 REPORT = "13F HOLDINGS REPORT"  # the cover page's type of a report with every position
 TICK = timedelta(microseconds=1)  # the gap between two bars of one day
@@ -282,7 +282,7 @@ def replay(built: Built, reports: Iterable[Report]) -> None:
     """
     for report in reports:
         if report.amended:
-            continue  # an amendment: only filer_sizes reads it (#3411)
+            continue  # an amendment: only filers.sizes reads it (#3411)
         before = built.last.get(report.filer)
         if before is not None and report.period <= before[0]:
             continue  # a second report for a quarter, or an older quarter

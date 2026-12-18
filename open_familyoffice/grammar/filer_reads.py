@@ -2,13 +2,14 @@
 
 A copy-trading rule follows the fund managers who did well before. A filer's record here is
 each position that it opened or closed in any ticker of the rule. The positions come from
-``sec-13f-filers`` (:mod:`open_familyoffice.data.markets.filer_holdings`). Such a position is
+``sec-13f-filers`` (:mod:`open_familyoffice.data.markets.filers.holdings`). Such a position is
 an *event*. It is
 signed +1 when opened and -1 when closed. Its outcome is the signed return of the ticker over
 ``hold`` bars. The return starts at the close of the first bar at which the filing was public.
 An outcome counts only from the bar at which it ends, so no choice reads a later price.
 
-Two optional fields read ``sec-13f-filer-sizes`` (:mod:`filer_sizes`, #3411) in its place.
+Two optional fields read ``sec-13f-filer-sizes`` in its place
+(:mod:`open_familyoffice.data.markets.filers.sizes`, #3411).
 ``events`` chooses the events. ``opened`` reads the opened and closed positions. ``resized``
 also reads the increases and cuts. ``amended`` also reads the positions that a NEW HOLDINGS
 amendment opened. An increase counts as +1 and a cut as -1, as an opened and a closed position
@@ -41,8 +42,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Any
 
-from open_familyoffice.data.markets import filer_sizes
-from open_familyoffice.data.markets.filer_holdings import DATASET, FILER, SIGN
+from open_familyoffice.data.markets.filers import sizes as filer_sizes
+from open_familyoffice.data.markets.filers.holdings import DATASET, FILER, SIGN
 from open_familyoffice.grammar import copy_reads
 from open_familyoffice.grammar.copy_reads import CLOSE, Record, chosen
 from open_familyoffice.store import KNOWN
