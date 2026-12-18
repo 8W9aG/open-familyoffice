@@ -1,0 +1,13 @@
+name: Back the team whose market rating is rising
+description: "On the thirteen registered divisions: E0 to E3, D1, D2, I1, I2, SP1, SP2, F2, G1 and P1. A team's market rating comes from the odds alone. The market's view of a match is ln(p_home / p_away), from the mean of the inverse odds across the individual bookmakers in football-data's files, scaled so the three outcomes sum to 1. After each match, each team's rating moves by 0.2 of the error between that view and the division's home term plus the two ratings, and the home term moves by 0.01 of it. A team's momentum is its rating now minus its rating six matches before, once it has 18 matches in the division. When one team's momentum is at least 0.3 above the other's, it bets one unit, 1% of the bankroll, on that team to win, at the best pre-match price among the individual bookmakers (not the Avg or Max summaries, and not the Betfair exchange). Draws and other matches aren't bet. The rule is this unit's own. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1, P1]
+benchmark: cash
+parameters:
+  k: 0.2
+  k_home: 0.01
+  lookback: 6
+  warmup: 12
+  gap: 0.3
+  unit_stake: 0.01
