@@ -70,3 +70,20 @@ The book was in the market 4.2% of the periods, one hour each weekday. Costs cam
 ## Literature
 
 No new literature issue was opened. The thesis cites only Gao, Han, Li and Zhou (2018), which `docs/literature/market-intraday-momentum.md` reviews. The FX source that would bear on it, Elaut, Frömmel and Lampaert (2018), already has an open review issue, #1832, and this unit was added to it.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-05-05 to 2026-12-18, 147,528 hourly periods. Yahoo's history started on 2024-02-19.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -6.2% | -100.0% |
+| Sharpe ratio, net | -10.50 | -0.91 |
+| Maximum drawdown | -16.6% | -100.0% |
+| Costs, of capital | 26.9% | 113.0% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The rule loses all its capital. The bars at its worst hours are normal. The equity falls year by year, as it also fell in the 3-year Yahoo test. Over 23 years, those losses compound to zero.
+
+The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.

@@ -16,6 +16,7 @@ import pytest
 
 from open_familyoffice import cot, filings, gdelt, membership, spincos, wikipedia
 from open_familyoffice import fred as fredapi
+from open_familyoffice.data import dukascopy
 from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
@@ -380,7 +381,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
             "alpha-vantage-earnings": alpha_vantage_earnings.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
-            "cleveland-fed-nowcast": cleveland_nowcast.fetch,
+            "cleveland-fed-nowcast": cleveland_nowcast.fetch, "dukascopy": dukascopy.fetch,
             } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {
                 "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
                 "sec-13f-filers": None, "sec-13f-filer-sizes": None, "spinco-prices": None,
