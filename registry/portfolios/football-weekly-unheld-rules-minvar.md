@@ -4,6 +4,12 @@ Draw `draw-1218064156`: an explore draw for a weekly portfolio in the sports bet
 
 The draw suggested `football-strong-favourites-other-divisions`, `hyg-uk-rate-easing`, `platinum-cheap-against-gold-uptrend`, `polymarket-btc-monthly-calm-long-shot-fade` and `yen-stress-exit`, with `shrunk_min_variance` weighting. The weighting is the draw's own. Of the suggestions, only `football-strong-favourites-other-divisions` is in the sports betting market, so it is a member. It acts monthly, so the portfolio also needs a weekly member to be weekly. `yen-stress-exit` acts daily, so it would make the portfolio daily. The other three suggestions are in other markets.
 
+## In brief
+
+- **Claim:** Shrunk minimum-variance weights give the 14 football rules that no portfolio held a higher Sharpe ratio over cash than each rule alone.
+- **Rule:** Hold the 13 weekly football rules in no portfolio and `football-strong-favourites-other-divisions`, with shrunk minimum-variance weights over 500 dates, rebalanced weekly.
+- **Result:** Sharpe -0.66 and -0.2% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 32%; rejected.
+
 ## The members
 
 The rule that chooses the members does not read their results: every football rule with a betting replay whose horizon is weekly and that no portfolio in `registry/portfolios/` holds, and the draw's suggested football rule. An explore draw puts the units that nothing uses first, and 13 weekly football rules are in no portfolio. They are:
@@ -61,3 +67,53 @@ Nothing. The members bet on football divisions, which have match rows and no dai
 Expected: the claim does not hold. Every member is rejected alone, and most have a Sharpe ratio over cash below 0, so a mix of them has no edge to keep. A weighting can only choose among losers. Minimum variance reads variance, not how often a sleeve bets. `football-last-home-match` bets about once a season for each team, and `football-strong-favourites-other-divisions` stops in July 2025, so sparse sleeves look like cash and get most of the weight. I expect the portfolio's Sharpe ratio over cash below 0, more than half of the mean weight on the two sleeves with the least variance, and a mean gross exposure under 1%, so the position check fails. The pairs of one family bet on the same matches, so their excess returns will have a correlation above 0.3.
 
 The claim is refuted if the portfolio's Sharpe ratio over cash is at or below the best member's sleeve Sharpe ratio over cash on the same calendar. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level, its excess over cash is above 0, and it passes the position check.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting football-weekly-unheld-rules-minvar`, one run, through the betting-portfolio harness, on a store with the football-data match files and FRED's bill rate. Each member was replayed alone on its own divisions' matches, with idle cash at the three-month bill rate. The calendar is 6,353 match dates from 2000-08-11 to 2026-05-31, about 25.8 years, with 148,294 bets in all.
+
+**Verdict label: rejected.** The look-ahead oracle was caught. The deflated Sharpe ratio is 0.000 against the level 0.95, over 1 trial. The mean excess over cash is −0.000083 a period, and StepM doesn't reject a zero alpha. The maximum drawdown, 32.2%, is under the cap of 50%. The position check passed: a betting run is judged on its bets, not on its gross exposure (#3123). No member beat the closing line: each has a mean closing line value below 0.
+
+| Sleeve | Return in all | Volatility, a year | Max drawdown | Sharpe over cash, a year | Mean weight |
+| --- | --- | --- | --- | --- | --- |
+| Portfolio | −5.9% | 3.1% | −32.2% | −0.66 | |
+| `football-upset-favourite-rebound` | +73.9% | 3.2% | −8.8% | +0.11 | 52.4% |
+| `football-reverse-fixture-revenge-favourites` | +21.2% | 6.2% | −24.5% | −0.15 | 15.1% |
+| `football-rest-match-load` | +32.9% | 7.1% | −20.8% | −0.07 | 13.6% |
+| `football-last-home-match` | +8.1% | 13.5% | −64.1% | −0.05 | 4.0% |
+| `football-goal-drought` | −61.7% | 14.8% | −69.2% | −0.30 | 2.8% |
+| `football-clean-sheet-fade` | −86.9% | 15.6% | −89.6% | −0.55 | 2.5% |
+| `football-strong-favourites-other-divisions` | +6.6% | 12.1% | −49.0% | −0.07 | 2.2% |
+| `football-midweek-away-top-flights` | −62.4% | 20.6% | −76.0% | −0.18 | 2.0% |
+| `football-rest-advantage` | −86.6% | 22.7% | −95.6% | −0.31 | 1.1% |
+| `football-team-home-advantage` | −99.6% | 27.6% | −99.7% | −0.71 | 1.1% |
+| `football-draw-fade-england` | −100.0% | 23.1% | −100.0% | −1.78 | 1.0% |
+| `football-heavy-win-fade` | −97.8% | 25.6% | −98.4% | −0.52 | 1.0% |
+| `football-pi-ratings` | −99.8% | 40.1% | −99.8% | −0.45 | 0.7% |
+| `football-reverse-fixture-revenge` | −98.7% | 30.3% | −98.9% | −0.46 | 0.7% |
+| Cash | +61.2% | 0.4% | | | |
+
+Each sleeve's row is on the portfolio's calendar, from the record's `members` and `bills` series. The portfolio's Sharpe ratio is the record's. The sleeves' Sharpe ratios are annualised with the calendar's 247 match dates a year.
+
+**The thesis did not hold, as the thesis expected.** It named a Sharpe ratio over cash at or below the best member's as a refutation. The portfolio's is −0.66 a year. The best member's sleeve is `football-upset-favourite-rebound`'s, at +0.11, and it is the only one above 0.
+
+**The weights went to the sleeves with the least variance, as expected, but not for the reason expected.** The two sleeves with the least variance, `football-upset-favourite-rebound` and `football-reverse-fixture-revenge-favourites`, had a mean weight of 67.5% together, above the half that the thesis expected. The thesis named `football-last-home-match` as a sparse sleeve that would look like cash. It got only 4.0%, because it bets on many matches on the last days of each season, so its variance is high. The two sleeves that got the weight bet on favourites only, at odds of about 2 or less, and rarely: 467 and 1,238 bets in 26 seasons. Short odds and few bets give a low variance.
+
+**Two other expectations were wrong.** The position check passed, because a betting run is now judged on its bets (#3123), not on the mean gross exposure. And the two pairs of one family were less correlated than expected: the excess returns of `football-rest-advantage` and `football-rest-match-load` have a correlation of 0.19, and the two reverse-fixture rules 0.22, both below the 0.3 that the thesis expected. All the correlations of the sleeves' excess returns are from −0.11 to 0.22.
+
+**The equal-weight warm-up gave all of the drawdown.** Until 500 dates had passed, on 2002-05-12, the weights were equal, so each sleeve had a fourteenth of the bankroll. The portfolio's whole max drawdown, −32.2%, fell from 2000-08-11 to 2002-04-27, in the warm-up. After the warm-up, the portfolio returned +37.5%, or +1.3% a year, with a volatility of 2.7% a year and a Sharpe ratio over cash of −0.14. So it stayed below cash, whose return was about +1.9% a year.
+
+A weighting can't make an edge that no member has. Minimum variance moved the bankroll away from the sleeves that lost most. But it moved it to sleeves that bet rarely, at short odds, and only one of them earns more than cash.
+
+The spec has no `source`, so there is no `after the source` check.
+
+## What it did without
+
+- **A member with an edge.** All 14 members are rejected alone, and 13 of them have a Sharpe ratio over cash below 0. The draw's price and contract suggestions are in other markets, and `yen-stress-exit` acts daily, so they are not members.
+- **A rule for low-variance sleeves.** The minimum-variance rule reads variance, not how much a sleeve stakes or how often it bets. A sleeve that bets rarely at short odds looks safe. A weighting on the volatility per bet would not mistake it for a safe asset.
+- **A warm-up without bets.** The weights are equal until the window fills, so the first two seasons hold a fourteenth of the bankroll in each sleeve, and the losing sleeves gave the whole drawdown. A warm-up in cash would remove that loss, but it would change the harness for every portfolio.
+- **Its family's trials.** A portfolio spec has no `family` field, so the deflated Sharpe ratio counts 1 trial (#1554). This is the second weekly football portfolio under `shrunk_min_variance`, after `football-weekly-rules-minvar`.
+
+## Literature issues opened
+
+None. Ledoit and Wolf (2004) is reviewed in `docs/literature/honey-shrunk-covariance.md`, and Jagannathan and Ma (2003) in `docs/literature/jagannathan-ma-constraints.md`. The members' sources are each member's own.
