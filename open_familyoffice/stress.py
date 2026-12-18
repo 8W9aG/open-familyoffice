@@ -53,9 +53,8 @@ INVERSE_VOLATILITY = "excess over inverse volatility"  # the metric's name (#332
 def leverage(run: Run) -> dict[str, Estimate]:
     """The run's exposure, time in market, and annualised capital efficiency.
 
-    Time in market is the share of periods with gross exposure above 0 (#1057).
-    Capital efficiency is :func:`metrics.capital_efficiency` on returns less any bill
-    return, annualised by the run's span.
+    Time in market is the share of periods with gross exposure above 0 (#1057). Capital
+    efficiency is :func:`metrics.capital_efficiency` on the returns less the bills, a year.
 
     Args:
         run: The run, with its held weights, returns and times.
@@ -88,8 +87,8 @@ def leverage(run: Run) -> dict[str, Estimate]:
 def liquidity(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
     """Each position against the volume known when it was held, at its largest.
 
-    A position's size is its weight times the run's wealth, over the price. The average
-    daily volume is the mean over the last :data:`VOLUME_DAYS` bars up to that time.
+    A position's size is its weight times the run's wealth, over the price. The average daily
+    volume is the mean over the last :data:`VOLUME_DAYS` bars up to that time.
 
     Args:
         run: The run, with its held weights.
@@ -100,9 +99,8 @@ def liquidity(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
         The largest share of the average volume, and the most days to exit at
         :data:`PARTICIPATION`, when a held ticker has volumes. Then the harness's fills
         against their bars' volume (#383): the largest share, the fills it capped at
-        :data:`PARTICIPATION`, and the fills at a bar with no volume, which it couldn't cap.
-        Last, the fills that paid no price impact, because their ticker had no volume or too
-        few closes before the fill's day (``Run.unimpacted``, #3492).
+        :data:`PARTICIPATION`, the fills at a bar with no volume, which it couldn't cap, and
+        the fills that paid no price impact (``Run.unimpacted``, #3492).
     """
     fills = {"max fill share of bar volume": Estimate(run.max_fill_share),
              "fills capped by volume": Estimate(float(run.capped)),

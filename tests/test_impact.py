@@ -9,7 +9,7 @@ import pytest
 
 from open_familyoffice import futures
 from open_familyoffice.costs import CHECKED, CostModel
-from open_familyoffice.fees import impact
+from open_familyoffice.fees import impact, rolls
 from open_familyoffice.fees.impact import Impact, daily
 from open_familyoffice.harness import Market, simulate
 from open_familyoffice.stress import VOLUME_DAYS
@@ -235,13 +235,13 @@ def test_both_fills_of_an_estimated_roll_pay_the_days_order():
     m = _market(multipliers={"A": 10.0}, rolls={"A": {(DAY0 + timedelta(days=5)).date()}})
     start, end = m.times[-2], m.times[-1]
     model = Impact(m, y=1.0)
-    paid = futures.roll_cost(FREE, {"A": -40.0}, m, start, end, model)
+    paid = rolls.roll_cost(FREE, {"A": -40.0}, m, start, end, model)
     alone = Impact(m, y=1.0)
     legs = alone.share("A", start, 40.0), alone.share("A", start, 40.0)
     assert legs[1] > legs[0] > 0  # the second leg adds to the day's order
     assert paid == pytest.approx(40.0 * CLOSES[-2] * sum(legs))
     assert model.ordered == {("A", start.date()): 8.0}  # 80 points, 8 contracts
-    assert futures.roll_cost(FREE, {"A": 40.0}, m, start, end) == 0.0  # no impact given
+    assert rolls.roll_cost(FREE, {"A": 40.0}, m, start, end) == 0.0  # no impact given
 
 
 def test_both_fills_of_a_realized_roll_pay_the_days_order_at_its_bar():
@@ -249,13 +249,13 @@ def test_both_fills_of_a_realized_roll_pay_the_days_order_at_its_bar():
     roll = futures.Roll(days[-1], "AF", "AG", 90.0, 95.0)
     m = _market(multipliers={"A": 10.0}, roll_events={"A": {days[-1]: roll}})
     model = Impact(m, y=1.0)
-    paid = futures.roll_cost(FREE, {"A": 40.0}, m, days[-2], days[-1], model)
+    paid = rolls.roll_cost(FREE, {"A": 40.0}, m, days[-2], days[-1], model)
     alone = Impact(m, y=1.0)
     exit_, entry = alone.share("A", days[-1], 40.0), alone.share("A", days[-1], 40.0)
     assert paid == pytest.approx(40.0 * (90.0 * exit_ + 95.0 * entry))
     assert model.ordered == {("A", days[-1].date()): 8.0}
-    assert futures.roll_trade_cost(FREE, 40.0, roll, 0.0, 10.0) == 0.0
-    assert futures.roll_trade_cost(FREE, 40.0, roll, 0.0, 10.0, (0.01, 0.02)) == pytest.approx(
+    assert rolls.roll_trade_cost(FREE, 40.0, roll, 0.0, 10.0) == 0.0
+    assert rolls.roll_trade_cost(FREE, 40.0, roll, 0.0, 10.0, (0.01, 0.02)) == pytest.approx(
         40.0 * (90.0 * 0.01 + 95.0 * 0.02)
     )
 

@@ -41,6 +41,7 @@ from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental_scheduled
+from open_familyoffice.fees import rolls
 from open_familyoffice.fees.impact import Impact, Y
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.market_setup import Market as Market
@@ -242,7 +243,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         short = short or any(w < 0 for w in target.values())
         # Size rolls from current capital and target weights so roll costs track equity (#652).
         rolled = {t: abs(w) * capital / m.closes[t][start] for t, w in target.items()}
-        cost += futures.roll_cost(model, rolled, m, start, end, impact)  # two fills (#391, #3492)
+        cost += rolls.roll_cost(model, rolled, m, start, end, impact)  # two fills (#391, #3492)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
         bar_divs = ex_divs.get(end, {})

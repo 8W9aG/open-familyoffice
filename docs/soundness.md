@@ -312,7 +312,7 @@ The cost models and the tax regimes are code, so that every evaluation charges a
   - The capital that sizes Q is the harness's $100,000. A larger book pays more, as √Q.
   - The two fills of a futures roll pay it, against the continuous contract's volume. A mixed portfolio's move of money in or out of a price sleeve pays it too, after the sleeve's own fills on that day.
   - A ticker with no volume or fewer than 3 closes before the day pays none. The "fills with no impact" stress counts those fills. A spot currency pair is one.
-  - Each day is charged alone. The model has no memory of the days before, so it undercharges a strategy that trades the same way for several days in a row: Bucci et al. (2018) find that impact decays over about 50 days (#498).
+  - Each day is charged alone. The model has no memory of the days before. So it undercharges a strategy that trades the same way for several days in a row. Bucci et al. (2018) find that impact decays over about 50 days (#498).
 - **Tax.** `open_familyoffice/tax.py` has a regime for each of the UK, the US, Australia, New Zealand and the UAE, for an individual resident. `open_familyoffice/matching.py` matches sells with buys under each regime's rules.
   - It applies the US wash-sale rule, the UK's same-day and 30-day matching, the US long-term rate and Australia's 50% discount.
   - It applies each regime's loss offsets and carry-forward, and its treatment of bets.

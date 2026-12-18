@@ -10,6 +10,7 @@ import pytest
 from open_familyoffice import futures
 from open_familyoffice.contracts import Contract
 from open_familyoffice.costs import VENUES, percent
+from open_familyoffice.fees import rolls
 from open_familyoffice.futures import Maturity, Roll, continuous
 from open_familyoffice.harness import Market, Run, simulate
 from open_familyoffice.harness_checks import SPEED_LIMIT, speed
@@ -56,15 +57,15 @@ def _market(rolls=True):
 def test_a_position_held_through_a_roll_pays_two_fills():
     units = {"GC": 50.0}  # half a contract
     m = _market()
-    assert futures.roll_cost(IBKR, units, m, DAYS[1], DAYS[2]) == pytest.approx(2 * 0.5 * 0.85)
+    assert rolls.roll_cost(IBKR, units, m, DAYS[1], DAYS[2]) == pytest.approx(2 * 0.5 * 0.85)
     spread_m = replace(m, spreads={"GC": {"2025-01": 0.001}})
-    assert futures.roll_cost(IBKR, units, spread_m, DAYS[1], DAYS[2]) == pytest.approx(
+    assert rolls.roll_cost(IBKR, units, spread_m, DAYS[1], DAYS[2]) == pytest.approx(
         2 * futures.fill(IBKR, 2000.0, 50.0, 2.0, 100.0)
     )
-    assert futures.roll_cost(IBKR, units, m, DAYS[2], DAYS[3]) == 0.0  # no roll in it
-    assert futures.roll_cost(IBKR, {}, m, DAYS[1], DAYS[2]) == 0.0  # nothing held
+    assert rolls.roll_cost(IBKR, units, m, DAYS[2], DAYS[3]) == 0.0  # no roll in it
+    assert rolls.roll_cost(IBKR, {}, m, DAYS[1], DAYS[2]) == 0.0  # nothing held
     gone = replace(m, closes={"GC": {d: p for d, p in m.closes["GC"].items() if d != DAYS[1]}})
-    assert futures.roll_cost(IBKR, units, gone, DAYS[1], DAYS[2]) == 0.0  # no price then
+    assert rolls.roll_cost(IBKR, units, gone, DAYS[1], DAYS[2]) == 0.0  # no price then
 
 
 def test_a_run_holding_a_future_pays_its_fill_and_its_roll():
@@ -364,7 +365,7 @@ def test_contract_level_pricing_and_two_trade_roll_cost_in_harness():
     run = simulate(m, lambda _n, _w: {"GC": 1.0}, IBKR, 200_000.0)
     assert run.trades[0].price == 2000.0 and run.trades[0].quantity == pytest.approx(100.0)
     entry_cost = futures.fill(IBKR, 2000.0, 100.0, 2.0, 100.0)
-    roll_fee = futures.roll_trade_cost(IBKR, 100.0, cont.rolls[0], 0.001, 100.0)
+    roll_fee = rolls.roll_trade_cost(IBKR, 100.0, cont.rolls[0], 0.001, 100.0)
     expected_roll = futures.fill(IBKR, 2000.0, 100.0, 2.0, 100.0) + futures.fill(
         IBKR, 2200.0, 100.0, 2.2, 100.0
     )

@@ -8,6 +8,7 @@ import pytest
 from open_familyoffice import futures
 from open_familyoffice.contracts import Contract, LastDay
 from open_familyoffice.costs import VENUES
+from open_familyoffice.fees import rolls
 from open_familyoffice.harness import Market
 from open_familyoffice.storage import futures_rolls
 from open_familyoffice.storage.futures_rolls import (
@@ -185,23 +186,23 @@ def test_a_stated_rule_charges_each_roll_on_its_own_bar():
     )
     k = times.index(feb)
     two = 2 * futures.fill(IBKR, 100.0, 800.0, 0.0, 400.0)
-    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], feb) == two
-    assert futures.roll_cost(IBKR, {"HE": -800.0}, priced, times[k - 1], feb) == two
-    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 2], times[k - 1]) == 0.0
-    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, feb, times[k + 1]) == 0.0
-    assert futures.roll_cost(IBKR, {"HE": 0.0}, priced, times[k - 1], feb) == 0.0
+    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], feb) == two
+    assert rolls.roll_cost(IBKR, {"HE": -800.0}, priced, times[k - 1], feb) == two
+    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 2], times[k - 1]) == 0.0
+    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, feb, times[k + 1]) == 0.0
+    assert rolls.roll_cost(IBKR, {"HE": 0.0}, priced, times[k - 1], feb) == 0.0
     # A period that spans the roll bar, over another market's carried days, still pays it.
-    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], times[k + 1]) == two
+    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, times[k - 1], times[k + 1]) == two
     # Two futures that roll on the same bar each pay their own roll.
     pair = Market(times, {"HE": closes, "H2": closes}, {}, {"HE": {}, "H2": {}})
     both = futures.priced(pair, {"HE": HOGS, "H2": HOGS}, {"HE": times, "H2": times})
     held = {"HE": 800.0, "H2": 800.0}
-    assert futures.roll_cost(IBKR, held, both, times[k - 1], feb) == pytest.approx(2 * two)
+    assert rolls.roll_cost(IBKR, held, both, times[k - 1], feb) == pytest.approx(2 * two)
     # After the last roll there is none to pay.
-    assert futures.roll_cost(IBKR, {"HE": 800.0}, priced, times[-2], times[-1]) == 0.0
+    assert rolls.roll_cost(IBKR, {"HE": 800.0}, priced, times[-2], times[-1]) == 0.0
     # No close at the period's start: nothing is priced, so nothing is charged.
     gone = replace(priced, closes={"HE": {t: c for t, c in closes.items() if t != times[k - 1]}})
-    assert futures.roll_cost(IBKR, {"HE": 800.0}, gone, times[k - 1], feb) == 0.0
+    assert rolls.roll_cost(IBKR, {"HE": 800.0}, gone, times[k - 1], feb) == 0.0
 
 
 def test_a_backtest_and_the_tick_read_a_future_adjusted_and_find_its_own_times(tmp_path):
