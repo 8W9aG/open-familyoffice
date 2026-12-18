@@ -20,10 +20,3 @@ rule:
 source:
   cite: Krohn, Mueller and Whelan (2021)
   sample_end: 2019-12-31
-wanted:
-  - dataset: historical hourly FX bars
-    provider: Dukascopy
-    access: free
-    adds: "Hourly EURUSD and GBPUSD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
-    expected: "About twenty years of fixes, which overlaps the paper's 1999-2019 sample, so the test can check the pattern in and out of the paper's sample, and the deflated Sharpe ratio has enough data."
-    impact: high

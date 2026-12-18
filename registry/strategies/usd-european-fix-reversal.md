@@ -73,3 +73,20 @@ Recorded under `wanted` in the YAML: Dukascopy's hourly FX bars from 2003, which
 ## Literature issues opened
 
 Issue #1740 asks for a review of Krohn, Mueller and Whelan (2021).
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-05-04 to 2026-12-18, 147,541 hourly periods. Yahoo's history started on 2024-02-16.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -16.7% | -100.0% |
+| Sharpe ratio, net | -5.87 | -0.72 |
+| Maximum drawdown | -40.6% | -100.0% |
+| Costs, of capital | 65.2% | 99.2% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The rule loses all its capital. The bars at its worst hours are normal. The equity falls year by year, as it also fell in the 3-year Yahoo test. Over 23 years, those losses compound to zero.
+
+The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.

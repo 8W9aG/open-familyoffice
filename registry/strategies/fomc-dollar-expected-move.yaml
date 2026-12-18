@@ -48,9 +48,3 @@ wanted:
     adds: "The next-month fed funds future each day, which is the paper's own signal, in place of the 3-month Treasury yield, which also prices later meetings."
     expected: "Fewer false signals of a rise: the Treasury spread gave seven in 22 meetings."
     impact: high
-  - dataset: historical hourly FX bars
-    provider: Dukascopy
-    access: free
-    adds: "Hourly EURUSD and GBPUSD bars from 2003, in place of Yahoo Finance's hourly history, which starts in 2024."
-    expected: "About 180 scheduled meetings in place of 22, across several cycles of rises and cuts, so a mean of 25 bp a trade could be told from 0."
-    impact: high

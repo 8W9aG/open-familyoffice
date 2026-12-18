@@ -93,3 +93,18 @@ The gate (12:00 to 20:00 London time) now acts on the bars from 12:00 to 19:00, 
 | The start of the bar the rule acts on (now) | `rejected`, net Sharpe ratio -21.19, net total -99.8%, before costs +3.5%, DSR 0.00 |
 
 Both runs used one store and the same bars. The only change between them is #1235. Before costs is the net total plus the costs, as shares of capital.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-05-04 to 2026-12-18, 147,540 hourly periods. Yahoo's history started on 2024-02-15.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -2.9% | -100.0% |
+| Sharpe ratio, net | -1.51 | -0.64 |
+| Maximum drawdown | -11.2% | -100.0% |
+| Costs, of capital | 20.5% | 119.9% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The rule loses all its capital. The bars at its worst hours are normal. The equity falls year by year, as it also fell in the 3-year Yahoo test. Over 23 years, those losses compound to zero.

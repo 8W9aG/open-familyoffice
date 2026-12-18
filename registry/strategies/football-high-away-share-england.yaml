@@ -1,0 +1,16 @@
+name: Back English away teams for a season after two seasons of a high away share
+description: "On the four English divisions, E0 to E3. A season's away share is the share of its played league matches that the away team won, when it has at least 100 played matches. When the mean away share of a division's last two complete seasons is at least 2 points above the mean away share of all its earlier seasons, with at least 5 of them, it bets one unit, 1% of the bankroll, on the away team of every match of the division's next season, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Home teams, draws and other seasons aren't bet. The idea is the third one in E3's research report (data_through 2026-05-02), the away team's share. A trial in the family of football-low-home-share-away, which bet away teams in twelve divisions after one season with a low home share. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-low-home-share-away
+horizon: quarterly
+status: prelive
+tickers: [E0, E1, E2, E3]
+benchmark: cash
+parameters:
+  min_matches: 100
+  recent: 2
+  min_seasons: 5
+  min_gap: 0.02
+  unit_stake: 0.01
+source:
+  cite: E3's research report, docs/tickers/E3.md, section 8 (the away team's share)
+  sample_end: 2026-05-02

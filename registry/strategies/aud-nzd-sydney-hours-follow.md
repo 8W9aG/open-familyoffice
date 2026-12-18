@@ -95,3 +95,20 @@ The test: `scripts/backtest.py aud-nzd-sydney-hours-follow`, on Yahoo's hourly `
 - Elaut, Frömmel and Lampaert (2018), intraday momentum in FX markets: issue #1832.
 
 Issue #1176 already covers Breedon and Ranaldo (2013), and `docs/literature/market-intraday-momentum.md` covers Gao, Han, Li and Zhou (2018).
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-09-01 to 2026-12-18, 145,491 hourly periods. Yahoo's history started on 2024-03-15.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.8% | -1.2% |
+| Sharpe ratio, net | -1.18 | -2.80 |
+| Maximum drawdown | -3.0% | -31.8% |
+| Costs, of capital | 7.2% | 61.7% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The longer test agrees with the short one: the rule does not beat bills after costs over 23 years.
+
+The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.

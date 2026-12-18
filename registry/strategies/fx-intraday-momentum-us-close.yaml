@@ -19,10 +19,3 @@ source:
   cite: Gao, Han, Li and Zhou (2018)
   sample_end: 2013-12-31
   published: 2018
-wanted:
-  - dataset: historical hourly FX bars
-    provider: Dukascopy
-    access: free
-    adds: "Hourly USDCAD, USDCHF, GBPUSD, NZDUSD and USDJPY bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
-    expected: "About twenty years of trade days, with the 2008 crisis in which the paper finds the pattern strongest, so the test can tell a small edge of under 1 bp a day from noise, and can check it before and after the source's 2013 sample end."
-    impact: high
