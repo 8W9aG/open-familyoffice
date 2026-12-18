@@ -9,11 +9,12 @@ signed +1 when opened and -1 when closed. Its outcome is the signed return of th
 An outcome counts only from the bar at which it ends, so no choice reads a later price.
 
 Two optional fields read ``sec-13f-filer-sizes`` (:mod:`filer_sizes`, #3411) in its place.
-``events`` chooses the events: ``opened`` the opened and closed positions, ``resized`` also the
-increases and cuts, and ``amended`` also the positions that a NEW HOLDINGS amendment opened. An
-increase counts as +1 and a cut as -1, as an opened and a closed position do. ``weight`` says
-what each event adds to the value: ``count`` adds its sign, and ``portfolio`` adds its sign times
-its share of the filer's reported portfolio. The skill reads each event's sign only.
+``events`` chooses the events. ``opened`` reads the opened and closed positions. ``resized``
+also reads the increases and cuts. ``amended`` also reads the positions that a NEW HOLDINGS
+amendment opened. An increase counts as +1 and a cut as -1, as an opened and a closed position
+do. ``weight`` says what each event adds to the value. ``count`` adds its sign. ``portfolio``
+adds its sign times its share of the filer's reported portfolio. The skill reads each event's
+sign only.
 
 A filer opens or closes one stock only a few times. So its record pools its events in every
 ticker of the rule. ``copied`` (:mod:`copy_reads`) is different: it ranks an insider on the

@@ -245,7 +245,7 @@ def _sizes_registry():
 
 
 # As _series, but filer 9's day-0 event in A is an increase, and filer 10's is a cut. On day 4,
-# filer 9 opens A with a weight of 0.25, filer 10 closes it with 0.75, and an amendment of
+# filer 9 opens A with a weight of 0.25. Filer 10 closes it with 0.75, and an amendment of
 # filer 10 opens A with 0.5. So 9 is skilled under every choice of events but opened.
 SIZED_A = [_sized(0, 9, 1.0, filer_sizes.RESIZED, 0.1), _sized(0, 10, -1.0, filer_sizes.RESIZED,
                                                                 0.2, 1),
@@ -264,7 +264,7 @@ def _sized_ctx(now, ticker="A", count=7):
 
 
 @pytest.mark.parametrize(("events", "weight", "pick", "want"), [
-    # Opened events only: day 0's resized events are left out, so 9 and 10 have one outcome
+    # Opened events only: day 0's resized events are left out. So 9 and 10 have one outcome
     # each, and nobody is eligible at bar 5.
     ("opened", "count", "skill", 0.0),
     # With increases and cuts, 9 is skilled; it opened A on day 4.
@@ -284,8 +284,8 @@ def test_events_and_weight_choose_the_kinds_and_what_each_adds(events, weight, p
 
 
 def test_the_hash_with_amendments_reads_the_amended_kind():
-    # Filer 10 also opens B on day 2: with a hold of 1, its two opened events in B have ended by
-    # bar 5, so the hash chooses it there. On day 4 it closed A (-0.75) and an amendment opened
+    # Filer 10 also opens B on day 2. With a hold of 1, its two opened events in B end by bar 5.
+    # So the hash chooses it there. On day 4 it closed A (-0.75) and an amendment opened
     # it (+0.5).
     series = {PA: _closes(7, 10.0, 1.0), PB: _closes(7, 20.0, -1.0), S1: SIZED_A,
               SB: [*SIZED_B, _sized(2, 10, 1.0, filer_sizes.OPENED, 0.1)]}  # fmt: skip

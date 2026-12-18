@@ -1,7 +1,7 @@
 """The experiments on position size, increases, cuts and amendments in the fund-copy paper (#3411).
 
-The six members that read ``sec-13f-filer-sizes`` are backtested by ``scripts/backtest.py``.
-This study reads the same series from the shared local store that the backtests read: each
+``scripts/backtest.py`` backtests the six members that read ``sec-13f-filer-sizes``. This study
+reads the same series from the shared local store that the backtests read. These are each
 stock's closes and its ``sec-13f-filer-sizes`` series. It asks three questions of the events:
 
 - ``kind``: what does a follower earn over the universe after each kind of event? An increase

@@ -4,32 +4,33 @@
 each with the same weight. This dataset reads the same SEC zips and adds three things:
 
 - An *increase* or a *cut* of a position that the filer held in both reports. The test reads
-  the position's share of the filer's reported portfolio: its dollars over the dollars of every
-  row of the report. A share that at least doubled (:data:`FACTOR`) is an increase, and a
-  share that at most halved is a cut. The test does not read the shares, because a stock split
-  multiplies every holder's shares, and it does not change the share of the portfolio.
-- The *weight* of each event: the position's share of the filer's reported portfolio. It is
-  the share after the event for an opened position or an increase, and the share before it for
-  a closed position or a cut.
+  the position's share of the filer's reported portfolio. This share is the position's dollars
+  over the dollars of every row of the report. A share that at least doubled (:data:`FACTOR`)
+  is an increase. A share that at most halved is a cut. The test does not read the shares. A
+  stock split multiplies every holder's shares, but it does not change the share.
+- The *weight* of each event: the position's share of the filer's reported portfolio. For an
+  opened position or an increase, it is the share after the event. For a closed position or a
+  cut, it is the share before the event.
 - An opened position that a NEW HOLDINGS amendment (13F-HR/A) discloses. A filer can ask the
-  SEC to keep a position confidential, and an amendment discloses it later. A position in such
-  an amendment that the filer's original report for the quarter did not hold is opened. Its
-  weight is its dollars over those of the original report and its amendments.
+  SEC to keep a position confidential, and an amendment discloses it later. Such a position is
+  opened when the filer's original report for the quarter did not hold it. Its weight is its
+  dollars over those of the original report and its amendments.
 
 A bar is one event. Its fields:
 
 - :data:`FILER`: the filer's central index key (CIK), as a float.
 - :data:`SIGN`: +1 for an opened position or an increase, -1 for a closed one or a cut.
-- :data:`KIND`: :data:`OPENED` for an opened or closed position, :data:`RESIZED` for an
-  increase or a cut, :data:`AMENDED` for a position that an amendment opened.
-- :data:`SHARES` and :data:`VALUE`: the shares and US dollars of the position after the event,
-  or before it for a closed position or a cut.
+- :data:`KIND`: the kind of event. :data:`OPENED` is an opened or closed position.
+  :data:`RESIZED` is an increase or a cut. :data:`AMENDED` is a position that an amendment
+  opened.
+- :data:`SHARES` and :data:`VALUE`: the shares and US dollars of the position. These are after
+  the event, or before it for a closed position or a cut.
 - :data:`WEIGHT`: the event's weight, from 0 to 1.
 
-The original reports are read as in :mod:`filer_holdings`, with the same quarters and the same
-times. An amendment's bar sits at 00:00 UTC on the amendment's filing date, and it is known from
-00:00 UTC on the next day. An amendment for a quarter that the filer has no original report
-for, or for one of more than :data:`KEEP` quarters before its last, gives no bars.
+This module reads the original reports as :mod:`filer_holdings` does, with the same quarters
+and the same times. An amendment's bar sits at 00:00 UTC on its filing date. It is known from
+00:00 UTC on the next day. An amendment gives no bars when its quarter has no original
+report. It also gives none when its quarter is more than :data:`KEEP` quarters old.
 """
 
 from __future__ import annotations
