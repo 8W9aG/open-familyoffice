@@ -89,7 +89,8 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
         members = [s.chosen for s in found if s.chosen is not None]
         figures = summary(cal, members, daily, cap)
         echo(f"cap {cap:g}: {len(members)} members, Sharpe {figures.sharpe:.2f}, "
-             f"{figures.excess:+.2%} a year over bills at k={figures.scale:.2f}")  # fmt: skip
+             f"{figures.excess:+.2%} a year over bills at k={figures.scale:.2f}, "
+             f"mean capital in use {figures.mean_use * figures.scale:.2f}")  # fmt: skip
         steps[cap] = found
         climbs.append({"cap": cap, **asdict(figures),
                        "labels": {m: cal.sleeves[m].label for m in members},

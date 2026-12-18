@@ -6,8 +6,8 @@ as one gated variant for each regime. The gated variant ``<id>@<regime>`` asks f
 and earns nothing in a period outside its regime. So the shared pool gives that capital to
 the other sleeves (:mod:`pooling.sleeve_pool`).
 
-**No look-ahead.** The label of a period reads only the values whose ``known`` time is at or
-before 00:00 UTC on the day that the period starts. A period starts when the sleeve's
+**No look-ahead.** A period's label reads only the values known by 00:00 UTC on the day
+that the period starts. A period starts when the sleeve's
 period before it ends. So a label lags the series by at least one day. The values are the
 latest that the store holds: FRED seldom revises these two series.
 """
