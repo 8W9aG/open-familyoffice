@@ -59,6 +59,15 @@ def test_load_reads_each_record_and_names_those_left_out(tmp_path):
     assert set(found) == {"a"} and left == ["b", "c"]
 
 
+def test_a_sleeve_must_span_most_of_the_window():
+    s = Sleeve(("2020-01-01", "2020-12-31"), (0.0, 0.0), (1, 1), "x")
+    assert sleeves.covers(s, "2020-01-01", "2020-12-31")
+    assert sleeves.covers(s, "2020-01-01", "2021-01-31")  # 365 of 396 days
+    assert not sleeves.covers(s, "2020-01-01", "2021-03-31")  # 365 of 455 days
+    assert sleeves.covers(s, "2020-06-01", "2020-06-01")  # a window of no days
+    assert sleeves.covers(s, "2020-03-01", "2020-12-31", share=1.0)
+
+
 def test_since_keeps_the_days_from_a_date_and_the_calendar_joins_the_sleeves():
     s = Sleeve(("2025-01-01", "2025-01-03", "2025-01-05"), (0.1, 0.2, 0.3), (1, 1, 0), "x")
     kept = sleeves.since(s, "2025-01-02")
@@ -190,8 +199,13 @@ def test_the_command_climbs_from_the_records(tmp_path, monkeypatch):
                                            "--since", "2001-01-01", "--store", str(tmp_path),
                                            "--out", str(out)])  # fmt: skip
     assert result.exit_code == 0, result.output
-    assert result.output.startswith("2 strategies, 1 without exposures in their records")
+    assert result.output.startswith(f"2 strategies over 2001-01-01 to {DAYS[-1]}; 0 span too "
+                                    "little of it, 1 have no exposures in their records")
     assert json.loads(out.read_text())["climbs"][0]["cap"] == 2.0
+    late = CliRunner().invoke(cli.main, ["climb-pool", "p", "--since", DAYS[-2]])
+    assert late.exit_code == 0, late.output  # a window of one day: every sleeve spans it
+    after = CliRunner().invoke(cli.main, ["climb-pool", "p", "--since", "2030-01-01"])
+    assert after.exit_code == 1 and "no record spans the window from 2030-01-01" in after.output
     monkeypatch.setattr("open_familyoffice.backtests.BACKTESTS", tmp_path / "none")
     empty = CliRunner().invoke(cli.main, ["climb-pool", "p"])
     assert empty.exit_code == 1 and "no record has exposures" in empty.output

@@ -15,10 +15,13 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 from open_familyoffice.evaluation import EXPOSURES
+
+COVER = 0.9  # the least share of the climb's window that a sleeve's dates must span
 
 
 @dataclass(frozen=True)
@@ -99,6 +102,27 @@ def since(sleeve: Sleeve, first: str) -> Sleeve | None:
     if k == len(sleeve.days):
         return None
     return Sleeve(sleeve.days[k:], sleeve.excess[k:], sleeve.exposures[k:], sleeve.label)
+
+
+def covers(sleeve: Sleeve, first: str, last: str, share: float = COVER) -> bool:
+    """Whether the sleeve's dates span at least ``share`` of the window's.
+
+    A sleeve with a short history would hold cash for the rest of the window. That flattens
+    its Sharpe ratio, so the climb compares only sleeves of about the same window.
+
+    Args:
+        sleeve: The sleeve.
+        first: The window's first day, ``YYYY-MM-DD``.
+        last: The window's last day.
+        share: The least share of the window that the sleeve must span.
+
+    Returns:
+        True when it spans enough of the window.
+    """
+    window = (date.fromisoformat(last) - date.fromisoformat(first)).days
+    own = (date.fromisoformat(min(sleeve.days[-1], last))
+           - date.fromisoformat(max(sleeve.days[0], first))).days  # fmt: skip
+    return window <= 0 or own >= share * window
 
 
 def calendar(sleeves: Iterable[Sleeve]) -> list[str]:
