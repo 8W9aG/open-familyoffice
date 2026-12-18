@@ -33,6 +33,7 @@ import math
 import random
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
 
 import numpy as np
 
@@ -77,7 +78,7 @@ def per_year(days: Sequence[str]) -> float:
     Returns:
         The count a year, or 1 for a calendar of one day.
     """
-    span = int((np.datetime64(days[-1]) - np.datetime64(days[0])).astype(int)) if days else 0
+    span = (date.fromisoformat(days[-1]) - date.fromisoformat(days[0])).days if days else 0
     return (len(days) - 1) / (span / YEAR_DAYS) if span > 0 else 1.0
 
 

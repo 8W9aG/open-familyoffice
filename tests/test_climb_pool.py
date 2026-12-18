@@ -221,3 +221,10 @@ def test_one_draw_gives_no_standard_error():
     cal = calendar_of({"good": _sleeve(0.0006, 0.01, seed=1)}, DAYS, RISK)
     steps = climb(cal, RISK, 1.0, reps=1)
     assert steps[0].scores["good"].se is None
+
+
+def test_a_flat_pool_with_no_capital_scores_0_and_a_low_cap_sets_the_scale():
+    assert achievable(np.array([0.01, 0.01]), np.zeros(2), RISK, 1.0) == 0.0
+    cal = calendar_of(_world(), DAYS, RISK)
+    small = climb_pool.summary(cal, ["good"], RISK, 0.01)
+    assert small.peak < 1 and small.scale == pytest.approx(0.01 / small.peak)
