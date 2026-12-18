@@ -154,7 +154,7 @@ The rules tell the same story. With each backtest, the harness fits the same six
 
 **Table 4.** Each rule's fit of its daily return over bills on the Fama-French five factors and momentum, from 9 December 2008, as the harness recorded it. The alpha is a year, with its Newey-West standard error. Each loading's standard error is between 0.02 and 0.05.
 
-| Book | Alpha a year | Market | Size | Value | Profitability | Investment | Momentum | R² |
+| Book | Alpha a year | Market | Size | Value | Profitability | Investment | Momentum | $R^2$ |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Skilled filers | −1.7% (2.1%) | 0.66 | −0.08 | −0.04 | 0.17 | 0.00 | 0.10 | 0.62 |
 | Filers by hash (control) | −1.7% (2.1%) | 0.65 | −0.08 | −0.05 | 0.18 | 0.02 | 0.08 | 0.63 |
