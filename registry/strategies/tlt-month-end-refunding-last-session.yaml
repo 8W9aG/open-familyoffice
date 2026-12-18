@@ -1,0 +1,50 @@
+name: Long-term Treasuries in the daytime of the last session of a refunding month
+description: "A revision of tlt-month-end-last-session in the treasury-month-end family (Hartley and Schwarz, 2019). That unit held TLT in the daytime of every month's last session, and its edge reversed after 2019. This trial holds only in the months whose index extension is largest: February, May, August and November, the quarterly refunding months, which hold every new 10-, 20- and 30-year Treasury issue since 2002 in macro-calendar's auctions. On the last session of such a month, found from macro-calendar's market.ahead month_end field (0 on the last session) and its quarter_end field (20 to 23 there, against 0 or 40 to 45 in other months), it holds TLT (iShares 20+ Year Treasury Bond ETF) from the 09:30 bar's close (10:30 New York time) to the 15:30 bar's close (16:00), and three-month Treasury bills at all other hours. Its hourly bars of TLT come from Alpha Vantage starting in July 2002. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: treasury-month-end
+tickers: [TLT]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: market.ahead}
+parameters:
+  open_hour: 9.5
+  close_hour: 15.5
+  last: 0
+  quarter_low: 10
+  quarter_high: 30
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: market.ahead, field: month_end}}
+            b: {value: {name: last}}
+        - ge:
+            a: {series: {dataset: macro-calendar, symbol: market.ahead, field: quarter_end}}
+            b: {value: {name: quarter_low}}
+        - le:
+            a: {series: {dataset: macro-calendar, symbol: market.ahead, field: quarter_end}}
+            b: {value: {name: quarter_high}}
+        - ge:
+            a: {clock: {zone: America/New_York}}
+            b: {value: {name: open_hour}}
+        - lt:
+            a: {clock: {zone: America/New_York}}
+            b: {value: {name: close_hour}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Hartley and Schwarz (2019)
+  published: 2019
+wanted:
+  - dataset: polygon-us-etf-intraday
+    provider: Polygon.io
+    access: paid
+    cost: "$29/month"
+    adds: "Minute bars of TLT, so the window can start at the 09:30 open and end at 15:00 New York time, when Treasury indices price the month-end rebalance, in the refunding months."
+    expected: "A window that ends at the index's pricing and does not hold the hour after it. The edge reversed after 2019 in hourly bars, so this is unlikely to change the verdict."
+    impact: low

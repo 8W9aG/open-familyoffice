@@ -4,6 +4,8 @@ A portfolio's record also tests `open_familyoffice.harness_checks.with_checks` a
 checks, in order. The default gross cap is 1, so no record has a check of a higher cap.
 """
 
+import math
+import random
 import statistics
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
@@ -587,3 +589,90 @@ def test_a_portfolio_s_market_rolls_a_future_on_its_own_bars(tmp_path):
     m, _, _ = portfolio_market(reg, records, p, AT.replace(year=2024, month=3, day=1),
                                Settings(FREE))  # fmt: skip
     assert m.roll_bars["HE"] and "HE" not in m.rolls  # the rule's own roll, not an estimate
+
+
+def _hourly_walk(hours, seed, vol=0.002):
+    r, p, lines = random.Random(seed), 100.0, []
+    for h in range(hours):
+        p *= math.exp(r.gauss(0, vol))
+        t = datetime(2020, 1, 1, tzinfo=UTC) + timedelta(hours=h)
+        lines.append({"time": t.isoformat(), "seen_at": (t + timedelta(minutes=5)).isoformat(),
+                      "values": {"Close": p, "High": p * 1.001, "Low": p * 0.999}})  # fmt: skip
+    return lines
+
+
+def _mixed_bars_world(days=100):
+    """An hourly member and a monthly member that both trade AAA (#2614)."""
+    from open_familyoffice.strategies import DailyBars
+
+    reg, _p, _records = _world()
+    hourly = Strategy("h", "H", "D", "hourly", "prelive", ("AAA",), ())
+    monthly = Strategy("m", "M", "D", "monthly", "prelive", ("AAA",), ())
+    p = Portfolio("hm", "HM", "D", "prelive", (Holding("h", 0.5), Holding("m", 0.5)), ["AAA"])
+    reg = replace(reg, strategies={"h": hourly, "m": monthly}, portfolios={"hm": p})
+    aaa = Source("prices", "AAA")
+    records = {aaa: _hourly_walk(24 * days, seed=1),
+               DailyBars("prices", "AAA"): _walk(days, seed=2)}  # fmt: skip
+    return reg, p, records
+
+
+def _gaps(seen):
+    """The shortest step between the bars that a member saw, in hours."""
+    times = [datetime.fromisoformat(b.time) for b in seen]
+    return min((b - a for a, b in zip(times, times[1:], strict=False)), default=None)
+
+
+def test_a_portfolio_holds_an_hourly_and_a_monthly_member_of_one_ticker(monkeypatch):
+    from open_familyoffice import fragility
+    from open_familyoffice.strategies import DailyBars
+
+    reg, p, records = _mixed_bars_world()
+    seen, scaled = {}, set()
+    probe = fragility.probe
+
+    def watching(run, m, recs, price_sources, *args):
+        scaled.update(price_sources)
+        return probe(run, m, recs, price_sources, *args)
+
+    monkeypatch.setattr(fragility, "probe", watching)
+
+    def looking(sid):
+        def targets(d, _n):
+            seen[sid] = d.ticker("AAA")
+            return {"AAA": 1.0 if len(seen[sid]) % 2 else 0.5}
+
+        return targets
+
+    e = evaluate_portfolio(reg, records, p, {s: looking(s) for s in ("h", "m")}, AT,
+                           Settings(FREE))  # fmt: skip
+    assert len(e.series) > 24 * 50  # the portfolio is priced on the hourly bars
+    assert _gaps(seen["h"]) == timedelta(hours=1)  # the hourly member reads hourly bars
+    assert _gaps(seen["m"]) == timedelta(days=1)  # and the monthly member its daily bars
+    # The Covid window scales both of AAA's series, so each member sees the crisis scaled.
+    assert scaled == {Source("prices", "AAA"), DailyBars("prices", "AAA")}
+    assert any(k.startswith("the Covid crash") for k in e.metrics)
+
+
+def test_a_daily_portfolio_keeps_its_daily_bars_in_records_that_hold_hourly_ones():
+    from open_familyoffice.portfolios import portfolio_market
+    from open_familyoffice.strategies import DailyBars
+
+    reg, _p, records = _mixed_bars_world()
+    daily = Portfolio("d", "D", "D", "prelive", (Holding("m", 1.0),), ["AAA"])
+    m, view, _ = portfolio_market(reg, records, daily, AT, Settings(FREE))
+    assert m.times[1] - m.times[0] == timedelta(days=1)
+    assert view[Source("prices", "AAA")] == records[DailyBars("prices", "AAA")]
+    assert not any(isinstance(k, DailyBars) for k in view)
+
+
+def test_a_portfolio_drops_a_bad_print_from_a_slower_members_daily_bars():
+    from open_familyoffice.portfolios import portfolio_market
+    from open_familyoffice.strategies import DailyBars
+
+    reg, p, records = _mixed_bars_world()
+    key = DailyBars("prices", "AAA")
+    bad = [dict(line) for line in records[key]]
+    bad[50] = {**bad[50], "values": {"Close": bad[50]["values"]["Close"] * 100}}
+    _m, view, dropped = portfolio_market(reg, {**records, key: bad}, p, AT, Settings(FREE))
+    assert len(view[key]) == len(bad) - 1  # the spike is gone from the monthly member's bars
+    assert dropped == {}  # the hourly series the market prices has no bad print

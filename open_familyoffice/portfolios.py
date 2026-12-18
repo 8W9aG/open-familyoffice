@@ -60,7 +60,7 @@ from open_familyoffice.sizing.weights import net_buffer
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
-from open_familyoffice.strategies import Targets, _ticker_delays, targets_for
+from open_familyoffice.strategies import DailyBars, Targets, _ticker_delays, at_bars, targets_for
 from open_familyoffice.stress import excess_runs, report
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.switching.regime import Regime
@@ -293,8 +293,12 @@ def portfolio_market(registry: Registry, records: Records, portfolio: Portfolio,
     """
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     tickers = sorted({t for s in held for t in s.tickers})
+    records = at_bars(registry, records, held)  # its finest member's bars (#2614)
     firsts = {t: registry.tickers[t].price_in(records) for t in tickers}
     records, dropped = bad_prints.cleaned(records, firsts)  # as a strategy's run does (#2414)
+    # A slower member's daily copy of a price series, cleaned as in its own run (#2614).
+    daily = {t: d for t, s in firsts.items() if (d := DailyBars(s.dataset, s.symbol)) in records}
+    records, _ = bad_prints.cleaned(records, daily)  # the market reports the hourly series' drops
     m = market({t: records[src] for t, src in firsts.items()}, at, _ticker_delays(registry, held),
                {t: registry.tickers[t].spread for t in tickers})  # fmt: skip
     sources = {t: source_of(registry.tickers[t]) for t in tickers}
