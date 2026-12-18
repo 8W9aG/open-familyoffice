@@ -20,6 +20,7 @@ from open_familyoffice.pool_score import record as record_trials
 from open_familyoffice.pooling import search
 from open_familyoffice.pooling.climb_pool import (
     Calendar,
+    Summary,
     calendar_of,
     climb,
     per_year,
@@ -54,6 +55,27 @@ def _step_row(k: int, s: Step, cal: Calendar, risk: float, cap: float) -> dict[s
                       "se": s.scores[c].se, "low": s.low[c]} for c in best],
             "after": {"sharpe": after.sharpe, "excess": after.excess,
                       "use": after.mean_use * after.scale}}  # fmt: skip
+
+
+def _climb_row(cal: Calendar, steps: Sequence[Step], figures: Summary, searched: search.Search,
+               risk: float, cap: float) -> dict[str, Any]:  # fmt: skip
+    """One cap's climb, as the report keeps it.
+
+    Args:
+        cal: The calendar.
+        steps: The climb's steps.
+        figures: The climbed pool's figures a year.
+        searched: The climb's trials.
+        risk: The risk target, per day.
+        cap: The cap on capital use.
+
+    Returns:
+        The climb's row.
+    """
+    return {"cap": cap, **asdict(figures), "search": asdict(searched),
+            "sizes": {m: cal.sizes[m] for m in figures.members},
+            "labels": {m: cal.sleeves[m].label for m in figures.members},
+            "steps": [_step_row(k, s, cal, risk, cap) for k, s in enumerate(steps)]}  # fmt: skip
 
 
 def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: float,
@@ -108,11 +130,7 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
              f"{figures.excess:+.2%} a year over bills at k={figures.scale:.2f}, "
              f"mean capital in use {figures.mean_use * figures.scale:.2f}")  # fmt: skip
         steps[cap] = found
-        climbs.append({"cap": cap, **asdict(figures), "search": asdict(searched[-1]),
-                       "sizes": {m: cal.sizes[m] for m in members},
-                       "labels": {m: cal.sleeves[m].label for m in members},
-                       "steps": [_step_row(k, s, cal, daily, cap)
-                                 for k, s in enumerate(found)]})  # fmt: skip
+        climbs.append(_climb_row(cal, found, figures, searched[-1], daily, cap))
     return {"pool": pool, "risk": risk, "days": [days[0], days[-1], len(days)],
             "candidates": len(cal.sleeves), "reps": reps, "seed": seed, "climbs": climbs,
             "per_year": cal.per_year, "search": asdict(search.joined(searched)),
