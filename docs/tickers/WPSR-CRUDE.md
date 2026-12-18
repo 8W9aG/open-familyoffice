@@ -59,8 +59,8 @@ The dataset describes no seasonal adjustment, and the series shows a yearly cycl
 Our copy holds EIA's latest values, not the values as first published (section 3).
 
 The series is untradable. It has no venue, no trading costs and no tax treatment. A rule
-uses it to time a position in a tradable ticker, such as `CL`, the NYMEX WTI crude future, or
-`USO`, a fund that holds front-month WTI futures. The report's release times alone are the
+uses it to time a position in a tradable ticker. Examples are `CL`, the NYMEX WTI crude
+future, and `USO`, a fund that holds front-month WTI futures. The report's release times alone are the
 separate ticker `WPSR-RELEASE`. The same report also gives `WPSR-GASOLINE`,
 `WPSR-DISTILLATE` and `WPSR-CUSHING` (stocks at Cushing, Oklahoma).
 
@@ -83,22 +83,23 @@ Faults and limits:
   out earlier in the day, a rule that reads it acts later than it could have, never earlier.
 - **Two weeks at one time.** On 15 November 2023 two weeks came out together, and the bar
   holds the later week (`registry/datasets/macro-calendar.yaml`). Its `change` is 3,592, the
-  later week's own change, while the stocks rose 17,461 from the bar before. On 29 June 2022,
-  after a gap of 14 days with no release in the archive, `change` is −2,762 while the stocks
+  later week's own change. But the stocks rose 17,461 from the bar before. The archive has no
+  release in the 14 days before 29 June 2022. That bar's `change` is −2,762, but the stocks
   fell 3,148 from the bar before. A rule that reads `change` sees only the last week of each.
 - **Gaps.** 579 of the 800 steps between reports are 7 days, and 204 are 6 or 8 days, from
-  holiday moves. The longer steps are the weeks of Christmas (9 to 12 days, in 2012, 2013,
-  2018, 2019, 2024 and 2025), 9 to 21 October 2013, 13 to 22 January 2021, 15 to 29 June
-  2022 and 1 to 15 November 2023.
+  holiday moves. The longer steps are in the weeks of Christmas, at 9 to 12 days, in 2012, 2013,
+  2018, 2019, 2024 and 2025. The others are 9 to 21 October 2013, 13 to 22 January 2021,
+  15 to 29 June 2022 and 1 to 15 November 2023.
 - **Starts in August 2011.** EIA's history table goes back further. Our copy starts with the
   first report in EIA's archive of release days. So a comparison with five years before has a
   value only from 27 July 2016.
 - **No surprise.** The analysts' consensus before each report is not free. So the series has
   no surprise against expectations, which is the usual measure of the report's news. The raw
   change holds a seasonal part that the market expects (section 4).
-- **No API report.** The American Petroleum Institute's estimate, which comes out the evening
-  before, is not registered. `crude-draw-uso-weekly`'s write-up cites Ye and Karali (2016,
-  #1517) on how the market responds to each of the two.
+- **No API report.** The American Petroleum Institute's report, which comes out the evening
+  before (`registry/strategies/crude-eia-report-drift-hourly.md`), is not registered. That
+  write-up cites Ye and Karali (2016), literature issue #1517, on how the market responds to
+  each of the two.
 - **No price.** `scripts/ticker_profile.py WPSR-CRUDE` prints no numbers block: it reports
   "no usable bars". The profile reads a price or `value` field, and this series has `stocks`
   and `change` only. So this page has no chart and no table of statistics. The counts in this
@@ -275,12 +276,12 @@ Sentiment: not applicable. `gdelt` has no series for this ticker or for `CL`.
 Reports usually come out each Wednesday at 10:30 ET. Up to the end of March 2027, that gives
 about fifteen reports.
 
-NYSE's calendar (`market.holiday`) has holidays on Friday 25 December 2026, Friday 1 January
-2027, Monday 18 January 2027, Monday 15 February 2027 and Friday 26 March 2027. In 2026, the
-reports in the weeks of the Monday holidays of January and February came out on Thursday at
-12:00 ET (22 January and 19 February). In the weeks of Christmas and New Year, the stored
-reports moved in most years: in 2025 one came out on Monday 29 December, at the assumed 17:00
-ET. EIA's schedule for the weeks ahead is on its own pages, which this unattended run did not
+NYSE's calendar (`market.holiday`) has five holidays up to the end of March 2027. They are
+Friday 25 December 2026, Friday 1 January 2027, Monday 18 January 2027, Monday 15 February
+2027 and Friday 26 March 2027. In 2026, a Monday holiday came in January and in February. The
+reports of those weeks came out on Thursday at 12:00 ET, on 22 January and 19 February. In
+the weeks of Christmas and New Year, the stored reports moved in most years. In 2025 one came
+out on Monday 29 December, at the assumed 17:00 ET. EIA's schedule for the weeks ahead is on its own pages, which this unattended run did not
 read. The dataset reads the archive at each pull, so the stored times will follow it.
 
 In section 4's monthly means, January has about no change on average, and February and March
@@ -293,17 +294,17 @@ first report of January.
   change of the same week in the five years before. Hold `CL` long for the week after a draw
   larger than that mean, or a build smaller than it, and bills otherwise. This is a seasonal
   stand-in for the surprise that the consensus would give, which `crude-draw-uso-weekly` read
-  as the raw change. Source: Halova, Kurov and Kucher (2014), #1377, and Ye and Karali (2016),
-  #1517, both to be reviewed first. Refuted if `CL`'s mean weekly return after a tight report
-  is not above its mean after a loose one, after costs, or if the rule fails the deflated
-  Sharpe ratio. It counts as a trial in the `crude-draw-uso-weekly` family.
+  as the raw change. Source: Halova, Kurov and Kucher (2014), issue #1377, and Ye and Karali
+  (2016), issue #1517, both to be reviewed first. Refuted if `CL`'s mean weekly return after a tight report
+  is not above its mean after a loose one, after costs. Also refuted if the rule fails the
+  deflated Sharpe ratio. It counts as a trial in the `crude-draw-uso-weekly` family.
   data_through: 2026-12-16.
 - **Fade the report day's afternoon.** `crude-stocks-change-uso-session` found that after the
   first hour, `USO` moved with the change, not against it. The reverse rule holds `USO` short
-  after a draw and long after a build from 11:30 ET to the close. Source: that write-up, which
+  after a draw and long after a build from 11:30 ET to the close. Source: that write-up. It
   found the pattern after its test, so this is a second trial in its family. Refuted if the
-  net return per report after costs is not above zero after 16 December 2026, or if the rule
-  fails the deflated Sharpe ratio. Its write-up expects the gross mean of about 10 bp to be
+  net return per report after costs is not above zero after 16 December 2026. Also refuted
+  if the rule fails the deflated Sharpe ratio. Its write-up expects the gross mean of about 10 bp to be
   near the cost of a round trip. data_through: 2026-12-16.
 - **Stocks and Cushing together.** Read `WPSR-CRUDE` and `WPSR-CUSHING` together: hold `CL` long
   only while both are below their five-year same-week means. Cushing is the delivery point of
