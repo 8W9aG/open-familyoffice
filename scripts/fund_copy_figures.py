@@ -249,4 +249,53 @@ def sizes(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
-FIGURES = {PAPER / "media" / f"{f.__name__}.svg": f for f in (persistence, follow, wealth, sizes)}
+def factors(lines: list[dict[str, Any]]) -> str:
+    """Figure 5: the excess after an opened position, before and after the factors (#3458).
+
+    Args:
+        lines: The paper's results.
+
+    Returns:
+        The SVG.
+    """
+    by = {x["group"]: x for x in lines if x["experiment"] == "factor follow"}
+    every = by["all opened"]
+    raw, adjusted = every["e126"], every["a126"]
+    fig = Figure(
+        [f"The factors take every opened position's excess from {raw['mean']:+.2%} to "
+         f"{adjusted['mean']:+.2%} after 126 bars",
+         f"(t = {adjusted['t']:.1f}); its stocks load on momentum and on firms that invest "
+         "more"],
+        ["Mean return over the equal-weighted universe in the 126 bars after an opened "
+         "position, and the same",
+         "less the Fama-French five factors and momentum at the stock's loadings over the "
+         "252 bars before",
+         "its month; each month's positions are averaged first; each bar spans 2 Newey-West "
+         "standard errors"],
+        "Three pairs of bars, one pair per group. "
+        + " ".join(f"{label}: {by[g]['e126']['mean']:+.2%} before the factors and "
+                   f"{by[g]['a126']['mean']:+.2%} after." for g, _, _, label in GROUPS),
+    )  # fmt: skip
+    marks = [by[g][k] for g, *_ in GROUPS for k in ("e126", "a126")]
+    low = min(0.0, math.floor(min(x["mean"] - 2 * x["se"] for x in marks) * 100) / 100)
+    high = max(0.0, math.ceil(max(x["mean"] + 2 * x["se"] for x in marks) * 100) / 100)
+    panel = Panel(fig, (68, fig.body_top + 28, 520, 220), (0.5, len(GROUPS) + 0.5), (low, high))
+    panel.grid_y(_ticks(low, high, 0.01), 2)
+    panel.head("Mean excess return, next 126 bars")
+    panel.horizontal(0.0, "axis")
+    for i, (group, _, _, label) in enumerate(GROUPS, start=1):
+        for k, (key, colour) in enumerate((("e126", "neutral"), ("a126", "c1"))):
+            x, row = panel.x(i) + (k - 0.5) * 52, by[group][key]
+            fig.bar(x - 22, min(panel.y(0.0), panel.y(row["mean"])), 44,
+                    abs(panel.y(row["mean"]) - panel.y(0.0)), f"f{colour}")  # fmt: skip
+            fig.line(x, panel.y(row["mean"] - 2 * row["se"]), x,
+                     panel.y(row["mean"] + 2 * row["se"]), "range sneutral")  # fmt: skip
+        fig.text(panel.x(i), panel.top + panel.height + 16, label, "small", "middle")
+    fig.legend(panel.top + panel.height + 44,
+               [("fneutral", "Over the universe"), ("fc1", "After the factors")])  # fmt: skip
+    fig.bottom = panel.top + panel.height + 52
+    return fig.render()
+
+
+FIGURES = {PAPER / "media" / f"{f.__name__}.svg": f
+           for f in (persistence, follow, wealth, sizes, factors)}  # fmt: skip
