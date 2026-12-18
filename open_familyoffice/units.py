@@ -15,7 +15,6 @@ retired strategy. ``registry/README.md`` describes the fields of each kind.
 
 from __future__ import annotations
 
-import math
 import re
 from collections.abc import Collection
 from dataclasses import dataclass, field
@@ -47,6 +46,7 @@ from open_familyoffice.fields import (
 )
 from open_familyoffice.overnight import opens
 from open_familyoffice.pairs import FX, Rates, rates
+from open_familyoffice.pooling import pool_spec
 from open_familyoffice.quotes import Spread, spread
 from open_familyoffice.spec import MAX_LEVERAGE
 from open_familyoffice.switching import regime as regime_switch
@@ -54,6 +54,7 @@ from open_familyoffice.weightings import (
     SHARED_POOL,
     WEIGHTINGS,
     WINDOWED_WEIGHTINGS,
+    fixed_weights,
     read_buffer,
     read_cap,
     read_weighting,
@@ -219,6 +220,7 @@ class Portfolio:
     regime: regime_switch.Regime | None = None  # the regime weighting's switch (#3126)
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this portfolio (#1039)
     buffer: float | None = None  # the trading buffer on its net weights (#1640)
+    pool: pool_spec.PoolSpec | None = None  # a shared pool's budget, sizes and gates (#3485)
 
 
 @dataclass
@@ -392,7 +394,8 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
     """
     f = read_fields(path, data, {"name", "description", "status", "strategies"},
-                    {"weighting", "window", "cap", "wanted", "regime", "buffer"})  # fmt: skip
+                    {"weighting", "window", "cap", "wanted", "regime", "buffer",
+                     "pool"})  # fmt: skip
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -402,19 +405,15 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         if weight is not None and (not isinstance(weight, int | float) or weight <= 0):
             raise RegistryError(f"{path}: the weight of {h['strategy']} is not positive")
         holdings.append(Holding(str(h["strategy"]), None if weight is None else float(weight)))
-    ids(path, "strategies", [h.strategy for h in holdings])  # each strategy once
-    weights = [h.weight for h in holdings]
-    if None in weights and any(w is not None for w in weights):
-        raise RegistryError(f"{path}: give every strategy a weight, or none")
-    given = [w for w in weights if w is not None]
-    if None not in weights and not math.isclose(sum(given), 1.0):
-        raise RegistryError(f"{path}: the weights sum to {sum(given):g}, not 1")
+    held = ids(path, "strategies", [h.strategy for h in holdings])  # each strategy once
+    given = fixed_weights(path, [h.weight for h in holdings])
     status = choice(path, "status", f["status"], STATUSES)
     weighting, window = read_weighting(path, f, given)
-    regime = regime_switch.read(path, f, [h.strategy for h in holdings], _strategy)
+    regime = regime_switch.read(path, f, held, _strategy)
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings), [], weighting,
                      window, read_cap(path, f, weighting), regime,
-                     wanted.parse(path, f.get("wanted", [])), read_buffer(path, f))  # fmt: skip
+                     wanted.parse(path, f.get("wanted", [])), read_buffer(path, f),
+                     pool_spec.read(path, f, weighting, held))  # fmt: skip
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,

@@ -240,6 +240,7 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | `window` | the bars that a windowed weighting (`inverse_volatility`, `hrp`, `shrunk_min_variance`) reads, at least 2, and only with it |
 | `cap` | optional, and only with `shared_pool`: the most capital that one strategy takes, a share above 0 and at most 1 (#1427) |
 | `buffer` | optional: a trading buffer on the portfolio's net weights, a share above 0 and at most 1 (#1640). A held net weight stays when its target differs from it by at most `buffer` times its size, as a strategy's `rule.sizing.buffer` does (#1429). The backtest compares the target with the weight drifted to the bar, and the tick with the last targets drifted by the prices since. A kept weight never takes the gross exposure past the larger of 1 and the target's own |
+| `pool` | optional, and only with `shared_pool`: the pool's budget, sizes and gates (#3485, below) |
 | `regime` | with the `regime` weighting, and only with it: the condition and the two sets of weights that it switches between (#3126, below) |
 | `wanted` | optional: datasets that would make the portfolio better, ranked on `/datasets/wanted/` (#1039). Same fields as a strategy's `wanted` |
 
@@ -256,6 +257,16 @@ With a windowed weighting, each strategy's trailing `window`-bar book returns co
 With `shared_pool`, each strategy asks for the gross exposure of its targets now, at most `cap`. When the requests sum to 1 or less, each strategy gets its request, and the rest stays in bills. When they sum to more, each request is scaled down pro rata so that they sum to 1. The rule reads only the targets now, so it has no window (`portfolio_weights.shared_pool`).
 
 A betting, contract or mixed portfolio can weigh by `shared_pool` too (#3482). Its sleeves have no targets in one run, so it reads each sleeve's run alone (`pooling.sleeve_pool.pooled`). At the start of each of its own periods, a sleeve asks for its exposure over the period, at most `cap`. It keeps what it gets until the period ends, because a placed bet or a held position can't be cut halfway. The requests made at one time share the capital that no running sleeve holds, pro rata when they ask for more. So a sleeve that is seldom in the market, such as a rule that bets on a few match days, holds capital only on those days. A move of money between two venues is free and immediate in this model.
+
+The `pool` block states what the climb over every kind finds (#3485). Each field is optional:
+
+| Field | Meaning |
+| --- | --- |
+| `budget` | the capital that the pool shares, as a multiple of the portfolio's own: above 0 and at most 10, and 1 by default |
+| `sizes` | by strategy: the factor on its exposures and returns, above 0, and 1 by default |
+| `gates` | by strategy: the one regime of `registry/regimes.yaml` in which the pool holds it. With no gate, the pool holds it in every regime |
+
+A change to a gate's rule changes the portfolio's fingerprint, so its backtest must run again.
 
 With `regime`, the `regime` block has these fields:
 
