@@ -6,7 +6,7 @@ Draw `draw-1208070146`: a revise draw for a weekly portfolio in the bonds market
 
 - **Claim:** Replacing three rejected sleeves and two duplicate SPY sleeves with four long-only asset-class rules beats `inverse-volatility` and `1/N` under 60-bar inverse-volatility weights.
 - **Rule:** Hold `hyg-lending-standards`, `volatility-managed-spy`, `gold-real-yield` and `crypto-momentum-180d`, weighted by trailing 60-bar inverse volatility and rebalanced weekly.
-- **Result:** Sharpe +0.45 against buy and hold's +0.48 from 1993 to 2026, with a drawdown of 44% against 55%; candidate.
+- **Result:** Sharpe +0.55 against buy and hold's +0.60 from 1993 to 2026, with a drawdown of 42% against 88%; candidate.
 
 ## What failed in `inverse-volatility`
 
@@ -139,3 +139,7 @@ Recorded under `wanted` in `registry/portfolios/inverse-volatility-four-assets.y
 ## Literature issues opened
 
 None. Every cited source is already reviewed in `docs/literature/` (`equal-risk-contribution.md`, `systematic-trading-carver.md`, `impact-of-volatility-targeting.md`, `optimal-versus-naive-diversification.md`, `volatility-managed-portfolios.md`, `crypto-risk-factors.md`) or tracked by an existing literature issue (`#1066` for Barsky et al. 2021; `#1628` for Lown and Morgan 2006).
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.47 to +0.55, the maximum drawdown from 44% to 42%, and the turnover from 2.59% to 2.39% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
