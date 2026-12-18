@@ -1,5 +1,11 @@
 # Commodity futures with negative skew over those with positive skew, held a quarter
 
+## In brief
+
+- **Claim:** Commodity futures whose daily returns were negatively skewed over the past year beat those with positive skew over the next quarter.
+- **Rule:** Each quarter, hold the four of sixteen commodity futures with the most negative 252-day skewness long and the four with the most positive short.
+- **Result:** +1.6% a year against bills' +1.8% from 2001 to 2026, a Sharpe ratio of +0.05 and a drawdown of 41%; rejected.
+
 ## Thesis
 
 **The claim.** Among the sixteen commodity futures in the registry (CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, KC, SB, CT, CC, LE, HE), the four whose daily returns had the most negative skewness over the past year earn more over the next quarter than the four with the most positive skewness. A book long the four negative-skew futures and short the four positive-skew ones earns a positive return over bills.
@@ -25,3 +31,41 @@
 **The result expected.** A Sharpe ratio above 0, with a return a year above bills, over the full sample. A positive mean excess over bills after the source's sample end (December 2014 on).
 
 **What would refute it.** A Sharpe ratio at or below 0. A return a year at or below that of bills. Or a mean excess over bills after 2014-11-30 that isn't above 0. A Sharpe ratio above 0 that fails the deflated Sharpe ratio for the family's trials is not evidence either.
+
+## Test
+
+`uv run python scripts/backtest.py commodity-futures-skewness-quarterly --family`, on Yahoo's daily bars from 2001-04-03 to 2026-12-17 (6,480 periods), rebalanced at the start of each quarter. The harness back-adjusts each front-month series by ratio at its roll. The family `commodity-etf-skewness` now counts 2 trials, and the rerun of `commodity-etf-skewness` kept its verdict (rejected).
+
+## Result
+
+**Rejected.** From `backtests/commodity-futures-skewness-quarterly.json`:
+
+| | The rule, net | Bills |
+| --- | --- | --- |
+| Return a year | +1.59% | +1.82% |
+| Volatility | 12.5% | 0.1% |
+| Sharpe ratio | +0.05 | — |
+| Largest drawdown | 41.4% | 0.0% |
+
+- **The deflated Sharpe ratio** is 0.41 over 2 trials, against the level of 0.95. It fails.
+- **StepM** does not reject a zero alpha at a family-wise error of 10%.
+- **Costs** take 71% of the Sharpe ratio before costs, over Carver's limit of a third. The quarterly hold keeps the turnover low, but sixteen futures' spreads, as the harness estimates them from daily ranges, still take most of a small edge.
+- **The `after the source` check.** Split at the source's sample end, 2014-11-30. Before it (3,449 periods), the mean excess over bills was −0.0021% a period, about −0.5% a year. After it (3,031 periods), it was +0.0071% a period, about +1.8% a year. So the check passes: the edge was positive after the paper's sample, and not in the paper's own years that this test covers (2001 to 2014). The span after the split is about twelve years, and the full sample's deflated Sharpe ratio is far from the level. One positive half is not evidence that the rule works.
+- **Factors.** The Carhart alpha is 0.006 with a standard error of 0.023, and the R² is 0.003, so the book has almost no exposure to the stock factors.
+
+**Did the thesis hold?** No. The book earned less than bills over 26 years, and its Sharpe ratio of +0.05 is close to 0. With sixteen futures, the result is better than the six funds of `commodity-etf-skewness` (Sharpe −0.21), so a broader cross-section helped. But it is far from the paper's Sharpe ratio of 0.78 with a one-month hold.
+
+## What it had to do without
+
+- **A broad cross-section.** Sixteen futures, not the paper's 27, so each leg holds four contracts. One contract's jump still moves a leg by a quarter.
+- **A monthly hold.** The draw asked for a quarterly horizon. The paper holds a month. A signal of twelve months' skew can decay within a quarter, so a monthly test of the same universe could differ. That test would be a new trial in this family.
+- **Single contracts.** Yahoo's continuous front months, back-adjusted by ratio at Yahoo's own roll. The paper rolls by its own rule. The roll bar's return comes from the adjustment, not from a traded spread between two contracts.
+- **Spreads.** No registered page gives a quoted spread for these futures, except MGC, which this unit doesn't hold. So the harness estimates each spread from daily ranges, which mostly measures volatility and likely overstates the cost.
+
+## Wanted
+
+The spec's `wanted` asks for back-adjusted single-contract futures with a stated roll and history from 1987, which would allow the paper's 27 contracts and its own sample.
+
+## Literature
+
+- Issue #2030 reviews Fernandez-Perez, Frijns, Fuertes and Miffre (2018), the source of this rule. It is still open, so no new issue was opened.
