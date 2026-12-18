@@ -99,3 +99,18 @@ Hourly bars of the dollar pairs from 2003, built from Dukascopy's free tick data
 ## Literature
 
 The members' sources already have open literature issues: Karnaukh (2018), #2325; Ito and Yamada, #1876; Breedon and Ranaldo (2013), #1176. The portfolio adds no new source, so no issue was opened.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+Its currency-pair members now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-05-04 to 2026-12-18, 147,805 hourly periods. Yahoo's history started on 2024-02-15.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -2.1% | -8.2% |
+| Sharpe ratio, net | -2.36 | -5.14 |
+| Maximum drawdown | -8.0% | -86.8% |
+| Costs, of capital | 16.8% | 111.3% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The longer test agrees with the short one. Each member loses after costs over 23 years, and inverse-volatility weights do not change that.

@@ -19,10 +19,3 @@ rule:
 source:
   cite: Dao, McGroarty and Urquhart (2016)
   published: 2016
-wanted:
-  - dataset: historical hourly FX bars
-    provider: Dukascopy
-    access: free
-    adds: "Hourly bars of the seven major pairs from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
-    expected: "About 1,200 weekends in place of about 150, which overlaps the paper's sample and gives the deflated Sharpe ratio enough large gaps to judge."
-    impact: high

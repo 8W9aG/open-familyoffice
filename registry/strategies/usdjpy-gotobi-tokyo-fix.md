@@ -72,3 +72,18 @@ The strategy's return is after UK tax, and most of it is the bill rate on the id
 ## Literature issues
 
 - Issue #1876: a review of Ito and Yamada (2017), the source.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-05-05 to 2026-12-18, 147,524 hourly periods. Yahoo's history started on 2024-02-19.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.0% | -0.3% |
+| Sharpe ratio, net | -2.14 | -2.08 |
+| Maximum drawdown | -0.7% | -19.8% |
+| Costs, of capital | 2.1% | 43.7% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The longer test agrees with the short one: the rule does not beat bills after costs over 23 years.
