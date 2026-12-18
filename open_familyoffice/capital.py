@@ -219,7 +219,7 @@ def pool_report(path: Mapping[str, Sequence[float]], demands: Mapping[str, Seque
     """A shared pool's capital use: each strategy's mean capital, and how often it scaled down.
 
     Args:
-        path: Each strategy's weight in each period, by its id (``portfolios.in_force``).
+        path: Each strategy's weight in each period, by its id (``contributions.in_force``).
         demands: Each strategy's demand in each period, on the same periods, by its id.
         cap: The most capital that one strategy can take, or None for no cap.
 

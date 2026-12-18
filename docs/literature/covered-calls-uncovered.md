@@ -62,7 +62,7 @@ The paper reports no drawdown, no turnover and no cost. Its one statement on cos
 **A model for explaining a strategy (point 2).** The paper splits a return into parts by a stated identity, not by a regression. The repo explains a strategy in two ways now:
 
 - `betas.py` (#593) gives the beta against the strategy's benchmark and against the market, and the down-market and up-market betas.
-- The tearsheet gives a portfolio's contribution to return and to risk from each holding (`portfolios.contributions`), with the same covariance share that the paper uses.
+- The tearsheet gives a portfolio's contribution to return and to risk from each holding (`contributions.contributions`), with the same covariance share that the paper uses.
 
 For an option strategy, the paper's three parts would be a third explanation: passive equity, short volatility and equity timing, from the position's deltas. That needs deltas for each day, which optionsDX's chains carry (`registry/datasets/optionsdx.yaml`). #482 marks and hedges option positions, and it is where the split belongs.
 
