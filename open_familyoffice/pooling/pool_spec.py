@@ -37,12 +37,15 @@ class PoolSpec:
         sizes: The factor on a strategy's exposures and returns, by its id.
         gates: The one regime in which a strategy is held, by its id.
         rules: Each gate's rule, by its regime's id, for the portfolio's fingerprint.
+        inside: Whether each period of each gated sleeve is in its regime. The evaluation
+            fills it in (``pool_run.labelled``), and the fingerprint leaves it out.
     """
 
     budget: float = 1.0
     sizes: dict[str, float] = field(default_factory=dict)
     gates: dict[str, str] = field(default_factory=dict)
     rules: dict[str, Any] = field(default_factory=dict)
+    inside: dict[str, tuple[bool, ...]] = field(default_factory=dict)
 
     def hashed(self) -> dict[str, Any]:
         """What the block adds to the portfolio's fingerprint.

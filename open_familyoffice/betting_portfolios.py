@@ -235,7 +235,7 @@ def weigh(portfolio: Portfolio, replays: Mapping[str, Replay], times: Sequence[s
     charge = charges(replays, times)
     if portfolio.weighting == SHARED_POOL:
         excess = {sid: m[1] for sid, m in members.items()}
-        return weighed(replays, excess, times, bills, portfolio.cap, charge)
+        return weighed(replays, excess, times, bills, portfolio.cap, charge, portfolio.pool)
     return (*combine(portfolio, times, horizon, members, charge), {})
 
 
@@ -326,10 +326,10 @@ def held_kind(registry: Registry, portfolio: Portfolio) -> str:
 
     Returns:
         The one kind (:func:`kind_of`) of every held strategy, or :data:`MIXED` when it holds
-        two or more kinds. A mixed portfolio is evaluated as sleeves (#1709).
+        two or more kinds or has a ``pool`` block (#3485). Both are evaluated as sleeves (#1709).
     """
     kinds = {kind_of(registry, registry.strategies[h.strategy]) for h in portfolio.holdings}
-    return kinds.pop() if len(kinds) == 1 else MIXED
+    return kinds.pop() if len(kinds) == 1 and portfolio.pool is None else MIXED
 
 
 def replays(registry: Registry, portfolio: Portfolio, matches: Sequence[Match],

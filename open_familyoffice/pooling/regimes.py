@@ -56,6 +56,26 @@ class Regime:
     reason: str
 
 
+def parse(rid: str, item: Mapping[str, Any]) -> Regime:
+    """One regime from its fields.
+
+    Args:
+        rid: The regime's id.
+        item: Its fields, as the YAML file has them. The reason is optional here.
+
+    Returns:
+        The regime.
+
+    Raises:
+        ValueError: Its test isn't one of :data:`TESTS`, or its window is below 2.
+    """
+    if item["test"] not in TESTS or int(item["window"]) < 2:
+        raise ValueError(f"regime {rid!r}: test is one of {', '.join(TESTS)}, "
+                         f"and the window is 2 or more")  # fmt: skip
+    return Regime(rid, Source(**item["series"]), str(item["test"]), int(item["window"]),
+                  float(item["level"]), str(item.get("reason", "")))  # fmt: skip
+
+
 def read(path: Path = REGIMES) -> list[Regime]:
     """The regime set.
 
@@ -64,19 +84,8 @@ def read(path: Path = REGIMES) -> list[Regime]:
 
     Returns:
         Each regime, in the file's order.
-
-    Raises:
-        ValueError: A regime has a test that isn't one of :data:`TESTS`, or a window below 2.
     """
-    found = []
-    for item in yaml.safe_load(path.read_text())["regimes"]:
-        if item["test"] not in TESTS or int(item["window"]) < 2:
-            raise ValueError(f"regime {item['id']!r}: test is one of {', '.join(TESTS)}, "
-                             f"and the window is 2 or more")  # fmt: skip
-        found.append(Regime(str(item["id"]), Source(**item["series"]), str(item["test"]),
-                            int(item["window"]), float(item["level"]),
-                            str(item["reason"])))  # fmt: skip
-    return found
+    return [parse(str(item["id"]), item) for item in yaml.safe_load(path.read_text())["regimes"]]
 
 
 def _epoch(text: str) -> float:

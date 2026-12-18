@@ -41,6 +41,8 @@ from typing import Any
 
 from open_familyoffice import capital
 from open_familyoffice.evaluation import Estimate
+from open_familyoffice.pooling.pool_run import applied
+from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.portfolio_weights import BUDGET
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost
 
@@ -239,8 +241,9 @@ def charges(replays: Mapping[str, Any], times: Sequence[str]) -> Charge:
 
 def weighed(replays: Mapping[str, Any], excess: Mapping[str, Sequence[float]],
             times: Sequence[str], bills: Sequence[float], cap: float | None,
-            charge: Charge | None) -> tuple[list[float], list[float], dict[str, list[float]],
-                                            dict[str, Estimate]]:  # fmt: skip
+            charge: Charge | None, spec: PoolSpec | None = None,
+            ) -> tuple[list[float], list[float], dict[str, list[float]],
+                       dict[str, Estimate]]:  # fmt: skip
     """The sleeves' runs alone, as one shared pool, with the pool's capital report.
 
     Args:
@@ -251,16 +254,21 @@ def weighed(replays: Mapping[str, Any], excess: Mapping[str, Sequence[float]],
         bills: The bill return of each calendar period.
         cap: The most capital that one sleeve can take, or None for no cap.
         charge: The cost of moving money in or out of a sleeve, or None.
+        spec: The portfolio's ``pool`` block, or None for a pool with neither sizes nor gates.
 
     Returns:
-        The pool's returns and exposures, each sleeve's multiplier in each period, and its
+        The pool's returns and exposures, each sleeve's weight in each period, and its
         report: "capital used <id>" for each sleeve (``capital.pool_report``), and "pool scaled
         down", the share of periods in which a request was cut.
     """
-    pool = pooled(times, {sid: rep.times for sid, rep in replays.items()},
-                  {sid: rep.exposures for sid, rep in replays.items()}, excess, bills, cap,
+    spec = spec or PoolSpec()
+    owns = {sid: rep.times for sid, rep in replays.items()}
+    covers = {sid: spans(own, times) for sid, own in owns.items()}
+    run = applied(spec, covers, {sid: rep.exposures for sid, rep in replays.items()}, excess,
                   charge)  # fmt: skip
+    pool = pooled(times, owns, run.exposures, run.excess, bills, cap, run.charge, spec.budget)
     report = capital.pool_report(pool.path, pool.demands, cap)
     report[capital.SCALED_DOWN] = Estimate(statistics.fmean(pool.scaled) if pool.scaled else 0.0)
     return (list(pool.returns), list(pool.exposures),
-            {sid: list(ws) for sid, ws in pool.path.items()}, report)  # fmt: skip
+            {sid: [m * f for m, f in zip(ms, run.factors[sid], strict=True)]
+             for sid, ms in pool.path.items()}, report)  # fmt: skip
