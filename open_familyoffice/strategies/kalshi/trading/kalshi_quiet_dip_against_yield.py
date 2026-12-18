@@ -2,10 +2,10 @@
 
 A revision of :mod:`open_familyoffice.strategies.kalshi_quiet_dip_buy` (draw-1218010809).
 That rule bought each low from ``days_to_close`` to ``min_days`` days before a market closes,
-and its lows were often news. Each market here asks whether a number is above a threshold, so
-news that lifts the 2-year Treasury yield (FRED's DGS2) lifts its yes price too. This rule
-buys a yes low only when the yield did not fall over the ``lookback`` days, and a no low only
-when the yield did not rise. A low with no news in the bond market is more likely order
+and its lows were often news. Each market here asks whether a number is above a threshold.
+So news that lifts the 2-year Treasury yield (FRED's DGS2) lifts its yes price too. This rule
+buys a yes low only when the yield did not fall over the ``lookback`` days. It buys a no low
+only when the yield did not rise. A low with no news in the bond market is more likely order
 pressure. Markets with no threshold in their id are skipped.
 """
 
@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order
+from open_familyoffice.event_contracts import SIGNALS, YES, Contract, Order
 from open_familyoffice.strategies import kalshi_hourly_dip_buy as dips
 from open_familyoffice.strategies.kalshi_fed_bill_lead import change
 from open_familyoffice.strategies.kalshi_ladder_arbitrage import threshold
@@ -61,6 +61,7 @@ def step(
         ``(orders, state)``. There are none when the yield's change is unknown.
     """
     lookback_days = float(params.get("lookback", dips.LOOKBACK))
+    # The yield's change over the same days as the low. Without it, no low can be judged.
     moved = change(params.get(SIGNALS, {}).get(SIGNAL), lookback_days)
     if moved is None:
         return [], state
@@ -72,8 +73,10 @@ def step(
     stake = float(params.get("stake", dips.STAKE))
     orders = []
     for c in open_:
+        # Only an "above the threshold" market has a yes side that rises with the yield.
         if threshold(c.market) is None or not nearest <= c.closes - at <= farthest:
             continue
+        # Buy the side at its low only when the yield's move does not explain the low.
         side = dips.dip(c, at, lookback, fresh)
         if side is None or not agrees(side, moved):
             continue

@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
 from open_familyoffice.store import Bar
 from open_familyoffice.strategies import kalshi_hourly_dip_buy as dips
-from open_familyoffice.strategies import kalshi_quiet_dip_against_yield as k
+from open_familyoffice.strategies.kalshi.trading import kalshi_quiet_dip_against_yield as k
 
 AT = datetime(2025, 3, 1, tzinfo=UTC)
 
@@ -89,3 +89,63 @@ def test_step_reads_its_parameters():
                      low=0.3, high=0.5)  # fmt: skip
     assert k.step(AT, open_, params)[0] == [Order("KXCPI-25MAR-T0.3", YES, 0.05)]
     assert k.step(AT, open_, {**params, "low": 0.45})[0] == []
+
+
+def _priced(market: str, before: float, now: float) -> Contract:
+    """A contract 20 days from its close whose last yes trade, at ``now``, follows ``before``."""
+    trades = (
+        Trade(AT - timedelta(hours=12), before, 1, True),
+        Trade(AT - timedelta(minutes=30), now, 1, False),
+    )
+    return Contract(market, "KXCPI", AT - timedelta(days=60), AT + timedelta(days=20),
+                    trades, None, None)  # fmt: skip
+
+
+def test_step_reads_each_parameter_on_its_own():
+    open_ = [_contract("KXCPI-25MAR-T0.3", 20)]
+    assert k.step(AT, open_, _params(0.0, days_to_close=10))[0] == []
+    assert k.step(AT, open_, _params(0.0, fresh=0.25))[0] == []
+    assert k.step(AT, open_, _params(0.0, high=0.3))[0] == []
+    assert k.step(AT, open_, _params(0.0, low=0.45))[0] == []
+
+
+def test_step_reads_the_yield_over_the_lookback():
+    bars = [
+        Bar((AT - timedelta(days=6)).isoformat(), {"value": 4.0}),
+        Bar((AT - timedelta(days=3)).isoformat(), {"value": 4.2}),
+        Bar((AT - timedelta(days=1)).isoformat(), {"value": 4.1}),
+    ]
+    open_ = [_priced("KXCPI-25MAR-T0.3", 0.50, 0.40)]
+    five = {SIGNALS: {k.SIGNAL: bars}}  # up 0.1 over 5 days: a yes low is bought
+    assert k.step(AT, open_, five)[0] == [Order("KXCPI-25MAR-T0.3", YES, dips.STAKE)]
+    one = {**five, "lookback": 1}  # down 0.1 over 1 day: it is not
+    assert k.step(AT, open_, one)[0] == []
+
+
+def test_step_reads_the_band_on_the_last_price_in_cents():
+    edge = _priced("KXCPI-25MAR-T0.1", 0.90, 0.85)  # at the top of the band
+    cents = _priced("KXCPI-25MAR-T0.2", 0.50, 0.1495)  # 15c in cents, under it in tenths
+    assert k.step(AT, [edge, cents], _params(0.0))[0] == [
+        Order("KXCPI-25MAR-T0.1", YES, dips.STAKE),
+        Order("KXCPI-25MAR-T0.2", YES, dips.STAKE),
+    ]
+
+
+def test_step_goes_on_past_a_skipped_market():
+    middle = Contract("KXCPI-25MAR-T0.1", "KXCPI", AT - timedelta(days=60), AT + timedelta(days=20),
+                      (Trade(AT - timedelta(days=2), 0.30, 1, True),
+                       Trade(AT - timedelta(days=1), 0.60, 1, True),
+                       Trade(AT - timedelta(minutes=30), 0.45, 1, True)), None, None)  # fmt: skip
+    cheap = _priced("KXCPI-25MAR-T0.2", 0.50, 0.10)
+    no_threshold = _priced("KXCPI-25MAR-B0.3", 0.50, 0.40)
+    later = _priced("KXCPI-25MAR-T0.4", 0.50, 0.40)
+    orders, _ = k.step(AT, [middle, cheap, no_threshold, later], _params(0.0))
+    assert orders == [Order("KXCPI-25MAR-T0.4", YES, dips.STAKE)]
+
+
+def test_step_reads_the_last_trade_not_the_second():
+    three = Contract("KXCPI-25MAR-T0.1", "KXCPI", AT - timedelta(days=60), AT + timedelta(days=20),
+                     (Trade(AT - timedelta(days=2), 0.95, 1, True),
+                      Trade(AT - timedelta(days=1), 0.90, 1, True),
+                      Trade(AT - timedelta(minutes=30), 0.40, 1, True)), None, None)  # fmt: skip
+    assert k.step(AT, [three], _params(0.0))[0] == [Order("KXCPI-25MAR-T0.1", YES, dips.STAKE)]
