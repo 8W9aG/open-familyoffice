@@ -128,8 +128,8 @@ def test_a_new_size_while_in_the_market_pays_the_charge_and_entry_and_exit_pay_n
     owns = {"a": T, "b": ["t2", "t3"]}
     p = pooled(T, owns, {"a": [1.0, 1.0, 1.0, 1.0, 0.0], "b": [1.0, 1.0]},
                {"a": [0.0] * 5, "b": [0.0] * 5}, NO_BILLS, charge=charge)  # fmt: skip
-    # a goes from 1 to 0.5 at t2, when b comes in; b leaves after t3 and a goes back to 1 at
-    # t4, where its exposure is 0, so it keeps 0.5 and pays nothing.
+    # a goes from 1 to 0.5 at t2, when b comes in. b leaves after t3. At t4, a's exposure is
+    # 0, so it keeps 0.5 and pays nothing.
     assert calls == [("a", 2, pytest.approx(0.5))]
     assert p.returns[2] == pytest.approx(-0.0005)
     assert p.path["a"] == (1.0, 1.0, 0.5, 0.5, 0.5)

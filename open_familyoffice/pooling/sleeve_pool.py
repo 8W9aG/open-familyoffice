@@ -17,14 +17,15 @@ the end of each of its periods, and its exposure and its return in each.
   of the bankroll, as it ran alone on all of it. A sleeve with no exposure in a period asks
   for nothing. It keeps its last multiplier for that period, so that the costs of leaving
   its positions still count.
-- **The pool's return** in a period is the bill return, which the whole bankroll earns, plus
-  each sleeve's multiplier times its return over the bills. A sleeve's return over its whole
-  period is booked at the period's end.
+- **The pool's return** in a period is the bill return, which the whole bankroll earns. Each
+  sleeve adds its multiplier times its return over the bills. A sleeve's return over its
+  whole period is booked at the period's end.
 - **A move of money** in or out of a sleeve that stays in the market pays the charge, as a
   rebalance does in ``betting_portfolios.combine``.
 
-So a sleeve that is seldom in the market, such as a football rule that bets on a few days,
-holds capital only on those days, and the other sleeves can use it the rest of the time.
+So a sleeve that is seldom in the market holds capital only on its days in the market. A
+football rule that bets on a few days is an example. The other sleeves use that capital on
+the other days.
 
 The pool combines the runs alone, so trades don't net across sleeves. Each run's costs are
 scaled with its size. A move between two venues is free and immediate here; in practice each
@@ -43,8 +44,8 @@ from open_familyoffice.evaluation import Estimate
 from open_familyoffice.portfolio_weights import BUDGET
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost
 
-# The cost of moving money in or out of a sleeve: (sleeve's id, calendar index, money moved),
-# with money as a share of the starting bankroll, to the cost in the same unit.
+# The cost of moving money in or out of a sleeve. Its arguments are the sleeve's id, the
+# calendar's index and the money moved. Money and cost are shares of the starting bankroll.
 Charge = Callable[[str, int, float], float]
 
 
