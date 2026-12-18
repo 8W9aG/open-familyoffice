@@ -80,6 +80,10 @@ def test_a_closed_position_pays_no_close_and_a_ruined_run_closes_nothing():
     ruined = _run(m, [0.0] * (periods - 1) + [-1.0], [_buy(m, day)])
     alone = _share(day, 1000.0) * CLOSES[day] * 1000.0 / CAPITAL / periods
     assert capacity.drag(ruined, m, CAPITAL) == pytest.approx(alone)
+    # Below 1 unit of wealth, the open position still pays to close: the drag scales as 1/C₀.
+    small = capacity.drag(_run(m, [0.0] * periods, [_buy(m, day)]), m, 0.5)
+    assert small == pytest.approx(capacity.drag(_run(m, [0.0] * periods, [_buy(m, day)]), m,
+                                                 CAPITAL) * CAPITAL / 0.5)  # fmt: skip
     gone = Trade("B", m.times[day].date(), 5.0, 10.0)  # no close and no volume: nothing to charge
     assert capacity.drag(_run(m, [0.0] * periods, [gone]), m, CAPITAL) == 0.0
 

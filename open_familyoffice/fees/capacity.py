@@ -21,8 +21,10 @@ capital of the most pnl, not of zero pnl. Under the square-root law it is C*/2.2
 
 from __future__ import annotations
 
+import operator
 import statistics
-from datetime import UTC, date, datetime
+from collections import defaultdict
+from datetime import UTC, date, datetime, time
 from typing import TYPE_CHECKING
 
 from open_familyoffice.evaluation import Estimate
@@ -53,15 +55,15 @@ def drag(run: Run, m: Market, capital: float) -> float:
         fill pays impact.
     """
     wealth, starts = capital, dict[date, float]()
-    for start, r in zip(m.times, run.returns, strict=False):
-        starts.setdefault(start.date(), wealth)
+    for i, r in enumerate(run.returns):
+        starts.setdefault(m.times[i].date(), wealth)
         wealth *= 1 + r
-    charged, total, held = Impact(m, y=1.0), 0.0, dict[str, float]()
+    charged, total, held = Impact(m, y=1.0), 0.0, defaultdict[str, float](float)
     for trade in run.trades:
         size = abs(trade.quantity)
-        at = datetime.combine(trade.day, datetime.min.time(), UTC)
+        at = datetime.combine(trade.day, time(), UTC)  # pragma: no mutate, equivalent: date read
         total += charged.share(trade.asset, at, size) * trade.price * size / starts[trade.day]
-        held[trade.asset] = held.get(trade.asset, 0.0) + trade.quantity
+        held[trade.asset] += trade.quantity  # pragma: no mutate, equivalent: only abs is read
     end = m.times[len(run.returns)]
     for asset, units in held.items():
         price = m.closes.get(asset, {}).get(end)
@@ -85,6 +87,6 @@ def report(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
     if not run.returns or not (d := drag(run, m, capital)):
         return {}
     bills = run.bills or [0.0] * len(run.returns)  # over bills, as the capital efficiency is
-    mu = statistics.fmean(r - b for r, b in zip(run.returns, bills, strict=True))
-    return {f"capacity (Y={y:g})": Estimate(capital * (mu / (y * d)) ** 2 if mu > 0 else 0.0)
+    mu = statistics.fmean(map(operator.sub, run.returns, bills))
+    return {f"capacity (Y={y:g})": Estimate(capital * (max(mu, 0.0) / (y * d)) ** 2)
             for y in YS}  # fmt: skip
