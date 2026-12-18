@@ -2,6 +2,7 @@
 
 import math
 import statistics
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -33,8 +34,37 @@ def _sigma(closes):
     return statistics.stdev([b / a - 1 for a, b in zip(closes, closes[1:], strict=False)])
 
 
-def test_the_harness_charges_no_impact_until_the_protocol_bump():
-    assert impact.Y == 0.0
+def test_the_harness_charges_half_the_handbooks_unit_y_from_protocol_14():
+    assert impact.Y == 0.5
+    m = _market()
+    assert Impact(m).share("A", m.times[-1], 4.0) == pytest.approx(
+        Impact(m, y=1.0).share("A", m.times[-1], 4.0) / 2
+    )
+
+
+def test_a_quote_adds_nothing_to_the_order_and_counts_nothing():
+    m = _market()
+    model = Impact(m, y=1.0)
+    at = m.times[-1]
+    assert model.quote("A", at, 10.0) == pytest.approx(model.share("A", at, 10.0))
+    assert model.ordered == {("A", at.date()): 10.0}
+    later = model.quote("A", at, 10.0)
+    assert later == pytest.approx(model.quote("A", at, 10.0))  # a quote doesn't add to it
+    assert later == pytest.approx(_sigma(CLOSES[:-1]) * (20**1.5 - 10**1.5) / (10 * 1000**0.5))
+    assert model.ordered == {("A", at.date()): 10.0}
+    assert Impact(_market(volume=None), y=1.0).quote("A", at, 10.0) is None
+    blank = Impact(_market(volume=None), y=1.0)
+    blank.quote("A", at, 10.0)
+    assert blank.missing == 0
+    assert (model.quote("A", at, 0.0), Impact(m, y=0.0).quote("A", at, 10.0)) == (0.0, 0.0)
+
+
+def test_add_puts_a_fills_size_in_contracts_into_the_days_order():
+    m = _market(multipliers={"A": 10.0})
+    model = Impact(m, y=1.0)
+    model.add("A", DAY0.date(), -30.0)
+    model.add("A", DAY0.date(), 20.0)
+    assert model.ordered == {("A", DAY0.date()): 5.0}
 
 
 def test_daily_sums_a_volume_and_keeps_a_days_last_close():
@@ -58,7 +88,7 @@ def test_y_scales_the_impact():
 
 
 def test_y_of_zero_charges_and_counts_nothing():
-    model = Impact(_market(volume=None))
+    model = Impact(_market(volume=None), y=0.0)
     assert model.share("A", DAY0 + timedelta(days=5), 10.0) == 0.0
     assert model.missing == 0
     assert model.ordered == {}
@@ -162,7 +192,7 @@ def test_a_runs_cost_rises_with_the_impact():
     runs = [simulate(m, _alternate, FREE, 10_000.0, y=y) for y in (0.0, 0.5, 1.0)]
     assert runs[0].costs == 0.0
     assert 0 < runs[1].costs < runs[2].costs
-    assert simulate(m, _alternate, FREE, 10_000.0).costs == 0.0  # the harness's Y
+    assert simulate(m, _alternate, FREE, 10_000.0).costs == pytest.approx(runs[1].costs)
     assert [t.costs for t in runs[0].trades] == [0.0] * len(runs[0].trades)
     assert runs[2].trades[-1].costs > 0
 
@@ -172,7 +202,7 @@ def test_a_run_counts_the_fills_with_no_impact():
     run = simulate(m, _alternate, FREE, 10_000.0, y=1.0)
     assert run.costs == 0.0
     assert run.unimpacted == len(run.trades) > 0
-    assert simulate(m, _alternate, FREE, 10_000.0).unimpacted == 0
+    assert simulate(m, _alternate, FREE, 10_000.0, y=0.0).unimpacted == 0
 
 
 def test_a_window_of_days_with_no_trade_pays_no_impact():
@@ -192,3 +222,47 @@ def test_an_hourly_tickers_volume_is_the_days_sum():
     assert Impact(m, y=1.0).share("A", m.times[-1], 40.0) == pytest.approx(
         _sigma(CLOSES[:-1]) * math.sqrt(40 / 4000)
     )
+
+
+def test_a_flat_ticker_pays_nothing_and_adds_nothing_to_the_order():
+    m = _market(closes=(100.0,) * 6)
+    model = Impact(m, y=1.0)
+    assert model.share("A", m.times[-1], 10.0) == 0.0
+    assert model.ordered == {} and model.missing == 0
+
+
+def test_both_fills_of_an_estimated_roll_pay_the_days_order():
+    m = _market(multipliers={"A": 10.0}, rolls={"A": {(DAY0 + timedelta(days=5)).date()}})
+    start, end = m.times[-2], m.times[-1]
+    model = Impact(m, y=1.0)
+    paid = futures.roll_cost(FREE, {"A": -40.0}, m, start, end, model)
+    alone = Impact(m, y=1.0)
+    legs = alone.share("A", start, 40.0), alone.share("A", start, 40.0)
+    assert legs[1] > legs[0] > 0  # the second leg adds to the day's order
+    assert paid == pytest.approx(40.0 * CLOSES[-2] * sum(legs))
+    assert model.ordered == {("A", start.date()): 8.0}  # 80 points, 8 contracts
+    assert futures.roll_cost(FREE, {"A": 40.0}, m, start, end) == 0.0  # no impact given
+
+
+def test_both_fills_of_a_realized_roll_pay_the_days_order_at_its_bar():
+    days = _days(len(CLOSES))
+    roll = futures.Roll(days[-1], "AF", "AG", 90.0, 95.0)
+    m = _market(multipliers={"A": 10.0}, roll_events={"A": {days[-1]: roll}})
+    model = Impact(m, y=1.0)
+    paid = futures.roll_cost(FREE, {"A": 40.0}, m, days[-2], days[-1], model)
+    alone = Impact(m, y=1.0)
+    exit_, entry = alone.share("A", days[-1], 40.0), alone.share("A", days[-1], 40.0)
+    assert paid == pytest.approx(40.0 * (90.0 * exit_ + 95.0 * entry))
+    assert model.ordered == {("A", days[-1].date()): 8.0}
+    assert futures.roll_trade_cost(FREE, 40.0, roll, 0.0, 10.0) == 0.0
+    assert futures.roll_trade_cost(FREE, 40.0, roll, 0.0, 10.0, (0.01, 0.02)) == pytest.approx(
+        40.0 * (90.0 * 0.01 + 95.0 * 0.02)
+    )
+
+
+def test_a_run_pays_impact_on_its_rolls():
+    rolled = {"A": {d.date() for d in _days(len(CLOSES))[2:]}}
+    m = _market(multipliers={"A": 10.0}, rolls=rolled)
+    kept = simulate(m, lambda _t, _w: {"A": 1.0}, FREE, 10_000.0, y=1.0)
+    still = simulate(replace(m, rolls={}), lambda _t, _w: {"A": 1.0}, FREE, 10_000.0, y=1.0)
+    assert kept.costs > still.costs == 0.0  # its one buy came before 3 closes were known

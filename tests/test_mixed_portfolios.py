@@ -20,6 +20,7 @@ from open_familyoffice import (
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import CHECKED, FX_VENUE, VENUES, CostModel
 from open_familyoffice.data.markets.actions import known_at
+from open_familyoffice.fees import impact
 from open_familyoffice.fills import payer
 from open_familyoffice.harness import (
     Market,
@@ -29,6 +30,7 @@ from open_familyoffice.harness import (
     strategy_market,
     strategy_policy,
 )
+from open_familyoffice.matching import Trade
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost
 from open_familyoffice.runs import Run
 from open_familyoffice.store import Bar, Store
@@ -112,6 +114,38 @@ def test_a_move_skips_a_close_at_or_below_0_and_pays_the_spread_and_the_multipli
     want = futures.fill(VENUES[FX_VENUE], 100.0, 500.0, 0.0, 1.0) / CAPITAL
     assert moving_cost(s, _at(1, 21).isoformat(), 0.5) == pytest.approx(want)
     assert want != pytest.approx(500 / CAPITAL)
+
+
+def test_a_move_pays_the_impact_of_the_days_order_after_the_runs_own_fills():
+    closes = [100.0, 101.0, 100.0, 102.0, 101.0]
+    times = [_at(k, 21) for k in range(len(closes))]
+    volumes = {"SPY": dict.fromkeys(times, 1e6)}
+    s = _sleeve(closes, [{"SPY": 1.0}] * 4, model=FREE, volumes=volumes)
+    start, at = s.market.times[3], _at(4, 21).isoformat()
+    model = impact.Impact(s.market, y=1.0)
+    model.add("SPY", start.date(), 300.0)  # the run's own fills that day
+    s = replace(s, impact=model)
+    quantity = 0.5 * CAPITAL / 102.0
+    want = model.quote("SPY", start, quantity)
+    assert want and want > impact.Impact(s.market, y=1.0).quote("SPY", start, quantity)
+    assert moving_cost(s, at, 0.5) == pytest.approx(quantity * 102.0 * want / CAPITAL)
+    assert moving_cost(s, at, 0.5) == moving_cost(s, at, 0.5)  # a move isn't added
+    assert model.ordered == {("SPY", start.date()): 300.0}
+    assert moving_cost(replace(s, impact=None), at, 0.5) == 0.0  # FREE, with no impact
+    dry = replace(s, impact=impact.Impact(replace(s.market, volumes={}), y=1.0))
+    assert moving_cost(dry, at, 0.5) == 0.0  # no volume, no impact
+
+
+def test_ordered_puts_each_of_a_runs_fills_in_its_days_order():
+    times = [_at(k, 21) for k in range(3)]
+    m = Market(times, {"ES": dict.fromkeys(times, 100.0)}, {}, {}, multipliers={"ES": 50.0})
+    day0, day1 = times[0].date(), times[1].date()
+    trades = (Trade("ES", day0, 100.0, 100.0), Trade("ES", day0, -50.0, 100.0),
+              Trade("ES", day1, 25.0, 100.0))  # fmt: skip
+    run = Run(tuple(t.isoformat() for t in times[1:]), (0.0, 0.0), 0.0, 0.0, trades, True)
+    got = price_sleeves.ordered(run, m)
+    assert got.ordered == {("ES", day0): 3.0, ("ES", day1): 0.5}
+    assert got.y == impact.Y and got.m is m
 
 
 def test_charges_make_a_price_sleeve_pay_and_a_betting_sleeve_move_free():
@@ -265,6 +299,9 @@ def test_a_sleeve_is_the_strategy_s_own_run_on_its_backtest_s_market():
     assert s.hold.returns == benchmark_runs(m, a.tickers, FLAT, CAPITAL, a.horizon)[0].returns
     assert s.oracle_caught and s.model is FLAT and s.capital == CAPITAL and s.market == m
     assert price_sleeves.trades([s, s]) == 2 * len(alone.trades) > 0
+    assert s.impact is not None and s.impact.y == impact.Y and s.impact.m == m
+    first = alone.trades[0]
+    assert s.impact.ordered[first.asset, first.day] == pytest.approx(abs(first.quantity))
 
     # A weekly sleeve acts once a week, as its own backtest does, not every day.
     weekly = replace(a, horizon="weekly")

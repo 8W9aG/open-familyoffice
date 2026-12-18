@@ -101,10 +101,13 @@ def liquidity(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
         :data:`PARTICIPATION`, when a held ticker has volumes. Then the harness's fills
         against their bars' volume (#383): the largest share, the fills it capped at
         :data:`PARTICIPATION`, and the fills at a bar with no volume, which it couldn't cap.
+        Last, the fills that paid no price impact, because their ticker had no volume or too
+        few closes before the fill's day (``Run.unimpacted``, #3492).
     """
     fills = {"max fill share of bar volume": Estimate(run.max_fill_share),
              "fills capped by volume": Estimate(float(run.capped)),
-             "fills with no volume": Estimate(float(run.unvolumed))}  # fmt: skip
+             "fills with no volume": Estimate(float(run.unvolumed)),
+             "fills with no impact": Estimate(float(run.unimpacted))}  # fmt: skip
     # Sort each ticker's volumes once so each bar uses O(log T) bisect (#998).
     vol_idx = {t: (ts, [vs[x] for x in ts]) for t, vs in m.volumes.items() if (ts := sorted(vs))}
     wealth, shares = capital, []

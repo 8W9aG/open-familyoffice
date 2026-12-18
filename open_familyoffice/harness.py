@@ -162,7 +162,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     policy that returns the drifted weight, as buy and hold does, keeps it (#1414). A period that
     leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
     (#1069). Each fill pays the square-root law's impact with the constant ``y`` (:mod:`impact`,
-    #699). The harness's :data:`impact.Y` is 0, so no fill pays impact until a protocol bump.
+    #699). A futures roll pays it too, as two more fills in the day's order (#3492).
 
     Args:
         m: The market.
@@ -242,7 +242,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         short = short or any(w < 0 for w in target.values())
         # Size rolls from current capital and target weights so roll costs track equity (#652).
         rolled = {t: abs(w) * capital / m.closes[t][start] for t, w in target.items()}
-        cost += futures.roll_cost(model, rolled, m, start, end)  # each roll is two fills (#391)
+        cost += futures.roll_cost(model, rolled, m, start, end, impact)  # two fills (#391, #3492)
         turnovers.append(sum(abs(target.get(t, 0.0) - weights.get(t, 0.0))
                              for t in set(weights) | set(target)))  # fmt: skip
         bar_divs = ex_divs.get(end, {})

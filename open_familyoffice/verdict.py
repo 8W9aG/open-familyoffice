@@ -1,7 +1,7 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
 The maintainer set the rule on 2026-11-28 (#12). ``docs/soundness.md`` dates each version
-since. This is version 13, from 2026-12-16 (#3118), :data:`PROTOCOL_VERSION`. Any change to
+since. This is version 14, from 2026-12-18 (#3492), :data:`PROTOCOL_VERSION`. Any change to
 it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
@@ -23,6 +23,11 @@ it bumps that number, which ``scripts/changelog.py`` counts as breaking.
   passed a trial for holding more of the benchmark (#324). From version 13 (#3118), its
   maximum drawdown must be at most :data:`MAX_DRAWDOWN`. Over it, the unit passes when it is
   under it at the benchmark's volatility (``cash.drawdown_check``). Else it is a candidate.
+
+- **Price impact** from version 14 (#3492). Each price fill pays the square-root law's
+  impact, Y × σ × √(Q / V), with Y = 0.5 (``fees.impact``, #699). A futures roll and a
+  sleeve's move of money pay it too. Each day's order is charged alone, with no memory of
+  the days before.
 
 - **Sharpe ratio, not mean** from version 11 (#2948). The check "excess after costs and
   tax" reads :attr:`Case.sharpe_gap`. That is the trial's Sharpe ratio over the bills,
@@ -82,7 +87,7 @@ from open_familyoffice.metrics import mean_gross as mean_gross  # a simulate pha
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 13  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 14  # the decision rule's version: a change to the rule bumps it
 # The versions that changed the rule only for a strategy that names graph edges (#2744).
 EDGES_ONLY = frozenset({8})
 # The versions that changed the rule only for a strategy that trades or reads a future.

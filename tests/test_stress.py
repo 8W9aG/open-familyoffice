@@ -99,7 +99,8 @@ def test_liquidity_skips_tickers_with_no_volume_and_counts_zero_volume_as_infini
     out = liquidity(simulate(m, lambda _n, _w: {"A": 1.0}, FREE, 1000.0), m, 1000.0)
     assert out == {"max fill share of bar volume": Estimate(0.0),
                    "fills capped by volume": Estimate(0.0),
-                   "fills with no volume": Estimate(1.0)}  # fmt: skip
+                   "fills with no volume": Estimate(1.0),
+                   "fills with no impact": Estimate(1.0)}  # fmt: skip
     dry = _market({"A": [100.0, 100.0, 100.0]}, {"A": [0.0, 0.0, 0.0]})
     out = liquidity(simulate(dry, lambda _n, _w: {"A": 1.0}, FREE, 1000.0), dry, 1000.0)
     assert math.isinf(out["days to exit"].value)
