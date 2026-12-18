@@ -39,6 +39,7 @@ from open_familyoffice import fomc as calendar
 from open_familyoffice import fred as api
 from open_familyoffice import holdings as sec13f
 from open_familyoffice.bartime import HOUR
+from open_familyoffice.data import dukascopy
 from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
@@ -102,11 +103,10 @@ BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=
             # A daily candle starts at 00:00 UTC and closes a day later (#935).
             coinbase.DATASET: timedelta(days=1)}  # fmt: skip
 # An hourly bar is public at its close, not a day after its start (#1229). Yahoo's last US bar
-# of a day starts at 15:30 New York time and closes at 16:00. So it is public 30 minutes late.
-# A dataset with no entry here keeps its daily delay for hourly bars, which is later.
-# Alpha Vantage's hourly bars sit on Yahoo's grid, stamped at their start too (#1360).
+# of a day starts at 15:30 New York time and closes at 16:00. It is public 30 minutes late.
+# Other datasets keep their later daily delay. Dukascopy (#3287) stamps a bar at its start too.
 HOURLY_BACKFILL = {"yahoo-finance": HOUR, coinbase.DATASET: HOUR,
-                   alpha_vantage_intraday.DATASET: HOUR}  # fmt: skip
+                   alpha_vantage_intraday.DATASET: HOUR, dukascopy.DATASET: HOUR}  # fmt: skip
 _xbrl_cache: dict[int, dict[str, Any]] = {}  # the last company-facts file, keyed by CIK (#855)
 
 
@@ -454,4 +454,5 @@ FETCHERS: dict[str, Fetcher] = {
     filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced))),
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
+    dukascopy.DATASET: dukascopy.fetch,
 }  # fmt: skip

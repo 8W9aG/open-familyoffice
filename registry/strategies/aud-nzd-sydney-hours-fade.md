@@ -87,3 +87,20 @@ The turnover also shows the moving window that the thesis warned of. About 1,000
 ## Literature issues opened
 
 None. Issue #1176 already covers Breedon and Ranaldo (2013), and `docs/literature/intraday-periodicity.md` and `fx-liquidity.md` cover the intraday patterns and FX costs.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-08-31 to 2026-12-18, 145,498 hourly periods. Yahoo's history started on 2024-03-15.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -0.3% | -1.8% |
+| Sharpe ratio, net | -2.06 | -4.92 |
+| Maximum drawdown | -6.2% | -37.3% |
+| Costs, of capital | 13.2% | 64.1% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The longer test agrees with the short one: the rule does not beat bills after costs over 23 years.
+
+The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.

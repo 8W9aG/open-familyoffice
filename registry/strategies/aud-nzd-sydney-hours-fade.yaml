@@ -21,10 +21,3 @@ rule:
 source:
   cite: Breedon and Ranaldo (2013)
   published: 2013
-wanted:
-  - dataset: historical hourly FX bars
-    provider: Dukascopy
-    access: free
-    adds: "Hourly AUDUSD and NZDUSD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
-    expected: "About twenty years of Sydney sessions, so a rule that holds one session in six has enough held sessions to separate a conditional pattern from noise."
-    impact: high

@@ -22,6 +22,7 @@ from typing import Any
 from open_familyoffice.evaluation import EXPOSURES
 
 COVER = 0.9  # the least share of the climb's window that a sleeve's dates must span
+CONTROLS = ("-hashed", "-random")  # the endings of the ids of controls, which choose at random
 
 
 @dataclass(frozen=True)
@@ -88,6 +89,25 @@ def load(folder: Path, ids: Iterable[str]) -> tuple[dict[str, Sleeve], list[str]
     return found, left
 
 
+def is_control(strategy: str) -> bool:
+    """Whether a strategy is a family's control, which chooses at random.
+
+    A control trades by its family's rule, with no skill in the choice. So a climb that can
+    choose one would hold luck. The registry names each control by its ending.
+
+    Args:
+        strategy: The strategy's id.
+
+    Returns:
+        True for a control.
+
+    Examples:
+        >>> is_control("insider-copy-hashed"), is_control("insider-copy-skilled")
+        (True, False)
+    """
+    return strategy.endswith(CONTROLS)
+
+
 def since(sleeve: Sleeve, first: str) -> Sleeve | None:
     """The sleeve from the date ``first`` on.
 
@@ -148,6 +168,6 @@ def on(sleeve: Sleeve, days: Sequence[str]) -> list[float]:
         One excess return a day.
     """
     own = dict(
-        zip(sleeve.days, sleeve.excess, strict=True)
-    )  # pragma: no mutate, equivalent: same lengths
+        zip(sleeve.days, sleeve.excess, strict=True)  # pragma: no mutate, equivalent
+    )  # a sleeve has one return a day, so the lengths are the same
     return [own.get(d, 0.0) for d in days]

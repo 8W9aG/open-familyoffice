@@ -320,6 +320,16 @@ def test_suspect_bar_check_judges_cached_reruns_and_asks_for_missing_ones(monkey
         suspect_bars.judged_checks(Suspect(("ES",), 2), *args, "paper trade")
 
 
+def test_the_judge_phase_gives_the_suspect_bar_check_the_family_of_its_case(monkeypatch):
+    reg, strat, _, records = _fixture()
+    sim, _ = evaluated(reg, records, strat, _timed, AT, Settings(FREE))
+    seen = []
+    monkeypatch.setattr(suspect_bars, "judged_checks", lambda *a: seen.append(a[4]) or ())
+    family = ([[x / 2 for x in sim.run.returns]], 0.5)
+    strategy_phases.judged_strategy(sim, reg, strat, AT, Settings(FREE), family)
+    assert seen == [family]
+
+
 def test_needs_reruns_only_for_flagged_bars_with_no_reruns_and_a_paper_trade(monkeypatch):
     _, strat, _, _ = _fixture()
     run = _sim().run
