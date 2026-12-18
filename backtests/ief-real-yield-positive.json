@@ -91,8 +91,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IEF, 6135 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 9 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): IEF, 6135 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "bad tick",

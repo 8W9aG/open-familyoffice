@@ -96,12 +96,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CHFUSD, 17277 bars: gaps not counted, 0 runs of 5 or more equal closes, 19 suspect moves, first 2024-03-21T08:00:00+00:00, 10 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CHFUSD, 17277 bars: gaps not counted, 0 runs of 5 or more equal closes, 19 suspect moves, first 2024-03-21T08:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 17232 bars: gaps not counted, 0 runs of 5 or more equal closes, 26 suspect moves, first 2024-04-04T18:00:00+00:00, 8 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 17232 bars: gaps not counted, 0 runs of 5 or more equal closes, 26 suspect moves, first 2024-04-04T18:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -1433,17 +1433,17 @@
     "max drawdown": -0.171118254776
   },
   "buy and hold": {
-    "total": -0.0454951185659,
-    "a year": -0.0164871693775,
-    "volatility": 0.0770371810337,
-    "sharpe": -0.737045920438,
-    "sortino": -1.07009683111,
+    "total": -0.0454951185721,
+    "a year": -0.0164871693798,
+    "volatility": 0.0770371742059,
+    "sharpe": -0.737045866057,
+    "sortino": -1.07009665755,
     "max drawdown": -0.11448043066
   },
   "1/N": {
-    "a year": -0.334511110456,
-    "sharpe": -5.82278170431,
-    "max drawdown": -0.682813193855
+    "a year": -0.33451111072,
+    "sharpe": -5.82278123253,
+    "max drawdown": -0.682813194208
   },
   "metrics": {
     "costs": 0.30650214282,
@@ -1451,17 +1451,17 @@
     "mean gross exposure": 0.253323315224,
     "time in market": 0.253323315224,
     "capital efficiency": -0.427091599748,
-    "dsr": 3.00737970083e-08,
+    "dsr": 3.00737969527e-08,
     "sharpe": -0.0241803734642,
     "sharpe, excess": -0.0400949849448,
     "autocorrelation": -0.0270022854424,
     "ljung-box p": 2.84801745984e-06,
-    "beta, benchmark": 0.196228064171,
+    "beta, benchmark": 0.196228098868,
     "beta, market": 8.63169812596e-05,
     "beta, market down": 0.000192196944253,
     "beta, market up": -1.62555604968e-05,
     "excess over competitor": -1.75304048173e-05,
-    "excess over exposure-matched buy and hold": -1.38418090065e-05,
+    "excess over exposure-matched buy and hold": -1.38418090014e-05,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 4383.0,
@@ -1582,7 +1582,7 @@
     "after": {
       "periods": 17302,
       "sharpe": -1.95048576696,
-      "benchmark sharpe": -0.17799506321,
+      "benchmark sharpe": -0.177995048137,
       "mean excess": -8.36788232574e-06
     },
     "too short": false
@@ -18881,8 +18881,8 @@
     ["2026-12-15T11:00:00+00:00", 4.9e-06, -0.0004344],
     ["2026-12-15T12:00:00+00:00", 4.9e-06, -0.0004178],
     ["2026-12-15T13:00:00+00:00", 4.9e-06, -0.0002887],
-    ["2026-12-15T14:00:00+00:00", 4.9e-06, 0.0005548],
-    ["2026-12-15T15:00:00+00:00", 4.9e-06, 7e-05],
+    ["2026-12-15T14:00:00+00:00", 4.9e-06, 0.0005517],
+    ["2026-12-15T15:00:00+00:00", 4.9e-06, 7.31e-05],
     ["2026-12-15T16:00:00+00:00", 4.61e-05, 0.0001694],
     ["2026-12-15T17:00:00+00:00", 0.001576, 0.0016241],
     ["2026-12-15T18:00:00+00:00", -0.0006654, -0.0006173],

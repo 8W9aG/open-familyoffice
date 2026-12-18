@@ -1,0 +1,9 @@
+name: US Treasury 20-year bond auction results
+market: economic
+venue: US Treasury, via Fiscal Data and TreasuryDirect
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: macro-calendar
+    symbol: result.bond-20y

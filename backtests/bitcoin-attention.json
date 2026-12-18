@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "bad tick",
@@ -361,7 +361,7 @@
     "mean gross exposure": 0.329667452213,
     "time in market": 0.329667452213,
     "capital efficiency": 1.28196109215,
-    "dsr": 0.988678536197,
+    "dsr": 0.988864637348,
     "sharpe": 0.0515809288767,
     "sharpe, excess": 0.0487567048569,
     "autocorrelation": -0.020509281296,

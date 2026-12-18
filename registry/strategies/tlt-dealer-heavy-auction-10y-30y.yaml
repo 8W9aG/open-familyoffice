@@ -1,0 +1,44 @@
+name: Long Treasuries for two days after a 10- or 30-year auction that dealers had to absorb
+description: "A second trial in the tlt-dealer-heavy-auction-hourly family, which drops the 20-year bond: that term came back only in May 2020, so the first trial could act only from December 2020. An extension of Lou, Yan and Zhang (2013): Treasury prices recover after an auction as primary dealers sell the new supply on to end investors, so the recovery should be largest when the dealers took a large share. After each 10-year note and 30-year bond auction (macro-calendar result.note-10y and result.bond-30y, reopenings included), it holds TLT (iShares 20+ Year Treasury Bond ETF) for the 48 hours after the result when the dealers' share of the competitive award is above its mean over the last 8 auctions of the same term, itself included, and three-month Treasury bills at all other times. The mean over the term's own auctions follows the slow fall in the dealers' share since the 2000s. The dealers' share is in the data from May 2008. Its hourly bars of TLT come from Alpha Vantage from July 2002. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: tlt-dealer-heavy-auction-hourly
+tickers: [TLT]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: result.note-10y}
+  - {dataset: macro-calendar, symbol: result.bond-30y}
+parameters:
+  hold_hours: 48
+  auctions: 8
+rule:
+  score: price
+  when:
+    or:
+      of:
+        - and:
+            of:
+              - after: {dataset: macro-calendar, symbol: result.note-10y, hours: hold_hours}
+              - gt:
+                  a: {series: {dataset: macro-calendar, symbol: result.note-10y, field: dealers}}
+                  b: {mean: {of: {series: {dataset: macro-calendar, symbol: result.note-10y, field: dealers}}, window: auctions}}
+        - and:
+            of:
+              - after: {dataset: macro-calendar, symbol: result.bond-30y, hours: hold_hours}
+              - gt:
+                  a: {series: {dataset: macro-calendar, symbol: result.bond-30y, field: dealers}}
+                  b: {mean: {of: {series: {dataset: macro-calendar, symbol: result.bond-30y, field: dealers}}, window: auctions}}
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lou, Yan and Zhang (2013)
+  sample_end: 2008-06-30
+  published: 2013-06-17
+wanted:
+  - dataset: treasury-when-issued-yields
+    provider: "Bloomberg or Refinitiv (when-issued Treasury yields at each auction's close)"
+    access: paid
+    adds: "The when-issued yield at 13:00 ET on each auction day, so each auction's tail (the high yield less the when-issued yield) can mark a weak auction in place of the dealers' share."
+    expected: "The tail is the market's own measure of a weak auction. But the windows after auctions with a high and a low dealers' share earned the same, and nothing after 2017, so it is unlikely to turn the verdict."
+    impact: low

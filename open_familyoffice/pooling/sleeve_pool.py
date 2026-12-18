@@ -22,6 +22,14 @@ the end of each of its periods, and its exposure and its return in each.
   whole period is booked at the period's end.
 - **A move of money** in or out of a sleeve that stays in the market pays the charge, as a
   rebalance does in ``betting_portfolios.combine``.
+- **A no-trade band** (:data:`BAND`) stops the moves that are too small to be worth a fill.
+  A sleeve that stays in keeps its old multiplier when its grant allows that multiplier, up
+  to ``BAND`` of it more. A fill can have a fixed part, such as a minimum commission. Without
+  the band, a capped sleeve whose exposure changes at each period pays that fixed part at
+  each period, for a move near 0 (#3506). A smaller multiplier that the grant forces is
+  always made.
+- **Ruin** ends the pool. A period's return is at least -100%. After it, the pool holds
+  nothing, and each return is 0.
 
 So a sleeve that is seldom in the market holds capital only on its days in the market. A
 football rule that bets on a few days is an example. The other sleeves use that capital on
@@ -49,6 +57,10 @@ from open_familyoffice.price_sleeves import PriceSleeve, moving_cost
 # The cost of moving money in or out of a sleeve. Its arguments are the sleeve's id, the
 # calendar's index and the money moved. Money and cost are shares of the starting bankroll.
 Charge = Callable[[str, int, float], float]
+
+# The no-trade band: the largest rise in a sleeve's multiplier, as a share of the multiplier,
+# that the pool doesn't make (#3506).
+BAND = 0.05
 
 
 @dataclass(frozen=True)
@@ -121,6 +133,24 @@ def grants(asks: Mapping[str, float], free: float) -> tuple[dict[str, float], bo
     return {sid: a * scale for sid, a in asks.items()}, True
 
 
+def within(was: float, m: float) -> bool:
+    """Whether a new multiplier is inside the no-trade band of the old one (:data:`BAND`).
+
+    Args:
+        was: The sleeve's old multiplier.
+        m: The multiplier that its new grant gives.
+
+    Returns:
+        True when ``m`` is the old multiplier, or more by at most ``BAND`` of it. Then the
+        grant holds the old size, and the pool doesn't move money.
+
+    Examples:
+        >>> within(0.5, 0.52), within(0.5, 0.53), within(0.5, 0.49)
+        (True, False, False)
+    """
+    return was <= m <= was * (1 + BAND)
+
+
 Held = dict[str, tuple[int, float, float]]  # each running sleeve: (period, multiplier, capital)
 
 
@@ -154,6 +184,9 @@ def _start(held: Held, starting: Mapping[str, int], exposures: Mapping[str, Sequ
             held[sid] = (k, was, 0.0)
             continue
         m = given[sid] / d
+        if had > 0 and within(was, m):  # it stays in, and its grant holds its old size
+            held[sid] = (k, was, was * d)
+            continue
         if charge is not None and had > 0 and m != was:  # it stays in, at a new size
             paid += charge(sid, j, wealth * abs(m - was))
         held[sid] = (k, m, given[sid])
@@ -192,11 +225,20 @@ def pooled(times: Sequence[str], owns: Mapping[str, Sequence[str]],
     demands: dict[str, list[float]] = {sid: [] for sid in owns}
     for j, bill in enumerate(bills):
         now = {sid: k for sid, c in covers.items() if (k := c[j]) is not None}
+        if wealth <= 0:  # ruined: the pool holds nothing
+            returns.append(0.0)
+            used.append(0.0)
+            scaled.append(False)
+            for sid in owns:
+                path[sid].append(0.0)
+                demands[sid].append(exposures[sid][now[sid]] if sid in now else 0.0)
+            continue
         starting = {sid: k for sid, k in now.items() if sid not in held or held[sid][0] != k}
         for sid in [s for s in held if s not in now]:
             del held[sid]  # past its last date, so its capital is free
         paid, cut = _start(held, starting, exposures, limit, charge, j, wealth, budget)
         r = bill + sum(m * excess[sid][j] for sid, (_, m, _) in held.items()) - paid / wealth
+        r = max(r, -1.0)  # a loss can't be more than the pool
         wealth *= 1 + r
         returns.append(r)
         used.append(sum(m * exposures[sid][k] for sid, (k, m, _) in held.items()))

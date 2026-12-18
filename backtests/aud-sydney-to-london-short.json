@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17591 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17591 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -757,7 +757,7 @@
     "mean gross exposure": 0.364148047075,
     "time in market": 0.364148047075,
     "capital efficiency": -0.232396110466,
-    "dsr": 6.66224531651e-05,
+    "dsr": 6.39826586084e-05,
     "sharpe": -0.010106651529,
     "sharpe, excess": -0.0205454642494,
     "autocorrelation": 0.00605950264219,

@@ -87,12 +87,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17591 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17591 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 2 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 17593 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 14, 19 suspect moves, first 2024-02-28T01:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 17593 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 14, 19 suspect moves, first 2024-02-28T01:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",

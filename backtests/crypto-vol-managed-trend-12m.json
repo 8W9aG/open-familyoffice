@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.782 against the level 0.95, over 7 trial(s)"
+      "reason": "DSR 0.779 against the level 0.95, over 7 trial(s)"
     },
     {
       "name": "StepM",
@@ -87,12 +87,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -502,7 +502,7 @@
     "mean gross exposure": 0.507498566919,
     "time in market": 0.759860477596,
     "capital efficiency": 0.563039192297,
-    "dsr": 0.781559077011,
+    "dsr": 0.779363280401,
     "sharpe": 0.041004821991,
     "sharpe, excess": 0.0377049963757,
     "autocorrelation": -0.0529697151288,

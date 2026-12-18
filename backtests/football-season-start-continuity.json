@@ -105,7 +105,7 @@
     "sharpe": -0.00991827243219,
     "sharpe, excess": -0.0246861086295,
     "autocorrelation": -0.0248678078621,
-    "ljung-box p": 8.85803839296e-09,
+    "ljung-box p": 8.85803839297e-09,
     "exposure null percentile": 0.904,
     "exposure null p-value": 0.0969030969031,
     "in-market periods": 569.0,

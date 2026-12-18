@@ -40,6 +40,8 @@ from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
 from open_familyoffice.storage import insider_days, suspect_bars
+from open_familyoffice.storage.bar_keys import DailyBars as DailyBars
+from open_familyoffice.storage.bar_keys import at_bars as at_bars
 from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.insider_days import InsiderCache
 from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
@@ -446,7 +448,9 @@ def records(registry: Registry, store: Store,
 
     An hourly strategy reads hourly bars, and any other daily bars
     (:func:`schedule.bar_horizon`). The series of :func:`harness_series` are daily for every
-    strategy.
+    strategy. Some strategies can read a series as hourly bars, and others as daily bars. Then
+    its hourly bars are under its source, and its daily bars under :class:`DailyBars` (#2614).
+    :func:`at_bars` gives each strategy the bars that it reads.
 
     Args:
         registry: The registry.
@@ -456,27 +460,14 @@ def records(registry: Registry, store: Store,
     Returns:
         Each series' lines, those of :func:`harness_series` included. A future's provider
         series is back-adjusted at each roll (``futures_rolls.adjusted_records``, #2836).
-
-    Raises:
-        ValueError: Two of the strategies read one series at different bars, or one ticker
-            that has an hourly source (``Ticker.hourly``) at different bars. The harness keeps
-            one series of lines for each source, and one price series for each ticker, so it
-            can't run them together yet.
     """
-    bars = {source: DAILY for s in held for source in harness_series(registry, s)}
-    priced: dict[str, str] = {}  # each ticker with an hourly source, by the bars read (#1360)
-    for s in held:
-        for t in (*s.tickers, *s.reads):
-            if registry.tickers[t].hourly is not None and priced.setdefault(
-                t, bar_horizon(s.horizon)
-            ) != bar_horizon(s.horizon):
-                raise ValueError(f"{t} is read as hourly and as daily bars, from two sources,"
-                                 " which one run can't mix yet (#840, #1360)")  # fmt: skip
+    bars: dict[Source, set[str]] = {s: {DAILY} for h in held for s in harness_series(registry, h)}
     for s in held:
         for source in reads(registry, s):
-            horizon = bars_of(source, s.horizon)
-            if bars.setdefault(source, horizon) != horizon:
-                raise ValueError(f"{source.dataset}/{source.symbol} is read as hourly and as"
-                                 " daily bars, which one run can't mix yet (#840)")  # fmt: skip
+            bars.setdefault(source, set()).add(bars_of(source, s.horizon))
+    finest_bars = {s: HOURLY if HOURLY in b else DAILY for s, b in bars.items()}
+    daily = [s for s, b in bars.items() if len(b) > 1]  # read at both bars
     # A provider's continuous future, back-adjusted at each roll of its rule (#2836).
-    return adjusted_records(registry, {s: store.records(s, b) for s, b in bars.items()})
+    out = adjusted_records(registry, {s: store.records(s, b) for s, b in finest_bars.items()})
+    coarse = adjusted_records(registry, {s: store.records(s, DAILY) for s in daily})
+    return {**out, **{DailyBars(s.dataset, s.symbol): lines for s, lines in coarse.items()}}

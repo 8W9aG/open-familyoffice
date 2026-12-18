@@ -4646,7 +4646,7 @@
     "sharpe": -0.00961734090839,
     "sharpe, excess": -0.0152266296809,
     "autocorrelation": -0.0335669671144,
-    "ljung-box p": 1.72756681485e-28,
+    "ljung-box p": 1.72756681484e-28,
     "beta, benchmark": 0.42212416345,
     "beta, market": 0.095940232857,
     "beta, market down": 0.109089302995,
@@ -4655,7 +4655,7 @@
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 19120.0,
-    "in-market return": 6.74115184265e-07,
+    "in-market return": 6.74115184266e-07,
     "in-market excess over benchmark": -4.85495967052e-05,
     "in-market sharpe": 0.000317050306577,
     "in-market psr": 0.518083823106

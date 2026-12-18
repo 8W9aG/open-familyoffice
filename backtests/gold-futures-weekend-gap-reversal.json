@@ -82,7 +82,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MGC, 13931 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 2024-08-02T14:00:00+00:00, 270 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MGC, 13931 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 2024-08-02T14:00:00+00:00, 113 times revised"
     },
     {
       "name": "bad tick",
