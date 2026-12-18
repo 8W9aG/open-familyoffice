@@ -146,6 +146,7 @@ def page(results: Mapping[str, Mapping[str, Mapping[str, Any]]], at: datetime,
         "| " + " | ".join(head) + " |",
         "|" + "---|" * len(head),
     ]
+    # An equal run has no capital used or scaling, so those cells are NaN and print as "–".
     for pid, runs in results.items():
         for name, r in runs.items():
             cells = [sps._cell(c, r.get(c, math.nan)) for c in COLUMNS]
