@@ -108,11 +108,12 @@ class Impact:
         v = bisect_left(vdays, day)
         c = bisect_left(cdays, day)
         window = closes[max(0, c - VOLUME_DAYS - 1) : c]
-        returns = [b / a - 1 for a, b in zip(window, window[1:], strict=False) if a > 0]
-        if not v or len(returns) < 2:
+        # Each day's close over the day before. The ratios' stdev is the returns' stdev.
+        ratios = [b / a for a, b in zip(window, window[1:], strict=False) if a > 0]
+        if not v or len(ratios) < 2:
             return None
         volume = statistics.fmean(volumes[max(0, v - VOLUME_DAYS) : v])
-        return (volume, statistics.stdev(returns)) if volume > 0 else None
+        return (volume, statistics.stdev(ratios)) if volume > 0 else None
 
     def share(self, ticker: str, at: datetime, quantity: float) -> float:
         """One fill's impact as a share of its price, given the day's order before it.

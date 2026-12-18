@@ -183,3 +183,12 @@ def test_a_window_of_days_with_no_trade_pays_no_impact():
     assert model.share("A", m.times[3], 10.0) > 0  # the first day is in the window
     assert model.share("A", m.times[-1], 10.0) == 0.0
     assert model.missing == 1
+
+
+def test_an_hourly_tickers_volume_is_the_days_sum():
+    m = _market()
+    for t in m.times:
+        m.volumes["A"][t - timedelta(hours=1)] = 3000.0  # an earlier bar on the same day
+    assert Impact(m, y=1.0).share("A", m.times[-1], 40.0) == pytest.approx(
+        _sigma(CLOSES[:-1]) * math.sqrt(40 / 4000)
+    )
