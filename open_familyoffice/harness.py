@@ -38,10 +38,10 @@ from open_familyoffice.data.markets import paydates
 from open_familyoffice.data.markets.actions import CLOSE, DIVIDEND, basis
 from open_familyoffice.data.markets.align import by_day, carry
 from open_familyoffice.data.markets.fetchers import backfill
-from open_familyoffice.fees.impact import Y, Impact
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental_scheduled
+from open_familyoffice.fees.impact import Impact, Y
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.market_setup import Market as Market
 from open_familyoffice.market_setup import prepared

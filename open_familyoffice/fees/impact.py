@@ -23,6 +23,7 @@ A ticker with no volume before the fill's day, or fewer than 3 closes, pays no i
 
 from __future__ import annotations
 
+import math
 import statistics
 from bisect import bisect_left
 from collections.abc import Mapping
@@ -99,9 +100,9 @@ class Impact:
         """
         if ticker not in self._days:
             reported = self.m.reported.get(ticker)  # before it, a 0 means no report (#2646)
-            volumes = {t: v for t, v in self.m.volumes.get(ticker, {}).items()
-                       if reported is not None and t >= reported}  # fmt: skip
-            self._days[ticker] = (*daily(volumes, last=False),
+            bars = {t: v for t, v in self.m.volumes.get(ticker, {}).items()
+                    if reported is not None and t >= reported}  # fmt: skip
+            self._days[ticker] = (*daily(bars, last=False),
                                   *daily(self.m.closes.get(ticker, {}), last=True))  # fmt: skip
         vdays, volumes, cdays, closes = self._days[ticker]
         v = bisect_left(vdays, day)
@@ -146,4 +147,4 @@ class Impact:
         q = quantity / self.m.multipliers.get(ticker, 1.0)  # a future's volume is contracts
         before = self.ordered.get((ticker, at.date()), 0.0)
         self.ordered[ticker, at.date()] = after = before + q
-        return self.y * sigma * (after**1.5 - before**1.5) / (q * volume**0.5)
+        return float(self.y * sigma * (after**1.5 - before**1.5) / (q * math.sqrt(volume)))
