@@ -1,0 +1,33 @@
+name: Equity ETFs follow their own closing half-hour of earlier days
+description: "Heston, Korajczyk and Sadka's intraday periodicity, in the closing half-hour of hourly SPY, IWM, EEM, SMH, VNQ and SPYD. At the 14:30 New York decision, for each ETF, it reads the ETF's return over the 15:30 to 16:00 bar on each of the last 20 trading days, and compounds them. It holds the ETF long from 15:30 to 16:00 when the product is above 1, and short when it is below, in equal shares, and bills otherwise. The score is commodity-etf-same-hour-periodicity's, and the gate is bond-etf-intraday-momentum's, so it opens and closes one position a day in each ETF. The hourly bars come from Alpha Vantage (#1360). The benchmark is 1/N of the six held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [SPY, IWM, EEM, SMH, VNQ, SPYD]
+parameters:
+  near: 5
+  far: 6
+  day: 7
+  one: 1
+  entry_start: 14.5
+  entry_end: 15
+rule:
+  score: difference(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(ratio(lag(price, near), lag(price, far)), ratio($one, lag(ratio(lag(price, near), lag(price, far)), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), day))), $one)
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Heston, Korajczyk and Sadka (2010)
+  sample_end: 2005-12-31
+  published: 2010
+wanted:
+  - dataset: SMH, VNQ and SPYD NBBO quotes, 2000 to 2023
+    provider: NYSE TAQ or Databento
+    access: paid
+    adds: "The ETFs' quoted spreads in the closing half-hour, in place of the range estimate for SMH and VNQ at all times and for SPYD before 2024."
+    expected: "A much smaller cost a day, so the net loss would shrink. The gross mean is at most 1.4 bp a day, and the quoted spreads of SPY, IWM and EEM already take their whole edge, so the rule would still lose."
+    impact: low
