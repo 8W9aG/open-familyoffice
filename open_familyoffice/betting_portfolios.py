@@ -18,6 +18,8 @@ bankroll.
   of a price sleeve pays the venue's costs (:func:`price_sleeves.moving_cost`). The first
   rebalance is free, because each sleeve's own run paid to open its positions. The bankroll
   pays the costs, and the weights then split what is left.
+- **The shared pool** doesn't rebalance: each sleeve holds capital only while it is in the
+  market (:mod:`sleeve_pool`, #3482).
 - **The weights** are fixed or equal, or a windowed rule of :mod:`portfolio_weights`. A
   windowed rule reads each sleeve's returns less the bill rate on the ``window`` dates before
   the rebalance. A sleeve that bet on none of those dates has excess returns of 0, so it gets
@@ -47,8 +49,9 @@ from open_familyoffice.event_contracts import Contract, Signals
 from open_familyoffice.harness import CAPITAL
 from open_familyoffice.harness_checks import contract_portfolio_tax, tax_check
 from open_familyoffice.portfolios import contributions, weight
-from open_familyoffice.price_sleeves import PriceSleeve, moving_cost, trades
+from open_familyoffice.price_sleeves import PriceSleeve, trades
 from open_familyoffice.schedule import due, finest
+from open_familyoffice.sleeve_pool import charges, weighed
 from open_familyoffice.store import Store
 from open_familyoffice.units import SHARED_POOL, Portfolio, Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
@@ -62,6 +65,9 @@ Replay = betting.Replay | event_replay.Replay | PriceSleeve
 # The venue's cost of moving money in or out of a sleeve. Its arguments are the sleeve's id, the
 # calendar's index and the money moved. Money is a share of the starting bankroll.
 Charge = Callable[[str, int, float], float]
+# A portfolio's returns, exposures, each sleeve's weight in each period, and its pool's report.
+Member = tuple[list[float], list[float], list[float]]  # a sleeve's aligned series
+Weighed = tuple[list[float], list[float], dict[str, list[float]], dict[str, Estimate]]
 
 
 def placed(rep: betting.Replay | event_replay.Replay) -> int:
@@ -116,12 +122,12 @@ def rebalance(portfolio: Portfolio, excess: Mapping[str, Sequence[float]]) -> di
         Each sleeve's weight, by its strategy's id. They sum to 1.
 
     Raises:
-        ValueError: The portfolio weighs by the shared pool, which needs each strategy's
-            targets, and a sleeve has none (#1427).
+        ValueError: The portfolio weighs by the shared pool, which never rebalances. It runs
+            through :func:`sleeve_pool.pooled` instead (:func:`weigh`, #3482).
     """
     if portfolio.weighting == SHARED_POOL:
-        msg = f"a betting or contract portfolio can't weigh its sleeves by {SHARED_POOL}"
-        raise ValueError(f"{portfolio.id}: {msg}, which reads each strategy's targets")
+        msg = f"a portfolio that weighs its sleeves by {SHARED_POOL} doesn't rebalance"
+        raise ValueError(f"{portfolio.id}: {msg}: its sleeves share capital in sleeve_pool")
     fixed = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
     return portfolio_weights.from_returns(portfolio.weighting, fixed, excess, portfolio.window)
 
@@ -176,35 +182,6 @@ def combine(portfolio: Portfolio, times: Sequence[str], horizon: str,
     return returns, exposures, path
 
 
-def charges(replays: Mapping[str, Replay], times: Sequence[str]) -> Charge:
-    """The venue's cost of moving money in or out of each sleeve, on the portfolio's calendar.
-
-    Args:
-        replays: Each sleeve's run alone, by its strategy's id.
-        times: The portfolio's calendar.
-
-    Returns:
-        A charge for :func:`combine`. A price sleeve pays :func:`price_sleeves.moving_cost`.
-        A betting or contract sleeve holds cash, so a move costs it nothing.
-    """
-
-    def charge(sid: str, k: int, moved: float) -> float:
-        """The cost of moving ``moved`` in or out of sleeve ``sid`` at the ``k``-th time.
-
-        Args:
-            sid: The sleeve's strategy's id.
-            k: The index of the time in the calendar.
-            moved: The money moved, as a share of the starting bankroll.
-
-        Returns:
-            The cost, as a share of the starting bankroll.
-        """
-        rep = replays[sid]
-        return moving_cost(rep, times[k], moved) if isinstance(rep, PriceSleeve) else 0.0
-
-    return charge
-
-
 def reports(replays: Mapping[str, Replay]) -> tuple[dict[str, Estimate], tuple[Check, ...]]:
     """Each sleeve's own reports, which the verdict doesn't read.
 
@@ -239,6 +216,29 @@ def reports(replays: Mapping[str, Replay]) -> tuple[dict[str, Estimate], tuple[C
     return metrics, tuple(checks)
 
 
+def weigh(portfolio: Portfolio, replays: Mapping[str, Replay], times: Sequence[str],
+          bills: Sequence[float], horizon: str,
+          members: Mapping[str, Member]) -> Weighed:  # fmt: skip
+    """The :data:`Weighed` series: the pool's by :func:`weighed`, the others' by :func:`combine`.
+
+    Args:
+        portfolio: The portfolio.
+        replays: Each sleeve's run alone, by its strategy's id.
+        times: The portfolio's calendar.
+        bills: The bill return of each period of the calendar.
+        horizon: How often the sleeves are rebalanced: the finest of the members' horizons.
+        members: Each sleeve's :func:`aligned` series, by its strategy's id.
+
+    Returns:
+        The four. Only the shared pool (#3482) reports its capital.
+    """
+    charge = charges(replays, times)
+    if portfolio.weighting == SHARED_POOL:
+        excess = {sid: m[1] for sid, m in members.items()}
+        return weighed(replays, excess, times, bills, portfolio.cap, charge)
+    return (*combine(portfolio, times, horizon, members, charge), {})
+
+
 def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, at: datetime,
              *, bill_records: Sequence[dict[str, Any]] = (),
              seed: int = 0,  # pragma: no mutate, equivalent: StepM shows only a rejection
@@ -266,8 +266,7 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     known = cash.bill_returns(bill_records, ends)
     bills = [known.get(end, 0.0) for end in ends]
     members = {sid: aligned(rep, times, bills) for sid, rep in replays.items()}
-    returns, exposures, path = combine(portfolio, times, horizon, members,
-                                       charges(replays, times))  # fmt: skip
+    returns, exposures, path, pool = weigh(portfolio, replays, times, bills, horizon, members)
     contracts_only = all(isinstance(r, event_replay.Replay) for r in replays.values())
     if contracts_only:
         excess, gap = contract_portfolio_tax(replays, times, returns, bills, path, regime, capital)
@@ -289,7 +288,8 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     own, said = reports(replays)
     extra = {"sharpe over cash": cash.excess_sharpe(returns, bills), **sharpes,
              "bets": Estimate(float(orders)), **own,
-             **contributions({sid: m[0] for sid, m in members.items()}, path, returns)}  # fmt: skip
+             **contributions({sid: m[0] for sid, m in members.items()}, path, returns),
+             **pool}  # fmt: skip
     rate = cash.check(bills if known else [], cash.gaps(known, ends))
     taxed = (tax_check(regime),) if contracts_only else ()
     return replace(

@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import backtests, betting_portfolios, capital, portfolio_weights, tick
+from open_familyoffice import backtests, capital, portfolio_weights, tick
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings
 from open_familyoffice.portfolio_weights import compute_weights, scaled_down, shared_pool
@@ -140,16 +140,6 @@ def test_the_fingerprint_reads_the_cap_and_keeps_the_others():
     reg, p, _records = _pooled()
     none = backtests.portfolio_fingerprint(reg, p)
     assert backtests.portfolio_fingerprint(reg, replace(p, cap=0.5)) != none
-
-
-# Betting and contract portfolios
-
-
-def test_a_betting_portfolio_refuses_the_shared_pool():
-    p = betting_portfolios.Portfolio("p", "P", "D", "prelive", (Holding("a", None),),
-                                     weighting=SHARED_POOL)  # fmt: skip
-    with pytest.raises(ValueError, match="can't weigh its sleeves by shared_pool"):
-        betting_portfolios.rebalance(p, {"a": [0.1]})
 
 
 # The report
