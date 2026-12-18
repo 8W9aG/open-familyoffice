@@ -2,6 +2,12 @@
 
 Draw: `draw-1218091559` (explore, sports betting, weekly).
 
+## In brief
+
+- **Claim:** The odds move a team's strength in steps that are too small, so a team whose market rating rose more than its opponent's over six matches is too long.
+- **Rule:** Bet one unit at the best pre-match price on the team whose market rating rose at least 0.3 more than its opponent's over their last six matches, in thirteen divisions.
+- **Result:** Sharpe -0.76 and -22.8% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 99.9%; rejected.
+
 ## The claim
 
 The odds move a team's strength toward new information in steps, and each step is too small. So a team whose strength in the odds rose over its last six league matches, more than its opponent's did, is still too long. A bet on it to win at the best pre-match price earns more than the margin costs.
@@ -47,3 +53,37 @@ No paper or post read by this unit tests this rule in football. The rule is this
 Expected: a return per unit staked above 0 after the best-price margin, a mean closing line value above 0, and a verdict of at least `candidate`.
 
 Refuted: a return per unit staked at or below 0, or a `rejected` verdict. A return below that of all bets at the best price on the same prices would say that the odds overreact, not under-react, to a change in the market's view.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-31, 6,353 match dates, with 13,313 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -4.5% | Random bets at the same prices: -9.1%; the favourite: -5.6%; mean margin 7.5% |
+| Mean closing line value | -2.2% | 38.8% of the bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -0.76 | -22.8% a year, against bills' +1.9% a year |
+| Max drawdown | -99.9% | — |
+| Deflated Sharpe ratio | 0.000 | Level 0.95 |
+| Mean gross exposure | 2.1% | Least 1% |
+
+The claim is refuted. The return per unit staked is below 0, at -4.5%, and the verdict is `rejected`. The bets lose less than the margin (7.5%) and less than random bets at the same prices (-9.1%). They lose about as much as backing every favourite (-5.6%). Most bets are on the stronger team, so the favourite-longshot bias explains most of that gap to random bets. It is not evidence of an edge.
+
+The closing line says the opposite of the thesis. The mean closing line value is -2.2%, and only 38.8% of the bets beat the closing price. So between the pre-closing and the closing odds, the price on a team whose market rating had risen drifted out. If the market under-reacted, the late money would push the price further in the rule's direction. It pushed it back. That fits a small overreaction in the pre-closing price that the close corrects, as Wheatcroft's (2020) overreaction claim says, but the rule's own return cannot separate a small overreaction from none. The mean-odds forecast scores worse than the closing odds on log score (1.008 against 1.004) and Brier score, as every pre-closing forecast does.
+
+13,313 bets at a 1% stake each lose the bankroll: compounding -4.5% a bet gives the 99.9% drawdown and the -22.8% a year. A flat stake that loses less than the margin still loses money.
+
+## What the unit had to do without
+
+- The market rating is a simple tracking rule on the mean pre-closing odds, with one update share `k: 0.2`. A rating fitted to all past prices at once could show the market's view with less noise. No other value was run.
+- The odds are the only input. The rule does not know why a rating moved: injuries, a new coach, or a transfer window. A rise from a summer of signings and a rise from a run of results are the same to it.
+- Only league matches. A team's cup and European matches move its odds but are not in the files.
+- One set of parameters, chosen before the test.
+
+## Datasets that would help
+
+None recorded. The test's question is about the odds, and football-data has them. The closing line value answers the question with the data that is here.
+
+## Literature
+
+The thesis cites Barberis, Shleifer and Vishny (1998), #3512, and Edwards (1968), #3513. Both issues are new.
