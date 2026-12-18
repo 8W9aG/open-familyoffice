@@ -8,4 +8,6 @@ sources:
     symbol: "2078008"
   - dataset: sec-xbrl
     symbol: "2078008"
+  - dataset: sec-insiders
+    symbol: "2078008"
 dividend_source: CH
