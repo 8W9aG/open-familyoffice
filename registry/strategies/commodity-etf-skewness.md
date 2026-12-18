@@ -2,7 +2,7 @@
 
 - **Claim:** Commodity funds whose daily returns were negatively skewed over the past year beat those with positive skew over the next month.
 - **Rule:** Each month, hold the two of DBA, DBB, DBE, USO, SLV and GLD with the most negative 252-day skewness long and the two with the most positive short.
-- **Result:** Sharpe −0.20 against the six funds' +0.21 from 2007 to 2026, with a drawdown of 49% against 58%; rejected.
+- **Result:** Sharpe −0.21 against the six funds' +0.20 from 2007 to 2026, with a drawdown of 49% against 65%; rejected.
 
 ## Thesis
 
@@ -60,3 +60,5 @@ The `wanted` entry in the spec asks for back-adjusted futures from Norgate Data,
 ## Literature
 
 - Issue #2030 reviews Fernandez-Perez, Frijns, Fuertes and Miffre (2018), the source of this rule.
+
+**Note, 2026-12-18.** draw-1218204554 added a revision in this family, `commodity-futures-skewness-quarterly`, on sixteen commodity futures held a quarter. The family rerun counts 2 trials, and this unit's record now runs to 2026-12-17. The summary above gives the rerun's numbers. The verdict stays rejected.
