@@ -2,6 +2,12 @@
 
 Draw: `draw-1218001031` (revise, sports betting, daily). It revises `football-draw-prone-teams`, as a new trial in its family.
 
+## In brief
+
+- **Claim:** The draw is too long when the mean of the market's draw probability and the two teams' 20-match draw rate says the best price has value.
+- **Rule:** Bet one unit on the draw when that blend times the best pre-match draw price is at least 1.05.
+- **Result:** Sharpe -1.17 and -34.3% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 100.0%; rejected.
+
 ## The claim
 
 The market's draw price leaves out part of what the two teams' recent draws say. Blend the market's draw probability with the two teams' pooled draw rate over their last 20 league matches, in equal weight. When that blend times the best draw price gives an expected return of at least 5%, the draw is too long, and a bet on it earns more than the margin costs.
@@ -53,3 +59,33 @@ The divisions P1, F2, SP2, I2 and G1 have no ticker report in `docs/tickers/`, a
 Expected: a return per unit staked above 0, above the long window's -3.7%, and a verdict of at least `candidate`.
 
 Refuted: a return per unit staked at or below 0, or a `rejected` verdict. A return no better than -3.7% would say that comparing the record to the price adds nothing to a plain threshold on the record: the long prices that the rule picks are long because the market knows more than the record, not less.
+
+## The result
+
+Rejected. Run on 2000-08-12 to 2026-05-31, 5,029 match dates, with 10,931 bets.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -9.1% | Random bets at the same prices: -12.3% (p = 0.011); the favourite: -6.2%; the long window: -3.7%; the parent: -4.5% |
+| Mean closing line value | -2.7% | 34.9% of the 7,523 bets with closing odds beat the closing line |
+| Bankroll Sharpe ratio | -1.17 | -34.3% a year, against bills' +1.9% a year |
+| Max drawdown | -100.0% | Cap 50% |
+| Deflated Sharpe ratio | 0.00 | Level 0.95, over 3 trials |
+| Mean gross exposure | 2.2% | — |
+
+The claim is refuted, and the revision is the worst trial of the family. It bet 16 times as often as the long window, at draw prices from 2.37 to 21.57, and lost 9.1% per unit staked, more than twice the long window's -3.7%. That beats random bets at the same prices (-12.3%, p = 0.011), but only because random bets at these long prices lose even more. The closing line value is -2.7%, against -0.9% for both earlier trials: the late money moved against these draws, so the market learned more before kick-off that the record did not know. A loss of 9.1% on 1% stakes, repeated over 10,931 bets that often fall on the same date, took the bankroll to zero.
+
+The cause is in the rule, not in the data. The record `r` is the same for a pair of teams whatever the gap between them. The market's draw probability `q` is low when one team is much stronger, and the draw price is long. So the blend `(r + q) / 2` is far above `q` exactly in the mismatched matches, and the rule bet the long draws there. In those matches the gap between the teams, not their style, sets the draw's chance, and the market prices that gap well. The rule took a team's draw rate as a property of the team, when it is mostly a property of the matches that the team played. This is the counter-claim of the thesis in another form: the matches with the largest gap between record and price are the ones where the record says least.
+
+The family now has three trials. The two earlier records were rerun with this one, and their verdicts stay `rejected`.
+
+## What the unit had to do without
+
+- No totals odds (over and under 2.5 goals), as in the parent, whose spec records them under `wanted`.
+- No model of the matchup. A record that adjusted each team's past draws for the gap in each of those matches (such as a Dixon-Coles fit, `dixon-coles-football`) would compare like with like. The equal-weight blend did not.
+- Only league matches in the same division, as in the long window.
+- One set of parameters, chosen before the test. No other value was run.
+
+## Literature
+
+The thesis cites only pages already in `docs/literature/` and units in this registry, so no new literature issue is opened.
