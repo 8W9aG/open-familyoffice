@@ -4,6 +4,10 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-12-17'
-version: preprint
+version: '1.0'
 url: https://open-familyoffice.com/research/fund-copy/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:cffaf8c818b704d5696c09a50e6c632a64481a42d7de21385ff11c9488d3ccf4
+  description: SHA-256 of the published text above its addenda, and of its results files
