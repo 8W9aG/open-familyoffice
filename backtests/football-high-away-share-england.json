@@ -1,9 +1,9 @@
 {
   "strategy": "football-high-away-share-england",
-  "fingerprint": "57ae4175d0316572c60fde116d90408a0d19b9c042dc46c4174148f432a8ab5c",
+  "fingerprint": "1ca31a4fd123bb6222dcc825726d209d17dd618e22c7eed77b2374553db258fa",
   "family": "football-low-home-share-away",
   "context": "594ca828273a1b21be3ce73256f63e3ab8ae143d571b97be43ae332a27ae5034",
-  "run": "2026-12-18T21:48:37.702014+00:00",
+  "run": "2026-12-18T21:59:56.370023+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4760,
