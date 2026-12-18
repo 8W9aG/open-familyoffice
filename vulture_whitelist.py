@@ -189,3 +189,5 @@ _.isin  # unused variable (open_familyoffice/offshore_funds/__init__.py): the re
 _.MOTIF_KINDS  # unused variable (open_familyoffice/research/graph_motifs.py, #3039)
 _.scale_series  # unused function (open_familyoffice/sizing/sprt.py, #3039)
 _.last_llr  # unused attribute (open_familyoffice/sizing/sprt.py, #3039)
+# Only tests read it until #3492 reports it with the liquidity metrics (#699).
+_.unimpacted  # unused variable (open_familyoffice/runs.py)
