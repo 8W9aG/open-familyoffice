@@ -1,0 +1,25 @@
+name: Back the opponents of newly promoted clubs for the whole season
+description: "The D2 report's idea of fading the newly promoted club, over twelve divisions. A newly promoted club is a club in this season's division that played no match in the same division the season before, and no match in the division above it the season before (E0 above E1, E1 above E2, E2 above E3, D1 above D2, I1 above I2, SP1 above SP2; E0, D1, I1, SP1, G1 and P1 are top divisions). So a club relegated from above is not promoted. In each league match between a newly promoted club and a club that is not, it bets one unit, 1% of the bankroll, on the other club to win, at home and away, in every round, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). A match between two promoted clubs, draws and other matches aren't bet. A trial in the family of football-promoted-away-start, which backed promoted clubs away from home early in the season. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-promoted-away-start
+horizon: monthly
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, G1, P1]
+benchmark: cash
+parameters:
+  unit_stake: 0.01
+source:
+  cite: the research report on D2, section 8, via docs/tickers/D2.md
+  sample_end: 2026-05-17
+wanted:
+  - dataset: football-data-third-tiers
+    provider: football-data.co.uk or worldfootball.net (3. Liga, Serie C, Primera Federación)
+    access: free
+    adds: The clubs and results of the third tiers below D2, I2 and SP2
+    expected: Finds promoted clubs in those divisions directly, not by elimination, and gives each one's record in the tier below to tell strong promoted clubs from weak ones
+    impact: low
+  - dataset: football-transfer-spend
+    provider: Transfermarkt
+    access: free
+    adds: Each club's squad market value and summer transfer spend before the season starts
+    expected: Bets only against promoted clubs whose squads are weakest against their division, where the price is most likely too short
+    impact: medium

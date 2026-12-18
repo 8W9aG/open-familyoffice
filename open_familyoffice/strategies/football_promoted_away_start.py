@@ -17,7 +17,8 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting
+from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football_favourites_best_price import BOOKS
 
 MATCHES = 9  # the first quarter of a 34- or 38-round season

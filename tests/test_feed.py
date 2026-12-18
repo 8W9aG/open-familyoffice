@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.actions import SPLIT, basis
+from open_familyoffice.data.markets.actions import SPLIT, basis
 from open_familyoffice.feed import Basis, incremental
 from open_familyoffice.store import KNOWN
 
@@ -131,7 +131,7 @@ def test_a_read_back_in_time_keeps_the_back_fill_delay():
 
 
 def test_a_split_scales_prices_and_volume_and_nothing_else():
-    from open_familyoffice.actions import Known, scaled
+    from open_familyoffice.data.markets.actions import Known, scaled
 
     t = T0
     bar = scaled(Known(t, {"Close": 10.0, "Volume": 100.0, SPLIT: 2.0, "Other": 5.0}, t), 2.0)
@@ -218,3 +218,83 @@ def test_oracle_skips_checked_prefix_and_falls_back_on_rewrites(monkeypatch):
     oracle3 = Oracle("AAA")
     assert oracle3(Data(reg, {src: [b0, b1]}), T0 + timedelta(days=2)) == {}
     assert oracle3(Data(reg, {src: [b0, b1]}), T0) == {"AAA": 1.0} and oracle3.saw_future
+
+
+def _daily(days, split_day=None):
+    """Daily closes, each seen at its own time, with one split when ``split_day`` is set."""
+    lines = []
+    for d in range(days):
+        t = T0 + timedelta(days=d)
+        values = {"Close": 100.0 + d, "Volume": 10.0}
+        if d == split_day:
+            values[SPLIT] = 2.0
+        lines.append({"time": t.isoformat(), "values": values, "seen_at": t.isoformat()})
+    return lines
+
+
+def _revise(lines, day, seen_day, values):
+    t = T0 + timedelta(days=day)
+    seen = T0 + timedelta(days=seen_day)
+    return [*lines, {"time": t.isoformat(), "values": values, "seen_at": seen.isoformat()}]
+
+
+def test_a_revision_keeps_the_bars_before_it_in_a_new_list():  # (#3494)
+    lines = _revise(_daily(30, split_day=5), 15, 21, {"Close": 1.0, "Volume": 10.0})
+    index = Basis(lines, None)
+    before = index.at(T0 + timedelta(days=20))
+    kept = list(before)
+    after = index.at(T0 + timedelta(days=22))
+    assert after is not before  # a reader that kept the old list sees the change
+    assert all(a is b for a, b in zip(after[:15], kept[:15], strict=True))  # not scaled again
+    assert after[15] is not kept[15]
+    assert after == basis(lines, T0 + timedelta(days=22))
+
+
+def test_a_revision_that_removes_a_split_scales_every_bar_again():  # (#3494)
+    lines = _revise(_daily(12, split_day=5), 5, 8, {"Close": 105.0, "Volume": 10.0})
+    index = Basis(lines, None)
+    assert index.at(T0 + timedelta(days=7))[0].values["Close"] == 50.0  # before the split, halved
+    after = index.at(T0 + timedelta(days=9))
+    assert after[0].values["Close"] == 100.0
+    assert after == basis(lines, T0 + timedelta(days=9))
+
+
+def test_a_revision_with_no_split_in_view_keeps_the_raw_bars():  # (#3494)
+    lines = _revise(_daily(12), 3, 8, {"Close": 1.0})
+    index = Basis(lines, None)
+    kept = list(index.at(T0 + timedelta(days=7)))
+    after = index.at(T0 + timedelta(days=9))
+    assert after[:3] == kept[:3] and after[3].values == {"Close": 1.0}
+    assert after == basis(lines, T0 + timedelta(days=9))
+
+
+@pytest.mark.parametrize("seed", range(20))
+def test_the_split_factors_are_the_floats_of_actions(seed):  # (#3494)
+    from open_familyoffice.data.markets.actions import Known, _factors
+    from open_familyoffice.feed import _factors as suffixed
+
+    r = random.Random(seed)
+    bars = []
+    for d in range(60):
+        t = T0 + timedelta(days=d)
+        values = {"Close": 1.0}
+        if r.random() < 0.2:
+            values[SPLIT] = r.choice([2.0, 3.0, 0.5, 1.5, 7.0, 0.1])
+        bars.append(Known(t, values, t + timedelta(days=r.choice([0, 0, 3, 20]))))
+    splits = [(b.time, b.values[SPLIT]) for b in bars if b.values.get(SPLIT)]
+    assert suffixed(bars, splits) == _factors(bars)
+
+
+@pytest.mark.parametrize("seed", range(12, 40))
+def test_many_revisions_and_splits_match_basis(seed):  # (#3494)
+    r = random.Random(seed)
+    lines = _series(seed, days=80)
+    for _ in range(30):  # revisions that add or drop a split, seen later
+        t = T0 + timedelta(days=r.randrange(80))
+        values = {"Close": 9.0, SPLIT: r.choice([2.0, 4.0])} if r.random() < 0.3 else {"Close": 8.0}
+        seen = t + timedelta(days=r.randrange(0, 30), hours=r.randrange(24))
+        lines.append({"time": t.isoformat(), "values": values, "seen_at": seen.isoformat()})
+    index = Basis(lines, None)
+    for hours in range(0, 130 * 24, 9):
+        t = T0 + timedelta(hours=hours)
+        assert index.at(t) == basis(lines, t), (seed, hours)

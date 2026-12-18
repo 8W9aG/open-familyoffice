@@ -1,0 +1,31 @@
+name: Buy the side of Kalshi's payrolls markets that the unemployment rate's three-month trend favours
+description: "Wolfers and Zitzewitz (2004) list some lag on thin markets among a prediction market's faults. A rising unemployment rate means weaker hiring, and its trend tends to go on for months. Each day, it reads the unemployment rate (FRED's UNRATE) as known then, and the mean of its last 3 monthly values less the mean of the 3 before them. After a rise of 0.10 points or more it buys no, and after a fall of 0.10 points or more it buys yes, in each Kalshi payrolls market that closes within 30 days, if that side's last traded price is from 15c to 85c. Each order is 5% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [KALSHI-PAYROLLS]
+datasets:
+  - {dataset: fred, symbol: UNRATE}
+benchmark: cash
+parameters:
+  days_to_close: 30
+  months: 3
+  move: 0.10
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: Wolfers and Zitzewitz (2004)
+  published: 2004
+wanted:
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each payrolls market each day, in place of trades alone."
+    expected: "Fills at the stake on the day of the signal. Here 144 of 3,272 orders filled, at later trades, so the money in each report followed the trades and not the stake."
+    impact: high
+  - dataset: flows from employment into unemployment (the CPS labour force status flows)
+    provider: BLS
+    access: free
+    adds: "The share of the employed who lost their jobs each month, known with the payrolls report, in place of the unemployment rate alone."
+    expected: "A trend that counts only lost jobs, not new entrants who look for work. In 2024 the rate rose from 3.9% to 4.3% while payrolls kept beating the market's thresholds, and the no side lost 3.24 points."
+    impact: medium

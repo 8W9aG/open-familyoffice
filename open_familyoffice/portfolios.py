@@ -15,11 +15,12 @@ for the tearsheet (#236). Each strategy runs alone on the same market for that.
 from __future__ import annotations
 
 import statistics
-from bisect import bisect_right
 from collections.abc import Callable, Mapping, MutableMapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 from typing import cast
+
+from labinacan.progress import Stages
 
 from open_familyoffice import (
     betas,
@@ -32,8 +33,8 @@ from open_familyoffice import (
     survivorship,
 )
 from open_familyoffice import capital as use
-from open_familyoffice.actions import CLOSE, basis
 from open_familyoffice.benchmarks import Policy
+from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.feed import Feed, incremental, incremental_scheduled
@@ -50,8 +51,12 @@ from open_familyoffice.harness_checks import _excess, _versus
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.market_setup import Market
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.phases.contributions import contributions as contributions  # re-exported
+from open_familyoffice.phases.contributions import in_force as in_force
+from open_familyoffice.phases.paced import Paced
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.schedule import finest
+from open_familyoffice.sizing.weights import net_buffer
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
@@ -62,6 +67,10 @@ from open_familyoffice.switching.regime import Regime
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry
 from open_familyoffice.verdict import Case, judge, mean_gross
 from open_familyoffice.withholding import source_of
+
+# The steps of one portfolio's simulate phase, which :func:`simulated_portfolio` names (#1748).
+STAGES = ("running the portfolio", "its benchmarks, the oracle and each strategy alone",
+          "its fragility", "its reports")  # fmt: skip
 
 
 def weight(portfolio: Portfolio, holding: Holding) -> float:
@@ -110,9 +119,8 @@ def weights(portfolio: Portfolio, shares: Mapping[str, Mapping[str, float]],
         where a weight multiplies the strategy's shares.
     """
     fixed = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
-    return portfolio_weights.compute_weights(
-        portfolio.weighting, fixed, shares, closes, portfolio.window, portfolio.cap
-    )
+    return portfolio_weights.compute_weights(portfolio.weighting, fixed, shares, closes,
+                                             portfolio.window, portfolio.cap)  # fmt: skip
 
 
 def _tail_closes(bars: Sequence[Bar], need: int) -> list[float]:
@@ -136,7 +144,7 @@ def _tail_closes(bars: Sequence[Bar], need: int) -> list[float]:
 
 
 Dropped = dict[str, list[datetime]]  # each ticker's bad prints, by the times dropped (#2414)
-State = Callable[[datetime], tuple[bool, dict[str, float]]]  # a regime's state and its weights
+State = Callable[[datetime], tuple[float, dict[str, float]]]  # a regime's state and its weights
 
 
 def regime_reader(registry: Registry, regime: Regime, records: Records, read: Feed,
@@ -152,27 +160,31 @@ def regime_reader(registry: Registry, regime: Regime, records: Records, read: Fe
 
     Returns:
         A function of the time that gives whether the state is on, and that state's weights.
-        It steps the switch, so call it once at each act, in time order. A regime with
-        ``forced`` states reads them in place of its condition.
+        A blend's state is its weight on the on state (#3274). It steps the switch, so call
+        it once at each act, in time order. A regime with ``forced`` states reads them in
+        place of its condition.
     """
     switch, forced, signal = regime_switch.Switch(regime.hold), regime.forced, regime.signal
     times = sorted(forced or {})
     policy = strategy_policy(registry, signal, records, cast(Targets, targets_for(signal)), read,
                              events=events)  # fmt: skip
 
-    def state(now: datetime) -> tuple[bool, dict[str, float]]:
+    def state(now: datetime) -> tuple[float, dict[str, float]]:
         """The state at ``now``, and its weights.
 
         Args:
             now: The time of the act.
 
         Returns:
-            Whether the state is on, and each strategy's weight.
+            Whether the state is on, or a blend's weight on it, and each strategy's weight.
         """
-        # pragma: no mutate, equivalent: the condition's rule ignores the drifted weights
-        reading = (regime_switch.holds(policy(now, {})) if forced is None  # pragma: no mutate
-                   else regime_switch.forced_at(times, forced, now))  # fmt: skip
-        on = switch.step(reading)
+        if forced is not None:
+            reading = regime_switch.forced_at(times, forced, now)
+        else:
+            targets = policy(now, {})  # pragma: no mutate (its rule ignores the drifted weights)
+            reading = (regime_switch.blended(targets) if regime.blend
+                       else regime_switch.holds(targets))  # fmt: skip
+        on = reading if regime.blend else switch.step(bool(reading))
         return on, regime_switch.weights(regime, on)
 
     return state
@@ -183,7 +195,7 @@ def combined(  # long-function: the policy closure, with the weights and demands
     targets_of: Mapping[str, Targets], feed: Feed = basis,
     seen: MutableMapping[datetime, dict[str, float]] | None = None,
     asked: MutableMapping[datetime, dict[str, float]] | None = None,
-    states: MutableMapping[datetime, bool] | None = None,
+    states: MutableMapping[datetime, float] | None = None,
 ) -> Policy:  # fmt: skip
     """The portfolio as one policy: each strategy's checked targets times its weight, summed.
 
@@ -220,14 +232,14 @@ def combined(  # long-function: the policy closure, with the weights and demands
 
         Args:
             now: The time.
-            drifted: The weights drifted to ``now``, which each strategy may ignore.
+            drifted: The weights drifted to ``now``, which the portfolio's ``buffer`` reads.
 
         Returns:
-            Each ticker's summed weight.
+            Each ticker's summed weight, buffered when the portfolio sets ``buffer`` (#1640).
         """
         # pragma: no mutate, equivalent: each strategy's policy ignores the drifted weights
         shares = {sid: part(now, drifted) for sid, part in parts.items()}  # pragma: no mutate
-        closes = {}
+        closes = {}  # pragma: no mutate (only a windowed weighting reads the closes)
         if portfolio.window is not None:
             need = portfolio.window + 1
             closes = {
@@ -248,68 +260,9 @@ def combined(  # long-function: the policy closure, with the weights and demands
         for sid, w in now_weights.items():
             for ticker, share in shares[sid].items():
                 out[ticker] = out.get(ticker, 0.0) + w * share
-        return out
+        return out if portfolio.buffer is None else net_buffer(out, drifted, portfolio.buffer)
 
     return policy
-
-
-def in_force(seen: Mapping[datetime, Mapping[str, float]], starts: Sequence[datetime],
-             ids: Sequence[str]) -> dict[str, tuple[float, ...]]:  # fmt: skip
-    """Each strategy's weight in each period: the weight that the policy last set (#1519).
-
-    ``simulate`` holds the targets that the policy sets at a period's start until its end,
-    and drifts them until the policy acts again. So a period's weight is the one set at
-    the last time the policy acted, at or before the period's start.
-
-    Args:
-        seen: The weights that the policy set each time it acted, by the time.
-        starts: Each period's start, in time order.
-        ids: The strategies' ids.
-
-    Returns:
-        Each strategy's weight in each period, by its id. A period before the policy's
-        first act, or a strategy that the policy gave no weight, has a weight of 0.
-
-    Examples:
-        >>> from datetime import datetime as d
-        >>> seen = {d(2026, 1, 2): {"a": 0.25, "b": 0.75}, d(2026, 1, 4): {"a": 1.0}}
-        >>> in_force(seen, [d(2026, 1, 1), d(2026, 1, 2), d(2026, 1, 3), d(2026, 1, 4)], ["a", "b"])
-        {'a': (0.0, 0.25, 0.25, 1.0), 'b': (0.0, 0.75, 0.75, 0.0)}
-    """
-    acts = sorted(seen)
-    now = [seen[acts[i - 1]] if (i := bisect_right(acts, t)) else {} for t in starts]
-    return {sid: tuple(w.get(sid, 0.0) for w in now) for sid in ids}
-
-
-def contributions(alone: Mapping[str, Sequence[float]], path: Mapping[str, Sequence[float]],
-                  total: Sequence[float]) -> dict[str, Estimate]:  # fmt: skip
-    """Each holding's contribution to the portfolio's return and to its risk.
-
-    The holding's part of each period's return is $w_{i,t} r_{i,t}$, its weight in that
-    period times its own return. The return's share is the mean of that part. The risk's
-    is the Euler share $\\mathrm{cov}(w_{i,t} r_{i,t}, r_p)/\\mathrm{var}(r_p)$. With fixed
-    weights, these are $w_i \\bar r_i$ and $w_i\\,\\mathrm{cov}(r_i, r_p)/\\mathrm{var}(r_p)$.
-    The shares sum to 1 when the portfolio's return is the holdings' weighted sum. Costs,
-    netting and the weights' drift between rebalances make the sums close to, not exactly,
-    the portfolio's own (#1519).
-
-    Args:
-        alone: Each strategy's returns alone, on the portfolio's times, by its id.
-        path: Each strategy's weight in each period, by its id (:func:`in_force`).
-        total: The portfolio's returns.
-
-    Returns:
-        Two metrics per holding: "contribution <id> return" and "contribution <id> risk".
-        A portfolio whose return doesn't vary gives each a risk share of 0.
-    """
-    spread = statistics.variance(total)
-    out = {}
-    for sid, returns in alone.items():
-        part = [w * r for w, r in zip(path[sid], returns, strict=True)]
-        out[f"contribution {sid} return"] = Estimate(statistics.fmean(part))
-        share = statistics.covariance(part, total) / spread if spread else 0.0
-        out[f"contribution {sid} risk"] = Estimate(share)
-    return out
 
 
 def portfolio_market(registry: Registry, records: Records, portfolio: Portfolio, at: datetime,
@@ -374,22 +327,29 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
     horizon = finest([s.horizon for s in held])  # it acts when its finest strategy is due
     seen: dict[datetime, dict[str, float]] = {}
     asked: dict[datetime, dict[str, float]] = {}  # each strategy's demand, for a shared pool
-    states: dict[datetime, bool] = {}  # a regime portfolio's state at each act (#3126)
-    run = simulate(m, combined(registry, portfolio, records, targets_of, feed, seen, asked, states),
-                   model, capital, horizon)  # fmt: skip
+    states: dict[datetime, float] = {}  # a regime portfolio's state at each act (#3126)
+    stages = Stages(len(STAGES))  # an hourly run can take minutes, so it says where it is (#1748)
+    stages.next(f"{portfolio.id}: {STAGES[0]} on {len(m.times)} times")
+    pace = Paced(f"{portfolio.id}: periods simulated", m.times, 2 + len(held))  # (#3213)
+    policy = combined(registry, portfolio, records, targets_of, feed, seen, asked, states)
+    run = simulate(m, pace(0, policy), model, capital, horizon)
+    stages.next(f"{portfolio.id}: {STAGES[1]}")
     benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
-    # The oracle runs through the first strategy's feed, which every holding shares.
-    oracle = Oracle(held[0].tickers[0])
-    simulate(m, strategy_policy(registry, held[0], records, oracle, feed), model, capital)
-    alone = {s.id: simulate(m, strategy_policy(registry, s, records, targets_of[s.id], feed),
-                            model, capital, s.horizon) for s in held}  # fmt: skip
+    oracle = Oracle(held[0].tickers[0])  # through the first strategy's feed, which all share
+    simulate(m, pace(1, strategy_policy(registry, held[0], records, oracle, feed)), model, capital)
+    alone = {s.id: simulate(m, pace(2 + k, strategy_policy(registry, s, records, targets_of[s.id],
+                                                           feed)), model, capital, s.horizon)
+             for k, s in enumerate(held)}  # fmt: skip
+    pace.finish()
     ids = [h.strategy for h in portfolio.holdings]
     path = in_force(seen, m.times[:-1], ids)
     means = {sid: statistics.fmean(ws) for sid, ws in path.items()}  # each mean weight (#1519)
+    stages.next(f"{portfolio.id}: {STAGES[2]}")
     frag = fragility.for_portfolio(run, m, records, registry, portfolio, targets_of, settings)
     shares = contributions({sid: r.returns for sid, r in alone.items()}, path, run.returns)
     pool = (use.pool_report(path, in_force(asked, m.times[:-1], ids), portfolio.cap)
             if portfolio.weighting == SHARED_POOL else {})  # fmt: skip
+    stages.next(f"{portfolio.id}: {STAGES[3]}")
     reports = {**report(run, m, records, at, settings, benchmarks[0]),
                **shares, **pool, **betas.report(run, benchmarks[0], m.times, records, at),
                **factors.report(run, m.times, records, at),
@@ -401,6 +361,7 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
         excess_runs(run, m, settings, horizon),
         checks=(benchmarks.check,) + fxcarry.check(m, run) + bad_prints.checks(dropped),
         members={sid: tuple(r.returns) for sid, r in alone.items()},  # on the same m.times
+        exposure={sid: tuple(use.gross(r)) for sid, r in alone.items()},  # for the climb (#3199)
         weights=means,
     )  # fmt: skip
 

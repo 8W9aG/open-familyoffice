@@ -23,7 +23,8 @@ a change to ``uv.lock``:
         -o scripts/modal-requirements.txt
 
 The Modal secret ``open-familyoffice`` supplies ``FRED_API_KEY``, ``ALPHA_VANTAGE_API_KEY``,
-``SEC_USER_AGENT``, and ``ANTHROPIC_API_KEY``. Deploy with:
+``SEC_USER_AGENT``, ``ANTHROPIC_API_KEY``, and ``ODDS_API_KEY`` (The Odds API, #3252). Deploy
+with:
 
     uv run --frozen --only-group modal modal deploy scripts/modal_app.py
 """
@@ -51,8 +52,11 @@ TASKS = (
     "restamp-fx",
     "evaluation-starts",
     "pull-matches",
+    "pull-afl",
     "pull-filings",
     "pull-congress",
+    "pull-polymarket-wallets",
+    "pull-polymarket-wallet-makers",
 )
 
 # Read only when Modal builds the image. Modal imports this file again in the container,
@@ -175,7 +179,7 @@ def _split_hourly(apply: bool) -> None:
 
 def _import_optionsdx() -> None:
     """Record the optionsDX files waiting in the Volume's inbox, then commit (#240)."""
-    from open_familyoffice.optionsdx import INBOX, import_folder
+    from open_familyoffice.data.markets.optionsdx import INBOX, import_folder
     from open_familyoffice.store import Store
 
     new, revised = import_folder(Store(Path(DATA)), Path(DATA) / INBOX)
@@ -189,13 +193,27 @@ def _pull_matches(spec: str) -> None:
     Args:
         spec: ``<division>:<seasons>`` such as ``E0:2425`` or ``E0:1213,1314``.
     """
-    from open_familyoffice.football import fetch, rows, save
+    from open_familyoffice.data.markets.football import fetch, rows, save
 
     division, _, seasons = (spec or "E0:2425").partition(":")
     for season in (seasons or "2425").split(","):
         found = rows(fetch(division, season), division, season)
         kept = save(Path(DATA), division, found, datetime.now(UTC))
         print(f"{division} {season}: {len(found)} matches, {kept} new or changed")
+    volume.commit()
+
+
+def _pull_afl(spec: str) -> None:
+    """Pull AFL Tables' match rows into the Volume, then commit (#1504).
+
+    Args:
+        spec: A season, such as ``2027``, or a range, such as ``2026-2027``. Empty means this
+            year's season. Run it weekly from March to September, while new rounds come.
+    """
+    from open_familyoffice.data.markets import afl
+
+    for line in afl.pull(Path(DATA), afl.seasons(spec or str(datetime.now(UTC).year))):
+        print(line)
     volume.commit()
 
 
@@ -255,6 +273,47 @@ def _pull_gdelt() -> None:
     volume.commit()
 
 
+def _pull_polymarket_wallets(symbol: str, makers: bool = False) -> None:
+    """Pull one series of the ``polymarket-wallets`` dataset into the Volume, then commit (#3041).
+
+    The task ``pull-polymarket-wallet-makers`` pulls the ``polymarket-wallet-makers`` dataset
+    in the same way (#3408).
+
+    The tick pulls every registered prediction-market series. The first pull of this dataset
+    reads hundreds of markets, so this task makes it before a ticker reads the series. The
+    tick then pulls only the markets that have not settled. The pull runs on Modal because
+    Polymarket can't be read from the maintainer's machine.
+
+    Args:
+        symbol: The series, such as ``series:btc-up-or-down-daily``.
+        makers: True pulls ``polymarket-wallet-makers``, the maker's side of each fill.
+
+    Raises:
+        ValueError: ``symbol`` is empty.
+        RuntimeError: The pull did not end "ok". The Volume keeps the markets pulled before
+            the failure, so a second run reads only the rest.
+    """
+    import json
+
+    from open_familyoffice.data.markets import polymarket_wallet_makers, polymarket_wallets
+    from open_familyoffice.data.markets.fetchers import FETCHERS
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.store import Store
+    from open_familyoffice.tick import pull
+    from open_familyoffice.units import Source
+
+    if not symbol:
+        raise ValueError("pull-polymarket-wallets needs a series in arg")
+    dataset = polymarket_wallet_makers.DATASET if makers else polymarket_wallets.DATASET
+    wanted = {(Source(dataset, symbol), DAILY): DAILY}
+    statuses = pull(Store(Path(DATA)), FETCHERS, wanted, datetime.now(UTC))
+    print(json.dumps(statuses, sort_keys=True))
+    volume.commit()
+    failed = {key: status for key, status in statuses.items() if status != "ok"}
+    if failed:
+        raise RuntimeError(f"the pull failed: {failed}")
+
+
 def _evaluate(strategy: str, venue: str, regime: str) -> None:
     """Put a strategy through the harness on the Volume, record it, then commit (#425).
 
@@ -303,9 +362,11 @@ def tick(
     Args:
         task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``evaluate``,
             ``split-hourly``, ``restamp-fx``, ``evaluation-starts``, ``import-optionsdx``,
-            ``pull-matches``, ``pull-filings``, ``pull-congress``, ``pull-spinco-prices`` or
-            ``pull-gdelt``.
-        arg: Task argument (strategy id, CIKs, year, or ``division:seasons``).
+            ``pull-matches``, ``pull-afl``, ``pull-filings``, ``pull-congress``,
+            ``pull-spinco-prices``, ``pull-gdelt``, ``pull-polymarket-wallets`` or
+            ``pull-polymarket-wallet-makers``.
+        arg: Task argument (strategy id, CIKs, year, ``division:seasons``, AFL seasons such
+            as ``2027``, or a series).
         venue: Cost model venue for ``evaluate``.
         regime: Tax regime code for ``evaluate``.
         apply: Apply flag for ``split-hourly``, ``restamp-fx`` and ``evaluation-starts``.
@@ -338,9 +399,15 @@ def tick(
         _evaluation_starts(apply)
     elif task == "pull-matches":
         _pull_matches(arg)
+    elif task == "pull-afl":
+        _pull_afl(arg)
     elif task == "pull-filings":
         _pull_filings(arg, dictionary_url, dictionary_version)
     elif task == "pull-congress":
         _pull_congress(arg)
+    elif task == "pull-polymarket-wallets":
+        _pull_polymarket_wallets(arg)
+    elif task == "pull-polymarket-wallet-makers":
+        _pull_polymarket_wallets(arg, makers=True)
     else:
         raise ValueError(f"unknown task {task!r}")

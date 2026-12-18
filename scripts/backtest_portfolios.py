@@ -2,6 +2,7 @@
 
 Runs ``portfolios.evaluated_portfolio`` on each registered portfolio and the 1/N baseline.
 Logs every run to ``trials.Ledger``, computes #591 metrics, runs the #596 climb, and saves JSON.
+The climb takes each strategy alone from the 1/N baseline's run, so no strategy runs again (#3199).
 ``--as-of record`` evaluates each portfolio at its record's ``run`` time (#3197). ``--jobs N``
 evaluates the portfolios in ``N`` processes (``backtest_jobs``, #3198).
 """
@@ -39,7 +40,7 @@ from open_familyoffice.strategies import records as strategy_records  # noqa: E4
 from open_familyoffice.strategies import targets_for  # noqa: E402
 from open_familyoffice.switching.regime import signals  # noqa: E402
 from open_familyoffice.trials import Ledger  # noqa: E402
-from open_familyoffice.units import Holding, Portfolio  # noqa: E402
+from open_familyoffice.units import Portfolio  # noqa: E402
 
 ANN_DAYS = 252.0
 CLIMB_RISK_ANN = 0.10  # 10%/yr risk target for the #596 pool-score greedy climb
@@ -122,33 +123,30 @@ def by_day(series: list[tuple[str, float, float]]) -> dict[str, float]:
 
 
 def _compare_and_climb(
-    reg: units.Registry,
     recs: dict[Any, Any],
     evals: dict[str, Any],
     all_ids: list[str],
     strat_ids: list[str],
-    targets: dict[str, Any],
-    settings: Settings,
+    alone: tuple[dict[str, pool_score.Member], tuple[str, ...]],
     ledger: Ledger,
     at: datetime,
 ) -> dict[str, Any]:
     """Compute #591 statistics, pairwise crash correlations and the #596 pool-score climb.
 
     Args:
-        reg: Loaded registry.
         recs: Stored series records.
         evals: Map of portfolio id to Evaluation.
         all_ids: Ordered portfolio ids including the 1/N baseline.
         strat_ids: Strategy ids held in the pool.
-        targets: Strategy targets callables.
-        settings: Harness settings.
+        alone: Each strategy alone, as the climb's member, and the end of each of their
+            periods. The 1/N baseline's run made them (:func:`_evaluate_one`, #3199).
         ledger: Trial ledger for logging climb steps.
         at: Evaluation timestamp.
 
     Returns:
         Dictionary of summary stats, correlations and climb entries.
     """
-    stages = Stages(3)  # the climb runs each strategy alone, which can take minutes (#1531)
+    stages = Stages(2)  # the pairs and the climb's bootstrap can take a minute (#1531)
     stages.next("statistics and pairwise correlations of the portfolios")
     # Each portfolio's bills on its own times: a crypto pool trades on days a stock pool doesn't.
     stats = {pid: _extra_stats(ev, _bills(recs, ev)) for pid, ev in evals.items()}
@@ -161,14 +159,13 @@ def _compare_and_climb(
         ra, rb = [by_time[a][t] for t in shared], [by_time[b][t] for t in shared]
         pair_corr[f"{a}__vs__{b}"] = statistics.correlation(ra, rb)
         pair_crash[f"{a}__vs__{b}"] = crash.crash_correlation(ra, rb)
-    stages.next(f"each of {len(strat_ids)} strategies alone")
-    alone = climb.alone_runs(reg, recs, strat_ids, targets, at, settings)
+    members, times = alone
     lbls = {
         s: json.loads((backtests.BACKTESTS / f"{s}.json").read_text())["verdict"] for s in strat_ids
     }
     stages.next("the #596 pool-score climb")
     cl, steps = climb.run(
-        alone,
+        members,
         "pool-score-climb",
         at,
         CLIMB_RISK_ANN / math.sqrt(ANN_DAYS),
@@ -176,7 +173,7 @@ def _compare_and_climb(
         lbls,
         reps=500,
         seed=0,
-        factor=climb.factor_returns(recs, at, alone),  # down beta breaks a tie (#609)
+        factor=climb.factor_returns(recs, at, times),  # down beta breaks a tie (#609)
     )
     pool_score.record(ledger, "pool-score-climb", steps, at, agent="backtest_portfolios")
     return {"stats": stats, "pair_corr": pair_corr, "pair_crash": pair_crash, "climb": cl.to_dict()}
@@ -200,20 +197,28 @@ def _load_worker(store_root: Path, strat_ids: list[str], settings: Settings) -> 
                    recs=strategy_records(reg, Store(store_root), read))  # fmt: skip
 
 
-def _evaluate_one(task: tuple[Portfolio, datetime]) -> tuple[Any, float]:
+Alone = tuple[dict[str, pool_score.Member], tuple[str, ...]]  # the climb's members and times
+
+
+def _evaluate_one(task: tuple[Portfolio, datetime]) -> tuple[Any, float, Alone | None]:
     """Evaluate one portfolio in a worker that :func:`_load_worker` filled.
 
     Args:
         task: The portfolio, and when to evaluate it.
 
     Returns:
-        The evaluation, and the seconds that it took.
+        The evaluation, the seconds that it took, and for the 1/N baseline each strategy
+        alone as the climb's member, with the end of each period (``climb.members_of``,
+        #3199). A registered portfolio gives None in its place.
     """
     (p, when), w, t0 = task, _WORKER, time.perf_counter()
     sim, ev = evaluated_portfolio(w["reg"], w["recs"], p, w["targets"], when, w["settings"])
+    alone = None
     if p.id in w["reg"].portfolios:  # the 1/N baseline has no record to rejudge (#3196)
         simulated.keep(sim, w["reg"], w["settings"])
-    return ev, time.perf_counter() - t0
+    else:
+        alone = (climb.members_of(sim), tuple(sim.run.times))
+    return ev, time.perf_counter() - t0, alone
 
 
 def _evaluate_all(
@@ -227,7 +232,7 @@ def _evaluate_all(
     times: Mapping[str, datetime] | None = None,
     jobs: int = 1,
     load: tuple[Path, list[str]] | None = None,
-) -> tuple[dict[str, Any], dict[str, float]]:
+) -> tuple[dict[str, Any], dict[str, float], dict[str, Alone]]:
     """Evaluate every portfolio in ``items`` and record each trial in the ledger.
 
     Args:
@@ -244,14 +249,16 @@ def _evaluate_all(
             the records again (:func:`_load_worker`). Needed when ``jobs`` is more than 1.
 
     Returns:
-        Tuple of ``(evals, timings)`` dictionaries keyed by portfolio id, in the order of
-        ``items``. The ledger gets the trials in that order too, whatever ``jobs`` is.
+        Tuple of ``(evals, timings, alone)`` dictionaries keyed by portfolio id, in the order
+        of ``items``. ``alone`` holds only the portfolios that aren't registered, such as the
+        1/N baseline, with each strategy alone (:func:`_evaluate_one`). The ledger gets the
+        trials in that order too, whatever ``jobs`` is.
 
     Raises:
         ValueError: ``jobs`` is more than 1 and ``load`` is None.
     """
     when = {p.id: (times or {}).get(p.id, at) for p in items}
-    done: dict[str, tuple[Any, float]] = {}
+    done: dict[str, tuple[Any, float, Alone | None]] = {}
     if jobs == 1:
         stages = Stages(len(items))  # each portfolio can take a minute or more (#1531)
         _WORKER.update(reg=reg, recs=recs, targets=targets, settings=settings)
@@ -272,26 +279,8 @@ def _evaluate_all(
                    family=f"portfolio-{p.id}",
                    parameters={"weighting": p.weighting or "equal", "window": p.window or 0},
                    agent="backtest_portfolios")  # fmt: skip
-    return {p.id: done[p.id][0] for p in items}, {p.id: done[p.id][1] for p in items}
-
-
-def equal_weight(strat_ids: list[str]) -> Portfolio:
-    """The 1/N reference portfolio over the exact same strategy set, for comparison.
-
-    Args:
-        strat_ids: The strategies that the registered portfolios hold.
-
-    Returns:
-        A portfolio that holds each of them with equal weight.
-    """
-    return Portfolio(
-        "equal-1-over-n",
-        "Equal weight (1/N) baseline",
-        "1/N benchmark over the held #425 strategies.",
-        "prelive",
-        tuple(Holding(s, None) for s in strat_ids),
-        weighting="equal",
-    )
+    alone = {p.id: a for p in items if (a := done[p.id][2]) is not None}
+    return ({p.id: done[p.id][0] for p in items}, {p.id: done[p.id][1] for p in items}, alone)
 
 
 def chosen(registry: Any, only: Sequence[str] = ()) -> list[str]:
@@ -350,8 +339,8 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     recs = strategy_records(reg, store, strat_units + signals(reg.portfolios[p] for p in pids))
     targets = {s.id: targets_for(s) for s in strat_units}
     stages.next(f"evaluating {len(pids) + 1} portfolios")
-    items = [*(reg.portfolios[p] for p in pids), equal_p := equal_weight(strat_ids)]
-    evals, timings = _evaluate_all(reg, recs, items, targets, settings, ledger, at, times,
+    items = [*(reg.portfolios[p] for p in pids), equal_p := climb.one_over_n(strat_ids)]
+    evals, timings, alone = _evaluate_all(reg, recs, items, targets, settings, ledger, at, times,
                                    jobs, (store_root, strat_ids))  # fmt: skip
     stages.next(f"writing {len(pids)} records to {backtests.PORTFOLIO_BACKTESTS}")
     backtests.PORTFOLIO_BACKTESTS.mkdir(parents=True, exist_ok=True)
@@ -361,7 +350,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
         simulated.bind("portfolios", pid, times[pid], text)  # the record its cache made (#3196)
     all_ids = [*pids, equal_p.id]
     stages.next("comparing the portfolios and climbing the pool score")
-    extra = _compare_and_climb(reg, recs, evals, all_ids, strat_ids, targets, settings, ledger, at)
+    extra = _compare_and_climb(recs, evals, all_ids, strat_ids, alone[equal_p.id], ledger, at)
     verdicts = {pid: evals[pid].verdict for pid in all_ids}
     checks = {pid: [(c.name, c.passed, c.reason) for c in evals[pid].checks] for pid in all_ids}
     metrics = {
@@ -435,8 +424,8 @@ def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: n
         store_root: The local store.
         extra: More strategies to pull for, by id, such as a study's own portfolio (#1427).
     """
+    from open_familyoffice.data.markets.fetchers import FETCHERS
     from open_familyoffice.event_contracts import events_of
-    from open_familyoffice.fetchers import FETCHERS
     from open_familyoffice.pullcache import CACHE, pull_through, shared_store
     from open_familyoffice.schedule import DAILY, bar_horizon
     from open_familyoffice.strategies import harness_series, reads

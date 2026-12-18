@@ -3,7 +3,7 @@
   "fingerprint": "9715f27539143cc60703a985c8cc6e4212d956feb955d8f37e3621365974bca9",
   "family": "football-flb-calibration",
   "context": "594ca828273a1b21be3ce73256f63e3ab8ae143d571b97be43ae332a27ae5034",
-  "run": "2026-12-16T04:41:14.802490+00:00",
+  "run": "2026-12-17T16:14:40.526086+00:00",
   "start": "2002-03-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 4425,
@@ -61,36 +61,36 @@
     }
   ],
   "strategy, net": {
-    "total": 0.5120028000476926,
-    "a year": 0.017230962351362233,
-    "volatility": 0.005625392878245567,
+    "total": 0.512002800048,
+    "a year": 0.0172309623514,
+    "volatility": 0.00562539287825,
     "sharpe": NaN,
     "sortino": NaN,
-    "max drawdown": -6.6666515434743445e-06
+    "max drawdown": -6.66665154347e-06
   },
   "buy and hold": {
-    "total": 0.5120028000476404,
-    "a year": 0.0172309623513609,
-    "volatility": 0.005625392878245546,
+    "total": 0.512002800048,
+    "a year": 0.0172309623514,
+    "volatility": 0.00562539287825,
     "sharpe": NaN,
     "sortino": NaN,
-    "max drawdown": -6.6666515434743445e-06
+    "max drawdown": -6.66665154347e-06
   },
   "metrics": {
     "costs": 0.0,
     "mean gross exposure": 0.0,
     "time in market": 0.0,
     "sharpe, excess": 0.0,
-    "autocorrelation": 0.04614031355190261,
-    "ljung-box p": 0.013639599967589252,
+    "autocorrelation": 0.0461403135519,
+    "ljung-box p": 0.0136395999676,
     "bets": 0.0,
-    "log score": 1.0265575562542537,
-    "closing log score": 1.0219661769567756,
-    "brier score": 0.6158100821147643,
-    "closing brier score": 0.6129370902193801,
-    "random null roi": -0.07887597871844447,
-    "mean margin": 0.07034111054401913,
-    "favourite roi": -0.056807951787403846
+    "log score": 1.02655755625,
+    "closing log score": 1.02196617696,
+    "brier score": 0.615810082115,
+    "closing brier score": 0.612937090219,
+    "random null roi": -0.0788759787184,
+    "mean margin": 0.070341110544,
+    "favourite roi": -0.0568079517874
   },
   "out of sample": {
     "cite": "Angelini and De Angelis (2019)",
@@ -99,14 +99,14 @@
     "minimum": 36,
     "before": {
       "periods": 2783,
-      "sharpe": 2.368093479681595,
-      "benchmark sharpe": 2.368093479681595,
+      "sharpe": 2.36809347968,
+      "benchmark sharpe": 2.36809347968,
       "mean excess": 0.0
     },
     "after": {
       "periods": 1642,
-      "sharpe": 3.600092406654305,
-      "benchmark sharpe": 3.600092406654305,
+      "sharpe": 3.60009240665,
+      "benchmark sharpe": 3.60009240665,
       "mean excess": 0.0
     },
     "too short": false

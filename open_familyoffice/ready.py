@@ -15,13 +15,14 @@ from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
-from open_familyoffice.actions import basis
+from open_familyoffice.data.markets.actions import basis
+from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental_scheduled
-from open_familyoffice.fetchers import backfill
 from open_familyoffice.interpreter import Context, Short, value
 from open_familyoffice.interpreter_context import Node, _Track
 from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.spec import Parameters
+from open_familyoffice.storage.insider_days import InsiderCache
 from open_familyoffice.strategies import Data, EarningsCache, filed, harness_series
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.vintages import estimated, releases
@@ -156,6 +157,7 @@ def first_ready(
     first = releases(delays := backfill(bar_horizon(strategy.horizon)))
     splits_at = carried(shown, delays)  # each price series' splits, indexed once (#2311)
     earnings_cache: EarningsCache = {}
+    insider_cache: InsiderCache = {}  # the insider sums, kept across acts (#3494)
     history: dict[tuple[str, ...], _Track] = {}
     clocks: dict[int, tuple[Node, str]] = {}
     last: datetime | None = None
@@ -165,7 +167,7 @@ def first_ready(
         last = now
         lazy = Lazy(shown, now, read, delays, events=ev)
         data = Data(registry, lazy, lambda src: first(wanted[src], src.dataset), earnings_cache,
-                    now, splits_at(now))  # fmt: skip
+                    now, splits_at(now), _insider=insider_cache)  # fmt: skip
         if evaluable(strategy.rule, strategy.tickers, strategy.parameters, data, now, closes,
                      history, clocks):  # fmt: skip
             return idx if 0 < idx <= len(times) - 3 else None

@@ -8,7 +8,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from open_familyoffice.data import dukascopy as dk
-from open_familyoffice.fetchers import FETCHERS, HOURLY_BACKFILL
+from open_familyoffice.data.markets.fetchers import FETCHERS, HOURLY_BACKFILL
 from open_familyoffice.schedule import HOURLY
 
 T0 = datetime(2024, 1, 1, tzinfo=UTC)

@@ -63,3 +63,7 @@ The strategy failed the deflated Sharpe ratio, StepM, and the excess after costs
 ## Literature
 
 The main source is already open for review as #1234. No other source was cited.
+
+## Note of 2026-12-17
+
+The family's rerun for `fomc-week-carry-dollar-short` (draw `draw-1216221447`) gives this unit +1.1% a year against bills' +1.8%, a Sharpe ratio of -0.15, a drawdown of 9.7%, and costs of 19% of starting capital, from 9 December 2003 to 15 December 2026, over 2 trials. The figures above come from the first run, before later changes to the harness's costs and data, such as the pairs' quoted spreads from 2024. The verdict is still rejected.

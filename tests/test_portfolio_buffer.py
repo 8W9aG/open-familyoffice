@@ -1,0 +1,131 @@
+"""A portfolio's trading buffer on its net weights (#1640)."""
+
+from dataclasses import replace
+from datetime import UTC, datetime
+
+import pytest
+
+from open_familyoffice import backtests, tick
+from open_familyoffice.fields import RegistryError
+from open_familyoffice.harness import market, simulate
+from open_familyoffice.portfolios import combined
+from open_familyoffice.sizing.weights import apply_buffer, net_buffer
+from open_familyoffice.store import Store
+from open_familyoffice.tick_reads import drifted_at
+from open_familyoffice.units import load
+from tests.test_harness import AT, FREE
+from tests.test_portfolio_weighting import _read
+from tests.test_portfolios import TARGETS, _world
+from tests.test_tick import T0, Fetchers, _status, code, root  # noqa: F401 (root is a fixture)
+from tests.test_units import _write
+
+# The registry
+
+
+def test_a_portfolio_reads_its_buffer():
+    assert _read(buffer=0.1).buffer == 0.1
+    assert _read(buffer=1).buffer == 1.0
+    assert _read().buffer is None
+
+
+@pytest.mark.parametrize("value", [0, -0.1, 1.5, True, "half"])
+def test_a_bad_buffer_is_refused(value):
+    with pytest.raises(RegistryError, match=f"the buffer is {value!r}: give a share above 0"):
+        _read(buffer=value)
+
+
+def test_the_fingerprint_reads_the_buffer_and_keeps_the_others():
+    reg, p, _ = _world()
+    none = backtests.portfolio_fingerprint(reg, p)
+    assert backtests.portfolio_fingerprint(reg, replace(p, buffer=0.1)) != none
+    assert backtests.portfolio_fingerprint(reg, replace(p, buffer=0.2)) != (
+        backtests.portfolio_fingerprint(reg, replace(p, buffer=0.1)))  # fmt: skip
+
+
+# The rule
+
+
+def test_a_net_weight_inside_the_buffer_is_kept():
+    assert net_buffer({"A": 0.5, "B": 0.5}, {"A": 0.54, "B": 0.46}, 0.1) == {"A": 0.54, "B": 0.46}
+
+
+def test_a_net_weight_past_the_buffer_trades_to_its_target():
+    assert net_buffer({"A": 0.5, "B": 0.5}, {"A": 0.6, "B": 0.4}, 0.1) == {"A": 0.5, "B": 0.5}
+    # Each ticker is judged alone: A is kept, B is not.
+    assert net_buffer({"A": 0.5, "B": 0.5}, {"A": 0.48, "B": 0.4}, 0.1) == {"A": 0.48, "B": 0.5}
+
+
+def test_an_entry_and_an_exit_always_trade():
+    assert net_buffer({"A": 0.5}, {}, 0.5) == {"A": 0.5}  # entry
+    assert net_buffer({}, {"A": 0.5}, 1.0) == {}  # exit, even with the widest buffer
+    assert apply_buffer({}, {"A": 0.5}, 1.0, 1.0) == {}  # a strategy's buffer too
+
+
+def test_a_kept_weight_never_levers_the_book_past_its_target_or_1():
+    # Kept, A and B would hold 1.08 against a target of 1: so both trade to the target.
+    assert net_buffer({"A": 0.5, "B": 0.5}, {"A": 0.54, "B": 0.54}, 0.1) == {"A": 0.5, "B": 0.5}
+    # A levered target of 1.5 lets a kept weight take the book up to 1.5, not past it.
+    assert net_buffer({"A": 1.0, "B": 0.5}, {"A": 1.0, "B": 0.48}, 0.1) == {"A": 1.0, "B": 0.48}
+    assert net_buffer({"A": 0.4}, {"A": 0.42}, 0.1) == {"A": 0.42}  # below 1, the cap is 1
+
+
+# The backtest
+
+
+def test_the_combined_policy_keeps_a_drifted_net_weight_inside_the_buffer():
+    reg, p, records = _world(weights=(0.5, 0.5))
+    plain = combined(reg, p, records, TARGETS)
+    banded = combined(reg, replace(p, buffer=0.1), records, TARGETS)
+    drifted = {"AAA": 0.53, "BBB": 0.47}
+    assert plain(AT, drifted) == {"AAA": 0.5, "BBB": 0.5}
+    assert banded(AT, drifted) == drifted
+    assert banded(AT, {"AAA": 0.6, "BBB": 0.4}) == {"AAA": 0.5, "BBB": 0.5}
+    assert banded(AT, {}) == {"AAA": 0.5, "BBB": 0.5}  # the first bar enters at the target
+
+
+def test_a_buffered_portfolio_trades_less_than_an_unbuffered_one():
+    reg, p, records = _world(weights=(0.5, 0.5))
+    m = market({s.symbol: lines for s, lines in records.items()}, AT)
+    plain = simulate(m, combined(reg, p, records, TARGETS), FREE, 100_000.0)
+    banded = simulate(m, combined(reg, replace(p, buffer=0.2), records, TARGETS), FREE, 100_000.0)
+    assert banded.turnover < plain.turnover
+    assert len(banded.trades) < len(plain.trades)
+
+
+# The tick
+
+
+def test_the_ledger_weights_drift_with_the_prices():
+    line = {"at": "2026-01-02T00:00:00+00:00", "targets": {"A": 0.5, "B": 0.5},
+            "prices": {"A": 80.0, "B": 100.0}}  # fmt: skip
+    at = datetime(2026, 1, 5, tzinfo=UTC)
+    held = drifted_at([line], at, {"A": 100.0, "B": 100.0})
+    assert held == {"A": pytest.approx(0.625 / 1.125), "B": pytest.approx(0.5 / 1.125)}
+    # A ticker with no price at either end keeps its weight.
+    assert drifted_at([line], at, {"B": 100.0}) == {"A": 0.5, "B": 0.5}
+    assert drifted_at([{**line, "prices": {"A": 0.0}}], at, {"A": 1.0}) == {"A": 0.5, "B": 0.5}
+    # A book worth nothing keeps its weights, and a ledger with no action by now gives none.
+    short = {**line, "targets": {"A": -2.0}, "prices": {"A": 50.0}}
+    assert drifted_at([short], at, {"A": 100.0}) == {"A": -2.0}
+    assert drifted_at([line], datetime(2026, 1, 1, tzinfo=UTC), {"A": 1.0}) == {}
+
+
+@pytest.mark.parametrize(("before", "then", "want"), [
+    ({"AAA": 0.55, "BBB": 0.45}, {"AAA": 100.0, "BBB": 100.0}, {"AAA": 0.55, "BBB": 0.45}),
+    ({"AAA": 0.5, "BBB": 0.5}, {"AAA": 80.0, "BBB": 100.0}, {"AAA": 0.625 / 1.125,
+                                                            "BBB": 0.5 / 1.125}),
+    ({"AAA": 0.7, "BBB": 0.3}, {"AAA": 100.0, "BBB": 100.0}, {"AAA": 0.5, "BBB": 0.5}),
+])  # fmt: skip
+def test_the_tick_buffers_a_live_portfolio_as_the_backtest_does(root, tmp_path, monkeypatch,  # noqa: F811
+                                                                 before, then, want):  # fmt: skip
+    _status(root, "hold-a", "live")
+    _status(root, "pair", "live")
+    _write(root, "portfolios", "mix", "name: M\ndescription: D\nstatus: live\nbuffer: 0.2\n"
+           "strategies:\n  - strategy: hold-a\n  - strategy: pair\n")  # fmt: skip
+    monkeypatch.setattr(tick, "fills", lambda *_a, **_k: {"AAA": 100.0, "BBB": 100.0})
+    store = Store(tmp_path)
+    store.act("portfolios", "mix", datetime(2026, 1, 1, tzinfo=UTC), before, then)
+    tick.run(load(root), store, T0, Fetchers(), code({"hold-a": {"AAA": 1.0},
+                                                      "pair": {"BBB": 1.0}}))  # fmt: skip
+    targets = store.ledger("portfolios", "mix")[-1]["targets"]
+    assert targets == {t: pytest.approx(w) for t, w in want.items()}

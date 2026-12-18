@@ -1,0 +1,18 @@
+{
+  "id": "draw-1218011400",
+  "drawn_at": "2026-12-18T01:14:00.643660+00:00",
+  "seed": 643660,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "sports betting",
+  "horizon": "daily",
+  "unit": "football-odds-dispersion",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it",
+    "horizon hourly: no registered dataset prices sports betting at it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1218011400"
+}

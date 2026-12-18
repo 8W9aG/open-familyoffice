@@ -3,7 +3,7 @@
   "fingerprint": "55a4e3f2dee1d8d80593a894091b2d7e70f99536a85e44bfd3f3154485b27a5e",
   "family": "kalshi-momentum",
   "context": "0d687d51da666817c63dd36b931fde187d9a52b284f64c9786ce8a8d2a085e45",
-  "run": "2026-12-16T07:34:57.394140+00:00",
+  "run": "2026-12-16T23:41:17.316798+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
   "periods": 1994,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.866 against the level 0.95, over 8 trial(s)"
+      "reason": "DSR 0.834 against the level 0.95, over 9 trial(s)"
     },
     {
       "name": "StepM",
@@ -71,34 +71,34 @@
     }
   ],
   "strategy, net": {
-    "total": 0.558123586066267,
-    "a year": 0.08466958765715393,
-    "volatility": 0.04145054327727942,
-    "sharpe": 1.1468439835975026,
-    "sortino": 1.9308586230951859,
-    "max drawdown": -0.04272422865009706
+    "total": 0.558123586066,
+    "a year": 0.0846695876572,
+    "volatility": 0.0414505432773,
+    "sharpe": 1.1468439836,
+    "sortino": 1.9308586231,
+    "max drawdown": -0.0427242286501
   },
   "buy and hold": {
-    "total": 0.22149264382625478,
-    "a year": 0.03734729109052859,
-    "volatility": 0.0008992501637433582,
+    "total": 0.221492643826,
+    "a year": 0.0373472910905,
+    "volatility": 0.000899250163743,
     "sharpe": NaN,
     "sortino": NaN,
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.02479250000000001,
-    "mean gross exposure": 0.010112030701176548,
-    "time in market": 0.5661621116543438,
-    "capital efficiency": 4.496805464897618,
-    "dsr": 0.8655577281308524,
-    "sharpe": 0.10363728029498628,
-    "sharpe, excess": 0.057387540391340836,
+    "costs": 0.0247925,
+    "mean gross exposure": 0.0101120307012,
+    "time in market": 0.566162111654,
+    "capital efficiency": 4.4968054649,
+    "dsr": 0.833635739527,
+    "sharpe": 0.103637280295,
+    "sharpe, excess": 0.0573875403913,
     "in-market periods": 1163.0,
-    "in-market return": 0.00021334370795653786,
-    "in-market excess over benchmark": 0.00021334370795653786,
-    "in-market sharpe": 0.07521843837551861,
-    "in-market psr": 0.9962395811362355
+    "in-market return": 0.000213343707957,
+    "in-market excess over benchmark": 0.000213343707957,
+    "in-market sharpe": 0.0752184383755,
+    "in-market psr": 0.996239581136
   },
   "in_market": {
     "periods": 1163,
@@ -133,9 +133,9 @@
     },
     "after": {
       "periods": 1994,
-      "sharpe": 2.06999013842331,
-      "benchmark sharpe": 3.3727213156596427,
-      "mean excess": 0.00012443224674022065
+      "sharpe": 2.06999013842,
+      "benchmark sharpe": 3.37272131566,
+      "mean excess": 0.00012443224674
     },
     "too short": false
   },

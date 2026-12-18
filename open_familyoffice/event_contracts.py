@@ -11,8 +11,8 @@ A Polymarket market has two outcomes, such as Up and Down. Here its first outcom
 A contract strategy can also read signals: the series that its spec's ``datasets`` names,
 such as FRED's GDPNow nowcast. At each decision, ``step`` gets each signal's bars as they
 were known then. They are in ``params[SIGNALS]``, by each signal's :class:`Source`
-(:func:`signal_records`, :class:`SignalFeed`). An hourly strategy gets a signal's hourly bars,
-such as Bitcoin's from Coinbase, each from the end of its hour.
+(:func:`signal_records`, ``contract_replay.feeds.SignalFeed``). An hourly strategy gets a signal's
+hourly bars, such as Bitcoin's from Coinbase, each from the end of its hour.
 """
 
 from __future__ import annotations
@@ -26,22 +26,31 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import kalshi, polymarket
-from open_familyoffice.fetchers import backfill
+from open_familyoffice.contract_replay.feeds import SETTLED as SETTLED
+from open_familyoffice.contract_replay.feeds import SIGNALS as SIGNALS
+from open_familyoffice.contract_replay.feeds import Signals as Signals
+from open_familyoffice.data.markets import (
+    kalshi,
+    polymarket,
+    polymarket_wallet_makers,
+    polymarket_wallets,
+)
 from open_familyoffice.fomc import SCHEDULED
 from open_familyoffice.prediction_series import PAYOUT
-from open_familyoffice.records import known_times
-from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies import bars_of
 from open_familyoffice.units import PREDICTION, Registry, Source, Strategy
 
 YES, NO = "yes", "no"  # the two sides of a contract
 FEE_VENUE = "kalshi"  # the costs.VENUES key of a series whose ticker names no fees
-DATASETS = (kalshi.DATASET, polymarket.DATASET)  # the venues that the replay reads
+# The datasets of Polymarket's trades: without and with the taker's wallet (#3041).
+POLYMARKETS = (polymarket.DATASET, polymarket_wallets.DATASET)
+DATASETS = (kalshi.DATASET, *POLYMARKETS)  # the venues that the replay reads
+# The datasets whose bars are in Polymarket's form. The maker rows are one of them, but not a
+# venue: with the taker rows they would give each fill twice (#3408).
+POLYMARKET_BARS = (*POLYMARKETS, polymarket_wallet_makers.DATASET)
 # The share of each matched trade that reverts on-chain, by dataset (#1752). None at Kalshi.
-HAIRCUTS = {polymarket.DATASET: polymarket.REVERT_HAIRCUT}
-SIGNALS = "signals"  # the key of the signals' bars in the params that step gets
+HAIRCUTS = dict.fromkeys(POLYMARKETS, polymarket.REVERT_HAIRCUT)
 _STRATEGIES = Path(__file__).parent / "strategies"  # root folder of strategy modules
 
 
@@ -53,13 +62,17 @@ class Trade:
         time: When it traded.
         price: The yes price in dollars. The no price is 1 less this.
         size: The contracts traded.
-        yes_taker: True when the taker bought yes, False when the taker bought no.
+        yes_taker: True when the taker bought yes, False when the taker bought no. On a
+            maker's row of ``polymarket-wallet-makers``, the side is the maker's.
+        wallet: The taker's wallet id (``polymarket_wallets.wallet_id``), or None when the
+            dataset doesn't give it. On a maker's row, it is the maker's wallet id.
     """
 
     time: datetime
     price: float
     size: float
     yes_taker: bool
+    wallet: float | None = None
 
     def side_price(self, side: str) -> float:
         """The price of one contract of a side at this trade.
@@ -256,11 +269,8 @@ def series_of(registry: Registry, strategy: Strategy) -> list[Source]:
     return found
 
 
-Signals = Mapping[Source, Sequence[dict[str, Any]]]  # each signal's stored lines
-
-
 def signal_records(store: Store, strategy: Strategy) -> dict[Source, list[dict[str, Any]]]:
-    """Each signal's stored lines, for :class:`SignalFeed`.
+    """Each signal's stored lines, for ``contract_replay.feeds.SignalFeed``.
 
     Args:
         store: The store with each signal's series.
@@ -271,82 +281,6 @@ def signal_records(store: Store, strategy: Strategy) -> dict[Source, list[dict[s
         Each signal's series and lines.
     """
     return {s: store.records(s, bars_of(s, strategy.horizon)) for s in strategy.datasets}
-
-
-class SignalFeed:
-    """The signals' bars as they were known at each decision, for decisions in time order.
-
-    A line is known from its ``known`` time, such as a FRED vintage's. A line with none is
-    known from its ``seen_at``. A back-filled line can be known earlier: at its own time plus
-    its dataset's delay (``fetchers.backfill``). This is :func:`records.known_times`' rule. For
-    each time, the line that became known last wins.
-
-    A replay decides at thousands of hours, and an hourly series has about 100,000 lines. So
-    the feed sorts the lines once, by when they became known. Each decision then adds only the
-    lines that are new since the last one.
-    """
-
-    def __init__(self, records: Signals, bars: str = DAILY) -> None:
-        """Sort each signal's lines by when they became known.
-
-        Args:
-            records: Each signal's lines, from :func:`signal_records`.
-            bars: The bars of the strategy's horizon (``schedule.bar_horizon``). They choose
-                each dataset's delay: an hourly Coinbase bar is known an hour after its start,
-                and a daily one a day after it.
-        """
-        delays = backfill(bars)
-        self._waiting = {  # the newest first, so that pop() gives the next line
-            source: sorted(known_times(list(lines), delays.get(source.dataset)),
-                           key=lambda pair: pair[0])[::-1]
-            for source, lines in records.items()
-        }  # fmt: skip
-        self._times: dict[Source, list[str]] = {s: [] for s in records}
-        self._bars: dict[Source, list[Bar]] = {s: [] for s in records}
-
-    def params(self, params: Mapping[str, Any], at: datetime) -> Mapping[str, Any]:
-        """The params that ``step`` gets at ``at``: the spec's, with each signal as known then.
-
-        Args:
-            params: The spec's parameters.
-            at: The time of the decision. It can't be before the last call's.
-
-        Returns:
-            ``params`` itself when there is no signal. Else a copy with :data:`SIGNALS`: each
-            signal's series and its bars known at ``at``, in time order.
-        """
-        if not self._waiting:
-            return params
-        cutoff = at.timestamp()
-        for source, waiting in self._waiting.items():
-            times, bars = self._times[source], self._bars[source]
-            while waiting and waiting[-1][0] <= cutoff:
-                line = waiting.pop()[1]
-                bar = Bar(line["time"], line["values"])
-                k = bisect.bisect_left(times, bar.time)
-                if k < len(times) and times[k] == bar.time:
-                    bars[k] = bar  # a revision
-                else:
-                    times.insert(k, bar.time)
-                    bars.insert(k, bar)
-        # A copy of each list, so that a step that changes one can't change a later decision.
-        return {**params, SIGNALS: {s: list(bars) for s, bars in self._bars.items()}}
-
-
-def with_signals(params: Mapping[str, Any], records: Signals, at: datetime,
-                 bars: str = DAILY) -> Mapping[str, Any]:  # fmt: skip
-    """The params that ``step`` gets at one decision, from a new :class:`SignalFeed`.
-
-    Args:
-        params: The spec's parameters.
-        records: Each signal's lines, from :func:`signal_records`.
-        at: The time of the decision.
-        bars: The bars of the strategy's horizon, as :class:`SignalFeed` takes them.
-
-    Returns:
-        The params, from :meth:`SignalFeed.params`.
-    """
-    return SignalFeed(records, bars).params(params, at)
 
 
 def venues_of(registry: Registry, strategies: Sequence[Strategy]) -> dict[Source, str]:
@@ -409,7 +343,10 @@ def _trade(dataset: str, bar: Bar) -> Trade:
     A Kalshi bar gives the yes price and the taker's side. A Polymarket bar gives the price of
     the outcome traded, whether the taker bought or sold it, and the outcome's index. Its book
     is one book for both outcomes: a bid for the second at p is an ask for the first at 1 - p.
-    So a taker who sold the second outcome bought the first, as at Kalshi.
+    So a taker who sold the second outcome bought the first, as at Kalshi. A bar of
+    ``polymarket-wallets`` also gives the taker's wallet. A bar of ``polymarket-wallet-makers``
+    gives a maker's row, where the side and the wallet are the maker's. There ``yes_taker``
+    says whether the maker bought yes (#3408).
 
     Args:
         dataset: The bar's dataset.
@@ -419,11 +356,12 @@ def _trade(dataset: str, bar: Bar) -> Trade:
         The trade.
     """
     v = bar.values
-    if dataset != polymarket.DATASET:
+    if dataset not in POLYMARKET_BARS:
         return Trade(_when(bar.time), v[kalshi.PRICE], v[kalshi.SIZE], v[kalshi.YES_TAKER] == 1.0)
     first = v[polymarket.OUTCOME] == 0.0
     price = v[kalshi.PRICE] if first else 1.0 - v[kalshi.PRICE]
-    return Trade(_when(bar.time), price, v[kalshi.SIZE], first == (v[polymarket.BUY] == 1.0))
+    return Trade(_when(bar.time), price, v[kalshi.SIZE], first == (v[polymarket.BUY] == 1.0),
+                 v.get(polymarket_wallets.WALLET))  # fmt: skip
 
 
 def _when(text: str) -> datetime:

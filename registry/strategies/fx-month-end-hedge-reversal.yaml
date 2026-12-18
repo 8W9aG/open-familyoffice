@@ -1,0 +1,40 @@
+name: The dollar's rebound after the month-end fix, against equity hedgers
+description: "A revision of fx-month-end-equity-hedge, whose day held took the move into the London 4pm fix and most of its reversal. Melvin and Prins (2015) find that 72% of the equity hedgers' move into the month-end fix is reversed by noon the next day. On the first weekday of each month, this holds EURUSD, GBPUSD, AUDUSD and NZDUSD, a quarter each, short when SPY's return over its last 20 closes to the second last weekday was above EFA's (the hedgers sold dollars at the fix, so the dollar rebounds) and long when it was below. It holds bills on all other days. The one dollar signal, SPY against EFA in dollars, and the daily closes at 00:00 UTC are this test's proxies, not the paper's. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: fx-month-end-equity-hedge
+tickers: [EURUSD, GBPUSD, AUDUSD, NZDUSD]
+datasets:
+  - {dataset: yahoo-finance, symbol: SPY}
+  - {dataset: yahoo-finance, symbol: EFA}
+parameters:
+  window: 20
+  days: 2
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {return: {of: {series: {dataset: yahoo-finance, symbol: EFA, field: Close}}, window: window}}
+      b: {return: {of: {series: {dataset: yahoo-finance, symbol: SPY, field: Close}}, window: window}}
+  when: month_end(weekdays) >= $days and month_end(weekdays) <= $days
+  sizing:
+    weights: equal
+    side: sign
+benchmark: cash
+source:
+  cite: Melvin and Prins (2015)
+  sample_end: 2012-12-31
+  published: 2015
+wanted:
+  - dataset: fx-hourly-fix
+    provider: "Dukascopy or another tick-data provider"
+    access: free
+    adds: "Hourly EURUSD, GBPUSD, AUDUSD and NZDUSD bars from 2004, from 16:00 London on each month's last trading day to noon London on the next."
+    expected: "Lets the rule hold the whole reversal after the fix, from 16:00 to noon the next day, as the source measures it, not only the part after 00:00 UTC, and leaves out the rest of the next day."
+    impact: high
+  - dataset: fx-quoted-spreads
+    provider: "Dukascopy or another tick-data provider"
+    access: free
+    adds: "Quoted bid-ask spreads of the four pairs before 2024 (#1358)."
+    expected: "Replaces the range estimate of about 11 basis points a fill with the quoted 1 to 2, so a monthly one-day trade is not judged on costs that a dealer doesn't pay."
+    impact: high

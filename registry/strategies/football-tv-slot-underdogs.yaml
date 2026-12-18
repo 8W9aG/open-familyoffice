@@ -1,0 +1,16 @@
+name: Back the underdog in English league matches moved to a Friday or a Monday
+description: "On E0, E1 and E2. The claim is that a league match played alone on a Friday or a Monday evening is a match moved for live television, that it draws more recreational bets on the favourite, and that bookmakers shade the favourite's price for it, so the underdog is too long. A fixture is in a television slot when its date is a Friday or a Monday and its division has at most 2 fixtures on that date, which leaves out full rounds on public holidays. The market probabilities are the mean of 1 over the pre-match odds across the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange), scaled to sum to 1. In a television slot it bets one unit, 1% of the bankroll, on the team with the lower win probability, home or away, at its best price among those bookmakers. Draws, favourites and other matches aren't bet. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [E0, E1, E2]
+benchmark: cash
+parameters:
+  max_matches: 2
+  unit_stake: 0.01
+wanted:
+  - dataset: english-football-tv-listings
+    provider: Sky Sports and the EFL's published broadcast lists
+    access: free
+    adds: Which E0, E1 and E2 league matches were shown live, with their kick-off times
+    expected: Tests the claim on the matches that were shown, not on a Friday or Monday proxy
+    impact: low

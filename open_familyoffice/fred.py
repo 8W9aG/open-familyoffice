@@ -14,7 +14,7 @@ import urllib.request
 from datetime import date, timedelta
 from typing import Any
 
-from open_familyoffice import web  # also installs the redirect rules for every request
+from open_familyoffice.data.markets import web  # also installs the redirect rules for every request
 
 URL = "https://api.stlouisfed.org/fred/series/observations"
 # FRED's whole real-time window: every vintage, as ALFRED keeps them (#295).

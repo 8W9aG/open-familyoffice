@@ -96,10 +96,14 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           ALPHA_VANTAGE_API_KEY: ${{ secrets.ALPHA_VANTAGE_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        # The Odds API's key is written only when the repository has it (#3252). Without it,
+        # the tick logs each pull of the-odds-api as skipped.
         run: |
           uv run --frozen --no-sync modal secret create open-familyoffice \
             "FRED_API_KEY=$FRED_API_KEY" "SEC_USER_AGENT=$SEC_USER_AGENT" \
             "ALPHA_VANTAGE_API_KEY=$ALPHA_VANTAGE_API_KEY" "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" \
+            ${ODDS_API_KEY:+"ODDS_API_KEY=$ODDS_API_KEY"} \
             --force > /dev/null
       - name: Deploy
         if: steps.check.outputs.deploy == 'true'

@@ -1,0 +1,8 @@
+name: SEC EDGAR Form 13F position sizes by filer
+description: "Each Form 13F filer's opened, closed, increased, cut and amended positions in a security, with each position's share of the filer's portfolio (#3411). It reads the same quarterly Form 13F data sets from 2013 Q2 as sec-13f-filers, and gives the same opened and closed positions, with the same times. A symbol is the security's 9-character CUSIP, and a ticker names the same CUSIPs as in sec-13f-filers. It adds three things. An increase or a cut is a position held in both reports whose share of the filer's reported portfolio (its dollars over the dollars of every row of the report) at least doubled or at most halved: the share, not the shares, so that a stock split is no event. The weight of each event is the position's share of the portfolio, after an opened position or an increase, and before a closed position or a cut. A position in a NEW HOLDINGS amendment (13F-HR/A) that the filer's original report for that quarter did not hold is an opened position, at the amendment's filing date. Its fields are the filer's CIK, the sign (+1 opened or increased, -1 closed or cut), the kind (0 opened or closed, 1 increased or cut, 2 opened by an amendment), the shares and US dollars of the position, and the weight. A bar sits at 00:00 UTC on the filing date and is known from 00:00 UTC on the next day. Values before 2023-01-03 are in thousands of dollars, so they are multiplied by 1,000. Free with no key, but each client must give a contact in its User-Agent."
+provider: U.S. Securities and Exchange Commission
+url: https://www.sec.gov/data-research/sec-markets-data/form-13f-data-sets
+access: free
+survivorship: free
+publish: raw
+frequencies: [quarterly]

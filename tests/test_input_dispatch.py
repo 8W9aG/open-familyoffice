@@ -1,0 +1,101 @@
+"""``interpreter_context.Context.input`` gives each input to its reader (#3385).
+
+Each reader has its own tests. These check only that ``input`` passes the reading and the
+node's fields to the right reader. They also check that it returns the values and their count.
+"""
+
+from datetime import UTC, datetime
+
+import pytest
+
+from open_familyoffice import (
+    dcf_reads,
+    greenwald,
+    piotroski,
+    piotroski_reads,
+    regimes,
+    strategies,
+)
+from open_familyoffice.cot import DATASET as COT
+from open_familyoffice.grammar import copy_reads, filer_reads
+from open_familyoffice.interpreter_context import Context
+from open_familyoffice.overnight import reads as nights
+from open_familyoffice.store import Bar
+from open_familyoffice.strategies import own
+from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+
+NOW = datetime(2025, 1, 3, tzinfo=UTC)
+PX = Source("prices", "A")
+
+
+def _registry():
+    datasets = {n: Dataset(n, "N", "d", "p", "u", "free", ("daily",), "free", "raw")
+                for n in ("prices", "sec-xbrl", COT)}  # fmt: skip
+    sources = (PX, Source("sec-xbrl", "100"))
+    return Registry(datasets, {"A": Ticker("A", "A", "equities", "NYSE", True, "USD", sources)},
+                    {}, {})  # fmt: skip
+
+
+def _ctx(series=None):
+    data = strategies.Data(_registry(), series or {PX: []})
+    return Context(data, ("A",), {}, "A", NOW)
+
+
+@pytest.mark.parametrize(("op", "module", "name", "args"), [
+    ("greenwald", greenwald, "read", {"field": "floor"}),
+    ("narrative", dcf_reads, "read", {"field": "value"}),
+    ("copied", copy_reads, "on_bars", {"pick": "skill"}),
+    ("followed", filer_reads, "on_bars", {"pick": "hash"}),
+    ("piotroski", piotroski_reads, "read", {"field": "score"}),
+])  # fmt: skip
+def test_each_reader_gets_the_reading_and_the_node_s_fields(monkeypatch, op, module, name, args):
+    seen = []
+    monkeypatch.setattr(module, name, lambda ctx, a: seen.append((ctx, a)) or [1.0, 2.0])
+    ctx = _ctx()
+    assert ctx.input(op, args) == ([1.0, 2.0], 2)
+    assert seen == [(ctx, args)]
+
+
+@pytest.mark.parametrize("op", ["regime", "calm"])
+def test_the_market_s_condition_is_read_with_its_model(monkeypatch, op):
+    seen = []
+    monkeypatch.setattr(regimes.reads, "on_bars",
+                        lambda ctx, o, model: seen.append((ctx, o, model)) or [0.5])  # fmt: skip
+    ctx = _ctx()
+    assert ctx.input(op, {"model": "m"}) == ([0.5], 1)
+    assert seen == [(ctx, op, "m")]
+
+
+def test_an_overnight_input_gets_its_name_and_fields(monkeypatch):
+    seen = []
+    monkeypatch.setattr(nights, "read", lambda ctx, op, a: seen.append((ctx, op, a)) or [1.0])
+    ctx = _ctx()
+    assert ctx.input("gap", {"hours": "h"}) == ([1.0], 1)
+    assert seen == [(ctx, "gap", {"hours": "h"})]
+
+
+def test_cot_reads_the_ticker_s_own_report_as_a_series():
+    bars = [Bar("2025-01-01T00:00:00+00:00", {"net": 3.0}),
+            Bar("2025-01-02T00:00:00+00:00", {"net": 4.0})]  # fmt: skip
+    ctx = _ctx({PX: [], Source(COT, "legacy.A"): bars})
+    assert ctx.input("cot", {"report": "legacy", "field": "net"}) == ([3.0, 4.0], 2)
+
+
+def _filed(score):
+    rule = {"score": score, "sizing": {"weights": "equal", "side": "long"}}
+    unit = Strategy("s", "s", "d", "weekly", "prelive", ("A",), (), {"k": 0.1, "y": 5}, rule=rule)
+    return set(own.filed(_registry(), unit))
+
+
+@pytest.mark.parametrize(("score", "module"), [
+    ({"greenwald": {"field": "floor", "cost_of_capital": "k", "years": "y"}}, greenwald),
+    ({"piotroski": {"field": "score"}}, piotroski),
+])  # fmt: skip
+def test_a_rule_reads_the_xbrl_fields_of_its_model(score, module):
+    assert {Source("sec-xbrl", f"100.{f}") for f in module.XBRL_FIELDS} <= _filed(score)
+
+
+def test_a_rule_with_filed_and_text_reads_both():
+    found = _filed({"difference": {"a": {"filed": {"field": "revenue"}},
+                                   "b": {"text": {"field": "jaccard_full"}}}})  # fmt: skip
+    assert {Source("sec-xbrl", "100.revenue"), Source("sec-text", "100")} <= found

@@ -11,9 +11,10 @@ from typing import Any
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import betting_portfolios, cli, event_replay, kalshi, units
+from open_familyoffice import betting_portfolios, cli, event_replay, units
 from open_familyoffice.betting_portfolios import BETS, CONTRACTS, PRICES
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data.markets import kalshi
 from open_familyoffice.event_replay import YES, Contract, Order
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
@@ -236,6 +237,10 @@ def test_contract_portfolio_scales_payoffs_and_applies_tax(tmp_path: Path, monke
     assert one_ev.metrics["sharpe gap after tax"].value == pytest.approx(
         alone_ev.metrics["sharpe gap after tax"].value
     )
+    # With no regime, a contract portfolio is taxed as a UK resident's.
+    plain = betting_portfolios.evaluate(_folio("a", weighting="equal"), {"a": alone_rep},
+                                        "monthly", NOW)  # fmt: skip
+    assert next(c for c in plain.checks if c.name == "tax").reason.startswith("after tax under uk")
     # Equal-weight 2-sleeve portfolio taxes combined scaled payoffs under the active regime.
     ae = betting_portfolios.evaluate_contracts(reg, _folio("a", "b", weighting="equal"), store,
                                                NOW, regime="ae")  # fmt: skip

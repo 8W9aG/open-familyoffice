@@ -33,8 +33,11 @@ TASKS = (
     "restamp-fx",
     "evaluation-starts",
     "pull-matches",
+    "pull-afl",
     "pull-filings",
     "pull-congress",
+    "pull-polymarket-wallets",
+    "pull-polymarket-wallet-makers",
 )
 
 
@@ -50,7 +53,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     # One option for each of tick's parameters, which modal_app.tick documents.
     parser.add_argument("task", choices=TASKS, help="Named task to run on the deployed app.")
-    parser.add_argument("--arg", default="", help="Task argument (strategy, CIKs, year, or spec).")
+    parser.add_argument("--arg", default="", help="Task argument, as modal_app.tick says.")
     parser.add_argument("--venue", default="ibkr-us-stocks", help="Cost model venue for evaluate.")
     parser.add_argument("--regime", default="uk", help="Tax regime code for evaluate.")
     parser.add_argument(

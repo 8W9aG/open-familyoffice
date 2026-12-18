@@ -14,10 +14,11 @@ from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from open_familyoffice import feed, fetchers, vintages
+from open_familyoffice import feed, vintages
 from open_familyoffice import strategies as code
-from open_familyoffice.actions import basis
-from open_familyoffice.align import trading_date
+from open_familyoffice.data.markets import fetchers
+from open_familyoffice.data.markets.actions import basis
+from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon, due, finest
 from open_familyoffice.storage.futures_rolls import adjusted_records
@@ -270,6 +271,39 @@ def targets_at(ledger: Sequence[dict[str, Any]], at: datetime) -> dict[str, floa
         if datetime.fromisoformat(line["at"]) <= at:
             return dict(line["targets"])
     return None
+
+
+def drifted_at(ledger: Sequence[dict[str, Any]], at: datetime,
+               prices: dict[str, float]) -> dict[str, float]:  # fmt: skip
+    """The unit's last targets, drifted by its prices to ``prices`` (#1640).
+
+    This is what ``harness.simulate`` passes to a policy as ``drifted``. A ticker with no
+    price at either end keeps its weight, and so does every ticker when the book's value is 0.
+
+    Args:
+        ledger: The unit's ledger entries, oldest first.
+        at: The decision's bar start.
+        prices: Each ticker's price now.
+
+    Returns:
+        The drifted weights, or no weights when the unit has no action by ``at``.
+
+    Examples:
+        >>> drifted_at([{"at": "2026-01-02T00:00:00+00:00", "targets": {"A": 0.5, "B": 0.5},
+        ...              "prices": {"A": 10.0, "B": 10.0}}],
+        ...            datetime(2026, 1, 3, tzinfo=UTC), {"A": 12.0, "B": 10.0})
+        {'A': 0.5454545454545454, 'B': 0.45454545454545453}
+    """
+    entry = next((e for e in reversed(ledger) if datetime.fromisoformat(e["at"]) <= at), None)
+    if entry is None:
+        return {}
+    then = entry.get("prices", {})
+    moves = {t: prices[t] / then[t] - 1 if then.get(t) and t in prices else 0.0
+             for t in entry["targets"]}  # fmt: skip
+    value = 1 + sum(w * moves[t] for t, w in entry["targets"].items())
+    if value <= 0:
+        return dict(entry["targets"])
+    return {t: w * (1 + moves[t]) / value for t, w in entry["targets"].items()}
 
 
 def portfolio_closes(

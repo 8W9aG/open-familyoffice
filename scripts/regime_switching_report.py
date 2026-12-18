@@ -6,10 +6,12 @@ It writes one JSON row a line to the paper's ``results.jsonl``:
 - ``run``: each regime portfolio, static mix and sleeve alone. A row has its Sharpe ratio
   over the bills, its return a year, its volatility, its deepest drawdown and its costs.
 - ``versus``: each regime portfolio against each static mix, with a block-bootstrap interval
-  of the gap between their Sharpe ratios.
+  of the gap between their Sharpe ratios. Each blend is also set against its condition's
+  switch, as the mix ``switch`` (#3274).
 - ``random``: each regime portfolio against its random shifts.
 - ``states``: each sleeve's return over the bills in each state of a condition.
-- ``dsr``: the best regime portfolio's deflated Sharpe ratio, with the six as its trials.
+- ``dsr``: the best regime portfolio's deflated Sharpe ratio, with the six switches and the
+  six blends as its twelve trials.
 - ``check``: the largest gap between a regime portfolio's run and the same run with its own
   states forced. It shows that the forced runs are the same simulation.
 """
@@ -23,14 +25,14 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from regime_switching_study import CONDITIONS, PAIRS, STATIC
+from regime_switching_study import BLEND, CONDITIONS, PAIRS, REGIMES, STATIC
 
 from open_familyoffice import metrics
 
 PPY = 252  # the runs' periods are trading days
 BLOCK = 63  # the bootstrap's block: a quarter of trading days
 BOOT, SEED = 2000, 3126
-TRIALS = len(PAIRS) * len(CONDITIONS)  # every regime portfolio is a trial of the question
+TRIALS = len(PAIRS) * len(REGIMES)  # every regime portfolio is a trial of the question
 
 
 def summary(returns: Sequence[float], bills: Sequence[float]) -> dict[str, float]:
@@ -114,7 +116,7 @@ def _run_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
     """
     rows = []
     for pair in PAIRS:
-        names = [*CONDITIONS, *(f"{c} matched" for c in CONDITIONS), "equal",
+        names = [*REGIMES, *(f"{c} matched" for c in REGIMES), "equal",
                  "inverse volatility", "offence", "defence"]  # fmt: skip
         for name in names:
             r = runs[f"{pair} {name}"]
@@ -123,7 +125,8 @@ def _run_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
                          **summary(r["returns"], r["bills"]), "turnover": r["turnover"],
                          "costs": r["costs"] * PPY / len(r["returns"]), "gross": r["gross"],
                          "on": sum(states) / len(states) if states else None,
-                         "switches": sum(a != b for a, b in zip(states, states[1:], strict=False))
+                         "switches": sum(abs(b - a) for a, b in zip(states, states[1:],
+                                                                     strict=False))
                          if states else None})  # fmt: skip
     return rows
 
@@ -139,10 +142,16 @@ def _versus_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
     """
     rows = []
     for pair in PAIRS:
-        for c in CONDITIONS:
+        for c in REGIMES:
             real = runs[f"{pair} {c}"]
-            for mix in STATIC:
-                other = runs[f"{pair} {c} matched" if mix == "matched" else f"{pair} {mix}"]
+            mixes = (*STATIC, "switch") if c.endswith(BLEND) else STATIC
+            for mix in mixes:
+                other = runs[
+                    {
+                        "matched": f"{pair} {c} matched",
+                        "switch": f"{pair} {c.removesuffix(BLEND)}",
+                    }.get(mix, f"{pair} {mix}")
+                ]
                 rows.append({"kind": "versus", "pair": pair, "condition": c, "mix": mix,
                              **gap(real["returns"], other["returns"], real["bills"])})  # fmt: skip
     return rows
@@ -159,7 +168,7 @@ def _random_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
     """
     rows = []
     for pair in PAIRS:
-        for c in CONDITIONS:
+        for c in REGIMES:
             real = runs[f"{pair} {c}"]
             bills = np.asarray(real["bills"])
             own = sharpe(np.asarray(real["returns"]) - bills)
@@ -174,7 +183,30 @@ def _random_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
                          "costs": float(np.mean([v["costs"] for v in moved]))
                          * PPY / len(real["returns"]),
                          "ratios": [round(x, 4) for x in ratios]})  # fmt: skip
+    for row, adjusted in zip(rows, holm([r["p"] for r in rows]), strict=True):
+        row["holm"] = adjusted  # over the twelve regime portfolios (#3274)
     return rows
+
+
+def holm(ps: Sequence[float]) -> list[float]:
+    """Holm's step-down adjustment of p-values, in their own order.
+
+    Args:
+        ps: The p-values.
+
+    Returns:
+        Each adjusted p-value, at most 1.
+
+    Examples:
+        >>> holm([0.01, 0.04, 0.03])
+        [0.03, 0.06, 0.06]
+    """
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    out, top = [0.0] * len(ps), 0.0
+    for rank, i in enumerate(order):
+        top = max(top, min(1.0, (len(ps) - rank) * ps[i]))
+        out[i] = round(top, 12)
+    return out
 
 
 def _state_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -206,7 +238,7 @@ def _state_rows(runs: Mapping[str, Any]) -> list[dict[str, Any]]:
 
 
 def _dsr_row(runs: Mapping[str, Any]) -> dict[str, Any]:
-    """The ``dsr`` row: the best regime portfolio's deflated Sharpe ratio over the six trials.
+    """The ``dsr`` row: the best regime portfolio's deflated Sharpe ratio over the 12 trials.
 
     Args:
         runs: The saved runs.
@@ -214,7 +246,7 @@ def _dsr_row(runs: Mapping[str, Any]) -> dict[str, Any]:
     Returns:
         The row.
     """
-    names = [f"{p} {c}" for p in PAIRS for c in CONDITIONS]
+    names = [f"{p} {c}" for p in PAIRS for c in REGIMES]
     excess = {k: np.asarray(runs[k]["returns"]) - np.asarray(runs[k]["bills"]) for k in names}
     daily = {k: float(v.mean() / v.std(ddof=1)) for k, v in excess.items()}
     best = max(daily, key=lambda k: daily[k])
@@ -231,11 +263,11 @@ def _check_row(runs: Mapping[str, Any]) -> dict[str, Any]:
         runs: The saved runs.
 
     Returns:
-        The largest absolute gap in a day's return, over the six.
+        The largest absolute gap in a day's return, over the twelve.
     """
     gaps = [max(abs(a - b) for a, b in zip(runs[f"{p} {c}"]["returns"],
                                             runs[f"{p} {c} forced"]["returns"], strict=True))
-            for p in PAIRS for c in CONDITIONS]  # fmt: skip
+            for p in PAIRS for c in REGIMES]  # fmt: skip
     return {"kind": "check", "largest": max(gaps)}
 
 

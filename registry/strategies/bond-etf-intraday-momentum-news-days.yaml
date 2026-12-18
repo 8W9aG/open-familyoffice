@@ -1,0 +1,44 @@
+name: Intraday momentum in bond ETFs on CPI and payroll days
+description: "A revision of bond-etf-intraday-momentum. Gao, Han, Li and Zhou (2018) find intraday momentum stronger on days of major macroeconomic news. For each of TLT, AGG and HYG, at the 14:30 New York decision on a day with a CPI release (macro-calendar release.10) or an Employment Situation release (release.50) at 08:30, it takes the sign of the fund's return from the previous close to 10:30 (four closed bars back), and holds that position, long or short, in equal shares from 15:30 to 16:00. It holds bills on every other bar. Its hourly bars come from Alpha Vantage. The benchmark is 1/N of the three held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: bond-etf-intraday-momentum
+tickers: [TLT, AGG, HYG]
+datasets:
+  - {dataset: macro-calendar, symbol: release.10}
+  - {dataset: macro-calendar, symbol: release.50}
+parameters:
+  first_bar: 4
+  one: 1
+  entry_start: 14.5
+  entry_end: 15
+  news_hours: 7
+rule:
+  score:
+    return:
+      of: {lag: {of: {price: {}}, bars: first_bar}}
+      window: one
+  when:
+    and:
+      of:
+        - ge: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_start}}}
+        - lt: {a: {clock: {zone: America/New_York}}, b: {value: {name: entry_end}}}
+        - or:
+            of:
+              - after: {dataset: macro-calendar, symbol: release.10, hours: news_hours, field: released}
+              - after: {dataset: macro-calendar, symbol: release.50, hours: news_hours, field: released}
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Gao, Han, Li and Zhou (2018)
+  sample_end: 2013
+  published: 2018
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month for CME Standard"
+    adds: "Hourly bars of ZN and ZB from 2010, which take in the 08:30 release, in place of Yahoo's two years."
+    expected: "Lets the rule follow the futures' own reaction from 08:30 to the close on release days. The ETFs' edge after 2014 is negative, so it is unlikely to turn the verdict."
+    impact: low

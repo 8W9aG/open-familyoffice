@@ -2,7 +2,7 @@
   "strategy": "football-draws-other-divisions",
   "fingerprint": "b2b194a66f0623ef032a4bfc1203c19380eef1344de0f3f756ff71b3528188be",
   "context": "e24e9c356bdb163267921b9f935ba61510fc54a2ae6dc8157fd0c33528d1f2d5",
-  "run": "2026-12-16T04:44:57.520598+00:00",
+  "run": "2026-12-18T03:11:30.006539+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 6300,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.000 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.000 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -91,48 +91,48 @@
   ],
   "strategy, net": {
     "total": -1.0,
-    "a year": -0.9183666673146046,
-    "volatility": 1.0688332723192926,
-    "sharpe": -1.7942169782207709,
-    "sortino": -2.3016640250563882,
+    "a year": -0.918366667315,
+    "volatility": 1.06883327232,
+    "sharpe": -1.79421697822,
+    "sortino": -2.30166402506,
     "max drawdown": -1.0
   },
   "buy and hold": {
-    "total": 0.6119368726756027,
-    "a year": 0.01867647380726223,
-    "volatility": 0.003703335819369,
+    "total": 0.611936872676,
+    "a year": 0.0186764738073,
+    "volatility": 0.00370333581937,
     "sharpe": NaN,
     "sortino": NaN,
-    "max drawdown": -6.666650000153318e-06
+    "max drawdown": -6.66665000015e-06
   },
   "metrics": {
-    "costs": 2.0093803312382534,
-    "mean gross exposure": 0.18686190476190476,
-    "time in market": 0.9988888888888889,
-    "capital efficiency": -10.30282876469248,
+    "costs": 2.00938033124,
+    "mean gross exposure": 0.186861904762,
+    "time in market": 0.998888888889,
+    "capital efficiency": -10.3028287647,
     "dsr": 0.0,
-    "sharpe": -0.11415341864925609,
-    "sharpe, excess": -0.11526144646756169,
-    "autocorrelation": 0.0039104091177922535,
-    "ljung-box p": 0.677593534693062,
+    "sharpe": -0.114153418649,
+    "sharpe, excess": -0.115261446468,
+    "autocorrelation": 0.00391040911779,
+    "ljung-box p": 0.677593534693,
     "exposure null percentile": 1.0,
-    "exposure null p-value": 0.000999000999000999,
+    "exposure null p-value": 0.000999000999001,
     "in-market periods": 6293.0,
-    "in-market return": -0.007893408415876546,
-    "in-market excess over benchmark": -0.007893408415876546,
-    "in-market sharpe": -0.11532637610384695,
+    "in-market return": -0.00789340841588,
+    "in-market excess over benchmark": -0.00789340841588,
+    "in-market sharpe": -0.115326376104,
     "in-market psr": 0.0,
     "bets": 117723.0,
-    "roi": -0.04213411143107125,
-    "log score": 1.0159088097090232,
-    "closing log score": 1.0116369861417729,
-    "brier score": 0.6089846418626444,
-    "closing brier score": 0.6062203859872266,
-    "clv": -0.023368648732505208,
-    "clv beat rate": 0.30301984469370147,
-    "random null roi": -0.09025932844049166,
-    "mean margin": 0.07547548735026101,
-    "favourite roi": -0.056849260778164525
+    "roi": -0.0421341114311,
+    "log score": 1.01590880971,
+    "closing log score": 1.01163698614,
+    "brier score": 0.608984641863,
+    "closing brier score": 0.606220385987,
+    "clv": -0.0233686487325,
+    "clv beat rate": 0.303019844694,
+    "random null roi": -0.0902593284405,
+    "mean margin": 0.0754754873503,
+    "favourite roi": -0.0568492607782
   },
   "in_market": {
     "periods": 6293,
@@ -167,15 +167,15 @@
     "minimum": 36,
     "before": {
       "periods": 6291,
-      "sharpe": -1.7739731021849328,
-      "benchmark sharpe": 4.450502736383543,
-      "mean excess": -0.007875331171514862
+      "sharpe": -1.77397310218,
+      "benchmark sharpe": 4.45050273638,
+      "mean excess": -0.00787533117151
     },
     "after": {
       "periods": 9,
-      "sharpe": -8.368990249793265,
-      "benchmark sharpe": 20.442036074790792,
-      "mean excess": -0.014390966666666668
+      "sharpe": -8.36899024979,
+      "benchmark sharpe": 20.4420360748,
+      "mean excess": -0.0143909666667
     },
     "too short": true
   },

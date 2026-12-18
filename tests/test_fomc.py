@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import fetchers, fomc
-from open_familyoffice.fetchers import macro_calendar as pull
+from open_familyoffice import fomc
+from open_familyoffice.data.markets import fetchers
+from open_familyoffice.data.markets.fetchers import macro_calendar as pull
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source
 
@@ -202,7 +203,7 @@ def test_ahead_runs_to_today_by_default_and_is_known_at_its_own_time(tmp_path):
     store, source = Store(tmp_path), Source("macro-calendar", "fomc.ahead")
     store.record(source, fomc.bars([_meeting(date(2024, 1, 31))], "ahead", date(2024, 2, 1)),
                  datetime(2026, 11, 28, tzinfo=UTC))  # fmt: skip
-    from open_familyoffice.actions import known_at
+    from open_familyoffice.data.markets.actions import known_at
 
     eve = datetime(2024, 1, 30, 5, tzinfo=UTC)  # 00:00 EST on the eve
     seen = known_at(store.records(source), eve, fetchers.BACKFILL["macro-calendar"])

@@ -2,7 +2,7 @@
 
 **Citation.** Federal Reserve Bank of St. Louis. *FRED® API* documentation, at [fred.stlouisfed.org/docs/api/fred](https://fred.stlouisfed.org/docs/api/fred/). The pages read: `series_observations`, `realtime_period`, `fred_vs_alfred`, `series_vintagedates`, `series_release`, `release_dates`, `series`, `errors` and the [terms of use](https://fred.stlouisfed.org/docs/api/terms_of_use.html). Also ALFRED's help page on [downloading data](https://alfred.stlouisfed.org/help/downloaddata), and the FRED blog post ["ALFRED at 15"](https://fred.stlouisfed.org/blog/2021/04/alfred-at-15-archiving-fred-data-since-2006/) (2021). The pages carry no version or date. This is documentation, not a study, so it has no data, method or funding to state.
 
-**Status.** **Used.** The hourly tick calls `fred/series/observations` through `open_familyoffice/fetchers.py` `fred()`. The review finds that the fetcher reads FRED's latest vintage, and dates each value by its period, not its release. #295 fixes that.
+**Status.** **Used.** The hourly tick calls `fred/series/observations` through `open_familyoffice/data/markets/fetchers.py` `fred()`. The review finds that the fetcher reads FRED's latest vintage, and dates each value by its period, not its release. #295 fixes that.
 
 **Read.** Read on 2026-11-27 through a subagent, from the live pages. Its fetch tool returns quotes of at most 125 characters, so it read each page in several passes. It read the parameter tables of `series_observations`, `series_vintagedates` and `release_dates` in full. It read `realtime_period` almost sentence by sentence. It read `series_release`, `series`, the terms and the rate-limit page in the parts that matter here. I checked the fetcher's code myself.
 

@@ -19,9 +19,9 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.actions import CLOSE, known_at
 from open_familyoffice.contracts import ADJUSTMENTS, MONTH_CODES, Contract
 from open_familyoffice.costs import CostModel
+from open_familyoffice.data.markets.actions import CLOSE, known_at
 from open_familyoffice.storage.futures_rolls import roll_bars
 from open_familyoffice.store import Bar
 
@@ -114,7 +114,7 @@ def contracts(m: Market, ticker: str, quantity: float) -> float:
 
 
 def fill(model: CostModel, price: float, quantity: float, spread: float,
-         multiplier: float, *, maker: bool = False) -> float:  # fmt: skip
+         multiplier: float, *, maker: bool = False, impact: float = 0.0) -> float:  # fmt: skip
     """The cost of one fill, counted in contracts for a future.
 
     Args:
@@ -124,13 +124,13 @@ def fill(model: CostModel, price: float, quantity: float, spread: float,
         spread: The quoted spread at the fill, in price.
         multiplier: The currency that one point is worth, or 1 for anything else.
         maker: Whether the fill rested on the book at its limit (#439).
+        impact: The price impact, as a share of the price (``impact.Impact.share``, #699).
 
     Returns:
         The cost, as ``model.charge`` gives it, on contracts.
     """
-    return model.charge(
-        price * multiplier, quantity / multiplier, maker=maker, spread=spread * multiplier
-    )
+    return model.charge(price * multiplier, quantity / multiplier, maker=maker,
+                        spread=spread * multiplier, impact=impact)  # fmt: skip
 
 
 def roll_days(months: Iterable[str], first: date, last: date) -> set[date]:

@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import json
 import math
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -211,7 +210,7 @@ class Store(GraphVersions, TickState):
         """Every line of a series, in the order the tick wrote them, with its ``seen_at``.
 
         It leaves out the bars that are known to be false (:mod:`storage.false_bars`, #2292,
-        #2625).
+        #2625, #3275).
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
         vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
@@ -282,30 +281,30 @@ class Store(GraphVersions, TickState):
             self._append(self._series(source, horizon), *pending)
         return new, revised
 
-    def retain(self, source: Source, keep: Callable[[dict[str, Any]], bool],
-               horizon: str = DAILY) -> int:  # fmt: skip
-        """Keep only the lines of a series for which ``keep`` is true, and drop the others.
+    def mirror(self, source: Source, lines: list[dict[str, Any]], horizon: str = DAILY) -> bool:
+        """Make a series' file hold exactly ``lines``, each with its own ``seen_at`` (#3429).
 
-        Only a local backtest's store calls this, to follow its shared cache (#1608). The
-        Volume's store stays append-only. A kept line keeps its ``seen_at``. The new file is
-        written whole and then swapped in (:func:`storage.files.write_atomic`). So a run cut off
-        mid-write leaves the old one, and a reader never sees a part.
+        Only a local backtest's store calls this, to copy a series of its shared cache. Then
+        each run's store has the revision history of the shared cache. Before, each copied line
+        got the time of the copy, so each store had a history of its own. A line that the
+        shared cache dropped, such as in a repair (#1608), goes from the run's store too. The
+        Volume's store stays append-only. The new file is written whole and then swapped in
+        (:func:`storage.files.write_atomic`). So a run cut off mid-write leaves the old one,
+        and a reader never sees a part.
 
         Args:
             source: The series.
-            keep: True for each line to keep, given the line ``{"time", "values", "seen_at"}``.
+            lines: The lines to hold, ``{"time", "values", "seen_at"}``, in order.
             horizon: Its bars' horizon, which picks the series' file.
 
         Returns:
-            How many lines were dropped. With none, the file isn't written.
+            True when the file was written. When it holds the same lines already, it isn't.
         """
-        lines = self.raw_records(source, horizon)
-        kept = [line for line in lines if keep(line)]
-        if len(kept) == len(lines):
-            return 0
+        if self.raw_records(source, horizon) == lines:
+            return False
         write_atomic(self.root / self._series(source, horizon),
-                     "".join(line_text(line) for line in kept))  # fmt: skip
-        return len(lines) - len(kept)
+                     "".join(line_text(line) for line in lines))  # fmt: skip
+        return True
 
     def log_pull(self, source: Source, now: datetime, status: str, new: int = 0,
                  revised: int = 0, horizon: str = DAILY) -> None:  # fmt: skip
@@ -358,6 +357,27 @@ class Store(GraphVersions, TickState):
         """
         self._append(Path(LEDGERS) / kind / f"{unit}.jsonl",
                      {"at": now.isoformat(), "orders": orders, "returns": returns})  # fmt: skip
+
+    def act_bets(self, kind: str, unit: str, now: datetime, bets: list[dict[str, Any]],
+                 decided: list[str], settled: list[dict[str, str]],
+                 returns: list[list[Any]],
+                 closed: list[dict[str, Any]] | None = None) -> None:  # fmt: skip
+        """Record one betting strategy's paper-trading line (#3252).
+
+        Args:
+            kind: "strategies".
+            unit: The unit's id.
+            now: The tick's time.
+            bets: The bets placed now (``paper_trading.betting.decide``).
+            decided: The events decided now, with a bet or not.
+            settled: The events settled now, each with its result.
+            returns: The paper account's new periods, each ``[end, return, bill]``.
+            closed: The closing records made now (``paper_trading.betting.close``, #3307).
+        """
+        self._append(Path(LEDGERS) / kind / f"{unit}.jsonl",
+                     {"at": now.isoformat(), "bets": bets, "decided": decided,
+                      "settled": settled, "closed": closed or [],
+                      "returns": returns})  # fmt: skip
 
     def evaluate(self, evaluation: Evaluation) -> None:
         """Keep one evaluation, after the unit's earlier ones.

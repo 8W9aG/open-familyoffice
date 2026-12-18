@@ -14,7 +14,14 @@ sources:
     symbol: "VZ"
   - dataset: sec-insiders
     symbol: "732712"
+  - dataset: alpha-vantage-earnings
+    symbol: "VZ"
+  - dataset: sec-13f-filers
+    symbol: "92343V104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "92343V104"
 wikipedia: "Verizon"
+aliases: ["verizon communications"]  # news names it so (#3425)
 spread:
   bps: 2.06
   since: 2013-01-01

@@ -1,0 +1,9 @@
+name: Futures trend, crypto and equity timing, monthly, under inverse volatility
+description: "A revision of fx-daily-cross-asset-invvol, in its family. That portfolio was rejected because inverse volatility gave 41% of its weight to commodity-hedging-pressure, a low-volatility long-short futures sleeve with a negative Sharpe ratio, and because its daily reweighting cost 62% of its Sharpe ratio. This revision replaces that sleeve with time-series-momentum-futures-long (long each of eight CME futures with a positive 252-weekday return, inverse-volatility sized), keeps crypto-vix-calm (BTC-USD and ETH-USD while the VIX is below its one-year median) and equity-premium-timing (SPY when a term-spread forecast beats bills), and drops the daily yen rule, so the portfolio reweights monthly. Weighting is inverse volatility (1/sigma over a trailing 252-bar window). The claim is that with every sleeve earning and their correlations near zero, the mix's net Sharpe ratio is above its best sleeve's. Orders are netted across sleeves before costs."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: crypto-vix-calm
+  - strategy: equity-premium-timing
+  - strategy: time-series-momentum-futures-long

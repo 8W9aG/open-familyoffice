@@ -14,6 +14,20 @@ sources:
     symbol: "LIN"
   - dataset: sec-insiders
     symbol: "1707925"
+  - dataset: alpha-vantage-earnings
+    symbol: "LIN"
+  - dataset: sec-13f-filers
+    symbol: "74005P104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "74005P104"
+  - dataset: sec-13f-filers
+    symbol: "G5494J103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "G5494J103"
+  - dataset: sec-13f-filers
+    symbol: "G54950103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "G54950103"
 wikipedia: "Linde_plc"
 spread:
   bps: 2.76

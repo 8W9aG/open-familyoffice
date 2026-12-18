@@ -6,7 +6,7 @@ Draw `draw-1211025823`: a revise draw for a quarterly strategy in the sports bet
 
 - **Claim:** The margin-free favourite–longshot curve of the Portuguese league finds best prices on home and away teams that earn more than zero.
 - **Rule:** Bet 1% on a home or away team in `P1` when the 95% lower edge of its margin-free curve is above 1 / best odds.
-- **Result:** Sharpe +0.80 and +6.1% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 12%; paper trade.
+- **Result:** Sharpe +0.80 and +6.1% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 12%; rejected.
 
 ## What failed before
 
@@ -114,3 +114,7 @@ None. The thesis cites only Angelini and De Angelis (2019) and Shin (1991, 1993)
 ## Note, 2026-12-15: protocol version 12
 
 From 2026-12-15 (#3123), the verdict's position check judges a discrete event run on its bets or filled orders, not on its mean gross exposure. One bet or filled order passes it. The DSR, StepM and the excess check still read the run's excess over the bills. On the rerun, the rule placed 1,530 bets, with a mean gross exposure of 0.56%. Its returns are the same as before. The position check was its only failed check, so the verdict moves from "rejected" to "paper trade". #3169 is its paper.
+
+## Note, 2026-12-17: a ninth trial in the family
+
+`football-flb-calibration-pinnacle-second-best` (`draw-1217160852`) is the ninth trial of the family `football-flb-calibration`. The rerun of the family with it gives this unit the same returns, but its deflated Sharpe ratio now counts nine trials, not eight. It fell from 0.980 to 0.9495, just below the level of 0.95. That was the only check that changed, so the verdict moves from "paper trade" to "rejected". The paper trade on The Odds API's prices (#3252) is not stopped by this note: the maintainer decides whether it goes on.

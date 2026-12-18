@@ -105,3 +105,7 @@ The premise failed before the series, and the edge at the last price is near 0 o
 - **Bitcoin's moves on the markets' own source.** The premise check used Coinbase's BTC-USD. The markets resolve from Binance's BTC/USDT, which moves almost the same.
 
 The `wanted` entries in the spec give the data that would help. No new source was cited, so no literature issue was opened: each source is already in `docs/literature/`.
+
+## Note, 2026-12-17 (draw-1216210735)
+
+`polymarket-btc-weekend-settled-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.061 against the level 0.95, over 7 trial(s). The verdict stays rejected.

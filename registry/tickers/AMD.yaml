@@ -14,6 +14,12 @@ sources:
     symbol: "AMD"
   - dataset: sec-insiders
     symbol: "2488"
+  - dataset: alpha-vantage-earnings
+    symbol: "AMD"
+  - dataset: sec-13f-filers
+    symbol: "007903107"
+  - dataset: sec-13f-filer-sizes
+    symbol: "007903107"
 wikipedia: "AMD"
 spread:
   bps: 27.63

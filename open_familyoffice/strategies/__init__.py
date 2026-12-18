@@ -20,7 +20,6 @@ cash. ``data`` holds the recorded bars of the strategy's tickers and its other s
 
 from __future__ import annotations
 
-import bisect
 import importlib
 import math
 from collections.abc import Callable, Mapping
@@ -33,15 +32,16 @@ from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
-from open_familyoffice.fetchers import backfill as backfill
+from open_familyoffice.data.markets.fetchers import backfill as backfill
+from open_familyoffice.data.markets.paydates import DATASET as PAY_DATASET
 from open_familyoffice.interpreter import interpret
 from open_familyoffice.overnight import split
-from open_familyoffice.paydates import DATASET as PAY_DATASET
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon
 from open_familyoffice.spincos import DATASET as SPINCOS
 from open_familyoffice.spincos import DELISTED
-from open_familyoffice.storage import suspect_bars
+from open_familyoffice.storage import insider_days, suspect_bars
 from open_familyoffice.storage.futures_rolls import adjusted_records
+from open_familyoffice.storage.insider_days import InsiderCache
 from open_familyoffice.storage.split_basis import SPLIT_FIELDS, Splits, on_basis
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.strategies.own import DAILY_ONLY as DAILY_ONLY
@@ -87,6 +87,8 @@ class Data:
     now: datetime | None = None
     # The splits that a price series' bars carry now (storage.split_basis, #2311), or None.
     splits: Callable[[Source], Splits] | None = field(default=None, repr=False, compare=False)
+    # The insider sums so far, kept across one run's reads like _earnings (#3494).
+    _insider: InsiderCache = field(default_factory=dict, repr=False, compare=False)
     _spinoffs: dict[int, list[tuple[str, float]]] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
@@ -178,30 +180,14 @@ class Data:
 
         Returns:
             The bars, each with ``value``, in time order, or none when the ticker has no
-            ``sec-insiders`` source or no filings yet.
+            ``sec-insiders`` source or no filings yet. A later read in the same run can add
+            bars to the end of the list, so a caller must not change it.
         """
-        filings = _series_of(self.series, INSIDERS, _parts(self.registry, ticker, INSIDERS))
-        if not filings:
+        symbols = _parts(self.registry, ticker, INSIDERS)
+        parts = [bars for s in symbols if (bars := self.series.get(Source(INSIDERS, s)))]
+        if not parts:  # a ticker with no filings needs no prices
             return []
-        closes = [b for b in self.ticker(ticker) if "Close" in b.values]
-        if not closes:
-            return []
-        # Skip filings older than the ticker's first close so pre-history trades never pile up.
-        day0, n = closes[0].time[:10], len(filings)
-        pos = bisect.bisect_left(filings, day0, key=lambda b: b.time[:10])
-        if pos == n:
-            return []
-        first, bars = filings[pos].time[:10], []
-        for bar in closes:
-            day = bar.time[:10]
-            if day < first:
-                continue
-            total = 0.0
-            while pos < n and filings[pos].time[:10] <= day:
-                total += filings[pos].values.get(field, 0.0)
-                pos += 1
-            bars.append(Bar(bar.time, {"value": total}))
-        return bars
+        return insider_days.summed(self._insider, ticker, field, parts, self.ticker(ticker))
 
     def article(self, ticker: str) -> str | None:
         """The title of a ticker's English Wikipedia article, whose views ``views`` reads (#1334).

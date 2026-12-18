@@ -1,0 +1,31 @@
+name: Platinum in gold's direction for an hour after a gold shock
+description: "Lo and MacKinlay's lead-lag (1990), from COMEX gold futures (GC) to the thinner NYMEX platinum futures (PL), hourly. Each hour it reads gold's return over the last bar over the standard deviation of its last 230 one-bar returns (about ten sessions). After a bar above 2 in which platinum rose less than gold, it holds PL long for the next bar. After a bar below -2 in which platinum fell less than gold, it holds PL short for the next bar. Otherwise bills. GC is read, not traded. The benchmark is cash (DTB3). Its hourly bars come from Yahoo, which keeps about 730 days of them, with unadjusted rolls, and the futures' spreads are range-estimated (#1360, #464, #1175). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [PL]
+reads: [GC]
+parameters:
+  one: 1
+  window: 230
+  high: 2
+  low: -2
+  zero: 0
+rule:
+  score: difference(return(ticker(GC), one), return(price, one))
+  when: (ratio(return(ticker(GC), one), volatility(ticker(GC), window)) > $high and difference(return(ticker(GC), one), return(price, one)) > $zero) or (ratio(return(ticker(GC), one), volatility(ticker(GC), window)) < $low and difference(return(ticker(GC), one), return(price, one)) < $zero)
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Lo and MacKinlay (1990)
+  sample_end: 1987-12-31
+  published: 1990
+wanted:
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Minute bars and top-of-book quotes of single GC and PL contracts from 2010, in place of Yahoo's 730 days of unadjusted hourly front-month bars and a range-estimated spread."
+    expected: "Measures how long platinum takes to follow gold, in minutes, and whether a platinum quote was there to trade at the bar's close, over ten years in place of two."
+    impact: medium

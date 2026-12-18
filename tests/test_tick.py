@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import tick
-from open_familyoffice.fetchers import FetchSkipped
+from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.graphs import Graph, Member
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Source, load

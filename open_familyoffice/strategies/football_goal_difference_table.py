@@ -20,7 +20,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting
+from open_familyoffice.data.markets import football
 from open_familyoffice.strategies.football_favourites_best_price import BOOKS
 
 MIN_MATCHES = 10  # the fewest league matches each team must have played this season

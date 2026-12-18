@@ -21,6 +21,7 @@ from __future__ import annotations
 import ast
 import gzip
 import hashlib
+import io
 import pickle
 import sys
 from collections.abc import Iterator, Mapping, Sequence
@@ -31,6 +32,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice.data.markets import Unpickler, moved_path
 from open_familyoffice.evaluation import Check, Estimate
 from open_familyoffice.runs import Run
 
@@ -103,6 +105,7 @@ class Simulated:  # the attributes are the simulate phase's outputs, one by one
         search: The search family's other trials and variance (``searched``), or None.
         suspect: The suspect-bar diagnostic, or None for a unit that trades no future.
         members: A portfolio's holdings' returns alone, by id.
+        exposure: A portfolio's holdings' gross exposure alone in each period, by id (#3199).
         weights: A portfolio's holdings' mean weights, by id.
         used: The source files whose functions ran in the simulate phase
             (:func:`used_sources`), or None when they couldn't be collected.
@@ -124,6 +127,7 @@ class Simulated:  # the attributes are the simulate phase's outputs, one by one
     search: tuple[list[list[float]], float] | None = None
     suspect: Suspect | None = None
     members: Mapping[str, tuple[float, ...]] = field(default_factory=dict)
+    exposure: Mapping[str, tuple[float, ...]] = field(default_factory=dict)
     weights: Mapping[str, float] = field(default_factory=dict)
     used: frozenset[str] | None = None
 
@@ -137,8 +141,7 @@ class Cached:
         fingerprint: The unit's spec fingerprint (``backtests.fingerprint``).
         context: The cost context without the protocol (``backtests.cost_context``).
         settings: The evaluation's settings (``harness.Settings``).
-        sources: Each package source file that the simulate phase used, by its path in
-            the package, with its SHA-256.
+        sources: The SHA-256 of each package source file that the simulate phase used, by path.
     """
 
     simulated: Simulated
@@ -294,7 +297,7 @@ def stale(sources: Mapping[str, str]) -> list[str]:
         Returns:
             The hash, or None.
         """
-        path = PACKAGE / name
+        path = PACKAGE / moved_path(name)  # a bundle from before #2151 names the old path
         return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
     return sorted(name for name, sha in sources.items() if now(name) != sha)
@@ -415,7 +418,7 @@ def load(kind: str, unit: str, at: datetime, root: Path | None = None) -> Cached
     if not found.is_file():
         return None
     try:  # this machine's own file (module docstring)
-        cached: Cached = pickle.loads(gzip.decompress(found.read_bytes()))  # noqa: S301
+        cached: Cached = Unpickler(io.BytesIO(gzip.decompress(found.read_bytes()))).load()
     except (AttributeError, ImportError, EOFError, pickle.UnpicklingError, TypeError):
         return None
     return cached
@@ -450,11 +453,8 @@ def unit_keys(registry: Any, kind: str, unit: str) -> tuple[str, str]:
     Returns:
         The fingerprint and the context. A portfolio's context covers each held strategy.
     """
-    from open_familyoffice.backtests import (  # a cycle through the harness
-        context_fingerprint,
-        fingerprint,
-        portfolio_fingerprint,
-    )
+    # Imported here: a cycle through the harness.
+    from open_familyoffice.backtests import context_fingerprint, fingerprint, portfolio_fingerprint
 
     if kind == "strategies":
         strategy = registry.strategies[unit]
@@ -482,7 +482,7 @@ def keep(simulated: Simulated, registry: Any, settings: Any,
         settings can't be kept or pickled, such as a cost model with a lambda. Then an older
         bundle at the same time is removed.
     """
-    from open_familyoffice.actions import basis  # a cycle through the harness
+    from open_familyoffice.data.markets.actions import basis  # a cycle through the harness
 
     used, where = simulated.used, (simulated.kind, simulated.unit, simulated.at, root)
     if used is not None and settings.feed is basis and settings.graphs is None:

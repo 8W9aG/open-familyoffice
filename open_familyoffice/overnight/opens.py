@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
-from open_familyoffice.align import trading_date
+from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.fields import RegistryError, choice
 
 if TYPE_CHECKING:  # units reads this module
@@ -59,7 +59,9 @@ def at_open(bars: Sequence[tuple[datetime, Mapping[str, float]]]) -> Parsed:
         Each bar at its day's open, with its open as its close. A bar with no open has no
         price then, so the market carries the open before it.
     """
-    from open_familyoffice.actions import CLOSE  # actions reads the store, which reads units
+    from open_familyoffice.data.markets.actions import (
+        CLOSE,  # actions reads the store, which reads units
+    )
 
     out: Parsed = []
     for stamp, values in bars:

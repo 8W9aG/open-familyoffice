@@ -104,12 +104,25 @@ typecheck:
 
 # The project's own checks run after the generic checks of the code and before the slower
 # whole-repository ones, as a target that PROJECT_LINT names.
+# With BASE, for example `make lint BASE=origin/main`, the checks that read one file at a time
+# read only the files that the branch changes, and the uncommitted and untracked files: the
+# line limits, the step comments, PyMarkdown, Vale and the STE linter (#3340). The checks that
+# need every file still read every file. A change to a lint configuration file, or a BASE that
+# does not resolve, gives the full run (scripts/changed_files.py). Plain `make lint` is the
+# full run, as CI runs on main.
+LINT_BASE = $(if $(BASE),--base $(BASE))
+# Runs the command $(1) on the paths $(2). With BASE, it gives the command only those of them
+# that the branch changes, filtered by changed_files.py's options $(3), and runs nothing when
+# none changed. It prints the command that it runs.
+on_changed = $(if $(BASE),@files=$$(python3 scripts/changed_files.py --base $(BASE) $(3) -- $(2)) \
+	&& if [ -n "$$files" ]; then echo $(1) $$files; $(1) $$files; \
+	else echo "No changed file for: $(1)"; fi,$(1) $(2))
 lint:
 	uv run ruff check .
 	uv run ruff format --check .
-	uv run python scripts/check_line_limit.py
+	uv run python scripts/check_line_limit.py $(LINT_BASE)
 	uv run python scripts/check_folder_files.py
-	uv run python scripts/check_step_comments.py
+	uv run python scripts/check_step_comments.py $(LINT_BASE)
 	uv run python scripts/check_body_comments.py
 	uv run python scripts/check_docstring_args.py
 	uv run python scripts/check_docstring_sections.py
@@ -128,7 +141,7 @@ lint:
 
 # Style and relative links of hand-written Markdown; see scripts/check_markdown.py.
 markdown:
-	uv run python scripts/check_markdown.py
+	uv run python scripts/check_markdown.py $(LINT_BASE)
 
 # Shell scripts, with ShellCheck. The shellcheck-py dev dependency ships the binary, so
 # `uv sync` installs it. git ls-files finds every tracked .sh file, so a new script is
@@ -149,7 +162,7 @@ shell:
 VALE_PATHS ?= $(PACKAGES) scripts tests
 vale:
 	@command -v vale >/dev/null || { echo "vale not found: brew install vale (see vale.sh)"; exit 1; }
-	vale --glob='!tests/fixtures/vale/*' $(VALE_PATHS)
+	$(call on_changed,vale --glob='!tests/fixtures/vale/*',$(VALE_PATHS),--suffix .py --exclude 'tests/fixtures/vale/*')
 
 # Markdown prose against the structural ASD-STE100 rules: semicolons, sentences over 25
 # words, synonym rotation. The linter comes with the vendored asd-ste100 skill and needs
@@ -165,8 +178,8 @@ STE_PATHS ?= $(shell git ls-files -co --exclude-standard '.claude/skills/*.md' \
 	.github/pull_request_template.md)
 STE_LOG_PATHS ?= CHANGELOG.md $(wildcard changelog.d/*.md)
 ste:
-	python3 scripts/ste_prose.py $(STE_PATHS)
-	python3 .claude/skills/asd-ste100/scripts/ste-lint.py --disable synonym-rotation $(STE_LOG_PATHS)
+	$(call on_changed,python3 scripts/ste_prose.py,$(STE_PATHS))
+	$(call on_changed,python3 .claude/skills/asd-ste100/scripts/ste-lint.py --disable synonym-rotation,$(STE_LOG_PATHS))
 
 format:
 	uv run ruff format .

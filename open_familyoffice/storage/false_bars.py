@@ -24,6 +24,13 @@ A series can also have a first true day (:data:`FIRST_DAYS`, #2625). Each daily 
 false. Yahoo quotes MGC=F (micro gold futures) at a tenth of its scale up to 2012-04-25. So
 its bar of 2012-04-27 shows a gain of about 900%, which no one could trade.
 
+A continuous future's daily bar on a weekend is also false (#3275). A continuous future's symbol
+ends with :data:`FUTURE`. From 2026-11-29, Yahoo gives each one a small bar on each Sunday, at New
+York's midnight. It holds only the first hours of Monday's session, which opens on Sunday evening,
+and Monday's own bar holds those hours too. As a session of its own, it would make a roll rule
+count one session too many (``futures_rolls.roll_bars``). It would also be a return of its own. A
+future's hourly bars on a Sunday evening are true, so only the daily bars are left out.
+
 The store's files keep these bars as Yahoo sent them. ``Store.records`` leaves them out.
 """
 
@@ -34,7 +41,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice import yahoo_fx
+from open_familyoffice.data.markets import yahoo_fx
 
 if TYPE_CHECKING:
     from open_familyoffice.units import Source
@@ -109,6 +116,20 @@ FALSE_BARS: Mapping[str, tuple[FalseBar, ...]] = {
 _DAYS = {symbol: frozenset(b.day for b in bars) for symbol, bars in FALSE_BARS.items()}
 # The first true daily bar of a series whose earlier bars are all false, by Yahoo symbol.
 FIRST_DAYS: Mapping[str, date] = {"MGC=F": date(2012, 4, 27)}  # a tenth of the scale before
+FUTURE = "=F"  # the end of the Yahoo symbol of each continuous future
+SATURDAY = 5  # date.weekday() of a Saturday. Sunday is 6.
+
+
+def _weekday(line: dict[str, Any]) -> bool:
+    """Whether a US daily bar's stamp is on a weekday.
+
+    Args:
+        line: The bar's line. A US bar's time is New York's midnight, on the same date in UTC.
+
+    Returns:
+        True from Monday to Friday.
+    """
+    return datetime.fromisoformat(line["time"]).weekday() < SATURDAY
 
 
 def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -119,10 +140,13 @@ def without(source: Source, lines: list[dict[str, Any]]) -> list[dict[str, Any]]
         lines: Its lines, in the order the tick wrote them.
 
     Returns:
-        The other lines, in the same order. A series with no false bar gives ``lines`` itself.
+        The other lines, in the same order. A series with no kind of false bar gives ``lines``
+        itself.
     """
     if source.dataset != DATASET:
         return lines
+    if source.symbol.endswith(FUTURE):
+        lines = [line for line in lines if _weekday(line)]
     first = FIRST_DAYS.get(source.symbol)
     if first is not None:  # a US bar's time is New York's midnight, on the same date in UTC
         return [line for line in lines if datetime.fromisoformat(line["time"]).date() >= first]

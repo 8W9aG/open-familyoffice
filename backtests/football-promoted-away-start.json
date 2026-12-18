@@ -2,7 +2,7 @@
   "strategy": "football-promoted-away-start",
   "fingerprint": "4eff5a90caa2de374237b3e742ac3c2905d1a4b5e3890f48bbaebc4f1797a021",
   "context": "69dfe101afc5422d7115cbf5da0883db2bc22349bab1819ebca2a903300034b6",
-  "run": "2026-12-16T04:29:33.701889+00:00",
+  "run": "2026-12-17T21:44:36.204502+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
   "periods": 3124,
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.411 against the level 0.95, over 1 trial(s)"
+      "reason": "DSR 0.011 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -90,49 +90,49 @@
     }
   ],
   "strategy, net": {
-    "total": 0.2000957219397106,
-    "a year": 0.007099745553928338,
-    "volatility": 0.11442754613911542,
-    "sharpe": -0.04430655793670031,
-    "sortino": -0.09446344954106692,
-    "max drawdown": -0.31486501920557464
+    "total": 0.20009572194,
+    "a year": 0.00709974555393,
+    "volatility": 0.114427546139,
+    "sharpe": -0.0443065579367,
+    "sortino": -0.0944634495411,
+    "max drawdown": -0.314865019206
   },
   "buy and hold": {
-    "total": 0.607640616103952,
-    "a year": 0.018585042346519698,
-    "volatility": 0.005943427200498903,
+    "total": 0.607640616104,
+    "a year": 0.0185850423465,
+    "volatility": 0.0059434272005,
     "sharpe": NaN,
     "sortino": NaN,
-    "max drawdown": -7.499994290283141e-06
+    "max drawdown": -7.49999429028e-06
   },
   "metrics": {
-    "costs": 0.8209092665543959,
-    "mean gross exposure": 0.001946222791293214,
-    "time in market": 0.13316261203585147,
-    "capital efficiency": -2.5960185262332165,
-    "dsr": 0.41101242101376334,
-    "sharpe": 0.01062169247329165,
-    "sharpe, excess": -0.0040135533929971596,
-    "autocorrelation": -0.0027282935240515623,
-    "ljung-box p": 0.3923719941656059,
+    "costs": 0.820909266554,
+    "mean gross exposure": 0.00194622279129,
+    "time in market": 0.133162612036,
+    "capital efficiency": -2.59601852623,
+    "dsr": 0.0110806760294,
+    "sharpe": 0.0106216924733,
+    "sharpe, excess": -0.004013553393,
+    "autocorrelation": -0.00272829352405,
+    "ljung-box p": 0.392371994166,
     "exposure null percentile": 0.872,
-    "exposure null p-value": 0.12887112887112886,
+    "exposure null p-value": 0.128871128871,
     "in-market periods": 416.0,
-    "in-market return": -0.0003131333733974388,
-    "in-market excess over benchmark": -0.0003131333733974388,
-    "in-market sharpe": -0.01098771976298926,
-    "in-market psr": 0.41215047392082843,
+    "in-market return": -0.000313133373397,
+    "in-market excess over benchmark": -0.000313133373397,
+    "in-market sharpe": -0.010987719763,
+    "in-market psr": 0.412150473921,
     "bets": 608.0,
-    "roi": -0.02129934210526316,
-    "log score": 0.9662295617388278,
-    "closing log score": 0.9629772664359628,
-    "brier score": 0.5741065260017768,
-    "closing brier score": 0.572115439298693,
-    "clv": -0.007182957738084927,
-    "clv beat rate": 0.4139072847682119,
-    "random null roi": -0.09519768421052632,
-    "mean margin": 0.06696473922813524,
-    "favourite roi": -0.03854305960340591
+    "roi": -0.0212993421053,
+    "log score": 0.966229561739,
+    "closing log score": 0.962977266436,
+    "brier score": 0.574106526002,
+    "closing brier score": 0.572115439299,
+    "clv": -0.00718295773808,
+    "clv beat rate": 0.413907284768,
+    "random null roi": -0.0951976842105,
+    "mean margin": 0.0669647392281,
+    "favourite roi": -0.0385430596034
   },
   "in_market": {
     "periods": 416,
@@ -167,15 +167,15 @@
     "minimum": 36,
     "before": {
       "periods": 1793,
-      "sharpe": 0.23582040176208485,
-      "benchmark sharpe": 2.9159837333542686,
-      "mean excess": 0.00011112677077523703
+      "sharpe": 0.235820401762,
+      "benchmark sharpe": 2.91598373335,
+      "mean excess": 0.000111126770775
     },
     "after": {
       "periods": 1331,
-      "sharpe": -0.09612959282085491,
-      "benchmark sharpe": 3.080356605126511,
-      "mean excess": -0.0002475693463561232
+      "sharpe": -0.0961295928209,
+      "benchmark sharpe": 3.08035660513,
+      "mean excess": -0.000247569346356
     },
     "too short": false
   },

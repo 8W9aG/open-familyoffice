@@ -9,8 +9,8 @@ import time
 
 import pytest
 
-from open_familyoffice import web
-from open_familyoffice.fetchers import clear_xbrl
+from open_familyoffice.data.markets import web
+from open_familyoffice.data.markets.fetchers import clear_xbrl
 
 # mutmut wraps each function of a mutated file in a trampoline, which doubles the call depth.
 # The expression parser recurses once per level of a rule. So the deepest rule in the registry
@@ -45,6 +45,17 @@ def _no_simulation_cache(monkeypatch, tmp_path):
     from open_familyoffice.phases import simulated
 
     monkeypatch.setattr(simulated, "default_root", lambda: tmp_path / simulated.SIMULATIONS)
+
+
+@pytest.fixture(autouse=True)
+def _no_standing_odds(monkeypatch):
+    """No tick in a test pulls the odds of a division that no strategy holds (#1504).
+
+    A test of that pull sets ``paper_trading.betting.STANDING`` itself.
+    """
+    from open_familyoffice.paper_trading import betting
+
+    monkeypatch.setattr(betting, "STANDING", {})
 
 
 API_KEYS = (*web.KEYS, "SEC_USER_AGENT")  # the keys fetchers read, and EDGAR's contact

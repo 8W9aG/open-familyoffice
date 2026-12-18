@@ -575,6 +575,7 @@
                     "shares_outstanding",
                     "shares_diluted",
                     "net_fixed_assets",
+                    "share_based_compensation",
                     "revenue_q",
                     "eps_diluted_q",
                     "dividends_per_share_q"
@@ -622,6 +623,88 @@
           },
           "required": [
             "insider"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "copied": {
+              "type": "object",
+              "properties": {
+                "pick": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "least": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "hold": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "share": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pick",
+                "least",
+                "hold",
+                "share"
+              ]
+            }
+          },
+          "required": [
+            "copied"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "followed": {
+              "type": "object",
+              "properties": {
+                "pick": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "least": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "hold": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "share": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "events": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "weight": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "pick",
+                "least",
+                "hold",
+                "share"
+              ]
+            }
+          },
+          "required": [
+            "followed"
           ],
           "additionalProperties": false
         },

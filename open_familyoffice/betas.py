@@ -25,9 +25,9 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from open_familyoffice.actions import basis
+from open_familyoffice.data.markets.actions import basis
+from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.evaluation import Estimate
-from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.units import Source
 
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks

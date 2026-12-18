@@ -54,6 +54,7 @@ from open_familyoffice.weightings import (
     SHARED_POOL,
     WEIGHTINGS,
     WINDOWED_WEIGHTINGS,
+    read_buffer,
     read_cap,
     read_weighting,
 )
@@ -217,6 +218,7 @@ class Portfolio:
     cap: float | None = None  # a shared_pool strategy's most capital, as a share (#1427)
     regime: regime_switch.Regime | None = None  # the regime weighting's switch (#3126)
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this portfolio (#1039)
+    buffer: float | None = None  # the trading buffer on its net weights (#1640)
 
 
 @dataclass
@@ -349,10 +351,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
     reads = ids(path, "reads", f["reads"]) if "reads" in f else ()
-    if overlap := [t for t in reads if t in tickers]:
-        raise RegistryError(
-            f"{path}: reads repeats ticker(s) already in tickers: {', '.join(overlap)}"
-        )
+    if overlap := ", ".join(t for t in reads if t in tickers):
+        raise RegistryError(f"{path}: reads repeats ticker(s) already in tickers: {overlap}")
     benchmark = f.get("benchmark")
     if benchmark is not None and (not isinstance(benchmark, str) or not benchmark):
         raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
@@ -392,7 +392,7 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
     """
     f = read_fields(path, data, {"name", "description", "status", "strategies"},
-                    {"weighting", "window", "cap", "wanted", "regime"})  # fmt: skip
+                    {"weighting", "window", "cap", "wanted", "regime", "buffer"})  # fmt: skip
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -412,9 +412,9 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
     status = choice(path, "status", f["status"], STATUSES)
     weighting, window = read_weighting(path, f, given)
     regime = regime_switch.read(path, f, [h.strategy for h in holdings], _strategy)
-    return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings),
-                     weighting=weighting, window=window, cap=read_cap(path, f, weighting),
-                     regime=regime, wanted=wanted.parse(path, f.get("wanted", [])))  # fmt: skip
+    return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings), [], weighting,
+                     window, read_cap(path, f, weighting), regime,
+                     wanted.parse(path, f.get("wanted", [])), read_buffer(path, f))  # fmt: skip
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,

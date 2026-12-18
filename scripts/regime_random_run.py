@@ -126,7 +126,7 @@ def _factors() -> list[Reading]:  # pragma: no cover (reads the store)
         before the first fit.
     """
     from open_familyoffice import conditions, vintages
-    from open_familyoffice.fetchers import BACKFILL
+    from open_familyoffice.data.markets.fetchers import BACKFILL
     from open_familyoffice.pullcache import CACHE
     from open_familyoffice.store import Store
 
@@ -195,7 +195,7 @@ def _variant(registry: Any, unit: Any, root: Path, now: datetime,
     """
     import backtest
 
-    from open_familyoffice.fetchers import FETCHERS
+    from open_familyoffice.data.markets.fetchers import FETCHERS
     from open_familyoffice.harness import strategy_market, strategy_policy
     from open_familyoffice.storage import bad_prints
     from open_familyoffice.store import Store

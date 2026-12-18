@@ -14,7 +14,14 @@ sources:
     symbol: "UBER"
   - dataset: sec-insiders
     symbol: "1543151"
+  - dataset: alpha-vantage-earnings
+    symbol: "UBER"
+  - dataset: sec-13f-filers
+    symbol: "90353T100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "90353T100"
 wikipedia: "Uber"
+aliases: ["uber technologies"]  # news names it so (#3425)
 spread:
   bps: 9.13
   since: 2013-01-01

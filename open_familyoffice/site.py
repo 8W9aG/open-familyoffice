@@ -15,6 +15,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from labinacan.progress import Progress
 from labinacan.site import build
 
 from open_familyoffice import (
@@ -25,7 +26,6 @@ from open_familyoffice import (
     home,
     literature,
     paper_index,
-    site_graph,
     tearsheet_view,
     ticker_index,
     unit_index,
@@ -35,7 +35,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import backtests as recorded
 from open_familyoffice.capital import used_by
-from open_familyoffice.charts import monte_carlo, zoom
+from open_familyoffice.charts import zoom
 from open_familyoffice.climb import Climb, Climbs
 from open_familyoffice.costs import VENUES
 from open_familyoffice.graph import FDR, Edge
@@ -44,6 +44,9 @@ from open_familyoffice.graphs import MACRO, NAME, Graph, graph
 from open_familyoffice.portfolios import weight
 from open_familyoffice.research import profile, profile_format
 from open_familyoffice.research import reports as ticker_reports
+from open_familyoffice.site_cache import caches as site_caches
+from open_familyoffice.site_parts import graph as site_graph
+from open_familyoffice.site_parts import stages as site_stages
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import backtest
 from open_familyoffice.tearsheet import recorded as from_repo
@@ -123,6 +126,8 @@ def units_section(  # long-function: one pass over the facts writes the units an
         rows = {k: [f["row"] for f in found.values()] for k, found in found_facts.items()}
         # Each strategy's and portfolio's published paper (#1846), by its id.
         linked = unit_papers.links([u for k in unit_index.KINDS for u in found_facts[k]], papers)
+        # The unit pages take minutes, so a bar or a line a minute says how far they are (#2803).
+        progress = Progress("unit pages written", sum(len(getattr(registry, k)) for k in KINDS))
         for kind in KINDS:
             units = getattr(registry, kind)
             context = {"registry": registry, "kind": kind, "title": TITLES[kind]}
@@ -148,6 +153,7 @@ def units_section(  # long-function: one pass over the facts writes the units an
                        links=links.get(unit.id),  # only a ticker's page reads it
                        news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **extra, **context)  # fmt: skip
+                progress.step()
         render("index.html", "index.html", papers=linked,
                **home.page(registry, rows, root, store, folder, as_of,
                            _tearsheet))  # fmt: skip
@@ -431,7 +437,7 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
     """The section that writes the graphs' pages, which the tickers page links (#429, #770).
 
     It writes the page of the graph over every ticker, ``graph/index.html`` (#572,
-    :mod:`site_graph`). It also writes ``graphs/macro.html``, the page of the first graph,
+    :mod:`site_parts.graph`). It also writes ``graphs/macro.html``, the page of the first graph,
     which the paper reports. Each page shows each method's latest build of its graph as of the
     store's copy (:data:`STORE_READ_AT`). When the copy has no time, it reads as of ``now``.
 
@@ -461,24 +467,6 @@ def graphs_section(store: Path | None = None, now: datetime | None = None) -> Ca
     return section
 
 
-def _output_dir(argv: list[str] | None) -> Path:
-    """Read ``--output-dir`` from ``argv`` (or ``sys.argv``), defaulting to ``dist``.
-
-    Args:
-        argv: Command-line arguments, or None for ``sys.argv[1:]``.
-
-    Returns:
-        The output directory path.
-    """
-    import argparse
-
-    # None is falsy in argparse too, so False and None disable --help identically.
-    parser = argparse.ArgumentParser(add_help=False)  # pragma: no mutate
-    parser.add_argument("--output-dir", default="dist")
-    parsed, _ = parser.parse_known_args(argv)
-    return Path(parsed.output_dir)
-
-
 def main(argv: list[str] | None = None) -> None:
     """Build the site, with the units' pages, from the command line.
 
@@ -490,10 +478,10 @@ def main(argv: list[str] | None = None) -> None:
     if paper_index.PAPERS.is_dir():
         paper_index.write_index()
     folder = Path(store) if (store := os.environ.get(STORE_ENV)) else None
-    with monte_carlo.disk_cache():
-        build.main(argv, sections=(units_section(store=folder), graphs_section(store=folder),
-                                   zoom.section))  # fmt: skip
-    literature.patch_source_link(_output_dir(argv))
+    with site_caches.on():  # what earlier builds kept (#3353)
+        sections = (units_section(store=folder), graphs_section(store=folder), zoom.section)
+        build.main(argv, sections=site_stages.staged(site_stages.BUILD_STAGES, sections))
+    literature.patch_source_link(site_stages.output_dir(argv))
 
 
 if __name__ == "__main__":

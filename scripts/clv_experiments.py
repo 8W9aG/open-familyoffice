@@ -4,9 +4,9 @@ A bet's closing line value (CLV) is ln(taken odds / fair closing odds). Pinnacle
 with the bookmaker's margin taken out, give the fair closing odds. If the closing line is an
 unbiased forecast, a bet's expected profit is e^CLV − 1.
 
-The data are football-data.co.uk's season files (``open_familyoffice.football``): 22 divisions
-from 2012/13 to 2024/25. They come from a local cache that stays out of the repo. Only derived
-results go into ``papers/closing-line-value/results.jsonl``:
+The data are football-data.co.uk's season files (``open_familyoffice.data.markets.football``):
+22 divisions from 2012/13 to 2024/25. They come from a local cache that stays out of the repo.
+Only derived results go into ``papers/closing-line-value/results.jsonl``:
 
 - ``calibration``: realised profit against e^CLV − 1, by bin of CLV, for each taken price.
 - ``slope``: the regression of profit on e^CLV − 1, with errors clustered by match date.
@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from open_familyoffice import football
+from open_familyoffice.data.markets import football
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / "closing-line-value" / "results.jsonl"

@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import cash, conditions, units
-from open_familyoffice.fetchers import FETCHERS
+from open_familyoffice.data.markets.fetchers import FETCHERS
 from open_familyoffice.pullcache import CACHE, clear, pull_through, shared_store
 from open_familyoffice.research import profile, profile_format
 from open_familyoffice.schedule import DAILY

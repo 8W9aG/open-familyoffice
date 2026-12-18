@@ -32,8 +32,8 @@ from datetime import UTC, date, datetime, timedelta
 
 from labinacan.progress import Progress
 
-from open_familyoffice import web
 from open_familyoffice.bartime import HOUR
+from open_familyoffice.data.markets import web
 from open_familyoffice.store import Bar
 
 DATASET = "dukascopy"  # the dataset's id in the registry

@@ -29,6 +29,16 @@ sources:
     symbol: "1364742@..2024-09-30"
   - dataset: sec-insiders
     symbol: "2012383@2024-10-01.."
+  - dataset: alpha-vantage-earnings
+    symbol: "BLK"
+  - dataset: sec-13f-filers
+    symbol: "09247X101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "09247X101"
+  - dataset: sec-13f-filers
+    symbol: "09290D101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "09290D101"
 wikipedia: "BlackRock"
 spread:
   bps: 7.18

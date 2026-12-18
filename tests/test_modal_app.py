@@ -219,7 +219,7 @@ def test_one_off_modal_task_runner_has_no_schedule_and_calls_deployed_function(m
     for rel in (
         "scripts/modal_app.py",
         ".github/workflows/modal.yml",
-        "open_familyoffice/optionsdx.py",
+        "open_familyoffice/data/markets/optionsdx.py",
     ):
         assert "modal run scripts/modal_app.py" not in (ROOT / rel).read_text(encoding="utf-8")
 
@@ -307,3 +307,67 @@ def test_the_deploy_writes_every_key_that_the_package_reads():
     assert {k: v for k, v in step["env"].items() if not k.startswith("MODAL_")} == {
         key: f"${{{{ secrets.{key} }}}}" for key in read
     }
+
+
+def test_pull_polymarket_wallets_pulls_one_series_into_the_volume_then_commits(monkeypatch):
+    """The task pulls one series of polymarket-wallets, commits, and fails on a failed pull."""
+    from open_familyoffice import tick
+    from open_familyoffice.data.markets.fetchers import FETCHERS
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.units import Source
+
+    modal_app, calls = _app(), []
+    status = {"key": "ok"}
+
+    def pull(store, fetchers, needed, now):
+        calls.append((store.root, fetchers, needed, now.tzinfo is not None))
+        return dict(status)
+
+    monkeypatch.setattr(tick, "pull", pull)
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    modal_app.tick.local("pull-polymarket-wallets", "series:btc-up-or-down-daily")
+    wanted = {(Source("polymarket-wallets", "series:btc-up-or-down-daily"), DAILY): DAILY}
+    assert calls == [(Path("/data"), FETCHERS, wanted, True), "commit"]
+
+    status["key"] = "error: ConnectError: blocked"
+    with pytest.raises(RuntimeError) as error:
+        modal_app.tick.local("pull-polymarket-wallets", "series:x")
+    assert str(error.value) == "the pull failed: {'key': 'error: ConnectError: blocked'}"
+    assert calls[-1] == "commit"  # what it pulled before the failure stays on the Volume
+
+    with pytest.raises(ValueError, match="needs a series"):
+        modal_app.tick.local("pull-polymarket-wallets")
+    assert len(calls) == 4
+
+
+def test_pull_polymarket_wallet_makers_pulls_the_maker_rows_of_one_series(monkeypatch):
+    """The makers' task pulls its own dataset, as the wallets' task does (#3408)."""
+    from open_familyoffice import tick
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.units import Source
+
+    modal_app, wanted = _app(), []
+    monkeypatch.setattr(tick, "pull", lambda store, fetchers, needed, now: (
+        wanted.append(needed), {"key": "ok"})[1])  # fmt: skip
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: None)
+    modal_app.tick.local("pull-polymarket-wallet-makers", "tag:fed-rates")
+    assert wanted == [{(Source("polymarket-wallet-makers", "tag:fed-rates"), DAILY): DAILY}]
+    with pytest.raises(ValueError, match="needs a series"):
+        modal_app.tick.local("pull-polymarket-wallet-makers")
+
+
+def test_pull_afl_pulls_the_given_seasons_or_this_year_into_the_volume_then_commits(monkeypatch):
+    """The task pulls AFL Tables' seasons into the Volume, and this year's when given none."""
+    from datetime import UTC, datetime
+
+    from open_familyoffice.data.markets import afl
+
+    modal_app, calls = _app(), []
+    lines = ["AFL 2025: 1 matches"]
+    monkeypatch.setattr(afl, "pull", lambda root, years: calls.append((root, list(years))) or lines)
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    modal_app.tick.local("pull-afl", "2025-2026")
+    modal_app.tick.local("pull-afl", "")
+    this_year = datetime.now(UTC).year
+    assert calls == [(Path("/data"), [2025, 2026]), "commit",
+                     (Path("/data"), [this_year]), "commit"]  # fmt: skip

@@ -26,7 +26,7 @@ from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.evaluation import Estimate
-from open_familyoffice.metrics import bootstrap_se, capital_efficiency
+from open_familyoffice.metrics import bootstrap_se, bootstrap_starts, capital_efficiency
 from open_familyoffice.portfolio_weights import scaled_down
 from open_familyoffice.weightings import SHARED_POOL
 
@@ -184,6 +184,8 @@ def report(alone: Mapping[str, Run], weights: Mapping[str, float],
     n = len(total)
     # An error needs 2 periods or more, so the floor of 1 only keeps n = 1 from failing.
     block = max(1, min(BLOCK, n))  # pragma: no mutate, equivalent
+    # Every statistic takes the same draws, so they are drawn once (#1748).
+    starts = bootstrap_starts(n, block, reps, seed) if n >= 2 else None
 
     def error(statistic: Callable[[list[int]], float]) -> float:
         """A statistic's bootstrap error, or 0 with fewer than 2 periods.
@@ -194,7 +196,7 @@ def report(alone: Mapping[str, Run], weights: Mapping[str, float],
         Returns:
             The error.
         """
-        return bootstrap_se(statistic, n, block, reps, seed) if n >= 2 else 0.0
+        return bootstrap_se(statistic, n, block, reps, seed, starts) if n >= 2 else 0.0
 
     out = {"capital peak": Estimate(max(total, default=0.0), error(partial(_peak, total)))}
     for s, run in sorted(alone.items()):

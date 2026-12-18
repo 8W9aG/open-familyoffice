@@ -1,0 +1,548 @@
+"""Tests for the paper trade of a betting strategy in the hourly tick (#3252)."""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from open_familyoffice import betting, contract_paper, tick
+from open_familyoffice.data import odds_api
+from open_familyoffice.data.markets import football
+from open_familyoffice.paper_trading import betting as betting_paper
+from open_familyoffice.paper_trading import closing
+from open_familyoffice.store import Store
+from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
+
+T0 = datetime(2026, 12, 17, 9, 7, tzinfo=UTC)  # a Thursday tick
+SID = "flb-test"
+
+
+def _strategy(status: str = "live", tickers: tuple[str, ...] = ("P1",)) -> Strategy:
+    return Strategy(SID, "Test", "A test betting rule.", "quarterly", status, tickers, (),
+                    {"unit_stake": 0.02}, benchmark="cash")  # fmt: skip
+
+
+def _registry(s: Strategy) -> Registry:
+    ds = Dataset("football-data", "football-data", "Matches", "football-data.co.uk",
+                 "https://www.football-data.co.uk/data.php", "free", ("daily",), "free",
+                 "derived")  # fmt: skip
+    tickers = {t: Ticker(t, t, "sports betting", "f", True, "EUR", (Source("football-data", t),))
+               for t in s.tickers}  # fmt: skip
+    return Registry({"football-data": ds}, tickers, {s.id: s}, {})
+
+
+def _history(root, division="P1"):
+    row = {"division": division, "season": "2526", "date": "2026-05-16", "home": "A",
+           "away": "B", "home_goals": 1, "away_goals": 0, "kickoff": None,
+           "odds": {"PS.pre.H": 2.0, "PS.pre.D": 3.0, "PS.pre.A": 4.0}}  # fmt: skip
+    football.save(root, division, [row], datetime(2026, 12, 1, tzinfo=UTC))
+
+
+def _event(eid, kickoff, home_price, home="Braga", away="Arouca"):
+    books = [{"key": key, "markets": [{"key": "h2h", "outcomes": [
+        {"name": home, "price": price}, {"name": "Draw", "price": 4.0},
+        {"name": away, "price": 6.0}]}]} for key, price in
+        (("pinnacle", home_price), ("smarkets", home_price + 0.05))]  # fmt: skip
+    return {
+        "id": eid,
+        "commence_time": kickoff,
+        "home_team": home,
+        "away_team": away,
+        "bookmakers": books,
+    }
+
+
+def step(history, upcoming, params, state):
+    """Bet one unit on the home team at Pinnacle's price when it is below 2."""
+    assert history and all(m.outcome is not None for m in history)
+    assert isinstance(params, dict)  # the strategy's parameters
+    found = []
+    for m in upcoming:
+        assert m.home_goals is None and m.away_goals is None
+        price = m.odds["PS.pre.H"]
+        bets = (betting.Bet(0, 1.0, "PS", price),) if price < 2.0 else ()
+        found.append(betting.Forecast(m.key, (0.5, 0.3, 0.2), bets))
+    return found, state
+
+
+class Api:
+    """A fake Odds API that counts its requests."""
+
+    def __init__(self):
+        self.events = []
+        self.scores = []
+        self.asked = []
+
+    def __call__(self, url, query):
+        self.asked.append(url.rsplit("/", 1)[1])
+        return self.events if url.endswith("/odds") else self.scores
+
+
+def _run(registry, store, now, api, monkeypatch):
+    monkeypatch.setattr(betting, "step_for", lambda s: step)
+    return tick.run(registry, store, now, {}, odds=api)
+
+
+def test_the_tick_bets_before_kick_off_settles_from_the_score_and_records_periods(
+    tmp_path, monkeypatch
+):
+    s = _strategy()
+    registry, store, api = _registry(s), Store(tmp_path), Api()
+    _history(tmp_path)
+    api.events = [
+        _event("far", "2026-12-19T18:00:00Z", 2.5),  # 57 hours away: later
+        _event("soon", "2026-12-18T19:00:00Z", 1.5),  # 34 hours away: now
+        _event("gone", "2026-12-17T08:00:00Z", 1.5),
+    ]  # kicked off: never
+    report = _run(registry, store, T0, api, monkeypatch)
+    assert report.actions == {f"strategies/{SID}": "acted"}
+    assert report.pulls == {"the-odds-api/P1/odds": "ok"}  # no score while no bet has started
+    assert store.last_action("strategies", SID) == T0
+    assert store.pulls()[-1]["status"] == "ok" and store.pulls()[-1]["new"] == 3
+    [line] = store.ledger("strategies", SID)
+    assert line["decided"] == ["soon"] and line["settled"] == [] and line["returns"] == []
+    assert line["bets"] == [{"event": "soon", "division": "P1",
+                             "kickoff": "2026-12-18T19:00:00Z", "home": "Braga",
+                             "away": "Arouca", "outcome": "H", "bookmaker": "PS",
+                             "book": "pinnacle", "odds": 1.5, "stake": 1.0, "share": 0.02,
+                             "quoted": T0.isoformat()}]  # fmt: skip
+    # An hour on: the odds aren't due, so no match is quoted afresh, and no day has ended.
+    report = _run(registry, store, T0 + timedelta(hours=1), api, monkeypatch)
+    assert report.pulls == {"the-odds-api/P1/odds": "not due"}
+    assert report.actions == {f"strategies/{SID}": "nothing new"}
+    assert api.asked == ["odds"]
+    # After the match: the scores are pulled, the bet settles, and "far" is decided.
+    api.scores = [{"id": "soon", "commence_time": "2026-12-18T19:00:00Z", "completed": True,
+                   "home_team": "Braga", "away_team": "Arouca",
+                   "scores": [{"name": "Braga", "score": "2"},
+                              {"name": "Arouca", "score": "0"}]}]  # fmt: skip
+    after = datetime(2026, 12, 18, 21, 7, tzinfo=UTC)
+    report = _run(registry, store, after, api, monkeypatch)
+    assert report.pulls == {"the-odds-api/P1/odds": "ok", "the-odds-api/P1/scores": "ok"}
+    line = store.ledger("strategies", SID)[-1]
+    assert line["decided"] == ["far"] and line["bets"] == []
+    assert line["settled"] == [{"event": "soon", "result": "H"}]
+    assert line["returns"] == [["2026-12-18T00:00:00+00:00", 0.0, 0.0]]
+    # The next morning: the day of the win ends. The scores aren't pulled with no bet open.
+    report = _run(registry, store, datetime(2026, 12, 19, 9, 7, tzinfo=UTC), api, monkeypatch)
+    assert "the-odds-api/P1/scores" not in report.pulls
+    line = store.ledger("strategies", SID)[-1]
+    assert line["decided"] == []  # "far" is quoted afresh, and was decided once already
+    assert line["returns"] == [["2026-12-19T00:00:00+00:00", pytest.approx(0.02 * 0.5), 0.0]]
+    assert api.asked == ["odds", "odds", "scores", "odds"]
+
+
+def test_a_prelive_betting_strategy_pulls_nothing_and_a_price_strategy_is_not_sent_here(
+    tmp_path, monkeypatch
+):
+    api = Api()
+    registry = _registry(_strategy("prelive"))
+    assert betting_paper.pull(registry, Store(tmp_path), T0, api) == {}
+    assert betting_paper.live(registry) == []
+    assert api.asked == []
+
+
+def test_a_pull_with_no_key_is_skipped_and_tried_again_next_tick(tmp_path, monkeypatch):
+    monkeypatch.delenv(odds_api.KEY, raising=False)
+    store = Store(tmp_path)
+    registry = _registry(_strategy())
+    statuses = betting_paper.pull(registry, store, T0)
+    assert statuses == {"the-odds-api/P1/odds": "skipped: no ODDS_API_KEY"}
+    assert _last(store) is None
+    assert store.pulls()[-1]["status"] == "skipped: no ODDS_API_KEY"
+
+
+def test_a_failed_pull_is_logged_redacted_and_waits_for_its_interval(tmp_path, monkeypatch):
+    monkeypatch.setenv(odds_api.KEY, "secret")
+    store = Store(tmp_path)
+    registry = _registry(_strategy())
+
+    def broken(url, query):
+        raise OSError("refused at ?apiKey=secret")
+
+    statuses = betting_paper.pull(registry, store, T0, broken)
+    assert statuses == {"the-odds-api/P1/odds": "error: OSError: refused at ?apiKey=***"}
+    assert _last(store) == T0
+    later = T0 + betting_paper.ODDS_EVERY - timedelta(minutes=1)
+    assert betting_paper.pull(registry, store, later, broken) == {"the-odds-api/P1/odds": "not due"}
+    stale = tick.stale(store.pulls(), later, statuses)
+    assert stale == ["the-odds-api/P1/odds"]
+
+
+def test_act_reports_no_code_and_an_error_without_a_match_file(tmp_path):
+    s = _strategy()
+    registry, store = _registry(s), Store(tmp_path)
+    assert betting_paper.act(registry, store, s, T0, lambda _: None) == "no code"
+    odds_api.save(tmp_path, odds_api.ODDS, "P1",
+                  odds_api.quotes("P1", lambda u, q: [_event("e", "2026-12-18T19:00:00Z", 1.5)]),
+                  T0)  # fmt: skip
+    status = betting_paper.act(registry, store, s, T0, lambda _: step)
+    assert status.startswith("error: FileNotFoundError: no match file")
+    assert store.ledger("strategies", SID) == []
+
+    def long_error(*_):
+        raise ValueError("x" * 400)
+
+    _history(tmp_path)
+    status = betting_paper.act(registry, store, s, T0, lambda _: long_error)
+    assert len(status) == 300  # a long error is cut to 300 characters
+
+
+def test_a_fixture_keeps_the_shared_bookmakers_codes_and_the_others_keys():
+    row = {"id": "e", "kickoff": "2026-08-01T19:30:00Z", "home": "H", "away": "A",
+           "books": {"pinnacle": [1.5, 4.0, 6.0], "smarkets": [1.6, 4.1, 6.2]}}  # fmt: skip
+    m = betting_paper.fixture(row, "P1")
+    assert m == betting.Match("P1", "2627", date(2026, 8, 1), "H", "A", None, None,
+                              {"PS.pre.H": 1.5, "PS.pre.D": 4.0, "PS.pre.A": 6.0,
+                               "smarkets.pre.H": 1.6, "smarkets.pre.D": 4.1,
+                               "smarkets.pre.A": 6.2})  # fmt: skip
+    assert m.blind() == m
+
+
+@pytest.mark.parametrize(("kickoff", "code"), [
+    (datetime(2026, 7, 1, tzinfo=UTC), "2627"),
+    (datetime(2026, 6, 30, tzinfo=UTC), "2526"),
+    (datetime(2099, 12, 1, tzinfo=UTC), "9900"),
+])  # fmt: skip
+def test_season_starts_on_the_first_of_july(kickoff, code):
+    assert betting_paper.season(kickoff) == code
+
+
+def _bet(event, placed, odds=2.0, share=0.1, outcome="H"):
+    return {"at": placed, "bets": [{"event": event, "odds": odds, "share": share,
+                                    "outcome": outcome}]}  # fmt: skip
+
+
+def test_periods_stake_each_bet_at_its_day_s_bankroll_and_pay_bills_on_idle_cash():
+    day = datetime(2026, 1, 5, tzinfo=UTC)
+    ledger = [
+        _bet("a", (day + timedelta(hours=10)).isoformat()),
+        {"at": (day + timedelta(days=1, hours=3)).isoformat(), "settled": [
+            {"event": "a", "result": "H"}]},
+        _bet("b", (day + timedelta(days=1, hours=5)).isoformat(), outcome="A"),
+        {"at": (day + timedelta(days=2, hours=3)).isoformat(), "settled": [
+            {"event": "b", "result": "D"}]},
+    ]  # fmt: skip
+    bills = [
+        {
+            "time": (day - timedelta(days=3)).isoformat(),
+            "seen_at": (day - timedelta(days=3)).isoformat(),
+            "values": {"value": 3.6},
+        }
+    ]
+    rows = betting_paper.periods(ledger, day + timedelta(days=3, hours=1), bills)
+    bill = 3.6 / 100 / 360
+    assert [r[0] for r in rows] == [(day + timedelta(days=k)).isoformat() for k in (1, 2, 3)]
+    assert [r[2] for r in rows] == pytest.approx([bill] * 3)
+    # Day 1: 0.1 staked, 0.9 idle. Day 2: "a" wins 0.1, "b" stakes 0.1 of the new bankroll.
+    r1 = 0.9 * bill
+    e1 = 1 + r1
+    r2 = (0.1 * 1.0 + (e1 - 0.1 - 0.1 * e1) * bill) / e1
+    e2 = e1 * (1 + r2)
+    r3 = (-0.1 * e1 + (e2 - 0.1 * e1) * bill) / e2
+    assert [r[1] for r in rows] == pytest.approx([r1, r2, r3])
+
+
+def test_periods_need_a_ledger_and_a_full_day():
+    assert betting_paper.periods([], T0) == []
+    assert betting_paper.periods([_bet("a", T0.isoformat())], T0 + timedelta(hours=1)) == []
+    midnight = datetime(2026, 12, 18, tzinfo=UTC)  # a tick at 00:00 UTC ends the day
+    assert [r[0] for r in betting_paper.periods([_bet("a", T0.isoformat())], midnight)] == [
+        midnight.isoformat()
+    ]
+
+
+def test_a_settled_event_is_settled_once_and_an_unscored_bet_stays_open(tmp_path):
+    store = Store(tmp_path)
+    ledger = [{"at": T0.isoformat(), "bets": [
+        {"event": "x", "division": "P1"}, {"event": "x", "division": "P1"},
+        {"event": "y", "division": "P1"}]}]  # fmt: skip
+    odds_api.save(tmp_path, odds_api.SCORES, "P1", [
+        {"id": "x", "home_goals": 1, "away_goals": 1},
+        {"id": "z", "home_goals": 0, "away_goals": 2}], T0)  # fmt: skip
+    assert betting_paper.settle(store, ledger) == [{"event": "x", "result": "D"}]
+    odds_api.save(tmp_path, odds_api.SCORES, "P1", [
+        {"id": "y", "home_goals": 0, "away_goals": 2}], T0)  # fmt: skip
+    assert betting_paper.settle(store, ledger) == [{"event": "x", "result": "D"},
+                                                   {"event": "y", "result": "A"}]  # fmt: skip
+    done = [*ledger, {"at": T0.isoformat(), "settled": [{"event": "x", "result": "D"}]}]
+    assert [b["event"] for b in betting_paper.open_bets(done)] == ["y"]
+
+
+def test_a_betting_strategy_s_paper_part_comes_from_its_periods(tmp_path, monkeypatch):
+    s = _strategy()
+    registry, store = _registry(s), Store(tmp_path)
+    store.act_bets("strategies", SID, T0, [], ["e"], [], [["2026-12-17T00:00:00+00:00", 0.1, 0]])
+    seen = []
+    part = contract_paper.part_of([{"returns": [[f"2026-12-{d}T00:00:00+00:00", r, 0.0]
+                                                for d, r in ((14, 0.01), (15, -0.02),
+                                                             (16, 0.03))]}])  # fmt: skip
+    monkeypatch.setattr(contract_paper, "part_of", lambda ledger: seen.append(ledger) or part)
+    monkeypatch.setattr(closing, "numbers", lambda ledger: [("CLV", "x")])
+    found = contract_paper.paper(registry, "strategies", s, store, None)
+    assert seen[0][0]["decided"] == ["e"]
+    assert found.numbers == (*part.numbers, ("CLV", "x"))  # the close follows the return
+    monkeypatch.setattr(contract_paper, "part_of", lambda ledger: None)
+    assert contract_paper.paper(registry, "strategies", s, store, None) is None
+
+
+def test_the_registry_check_spends_no_credit(tmp_path, monkeypatch):
+    from tests.test_check_registry import check_registry
+
+    assert check_registry.no_odds("https://x", {}) == []
+    report = _run(_registry(_strategy()), Store(tmp_path), T0, check_registry.no_odds, monkeypatch)
+    assert report.pulls == {"the-odds-api/P1/odds": "ok"}
+    assert report.actions == {f"strategies/{SID}": "nothing new"}
+
+
+def test_the_edge_of_the_window_is_decided_and_the_default_stake_is_one_percent(tmp_path):
+    s = Strategy(SID, "Test", "A test betting rule.", "quarterly", "live", ("P1",), (), {},
+                 benchmark="cash")  # fmt: skip
+    registry, store = _registry(s), Store(tmp_path)
+    _history(tmp_path)
+    edge = (T0 + betting_paper.DECIDE_WITHIN).isoformat()
+    rows = odds_api.quotes("P1", lambda u, q: [_event("edge", edge, 1.5)])
+    odds_api.save(tmp_path, odds_api.ODDS, "P1", rows, T0)
+    events, bets = betting_paper.decide(registry, store, s, T0, step, set())
+    assert events == ["edge"]
+    assert bets[0]["share"] == betting.UNIT_STAKE
+
+
+def test_scores_are_pulled_when_any_strategy_on_the_league_has_a_started_bet(tmp_path):
+    first, second = _strategy(), Strategy("other", "Other", "Another rule.", "quarterly",
+                                          "live", ("P1",), (), {}, benchmark="cash")  # fmt: skip
+    registry = _registry(first)
+    registry.strategies["other"] = second
+    store = Store(tmp_path)
+    store.act_bets("strategies", SID, T0, [{"event": "x", "division": "P1",
+                                            "kickoff": T0.isoformat()}], ["x"], [], [])  # fmt: skip
+    api = Api()
+    statuses = betting_paper.pull(registry, store, T0, api)  # kick-off is now: started
+    assert statuses == {"the-odds-api/P1/odds": "ok", "the-odds-api/P1/scores": "ok"}
+
+
+CLOSE_KICKOFF = "2026-12-17T20:00:00Z"  # an open bet's kick-off in the tests of the close
+
+
+def _last(store):
+    return store.last_pull(betting_paper.source("P1", odds_api.ODDS))
+
+
+def _open_bet(store, event="m", kickoff=CLOSE_KICKOFF, outcome="H", odds=1.8):
+    bet = {"event": event, "division": "P1", "kickoff": kickoff, "home": "Braga",
+           "away": "Arouca", "outcome": outcome, "bookmaker": "PS", "odds": odds}  # fmt: skip
+    store.act_bets("strategies", SID, T0, [bet], [event], [], [])
+    return bet
+
+
+def _quote(root, pulled, kickoff=CLOSE_KICKOFF, books=None, event="m"):
+    books = books or {"pinnacle": [1.7, 4.0, 5.5], "williamhill": [1.75, 3.8, 5.0],
+                      "betfair_ex_uk": [1.9, 4.2, 6.0]}  # fmt: skip
+    row = {"id": event, "kickoff": kickoff, "home": "Braga", "away": "Arouca", "books": books}
+    odds_api.save(root, odds_api.ODDS, "P1", [row], pulled)
+
+
+def test_the_closing_pull_comes_once_in_the_hour_before_an_open_bet_s_kick_off(tmp_path):
+    registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
+    _open_bet(store)
+    kickoff = datetime.fromisoformat(CLOSE_KICKOFF)
+    last = kickoff - timedelta(hours=2, minutes=53)  # the 3-hourly pull at 17:07
+    store.pulled(betting_paper.source("P1", odds_api.ODDS), last)
+    # 18:07: the kick-off is 1 hour 53 minutes away, so no closing pull yet.
+    early = kickoff - timedelta(hours=1, minutes=53)
+    assert betting_paper.pull(registry, store, early, api) == {"the-odds-api/P1/odds": "not due"}
+    # 19:07: the kick-off is in the next hour, and the last pull was before that hour.
+    near = kickoff - timedelta(minutes=53)
+    assert betting_paper.pull(registry, store, near, api) == {"the-odds-api/P1/odds": "ok"}
+    assert api.asked == ["odds"]
+    # A tick later in the same hour finds the closing pull made.
+    later = kickoff - timedelta(minutes=10)
+    assert betting_paper.pull(registry, store, later, api) == {"the-odds-api/P1/odds": "not due"}
+
+
+def test_a_pull_already_in_the_hour_before_kick_off_is_the_closing_pull(tmp_path):
+    registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
+    _open_bet(store)
+    kickoff = datetime.fromisoformat(CLOSE_KICKOFF)
+    store.pulled(betting_paper.source("P1", odds_api.ODDS), kickoff - closing.CLOSE_WITHIN)
+    now = kickoff - timedelta(minutes=30)
+    assert betting_paper.pull(registry, store, now, api) == {"the-odds-api/P1/odds": "not due"}
+    assert not closing.due(store, _last(store), "P1", [], now)  # no open bet: no pull
+    # A bet whose kick-off is now has started: its close is past, even with no pull logged.
+    started = [{"event": "x", "kickoff": now.isoformat()}]
+    assert not closing.due(Store(tmp_path / "new"), None, "P1", started, now)
+
+
+def test_the_closing_pull_follows_a_moved_kick_off(tmp_path):
+    store = Store(tmp_path)
+    bet = _open_bet(store)
+    moved = "2026-12-18T20:00:00Z"  # a day later than the bet's own kick-off
+    first = datetime(2026, 12, 17, 12, 7, tzinfo=UTC)
+    _quote(tmp_path, first, kickoff=moved)
+    store.pulled(betting_paper.source("P1", odds_api.ODDS), first)
+    old_close = datetime(2026, 12, 17, 19, 7, tzinfo=UTC)
+    assert not closing.due(store, _last(store), "P1", [bet], old_close)
+    new_close = datetime(2026, 12, 18, 19, 7, tzinfo=UTC)
+    assert closing.due(store, _last(store), "P1", [bet], new_close)
+    # With no pull logged at all, a bet in its last hour is due too.
+    assert closing.due(
+        Store(tmp_path / "new"), _last(Store(tmp_path / "new")), "P1", [bet], old_close
+    )
+
+
+def test_a_bet_closes_at_its_last_quote_before_kick_off_over_the_rule_s_bookmakers(tmp_path):
+    store = Store(tmp_path)
+    _open_bet(store)
+    _open_bet(store, outcome="A")  # the other side of the same event closes too
+    kickoff = datetime.fromisoformat(CLOSE_KICKOFF)
+    _quote(tmp_path, kickoff - timedelta(hours=4), books={"pinnacle": [1.6, 4.0, 6.0]})
+    _quote(tmp_path, kickoff - timedelta(minutes=53))
+    _quote(tmp_path, kickoff, books={"pinnacle": [1.2, 8.0, 15.0]})  # at kick-off: in play
+    _quote(tmp_path, kickoff + timedelta(minutes=7), books={"pinnacle": [1.1, 9.0, 20.0]})
+    ledger = store.ledger("strategies", SID)
+    assert closing.close(store, ledger, kickoff - timedelta(minutes=1)) == []
+    home, away = closing.close(store, ledger, kickoff + timedelta(minutes=7))
+    from open_familyoffice import odds
+
+    fair, _ = odds.probabilities((1.7, 4.0, 5.5))
+    # The exchange's 1.9 isn't a bookmaker that a rule bets with, and the in-play quote is late.
+    assert home == {"event": "m", "outcome": "H", "bookmaker": "WH", "odds": 1.75,
+                    "quoted": (kickoff - timedelta(minutes=53)).isoformat(),
+                    "shin": pytest.approx(fair[0])}  # fmt: skip
+    assert (away["outcome"], away["bookmaker"], away["odds"]) == ("A", "PS", 5.5)
+    assert away["shin"] == pytest.approx(fair[2])
+    # Once recorded, a bet doesn't close again, and the bets after it still close.
+    store.act_bets("strategies", SID, kickoff, [], [], [], [], [home])
+    later = kickoff + timedelta(hours=2)
+    assert closing.close(store, store.ledger("strategies", SID), later) == [away]
+    store.act_bets("strategies", SID, later, [], [], [], [], [away])
+    assert closing.close(store, store.ledger("strategies", SID), later) == []
+
+
+def test_two_bets_on_one_side_of_one_event_share_one_closing_record(tmp_path):
+    store = Store(tmp_path)
+    _open_bet(store)
+    _open_bet(store)
+    after = datetime.fromisoformat(CLOSE_KICKOFF) + timedelta(hours=1)
+    assert len(closing.close(store, store.ledger("strategies", SID), after)) == 1
+
+
+def test_a_bet_with_no_quote_before_kick_off_or_no_pinnacle_closes_with_gaps(tmp_path):
+    store = Store(tmp_path)
+    bet = _open_bet(store)
+    after = datetime.fromisoformat(CLOSE_KICKOFF) + timedelta(hours=1)
+    [record] = closing.close(store, store.ledger("strategies", SID), after)
+    assert record == {"event": "m", "outcome": "H", "bookmaker": None, "odds": None,
+                      "quoted": None, "shin": None}  # fmt: skip
+    row = {"id": "m", "kickoff": CLOSE_KICKOFF, "pulled": T0.isoformat(),
+           "books": {"williamhill": [1.75, 3.8, 5.0], "ladbrokes_uk": [1.0, 3.0, 5.0],
+                     "smarkets": [1.9, 4.0, 6.0]}}  # fmt: skip
+    record = closing.record(bet, row)
+    assert (record["bookmaker"], record["odds"], record["shin"]) == ("WH", 1.75, None)
+    assert record["quoted"] == T0.isoformat()
+    row["books"] = {"smarkets": [1.9, 4.0, 6.0]}  # only an exchange: no bookmaker's price
+    assert closing.record(bet, row)["odds"] is None
+
+
+def test_the_tick_records_the_close_at_the_first_tick_after_kick_off(tmp_path, monkeypatch):
+    registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
+    _history(tmp_path)
+    api.events = [_event("soon", "2026-12-18T19:00:00Z", 1.5)]
+    _run(registry, store, T0, api, monkeypatch)
+    regular = datetime(2026, 12, 18, 16, 7, tzinfo=UTC)
+    assert _run(registry, store, regular, api, monkeypatch).pulls == {
+        "the-odds-api/P1/odds": "ok"}  # fmt: skip
+    api.events = [_event("soon", "2026-12-18T19:00:00Z", 1.45)]
+    close_tick = datetime(2026, 12, 18, 18, 7, tzinfo=UTC)  # 2 hours on: not due by the 3
+    report = _run(registry, store, close_tick, api, monkeypatch)
+    assert report.pulls == {"the-odds-api/P1/odds": "ok"}  # the closing pull
+    after = datetime(2026, 12, 18, 19, 7, tzinfo=UTC)
+    report = _run(registry, store, after, api, monkeypatch)
+    assert report.actions == {f"strategies/{SID}": "acted"}
+    [closed] = store.ledger("strategies", SID)[-1]["closed"]
+    assert (closed["odds"], closed["quoted"]) == (1.45, close_tick.isoformat())
+
+
+def _ledger_with_closes():
+    bets = [{"event": e, "outcome": "H", "odds": o} for e, o in
+            (("w", 2.0), ("l", 1.5), ("open", 1.8), ("noclose", 3.0))]  # fmt: skip
+    closed = [{"event": "w", "outcome": "H", "odds": 1.9, "shin": 0.55},
+              {"event": "l", "outcome": "H", "odds": 1.4, "shin": None},
+              {"event": "noclose", "outcome": "H", "odds": None, "shin": None},
+              {"event": "open", "outcome": "H", "odds": 1.7, "shin": 0.6}]  # fmt: skip
+    settled = [{"event": "w", "result": "H"}, {"event": "l", "result": "A"},
+               {"event": "noclose", "result": "H"}]  # fmt: skip
+    return [
+        {"at": T0.isoformat(), "bets": bets},
+        {"at": (T0 + DAY).isoformat(), "closed": closed, "settled": settled},
+    ]
+
+
+DAY = timedelta(days=1)
+
+
+def betting_paper_clv(ledger):
+    return dict(closing.numbers(ledger))["Closing line value"]
+
+
+def test_closing_numbers_set_the_close_and_clv_beside_the_return():
+    rows = closing.numbers(_ledger_with_closes())
+    ledger = _ledger_with_closes()
+    ledger[1]["closed"][1]["shin"] = 0.6666666666666666  # 1.5 × 2/3 − 1 = 0: no beat
+    clv = (2.0 * 0.55 - 1 + 1.5 * 0.6666666666666666 - 1) / 2
+    assert (
+        betting_paper_clv(ledger) == f"mean CLV {clv:+.2%} across 2 bets (50.0% beat closing line)"
+    )
+    assert rows == [
+        ("Return a unit staked, at the price taken", "+66.67% over 3 settled bets"),
+        (
+            "Return a unit staked, at the best closing price",
+            "-5.00% over 2 bets (+0.00% at the price taken)",
+        ),
+        ("Closing line value", "mean CLV +10.00% across 1 bets (100.0% beat closing line)"),
+    ]
+
+
+def test_closing_numbers_need_a_settled_bet_and_skip_rows_with_no_close():
+    ledger = _ledger_with_closes()
+    assert closing.numbers(ledger[:1]) == []
+    for c in ledger[1]["closed"]:
+        c["odds"] = c["shin"] = None
+    assert closing.numbers(ledger) == [
+        ("Return a unit staked, at the price taken", "+66.67% over 3 settled bets")
+    ]
+
+
+def test_lines_written_before_the_close_existed_still_close_and_count(tmp_path):
+    bet = {"event": "m", "division": "P1", "kickoff": CLOSE_KICKOFF, "home": "Braga",
+           "away": "Arouca", "outcome": "H", "bookmaker": "PS", "odds": 1.8}  # fmt: skip
+    old = [{"at": T0.isoformat(), "bets": [bet], "decided": ["m"], "settled": []}]  # no "closed"
+    after = datetime.fromisoformat(CLOSE_KICKOFF) + timedelta(hours=1)
+    [record] = closing.close(Store(tmp_path), old, after)
+    assert record["event"] == "m" and record["odds"] is None
+    old.append({"at": after.isoformat(), "settled": [{"event": "m", "result": "H"}]})
+    assert closing.numbers(old) == [
+        ("Return a unit staked, at the price taken", "+80.00% over 1 settled bets")
+    ]
+
+
+def test_a_standing_division_is_pulled_at_its_own_interval(tmp_path, monkeypatch):
+    monkeypatch.setattr(betting_paper, "STANDING", {"AFL": timedelta(hours=6)})
+    api, store = Api(), Store(tmp_path)
+    registry = _registry(_strategy("prelive"))
+    key = "the-odds-api/AFL/odds"
+    assert betting_paper.pull(registry, store, T0, api) == {key: "ok"}
+    assert betting_paper.pull(registry, store, T0 + timedelta(hours=5), api) == {key: "not due"}
+    assert betting_paper.pull(registry, store, T0 + timedelta(hours=6), api) == {key: "ok"}
+    assert api.asked == ["odds", "odds"]
+
+
+def test_a_held_standing_division_keeps_the_live_interval(tmp_path, monkeypatch):
+    monkeypatch.setattr(betting_paper, "STANDING", {"P1": timedelta(hours=6)})
+    api, store = Api(), Store(tmp_path)
+    registry = _registry(_strategy())
+    key = "the-odds-api/P1/odds"
+    assert betting_paper.pull(registry, store, T0, api) == {key: "ok"}
+    later = T0 + betting_paper.ODDS_EVERY
+    assert betting_paper.pull(registry, store, later, api) == {key: "ok"}

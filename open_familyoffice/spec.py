@@ -17,14 +17,15 @@ A node is a mapping with one key, its operator. ``price`` is the ticker's close 
 ``days: weekdays`` for Mon–Fri in UTC, #823). ``series`` reads a dataset aligned on bars
 (:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821), ``month_start`` and
 ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824). Ticker inputs
-read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``views`` (#1334), ``emotion`` (#1986)
-and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings`` (#915), ``greenwald`` (#806),
-``piotroski`` (#811) and ``member`` (#865). ``regime`` and ``calm`` read the market's condition
-from :mod:`conditions` (#1532). ``log_range``, ``log_hold``, ``overnight_news``, ``gap`` and
-``panel_forecast`` are in :mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a
-child in a block of calendar months (:mod:`grammar.periods`, #2470). ``comps`` gives a
-ticker's value less that of its nearest peers (:mod:`grammar.comps`, #2533). Each other node
-reads children at offset ``back``.
+read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``copied`` (#3385), ``followed``
+(#3391), ``views``
+(#1334), ``emotion`` (#1986) and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings``
+(#915), ``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865). ``regime`` and
+``calm`` read the market's condition from :mod:`conditions` (#1532). ``log_range``,
+``log_hold``, ``overnight_news``, ``gap`` and ``panel_forecast`` are in :mod:`overnight`
+(#2092). ``period_first`` and ``period_min`` read a child in a block of calendar months
+(:mod:`grammar.periods`, #2470). ``comps`` gives a ticker's value less that of its nearest peers
+(:mod:`grammar.comps`, #2533). Each other node reads children at offset ``back``.
 :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
@@ -74,6 +75,7 @@ PAIRS = ("ratio", "difference", "gt", "lt", "ge", "le", "crosses_above", "crosse
 EVENT_WINDOWS = ("before", "after")
 MONTH_DAYS = ("month_start", "month_end")  # a bar's place in its calendar month (#1203)
 PERIODS = ("period_first", "period_min")  # a child read in a block of calendar months (#2470)
+COPIED = {"pick": "text", "least": "param", "hold": "param", "share": "param"}  # copy trading
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
@@ -82,6 +84,8 @@ GRAMMAR: dict[str, dict[str, str]] = {
     **{op: {"days": "text"} for op in MONTH_DAYS},
     "filed": {"field": "text"},
     "insider": {"field": "text"},
+    "copied": COPIED,  # #3385
+    "followed": {**COPIED, "events?": "text", "weight?": "text"},  # #3391, #3411
     "text": {"field": "text"},  # a measure of the ticker's own 10-K and 10-Q text (#1255)
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
     "emotion": {"name": "text"},  # a jump in one emotion in the ticker's news (#1986)
@@ -152,6 +156,7 @@ CHECKS_FROM = {
     "greenwald": "greenwald", "narrative": "dcf_reads", "piotroski": "piotroski_reads",
     "panel_forecast": "overnight.panel", "band": "sizing.band", "gap": "overnight.gaps",
     **dict.fromkeys(PERIODS, "grammar.periods"), "comps": "grammar.comps",
+    "copied": "grammar.copy_reads", "followed": "grammar.filer_reads",
 }  # fmt: skip
 
 

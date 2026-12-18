@@ -14,6 +14,12 @@ sources:
     symbol: "EXC"
   - dataset: sec-insiders
     symbol: "1109357"
+  - dataset: alpha-vantage-earnings
+    symbol: "EXC"
+  - dataset: sec-13f-filers
+    symbol: "30161N101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "30161N101"
 wikipedia: "Exelon"
 spread:
   bps: 3.29

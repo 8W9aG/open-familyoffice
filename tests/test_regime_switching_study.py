@@ -23,6 +23,16 @@ def test_each_regime_portfolio_holds_the_defence_in_stress_and_the_offence_other
             assert p.regime.signal.tickers == ("SPY",)
 
 
+def test_each_blend_holds_the_defence_by_its_weight_with_no_hold():
+    for pair, (offence, defence, _hold) in study.PAIRS.items():
+        for condition in study.BLENDS:
+            p = study.regime_portfolio(pair, f"{condition}{study.BLEND}")
+            assert p.regime.blend and p.regime.hold == 1 and "when" not in p.regime.signal.rule
+            assert p.regime.on == {offence: 0.0, defence: 1.0}
+            assert p.id == f"{pair}-{condition}-blend"
+    assert len(study.REGIMES) == 2 * len(study.CONDITIONS)
+
+
 def test_the_static_mixes():
     offence, defence, _hold = study.PAIRS["equities-gold"]
     equal = study.static_portfolio("equities-gold", "equal")
@@ -60,8 +70,10 @@ def _runs(draws=3):
     for pair in study.PAIRS:
         for name in ("equal", "inverse volatility", "offence", "defence"):
             runs[f"{pair} {name}"] = _run(rng.normal(0.0005, 0.01, 28))
-        for c in study.CONDITIONS:
-            real = _run(rng.normal(0.0004, 0.01, 28), [False, True, True, False], acts)
+        for c in study.REGIMES:
+            path = [0.0, 0.5, 0.75, 0.25] if c.endswith(study.BLEND) else [False, True, True,
+                                                                              False]  # fmt: skip
+            real = _run(rng.normal(0.0004, 0.01, 28), path, acts)
             runs[f"{pair} {c}"] = real
             runs[f"{pair} {c} matched"] = _run(rng.normal(0.0004, 0.01, 28))
             runs[f"{pair} {c} forced"] = {"returns": real["returns"]}
@@ -79,16 +91,22 @@ def test_the_report_writes_every_kind_of_row(tmp_path):
     report.write(_runs(), tmp_path)
     rows = [json.loads(line) for line in (tmp_path / "results.jsonl").read_text().splitlines()]
     kinds = [r["kind"] for r in rows]
-    n = len(study.PAIRS) * len(study.CONDITIONS)
-    assert kinds.count("run") == len(study.PAIRS) * (2 * len(study.CONDITIONS) + 4)
-    assert kinds.count("versus") == n * len(study.STATIC)
-    assert kinds.count("random") == n and kinds.count("states") == n
+    n = len(study.PAIRS) * len(study.REGIMES)
+    blends = len(study.PAIRS) * len(study.BLENDS)
+    assert kinds.count("run") == len(study.PAIRS) * (2 * len(study.REGIMES) + 4)
+    assert kinds.count("versus") == n * len(study.STATIC) + blends  # and each blend's switch
+    assert kinds.count("random") == n and kinds.count("states") == n - blends
     assert rows[0] == {"kind": "span", "start": "2020-01-01", "end": "2020-01-28", "periods": 28}
     regime = next(r for r in rows if r["kind"] == "run" and r["variant"] == "vix")
     assert (regime["on"], regime["switches"]) == (0.5, 2)
+    blend = next(r for r in rows if r["kind"] == "run" and r["variant"] == "vix blend")
+    assert (blend["on"], blend["switches"]) == (0.375, 1.25)  # the mean and the sum of moves
+    switch = next(r for r in rows if r["kind"] == "versus" and r["mix"] == "switch")
+    assert switch["condition"] == "vix blend"
     assert next(r for r in rows if r["kind"] == "run" and r["variant"] == "equal")["on"] is None
     random = next(r for r in rows if r["kind"] == "random")
     assert random["draws"] == 3 and 0 < random["p"] <= 1 and len(random["ratios"]) == 3
+    assert random["p"] <= random["holm"] <= 1
     assert next(r for r in rows if r["kind"] == "check")["largest"] == 0.0
     dsr = next(r for r in rows if r["kind"] == "dsr")
     assert dsr["trials"] == n and 0 <= dsr["dsr"] <= 1
@@ -102,6 +120,12 @@ def test_the_summary_and_the_gap():
     r = np.random.default_rng(2).normal(0.001, 0.01, 300)
     same = report.gap(r, r, np.zeros(300))
     assert same["gap"] == 0.0 and same["lo"] == same["hi"] == 0.0 and same["p"] == 1.0
+
+
+def test_holm_steps_down_and_never_falls():
+    assert report.holm([0.01, 0.04, 0.03]) == [0.03, 0.06, 0.06]
+    assert report.holm([0.5, 0.01]) == [0.5, 0.02]
+    assert report.holm([0.9, 0.8]) == [1.0, 1.0]  # capped at 1
 
 
 def test_each_period_takes_the_state_of_the_last_act_before_its_end():

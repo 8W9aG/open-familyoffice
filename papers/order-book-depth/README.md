@@ -2,7 +2,7 @@
 
 A backtest that trades a fixed share of a bar's volume assumes the order book can absorb that share at the quoted price. This paper asks how often that assumption binds, by market, for the 355 price strategies of an open strategy registry. No order-book history is used, because none of the project's datasets holds one. Each strategy's stored evaluation already records its largest position against the mean volume of the 20 bars before it, its fills that a 10% participation cap cut, and its fills on bars with no volume. With USD 100,000 of starting capital, 146 strategies had at least one fill cut by the cap, and 88 of the 258 strategies with volume held more than 10% of a bar's mean volume at their worst point. Crypto strategies reach the cap first: their median capacity is about USD 39,000, against about USD 12 million for equities and USD 45 million for futures. But the worst point is misleading. It falls in thin early years, such as ether's first months on Coinbase in 2016, and on wealth that compounds. Rerun year by year at USD 100,000 of current wealth, the 47 strategies whose verdict is candidate or paper trade, and that have volume at both ends, have a median capacity 373 times larger than the whole run suggests. Of 22 that fell under USD 100,000 over the whole run, one does in its last year. Every currency strategy, and 108 strategies in other markets, have fills on bars with no volume, which the cap cannot cut. We recommend the square-root impact model on volume for every market with volume, a fill of nothing on a bar with no volume, and book snapshots recorded from now on.
 
-**Status:** Preprint. Work left: #699 (charge square-root impact on each fill).
+**Status:** Preprint. Work left: #3492 (charge square-root impact on each fill: #699 built the model with its constant at 0).
 
 ## Introduction
 
@@ -146,7 +146,7 @@ The sources of depth differ by market and by cost. Table 2 lists them. Only two 
 
 Portfolios need no new rule for the cap. A portfolio of price strategies is one run of the harness: it sums its strategies' weighted targets in each ticker, then trades the net change once. So the cap and the costs apply to the portfolio's net order, as the issue asks. A portfolio that mixes kinds runs each price strategy alone at the full capital, and then weights its returns. Each run's fills are cut at 10% of a bar at the full capital, so the weighted sum of two runs in one ticker stays within the cap. Their trades in one ticker do not net, so such a portfolio pays a little more in costs than it would trade.
 
-Size should show in a verdict as a capacity, not as a second capital. The study's capacity is a liquidity bound. A cost bound needs impact, and #1382 would report the capital at which impact takes the edge. Until then, a strategy's page can show its present capacity at 10% of a bar, from its last year, beside the whole run's. The whole run's worst point alone would make most crypto strategies look untradable at USD 100,000, which the rerun shows is not true today.
+Size should show in a verdict as a capacity, not as a second capital. The study's capacity is a liquidity bound. A cost bound needs impact, and #1382 reports the capital at which impact takes the edge (`Y=1: capacity` in a record). Until #3492 reruns the records, a strategy's page can show its present capacity at 10% of a bar, from its last year, beside the whole run's. The whole run's worst point alone would make most crypto strategies look untradable at USD 100,000, which the rerun shows is not true today.
 
 ## Limitations
 

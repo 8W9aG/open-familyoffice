@@ -21,7 +21,7 @@ from functools import partial
 from typing import Any
 
 from open_familyoffice import xbrl
-from open_familyoffice.actions import SPLIT
+from open_familyoffice.data.markets.actions import SPLIT
 from open_familyoffice.store import KNOWN, Bar, known_times
 
 Splits = tuple[tuple[datetime, float], ...]  # splits, each with its ex-date, in ex-date order

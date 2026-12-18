@@ -1,7 +1,6 @@
 """Draw the papers' figures from their recorded results (``papers/<slug>/media/*.svg``).
 
-``tests/test_paper_figures.py`` redraws each figure from ``results.jsonl`` and fails if stale.
-Run ``uv run python scripts/paper_figures.py`` after changing any paper's results.
+``tests/test_paper_figures.py`` fails on a stale figure: run this script after results change.
 """
 
 from __future__ import annotations
@@ -44,6 +43,7 @@ import emotion_volatility_figures as emotion_vol  # noqa: E402
 import fil_overnight_figures as fil  # noqa: E402
 import fomc_hourly_figures as fomc_hr  # noqa: E402
 import fomc_overlay_figures as fomc_ov  # noqa: E402
+import fund_copy_figures as fcopy  # noqa: E402
 import futures_risk_parity_commodities_figures as rp_commod  # noqa: E402
 import gdp_stock_quarter_figures as gdp_stock  # noqa: E402
 import gold_shock_figures as gold_shock  # noqa: E402
@@ -58,6 +58,7 @@ import hog_corn_figures as hog_corn  # noqa: E402
 import hyg_ief_figures as hyg_ief  # noqa: E402
 import hyg_lending_figures as hyg  # noqa: E402
 import inference_figures as inference  # noqa: E402
+import insider_copy_figures as icopy  # noqa: E402
 import lending_figures  # noqa: E402
 import level_or_easing_figures as loe  # noqa: E402
 import market_psychology_figures as mpsych  # noqa: E402
@@ -83,6 +84,7 @@ import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
 import unit_paper_figures  # noqa: E402
 import volspy_figures  # noqa: E402
+import wallet_wide_figures as wallets  # noqa: E402  (both wallet papers)
 import weather_kalshi_figures as weather_kalshi  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
@@ -108,9 +110,10 @@ def results(paper: Path) -> list[dict]:
         paper: The paper's folder.
 
     Returns:
-        The lines.
+        The lines of ``results.jsonl``, then of each study's ``results-*.jsonl`` (#3408).
     """
-    return [json.loads(line) for line in (paper / "results.jsonl").read_text().splitlines()]
+    files = [paper / "results.jsonl", *sorted(paper.glob("results-*.jsonl"))]
+    return [json.loads(x) for f in files for x in f.read_text().splitlines()]
 
 
 def null_rates(lines: list[dict]) -> str:
@@ -399,10 +402,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     clv_nfl_figures.NFL / "media" / "calibration.svg": clv_nfl_figures.calibration,
     clv_nfl_figures.NFL / "media" / "slopes.svg": clv_nfl_figures.slopes,
     clv_nfl_figures.NFL / "media" / "bettors.svg": clv_nfl_figures.bettors,
-    congress_figures.PAPER / "media" / "path.svg": congress_figures.path,
-    congress_figures.PAPER / "media" / "trials.svg": congress_figures.trials,
-    congress_figures.PAPER / "media" / "decay.svg": congress_figures.decay,
-    congress_figures.PAPER / "media" / "factors.svg": congress_figures.factors,
+    **congress_figures.FIGURES,
     volspy_figures.VOLSPY / "media" / "waterfall.svg": volspy_figures.waterfall,
     volspy_figures.VOLSPY / "media" / "century.svg": volspy_figures.century,
     volspy_figures.VOLSPY / "media" / "risk-margin.svg": volspy_figures.risk_margin,
@@ -414,10 +414,6 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     trend.PAPER / "media" / "placebo.svg": trend.placebo,
     trend.PAPER / "media" / "coins.svg": trend.coins,
     trend.PAPER / "media" / "speed.svg": trend.speed,
-    trend12.PAPER / "media" / "gap.svg": trend12.gap,
-    trend12.PAPER / "media" / "placebo.svg": trend.placebo,
-    trend12.PAPER / "media" / "coins.svg": trend.coins,
-    trend12.PAPER / "media" / "speed.svg": trend.speed,
     window30.PAPER / "media" / "wealth.svg": window30.wealth,
     window30.PAPER / "media" / "forecast.svg": window30.forecast,
     window30.PAPER / "media" / "sweep.svg": window30.sweep,
@@ -443,9 +439,12 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
             (loe.PAPER, (loe.wealth, loe.cycles, loe.classes, loe.timing)),
             (fomc_ov.OVERLAY, (fomc_ov.eves, fomc_ov.placebo, fomc_ov.periods)),
             (fomc_hr.PAPER, (fomc_hr.windows, fomc_hr.parts, fomc_hr.placebo)),
+            (trend12.PAPER, (trend12.gap, trend.placebo, trend.coins, trend.speed)),
         )
         for fn in fns
     },
+    **icopy.FIGURES,
+    **fcopy.FIGURES,
     **lending_figures.FIGURES,
     **curve_exit.FIGURES,
     **hyg.FIGURES,
@@ -486,6 +485,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **commod3.FIGURES,
     **regime_switching.FIGURES,
     **weather_kalshi.FIGURES,
+    **wallets.FIGURES,
 }
 
 

@@ -14,6 +14,16 @@ sources:
     symbol: "BKNG"
   - dataset: sec-insiders
     symbol: "1075531"
+  - dataset: alpha-vantage-earnings
+    symbol: "BKNG"
+  - dataset: sec-13f-filers
+    symbol: "741503403"
+  - dataset: sec-13f-filer-sizes
+    symbol: "741503403"
+  - dataset: sec-13f-filers
+    symbol: "09857L108"
+  - dataset: sec-13f-filer-sizes
+    symbol: "09857L108"
 wikipedia: "Booking_Holdings"
 spread:
   bps: 7.68

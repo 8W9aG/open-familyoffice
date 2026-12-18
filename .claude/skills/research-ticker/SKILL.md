@@ -103,6 +103,8 @@ The site shows the report on the ticker's page (#2433). It adds a contents list 
 - Write the id of a registered strategy, portfolio, ticker or dataset in backticks, such as `` `crypto-credit-calm` ``. The site links it to the unit's page.
 - Link a review as `../literature/<slug>.md`, a paper as `../../papers/<paper>/README.md`, and another report as `<TICKER>.md`. The site moves these links to its own pages.
 
+The site also shows some text as a callout (#3116). A list item or a paragraph that starts with a bold label from `reports.CAVEATS`, such as `**Survivorship:**`, `**Hindsight.**` or `**Delisting risk:**`, shows as an amber callout. So does a blockquote (`> ...`). Use these for a caveat that a reader must not miss, and not for other text. Each Markdown table scrolls in its own frame, and Markdown's alignment (`---:`) keeps numbers right-aligned. So right-align the columns of numbers.
+
 Write one current account. Never patch a dated note into the text, such as `**Note, 2026-12-09:** this is fixed`. When a fact changes, rewrite the sentences that it changes, and let git keep the history. If the old value explains a result, say so once in the present tense, such as "Before #2297 the store used ...". `reports.problems` fails the tests for a dated note, and for headings that aren't the eight sections in order.
 
 ## Back every external fact

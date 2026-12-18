@@ -14,6 +14,12 @@ sources:
     symbol: "AIG"
   - dataset: sec-insiders
     symbol: "5272"
+  - dataset: alpha-vantage-earnings
+    symbol: "AIG"
+  - dataset: sec-13f-filers
+    symbol: "026874784"
+  - dataset: sec-13f-filer-sizes
+    symbol: "026874784"
 wikipedia: "American_International_Group"
 spread:
   bps: 2.24

@@ -20,7 +20,6 @@ Kurtosis is raw, not excess: 3 for a normal distribution.
 from __future__ import annotations
 
 import math
-import random
 import statistics
 from collections.abc import Callable, Mapping, Sequence
 from statistics import NormalDist
@@ -31,7 +30,8 @@ from open_familyoffice.autocorrelation import MAX_RHO as MAX_RHO
 from open_familyoffice.autocorrelation import annual as annual
 from open_familyoffice.autocorrelation import eta as eta
 from open_familyoffice.autocorrelation import lag1, sr_variance
-from open_familyoffice.bootstrap import circular
+from open_familyoffice.bootstrap_blocks import bootstrap_starts as bootstrap_starts
+from open_familyoffice.bootstrap_blocks import rows
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.tails import TailIndex as TailIndex
 from open_familyoffice.tails import tail_index as tail_index
@@ -417,8 +417,9 @@ def long_run_variance(values: Sequence[float], lags: int) -> float:
 
 
 def bootstrap_se(
-    statistic: Callable[[list[int]], float], n: int, block: int, reps: int = 1000, seed: int = 0
-) -> float:
+    statistic: Callable[[list[int]], float], n: int, block: int, reps: int = 1000, seed: int = 0,
+    starts: np.ndarray | None = None,
+) -> float:  # fmt: skip
     """The standard error of ``statistic`` by a circular block bootstrap.
 
     Each draw joins blocks of ``block`` consecutive periods, wrapping round at the end,
@@ -431,6 +432,9 @@ def bootstrap_se(
         block: The block length, at least 1. It should cover the returns' dependence.
         reps: The number of draws, at least 2.
         seed: The random seed, so that the error can be repeated.
+        starts: The draws' blocks' starts from :func:`bootstrap_starts` with the same ``n``,
+            ``block``, ``reps`` and ``seed``, or None to draw them. Several statistics of the
+            same periods can share them, and so draw once (#1748).
 
     Returns:
         The standard deviation of the statistic over the draws.
@@ -442,8 +446,8 @@ def bootstrap_se(
         raise ValueError(
             f"n {n}, block {block} and reps {reps}: need n ≥ 2, 1 ≤ block ≤ n, reps ≥ 2"
         )
-    rng = random.Random(seed)
-    return statistics.stdev(statistic(circular(n, block, rng)) for _ in range(reps))
+    starts = bootstrap_starts(n, block, reps, seed) if starts is None else starts
+    return statistics.stdev(statistic(idx) for idx in rows(starts, n, block))
 
 
 def bootstrapped(

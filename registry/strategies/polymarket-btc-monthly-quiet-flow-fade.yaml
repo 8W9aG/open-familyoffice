@@ -1,0 +1,32 @@
+name: Fade one-sided taker buying in Polymarket's monthly Bitcoin markets, in hours when Bitcoin didn't move
+description: "Bürgi, Deng and Whelan (2025) find that takers on Kalshi lose much more than makers. Flow with no news behind it should be the takers' noise. Polymarket's monthly markets ask whether Bitcoin touches one strike within one month. Each hour, the rule reads Coinbase's hourly closes of Bitcoin. When Bitcoin's move over the last 3 hours is at most half a standard deviation, from the last 168 hourly returns, it adds, for each market that closes within 30 days, the contracts that takers bought on each side in those 3 hours. With at least 1,000 contracts and 85% or more on one side, it buys the other side with 2% of the bankroll, as a taker who pays Polymarket's fee, but only at a yes price from 15c to 85c. It holds the contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: kalshi-taker-flow-fade
+tickers: [POLYMARKET-BTC-MONTHLY]
+datasets:
+  - {dataset: coinbase-exchange, symbol: BTC-USD}
+benchmark: cash
+parameters:
+  days: 7
+  lookback: 3
+  quiet: 0.5
+  days_to_close: 30
+  min_volume: 1000
+  imbalance: 0.7
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each hour, in place of later taker trades on the side bought as the only fills."
+    expected: "Fills for the 6,512 of 6,793 orders that found no later taker trade on their side, which is the side the flow was not buying, and a test as a maker who pays no taker's fee."
+    impact: high
+  - dataset: each market's question text, with its strike and direction
+    provider: Polymarket (Gamma API)
+    access: free
+    adds: "The strike of each hit-price market, and whether it is above or below Bitcoin's price."
+    expected: "A fade that skips the yes side that a quiet hour's time decay makes dear, and a test against a touch price from Bitcoin's volatility."
+    impact: medium

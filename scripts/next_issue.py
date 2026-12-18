@@ -27,7 +27,7 @@ update from its holder, that claim is relinquished (#2125). An ``In Progress`` i
 active claim is relinquished becomes a candidate again.
 
     python3 scripts/next_issue.py            # print the pick and the runners-up
-    python3 scripts/next_issue.py --pull     # also add a pulled issue to the milestone
+    python3 scripts/next_issue.py --pull [N] # also add the pulled issue (or issue N) to the release
     python3 scripts/next_issue.py --json     # machine-readable
     python3 scripts/next_issue.py --unprioritised         # open issues with no priority
     python3 scripts/next_issue.py --prioritise 3525 high  # set the label and Linear's
@@ -72,18 +72,13 @@ def next_milestone() -> str | None:
 
 def open_issues_all() -> list[dict]:
     """Every open issue, in a milestone or not."""
-    return gh_json(
-        "issue", "list", "--repo", issue_state.REPO, "--state", "open",
-        "--limit", "1000", "--json", "number,title,labels,createdAt,milestone",
-    )  # fmt: skip
+    return gh_json("issue", "list", "--repo", issue_state.REPO, "--state", "open", "--limit",
+                   "1000", "--json", "number,title,labels,createdAt,milestone")  # fmt: skip
 
 
 def open_issues(milestone: str | None) -> list[dict]:
     """Open issues in ``milestone``, or with no milestone when it is None."""
-    args = ["issue", "list", "--repo", issue_state.REPO, "--state", "open",
-            "--limit", "1000", "--json", "number,title,labels,createdAt,milestone"]  # fmt: skip
-    issues = gh_json(*args, *(["--milestone", milestone] if milestone else []))
-    return issues if milestone else [i for i in issues if not i.get("milestone")]
+    return [i for i in open_issues_all() if (i.get("milestone") or {}).get("title") == milestone]
 
 
 def linear_states() -> dict[str, dict]:
@@ -296,11 +291,9 @@ def choose() -> dict:
     milestone = next_milestone()
     states = linear_states()
     in_release = open_issues(milestone) if milestone else []
-    released = gh_json(
-        "issue", "list", "--repo", issue_state.REPO, "--state", "all",
-        "--limit", "1000", "--json", "labels",
-        *(["--milestone", milestone] if milestone else []),
-    )  # fmt: skip
+    released = gh_json("issue", "list", "--repo", issue_state.REPO, "--state", "all", "--limit",
+                       "1000", "--json", "labels",
+                       *(["--milestone", milestone] if milestone else []))  # fmt: skip
     served, blocked, merged, resumed = Counter(area(i) for i in released), {}, {}, {}
     links = {"blocked": blocked, "merged": merged, "resumed": resumed}
     replied, rest = pick(rank(answered(states, resumed), states, served), blocked, merged)
@@ -330,12 +323,12 @@ def unstarted_pick(
 
     Returns:
         The pick or ``None``, up to :data:`RUNNERS_UP` runners-up, and whether the pick came
-        from the backlog.
+        from the backlog. Each issue from the backlog has ``"backlog": True`` (#1841).
     """
     best, others = pick(rank(unstarted(in_release, states), states, served), blocked, merged)
     if best is not None:
         return best, others, False
-    backlog = [i for i in open_issues(None) if area(i) not in HELD_AREAS]
+    backlog = [i | {"backlog": True} for i in open_issues(None) if area(i) not in HELD_AREAS]
     best, others = pick(rank(unstarted(backlog, states), states, served), blocked, merged)
     return best, others, best is not None
 
@@ -455,7 +448,7 @@ def skipped_lines(result: dict) -> list[str]:
     return lines
 
 
-def main() -> None:
+def main() -> None:  # long-function: a dispatch over five subcommands, then the printed pick
     """Print the next issue. With --pull, add a pulled issue to the milestone."""
     args = sys.argv[1:]
     if args[:1] == ["--preflight"]:
@@ -464,6 +457,11 @@ def main() -> None:
         return
     if args[:1] == ["--prioritise"] and len(args) == 3 and args[2] in PRIORITIES:
         print(set_priority(args[1].lstrip("#"), args[2]))
+        return
+    if args[:1] == ["--pull"] and len(args) == 2 and args[1].lstrip("#").isdigit():
+        milestone = next_milestone() or sys.exit("No open milestone to pull the issue into.")
+        pull_into(milestone, {"number": args[1].lstrip("#")})
+        print(f"Added #{args[1].lstrip('#')} to {milestone}.")
         return
     if args[:1] == ["--unprioritised"]:
         for line in unprioritised_lines(open_issues_all(), linear_states()):
@@ -486,6 +484,8 @@ def main() -> None:
     for issue in result["runners_up"]:
         print(f"  then: {describe(issue)}")
         print(f"    {claim_command(issue)}")
+        if issue.get("backlog"):  # claim it first, so a claim that exits 3 pulls nothing (#1841)
+            print(f"    pull it in: python3 scripts/next_issue.py --pull {issue['number']}")
     for line in skipped_lines(result):
         print(line)
     if result["pulled"] and "--pull" in sys.argv and result["milestone"]:

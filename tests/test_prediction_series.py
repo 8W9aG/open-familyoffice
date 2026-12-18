@@ -14,14 +14,13 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import (
-    costs,
+from open_familyoffice import costs, prediction_series, tick
+from open_familyoffice.data.markets import (
     fetchers,
     kalshi,
     polymarket,
     polymarket_prices,
-    prediction_series,
-    tick,
+    polymarket_wallets,
     web,
 )
 from open_familyoffice.prediction_series import Listed, Member, members, membership, patient
@@ -414,7 +413,7 @@ def test_a_polymarket_series_records_each_market_and_returns_its_membership(tmp_
 def test_a_polymarket_series_reads_an_open_market_from_its_last_bar(tmp_path, monkeypatch):
     seen = {}
 
-    def market_bars(condition, market, last, read):
+    def market_bars(condition, market, last, read, values, listed):
         seen[condition] = last
         return []
 
@@ -461,7 +460,11 @@ def test_each_registered_prediction_series_is_a_series_with_its_venue_fees():
             assert kalshi.is_series(source.symbol) and t.regulated, t.id
             assert t.fees == "kalshi"
         else:
-            assert source.dataset in (polymarket.DATASET, polymarket_prices.DATASET), t.id
+            assert source.dataset in (
+                polymarket.DATASET,
+                polymarket_prices.DATASET,
+                polymarket_wallets.DATASET,
+            ), t.id
             assert source.symbol.partition(":")[0] in polymarket.SERIES, t.id
             assert not t.regulated and t.currency == "USDC", t.id
 

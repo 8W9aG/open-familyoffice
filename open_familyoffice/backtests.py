@@ -19,7 +19,8 @@ from typing import Any
 from open_familyoffice import labels
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.capital import SCALED_DOWN
-from open_familyoffice.contracts import hashed
+from open_familyoffice.contracts import hashed, reads_future
+from open_familyoffice.data.markets import legacy_source
 from open_familyoffice.families import aligned, members, spanned
 from open_familyoffice.labels import SUMMARY, periods_a_year, rho_of, yearly
 from open_familyoffice.metrics import sharpe_ratio
@@ -90,7 +91,8 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
 
     Returns:
         The hash of its tickers, datasets, horizon, parameters and rule. A strategy with no
-        rule hashes its module's source instead of a rule.
+        rule hashes its module's source instead of a rule, with its imports as before #2151
+        (``data.markets.legacy_source``).
     """
     what: dict[str, Any] = {
         "tickers": list(unit.tickers),
@@ -112,7 +114,7 @@ def fingerprint(unit: Any, code: Path = STRATEGIES) -> str:
         what["model"] = unit.model.to_dict()
     if unit.rule is None:
         module = next(code.rglob(f"{unit.id.replace('-', '_')}.py"), None)
-        what["code"] = module.read_text() if module is not None else None
+        what["code"] = legacy_source(module.read_text()) if module is not None else None
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -153,7 +155,7 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
         if unit.horizon == HOURLY and ticker.hourly is not None:
             tickers[name]["hourly"] = f"{ticker.hourly.dataset}/{ticker.hourly.symbol}"
     # Protocol 10 changed the rule only for a unit that trades or reads a future (#2836).
-    futured = any(registry.tickers[t].contract for t in (*unit.tickers, *unit.reads))
+    futured = reads_future(registry, unit)
     what: dict[str, Any] = {
         "protocol": applies(
             bool(unit.edges), PROTOCOL_VERSION if protocol is None else protocol, futures=futured
@@ -395,7 +397,7 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
         code: Folder of coded strategy modules.
 
     Returns:
-        Hex SHA-256 digest of holdings, weights, weighting, window, cap, regime and strategy hashes.
+        SHA-256 hex of holdings, weights, weighting, window, cap, buffer, regime and members.
     """
     what: dict[str, Any] = {
         "holdings": [{"strategy": h.strategy, "weight": h.weight,
@@ -403,9 +405,10 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
                      for h in portfolio.holdings],
         "weighting": portfolio.weighting,
         "window": portfolio.window,
-        # Only a shared pool has a cap, and only a regime portfolio a regime (#3126), so the
-        # other portfolios keep their fingerprints.
+        # A field that most portfolios leave out goes in only when it is set: the cap, the
+        # buffer (#1640) and the regime (#3126). So the other portfolios keep their fingerprints.
         **({"cap": portfolio.cap} if portfolio.cap is not None else {}),
+        **({"buffer": b} if (b := getattr(portfolio, "buffer", None)) is not None else {}),
         **({"regime": {**r.hashed(), "signal": fingerprint(r.signal, code)}}
            if (r := getattr(portfolio, "regime", None)) is not None else {}),
     }  # fmt: skip
@@ -448,8 +451,8 @@ def dumps(record: Mapping[str, Any]) -> str:
     """A record as its file holds it: indented, with each series row on one line.
 
     The bills and the trades, when it has them, are each on one line before the series
-    (#1348, #2757). Each member's
-    returns in a portfolio's record are on one line too (#1351).
+    (#1348, #2757). Each member's returns in a portfolio's record are on one line too (#1351).
+    Each other float is rounded to ``labels.SIGNIFICANT`` digits (#3211).
 
     Args:
         record: The record.
@@ -457,9 +460,8 @@ def dumps(record: Mapping[str, Any]) -> str:
     Returns:
         The JSON text, ending in a new line.
     """
-    head = json.dumps(
-        {k: v for k, v in record.items() if k not in (SERIES, BILLS, MEMBERS, TRADES)}, indent=2
-    )
+    kept = {k: v for k, v in record.items() if k not in (SERIES, BILLS, MEMBERS, TRADES)}
+    head = json.dumps(labels.rounded(kept), indent=2)  # no machine's last digits (#3211)
     for key in (BILLS, TRADES):  # each on one line (#1348, #2757)
         if key in record:
             head = f'{head[:-2]},\n  "{key}": {json.dumps(record[key])}\n}}'

@@ -14,29 +14,28 @@ from datetime import UTC, datetime, timedelta
 import pandas as pd
 import pytest
 
-from open_familyoffice import (
-    alpha_vantage_intraday,
-    aqr,
-    coinbase,
-    cot,
-    cups,
-    fetchers,
-    filings,
-    french_library,
-    gdelt,
-    kalshi,
-    membership,
-    polymarket,
-    polymarket_prices,
-    spincos,
-    web,
-    wikipedia,
-)
-from open_familyoffice import alpha_vantage_prices as alpha_vantage_prices_module
+from open_familyoffice import cot, filings, gdelt, membership, spincos, wikipedia
 from open_familyoffice import fred as fredapi
 from open_familyoffice.data import dukascopy
 from open_familyoffice.data.macro import cleveland_nowcast
-from open_familyoffice.fetchers import (
+from open_familyoffice.data.markets import (
+    alpha_vantage_earnings,
+    alpha_vantage_intraday,
+    aqr,
+    coinbase,
+    cups,
+    fetchers,
+    french_library,
+    insider_owners,
+    kalshi,
+    polymarket,
+    polymarket_prices,
+    polymarket_wallet_makers,
+    polymarket_wallets,
+    web,
+)
+from open_familyoffice.data.markets import alpha_vantage_prices as alpha_vantage_prices_module
+from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     FetchSkipped,
     alpha_vantage,
@@ -48,7 +47,7 @@ from open_familyoffice.fetchers import (
     sec_xbrl,
     yahoo,
 )
-from open_familyoffice.french_library import french, french_bars
+from open_familyoffice.data.markets.french_library import french, french_bars
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 
@@ -361,24 +360,31 @@ def test_fred_is_skipped_with_no_key(monkeypatch, key):
 
 
 # Read through windowed (#2531), and index-history through membership.windowed (#2615).
-WINDOWED = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text", "index-history")
+WINDOWED = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text", "index-history",
+            "alpha-vantage-earnings", "sec-insider-owners")  # fmt: skip
 
 
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
-            "sec-insiders": None, "sec-13f": None, "macro-calendar": macro_calendar,
-            "french-library": french, "alpha-vantage": alpha_vantage,
+            "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
+            "sec-13f-filers": None, "sec-13f-filer-sizes": None,
+            "macro-calendar": macro_calendar, "french-library": french,
+            "alpha-vantage": alpha_vantage,
             "aqr-data-library": aqr.fetch, "index-history": membership.fetch,
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
             "polymarket": polymarket.fetch, "polymarket-prices": polymarket_prices.fetch,
+            "polymarket-wallets": polymarket_wallets.fetch,
+            "polymarket-wallet-makers": polymarket_wallet_makers.fetch,
             "spinco-prices": None, "sec-text": None, "sec-narrative": None,
             "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch,
             "alpha-vantage-prices": fetchers.alpha_vantage_prices,
             "cftc-cot": cot.pull, "alpha-vantage-intraday": alpha_vantage_intraday.fetch,
+            "alpha-vantage-earnings": alpha_vantage_earnings.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             "cleveland-fed-nowcast": cleveland_nowcast.fetch, "dukascopy": dukascopy.fetch,
             } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {
-                "sec-insiders": None, "sec-13f": None, "spinco-prices": None,
+                "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
+                "sec-13f-filers": None, "sec-13f-filer-sizes": None, "spinco-prices": None,
                 "sec-text": None, "sec-narrative": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
     assert "sec-13f" in FETCHERS  # a partial of holdings.fetch (tests/test_holdings.py)
@@ -391,6 +397,8 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
                                  "history": fetchers.alpha_vantage_prices}  # fmt: skip
     text = FETCHERS["sec-text"].__wrapped__  # paced and retried, as sec-text's reader is
     assert text.func is filings.fetch and set(text.keywords) == {"get"}
+    owners = FETCHERS["sec-insider-owners"].__wrapped__  # paced and retried (#3385)
+    assert owners.func is insider_owners.fetch and owners.keywords == {"get": fetchers._sec_paced}
     narr = FETCHERS["sec-narrative"]
     assert narr.func.__module__ == "open_familyoffice.narrative" and set(narr.keywords) == {"get"}
 
@@ -713,7 +721,12 @@ def test_redact_hides_each_set_key(monkeypatch):
     assert web.redact("apikey=zz9") == "apikey=***"
     monkeypatch.setenv("ANTHROPIC_API_KEY", "mm7")
     assert web.redact("x-api-key: mm7") == "x-api-key: ***"
-    assert web.KEYS == ("FRED_API_KEY", "ALPHA_VANTAGE_API_KEY", "ANTHROPIC_API_KEY")
+    assert web.KEYS == (
+        "FRED_API_KEY",
+        "ALPHA_VANTAGE_API_KEY",
+        "ANTHROPIC_API_KEY",
+        "ODDS_API_KEY",
+    )
 
 
 def test_a_code_that_isn_t_a_redirect_keeps_its_response_in_the_error():

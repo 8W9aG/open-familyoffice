@@ -1,0 +1,20 @@
+name: The weekly football rules that no portfolio holds, under shrunk minimum-variance weights
+description: "Every weekly football betting rule that no portfolio held on 2026-12-18, and the draw's suggested football rule, as 14 sleeves of one bankroll: football-clean-sheet-fade, football-draw-fade-england, football-goal-drought, football-heavy-win-fade, football-last-home-match, football-midweek-away-top-flights, football-pi-ratings, football-rest-advantage, football-rest-match-load, football-reverse-fixture-revenge, football-reverse-fixture-revenge-favourites, football-team-home-advantage, football-upset-favourite-rebound and football-strong-favourites-other-divisions. Long-only minimum-variance weights on the Ledoit and Wolf (2004) constant-correlation shrunk covariance of each sleeve's last 500 match-date returns less the bill rate set the weights, once each ISO week. The claim is that the mix's Sharpe ratio over cash is above each member's. The benchmark is cash."
+status: prelive
+weighting: shrunk_min_variance
+window: 500
+strategies:
+  - strategy: football-clean-sheet-fade
+  - strategy: football-draw-fade-england
+  - strategy: football-goal-drought
+  - strategy: football-heavy-win-fade
+  - strategy: football-last-home-match
+  - strategy: football-midweek-away-top-flights
+  - strategy: football-pi-ratings
+  - strategy: football-rest-advantage
+  - strategy: football-rest-match-load
+  - strategy: football-reverse-fixture-revenge
+  - strategy: football-reverse-fixture-revenge-favourites
+  - strategy: football-team-home-advantage
+  - strategy: football-upset-favourite-rebound
+  - strategy: football-strong-favourites-other-divisions

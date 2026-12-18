@@ -37,7 +37,8 @@ def command(
     """
     from datetime import UTC, datetime
 
-    from open_familyoffice import fetchers, filings, spinoffs, tone
+    from open_familyoffice import filings, spinoffs, tone
+    from open_familyoffice.data.markets import fetchers
     from open_familyoffice.store import Store
 
     dictionary = None

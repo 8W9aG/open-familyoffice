@@ -14,7 +14,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from open_familyoffice import betting, football
+from open_familyoffice import betting
+from open_familyoffice.data.markets import football
 
 DEFAULT_BOOK = "Max"
 DEFAULT_Z_SCORE = 1.96

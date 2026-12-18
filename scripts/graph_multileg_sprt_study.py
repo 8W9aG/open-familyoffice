@@ -43,10 +43,11 @@ from graph_multileg_sprt_helpers import (
     select_study_motifs as _select_study_motifs,
 )
 
-from open_familyoffice import cash, costs, fetchers, futures, fxcarry, pullcache, units
+from open_familyoffice import cash, costs, futures, fxcarry, pullcache, units
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data.markets import fetchers
+from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.fees import venues as fee_venues
-from open_familyoffice.fetchers import BACKFILL
 from open_familyoffice.harness import CAPITAL, Market, Run, market, simulate
 from open_familyoffice.research.graph_motifs import MultiLegMotif
 from open_familyoffice.schedule import DAILY

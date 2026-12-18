@@ -26,7 +26,8 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice import dcf, filings, web, xbrl
+from open_familyoffice import dcf, filings, xbrl
+from open_familyoffice.data.markets import web
 from open_familyoffice.narrative_prompt import (
     PROMPTS as PROMPTS,
 )
@@ -174,7 +175,7 @@ def call_llm(
         FetchSkipped: ``ANTHROPIC_API_KEY`` is not configured.
         ValueError: The model refused, stopped at the token limit, or gave no JSON text.
     """
-    from open_familyoffice.fetchers import FetchSkipped
+    from open_familyoffice.data.markets.fetchers import FetchSkipped
 
     key = api_key if api_key is not None else os.environ.get(API_KEY_ENV)
     if not key:

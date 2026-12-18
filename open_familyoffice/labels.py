@@ -13,6 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from open_familyoffice.autocorrelation import eta, lag1
+from open_familyoffice.site_cache.memo import memo
 
 # How each kind of value is written.
 FORMATS = {
@@ -109,7 +110,8 @@ METRICS = {
 ENDINGS = {": return": "percent", ": mean return": "small percent", ": drawdown": "percent",
            ": fragility": "signed percent", ": share": "percent", ": Sortino": "ratio",
            ": a year": "signed percent", ": Sharpe": "ratio", ": loading": "ratio",
-           ": R²": "percent", ": periods": "count", ": left out": "count"}  # fmt: skip
+           ": R²": "percent", ": periods": "count", ": left out": "count",
+           ": capacity": "count"}  # fmt: skip
 
 # Each number of a side's summary (:func:`summary`): its label and its format.
 # The spread of a period's excess return at or below which no ratio divides by it (#1348). It is
@@ -119,6 +121,32 @@ SUMMARY = {"total": ("Total", "{:+.1%}"), "a year": ("A year", "{:+.1%}"),
            "volatility": ("Volatility", "{:.1%}"), "sharpe": ("Sharpe ratio", "{:+.2f}"),
            "sortino": ("Sortino ratio", "{:+.2f}"),
            "max drawdown": ("Max drawdown", "{:.1%}")}  # fmt: skip
+
+
+# A record's float metrics are written to this many significant digits (#3211). Two machines
+# can differ in the 16th or 17th digit of the same metric, by their BLAS or summation order.
+SIGNIFICANT = 12
+
+
+def rounded(value: Any) -> Any:
+    """A record's value with each float in it rounded to :data:`SIGNIFICANT` digits (#3211).
+
+    Then a rerun on another machine writes the same text. Bools, ints, strings and floats
+    that are not finite stay as they are.
+
+    Args:
+        value: A record's value, such as its metrics: a dict, list, float or other value.
+
+    Returns:
+        The value, with the same shape.
+    """
+    if isinstance(value, float) and math.isfinite(value):
+        return float(f"{value:.{SIGNIFICANT}g}")
+    if isinstance(value, dict):
+        return {k: rounded(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [rounded(v) for v in value]
+    return value
 
 
 # Each per-period ratio that a record keeps, and its label once annualised: the site shows
@@ -227,6 +255,7 @@ def text(name: str, value: float, error: float | None = None) -> str:
     return f"{shown} ± {form.replace(':+', ':').format(error)}"
 
 
+@memo  # the site calls it thousands of times on the same series (#3353)
 def summary(returns: Sequence[float], years: float,
             bills: Sequence[float] = ()) -> dict[str, float]:  # fmt: skip
     """The metrics of one series of period returns.

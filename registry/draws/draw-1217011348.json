@@ -1,0 +1,17 @@
+{
+  "id": "draw-1217011348",
+  "drawn_at": "2026-12-17T01:13:48.299848+00:00",
+  "seed": 299848,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "weekly",
+  "unit": "inverse-volatility",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1217011348"
+}

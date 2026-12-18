@@ -19,6 +19,7 @@ import pytest
 from open_familyoffice import backtests, draw, families, units
 from open_familyoffice.contracts import LastDay
 from open_familyoffice.evaluation import VERDICTS
+from open_familyoffice.labels import rounded
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.units import Source
 
@@ -177,7 +178,7 @@ def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():
     assert f"| Sharpe ratio | {kept['strategy, net']['sharpe']:+.2f} |" in table
     text = backtests.dumps(kept)
     assert '  "bills": [0.0123457, 0.01, 0.02],\n  "series": [' in text  # on one line
-    assert json.loads(text) == kept
+    assert json.loads(text) == rounded(kept)  # the file rounds each float (#3211)
     assert backtests.Recorded(json.loads(text), True).bills == [0.0123457, 0.01, 0.02]
     assert backtests.Recorded({}, True).bills == []
     assert backtests.TRADES not in kept and backtests.Recorded({}, True).trades == []  # #2757
@@ -185,7 +186,7 @@ def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():
                            tzinfo=UTC))  # fmt: skip
     text = backtests.dumps(kept)
     assert '  "bills": [0.0123457, 0.01, 0.02],\n  "trades": [[0, 0], [2, 2]],\n' in text
-    assert json.loads(text) == kept
+    assert json.loads(text) == rounded(kept)  # the file rounds each float (#3211)
     assert backtests.Recorded(json.loads(text), True).trades == [(0, 0), (2, 2)]
 
 
@@ -235,6 +236,18 @@ def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, 
     assert backtests.context_fingerprint(REGISTRY, read, 10) != backtests.context_fingerprint(
         REGISTRY, read, 9
     )
+
+    # A rule that reads a future only through a series: operand reads a future too (#3176).
+    oil = REGISTRY.strategies["cad-oil-catch-up"]
+    assert Source("yahoo-finance", "CL=F") in oil.datasets
+    assert not any(REGISTRY.tickers[t].contract for t in (*oil.tickers, *oil.reads))
+    v10, v9 = (backtests.context_fingerprint(REGISTRY, oil, v) for v in (10, 9))
+    assert v10 != v9
+    for other in ((), (Source("fred", "CPIAUCSL"),)):
+        plain = replace(oil, datasets=other)
+        assert backtests.context_fingerprint(REGISTRY, plain, 10) == (
+            backtests.context_fingerprint(REGISTRY, plain, 9)
+        )
 
     # Spread bps or since change flips the hash; ticker name / checked date does not.
     spy = REGISTRY.tickers["SPY"]
@@ -562,7 +575,7 @@ def test_a_portfolio_record_keeps_each_member_on_one_line():
                                ["2024-01-02T00:00:00+00:00", 0.2, 0.0]]}  # fmt: skip
     text = backtests.dumps(kept)
     assert '  "members": {\n    "a": [0.01, -0.02],\n    "b": [0.0, 0.03]\n  },\n  "series"' in text
-    assert json.loads(text) == kept
+    assert json.loads(text) == rounded(kept)  # the file rounds each float (#3211)
     assert backtests.Recorded(json.loads(text), True).members == {
         "a": [0.01, -0.02],
         "b": [0.0, 0.03],

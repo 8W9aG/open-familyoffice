@@ -10,8 +10,9 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import contract_paper, event_replay, kalshi, site, tick
+from open_familyoffice import contract_paper, event_replay, site, tick
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data.markets import kalshi
 from open_familyoffice.event_replay import NO, YES, Contract, Order, Sell
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store

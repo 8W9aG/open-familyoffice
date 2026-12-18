@@ -14,6 +14,12 @@ sources:
     symbol: "V"
   - dataset: sec-insiders
     symbol: "1403161"
+  - dataset: alpha-vantage-earnings
+    symbol: "V"
+  - dataset: sec-13f-filers
+    symbol: "92826C839"
+  - dataset: sec-13f-filer-sizes
+    symbol: "92826C839"
 wikipedia: "Visa_Inc."
 spread:
   bps: 2.73

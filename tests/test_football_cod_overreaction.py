@@ -15,6 +15,9 @@ from open_familyoffice.strategies import football_cod_overreaction_season as sea
 from open_familyoffice.strategies.football.form import (
     football_cod_overreaction_europe_opponent as opponent,
 )
+from open_familyoffice.strategies.football.form import (
+    football_cod_overreaction_match_favourites as match_favourites,
+)
 from open_familyoffice.units import Strategy
 
 Prices = tuple[float, float, float]
@@ -526,3 +529,64 @@ def test_the_opponent_revision_loads_its_own_step() -> None:
         benchmark="cash",
     )
     assert betting.step_for(unit) is opponent.step
+
+
+def test_match_favourites_keep_only_the_shorter_side() -> None:
+    # The home price 2.2 is shorter than the away price 4.0: home is the favourite, above 2.0.
+    m = _match(PRICED)
+    fc = match_favourites.forecast(m, {HOME: LOW, AWAY: LOW}, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(0, 1.0, "WH", 2.2),)
+    assert fc.match_key == m.key
+    assert fc.probs == cod.forecast(m, {}, 1, 0.125).probs  # type: ignore[union-attr]
+    # The away team is the favourite at its best price, across books.
+    m = _match({"B365": (3.5, 3.2, 2.4), "WH": (3.6, 3.1, 2.3)})
+    fc = match_favourites.forecast(m, {HOME: LOW, AWAY: LOW}, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == (betting.Bet(2, 1.0, "B365", 2.4),)
+    # A favourite above alpha is not bet, and the longshot in a bad month is not bet either.
+    fc = match_favourites.forecast(m, {HOME: LOW, AWAY: MID}, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == ()
+    # Equal best prices make no favourite, so no bet.
+    m = _match({"B365": (2.6, 3.2, 2.6)})
+    fc = match_favourites.forecast(m, {HOME: LOW, AWAY: LOW}, 1, 0.125)
+    assert fc is not None
+    assert fc.bets == ()
+    assert match_favourites.forecast(_match({"Avg": (2.0, 3.0, 4.0)}), {}, 1, 0.125) is None
+
+
+def test_match_favourites_step_reads_history_once_and_the_parameters() -> None:
+    lost = _match({"B365": (1.2, 6.0, 9.0)}, goals=(0, 1), day=1)
+    fixture = _match({"B365": (2.5, 3.2, 2.9)}, day=8)
+    # Home lost as the favourite (COD 0.05), and is the favourite again at 2.5, above 2.0.
+    fcs, state = match_favourites.step([lost], [fixture], {"window": 1})
+    assert state[0] == 1
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.5),)]
+    # An alpha read from the parameters blocks the bet.
+    fcs, _ = match_favourites.step([lost], [fixture], {"window": 1, "alpha": 0.04})
+    assert [fc.bets for fc in fcs] == [()]
+    # A second call reads no match twice.
+    _, state = match_favourites.step([lost], [fixture], {"window": 1}, state)
+    assert len(state[1][HOME]) == 1
+    # The log in the state is kept: it alone gives the bet here.
+    fcs, _ = match_favourites.step([], [fixture], {"window": 1}, (0, {HOME: LOW}))
+    assert [fc.bets for fc in fcs] == [(betting.Bet(0, 1.0, "B365", 2.5),)]
+    # The default window of 5 needs more matches, so no bet; fixtures without odds are skipped.
+    fcs, _ = match_favourites.step([lost], [fixture, _match({})], {})
+    assert [fc.bets for fc in fcs] == [()]
+
+
+def test_the_match_favourites_revision_loads_its_own_step() -> None:
+    unit = Strategy(
+        "football-cod-overreaction-match-favourites",
+        "Match favourites",
+        "The revision that backs the shorter side.",
+        "monthly",
+        "prelive",
+        ("E0",),
+        (),
+        {},
+        benchmark="cash",
+    )
+    assert betting.step_for(unit) is match_favourites.step

@@ -96,3 +96,7 @@ The `wanted` entries in the spec give the data that would help. No new source wa
 ## Note, 2026-12-11 (draw-1211034751)
 
 `polymarket-btc-weekend-fresh-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.604 against the level 0.95, over 4 trial(s). The verdict stays rejected.
+
+## Note, 2026-12-17 (draw-1216210735)
+
+`polymarket-btc-weekend-settled-favourites` is a new trial in this family, so this unit was rerun to count it. The record now reads: DSR 0.346 against the level 0.95, over 7 trial(s). The verdict stays rejected.

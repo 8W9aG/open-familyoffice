@@ -19,7 +19,7 @@ from collections.abc import Callable, Sequence
 
 from markdown_it.token import Token
 
-from open_familyoffice.web import REPOSITORY
+from open_familyoffice.data.markets.web import REPOSITORY
 
 ISSUES = f"{REPOSITORY}/issues/"  # an issue's page is this, then its number
 _ISSUE = re.compile(r"(?<![\w&/])#(\d+)\b")  # "#2297", not "&#39;" nor "page#2"

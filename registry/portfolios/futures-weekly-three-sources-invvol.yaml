@@ -1,0 +1,17 @@
+name: Three weekly futures sources, inverse-volatility weights
+description: "Revision of inverse-volatility (#1554: a portfolio can't name its family yet). Inverse-volatility weights (1/sigma over each sleeve's last 60 bars of book returns) across three weekly futures strategies with three sources of return: futures-risk-parity-commodities-vol-target (ES, NQ, ZN, ZB, GC and HG by inverse volatility at a 10% volatility target), es-speculator-sentiment (ES while large speculators' net long share is above its three-year mean) and euro-futures-speculator-extremes-weekly (euro futures with the speculators at their extremes). Each is its family's best weekly futures member, with a recorded Sharpe ratio over cash of at least +0.20. The claim is the first trial's: a Sharpe ratio over cash at or above 1/N of the same three, and a drawdown at least 5 points lower."
+status: prelive
+weighting: inverse_volatility
+window: 60
+strategies:
+  - strategy: futures-risk-parity-commodities-vol-target
+  - strategy: es-speculator-sentiment
+  - strategy: euro-futures-speculator-extremes-weekly
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted continuous futures for ES, NQ, ZN, ZB, GC, HG and 6E, with each contract's own roll, from the 1980s."
+    expected: "Sleeve volatilities with no roll errors, so the inverse-volatility weights read each sleeve's real spread, and a sample that holds earlier years when stocks and bonds fell together, as in 2022."
+    impact: high

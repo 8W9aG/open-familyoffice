@@ -27,14 +27,16 @@ No real money moves.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, datetime
 from typing import Any
 
-from open_familyoffice import event_replay, tearsheet
+from open_familyoffice import betting, event_replay, tearsheet
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.contract_replay.feeds import with_signals
 from open_familyoffice.costs import CostModel
-from open_familyoffice.event_contracts import Contract, Order, Sell, StepFn, with_signals
+from open_familyoffice.event_contracts import Contract, Order, Sell, StepFn
+from open_familyoffice.paper_trading import closing
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import PAPER_TITLE, Part, part
@@ -224,7 +226,7 @@ def part_of(ledger: Sequence[Mapping[str, Any]]) -> Part | None:
 
 
 def paper(registry: Registry, kind: str, unit: Any, store: Store, model: CostModel) -> Part | None:
-    """A unit's paper part: a contract strategy's from its periods, any other's from its targets.
+    """A unit's paper part: a contract or betting strategy's from its periods, others' from targets.
 
     Args:
         registry: The registry.
@@ -237,6 +239,13 @@ def paper(registry: Registry, kind: str, unit: Any, store: Store, model: CostMod
         The part, or None with too few periods or actions.
     """
     ledger = store.ledger(kind, unit.id)
+    # A betting strategy's ledger has periods too (paper_trading.betting, #3252).
+    if kind == KIND and betting.is_betting(registry, unit):
+        found = part_of(ledger)
+        if found is None:
+            return None
+        # The bets at the close and their CLV, beside the return (#3307).
+        return replace(found, numbers=(*found.numbers, *closing.numbers(ledger)))
     if kind == KIND and event_replay.is_contracts(registry, unit):
         return part_of(ledger)
     return tearsheet.paper(ledger, model, store.records(RISK_FREE))
