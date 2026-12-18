@@ -81,3 +81,15 @@ def test_step_reads_alpha_and_skips_fixtures_without_odds() -> None:
     assert [b.outcome for b in narrow[0].bets] == [0, 1, 2]
     default, _ = fdn.step([], [priced], {})
     assert default == wide
+
+
+def test_the_forecast_takes_the_margin_out_of_the_consensus() -> None:
+    # 1/2 + 1/3.2 + 1/5 = 1.0125, the bookmakers' margin, which the scaling takes out.
+    fc = fdn.forecast(_match({"Avg": (2.0, 3.2, 5.0), "B365": (2.0, 3.2, 5.0)}), 0.05)
+    assert fc is not None
+    assert fc.probs == pytest.approx((0.5 / 1.0125, 0.3125 / 1.0125, 0.2 / 1.0125))
+
+
+def test_pinnacle_is_left_out_from_the_day_its_prices_went_out_of_date() -> None:
+    on_the_day = _match({}, fdn.PINNACLE_STALE_FROM)
+    assert "PS" not in fdn.named_books(on_the_day)
