@@ -1,8 +1,8 @@
 # Does Copying Skilled Fund Managers' 13F Positions Pay in S&P 100 Stocks?
 
-Fund managers with 100 million US dollars or more in listed US stocks and similar securities must report their long holdings on Form 13F within 45 days of each quarter's end. So a follower can copy the positions that they open. We test whether a follower earns more by copying the managers with the best record of such positions, in 140 stocks that are or were S&P 100 members. The data are 1,455,516 opened and closed positions by 11,002 filers, from May 2013 to December 2026. A filer's skill at each time is the t-statistic of the stock's signed return over the 63 trading days after each past position, pooled over the 140 stocks, from positions whose 63 days had ended by then. Skill does not persist. Across 155 months, the top fifth of eligible filers by skill trailed the bottom fifth by 0.32 points over the next 63 days (t = −1.5). Positions opened by the filers that the ranking chose beat an equal-weighted book of the universe by 0.32% after 63 days (t = 1.2), against 0.65% for filers chosen by a hash. A pre-registered weekly rule that holds the members that the chosen filers opened on net grew 1 to 4.00 from October 2013, against 7.84 for buy-and-hold of the universe, and its hash-chosen control grew 1 to 4.03. The harness gives both the verdict "candidate", not "paper trade". Three more pairs of rules test what the first leaves out: increases and cuts of a position, the size of each position in the filer's portfolio, and positions that amendments disclose late. None of them changes the answer. An increase earned 0.03 points a month more than an opened position over the next 63 days (t = 0.1), and the opened positions that weighed most in a filer's portfolio trailed those that weighed least (t = −1.3). The six rules grew 1 to between 3.60 and 4.55 from October 2013, and each skilled rule was within 0.6 of its control.
+Fund managers with 100 million US dollars or more in listed US stocks and similar securities must report their long holdings on Form 13F within 45 days of each quarter's end. So a follower can copy the positions that they open. We test whether a follower earns more by copying the managers with the best record of such positions, in 140 stocks that are or were S&P 100 members. The data are 1,455,516 opened and closed positions by 11,002 filers, from May 2013 to December 2026. A filer's skill at each time is the t-statistic of the stock's signed return over the 63 trading days after each past position, pooled over the 140 stocks, from positions whose 63 days had ended by then. Skill does not persist. Across 155 months, the top fifth of eligible filers by skill trailed the bottom fifth by 0.32 points over the next 63 days (t = −1.5). Positions opened by the filers that the ranking chose beat an equal-weighted book of the universe by 0.32% after 63 days (t = 1.2), against 0.65% for filers chosen by a hash. A pre-registered weekly rule that holds the members that the chosen filers opened on net grew 1 to 4.00 from October 2013, against 7.84 for buy-and-hold of the universe, and its hash-chosen control grew 1 to 4.03. The harness gives both the verdict "candidate", not "paper trade". Three more pairs of rules test what the first leaves out: increases and cuts of a position, the size of each position in the filer's portfolio, and positions that amendments disclose late. None of them changes the answer. An increase earned 0.03 points a month more than an opened position over the next 63 days (t = 0.1), and the opened positions that weighed most in a filer's portfolio trailed those that weighed least (t = −1.3). The six rules grew 1 to between 3.60 and 4.55 from October 2013, and each skilled rule was within 0.6 of its control. A last test, set before its run, takes away the Fama-French five factors and momentum at each stock's past loadings. The stocks in which funds open positions load on momentum and on firms that invest more. The factors take the gain of every opened position after 126 days from +0.51% to +0.29% (t = 1.1), and its gain after 63 days to zero.
 
-**Status:** Preprint. Work left: #3458 (factor controls of the follower's returns).
+**Status:** Published 2026-12-18. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -78,7 +78,7 @@ The opened positions earn a small gain over the universe that grows with the hol
 
 **Figure 2.** The mean return over the equal-weighted universe from the close of the first bar at which a report was public, by holding. Each month's positions are averaged first. Each bar spans two Newey-West standard errors. The figure builds up one holding at a time.
 
-A gain of about one point over six months is small beside the noise of single stocks, and the data do not separate it from zero. It is also the kind of gain that a factor could explain. Funds that open a position in a large stock may favour stocks with recent gains, which earn momentum, or cheap ones, which earn value. Daniel et al. (1997) find that the persistence of the best mutual funds is the momentum of their stocks. This paper does not control for factors, so it cannot say that the gain is skill.
+A gain of about one point over six months is small beside the noise of single stocks, and the data do not separate it from zero. It is also the kind of gain that a factor could explain. Funds that open a position in a large stock may favour stocks with recent gains, which earn momentum, or cheap ones, which earn value. Daniel et al. (1997) find that the persistence of the best mutual funds is the momentum of their stocks. The section *Do the factors explain the gain?* tests this.
 
 ## How do the rules do?
 
@@ -138,13 +138,40 @@ Three more pairs of rules, set before any run, turn these events into weekly boo
 
 The rules agree with the diagnostics. In no pair does the skilled rule beat its control by much: the resized skilled rule grew to 3.82 from October 2013 against 3.60 for its control, and the weighted skilled rule grew to 3.99 against 4.55. The best of the six, the weighted control, grew 1 to 4.55 from October 2013, against 7.84 for buy-and-hold of the universe. StepM does not reject a zero alpha for any of them, and each Sharpe ratio trails buy-and-hold's 0.99, so each gets the verdict "candidate".
 
+## Do the factors explain the gain?
+
+The gain after an opened position could be the style of the stocks that funds buy, and not information. So we take the factors out of each outcome, with a benchmark that we set on issue #3458 before any run. Daniel et al. (1997) match each stock with a portfolio of the same size, book-to-market and momentum. Their 125 benchmark portfolios need NYSE breakpoints and industry-adjusted book-to-market over all US stocks, which the repository does not have, so we use the five factors of Fama and French (2015) and momentum (Carhart, 1997), from [Kenneth French's data library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html). A stock's daily *excess* is its return less the universe's return over the same day. For each stock and each month, an OLS of the excess on an intercept and the six daily factors (market, size, value, profitability, investment and momentum) over the 252 bars before the month gives the stock's *loadings*. A fit needs at least 126 bars, so a loading uses no price after the event. An event's *adjusted* outcome is its excess outcome less each loading times the factor's return over the holding. The intercept is not taken away. The factors end on 30 October 2026, so an outcome whose holding ends later is left out. Each number below that is not adjusted is on the same events, so that the two differ only in the factors.
+
+The stocks in which funds open positions have a style. Averaged over the months, their loading on momentum is +0.036 (t = 5.7), and on investment, which is long the firms that invest least, −0.079 (t = −6.4). So funds open positions in stocks with recent gains, and in firms that grow their assets fast. In the library's data, both styles paid from 2013 to 2026. Of the excess of +0.51% after 126 bars, momentum takes 0.11 points (t = 1.8) and investment 0.12 points (t = 1.8). Value takes back 0.08 points, and the other three factors 0.08 points together.
+
+The factors take about two fifths of the gain. Figure 5 gives each group's excess after 126 bars, before and after the factors. Every opened position's excess falls from +0.51% (t = 1.4) to +0.29% (t = 1.1), over 693,495 positions. After 63 bars it falls from +0.12% to −0.00%. The positions opened by skilled filers fall from +0.81% to +0.55% (t = 1.0), and those opened by filers chosen by a hash from +0.64% to +0.61% (t = 1.3). So the skilled group's lead over the hashed group, which was small, is gone after the factors. Skill still does not persist: after the factors, the top fifth of skill trailed the bottom fifth by 0.30 points over 63 bars (t = −1.5, 154 months).
+
+![Figure 5. Three pairs of bars, one pair per group. Skilled filers: +0.81% before the factors and +0.55% after. Filers by hash: +0.64% before and +0.61% after. Every opened position: +0.51% before and +0.29% after.](media/factors.svg)
+
+**Figure 5.** The mean return over the equal-weighted universe in the 126 bars after an opened position, and the same less the Fama-French five factors and momentum at the stock's loadings over the 252 bars before the month. Each month's positions are averaged first. Each bar spans two Newey-West standard errors.
+
+The rules tell the same story. With each backtest, the harness fits the same six factors to the rule's daily return over bills. Table 4 gives the fits. Each rule loads on profitability, and most of them on momentum. None has an alpha far from zero. The skilled rule's alpha is −1.7% a year, and its control's −1.7%. These fits count the years before 2013, when the rules held bills, and their loadings are over bills, not over the universe. So they say only that no rule earns more than its factors.
+
+**Table 4.** Each rule's fit of its daily return over bills on the Fama-French five factors and momentum, from 9 December 2008, as the harness recorded it. The alpha is a year, with its Newey-West standard error. Each loading's standard error is between 0.02 and 0.05.
+
+| Book | Alpha a year | Market | Size | Value | Profitability | Investment | Momentum | $R^2$ |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Skilled filers | −1.7% (2.1%) | 0.66 | −0.08 | −0.04 | 0.17 | 0.00 | 0.10 | 0.62 |
+| Filers by hash (control) | −1.7% (2.1%) | 0.65 | −0.08 | −0.05 | 0.18 | 0.02 | 0.08 | 0.63 |
+| Resized, skilled filers | −1.9% (2.1%) | 0.66 | −0.08 | −0.04 | 0.17 | −0.00 | 0.10 | 0.64 |
+| Resized, filers by hash | −2.4% (2.1%) | 0.66 | −0.07 | −0.04 | 0.19 | 0.00 | 0.09 | 0.63 |
+| Weighted, skilled filers | −1.6% (2.2%) | 0.65 | −0.04 | −0.02 | 0.19 | 0.01 | 0.04 | 0.62 |
+| Weighted, filers by hash | −1.0% (2.1%) | 0.65 | −0.05 | −0.03 | 0.20 | 0.01 | 0.03 | 0.63 |
+| Amended, skilled filers | −1.7% (2.1%) | 0.66 | −0.08 | −0.05 | 0.17 | 0.01 | 0.09 | 0.63 |
+| Amended, filers by hash | −1.5% (2.1%) | 0.65 | −0.08 | −0.05 | 0.18 | 0.03 | 0.08 | 0.62 |
+
 ## Discussion
 
 The results reject both claims of copy trading for 13F filers in the largest US stocks, and the size, the increases and cuts, and the amendments of a position do not change this. A ranking of filers on their own past disclosed positions does not predict the outcome of their next ones: if anything, the filers with the best records did slightly worse. The positions opened by the filers that the ranking chose earn no more over the universe than those opened by filers chosen at random, at any holding from a week to six months. The rule built on the ranking is the same book as its control, and both trail buy-and-hold.
 
 The three copy-trading studies of the repository now agree. Polymarket wallets showed skill that persisted, but a follower could not reach it in time. Insiders on Form 4 showed no skill that persisted. Filers on Form 13F show none either, over far more events: 1.3 million events of eligible filers, against 40,800 for insiders. Frazzini et al. (2018) find that six factors explain the return of Berkshire Hathaway's 13F stocks, with an alpha of only 0.3% a year. Their copy still had a higher Sharpe ratio than the market, so their result is about factors, not about the lag. Our own explanation, which this paper does not test, is the lag: a follower who reads 13F reports weeks after each quarter sees positions that the market has had time to price.
 
-The small gain after all opened positions is the one result that the data almost support. It grows from zero after a week to about three quarters of a point after six months, with a t-statistic of 1.8. A fund opens a position after its own research, so the gain could reflect information. But it could also reflect the style of the stocks that funds buy, and this paper does not test factors. Even taken at face value, the gain is not enough to beat buy-and-hold in these stocks once a rule must reset its weights.
+The small gain after all opened positions is the one result that the data almost support. It grows from zero after a week to about three quarters of a point after six months, with a t-statistic of 1.8. A fund opens a position after its own research, so the gain could reflect information. But part of it is the style of the stocks that funds buy. Those stocks load on momentum and on firms that invest more, and the factors take about two fifths of the gain after six months and all of it after three. What is left is not far from zero. Even taken at face value, the gain is not enough to beat buy-and-hold in these stocks once a rule must reset its weights.
 
 ## Limitations
 
@@ -152,7 +179,7 @@ The small gain after all opened positions is the one result that the data almost
 - **Survivorship.** At least 21 members of the index in December 2008 have no prices here, because they were delisted. The rules could not hold them, so the universe leans toward the firms that survived.
 - **Increases and cuts by the share of the portfolio.** An increase or a cut is a change in the position's share of the filer's portfolio, which also moves with the prices of the filer's other holdings. A filer whose other positions fell can show an increase that it did not trade.
 - **Amendments of the NEW HOLDINGS type only.** The second dataset reads the amendments that add positions, but not those that restate a report. A filer that skipped a quarter still gives no events for the next one.
-- **No factors.** The excess return is over an equal-weighted book of the same stocks, not over the market's factors. Issue #3458 holds this.
+- **Factors, not characteristics.** The repository cannot build the matched portfolios of Daniel et al. (1997), so the factor test uses each stock's loadings on six factors, fitted on its past year. A loading fitted on a year of daily returns has error, and a stock's style can change within the holding. The factors end on 30 October 2026, so the test leaves out the last six months of 126-bar outcomes.
 - **No dividends.** The closes are not adjusted for dividends, for each stock and for the universe alike.
 - **Late start.** The SEC's tables start in 2013, so a filer becomes eligible only after five outcomes, and the record covers 13 years.
 
@@ -163,7 +190,9 @@ In the S&P 100's stocks from 2013 to 2026, a 13F filer's past record of disclose
 ## References
 
 - Bailey, D. H., & López de Prado, M. (2014). *The deflated Sharpe ratio: Correcting for selection bias, backtest overfitting, and non-normality*. Journal of Portfolio Management, 40(5), 94–107. [doi.org/10.3905/jpm.2014.40.5.094](https://doi.org/10.3905/jpm.2014.40.5.094).
+- Carhart, M. M. (1997). *On persistence in mutual fund performance*. The Journal of Finance, 52(1), 57–82. [doi.org/10.1111/j.1540-6261.1997.tb03808.x](https://doi.org/10.1111/j.1540-6261.1997.tb03808.x).
 - Daniel, K., Grinblatt, M., Titman, S., & Wermers, R. (1997). *Measuring mutual fund performance with characteristic-based benchmarks*. The Journal of Finance, 52(3), 1035–1058. [doi.org/10.1111/j.1540-6261.1997.tb02724.x](https://doi.org/10.1111/j.1540-6261.1997.tb02724.x).
+- Fama, E. F., & French, K. R. (2015). *A five-factor asset pricing model*. Journal of Financial Economics, 116(1), 1–22. [doi.org/10.1016/j.jfineco.2014.10.010](https://doi.org/10.1016/j.jfineco.2014.10.010).
 - Frazzini, A., Kabiller, D., & Pedersen, L. H. (2018). *Buffett's alpha*. Financial Analysts Journal, 74(4), 35–55. [doi.org/10.2469/faj.v74.n4.3](https://doi.org/10.2469/faj.v74.n4.3).
 - Lakonishok, J., & Lee, I. (2001). *Are insider trades informative?* Review of Financial Studies, 14(1), 79–111. [doi.org/10.1093/rfs/14.1.79](https://doi.org/10.1093/rfs/14.1.79).
 - Newey, W. K., & West, K. D. (1987). *A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix*. Econometrica, 55(3), 703–708. [doi.org/10.2307/1913610](https://doi.org/10.2307/1913610).
@@ -174,12 +203,13 @@ In the S&P 100's stocks from 2013 to 2026, a 13F filer's past record of disclose
 
 ### Reproduce
 
-The series are on the project's Modal Volume, under `observations/sec-13f-filers/` and `observations/sec-13f-filer-sizes/`. The backtests pull it into their shared local store, with the closes. Then run the backtests, the study and the figures:
+The series are on the project's Modal Volume, under `observations/sec-13f-filers/`, `observations/sec-13f-filer-sizes/` and `observations/french-library/`. The backtests pull it into their shared local store, with the closes. Then run the backtests, the study and the figures:
 
 ```bash
 uv run python scripts/backtest.py fund-copy-skilled --family   # the eight trials
 uv run python scripts/fund_copy_study.py                       # results.jsonl
 uv run python scripts/fund_copy_size_study.py                  # adds the sizes' rows
+uv run python scripts/fund_copy_factor_study.py                # adds the factors' rows
 uv run python scripts/paper_figures.py                         # the figures
 ```
 
@@ -187,7 +217,7 @@ No step draws at random. The control's filers come from a hash that never change
 
 ### The units
 
-The two rules are [`fund-copy-skilled`](https://open-familyoffice.com/strategies/fund-copy-skilled.html) and [`fund-copy-hashed`](https://open-familyoffice.com/strategies/fund-copy-hashed.html). The rule input `followed` is in `open_familyoffice/grammar/filer_reads.py`, and the fetchers in `open_familyoffice/data/markets/filers/holdings.py` and `open_familyoffice/data/markets/filers/sizes.py`. The size study is `scripts/fund_copy_size_study.py`. The measures are in `scripts/fund_copy_measures.py`, and the 162 identifiers of the 140 stocks are in their files in `registry/tickers/`.
+The two rules are [`fund-copy-skilled`](https://open-familyoffice.com/strategies/fund-copy-skilled.html) and [`fund-copy-hashed`](https://open-familyoffice.com/strategies/fund-copy-hashed.html). The rule input `followed` is in `open_familyoffice/grammar/filer_reads.py`, and the fetchers in `open_familyoffice/data/markets/filers/holdings.py` and `open_familyoffice/data/markets/filers/sizes.py`. The size study is `scripts/fund_copy_size_study.py`, and the factor study `scripts/fund_copy_factor_study.py`. The measures are in `scripts/fund_copy_measures.py`, and the 162 identifiers of the 140 stocks are in their files in `registry/tickers/`.
 
 ### The models
 
