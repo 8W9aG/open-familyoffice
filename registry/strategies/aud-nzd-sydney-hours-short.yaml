@@ -17,10 +17,3 @@ rule:
 source:
   cite: Breedon and Ranaldo (2013)
   published: 2013
-wanted:
-  - dataset: historical hourly FX bars
-    provider: Dukascopy
-    access: free
-    adds: "Hourly AUDUSD and NZDUSD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024."
-    expected: "About twenty years of Sydney sessions, so the test covers 2008 and other crises, and the deflated Sharpe ratio and StepM have enough data to separate a 1 bp a session pattern from noise."
-    impact: high

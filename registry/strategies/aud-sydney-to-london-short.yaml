@@ -19,10 +19,3 @@ rule:
 source:
   cite: Breedon and Ranaldo (2013)
   published: 2013
-wanted:
-  - dataset: historical hourly FX bars
-    provider: Dukascopy
-    access: free
-    adds: "Hourly AUDUSD bars from 2003, built from Dukascopy's tick data, in place of Yahoo Finance's hourly history, which starts in 2024 (#3287)."
-    expected: "About twenty years of sessions from the Sydney open to the London open, so the test covers 2008 and other crises, and the deflated Sharpe ratio has enough data to separate a few basis points a session from noise."
-    impact: high
