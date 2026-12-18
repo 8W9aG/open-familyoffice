@@ -177,6 +177,13 @@ def test_a_step_scores_each_rise_with_its_error_and_its_5_percent_quantile():
     assert found.pool == ()
 
 
+def test_every_control_of_the_registry_is_known_by_its_ending():
+    strategies = units.load().strategies
+    controls = {s for s in strategies if sleeves.is_control(s)}
+    said = {s for s, u in strategies.items() if "no skill in the choice" in u.description}
+    assert said <= controls and "insider-copy-hashed" in controls
+
+
 # The report and the command
 
 
@@ -229,7 +236,9 @@ def test_the_command_climbs_from_the_records(tmp_path, monkeypatch):
         rows = [[f"{d}T00:00:00+00:00", x, 0.0] for d, x in zip(s.days, s.excess, strict=True)]
         (tmp_path / f"{sid}.json").write_text(json.dumps(
             {"verdict": "candidate", "series": rows, "exposures": list(s.exposures)}))  # fmt: skip
-    reg = type("R", (), {"strategies": {"good": None, "bet": None, "old": None}})()
+    (tmp_path / "good-hashed.json").write_text((tmp_path / "good.json").read_text())  # a control
+    ids = ("good", "bet", "old", "good-hashed")
+    reg = type("R", (), {"strategies": dict.fromkeys(ids)})()
     monkeypatch.setattr(units, "load", lambda *_a: reg)
     monkeypatch.setattr("open_familyoffice.backtests.BACKTESTS", tmp_path)
     out = tmp_path / "climb.json"

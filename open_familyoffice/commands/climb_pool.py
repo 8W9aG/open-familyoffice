@@ -46,7 +46,8 @@ def command(pool: str, risk: float, caps: tuple[float, ...], since: str, reps: i
     from open_familyoffice.backtests import BACKTESTS
     from open_familyoffice.pooling import climb_report, sleeves
 
-    found, left = sleeves.load(BACKTESTS, sorted(units.load().strategies))
+    ids = [s for s in sorted(units.load().strategies) if not sleeves.is_control(s)]
+    found, left = sleeves.load(BACKTESTS, ids)
     if not found:
         raise click.ClickException("no record has exposures: rerun the backtests (#3483)")
     cut = {s: sleeves.since(v, since) for s, v in found.items()}

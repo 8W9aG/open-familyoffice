@@ -396,6 +396,7 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
   - The climbed pool is then paper traded. That forward record is on periods that the climb never saw, and it is the held-out test (P1).
 - *A rejected strategy may join:* its label is shown, and it takes no penalty in the score. A penalty, such as one for a DSR under 0.95, would be a weight that someone chooses, and so one more trial. The pool's deflation and its paper trade carry that check instead.
 - *The climb over every kind (#3483):* `open-familyoffice climb-pool` reads each strategy back from its record (`backtests/<id>.json`), which keeps each period's exposure. So betting and contract strategies are candidates beside price strategies, with no new simulation.
+  - A family's control isn't a candidate. It trades by its family's rule with a random choice, so a pool that holds it would hold luck. Its id ends in `-hashed` or `-random`.
   - Each strategy is first sized to the risk target, by its own volatility. This sizing reads no mean return.
   - The members then share one budget of capital, the cap on capital use (`pooling/sleeve_pool.py`, #3482). A strategy holds capital only while it is in the market.
   - The score is the achievable return of S2 on that pool. The maintainer set the risk target at 10% a year, and asked for one climb at each cap up to 10 (2026-12-18).
