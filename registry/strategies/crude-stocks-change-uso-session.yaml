@@ -1,0 +1,42 @@
+name: Crude oil fund for the rest of the EIA report day, by the sign of the stock change
+description: "Tests whether USO keeps moving against the reported change in US commercial crude stocks after the first hour of EIA's Weekly Petroleum Status Report day (Ye and Karali 2016). The report usually comes out on Wednesday at 10:30 ET. The rule reads the change field of macro-calendar's wpsr.crude, the last release visible when it acts, and holds USO long after a fall in stocks (a draw) and short after a rise (a build). It acts only while a release of wpsr.release falls within the last 5 hours, so on USO's hourly bars from Alpha Vantage it fills at 11:30 ET and holds to the close, with no position overnight. After a holiday, the report comes out on Thursday at 12:00 ET, and the rule then holds overnight to 10:30 ET. The report's archive starts on 3 August 2011, so the rule holds bills before then. Bills at every other hour. The raw change holds a seasonal part that the market expects, because the analysts' consensus is not free. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [USO]
+benchmark: cash
+datasets:
+  - {dataset: macro-calendar, symbol: wpsr.release}
+  - {dataset: macro-calendar, symbol: wpsr.crude}
+parameters:
+  hold: 5
+  zero: 0
+rule:
+  score:
+    difference:
+      a: {value: {name: zero}}
+      b: {series: {dataset: macro-calendar, symbol: wpsr.crude, field: change}}
+  when:
+    after:
+      dataset: macro-calendar
+      symbol: wpsr.release
+      hours: hold
+      field: released
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Ye and Karali (2016)
+  published: 2016
+wanted:
+  - dataset: analysts' consensus of the weekly EIA crude stocks change
+    provider: Reuters or Bloomberg survey
+    access: paid
+    adds: "The expected change before each report, so that the rule reads the surprise, as Ye and Karali (2016) do, in place of the raw change with its seasonal part."
+    expected: "A cleaner signal. But the raw change gave a reversal after the first hour, not a drift, so a surprise is more likely to sharpen the reversal than to turn it into a drift."
+    impact: low
+  - dataset: USO minute bars with quotes
+    provider: NYSE TAQ or Databento
+    access: paid
+    adds: "Prices in the minutes after the 10:30 release and USO's quoted spread, so that a rule can enter minutes after the number, where Ye and Karali find the response, and pay the real cost."
+    expected: "A test of the first hour, which the hourly bars hide. The cost estimate from the bars' range is about 12 bp a round trip here; real quotes are likely smaller."
+    impact: medium

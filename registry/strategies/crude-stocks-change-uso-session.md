@@ -2,6 +2,12 @@
 
 Draw `draw-1218201413`: an explore draw for an hourly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** USO keeps moving against the reported change in US crude stocks from an hour after EIA's weekly report to the close.
+- **Rule:** On each report day, hold USO from 11:30 ET to the close, long after a fall in stocks and short after a rise, else bills.
+- **Result:** −14.2% a year against bills' +1.7% from 2011 to 2026, Sharpe −1.66, with a drawdown of 91%; rejected.
+
 ## The claim
 
 On the day of EIA's Weekly Petroleum Status Report, the United States Oil Fund (USO) keeps moving against the reported change in US commercial crude stocks after the first hour. It rises from 11:30 ET to the close after a fall in stocks (a draw), and falls after a rise (a build). A rule that holds USO long after a draw and short after a build, for those hours only, earns more than bills after costs.
@@ -42,3 +48,37 @@ USO has no research report. The report on CL, the future that USO holds (`docs/t
 Expected: a small positive mean return in the held hours, a few basis points a report, so that the rule earns a little more than bills. About 52 round trips a year at USO's spread take a large part of such a gain, so a rejection after costs is likely even if the drift is real.
 
 Refuted if its mean return after costs is at or below the bill rate. The harness's deflated Sharpe ratio decides the verdict label. If the return before costs is also at or below zero, the inventory number carries no news after the first hour, and the claim fails whatever the costs.
+
+## The result
+
+The test: `scripts/backtest.py crude-stocks-change-uso-session`, on Alpha Vantage's hourly bars of USO from 2011-08-03 to 2026-12-17 (27,060 hourly periods), with idle cash at the three-month bill rate. The rule read the report's numbers as `macro-calendar` holds them, each at its release time. It held USO for 789 reports, five bars each, so it was in the market 14.2% of the hours, as the rule intended.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over 1 trial. StepM does not reject a zero alpha. The harness caught its planted look-ahead oracle.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | −90.5% | |
+| A year | −14.2% | +1.7% |
+| Volatility | 10.2% | |
+| Sharpe ratio | −1.66 | |
+| Max drawdown | −91.0% | |
+
+Costs came to 59% of capital, about 12 bp a round trip on the spread that the harness estimates from the bars' range. The harness reports that the return before costs isn't positive, so the costs are not the whole loss.
+
+**Before costs.** I took each report's return from the fill at 11:30 ET to the close, from the same bars, with the rule's side. This is my own check, not the harness's. The mean was −10.1 bp a report (t = −2.07, 789 reports). After a draw, USO fell 15.1 bp on average in those hours (t = −2.38, 388 reports). After a build, it rose 5.4 bp (t = 0.72, 401 reports). So the price moved with the change in stocks after the first hour, not against it: a partial reversal of the first response, mostly after draws. It held in both halves: −13.4 bp a report from 2011 to 2016 and −8.4 bp from 2017.
+
+**After the source.** Split at the paper's publication at the end of 2016, the Sharpe ratio was −1.71 before and −1.37 after. The edge did not appear after the source.
+
+**The thesis did not hold.** The sign of the change in crude stocks did not predict a drift after the first hour; the price went the other way, which refutes the claim before costs as well as after them. This fits Ye and Karali's immediate response with some overshoot that partly reverses within the day. A rule that fades the number is a different trial, chosen after this result, so it would count as a second trial in a family with this unit. Its gross mean of about 10 bp a report is near the cost of a round trip, so it would likely fail after costs too.
+
+## What it had to do without
+
+- **The surprise.** The analysts' consensus of the change is not free, so the rule read the raw change, with its seasonal part.
+- **The first hour.** Hourly bars start at 10:30 ET, the release time, and the rule fills at the bar's close at 11:30. The response that Ye and Karali find in the first minutes is not in the test.
+- **Real spreads.** USO's costs come from the range estimate, as for the other hourly units.
+
+Both are under `wanted` in the spec.
+
+## Literature
+
+Ye and Karali (2016) is already issue #1517, so no new literature issue was opened.
