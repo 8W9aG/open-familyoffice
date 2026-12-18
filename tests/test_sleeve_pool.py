@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from open_familyoffice import betting_portfolios, capital
-from open_familyoffice.sleeve_pool import grants, pooled, spans
+from open_familyoffice.pooling.sleeve_pool import grants, pooled, spans
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio
 from tests.test_betting_portfolios import NOW, _rep
 

@@ -19,7 +19,7 @@ bankroll.
   rebalance is free, because each sleeve's own run paid to open its positions. The bankroll
   pays the costs, and the weights then split what is left.
 - **The shared pool** doesn't rebalance: each sleeve holds capital only while it is in the
-  market (:mod:`sleeve_pool`, #3482).
+  market (:mod:`pooling.sleeve_pool`, #3482).
 - **The weights** are fixed or equal, or a windowed rule of :mod:`portfolio_weights`. A
   windowed rule reads each sleeve's returns less the bill rate on the ``window`` dates before
   the rebalance. A sleeve that bet on none of those dates has excess returns of 0, so it gets
@@ -48,10 +48,10 @@ from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import Contract, Signals
 from open_familyoffice.harness import CAPITAL
 from open_familyoffice.harness_checks import contract_portfolio_tax, tax_check
+from open_familyoffice.pooling.sleeve_pool import charges, weighed
 from open_familyoffice.portfolios import contributions, weight
 from open_familyoffice.price_sleeves import PriceSleeve, trades
 from open_familyoffice.schedule import due, finest
-from open_familyoffice.sleeve_pool import charges, weighed
 from open_familyoffice.store import Store
 from open_familyoffice.units import SHARED_POOL, Portfolio, Registry, Source, Strategy
 from open_familyoffice.verdict import Case, judge
@@ -123,7 +123,7 @@ def rebalance(portfolio: Portfolio, excess: Mapping[str, Sequence[float]]) -> di
 
     Raises:
         ValueError: The portfolio weighs by the shared pool, which never rebalances. It runs
-            through :func:`sleeve_pool.pooled` instead (:func:`weigh`, #3482).
+            through :func:`pooling.sleeve_pool.pooled` instead (:func:`weigh`, #3482).
     """
     if portfolio.weighting == SHARED_POOL:
         msg = f"a portfolio that weighs its sleeves by {SHARED_POOL} doesn't rebalance"
