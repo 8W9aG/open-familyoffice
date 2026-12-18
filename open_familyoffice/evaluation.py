@@ -380,7 +380,6 @@ def _time(value: Any, name: str) -> str:
     Args:
         value: The value.
         name: The field's name, for the error.
-        item: What one number is, for the error.
 
     Returns:
         The time in UTC, so that two times compare as strings.

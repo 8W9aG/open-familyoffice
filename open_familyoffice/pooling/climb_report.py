@@ -1,0 +1,123 @@
+"""Run the climb of the shared pool at each cap on capital use, and report it (#3483).
+
+The maintainer set the risk target at 10% a year (#3483, 2026-12-18). The maintainer also
+asked to see the climbed pool at caps on capital use up to 10 times the capital. Each cap is
+its own climb. Every candidate at every step of every climb is a trial of the pool.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from open_familyoffice.pool_score import Step
+from open_familyoffice.pool_score import record as record_trials
+from open_familyoffice.pooling.climb_pool import calendar_of, climb, per_year, summary
+from open_familyoffice.pooling.sleeves import Sleeve
+
+
+def _step_row(k: int, s: Step) -> dict[str, Any]:
+    """One step, as the report keeps it: the chosen strategy and the best few scores.
+
+    Args:
+        k: The step's index.
+        s: The step.
+
+    Returns:
+        The step's row.
+    """
+    best = sorted(s.scores, key=lambda c: -s.scores[c].value)[:5]
+    return {"step": k, "chosen": s.chosen, "pool": len(s.pool),
+            "best": [{"strategy": c, "score": s.scores[c].value, "se": s.scores[c].se,
+                      "low": s.low[c]} for c in best]}  # fmt: skip
+
+
+def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: float,
+        caps: Sequence[float], reps: int, seed: int,
+        echo: Callable[[str], None] = print) -> dict[str, Any]:  # fmt: skip
+    """Climb at each cap, and say each step as it ends.
+
+    Args:
+        pool: The pool's name.
+        sleeves: Each candidate, by its id.
+        days: The calendar.
+        risk: The risk target, a year.
+        caps: The caps on capital use.
+        reps: The bootstrap's draws.
+        seed: The bootstrap's seed.
+        echo: Where each line goes.
+
+    Returns:
+        The report: the inputs, and for each cap its steps and its pool's figures a year.
+        Its ``steps`` key keeps each climb's :class:`Step` objects, for the ledger.
+    """
+    daily = risk / math.sqrt(per_year(days))
+    cal = calendar_of(sleeves, days, daily)
+    climbs: list[dict[str, Any]] = []
+    steps: dict[float, list[Step]] = {}
+    for cap in caps:
+        echo(f"cap {cap:g}: climbing over {len(cal.sleeves)} strategies on {len(days)} days")
+
+        def tick(s: Step, cap: float = cap) -> None:
+            """Say one step of the climb at ``cap``.
+
+            Args:
+                s: The step.
+                cap: The cap on capital use.
+            """
+            if s.chosen is None:
+                echo(f"cap {cap:g}: step {len(s.pool)}: none adds; the pool stops")
+                return
+            e, low = s.scores[s.chosen], s.low[s.chosen]
+            echo(f"cap {cap:g}: step {len(s.pool)}: {s.chosen} "
+                 f"({sleeves[s.chosen].label}) +{e.value * cal.per_year:.4%} a year, "
+                 f"5% quantile {(low or 0.0) * cal.per_year:+.4%}")  # fmt: skip
+
+        found = climb(cal, daily, cap, reps=reps, seed=seed, tick=tick)
+        members = [s.chosen for s in found if s.chosen is not None]
+        figures = summary(cal, members, daily, cap)
+        echo(f"cap {cap:g}: {len(members)} members, Sharpe {figures.sharpe:.2f}, "
+             f"{figures.excess:+.2%} a year over bills at k={figures.scale:.2f}")  # fmt: skip
+        steps[cap] = found
+        climbs.append({"cap": cap, **asdict(figures),
+                       "labels": {m: sleeves[m].label for m in members},
+                       "steps": [_step_row(k, s) for k, s in enumerate(found)]})  # fmt: skip
+    return {"pool": pool, "risk": risk, "days": [days[0], days[-1], len(days)],
+            "candidates": len(sleeves), "reps": reps, "seed": seed, "climbs": climbs,
+            "_steps": steps}  # fmt: skip
+
+
+def record(root: Path, pool: str, report: Mapping[str, Any], now: datetime) -> int:
+    """Write every candidate of every step of every climb as a trial of the pool.
+
+    Args:
+        root: The store's root, with the trial ledger.
+        pool: The pool's name. Each cap's climb is recorded as ``<pool>-x<cap>``.
+        report: The report from :func:`run`.
+        now: When it ran.
+
+    Returns:
+        The number of trials written.
+    """
+    from open_familyoffice.trials import Ledger
+
+    ledger = Ledger(root)
+    return sum(len(record_trials(ledger, f"{pool}-x{cap:g}", found, now))
+               for cap, found in report["_steps"].items())  # fmt: skip
+
+
+def dumps(report: Mapping[str, Any]) -> str:
+    """The report as JSON, without its step objects.
+
+    Args:
+        report: The report from :func:`run`.
+
+    Returns:
+        The JSON text.
+    """
+    return json.dumps({k: v for k, v in report.items() if k != "_steps"}, indent=2) + "\n"

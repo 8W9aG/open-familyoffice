@@ -173,7 +173,7 @@ def pooled(times: Sequence[str], owns: Mapping[str, Sequence[str]],
         cap: The most capital that one sleeve can take, or None for no cap.
         charge: The cost of moving money in or out of a sleeve, or None when every move is
             free.
-        budget: The capital that the pool holds: 1, or a cap on leverage (#3483).
+        budget: The capital that the pool holds: 1, or a cap on capital use (#3483).
 
     Returns:
         The pool's path.
