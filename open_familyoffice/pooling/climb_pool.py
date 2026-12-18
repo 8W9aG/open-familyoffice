@@ -91,7 +91,7 @@ def size(excess: Sequence[float], risk: float) -> float:
     Returns:
         The size, or 0 for a sleeve with no spread.
     """
-    spread = float(np.std(excess)) if len(excess) > 1 else 0.0
+    spread = float(np.std(excess))  # 0 for one day
     return risk / spread if spread > 0 else 0.0
 
 
@@ -294,9 +294,9 @@ def summary(cal: Calendar, members: Sequence[str], risk: float, cap: float) -> S
         The summary.
     """
     excess, use = path(cal, members, cap)
-    spread, peak = float(excess.std()), float(use.max()) if use.size else 0.0
+    spread, peak = float(excess.std()), float(use.max())
     sharpe = float(excess.mean()) / spread * math.sqrt(cal.per_year) if spread > 0 else 0.0
     k = min(risk / spread if spread > 0 else math.inf, cap / peak if peak > 0 else math.inf)
     k = k if math.isfinite(k) else 0.0
     return Summary(tuple(members), sharpe, k * float(excess.mean()) * cal.per_year, k, peak,
-                   float(use.mean()) if use.size else 0.0)  # fmt: skip
+                   float(use.mean()))  # fmt: skip

@@ -176,6 +176,7 @@ def test_the_report_runs_each_cap_and_records_each_candidate_as_a_trial(tmp_path
     assert set(first["members"]) == {"bet", "good", "good2"}
     assert first["labels"][lead] == "candidate"
     assert first["steps"][0]["chosen"] == lead and len(first["steps"][0]["best"]) == 5
+    assert [s["step"] for s in first["steps"]] == list(range(len(first["steps"])))
     assert any("none adds" in line for line in lines)
     assert any(line.startswith(f"cap 3: step 0: {lead} (candidate)") for line in lines)
     kept = json.loads(climb_report.dumps(report))
