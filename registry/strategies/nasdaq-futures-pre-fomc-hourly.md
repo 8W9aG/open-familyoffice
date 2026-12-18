@@ -1,5 +1,11 @@
 # Nasdaq-100 futures in the day before each FOMC statement
 
+## In brief
+
+- **Claim:** Nasdaq-100 futures rise in the day before each scheduled FOMC statement, as the S&P 500 does.
+- **Rule:** Hold `NQ` from 24 hours before each scheduled FOMC statement to 2 hours before it, else bills.
+- **Result:** +4.9% a year against bills' +4.2% from 2024 to 2026, Sharpe +0.26, with a drawdown of 2.1%; rejected.
+
 ## The claim
 
 Nasdaq-100 futures rise in the day before each scheduled FOMC statement, as the S&P 500 does. So holding `NQ` from about 24 hours before each statement to two hours before it, and three-month Treasury bills at all other times, earns more than bills.
@@ -40,3 +46,34 @@ Refuted if any of these holds:
 1. The net return is not above bills, or the net Sharpe ratio is not above zero.
 2. The deflated Sharpe ratio or the other checks of the harness fail.
 3. The excess over bills after the source's date (2011-03-31) is not positive. All of the test's bars come after it.
+
+## The test and the result
+
+The harness ran the spec with `scripts/backtest.py nasdaq-futures-pre-fomc-hourly` on 13,994 hourly bars from 2024-07-12 to 2026-12-18. The record is `backtests/nasdaq-futures-pre-fomc-hourly.json`. The rule held `NQ` in 20 windows of 21 bars, which is 3.0% of the bars. Each window started with the bar from 15:00 New York time on the day before the statement and ended with the close of the 12:00 bar on its day, one hour before the 14:00 statement.
+
+| Metric | `nasdaq-futures-pre-fomc-hourly`, net | Bills (`DTB3`) |
+| --- | --- | --- |
+| Total return | +12.2% | +10.6% |
+| Return a year | +4.9% | +4.2% |
+| Volatility | 2.8% | 0.2% |
+| Sharpe ratio | +0.26 | — |
+| Largest drawdown | 2.1% | 0.0% |
+
+The verdict is `rejected`. The deflated Sharpe ratio is 0.657, under the level of 0.95, and StepM does not reject a zero alpha. The checks of the look-ahead oracle, the excess after costs and tax, the drawdown and the exposure pass.
+
+**Each window.** From the record's series, the mean excess over bills in a window was +12.3 bp before the exit's cost, with a standard deviation of 81 bp, so the t-statistic is 0.67. Twelve of the 20 windows were above bills. The exit bars carry about 90 bp of costs in all, about 4.5 bp a window, so the net excess was about +8 bp a window. The best window (30 July 2024, +251 bp) and the worst (28 July 2026, −138 bp) are each larger than the sum of the other 18. The in-market Sharpe ratio is above that of a random hold of the same exposure in only 55% of draws (null p 0.45).
+
+**The thesis.** The sign is as the thesis expected, and the size, about 12 bp a window before costs, is close to the drift after 2011 that `docs/literature/pre-fomc-drift.md` reports for `SPY`. But 20 windows can't tell that from zero, as the thesis said before the test. So the claim is not shown. Refutation 1 does not hold: the net return is above bills and the net Sharpe ratio is above zero. Refutation 2 holds: the deflated Sharpe ratio and StepM fail.
+
+**After the source.** All of the test's bars come after the paper's sample end (2011-03-31). The mean excess over bills after it is positive, so refutation 3 does not hold. The check has no bars before the date to compare with.
+
+## What the unit had to do without
+
+- **A long sample.** Yahoo keeps about 730 days of hourly bars, so the test covers 20 statements, not the paper's 131. `pre-fomc-drift-hourly` on `SPY` covers statements from 2000 on Alpha Vantage's bars. No free source has long hourly bars of CME futures.
+- **A quoted spread.** `NQ` has no `spread` in the registry, so the harness charges a spread estimated from the bars' range (`docs/tickers/NQ.md`, section 3). A quoted spread of about a quarter of a point would cost much less than 4.5 bp a round trip.
+- **The paper's exact window.** The paper holds from 14:00 on the day before to 13:45 on the day. Hourly bars give 15:00 to 13:00.
+- **Single contracts.** Yahoo's front-month series rolls on the provider's day. The harness back-adjusts the roll by ratio, and no window here holds across a roll.
+
+## Literature issues
+
+None. The only source, Lucca and Moench (2015), is reviewed in `docs/literature/pre-fomc-drift.md`.
