@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 5192 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 11 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 5192 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",

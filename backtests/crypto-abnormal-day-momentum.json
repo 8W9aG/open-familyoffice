@@ -101,12 +101,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 1 times revised"
     },
     {
       "name": "bad tick",
@@ -520,7 +520,7 @@
     "sharpe": -0.140565519266,
     "sharpe, excess": -0.145127376818,
     "autocorrelation": 0.0571003780675,
-    "ljung-box p": 3.79532317748e-05,
+    "ljung-box p": 3.79532317747e-05,
     "beta, benchmark": -0.0201166206558,
     "beta, market": -0.0771479875736,
     "beta, market down": -0.017944605487,
@@ -533,7 +533,7 @@
     "in-market return": -0.0140023173167,
     "in-market excess over benchmark": -0.0216259635482,
     "in-market sharpe": -0.286971837435,
-    "in-market psr": 6.67459984172e-07
+    "in-market psr": 6.67459984227e-07
   },
   "factors": {
     "FF5 + momentum": {

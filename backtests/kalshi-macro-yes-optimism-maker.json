@@ -47,7 +47,7 @@
     {
       "name": "contract fills",
       "passed": true,
-      "reason": "420 of 7081 orders filled at later trades; 0 sales before settlement; fees 1.22% of starting capital"
+      "reason": "420 of 7074 orders filled at later trades; 0 sales before settlement; fees 1.22% of starting capital"
     },
     {
       "name": "tax",
@@ -71,11 +71,11 @@
     }
   ],
   "strategy, net": {
-    "total": 0.266005033837,
-    "a year": 0.0441742433876,
-    "volatility": 0.0598944881712,
-    "sharpe": 0.136057288656,
-    "sortino": 0.232014720516,
+    "total": 0.266004933837,
+    "a year": 0.0441742282722,
+    "volatility": 0.0598944882264,
+    "sharpe": 0.136057052107,
+    "sortino": 0.232014316761,
     "max drawdown": -0.058453026124
   },
   "buy and hold": {
@@ -88,22 +88,22 @@
   },
   "metrics": {
     "costs": 0.0121912,
-    "mean gross exposure": 0.0130971137915,
+    "mean gross exposure": 0.0130971133316,
     "time in market": 0.98435928487,
-    "capital efficiency": 0.636608493106,
-    "dsr": 0.472319803159,
-    "sharpe": 0.0392986683765,
-    "sharpe, excess": 0.0072824277879,
+    "capital efficiency": 0.636607410299,
+    "dsr": 0.472319923309,
+    "sharpe": 0.0392986557016,
+    "sharpe, excess": 0.00728241513827,
     "in-market periods": 1971.0,
-    "in-market return": 2.30822679886e-05,
-    "in-market excess over benchmark": 2.30822679886e-05,
-    "in-market sharpe": 0.00732477543927,
-    "in-market psr": 0.624395640103
+    "in-market return": 2.30822279174e-05,
+    "in-market excess over benchmark": 2.30822279174e-05,
+    "in-market sharpe": 0.00732476271608,
+    "in-market psr": 0.624395430979
   },
   "in_market": {
     "periods": 1971,
     "return": [
-      2.30823e-05,
+      2.30822e-05,
       7.19297e-05
     ],
     "benchmark_return": [
@@ -111,14 +111,14 @@
       0.0
     ],
     "excess": [
-      2.30823e-05,
+      2.30822e-05,
       7.19297e-05
     ],
     "sharpe": [
-      0.00732478,
+      0.00732476,
       0.0225249
     ],
-    "psr": 0.624396
+    "psr": 0.624395
   },
   "out of sample": {
     "cite": "Bartlett and O'Hara (2026)",

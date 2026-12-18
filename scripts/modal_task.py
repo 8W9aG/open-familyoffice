@@ -26,6 +26,7 @@ TASKS = (
     "tick-only",
     "evaluate-new",
     "import-optionsdx",
+    "import-aussportsbetting",
     "pull-spinco-prices",
     "pull-gdelt",
     "evaluate",

@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7806 bars: 907 expected days missing in 891 runs, the longest 11, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7806 bars: 907 expected days missing in 891 runs, the longest 11, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -349,11 +349,11 @@
     "max drawdown": -0.230297424135
   },
   "buy and hold": {
-    "total": 2.97943393766,
-    "a year": 0.046936679224,
-    "volatility": 0.103750974796,
-    "sharpe": 0.278890986603,
-    "sortino": 0.388836387518,
+    "total": 2.97943395095,
+    "a year": 0.0469366793402,
+    "volatility": 0.103751476782,
+    "sharpe": 0.278891873098,
+    "sortino": 0.388839372692,
     "max drawdown": -0.342521216857
   },
   "metrics": {
@@ -362,17 +362,17 @@
     "mean gross exposure": 0.782931829831,
     "time in market": 0.782931829831,
     "capital efficiency": 0.0264769794114,
-    "dsr": 0.748865491777,
+    "dsr": 0.748868288812,
     "sharpe": 0.0313514363938,
     "sharpe, excess": 0.0148925362924,
     "autocorrelation": -0.0162081883133,
     "ljung-box p": 0.0649247597208,
-    "beta, benchmark": 0.694835858933,
+    "beta, benchmark": 0.694829128023,
     "beta, market": 0.0500466961677,
     "beta, market down": 0.0664428127119,
     "beta, market up": 0.0325381827781,
     "excess over competitor": 7.56379805288e-05,
-    "excess over exposure-matched buy and hold": -6.31148636774e-06,
+    "excess over exposure-matched buy and hold": -6.31164302458e-06,
     "exposure null percentile": 0.464,
     "exposure null p-value": 0.536463536464,
     "in-market periods": 6110.0,
@@ -493,8 +493,8 @@
     "after": {
       "periods": 4675,
       "sharpe": 0.574488934007,
-      "benchmark sharpe": 0.659908474237,
-      "mean excess": -5.04946524064e-05
+      "benchmark sharpe": 0.659910733541,
+      "mean excess": -5.04949946524e-05
     },
     "too short": false
   },
@@ -8304,7 +8304,7 @@
     ["2026-12-09T00:00:00+00:00", 0.0001175, 0.0024199],
     ["2026-12-10T00:00:00+00:00", 0.0001183, 0.0030737],
     ["2026-12-13T00:00:00+00:00", 0.000355, -0.0003752],
-    ["2026-12-14T00:00:00+00:00", 0.0001181, 0.0023614],
-    ["2026-12-15T00:00:00+00:00", 0.0001181, 0.0003848]
+    ["2026-12-14T00:00:00+00:00", 0.0001181, 0.0029686],
+    ["2026-12-15T00:00:00+00:00", 0.0001181, -0.0002208]
   ]
 }

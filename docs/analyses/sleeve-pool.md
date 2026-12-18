@@ -11,8 +11,8 @@ Run on 2026-12-18 by `scripts/sleeve_pool_study.py`, on every registered betting
 | bonds-weekly-hedging-pressure-relegation-minvar | shared_pool | 69.5% | 2.0% | 4.3% | 0.05 | -12.9% | 46.6% | 0.2% | 2.0% | -6.9% |
 | bonds-weekly-hedging-pressure-relegation-minvar | shared_pool cap 0.5 | 64.3% | 1.9% | 2.9% | 0.01 | -8.0% | 23.3% | 0.0% | 1.9% | -6.2% |
 | bonds-weekly-six-rules-invvol | equal | 32.9% | 0.8% | 7.3% | -0.20 | -49.2% | – | – | 0.8% | -49.2% |
-| bonds-weekly-six-rules-invvol | shared_pool | 16.9% | 0.5% | 19.6% | -0.01 | -93.3% | 93.0% | 65.1% | 2.2% | -54.3% |
-| bonds-weekly-six-rules-invvol | shared_pool cap 0.5 | -100.0% | -100.0% | 53.5% | -0.74 | -100.0% | 83.8% | 46.5% | -3.2% | -81.5% |
+| bonds-weekly-six-rules-invvol | shared_pool | 9.1% | 0.3% | 20.3% | -0.01 | -93.3% | 92.8% | 65.7% | 2.2% | -52.2% |
+| bonds-weekly-six-rules-invvol | shared_pool cap 0.5 | -98.5% | -11.8% | 23.9% | -0.51 | -99.3% | 83.5% | 53.5% | -1.4% | -63.6% |
 | football-flb-margin-free-equal | equal | 167.3% | 4.1% | 4.6% | 0.52 | -8.0% | – | – | 4.1% | -8.0% |
 | football-flb-margin-free-equal | shared_pool | 605.4% | 8.4% | 13.9% | 0.52 | -22.7% | 1.9% | 0.0% | 4.1% | -8.0% |
 | football-flb-margin-free-equal | shared_pool cap 0.5 | 605.4% | 8.4% | 13.9% | 0.52 | -22.7% | 1.9% | 0.0% | 4.1% | -8.0% |
@@ -23,11 +23,11 @@ Run on 2026-12-18 by `scripts/sleeve_pool_study.py`, on every registered betting
 | football-quarterly-rules-hrp | shared_pool | 77.6% | 2.3% | 17.3% | 0.11 | -40.9% | 1.4% | 0.0% | 2.3% | -13.1% |
 | football-quarterly-rules-hrp | shared_pool cap 0.5 | 77.6% | 2.3% | 17.3% | 0.11 | -40.9% | 1.4% | 0.0% | 2.3% | -13.1% |
 | football-slow-rules-all-hrp | equal | -57.0% | -3.2% | 7.8% | -0.62 | -64.0% | – | – | -3.2% | -64.0% |
-| football-slow-rules-all-hrp | shared_pool | -100.0% | -84.3% | 140.3% | -0.64 | -100.0% | 25.6% | 1.1% | -3.3% | -64.1% |
-| football-slow-rules-all-hrp | shared_pool cap 0.5 | -100.0% | -84.3% | 140.3% | -0.64 | -100.0% | 25.6% | 1.1% | -3.3% | -64.1% |
+| football-slow-rules-all-hrp | shared_pool | -100.0% | -84.2% | 140.1% | -0.64 | -100.0% | 25.6% | 1.1% | -3.3% | -64.2% |
+| football-slow-rules-all-hrp | shared_pool cap 0.5 | -100.0% | -84.2% | 140.1% | -0.64 | -100.0% | 25.6% | 1.1% | -3.3% | -64.2% |
 | football-slow-rules-family-equal | equal | -98.1% | -14.2% | 5.2% | -3.20 | -98.1% | – | – | -14.2% | -98.1% |
-| football-slow-rules-family-equal | shared_pool | -100.0% | -99.8% | 151.5% | -3.14 | -100.0% | 57.1% | 31.3% | -14.1% | -98.0% |
-| football-slow-rules-family-equal | shared_pool cap 0.5 | -100.0% | -99.8% | 151.9% | -3.12 | -100.0% | 57.1% | 31.3% | -14.0% | -98.0% |
+| football-slow-rules-family-equal | shared_pool | -100.0% | -99.8% | 151.4% | -3.14 | -100.0% | 57.1% | 31.3% | -14.1% | -98.0% |
+| football-slow-rules-family-equal | shared_pool cap 0.5 | -100.0% | -99.8% | 151.8% | -3.12 | -100.0% | 57.1% | 31.3% | -14.0% | -98.0% |
 | football-slow-rules-invvol | equal | -20.6% | -0.9% | 11.6% | -0.18 | -47.3% | – | – | -0.9% | -47.3% |
 | football-slow-rules-invvol | shared_pool | -94.2% | -10.5% | 34.9% | -0.20 | -95.1% | 2.6% | 0.0% | -1.1% | -48.4% |
 | football-slow-rules-invvol | shared_pool cap 0.5 | -94.2% | -10.5% | 34.9% | -0.20 | -95.1% | 2.6% | 0.0% | -1.1% | -48.4% |
@@ -101,10 +101,12 @@ The table above comes from the script. I wrote this section by hand after the ru
 
 Some portfolios hold the same strategies under another weighting, and each run replaces the portfolio's own weighting. So their rows are the same: the two `bonds-weekly-hedging-pressure-relegation` portfolios, the three `football-three-rules` portfolios, the two `kalshi-weekly-favourites` portfolios and the two `kalshi-weekly-fed-gdp-favourites` portfolios.
 
+The pool has a no-trade band (#3506). A sleeve that stays in keeps its old multiplier when its grant holds that size and the new multiplier is at most 5% more. Before the band, the capped run of `bonds-weekly-six-rules-invvol` paid a fixed fee for almost every small move, and fell past -100%. The band changes the pool rows of only three portfolios: that one, and by at most 0.2 percentage points, `football-slow-rules-all-hrp` and `football-slow-rules-family-equal`.
+
 1. **For bets and contracts, the pool is leverage.** 27 of the 30 portfolios hold only betting or contract sleeves. A sleeve stakes a small share of its bankroll, so the sleeves seldom compete for capital. The pool scaled down in no period, except in `football-slow-rules-family-equal` (31%), `football-slow-rules-all-hrp` (1.1%) and `football-weekly-unheld-rules-minvar` (0.4%). The capital used is 0.3% to 21.7% (57% for the 42-sleeve family). So the pool gives each sleeve the whole bankroll in place of 1/N of it, and its stakes grow by about N. The volatility grows with them, by 2 to 8 times for two to eight sleeves, and by 14 to 29 times for the largest portfolios.
 2. **The Sharpe ratio is the same.** In each of the 27, the Sharpe ratio over cash changes by at most 0.06. At the equal run's volatility, the return a year and the worst drawdown are within 0.2 percentage points of the equal run. The pool moves capital to the sleeves that bet, as the issue expected. But at the same risk, this gives no extra return.
 3. **More stake helps only a sleeve with an edge.** Where the Sharpe ratio is clearly above 0, the total return rises: `football-flb-margin-free-equal` from 167% to 605%, and `football-price-beats-reference-equal` from 577% to 1971%. Where it is below 0, the larger stakes lose faster. `football-slow-rules-all-hrp`, `football-slow-rules-family-equal`, `football-slow-rules-invvol`, `football-weekly-rules-minvar` and `football-weekly-unheld-rules-minvar` all lose 94% to 100% of the bankroll. The worst drawdown is larger in every pool run.
 4. **The cap at 0.5 changes nothing for bets and contracts.** No sleeve asks for more than half the bankroll. So the capped rows equal the uncapped rows. Only the 42-sleeve family changes, and very little.
-5. **The mixed portfolios.** In `bonds-weekly-hedging-pressure-relegation`, the pool doubles the volatility and keeps the Sharpe ratio at 0.05. In `bonds-weekly-six-rules-invvol`, the pool raises the Sharpe ratio from -0.20 to -0.01, and the return a year at equal volatility from 0.8% to 2.2%. That is the one gain in the study. But its capped run falls past -100% from move charges that grow as its wealth falls, not from its sleeves' returns. Its row is not valid until a fix for #3506 lands.
+5. **The mixed portfolios.** In `bonds-weekly-hedging-pressure-relegation`, the pool doubles the volatility and keeps the Sharpe ratio at 0.05. In `bonds-weekly-six-rules-invvol`, the pool raises the Sharpe ratio from -0.20 to -0.01, and the return a year at equal volatility from 0.8% to 2.2%. That is the one gain in the study. Its capped run loses 98.5%. Most of that loss comes from the sleeves' returns at the pool's larger sizes: with no charges, the same run loses about 97%. The charges for moving money take the rest.
 
 **The result.** Like the price pool (#1427), the sleeve pool sets the size, but it does not give extra return. For bets and contracts, the pool is close to equal weights at N times the stake. Only a volatility budget can compare the two fairly (#1429). An explore draw can now give the pool to these portfolios. No registered portfolio changes its weighting in this change.

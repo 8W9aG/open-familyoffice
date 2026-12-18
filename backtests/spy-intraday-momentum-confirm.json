@@ -2416,7 +2416,7 @@
     "sharpe": -0.0158973987835,
     "sharpe, excess": -0.0280121655871,
     "autocorrelation": 0.00405700642952,
-    "ljung-box p": 1.31170283585e-30,
+    "ljung-box p": 1.31170283584e-30,
     "beta, benchmark": 4.78816679814e-23,
     "beta, market": 0.000113819539958,
     "beta, market down": 0.00106202940286,

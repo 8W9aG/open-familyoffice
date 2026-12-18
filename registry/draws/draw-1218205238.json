@@ -1,0 +1,14 @@
+{
+  "id": "draw-1218205238",
+  "drawn_at": "2026-12-18T20:52:38.067261+00:00",
+  "seed": 67261,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": "tlt-month-end-last-session",
+  "notes": [],
+  "redraws": [],
+  "suggestions": {},
+  "branch": "experiment/draw-1218205238"
+}

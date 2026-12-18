@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BITO, 1295 bars: 589 expected days missing in 284 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BITO, 1295 bars: 589 expected days missing in 284 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
     },
     {
       "name": "bad tick",

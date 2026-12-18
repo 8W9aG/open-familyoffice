@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FIL-USD, 2198 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2021-02-09T00:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FIL-USD, 2198 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2021-02-09T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -237,7 +237,7 @@
     "mean gross exposure": 0.193322745051,
     "time in market": 0.193758733116,
     "capital efficiency": -2.01382695202,
-    "dsr": 0.00686054922448,
+    "dsr": 0.00685985685961,
     "sharpe": -0.0311000697216,
     "sharpe, excess": -0.0340788237415,
     "autocorrelation": 0.0664066620931,

@@ -96,12 +96,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZN, 13888 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 17 suspect moves, first 2024-08-02T12:00:00+00:00, 218 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZN, 13888 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 17 suspect moves, first 2024-08-02T12:00:00+00:00, 35 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZB, 13890 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2024-08-15T12:00:00+00:00, 146 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZB, 13890 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2024-08-15T12:00:00+00:00, 16 times revised"
     },
     {
       "name": "bad tick",

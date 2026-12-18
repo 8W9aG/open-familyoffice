@@ -1,0 +1,17 @@
+name: Back the team that kept three clean sheets
+description: "On the Primeira Liga (P1), Ligue 2 (F2), the 2. Bundesliga (D2), the Bundesliga (D1) and La Liga (SP1). A team's clean-sheet run is the number of its last league matches in the same division and season, before the match date, in which it conceded no goal. When exactly one team of a match conceded no goal in each of its last 3 such matches, it bets one unit, 1% of the bankroll, on that team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, the other team and other matches aren't bet. It revises football-clean-sheet-fade, which bet on the other team and lost while the closing line moved toward the team with the run. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [P1, F2, D2, D1, SP1]
+benchmark: cash
+family: football-clean-sheet-fade
+parameters:
+  min_clean: 3
+  unit_stake: 0.01
+wanted:
+  - dataset: football-expected-goals
+    provider: Understat or FBref (expected goals per match)
+    access: free
+    adds: Each team's expected goals against in each match of P1, F2, D2, D1 and SP1
+    expected: Lets the rule back only the runs earned by allowing few chances, which are the runs most likely to show a real change in the defence
+    impact: medium

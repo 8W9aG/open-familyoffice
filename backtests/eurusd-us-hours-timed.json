@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 17513 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 8, 28 suspect moves, first 2024-03-20T18:00:00+00:00, 17 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 17513 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 8, 28 suspect moves, first 2024-03-20T18:00:00+00:00, 10 times revised"
     },
     {
       "name": "bad tick",
@@ -892,7 +892,7 @@
     "mean gross exposure": 0.335846039632,
     "time in market": 0.335846039632,
     "capital efficiency": -0.272688647581,
-    "dsr": 0.000227721220771,
+    "dsr": 0.000227837202902,
     "sharpe": -0.0126883179939,
     "sharpe, excess": -0.0239289273718,
     "autocorrelation": -0.0262275746846,

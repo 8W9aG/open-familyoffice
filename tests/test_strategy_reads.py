@@ -272,10 +272,10 @@ def test_strategies_reads_records_and_visible_records_handle_read_only_tickers(t
     # Hourly strategy reads SIG's hourly source.
     assert Source("av-hourly", "SIG") in strategies.reads(reg, hourly_s)
 
-    # Mixing hourly and daily reads of a ticker with an hourly source fails in records().
+    # Hourly and daily reads of a ticker with an hourly source load both sources (#2614).
     store = Store(tmp_path / "store")
-    with pytest.raises(ValueError, match=r"SIG is read as hourly and as daily bars"):
-        strategies.records(reg, store, [hourly_s, no_bench])
+    both = strategies.records(reg, store, [hourly_s, no_bench])
+    assert Source("av-hourly", "SIG") in both and Source("prices", "SIG") in both
 
     # Different hourly-capable tickers read at different horizons do not collide.
     other_daily = Strategy("d2", "D2", "D", "daily", "live", ("BBB",), (), {}, reads=("SIG2",))

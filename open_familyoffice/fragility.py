@@ -328,6 +328,7 @@ def for_portfolio(
     """
     from open_familyoffice.harness import simulate
     from open_familyoffice.portfolios import combined
+    from open_familyoffice.strategies import DailyBars
 
     # Rebuild the combined policy on each scaled record set so every holding sees scaled past.
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
@@ -335,6 +336,8 @@ def for_portfolio(
     price_sources = {
         registry.tickers[t].price_in(records) for s in held for t in (*s.tickers, *s.reads)
     }
+    # A slower member's daily copy of a price series is scaled too (#2614).
+    price_sources |= {d for s in price_sources if (d := DailyBars(s.dataset, s.symbol)) in records}
 
     def rerun(sm: Market, sr: Records) -> Run:
         """Simulate the portfolio on a scaled crisis market and record set.

@@ -1,0 +1,8 @@
+name: aussportsbetting AFL odds
+description: "Head-to-head, line and total prices of every AFL match from June 2009, from aussportsbetting.com's spreadsheet afl.xlsx (#3507). They are kept in the AFL Tables match rows (matches/AFL.jsonl), as odds keys <book>.<stage>.<outcome>. Odds Portal's average head-to-head prices, and the number of bookmakers in the average, are in every match. They are kept as closing prices, because the sheet doesn't say when they were taken. The open, minimum, maximum and close prices start on 22 March 2013. They are Pinnacle's before 2 April 2018 and bet365's from that day. The sheet gives no time for any price: an open price is known some days before the match, a close price only at the start, and a minimum or maximum only after the close. The site is behind a Cloudflare challenge, so the maintainer downloads the file in a browser and puts it in the Volume's inbox (inbox/aussportsbetting/afl.xlsx). Then open-familyoffice aussportsbetting, or the Modal task import-aussportsbetting, reads it. The file's terms say: 'This data set is intended for personal use only. Do not make this data available on another website.' And: 'It is a condition of use that you do not rely upon the information provided in this spreadsheet when making wagering decisions.' So the prices stay private on the Modal Volume, the site shows only results derived from them, and no live bet may rest on them. The sheet says that it may contain errors, and some rows have a note such as 'Closing figures aren't reliable', kept as odds_note."
+provider: aussportsbetting.com
+url: https://www.aussportsbetting.com/data/
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]

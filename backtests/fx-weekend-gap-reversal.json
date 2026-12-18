@@ -91,37 +91,37 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 17517 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 8, 28 suspect moves, first 2024-03-20T18:00:00+00:00, 17 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 17517 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 8, 28 suspect moves, first 2024-03-20T18:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 17307 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 20 suspect moves, first 2024-03-20T18:00:00+00:00, 8 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 17307 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 20 suspect moves, first 2024-03-20T18:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17563 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 13 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17563 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 17565 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 14, 19 suspect moves, first 2024-02-28T01:00:00+00:00, 13 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 17565 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 14, 19 suspect moves, first 2024-02-28T01:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 17280 bars: gaps not counted, 0 runs of 5 or more equal closes, 25 suspect moves, first 2024-04-04T18:00:00+00:00, 13 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 17280 bars: gaps not counted, 0 runs of 5 or more equal closes, 25 suspect moves, first 2024-04-04T18:00:00+00:00, 1 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDCHF, 17427 bars: gaps not counted, 0 runs of 5 or more equal closes, 19 suspect moves, first 2024-03-21T08:00:00+00:00, 19 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDCHF, 17427 bars: gaps not counted, 0 runs of 5 or more equal closes, 19 suspect moves, first 2024-03-21T08:00:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDCAD, 17571 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 16 suspect moves, first 2024-04-05T12:00:00+00:00, 23 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDCAD, 17571 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 16 suspect moves, first 2024-04-05T12:00:00+00:00, 3 times revised"
     },
     {
       "name": "bad tick",

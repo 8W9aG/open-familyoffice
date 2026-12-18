@@ -77,7 +77,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GC, 13909 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 265 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GC, 13909 bars: gaps not counted, 0 runs of 5 or more equal closes, 11 suspect moves, first 2024-07-30T07:00:00+00:00, 20 times revised"
     },
     {
       "name": "bad tick",
@@ -692,16 +692,16 @@
     "mean gross exposure": 0.00431437405623,
     "time in market": 0.00431437405623,
     "capital efficiency": -7.1630687068,
-    "dsr": 0.00770564582794,
+    "dsr": 0.00771543046172,
     "sharpe": 0.00392608179115,
     "sharpe, excess": -0.0116970688817,
     "autocorrelation": 0.0126855665149,
-    "ljung-box p": 0.322359665704,
+    "ljung-box p": 0.322359665705,
     "beta, benchmark": 2.04368241809e-23,
     "beta, market": 5.01360501501e-16,
     "beta, market down": -6.5076873869e-16,
     "beta, market up": 1.6188587268e-15,
-    "excess over exposure-matched buy and hold": -5.53651465447e-06,
+    "excess over exposure-matched buy and hold": -5.53623929632e-06,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 60.0,

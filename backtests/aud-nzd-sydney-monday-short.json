@@ -87,12 +87,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17592 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 17592 bars: gaps not counted, 4 runs of 5 or more equal closes, the longest 20, 13 suspect moves, first 2024-04-10T12:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 17594 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 14, 19 suspect moves, first 2024-02-28T01:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 17594 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 14, 19 suspect moves, first 2024-02-28T01:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -1377,7 +1377,7 @@
     "mean gross exposure": 0.0429691940434,
     "time in market": 0.0429691940434,
     "capital efficiency": -0.700569337293,
-    "dsr": 2.22766278406e-05,
+    "dsr": 2.13778152406e-05,
     "sharpe": 0.0098787413479,
     "sharpe, excess": -0.0232367449352,
     "autocorrelation": 0.0256291536187,

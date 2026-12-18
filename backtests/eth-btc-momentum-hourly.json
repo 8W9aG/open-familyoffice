@@ -102,12 +102,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104812 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 110 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104812 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 108 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93147 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 89 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93147 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 87 times revised"
     },
     {
       "name": "bad tick",

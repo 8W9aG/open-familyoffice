@@ -90,8 +90,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CADUSD, 6047 bars: 872 expected days missing in 869 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): CADUSD, 6047 bars: 872 expected days missing in 869 runs, the longest 2, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "bad tick",

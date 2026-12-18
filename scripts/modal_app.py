@@ -45,6 +45,7 @@ TASKS = (
     "tick-only",
     "evaluate-new",
     "import-optionsdx",
+    "import-aussportsbetting",
     "pull-spinco-prices",
     "pull-gdelt",
     "evaluate",
@@ -184,6 +185,17 @@ def _import_optionsdx() -> None:
 
     new, revised = import_folder(Store(Path(DATA)), Path(DATA) / INBOX)
     print(f"{new} new and {revised} revised values")
+    volume.commit()
+
+
+def _import_aussportsbetting() -> None:
+    """Keep the prices of the AFL spreadsheet waiting in the Volume's inbox, then commit (#3507)."""
+    from open_familyoffice.data.aussportsbetting import FILE, INBOX, import_file
+
+    found, kept, missing = import_file(Path(DATA), Path(DATA) / INBOX / FILE, datetime.now(UTC))
+    print(f"{found} matches in the sheet, {kept} rows new or changed")
+    for line in missing:
+        print(f"no AFL Tables row: {line}")
     volume.commit()
 
 
@@ -362,9 +374,9 @@ def tick(
     Args:
         task: ``scheduled`` (default), ``tick-only``, ``evaluate-new``, ``evaluate``,
             ``split-hourly``, ``restamp-fx``, ``evaluation-starts``, ``import-optionsdx``,
-            ``pull-matches``, ``pull-afl``, ``pull-filings``, ``pull-congress``,
-            ``pull-spinco-prices``, ``pull-gdelt``, ``pull-polymarket-wallets`` or
-            ``pull-polymarket-wallet-makers``.
+            ``import-aussportsbetting``, ``pull-matches``, ``pull-afl``, ``pull-filings``,
+            ``pull-congress``, ``pull-spinco-prices``, ``pull-gdelt``,
+            ``pull-polymarket-wallets`` or ``pull-polymarket-wallet-makers``.
         arg: Task argument (strategy id, CIKs, year, ``division:seasons``, AFL seasons such
             as ``2027``, or a series).
         venue: Cost model venue for ``evaluate``.
@@ -382,6 +394,7 @@ def tick(
         "tick-only": _run_tick,
         "evaluate-new": _evaluate_new,
         "import-optionsdx": _import_optionsdx,
+        "import-aussportsbetting": _import_aussportsbetting,
         "pull-spinco-prices": _pull_spinco_prices,
         "pull-gdelt": _pull_gdelt,
     }

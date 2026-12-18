@@ -87,12 +87,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 17513 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 8, 28 suspect moves, first 2024-03-20T18:00:00+00:00, 17 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 17513 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 8, 28 suspect moves, first 2024-03-20T18:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 17303 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 20 suspect moves, first 2024-03-20T18:00:00+00:00, 8 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 17303 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 7, 20 suspect moves, first 2024-03-20T18:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",

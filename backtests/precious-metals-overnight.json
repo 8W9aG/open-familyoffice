@@ -96,12 +96,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 38847 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 51 suspect moves, first 2004-12-08T14:30:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 38847 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 51 suspect moves, first 2004-12-08T14:30:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 36312 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 60 suspect moves, first 2007-06-26T13:30:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 36312 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 60 suspect moves, first 2007-06-26T13:30:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
