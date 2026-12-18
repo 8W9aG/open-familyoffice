@@ -44,9 +44,6 @@ from open_familyoffice.units import (
     HORIZONS,
     HOURLY,
     MARKETS,
-    PREDICTION,
-    SHARED_POOL,
-    SPORTS_BETTING,
     WEIGHTINGS,
     Registry,
 )
@@ -328,9 +325,8 @@ def _least(rng: random.Random, ids: Iterable[str], used: Counter[str]) -> list[s
 def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, list[str]]:
     """An explore portfolio's strategies, one in the market at least, and its weighting.
 
-    A portfolio that holds a strategy of a betting or prediction market never draws the shared
-    pool (#1427), whatever the draw's market. Its members are sleeves, which have no targets
-    for the pool to read (#1709).
+    Any weighting but a regime can be drawn. A portfolio of betting or contract sleeves can
+    draw the shared pool too, which weighs sleeves by their runs (#3482, #1747).
 
     Args:
         rng: The draw's random generator.
@@ -345,11 +341,8 @@ def _portfolio(rng: random.Random, registry: Registry, d: Draw) -> dict[str, lis
     first = rng.choice(inside)
     rest = [s for s in ids if s != first]
     held = [first, *rng.sample(rest, rng.randint(1, min(5, len(rest))))]
-    # A betting or contract member makes the portfolio sleeves, not targets: no shared pool.
-    replayed = {SPORTS_BETTING, PREDICTION}
-    bets = any(markets_of(registry, registry.strategies[s]) & replayed for s in held)
     # A regime needs a condition that the draw can't write, so the draw never gives it (#3126).
-    rules = [w for w in WEIGHTINGS if not (bets and w == SHARED_POOL) and w != REGIME]
+    rules = [w for w in WEIGHTINGS if w != REGIME]
     return {"strategies": sorted(held), "weighting": [rng.choice(rules)]}
 
 

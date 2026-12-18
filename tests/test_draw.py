@@ -14,7 +14,6 @@ from open_familyoffice.research.markets import markets_of, priced, strategy_hori
 from open_familyoffice.switching.regime import REGIME
 from open_familyoffice.units import (
     PREDICTION,
-    SHARED_POOL,
     SPORTS_BETTING,
     WEIGHTINGS,
     Dataset,
@@ -246,25 +245,33 @@ def test_an_explore_portfolio_holds_a_strategy_in_its_market():
         assert stub.suggestions["weighting"][0] in WEIGHTINGS
 
 
-def test_an_explore_portfolio_of_bets_never_draws_the_shared_pool():
+def test_an_explore_portfolio_holds_its_market_s_strategy_and_at_most_five_others():
     reg = _registry()
+    others = {f"e{i}": replace(reg.strategies["s1"], id=f"e{i}") for i in range(7)}
+    reg = replace(reg, strategies={"s2": reg.strategies["s2"], **others})
+    sizes = set()
+    for seed in range(200):
+        stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
+        held = d._portfolio(random.Random(seed), reg, stub)["strategies"]
+        assert "s2" in held  # the one strategy in the draw's market
+        sizes.add(len(held))
+    assert sizes == {2, 3, 4, 5, 6}
+
+
+def test_an_explore_portfolio_of_bets_or_contracts_can_draw_the_shared_pool():
+    # The pool weighs sleeves by their runs (#3482), so bets and contracts draw it (#1747).
     for market in (SPORTS_BETTING, PREDICTION):
+        reg = _registry()
         gld = replace(reg.tickers["GLD"], market=market)  # s2 is in this market now
         reg = replace(reg, tickers={**reg.tickers, "GLD": gld})
         drawn = set()
         for seed in range(60):
             stub = d.Draw("x", "t", 0, "portfolios", "explore", market, "monthly")
             drawn |= set(d._portfolio(random.Random(seed), reg, stub)["weighting"])
-        assert drawn == set(WEIGHTINGS) - {SHARED_POOL, REGIME}
-    reg = _registry()
-    drawn = set()
-    for seed in range(60):
-        stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
-        drawn |= set(d._portfolio(random.Random(seed), reg, stub)["weighting"])
-    assert SHARED_POOL in drawn and REGIME not in drawn  # a regime needs a condition (#3126)
+        assert drawn == set(WEIGHTINGS) - {REGIME}  # a regime needs a condition (#3126)
 
 
-def test_an_explore_portfolio_with_a_betting_member_in_another_market_never_draws_the_pool():
+def test_an_explore_portfolio_with_a_betting_member_in_another_market_can_draw_the_pool():
     # The draw is in commodities (s2), and s1 bets: a mixed portfolio is sleeves (#1709).
     reg = _registry()
     for market in (SPORTS_BETTING, PREDICTION):
@@ -274,7 +281,7 @@ def test_an_explore_portfolio_with_a_betting_member_in_another_market_never_draw
         for seed in range(60):
             stub = d.Draw("x", "t", 0, "portfolios", "explore", "commodities", "monthly")
             drawn |= set(d._portfolio(random.Random(seed), bets, stub)["weighting"])
-        assert drawn == set(WEIGHTINGS) - {SHARED_POOL, REGIME}
+        assert drawn == set(WEIGHTINGS) - {REGIME}
 
 
 # The ledger, the steps and the command

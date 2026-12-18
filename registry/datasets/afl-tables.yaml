@@ -1,0 +1,8 @@
+name: AFL Tables
+description: "Australian Football League (VFL before 1990) matches from 1897, one page for each season on afltables.com (#1504). They are kept as rows of the football match table: afl.rows reads a season page, football.save keeps the rows in the store's matches/AFL.jsonl, and football.read reads the rows pulled by a time. A row has the date, the start time in UTC, the home and away teams, each team's goals and behinds at each quarter, the final points (in home_goals and away_goals, so that the betting replay finds the winner), the venue, the attendance (from 1921, with gaps before), and whether the match is a final. The page gives each start time at the venue, and the time in AEST where the two differ. afl.VENUES maps each venue to its time zone. The site's notes say that some times of West Coast, Port Adelaide and Adelaide matches are wrong. The site has no odds. It has no terms of use and no robots.txt, and its notes say that its data is unofficial and not always correct. The rows are pulled slowly, one page every 3 seconds, by hand (open-familyoffice afl-tables, or the Modal task pull-afl), not by the tick. They stay private on the Modal Volume, and the site shows only results derived from them."
+provider: AFL Tables
+url: https://afltables.com/afl/afl_index.html
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]
