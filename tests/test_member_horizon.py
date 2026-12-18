@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from open_familyoffice import portfolios
 from open_familyoffice.harness import Settings, simulate
 from open_familyoffice.portfolios import combined, portfolio_market, simulated_portfolio
 from open_familyoffice.schedule import period
@@ -104,3 +105,36 @@ def test_a_shared_pool_reads_the_held_targets_as_the_members_demand():
         policy(t, {})
     assert len({asked[t]["b"] for t in HOURS if t.month == 2}) == 1
     assert len({asked[t]["a"] for t in HOURS if t.month == 2}) == 10
+
+
+def test_a_member_that_is_due_gets_the_drifted_weights(monkeypatch):
+    reg, p, records = _mixed()
+    given = []
+
+    def policy_of(_registry, strategy, *_args, **_kwargs):
+        def policy(now, drifted):
+            given.append((strategy.id, now, drifted))
+            return {}
+
+        return policy
+
+    monkeypatch.setattr(portfolios, "strategy_policy", policy_of)
+    policy = combined(reg, p, records, _deciding({"a": [], "b": []}))
+    first, second = {"AAA": 0.25}, {"AAA": 0.5}
+    policy(HOURS[0], first)
+    policy(HOURS[1], second)
+    assert given == [("a", HOURS[0], first), ("b", HOURS[0], first), ("a", HOURS[1], second)]
+
+
+def test_a_windowed_weighting_reads_each_tickers_closes_with_its_own_delay(monkeypatch):
+    reg, p, records = _mixed(weighting="inverse_volatility", window=5)
+    delays = {"AAA": timedelta(minutes=1), "BBB": timedelta(minutes=2)}
+    monkeypatch.setattr(portfolios, "_ticker_delays", lambda *_: delays)
+    read = []
+
+    def feed(_records, _now, delay=None):
+        read.append(delay)
+        return []
+
+    combined(reg, p, records, _deciding({"a": [], "b": []}), feed=feed)(HOURS[0], {})
+    assert [d for d in read if d is not None] == list(delays.values())
