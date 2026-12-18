@@ -112,6 +112,9 @@ def test_no_signal_without_enough_seasons_recent_shares_or_earlier_shares() -> N
     assert fha.signal(fixture, records, PARAMS) is False  # no season read
     records.read(_season("0001", date(2000, 8, 1), 3))
     assert fha.signal(fixture, records, {**PARAMS, "min_seasons": 0}) is False  # one season
+    two = fha.AwayRecords()
+    two.read(_history((2, 2))[8:])  # only the two recent seasons: no earlier mean
+    assert fha.signal(fixture, two, {**PARAMS, "min_seasons": 0}) is False
     records = fha.AwayRecords()
     records.read(_history((2, 2)))
     assert fha.signal(fixture, records, {**PARAMS, "min_seasons": 3}) is False

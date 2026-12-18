@@ -74,7 +74,7 @@ def signal(match: betting.Match, records: AwayRecords, params: Mapping[str, Any]
     """
     recent = int(params["recent"])
     seasons = records.before(match)
-    if len(seasons) < recent:
+    if len(seasons) <= recent:  # E needs at least one season, or its mean is not defined
         return False
     min_matches = int(params["min_matches"])
     last = [records.away_share(match.division, s, min_matches) for s in seasons[-recent:]]
