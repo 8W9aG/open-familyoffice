@@ -371,3 +371,24 @@ def test_pull_afl_pulls_the_given_seasons_or_this_year_into_the_volume_then_comm
     this_year = datetime.now(UTC).year
     assert calls == [(Path("/data"), [2025, 2026]), "commit",
                      (Path("/data"), [this_year]), "commit"]  # fmt: skip
+
+
+def test_import_aussportsbetting_keeps_the_inbox_sheet_then_commits(monkeypatch, capsys):
+    """The task reads the sheet in the Volume's inbox, prints what it kept, and commits (#3507)."""
+    from open_familyoffice.data.markets import aussportsbetting
+
+    modal_app, calls = _app(), []
+
+    def fake(root, path, pulled):
+        calls.append((root, path, pulled.tzinfo is not None))
+        return 3, 2, ["2010-01-01 Essendon v Melbourne"]
+
+    monkeypatch.setattr(aussportsbetting, "import_file", fake)
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    modal_app.tick.local("import-aussportsbetting")
+    inbox = Path("/data") / "inbox" / "aussportsbetting" / "afl.xlsx"
+    assert calls == [(Path("/data"), inbox, True), "commit"]
+    assert capsys.readouterr().out.splitlines() == [
+        "3 matches in the sheet, 2 rows new or changed",
+        "no AFL Tables row: 2010-01-01 Essendon v Melbourne",
+    ]
