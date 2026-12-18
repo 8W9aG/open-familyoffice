@@ -1,5 +1,11 @@
 # Crude oil futures at a volatility target, rebalanced monthly
 
+## In brief
+
+- **Claim:** Holding crude futures at a 30% volatility target, rebalanced monthly, beats holding them at full weight after costs.
+- **Rule:** At the start of each month, hold `CL` at min(1.0, 0.30 / its 21-day annualized volatility), with the rest in bills.
+- **Result:** Sharpe -0.10 against CL's -0.01 from 2000 to 2026, with a drawdown of 96% against 99%; rejected.
+
 ## The claim
 
 At the start of each month, hold `CL` (the WTI crude oil front-month future) long at the weight `min(1.0, 0.30 / σ_21)`, where `σ_21` is the annualized volatility of `CL`'s last 21 daily returns. Keep the rest in three-month US Treasury bills (`DTB3`). This rule has a higher net Sharpe ratio than `CL` held at full weight, after costs and UK tax. It also has a lower volatility and a smaller largest loss than a fixed position in `CL` at the same mean weight.
@@ -40,3 +46,40 @@ Section 4 of `docs/tickers/CL.md` says that the latest build has no usable edge 
 Expected: the realized volatility falls from about 41% to about 30%, and the largest loss falls well below `CL`'s 98%. The Sharpe ratio before costs rises a little, because crude's high-volatility months (2008, 2020) had low returns. Costs stay small, because the rule trades once a month. But `CL`'s own Sharpe ratio is only about 0.2, and Cederburg et al. find small gains out of sample. So the DSR most likely fails 0.95. The most likely verdict is rejected, with the risk claim held.
 
 Refuted if the net Sharpe ratio is at or below `CL`'s, or if the DSR is below 0.95. The risk claim is refuted if the book's volatility or largest loss is not below that of a fixed position in `CL` at the book's mean gross weight, on the same days.
+
+## The result
+
+The test: `uv run python scripts/backtest.py crude-vol-managed-monthly`, on Yahoo Finance's daily `CL=F` bars, back-adjusted at each roll, from 2000-10-03 to 2026-12-17 (6,580 trading days). The rule acts at the start of each month. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay the registry's futures costs and UK tax. The benchmark is `CL` bought and held.
+
+**Verdict label: rejected.** The deflated Sharpe ratio was **0.311** against 0.95, over 1 trial, and StepM did not reject zero alpha. The excess after costs and tax failed: the mean excess over `CL` was **−0.000137** a period. The maximum drawdown check failed, at 95.9% against the cap of 50%. The look-ahead oracle and the position check (85.7% mean gross exposure) passed. The trading-speed warning failed: costs took **113%** of the Sharpe ratio before costs.
+
+| Metric | Strategy, net | Buy and hold (`CL`) |
+| --- | --- | --- |
+| Total | −78.6% | −84.9% |
+| A year | −5.7% | −7.0% |
+| Volatility | 31.0% | 41.5% |
+| Sharpe ratio | −0.10 | −0.01 |
+| Max drawdown | −95.9% | −99.3% |
+
+**The risk claim, against a fixed position.** I took the harness's daily net returns from `backtests/crude-vol-managed-monthly.json` and scaled the benchmark's returns by the book's mean gross weight, 0.857. That fixed position had a volatility of 35.6% and a largest loss of 98.2%. The book had 31.1% and 95.9%. So the risk claim held, but the drawdown was only a little smaller. Both lost almost everything from 2008 to 2020.
+
+| Span | Book, Sharpe | `CL`, Sharpe | Book, largest loss | Fixed 0.857, largest loss |
+| --- | ---: | ---: | ---: | ---: |
+| 2000 to 2008 | +0.33 | +0.15 | −47.6% | −75.0% |
+| 2009 to 2019 | −0.36 | −0.24 | −85.2% | −84.0% |
+| 2020 to 2026 | −0.01 | +0.24 | −68.7% | −79.9% |
+
+These Sharpe ratios are of the daily returns, not over bills, so they differ from the table above.
+
+**Did the thesis hold?** No. The return claim was refuted: the net Sharpe ratio was below `CL`'s, and the DSR failed. The risk claim held, because the volatility fell by about 13% against a fixed position at the same weight. The table shows where the scaling helped: from 2000 to 2008 its Sharpe ratio was higher than `CL`'s, and its largest loss much smaller. From 2009 to 2019 it was worse than `CL` on both. This run did not record the monthly weights, so it does not show why.
+
+**The after-the-source check.** The source's `sample_end` is `data_through: 2026-12-15`, the end of the data. So only 2 periods came after it, too few for the check.
+
+## What the unit had to do without
+
+- **Single contracts.** The series is Yahoo's front month, back-adjusted by ratio at each roll. The costs took more than the Sharpe ratio before costs. This series has no quote for each contract, so the cost of each trade is an estimate, not a measured spread.
+- **A lower target with leverage.** The cap of 1.0 means the book never scales up in calm months. So the book is a filter that cuts risk, not a constant-risk position as in Moskowitz, Ooi and Pedersen.
+
+## Literature issues
+
+None. Each source that the thesis cites has a page in `docs/literature/`.
