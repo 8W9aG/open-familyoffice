@@ -1,13 +1,13 @@
 """Back the team whose strength in the odds rose more than its opponent's over its last matches.
 
 The claim is that the odds move a team's strength toward new information in steps that are
-too small. So a team whose market rating rose over its last ``lookback`` matches, by ``gap``
-or more above its opponent's rise, is too long in the next match.
+too small. Look at the rise of each team's market rating over its last ``lookback`` matches.
+When one team's rise is ``gap`` or more above its opponent's, that team is too long.
 
 A market rating comes from the odds alone. The market's view of a match is
-d = ln(p_home / p_away), from the mean-odds fair probabilities of the individual bookmakers.
-Each team of a division has a rating, at 0 when the team is first seen there, and each
-division has a home term, at 0. After each priced match, in date order, the error is
+d = ln(p_home / p_away). The fair probabilities come from the mean odds of the individual
+bookmakers. Each team of a division has a rating, at 0 when the team is first seen there.
+Each division has a home term, at 0. After each priced match, in date order, the error is
 e = d - (home term + r_home - r_away). The home rating grows by ``k`` * e, the away rating
 falls by ``k`` * e, and the home term grows by ``k_home`` * e. Ratings carry across seasons.
 

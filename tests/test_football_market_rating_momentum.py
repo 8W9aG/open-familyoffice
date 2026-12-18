@@ -116,3 +116,10 @@ def test_step_reads_history_once_and_keeps_its_state() -> None:
     assert same is ratings
     assert ratings.seen == 4
     assert [b.outcome for b in again[0].bets] == [HOME]
+
+
+def test_momentum_spans_the_last_lookback_matches_of_a_long_path() -> None:
+    ratings = mrm.Ratings(0.5, 0.0)
+    ratings.path[("E0", "A")] = [0.0, 1.0, 3.0, 6.0, 10.0]
+    assert ratings.momentum("E0", "A", 1, 0) == pytest.approx(4.0)
+    assert ratings.momentum("E0", "A", 3, 0) == pytest.approx(9.0)
