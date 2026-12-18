@@ -19,7 +19,6 @@ from __future__ import annotations
 import bisect
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import cast
 
 from open_familyoffice.store import Bar
 
@@ -33,19 +32,29 @@ class Summed:
     parts: list[Sequence[Bar]]  # each filings list that was read, the earliest window first
     prices: Sequence[Bar]  # the price bars list that was read
     sizes: list[int] = field(default_factory=list)  # each part's length when it was read
-    filings: Sequence[Bar] = ()  # the parts, one after the other
+    joined: list[Bar] = field(default_factory=list)  # two or more parts, one after the other
     pos: int = 0  # how many filings are summed into the bars
     read: int = 0  # how many price bars are read
     day0: str | None = None  # the first close's day: older filings never count
     bars: list[Bar] = field(default_factory=list)
     days: list[str] = field(default_factory=list)  # each bar's day, YYYY-MM-DD
     marks: list[tuple[int, int]] = field(default_factory=list)  # (pos, read) before each bar
-    keys: list[str] = field(default_factory=list)  # each price bar read: :func:`_key`
+    keys: list[str | None] = field(default_factory=list)  # each price bar read: :func:`_key`
 
     def __post_init__(self) -> None:
         """Join the parts. One part is kept itself, so it grows as the feed adds to it."""
         self.sizes = [len(part) for part in self.parts]
-        self.filings = self.parts[0] if len(self.parts) == 1 else [b for p in self.parts for b in p]
+        if len(self.parts) > 1:
+            self.joined = [b for part in self.parts for b in part]
+
+    @property
+    def filings(self) -> Sequence[Bar]:
+        """The filings of every part, in time order: one part itself, or the joined parts.
+
+        Returns:
+            The filings.
+        """
+        return self.parts[0] if len(self.parts) == 1 else self.joined
 
     def takes(self, parts: Sequence[Sequence[Bar]], prices: Sequence[Bar]) -> bool:
         """Whether the bars summed so far are still the bars of these lists.
@@ -62,7 +71,8 @@ class Summed:
             True when the bars summed so far hold, and :meth:`extend` can go on from them.
         """
         old = self.parts
-        if not (len(parts) == len(old) and all(p is q for p, q in zip(parts, old, strict=True))
+        # The same lists: the cache holds the old ones, so no other list can have their id.
+        if not ([id(p) for p in parts] == [id(p) for p in old]
                 and [len(p) for p in parts[:-1]] == self.sizes[:-1]
                 and len(parts[-1]) >= self.sizes[-1] and len(prices) >= self.read):  # fmt: skip
             return False
@@ -76,7 +86,7 @@ class Summed:
         """Add the last part's new filings to the joined filings, when there are two parts."""
         last = self.parts[-1]
         if len(self.parts) > 1:
-            cast(list[Bar], self.filings).extend(last[self.sizes[-1] :])
+            self.joined += last[self.sizes[-1] :]
         self.sizes[-1] = len(last)
 
     def extend(self, name: str) -> list[Bar]:
@@ -89,28 +99,28 @@ class Summed:
             The bars, each with ``value``, in time order.
         """
         filings, n = self.filings, len(self.filings)
-        if self.days and self.pos < n and filings[self.pos].time[:10] <= self.days[-1]:
-            self._back(bisect.bisect_left(self.days, filings[self.pos].time[:10]))
+        if self.days and self.pos < n and _day(filings[self.pos]) <= self.days[-1]:
+            self._back(bisect.bisect_left(self.days, _day(filings[self.pos])))
         while self.read < len(self.prices):
             bar = self.prices[self.read]
             if CLOSE not in bar.values:
                 self._next(bar)
                 continue
-            day = bar.time[:10]
+            day = _day(bar)
             if self.day0 is None:  # filings before the first close never pile up onto a bar
                 self.day0 = day
-                self.pos = bisect.bisect_left(filings, day, key=lambda b: b.time[:10])
+                self.pos = bisect.bisect_left(filings, day, key=_day)
             if not self.bars:
-                while self.pos < n and filings[self.pos].time[:10] < self.day0:  # came late
+                while self.pos < n and _day(filings[self.pos]) < self.day0:  # came late
                     self.pos += 1
                 if self.pos == n:  # no filing yet: a later filing may still fall on this day
                     break
-                if filings[self.pos].time[:10] > day:  # before the first filing
+                if _day(filings[self.pos]) > day:  # before the first filing
                     self._next(bar)
                     continue
             self.marks.append((self.pos, self.read))
             total = 0.0
-            while self.pos < n and filings[self.pos].time[:10] <= day:
+            while self.pos < n and _day(filings[self.pos]) <= day:
                 total += filings[self.pos].values.get(name, 0.0)
                 self.pos += 1
             self.bars.append(Bar(bar.time, {"value": total}))
@@ -140,16 +150,28 @@ class Summed:
         self.keys = self.keys[: self.read]
 
 
-def _key(bar: Bar) -> str:
-    """What the sums read of a price bar: its time when it has a close, else nothing.
+def _day(bar: Bar) -> str:
+    """A bar's day, the part of its time before the ``T``.
+
+    Args:
+        bar: The bar.
+
+    Returns:
+        The day, as YYYY-MM-DD.
+    """
+    return bar.time[:10]
+
+
+def _key(bar: Bar) -> str | None:
+    """What the sums read of a price bar: its time when it has a close.
 
     Args:
         bar: The price bar.
 
     Returns:
-        The time, or an empty string.
+        The time, or None when the bar has no close.
     """
-    return bar.time if CLOSE in bar.values else ""
+    return bar.time if CLOSE in bar.values else None
 
 
 InsiderCache = dict[tuple[str, str], Summed]

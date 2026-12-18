@@ -10,7 +10,7 @@ from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.feed import incremental
 from open_familyoffice.storage.insider_days import summed
 from open_familyoffice.store import Bar
-from open_familyoffice.strategies import Data
+from open_familyoffice.strategies import Data, targets_for
 from open_familyoffice.units import Dataset, Registry, Source, Ticker
 
 T0 = datetime(2024, 1, 1, 21, tzinfo=UTC)
@@ -137,9 +137,12 @@ def test_a_new_price_list_with_the_same_closes_keeps_the_sums():
     prices, filings = _closes(1, 2, 3), [_bar(1, buys=1.0), _bar(3, buys=2.0)]
     cache = {}
     first = summed(cache, "A", "buys", [filings], prices)
+    assert summed(cache, "A", "buys", [filings], prices) is first  # nothing new: the same list
     revised = [*prices[:2], _bar(3, Close=7.0), _bar(4, Close=1.0)]  # a revised close
     assert summed(cache, "A", "buys", [filings], revised) is first
     assert first == _reference(filings, revised, "buys")
+    later = [*revised[:1], _bar(2, 5, Close=1.0), *revised[2:]]  # a close at another time
+    assert summed(cache, "A", "buys", [filings], later) == _reference(filings, later, "buys")
     moved = [*revised[:1], _bar(2, Volume=1.0), *revised[2:]]  # a close removed: summed again
     again = summed(cache, "A", "buys", [filings], moved)
     assert again is not first
@@ -186,3 +189,58 @@ def test_data_keeps_the_sums_across_reads_of_one_run(seed):
         for field in FIELDS:
             assert kept.insider("A", field) == fresh.insider("A", field)
     assert cache  # the reads kept their sums
+
+
+def _spied(monkeypatch, module):
+    """Record each ``Data`` that ``module`` builds."""
+    made = []
+
+    def spy(*args, **kwargs):
+        made.append(Data(*args, **kwargs))
+        return made[-1]
+
+    monkeypatch.setattr(module, "Data", spy)
+    return made
+
+
+def test_each_act_of_a_run_reads_one_insider_cache(monkeypatch):
+    from open_familyoffice import harness, ready
+    from open_familyoffice.spec import check
+    from open_familyoffice.units import Strategy
+
+    reg, px, ins = _registry()
+    rule = check(
+        {"score": {"price": {}}, "when": {"gt": {
+            "a": {"sum": {"of": {"insider": {"field": "buys"}}, "window": "k"}},
+            "b": {"value": {"name": "zero"}}}},
+         "sizing": {"weights": "equal", "side": "long"}},
+        {"k": 2, "zero": 0}, ("A",),
+    )  # fmt: skip
+    s = Strategy("s", "S", "d", "daily", "prelive", ("A",), (), {"k": 2, "zero": 0}, rule=rule)
+    days = [T0 + timedelta(days=d) for d in range(6)]
+    records = {
+        px: [_line(t, {"Close": 10.0}, t) for t in days],
+        ins: [_line(days[2], {"buys": 1.0}, days[2])],
+    }
+    made = _spied(monkeypatch, ready)
+    m = harness.market({"A": records[px]}, days[-1] + timedelta(days=30))
+    # Two insider bars first come at the fourth time, the last one that trimming allows.
+    assert len(m.times) == 6
+    assert ready.first_ready(m.times, m.closes, reg, s, records) == 3
+    assert len(made) == 4 and all(d._insider is made[0]._insider for d in made)
+    made = _spied(monkeypatch, harness)
+    policy = harness.strategy_policy(reg, s, records, targets_for(s))
+    assert [policy(t, {}) for t in days[3:]] == [{"A": 1.0}, {}, {}]  # the window moves on
+    assert all(d._insider is made[0]._insider for d in made) and made[0]._insider
+    assert all(callable(d.splits) for d in made)
+
+
+def test_three_windows_grow_only_in_the_last_one():
+    prices, cache = _closes(1, 2, 3, 4, 5), {}
+    a, b, c = [_bar(1, buys=1.0)], [_bar(2, buys=2.0), _bar(3, 1, buys=3.0)], [_bar(4, buys=4.0)]
+    first = summed(cache, "A", "buys", [a, b, c], prices)
+    assert summed(cache, "A", "buys", [a, b, c], prices) is first  # nothing new: the same list
+    c.append(_bar(5, buys=5.0))
+    assert summed(cache, "A", "buys", [a, b, c], prices) == _reference(a + b + c, prices, "buys")
+    b.append(_bar(3, 23, buys=6.0))  # an earlier window that grows: summed from the start
+    assert summed(cache, "A", "buys", [a, b, c], prices) == _reference(a + b + c, prices, "buys")

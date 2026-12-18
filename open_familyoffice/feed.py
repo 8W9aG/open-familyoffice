@@ -90,7 +90,7 @@ class Basis:
         times = self.times[keep:shown]
         if found:
             new = [self.latest[time] for time in times]
-            tail = [scaled(b, f) for b, f in zip(new, _factors(new, found), strict=True)]
+            tail = list(map(scaled, new, _factors(new, found)))  # one factor for each bar
         else:
             tail = [self.raw[time] for time in times]
         self.view = self.view[:keep] + tail  # a new list: a reader that kept the old one sees it
