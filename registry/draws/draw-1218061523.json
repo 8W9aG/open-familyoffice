@@ -1,0 +1,17 @@
+{
+  "id": "draw-1218061523",
+  "drawn_at": "2026-12-18T06:15:23.189807+00:00",
+  "seed": 189807,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "quarterly",
+  "unit": "commodity-etf-relative-volatility",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1218061523"
+}
