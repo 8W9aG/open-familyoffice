@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from open_familyoffice import betting_portfolios, capital
-from open_familyoffice.pooling.sleeve_pool import grants, pooled, spans, weighed
+from open_familyoffice.pooling.sleeve_pool import BAND, grants, pooled, spans, weighed, within
 from open_familyoffice.units import SHARED_POOL, Holding, Portfolio
 from tests.test_betting_portfolios import NOW, _rep
 
@@ -149,6 +149,86 @@ def test_the_charge_is_a_share_of_the_pool_as_it_has_grown():
     assert p.returns[0] == pytest.approx(1.0)
     assert moved[0] == pytest.approx(1.0)  # half of the pool, which has doubled
     assert p.returns[2] == pytest.approx(-0.01)
+
+
+# The no-trade band and ruin (#3506)
+
+
+def _capped(demands, charge):
+    """One sleeve at a cap of 0.5, with no returns: its multiplier is 0.5 over its demand."""
+    return pooled(T, {"a": T}, {"a": demands}, {"a": [0.0] * 5}, NO_BILLS, cap=0.5, charge=charge)
+
+
+def test_a_rise_in_the_multiplier_inside_the_band_is_not_made_and_pays_nothing():
+    calls = []
+    # 0.5 / 0.96 is a rise of 4.2% on the multiplier of 0.5: inside the band of 5%.
+    p = _capped([1.0, 0.96, 0.96, 1.0, 1.0], lambda s, k, m: calls.append((s, k, m)) or 0.0)
+    assert calls == []
+    assert p.path["a"] == (0.5,) * 5
+    # It holds its old size, 0.5 of 0.96, and not its grant of 0.5.
+    assert p.exposures == pytest.approx((0.5, 0.48, 0.48, 0.5, 0.5))
+
+
+def test_the_band_holds_the_old_multiplier_and_a_rise_up_to_its_edge():
+    assert within(0.5, 0.5) and within(0.5, 0.5 * (1 + BAND))
+    assert not within(0.5, 0.5 * (1 + BAND) + 1e-9) and not within(0.5, 0.5 - 1e-9)
+
+
+def test_a_sleeve_back_from_idle_takes_its_new_size_even_inside_the_band():
+    calls = []
+    # At t1 the sleeve is idle and holds no capital. At t2 it comes back at 0.5 / 0.98, a
+    # rise of 2% on its last multiplier. It is a new entry, so it takes that size for free.
+    p = _capped([1.0, 0.0, 0.98, 0.98, 0.98], lambda s, k, m: calls.append((s, k, m)) or 0.0)
+    assert calls == []
+    assert p.path["a"] == pytest.approx((0.5, 0.5, 0.5 / 0.98, 0.5 / 0.98, 0.5 / 0.98))
+
+
+def test_an_idle_sleeve_leaves_its_capital_to_a_sleeve_that_starts_in_its_period():
+    # a is idle over one period from t1 to t3. b starts a new period at each time.
+    owns = {"a": ["t0", "t3"], "b": T}
+    p = pooled(T, owns, {"a": [1.0, 0.0], "b": [1.0] * 5}, {"a": [0.0] * 5, "b": [0.01] * 5},
+               NO_BILLS)  # fmt: skip
+    # At t0 they share the pool. Over a's idle period, b takes all of it.
+    assert p.path["b"] == pytest.approx((0.5, 1.0, 1.0, 1.0, 1.0))
+
+
+def test_a_rise_past_the_band_and_a_fall_that_the_grant_forces_pay_the_charge():
+    calls = []
+    # 0.5 / 0.94 is a rise of 6.4%: past the band. Then 0.5 / 1.0 is a fall back to 0.5.
+    # Then 0.5 / 1.02 is a fall of 2%: inside the band, but the grant can't hold the old size.
+    p = _capped([1.0, 0.94, 1.0, 1.02, 1.02], lambda s, k, m: calls.append((s, k, m)) or 0.0)
+    assert [k for _s, k, _m in calls] == [1, 2, 3]
+    assert p.path["a"] == pytest.approx((0.5, 0.5 / 0.94, 0.5, 0.5 / 1.02, 0.5 / 1.02))
+    assert p.exposures == pytest.approx((0.5,) * 5)
+
+
+def test_a_loss_of_more_than_the_pool_ruins_it_and_it_then_holds_nothing():
+    # a's last period ends at t3, so at t4 it has no demand.
+    p = pooled(T, {"a": T[:4]}, {"a": [1.0] * 4}, {"a": [0.1, -1.5, 0.2, 0.0, 0.0]},
+               [0.001] * 5)  # fmt: skip
+    assert p.returns == pytest.approx((0.101, -1.0, 0.0, 0.0, 0.0))
+    assert p.path["a"] == (1.0, 1.0, 0.0, 0.0, 0.0)
+    assert p.exposures == (1.0, 1.0, 0.0, 0.0, 0.0)
+    assert p.scaled == (False,) * 5
+    assert p.demands["a"] == (1.0, 1.0, 1.0, 1.0, 0.0)
+
+
+def test_a_fixed_charge_never_takes_the_pool_below_its_sleeve_less_the_charge():
+    # The sleeve loses at each period. Its demand swings past the cap, so its multiplier
+    # moves past the band at each period. Each move pays a fixed 0.01 of the start. As the
+    # pool falls, that charge is a larger share of the pool.
+    fixed, loss = 0.01, -0.3
+    calls = []
+    p = pooled(T, {"a": T}, {"a": [1.0, 0.6, 1.0, 0.6, 1.0]}, {"a": [loss] * 5}, NO_BILLS,
+               cap=0.5, charge=lambda _s, k, _m: calls.append(k) or fixed)  # fmt: skip
+    assert calls == [1, 2, 3, 4]
+    wealth = 1.0
+    for j, r in enumerate(p.returns):
+        charged = fixed if j in calls else 0.0
+        assert r == pytest.approx(p.path["a"][j] * loss - charged / wealth)
+        assert r >= loss - charged / wealth
+        wealth *= 1 + r
+    assert 0.0 < wealth < 0.5
 
 
 # The evaluation

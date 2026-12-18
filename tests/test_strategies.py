@@ -62,7 +62,7 @@ def test_the_data_gives_a_tickers_first_source():
     assert Data(reg, {first: bars, second: []}).ticker("AAA") == bars
 
 
-def test_each_strategy_reads_its_series_at_its_own_bars_and_one_run_cant_mix_them(tmp_path):
+def test_each_strategy_reads_its_series_at_its_own_bars_in_one_run(tmp_path):
     from dataclasses import replace
 
     from open_familyoffice.cash import RISK_FREE
@@ -83,8 +83,17 @@ def test_each_strategy_reads_its_series_at_its_own_bars_and_one_run_cant_mix_the
     found = strategies.records(registry, store, [hourly])
     assert [r["values"] for r in found[aaa]] == [{"Close": 2.0}]
     assert found[RISK_FREE] == []  # the bill rate is daily, and none is stored here
-    with pytest.raises(ValueError, match=r"^prices/AAA is read as hourly and as daily bars"):
-        strategies.records(registry, store, [daily, hourly])
+    # Read at both bars, the source keeps the hourly ones, and DailyBars the daily (#2614).
+    both = strategies.records(registry, store, [daily, hourly])
+    assert [r["values"] for r in both[aaa]] == [{"Close": 2.0}]
+    assert [r["values"] for r in both[strategies.DailyBars("prices", "AAA")]] == [{"Close": 1.0}]
+    assert strategies.DailyBars("prices", "AAA") != aaa
+    assert strategies.at_bars(registry, both, [hourly, daily]) == both
+    own = strategies.at_bars(registry, both, [daily])
+    assert [r["values"] for r in own[aaa]] == [{"Close": 1.0}]
+    assert not any(isinstance(k, strategies.DailyBars) for k in own)
+    assert set(own) == set(found)  # the other series are as given
+    assert strategies.records(registry, store, [hourly, hourly]) == found  # no DailyBars
     assert [bar_horizon(h) for h in ("hourly", "daily", "weekly", "monthly", "quarterly")] == [
         "hourly", "daily", "daily", "daily", "daily"]  # fmt: skip
 
@@ -217,11 +226,12 @@ def test_an_hourly_strategy_reads_a_tickers_hourly_source_and_a_daily_one_its_fi
     found = strategies.records(registry, store, [hourly])
     assert aaa not in found and [r["values"] for r in found[long]] == [{"Close": 3.0}]
     assert aaa in strategies.records(registry, store, [daily])
-    mixed = r"^AAA is read as hourly and as daily bars, from two sources, which one run can't mix"
-    with pytest.raises(ValueError, match=mixed + r" yet \(#840, #1360\)$"):
-        strategies.records(registry, store, [daily, hourly])
-    with pytest.raises(ValueError, match=r"^AAA is read as hourly and as daily bars, from two"):
-        strategies.records(registry, store, [hourly, daily])
+    store.record(aaa, [Bar("2026-01-02T05:00:00+00:00", {"Close": 1.0})], datetime.now(UTC))
+    both = strategies.records(registry, store, [daily, hourly])  # two sources, one run (#2614)
+    assert both[long] and both[aaa] and not any(isinstance(k, strategies.DailyBars) for k in both)
+    assert strategies.at_bars(registry, both, [hourly])[long] == both[long]
+    own = strategies.at_bars(registry, both, [daily])  # the daily member can't see AAA hourly
+    assert long not in own and registry.tickers["AAA"].price_in(own) == aaa
     bars = [Bar("2026-01-01T00:00:00+00:00", {"Close": 1.0})]
     assert Data(registry, {long: bars, aaa: []}).ticker("AAA") == bars
     assert Data(registry, {aaa: bars}).ticker("AAA") == bars

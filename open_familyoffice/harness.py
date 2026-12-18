@@ -57,7 +57,14 @@ from open_familyoffice.schedule import bar_horizon, due
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.storage.insider_days import InsiderCache
-from open_familyoffice.strategies import Data, EarningsCache, Targets, _ticker_delays, checked
+from open_familyoffice.strategies import (
+    Data,
+    EarningsCache,
+    Targets,
+    _ticker_delays,
+    at_bars,
+    checked,
+)
 from open_familyoffice.units import Registry, Source, Strategy
 from open_familyoffice.vintages import releases
 
@@ -314,6 +321,8 @@ def strategy_policy(registry: Registry, strategy: Strategy, records: Records,
     Returns:
         The policy, which checks each set of targets (``strategies.checked``).
     """
+    # The strategy's own bars, in a portfolio's records that also hold finer ones (#2614).
+    records = at_bars(registry, records, [strategy])
     # The cash's rates are in the records for the harness, not for the strategy, unless it
     # names them (#461, #1081). A rule that reads ``carry`` names its pairs' rates (#1415).
     wanted, shown = visible_records(registry, strategy, records)
@@ -400,6 +409,7 @@ def strategy_market(registry: Registry, records: Records, strategy: Strategy, at
     Returns:
         The market of the strategy's tickers.
     """
+    records = at_bars(registry, records, [strategy])  # its own bars (#2614)
     firsts = {t: registry.tickers[t].price_in(records) for t in strategy.tickers}
     m = market({t: records[s] for t, s in firsts.items()}, at, _ticker_delays(registry, [strategy]),
                {t: registry.tickers[t].spread for t in strategy.tickers},

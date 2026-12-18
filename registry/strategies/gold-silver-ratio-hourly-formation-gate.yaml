@@ -1,0 +1,23 @@
+name: Gold against silver from a stretch to the mean, only while their ratio reverts, hourly
+description: "A revision of gold-silver-ratio-hourly-close-at-mean, which kept the pair in years when the gold-to-silver ratio didn't revert and lost before costs. It adds Gatev, Goetzmann and Rouwenhorst's formation step (2006) for a single pair, after Do and Faff (2010). Each hour it reads the ratio's Kaufman efficiency ratio over the last 1764 hourly bars (about 12 months). It trades only while that is below 0.0238, a random walk's 1/sqrt(1764), so only while the ratio's path was choppier than a random walk's. Then, as before, it reads the ratio's z-score over the last 140 hourly bars. When that is more than 2 from 0, it holds the cheap metal long and the dear one short, in equal halves, until the z-score is back at 0 or 140 bars pass with no new stretch. Otherwise bills. On GLD the spread reads 1 - GLD/SLV, and on SLV, GLD/SLV - 1. The benchmark is the two held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: gold-silver-ratio-hourly
+tickers: [GLD, SLV]
+parameters:
+  window: 140
+  open: 2
+  close: 0
+  hold: 140
+  formation: 1764
+  line: 0.0238
+rule:
+  score: band(zscore(difference(ratio(ticker(GLD), price), ratio(price, ticker(SLV))), window), open, close, hold)
+  when: efficiency(difference(ratio(ticker(GLD), price), ratio(price, ticker(SLV))), formation) < $line
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Do and Faff (2010)
+  sample_end: 2009-06-30
+  published: 2010

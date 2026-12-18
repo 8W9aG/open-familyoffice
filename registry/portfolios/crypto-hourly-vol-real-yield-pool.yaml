@@ -1,0 +1,14 @@
+name: Hourly volatility-managed crypto and a real-yield gate, in one shared pool
+description: "The first thesis of draw-1210222909, tested once #2614 let one run hold an hourly member and a slower member of the same coins. It holds crypto-vol-managed-hourly (hourly: BTC-USD and ETH-USD by inverse 168-hour volatility, scaled down to 40% a year) and crypto-real-yield-or-trend (monthly: half the book in each coin unless FRED's 10-year TIPS yield is rising and the coin is below its 304-day mean). Each hour, each member asks for the gross exposure of its targets, and the requests are scaled down pro rata when they sum to more than 1. The pool is priced on Coinbase Exchange's hourly bars, and the monthly member reads the coins' daily bars. The claim is that the pool's net Sharpe ratio over bills is above the hourly volatility member's, with a drawdown below the real-yield member's."
+status: prelive
+weighting: shared_pool
+strategies:
+  - strategy: crypto-vol-managed-hourly
+  - strategy: crypto-real-yield-or-trend
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical hourly quoted bid-ask spreads for BTC-USD and ETH-USD on Coinbase Exchange, in place of the range-based estimate (#1175)."
+    expected: "The pool's costs come from the hourly member's resizes. Quoted spreads would show whether the harness charges them at the venue's true cost."
+    impact: low

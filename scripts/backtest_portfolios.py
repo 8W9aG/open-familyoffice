@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest as bt  # noqa: E402
 import backtest_as_of  # noqa: E402
 import backtest_jobs  # noqa: E402
+from evaluate_sleeves import evaluate_sleeves  # noqa: E402
 from portfolio_record import portfolio_record as _portfolio_record  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
@@ -389,20 +390,10 @@ def run_betting(store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regim
         SystemExit: A strategy has no ``step`` function or no code, a division has no match
             file, the store has no matches, or the store has no bars of a series.
     """
-    from open_familyoffice import betting_portfolios as bp
-    from open_familyoffice.mixed_portfolios import evaluate_mixed
-
     reg, path = units.load(), backtests.PORTFOLIO_BACKTESTS / f"{pid}.json"
     unit, at = reg.portfolios[pid], backtest_as_of.at(as_of, path, datetime.now(UTC))
-    kind = held_kind(reg, unit)
-    settings = Settings(VENUES[venue], regime, seed=0)
     try:
-        if kind == bp.MIXED:  # sleeves of each kind (#1709)
-            ev = evaluate_mixed(reg, unit, Store(store_root), at, settings)
-        elif kind == bp.CONTRACTS:
-            ev = bp.evaluate_contracts(reg, unit, Store(store_root), at, regime=regime)
-        else:
-            ev = bp.evaluate_bets(reg, unit, Store(store_root), at)
+        ev = evaluate_sleeves(reg, unit, Store(store_root), at, venue, regime)
     except ValueError as e:
         raise SystemExit(f"{pid}: {e}") from e
     Ledger(store_root).add(pid, [(t, r) for t, r, _b in ev.series], at, family=f"portfolio-{pid}",
