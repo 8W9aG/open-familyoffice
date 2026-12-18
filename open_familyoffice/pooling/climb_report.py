@@ -17,6 +17,7 @@ from typing import Any
 
 from open_familyoffice.pool_score import Step
 from open_familyoffice.pool_score import record as record_trials
+from open_familyoffice.pooling import search
 from open_familyoffice.pooling.climb_pool import (
     calendar_of,
     climb,
@@ -67,6 +68,7 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
     cal = with_variants(calendar_of(sleeves, days, daily), gated or {})
     climbs: list[dict[str, Any]] = []
     steps: dict[float, list[Step]] = {}
+    searched: list[search.Search] = []
     for cap in caps:
         echo(f"cap {cap:g}: climbing over {len(cal.sleeves)} strategies on {len(days)} days")
 
@@ -85,19 +87,22 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
                  f"({cal.sleeves[s.chosen].label}) +{e.value * cal.per_year:.4%} a year, "
                  f"5% quantile {(low or 0.0) * cal.per_year:+.4%}")  # fmt: skip
 
-        found = climb(cal, daily, cap, reps=reps, seed=seed, tick=tick)
+        sharpes: list[float] = []
+        found = climb(cal, daily, cap, reps=reps, seed=seed, tick=tick, sharpes=sharpes)
+        searched.append(search.found(sharpes, cal.per_year))
         members = [s.chosen for s in found if s.chosen is not None]
         figures = summary(cal, members, daily, cap)
         echo(f"cap {cap:g}: {len(members)} members, Sharpe {figures.sharpe:.2f}, "
              f"{figures.excess:+.2%} a year over bills at k={figures.scale:.2f}, "
              f"mean capital in use {figures.mean_use * figures.scale:.2f}")  # fmt: skip
         steps[cap] = found
-        climbs.append({"cap": cap, **asdict(figures),
+        climbs.append({"cap": cap, **asdict(figures), "search": asdict(searched[-1]),
+                       "sizes": {m: cal.sizes[m] for m in members},
                        "labels": {m: cal.sleeves[m].label for m in members},
                        "steps": [_step_row(k, s) for k, s in enumerate(found)]})  # fmt: skip
     return {"pool": pool, "risk": risk, "days": [days[0], days[-1], len(days)],
             "candidates": len(cal.sleeves), "reps": reps, "seed": seed, "climbs": climbs,
-            "_steps": steps}  # fmt: skip
+            "search": asdict(search.joined(searched)), "_steps": steps}  # fmt: skip
 
 
 def record(root: Path, pool: str, report: Mapping[str, Any], now: datetime) -> int:

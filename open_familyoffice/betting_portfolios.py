@@ -29,8 +29,7 @@ bankroll.
   rebalance. With it, the return contributions sum to the portfolio's mean return (#1546).
 
 The verdict uses the bill rate as the benchmark, as :func:`betting.evaluate` does. A portfolio
-of price strategies only is one run of :func:`harness.simulate` instead, so that its trades net
-out.
+of price strategies only is one run of :func:`harness.simulate`, so that its trades net out.
 """
 
 from __future__ import annotations
@@ -48,6 +47,7 @@ from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import Contract, Signals
 from open_familyoffice.harness import CAPITAL
 from open_familyoffice.harness_checks import contract_portfolio_tax, tax_check
+from open_familyoffice.pooling.search import deflated
 from open_familyoffice.pooling.sleeve_pool import charges, weighed
 from open_familyoffice.portfolios import contributions, weight
 from open_familyoffice.price_sleeves import PriceSleeve, trades
@@ -282,7 +282,7 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
                 pbo_blocks=None, exposure=statistics.fmean(exposures),
                 cash_benchmark=True, bills=bills,  # pragma: no mutate
                 sharpe_gap=gap, bets=None if priced else orders)  # fmt: skip
-    base = judge(case)
+    base = judge(deflated(case, portfolio.pool, times))
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip
     own, said = reports(replays)

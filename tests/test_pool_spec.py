@@ -34,7 +34,7 @@ def test_a_portfolio_reads_its_pool_block(tmp_path):
     rule = {k: v for k, v in CALM.items() if k != "reason"}
     assert pool == PoolSpec(10.0, {"a": 2.0}, {"b": "calm"}, {"calm": rule})
     assert pool.hashed() == {"budget": 10.0, "sizes": {"a": 2.0}, "gates": {"b": "calm"},
-                             "rules": {"calm": rule}}  # fmt: skip
+                             "rules": {"calm": rule}, "search": [1, 0.0]}  # fmt: skip
     del data["pool"]
     assert _portfolio(_path(tmp_path), data).pool is None
 
@@ -57,11 +57,21 @@ def test_an_empty_block_gives_the_defaults_and_needs_no_regimes(tmp_path):
         ({"gates": {"z": "calm"}}, "the pool's gates names z, not held"),
         ({"gates": {"a": "panic"}}, "the pool's gates name panic, no regime of"),
         ({"size": 1}, "unknown size"),
+        ({"search": {"trials": 9}}, "missing variance"),
+        ({"search": {"trials": 1, "variance": 1}}, "search has 1 trials: give 2 or more"),
+        ({"search": {"trials": True, "variance": 1}}, "search has True trials"),
+        ({"search": {"trials": 2.5, "variance": 1}}, "search has 2.5 trials"),
+        ({"search": {"trials": 9, "variance": 0}}, "variance of the pool's search is not above"),
     ],
 )
 def test_a_bad_block_is_refused(tmp_path, block, match):
     with pytest.raises(RegistryError, match=match):
         _read(tmp_path, block)
+
+
+def test_a_block_states_its_search(tmp_path):
+    found = _read(tmp_path, {"search": {"trials": 2, "variance": 1}})
+    assert (found.trials, found.variance) == (2, 1.0)
 
 
 def test_a_block_needs_the_shared_pool(tmp_path):

@@ -265,6 +265,7 @@ The `pool` block states what the climb over every kind finds (#3485). Each field
 | `budget` | the capital that the pool shares, as a multiple of the portfolio's own: above 0 and at most 10, and 1 by default |
 | `sizes` | by strategy: the factor on its exposures and returns, above 0, and 1 by default |
 | `gates` | by strategy: the one regime of `registry/regimes.yaml` in which the pool holds it. With no gate, the pool holds it in every regime |
+| `search` | the search that found the pool: `trials`, the candidate pools that the climb scored, and `variance`, the variance of their Sharpe ratios a year. `climb-pool --out` writes both. The deflated Sharpe ratio counts them, so a climbed pool must state them |
 
 A change to a gate's rule changes the portfolio's fingerprint, so its backtest must run again.
 
