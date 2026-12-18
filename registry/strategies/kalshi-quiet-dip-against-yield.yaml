@@ -1,0 +1,34 @@
+name: Buy a Kalshi Fed, CPI or payrolls side at its five-day low between releases, when the 2-year yield did not move the same way
+description: "A revision of kalshi-quiet-dip-buy, whose lows were often news. Each market here asks whether the CPI change, the payrolls change or the Fed's target will be above a threshold, so news that lifts the 2-year Treasury yield lifts its yes price too. Each hour, for each Kalshi Fed, CPI and payrolls threshold market that closes from 7 to 30 days later and traded in the last hour, it compares the last traded price with the market's earlier trades of the last 5 days. It reads the 2-year yield (FRED's DGS2) as known then, and its change over 5 days. When the yes side is at its 5-day low and the yield did not fall, it buys yes. When the no side is at its low and the yield did not rise, it buys no. It buys at a price from 15c to 85c, with 5% of the bankroll, as a taker who pays Kalshi's fee within the hour, and holds each contract to its payout. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+datasets:
+  - {dataset: fred, symbol: DGS2}
+benchmark: cash
+family: kalshi-hourly-dip-buy
+parameters:
+  days_to_close: 30
+  min_days: 7
+  lookback: 5
+  fresh: 1
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: Dujava (2026)
+  sample_end: 2026-01-01
+  published: 2026-04-17
+wanted:
+  - dataset: economic consensus forecasts
+    provider: a survey such as Bloomberg's or Trading Economics'
+    access: paid
+    adds: "The economists' median forecast of each CPI and payrolls release, with the date of each revision, known before the release."
+    expected: "A news signal for each release on its own. The 2-year yield moves on all three series' news at once, and the lows it marked as order pressure lost 35.2% of each dollar staked."
+    impact: medium
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes over each market's life, in place of trades alone."
+    expected: "A low read from the quotes, not from one trade, and fills on more than the 237 of 3,616 orders that found a later taker trade within the hour."
+    impact: high

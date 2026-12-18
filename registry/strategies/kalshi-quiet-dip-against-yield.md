@@ -2,6 +2,12 @@
 
 Draw `draw-1218010809`: a revise draw for an hourly strategy in the prediction markets market. It revises `kalshi-quiet-dip-buy` as a new trial in the family of `kalshi-hourly-dip-buy`, which has four trials. This thesis was written before any code or test of this unit. Only the specs and the result sections of the four earlier trials, and the summary of `kalshi-payrolls-two-year-yield`, were read first.
 
+## In brief
+
+- **Claim:** A Kalshi Fed, CPI or payrolls low between releases is underpriced when the 2-year Treasury yield did not move the same way.
+- **Rule:** Each hour, 30 to 7 days before close, buy a side at its five-day low if DGS2's 5-day change doesn't agree with it, at 15c to 85c, with 5% of capital.
+- **Result:** Sharpe -0.90 and -0.2% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 11.8%; rejected.
+
 ## What failed before
 
 - `kalshi-hourly-dip-buy` bought a side at its five-day low in a market's last 30 days. It lost 9.9% of each dollar staked. Its write-up concluded that the new low was often news, not a seller's impatience.
@@ -51,3 +57,35 @@ The rule of `kalshi-quiet-dip-buy`, with one more condition and a larger stake:
 Expected: the lows bought against the yield win more often than their price says, enough to pay the fee. The return on each dollar staked is above the parent's −3.2% and above 0, and the bankroll earns more than bills. The lows that the check leaves out lose more than the ones it buys.
 
 The claim is refuted if the mean excess return over bills is at or below 0, or if the harness rejects it. With a fifth trial in a family of weak results, a rejection by the deflated Sharpe ratio is the likely outcome even with a small positive edge. If the lows that the check buys and the lows that it leaves out earn about the same on each dollar, the 2-year yield does not separate news from order pressure here.
+
+## The test
+
+`scripts/backtest.py kalshi-quiet-dip-against-yield` ran the rule through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's Fed, CPI and payrolls threshold markets, with their earlier series, from July 2021 to 18 December 2026, deciding each hour. Positions are marked and settled at 00:00 UTC, so the returns are daily (1,996 periods). The 2-year yield is FRED's `DGS2`, read as known at each decision. The rule is `open_familyoffice/strategies/kalshi_quiet_dip_against_yield.py`, with its tests in `tests/test_kalshi_quiet_dip_against_yield.py`. The family now has five trials, and the four earlier records were rerun to count them. Each earlier verdict stays rejected.
+
+## The result
+
+**Rejected.** The bankroll lost 0.2% a year (−1.3% in total), against bills' +3.7% a year (+22.2% in total). Its Sharpe ratio was −0.90, its drawdown 11.8% (`backtests/kalshi-quiet-dip-against-yield.json`). The deflated Sharpe ratio is 0.002 against the level of 0.95 over 5 trials, StepM doesn't reject, and the mean excess over bills is below 0. Of 3,616 orders, 237 filled at later taker trades within the hour. Fees were 1.67% of the starting capital. It is the worst trial of the family.
+
+After the source's sample end, 1 January 2026, the `after the source` check reads 351 days: a mean excess over bills of −0.006% a day, against −0.011% a day before it. The thesis fails on both sides of the date.
+
+**The thesis did not hold. The yield check picked the wrong lows.** To see what it left out, the same replay was run with the check turned round: it bought only the lows that agreed with the yield. In the table, a win is a position that paid anything, the cost is the mean price of a contract with the fee, and the return is the bets' net result on the dollars staked, before the bill rate on idle cash. These figures come from a rerun of the replay that matches the record's orders, fills and fees.
+
+| Lows | Settled | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| Against the yield (bought) | 234 | 49.9c | 49.1% | −35.2% |
+| With the yield (left out) | 248 | 58.2c | 53.6% | +8.4% |
+
+The lows that the yield check bought lost on each series: CPI −15.7% a dollar (118 positions), payrolls −38.8% (98), and Fed −70.0% (18). The lows that it left out earned on CPI (+38.1%, 127) and payrolls (+15.9%, 97), and lost on the Fed (−23.6%, 24). The dollar-weighted returns move far from the win rates, because a few large fills carry much of the money. So the size of each figure is noisy, but the sign of the gap is the same on CPI and payrolls.
+
+This is the opposite of the mechanism. A Kalshi low that goes against the bond market was not a seller's impatience. It was more often the market reading news on the release that the 2-year yield does not carry, and the low kept falling. A Kalshi low that agreed with the yield did not keep falling as `kalshi-payrolls-two-year-yield` would suggest; it reversed. That split was found after the test, in about 250 positions each way, so it is a hypothesis for a new trial, not a result.
+
+## What it had to do without
+
+- Trades alone, not the order book. A low is read from the last trade, and 93% of orders found no later taker trade on their side within the hour.
+- A news signal that bears on each release. The 2-year yield moves on all three series' news together, and on much else. The consensus forecast and the release calendar that the earlier trials asked for are still not registered.
+- No exit before settlement, as in the parent.
+- A short sample with no crisis, and few Fed positions.
+
+## Literature
+
+- Dujava (2026) is reviewed in `docs/literature/polymarket-mean-reversion.md`, Wolfers and Zitzewitz (2004) in `docs/literature/prediction-markets-survey.md`, and Bürgi, Deng and Whelan (2025) in `docs/literature/kalshi-makers-takers.md`. No new source was read, so no new issue was opened.
