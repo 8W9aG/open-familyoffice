@@ -2,7 +2,7 @@
 
 **Citation.** Kevin T. Webster. *Handbook of Price Impact Modeling*. Chapman & Hall/CRC Financial Mathematics Series, CRC Press (Taylor & Francis), first edition, 2023. ISBN 978-1-032-32822-5 (hardback), 978-1-032-32823-2 (paperback), 978-1-003-31692-3 (e-book). DOI [10.1201/9781003316923](https://doi.org/10.1201/9781003316923). The title page gives no affiliation. The acknowledgments say that the author is a visiting reader in mathematics at Imperial College London, and teaches price impact at Columbia and Imperial. The book has no companion repository. Appendix A prints kdb+/q code for the generalized Obizhaeva–Wang model and for cost analysis. The empirical chapter uses LOBSTER's order-book data, which LOBSTER gave to Imperial. The book states no funding and no use of tools. The issue's citation matches the book's own pages.
 
-**Status.** **Planned.** #699 would charge square-root impact on each fill, and #1382 would report each strategy's capacity under it. This book gives the form, the scaling by daily volatility and volume, and the size of the costs that those issues need. It gives no number for the constant.
+**Status.** **Planned.** #699 would charge square-root impact on each fill, and #1382 reports each strategy's capacity under it (`fees/capacity.py`). This book gives the form, the scaling by daily volatility and volume, and the size of the costs that those issues need. It gives no number for the constant.
 
 **Read.** Read on 2026-12-02 from the maintainer's PDF, 433 pages, extracted with `pdftotext -layout`. A subagent read Chapters 1, 4 and 7 in full. From Chapters 2, 3 and 6 it read the parts on the models, sizing, the square-root law, the backtest simulator and calibration bias. Chapter 5 (causal inference) and the appendices were only searched. I checked its key quotes and Tables 3.1, 7.1 and 7.5 against the text. The figures, the causal graphs and most formulas set on their own lines did not survive extraction. So the formulas below come from the text's own words. The PDF is not in the repo.
 
@@ -57,7 +57,7 @@
 
 **Capacity, for #1382.** The book shows why capacity is finite, but gives no formula for it. Its sizing rule sets the order at the implied alpha over a liquidity term (pp. 109–110). Under square-root impact, costs grow as the order's size to the power 3/2 (p. 112). So #1382 can take the capacity at which costs take the whole edge from #699's charge, as `quantitative-portfolio-management.md` gives it.
 
-**Marking a large position at the close flatters it.** A strategy whose trades move the price marks its own position up, and "these mechanical profits dissipate when closing the position" (p. 148). The harness marks each holding at the recorded close, with no impact. That is harmless at the harness's capital, but #1382's capacity report should charge the cost to close, not only the cost to open.
+**Marking a large position at the close flatters it.** A strategy whose trades move the price marks its own position up, and "these mechanical profits dissipate when closing the position" (p. 148). The harness marks each holding at the recorded close, with no impact. That is harmless at the harness's capital. #1382's capacity report charges the cost to close the last position, not only the cost to open.
 
 **The backtest recipe needs no history of the strategy's trades.** The recorded prices hold no trades of a strategy that never traded. So the recipe reduces to adding the strategy's own impact to each fill, which is what #699 plans.
 
