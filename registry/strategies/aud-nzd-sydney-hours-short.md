@@ -73,3 +73,20 @@ A revision that trades less often could pay for its costs. For example, it could
 ## Literature issues opened
 
 None. Issue #1176 already covers Breedon and Ranaldo (2013), and `docs/literature/intraday-periodicity.md` and `fx-liquidity.md` cover the intraday patterns and FX costs.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-08-03 to 2026-12-18, 145,979 hourly periods. Yahoo's history started on 2024-02-16.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -8.2% | -100.0% |
+| Sharpe ratio, net | -2.67 | -0.65 |
+| Maximum drawdown | -22.4% | -100.0% |
+| Costs, of capital | 42.9% | 100.3% |
+| Deflated Sharpe ratio | 0.00 | 0.01 |
+
+The rule loses all its capital. The bars at its worst hours are normal. The equity falls year by year, as it also fell in the 3-year Yahoo test. Over 23 years, those losses compound to zero.
+
+The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.

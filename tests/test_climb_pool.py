@@ -164,6 +164,26 @@ def test_the_summary_gives_the_pool_s_figures_a_year():
     assert (none.sharpe, none.excess, none.scale, none.peak) == (0.0, 0.0, 0.0, 0.0)
 
 
+def test_a_step_scores_each_rise_with_its_error_and_its_5_percent_quantile():
+    base = (1.0, np.array([1.0, 1.0, 1.0, 1.0]))
+    runs = {("a",): (1.5, np.array([1.1, 1.2, 1.3, 1.8])),
+            ("b",): (1.9, np.array([0.5, 2.0, 2.0, 2.0]))}  # fmt: skip
+    found, after = climb_pool.step([], ["a", "b"], lambda m: runs[tuple(m)], base)
+    rise = np.array([0.1, 0.2, 0.3, 0.8])
+    assert found.scores["a"].value == pytest.approx(0.5)
+    assert found.scores["a"].se == pytest.approx(rise.std(ddof=1))
+    assert found.low["a"] == pytest.approx(np.quantile(rise, 0.05))
+    assert found.chosen == "a" and after is runs["a",]  # b's best is higher, but its low isn't
+    assert found.pool == ()
+
+
+def test_every_control_of_the_registry_is_known_by_its_ending():
+    strategies = units.load().strategies
+    controls = {s for s in strategies if sleeves.is_control(s)}
+    said = {s for s, u in strategies.items() if "no skill in the choice" in u.description}
+    assert said <= controls and "insider-copy-hashed" in controls
+
+
 # The report and the command
 
 
@@ -176,6 +196,7 @@ def test_the_report_runs_each_cap_and_records_each_candidate_as_a_trial(tmp_path
     assert set(first["members"]) == {"bet", "good", "good2"}
     assert first["labels"][lead] == "candidate"
     assert first["steps"][0]["chosen"] == lead and len(first["steps"][0]["best"]) == 5
+    assert [s["step"] for s in first["steps"]] == list(range(len(first["steps"])))
     assert any("none adds" in line for line in lines)
     assert any(line.startswith(f"cap 3: step 0: {lead} (candidate)") for line in lines)
     kept = json.loads(climb_report.dumps(report))
@@ -188,13 +209,36 @@ def test_the_report_runs_each_cap_and_records_each_candidate_as_a_trial(tmp_path
     assert written == sum(len(s.scores) for found in steps.values() for s in found)
 
 
+def test_the_report_holds_every_figure_under_its_name_and_says_the_pool_s():
+    lines = []
+    report = climb_report.run("p", _world(), DAYS, 0.10, (1.0,), 40, 0, lines.append)
+    assert set(report) == {"pool", "risk", "days", "candidates", "reps", "seed", "climbs", "_steps"}
+    assert (report["pool"], report["risk"], report["candidates"]) == ("p", 0.10, len(_world()))
+    (one,) = report["climbs"]
+    assert set(one) == {"cap", "members", "sharpe", "excess", "scale", "peak", "mean_use",
+                        "labels", "steps"}  # fmt: skip
+    for k, (row, step) in enumerate(zip(one["steps"], report["_steps"][1.0], strict=True)):
+        ranked = sorted(step.scores, key=lambda c: -step.scores[c].value)[:5]
+        assert row == {"step": k, "chosen": step.chosen, "pool": k, "best": [
+            {"strategy": c, "score": step.scores[c].value, "se": step.scores[c].se,
+             "low": step.low[c]} for c in ranked]}  # fmt: skip
+    assert lines[0] == f"cap 1: climbing over {len(_world())} strategies on {len(DAYS)} days"
+    assert lines[-2] == f"cap 1: step {len(one['members'])}: none adds; the pool stops"
+    assert lines[-1] == (
+        f"cap 1: {len(one['members'])} members, Sharpe {one['sharpe']:.2f}, "
+        f"{one['excess']:+.2%} a year over bills at k={one['scale']:.2f}, "
+        f"mean capital in use {one['mean_use'] * one['scale']:.2f}")  # fmt: skip
+
+
 def test_the_command_climbs_from_the_records(tmp_path, monkeypatch):
     world = {"good": _sleeve(0.0006, 0.01, seed=1), "bet": _sleeve(0.002, 0.01, 7, 0.05, 2)}
     for sid, s in world.items():
         rows = [[f"{d}T00:00:00+00:00", x, 0.0] for d, x in zip(s.days, s.excess, strict=True)]
         (tmp_path / f"{sid}.json").write_text(json.dumps(
             {"verdict": "candidate", "series": rows, "exposures": list(s.exposures)}))  # fmt: skip
-    reg = type("R", (), {"strategies": {"good": None, "bet": None, "old": None}})()
+    (tmp_path / "good-hashed.json").write_text((tmp_path / "good.json").read_text())  # a control
+    ids = ("good", "bet", "old", "good-hashed")
+    reg = type("R", (), {"strategies": dict.fromkeys(ids)})()
     monkeypatch.setattr(units, "load", lambda *_a: reg)
     monkeypatch.setattr("open_familyoffice.backtests.BACKTESTS", tmp_path)
     monkeypatch.setattr("open_familyoffice.pullcache.CACHE", tmp_path / "cache")  # no series

@@ -90,3 +90,20 @@ The costs came out larger than the thesis's estimate. Turnover was about 2.0 of 
 ## Literature issues opened
 
 None. Issue #1176 already covers Breedon and Ranaldo (2013), and `docs/literature/fx-liquidity.md` covers FX costs. This was an unattended run, so no new source was read.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-08-03 to 2026-12-18, 145,126 hourly periods. Yahoo's history started on 2024-02-16.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -4.2% | -100.0% |
+| Sharpe ratio, net | -1.61 | -1.05 |
+| Maximum drawdown | -16.1% | -100.0% |
+| Costs, of capital | 28.5% | 96.8% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The rule loses all its capital. The bars at its worst hours are normal. The equity falls year by year, as it also fell in the 3-year Yahoo test. Over 23 years, those losses compound to zero.
+
+The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.

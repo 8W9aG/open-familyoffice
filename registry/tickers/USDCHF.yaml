@@ -14,3 +14,6 @@ spread:
   since: 2024-01-01
   source: https://www.tastyfx.com/help-and-support/product-details/what-are-tastyfxs-forex-product-details/
   checked: 2026-12-02
+hourly:
+  dataset: dukascopy
+  symbol: USDCHF

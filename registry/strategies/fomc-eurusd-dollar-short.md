@@ -88,3 +88,18 @@ Mean gross exposure was 3.4%, turnover was 0.3% an hour, capital efficiency was 
 ## Literature issues opened
 
 - #1234: Mueller, Tahbaz-Salehi & Vedolin (2017), *Journal of Finance* 72(3), 1213–1252.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-05-04 to 2026-12-18, 147,541 hourly periods. Yahoo's history started on 2024-02-15.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +2.6% | +1.4% |
+| Sharpe ratio, net | -1.10 | -0.24 |
+| Maximum drawdown | -1.6% | -9.1% |
+| Costs, of capital | 1.5% | 23.9% |
+| Deflated Sharpe ratio | 0.02 | 0.03 |
+
+The longer test agrees with the short one: the rule does not beat bills after costs over 23 years.

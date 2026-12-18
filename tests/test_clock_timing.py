@@ -48,7 +48,7 @@ def _run(strategy, starts, close_of=lambda i: 100.0 + i):
     """The harness's run of ``strategy`` over the bars, and the market it ran on."""
     registry = units.load()
     ticker = strategy.tickers[0]
-    source = registry.tickers[ticker].sources[0]
+    source = registry.tickers[ticker].price(HOURLY)
     records = {source: _lines(starts, close_of)}
     delay = backfill(HOURLY)[source.dataset]
     m = market({ticker: records[source]}, starts[-1] + timedelta(days=30), {ticker: delay})
@@ -87,7 +87,7 @@ def test_a_gate_on_1430_new_york_holds_spy_s_last_half_hour():
 def test_the_decision_reads_only_the_bars_closed_by_the_start_of_its_bar():
     registry = units.load()
     strategy = _gated("Europe/London", 15, 16, "EURUSD")
-    source = registry.tickers["EURUSD"].sources[0]
+    source = registry.tickers["EURUSD"].price(HOURLY)
     starts = [DAY + i * HOUR for i in range(30)]
     seen = {}
 
@@ -129,7 +129,7 @@ def _tick_world(tmp_path, starts):
     """A store holding EURUSD's hourly bars, each pulled when it closed, and the strategy."""
     registry = units.load()
     strategy = replace(_gated("Europe/London", 15, 16, "EURUSD"), status="live")
-    source = registry.tickers["EURUSD"].sources[0]
+    source = registry.tickers["EURUSD"].price(HOURLY)
     store = Store(tmp_path)
     for i, t in enumerate(starts):
         store.record(source, [Bar(t.isoformat(), {"Close": 100.0 + i})], t + HOUR, HOURLY)
@@ -159,7 +159,7 @@ def test_the_tick_reads_a_back_filled_hourly_bar_from_its_close(tmp_path):
     starts = [DAY + i * HOUR for i in range(4)]
     registry = units.load()
     strategy = replace(_gated("Europe/London", 0, 24, "EURUSD"), status="live", rule=None)
-    source = registry.tickers["EURUSD"].sources[0]
+    source = registry.tickers["EURUSD"].price(HOURLY)
     store = Store(tmp_path)
     pulled = starts[-1] + 2 * HOUR  # one pull, after every bar closed
     store.record(source, [Bar(t.isoformat(), {"Close": 1.0}) for t in starts], pulled, HOURLY)
