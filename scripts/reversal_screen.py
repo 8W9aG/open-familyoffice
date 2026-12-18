@@ -4,8 +4,8 @@ A strategy that loses money is a candidate for the reverse trade only if it lose
 its costs. The reverse pays the same costs again, so a loss that comes from costs doesn't
 become a gain. This script reads the records in ``backtests/`` and runs no new trial.
 
-For a record, r is the net return of each period, b is the bill return of each period, and
-d is the trading cost of each period in return units (``Run.drags``). The cash, 1 − Σw, earns
+A record gives three values for each period. r is the net return, and b is the bill return.
+d is the trading cost in return units (``Run.drags``). The cash, 1 − Σw, earns
 the bill. So the position's excess over the bills before costs is E = r + d − b = Σw(r_asset −
 b). The reverse holds −w and pays the same d. Before any borrow fee, its excess over the bills
 after costs is −E − d, and its sum is Σb − Σr − 2Σd.
@@ -17,14 +17,15 @@ check gives no share. Then the script reads the drags from the simulation cache 
 the cache holds the record's run. Otherwise it bounds Σd: at least the costs in currency
 over the highest wealth, and at most −Σr.
 
-A record is a candidate when E's t-statistic is at or below :data:`T_LEVEL`, and the
-reverse's summed excess after costs is above zero, at each end of the interval of Σd. It is
-out when either fails at the low end of Σd. Otherwise it is undecided.
+A record is a candidate when two conditions hold at each end of the interval of Σd. E's
+t-statistic is at or below :data:`T_LEVEL`. The reverse's summed excess after costs is above
+zero. A record is out when either condition fails at the low end of Σd. Otherwise it is undecided.
 
 The flips are one new family, "reversals". Its trial count is every record screened, not
 only the candidates (#2267, step 2). Each candidate's reversed Sharpe ratio is deflated with
 that count. The variance of the trials' Sharpe ratios is taken over the screened records'
-reversed Sharpe ratios a year, because the records have different period lengths.
+reversed Sharpe ratios a year, because the records have different period lengths. A robust
+variance gives a second DSR (:func:`robust_variance`).
 
 Usage::
 
@@ -57,6 +58,10 @@ SHARE = re.compile(r"take ([\d,]+)% of")  # harness_checks.speed's share, rounde
 ROUNDING = 0.005  # half of the 1% to which the check rounds the share
 T_LEVEL = -1.96  # this repo's choice: significant at 5%, two-sided, once the sign is flipped
 MATCH = 1e-6  # a record keeps 7 significant digits: a cached return this near is the same
+# this repo's choice: up to this share of periods may differ. A rerun at the record's time can
+# read a few bars that the source revised later, such as the last days' closes.
+REVISED = 0.001
+MAD_TO_SD = 1.4826  # the normal's sd over its median absolute deviation
 YEAR = 365.25 * 24 * 3600  # seconds in a year, for the periods a year
 
 
@@ -91,7 +96,11 @@ class Row:
             low ends of the costs.
         sharpe: The reverse's Sharpe ratio a year at the costs' midpoint.
         status: "candidate", "undecided" or "out".
-        dsr: The reverse's deflated Sharpe ratio, for a candidate with cached drags, else None.
+        dsr: The reverse's deflated Sharpe ratio with the plain and the robust variance of
+            the trials' Sharpe ratios (:func:`robust_variance`), for a candidate with cached
+            drags, else None.
+        trades: For the same candidates, the original's trades before costs
+            (:func:`per_trade`), else None.
     """
 
     id: str
@@ -103,7 +112,8 @@ class Row:
     reversed: tuple[float, float]
     sharpe: float
     status: str
-    dsr: float | None = None
+    dsr: tuple[float, float] | None = None
+    trades: tuple[int, float, float] | None = None
 
 
 def costs_from_share(share: float, net: float) -> float:
@@ -245,8 +255,10 @@ def cached_drags(record: Mapping[str, Any]) -> list[float] | None:
         record: The record.
 
     Returns:
-        The drags, or None when no cache file is at the record's time, or its spec or its
-        returns aren't the record's.
+        The drags at the record's times, or None when no cache file is at the record's time,
+        or its spec isn't the record's, or it lacks one of the record's times, or more than
+        :data:`REVISED` of its returns differ from the record's. A rerun may hold a period
+        more than the record, after the record's end.
     """
     from open_familyoffice.phases import simulated
 
@@ -254,12 +266,14 @@ def cached_drags(record: Mapping[str, Any]) -> list[float] | None:
                            datetime.fromisoformat(record["run"]))  # fmt: skip
     if found is None or found.fingerprint != record["fingerprint"]:
         return None
-    run, series = found.simulated.run, record["series"]
-    if len(run.drags) != len(series) or any(
-        abs(a - p[1]) > MATCH for a, p in zip(run.returns, series, strict=False)
-    ):
+    run = found.simulated.run
+    at = {t: (r, d) for t, r, d in zip(run.times, run.returns, run.drags, strict=True)}
+    pairs = [at.get(t) for t, _, _ in record["series"]]
+    if any(p is None for p in pairs):
         return None
-    return list(run.drags)
+    rows = zip(pairs, record["series"], strict=True)
+    moved = sum(abs(p[0] - r) > MATCH for p, (_, r, _) in rows)
+    return [p[1] for p in pairs] if moved <= REVISED * len(pairs) else None
 
 
 def costs_of(record: Mapping[str, Any], drags: Sequence[float] | None) -> Costs | None:
@@ -286,8 +300,8 @@ def costs_of(record: Mapping[str, Any], drags: Sequence[float] | None) -> Costs 
 def priced(records: Iterable[Mapping[str, Any]]) -> Iterable[Mapping[str, Any]]:
     """The rejected records with a trading speed check: price strategies, not bets.
 
-    A bet's reverse is a lay or a NO at another price, not −w of the same return, so the
-    screen leaves the betting and contract records out (#2267).
+    A bet's reverse is a lay or a NO at another price, not −w of the same return. So the
+    screen leaves out the betting and contract records (#2267).
 
     Args:
         records: Every record.
@@ -296,8 +310,10 @@ def priced(records: Iterable[Mapping[str, Any]]) -> Iterable[Mapping[str, Any]]:
         The records to screen.
     """
     for record in records:
-        if record.get("verdict") == REJECTED and record.get("series") and any(
-            c["name"] == SPEED for c in record["checks"]
+        if (
+            record.get("verdict") == REJECTED
+            and record.get("series")
+            and any(c["name"] == SPEED for c in record["checks"])
         ):
             yield record
 
@@ -313,7 +329,7 @@ def run(records: Iterable[Mapping[str, Any]],
     Returns:
         The rows, in the records' order.
     """
-    rows, kept = [], {}
+    rows, kept, spells = [], {}, {}  # spells: each record, by id
     for record in priced(records):
         returns = [p[1] for p in record["series"]]
         costs = costs_of(record, None)
@@ -323,15 +339,62 @@ def run(records: Iterable[Mapping[str, Any]],
         span = years([p[0] for p in record["series"]])
         rows.append(screen(record["strategy"], returns, record["bills"], costs, span))
         kept[record["strategy"]] = (returns, record["bills"], drags, span)
-    variance = statistics.pvariance([r.sharpe for r in rows]) if len(rows) > 1 else 0.0
+        spells[record["strategy"]] = record
+    sharpes = [r.sharpe for r in rows]
+    variances = (statistics.pvariance(sharpes), robust_variance(sharpes)) if len(rows) > 1 else ()
     out = []
     for row in rows:
         returns, bills, drags, span = kept[row.id]
-        if row.status == "candidate" and drags is not None and len(rows) > 1:
-            value = deflated(reversed_returns(returns, bills, drags), len(rows), variance, span)
-            row = replace(row, dsr=value)
+        if row.status == "candidate" and drags is None:  # the check gave its costs
+            drags = drags_of(spells[row.id])
+        if row.status == "candidate" and drags is not None and variances:
+            values = reversed_returns(returns, bills, drags)
+            row = replace(row, dsr=tuple(deflated(values, len(rows), v, span) for v in variances),
+                          trades=per_trade(returns, bills, drags,
+                                           spells[row.id].get("trades") or []))  # fmt: skip
         out.append(row)
     return out
+
+
+def per_trade(returns: Sequence[float], bills: Sequence[float], drags: Sequence[float],
+              spells: Sequence[Sequence[int]]) -> tuple[int, float, float]:  # fmt: skip
+    """The original's trades before costs: their count, mean E summed over a trade, hit rate.
+
+    Args:
+        returns: The net returns, r.
+        bills: The bill returns, b.
+        drags: The costs of each period, d.
+        spells: The first and the last period of each trade, as the record's ``trades``.
+
+    Returns:
+        The count, the mean of E summed over each trade, and the share of trades whose sum
+        is above zero. (0, 0.0, 0.0) with no trade.
+    """
+    sums = [math.fsum(returns[i] + drags[i] - bills[i] for i in range(a, b + 1)) for a, b in spells]
+    if not sums:
+        return 0, 0.0, 0.0
+    return len(sums), statistics.fmean(sums), sum(x > 0 for x in sums) / len(sums)
+
+
+def robust_variance(values: Sequence[float]) -> float:
+    """The variance from the median absolute deviation: (1.4826·MAD)².
+
+    The reverses that costs ruin have Sharpe ratios near −10 a year. They make the plain
+    variance, and so SR₀, large. This variance gives a second, lower SR₀, to show whether a
+    candidate fails the DSR only because of them.
+
+    Args:
+        values: The Sharpe ratios.
+
+    Returns:
+        The variance. 1.4826 makes it the normal variance for normal values.
+
+    Examples:
+        >>> round(robust_variance([0.0, 1.0, 2.0, 100.0]), 4)
+        2.1981
+    """
+    middle = statistics.median(values)
+    return (MAD_TO_SD * statistics.median(abs(v - middle) for v in values)) ** 2
 
 
 def main() -> None:
