@@ -2,6 +2,12 @@
 
 Draw `draw-1210222909`: an explore draw for an hourly portfolio in the crypto market. Its suggestions named `crypto-real-yield-or-trend` and the `shared_pool` weighting. No portfolio in the registry used `shared_pool` before this one. This thesis was written before any test, and committed with the draw's claim (commit `21729109`, PR #2610).
 
+## In brief
+
+- **Claim:** In a shared pool, a monthly real-yield gate takes the capital that an hourly volatility target leaves idle, and lifts the Sharpe ratio above the volatility sleeve's.
+- **Rule:** Each hour, `crypto-vol-managed-hourly` and `crypto-real-yield-or-trend` each get the gross exposure they ask for, scaled down pro rata when the requests sum to more than 1.
+- **Result:** Sharpe −0.04 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 99.8% against 91%; rejected.
+
 ## Why it is tested now
 
 The harness refused this pairing before it computed any return: one run kept one price series for each ticker, so it could not hold an hourly member and a monthly member of the same coins. The draw was rewritten with no result seen, as `crypto-hourly-vol-rebound-pool`, and that portfolio's write-up promised this pairing as a new trial once the harness could run it. #2614 lets one run hold both. The portfolio is priced on the coins' hourly bars, and each member reads its own bars: the hourly member the hourly bars, and the monthly member the daily bars, as in its own backtest. The thesis below is the text of that first commit. Only this note and the result were added after it.
@@ -41,3 +47,32 @@ The latest build (2026-12-08) has BTC-USD, ETH-USD and `fred/DFII10` as members.
 Expected: a net Sharpe ratio over bills above `crypto-vol-managed-hourly`'s over the same span, and a maximum drawdown below `crypto-real-yield-or-trend`'s, with costs that take less than a third of the Sharpe ratio before costs.
 
 Refuted if the net Sharpe ratio is at or below `crypto-vol-managed-hourly`'s over the same span. Then the idle capital added only risk. A drawdown at or above `crypto-real-yield-or-trend`'s also refutes the risk half of the claim. Both members hold the same two coins, so in a sudden crash with low volatility before it, both may be in the market at its start.
+
+## The result
+
+The test: one run of `portfolios.evaluated_portfolio` through `scripts/backtest_portfolios.py`'s `run_all`, on Coinbase Exchange's hourly bars from 2015-01-01 to 2026-12-18 (104,875 hours). The monthly member read the coins' daily bars, and the portfolio was priced on the hourly bars (#2614). Idle cash earns FRED's three-month bill rate (`DTB3`), +2.2% a year over the span, and the result is after UK tax. The members' columns are each member alone on the same market and the same hours, from the record's `members` series, with the Sharpe ratio over bills.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.449 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000090 an hour. The maximum drawdown, 99.8%, is over the cap of 50%. The pool-candidate check fails too: the exposure-matched null gives p = 1.000.
+
+| Metric | Pool, net | `crypto-vol-managed-hourly` | `crypto-real-yield-or-trend` | BTC-USD and ETH-USD held |
+| --- | --- | --- | --- | --- |
+| A year | −20.1% | +30.9% | +54.2% | +56.5% |
+| Volatility | 66.5% | 42.5% | 61.8% | 82.8% |
+| Sharpe ratio | −0.04 | +0.80 | +0.98 | +0.98 |
+| Max drawdown | −99.8% | −73.4% | −72.1% | −90.7% |
+
+Each member alone on the pool's market agrees with its own backtest: +30.9% a year against +30.7% for the hourly member, and +54.2% against +60.3% for the monthly member, whose own record starts in June 2016.
+
+The pool used 90.8% of the book on average: 52.3% for the volatility sleeve and 38.5% for the real-yield sleeve. The requests summed to more than 1 in 67% of hours, so the pool scaled them down then. Its turnover was 0.80% of the book an hour, about 70 times the book a year. Alone, the volatility sleeve trades about 8 times its book a year, and the real-yield sleeve about 2 times. The costs took 100% of the pool's Sharpe ratio before costs, over Carver's limit of a third.
+
+**The thesis did not hold.** The net Sharpe ratio, −0.04, is far below the volatility sleeve's +0.80 over the same span. The drawdown, 99.8%, is above the real-yield sleeve's 72.1%, so the risk half of the claim fails too. The pool was ahead of both members only in 2017. It was behind both of them in each year from 2018 on.
+
+The cause is the pro-rata scaling, not the members. The volatility sleeve asks for a new exposure each hour, as its trailing volatility moves. While the requests sum to more than 1, each change rescales the real-yield sleeve's holding too. So the monthly sleeve, which alone trades about twice a year, trades each hour inside the pool, and pays the coins' spread each time. The volatility sleeve's 25% buffer keeps its own holding still, but the scaling moves the whole book. The same fault sank `crypto-hourly-vol-rebound-pool`. A shared pool of two members whose requests often sum to more than 1 turns the slower member into an hourly trader.
+
+## What the pool had to do without
+
+- **A buffer on the pool.** The portfolio has no `buffer`, so each rescale is traded. A no-trade band on the scaled weights (#1640, and the band for sleeve sizes in #3506) could keep most of these trades out. That is a new trial, not a change to this one.
+- **A slower member that decides at its own horizon.** Inside the pool, the monthly member computes its targets again each hour from the daily bars known then (#3552). Its gate changes only when a daily bar comes in, so this adds little of the turnover above. The scaling adds most of it.
+- **Quoted spreads.** The coins' spreads are estimated from each hour's range (#1175).
+- **No family field.** A portfolio spec has no `family` yet (#1554), so the deflated Sharpe ratio counts 1 trial. This pairing is the draw's first thesis, and `crypto-hourly-vol-rebound-pool` was its second.
+
