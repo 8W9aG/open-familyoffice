@@ -34,8 +34,6 @@ from open_familyoffice import (
 )
 from open_familyoffice import capital as use
 from open_familyoffice.benchmarks import Policy
-from open_familyoffice.contributions import contributions as contributions  # re-exported
-from open_familyoffice.contributions import in_force as in_force
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
@@ -53,6 +51,8 @@ from open_familyoffice.harness_checks import _excess, _versus
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.market_setup import Market
 from open_familyoffice.oracle import Oracle
+from open_familyoffice.phases.contributions import contributions as contributions  # re-exported
+from open_familyoffice.phases.contributions import in_force as in_force
 from open_familyoffice.phases.paced import Paced
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.schedule import finest

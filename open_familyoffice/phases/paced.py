@@ -48,6 +48,15 @@ class Paced:
         offset, progress = run * self.periods, self.progress
 
         def counted(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
+            """Count the periods up to ``now``, then give the policy's weights.
+
+            Args:
+                now: The start of the period in which the run acts.
+                drifted: The weights drifted to ``now``.
+
+            Returns:
+                The weights that ``policy`` gives.
+            """
             progress.step(offset + self.index[now] - progress.done)
             return policy(now, drifted)
 
