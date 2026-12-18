@@ -21,6 +21,9 @@ Adelaide and Adelaide matches are wrong.
 
 **The odds.** AFL Tables has none, so a row's ``odds`` are empty. :data:`ODDS_API_TEAMS` maps The
 Odds API's team names to AFL Tables' names, so that its quotes join these rows.
+``open_familyoffice.data.aussportsbetting`` puts prices in the rows (#3507). A new row from
+:func:`pull` must not hide them. So it takes the prices and the other added fields of the
+match's last kept row.
 """
 
 from __future__ import annotations
@@ -256,6 +259,35 @@ def seasons(spec: str) -> range:
     return found
 
 
+def _key(row: dict[str, Any]) -> tuple[str, str, str]:
+    """A match row's key: its date and its two teams, as :mod:`football` keys a row.
+
+    Args:
+        row: The row.
+
+    Returns:
+        The key.
+    """
+    return row["date"], row["home"], row["away"]
+
+
+def _keep_odds(row: dict[str, Any], before: dict[str, Any] | None) -> dict[str, Any]:
+    """A new row of a match, with the prices and other fields of its last kept row (#3507).
+
+    Args:
+        row: The new row from AFL Tables, whose ``odds`` are empty.
+        before: The match's last kept row, or None.
+
+    Returns:
+        ``row``, with ``before``'s ``odds`` and each field of ``before`` that ``row`` doesn't
+        have, such as ``odds_note``. With no ``before``, ``row`` as it is.
+    """
+    if before is None:
+        return row
+    extra = {k: v for k, v in before.items() if k not in row and k != "pulled"}
+    return {**row, **extra, "odds": before["odds"]}
+
+
 def pull(root: Path, years: Iterable[int], *, get: Callable[[int], str] = fetch,
          pause: float = PAUSE, sleep: Callable[[float], None] = time.sleep,
          clock: Callable[[], datetime] = lambda: datetime.now(UTC)) -> list[str]:  # fmt: skip
@@ -274,11 +306,12 @@ def pull(root: Path, years: Iterable[int], *, get: Callable[[int], str] = fetch,
     """
     years = list(years)
     progress = Progress("AFL Tables seasons", len(years))
+    kept_before = {_key(r): r for r in football.read(root, DIVISION, clock())}
     lines = []
     for i, year in enumerate(years):
         if i:
             sleep(pause)
-        found = rows(get(year), year)
+        found = [_keep_odds(r, kept_before.get(_key(r))) for r in rows(get(year), year)]
         kept = football.save(root, DIVISION, found, clock())
         lines.append(f"{DIVISION} {year}: {len(found)} matches, {kept} new or changed")
         progress.step()
