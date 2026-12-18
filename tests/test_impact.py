@@ -173,3 +173,13 @@ def test_a_run_counts_the_fills_with_no_impact():
     assert run.costs == 0.0
     assert run.unimpacted == len(run.trades) > 0
     assert simulate(m, _alternate, FREE, 10_000.0).unimpacted == 0
+
+
+def test_a_window_of_days_with_no_trade_pays_no_impact():
+    closes = tuple(100.0 + (d % 2) for d in range(VOLUME_DAYS + 3))
+    m = _market(closes=closes, volume=0.0)
+    m.volumes["A"][m.times[0]] = 1000.0  # it reports from the first day, then nothing trades
+    model = Impact(m, y=1.0)
+    assert model.share("A", m.times[3], 10.0) > 0  # the first day is in the window
+    assert model.share("A", m.times[-1], 10.0) == 0.0
+    assert model.missing == 1
