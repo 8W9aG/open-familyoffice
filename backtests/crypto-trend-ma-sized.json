@@ -97,12 +97,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
     },
     {
       "name": "bad tick",
@@ -517,7 +517,7 @@
     "mean gross exposure": 0.244280435848,
     "time in market": 0.614957780458,
     "capital efficiency": 0.245020678785,
-    "dsr": 0.555931691065,
+    "dsr": 0.555914354655,
     "sharpe": 0.0174912328655,
     "sharpe, excess": 0.0126820954325,
     "autocorrelation": 0.030965535435,

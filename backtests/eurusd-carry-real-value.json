@@ -91,8 +91,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5970 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 15 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5970 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -207,7 +207,7 @@
     "mean gross exposure": 0.359580732939,
     "time in market": 0.359891964889,
     "capital efficiency": -0.0329175762209,
-    "dsr": 0.0266940072784,
+    "dsr": 0.0266952461385,
     "sharpe": 0.00736281008641,
     "sharpe, excess": -0.0138857250238,
     "autocorrelation": -0.0331903892643,

@@ -86,8 +86,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CC, 6760 bars: 272 expected days missing in 250 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 7 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): CC, 6760 bars: 272 expected days missing in 250 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -217,7 +217,7 @@
     "mean gross exposure": 0.951473030663,
     "time in market": 0.998366902559,
     "capital efficiency": -0.53175956211,
-    "dsr": 1.1573152392e-06,
+    "dsr": 1.20450729446e-06,
     "sharpe": -0.0899442510801,
     "sharpe, excess": -0.0905298424913,
     "autocorrelation": 0.00413905531068,

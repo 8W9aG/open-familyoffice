@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6136 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 12 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6136 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
     },
     {
       "name": "bad tick",
@@ -156,7 +156,7 @@
   ],
   "strategy, net": {
     "total": 0.146870634481,
-    "a year": 0.00748956240256,
+    "a year": 0.00748956240255,
     "volatility": 0.089923543164,
     "sharpe": -0.0362827369203,
     "sortino": -0.0506857784579,

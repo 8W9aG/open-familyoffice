@@ -110,7 +110,7 @@
     "mean gross exposure": 0.00483891445802,
     "time in market": 0.232502777337,
     "capital efficiency": -9.39761637817,
-    "dsr": 1.60021945361e-07,
+    "dsr": 1.60021945306e-07,
     "sharpe": -0.0396021082323,
     "sharpe, excess": -0.0670599058241,
     "autocorrelation": 0.0405976805357,

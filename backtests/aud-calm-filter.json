@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5356 bars: 868 expected days missing in 866 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 17 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5356 bars: 868 expected days missing in 866 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 2 times revised"
     },
     {
       "name": "bad tick",
@@ -196,7 +196,7 @@
     "mean gross exposure": 0.506163615988,
     "time in market": 0.506163615988,
     "capital efficiency": -0.0198644592225,
-    "dsr": 0.0771357736646,
+    "dsr": 0.0771227583105,
     "sharpe": 0.00616120907042,
     "sharpe, excess": -0.00874044273323,
     "autocorrelation": -0.0383075688831,

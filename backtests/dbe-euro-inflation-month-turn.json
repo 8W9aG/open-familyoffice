@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBE, 5018 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 10 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBE, 5018 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -247,9 +247,9 @@
     "autocorrelation": -0.0358680195035,
     "ljung-box p": 0.00291678521791,
     "beta, benchmark": 0.417289871685,
-    "beta, market": 0.253643364774,
-    "beta, market down": 0.323619726308,
-    "beta, market up": 0.176937711916,
+    "beta, market": 0.254036934362,
+    "beta, market down": 0.324294591554,
+    "beta, market up": 0.177094652956,
     "excess over competitor": -0.000669839658213,
     "excess over exposure-matched buy and hold": -0.000400069164507,
     "exposure null percentile": 0.021,
@@ -263,65 +263,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.0673298,
-        0.0393209
+        -0.067608,
+        0.0394688
       ],
       "loadings": {
         "Mkt-RF": [
-          0.225262,
-          0.0324922
+          0.22531,
+          0.0325039
         ],
         "SMB": [
-          -0.0252566,
-          0.0411306
+          -0.0253513,
+          0.0412505
         ],
         "HML": [
-          0.185588,
-          0.0433224
+          0.185639,
+          0.0434978
         ],
         "RMW": [
-          0.0346701,
-          0.0415603
+          0.034211,
+          0.0420482
         ],
         "CMA": [
-          -0.0980684,
-          0.0628532
+          -0.0986565,
+          0.0633966
         ],
         "Mom": [
-          -0.0553521,
-          0.0282971
+          -0.0553158,
+          0.0284311
         ]
       },
-      "r2": 0.0983985,
-      "periods": 4968,
-      "left out": 31
+      "r2": 0.0984265,
+      "periods": 4951,
+      "left out": 48
     },
     "Carhart": {
       "alpha": [
-        -0.067392,
-        0.0393078
+        -0.067491,
+        0.0394572
       ],
       "loadings": {
         "Mkt-RF": [
-          0.229861,
-          0.0331345
+          0.229928,
+          0.0331911
         ],
         "SMB": [
-          -0.0351111,
-          0.0393144
+          -0.0349454,
+          0.0394001
         ],
         "HML": [
-          0.153817,
-          0.033332
+          0.153711,
+          0.0333849
         ],
         "Mom": [
-          -0.0628678,
-          0.0272481
+          -0.0629749,
+          0.0273522
         ]
       },
-      "r2": 0.0974811,
-      "periods": 4968,
-      "left out": 31
+      "r2": 0.0975078,
+      "periods": 4951,
+      "left out": 48
     }
   },
   "in_market": {

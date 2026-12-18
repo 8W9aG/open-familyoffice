@@ -87,7 +87,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 42843 bars: gaps not counted, 0 runs of 5 or more equal closes, 32 suspect moves, first 2003-01-02T14:30:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 42843 bars: gaps not counted, 0 runs of 5 or more equal closes, 32 suspect moves, first 2003-01-02T14:30:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -2662,11 +2662,11 @@
     "mean gross exposure": 0.105248415567,
     "time in market": 0.105646460167,
     "capital efficiency": 0.0181621902101,
-    "dsr": 0.0935105157708,
+    "dsr": 0.0935103718269,
     "sharpe": 0.0148292483047,
     "sharpe, excess": 0.0014474651137,
     "autocorrelation": 0.0113560851413,
-    "ljung-box p": 0.000730146182465,
+    "ljung-box p": 0.000730146182467,
     "beta, benchmark": -2.35688798846e-24,
     "beta, market": -0.000850277278324,
     "beta, market down": -0.00142142631033,

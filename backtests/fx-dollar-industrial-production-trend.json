@@ -101,23 +101,23 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5971 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 16 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5971 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5993 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 16 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GBPUSD, 5993 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2016-06-26T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5357 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 18 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5357 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5982 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 18 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): NZDUSD, 5982 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -422,7 +422,7 @@
     "mean gross exposure": 0.726244015311,
     "time in market": 0.725334235911,
     "capital efficiency": -0.00740237129822,
-    "dsr": 0.303681227658,
+    "dsr": 0.303681597488,
     "sharpe": 0.0101829735945,
     "sharpe, excess": -0.00427533460233,
     "autocorrelation": -0.0263754993904,

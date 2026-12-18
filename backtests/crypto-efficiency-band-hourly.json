@@ -97,12 +97,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104810 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 110 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104810 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93145 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 89 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93145 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -10877,11 +10877,11 @@
     "mean gross exposure": 0.347670525845,
     "time in market": 0.465672128318,
     "capital efficiency": 1.144895834,
-    "dsr": 0.64234527815,
+    "dsr": 0.64232993491,
     "sharpe": 0.0103856528096,
     "sharpe, excess": 0.00984989272455,
     "autocorrelation": -0.0380392290593,
-    "ljung-box p": 3.88129655464e-84,
+    "ljung-box p": 3.8812965543e-84,
     "beta, benchmark": 0.365115935826,
     "beta, market": 0.00885064796181,
     "beta, market down": 0.00302897363667,
