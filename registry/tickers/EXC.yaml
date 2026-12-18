@@ -18,6 +18,8 @@ sources:
     symbol: "EXC"
   - dataset: sec-13f-filers
     symbol: "30161N101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "30161N101"
 wikipedia: "Exelon"
 spread:
   bps: 3.29

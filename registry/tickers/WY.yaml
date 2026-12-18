@@ -18,6 +18,8 @@ sources:
     symbol: "WY"
   - dataset: sec-13f-filers
     symbol: "962166104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "962166104"
 wikipedia: "Weyerhaeuser"
 spread:
   bps: 9.13

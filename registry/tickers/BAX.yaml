@@ -18,6 +18,8 @@ sources:
     symbol: "BAX"
   - dataset: sec-13f-filers
     symbol: "071813109"
+  - dataset: sec-13f-filer-sizes
+    symbol: "071813109"
 wikipedia: "Baxter_International"
 spread:
   bps: 2.03

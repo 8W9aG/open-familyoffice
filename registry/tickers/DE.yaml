@@ -18,6 +18,8 @@ sources:
     symbol: "DE"
   - dataset: sec-13f-filers
     symbol: "244199105"
+  - dataset: sec-13f-filer-sizes
+    symbol: "244199105"
 wikipedia: "John_Deere"
 spread:
   bps: 2.04

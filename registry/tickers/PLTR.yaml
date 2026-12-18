@@ -18,6 +18,8 @@ sources:
     symbol: "PLTR"
   - dataset: sec-13f-filers
     symbol: "69608A108"
+  - dataset: sec-13f-filer-sizes
+    symbol: "69608A108"
 wikipedia: "Palantir"
 spread:
   bps: 9.13

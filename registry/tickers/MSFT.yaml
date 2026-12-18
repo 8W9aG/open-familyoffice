@@ -18,6 +18,8 @@ sources:
     symbol: "MSFT"
   - dataset: sec-13f-filers
     symbol: "594918104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "594918104"
 wikipedia: "Microsoft"
 spread:
   bps: 3.04

@@ -18,6 +18,8 @@ sources:
     symbol: "GM"
   - dataset: sec-13f-filers
     symbol: "37045V100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "37045V100"
 wikipedia: "General_Motors"
 spread:
   bps: 2.93

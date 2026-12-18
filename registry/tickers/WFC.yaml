@@ -18,6 +18,8 @@ sources:
     symbol: "WFC"
   - dataset: sec-13f-filers
     symbol: "949746101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "949746101"
 wikipedia: "Wells_Fargo"
 spread:
   bps: 2.43

@@ -18,7 +18,11 @@ sources:
     symbol: "HPQ"
   - dataset: sec-13f-filers
     symbol: "428236103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "428236103"
   - dataset: sec-13f-filers
+    symbol: "40434L105"
+  - dataset: sec-13f-filer-sizes
     symbol: "40434L105"
 wikipedia: "HP_Inc."
 spread:

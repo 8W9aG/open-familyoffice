@@ -18,6 +18,8 @@ sources:
     symbol: "NFLX"
   - dataset: sec-13f-filers
     symbol: "64110L106"
+  - dataset: sec-13f-filer-sizes
+    symbol: "64110L106"
 wikipedia: "Netflix,_Inc."
 spread:
   bps: 6.96

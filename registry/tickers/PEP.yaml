@@ -18,6 +18,8 @@ sources:
     symbol: "PEP"
   - dataset: sec-13f-filers
     symbol: "713448108"
+  - dataset: sec-13f-filer-sizes
+    symbol: "713448108"
 wikipedia: "PepsiCo"
 spread:
   bps: 1.38

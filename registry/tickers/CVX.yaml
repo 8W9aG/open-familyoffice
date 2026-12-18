@@ -18,6 +18,8 @@ sources:
     symbol: "CVX"
   - dataset: sec-13f-filers
     symbol: "166764100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "166764100"
 wikipedia: "Chevron_Corporation"
 spread:
   bps: 1.31

@@ -18,6 +18,8 @@ sources:
     symbol: "BA"
   - dataset: sec-13f-filers
     symbol: "097023105"
+  - dataset: sec-13f-filer-sizes
+    symbol: "097023105"
 wikipedia: "Boeing"
 spread:
   bps: 2.04

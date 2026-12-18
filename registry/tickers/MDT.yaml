@@ -32,7 +32,11 @@ sources:
     symbol: "MDT"
   - dataset: sec-13f-filers
     symbol: "585055106"
+  - dataset: sec-13f-filer-sizes
+    symbol: "585055106"
   - dataset: sec-13f-filers
+    symbol: "G5960L103"
+  - dataset: sec-13f-filer-sizes
     symbol: "G5960L103"
 wikipedia: "Medtronic"
 spread:

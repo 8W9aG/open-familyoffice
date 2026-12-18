@@ -18,6 +18,8 @@ sources:
     symbol: "AMGN"
   - dataset: sec-13f-filers
     symbol: "031162100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "031162100"
 wikipedia: "Amgen"
 spread:
   bps: 2.98

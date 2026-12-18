@@ -18,6 +18,8 @@ sources:
     symbol: "MET"
   - dataset: sec-13f-filers
     symbol: "59156R108"
+  - dataset: sec-13f-filer-sizes
+    symbol: "59156R108"
 wikipedia: "MetLife"
 spread:
   bps: 2.37

@@ -55,7 +55,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import strategies as code
 from open_familyoffice.data import odds_api
-from open_familyoffice.data.markets import filer_holdings, insider_owners
+from open_familyoffice.data.markets import insider_owners
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -63,6 +63,8 @@ from open_familyoffice.data.markets.fetchers import (
     FetchSkipped,
     clear_xbrl,
 )
+from open_familyoffice.data.markets.filers import holdings as filer_holdings
+from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
@@ -219,6 +221,7 @@ def pull(
     insiders.clear()
     insider_owners.clear()
     filer_holdings.clear()
+    filer_sizes.clear()
     holdings.clear()
     statuses = {}
     with store.batch():  # one write of the state, not one for each series (#2229)

@@ -18,6 +18,8 @@ sources:
     symbol: "KO"
   - dataset: sec-13f-filers
     symbol: "191216100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "191216100"
 wikipedia: "The_Coca-Cola_Company"
 spread:
   bps: 2.51

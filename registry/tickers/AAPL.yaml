@@ -20,6 +20,8 @@ sources:
     symbol: "AAPL"
   - dataset: sec-13f-filers
     symbol: "037833100"
+  - dataset: sec-13f-filer-sizes
+    symbol: "037833100"
 wikipedia: "Apple_Inc."
 spread:
   bps: 2.37

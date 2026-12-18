@@ -18,6 +18,8 @@ sources:
     symbol: "JNJ"
   - dataset: sec-13f-filers
     symbol: "478160104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "478160104"
 wikipedia: "Johnson_&_Johnson"
 spread:
   bps: 1.23

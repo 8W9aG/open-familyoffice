@@ -18,6 +18,8 @@ sources:
     symbol: "ACN"
   - dataset: sec-13f-filers
     symbol: "G1151C101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "G1151C101"
 wikipedia: "Accenture"
 spread:
   bps: 9.13

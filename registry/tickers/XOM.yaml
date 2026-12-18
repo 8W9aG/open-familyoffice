@@ -26,7 +26,11 @@ sources:
     symbol: "XOM"
   - dataset: sec-13f-filers
     symbol: "30231G102"
+  - dataset: sec-13f-filer-sizes
+    symbol: "30231G102"
   - dataset: sec-13f-filers
+    symbol: "30233Q108"
+  - dataset: sec-13f-filer-sizes
     symbol: "30233Q108"
 wikipedia: "ExxonMobil"
 aliases: ["exxon mobil", "exxon"]  # news names it so (#963)

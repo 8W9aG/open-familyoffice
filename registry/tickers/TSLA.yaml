@@ -18,6 +18,8 @@ sources:
     symbol: "TSLA"
   - dataset: sec-13f-filers
     symbol: "88160R101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "88160R101"
 wikipedia: "Tesla,_Inc."
 spread:
   bps: 7.78

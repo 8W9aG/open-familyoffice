@@ -18,6 +18,8 @@ sources:
     symbol: "AMAT"
   - dataset: sec-13f-filers
     symbol: "038222105"
+  - dataset: sec-13f-filer-sizes
+    symbol: "038222105"
 wikipedia: "Applied_Materials"
 spread:
   bps: 6.5

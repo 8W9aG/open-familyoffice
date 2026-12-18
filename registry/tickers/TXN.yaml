@@ -18,6 +18,8 @@ sources:
     symbol: "TXN"
   - dataset: sec-13f-filers
     symbol: "882508104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "882508104"
 wikipedia: "Texas_Instruments"
 spread:
   bps: 2.72

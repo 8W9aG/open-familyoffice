@@ -18,6 +18,8 @@ sources:
     symbol: "NEE"
   - dataset: sec-13f-filers
     symbol: "65339F101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "65339F101"
 wikipedia: "NextEra_Energy"
 spread:
   bps: 2.71

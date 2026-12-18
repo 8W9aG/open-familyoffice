@@ -16,6 +16,8 @@ sources:
     symbol: "874761"
   - dataset: sec-13f-filers
     symbol: "00130H105"
+  - dataset: sec-13f-filer-sizes
+    symbol: "00130H105"
 wikipedia: "AES_Corporation"
 spread:
   bps: 7.83

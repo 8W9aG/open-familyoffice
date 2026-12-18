@@ -8,7 +8,7 @@ import pytest
 
 from open_familyoffice import holdings, tick
 from open_familyoffice.data.markets import fetchers
-from open_familyoffice.data.markets import filer_holdings as fh
+from open_familyoffice.data.markets.filers import holdings as fh
 from open_familyoffice.store import KNOWN, Source, Store
 
 A, B = "037833100", "594918104"  # two wanted CUSIPs
@@ -226,10 +226,12 @@ def test_a_pull_after_the_first_reads_the_zips_from_the_overlap_on(monkeypatch):
 
 
 def test_registered_reads_each_cusip_that_a_ticker_names_once(monkeypatch):
-    monkeypatch.setattr(fh, "_registered", [])
+    monkeypatch.setattr(fh, "_registered", {})
     found = fh.registered()
     assert A in found and "02079K305" in found and "38259P508" in found
-    monkeypatch.setattr(fh, "_registered", [frozenset({"x"})])
+    assert fh.registered("sec-13f-filer-sizes") == found  # the same CUSIPs (#3411)
+    assert fh.registered("no-such-dataset") == frozenset()
+    monkeypatch.setattr(fh, "_registered", {fh.DATASET: frozenset({"x"})})
     assert fh.registered() == frozenset({"x"})
 
 
@@ -237,8 +239,8 @@ def test_the_tick_clears_the_bars_built_and_the_fetcher_is_registered(tmp_path):
     fetcher = fetchers.FETCHERS[fh.DATASET]
     assert fetcher.func is fh.fetch and fetcher.keywords == {"get": fetchers._sec_paced}
     fh._built[(frozenset(), "")] = fh.Built()
-    fh._registered.append(frozenset())
+    fh._registered[fh.DATASET] = frozenset()
     src = Source(fh.DATASET, A)
     tick.pull(Store(tmp_path), {fh.DATASET: lambda _s, _h, _l: []}, {(src, "daily"): "weekly"},
               datetime(2024, 2, 15, tzinfo=UTC))  # fmt: skip
-    assert fh._built == {} and fh._registered == []
+    assert fh._built == {} and fh._registered == {}

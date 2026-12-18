@@ -46,7 +46,6 @@ from open_familyoffice.data.markets import (
     aqr,
     coinbase,
     cups,
-    filer_holdings,
     insider_owners,
     kalshi,
     polymarket,
@@ -67,6 +66,8 @@ from open_familyoffice.data.markets.alpha_vantage_dividends import (
 from open_familyoffice.data.markets.alpha_vantage_prices import (
     alpha_vantage_prices as alpha_vantage_prices,
 )
+from open_familyoffice.data.markets.filers import holdings as filer_holdings
+from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
@@ -440,6 +441,7 @@ FETCHERS: dict[str, Fetcher] = {
     insider_owners.DATASET: windowed(functools.partial(insider_owners.fetch, get=_sec_paced)),
     "sec-13f": functools.partial(sec13f.fetch, get=_sec_paced),
     filer_holdings.DATASET: functools.partial(filer_holdings.fetch, get=_sec_paced),  # #3391
+    filer_sizes.DATASET: functools.partial(filer_sizes.fetch, get=_sec_paced),  # #3411
     "macro-calendar": macro_calendar, "index-history": membership.windowed(membership.fetch),
     "alpha-vantage": alpha_vantage, "alpha-vantage-prices": alpha_vantage_prices, "fred": fred,
     wikipedia.DATASET: wikipedia.fetch, "aqr-data-library": aqr.fetch, "french-library": french,

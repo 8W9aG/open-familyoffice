@@ -18,6 +18,8 @@ sources:
     symbol: "FCX"
   - dataset: sec-13f-filers
     symbol: "35671D857"
+  - dataset: sec-13f-filer-sizes
+    symbol: "35671D857"
 wikipedia: "Freeport-McMoRan"
 spread:
   bps: 3.05

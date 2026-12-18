@@ -18,6 +18,8 @@ sources:
     symbol: "PANW"
   - dataset: sec-13f-filers
     symbol: "697435105"
+  - dataset: sec-13f-filer-sizes
+    symbol: "697435105"
 wikipedia: "Palo_Alto_Networks"
 spread:
   bps: 9.38

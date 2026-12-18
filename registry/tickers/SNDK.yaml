@@ -18,6 +18,8 @@ sources:
     symbol: "SNDK"
   - dataset: sec-13f-filers
     symbol: "80004C200"
+  - dataset: sec-13f-filer-sizes
+    symbol: "80004C200"
 wikipedia: "Sandisk"
 spread:
   bps: 9.13

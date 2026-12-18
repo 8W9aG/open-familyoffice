@@ -18,6 +18,8 @@ sources:
     symbol: "SO"
   - dataset: sec-13f-filers
     symbol: "842587107"
+  - dataset: sec-13f-filer-sizes
+    symbol: "842587107"
 wikipedia: "Southern_Company"
 spread:
   bps: 2.36

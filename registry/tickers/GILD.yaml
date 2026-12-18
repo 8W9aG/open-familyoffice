@@ -18,6 +18,8 @@ sources:
     symbol: "GILD"
   - dataset: sec-13f-filers
     symbol: "375558103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "375558103"
 wikipedia: "Gilead_Sciences"
 spread:
   bps: 2.17

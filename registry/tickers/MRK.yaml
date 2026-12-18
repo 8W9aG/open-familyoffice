@@ -18,6 +18,8 @@ sources:
     symbol: "MRK"
   - dataset: sec-13f-filers
     symbol: "58933Y105"
+  - dataset: sec-13f-filer-sizes
+    symbol: "58933Y105"
 wikipedia: "Merck_&_Co."
 spread:
   bps: 2.14

@@ -18,6 +18,8 @@ sources:
     symbol: "FDX"
   - dataset: sec-13f-filers
     symbol: "31428X106"
+  - dataset: sec-13f-filer-sizes
+    symbol: "31428X106"
 wikipedia: "FedEx"
 spread:
   bps: 3.05

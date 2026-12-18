@@ -18,6 +18,8 @@ sources:
     symbol: "BMY"
   - dataset: sec-13f-filers
     symbol: "110122108"
+  - dataset: sec-13f-filer-sizes
+    symbol: "110122108"
 wikipedia: "Bristol_Myers_Squibb"
 spread:
   bps: 2.36

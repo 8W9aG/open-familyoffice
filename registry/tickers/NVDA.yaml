@@ -18,6 +18,8 @@ sources:
     symbol: "NVDA"
   - dataset: sec-13f-filers
     symbol: "67066G104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "67066G104"
 wikipedia: "Nvidia"
 spread:
   bps: 6.92

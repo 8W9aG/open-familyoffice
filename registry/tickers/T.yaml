@@ -18,6 +18,8 @@ sources:
     symbol: "T"
   - dataset: sec-13f-filers
     symbol: "00206R102"
+  - dataset: sec-13f-filer-sizes
+    symbol: "00206R102"
 wikipedia: "AT&T"
 spread:
   bps: 2.83

@@ -202,4 +202,51 @@ def follow(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
-FIGURES = {PAPER / "media" / f"{f.__name__}.svg": f for f in (persistence, follow, wealth)}
+KINDS = (("opened", "Opened"), ("increased", "Increased"), ("amended", "Opened by an amendment"),
+         ("closed", "Closed"), ("cut", "Cut"))  # fmt: skip
+
+
+def sizes(lines: list[dict[str, Any]]) -> str:
+    """Figure 4: the signed return over the universe after each kind of event (#3411).
+
+    Args:
+        lines: The paper's results.
+
+    Returns:
+        The SVG.
+    """
+    by = {x["kind"]: x["s63"] for x in lines if x["experiment"] == "kind"}
+    up = _line(lines, "kind difference", kind="increased")
+    fig = Figure(
+        [f"An increase earns {by['increased']['mean']:+.2%} over the universe in 63 bars, "
+         f"against {by['opened']['mean']:+.2%} for an opened",
+         f"position: {up['mean']:+.2%} a month more (t = {up['t']:.1f}, Newey-West, "
+         f"{up['n']} months)"],
+        ["Mean return over the equal-weighted universe in the 63 bars after each kind of "
+         "13F event, times its",
+         "sign: a closed position or a cut counts as right when the stock then trails; each "
+         "month's events",
+         "are averaged first; each bar spans 2 Newey-West standard errors"],
+        "Five bars, one per kind of event: "
+        + ", ".join(f"{label.lower()} {by[k]['mean']:+.2%}" for k, label in KINDS) + ".",
+    )  # fmt: skip
+    low = min(0.0, math.floor(min(by[k]["mean"] - 2 * by[k]["se"] for k, _ in KINDS) * 500) / 500)
+    high = max(0.0, math.ceil(max(by[k]["mean"] + 2 * by[k]["se"] for k, _ in KINDS) * 500) / 500)
+    panel = Panel(fig, (68, fig.body_top + 28, 520, 220), (0.5, len(KINDS) + 0.5), (low, high))
+    panel.grid_y(_ticks(low, high, 0.002), 3)
+    panel.head("Mean signed excess return, next 63 bars")
+    panel.horizontal(0.0, "axis")
+    for i, (kind, label) in enumerate(KINDS, start=1):
+        x, row = panel.x(i), by[kind]
+        colour = "fc1" if row["mean"] >= 0 else "fc3"
+        fig.bar(x - 24, min(panel.y(0.0), panel.y(row["mean"])), 48,
+                abs(panel.y(row["mean"]) - panel.y(0.0)), colour)  # fmt: skip
+        fig.line(x, panel.y(row["mean"] - 2 * row["se"]), x, panel.y(row["mean"] + 2 * row["se"]),
+                 "range sneutral")  # fmt: skip
+        for k, word in enumerate(label.split(" ", 1) if len(label) > 12 else [label]):
+            fig.text(x, panel.top + panel.height + 16 + 12 * k, word, "small", "middle")
+    fig.bottom = panel.top + panel.height + 48
+    return fig.render()
+
+
+FIGURES = {PAPER / "media" / f"{f.__name__}.svg": f for f in (persistence, follow, wealth, sizes)}

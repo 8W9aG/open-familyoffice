@@ -18,6 +18,8 @@ sources:
     symbol: "HAL"
   - dataset: sec-13f-filers
     symbol: "406216101"
+  - dataset: sec-13f-filer-sizes
+    symbol: "406216101"
 wikipedia: "Halliburton"
 spread:
   bps: 2.35

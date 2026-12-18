@@ -12,7 +12,7 @@ import fund_copy_measures as fm  # noqa: E402
 import fund_copy_study as fs  # noqa: E402
 
 from open_familyoffice import strategies  # noqa: E402
-from open_familyoffice.data.markets.filer_holdings import DATASET, FILER, SIGN  # noqa: E402
+from open_familyoffice.data.markets.filers.holdings import DATASET, FILER, SIGN  # noqa: E402
 from open_familyoffice.grammar import filer_reads  # noqa: E402
 from open_familyoffice.interpreter import Context  # noqa: E402
 from open_familyoffice.store import KNOWN, Bar  # noqa: E402

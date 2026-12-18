@@ -18,7 +18,11 @@ sources:
     symbol: "GE"
   - dataset: sec-13f-filers
     symbol: "369604103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "369604103"
   - dataset: sec-13f-filers
+    symbol: "369604301"
+  - dataset: sec-13f-filer-sizes
     symbol: "369604301"
 wikipedia: "GE_Aerospace"
 spread:

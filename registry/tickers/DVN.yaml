@@ -18,6 +18,8 @@ sources:
     symbol: "DVN"
   - dataset: sec-13f-filers
     symbol: "25179M103"
+  - dataset: sec-13f-filer-sizes
+    symbol: "25179M103"
 wikipedia: "Devon_Energy"
 spread:
   bps: 2.77

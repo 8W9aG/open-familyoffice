@@ -18,6 +18,8 @@ sources:
     symbol: "VZ"
   - dataset: sec-13f-filers
     symbol: "92343V104"
+  - dataset: sec-13f-filer-sizes
+    symbol: "92343V104"
 wikipedia: "Verizon"
 aliases: ["verizon communications"]  # news names it so (#3425)
 spread:

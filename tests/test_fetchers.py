@@ -366,8 +366,9 @@ WINDOWED = ("sec-edgar", "sec-xbrl", "sec-insiders", "sec-text", "index-history"
 def test_each_dataset_of_the_registry_has_a_fetcher():
     assert {"yahoo-finance": yahoo, "fred": fred, "sec-edgar": sec_edgar, "sec-xbrl": sec_xbrl,
             "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
-            "sec-13f-filers": None, "macro-calendar": macro_calendar,
-            "french-library": french, "alpha-vantage": alpha_vantage,
+            "sec-13f-filers": None, "sec-13f-filer-sizes": None,
+            "macro-calendar": macro_calendar, "french-library": french,
+            "alpha-vantage": alpha_vantage,
             "aqr-data-library": aqr.fetch, "index-history": membership.fetch,
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
             "polymarket": polymarket.fetch, "polymarket-prices": polymarket_prices.fetch,
@@ -382,7 +383,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "cleveland-fed-nowcast": cleveland_nowcast.fetch,
             } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {
                 "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
-                "sec-13f-filers": None, "spinco-prices": None,
+                "sec-13f-filers": None, "sec-13f-filer-sizes": None, "spinco-prices": None,
                 "sec-text": None, "sec-narrative": None, "spinco-prices-av": None}  # fmt: skip
     assert "sec-insiders" in FETCHERS  # a partial of insiders.fetch (tests/test_insiders.py)
     assert "sec-13f" in FETCHERS  # a partial of holdings.fetch (tests/test_holdings.py)
