@@ -1,0 +1,27 @@
+{
+  "id": "draw-1218123514",
+  "drawn_at": "2026-12-18T12:35:14.834507+00:00",
+  "seed": 834507,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "commodities",
+  "horizon": "daily",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodity-futures-restrictive-policy",
+      "football-odds-dispersion-named-books",
+      "hyg-equity-stale-exit",
+      "metals-etf-weekly-shock-uptrend"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "branch": "experiment/draw-1218123514"
+}
