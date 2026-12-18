@@ -1,0 +1,17 @@
+{
+  "id": "draw-1218004722",
+  "drawn_at": "2026-12-18T00:47:22.525281+00:00",
+  "seed": 525281,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "quarterly",
+  "unit": "tlt-unless-both-cross-asset-signals-bearish",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1218004722"
+}
