@@ -2,6 +2,12 @@
 
 Draw: `draw-1218173628` (explore, bonds, hourly).
 
+## In brief
+
+- **Claim:** Treasuries recover most after the auctions that dealers had to absorb, so TLT beats bills in the two days after them.
+- **Rule:** Hold TLT for 48 hours after a 10-, 20- or 30-year auction whose dealers' share is above its mean over eight auctions, else bills.
+- **Result:** +0.2% a year against bills' +3.4% from 2020 to 2026, Sharpe −0.64, with a drawdown of 10%; rejected.
+
 ## The claim
 
 After a 10-year, 20-year or 30-year Treasury auction in which primary dealers took a larger share of the competitive award than usual, `TLT` (iShares 20+ Year Treasury Bond ETF) earns more in the next 48 hours than bills. A rule that holds `TLT` only in those windows, and three-month bills at all other times, beats bills after costs and tax.
@@ -44,3 +50,30 @@ Refuted if any of these holds:
 1. The net return a year is not above bills', or the verdict is not `candidate` (the deflated Sharpe ratio, StepM and the excess after costs and tax).
 2. The edge does not hold after the source's sample end (2008-06-30): the `after the source` check shows a mean excess over the benchmark at or below 0.
 3. As a diagnostic, not a gate: the windows after auctions with a low dealers' share earn as much as those after a high one. Then the dealers' share adds nothing to `tlt-post-auction`.
+
+## The test and the result
+
+Backtested in `backtests/tlt-dealer-heavy-auction-hourly.json` from 2020-12-21 to 2026-12-17, 10,527 hourly bars. A second trial, `tlt-dealer-heavy-auction-10y-30y`, was added after this run, so the record counts 2 trials in the family.
+
+**Verdict: `rejected`.** The thesis is refuted.
+
+| | This rule, net | Bills (the benchmark) |
+| --- | --- | --- |
+| Return a year | +0.2% | +3.4% |
+| Sharpe ratio | −0.64 | |
+| Largest loss | 10.3% | |
+
+- **The run is short.** The rule reads all three terms, and a branch with no value stops the rule. The 20-year bond came back in May 2020, so its mean over eight auctions has a value only from December 2020. The years from 2008, when the data first give the dealers' share, are lost. `tlt-dealer-heavy-auction-10y-30y` drops the 20-year term to test them.
+- **In the market** for 9.3% of the bars (983). The mean return in those bars was −0.018% a bar. The exposure null's p-value is 0.89, so random windows of the same length did as well.
+- **Checks failed:** deflated Sharpe ratio (0.04 against 0.95, over 2 trials), StepM, and the excess after costs and tax (−0.000049 a period). The costs took 40% of the Sharpe ratio before costs, over Carver's limit of a third.
+- **After the source** (Lou, Yan and Zhang 2013, sample end 2008-06-30): the whole run is after it. The mean excess over bills is −0.000017 a period, so the check fails.
+- **The diagnostic**, from the same data as the second trial: after an auction with a high dealers' share, `TLT`'s return over the next 48 hours averaged +9.0 bp (standard error 9.8 bp, 171 auctions of the 10- and 30-year terms from late 2008). After a low share it averaged +9.3 bp (7.8 bp, 257 auctions). So the dealers' share adds nothing to the plain window after an auction that `tlt-post-auction` tested.
+
+## What it did without
+
+- **The tail.** A weak auction is usually measured by its tail, the high yield less the when-issued yield just before the close. Neither source has the when-issued yield (#1395), so the dealers' share stands in. It is a cruder measure, because the dealers' share also moves with how many indirect bidders came for reasons that are not the price.
+- **The bond itself.** `TLT` holds bonds of 20 years and more, not the on-the-run note just auctioned. A 10-year auction moves `TLT` only through the curve.
+
+## Literature issues
+
+None opened. #1376 already plans the review of Lou, Yan and Zhang (2013), and #1810 the review of Fleming, Liu and Nguyen (2026) on intraday pressure around auctions.
