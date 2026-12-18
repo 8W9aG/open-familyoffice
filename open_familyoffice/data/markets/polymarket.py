@@ -81,13 +81,17 @@ def _once(url: str) -> Any:
 get = patient(_once)  # one of Polymarket's JSON documents, tried again after a 429
 
 
-def trades(condition: str, since: datetime | None, read: Get) -> list[dict[str, Any]]:
+def trades(condition: str, since: datetime | None, read: Get, *,
+           taker_only: bool = True) -> list[dict[str, Any]]:  # fmt: skip
     """A market's trades, newest first, back to ``since`` or to the window's start.
 
     Args:
         condition: The market's condition id.
         since: The earliest time to keep, or None for all.
         read: Reads a URL as JSON.
+        taker_only: True gives each fill once, on its taker's side, as the API does by
+            default. False also gives each fill's maker rows, each with the maker's own
+            wallet and side (#3408).
 
     Returns:
         The trades.
@@ -95,8 +99,10 @@ def trades(condition: str, since: datetime | None, read: Get) -> list[dict[str, 
     Raises:
         RuntimeError: There were still pages after :data:`web.MAX_PAGES`.
     """
-    floor = since.timestamp() if since else float("-inf")
-    query = {"condition": condition, "limit": 500}
+    floor = since.timestamp() if since else float("-inf")  # pragma: no mutate, equivalent: "-INF"
+    query: dict[str, Any] = {"condition": condition, "limit": 500}
+    if taker_only is False:
+        query["taker_only"] = "false"
     found: list[dict[str, Any]] = []
     for _ in range(web.MAX_PAGES):
         page = read(f"{DATA_URL}/trades?" + urllib.parse.urlencode(query))
@@ -158,6 +164,8 @@ def trade_values(trade: dict[str, Any]) -> dict[str, float]:
 
 
 Values = Callable[[dict[str, Any]], dict[str, float]]  # a trade's values, such as trade_values
+# Lists a market's trades from a time, such as trades. The maker rows have their own (#3408).
+Lister = Callable[[str, datetime | None, Get], list[dict[str, Any]]]
 
 
 def bars(market: dict[str, Any] | None, resolution: dict[str, Any] | None,
@@ -232,7 +240,8 @@ def since(last: str | None) -> datetime | None:
 
 
 def _market_bars(condition: str, market: dict[str, Any] | None, last: str | None,
-                 read: Get, values: Values = trade_values) -> list[Bar]:  # fmt: skip
+                 read: Get, values: Values = trade_values,
+                 listed: Lister = trades) -> list[Bar]:  # fmt: skip
     """A market's bars, from its Gamma record, its resolution and its trades.
 
     Args:
@@ -241,12 +250,13 @@ def _market_bars(condition: str, market: dict[str, Any] | None, last: str | None
         last: The time of its last bar, or None for the whole window.
         read: Reads a URL as JSON.
         values: A trade's values (:func:`bars`).
+        listed: Lists the market's trades (:data:`Lister`).
 
     Returns:
         The bars (:func:`bars`).
     """
     found = resolution(condition, read)
-    return bars(market, found, trades(condition, since(last), read), values)
+    return bars(market, found, listed(condition, since(last), read), values)
 
 
 def resolution(condition: str, read: Get) -> dict[str, Any] | None:
@@ -354,7 +364,7 @@ def members(records: dict[str, dict[str, Any]]) -> list[Listed]:
 
 def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
           root: Path | None = None, *, dataset: str = DATASET,
-          values: Values = trade_values) -> list[Bar]:  # fmt: skip
+          values: Values = trade_values, listed: Lister = trades) -> list[Bar]:  # fmt: skip
     """Pull one Polymarket market's trades, rules and resolution, or each market of a series.
 
     Args:
@@ -367,6 +377,7 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
         root: The store's root, where a series records its markets (``fetchers.ROOTED``).
         dataset: The dataset whose folder a series records its markets in.
         values: A trade's values (:func:`bars`).
+        listed: Lists a market's trades (:data:`Lister`).
 
     Returns:
         A market's bars (:func:`bars`), or a series' membership bars
@@ -375,8 +386,8 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
     """
     which = series_filter(symbol, read)
     if which is None:
-        return _market_bars(symbol, market(symbol, read), last, read, values)
+        return _market_bars(symbol, market(symbol, read), last, read, values, listed)
     records = series_markets(*which, read)
-    listed = members(records)
-    return pull(root, dataset, listed,
-                lambda c, end: _market_bars(c, records[c], end, read, values), horizon)  # fmt: skip
+    return pull(root, dataset, members(records),
+                lambda c, end: _market_bars(c, records[c], end, read, values, listed),
+                horizon)  # fmt: skip

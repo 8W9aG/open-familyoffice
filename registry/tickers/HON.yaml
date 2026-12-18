@@ -25,6 +25,7 @@ sources:
   - dataset: sec-13f-filer-sizes
     symbol: "438516205"
 wikipedia: "Honeywell"
+aliases: ["honeywell international"]  # news names it so (#3425)
 spread:
   bps: 1.69
   since: 2013-01-01

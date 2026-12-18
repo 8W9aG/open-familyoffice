@@ -338,3 +338,19 @@ def test_pull_polymarket_wallets_pulls_one_series_into_the_volume_then_commits(m
     with pytest.raises(ValueError, match="needs a series"):
         modal_app.tick.local("pull-polymarket-wallets")
     assert len(calls) == 4
+
+
+def test_pull_polymarket_wallet_makers_pulls_the_maker_rows_of_one_series(monkeypatch):
+    """The makers' task pulls its own dataset, as the wallets' task does (#3408)."""
+    from open_familyoffice import tick
+    from open_familyoffice.schedule import DAILY
+    from open_familyoffice.units import Source
+
+    modal_app, wanted = _app(), []
+    monkeypatch.setattr(tick, "pull", lambda store, fetchers, needed, now: (
+        wanted.append(needed), {"key": "ok"})[1])  # fmt: skip
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: None)
+    modal_app.tick.local("pull-polymarket-wallet-makers", "tag:fed-rates")
+    assert wanted == [{(Source("polymarket-wallet-makers", "tag:fed-rates"), DAILY): DAILY}]
+    with pytest.raises(ValueError, match="needs a series"):
+        modal_app.tick.local("pull-polymarket-wallet-makers")

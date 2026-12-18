@@ -76,17 +76,18 @@ def test_the_file_keeps_the_false_bar_through_each_write(tmp_path):
     assert store.record(EURUSD, bars, NOW) == (2, 0)
     assert store.record(EURUSD, bars, NOW) == (0, 0)  # known already, so not written again
     assert len(store.raw_records(EURUSD)) == 2
-    assert store.retain(EURUSD, lambda line: True) == 0
+    assert store.mirror(EURUSD, store.raw_records(EURUSD)) is False
     migrations.restamp_fx(store, units.load(), apply=True)
     # Before the cutover, each bar stays on its own day (#2314).
     assert [line["time"][:10] for line in store.raw_records(EURUSD)] == ["2008-12-08", "2008-12-09"]
     assert [bar.time[:10] for bar in store.bars(EURUSD)] == ["2008-12-09"]
 
 
-def test_retain_drops_a_false_bar_that_the_caller_drops(tmp_path):
+def test_mirror_drops_a_false_bar_that_the_caller_drops(tmp_path):
     store = Store(tmp_path)
     store.record(EURUSD, [_old(date(2008, 12, 8)), _old(date(2008, 12, 9))], NOW)
-    assert store.retain(EURUSD, lambda line: line["time"] > "2008-12-08T12") == 1
+    kept = [line for line in store.raw_records(EURUSD) if line["time"] > "2008-12-08T12"]
+    assert store.mirror(EURUSD, kept) is True
     assert len(store.raw_records(EURUSD)) == 1
 
 

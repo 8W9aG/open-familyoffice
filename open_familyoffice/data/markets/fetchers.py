@@ -52,6 +52,7 @@ from open_familyoffice.data.markets import (
     kalshi,
     polymarket,
     polymarket_prices,
+    polymarket_wallet_makers,
     polymarket_wallets,
     web,
     yahoo_fx,
@@ -431,7 +432,8 @@ def macro_calendar(symbol: str, horizon: str, last: str | None) -> list[Bar]:
 _sec_paced = spinoffs.paced(_sec)  # shared SEC rate limiter for Form 4 and Form 13F (#566, #909)
 Fetcher = Callable[[str, str, str | None], list[Bar]]
 # Datasets keeping side files beside their series; the tick passes store.root as ``root``.
-_MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets)  # each records its markets
+# Each records its markets.
+_MARKETS = (kalshi, polymarket, polymarket_prices, polymarket_wallets, polymarket_wallet_makers)
 ROOTED = frozenset({filings.DATASET, narrative.DATASET, *(m.DATASET for m in _MARKETS)})
 FETCHERS: dict[str, Fetcher] = {
     "yahoo-finance": yahoo, "sec-edgar": windowed(sec_edgar), "sec-xbrl": windowed(sec_xbrl),

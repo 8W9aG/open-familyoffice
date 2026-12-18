@@ -1,0 +1,17 @@
+name: Crypto at the start of the month, through BITO
+description: "BITO, the ProShares Bitcoin Strategy ETF, held long for the returns of the first two trading days of each month (t = +1 and +2), via month_end(weekdays) <= 2, and three-month US Treasury bills (DTB3) on all other days. It revises crypto-turn-of-month-bito, whose window lost money before costs, by dropping the month's last day and the third day. The window was chosen after that unit's diagnostic, so it carries hindsight. It rests on Kumar (2022), whose sample runs from August 2015 to August 2021. The benchmark is BITO held long. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: crypto-turn-of-month
+tickers: [BITO]
+parameters:
+  end_days: 2
+rule:
+  score: price
+  when: month_end(weekdays) <= $end_days
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Kumar (2022)
+  published: 2022-03-18

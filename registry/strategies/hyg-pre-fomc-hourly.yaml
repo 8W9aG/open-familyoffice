@@ -1,0 +1,49 @@
+name: High-yield bonds in the 24 hours before each FOMC statement, on hourly bars
+description: "Lucca and Moench's pre-FOMC announcement drift, on high-yield credit. It holds HYG from about 24 hours before each scheduled FOMC statement to 2 hours before it, which for a 14:00 statement is from the 15:30 New York bar on the day before to the close of the 12:30 bar on the day, and three-month Treasury bills otherwise. The paper finds the drift in stocks and not in Treasuries, so the claim is that the credit part of HYG, which carries an equity-like premium for default risk, rises too. The window is that of pre-fomc-drift-hourly on SPY, unchanged. The dates come from the macro calendar's fomc.statement, known from 1 January of each year. The hourly bars come from Alpha Vantage (#1360). The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+benchmark: cash
+tickers: [HYG]
+datasets:
+  - {dataset: macro-calendar, symbol: fomc.statement}
+parameters:
+  lead_hours: 24
+  cutoff_hours: 2
+rule:
+  score:
+    price: {}
+  when:
+    and:
+      of:
+        - before:
+            dataset: macro-calendar
+            symbol: fomc.statement
+            hours: lead_hours
+            field: scheduled
+        - not:
+            of:
+              before:
+                dataset: macro-calendar
+                symbol: fomc.statement
+                hours: cutoff_hours
+                field: scheduled
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lucca and Moench (2015)
+  sample_end: 2011-03-31
+  published: 2015
+wanted:
+  - dataset: hyg-quoted-spreads-pre-2024
+    provider: NYSE TAQ
+    access: paid
+    adds: "HYG's intraday quoted bid-ask spreads from 2007 to 2023, in place of the range-estimated spreads used before 2024."
+    expected: "A smaller cost for each of the 125 windows before 2024. The drift since 2024 is only 2 bp a window, so the verdict is not likely to change."
+    impact: low
+  - dataset: cdx-na-hy-intraday
+    provider: S&P Global Market Intelligence (Markit)
+    access: paid
+    adds: "Intraday prices of the CDX.NA.HY index, which is credit risk without Treasury duration."
+    expected: "Tests whether the drift before the statement is in the credit part, as the thesis says, and not in the Treasury part, which Lucca and Moench find has no drift."
+    impact: medium
