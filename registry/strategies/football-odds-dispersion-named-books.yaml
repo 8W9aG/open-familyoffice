@@ -1,0 +1,21 @@
+name: Back a named bookmaker's price when it beats the bookmakers' consensus
+description: "A revision of football-odds-dispersion-all-divisions, which returned +4.9% per unit staked on 1,962 bets at football-data's Max, the best price across all the bookmakers followed, with no bookmaker named. It keeps Kaunitz, Zhong and Kreiner's (2017) consensus, alpha = 0.05, the stake and the twelve divisions. For each outcome, the consensus probability is 1 over the mean pre-match odds across bookmakers (Avg, or Betbrain's BbAv before 2019/20), less alpha. It bets one unit, 1% of the bankroll, at the best pre-match price among the named individual bookmakers in football-data's files, with that bookmaker, when it is above 1 over that probability. Pinnacle's prices are not read from 23 July 2025, when football-data says they became out of date. The benchmark is cash. It is prelive: it trades nothing until promoted."
+family: football-odds-dispersion
+horizon: daily
+status: prelive
+tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]
+benchmark: cash
+parameters:
+  alpha: 0.05
+  unit_stake: 0.01
+source:
+  cite: Kaunitz, Zhong and Kreiner (2017)
+  sample_end: 2015
+  published: 2017
+wanted:
+  - dataset: historical pre-match odds of each bookmaker, with the time of each quote
+    provider: OddsPortal or a commercial odds archive such as BetMines
+    access: paid
+    adds: "The time at which each named bookmaker's price and the market average were taken, which football-data's files do not give."
+    expected: "Shows whether the 553 bets at a named price above the market's maximum were on offer at the time of the average. If they were not, the return per unit staked falls toward the +11.6% of the other bets."
+    impact: high

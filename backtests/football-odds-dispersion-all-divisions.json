@@ -3,7 +3,7 @@
   "fingerprint": "4d71e5f754618ab78ae61830bb2da6037ea91aa35f18ee5fb8b686863faaecd7",
   "family": "football-odds-dispersion",
   "context": "4f2063e248d224f2484e6c475a7864f5e992bc7f3c9d4610c372df797e2fcaa8",
-  "run": "2026-12-16T03:02:49.991832+00:00",
+  "run": "2026-12-18T01:20:35.844217+00:00",
   "start": "2005-07-29T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
   "periods": 5071,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.801 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.333 against the level 0.95, over 3 trial(s)"
     },
     {
       "name": "StepM",
@@ -111,7 +111,7 @@
     "mean gross exposure": 0.00386905935713,
     "time in market": 0.188917373299,
     "capital efficiency": 11.8878551743,
-    "dsr": 0.800823998273,
+    "dsr": 0.332824963721,
     "sharpe": 0.0308669245513,
     "sharpe, excess": 0.0223917843371,
     "autocorrelation": 0.068315446738,
