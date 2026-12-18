@@ -54,6 +54,7 @@ from open_familyoffice import (
     wikipedia,
 )
 from open_familyoffice import strategies as code
+from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import insider_owners
 from open_familyoffice.data.markets.fetchers import (
@@ -68,6 +69,7 @@ from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
+from open_familyoffice.pooling import paper as pool_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of, net_buffer
@@ -83,9 +85,9 @@ from open_familyoffice.tick_reads import (
 )
 from open_familyoffice.tick_reads import price as price
 from open_familyoffice.units import (
+    ACTIVE,
     LIVE,
     PREDICTION,
-    PRELIVE,
     WINDOWED_WEIGHTINGS,
     Registry,
     Source,
@@ -93,7 +95,6 @@ from open_familyoffice.units import (
     load,
 )
 
-ACTIVE = (PRELIVE, LIVE)  # the statuses whose data is pulled; only LIVE units act
 Series = tuple[Source, str]  # a series and its bars' horizon, which the store keeps apart
 # A series whose pulls in this time all failed is a hole (#2603). Two days give a daily-only
 # series two pulls, and let an outage of a few hours pass.
@@ -112,7 +113,7 @@ class Report:
 
 
 def _active_needs(registry: Registry) -> dict[Series, list[str]]:
-    """Each series that an active strategy needs, with every strategy horizon requesting it.
+    """Each series that an active strategy or pool needs, with every horizon requesting it.
 
     Args:
         registry: The registry.
@@ -155,6 +156,8 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
         for rate in code.harness_series(registry, s):  # its cash's rates (#461, #1081)
             if rate.dataset in registry.datasets:
                 wanted.setdefault((rate, DAILY), []).append(DAILY)
+    for source in pool_paper.gate_series(registry):
+        wanted.setdefault((source, DAILY), []).append(DAILY)
     return wanted
 
 
@@ -348,6 +351,8 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
         What happened: "acted", "not due", "no new bar", or why it can't act yet.
     """
     p = registry.portfolios[portfolio_id]
+    if p.pool is not None:  # its record combines its members' (#3485)
+        return pool_paper.act(registry, store, p, p.pool, now, VENUES[PAPER_VENUE])
     for h in p.holdings:  # its ledger has orders, not targets (#1755)
         if event_replay.is_contracts(registry, registry.strategies[h.strategy]):
             return f"{h.strategy} trades contracts, which a paper portfolio can't hold yet"

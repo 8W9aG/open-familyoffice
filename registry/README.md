@@ -269,6 +269,8 @@ The `pool` block states what the climb over every kind finds (#3485). Each field
 
 A change to a gate's rule changes the portfolio's fingerprint, so its backtest must run again.
 
+The hourly tick paper trades a live portfolio with a `pool` block from its members' own paper records (`pooling/paper.py`). Each member paper trades alone, and the pool's record combines them by the pool's rule. The tick writes a period once, after the record of every member covers it. So the pool's record is as late as its slowest member's.
+
 With `regime`, the `regime` block has these fields:
 
 | Field | Meaning |

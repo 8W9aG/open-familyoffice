@@ -37,7 +37,7 @@ from open_familyoffice import backtests as recorded
 from open_familyoffice.capital import used_by
 from open_familyoffice.charts import zoom
 from open_familyoffice.climb import Climb, Climbs
-from open_familyoffice.costs import VENUES
+from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
@@ -56,7 +56,6 @@ from open_familyoffice.units import KINDS, REGISTRY, load
 STORE_ENV = "OPENFAMILYOFFICE_STORE"  # the store folder whose records the tearsheets show
 # The file of a store copied from the Volume, with the time of the copy (#300).
 STORE_READ_AT = "read_at.txt"
-PAPER_VENUE = "ibkr-us-stocks"  # the cost model that the paper part charges, as the harness does
 
 # The headline of each kind's pages, and the template of its index page and its unit pages.
 TITLES = {"datasets": "Datasets", "tickers": "Tickers", "strategies": "Strategies",

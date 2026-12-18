@@ -27,10 +27,10 @@ The tick does this for each live betting strategy:
   probability of the side from the sharpest closing book (``betting.CLOSING_BOOKS``).
 - **Settle.** A bet settles when the scores table has its match. A win pays the wager times
   ``odds − 1``, and a loss loses the wager, as :func:`betting.replay` settles a bet.
-- **Returns.** Each ledger line holds the paper account's new daily periods, as
-  ``[end, return, bill]``, as a contract strategy's do. A wager is its share of the bankroll at
-  the start of its day. Idle cash earns the bill rate. So the site's paper part comes from
-  :func:`contract_paper.part_of`.
+- **Returns.** Each ledger line holds the paper account's new daily periods, as ``[end, return,
+  bill, share staked]``, as a contract strategy's do (#3485). A wager is its share of the
+  bankroll at the start of its day. Idle cash earns the bill rate. So the site's paper part
+  comes from :func:`contract_paper.part_of`.
 
 The ledger line is ``{"at", "bets", "decided", "settled", "closed", "returns"}``. ``decided``
 lists each event decided at ``at``, with a bet or not. ``closed`` lists the closing records
@@ -369,8 +369,8 @@ def periods(ledger: Sequence[Mapping[str, Any]], now: datetime,
         bill_records: The bill rate's stored lines, or none.
 
     Returns:
-        Each period as ``[end, return, bill]``, in order, ending at each 00:00 UTC up to
-        ``now``. There are none when the ledger is empty or before its first full day.
+        Each period as ``[end, return, bill, share staked]``, in order, ending at each 00:00
+        UTC up to ``now``. There are none when the ledger is empty or before its first full day.
     """
     if not ledger:
         return []
@@ -397,8 +397,9 @@ def periods(ledger: Sequence[Mapping[str, Any]], now: datetime,
                 pnl += wager * (bets[i]["odds"] - 1.0) if result == bets[i]["outcome"] else -wager
         bill = bills.get(end, 0.0)
         r = (pnl + max(equity - staked, 0.0) * bill) / equity if equity > 0 else 0.0
+        opening = equity
         equity = max(equity * (1.0 + r), 0.0)
-        rows.append([end.isoformat(), r, bill])
+        rows.append([end.isoformat(), r, bill, staked / opening if opening > 0 else 0.0])
     return rows
 
 

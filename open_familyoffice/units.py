@@ -88,6 +88,7 @@ PUBLISH = ("raw", "derived", "none")
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
 STATUSES = (PRELIVE, LIVE, RETIRED)
+ACTIVE = (PRELIVE, LIVE)  # the statuses whose data the tick pulls; only LIVE units act
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
 
 

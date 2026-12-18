@@ -123,13 +123,14 @@ def test_the_tick_bets_before_kick_off_settles_from_the_score_and_records_period
     line = store.ledger("strategies", SID)[-1]
     assert line["decided"] == ["far"] and line["bets"] == []
     assert line["settled"] == [{"event": "soon", "result": "H"}]
-    assert line["returns"] == [["2026-12-18T00:00:00+00:00", 0.0, 0.0]]
+    assert line["returns"][0][:3] == ["2026-12-18T00:00:00+00:00", 0.0, 0.0]
     # The next morning: the day of the win ends. The scores aren't pulled with no bet open.
     report = _run(registry, store, datetime(2026, 12, 19, 9, 7, tzinfo=UTC), api, monkeypatch)
     assert "the-odds-api/P1/scores" not in report.pulls
     line = store.ledger("strategies", SID)[-1]
     assert line["decided"] == []  # "far" is quoted afresh, and was decided once already
-    assert line["returns"] == [["2026-12-19T00:00:00+00:00", pytest.approx(0.02 * 0.5), 0.0]]
+    assert line["returns"] == [["2026-12-19T00:00:00+00:00", pytest.approx(0.02 * 0.5), 0.0,
+                                pytest.approx(0.02)]]  # fmt: skip
     assert api.asked == ["odds", "odds", "scores", "odds"]
 
 
