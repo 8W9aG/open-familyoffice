@@ -33,6 +33,7 @@ TASKS = (
     "restamp-fx",
     "evaluation-starts",
     "pull-matches",
+    "pull-afl",
     "pull-filings",
     "pull-congress",
     "pull-polymarket-wallets",
