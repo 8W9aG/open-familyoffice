@@ -373,8 +373,8 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
             combined[ticker] = combined.get(ticker, 0.0) + weight * share
     prices = fills(registry, store, p.tickers, at, bars, now=now, fallback=True)
     if p.buffer is not None:  # as the backtest does, on the weights drifted to now (#1640)
-        held = drifted_at(store.ledger("portfolios", p.id), at, prices)
-        combined = net_buffer(combined, held, p.buffer)
+        drifted = drifted_at(store.ledger("portfolios", p.id), at, prices)
+        combined = net_buffer(combined, drifted, p.buffer)
     store.act("portfolios", p.id, at, combined, prices)
     store.acted("portfolios", p.id, at)
     return "acted"

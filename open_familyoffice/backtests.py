@@ -397,7 +397,7 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
         code: Folder of coded strategy modules.
 
     Returns:
-        Hex SHA-256 of holdings, weights, weighting, window, cap, buffer, regime and strategy hashes.
+        SHA-256 hex of holdings, weights, weighting, window, cap, buffer, regime and members.
     """
     what: dict[str, Any] = {
         "holdings": [{"strategy": h.strategy, "weight": h.weight,
@@ -405,8 +405,8 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
                      for h in portfolio.holdings],
         "weighting": portfolio.weighting,
         "window": portfolio.window,
-        # Only a shared pool has a cap, only a regime portfolio a regime (#3126), and only a
-        # buffered portfolio a buffer (#1640), so the other portfolios keep their fingerprints.
+        # A field that most portfolios leave out goes in only when it is set: the cap, the
+        # buffer (#1640) and the regime (#3126). So the other portfolios keep their fingerprints.
         **({"cap": portfolio.cap} if portfolio.cap is not None else {}),
         **({"buffer": b} if (b := getattr(portfolio, "buffer", None)) is not None else {}),
         **({"regime": {**r.hashed(), "signal": fingerprint(r.signal, code)}}

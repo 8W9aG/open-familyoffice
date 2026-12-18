@@ -402,7 +402,7 @@ def net_buffer(target: Mapping[str, float], held: Mapping[str, float],
     """A portfolio's net weights, with each held weight kept inside its buffer (#1640).
 
     The rule is :func:`apply_buffer`'s. The most gross exposure is the larger of 1 and the
-    target's own, so a kept weight never levers the book past its target or past 1.
+    target's own. So a kept weight never takes the book past both.
 
     Args:
         target: The portfolio's net target weights now.
