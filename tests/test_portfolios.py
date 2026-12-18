@@ -10,6 +10,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from click.testing import CliRunner
+from labinacan.progress import Progress
 
 from open_familyoffice import betas, cli, metrics, verdict
 from open_familyoffice import exposure_benchmark as eb
@@ -17,12 +18,15 @@ from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data.markets import fetchers
 from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.harness import Settings, benchmark_runs, market, simulate
+from open_familyoffice.phases import paced
+from open_familyoffice.phases.paced import Paced
 from open_familyoffice.portfolios import (
     STAGES,
     combined,
     contributions,
     evaluate_portfolio,
     in_force,
+    portfolio_market,
     weight,
 )
 from open_familyoffice.quotes import Spread
@@ -525,3 +529,59 @@ def test_a_futures_holding_pays_its_fees_by_the_contract_and_its_rolls():
     # Charged a fee for each unit, as a stock, the same holding costs more.
     unpriced = simulate(m, combined(reg, p, records, TARGETS), venue, capital, "daily")
     assert sum(unpriced.returns) < sum(run.returns)
+
+
+def test_a_paced_policy_counts_the_periods_the_runs_have_passed():
+    times = [AT + timedelta(days=i) for i in range(6)]  # 5 periods
+    pace = Paced("runs", times, 4)
+    assert pace.progress.total == 20
+    pace.progress.done = 3  # run 0 acted last at its period 3
+    policy = pace(1, lambda _now, drifted: {"AAA": 0.5, **drifted})
+    assert policy(times[0], {"BBB": 0.1}) == {"AAA": 0.5, "BBB": 0.1}
+    assert pace.progress.done == 5  # all of run 0's periods, and none of run 1's
+    assert policy(times[3], {}) == {"AAA": 0.5}
+    assert pace.progress.done == 8  # run 0's 5, and the 3 periods before times[3]
+    pace.finish()
+    assert pace.progress.done == 20
+
+
+def test_a_portfolio_s_simulate_phase_says_how_far_its_runs_are(monkeypatch, capsys):
+    made = []
+
+    class Counted(Progress):  # a line at each act, and every counter kept for the test
+        def __init__(self, what, total):
+            super().__init__(what, total, interval=0.0, tty=False)
+            made.append(self)
+
+    monkeypatch.setattr(paced, "Progress", Counted)
+    reg, p, records = _world()
+    evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
+    (progress,) = made
+    periods = progress.total // 4  # the portfolio, the oracle and its 2 strategies alone
+    assert progress.total == 4 * periods and progress.done == progress.total
+    err = capsys.readouterr().err.splitlines()
+    lines = [x for x in err if x.startswith("p: periods simulated")]
+    assert lines[0] == f"p: periods simulated: 0/{progress.total}, 0 s so far"
+    assert any(f"{2 * periods + 1}/" in x for x in lines)  # into the third run, its first alone
+    assert any(f"{3 * periods + 1}/" in x for x in lines)  # into the last, its second alone
+    counts = [int(x.split(": ")[2].split("/")[0]) for x in lines]
+    assert counts == sorted(counts)  # each run counts on from the runs before it
+    assert lines[-1].startswith(f"p: periods simulated: {progress.total}/{progress.total}")
+
+
+def test_a_portfolio_s_market_rolls_a_future_on_its_own_bars(tmp_path):
+    # A future with a stated last trading day rolls at its own bars, as in a strategy's run.
+    from open_familyoffice import strategies, units
+
+    reg = units.load()
+    unit = reg.strategies["hog-corn-ratio-low"]
+    days = [AT.replace(year=2024, month=1, day=29) + timedelta(days=i) for i in range(21)]
+    bars = [Bar(t.isoformat(), {"Open": 100.0, "Close": 100.0}) for t in days if t.weekday() < 5]
+    store = Store(tmp_path)
+    for t in unit.tickers:
+        store.record(reg.tickers[t].sources[0], bars, AT.replace(year=2024, month=3, day=1))
+    records = strategies.records(reg, store, [unit])
+    p = Portfolio("hogs", "H", "D", "prelive", (Holding(unit.id, 1.0),), list(unit.tickers))
+    m, _, _ = portfolio_market(reg, records, p, AT.replace(year=2024, month=3, day=1),
+                               Settings(FREE))  # fmt: skip
+    assert m.roll_bars["HE"] and "HE" not in m.rolls  # the rule's own roll, not an estimate

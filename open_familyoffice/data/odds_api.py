@@ -16,6 +16,12 @@ which a betting rule reads (``football_favourites_best_price.BOOKS``). The Odds 
 Bet365, bwin or Interwetten. The exchanges (:data:`EXCHANGES`) are kept under their own keys,
 which no rule reads.
 
+**AFL.** The tick pulls the AFL's odds with no strategy on them, to build a history of quotes
+(``paper_trading.betting.STANDING``, #1504). An AFL pull names Pinnacle and nine Australian
+bookmakers (:data:`TWO_WAY`). AFL's head-to-head market has two outcomes, so a row's draw price
+is None when a bookmaker gives none. The rows keep The Odds API's team names, which
+``afl.ODDS_API_TEAMS`` maps to AFL Tables' names.
+
 **The tables.** ``odds/<division>.jsonl`` keeps every pull's rows, each with ``pulled``. So the
 price of each bet can be checked against the quote that the tick saw. ``scores/<division>.jsonl``
 keeps each completed match once.
@@ -61,11 +67,16 @@ SPORTS = {
     "P1": "soccer_portugal_primeira_liga",
     "T1": "soccer_turkey_super_league",
     "G1": "soccer_greece_super_league",
+    "AFL": "aussierules_afl",  # AFL Tables' matches (afl.py, #1504)
 }
 # The bookmakers that football-data has too, by their Odds API key, with football-data's code.
 BOOKS = {"pinnacle": "PS", "williamhill": "WH", "ladbrokes_uk": "LB", "betvictor": "VC"}
 EXCHANGES = ("betfair_ex_uk", "smarkets", "matchbook")  # kept, and read by no rule
 REQUESTED = (*BOOKS, *EXCHANGES)  # at most 10, so that an odds request costs 1 credit
+# The divisions whose head-to-head market can have no draw price. Each has its own bookmakers,
+# at most 10, which a pull names in place of REQUESTED. AFL's are Australian, and Pinnacle.
+TWO_WAY = {"AFL": ("pinnacle", "sportsbet", "tab", "pointsbetau", "ladbrokes_au", "neds",
+                   "unibet", "betfair_ex_au", "tabtouch", "betr_au")}  # fmt: skip
 DRAW = "Draw"  # the Odds API's name of the draw outcome
 
 Get = Callable[[str, Mapping[str, str]], Any]  # an endpoint's URL and query to its JSON reply
@@ -109,20 +120,26 @@ def sport(division: str) -> str:
     return SPORTS[division]
 
 
-def _prices(event: Mapping[str, Any], book: Mapping[str, Any]) -> list[float] | None:
+def _prices(event: Mapping[str, Any], book: Mapping[str, Any],
+            two_way: bool = False) -> list[float | None] | None:  # fmt: skip
     """One bookmaker's home, draw and away prices on an event.
 
     Args:
         event: The event, with its teams.
         book: The bookmaker's entry, with its markets.
+        two_way: Whether the market can have no draw price, as AFL's (:data:`TWO_WAY`).
 
     Returns:
-        ``[home, draw, away]``, or None when the head-to-head market lacks one of them.
+        ``[home, draw, away]``, or None when the head-to-head market lacks one of them. In a
+        two-way market, a missing draw is None in the list.
     """
     names = (event["home_team"], DRAW, event["away_team"])
     for market in book.get("markets", []):
         if market.get("key") == "h2h":
-            found = {o["name"]: float(o["price"]) for o in market.get("outcomes", [])}
+            found: dict[str, float | None] = {o["name"]: float(o["price"])
+                                              for o in market.get("outcomes", [])}  # fmt: skip
+            if two_way:
+                found.setdefault(DRAW, None)
             if all(n in found for n in names):
                 return [found[n] for n in names]
     return None
@@ -138,13 +155,16 @@ def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
     Returns:
         One row per match: ``id``, ``kickoff`` (ISO 8601, UTC), ``home``, ``away``, and
         ``books``, each bookmaker's ``[home, draw, away]`` by its Odds API key. A bookmaker
-        without the three prices is left out.
+        without the three prices is left out. In a :data:`TWO_WAY` division the draw can be
+        None, and the teams keep The Odds API's names.
     """
+    two_way = division in TWO_WAY
     query = {"markets": "h2h", "oddsFormat": "decimal", "dateFormat": "iso",
-             "bookmakers": ",".join(REQUESTED)}  # fmt: skip
+             "bookmakers": ",".join(TWO_WAY.get(division, REQUESTED))}  # fmt: skip
     rows = []
     for event in get(URL.format(sport=sport(division), endpoint=ODDS), query):
-        books = {b["key"]: p for b in event.get("bookmakers", []) if (p := _prices(event, b))}
+        books = {b["key"]: p for b in event.get("bookmakers", [])
+                 if (p := _prices(event, b, two_way))}  # fmt: skip
         rows.append({"id": event["id"], "kickoff": event["commence_time"],
                      "home": event["home_team"], "away": event["away_team"],
                      "books": books})  # fmt: skip

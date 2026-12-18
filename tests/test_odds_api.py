@@ -140,3 +140,37 @@ def test_save_makes_the_store_s_folders_and_sorts_each_row_s_keys(tmp_path):
 def test_a_market_with_no_outcomes_has_no_prices():
     event = {**EVENT, "bookmakers": [{"key": "pinnacle", "markets": [{"key": "h2h"}]}]}
     assert odds_api.quotes("P1", lambda u, q: [event])[0]["books"] == {}
+
+
+AFL_EVENT = {"id": "afl1", "commence_time": "2027-03-05T08:40:00Z", "home_team": "Sydney Swans",
+             "away_team": "Carlton Blues",
+             "bookmakers": [
+                 {"key": "sportsbet", "markets": [{"key": "h2h", "outcomes": [
+                     {"name": "Sydney Swans", "price": 1.6},
+                     {"name": "Carlton Blues", "price": 2.4}]}]},
+                 _book("tab", 1.62, 51.0, 2.3, names=("Sydney Swans", "Draw", "Carlton Blues")),
+                 {"key": "neds", "markets": [{"key": "h2h", "outcomes": [
+                     {"name": "Sydney Swans", "price": 1.6}]}]}]}  # fmt: skip
+
+
+def test_an_afl_quote_keeps_a_two_way_price_with_no_draw_and_names_australian_books():
+    asked = []
+
+    def get(url, query):
+        asked.append((url, dict(query)))
+        return [AFL_EVENT]
+
+    rows = odds_api.quotes("AFL", get)
+    assert rows[0]["books"] == {"sportsbet": [1.6, None, 2.4], "tab": [1.62, 51.0, 2.3]}
+    assert rows[0]["home"] == "Sydney Swans"  # The Odds API's name, as it came
+    url, query = asked[0]
+    assert url == "https://api.the-odds-api.com/v4/sports/aussierules_afl/odds"
+    named = query["bookmakers"].split(",")
+    assert named == list(odds_api.TWO_WAY["AFL"]) and len(named) <= 10
+
+
+def test_a_football_book_with_no_draw_price_is_still_left_out():
+    two = AFL_EVENT["bookmakers"][0]
+    event = {**EVENT, "home_team": "Sydney Swans", "away_team": "Carlton Blues",
+             "bookmakers": [two]}  # fmt: skip
+    assert odds_api.quotes("P1", lambda u, q: [event])[0]["books"] == {}
