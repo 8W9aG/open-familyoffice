@@ -8,3 +8,5 @@ sources:
     symbol: "1529864"
   - dataset: sec-xbrl
     symbol: "1529864"
+  - dataset: sec-insiders
+    symbol: "1529864"
