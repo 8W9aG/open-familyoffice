@@ -5,7 +5,7 @@ Draw `draw-1218182405`: a revise draw for a daily strategy in the sports betting
 ## In brief
 
 - **Claim:** The draw between two low-scoring teams that the market sees as even is too long, so backing it returns more than its cost.
-- **Rule:** Bet one unit on the draw at the best pre-match price when both teams averaged 2.0 goals or fewer over their last 10 league matches and the market's home and away probabilities differ by less than 0.10.
+- **Rule:** Bet one unit on the draw at the best price when both teams averaged 2.0 goals or fewer over their last 10 matches and the market's home and away probabilities differ by under 0.10.
 - **Result:** Sharpe -0.08 and +1.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 25%; rejected.
 
 ## The claim
