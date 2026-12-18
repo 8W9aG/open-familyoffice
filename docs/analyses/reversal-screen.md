@@ -1,6 +1,6 @@
 # Does the reverse of a losing strategy make money? (#2267)
 
-A rejected strategy that loses money suggests a trade: hold its opposite. This study screens every rejected price strategy in `backtests/` for a reverse that makes money after costs. It runs no new trial.
+A rejected strategy that loses money suggests a trade: hold its opposite. This study screens every rejected price strategy in `backtests/` for a reverse that makes money after costs. It runs no new trial. It read the records on 2026-12-18. Records added since then aren't in it.
 
 ## Decisions
 
