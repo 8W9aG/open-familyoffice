@@ -256,11 +256,13 @@ def both(read: Get, prefix: str, suffix: str) -> dict[str, bytes] | None:
     return out
 
 
-def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float) -> list[Bar]:
+def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float,
+             since: datetime | None = None) -> list[Bar]:  # fmt: skip
     """One day's bars: from its minute files, or from each closed hour's ticks.
 
     Some days have no minute files yet, such as today. Such a day is read from its tick files,
-    one an hour, up to ``until``.
+    one an hour, from ``since``'s hour up to ``until``. A tick file can take a minute to come,
+    so a later pull reads only the hours after its overlap starts.
 
     Args:
         symbol: Dukascopy's symbol.
@@ -268,6 +270,7 @@ def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float) 
         until: The pull's time less an hour: a bar that starts by then has closed, in UTC.
         read: Reads one file.
         points: Points a unit of price.
+        since: The pull's first time, in UTC, or None to read the day from 00:00.
 
     Returns:
         The day's bars.
@@ -278,7 +281,7 @@ def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float) 
     if ended and (packed := both(read, path, "_candles_min_1.bi5")) is not None:
         return mid({s: hours(candles(p, start, points)) for s, p in packed.items()})
     sides: dict[str, list[Candle]] = {s: [] for s in SIDES}
-    hour = start
+    hour = start if since is None else max(start, since.replace(minute=0, second=0, microsecond=0))
     while hour <= until and hour < start + timedelta(days=1):
         if packed_ticks := read(f"{path}{hour.hour:02d}h_ticks.bi5"):
             for side, rows in ticks(packed_ticks, hour, points).items():
@@ -335,6 +338,6 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
                 continue
         day = max(month, first.date())
         while day < end.date() and day <= until.date():
-            bars += day_bars(symbol, day, until, read, points)
+            bars += day_bars(symbol, day, until, read, points, first)
             day += timedelta(days=1)
     return [b for b in bars if first <= datetime.fromisoformat(b.time) <= until]

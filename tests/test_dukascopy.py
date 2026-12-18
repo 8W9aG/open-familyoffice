@@ -227,9 +227,10 @@ def test_get_gives_up_after_its_retries(monkeypatch, error):
     assert len(sleeps) == dk.RETRIES
 
 
-def test_fetch_reads_a_month_file_once_its_last_hour_has_closed(monkeypatch):
+@pytest.mark.parametrize("minute", [0, 30])  # 00:00 is the moment that January's 23:00 closes
+def test_fetch_reads_a_month_file_once_its_last_hour_has_closed(monkeypatch, minute):
     monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
-    now = datetime(2024, 2, 1, 0, 30, tzinfo=UTC)  # January's last hour, 23:00, has closed
+    now = datetime(2024, 2, 1, 0, minute, tzinfo=UTC)  # January's last hour, 23:00, has closed
     files = _month("EURUSD", date(2024, 1, 1), [(2674800, 100000, 100010, 99990, 100020, 1.0)],
                    [(2674800, 100002, 100012, 99992, 100022, 1.0)])  # fmt: skip
     feed = Feed(files)
@@ -256,6 +257,37 @@ def test_a_day_with_no_minute_files_reads_only_its_own_hours():
     assert [b.time for b in dk.day_bars("EURUSD", day, until, feed, 1e5)] == [
         "2024-01-31T00:00:00+00:00"]  # fmt: skip
     assert len(feed.paths) == 1 + 24  # the missing BID minute file, then each hour's ticks
+
+
+def test_a_later_pull_reads_only_the_ticks_from_its_start_hour():
+    day = date(2024, 1, 31)
+    feed = Feed(
+        {
+            "EURUSD/2024/00/31/04h_ticks.bi5": _ticks([(0, 110002, 110000, 1.0, 1.0)]),
+            "EURUSD/2024/00/31/05h_ticks.bi5": _ticks([(0, 120002, 120000, 1.0, 1.0)]),
+        }
+    )
+    until = datetime(2024, 1, 31, 5, tzinfo=UTC)
+    since = datetime(2024, 1, 31, 4, 30, 5, 7, tzinfo=UTC)  # the bars start on the hour
+    bars = dk.day_bars("EURUSD", day, until, feed, 1e5, since)
+    assert [b.time for b in bars] == ["2024-01-31T04:00:00+00:00", "2024-01-31T05:00:00+00:00"]
+    assert feed.paths == ["EURUSD/2024/00/31/04h_ticks.bi5", "EURUSD/2024/00/31/05h_ticks.bi5"]
+
+
+def test_a_since_before_the_day_reads_the_day_from_its_first_hour():
+    day = date(2024, 1, 31)
+    feed = Feed({})
+    until = datetime(2024, 1, 31, 1, tzinfo=UTC)
+    dk.day_bars("EURUSD", day, until, feed, 1e5, datetime(2024, 1, 30, 22, tzinfo=UTC))
+    assert feed.paths == ["EURUSD/2024/00/31/00h_ticks.bi5", "EURUSD/2024/00/31/01h_ticks.bi5"]
+
+
+def test_fetch_after_a_last_bar_reads_today_from_the_overlap(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    feed = Feed({})
+    now = datetime(2024, 2, 2, 15, 5, tzinfo=UTC)
+    dk.fetch("EURUSD", HOURLY, "2024-02-02T13:00:00+00:00", read=feed, now=now)
+    assert feed.paths == [f"EURUSD/2024/01/02/{h:02d}h_ticks.bi5" for h in (10, 11, 12, 13, 14)]
 
 
 def test_fetch_keeps_the_bars_of_each_month(monkeypatch):
