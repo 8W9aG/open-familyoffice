@@ -5,7 +5,9 @@ from __future__ import annotations
 from datetime import date
 
 from open_familyoffice import betting
-from open_familyoffice.strategies.football import football_draw_return_persistence as fdp
+from open_familyoffice.strategies.football.calibration import (
+    football_draw_return_persistence as fdp,
+)
 
 PARAMS = {"window_months": 12, "min_matches": 2, "min_return": 0.0, "unit_stake": 0.01}
 PRICES = {"B365": (2.5, 3.2, 2.9), "WH": (2.4, 3.5, 3.0)}

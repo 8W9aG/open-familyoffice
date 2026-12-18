@@ -1,13 +1,13 @@
 """Back a division's draws for a month after its draws paid over the last twelve months.
 
-The claim is that the draw error of a division persists: when its flat draw bets returned
+The claim is that the draw error of a division persists. When its flat draw bets returned
 more than 0 over the last twelve months, its draws pay again in the next month. A match's
-draw return is ``price - 1`` when it was drawn and ``-1`` when it was not, at the best draw
-price among the individual bookmakers. For a fixture of calendar month M, the window is the
-``window_months`` calendar months before M. When the division has at least ``min_matches``
-played matches with a price in the window, and their mean draw return is above
-``min_return``, the rule bets one unit on the draw, at the same best price. Home and away
-wins aren't bet. The forecast for the scoring checks is the mean odds across the same
+draw return is ``price - 1`` when it was drawn and ``-1`` when it was not. The price is the
+best draw price among the individual bookmakers. For a fixture of calendar month M, the
+window is the ``window_months`` calendar months before M. The window must hold at least
+``min_matches`` played matches of the division with a price. When their mean draw return is
+above ``min_return``, the rule bets one unit on the draw, at the same best price. Home and
+away wins aren't bet. The forecast for the scoring checks is the mean odds across the same
 bookmakers, as probabilities scaled to sum to 1.
 """
 
