@@ -75,11 +75,11 @@ These numbers come from `scripts/ticker_profile.py CC` through 2026-12-17, on th
 - **Autocorrelation:** returns show none at lags 1, 5 and 21 (+0.007, −0.001 and −0.023, standard error 0.012). Absolute returns do (0.146, 0.126 and 0.122), and they decay slowly. Volatility clusters, and a calm or a wild spell lasts for months.
 - **Day of the week:** Tuesday has the highest mean (+0.133% ± 0.057%), and Monday the lowest (−0.044% ± 0.068%). Tuesday's mean is 2.3 standard errors above zero, but the table has five means that nobody chose in advance.
 - **Month of the year:** no month is two standard errors from zero. October has the lowest mean (−0.114% ± 0.078%), and April the highest (+0.153% ± 0.096%).
-- **Market conditions** (four conditions fitted on VIXCLS and T10Y2Y): the mean was +0.020% ± 0.034% in condition 1, +0.105% ± 0.045% in condition 2 and +0.251% ± 0.147% in condition 3. Condition 3 holds 4.5% of the days. The daily standard deviation was 1.810% in condition 1 and 2.399% to 2.559% in conditions 2 and 3.
+- **Market conditions** (four conditions fitted on VIXCLS and T10Y2Y): the mean was +0.020% ± 0.034% in condition 1 and +0.105% ± 0.045% in condition 2. In condition 3 it was +0.251% ± 0.147%. Condition 3 holds 4.5% of the days. The daily standard deviation was 1.810% in condition 1 and 2.399% to 2.559% in conditions 2 and 3.
 - **Benchmarks:** the correlation with SPY is 0.100, with a beta of 0.18 ± 0.03. With GLD it is 0.103, with AGG −0.012 and with BTC-USD 0.010. Cocoa moves almost on its own.
-- **Dependency graph:** the latest build has no usable edge for `CC`. The build as of 2020-01-01 had two daily edges into it (`registry/graphs/suggested-edges.json`): `MGC` at a lag of four days with a negative sign, and `DBA` at a lag of one day with a positive sign. `graph-multileg-fixed` and its family traded the `MGC` edge after 2020 and lost (section 6).
+- **Dependency graph:** the latest build has no usable edge for `CC`. The build as of 2020-01-01 had two daily edges into it (`registry/graphs/suggested-edges.json`). `MGC` led it by four days with a negative sign. `DBA` led it by one day with a positive sign. `graph-multileg-fixed` and its family traded the `MGC` edge after 2020 and lost (section 6).
 
-**The years.** From 2000 to 2022 the series moved like other commodities: +64% in 2001 and +56% in 2002, +44% in 2008, −36% in 2011 and −33% in 2016. Then it rose 77% in 2023 and 384% in 2024. The front month's close went from 2,564 on 2023-02-10 to 12,565 on 2024-12-18, the high of the history. It fell 43% in 2025 and has fallen 19% so far in 2026. The fall was fastest in early 2026: from 6,077 on 2026-01-05 to 2,798 on 2026-02-27, 54% in eight weeks. Since then it has moved between about 4,700 and 5,900. This report read no source for the causes of these moves, so it names none.
+**The years.** From 2000 to 2022 the series moved like other commodities. It rose 64% in 2001, 56% in 2002 and 44% in 2008. It fell 36% in 2011 and 33% in 2016. Then it rose 77% in 2023 and 384% in 2024. The front month's close went from 2,564 on 2023-02-10 to 12,565 on 2024-12-18, the high of the history. It fell 43% in 2025, and it is down 19% in 2026 to `data_through`. The fall was fastest in early 2026: from 6,077 on 2026-01-05 to 2,798 on 2026-02-27, 54% in eight weeks. Since then it moved between about 4,700 and 5,900. This report read no source for the causes of these moves, so it names none.
 
 **The largest days.** All but two of the 16 largest daily moves are from 2024 to 2026. The worst were 2024-05-13 (−17.47%), 2025-06-20 (−12.61%), 2026-01-09 (−12.05%) and 2025-02-21 (−11.33%). The best were 2024-12-30 (+13.66%), 2026-07-06 (+13.19%), 2026-05-11 (+12.62%) and 2020-11-16 (+12.18%). None of these is a roll bar.
 
@@ -88,10 +88,10 @@ These numbers come from `scripts/ticker_profile.py CC` through 2026-12-17, on th
 This report ran without web access. So it gives as drivers only what the project's own files state, and it names the open questions without answering them.
 
 1. **A slow supply answer.** A cocoa tree takes three to five years to bear (`perennial-softs-five-year-value`'s thesis). A high price brings planting that adds supply years later, and a low price brings less. `perennial-softs-five-year-value` and `perennial-softs-value-turning` tested this cycle and did not pass (section 6).
-2. **The futures curve.** Section 3 shows that the next contract was far below the front one in 2024, and that the roll gap is three times the gap on other days. A holder who rolls earns that shape. That is the carry of [Carry](../literature/carry.md). Our copy can't measure it month by month without single contracts.
+2. **The futures curve.** Section 3 shows that the next contract was far below the front one in 2024. It also shows that the roll gap is three times the gap on other days. A holder who rolls earns that shape. That is the carry of [Carry](../literature/carry.md). Our copy can't measure it month by month without single contracts.
 3. **The broad commodity premium.** [Facts and Fantasies about Commodity Futures](../literature/commodity-futures-facts.md) (Gorton and Rouwenhorst, 2006) finds a long-run premium in a broad basket of contracts. `commodity-futures-equal-weight-index` tested it with cocoa as one of 15.
-4. **Trend and volatility.** Cocoa's absolute returns stay high for months (section 4). That is the ground of the trend rules in [Time series momentum](../literature/time-series-momentum.md) and [Advanced Futures Trading Strategies](../literature/advanced-futures-trading-strategies.md), and of the volatility scaling in [Volatility-managed portfolios](../literature/volatility-managed-portfolios.md) and [its reply](../literature/volatility-managed-portfolios-reply.md).
-5. **The trading day.** ICE's long daily closure (section 1) is the ground of two hourly rules on cocoa, from [Market intraday momentum](../literature/market-intraday-momentum.md) and [the overnight and intraday tug of war](../literature/overnight-intraday-tug-of-war.md).
+4. **Trend and volatility.** Cocoa's absolute returns stay high for months (section 4). That is the ground of the trend rules in [Time series momentum](../literature/time-series-momentum.md) and [Advanced Futures Trading Strategies](../literature/advanced-futures-trading-strategies.md). It is also the ground of the volatility scaling in [Volatility-managed portfolios](../literature/volatility-managed-portfolios.md) and [its reply](../literature/volatility-managed-portfolios-reply.md).
+5. **The trading day.** ICE's long daily closure (section 1) is the ground of two hourly rules on cocoa. Their sources are [Market intraday momentum](../literature/market-intraday-momentum.md) and [the overnight and intraday tug of war](../literature/overnight-intraday-tug-of-war.md).
 
 **Literature.** [Value and Momentum Everywhere](../literature/value-momentum-everywhere.md) (Asness, Moskowitz and Pedersen, 2013) is the source of `commodity-futures-value-momentum`. [The Goldman roll](../literature/goldman-roll.md) (Mou, 2011) studies trades ahead of the index funds' roll.
 
@@ -163,7 +163,7 @@ The largest sessions of the quarter, from `scripts/ticker_news.py CC`:
 | 2026-12-02 | +4.45% | +4.48% |
 | 2026-12-17 | +4.33% | +1.03% |
 
-Each return is the whole session's. The session of 2026-12-17 is the last bar, with no volume, and its open was 1.8% above the close before it, so part of its rise may be the roll. This report ran without web access and read no news of these sessions, so it names no cause for them.
+Each return is the whole session's. The session of 2026-12-17 is the last bar, and it shows no volume. Its open was 1.8% above the close before it, so part of its rise may be the roll. This report ran without web access and read no news of these sessions, so it names no cause for them.
 
 Sentiment: not applicable. `gdelt` has no series for `CC`.
 
@@ -171,8 +171,8 @@ Sentiment: not applicable. `gdelt` has no series for `CC`.
 
 Known events from 2026-12-18 to the end of 2027Q1 (2027-03-31):
 
-- **The December roll is adjusted at the month's end.** After 2026-12-31 the harness can fix the December contract's last trading day, and it then back-adjusts the series at the roll bar. The returns of mid-December 2026 will change then (section 3).
-- **The March 2027 roll.** The March contract's last trading day is 11 business days before the last business day of March 2027 (`registry/tickers/CC.yaml`), so our series moves to May in the middle of March.
+- **The harness adjusts the December roll at the month's end.** After 2026-12-31 it can fix the December contract's last trading day, and it then back-adjusts the series at the roll bar. The returns of mid-December 2026 will change then (section 3).
+- **The March 2027 roll.** The March contract's last trading day is 11 business days before the last business day of March 2027 (`registry/tickers/CC.yaml`). So our series moves to May in the middle of March.
 - **No release with a date.** The registry has no scheduled report that moves cocoa: no crop report, and no Commitments of Traders series for it.
 
 This report found no notice of a change to the contract or of a delisting.
