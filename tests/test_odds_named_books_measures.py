@@ -28,7 +28,7 @@ def _match(season="0910", goals=(0, 1), **prices):
 def _placed(odds=3.0, won=True, best_any=2.8, closing=None, closing_own=None, **kw):
     base = {"played": DAY, "season": "0910", "division": "D2",
             "key": ("2010-01-04", "Aue", "Fürth", 2), "book": "IW", "odds": odds, "won": won,
-            "consensus": 0.4, "consensus_fair": 0.38, "book_fair": 0.32, "book_margin": 0.1,
+            "consensus_fair": 0.38, "book_fair": 0.32, "book_margin": 0.1,
             "best_any": best_any, "average": 2.5, "closing": closing, "closing_best": None,
             "closing_own": closing_own}  # fmt: skip
     return nm.Placed(**{**base, **kw})
@@ -42,7 +42,6 @@ def test_placed_reads_the_consensus_the_bookmakers_line_and_the_other_prices():
     mean_sum = 1 / 2.0 + 1 / 3.5 + 1 / 4.0
     own_sum = 1 / 1.8 + 1 / 3.2 + 1 / 5.0
     assert (p.division, p.book, p.odds, p.won, p.key[3]) == ("D2", "IW", 5.0, True, 2)
-    assert p.consensus == pytest.approx(0.25)
     assert p.consensus_fair == pytest.approx(0.25 / mean_sum)
     assert p.book_fair == pytest.approx(0.2 / own_sum)
     assert p.book_margin == pytest.approx(own_sum - 1)

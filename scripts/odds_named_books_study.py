@@ -15,7 +15,6 @@ parent: no run here is a new trial of the family.
 from __future__ import annotations
 
 import json
-import statistics
 import sys
 from collections import Counter
 from collections.abc import Callable, Sequence
@@ -100,8 +99,9 @@ def replay(  # pragma: no cover (local store)
     return rep, bets
 
 
-def _placed(match: betting.Match, bet: betting.Bet,
-            closing: tuple[float, float, float] | None) -> nm.Placed:  # pragma: no cover
+def _placed(
+    match: betting.Match, bet: betting.Bet, closing: tuple[float, float, float] | None
+) -> nm.Placed:  # pragma: no cover
     """A bet of the rule, or of the parent, whose price is ``Max`` and names no bookmaker.
 
     Args:
@@ -117,8 +117,8 @@ def _placed(match: betting.Match, bet: betting.Bet,
         return nm.placed(match, bet, closing)
     mean = match.three_way(CONSENSUS, football.PRE) or (1.0, 1.0, 1.0)
     return nm.Placed(match.played, match.season, match.division, (*match.key, bet.outcome),
-                     BEST, bet.odds, match.outcome == bet.outcome, 1.0 / mean[bet.outcome],
-                     0.0, 0.0, 0.0, bet.odds, mean[bet.outcome], None, None, None)  # fmt: skip
+                     BEST, bet.odds, match.outcome == bet.outcome, 0.0,
+                     0.0, 0.0, bet.odds, mean[bet.outcome], None, None, None)  # fmt: skip
 
 
 def run_line(name: str, rep: Any, bets: Sequence[nm.Placed]) -> dict[str, Any]:  # pragma: no cover
@@ -167,7 +167,7 @@ def groups(bets: Sequence[nm.Placed]) -> list[dict[str, Any]]:  # pragma: no cov
           for side, above in (("above Max", True), ("at or under Max", False))),
         *((label, lambda b, lo=lo, hi=hi: lo <= b.odds < hi) for lo, hi, label in ODDS_BANDS),
         *((name, lambda b, i=i: b.key[3] == i) for i, name in enumerate(OUTCOMES)),
-        ("without Sportingbet", lambda b: b.book != "SJ"),
+        ("without Stan James", lambda b: b.book != "SJ"),
     ]  # fmt: skip
     lines = [nm.group(name, [b for b in bets if keep(b)]) for name, keep in cuts]
     for kind, field in (("book", "book"), ("division", "division"), ("season", "season")):
@@ -200,7 +200,9 @@ def prices(bets: Sequence[nm.Placed]) -> list[dict[str, Any]]:  # pragma: no cov
     return lines
 
 
-def market(matches: Sequence[betting.Match], start: date) -> list[dict[str, Any]]:  # pragma: no cover
+def market(
+    matches: Sequence[betting.Match], start: date
+) -> list[dict[str, Any]]:  # pragma: no cover
     """In each era, the share of matches in which a named price is above ``Max``.
 
     Args:
@@ -250,7 +252,9 @@ def length(bets: Sequence[nm.Placed]) -> dict[str, Any]:  # pragma: no cover
             "years": {k: n / a_season for k, n in needed.items()}}  # fmt: skip
 
 
-def describe(bets: Sequence[nm.Placed], parent: Sequence[nm.Placed]) -> list[dict[str, Any]]:  # pragma: no cover
+def describe(
+    bets: Sequence[nm.Placed], parent: Sequence[nm.Placed]
+) -> list[dict[str, Any]]:  # pragma: no cover
     """The lines that read the bets themselves: medians, closing prices and the overlap.
 
     Args:
@@ -260,13 +264,13 @@ def describe(bets: Sequence[nm.Placed], parent: Sequence[nm.Placed]) -> list[dic
     Returns:
         The lines.
     """
+    splits = (("all", bets), ("above Max", [b for b in bets if b.above_max]),
+              ("at or under Max", [b for b in bets if not b.above_max]))  # fmt: skip
     lines = [{"experiment": "medians", "group": name, **nm.medians(chosen)}
-             for name, chosen in (("all", bets), ("above Max", [b for b in bets if b.above_max]),
-                                  ("at or under Max", [b for b in bets if not b.above_max]))]  # fmt: skip
+             for name, chosen in splits]  # fmt: skip
     lines += [{"experiment": "clv", "group": name,
                **fm.summary([c for b in chosen if (c := b.clv) is not None])}
-              for name, chosen in (("all", bets), ("above Max", [b for b in bets if b.above_max]),
-                                   ("at or under Max", [b for b in bets if not b.above_max]))]  # fmt: skip
+              for name, chosen in splits]  # fmt: skip
     lines.append({"experiment": "held", **nm.held(bets)})
     keys = [b.key for b in parent]
     shared = [b for b in bets if b.key in set(keys)]
@@ -276,6 +280,42 @@ def describe(bets: Sequence[nm.Placed], parent: Sequence[nm.Placed]) -> list[dic
                   "parent_early": fm.summary([b.pnl for b in parent if b.season in EARLY]),
                   "rule_seasons": Counter(b.season for b in bets),
                   "parent_seasons": Counter(b.season for b in parent)})  # fmt: skip
+    return lines
+
+
+def head_lines(
+    recorded: dict[str, Any],
+    worst: float,
+    matches: int,
+    rule: tuple[Any, list[nm.Placed]],
+    parent: tuple[Any, list[nm.Placed]],
+) -> list[dict[str, Any]]:  # pragma: no cover
+    """The check against the record, the record, and the runs and curves of the rule and parent.
+
+    Args:
+        recorded: The recorded backtest.
+        worst: The largest difference of the replay's returns from the record's.
+        matches: The count of matches read.
+        rule: The rule's replay and its bets.
+        parent: The parent's replay and its bets.
+
+    Returns:
+        The lines.
+    """
+    rep, bets = rule
+    lines: list[dict[str, Any]] = [
+        {"experiment": "check", "periods": len(rep.returns), "largest_difference": worst,
+         "bets": rep.bets, "first_bet": bets[0].played.isoformat(), "matches": matches,
+         "run": recorded["run"]},
+        {"experiment": "record", "verdict": recorded["verdict"], "checks": recorded["checks"],
+         "net": recorded["strategy, net"], "bills": recorded["buy and hold"],
+         "metrics": recorded["metrics"], "out_of_sample": recorded["out of sample"],
+         "start": recorded["start"], "end": recorded["end"], "periods": recorded["periods"]},
+    ]  # fmt: skip
+    for name, (r, b) in (("rule", rule), ("parent", parent)):
+        lines += [run_line(name, r, b),
+                  {"experiment": "curve", "run": name,
+                   "rows": fm.monthly(r.times, r.returns, r.bills)}]  # fmt: skip
     return lines
 
 
@@ -297,27 +337,15 @@ def main() -> None:  # pragma: no cover (local store)
     bar = Progress("betting replays", 2)
     rep, bets = replay(matches, betting.step_for(unit), params, bills)
     bar.step()
+    # The paper describes the recorded run, so stop unless the replay is that run on each day.
     worst = max(abs(r - s[1]) for r, s in zip(rep.returns, recorded["series"], strict=True))
     if worst > TOLERANCE or rep.bets != recorded["metrics"]["bets"]:
         raise SystemExit(f"the replay differs from the record by {worst}")
+    # The parent runs on the same matches and bills, so the two rules differ only in the price.
     parent = strategies[PARENT]
     prep, pbets = replay(matches, betting.step_for(parent), dict(parent.parameters), bills)
     bar.step()
-    lines: list[dict[str, Any]] = [
-        {"experiment": "check", "periods": len(rep.returns), "largest_difference": worst,
-         "bets": rep.bets, "first_bet": bets[0].played.isoformat(), "matches": len(matches),
-         "run": recorded["run"]},
-        {"experiment": "record", "verdict": recorded["verdict"], "checks": recorded["checks"],
-         "net": recorded["strategy, net"], "bills": recorded["buy and hold"],
-         "metrics": recorded["metrics"], "out_of_sample": recorded["out of sample"],
-         "start": recorded["start"], "end": recorded["end"], "periods": recorded["periods"]},
-        run_line("rule", rep, bets),
-        {"experiment": "curve", "run": "rule", "rows": fm.monthly(rep.times, rep.returns,
-                                                                    rep.bills)},
-        run_line("parent", prep, pbets),
-        {"experiment": "curve", "run": "parent", "rows": fm.monthly(prep.times, prep.returns,
-                                                                      prep.bills)},
-    ]  # fmt: skip
+    lines = head_lines(recorded, worst, len(matches), (rep, bets), (prep, pbets))
     lines += groups(bets) + prices(bets) + market(matches, bets[0].played)
     lines += describe(bets, pbets)
     lines.append(length(bets))
@@ -325,7 +353,6 @@ def main() -> None:  # pragma: no cover (local store)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
     print(f"wrote {len(lines)} lines to {OUT}")
-    print(f"mean odds {statistics.fmean(b.odds for b in bets):.2f}")
 
 
 if __name__ == "__main__":  # pragma: no cover

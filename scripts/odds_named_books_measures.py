@@ -36,8 +36,7 @@ class Placed:
         book: The named bookmaker that gave the price.
         odds: The price taken.
         won: True when the outcome happened.
-        consensus: 1 over the mean pre-match odds of the outcome, before scaling.
-        consensus_fair: The consensus of the outcome, its three values scaled to sum to 1.
+        consensus_fair: 1 over the mean pre-match odds of the outcome, the three scaled to 1.
         book_fair: The bookmaker's own probability of the outcome, its three prices scaled to 1.
         book_margin: The bookmaker's margin: the sum of 1 over its three prices, less 1.
         best_any: football-data's ``Max`` price of the outcome, or None.
@@ -54,7 +53,6 @@ class Placed:
     book: str
     odds: float
     won: bool
-    consensus: float
     consensus_fair: float
     book_fair: float
     book_margin: float
@@ -107,7 +105,7 @@ def placed(match: betting.Match, bet: betting.Bet,
     best = match.three_way(BEST, football.PRE)
     own_close = match.three_way(bet.bookmaker, football.CLOSING)
     return Placed(match.played, match.season, match.division, (*match.key, i), bet.bookmaker,
-                  bet.odds, match.outcome == i, 1.0 / mean[i], 1.0 / mean[i] / meansum,
+                  bet.odds, match.outcome == i, 1.0 / mean[i] / meansum,
                   1.0 / own[i] / booksum,
                   booksum - 1.0, best[i] if best else None, mean[i],
                   closing[i] if closing else None, fm.best_closing(match, i),

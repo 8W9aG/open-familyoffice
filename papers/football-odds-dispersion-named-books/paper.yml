@@ -1,0 +1,13 @@
+type: article
+title: 'Backing a Named Bookmaker Against the Consensus: A Football Edge That Rests on Prices the Market''s Maximum Never Saw'
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-18'
+version: '1.0'
+url: https://open-familyoffice.com/research/football-odds-dispersion-named-books/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:5bcef49c22fca09dd62494fdc8b41e0d283e7f2b9cf58f779d64ce73a32fa386
+  description: SHA-256 of the published text above its addenda, and of its results files
