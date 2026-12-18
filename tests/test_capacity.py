@@ -59,7 +59,7 @@ def test_capacity_is_the_capital_where_the_scaled_fills_take_the_whole_edge():
     assert capacity.drag(run, m, CAPITAL) == pytest.approx(d)
     out = capacity.report(run, m, CAPITAL)
     at = CAPITAL * (mu / d) ** 2
-    assert out["capacity (Y=1)"] == Estimate(pytest.approx(at))
+    assert out["Y=1: capacity"] == Estimate(pytest.approx(at))
     # Charge the cost step again at that capital, on the same fills scaled: no edge is left.
     k = at / CAPITAL
     cost = Impact(m, y=1.0)
@@ -91,10 +91,10 @@ def test_a_closed_position_pays_no_close_and_a_ruined_run_closes_nothing():
 def test_capacity_falls_with_the_square_of_y():
     m = _market()
     out = capacity.report(_run(m, [0.001] * (DAYS - 1), [_buy(m, 22)]), m, CAPITAL)
-    one = out["capacity (Y=1)"].value
-    assert out["capacity (Y=0.5)"].value == pytest.approx(4 * one)
-    assert out["capacity (Y=2)"].value == pytest.approx(one / 4)
-    assert set(out) == {"capacity (Y=1)", "capacity (Y=0.5)", "capacity (Y=2)"}
+    one = out["Y=1: capacity"].value
+    assert out["Y=0.5: capacity"].value == pytest.approx(4 * one)
+    assert out["Y=2: capacity"].value == pytest.approx(one / 4)
+    assert set(out) == {"Y=1: capacity", "Y=0.5: capacity", "Y=2: capacity"}
 
 
 def test_a_run_with_no_edge_over_bills_has_no_capacity():
@@ -115,7 +115,7 @@ def test_the_edge_is_the_mean_over_bills():
     # The same edge of 0.2% a period. The wealth differs, so the drag differs a little.
     ratio = capacity.drag(_run(m, [0.002] * periods, trades), m, CAPITAL) / capacity.drag(
         _run(m, [0.003] * periods, trades), m, CAPITAL)  # fmt: skip
-    assert over["capacity (Y=1)"].value == pytest.approx(plain["capacity (Y=1)"].value * ratio**2)
+    assert over["Y=1: capacity"].value == pytest.approx(plain["Y=1: capacity"].value * ratio**2)
 
 
 def test_no_capacity_without_impact_or_periods():
@@ -141,5 +141,11 @@ def test_the_stress_report_carries_the_capacity():
     m, settings = _market(), Settings(FREE)
     run = simulate(m, lambda now, _w: {"A": 1.0 if now.day % 2 else 0.5}, FREE, settings.capital)
     out = stress.report(run, m, {}, datetime(2030, 1, 1, tzinfo=UTC), settings)
-    assert out["capacity (Y=1)"] == capacity.report(run, m, settings.capital)["capacity (Y=1)"]
+    assert out["Y=1: capacity"] == capacity.report(run, m, settings.capital)["Y=1: capacity"]
     assert "max share of daily volume" in out
+
+
+def test_the_site_writes_a_capacity_in_whole_currency():
+    from open_familyoffice.labels import text
+
+    assert text("Y=1: capacity", 907_483_571.09) == "907,483,571"

@@ -81,12 +81,12 @@ def report(run: Run, m: Market, capital: float) -> dict[str, Estimate]:
         capital: The run's starting capital, C₀.
 
     Returns:
-        ``capacity (Y=<y>)`` for each Y: C₀ × (μ / (Y × D))², or 0 when μ isn't above 0.
+        ``Y=<y>: capacity`` for each Y: C₀ × (μ / (Y × D))², or 0 when μ isn't above 0.
         Empty when the run has no periods or no fill pays impact.
     """
     if not run.returns or not (d := drag(run, m, capital)):
         return {}
     bills = run.bills or [0.0] * len(run.returns)  # over bills, as the capital efficiency is
     mu = statistics.fmean(map(operator.sub, run.returns, bills))
-    return {f"capacity (Y={y:g})": Estimate(capital * (max(mu, 0.0) / (y * d)) ** 2)
+    return {f"Y={y:g}: capacity": Estimate(capital * (max(mu, 0.0) / (y * d)) ** 2)
             for y in YS}  # fmt: skip

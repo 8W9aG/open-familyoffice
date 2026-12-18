@@ -146,7 +146,7 @@ The sources of depth differ by market and by cost. Table 2 lists them. Only two 
 
 Portfolios need no new rule for the cap. A portfolio of price strategies is one run of the harness: it sums its strategies' weighted targets in each ticker, then trades the net change once. So the cap and the costs apply to the portfolio's net order, as the issue asks. A portfolio that mixes kinds runs each price strategy alone at the full capital, and then weights its returns. Each run's fills are cut at 10% of a bar at the full capital, so the weighted sum of two runs in one ticker stays within the cap. Their trades in one ticker do not net, so such a portfolio pays a little more in costs than it would trade.
 
-Size should show in a verdict as a capacity, not as a second capital. The study's capacity is a liquidity bound. A cost bound needs impact, and #1382 reports the capital at which impact takes the edge (`capacity (Y=1)` in a record). Until #3492 reruns the records, a strategy's page can show its present capacity at 10% of a bar, from its last year, beside the whole run's. The whole run's worst point alone would make most crypto strategies look untradable at USD 100,000, which the rerun shows is not true today.
+Size should show in a verdict as a capacity, not as a second capital. The study's capacity is a liquidity bound. A cost bound needs impact, and #1382 reports the capital at which impact takes the edge (`Y=1: capacity` in a record). Until #3492 reruns the records, a strategy's page can show its present capacity at 10% of a bar, from its last year, beside the whole run's. The whole run's worst point alone would make most crypto strategies look untradable at USD 100,000, which the rerun shows is not true today.
 
 ## Limitations
 
