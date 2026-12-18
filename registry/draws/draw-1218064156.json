@@ -1,0 +1,28 @@
+{
+  "id": "draw-1218064156",
+  "drawn_at": "2026-12-18T06:41:56.179110+00:00",
+  "seed": 179110,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "sports betting",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "horizon hourly: a portfolio needs a strategy in sports betting at it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "football-strong-favourites-other-divisions",
+      "hyg-uk-rate-easing",
+      "platinum-cheap-against-gold-uptrend",
+      "polymarket-btc-monthly-calm-long-shot-fade",
+      "yen-stress-exit"
+    ],
+    "weighting": [
+      "shrunk_min_variance"
+    ]
+  },
+  "branch": "experiment/draw-1218064156"
+}

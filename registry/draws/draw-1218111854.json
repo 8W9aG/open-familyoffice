@@ -1,0 +1,17 @@
+{
+  "id": "draw-1218111854",
+  "drawn_at": "2026-12-18T11:18:54.086060+00:00",
+  "seed": 86060,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "commodities",
+  "horizon": "hourly",
+  "unit": "gold-silver-ratio-hourly-close-at-mean",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1218111854"
+}
