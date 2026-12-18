@@ -47,3 +47,18 @@ The test: `scripts/backtest.py eurusd-us-hours-timed`, on Yahoo's hourly bars fr
 The book was in the market 33.6% of the hours. Costs came to 102.2% of capital. The harness reports that the return before costs isn't positive, so the costs take all of the Sharpe ratio. It passes the tax check, after UK tax.
 
 **The thesis did not hold.** Both refutations apply: the mean excess after costs is below zero, and the DSR is under the level. `eurusd-us-hours`, on the same feed, made −99.8% net. Held in the hours the write-up names, the euro still did not rise before costs, so the thesis fails whatever the costs. The costs are far too high to read: the harness charges an FX pair the stock fee a share (#1189), so the size of the loss says nothing about the rule. Two years or so of hourly bars give the test little power either way.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-05-04 to 2026-12-18, 147,540 hourly periods. Yahoo's history started on 2024-02-15.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -4.9% | -100.0% |
+| Sharpe ratio, net | -1.93 | -0.82 |
+| Maximum drawdown | -15.6% | -100.0% |
+| Costs, of capital | 20.3% | 132.4% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The rule loses all its capital. The bars at its worst hours are normal. The equity falls year by year, as it also fell in the 3-year Yahoo test. Over 23 years, those losses compound to zero.

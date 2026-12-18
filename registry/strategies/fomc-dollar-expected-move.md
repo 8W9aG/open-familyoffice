@@ -89,3 +89,20 @@ The harness's return differs a little from this table. The rule reads the signal
 ## Literature issues opened
 
 - Karnaukh (2018), The Dollar Ahead of FOMC Target Rate Changes: #2325.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-05-04 to 2026-12-18, 147,550 hourly periods. Yahoo's history started on 2024-02-15.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +3.4% | +1.1% |
+| Sharpe ratio, net | -0.83 | -0.61 |
+| Maximum drawdown | -1.9% | -3.0% |
+| Costs, of capital | 2.9% | 20.6% |
+| Deflated Sharpe ratio | 0.06 | 0.00 |
+
+The longer test agrees with the short one: the rule does not beat bills after costs over 23 years.
+
+The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.
