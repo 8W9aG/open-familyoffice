@@ -8,7 +8,7 @@
 
 Three of the four papers' author lists include CFM staff, and CFM trades on the results. Bacry et al. use metaorders from an unnamed "large European Investment Bank".
 
-**Status.** **Planned.** #699 would charge square-root impact on each fill in the simulator, and asks this review for the law's form and its constant. #1382 would report each strategy's capacity under that impact.
+**Status.** **Planned.** #699 would charge square-root impact on each fill in the simulator, and asks this review for the law's form and its constant. #1382 reports each strategy's capacity under that impact, in `fees/capacity.py`.
 
 **Read.** Read on 2026-12-02.
 
@@ -75,7 +75,7 @@ With σ at 2% a day, a fill of 0.1% of the day's volume pays 6.3 bp. A fill of 1
 
 **Decay matters little at daily horizons.** Bacry et al. find no permanent impact in the days after an order, and the models give a plateau of 2/3 to 3/4 of the peak. Both mean that a strategy's later trades do not pay for its earlier ones. So #699 can charge each day's impact alone, with no memory across days. The propagator model matters only for a strategy that trades in the same direction for many hours in a row. No strategy here does that now.
 
-**Capacity follows from the √ law.** A strategy's impact cost grows with the square root of its capital, while its gross return stays the same in proportion. So there is a capital at which costs take the whole edge. `quantitative-portfolio-management.md` gives Isichenko's form of that capacity, under linear and square-root impact. #1382 would report it for each strategy, from #699's impact, beside `stress.liquidity`'s largest share of volume.
+**Capacity follows from the √ law.** A strategy's impact cost grows with the square root of its capital, while its gross return stays the same in proportion. So there is a capital at which costs take the whole edge. `quantitative-portfolio-management.md` gives Isichenko's form of that capacity, under linear and square-root impact. #1382 reports it for each strategy, from #699's impact, beside `stress.liquidity`'s largest share of volume (`fees/capacity.py`).
 
 **Webster's handbook (#498) agrees on the form.** `price-impact-handbook.md` reads the same √ law, scaled by daily σ and volume, and also gives no value for Y. It differs on decay: it quotes a power-law decay over days to about half the first day's impact.
 

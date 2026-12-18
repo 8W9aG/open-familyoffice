@@ -403,13 +403,16 @@ def report(run: Run, m: Market, records: Records, at: datetime,
         benchmark: Optional primary benchmark run for paired in-market figures (#1535).
 
     Returns:
-        Exposure, size against volume, the crisis windows and, with a stress series, the
-        share of the variance it explains. With factor series, the run in each market
-        condition. The exposure-matched null and in-market figures (#1535). The excess over
-        exposure-matched buy and hold (#837) and over the inverse-volatility benchmark (#332)
-        are after tax, so the judge phase adds them from :func:`excess_runs` (#3196).
+        Exposure, size against volume, capacity (#1382), the crisis windows and, with a stress
+        series, the share of the variance it explains. With factor series, the run in each
+        market condition. The exposure-matched null and in-market figures (#1535). The excess
+        over exposure-matched buy and hold (#837) and over the inverse-volatility benchmark
+        (#332) are after tax, so the judge phase adds them from :func:`excess_runs` (#3196).
     """
-    out = {**leverage(run), **liquidity(run, m, settings.capital), **crises(run, m)}
+    from open_familyoffice.fees import capacity  # a cycle: impact reads VOLUME_DAYS (#1382)
+
+    out = {**leverage(run), **liquidity(run, m, settings.capital),
+           **capacity.report(run, m, settings.capital), **crises(run, m)}  # fmt: skip
     if settings.factor is not None:
         known = _levels(records, settings.factor, at)
         out["stress factor share"] = Estimate(
