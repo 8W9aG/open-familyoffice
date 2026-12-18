@@ -147,5 +147,7 @@ def on(sleeve: Sleeve, days: Sequence[str]) -> list[float]:
     Returns:
         One excess return a day.
     """
-    own = dict(zip(sleeve.days, sleeve.excess, strict=True))
+    own = dict(
+        zip(sleeve.days, sleeve.excess, strict=True)
+    )  # pragma: no mutate, equivalent: same lengths
     return [own.get(d, 0.0) for d in days]

@@ -173,8 +173,10 @@ def achievable(excess: np.ndarray, use: np.ndarray, risk: float, cap: float) -> 
     """
     mean, spread, peak = excess.mean(-1), excess.std(-1), use.max(-1)
     with np.errstate(divide="ignore", invalid="ignore"):
-        k = np.minimum(np.where(spread > 0, risk / spread, np.inf),
-                       np.where(peak > 0, cap / peak, np.inf))  # fmt: skip
+        by_risk = np.where(
+            spread > 0, risk / spread, np.inf
+        )  # pragma: no mutate, equivalent: risk / 0 is inf
+        k = np.minimum(by_risk, np.where(peak > 0, cap / peak, np.inf))
     return np.asarray(np.where(np.isfinite(k), k, 0.0) * mean, dtype=float)
 
 

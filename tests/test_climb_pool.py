@@ -180,6 +180,9 @@ def test_the_report_runs_each_cap_and_records_each_candidate_as_a_trial(tmp_path
     assert any(line.startswith(f"cap 3: step 0: {lead} (candidate)") for line in lines)
     kept = json.loads(climb_report.dumps(report))
     assert "_steps" not in kept and kept["days"] == [DAYS[0], DAYS[-1], len(DAYS)]
+    assert (kept["reps"], kept["seed"]) == (40, 0)
+    other = climb_report.run("p", _world(), DAYS, 0.10, (1.0,), 40, 7, lines.append)
+    assert other["climbs"][0]["steps"][0]["best"] != first["steps"][0]["best"]  # the seed is used
     written = climb_report.record(tmp_path, "p", report, datetime(2026, 12, 18, tzinfo=UTC))
     steps = report["_steps"]
     assert written == sum(len(s.scores) for found in steps.values() for s in found)
@@ -212,3 +215,9 @@ def test_the_command_climbs_from_the_records(tmp_path, monkeypatch):
     monkeypatch.setattr("open_familyoffice.backtests.BACKTESTS", tmp_path / "none")
     empty = CliRunner().invoke(cli.main, ["climb-pool", "p"])
     assert empty.exit_code == 1 and "no record has exposures" in empty.output
+
+
+def test_one_draw_gives_no_standard_error():
+    cal = calendar_of({"good": _sleeve(0.0006, 0.01, seed=1)}, DAYS, RISK)
+    steps = climb(cal, RISK, 1.0, reps=1)
+    assert steps[0].scores["good"].se is None
