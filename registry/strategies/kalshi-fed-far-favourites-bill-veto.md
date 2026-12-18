@@ -1,5 +1,11 @@
 # Buy the favourite side of Kalshi's Fed decision markets one to four months out, unless a month's bill move is against it
 
+## In brief
+
+- **Claim:** Far from expiry, Kalshi's Fed favourites beat bills once the favourites that a month's bill-yield move opposes are skipped.
+- **Rule:** From 120 to 30 days out, buy yes at 75c to 95c or no at 5c to 25c with 2%, unless DTB3 moved 0.15 points against it in 28 days.
+- **Result:** Sharpe +0.53 and +4.7% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 2.0%; rejected.
+
 ## The claim
 
 Far from expiry, Kalshi's Fed rate decision markets underprice the favourite side, because buyers won't lock up money for months (Page and Clemen 2013). But a favourite can also be cheap because it is wrong: the market is slow to price a change in the rate path that the Treasury bill market already shows. Buy the favourite side of each Fed market from 120 to 30 days before it closes, as `kalshi-fed-long-dated-favourites` does, but skip a favourite when the 3-month Treasury bill yield moved against it by 15 basis points or more over the last 28 days. The return on the bankroll, after Kalshi's fee and with the money tied up for one to four months, is above the bill rate.
@@ -49,3 +55,36 @@ The dependency graph has no edge to or from `KALSHI-FED`, because the series has
 Expected: fewer positions than `kalshi-fed-long-dated-favourites`, mostly fewer no positions in 2022, and a Sharpe ratio above its +0.35, with a smaller drawdown. In 2023 to 2026, where the veto is not fitted, the excess over bills is above 0.
 
 Refuted if the mean excess return over bills is at or below 0, if the harness rejects it, or if the gain over `kalshi-fed-long-dated-favourites` comes from 2022 alone.
+
+## The test
+
+`scripts/backtest.py kalshi-fed-far-favourites-bill-veto --family` replayed the rule on every `KXFED` and `FED-` market from 4 July 2021 to 18 December 2026, 1,994 daily periods, with `open_familyoffice/event_replay.py`. The step is `open_familyoffice/strategies/kalshi/fed/kalshi_fed_far_favourites_bill_veto.py`. It takes the family's `step` with this spec's parameters and removes the orders that the DTB3 move opposes. `lookback` and `move` are `kalshi-fed-bill-lead`'s, not tuned. It ran once.
+
+The family now has five trials, and the run refreshed each member's record to count them. No member's verdict changed. On the newer data the long-dated unit made +4.5% a year with a Sharpe of +0.37, and the root unit a Sharpe of +0.05.
+
+## The result
+
+**Rejected.** The rule made +4.7% a year against bills' +3.7% a year, with a Sharpe ratio of +0.53, a volatility of 2.1% a year and a largest drawdown of 2.0%. The mean excess over bills was +0.0025% a day, so the excess check passed. But the deflated Sharpe ratio was 0.523 over the family's 5 trials, under the level of 0.95, and StepM did not reject a zero alpha at a family-wise error of 10%.
+
+Of 10,195 daily orders, 243 filled at a later taker trade on the same side within a day, against 262 of 11,772 for `kalshi-fed-long-dated-favourites`. Kalshi's fees came to 1.00% of the starting capital. The mean gross exposure was 4.8%.
+
+The thesis asked where the gain over the long-dated unit comes from. Compounded from the record's daily returns:
+
+| Span | This rule | `kalshi-fed-long-dated-favourites` | Bills |
+|---|---|---|---|
+| 2021 | +0.03% | +0.03% | +0.03% |
+| 2022 | +3.28% | +0.81% | +2.03% |
+| 2023 to 2026 | +24.47% | +25.80% | +19.72% |
+| 2021 to 2026 | +28.58% | +26.85% | +22.18% |
+
+**The thesis didn't hold.** The veto did what it was fitted to do in 2022: it turned the long-dated rule's 1.2% shortfall against bills into a 1.3% excess, by skipping the no favourites that bet against hikes while bill yields rose. But that year is the one whose losses suggested the veto, so it is in sample by construction. From 2023 to 2026, where the veto was not fitted, it earned 4.75% over bills against the long-dated rule's 6.08%: it skipped favourites that would have won. So the gain over the long-dated unit comes from 2022 alone, which the thesis named as a refutation. All 1,994 periods are after the source's publication in 2013, and there the mean excess was +0.003% a period, above 0, which is the family's lock-up premium, not the veto.
+
+## What the unit had to do without
+
+- **A proxy for the rate path.** DTB3 prices the policy rate over three months, an average of the next one or two meetings, not the meeting of each market. 30-day fed funds futures would give the probability of each meeting's decision. `kalshi-fed-far-favourites` already lists them under `wanted`.
+- **No order book.** As in the family, an order fills only at a later taker trade on its side, so 98% of orders found no fill.
+- **One rate cycle.** The sample holds one hiking cycle, so the veto's test is mostly one year.
+
+## The literature
+
+Page and Clemen (2013) and Bürgi, Deng and Whelan (2025) are already reviewed in `docs/literature/`. No new source was read, so no literature issue was opened.
