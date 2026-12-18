@@ -119,7 +119,8 @@ def test_a_row_with_no_bookmaker_count_keeps_none():
 
 def test_cloudflares_challenge_page_in_place_of_the_file_fails_with_a_clear_message():
     page = b"<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>"
-    with pytest.raises(ValueError, match="not a workbook.*Cloudflare"):
+    message = "not a workbook.*Cloudflare.*gives an HTML page: download the file again in a browser"
+    with pytest.raises(ValueError, match=message):
         aussportsbetting.read(page)
 
 
