@@ -41,6 +41,7 @@ from open_familyoffice.data.markets.fetchers import backfill
 from open_familyoffice.dividend_tax import Dividend
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.feed import Feed, Lazy, carried, incremental, incremental_scheduled
+from open_familyoffice.fees.impact import Impact, Y
 from open_familyoffice.harness_checks import _excess as _excess
 from open_familyoffice.market_setup import Market as Market
 from open_familyoffice.market_setup import prepared
@@ -136,7 +137,7 @@ def spells(held: Sequence[Mapping[str, float]]) -> tuple[tuple[int, int], ...]:
 
 
 def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # long-function: one loop
-             horizon: str | None = None, *, maker: bool = False) -> Run:  # fmt: skip
+             horizon: str | None = None, *, maker: bool = False, y: float = Y) -> Run:  # fmt: skip
     """Hold the policy's weights from each shared time to the next, net of costs.
 
     The share 1 − Σw earns the period's bill rate (``m.cash``). Over 100% invested, the share is
@@ -152,7 +153,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     (#2646). The rest trades at the next bar, until the policy sets a new weight for the ticker. A
     policy that returns the drifted weight, as buy and hold does, keeps it (#1414). A period that
     leaves no capital ruins the run: its return is −100%, and the run holds nothing after it
-    (#1069).
+    (#1069). Each fill pays the square-root law's impact with the constant ``y`` (:mod:`impact`,
+    #699). The harness's :data:`impact.Y` is 0, so no fill pays impact until a protocol bump.
 
     Args:
         m: The market.
@@ -161,6 +163,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
         capital: The starting capital, in currency.
         horizon: The strategy's or portfolio's horizon, or None to act at every time.
         maker: Whether orders rest as maker limits filled only on a trade-through (#439).
+        y: The constant of the square-root impact law (#699).
 
     Returns:
         The run.
@@ -171,6 +174,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
     worst, capped, unvolumed = 0.0, 0, 0  # the fills against their bars' volume (#383)
     unfilled, touched = 0, 0  # maker orders that didn't trade through (#439)
     ruined: str | None = None  # the end of the period that lost all the capital (#1069)
+    impact = Impact(m, y)  # each day's order so far in each ticker (#699)
     owed: list[paydates.Receivable] = []  # dividends gone ex and not yet paid (#432)
     received: list[Dividend] = []
     # Index dividends once by enclosing bar instead of scanning every bar (#998).
@@ -220,7 +224,8 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                 continue
             units[ticker] = owned + math.copysign(quantity, change)
             fill = futures.fill(fills.payer(m, ticker, model), price, quantity, spread,
-                                m.multipliers.get(ticker, 1.0), maker=maker)  # fmt: skip
+                                m.multipliers.get(ticker, 1.0), maker=maker,
+                                impact=impact.share(ticker, start, quantity))  # fmt: skip
             cost += fill
             trades.append(Trade(ticker, start.date(), math.copysign(quantity, change),
                                 price, fill))  # fmt: skip
@@ -269,7 +274,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
                statistics.fmean(turnovers), costs, tuple(trades), short, tuple(held),
                tuple(bills) if m.cash else (), financed, worst, capped, unvolumed,
                tuple(received), unfilled, touched, ruined, cash.gaps(m.cash, m.times[1:]),
-               tuple(drags), offshore_funds.marks(m.closes))  # fmt: skip
+               tuple(drags), offshore_funds.marks(m.closes), impact.missing)  # fmt: skip
 
 
 def benchmark_runs(m: Market, tickers: Sequence[str], model: CostModel, capital: float,

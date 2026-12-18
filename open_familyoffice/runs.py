@@ -44,6 +44,8 @@ class Run:
             unlike ``costs``, it doesn't grow with the wealth.
         marks: Each fund's close on the day before it became an HMRC reporting fund, by the
             fund and that day, for the UK's deemed-disposal election (#2915).
+        unimpacted: The fills that paid no price impact because their ticker had no volume or
+            too few closes before the fill's day (``impact.Impact.missing``, #699).
     """
 
     times: tuple[str, ...]
@@ -65,3 +67,4 @@ class Run:
     bill_gaps: tuple[int, int] = (0, 0)
     drags: tuple[float, ...] = ()
     marks: Mapping[tuple[str, date], float] = field(default_factory=dict)
+    unimpacted: int = 0
