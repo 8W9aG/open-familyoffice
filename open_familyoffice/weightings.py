@@ -1,4 +1,4 @@
-"""A portfolio's weighting rules, and the readers of its weighting, window and cap fields.
+"""A portfolio's weighting rules, and the readers of its weighting, window, cap and buffer fields.
 
 A portfolio weighs its strategies by fixed weights, equal weights, a windowed rule
 (#612, #614), the shared pool (#1427), or a regime (#3126). In the shared pool, each strategy
@@ -79,3 +79,27 @@ def read_cap(path: Path, f: dict[str, Any], weighting: str | None) -> float | No
     if isinstance(cap, bool) or not isinstance(cap, int | float) or not 0 < cap <= 1:
         raise RegistryError(f"{path}: the cap is {cap!r}: give a share above 0 and at most 1")
     return float(cap)
+
+
+def read_buffer(path: Path, f: dict[str, Any]) -> float | None:
+    """A portfolio's trading buffer on its net weights (#1640).
+
+    The buffer has the meaning of a strategy's ``rule.sizing.buffer`` (#1429). A held net
+    weight stays when its target differs from it by at most ``buffer`` times its size.
+
+    Args:
+        path: The portfolio's file.
+        f: Its fields.
+
+    Returns:
+        The buffer, or None when the portfolio gives none.
+
+    Raises:
+        RegistryError: The buffer is not a number above 0 and at most 1.
+    """
+    if "buffer" not in f:
+        return None
+    buffer = f["buffer"]
+    if isinstance(buffer, bool) or not isinstance(buffer, int | float) or not 0 < buffer <= 1:
+        raise RegistryError(f"{path}: the buffer is {buffer!r}: give a share above 0 and at most 1")
+    return float(buffer)

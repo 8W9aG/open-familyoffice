@@ -54,6 +54,7 @@ from open_familyoffice.market_setup import Market
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.schedule import finest
+from open_familyoffice.sizing.weights import net_buffer
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
@@ -116,9 +117,8 @@ def weights(portfolio: Portfolio, shares: Mapping[str, Mapping[str, float]],
         where a weight multiplies the strategy's shares.
     """
     fixed = {h.strategy: weight(portfolio, h) for h in portfolio.holdings}
-    return portfolio_weights.compute_weights(
-        portfolio.weighting, fixed, shares, closes, portfolio.window, portfolio.cap
-    )
+    return portfolio_weights.compute_weights(portfolio.weighting, fixed, shares, closes,
+                                             portfolio.window, portfolio.cap)  # fmt: skip
 
 
 def _tail_closes(bars: Sequence[Bar], need: int) -> list[float]:
@@ -230,10 +230,10 @@ def combined(  # long-function: the policy closure, with the weights and demands
 
         Args:
             now: The time.
-            drifted: The weights drifted to ``now``, which each strategy may ignore.
+            drifted: The weights drifted to ``now``, which the portfolio's ``buffer`` reads.
 
         Returns:
-            Each ticker's summed weight.
+            Each ticker's summed weight, buffered when the portfolio sets ``buffer`` (#1640).
         """
         # pragma: no mutate, equivalent: each strategy's policy ignores the drifted weights
         shares = {sid: part(now, drifted) for sid, part in parts.items()}  # pragma: no mutate
@@ -258,7 +258,7 @@ def combined(  # long-function: the policy closure, with the weights and demands
         for sid, w in now_weights.items():
             for ticker, share in shares[sid].items():
                 out[ticker] = out.get(ticker, 0.0) + w * share
-        return out
+        return out if portfolio.buffer is None else net_buffer(out, drifted, portfolio.buffer)
 
     return policy
 

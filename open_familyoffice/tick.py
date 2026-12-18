@@ -70,11 +70,12 @@ from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
-from open_familyoffice.sizing.weights import apply_buffer, buffer_of
+from open_familyoffice.sizing.weights import apply_buffer, buffer_of, net_buffer
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.tick_reads import (
     data_at,
     decision_time,
+    drifted_at,
     fills,
     portfolio_closes,
     portfolio_decision_time,
@@ -371,6 +372,9 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
         for ticker, share in shares[sid].items():
             combined[ticker] = combined.get(ticker, 0.0) + weight * share
     prices = fills(registry, store, p.tickers, at, bars, now=now, fallback=True)
+    if p.buffer is not None:  # as the backtest does, on the weights drifted to now (#1640)
+        held = drifted_at(store.ledger("portfolios", p.id), at, prices)
+        combined = net_buffer(combined, held, p.buffer)
     store.act("portfolios", p.id, at, combined, prices)
     store.acted("portfolios", p.id, at)
     return "acted"

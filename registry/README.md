@@ -239,6 +239,7 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | `weighting` | optional: `equal`, `inverse_volatility`, `hrp`, `shrunk_min_variance`, `shared_pool` or `regime`, when no strategy has a fixed weight (#612, #614, #1427, #3126) |
 | `window` | the bars that a windowed weighting (`inverse_volatility`, `hrp`, `shrunk_min_variance`) reads, at least 2, and only with it |
 | `cap` | optional, and only with `shared_pool`: the most capital that one strategy takes, a share above 0 and at most 1 (#1427) |
+| `buffer` | optional: a trading buffer on the portfolio's net weights, a share above 0 and at most 1 (#1640). A held net weight stays when its target differs from it by at most `buffer` times its size, as a strategy's `rule.sizing.buffer` does (#1429). The backtest compares the target with the weight drifted to the bar, and the tick with the last targets drifted by the prices since. A kept weight never takes the gross exposure past the larger of 1 and the target's own |
 | `regime` | with the `regime` weighting, and only with it: the condition and the two sets of weights that it switches between (#3126, below) |
 | `wanted` | optional: datasets that would make the portfolio better, ranked on `/datasets/wanted/` (#1039). Same fields as a strategy's `wanted` |
 
