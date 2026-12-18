@@ -1,8 +1,8 @@
 # Does Copying Skilled Fund Managers' 13F Positions Pay in S&P 100 Stocks?
 
-Fund managers with 100 million US dollars or more in listed US stocks and similar securities must report their long holdings on Form 13F within 45 days of each quarter's end. So a follower can copy the positions that they open. We test whether a follower earns more by copying the managers with the best record of such positions, in 140 stocks that are or were S&P 100 members. The data are 1,455,516 opened and closed positions by 11,002 filers, from May 2013 to December 2026. A filer's skill at each time is the t-statistic of the stock's signed return over the 63 trading days after each past position, pooled over the 140 stocks, from positions whose 63 days had ended by then. Skill does not persist. Across 155 months, the top fifth of eligible filers by skill trailed the bottom fifth by 0.32 points over the next 63 days (t = −1.5). Positions opened by the filers that the ranking chose beat an equal-weighted book of the universe by 0.32% after 63 days (t = 1.2), against 0.65% for filers chosen by a hash. A pre-registered weekly rule that holds the members that the chosen filers opened on net grew 1 to 4.00 from October 2013, against 7.84 for buy-and-hold of the universe, and its hash-chosen control grew 1 to 4.03. The harness gives both the verdict "candidate", not "paper trade".
+Fund managers with 100 million US dollars or more in listed US stocks and similar securities must report their long holdings on Form 13F within 45 days of each quarter's end. So a follower can copy the positions that they open. We test whether a follower earns more by copying the managers with the best record of such positions, in 140 stocks that are or were S&P 100 members. The data are 1,455,516 opened and closed positions by 11,002 filers, from May 2013 to December 2026. A filer's skill at each time is the t-statistic of the stock's signed return over the 63 trading days after each past position, pooled over the 140 stocks, from positions whose 63 days had ended by then. Skill does not persist. Across 155 months, the top fifth of eligible filers by skill trailed the bottom fifth by 0.32 points over the next 63 days (t = −1.5). Positions opened by the filers that the ranking chose beat an equal-weighted book of the universe by 0.32% after 63 days (t = 1.2), against 0.65% for filers chosen by a hash. A pre-registered weekly rule that holds the members that the chosen filers opened on net grew 1 to 4.00 from October 2013, against 7.84 for buy-and-hold of the universe, and its hash-chosen control grew 1 to 4.03. The harness gives both the verdict "candidate", not "paper trade". Three more pairs of rules test what the first leaves out: increases and cuts of a position, the size of each position in the filer's portfolio, and positions that amendments disclose late. None of them changes the answer. An increase earned 0.03 points a month more than an opened position over the next 63 days (t = 0.1), and the opened positions that weighed most in a filer's portfolio trailed those that weighed least (t = −1.3). The six rules grew 1 to between 3.60 and 4.55 from October 2013, and each skilled rule was within 0.6 of its control.
 
-**Status:** Preprint. Work left: #3411 (position size, increases and cuts, and amendments).
+**Status:** Preprint. Work left: #3458 (factor controls of the follower's returns).
 
 ## Introduction
 
@@ -16,6 +16,7 @@ This paper tests that question on the hundred largest US stocks. It is the third
 - A point-in-time skill ranking of filers that pools each filer's record over every stock, reads only the outcomes that had ended by each decision, and a test of whether it predicts the next position's outcome.
 - The return of a follower after each opened position, at holdings from one week to six months, by how the filer was chosen.
 - A family of two pre-registered weekly rules, replayed by the repository's harness with costs and tax: one that copies the most skilled filers, and a control that copies filers chosen by a hash.
+- A second dataset that adds each filer's increases and cuts, each position's share of its portfolio, and the positions that amendments disclose, with three more pairs of pre-registered rules on it.
 
 The paper bears on research question 18 in [`docs/research-questions.md`](../../docs/research-questions.md), which asks whether a follower can earn by copying other investors' public positions.
 
@@ -87,8 +88,8 @@ The two pre-registered rules turn these choices into weekly books. Table 1 gives
 
 | Book | Grew 1 to | Return a year | Volatility | Sharpe ratio | Max drawdown | DSR | Verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Skilled filers | 4.02 | 8.0% | 14.5% | 0.58 | 32.8% | 0.993 | candidate |
-| Filers by hash (control) | 4.05 | 8.1% | 14.2% | 0.59 | 33.7% | 0.993 | candidate |
+| Skilled filers | 4.02 | 8.0% | 14.5% | 0.58 | 32.8% | 0.989 | candidate |
+| Filers by hash (control) | 4.05 | 8.1% | 14.2% | 0.59 | 33.7% | 0.989 | candidate |
 | Buy-and-hold of the universe | 21.83 | 18.7% | 19.4% | 0.99 | 36.3% | | |
 | 1/N of the universe | | 14.5% | | 0.81 | 37.9% | | |
 
@@ -106,13 +107,40 @@ The two rules are almost the same book. On an average day from its first holding
 
 **Figure 3.** The wealth of each rule and of buy-and-hold of the universe, from 1 on 9 December 2008, net of costs, at every fifth bar. The vertical line marks the first day that a rule held stocks.
 
-Both rules have a DSR of 0.993 over two trials, but StepM does not reject a zero alpha, and their Sharpe ratios trail the benchmark's. So the harness gives both the verdict "candidate". A high DSR here says only that each rule earned more than bills, because the DSR measures the Sharpe ratio over bills. It does not say that copying the filers added anything to holding the stocks. Costs took 32% of the starting capital over the run for the skilled rule and 33% for the control, as each rule reset equal weights in about 70 stocks each week.
+Both rules have a DSR of 0.989 over the eight trials of their family (Table 3 gives the other six), but StepM does not reject a zero alpha, and their Sharpe ratios trail the benchmark's. So the harness gives both the verdict "candidate". A high DSR here says only that each rule earned more than bills, because the DSR measures the Sharpe ratio over bills. It does not say that copying the filers added anything to holding the stocks. Costs took 32% of the starting capital over the run for the skilled rule and 33% for the control, as each rule reset equal weights in about 70 stocks each week.
 
 The gap to buy-and-hold has a plain cause. Buy-and-hold lets its weights drift, so it came to hold much of its value in the few stocks that rose most from 2013 to 2026. A rule that resets equal weights each week in half of the universe holds those stocks at a small weight. The 1/N book, which resets equal weights in every stock each day, also trails buy-and-hold over the whole run, with a Sharpe ratio of 0.81 against 0.99.
 
+## Does the size of a position matter?
+
+The rules above count each opened or closed position once, whatever its size, and they leave out a position that a filer keeps but changes. So we built a second dataset from the same reports, `sec-13f-filer-sizes`, and asked three questions of it. Its events are the same opened and closed positions, plus three things. An *increase* is a position held in both reports whose share of the filer's reported portfolio at least doubled, and a *cut* is one whose share at most halved. The share is the position's dollars over the dollars of every row of the report. We use the share and not the number of shares, because a stock split multiplies every holder's shares but leaves the share of the portfolio as it was. An *amended* position is one that a NEW HOLDINGS amendment discloses, and that the filer's original report for the quarter did not hold; it is public from the day after the amendment's filing date. Each event also has a *weight*: the position's share of the portfolio after an opened position or an increase, and before a closed position or a cut. Over the same 140 stocks, the dataset holds 2,234,714 events by 11,043 filers: 762,800 opened and 691,213 closed positions, 392,546 increases, 377,447 cuts and 10,708 amended positions.
+
+Increases and cuts carry no more information than opened and closed positions. Figure 4 gives the mean return over the equal-weighted universe in the 63 bars after each kind of event, times its sign, so that a closed position or a cut counts as right when the stock then trails. An opened position earned +0.20% (t = 0.9) and an increase +0.23% (t = 0.8). Month by month, an increase earned 0.03 points more than an opened position (t = 0.1, 160 months), and a cut was right by 0.10 points more than a closed position (t = 0.4). No kind of event earns a return that the data separate from zero at 63 bars.
+
+![Figure 4. Five bars, one per kind of event: opened +0.20%, increased +0.23%, opened by an amendment +0.19%, closed +0.08%, cut +0.22%.](media/sizes.svg)
+
+**Figure 4.** The mean return over the equal-weighted universe in the 63 bars after each kind of 13F event, times its sign. Each month's events are averaged first. Each bar spans two Newey-West standard errors.
+
+The size of the bet does not help either. In each month, we split the opened positions into fifths by their weight in the filer's portfolio. The pooled mean return over the universe after 63 bars was +0.72% in the lightest fifth and +0.37% in the heaviest. Month by month, the heaviest fifth trailed the lightest by 0.61 points (t = −1.3, 160 months). A large bet by a fund in a large stock is no better a signal than a small one. The 10,708 positions that amendments disclosed earned +0.19% after 63 bars (t = 0.4), and −0.21% after 126 bars. They are too few to say more, and they did no better than the opened positions of the same months (t = −0.2).
+
+Three more pairs of rules, set before any run, turn these events into weekly books, each beside its control. Each rule is the rule of Table 1 with one change. *Resized* counts increases as opened positions and cuts as closed ones, in the record of each filer as well as in the count. *Weighted* adds each chosen filer's opened and closed positions by their weights, in place of a count of filers. *Amended* adds the amended positions to the opened ones. Table 3 gives their records.
+
+**Table 3.** The six rules on `sec-13f-filer-sizes`, from 9 December 2008 to 16 December 2026, net of costs and before tax, and their growth from 23 October 2013. Each rule's DSR counts the eight trials of the family. Every rule has the verdict "candidate".
+
+| Book | Grew 1 to | From October 2013 | Sharpe ratio | Max drawdown | DSR |
+| --- | --- | --- | --- | --- | --- |
+| Resized, skilled filers | 3.84 | 3.82 | 0.56 | 32.7% | 0.985 |
+| Resized, filers by hash | 3.62 | 3.60 | 0.53 | 33.5% | 0.981 |
+| Weighted, skilled filers | 4.01 | 3.99 | 0.57 | 36.3% | 0.987 |
+| Weighted, filers by hash | 4.57 | 4.55 | 0.63 | 35.6% | 0.994 |
+| Amended, skilled filers | 4.07 | 4.05 | 0.59 | 32.9% | 0.990 |
+| Amended, filers by hash | 4.14 | 4.12 | 0.60 | 33.5% | 0.990 |
+
+The rules agree with the diagnostics. In no pair does the skilled rule beat its control by much: the resized skilled rule grew to 3.82 from October 2013 against 3.60 for its control, and the weighted skilled rule grew to 3.99 against 4.55. The best of the six, the weighted control, grew 1 to 4.55 from October 2013, against 7.84 for buy-and-hold of the universe. StepM does not reject a zero alpha for any of them, and each Sharpe ratio trails buy-and-hold's 0.99, so each gets the verdict "candidate".
+
 ## Discussion
 
-The results reject both claims of copy trading for 13F filers in the largest US stocks. A ranking of filers on their own past disclosed positions does not predict the outcome of their next ones: if anything, the filers with the best records did slightly worse. The positions opened by the filers that the ranking chose earn no more over the universe than those opened by filers chosen at random, at any holding from a week to six months. The rule built on the ranking is the same book as its control, and both trail buy-and-hold.
+The results reject both claims of copy trading for 13F filers in the largest US stocks, and the size, the increases and cuts, and the amendments of a position do not change this. A ranking of filers on their own past disclosed positions does not predict the outcome of their next ones: if anything, the filers with the best records did slightly worse. The positions opened by the filers that the ranking chose earn no more over the universe than those opened by filers chosen at random, at any holding from a week to six months. The rule built on the ranking is the same book as its control, and both trail buy-and-hold.
 
 The three copy-trading studies of the repository now agree. Polymarket wallets showed skill that persisted, but a follower could not reach it in time. Insiders on Form 4 showed no skill that persisted. Filers on Form 13F show none either, over far more events: 1.3 million events of eligible filers, against 40,800 for insiders. Frazzini et al. (2018) find that six factors explain the return of Berkshire Hathaway's 13F stocks, with an alpha of only 0.3% a year. Their copy still had a higher Sharpe ratio than the market, so their result is about factors, not about the lag. Our own explanation, which this paper does not test, is the lag: a follower who reads 13F reports weeks after each quarter sees positions that the market has had time to price.
 
@@ -122,9 +150,9 @@ The small gain after all opened positions is the one result that the data almost
 
 - **The largest stocks only.** The universe is the S&P 100's members today and the former members that still trade. Funds may have more of an edge in smaller stocks, which this test leaves out. Lakonishok and Lee (2001) find that insiders' trades carry information mostly in smaller firms.
 - **Survivorship.** At least 21 members of the index in December 2008 have no prices here, because they were delisted. The rules could not hold them, so the universe leans toward the firms that survived.
-- **Opened and closed positions only.** A change in the size of a position that a filer keeps is not an event, and a large position counts as much as a small one. Issue #3411 holds these.
-- **Original reports only.** A manager can ask the SEC to keep a position confidential for up to one year, and then files an amendment that discloses it ([SEC, Form 13F FAQ](https://www.sec.gov/divisions/investment/13ffaq), questions 57a and 58a). Such a position is not an event, and a filer that skipped a quarter gives no events for the next one.
-- **No factors.** The excess return is over an equal-weighted book of the same stocks, not over the market's factors.
+- **Increases and cuts by the share of the portfolio.** An increase or a cut is a change in the position's share of the filer's portfolio, which also moves with the prices of the filer's other holdings. A filer whose other positions fell can show an increase that it did not trade.
+- **Amendments of the NEW HOLDINGS type only.** The second dataset reads the amendments that add positions, but not those that restate a report. A filer that skipped a quarter still gives no events for the next one.
+- **No factors.** The excess return is over an equal-weighted book of the same stocks, not over the market's factors. Issue #3458 holds this.
 - **No dividends.** The closes are not adjusted for dividends, for each stock and for the universe alike.
 - **Late start.** The SEC's tables start in 2013, so a filer becomes eligible only after five outcomes, and the record covers 13 years.
 
@@ -146,11 +174,12 @@ In the S&P 100's stocks from 2013 to 2026, a 13F filer's past record of disclose
 
 ### Reproduce
 
-The series is on the project's Modal Volume, under `observations/sec-13f-filers/`. The backtests pull it into their shared local store, with the closes. Then run the backtests, the study and the figures:
+The series are on the project's Modal Volume, under `observations/sec-13f-filers/` and `observations/sec-13f-filer-sizes/`. The backtests pull it into their shared local store, with the closes. Then run the backtests, the study and the figures:
 
 ```bash
-uv run python scripts/backtest.py fund-copy-skilled --family   # the two trials
+uv run python scripts/backtest.py fund-copy-skilled --family   # the eight trials
 uv run python scripts/fund_copy_study.py                       # results.jsonl
+uv run python scripts/fund_copy_size_study.py                  # adds the sizes' rows
 uv run python scripts/paper_figures.py                         # the figures
 ```
 

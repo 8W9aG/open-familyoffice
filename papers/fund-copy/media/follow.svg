@@ -56,20 +56,20 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 </g>
 <text x="252.2" y="395.0" class="small" text-anchor="middle">21 bars</text>
 <g class="h1">
-<path class="range sc1" d="M241.7 330.0L241.7 306.7"/>
-<path class="line sc1" d="M110.1 322.5L241.7 318.4"/>
-<circle class="fc1 ring" cx="241.7" cy="318.4" r="5"/>
+<path class="range sc1" d="M241.7 329.9L241.7 306.7"/>
+<path class="line sc1" d="M110.1 322.5L241.7 318.3"/>
+<circle class="fc1 ring" cx="241.7" cy="318.3" r="5"/>
 <path class="range sc3" d="M252.2 344.1L252.2 310.3"/>
 <path class="line sc3" d="M120.6 325.1L252.2 327.2"/>
 <circle class="open sc3" cx="252.2" cy="327.2" r="5"/>
-<path class="range sneutral" d="M262.7 330.9L262.7 313.6"/>
+<path class="range sneutral" d="M262.7 330.8L262.7 313.6"/>
 <path class="line sneutral" d="M131.2 325.8L262.7 322.2"/>
 <circle class="fneutral ring" cx="262.7" cy="322.2" r="5"/>
 </g>
 <text x="383.8" y="395.0" class="small" text-anchor="middle">63 bars</text>
 <g class="h2">
 <path class="range sc1" d="M373.3 336.6L373.3 275.7"/>
-<path class="line sc1" d="M241.7 318.4L373.3 306.1"/>
+<path class="line sc1" d="M241.7 318.3L373.3 306.1"/>
 <circle class="fc1 ring" cx="373.3" cy="306.1" r="5"/>
 <path class="range sc3" d="M383.8 327.7L383.8 248.8"/>
 <path class="line sc3" d="M252.2 327.2L383.8 288.3"/>
