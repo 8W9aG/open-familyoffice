@@ -1,14 +1,15 @@
 """Back the away team for a season after a division's recent away share was high.
 
 The claim is that the bookmakers price a division's away teams from its long-run home
-advantage, and follow a lasting change in it slowly. A division's seasons are put in the order
+advantage. They follow a lasting change in it slowly. A division's seasons are put in the order
 of their first match. A season's away share is the share of its played matches that the away
 team won. It counts only when the season has at least ``min_matches`` played matches. For a
 fixture of season S, R is the last ``recent`` seasons before S, and E is the seasons before R.
-The rule backs the away team when every season of R has a share, at least ``min_seasons``
-seasons of E have a share, and the mean share of R is at least ``min_gap`` above the mean share
-of E. The bet is at the best price among the individual bookmakers. The forecast for the
-scoring checks is the mean odds across the same bookmakers, as probabilities scaled to sum to 1.
+The rule backs the away team when three conditions are true. Every season of R has a share.
+At least ``min_seasons`` seasons of E have a share. The mean share of R is at least ``min_gap``
+above the mean share of E. The bet is at the best price among the individual bookmakers. The
+forecast for the scoring checks is the mean odds across the same bookmakers, as probabilities
+scaled to sum to 1.
 """
 
 from __future__ import annotations

@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import pytest
 
 from open_familyoffice import betting
-from open_familyoffice.strategies.football import football_high_away_share_england as fha
+from open_familyoffice.strategies.football.seasonal import football_high_away_share_england as fha
 
 PARAMS = {"min_matches": 4, "recent": 2, "min_seasons": 2, "min_gap": 0.02}
 BOOKS = {"B365": (2.0, 3.4, 3.6), "WH": (2.1, 3.3, 3.8)}
@@ -21,7 +21,7 @@ def _season(code: str, start: date, away_wins: int, matches: int = 4) -> list[be
     """``matches`` played E3 matches in ``code``; the first ``away_wins`` are away wins.
 
     The other matches are home wins, except the last, which is a draw when it is not an away
-    win, so that a draw counts as played but not as an away win.
+    win. A draw counts as played but not as an away win.
     """
 
     def goals(i: int) -> tuple[int, int]:
