@@ -2,6 +2,12 @@
 
 Draw `draw-1218182405`: a revise draw for a daily strategy in the sports betting market, on `football-low-scoring-draws`. This unit is a new trial in that unit's family. This thesis was written before any test. A betting strategy is replayed match by match, so the run is on match dates. The daily horizon is the rule's clock: before each match date it reads each team's recent league matches.
 
+## In brief
+
+- **Claim:** The draw between two low-scoring teams that the market sees as even is too long, so backing it returns more than its cost.
+- **Rule:** Bet one unit on the draw at the best pre-match price when both teams averaged 2.0 goals or fewer over their last 10 league matches and the market's home and away probabilities differ by less than 0.10.
+- **Result:** Sharpe -0.08 and +1.1% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 25%; rejected.
+
 ## The claim
 
 The draw between two low-scoring teams is too long only when the market also sees the two teams as even. So bet the draw only when both conditions hold: both teams averaged `max_goals: 2.0` goals or fewer a match over their last `window: 10` league matches, and the market's home and away win probabilities differ by less than `max_gap: 0.10`. On the same five divisions (F2, D2, G1, E2 and I2), the return per unit staked is above 0.
@@ -48,3 +54,47 @@ Nothing. The five divisions have no daily bars, and `registry/graphs/all.json` a
 Expected: a return per unit staked above 0 on the draw bets, and above the earlier unit's -3.0%. The bets should end in a draw more often than the market's draw probability for them, by more than the earlier unit's 0.8 points.
 
 The claim is refuted if the return per unit staked is at or below 0, or the verdict is rejected. A small positive return that the harness cannot tell from luck does not support the claim either. A return that is better than -3.0% but at or below 0 would say only that the lopsided matches cost the earlier unit some of its loss.
+
+## The result
+
+Rejected. Run on 2000-08-11 to 2026-05-21, 5,280 match dates, with 686 bets. The rerun of the family counts 2 trials, so `football-low-scoring-draws`'s record now has a DSR of 0.10 over 2 trials. Its verdict stays rejected.
+
+| Measure | Value | Reference |
+| --- | --- | --- |
+| Return per unit staked | -2.0% | Random bets: -7.5%; the favourite: -6.2%; the unit it revises: -3.0% |
+| Mean closing line value | +0.4% | 43.0% of bets beat the closing line |
+| Bankroll Sharpe ratio | -0.08 | +1.1% a year, against bills' +1.9% a year |
+| Max drawdown | -25.1% | — |
+| Deflated Sharpe ratio | 0.27 | Level 0.95, over 2 trials |
+| Mean bookmaker margin | 8.0% | — |
+
+A diagnostic outside the harness replayed the rule's 686 bets, as the unit it revises did. These rows are not trials and do not count in the ledger. Its return per unit matches the harness's.
+
+| The rule's bets | Bets | Draw rate | Market's draw probability | Return per unit |
+| --- | --- | --- | --- | --- |
+| All | 686 | 32.7% | 31.6% | -2.0% |
+| F2 | 239 | 36.0% | 32.0% | +5.7% |
+| I2 | 182 | 33.0% | 33.2% | -5.7% |
+| G1 | 128 | 32.8% | 31.5% | +0.2% |
+| E2 | 99 | 28.3% | 28.9% | -5.2% |
+| D2 | 38 | 21.1% | 29.0% | -31.7% |
+| To 2012 | 337 | 31.8% | 32.0% | -7.9% |
+| From 2013 | 349 | 33.5% | 31.3% | +3.7% |
+
+- **The claim is refuted.** The bets lost 2.0% per unit staked. StepM does not reject zero, and the deflated Sharpe ratio is 0.27.
+- **The filter helped a little, as the thesis expected, but not enough.** The return rose from -3.0% to -2.0%, and the draw rate beat the market's probability by 1.1 points, against 0.8 points in the unit it revises. The market still saw most of the effect: it gave these bets a draw probability of 31.6%, above the 30.0% of the earlier bets. An excess of 1.1 points is far less than the margin of 8.0%.
+- **The bets are fewer, so the risk is less.** The close-match filter kept 686 of the earlier unit's 2,377 bets. The drawdown fell from 69% to 25%, and the bankroll made +1.1% a year, still less than bills.
+- **The late gain is there again.** The bets lost 7.9% to 2012 and won 3.7% from 2013, the same split as in `football-low-scoring-draws` and `football-close-match-draws`. The split was chosen after an earlier test, so it is a hint, not evidence.
+- **The divisions disagree.** Ligue 2 won 5.7% per unit, and the 2. Bundesliga lost 31.7% on 38 bets. In the unit it revises, the 2. Bundesliga won and the Greek Super League lost the most. A division that wins in one trial and loses in the next is noise, not a market to pick.
+- Its closing line value is +0.4%, and 43.0% of its bets beat the closing odds. The draw price shortens a little before kick-off, a weak sign that the market moves toward the bet.
+- There is no after-the-source check: the rule is this unit's own and has no `source`.
+
+## What it had to do without
+
+- **The over/under odds.** The parser keeps only the home, draw and away prices, so the rule measures a match's goals from ten past matches and not from the market's totals price. The unit it revises asked for them under `wanted`, and so does this one.
+- **A team's matches in other divisions.** A newly promoted or relegated team has no matches in the division at the start of its season, so the rule waits ten matches before it can bet on it.
+- **More bets.** Two filters leave 686 bets in 26 years, so a real edge of one or two points per unit would be hard to tell from luck.
+
+## Literature issues
+
+None opened. The only paper this unit cites, Dixon and Coles (1997), is reviewed in `docs/literature/dixon-coles-football.md`.
