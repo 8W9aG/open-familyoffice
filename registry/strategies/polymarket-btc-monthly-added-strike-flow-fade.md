@@ -2,6 +2,12 @@
 
 Draw `draw-1218213542`: an explore draw for a monthly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. Its first idea, a touch price from Bitcoin's volatility, needs each market's strike, which our copy of `POLYMARKET-BTC-MONTHLY` doesn't store. All three `KALSHI-FED` ideas already have units (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`). So this unit tests the next idea of the `POLYMARKET-BTC-MONTHLY` report that no unit has tested: the strikes added during the month. This thesis is committed before any code is written and before any backtest is run.
 
+## In brief
+
+- **Claim:** In Polymarket's monthly Bitcoin events, takers who crowd into one side of a newly added strike in its first week overpay.
+- **Rule:** In a strike added a day or more after its event opened, in its first week, after 85% of 500 or more taker contracts bought one side, buy the other side at 15c to 85c.
+- **Result:** +4.5% a year against bills' +4.1% from 2024 to 2026, with a drawdown of 4.7% and +2.1% on each dollar staked over 13 positions; rejected.
+
 ## The claim
 
 In Polymarket's monthly Bitcoin hit-price events, a strike that Polymarket adds after the event's first day draws one-sided taker buying in its first week, and that side is too dear. So the family's taker-flow fade, on these strikes only and only in their first week, earns money: the return on each dollar staked, after fees, is above 0.
@@ -41,3 +47,54 @@ The flow, band, stake and close parameters are the monthly unit's, with no chang
 
 - **Expected:** a positive return on each dollar staked after fees, from fewer positions than the monthly unit's 28.
 - **Refuted:** a return on each dollar staked after fees at or below 0, or fewer than 30 settled positions. A bankroll that earns at or below bills also fails the claim of a strategy worth running.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-monthly-added-strike-flow-fade` replayed the rule on every market of the series, from 3 October 2024 to 18 December 2026 (807 days), with the contract replay and Polymarket's taker fee. The record is `backtests/polymarket-btc-monthly-added-strike-flow-fade.json`.
+
+| Measure | Value |
+| --- | --- |
+| Verdict | rejected |
+| Return a year | +4.5%, against bills' +4.1% |
+| Total return | +10.3%, against bills' +9.3% |
+| Sharpe ratio | +0.09 |
+| Maximum drawdown | 4.7% |
+| Deflated Sharpe ratio | 0.17, against the level 0.95, over the family's 7 trials |
+| Mean gross exposure | 0.27% |
+| Orders filled | 13 of 14, at later trades on the same side; fees 0.08% of the starting capital |
+| StepM | does not reject a zero alpha at a family-wise error of 10% |
+
+The positions come from a replay of the same rule with each fill kept, as `scripts/taker_flow_fade_study.py` does for the monthly unit. Its daily returns are equal to the record's, within 1e-7. Each market's question came from that script's local cache of Polymarket's questions. This run read no web page.
+
+- **13 positions,** decided from 8 November 2024 to 16 November 2026. Each was bought in its strike's first three days.
+- **13 settled.** 7 of them won. Together they returned **+2.1% on each dollar staked**, after fees.
+
+**The thesis did not hold.** The return on each dollar staked is above 0, and the bankroll earned 0.4 points a year more than bills. But the thesis set two tests, and the second failed: the rule made 13 positions, under the 30 that a judgement needs. The harness also rejected it, with a deflated Sharpe ratio of 0.17. So the result can't tell an edge from luck.
+
+A split after the test, which is descriptive and not a trial:
+
+| Positions | Count | Won | On each dollar staked |
+| --- | --- | --- | --- |
+| Decided before July 2026 | 7 | 5 | +30.5% |
+| Decided from July 2026 | 6 | 2 | −39.5% |
+| "Reach" strikes | 5 | 3 | +23.6% |
+| "Dip to" strikes | 8 | 4 | −13.6% |
+| Bought yes | 6 | 3 | +4.1% |
+| Bought no | 7 | 4 | +0.1% |
+
+The report's idea was about the strikes added from the July 2026 event, when Polymarket began to add strikes through the whole month. On those, the rule lost 39.5% on each dollar staked over 6 positions. Its gain came from 7 strikes added in earlier events, a day after the event opened. With so few positions, on one path of Bitcoin, no row of this table is a finding.
+
+The family now has seven trials. The `--family` rerun recorded each earlier member again with that count, and no verdict changed: all six stay rejected. Their deflated Sharpe ratios moved by under 0.01, because a seventh trial with a Sharpe ratio near 0 widens the trials' spread little, and the reruns also read a few more days of data. `polymarket-btc-monthly-taker-flow-fade` stays at 0.705.
+
+The split at the report's `sample_end`, 15 December 2026, leaves three days after it, too short to judge.
+
+## What it had to do without
+
+- **An event id.** The data give no event, so the rule groups markets by their close time, as the yearly unit does. The December 2025 monthly event shares its close with a long event that opened in August 2025. The December 2026 monthly event shares its close with the 2026 yearly event. So the rule sees both as long events, and it traded no strike added to either December event.
+- **The order book.** Fills are only at later taker trades on the same side. A new strike has a thin book, so one order of the 14 found no fill, and one filled for about a tenth of its stake.
+- **Strikes and directions in the data.** The rule can't read a strike, so it can't tell a strike added near the price from one added far from it. The questions in the table above come from a local cache that the rule does not read.
+- **A short sample.** About six events with strikes added through the month, and 13 positions.
+
+## The literature
+
+The thesis rests on `docs/literature/kalshi-makers-takers.md`, which the repo has reviewed, and on the research report `docs/tickers/POLYMARKET-BTC-MONTHLY.md`. This unattended run searched no new source, so it opened no literature issue.
