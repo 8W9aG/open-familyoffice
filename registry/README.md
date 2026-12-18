@@ -271,6 +271,8 @@ A change to a gate's rule changes the portfolio's fingerprint, so its backtest m
 
 The hourly tick paper trades a live portfolio with a `pool` block from its members' own paper records (`pooling/paper.py`). Each member paper trades alone, and the pool's record combines them by the pool's rule. The tick writes a period once, after the record of every member covers it. So the pool's record is as late as its slowest member's.
 
+A climbed pool's page shows its climb from `backtests/climbs/<id>.json`. Write that file with `climb-pool <id> --out`, and commit it with the portfolio.
+
 With `regime`, the `regime` block has these fields:
 
 | Field | Meaning |

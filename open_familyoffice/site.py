@@ -41,6 +41,7 @@ from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
+from open_familyoffice.pooling import climb_report
 from open_familyoffice.portfolios import weight
 from open_familyoffice.research import profile, profile_format
 from open_familyoffice.research import reports as ticker_reports
@@ -148,6 +149,8 @@ def units_section(  # long-function: one pass over the facts writes the units an
                 render(f"{kind}/{unit.id}.html", UNIT_TEMPLATE[kind], unit=unit, **parts,
                        unit_paper=linked.get(unit.id),  # a strategy's or a portfolio's
                        climb=_climb(kind, unit.id, store),
+                       pool_climb=(climb_report.published(folder, unit.id)
+                                   if kind == "portfolios" else None),
                        **writeup.render(root, kind, unit.id),
                        links=links.get(unit.id),  # only a ticker's page reads it
                        news=emotions.news(kind, unit, store),  # an equity's emotions (#965)

@@ -1,0 +1,31 @@
+{# A climbed pool's report (#3485): one table for each cap, with the pool's figures as it grows. #}
+{% from "_units.html" import head, unit_link %}
+{% macro candidate(id) -%}
+{% set parts = id.split("@") %}{{ unit_link(root, "strategies", parts[0]) }}{% if parts | length > 1 %} <span class="text-slate-500">only in {{ parts[1] }}</span>{% endif %}
+{%- endmacro %}
+{% set rate = pool_climb.per_year %}
+<p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The climb ran over {{ pool_climb.candidates }} candidates of every kind, whatever their verdict, from {{ pool_climb.days[0] }} to {{ pool_climb.days[1] }}. Its risk target is {{ "{:.0%}".format(pool_climb.risk) }} a year (<code>docs/soundness.md</code> §6). At each step, the candidate that adds the most return joins, and only when the 5% quantile of what it adds is above 0. A candidate can be a strategy that is held only in one regime. The figures here are in sample. The climb made {{ pool_climb.search.trials }} trials, and the pool's verdict counts them all.</p>
+{% for c in pool_climb.climbs %}
+<h3 class="mt-6 font-semibold">Capital in use up to {{ "{:g}".format(c.cap) }}× the capital</h3>
+<p class="mt-1 text-sm">{% if c.members %}{{ c.members | length }} joined. The pool's Sharpe ratio is {{ "{:.2f}".format(c.sharpe) }}. It returns {{ "{:+.1%}".format(c.excess) }} a year over the bills.{% else %}No candidate joined.{% endif %}</p>
+<div class="mt-2 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+  <table class="w-full text-left text-sm">
+    {{ head(["Step", "Candidate", "Verdict", "Adds a year", "5% quantile", "Joined", "Pool's Sharpe", "Capital in use"], right=["Step", "Adds a year", "5% quantile", "Pool's Sharpe", "Capital in use"]) }}
+    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+      {% for s in c.steps %}{% for b in s.best %}{% set joined = b.strategy == s.chosen %}
+      <tr>
+        <td class="px-3 py-2 text-right tabular-nums">{{ s.step + 1 }}</td>
+        <td class="whitespace-nowrap px-3 py-2">{{ candidate(b.strategy) }}</td>
+        <td class="px-3 py-2">{{ b.label }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ "{:+.2%}".format(b.score * rate) }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ "{:+.2%}".format(b.low * rate) if b.low is not none else "—" }}</td>
+        <td class="px-3 py-2">{{ "yes" if joined else "no" }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ "{:.2f}".format(s.after.sharpe) if joined else "" }}</td>
+        <td class="px-3 py-2 text-right tabular-nums">{{ "{:.0%}".format(s.after.use) if joined else "" }}</td>
+      </tr>
+      {% endfor %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+<p class="mt-2 text-xs text-slate-600 dark:text-slate-400">Each step shows its best {{ pool_climb.climbs[0].steps[0].best | length }} candidates. The trial ledger keeps every candidate of every step.</p>
