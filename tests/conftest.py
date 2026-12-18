@@ -47,6 +47,17 @@ def _no_simulation_cache(monkeypatch, tmp_path):
     monkeypatch.setattr(simulated, "default_root", lambda: tmp_path / simulated.SIMULATIONS)
 
 
+@pytest.fixture(autouse=True)
+def _no_standing_odds(monkeypatch):
+    """No tick in a test pulls the odds of a division that no strategy holds (#1504).
+
+    A test of that pull sets ``paper_trading.betting.STANDING`` itself.
+    """
+    from open_familyoffice.paper_trading import betting
+
+    monkeypatch.setattr(betting, "STANDING", {})
+
+
 API_KEYS = (*web.KEYS, "SEC_USER_AGENT")  # the keys fetchers read, and EDGAR's contact
 
 

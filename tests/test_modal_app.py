@@ -354,3 +354,20 @@ def test_pull_polymarket_wallet_makers_pulls_the_maker_rows_of_one_series(monkey
     assert wanted == [{(Source("polymarket-wallet-makers", "tag:fed-rates"), DAILY): DAILY}]
     with pytest.raises(ValueError, match="needs a series"):
         modal_app.tick.local("pull-polymarket-wallet-makers")
+
+
+def test_pull_afl_pulls_the_given_seasons_or_this_year_into_the_volume_then_commits(monkeypatch):
+    """The task pulls AFL Tables' seasons into the Volume, and this year's when given none."""
+    from datetime import UTC, datetime
+
+    from open_familyoffice.data.markets import afl
+
+    modal_app, calls = _app(), []
+    lines = ["AFL 2025: 1 matches"]
+    monkeypatch.setattr(afl, "pull", lambda root, years: calls.append((root, list(years))) or lines)
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    modal_app.tick.local("pull-afl", "2025-2026")
+    modal_app.tick.local("pull-afl", "")
+    this_year = datetime.now(UTC).year
+    assert calls == [(Path("/data"), [2025, 2026]), "commit",
+                     (Path("/data"), [this_year]), "commit"]  # fmt: skip
