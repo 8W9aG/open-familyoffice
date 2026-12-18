@@ -8,8 +8,8 @@ this rule also needs a close match, as
 scoring when its last ``window`` league matches in the division had at most ``max_goals`` goals
 a match, scored plus conceded. A match is close when the market's home and away probabilities
 differ by less than ``max_gap``. When both teams are low scoring and the match is close, the
-rule bets one unit on the draw, at the best price among the individual bookmakers. The forecast
-for the scoring checks is the market probabilities.
+rule bets one unit on the draw. The bet is at the best price among the individual bookmakers.
+The forecast for the scoring checks is the market probabilities.
 """
 
 from __future__ import annotations
