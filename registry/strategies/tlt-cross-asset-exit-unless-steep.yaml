@@ -1,0 +1,30 @@
+name: Long Treasuries unless both cross-asset signals turn against them on a flat curve
+description: "At the start of each quarter, holds TLT (20+ year Treasury ETF) unless three things hold together: its return over the last 252 daily bars is negative, SPY's is positive, and FRED's 10-year less 3-month Treasury spread (T10Y3M, as known then) is at or below its mean of the last 1,260 daily values; then it holds three-month Treasury bills. The two flow signals are those of Pitkäjärvi, Suominen and Vaittinen (2020), and the steep-curve veto is Campbell and Shiller's yield-spread finding (1991), with the window of bond-futures-term-spread. SPY is listed as a ticker only so that the rule can read it: a when-clause true only on TLT (its price over TLT's is exactly 1) keeps it out of the book (#1411). The benchmark is TLT bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: tlt-cross-asset-momentum
+tickers: [TLT, SPY]
+datasets:
+  - {dataset: fred, symbol: T10Y3M}
+benchmark: TLT
+parameters:
+  lookback: 252
+  window: 1260
+  one: 1
+  zero: 0
+rule:
+  score: price
+  when: (return(price, lookback) > $zero or return(ticker(SPY), lookback) <= $zero or series(fred.T10Y3M) > mean(series(fred.T10Y3M), window)) and ratio(price, ticker(TLT)) >= $one and ratio(price, ticker(TLT)) <= $one
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Pitkäjärvi, Suominen and Vaittinen (2020)
+  published: 2020
+wanted:
+  - dataset: long Treasury total-return index before 2002
+    provider: Federal Reserve Bank of St. Louis (constant-maturity yields) or Ibbotson/Morningstar
+    access: free
+    adds: a 20-year Treasury return series from before TLT's listing in 2002, so the rule is tested on the 1994 bond rout and the 1980s and 1990s, with more steep and flat curves
+    expected: a test of the veto on more signal changes, where the 2002 onward sample has few
+    impact: medium
