@@ -388,10 +388,34 @@ def apply_buffer(
     for ticker in sorted(set(target) | set(drifted)):
         want = target.get(ticker, 0.0)
         held = drifted.get(ticker, 0.0)
-        if held != 0.0 and abs(want - held) <= buffer * abs(held):
+        if held != 0.0 and want != 0.0 and abs(want - held) <= buffer * abs(held):
             out[ticker] = held
         elif want != 0.0:
             out[ticker] = want
     if sum(abs(w) for w in out.values()) > max_gross + 1e-9:
         return dict(target)
     return out
+
+
+def net_buffer(target: Mapping[str, float], held: Mapping[str, float],
+               buffer: float) -> dict[str, float]:  # fmt: skip
+    """A portfolio's net weights, with each held weight kept inside its buffer (#1640).
+
+    The rule is :func:`apply_buffer`'s. The most gross exposure is the larger of 1 and the
+    target's own. So a kept weight never takes the book past both.
+
+    Args:
+        target: The portfolio's net target weights now.
+        held: The portfolio's weights now: drifted in a backtest, last set in the tick.
+        buffer: The portfolio's ``buffer``, in ``(0, 1]``.
+
+    Returns:
+        The buffered net weights.
+
+    Examples:
+        >>> net_buffer({"A": 0.5, "B": 0.5}, {"A": 0.52, "B": 0.48}, 0.1)
+        {'A': 0.52, 'B': 0.48}
+        >>> net_buffer({"A": 0.5}, {"A": 0.6}, 0.1)
+        {'A': 0.5}
+    """
+    return apply_buffer(target, held, buffer, max(1.0, sum(abs(w) for w in target.values())))
