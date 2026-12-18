@@ -4,7 +4,7 @@ This revises :mod:`football_draw_prone_teams`. That rule bet the draw at any pri
 teams drew often. This rule compares the teams' record to the price of each match. The record is
 ``r``, the draws in the two teams' last ``window`` league matches in the division, divided by
 ``2 * window``. The market is ``q``, the draw probability of the mean odds across the individual
-bookmakers, scaled with the home and away probabilities to sum to 1. The estimate is the blend
+bookmakers. The three mean-odds probabilities are scaled to sum to 1. The estimate is the blend
 ``(2 * window * r + prior_matches * q) / (2 * window + prior_matches)``, so the market is a prior
 worth ``prior_matches`` team-matches. The rule bets one unit on the draw at the best price when
 the estimate times that price is at least ``1 + min_edge``. A fixture where either team has fewer
@@ -85,7 +85,8 @@ def step(
     forecasts = []
     for match in upcoming:
         # A threshold above the window's length makes the parent give its forecast with no bet.
-        found = parent.forecast(match, records, window + 1)
+        # pragma: no mutate, equivalent: each threshold above the window's length gives no bet
+        found = parent.forecast(match, records, window + 1)  # pragma: no mutate
         if found is None:
             continue
         draws = record_draws(match, records)

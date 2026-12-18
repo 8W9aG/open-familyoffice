@@ -136,3 +136,9 @@ def test_step_keeps_its_records_across_dates() -> None:
     forecasts, again = fmb.step(HISTORY, [_match("Drawn", "Mixed", None)], PARAMS, records)
     assert again is records
     assert [b.outcome for b in forecasts[0].bets] == [fmb.DRAW]
+
+
+def test_a_fixture_with_no_prices_does_not_stop_the_later_fixtures() -> None:
+    fixtures = [_match("Mixed", "Decisive", None, books={}), _match("Drawn", "Mixed", None)]
+    forecasts, _ = fmb.step(HISTORY, fixtures, PARAMS)
+    assert [fc.match_key[1] for fc in forecasts] == ["Drawn"]
