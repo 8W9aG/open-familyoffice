@@ -1,7 +1,7 @@
 """Follow the 20 most skilled wallets in Polymarket's daily Bitcoin markets with a maker's bid.
 
-This revises :mod:`polymarket_btc_daily_wallet_copy_top`, which bought as a taker in the hour
-after its decision and paid for that hour's move (``papers/polymarket-wallet-copy/``). The
+This revises :mod:`polymarket_btc_daily_wallet_copy_top`. That rule bought as a taker in the
+hour after its decision, so it paid for that hour's move (``papers/polymarket-wallet-copy/``). The
 wallets and the side are the same: :func:`wallet_book.follow`, with the wallets ranked by
 skill. Here each order rests on the book as a maker, with a bid at the side's last price at
 the decision. :mod:`open_familyoffice.event_replay` fills it at the bid, at the trades of the
