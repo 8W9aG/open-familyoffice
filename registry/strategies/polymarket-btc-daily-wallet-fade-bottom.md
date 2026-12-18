@@ -4,6 +4,12 @@ Draw `draw-1218024825`: an explore draw for an hourly strategy in the prediction
 
 The draw put `POLYMARKET-US-ELECTIONS` first, as the one prediction-market ticker that no strategy uses. It was not taken. Its only source, `polymarket-prices`, holds one price at each step, with no size and no side, so the contract replay can't fill an order from it. The report ideas for `KALSHI-FED` each have a unit already (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`), or need quotes that the `kalshi` fetcher doesn't store. The report idea for `POLYMARKET-BTC-MONTHLY`, a touch price from Bitcoin's volatility, needs each market's strike, which the `polymarket` fetcher doesn't store. So this unit takes the next suggested ticker that the data can trade, `POLYMARKET-BTC-DAILY-WALLETS`.
 
+## In brief
+
+- **Claim:** The 20 wallets with the worst record in Polymarket's daily Bitcoin markets keep losing, so betting against them earns more than bills after fees.
+- **Rule:** Each hour, buy the side opposite to the one that the 20 least skilled wallets bought on net in the last hour, with 5% of the bankroll, and hold it to resolution.
+- **Result:** Sharpe -1.25 and -54.7% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 77.8%; rejected.
+
 ## The claim
 
 In Polymarket's daily Bitcoin up-or-down markets, the wallets with the worst record keep losing. So the side opposite to the one that the 20 least skilled wallets bought on net in the last hour, bought as a taker in the next hour and held to resolution, earns more than the bill rate after Polymarket's fee.
@@ -54,3 +60,29 @@ Every parameter mirrors `polymarket-btc-daily-wallet-copy-top`, with the ranking
 Expected: a return a year below bills, and a verdict of rejected.
 
 Refuted if the return on each dollar staked, after fees, is at or below 0, or if the bankroll earns at or below bills over the test.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-daily-wallet-fade-bottom`, on the series' 643 markets from 16 March 2025 to 18 December 2026, each trade with its taker's wallet, from the Modal Volume's copy (`volume-staging/prediction-markets`). The contract replay fills each order as a taker at the trades of the next hour in which a taker bought the same side, and charges Polymarket's fee at the rate in force then. Idle cash earns the three-month bill rate, and the verdict is after United Kingdom tax. It is one trial, with no search. A replay of the rule from a scratch script matched the record within 5 × 10⁻⁸ in each period, and gave the position counts below.
+
+## The result
+
+**Rejected.** The thesis is refuted: the bankroll lost 75.2% in all, -54.7% a year, against bills' +4.0% a year. The Sharpe ratio was -1.25 and the drawdown 77.8%. The deflated Sharpe ratio was 0.049 over one trial. Over the four trials that share the wallet ranking, it can only be lower, so it was not computed again. StepM didn't reject zero, and the excess after costs and tax and the drawdown cap both failed.
+
+- **Bets.** The rule sent 3,487 orders, and 543 filled. The other 2,944 found no taker trade on the faded side in the next hour. A market can get an order in each hour that the worst wallets trade it, until one fills, so the orders count hours, not markets. Fees were 1.31% of the starting capital.
+- **The side's record.** Of 542 settled positions, the faded side won 261, or 48.2%. The mean return on a dollar staked was -13.6%, after fees. So the side opposite to the worst wallets lost about as much as the paper's typical wallet: deciles 2 to 8 lost 10% to 16% a market, before fees. Betting against the losers made the fader one of them.
+- **After the source.** Split at 28 April 2026, the end of Reichenbach and Walther's data: before it, a Sharpe ratio of -0.83 over 409 days, with a mean excess of -0.14% a day. After it, -1.86 over 234 days, with -0.27% a day. The rule lost in both spans.
+
+This agrees with the `polymarket-wallet-copy` paper and with Reichenbach and Walther's contrarian test. The worst wallets lose mostly because they pay the spread as takers, not because they choose the wrong side. A fader who also takes pays the same spread and the fee, and gets no edge from their choice. A rank that persists at both ends does not give a follower or a fader money in this series.
+
+## What it did without
+
+- **An order book.** The rule reads the last trade, and fills only at later taker trades on its side, not at a quoted ask. 84% of its orders found no such trade within the hour.
+- **The makers' records.** The data give only the taker's wallet. A wallet's record counts only its taker trades, so a wallet that loses as a maker is not ranked by those losses.
+- **A finer delay.** The rule decides on the hour, and fills in the next hour, so it fades a trade up to two hours late.
+
+Under `wanted`, the spec asks for an order-book archive and for Polymarket's on-chain fills with both counterparties.
+
+## Literature
+
+The thesis rests on `docs/literature/polymarket-market-selection.md` and the repo's `polymarket-wallet-copy` paper, both already here. No new source was read, so no literature issue was opened.
