@@ -26,6 +26,7 @@ from open_familyoffice.portfolios import (
     contributions,
     evaluate_portfolio,
     in_force,
+    portfolio_market,
     weight,
 )
 from open_familyoffice.quotes import Spread
@@ -562,4 +563,25 @@ def test_a_portfolio_s_simulate_phase_says_how_far_its_runs_are(monkeypatch, cap
     lines = [x for x in err if x.startswith("p: periods simulated")]
     assert lines[0] == f"p: periods simulated: 0/{progress.total}, 0 s so far"
     assert any(f"{2 * periods + 1}/" in x for x in lines)  # into the third run, its first alone
+    assert any(f"{3 * periods + 1}/" in x for x in lines)  # into the last, its second alone
+    counts = [int(x.split(": ")[2].split("/")[0]) for x in lines]
+    assert counts == sorted(counts)  # each run counts on from the runs before it
     assert lines[-1].startswith(f"p: periods simulated: {progress.total}/{progress.total}")
+
+
+def test_a_portfolio_s_market_rolls_a_future_on_its_own_bars(tmp_path):
+    # A future with a stated last trading day rolls at its own bars, as in a strategy's run.
+    from open_familyoffice import strategies, units
+
+    reg = units.load()
+    unit = reg.strategies["hog-corn-ratio-low"]
+    days = [AT.replace(year=2024, month=1, day=29) + timedelta(days=i) for i in range(21)]
+    bars = [Bar(t.isoformat(), {"Open": 100.0, "Close": 100.0}) for t in days if t.weekday() < 5]
+    store = Store(tmp_path)
+    for t in unit.tickers:
+        store.record(reg.tickers[t].sources[0], bars, AT.replace(year=2024, month=3, day=1))
+    records = strategies.records(reg, store, [unit])
+    p = Portfolio("hogs", "H", "D", "prelive", (Holding(unit.id, 1.0),), list(unit.tickers))
+    m, _, _ = portfolio_market(reg, records, p, AT.replace(year=2024, month=3, day=1),
+                               Settings(FREE))  # fmt: skip
+    assert m.roll_bars["HE"] and "HE" not in m.rolls  # the rule's own roll, not an estimate
