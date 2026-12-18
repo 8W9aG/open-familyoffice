@@ -11,7 +11,8 @@ The tick does this for each live betting strategy:
   #3307). It doesn't when a pull in that hour was made already. One pull reads the whole league,
   so the bets of one kick-off share it. It pulls the scores every :data:`SCORES_EVERY` while a bet
   whose match has kicked off is open. The free plan's credits set the intervals
-  (:mod:`odds_api`, *The cost*).
+  (:mod:`odds_api`, *The cost*). The tick also pulls the odds of each :data:`STANDING` division,
+  such as AFL. No strategy needs to hold it. These pulls build a history of quotes (#1504).
 - **Decide.** A match is decided once. That is at the first tick whose own pull quotes the
   match with a kick-off in the next :data:`DECIDE_WITHIN`. football-data's pre-match odds are
   taken about as early, on the Tuesday or Friday afternoon before a match. The strategy's
@@ -68,6 +69,9 @@ from open_familyoffice.units import LIVE, Registry, Source, Strategy
 KIND = "strategies"  # the ledger kind of a betting strategy
 ODDS_EVERY = timedelta(hours=3)  # 8 odds pulls a day, about 240 credits a month for a league
 SCORES_EVERY = timedelta(hours=24)  # 2 credits a pull, only while a started match is open
+# The divisions whose odds the tick pulls with no live strategy on them, to build a history of
+# quotes, and how often. 4 pulls a day is about 120 credits a month (#1504).
+STANDING = {"AFL": timedelta(hours=6)}
 DECIDE_WITHIN = timedelta(hours=48)  # how long before kick-off a match is decided
 DAY = timedelta(days=1)  # the length of a paper period
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)  # the origin of the periods: each 00:00 UTC
@@ -176,7 +180,7 @@ def _due(store: Store, series: Source, every: timedelta, now: datetime) -> bool:
 
 def pull(registry: Registry, store: Store, now: datetime,
          get: odds_api.Get = odds_api.request) -> dict[str, str]:  # fmt: skip
-    """Pull each due table of the live betting strategies' divisions.
+    """Pull each due table of the live betting strategies' divisions, and of each STANDING one.
 
     Args:
         registry: The registry.
@@ -187,17 +191,22 @@ def pull(registry: Registry, store: Store, now: datetime,
     Returns:
         Each table's status by its key (``store.series_key``), "ok", "not due", or why it was
         skipped or failed. A division's scores are listed only while a bet on a match that has
-        kicked off is open.
+        kicked off is open. A :data:`STANDING` division that no live strategy holds is pulled at
+        its own interval.
     """
     pending: dict[str, list[dict[str, Any]]] = {}  # each division's open bets
     for s in live(registry):
         bets = open_bets(store.ledger(KIND, s.id))
         for division in divisions(registry, s):
             pending.setdefault(division, []).extend(b for b in bets if b["division"] == division)
+    held = set(pending)
+    for division in STANDING:
+        pending.setdefault(division, [])
     statuses = {}
     for division, bets in pending.items():
         started = any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets)
-        tables = [(odds_api.ODDS, ODDS_EVERY)]
+        every = ODDS_EVERY if division in held else STANDING[division]
+        tables = [(odds_api.ODDS, every)]
         if started:
             tables.append((odds_api.SCORES, SCORES_EVERY))
         for table, every in tables:

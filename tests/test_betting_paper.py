@@ -525,3 +525,24 @@ def test_lines_written_before_the_close_existed_still_close_and_count(tmp_path):
     assert closing.numbers(old) == [
         ("Return a unit staked, at the price taken", "+80.00% over 1 settled bets")
     ]
+
+
+def test_a_standing_division_is_pulled_at_its_own_interval(tmp_path, monkeypatch):
+    monkeypatch.setattr(betting_paper, "STANDING", {"AFL": timedelta(hours=6)})
+    api, store = Api(), Store(tmp_path)
+    registry = _registry(_strategy("prelive"))
+    key = "the-odds-api/AFL/odds"
+    assert betting_paper.pull(registry, store, T0, api) == {key: "ok"}
+    assert betting_paper.pull(registry, store, T0 + timedelta(hours=5), api) == {key: "not due"}
+    assert betting_paper.pull(registry, store, T0 + timedelta(hours=6), api) == {key: "ok"}
+    assert api.asked == ["odds", "odds"]
+
+
+def test_a_held_standing_division_keeps_the_live_interval(tmp_path, monkeypatch):
+    monkeypatch.setattr(betting_paper, "STANDING", {"P1": timedelta(hours=6)})
+    api, store = Api(), Store(tmp_path)
+    registry = _registry(_strategy())
+    key = "the-odds-api/P1/odds"
+    assert betting_paper.pull(registry, store, T0, api) == {key: "ok"}
+    later = T0 + betting_paper.ODDS_EVERY
+    assert betting_paper.pull(registry, store, later, api) == {key: "ok"}
