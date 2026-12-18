@@ -363,7 +363,8 @@ def test_pull_afl_pulls_the_given_seasons_or_this_year_into_the_volume_then_comm
     from open_familyoffice.data.markets import afl
 
     modal_app, calls = _app(), []
-    monkeypatch.setattr(afl, "pull", lambda root, years: calls.append((root, list(years))) or ["AFL 2025: 1"])
+    lines = ["AFL 2025: 1 matches"]
+    monkeypatch.setattr(afl, "pull", lambda root, years: calls.append((root, list(years))) or lines)
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
     modal_app.tick.local("pull-afl", "2025-2026")
     modal_app.tick.local("pull-afl", "")
