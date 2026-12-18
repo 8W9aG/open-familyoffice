@@ -228,3 +228,8 @@ def test_a_flat_pool_with_no_capital_scores_0_and_a_low_cap_sets_the_scale():
     cal = calendar_of(_world(), DAYS, RISK)
     small = climb_pool.summary(cal, ["good"], RISK, 0.01)
     assert small.peak < 1 and small.scale == pytest.approx(0.01 / small.peak)
+
+
+def test_a_sleeve_of_one_day_does_not_span_a_window_of_two():
+    one = Sleeve(("2000-01-02",), (0.0,), (1.0,), "x")
+    assert not sleeves.covers(one, "2000-01-01", "2000-01-02")

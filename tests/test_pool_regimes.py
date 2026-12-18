@@ -45,6 +45,7 @@ def test_the_registry_fixes_four_regimes_on_two_series_each_with_a_reason():
     assert [r.id for r in found] == ["fear", "calm", "rates-rising", "rates-falling"]
     assert {r.source for r in found} == {VIX, Source("fred", "DGS10")}
     assert all(r.reason and r.test in regimes.TESTS for r in found)
+    assert found[0].reason.startswith("Equity fear is high: VIX is more than one")
     assert (found[0].window, found[0].level, found[2].window) == (252, 1.0, 63)
 
 
@@ -126,6 +127,8 @@ def test_a_gated_sleeve_holds_and_earns_nothing_outside_its_regime():
     sleeve = Sleeve(("a", "b", "c"), (0.1, 0.2, 0.3), (1.0, 0.5, 2.0), "candidate")
     gated = regimes.gated(sleeve, [True, False, True])
     assert gated == Sleeve(("a", "b", "c"), (0.1, 0.0, 0.3), (1.0, 0.0, 2.0), "candidate")
+    with pytest.raises(ValueError):
+        regimes.gated(sleeve, [True, False])  # one label a period
 
 
 def test_variants_gate_each_sleeve_by_each_regime_and_drop_one_never_in_it():
