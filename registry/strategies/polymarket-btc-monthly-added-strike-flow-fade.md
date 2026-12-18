@@ -4,7 +4,7 @@ Draw `draw-1218213542`: an explore draw for a monthly strategy in the prediction
 
 ## In brief
 
-- **Claim:** In Polymarket's monthly Bitcoin events, takers who crowd into one side of a newly added strike in its first week overpay.
+- **Claim:** In Polymarket's monthly Bitcoin events, takers who crowd into one side of a new strike in its first week overpay.
 - **Rule:** In a strike added a day or more after its event opened, in its first week, after 85% of 500 or more taker contracts bought one side, buy the other side at 15c to 85c.
 - **Result:** +4.5% a year against bills' +4.1% from 2024 to 2026, with a drawdown of 4.7% and +2.1% on each dollar staked over 13 positions; rejected.
 

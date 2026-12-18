@@ -1,11 +1,13 @@
-"""Tests for the added-strike taker-flow fade in Polymarket's monthly Bitcoin events (draw-1218213542)."""
+"""Tests for the added-strike flow fade in Polymarket's monthly Bitcoin events (draw-1218213542)."""
 
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
 from open_familyoffice.event_contracts import NO, YES, Contract, Order, Trade
-from open_familyoffice.strategies.polymarket import polymarket_btc_monthly_added_strike_flow_fade as a
+from open_familyoffice.strategies.polymarket import (
+    polymarket_btc_monthly_added_strike_flow_fade as a,
+)
 
 EVENT_OPEN = datetime(2026, 8, 1, 4, tzinfo=UTC)
 CLOSES = datetime(2026, 9, 1, 4, tzinfo=UTC)
@@ -81,3 +83,14 @@ def test_reads_the_spec_parameters():
     assert a.step(AT, [market], params | {"young_days": 2}, start)[0] == []
     assert a.step(AT, [market], params | {"added_days": 30}, start)[0] == []
     assert a.step(AT, [market], params | {"lookback": 0.5}, start)[0] == []
+
+
+def test_an_old_strike_does_not_end_the_day_and_the_lookback_is_strict():
+    start = {CLOSES: EVENT_OPEN}
+    old = _contract("o", AT - timedelta(days=8))
+    young = _contract("a", AT - timedelta(days=3))
+    assert a.step(AT, [old, young], PARAMS, start)[0] == [Order("a", NO, 0.02)]
+    # A trade exactly one lookback before the decision is outside the lookback.
+    edge = Contract("e", "POLYMARKET-BTC-MONTHLY", AT - timedelta(days=7), CLOSES,
+                    (Trade(AT - timedelta(days=7), 0.5, 600, True),), None, None)  # fmt: skip
+    assert a.step(AT, [edge], PARAMS, start)[0] == []

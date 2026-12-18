@@ -6,13 +6,14 @@ give no event id, so the rule takes the markets that close at one time as one ev
 :mod:`.polymarket_btc_yearly_taker_flow_fade` does. An event is monthly when its first market
 opened at most ``max_event_days`` days before its close.
 
-Each day, the rule reads each open market of a monthly event that opened ``added_days`` or more
-after its event's first market, while the market is at most ``young_days`` old. It uses the
-flow test of :mod:`open_familyoffice.strategies.kalshi_taker_flow_fade`, with the spec's
-parameters, on the markets that close within ``days_to_close`` days. The flow is the contracts
-that takers bought on each side over the last ``lookback`` days. Some days, ``imbalance`` or
-more of the flow is on one side. If the last yes price is from ``low`` to ``high`` then, the rule
-buys the other side with ``stake`` of the bankroll.
+A market is added when it opened ``added_days`` or more after its event's first market. Each
+day, the rule reads each open added market of a monthly event. It reads a market only while the
+market is at most ``young_days`` old. It uses the flow test of
+:mod:`open_familyoffice.strategies.kalshi_taker_flow_fade`, with the spec's parameters, on the
+markets that close within ``days_to_close`` days. The flow is the contracts that takers bought
+on each side over the last ``lookback`` days. Some days, ``imbalance`` or more of the flow is on
+one side. If the last yes price is from ``low`` to ``high`` then, the rule buys the other side
+with ``stake`` of the bankroll.
 """
 
 from __future__ import annotations
@@ -31,9 +32,9 @@ from open_familyoffice.strategies.kalshi_taker_flow_fade import (
 )
 from open_familyoffice.strategies.polymarket.polymarket_btc_yearly_taker_flow_fade import starts
 
-MAX_EVENT_DAYS = 45  # an event whose first market opened at most this long before its close
-ADDED_DAYS = 1  # a market that opened this long or more after its event's first is added
-YOUNG_DAYS = 7  # the oldest added market, in days since it opened, that the rule trades
+MAX_EVENT_DAYS = 45  # the longest monthly event, in days
+ADDED_DAYS = 1  # the least delay, in days, of an added market
+YOUNG_DAYS = 7  # the oldest added market traded, in days
 
 
 def step(
