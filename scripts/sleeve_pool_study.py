@@ -74,7 +74,7 @@ def at_volatility(returns: Sequence[float], bills: Sequence[float],
         The scaled returns. They are the bills when the excess returns don't vary.
 
     Examples:
-        >>> at_volatility([0.03, -0.01], [0.01, 0.01], 0.01)
+        >>> [round(r, 12) + 0.0 for r in at_volatility([0.03, -0.01], [0.01, 0.01], 0.01)]
         [0.02, 0.0]
         >>> at_volatility([0.01, 0.01], [0.01, 0.01], 0.05)
         [0.01, 0.01]
@@ -83,6 +83,31 @@ def at_volatility(returns: Sequence[float], bills: Sequence[float],
     spread = statistics.pstdev(excess)
     scale = target / spread if spread else 0.0
     return [b + scale * x for b, x in zip(bills, excess, strict=True)]
+
+
+def ruined(run: dict[str, Any]) -> dict[str, Any]:
+    """A run's numbers, with a return a year of -100% when the run lost all its capital.
+
+    A total below -100% has no real yearly rate, so ``labels.summary`` gives a complex
+    number (#3506).
+
+    Args:
+        run: The run's numbers, by column.
+
+    Returns:
+        The same numbers, but each complex yearly return is -1.
+
+    Examples:
+        >>> ruined({"total": -1.2, "a year": complex(-0.3, 0.1), "sharpe": -0.7})
+        {'total': -1.2, 'a year': -1.0, 'sharpe': -0.7}
+        >>> ruined({"total": 0.1, "a year": 0.02})
+        {'total': 0.1, 'a year': 0.02}
+    """
+    out = dict(run)
+    for c in ("a year", "a year at equal volatility"):
+        if isinstance(out.get(c), complex):
+            out[c] = -1.0
+    return out
 
 
 def matched(ev: Any, target: float) -> dict[str, float]:
@@ -137,9 +162,9 @@ def page(results: Mapping[str, Mapping[str, Mapping[str, Any]]], at: datetime,
         f"Run on {at.date().isoformat()} by `scripts/sleeve_pool_study.py`, on every "
         "registered betting, contract and mixed portfolio. The pool is `pooling.sleeve_pool` "
         '(#3482). The Sharpe ratio is over the bill rate, a year. "At equal volatility" '
-        "scales the run's excess returns over the bill to the equal run's volatility (#1429), "
-        "so that the pool's extra exposure does not count as extra return. Each run is a trial "
-        "in the ledger.",
+        "scales the run's excess returns over the bill to the equal run's volatility (#1429). "
+        "So the pool's extra exposure does not count as extra return. Each run is a trial in "
+        "the ledger.",
         "",
         *[f"- Not run: {p}: {why}" for p, why in missing.items()],
         *([""] if missing else []),
@@ -180,7 +205,7 @@ def run_one(store_root: Path, pid: str) -> dict[str, dict[str, Any]]:  # pragma:
         r = sps.row(ev)
         used = r.pop(USED)
         r[USED] = sum(used.values()) if used else math.nan
-        out[name] = {c: r[c] for c in COLUMNS if c in r} | matched(ev, target)
+        out[name] = ruined({c: r[c] for c in COLUMNS if c in r} | matched(ev, target))
     return out
 
 

@@ -62,3 +62,11 @@ def test_the_page_names_the_missing_portfolios_and_has_a_row_for_each_run():
     rows = [ln for ln in text.splitlines() if ln.startswith("| p |")]
     assert len(rows) == 2 and all(ln.endswith("| – | – | 5.0% | – |") for ln in rows)
     assert "Not run" not in s.page({}, datetime(2026, 12, 18, tzinfo=UTC), {})
+
+
+def test_a_ruined_run_reads_minus_one_a_year_and_a_sound_run_is_kept():
+    run = {"total": -1.0001, "a year": complex(-0.29, 0.07), "a year at equal volatility": -0.03}
+    assert s.ruined(run) == {"total": -1.0001, "a year": -1.0, "a year at equal volatility": -0.03}
+    assert run["a year"] == complex(-0.29, 0.07)  # the input is not changed
+    both = {"a year": complex(0, 1), "a year at equal volatility": complex(0, 1)}
+    assert s.ruined(both) == {"a year": -1.0, "a year at equal volatility": -1.0}
