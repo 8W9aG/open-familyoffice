@@ -1,5 +1,11 @@
 # The yen and the franc while US stocks are below their level a year ago
 
+## In brief
+
+- **Claim:** The yen and the franc gain against the dollar while US stocks are below their level a year ago, so holding them only then beats bills.
+- **Rule:** Each month, hold JPYUSD and CHFUSD in equal shares while SPY's close is below its close 252 bars before, else bills.
+- **Result:** Return +2.2% a year against bills' +2.3% from 1996 to 2026, with a Sharpe of +0.01 and a drawdown of 15%; rejected.
+
 ## The claim
 
 At the start of each month, hold JPYUSD and CHFUSD (the yen and the Swiss franc, bought with US dollars) in equal shares while SPY's price is below its price 252 daily bars before. Hold three-month Treasury bills otherwise. Over the whole sample, this earns more than bills after spreads and carry, and it earns a higher Sharpe ratio than the two pairs bought and held, with a smaller largest loss.
@@ -33,3 +39,48 @@ No ticker report covers JPYUSD or CHFUSD. The draw suggested five edges from the
 Expected: the rule holds the pairs in 2001 to 2003, 2008 to 2009, short spells in 2011, 2015 to 2016 and 2018 to 2019, 2020 and 2022. It should gain in 2008, when the yen rose by about a fifth against the dollar. It may lose in 2022, when the Fed raised its rate fast and the yen fell while stocks fell, and in the spells where the stock fall ended soon after the signal turned on. The book is in bills for about four fifths of the time, so its volatility is low.
 
 Refuted if the net return a year is not above bills', or if the net Sharpe ratio is not above that of the two pairs bought and held. Also refuted if the mean excess over the benchmark after 2009-08-31 (the `after the source` check) is not above zero.
+
+## The test
+
+`uv run python scripts/backtest.py haven-fx-stock-downtrend`, on daily bars from 1996-11-04 to 2026-12-17 (7,829 bars), monthly rebalance. Each held pair earns its own short-rate gap as carry and pays its spread and IBKR's FX commission. The record is `backtests/haven-fx-stock-downtrend.json`.
+
+The first run held nothing: its spec named SPY in the rule but not under `datasets`, so the rule never saw SPY's series, never had a value, and every month held bills. The harness gave no error. The spec now lists `{dataset: yahoo-finance, symbol: SPY}`, as `gold-dollar-trend-12m` does for its dollar index. The rule and its parameters did not change. The empty run counts as a trial too.
+
+## The result
+
+**Rejected.** The net return was +2.2% a year against bills' +2.3%, with a Sharpe ratio of +0.01 and a largest loss of 15%. The two pairs bought and held in equal shares returned +1.0% a year, with a Sharpe of −0.08 and a largest loss of 41%. So the rule beat the pairs bought and held, but only because it held bills four fifths of the time: it was in the pairs on 22% of the bars, and in those bars its mean return was about zero (in-market Sharpe +0.001, PSR 0.52). The exposure null test puts it at the 60th percentile of random entries with the same time in the market (p = 0.40). The deflated Sharpe ratio is 0.51 against the level of 0.95.
+
+The thesis did not hold. Its first test, a return above bills', fails. Its second, a Sharpe above the pairs bought and held, passes, but a rule that holds bills most of the time passes it whatever its signal. The year-by-year returns show why the signal does not work:
+
+| Year | Bars held | The rule | The two pairs bought and held |
+| --- | --- | --- | --- |
+| 2001 | 261 | −10.0% | −10.0% |
+| 2002 | 239 | +6.3% | +11.7% |
+| 2003 | 153 | −1.0% | +12.2% |
+| 2008 | 235 | +11.1% | +16.0% |
+| 2009 | 218 | +1.1% | −0.7% |
+| 2016 | 110 | +7.1% | +0.4% |
+| 2022 | 174 | +1.8% | −7.4% |
+
+The yen and the franc fell in 2001 while stocks fell, so the first year of the 2001 to 2003 bear market lost 10%. The rule then left in 2003, the year in which the two currencies gained the most, because SPY had turned up. A trailing year of stock returns comes late: the funding currencies gain at the start of a crisis, as in 2008, and the rule enters after it.
+
+**After the source.** Split at the paper's sample end, 2009-08-31: before it, the rule's Sharpe was +0.50 against the benchmark's +0.42, with a mean excess over the benchmark of −0.006% a bar. After it, the Sharpe was +0.52 against −0.09, with a mean excess of +0.010% a bar. These Sharpe ratios are the record's split figures, on the raw returns, not on the excess over bills. So the edge over the benchmark is after the source date only, and it comes from holding bills while the pairs fell from 2012 to 2015 and in 2022, not from the signal.
+
+## What it had to do without
+
+- SPY's close, with no dividends, stands in for a total return of US stocks. It does not change the sign of a year's change much.
+- The OECD rates that give the carry are monthly, and for JPYUSD no rate was known yet in 375 of its 1,714 held bars (the record's `FX carry` check), so those bars earn no carry.
+- The paper's state is innovations in global FX volatility, which the registry does not compute. The stock trend is a slower proxy.
+
+## Wanted
+
+None. A daily global FX volatility index would test the paper's own state, but the data that makes it (spot rates of many currencies) is mostly free on FRED, so it is a harness task, not a dataset. No `wanted` entry is recorded.
+
+## Literature issues
+
+None opened. Both sources have reviews in `docs/literature/` (`carry-fx-volatility.md`, `fx-liquidity.md`).
+
+## Related units
+
+The `yen-calm-filter` family (`yen-calm-filter`, `yen-stress-exit`, `yen-stress-trend-exit`, all rejected) tests the yen as a haven with the VIX on USDJPY, daily. This unit uses a stock trend, the franc too, and a monthly horizon, so it is a new family. Both families find that a stress signal does not time the haven currencies after carry.
+
