@@ -6,7 +6,7 @@ Draw `draw-1210222909`: an explore draw for an hourly portfolio in the crypto ma
 
 - **Claim:** In a shared pool, a monthly real-yield gate takes the capital that an hourly volatility target leaves idle, and lifts the Sharpe ratio above the volatility sleeve's.
 - **Rule:** Each hour, `crypto-vol-managed-hourly` and `crypto-real-yield-or-trend` each get the gross exposure they ask for, scaled down pro rata when the requests sum to more than 1.
-- **Result:** Sharpe +0.89 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 86.8% against 91%; candidate.
+- **Result:** Sharpe +0.98 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 85.7% against 91%; candidate.
 
 ## Why it is tested now
 
@@ -96,3 +96,7 @@ The runs above had a fault in the backtest. Inside the pool, the volatility slee
 The turnover fell from 0.77% of the book an hour to 0.15%, about 13 times the book a year. The costs now take 18% of the Sharpe ratio before costs, within Carver's limit of a third. The pool used 91.4% of the book on average, as before.
 
 **The thesis holds only in part.** The net Sharpe ratio, +0.89, is above the volatility sleeve's +0.80 alone over the same span, so the idle capital added some return for its risk. The drawdown, 86.8%, is still above the real-yield sleeve's 72.1%, so the risk half of the claim fails. The selection on the same sample, which *The sources* declares, still applies.
+
+## Note, 2026-12-20: each member's book drifts between its decisions
+
+Before 2026-12-20, the portfolio rebalanced each member to its last target weights each time the portfolio acted, also between the member's own decisions (#2068). Now the member's book drifts with its tickers' prices between its decisions, as it does when the member runs alone. On the rerun at the same date, the Sharpe ratio goes from +0.89 to +0.98, the maximum drawdown from 87% to 86%, and the turnover from 0.15% to 0.09% a period. The verdict stays "candidate". The line "Result" above gives the new numbers.
