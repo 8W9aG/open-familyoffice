@@ -165,3 +165,35 @@ def test_a_wallet_in_the_store_is_not_read_again(tmp_path: Path):
     assert {q["user"] for q in seen[2:]} == {OTHER}
     assert datetime.fromisoformat(store.bars(Source(positions.DATASET, WALLET))[0].time) == (
         datetime.fromtimestamp(9, UTC))  # fmt: skip
+
+
+def test_a_wallet_that_fails_does_not_stop_the_others(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(pulled, "PAUSE", 0.0)
+    good = _reader({("CLOSED", None): {"data": [_position()]}}, [])
+
+    def read(url: str):
+        if OTHER in url:
+            raise OSError("refused")
+        return good(url)
+
+    with pytest.raises(RuntimeError, match=f"1 wallets failed, so run again: .*{OTHER}"):
+        pulled.pull_all(Store(tmp_path), [OTHER, WALLET], read)
+    assert len(Store(tmp_path).bars(Source(positions.DATASET, WALLET))) == 1
+
+
+def test_a_dropped_page_is_read_again_without_the_pages_before_it(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(pulled, "PAUSE", 0.0)
+    more = {"pagination": {"has_more": True, "next_cursor": "two"}}
+    seen: list[dict[str, Any]] = []
+    good = _reader({("CLOSED", None): {"data": [_position(1)]} | more,
+                    ("CLOSED", "two"): {"data": [_position(2)]}}, seen)  # fmt: skip
+    drops = [OSError("dropped")]
+
+    def read(url: str):
+        if "cursor=two" in url and drops:
+            raise drops.pop()
+        return good(url)
+
+    assert pulled.pull_all(Store(tmp_path), [WALLET], read) == 2
+    assert [(q["status"], q.get("cursor")) for q in seen] == [
+        ("CLOSED", None), ("CLOSED", "two"), ("REDEEMABLE", None)]  # fmt: skip

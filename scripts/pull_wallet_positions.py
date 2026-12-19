@@ -43,7 +43,7 @@ BITCOIN = "series:btc-up-or-down-daily"  # the series whose traders are pulled
 WALLETS = "wallets.json"  # the file of those traders' addresses, in the store's folder
 ONE_IN = 10  # the sample takes one wallet in this many
 THREADS = 28
-TRIES, PAUSE = 5, 5.0  # the tries of one wallet, and the seconds before each new one
+TRIES, PAUSE = 5, 5.0  # the tries of one read, and the seconds before each new one
 
 
 def sampled(address: str, one_in: int = ONE_IN) -> bool:
@@ -135,12 +135,16 @@ def pull_all(store: Store, wallets: Sequence[str], read: polymarket.Get) -> int:
 
     Returns:
         The positions recorded.
+
+    Raises:
+        RuntimeError: A wallet failed on every try. The others are in the store.
     """
     from labinacan.progress import Progress
 
     sources = {w: Source(positions.DATASET, w) for w in wallets}
     todo = [w for w, s in sources.items() if not (store.root / store.file(s)).is_file()]
     progress, total = Progress("Wallets read", len(todo)), 0
+    failed: list[str] = []
 
     def one(wallet: str) -> list[Bar]:
         """One wallet's bars.
@@ -151,14 +155,22 @@ def pull_all(store: Store, wallets: Sequence[str], read: polymarket.Get) -> int:
         Returns:
             The bars.
         """
-        return tried(lambda: positions.fetch(wallet, "daily", None, read))
+        # Each page is tried again by itself. The largest wallets have hundreds of pages, and a
+        # wallet that started again after each dropped one would never end.
+        return positions.fetch(wallet, "daily", None, lambda url: tried(lambda: read(url)))
 
     with ThreadPoolExecutor(THREADS) as pool:
         jobs = {pool.submit(one, w): w for w in todo}
         for job in as_completed(jobs):  # each is dropped once it is recorded, to free its bars
-            new, _ = store.record(sources[jobs.pop(job)], job.result(), datetime.now(UTC))
-            total += new
+            wallet = jobs.pop(job)
             progress.step()
+            # An error that left this loop would wait for every other wallet, and record none.
+            if error := job.exception():
+                failed.append(f"{wallet}: {error!r}")
+                continue
+            total += store.record(sources[wallet], job.result(), datetime.now(UTC))[0]
+    if failed:
+        raise RuntimeError(f"{len(failed)} wallets failed, so run again: {failed[:5]}")
     return total
 
 
