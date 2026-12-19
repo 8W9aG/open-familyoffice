@@ -2,7 +2,7 @@
   "strategy": "fil-btc-efficient-trend-gate",
   "fingerprint": "e644829d0689a51bad27a6d82e5bbb80222397af1c4656bb83d0309724f4132d",
   "family": "fil-btc-trend-gate",
-  "context": "6fe5a2924da3ac58de1498a5f5f4e6358cb0cdc97dfc7aa2d9fc7f6bea9a189f",
+  "context": "24826b2387d0a9648965281238b8533c3e2e30b99dba1f7300086990e4c782b9",
   "run": "2026-12-16T04:52:34.614029+00:00",
   "start": "2021-01-30T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.009053 a period (#2948); its mean excess over the benchmark is 0.000407 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0207, one-sided p 0.4051 over 72 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.009053 (#2948), and its mean excess over the benchmark is 0.000407"
     },
     {
       "name": "maximum drawdown",

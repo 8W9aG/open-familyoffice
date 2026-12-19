@@ -2,7 +2,7 @@
   "strategy": "crypto-efficiency-band-hourly",
   "fingerprint": "4aa973eb9718967b6d0791e34a70803a9e61b41a676e7865fa3c1a7495d1858c",
   "family": "crypto-efficiency-trend-hourly",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T02:59:39.064201+00:00",
   "start": "2015-01-22T03:00:00+00:00",
   "end": "2026-12-16T01:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.001078 a period (#2948); its mean excess over the benchmark is -0.000041 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0473, one-sided p 0.8282 over 144 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.001078 (#2948), and its mean excess over the benchmark is -0.000041"
     },
     {
       "name": "maximum drawdown",
@@ -97,12 +97,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104810 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104810 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 110 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93145 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93145 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 89 times revised"
     },
     {
       "name": "bad tick",
@@ -10877,11 +10877,11 @@
     "mean gross exposure": 0.347670525845,
     "time in market": 0.465672128318,
     "capital efficiency": 1.144895834,
-    "dsr": 0.64232993491,
+    "dsr": 0.64234527815,
     "sharpe": 0.0103856528096,
     "sharpe, excess": 0.00984989272455,
     "autocorrelation": -0.0380392290593,
-    "ljung-box p": 3.8812965543e-84,
+    "ljung-box p": 3.88129655464e-84,
     "beta, benchmark": 0.365115935826,
     "beta, market": 0.00885064796181,
     "beta, market down": 0.00302897363667,

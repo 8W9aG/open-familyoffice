@@ -1,7 +1,7 @@
 {
   "strategy": "soybean-hedging-pressure",
   "fingerprint": "2b632337054833327e7369c734ee29b9c6ce7d177aa428699ef9feda5d4a75e0",
-  "context": "5bcb9ceeaf46661c5cc9a83deee1192614bc93515f894147ae35f0aa725a0254",
+  "context": "28a842ab1e9072d50d20a62453b8f1b27b1c4c2af560efd2b88c5df3338dbb66",
   "run": "2026-12-16T02:57:30.632139+00:00",
   "start": "2000-09-18T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.027947 a period (#2948); its mean excess over the benchmark is -0.000411 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1277, one-sided p 0.9603 over 316 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.027947 (#2948), and its mean excess over the benchmark is -0.000411"
     },
     {
       "name": "maximum drawdown",

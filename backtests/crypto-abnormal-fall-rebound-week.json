@@ -2,7 +2,7 @@
   "strategy": "crypto-abnormal-fall-rebound-week",
   "fingerprint": "45415c6dd49308c0d81a1ccdf7b97edc3ddddf8c3d6fa593ba662663a2fb386b",
   "family": "crypto-abnormal-day-momentum",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T02:56:18.235579+00:00",
   "start": "2016-07-27T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.083870 a period (#2948); its mean excess over the benchmark is -0.002798 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.5376, one-sided p 0.9999 over 126 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.083870 (#2948), and its mean excess over the benchmark is -0.002798"
     },
     {
       "name": "maximum drawdown",
@@ -97,12 +97,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",

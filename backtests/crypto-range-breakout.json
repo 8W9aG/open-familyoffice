@@ -1,7 +1,7 @@
 {
   "strategy": "crypto-range-breakout",
   "fingerprint": "fc5db778c5d3d8abc1af10b2ae0ab1185a172dbcd7b5ccc9655c3af30a7599d7",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T04:14:55.362441+00:00",
   "start": "2015-09-19T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005000 a period (#2948); its mean excess over the benchmark is -0.000810 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0469, one-sided p 0.7890 over 136 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.005000 (#2948), and its mean excess over the benchmark is -0.000810"
     },
     {
       "name": "maximum drawdown",
@@ -96,12 +96,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",
@@ -516,7 +516,7 @@
     "mean gross exposure": 0.380536376566,
     "time in market": 0.382123721383,
     "capital efficiency": 1.26740144405,
-    "dsr": 0.999350639305,
+    "dsr": 0.999351013356,
     "sharpe": 0.0534584742821,
     "sharpe, excess": 0.0510323060469,
     "autocorrelation": -0.0263009081025,

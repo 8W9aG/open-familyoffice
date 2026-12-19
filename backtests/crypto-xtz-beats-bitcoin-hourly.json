@@ -2,7 +2,7 @@
   "strategy": "crypto-xtz-beats-bitcoin-hourly",
   "fingerprint": "6eab685683f70ab7f0290bb2454399f19b66e86f41189c4c036b70a6ef06175e",
   "family": "crypto-momentum",
-  "context": "cf06962aff0b583fb9a8e6af42a9eeab8f78c99e90a705f1b0989a6b2ff2244d",
+  "context": "3c9579491cadf66c750db7d06965120307acb80fa579836b24438c17d12fabfe",
   "run": "2026-12-19T06:31:37.194572+00:00",
   "start": "2015-01-22T02:00:00+00:00",
   "end": "2026-12-19T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.004783 a period (#2948); its mean excess over the benchmark is -0.000038 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1412, one-sided p 0.9993 over 144 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.004783 (#2948), and its mean excess over the benchmark is -0.000038"
     },
     {
       "name": "maximum drawdown",

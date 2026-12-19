@@ -1,7 +1,7 @@
 {
   "strategy": "energy-futures-midweek-hourly",
   "fingerprint": "93323be99614dcad4f81bb8e77cc23fe377009909fda57dc5018d692ffa80d58",
-  "context": "1c79857313658b0b9f8440ff72cc3ebdfc4e02b3c63c9ae02b0707400c053938",
+  "context": "aadf41d1c03a46cb01bfb8260b1024e6771b3b7a7edc908fada702a06112c6c9",
   "run": "2026-12-16T18:21:09.942637+00:00",
   "start": "2024-07-15T00:00:00+00:00",
   "end": "2026-12-16T17:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.007394 a period (#2948); its mean excess over the benchmark is -0.000051 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1309, one-sided p 0.7927 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.007394 (#2948), and its mean excess over the benchmark is -0.000051"
     },
     {
       "name": "maximum drawdown",

@@ -2,7 +2,7 @@
   "strategy": "football-draw-return-persistence",
   "fingerprint": "296797ad76f02fac85a9dfdd31056e144920e2e7bb69e64f479c77c041f55133",
   "family": "football-draws-other-divisions",
-  "context": "4f2063e248d224f2484e6c475a7864f5e992bc7f3c9d4610c372df797e2fcaa8",
+  "context": "f552f931f92915502575eb63f202a6eff28e5953c65f183779b152f574396099",
   "run": "2026-12-18T03:10:35.086283+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.038871 a period (#2948); its mean excess over the benchmark is -0.001576 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0389, one-sided p 0.9988 over 6312 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.038871 (#2948), and its mean excess over the benchmark is -0.001576"
     },
     {
       "name": "maximum drawdown",

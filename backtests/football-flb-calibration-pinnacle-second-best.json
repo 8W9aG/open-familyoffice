@@ -2,7 +2,7 @@
   "strategy": "football-flb-calibration-pinnacle-second-best",
   "fingerprint": "ef2083d2ad6f975e417956ada242b047d32e6707f2793ff3db09df76c1370109",
   "family": "football-flb-calibration",
-  "context": "594ca828273a1b21be3ce73256f63e3ab8ae143d571b97be43ae332a27ae5034",
+  "context": "d703a7b5ca33fc2ede99749cb2c34f2f16f60b5d08d770bce0cd1a72db209961",
   "run": "2026-12-19T08:31:42.562595+00:00",
   "start": "2014-03-24T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.021985 a period (#2948); its mean excess over the benchmark is -0.000064 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0220, one-sided p 0.8262 over 2312 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.021985 (#2948), and its mean excess over the benchmark is -0.000064"
     },
     {
       "name": "maximum drawdown",
@@ -106,7 +106,7 @@
     "mean gross exposure": 0.000428200692042,
     "time in market": 0.0333044982699,
     "capital efficiency": -28.2222356779,
-    "dsr": 1.55599082746e-06,
+    "dsr": 1.55599082752e-06,
     "sharpe": 0.0130532792029,
     "sharpe, excess": -0.0219845272922,
     "autocorrelation": -0.000483737717578,

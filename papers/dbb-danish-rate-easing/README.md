@@ -274,3 +274,9 @@ The study reads `backtests/dbb-danish-rate-easing.json` plus the four rejected s
 | 2024 | 91% | +13.06% | +7.15% | +6.71% | +5.22% |
 | 2025 | 84% | +16.20% | +24.50% | +15.33% | +4.21% |
 | 2026 | 0% | +3.66% | −3.79% | −0.05% | +3.66% |
+
+## Addenda
+
+### 2026-12-20
+
+**The verdict is now candidate, for its monthly Sharpe gap (#3583).** From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.054, with a one-sided p-value of 0.32 over 84 months. So its verdict is now *candidate*. Its other checks still pass.

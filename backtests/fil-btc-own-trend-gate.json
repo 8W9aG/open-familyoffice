@@ -2,7 +2,7 @@
   "strategy": "fil-btc-own-trend-gate",
   "fingerprint": "d0f720012d026953523387bad7b18e0fb530c0e14de8c0eebb402c7d7b1556d9",
   "family": "fil-btc-trend-gate",
-  "context": "6fe5a2924da3ac58de1498a5f5f4e6358cb0cdc97dfc7aa2d9fc7f6bea9a189f",
+  "context": "24826b2387d0a9648965281238b8533c3e2e30b99dba1f7300086990e4c782b9",
   "run": "2026-12-16T04:52:16.640297+00:00",
   "start": "2021-01-29T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.007411 a period (#2948); its mean excess over the benchmark is 0.000403 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0351, one-sided p 0.1830 over 72 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.007411 (#2948), and its mean excess over the benchmark is 0.000403"
     },
     {
       "name": "maximum drawdown",
@@ -237,7 +237,7 @@
     "mean gross exposure": 0.311850219909,
     "time in market": 0.320447135538,
     "capital efficiency": 0.195130791969,
-    "dsr": 0.225912536786,
+    "dsr": 0.225915516181,
     "sharpe": 0.00665319616809,
     "sharpe, excess": 0.0042655081942,
     "autocorrelation": 0.0738074879946,

@@ -1,7 +1,7 @@
 {
   "strategy": "crypto-low-volatility-monthly",
   "fingerprint": "b3fd59dc0aced9645c9827d9a9d63796f232ee97d42471a58b3316927b830245",
-  "context": "94fc27e21e26df20cf7f665711358ae2993f94d2de3c6130064d4bd239c2a963",
+  "context": "6dc29ff0743cfda1fa99848a54df5ba8c974411f8741b6d1f462261e4ceacf0d",
   "run": "2026-12-16T01:51:25.798129+00:00",
   "start": "2016-02-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.020274 a period (#2948); its mean excess over the benchmark is 0.000791 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0959, one-sided p 0.0005 over 131 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.020274 (#2948), and its mean excess over the benchmark is 0.000791"
     },
     {
       "name": "maximum drawdown",
@@ -96,12 +96,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
@@ -2061,7 +2061,7 @@
     "mean gross exposure": 0.945886597433,
     "time in market": 1.0,
     "capital efficiency": 0.957536291275,
-    "dsr": 0.9945468328,
+    "dsr": 0.994546169256,
     "sharpe": 0.0619131604169,
     "sharpe, excess": 0.0603366767632,
     "autocorrelation": -0.0386606784947,

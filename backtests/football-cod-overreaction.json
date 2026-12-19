@@ -1,7 +1,7 @@
 {
   "strategy": "football-cod-overreaction",
   "fingerprint": "9d49faedf84e498fcbb40e5dcc5b8bd1004db82018b6636eccc26bb98748ed4d",
-  "context": "594ca828273a1b21be3ce73256f63e3ab8ae143d571b97be43ae332a27ae5034",
+  "context": "d703a7b5ca33fc2ede99749cb2c34f2f16f60b5d08d770bce0cd1a72db209961",
   "run": "2026-12-17T20:04:26.204500+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.014275 a period (#2948); its mean excess over the benchmark is -0.000347 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0143, one-sided p 0.8356 over 4760 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.014275 (#2948), and its mean excess over the benchmark is -0.000347"
     },
     {
       "name": "maximum drawdown",

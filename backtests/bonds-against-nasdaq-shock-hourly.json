@@ -1,7 +1,7 @@
 {
   "strategy": "bonds-against-nasdaq-shock-hourly",
   "fingerprint": "38702d37cc5993af386240d1fd293752b6860159c6ffaf2302386f63cf9f0eb7",
-  "context": "25b452e64e70f5f380f1a6e4a9919db1ec86c089599a39dcaa38d6b7e6f48a49",
+  "context": "8e7989cf68106f13cd3058a744b4dc8ca317fbff5a9f2ab450c7f610a79fde7d",
   "run": "2026-12-19T12:52:43.436509+00:00",
   "start": "2024-07-22T05:00:00+00:00",
   "end": "2026-12-18T21:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.078473 a period (#2948); its mean excess over the benchmark is -0.000029 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.3417, one-sided p 1.0000 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.078473 (#2948), and its mean excess over the benchmark is -0.000029"
     },
     {
       "name": "maximum drawdown",

@@ -2,7 +2,7 @@
   "strategy": "commodity-hedgers-weekly-trades",
   "fingerprint": "e1ca632a5d7c5ecb0c4e535fead65ef3e57e0e0c52f6bf5e7663b931add6aca0",
   "family": "silver-hedgers-weekly-trades",
-  "context": "bb298b54dff25b7e48e81ee5306d242df1b800b291578bb4f2e441d111653907",
+  "context": "36a423e64c22cb0d492b0d23b114bbb34495de50716efba12be34b50dd46acbd",
   "run": "2026-12-16T02:38:31.821592+00:00",
   "start": "2000-07-18T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.214297 a period (#2948); its mean excess over the benchmark is -0.002045 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.9211, one-sided p 0.9998 over 318 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.214297 (#2948), and its mean excess over the benchmark is -0.002045"
     },
     {
       "name": "maximum drawdown",

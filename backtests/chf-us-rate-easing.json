@@ -1,7 +1,7 @@
 {
   "strategy": "chf-us-rate-easing",
   "fingerprint": "4dee56a40fe09d6947779687bf9b3c9b9f82ed83a9bd707b3ade77e3ff4c91b0",
-  "context": "c48cfce7f5e57416069b33ac3d64fdb6a8b125e72377973098b4eaeb9fca2757",
+  "context": "65d6b5b87962a272b9f6c7ddbdb95ec6062b5588220c139e6b2da05ad0c8cde0",
   "run": "2026-12-16T02:17:08.134298+00:00",
   "start": "2003-10-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.017477 a period (#2948); its mean excess over the benchmark is 0.000077 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0808, one-sided p 0.1812 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.017477 (#2948), and its mean excess over the benchmark is 0.000077"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CHFUSD, 6045 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CHFUSD, 6045 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2015-01-15T00:00:00+00:00, 4 times revised"
     },
     {
       "name": "bad tick",

@@ -1,7 +1,7 @@
 {
   "strategy": "crypto-small-caps-lead",
   "fingerprint": "a2109f47e8e366a6a56333526adb1043e384539ace2fe83a9a9dcfb482ecc939",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T04:15:33.282986+00:00",
   "start": "2015-08-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.014511 a period (#2948); its mean excess over the benchmark is -0.001019 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0838, one-sided p 0.9186 over 137 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.014511 (#2948), and its mean excess over the benchmark is -0.001019"
     },
     {
       "name": "maximum drawdown",

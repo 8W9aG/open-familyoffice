@@ -2,7 +2,7 @@
   "strategy": "crypto-vol-managed-altcoins-hourly",
   "fingerprint": "5b05c1a1cefcac5a7ed941790718f81a49b3c16325f7b13405170bc9d7508485",
   "family": "crypto-vol-managed",
-  "context": "a27ac19569e139178309eeb0c3523cb6f24e12274fb27838fff46ddd16d3c9ed",
+  "context": "8d4045f73b03296051afe8e1011458bf17ef553eaad536a57ec881a9e5b5585f",
   "run": "2026-12-16T02:31:44.788463+00:00",
   "start": "2019-02-08T02:00:00+00:00",
   "end": "2026-12-16T01:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.000228 a period (#2948); its mean excess over the benchmark is 0.000001 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0256, one-sided p 0.3926 over 95 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.000228 (#2948), and its mean excess over the benchmark is 0.000001"
     },
     {
       "name": "maximum drawdown",
@@ -5142,7 +5142,7 @@
     "mean gross exposure": 0.678314598726,
     "time in market": 0.993491399349,
     "capital efficiency": 0.0332215244473,
-    "dsr": 0.177922481363,
+    "dsr": 0.177922265672,
     "sharpe": 0.00119942874255,
     "sharpe, excess": 0.000531347859043,
     "autocorrelation": -0.014100128445,

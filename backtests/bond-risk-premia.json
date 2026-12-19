@@ -1,7 +1,7 @@
 {
   "strategy": "bond-risk-premia",
   "fingerprint": "903d7d4242eca532bc47f154989dd8a35341b5823cce4d8e26c392f1a68700a2",
-  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "context": "8a4b0aeba202ac780f666548d6522a0dce6432a7ed4bd197e8803cc8614389d8",
   "run": "2026-12-17T18:30:51.312814+00:00",
   "start": "2008-08-04T04:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.011591 a period (#2948); its mean excess over the benchmark is -0.000085 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0587, one-sided p 0.8199 over 221 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.011591 (#2948), and its mean excess over the benchmark is -0.000085"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 6136 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 6136 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 12 times revised"
     },
     {
       "name": "bad tick",
@@ -156,7 +156,7 @@
   ],
   "strategy, net": {
     "total": 0.146870634481,
-    "a year": 0.00748956240255,
+    "a year": 0.00748956240256,
     "volatility": 0.089923543164,
     "sharpe": -0.0362827369203,
     "sortino": -0.0506857784579,

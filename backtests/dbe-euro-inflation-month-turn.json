@@ -1,7 +1,7 @@
 {
   "strategy": "dbe-euro-inflation-month-turn",
   "fingerprint": "4d1b757d7ad7e95a5ea0d791627597e054c4372b8cc37c018cd611a8f3211856",
-  "context": "cbb879b780edb23d97b7c5bf19d412116d77080f193eb464a1628fd72f168cf2",
+  "context": "ed4a3832e656f82a705f82a609abe3db752f1c7c83237bdfcb2fec8f905694d8",
   "run": "2026-12-16T07:32:59.397514+00:00",
   "start": "2007-02-02T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.085686 a period (#2948); its mean excess over the benchmark is -0.001295 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3865, one-sided p 0.9989 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.085686 (#2948), and its mean excess over the benchmark is -0.001295"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DBE, 5018 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DBE, 5018 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2020-03-09T04:00:00+00:00, 10 times revised"
     },
     {
       "name": "bad tick",
@@ -247,9 +247,9 @@
     "autocorrelation": -0.0358680195035,
     "ljung-box p": 0.00291678521791,
     "beta, benchmark": 0.417289871685,
-    "beta, market": 0.254036934362,
-    "beta, market down": 0.324294591554,
-    "beta, market up": 0.177094652956,
+    "beta, market": 0.253643364774,
+    "beta, market down": 0.323619726308,
+    "beta, market up": 0.176937711916,
     "excess over competitor": -0.000669839658213,
     "excess over exposure-matched buy and hold": -0.000400069164507,
     "exposure null percentile": 0.021,
@@ -263,65 +263,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        -0.067608,
-        0.0394688
+        -0.0673298,
+        0.0393209
       ],
       "loadings": {
         "Mkt-RF": [
-          0.22531,
-          0.0325039
+          0.225262,
+          0.0324922
         ],
         "SMB": [
-          -0.0253513,
-          0.0412505
+          -0.0252566,
+          0.0411306
         ],
         "HML": [
-          0.185639,
-          0.0434978
+          0.185588,
+          0.0433224
         ],
         "RMW": [
-          0.034211,
-          0.0420482
+          0.0346701,
+          0.0415603
         ],
         "CMA": [
-          -0.0986565,
-          0.0633966
+          -0.0980684,
+          0.0628532
         ],
         "Mom": [
-          -0.0553158,
-          0.0284311
+          -0.0553521,
+          0.0282971
         ]
       },
-      "r2": 0.0984265,
-      "periods": 4951,
-      "left out": 48
+      "r2": 0.0983985,
+      "periods": 4968,
+      "left out": 31
     },
     "Carhart": {
       "alpha": [
-        -0.067491,
-        0.0394572
+        -0.067392,
+        0.0393078
       ],
       "loadings": {
         "Mkt-RF": [
-          0.229928,
-          0.0331911
+          0.229861,
+          0.0331345
         ],
         "SMB": [
-          -0.0349454,
-          0.0394001
+          -0.0351111,
+          0.0393144
         ],
         "HML": [
-          0.153711,
-          0.0333849
+          0.153817,
+          0.033332
         ],
         "Mom": [
-          -0.0629749,
-          0.0273522
+          -0.0628678,
+          0.0272481
         ]
       },
-      "r2": 0.0975078,
-      "periods": 4951,
-      "left out": 48
+      "r2": 0.0974811,
+      "periods": 4968,
+      "left out": 31
     }
   },
   "in_market": {

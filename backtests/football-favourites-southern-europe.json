@@ -2,7 +2,7 @@
   "strategy": "football-favourites-southern-europe",
   "fingerprint": "da25262a50690635886944013b454a20e38fa9d38d8121898525d916c12f0492",
   "family": "football-favourites-best-price",
-  "context": "7020c1abe1a74d63e840eca092218e301fe87eb6cb1f5ea8e34e4e016b295304",
+  "context": "be3bddedd94b7dcb672d00d765a80e31d0a7dd8ecb07bfd42d48e90078f4afb4",
   "run": "2026-12-16T04:41:29.980702+00:00",
   "start": "2000-09-09T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.031537 a period (#2948); its mean excess over the benchmark is -0.000606 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0315, one-sided p 0.9630 over 3392 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.031537 (#2948), and its mean excess over the benchmark is -0.000606"
     },
     {
       "name": "maximum drawdown",

@@ -2,7 +2,7 @@
   "strategy": "football-low-scoring-close-draws",
   "fingerprint": "ebd9a71ee13b1458395735671dbd2d131cf4d54ac3e9d527ba110da5b0b5d10d",
   "family": "football-low-scoring-draws",
-  "context": "852f23ba084f31cb64913f3dd6f7c81ccb3ad86e754b85b5aa1907d4f5d7ca81",
+  "context": "5f274d2c9f11ff5c49fcff6d957b025aee52f85d565457b38c9571dea8f60bef",
   "run": "2026-12-18T18:42:02.593405+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-21T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005209 a period (#2948); its mean excess over the benchmark is -0.000026 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0052, one-sided p 0.6394 over 5280 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.005209 (#2948), and its mean excess over the benchmark is -0.000026"
     },
     {
       "name": "maximum drawdown",

@@ -2,7 +2,7 @@
   "strategy": "crypto-dollar-rising-half",
   "fingerprint": "8328df753c3bfdb52c23292a84079c41e67d9eea5ec6f7cae52d63af2bd361f9",
   "family": "crypto-dollar-falling",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T02:59:17.460858+00:00",
   "start": "2015-10-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.012067 a period (#2948); its mean excess over the benchmark is -0.000068 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0399, one-sided p 0.0596 over 135 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.012067 (#2948), and its mean excess over the benchmark is -0.000068"
     },
     {
       "name": "maximum drawdown",
@@ -97,12 +97,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",
@@ -512,7 +512,7 @@
     "mean gross exposure": 0.731202642545,
     "time in market": 1.0,
     "capital efficiency": 1.09933452249,
-    "dsr": 0.999972506756,
+    "dsr": 0.99997243442,
     "sharpe": 0.0744322255014,
     "sharpe, excess": 0.0723596555841,
     "autocorrelation": -0.0413323747618,

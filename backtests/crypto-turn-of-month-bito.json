@@ -2,7 +2,7 @@
   "strategy": "crypto-turn-of-month-bito",
   "fingerprint": "3e94f62706bee4af4150009dd683b30b2fd642ff294c20ffe2a6e286792def0d",
   "family": "crypto-turn-of-month",
-  "context": "29bcf9382273b828b6a5e2c66878dcd1c923693b27f54c357c2dac8c8a807dbb",
+  "context": "c4d4a6cdc5194440b9a947d8ffd434a39e3e7f757cb9144039e5cddba741d611",
   "run": "2026-12-17T20:36:30.861554+00:00",
   "start": "2021-10-22T04:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.082734 a period (#2948); its mean excess over the benchmark is -0.001849 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3724, one-sided p 0.9946 over 63 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.082734 (#2948), and its mean excess over the benchmark is -0.001849"
     },
     {
       "name": "maximum drawdown",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BITO, 1295 bars: 589 expected days missing in 284 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BITO, 1295 bars: 589 expected days missing in 284 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 12 times revised"
     },
     {
       "name": "bad tick",

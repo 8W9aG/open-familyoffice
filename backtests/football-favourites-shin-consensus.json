@@ -2,7 +2,7 @@
   "strategy": "football-favourites-shin-consensus",
   "fingerprint": "1bcf116e25e4c3fdb04a854731bb732dde948d54802c8e8c592a1a23e221b9c1",
   "family": "football-favourites-best-price",
-  "context": "a3b6916d59c5b9e6b1dbd7440dbf9dd3104746cde0c05b62ee0b16ac6bbfad77",
+  "context": "911de66a2871ef70a360c8c2eca55219fc552b2e4190b3bb9ed2f7838b261d97",
   "run": "2026-12-16T04:41:45.885027+00:00",
   "start": "2005-08-27T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.039833 a period (#2948); its mean excess over the benchmark is 0.000121 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0398, one-sided p 0.0306 over 2460 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.039833 (#2948), and its mean excess over the benchmark is 0.000121"
     },
     {
       "name": "maximum drawdown",

@@ -2,7 +2,7 @@
   "strategy": "fil-btc-relative-trend-gate",
   "fingerprint": "a62c2605fb877593f9c53bbb39dcf4b4d54721c11319fceaf100a033c8250592",
   "family": "fil-btc-trend-gate",
-  "context": "6fe5a2924da3ac58de1498a5f5f4e6358cb0cdc97dfc7aa2d9fc7f6bea9a189f",
+  "context": "24826b2387d0a9648965281238b8533c3e2e30b99dba1f7300086990e4c782b9",
   "run": "2026-12-16T04:30:51.337931+00:00",
   "start": "2021-01-29T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.030504 a period (#2948); its mean excess over the benchmark is -0.000804 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0601, one-sided p 0.7265 over 72 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.030504 (#2948), and its mean excess over the benchmark is -0.000804"
     },
     {
       "name": "maximum drawdown",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): FIL-USD, 2198 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2021-02-09T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): FIL-USD, 2198 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2021-02-09T00:00:00+00:00, 5 times revised"
     },
     {
       "name": "bad tick",
@@ -237,7 +237,7 @@
     "mean gross exposure": 0.193322745051,
     "time in market": 0.193758733116,
     "capital efficiency": -2.01382695202,
-    "dsr": 0.00685985685961,
+    "dsr": 0.00686054922448,
     "sharpe": -0.0311000697216,
     "sharpe, excess": -0.0340788237415,
     "autocorrelation": 0.0664066620931,
