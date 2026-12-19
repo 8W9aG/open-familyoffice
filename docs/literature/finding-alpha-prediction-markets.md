@@ -38,7 +38,7 @@ It has no venue and no peer review. The paper states no funding. It says that An
 | A new maker's order on the underdog, 6 hours before, optimistic fill | +1.3% [−1.4, +3.8] |
 | The same, with the fee rounded up to a cent an order | −0.3% [−2.7, +2.3] |
 
-The parts of the 50c to 80c loss sum to −6.76%: the closing price −3.44, the fee −2.72, half the spread −0.99 and the drift +0.39.
+The 50c to 80c loss has four parts, which sum to −6.76%. They are the closing price −3.44, the fee −2.72, half the spread −0.99 and the drift +0.39.
 
 **The close time.** Kalshi closes a game's market 2 to 26 minutes after the last play, by league median. The delay and the game's length depend on how the game ends. The same trade, buying a favourite at 80c to 97c late in a 2026 game, gives three answers:
 
