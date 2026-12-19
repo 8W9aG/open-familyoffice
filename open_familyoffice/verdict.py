@@ -168,6 +168,8 @@ class Case:
             ``benchmark`` (:func:`sharpe_gap`).
         bets: A discrete event run's bets or filled contract orders, which the position
             check reads in place of ``exposure`` (#3123). None for continuous markets.
+        trials: The trials of a search whose rows aren't kept, as a climbed pool's (#3485).
+            The DSR counts them when they are more than the rows.
     """
 
     kind: str
@@ -192,6 +194,7 @@ class Case:
     bills: Sequence[float] = ()
     sharpe_gap: float | None = None
     bets: int | None = None
+    trials: int = 1
 
 
 def sharpe_gap(case: Case) -> float:
@@ -293,9 +296,9 @@ def _deflated(case: Case, rows: Sequence[Sequence[float]]) -> float:
         The probability that its true Sharpe ratio beats the best of the trials by luck.
     """
     returns = rows[case.selected]
-    if len(rows) < 2:
+    if (count := max(len(rows), case.trials)) < 2:
         return psr(returns)  # one trial: the luck of the best is 0
-    return dsr(returns, len(rows), case.variance)
+    return dsr(returns, count, case.variance)
 
 
 def alphas(
@@ -459,8 +462,8 @@ def judge(case: Case) -> Evaluation:
     checks = [
         _oracle(case),
         Check("deflated Sharpe ratio", deflated >= DSR_LEVEL,
-              f"DSR {deflated:.3f} against the level {DSR_LEVEL}, over {len(case.rows)} "
-              f"trial(s)"),
+              f"DSR {deflated:.3f} against the level {DSR_LEVEL}, over "
+              f"{max(len(case.rows), case.trials)} trial(s)"),
         Check("StepM", chosen := _beats(case),
               f"StepM on alpha at a family-wise error of {FWER:.0%} "
               + ("rejects" if chosen else "does not reject") + " it against zero"),

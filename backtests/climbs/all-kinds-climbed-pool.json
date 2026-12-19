@@ -1,0 +1,1997 @@
+{
+  "pool": "all-kinds-climbed-pool",
+  "risk": 0.1,
+  "days": [
+    "2016-01-01",
+    "2026-12-18",
+    4005
+  ],
+  "candidates": 2955,
+  "reps": 200,
+  "seed": 0,
+  "climbs": [
+    {
+      "cap": 1.0,
+      "members": [
+        "crypto-dollar-falling@calm",
+        "football-flb-calibration-portugal@rates-falling",
+        "fomc-pre-window-tlt-macro@calm",
+        "cad-decision-days-gap-trend@calm",
+        "tlt-month-end-penultimate-session@calm",
+        "crypto-range-breakout@fear",
+        "pre-fomc-drift-hourly@fear",
+        "piotroski-f-score-sp100@fear",
+        "hyg-baa-wide-easing@fear",
+        "tlt-month-end-refunding-last-session@fear"
+      ],
+      "sharpe": 2.40284108010291,
+      "excess": 0.24028410801029104,
+      "scale": 0.8735814157400937,
+      "peak": 1.0000000000000002,
+      "mean_use": 0.2568305425717295,
+      "search": {
+        "trials": 32226,
+        "mean": 1.2608387531462344,
+        "variance": 7.094599762753765
+      },
+      "sizes": {
+        "crypto-dollar-falling@calm": 0.19343324869932776,
+        "football-flb-calibration-portugal@rates-falling": 1.4724844990912316,
+        "fomc-pre-window-tlt-macro@calm": 3.1473988141714524,
+        "cad-decision-days-gap-trend@calm": 5.8367598594370085,
+        "tlt-month-end-penultimate-session@calm": 6.727549786545259,
+        "crypto-range-breakout@fear": 0.20304019337317478,
+        "pre-fomc-drift-hourly@fear": 5.390894364983546,
+        "piotroski-f-score-sp100@fear": 1.5806117879730737,
+        "hyg-baa-wide-easing@fear": 3.4639803990012585,
+        "tlt-month-end-refunding-last-session@fear": 7.754982987633429
+      },
+      "labels": {
+        "crypto-dollar-falling@calm": "candidate",
+        "football-flb-calibration-portugal@rates-falling": "rejected",
+        "fomc-pre-window-tlt-macro@calm": "rejected",
+        "cad-decision-days-gap-trend@calm": "rejected",
+        "tlt-month-end-penultimate-session@calm": "rejected",
+        "crypto-range-breakout@fear": "candidate",
+        "pre-fomc-drift-hourly@fear": "paper trade",
+        "piotroski-f-score-sp100@fear": "rejected",
+        "hyg-baa-wide-easing@fear": "rejected",
+        "tlt-month-end-refunding-last-session@fear": "rejected"
+      },
+      "steps": [
+        {
+          "step": 0,
+          "chosen": "crypto-dollar-falling@calm",
+          "pool": 0,
+          "candidates": 2955,
+          "best": [
+            {
+              "strategy": "crypto-dollar-falling@calm",
+              "label": "candidate",
+              "score": 0.00043765816457183647,
+              "se": 7.930821146568137e-05,
+              "low": 0.0003259959586057613
+            },
+            {
+              "strategy": "crypto-dollar-falling",
+              "label": "candidate",
+              "score": 0.00040723652137842465,
+              "se": 8.694815212907618e-05,
+              "low": 0.00025992826583157353
+            },
+            {
+              "strategy": "crypto-dollar-rising-half@calm",
+              "label": "candidate",
+              "score": 0.00040396244783929566,
+              "se": 8.151909461198886e-05,
+              "low": 0.00028094718783160745
+            },
+            {
+              "strategy": "crypto-dollar-rising-year@calm",
+              "label": "candidate",
+              "score": 0.00039438822012697515,
+              "se": 7.703398640136055e-05,
+              "low": 0.0002698737052287865
+            },
+            {
+              "strategy": "crypto-dollar-rising-half",
+              "label": "candidate",
+              "score": 0.00036976330120303,
+              "se": 8.628164631387642e-05,
+              "low": 0.00022832978933208455
+            }
+          ],
+          "after": {
+            "sharpe": 1.5985464460986325,
+            "excess": 0.15985464460986326,
+            "use": 0.09077680712436999
+          }
+        },
+        {
+          "step": 1,
+          "chosen": "football-flb-calibration-portugal@rates-falling",
+          "pool": 1,
+          "candidates": 2950,
+          "best": [
+            {
+              "strategy": "football-flb-calibration-portugal",
+              "label": "rejected",
+              "score": 8.949540108725985e-05,
+              "se": 5.5771464079455066e-05,
+              "low": -1.8781125285058891e-06
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 8.124624070464186e-05,
+              "se": 5.1190723338990284e-05,
+              "low": -9.636374396845277e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 8.121073570058082e-05,
+              "se": 7.544142645561028e-05,
+              "low": -4.173849274222033e-05
+            },
+            {
+              "strategy": "football-flb-calibration-portugal@rates-falling",
+              "label": "rejected",
+              "score": 7.918481370831464e-05,
+              "se": 4.563034927780369e-05,
+              "low": 6.725237147212767e-07
+            },
+            {
+              "strategy": "football-flb-calibration-portugal@calm",
+              "label": "rejected",
+              "score": 7.37657425748143e-05,
+              "se": 5.272185761961124e-05,
+              "low": -1.982518075177575e-05
+            }
+          ],
+          "after": {
+            "sharpe": 1.8877689781682514,
+            "excess": 0.1887768978168252,
+            "use": 0.0782751057683074
+          }
+        },
+        {
+          "step": 2,
+          "chosen": "fomc-pre-window-tlt-macro@calm",
+          "pool": 2,
+          "candidates": 2945,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 7.138676928487462e-05,
+              "se": 4.3262400725308825e-05,
+              "low": -4.8226334220992465e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 6.504356728145042e-05,
+              "se": 6.516560146957273e-05,
+              "low": -3.5775794678372256e-05
+            },
+            {
+              "strategy": "fomc-pre-window-tlt-macro@calm",
+              "label": "rejected",
+              "score": 5.154582134857949e-05,
+              "se": 2.046023358404973e-05,
+              "low": 1.2374545323213888e-05
+            },
+            {
+              "strategy": "smh-vol-target-hourly@rates-falling",
+              "label": "candidate",
+              "score": 5.134296693872528e-05,
+              "se": 4.2068954364582334e-05,
+              "low": -1.407783547910311e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 4.730624864052353e-05,
+              "se": 2.4130992535268445e-05,
+              "low": 1.0171513840268952e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.076040090643938,
+            "excess": 0.20760400906439386,
+            "use": 0.16482520520211977
+          }
+        },
+        {
+          "step": 3,
+          "chosen": "cad-decision-days-gap-trend@calm",
+          "pool": 3,
+          "candidates": 2940,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 5.3960135481563067e-05,
+              "se": 4.374869508407474e-05,
+              "low": -2.53304204073193e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 5.254419797472718e-05,
+              "se": 6.485246532965311e-05,
+              "low": -5.2580950101317216e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 4.071341199099606e-05,
+              "se": 2.6056744163398383e-05,
+              "low": -2.3694032836374315e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@calm",
+              "label": "rejected",
+              "score": 3.679055303752363e-05,
+              "se": 2.6056873205832303e-05,
+              "low": -5.661298782749864e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing",
+              "label": "rejected",
+              "score": 3.4636404574576096e-05,
+              "se": 3.090167403826293e-05,
+              "low": -1.8921243493411266e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.1482337811006276,
+            "excess": 0.2148233781100628,
+            "use": 0.18604374860654546
+          }
+        },
+        {
+          "step": 4,
+          "chosen": "tlt-month-end-penultimate-session@calm",
+          "pool": 4,
+          "candidates": 2935,
+          "best": [
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.738711971024635e-05,
+              "se": 6.467201321103918e-05,
+              "low": -5.7404234688160705e-05
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 4.5364013080792086e-05,
+              "se": 4.308090886674188e-05,
+              "low": -3.2699149869376396e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 3.372611086654986e-05,
+              "se": 2.5355680458317094e-05,
+              "low": -6.964992607619349e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@calm",
+              "label": "rejected",
+              "score": 3.1887011816278616e-05,
+              "se": 2.6017834319982254e-05,
+              "low": -1.2167828389191909e-05
+            },
+            {
+              "strategy": "football-leader-back-run-in-other-divisions@fear",
+              "label": "rejected",
+              "score": 3.102332527959626e-05,
+              "se": 2.450346845031429e-05,
+              "low": -5.6900543344941324e-06
+            }
+          ],
+          "after": {
+            "sharpe": 2.215407041926208,
+            "excess": 0.22154070419262084,
+            "use": 0.21209840171903083
+          }
+        },
+        {
+          "step": 5,
+          "chosen": "crypto-range-breakout@fear",
+          "pool": 5,
+          "candidates": 2930,
+          "best": [
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.3027530324590184e-05,
+              "se": 6.500140306692331e-05,
+              "low": -6.434051955983417e-05
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 4.054483897996666e-05,
+              "se": 4.3695687044919865e-05,
+              "low": -4.1106995805025674e-05
+            },
+            {
+              "strategy": "football-leader-back-run-in-other-divisions@fear",
+              "label": "rejected",
+              "score": 2.9830323188327992e-05,
+              "se": 2.4494372983699833e-05,
+              "low": -6.885746719708507e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly@fear",
+              "label": "rejected",
+              "score": 2.7581307704219356e-05,
+              "se": 3.7322407347000755e-05,
+              "low": -2.9503955730201735e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 2.7569336452143455e-05,
+              "se": 2.528123824440059e-05,
+              "low": -1.2146825084138688e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.2617915324626283,
+            "excess": 0.2261791532462629,
+            "use": 0.21321821990728246
+          }
+        },
+        {
+          "step": 6,
+          "chosen": "pre-fomc-drift-hourly@fear",
+          "pool": 6,
+          "candidates": 2925,
+          "best": [
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.078253731513569e-05,
+              "se": 6.46066518049616e-05,
+              "low": -6.628596495673427e-05
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 3.801491599256246e-05,
+              "se": 4.329543530623906e-05,
+              "low": -4.393540681659923e-05
+            },
+            {
+              "strategy": "football-leader-back-run-in-other-divisions@fear",
+              "label": "rejected",
+              "score": 2.9564697542334485e-05,
+              "se": 2.4547745206466285e-05,
+              "low": -8.334672394422259e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly@fear",
+              "label": "rejected",
+              "score": 2.6839021373075474e-05,
+              "se": 3.683038716056405e-05,
+              "low": -3.0071610861229154e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 2.56396080758175e-05,
+              "se": 2.5534092647827222e-05,
+              "low": -1.4342491841784803e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.3040352459405082,
+            "excess": 0.23040352459405086,
+            "use": 0.2174607263428334
+          }
+        },
+        {
+          "step": 7,
+          "chosen": "piotroski-f-score-sp100@fear",
+          "pool": 7,
+          "candidates": 2920,
+          "best": [
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 3.827830448956994e-05,
+              "se": 6.437867612102272e-05,
+              "low": -6.757018484168558e-05
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 3.192668187498393e-05,
+              "se": 4.31091068812307e-05,
+              "low": -4.984045553077409e-05
+            },
+            {
+              "strategy": "football-leader-back-run-in-other-divisions@fear",
+              "label": "rejected",
+              "score": 2.9285258907323086e-05,
+              "se": 2.4436177219178383e-05,
+              "low": -8.942176371393964e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly@fear",
+              "label": "rejected",
+              "score": 2.5803222816725164e-05,
+              "se": 3.658798107088891e-05,
+              "low": -3.0571555477691916e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@calm",
+              "label": "rejected",
+              "score": 2.3579323473607843e-05,
+              "se": 2.6285559907659746e-05,
+              "low": -1.945922967045632e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.342391947205592,
+            "excess": 0.23423919472055924,
+            "use": 0.21808004982547882
+          }
+        },
+        {
+          "step": 8,
+          "chosen": "hyg-baa-wide-easing@fear",
+          "pool": 8,
+          "candidates": 2915,
+          "best": [
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 3.714848410759286e-05,
+              "se": 6.373351861236106e-05,
+              "low": -6.71892334443878e-05
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 2.9423664827926753e-05,
+              "se": 4.274070981448519e-05,
+              "low": -5.29904563319473e-05
+            },
+            {
+              "strategy": "football-leader-back-run-in-other-divisions@fear",
+              "label": "rejected",
+              "score": 2.8838013764748453e-05,
+              "se": 2.4210727248930246e-05,
+              "low": -9.184537649827639e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly@fear",
+              "label": "rejected",
+              "score": 2.5254618021088027e-05,
+              "se": 3.614810860732124e-05,
+              "low": -3.0295936184239425e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@calm",
+              "label": "rejected",
+              "score": 2.3283605677397044e-05,
+              "se": 2.5494317014927953e-05,
+              "low": -1.762464960287072e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.380325254178578,
+            "excess": 0.2380325254178579,
+            "use": 0.22165928073258112
+          }
+        },
+        {
+          "step": 9,
+          "chosen": "tlt-month-end-refunding-last-session@fear",
+          "pool": 9,
+          "candidates": 2910,
+          "best": [
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 3.518887972870613e-05,
+              "se": 6.355981298427673e-05,
+              "low": -6.804932537100947e-05
+            },
+            {
+              "strategy": "football-leader-back-run-in-other-divisions@fear",
+              "label": "rejected",
+              "score": 2.827465534216791e-05,
+              "se": 2.412098694627397e-05,
+              "low": -9.426174471534936e-06
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 2.6656235485048138e-05,
+              "se": 4.266025037539173e-05,
+              "low": -5.3437953612131755e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly@fear",
+              "label": "rejected",
+              "score": 2.4615326768428472e-05,
+              "se": 3.599227273236835e-05,
+              "low": -3.0371412611715947e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@calm",
+              "label": "rejected",
+              "score": 2.373671334872146e-05,
+              "se": 2.539917432968263e-05,
+              "low": -1.6829486389496205e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.40284108010291,
+            "excess": 0.24028410801029104,
+            "use": 0.22436238898510785
+          }
+        },
+        {
+          "step": 10,
+          "chosen": null,
+          "pool": 10,
+          "candidates": 2905,
+          "best": [
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 3.238117847956744e-05,
+              "se": 6.33413293586035e-05,
+              "low": -7.003054480406963e-05
+            },
+            {
+              "strategy": "football-leader-back-run-in-other-divisions@fear",
+              "label": "rejected",
+              "score": 3.002278713027111e-05,
+              "se": 2.3963002067517823e-05,
+              "low": -6.924727466077958e-06
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 2.8389030992242927e-05,
+              "se": 4.2475771704251244e-05,
+              "low": -4.835200095771549e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@calm",
+              "label": "rejected",
+              "score": 2.4120890669919416e-05,
+              "se": 2.5366328428076833e-05,
+              "low": -1.608093089469661e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly@fear",
+              "label": "rejected",
+              "score": 2.2435026868030273e-05,
+              "se": 3.5809659320508124e-05,
+              "low": -3.159424521073462e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.40284108010291,
+            "excess": 0.24028410801029104,
+            "use": 0.22436238898510785
+          }
+        }
+      ]
+    },
+    {
+      "cap": 2.0,
+      "members": [
+        "crypto-dollar-falling@calm",
+        "football-flb-calibration-portugal@rates-falling",
+        "fomc-pre-window-tlt",
+        "tlt-month-end-penultimate-session@rates-rising",
+        "hyg-baa-wide-easing@fear",
+        "crypto-range-breakout@fear",
+        "tlt-month-end-refunding-last-session@fear"
+      ],
+      "sharpe": 2.3294615961286613,
+      "excess": 0.23294615961286622,
+      "scale": 0.8406041661004856,
+      "peak": 2.0000000000000004,
+      "mean_use": 0.23501724719433376,
+      "search": {
+        "trials": 23496,
+        "mean": 1.0918453964993868,
+        "variance": 7.6034712067930155
+      },
+      "sizes": {
+        "crypto-dollar-falling@calm": 0.19343324869932776,
+        "football-flb-calibration-portugal@rates-falling": 1.4724844990912316,
+        "fomc-pre-window-tlt": 6.026158969199231,
+        "tlt-month-end-penultimate-session@rates-rising": 6.727549786545259,
+        "hyg-baa-wide-easing@fear": 3.4639803990012585,
+        "crypto-range-breakout@fear": 0.20304019337317478,
+        "tlt-month-end-refunding-last-session@fear": 7.754982987633429
+      },
+      "labels": {
+        "crypto-dollar-falling@calm": "candidate",
+        "football-flb-calibration-portugal@rates-falling": "rejected",
+        "fomc-pre-window-tlt": "rejected",
+        "tlt-month-end-penultimate-session@rates-rising": "rejected",
+        "hyg-baa-wide-easing@fear": "rejected",
+        "crypto-range-breakout@fear": "candidate",
+        "tlt-month-end-refunding-last-session@fear": "rejected"
+      },
+      "steps": [
+        {
+          "step": 0,
+          "chosen": "crypto-dollar-falling@calm",
+          "pool": 0,
+          "candidates": 2955,
+          "best": [
+            {
+              "strategy": "crypto-dollar-falling@calm",
+              "label": "candidate",
+              "score": 0.00043765816457183647,
+              "se": 7.930821146568137e-05,
+              "low": 0.0003259959586057613
+            },
+            {
+              "strategy": "crypto-dollar-falling",
+              "label": "candidate",
+              "score": 0.00040723652137842465,
+              "se": 8.694815212907618e-05,
+              "low": 0.00025992826583157353
+            },
+            {
+              "strategy": "crypto-dollar-rising-half@calm",
+              "label": "candidate",
+              "score": 0.00040396244783929566,
+              "se": 8.151909461198886e-05,
+              "low": 0.00028094718783160745
+            },
+            {
+              "strategy": "crypto-dollar-rising-year@calm",
+              "label": "candidate",
+              "score": 0.00039438822012697515,
+              "se": 7.703398640136055e-05,
+              "low": 0.0002698737052287865
+            },
+            {
+              "strategy": "crypto-dollar-rising-half",
+              "label": "candidate",
+              "score": 0.00036976330120303,
+              "se": 8.628164631387642e-05,
+              "low": 0.00022832978933208455
+            }
+          ],
+          "after": {
+            "sharpe": 1.5985464460986325,
+            "excess": 0.15985464460986326,
+            "use": 0.09077680712436999
+          }
+        },
+        {
+          "step": 1,
+          "chosen": "football-flb-calibration-portugal@rates-falling",
+          "pool": 1,
+          "candidates": 2950,
+          "best": [
+            {
+              "strategy": "football-flb-calibration-portugal",
+              "label": "rejected",
+              "score": 8.949540108725985e-05,
+              "se": 5.5771464079455066e-05,
+              "low": -1.8781125285058891e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 8.30136161776504e-05,
+              "se": 5.0126497747378044e-05,
+              "low": -2.3626587112091694e-06
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 8.124624070464186e-05,
+              "se": 5.1190723338990284e-05,
+              "low": -9.636374396845277e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 8.121073570058082e-05,
+              "se": 7.544142645561028e-05,
+              "low": -4.173849274222033e-05
+            },
+            {
+              "strategy": "fomc-pre-window-tlt-macro@calm",
+              "label": "rejected",
+              "score": 8.00287717086732e-05,
+              "se": 4.364034491723331e-05,
+              "low": -1.0324957299395512e-05
+            }
+          ],
+          "after": {
+            "sharpe": 1.8877689781682514,
+            "excess": 0.1887768978168252,
+            "use": 0.0782751057683074
+          }
+        },
+        {
+          "step": 2,
+          "chosen": "fomc-pre-window-tlt",
+          "pool": 2,
+          "candidates": 2945,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 7.138676928487462e-05,
+              "se": 4.3262400725308825e-05,
+              "low": -4.8226334220992465e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 7.040125115119673e-05,
+              "se": 4.367080872177769e-05,
+              "low": -1.6350583059130857e-06
+            },
+            {
+              "strategy": "fomc-pre-window-tlt-macro@calm",
+              "label": "rejected",
+              "score": 6.879023094872477e-05,
+              "se": 3.680901710790815e-05,
+              "low": -6.29515101366521e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 6.504356728145042e-05,
+              "se": 6.516560146957273e-05,
+              "low": -3.5775794678372256e-05
+            },
+            {
+              "strategy": "fomc-pre-window-tlt",
+              "label": "rejected",
+              "score": 5.537936650812066e-05,
+              "se": 2.0270056116226524e-05,
+              "low": 1.9623235320079264e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.0900421143391625,
+            "excess": 0.20900421143391626,
+            "use": 0.14812890646316057
+          }
+        },
+        {
+          "step": 3,
+          "chosen": "tlt-month-end-penultimate-session@rates-rising",
+          "pool": 3,
+          "candidates": 2940,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 5.660781246067249e-05,
+              "se": 4.2546559110728556e-05,
+              "low": -2.0272968601142067e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 5.5484589070214766e-05,
+              "se": 4.4126847977519146e-05,
+              "low": -1.4549764383573941e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 5.3081648971406415e-05,
+              "se": 6.428421652482967e-05,
+              "low": -4.665658909103248e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 4.5277603943643936e-05,
+              "se": 3.2711024056433677e-05,
+              "low": -1.0706324054131635e-05
+            },
+            {
+              "strategy": "vwehx-lending-standards-level-or-easing@rates-falling",
+              "label": "candidate",
+              "score": 4.225388591519907e-05,
+              "se": 3.5888072231852836e-05,
+              "low": -1.706472279404434e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.1874387642874478,
+            "excess": 0.21874387642874482,
+            "use": 0.18558063109339687
+          }
+        },
+        {
+          "step": 4,
+          "chosen": "hyg-baa-wide-easing@fear",
+          "pool": 4,
+          "candidates": 2935,
+          "best": [
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 5.413480954319784e-05,
+              "se": 4.363426776638165e-05,
+              "low": -1.4551039054470336e-05
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 5.3476971540471446e-05,
+              "se": 4.1979786840377094e-05,
+              "low": -2.1451477789753893e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.793534881636634e-05,
+              "se": 6.354669301307172e-05,
+              "low": -5.360136338625573e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 4.4558415135130254e-05,
+              "se": 3.238431536965601e-05,
+              "low": -1.1445125393310452e-05
+            },
+            {
+              "strategy": "vwehx-lending-standards-level-or-easing@rates-falling",
+              "label": "candidate",
+              "score": 4.1236965338901856e-05,
+              "se": 3.547675872032037e-05,
+              "low": -1.8207148725496586e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.2457396896365815,
+            "excess": 0.22457396896365822,
+            "use": 0.19136248987560228
+          }
+        },
+        {
+          "step": 5,
+          "chosen": "crypto-range-breakout@fear",
+          "pool": 5,
+          "candidates": 2930,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 5.0223305443456616e-05,
+              "se": 4.1525809975285404e-05,
+              "low": -2.4522095102975466e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 4.748420199090727e-05,
+              "se": 4.276099694255531e-05,
+              "low": -2.0896406911010893e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.569090641602712e-05,
+              "se": 6.293145326374775e-05,
+              "low": -5.374204350112246e-05
+            },
+            {
+              "strategy": "vwehx-lending-standards-level-or-easing@rates-falling",
+              "label": "candidate",
+              "score": 4.049713224791207e-05,
+              "se": 3.505538205403592e-05,
+              "low": -1.798124013658623e-05
+            },
+            {
+              "strategy": "vwehx-lending-standards-level@rates-falling",
+              "label": "rejected",
+              "score": 3.942972385232108e-05,
+              "se": 3.373972590875967e-05,
+              "low": -1.4368313253552992e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.289008058516518,
+            "excess": 0.22890080585165182,
+            "use": 0.1925718599952628
+          }
+        },
+        {
+          "step": 6,
+          "chosen": "tlt-month-end-refunding-last-session@fear",
+          "pool": 6,
+          "candidates": 2925,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 4.768055651468083e-05,
+              "se": 4.120454894472678e-05,
+              "low": -2.801038981851236e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 4.5580931316072906e-05,
+              "se": 4.2752303211135256e-05,
+              "low": -2.419491156962367e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.367313999486188e-05,
+              "se": 6.264400783637819e-05,
+              "low": -5.563665737037989e-05
+            },
+            {
+              "strategy": "vwehx-lending-standards-level-or-easing@rates-falling",
+              "label": "candidate",
+              "score": 3.9019812009881156e-05,
+              "se": 3.499292635586293e-05,
+              "low": -1.8050980432133335e-05
+            },
+            {
+              "strategy": "vwehx-lending-standards-level@rates-falling",
+              "label": "rejected",
+              "score": 3.792745130081312e-05,
+              "se": 3.365354418378603e-05,
+              "low": -1.5852477272917338e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.3294615961286613,
+            "excess": 0.23294615961286622,
+            "use": 0.19755647709702462
+          }
+        },
+        {
+          "step": 7,
+          "chosen": null,
+          "pool": 7,
+          "candidates": 2920,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 4.783176253162207e-05,
+              "se": 4.1156321030123577e-05,
+              "low": -2.659260185008944e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 4.5127589313760067e-05,
+              "se": 4.26474730415825e-05,
+              "low": -2.4531472195949045e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.0082630585609865e-05,
+              "se": 6.227826403447328e-05,
+              "low": -5.83615290194765e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 3.761289032284791e-05,
+              "se": 3.0978025915692024e-05,
+              "low": -1.8026578095131894e-05
+            },
+            {
+              "strategy": "vwehx-lending-standards-level-or-easing@rates-falling",
+              "label": "candidate",
+              "score": 3.636800195478795e-05,
+              "se": 3.530248072146261e-05,
+              "low": -2.1879020451371965e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.3294615961286613,
+            "excess": 0.23294615961286622,
+            "use": 0.19755647709702462
+          }
+        }
+      ]
+    },
+    {
+      "cap": 3.0,
+      "members": [
+        "crypto-dollar-falling@calm",
+        "football-flb-calibration-portugal@rates-falling",
+        "fomc-pre-window-tlt",
+        "tlt-month-end-refunding-last-session@fear",
+        "pre-fomc-drift-hourly@fear",
+        "crypto-range-breakout@fear"
+      ],
+      "sharpe": 2.2705323076282267,
+      "excess": 0.22705323076282272,
+      "scale": 0.8165347389498333,
+      "peak": 3.0000000000000004,
+      "mean_use": 0.22614717571751508,
+      "search": {
+        "trials": 20576,
+        "mean": 1.032005615822741,
+        "variance": 7.712698169454526
+      },
+      "sizes": {
+        "crypto-dollar-falling@calm": 0.19343324869932776,
+        "football-flb-calibration-portugal@rates-falling": 1.4724844990912316,
+        "fomc-pre-window-tlt": 6.026158969199231,
+        "tlt-month-end-refunding-last-session@fear": 7.754982987633429,
+        "pre-fomc-drift-hourly@fear": 5.390894364983546,
+        "crypto-range-breakout@fear": 0.20304019337317478
+      },
+      "labels": {
+        "crypto-dollar-falling@calm": "candidate",
+        "football-flb-calibration-portugal@rates-falling": "rejected",
+        "fomc-pre-window-tlt": "rejected",
+        "tlt-month-end-refunding-last-session@fear": "rejected",
+        "pre-fomc-drift-hourly@fear": "paper trade",
+        "crypto-range-breakout@fear": "candidate"
+      },
+      "steps": [
+        {
+          "step": 0,
+          "chosen": "crypto-dollar-falling@calm",
+          "pool": 0,
+          "candidates": 2955,
+          "best": [
+            {
+              "strategy": "crypto-dollar-falling@calm",
+              "label": "candidate",
+              "score": 0.00043765816457183647,
+              "se": 7.930821146568137e-05,
+              "low": 0.0003259959586057613
+            },
+            {
+              "strategy": "crypto-dollar-falling",
+              "label": "candidate",
+              "score": 0.00040723652137842465,
+              "se": 8.694815212907618e-05,
+              "low": 0.00025992826583157353
+            },
+            {
+              "strategy": "crypto-dollar-rising-half@calm",
+              "label": "candidate",
+              "score": 0.00040396244783929566,
+              "se": 8.151909461198886e-05,
+              "low": 0.00028094718783160745
+            },
+            {
+              "strategy": "crypto-dollar-rising-year@calm",
+              "label": "candidate",
+              "score": 0.00039438822012697515,
+              "se": 7.703398640136055e-05,
+              "low": 0.0002698737052287865
+            },
+            {
+              "strategy": "crypto-dollar-rising-half",
+              "label": "candidate",
+              "score": 0.00036976330120303,
+              "se": 8.628164631387642e-05,
+              "low": 0.00022832978933208455
+            }
+          ],
+          "after": {
+            "sharpe": 1.5985464460986325,
+            "excess": 0.15985464460986326,
+            "use": 0.09077680712436999
+          }
+        },
+        {
+          "step": 1,
+          "chosen": "football-flb-calibration-portugal@rates-falling",
+          "pool": 1,
+          "candidates": 2950,
+          "best": [
+            {
+              "strategy": "football-flb-calibration-portugal",
+              "label": "rejected",
+              "score": 8.949540108725985e-05,
+              "se": 5.5771464079455066e-05,
+              "low": -1.8781125285058891e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 8.191142449111332e-05,
+              "se": 6.483437305387007e-05,
+              "low": -2.447815765499127e-05
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 8.124624070464186e-05,
+              "se": 5.1190723338990284e-05,
+              "low": -9.636374396845277e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 8.121073570058082e-05,
+              "se": 7.544142645561028e-05,
+              "low": -4.173849274222033e-05
+            },
+            {
+              "strategy": "football-flb-calibration-portugal@rates-falling",
+              "label": "rejected",
+              "score": 7.918481370831464e-05,
+              "se": 4.563034927780369e-05,
+              "low": 6.725237147212767e-07
+            }
+          ],
+          "after": {
+            "sharpe": 1.8877689781682514,
+            "excess": 0.1887768978168252,
+            "use": 0.0782751057683074
+          }
+        },
+        {
+          "step": 2,
+          "chosen": "fomc-pre-window-tlt",
+          "pool": 2,
+          "candidates": 2945,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 7.138676928487462e-05,
+              "se": 4.3262400725308825e-05,
+              "low": -4.8226334220992465e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 7.107451942614269e-05,
+              "se": 5.840488699283354e-05,
+              "low": -2.8328045755919687e-05
+            },
+            {
+              "strategy": "fomc-pre-window-tlt",
+              "label": "rejected",
+              "score": 6.605679285368613e-05,
+              "se": 2.8116999024073567e-05,
+              "low": 1.7722732358099645e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 6.504356728145042e-05,
+              "se": 6.516560146957273e-05,
+              "low": -3.5775794678372256e-05
+            },
+            {
+              "strategy": "fomc-pre-window-tlt@calm",
+              "label": "rejected",
+              "score": 6.456996170212342e-05,
+              "se": 2.7350801451703594e-05,
+              "low": 1.7214080763327986e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.1290414140663403,
+            "excess": 0.21290414140663405,
+            "use": 0.17758834259945047
+          }
+        },
+        {
+          "step": 3,
+          "chosen": "tlt-month-end-refunding-last-session@fear",
+          "pool": 3,
+          "candidates": 2940,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 5.805737259143191e-05,
+              "se": 4.089314336095311e-05,
+              "low": -1.456027643955847e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 5.387061017587513e-05,
+              "se": 6.278235405153544e-05,
+              "low": -4.607017473684909e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 5.123886071320264e-05,
+              "se": 5.7219976818428894e-05,
+              "low": -4.322143296296482e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 5.018449145234138e-05,
+              "se": 4.3761575401589226e-05,
+              "low": -2.7818572022636564e-05
+            },
+            {
+              "strategy": "smh-vol-target-hourly@rates-falling",
+              "label": "candidate",
+              "score": 4.019563688104381e-05,
+              "se": 3.930565004799077e-05,
+              "low": -1.870488332815936e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.1849413865451286,
+            "excess": 0.2184941386545129,
+            "use": 0.18463333206268204
+          }
+        },
+        {
+          "step": 4,
+          "chosen": "pre-fomc-drift-hourly@fear",
+          "pool": 4,
+          "candidates": 2935,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 5.768940658882639e-05,
+              "se": 4.079505792879526e-05,
+              "low": -1.3257375345765506e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 4.9608020584508304e-05,
+              "se": 5.695803986109877e-05,
+              "low": -4.397836236387895e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.958921779629202e-05,
+              "se": 6.21846259349641e-05,
+              "low": -4.8958926536698975e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 4.9308838438759796e-05,
+              "se": 4.354152274163424e-05,
+              "low": -2.8979028094627527e-05
+            },
+            {
+              "strategy": "smh-vol-target-hourly@rates-falling",
+              "label": "candidate",
+              "score": 3.761847553399879e-05,
+              "se": 3.933968223137574e-05,
+              "low": -2.0891069196901695e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.2342191304661347,
+            "excess": 0.2234219130466135,
+            "use": 0.1832660576757881
+          }
+        },
+        {
+          "step": 5,
+          "chosen": "crypto-range-breakout@fear",
+          "pool": 5,
+          "candidates": 2930,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 5.369487531780334e-05,
+              "se": 4.045201387252251e-05,
+              "low": -1.6140649717035274e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.879865778895131e-05,
+              "se": 6.152587539979152e-05,
+              "low": -4.903966420498458e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 4.7465772250832624e-05,
+              "se": 4.310708829809387e-05,
+              "low": -2.7860761561231955e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 4.5719405643802565e-05,
+              "se": 5.666305284295168e-05,
+              "low": -5.014478267151258e-05
+            },
+            {
+              "strategy": "smh-vol-target-hourly@rates-falling",
+              "label": "candidate",
+              "score": 3.6522391043937994e-05,
+              "se": 3.9096616803844484e-05,
+              "low": -2.2736953898782734e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.2705323076282267,
+            "excess": 0.22705323076282272,
+            "use": 0.18465702508874327
+          }
+        },
+        {
+          "step": 6,
+          "chosen": null,
+          "pool": 6,
+          "candidates": 2925,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 5.170660527774372e-05,
+              "se": 4.01315183227605e-05,
+              "low": -1.7871530248462853e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.7197028860943274e-05,
+              "se": 6.129217716191976e-05,
+              "low": -5.0453420473262646e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 4.690279794600585e-05,
+              "se": 4.2937358677059264e-05,
+              "low": -2.8585718691219985e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 4.385437537439798e-05,
+              "se": 5.6587467491820516e-05,
+              "low": -5.1500807562460586e-05
+            },
+            {
+              "strategy": "smh-vol-target-hourly@rates-falling",
+              "label": "candidate",
+              "score": 3.487345412708678e-05,
+              "se": 3.879087375723303e-05,
+              "low": -2.3624998758228833e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.2705323076282267,
+            "excess": 0.22705323076282272,
+            "use": 0.18465702508874327
+          }
+        }
+      ]
+    },
+    {
+      "cap": 5.0,
+      "members": [
+        "crypto-dollar-falling@calm",
+        "football-flb-calibration-portugal@rates-falling",
+        "fomc-pre-window-tlt@rates-falling",
+        "tlt-month-end-refunding-last-session@fear",
+        "crypto-range-breakout@fear"
+      ],
+      "sharpe": 2.21035244284771,
+      "excess": 0.22103524428477106,
+      "scale": 0.8143164023796489,
+      "peak": 5.000000000000001,
+      "mean_use": 0.1879646224815865,
+      "search": {
+        "trials": 17651,
+        "mean": 0.9398814573746657,
+        "variance": 7.9640197674177315
+      },
+      "sizes": {
+        "crypto-dollar-falling@calm": 0.19343324869932776,
+        "football-flb-calibration-portugal@rates-falling": 1.4724844990912316,
+        "fomc-pre-window-tlt@rates-falling": 6.026158969199231,
+        "tlt-month-end-refunding-last-session@fear": 7.754982987633429,
+        "crypto-range-breakout@fear": 0.20304019337317478
+      },
+      "labels": {
+        "crypto-dollar-falling@calm": "candidate",
+        "football-flb-calibration-portugal@rates-falling": "rejected",
+        "fomc-pre-window-tlt@rates-falling": "rejected",
+        "tlt-month-end-refunding-last-session@fear": "rejected",
+        "crypto-range-breakout@fear": "candidate"
+      },
+      "steps": [
+        {
+          "step": 0,
+          "chosen": "crypto-dollar-falling@calm",
+          "pool": 0,
+          "candidates": 2955,
+          "best": [
+            {
+              "strategy": "crypto-dollar-falling@calm",
+              "label": "candidate",
+              "score": 0.00043765816457183647,
+              "se": 7.930821146568137e-05,
+              "low": 0.0003259959586057613
+            },
+            {
+              "strategy": "crypto-dollar-falling",
+              "label": "candidate",
+              "score": 0.00040723652137842465,
+              "se": 8.694815212907618e-05,
+              "low": 0.00025992826583157353
+            },
+            {
+              "strategy": "crypto-dollar-rising-half@calm",
+              "label": "candidate",
+              "score": 0.00040396244783929566,
+              "se": 8.151909461198886e-05,
+              "low": 0.00028094718783160745
+            },
+            {
+              "strategy": "crypto-dollar-rising-year@calm",
+              "label": "candidate",
+              "score": 0.00039438822012697515,
+              "se": 7.703398640136055e-05,
+              "low": 0.0002698737052287865
+            },
+            {
+              "strategy": "crypto-dollar-rising-half",
+              "label": "candidate",
+              "score": 0.00036976330120303,
+              "se": 8.628164631387642e-05,
+              "low": 0.00022832978933208455
+            }
+          ],
+          "after": {
+            "sharpe": 1.5985464460986325,
+            "excess": 0.15985464460986326,
+            "use": 0.09077680712436999
+          }
+        },
+        {
+          "step": 1,
+          "chosen": "football-flb-calibration-portugal@rates-falling",
+          "pool": 1,
+          "candidates": 2950,
+          "best": [
+            {
+              "strategy": "football-flb-calibration-portugal",
+              "label": "rejected",
+              "score": 8.949540108725985e-05,
+              "se": 5.5771464079455066e-05,
+              "low": -1.8781125285058891e-06
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 8.124624070464186e-05,
+              "se": 5.1190723338990284e-05,
+              "low": -9.636374396845277e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 8.121073570058082e-05,
+              "se": 7.544142645561028e-05,
+              "low": -4.173849274222033e-05
+            },
+            {
+              "strategy": "football-flb-calibration-portugal@rates-falling",
+              "label": "rejected",
+              "score": 7.918481370831464e-05,
+              "se": 4.563034927780369e-05,
+              "low": 6.725237147212767e-07
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 7.770042574404244e-05,
+              "se": 6.807353398614839e-05,
+              "low": -3.543537228682751e-05
+            }
+          ],
+          "after": {
+            "sharpe": 1.8877689781682514,
+            "excess": 0.1887768978168252,
+            "use": 0.0782751057683074
+          }
+        },
+        {
+          "step": 2,
+          "chosen": "fomc-pre-window-tlt@rates-falling",
+          "pool": 2,
+          "candidates": 2945,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 7.138676928487462e-05,
+              "se": 4.3262400725308825e-05,
+              "low": -4.8226334220992465e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 6.910145089593573e-05,
+              "se": 6.127577096810319e-05,
+              "low": -3.199837109228209e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 6.504356728145042e-05,
+              "se": 6.516560146957273e-05,
+              "low": -3.5775794678372256e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 6.121875521874392e-05,
+              "se": 4.74085298334762e-05,
+              "low": -2.2119425051469254e-05
+            },
+            {
+              "strategy": "fomc-pre-window-tlt-macro@calm",
+              "label": "rejected",
+              "score": 5.956069134726075e-05,
+              "se": 5.2857633092632415e-05,
+              "low": -5.1047468602342125e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.088143932026997,
+            "excess": 0.2088143932026997,
+            "use": 0.14054061028771125
+          }
+        },
+        {
+          "step": 3,
+          "chosen": "tlt-month-end-refunding-last-session@fear",
+          "pool": 3,
+          "candidates": 2940,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 6.575978179368521e-05,
+              "se": 4.119215258407176e-05,
+              "low": -8.948613939376323e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 5.879099970870197e-05,
+              "se": 6.043560222174116e-05,
+              "low": -4.0631155257984804e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 5.644141534503057e-05,
+              "se": 4.706307358785642e-05,
+              "low": -2.7588473126003833e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 5.632062245773369e-05,
+              "se": 6.18964484248111e-05,
+              "low": -4.564012988756304e-05
+            },
+            {
+              "strategy": "smh-vol-target-hourly@rates-falling",
+              "label": "candidate",
+              "score": 4.699213750811973e-05,
+              "se": 3.882553143990247e-05,
+              "low": -1.2850739780945289e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.1670218162801316,
+            "excess": 0.21670218162801322,
+            "use": 0.15159276173930872
+          }
+        },
+        {
+          "step": 4,
+          "chosen": "crypto-range-breakout@fear",
+          "pool": 4,
+          "candidates": 2935,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 6.53374543026047e-05,
+              "se": 4.074089565129795e-05,
+              "low": -7.979698793789642e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 5.615537111666963e-05,
+              "se": 5.9717298020266774e-05,
+              "low": -4.151786736825809e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 5.474865869474737e-05,
+              "se": 4.6414628290241055e-05,
+              "low": -2.9294337647466516e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 5.141573810164032e-05,
+              "se": 6.066775791858926e-05,
+              "low": -4.787897042393044e-05
+            },
+            {
+              "strategy": "smh-vol-target-hourly@rates-falling",
+              "label": "candidate",
+              "score": 4.387600504338247e-05,
+              "se": 3.8462977930335315e-05,
+              "low": -1.5123012135801084e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.21035244284771,
+            "excess": 0.22103524428477106,
+            "use": 0.15306267515385438
+          }
+        },
+        {
+          "step": 5,
+          "chosen": null,
+          "pool": 5,
+          "candidates": 2930,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 6.292726273894286e-05,
+              "se": 4.040227644177598e-05,
+              "low": -1.1724079280023555e-05
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 5.397859744002171e-05,
+              "se": 5.9547080525484336e-05,
+              "low": -4.444082822558313e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 5.385849373363855e-05,
+              "se": 4.621413315938587e-05,
+              "low": -3.0286368656127917e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 4.944257465612414e-05,
+              "se": 6.038850411816832e-05,
+              "low": -4.954844584036788e-05
+            },
+            {
+              "strategy": "smh-vol-target-hourly@rates-falling",
+              "label": "candidate",
+              "score": 4.2004828895004175e-05,
+              "se": 3.8151592774157486e-05,
+              "low": -1.6258908176498305e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.21035244284771,
+            "excess": 0.22103524428477106,
+            "use": 0.15306267515385438
+          }
+        }
+      ]
+    },
+    {
+      "cap": 10.0,
+      "members": [
+        "crypto-dollar-falling@calm",
+        "football-flb-calibration-portugal@rates-falling",
+        "tlt-month-end-refunding-last-session@fear",
+        "crypto-range-breakout@fear"
+      ],
+      "sharpe": 2.034427385148724,
+      "excess": 0.2034427385148724,
+      "scale": 0.853219251164767,
+      "peak": 7.754982987633429,
+      "mean_use": 0.1153453808888725,
+      "search": {
+        "trials": 14721,
+        "mean": 0.7821777364111516,
+        "variance": 8.380478521720942
+      },
+      "sizes": {
+        "crypto-dollar-falling@calm": 0.19343324869932776,
+        "football-flb-calibration-portugal@rates-falling": 1.4724844990912316,
+        "tlt-month-end-refunding-last-session@fear": 7.754982987633429,
+        "crypto-range-breakout@fear": 0.20304019337317478
+      },
+      "labels": {
+        "crypto-dollar-falling@calm": "candidate",
+        "football-flb-calibration-portugal@rates-falling": "rejected",
+        "tlt-month-end-refunding-last-session@fear": "rejected",
+        "crypto-range-breakout@fear": "candidate"
+      },
+      "steps": [
+        {
+          "step": 0,
+          "chosen": "crypto-dollar-falling@calm",
+          "pool": 0,
+          "candidates": 2955,
+          "best": [
+            {
+              "strategy": "crypto-dollar-falling@calm",
+              "label": "candidate",
+              "score": 0.00043765816457183647,
+              "se": 7.930821146568137e-05,
+              "low": 0.0003259959586057613
+            },
+            {
+              "strategy": "crypto-dollar-falling",
+              "label": "candidate",
+              "score": 0.00040723652137842465,
+              "se": 8.694815212907618e-05,
+              "low": 0.00025992826583157353
+            },
+            {
+              "strategy": "crypto-dollar-rising-half@calm",
+              "label": "candidate",
+              "score": 0.00040396244783929566,
+              "se": 8.151909461198886e-05,
+              "low": 0.00028094718783160745
+            },
+            {
+              "strategy": "crypto-dollar-rising-year@calm",
+              "label": "candidate",
+              "score": 0.00039438822012697515,
+              "se": 7.703398640136055e-05,
+              "low": 0.0002698737052287865
+            },
+            {
+              "strategy": "crypto-dollar-rising-half",
+              "label": "candidate",
+              "score": 0.00036976330120303,
+              "se": 8.628164631387642e-05,
+              "low": 0.00022832978933208455
+            }
+          ],
+          "after": {
+            "sharpe": 1.5985464460986325,
+            "excess": 0.15985464460986326,
+            "use": 0.09077680712436999
+          }
+        },
+        {
+          "step": 1,
+          "chosen": "football-flb-calibration-portugal@rates-falling",
+          "pool": 1,
+          "candidates": 2950,
+          "best": [
+            {
+              "strategy": "football-flb-calibration-portugal",
+              "label": "rejected",
+              "score": 8.949540108725985e-05,
+              "se": 5.5771464079455066e-05,
+              "low": -1.8781125285058891e-06
+            },
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 8.124624070464186e-05,
+              "se": 5.1190723338990284e-05,
+              "low": -9.636374396845277e-06
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 8.121073570058082e-05,
+              "se": 7.544142645561028e-05,
+              "low": -4.173849274222033e-05
+            },
+            {
+              "strategy": "football-flb-calibration-portugal@rates-falling",
+              "label": "rejected",
+              "score": 7.918481370831464e-05,
+              "se": 4.563034927780369e-05,
+              "low": 6.725237147212767e-07
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 7.770042574404244e-05,
+              "se": 6.807353398614839e-05,
+              "low": -3.543537228682751e-05
+            }
+          ],
+          "after": {
+            "sharpe": 1.8877689781682514,
+            "excess": 0.1887768978168252,
+            "use": 0.0782751057683074
+          }
+        },
+        {
+          "step": 2,
+          "chosen": "tlt-month-end-refunding-last-session@fear",
+          "pool": 2,
+          "candidates": 2945,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 7.138676928487462e-05,
+              "se": 4.3262400725308825e-05,
+              "low": -4.8226334220992465e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 6.910145089593573e-05,
+              "se": 6.127577096810319e-05,
+              "low": -3.199837109228209e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 6.504356728145042e-05,
+              "se": 6.516560146957273e-05,
+              "low": -3.5775794678372256e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 6.121875521874392e-05,
+              "se": 4.74085298334762e-05,
+              "low": -2.2119425051469254e-05
+            },
+            {
+              "strategy": "fomc-pre-window-tlt-macro@calm",
+              "label": "rejected",
+              "score": 5.956069134726075e-05,
+              "se": 5.2857633092632415e-05,
+              "low": -5.1047468602342125e-05
+            }
+          ],
+          "after": {
+            "sharpe": 1.9879165246092145,
+            "excess": 0.19879165246092148,
+            "use": 0.09648369028311585
+          }
+        },
+        {
+          "step": 3,
+          "chosen": "crypto-range-breakout@fear",
+          "pool": 3,
+          "candidates": 2940,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 7.134430903554345e-05,
+              "se": 4.174389829271638e-05,
+              "low": -2.622426215794157e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 6.579048458584186e-05,
+              "se": 5.938090018298038e-05,
+              "low": -3.282924090464622e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 6.124356274942995e-05,
+              "se": 6.244624558749209e-05,
+              "low": -3.6772756264689476e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 5.853738292332011e-05,
+              "se": 4.579899066916545e-05,
+              "low": -2.4475438605629974e-05
+            },
+            {
+              "strategy": "fomc-pre-window-tlt-macro@calm",
+              "label": "rejected",
+              "score": 5.6457316832484393e-05,
+              "se": 5.1177471481633196e-05,
+              "low": -4.941453177056577e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.034427385148724,
+            "excess": 0.2034427385148724,
+            "use": 0.09841489950731863
+          }
+        },
+        {
+          "step": 4,
+          "chosen": null,
+          "pool": 4,
+          "candidates": 2935,
+          "best": [
+            {
+              "strategy": "gold-vix-safe-haven-spy-rotation@rates-falling",
+              "label": "rejected",
+              "score": 6.866977113602292e-05,
+              "se": 4.1330839439570344e-05,
+              "low": -3.8407818834927955e-06
+            },
+            {
+              "strategy": "vwehx-cpi-easing@rates-falling",
+              "label": "rejected",
+              "score": 6.320636833795899e-05,
+              "se": 5.9183811166241245e-05,
+              "low": -3.508743228984554e-05
+            },
+            {
+              "strategy": "football-favourites-pinnacle-value-kelly",
+              "label": "rejected",
+              "score": 5.8864571423365274e-05,
+              "se": 6.213749986137933e-05,
+              "low": -3.893737090488064e-05
+            },
+            {
+              "strategy": "vwehx-curve-inversion-exit@rates-falling",
+              "label": "paper trade",
+              "score": 5.731393524971071e-05,
+              "se": 4.559316320887836e-05,
+              "low": -2.5550023732247973e-05
+            },
+            {
+              "strategy": "fomc-pre-window-tlt-macro@calm",
+              "label": "rejected",
+              "score": 5.4510248103289125e-05,
+              "se": 5.083140998693955e-05,
+              "low": -4.959513682917238e-05
+            }
+          ],
+          "after": {
+            "sharpe": 2.034427385148724,
+            "excess": 0.2034427385148724,
+            "use": 0.09841489950731863
+          }
+        }
+      ]
+    }
+  ],
+  "per_year": 365.25,
+  "search": {
+    "trials": 108670,
+    "mean": 1.0639976323551823,
+    "variance": 7.661894396736193
+  }
+}
