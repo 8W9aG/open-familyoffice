@@ -2,6 +2,12 @@
 
 Draw `draw-1219080349`: explore, futures, quarterly.
 
+## In brief
+
+- **Claim:** Calm commodity futures earn more for their risk than volatile ones, so the calmer half beats all sixteen on Sharpe.
+- **Rule:** At the start of each quarter, hold the eight of sixteen commodity futures with the lowest 252-day volatility, in equal shares.
+- **Result:** Sharpe +0.41 against the sixteen bought and held's +0.32 from 1999 to 2026, with a drawdown of 54% against 86%; rejected.
+
 ## Thesis
 
 **The claim.** Among the sixteen commodity futures in the registry, the eight with the lowest volatility over the past year earn more per unit of risk over the next quarter than all sixteen do. A long-only book of the calm half, in equal shares, has a higher Sharpe ratio than 1/N of the sixteen.
@@ -17,3 +23,48 @@ Draw `draw-1219080349`: explore, futures, quarterly.
 **The result expected.** A Sharpe ratio above that of 1/N of the sixteen over the full sample, with a lower volatility and a smaller drawdown, and a Sharpe ratio above the benchmark's after 2009.
 
 **What refutes it.** A net Sharpe ratio at or below 1/N's over the full sample, or at or below the benchmark's after 2009-12-31, or a failed deflated Sharpe ratio.
+
+## The test
+
+`uv run python scripts/backtest.py commodity-futures-calm-half`, on Yahoo's daily bars from 1999-01-05 to 2026-12-18 (7,045 periods), rebalanced at the start of each quarter. Then `--family` reran the four members of `commodity-etf-low-volatility`'s family, so that each record counts four trials. No member's verdict changed.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.673 against the level 0.95, over 4 trials. StepM does not reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs is −0.000197 a period, and the drawdown, 53.9%, is over the cap of 50%.
+
+| Metric | The strategy, net | Buy and hold of the sixteen | 1/N of the sixteen, rebalanced |
+| --- | --- | --- | --- |
+| A year | +7.0% | +6.7% | +1.2% |
+| Volatility | 17.7% | 33.9% | — |
+| Sharpe ratio | +0.41 | +0.32 | +0.01 |
+| Max drawdown | −53.9% | −86.0% | −76.4% |
+| Beta to the benchmark | 0.34 | 1 | — |
+| Mean gross exposure | 99.7% | 100% | 100% |
+
+The Carhart alpha is +4.9% a year with a standard error of 2.7%, and the book's beta to the stock market is 0.15.
+
+**The `after the source` check.** Split at the source's sample end, 2009-12-31. These Sharpe ratios are of the raw returns, not of the excess over bills, so they are higher than the full sample's before 2010, when bills paid more:
+
+| Span | Periods | Sharpe ratio | The benchmark's | Mean excess a period |
+| --- | --- | --- | --- | --- |
+| 1999-01 to 2009-12 | 2,777 | +0.70 | +0.65 | −0.000305 |
+| 2010-01 to 2026-12 | 4,268 | +0.41 | +0.20 | −0.000070 |
+
+The Sharpe ratio stayed above the benchmark's after the source's date, by more than before it. But the mean excess a period stayed below 0 in both spans: the calm half earns about what all sixteen earn, with half the volatility.
+
+**The thesis held in part, and the verdict rejects it.** The thesis named a Sharpe ratio above the benchmark's, a lower volatility and a smaller drawdown, and each of these held, also after 2009. But it named a failed deflated Sharpe ratio as a refutation too, and the DSR is 0.673 over the family's four trials. A gap of +0.09 in Sharpe ratio over 28 years is not distinguishable from luck. The harness's excess check, which compares Sharpe ratios over bills after costs and tax, also finds the gap below 0 (−0.000827 a period), so the gap is small enough that tax and costs remove it. The drawdown of 54% fails the cap on its own.
+
+So the low-risk effect shows as lower risk for the same return, which is what Frazzini and Pedersen's mechanism predicts. But an unlevered book can't earn it as a return, and the gain in Sharpe ratio is too small for this harness to accept. A portfolio that levers the calm half to the benchmark's volatility would test whether the gap is a usable return.
+
+## What it did without
+
+- **Beta.** Total volatility stands in for beta to a commodity market return. The grammar has no rolling regression on a market.
+- **Leverage.** The paper levers the low-beta leg to a beta of 1 and shorts the high-beta leg. This book holds the calm half long with no leverage, so it earns the effect as lower risk, not as excess return.
+- **Real contracts.** Yahoo's continuous front months, back-adjusted by ratio at the provider's rolls, stand in for each contract. Before about 2000 there is no data, so the test misses the paper's years from 1963.
+- **The window and the half.** 252 bars and 8 of 16 are my choices, not tuned.
+
+## Datasets that would help
+
+Recorded under `wanted`: Norgate's futures, for a stated roll and a longer, broader cross-section.
+
+## Literature
+
+The source has its review in `docs/literature/betting-against-beta.md`. No new source was cited, so no literature issue was opened.
