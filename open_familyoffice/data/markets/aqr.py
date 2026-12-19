@@ -25,6 +25,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from datetime import UTC, datetime
 
+from open_familyoffice.data.markets import web
 from open_familyoffice.store import Bar
 
 URL = "https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/"
@@ -42,7 +43,7 @@ _STRINGS = "xl/sharedStrings.xml"
 
 
 def _part(archive: zipfile.ZipFile, name: str) -> bytes:
-    """One part of the workbook, if it is no larger than :data:`MAX`.
+    """One part of the workbook, if it unpacks to no more than :data:`MAX` bytes.
 
     Args:
         archive: The workbook.
@@ -54,10 +55,7 @@ def _part(archive: zipfile.ZipFile, name: str) -> bytes:
     Raises:
         ValueError: The part is over :data:`MAX` bytes.
     """
-    info = archive.getinfo(name)
-    if info.file_size > MAX:
-        raise ValueError(f"{name}: the part is over {MAX} bytes")
-    return archive.read(info)  # zipfile reads no more than the stated size, and checks the CRC
+    return web.unzip(archive, name, f"{name}: the part", MAX)
 
 
 def cells(data: bytes, sheet: str) -> list[dict[str, str]]:

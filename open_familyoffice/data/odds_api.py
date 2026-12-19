@@ -189,6 +189,21 @@ def average(books: Mapping[str, Sequence[float | None]], minimum: int = MIN_AVER
     return mean[0], mean.get(1), mean[2]
 
 
+def _zoned(time: Any) -> bool:
+    """Whether a value from a reply is an ISO 8601 time with a time zone.
+
+    Args:
+        time: The value, which can be of any type.
+
+    Returns:
+        True when the tick can compare it with its own time.
+    """
+    try:
+        return datetime.fromisoformat(time).tzinfo is not None
+    except (TypeError, ValueError):
+        return False
+
+
 def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
     """Each upcoming match of a division, with each requested bookmaker's prices now.
 
@@ -200,18 +215,27 @@ def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
         One row per match: ``id``, ``kickoff`` (ISO 8601, UTC), ``home``, ``away``, and
         ``books``, each bookmaker's ``[home, draw, away]`` by its Odds API key. A bookmaker
         without the three prices is left out. In a :data:`TWO_WAY` division the draw can be
-        None, and the teams keep The Odds API's names.
+        None, and the teams keep The Odds API's names. An event whose kick-off is not a time
+        with a zone is left out.
+
+    Raises:
+        ValueError: The reply has events, and none has a kick-off with a zone.
     """
     two_way = division in TWO_WAY
     query = {"markets": "h2h", "oddsFormat": "decimal", "dateFormat": "iso",
              "bookmakers": ",".join(TWO_WAY.get(division, REQUESTED))}  # fmt: skip
     rows = []
-    for event in get(URL.format(sport=sport(division), endpoint=ODDS), query):
+    events = get(URL.format(sport=sport(division), endpoint=ODDS), query)
+    for event in events:
+        if not _zoned(event.get("commence_time")):
+            continue
         books = {b["key"]: p for b in event.get("bookmakers", [])
                  if (p := _prices(event, b, two_way))}  # fmt: skip
         rows.append({"id": event["id"], "kickoff": event["commence_time"],
                      "home": event["home_team"], "away": event["away_team"],
                      "books": books})  # fmt: skip
+    if events and not rows:
+        raise ValueError(f"{DATASET}: no event of {division} has a kick-off with a time zone")
     return rows
 
 

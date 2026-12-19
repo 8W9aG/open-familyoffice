@@ -4,6 +4,7 @@ AQR's terms forbid publishing its data, so no test uses AQR's own file.
 """
 
 import io
+import tracemalloc
 import zipfile
 from datetime import timedelta
 
@@ -116,6 +117,20 @@ def test_a_part_over_the_cap_is_refused(monkeypatch):
     monkeypatch.setattr(aqr, "MAX", 100)
     with pytest.raises(ValueError, match="^xl/workbook.xml: the part is over 100 bytes$"):
         aqr.cells(workbook(SHEET), "QMJ Factors")
+
+
+def test_a_part_that_states_a_false_size_is_not_unpacked_whole():
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("part", bytes(20_000_000))
+    archive = zipfile.ZipFile(io.BytesIO(out.getvalue()))
+    archive.getinfo("part").file_size = 1000
+    tracemalloc.start()
+    with pytest.raises(zipfile.BadZipFile):
+        aqr._part(archive, "part")
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < 2_000_000
 
 
 def test_a_part_at_the_cap_is_read(monkeypatch):

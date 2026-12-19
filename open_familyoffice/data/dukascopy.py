@@ -35,6 +35,7 @@ import urllib.request
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, timedelta
 from functools import partial
+from typing import Any
 
 from labinacan.progress import Progress
 
@@ -93,7 +94,7 @@ def get(path: str, deadline: float = math.inf) -> bytes | None:
         try:
             wait = min(TIMEOUT, deadline - time.monotonic())
             with urllib.request.urlopen(request, timeout=wait) as response:  # noqa: S310
-                return bytes(response.read(MAX_BYTES + 1))
+                return _body(response, path, deadline)
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
@@ -104,6 +105,31 @@ def get(path: str, deadline: float = math.inf) -> bytes | None:
                 raise
         time.sleep(WAIT * (attempt + 1))
     return None  # pragma: no cover, the last attempt returns or raises
+
+
+def _body(response: Any, path: str, deadline: float) -> bytes:
+    """A reply's body, at most one byte over :data:`MAX_BYTES`, read before the deadline.
+
+    ``read1`` returns after one read of the connection, so the time is checked between reads.
+    ``read`` would wait for all the bytes, and the request's timeout limits only one wait.
+
+    Args:
+        response: The open reply.
+        path: The file's path, for the error.
+        deadline: The time on ``time.monotonic``'s clock when the pull must end.
+
+    Returns:
+        The bytes.
+
+    Raises:
+        TimeoutError: The deadline passed before the body ended.
+    """
+    body = b""
+    while chunk := response.read1(min(web.CHUNK, MAX_BYTES + 1 - len(body))):
+        body += chunk
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"{DATASET}: no time left to read {path}")
+    return body
 
 
 def _late(attempt: int, deadline: float) -> bool:
