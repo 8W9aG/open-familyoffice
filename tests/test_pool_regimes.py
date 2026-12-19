@@ -54,8 +54,11 @@ def test_a_regime_with_an_unknown_test_or_a_short_window_is_refused(tmp_path, te
     path = tmp_path / "regimes.yaml"
     path.write_text(f"regimes:\n  - {{id: x, series: {{dataset: fred, symbol: V}}, "
                     f"test: {test}, window: {window}, level: 0, reason: r}}\n")  # fmt: skip
-    with pytest.raises(ValueError, match="regime 'x': test is one of zscore-above"):
+    with pytest.raises(ValueError) as error:
         regimes.read(path)
+    assert str(error.value) == (
+        "regime 'x': test is one of zscore-above, zscore-at-most, change-above, change-at-most, "
+        "and the window is 2 or more")  # fmt: skip
 
 
 def test_a_window_of_two_values_is_the_shortest(tmp_path):
@@ -97,6 +100,8 @@ def test_a_z_score_regime_compares_the_last_value_with_its_window():
     assert not holds(_regime("zscore-at-most", 3, z - 0.01), p, at)
     assert not holds(_regime("zscore-at-most", 3, 9.0), p, _t(DAYS[3]))  # no spread: no label
     assert not holds(_regime("zscore-at-most", 9, 9.0), p, at)  # too few values
+    small = _points([0.1, 0.1, 0.1, 0.5])  # a spread far below 1 still gives a label
+    assert holds(_regime("zscore-above", 3, 1.0), small, at)
 
 
 def test_a_change_regime_compares_the_last_value_with_the_one_a_window_before():
@@ -209,6 +214,8 @@ def test_the_report_counts_the_variants_and_labels_a_gated_member():
         f"cap 1: step {k}: {s.chosen} (c) +{s.scores[s.chosen].value * year:.4%} a year, "
         f"5% quantile {s.low[s.chosen] * year:+.4%}" for k, s in enumerate(joined)]  # fmt: skip
     assert joined[0].low["split@in"] > 0
+    cal = with_variants(calendar_of(world, DAYS, RISK), gated)
+    assert report["_steps"][1.0] == climb(cal, RISK, 1.0, reps=30)  # with the draws asked for
 
 
 def test_a_climb_from_a_start_scores_each_candidate_against_that_start():
