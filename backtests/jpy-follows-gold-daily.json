@@ -2,7 +2,7 @@
   "strategy": "jpy-follows-gold-daily",
   "fingerprint": "78bb3c7a5c8c9c6be60c1299c59d6e979653be7ee243a7ac57f3d36f945e9212",
   "family": "jpy-follows-gold-weekly",
-  "context": "b3ab33e0f5d0160399da66a3e4a3290f269b8b1b24ccfad171cddfe8097b354d",
+  "context": "ed00a0dd77a5ec693c28ba38cacb5ba5af3614268f269b8cc8563fd7d1daaf9e",
   "run": "2026-12-17T08:22:26.693099+00:00",
   "start": "2012-05-06T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.011683 a period (#2948); its mean excess over the benchmark is 0.000067 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0524, one-sided p 0.3036 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.011683 (#2948), and its mean excess over the benchmark is 0.000067"
     },
     {
       "name": "maximum drawdown",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 7813 bars: 901 expected days missing in 885 runs, the longest 11, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): JPYUSD, 7813 bars: 901 expected days missing in 885 runs, the longest 11, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 5 times revised"
     },
     {
       "name": "bad tick",

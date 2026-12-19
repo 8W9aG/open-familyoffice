@@ -2,7 +2,7 @@
   "strategy": "time-series-momentum-equity-excess",
   "fingerprint": "cbb87c381ad01442946fcd5bde807a82254d91a989fecc74beb3ac464a0e7ec2",
   "family": "time-series-momentum",
-  "context": "b0c8b61fd41f17018ff09fff4abf1a61c3c65ab17c6dfb232ea772bb6d381ca7",
+  "context": "240efe0a20728809c5e92c97a8dda94a613506c52d536a8b885b1ca104ffa278",
   "run": "2026-12-19T12:01:23.025389+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.016320 a period (#2948); its mean excess over the benchmark is 0.000129 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0852, one-sided p 0.0486 over 395 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.016320 (#2948), and its mean excess over the benchmark is 0.000129"
     },
     {
       "name": "maximum drawdown",

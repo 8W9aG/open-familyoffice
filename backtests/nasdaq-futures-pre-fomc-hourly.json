@@ -1,7 +1,7 @@
 {
   "strategy": "nasdaq-futures-pre-fomc-hourly",
   "fingerprint": "dcb7110d9a61f689f68c1265faecda2ccdfc47d754be8c04985c1589c49d162d",
-  "context": "bf419814ccbc94fad3d8c0257be4606b5280f1b150dd34b755feb3b4c1861246",
+  "context": "2a3715e69f61a85ad1287472aed7a1180f60c1b93e324554cf3044162b5e8abc",
   "run": "2026-12-18T01:49:19.656005+00:00",
   "start": "2024-07-12T06:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.002583 a period (#2948); its mean excess over the benchmark is 0.000001 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0656, one-sided p 0.3320 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.002583 (#2948), and its mean excess over the benchmark is 0.000001"
     },
     {
       "name": "maximum drawdown",
@@ -985,7 +985,7 @@
     "sharpe": 0.0226620430122,
     "sharpe, excess": 0.00309217640019,
     "autocorrelation": -0.0994571262511,
-    "ljung-box p": 8.61711739774e-121,
+    "ljung-box p": 8.61711739784e-121,
     "beta, benchmark": -4.06665011685e-24,
     "beta, market": 4.02850038025e-05,
     "beta, market down": 0.000390978989925,

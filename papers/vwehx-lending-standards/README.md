@@ -4,6 +4,10 @@ When banks tighten their standards on business loans, firms that depend on credi
 
 **Status:** Preprint. Work left: #1628 (a review of the source), #1919 (credit and term factors).
 
+## Note of 20 December 2026
+
+From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.015, with a one-sided p-value of 0.39 over 435 months. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Note of 10 December 2026
 
 The family has a third trial, `vwehx-lending-standards-level` (`draw-1210235313`). It holds VWEHX while the survey's net tightening is zero or less, in place of its fall. It was rejected, with a Sharpe ratio of 0.45 against the fund's 0.59 and, outside July 2007 to December 2009, 0.47 against 0.65. It cut the drawdowns of 1990–1992 and 1998–2002 that this rule did not, but it missed most of each recovery. With three trials, this rule's deflated Sharpe ratio is still 1.000, so its verdict is still *paper trade*.

@@ -1,7 +1,7 @@
 {
   "strategy": "insider-copy-skilled",
   "fingerprint": "5d188eab8d1b5acaf9c9fe5cbba5d1cd7952239d9ae55000c51ede6fcdaf4bbb",
-  "context": "4461c522e0b93b3014d9cd3211cdb5c7825393ceb062db19c0bebad50ca31d0e",
+  "context": "42a8981c8c37a25235e18fbece3e58887949226b1e636cba0a0a4e08555dcd14",
   "run": "2026-12-19T11:53:55+00:00",
   "start": "2008-12-09T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.033044 a period (#2948); its mean excess over the benchmark is -0.000338 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1779, one-sided p 0.9999 over 217 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.033044 (#2948), and its mean excess over the benchmark is -0.000338"
     },
     {
       "name": "maximum drawdown",
@@ -306,7 +306,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GOOG, 5620 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GOOG, 5620 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
@@ -546,7 +546,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TXN, 13752 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TXN, 13752 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
@@ -596,7 +596,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XOM, 16351 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XOM, 16351 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",

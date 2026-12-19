@@ -2,7 +2,7 @@
   "strategy": "time-series-momentum-long-commodities",
   "fingerprint": "a5790826e68b88532dfba694287da21495cf09e5bef44cdf89aa00c55113f366",
   "family": "time-series-momentum",
-  "context": "cca427b1117bbdad247ab10f89f560d747229d611fa40bf86b7132169c7525be",
+  "context": "187d40216178dfbcb4bbcb4df43b4850e8fa1c1579b18fa41adaa12cc25e5dd5",
   "run": "2026-12-19T12:05:26.153874+00:00",
   "start": "2005-12-02T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.003486 a period (#2948); its mean excess over the benchmark is 0.000027 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0154, one-sided p 0.4100 over 253 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.003486 (#2948), and its mean excess over the benchmark is 0.000027"
     },
     {
       "name": "maximum drawdown",

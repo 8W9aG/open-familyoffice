@@ -2,7 +2,7 @@
   "strategy": "polymarket-btc-yearly-taker-flow-fade",
   "fingerprint": "6d1f539078a603777c65d55d4115167c3b0d718223a96f933d162a5ac812c015",
   "family": "kalshi-taker-flow-fade",
-  "context": "9033e0f68f27584b9d4eee8c41155011ace0cbc94283673f38923e8bbf2a05b6",
+  "context": "4c12e08102da387e482d84b7252d4ba97e285ccba383b0c5acb7e7426e4cbcaa",
   "run": "2026-12-18T21:48:17.312069+00:00",
   "start": "2024-10-03T00:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.022500 a period (#2948); its mean excess over the benchmark is -0.000046 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1043, one-sided p 0.7360 over 27 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.022500 (#2948), and its mean excess over the benchmark is -0.000046"
     },
     {
       "name": "maximum drawdown",

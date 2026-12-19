@@ -2,7 +2,7 @@
   "strategy": "hyg-200-day-trend",
   "fingerprint": "12df2c6e7bbdb73f3f658f578492486fb286daaa854e82609513a4b19b99ad37",
   "family": "hyg-total-return-trend",
-  "context": "b0d3b7583e417e93af1325c0d3080fa584f18e9d89cc32478967d231e8e06f54",
+  "context": "2e01dc044d9579664a51a57983ec922c13b43932bf4ae31666067d99983be832",
   "run": "2026-12-17T20:31:07.999638+00:00",
   "start": "2008-01-28T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005824 a period (#2948); its mean excess over the benchmark is -0.000055 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0285, one-sided p 0.6712 over 228 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.005824 (#2948), and its mean excess over the benchmark is -0.000055"
     },
     {
       "name": "maximum drawdown",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): HYG, 4954 bars: 182 expected days missing in 181 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): HYG, 4954 bars: 182 expected days missing in 181 runs, the longest 2, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-09-17T04:00:00+00:00, 12 times revised"
     },
     {
       "name": "bad tick",

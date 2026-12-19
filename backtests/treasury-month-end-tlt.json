@@ -2,7 +2,7 @@
   "strategy": "treasury-month-end-tlt",
   "fingerprint": "1ba7abb71ce2b86f34888c72ed5516537101de431a2a2a90a4b6a1aff5d28793",
   "family": "treasury-month-end",
-  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "context": "8a4b0aeba202ac780f666548d6522a0dce6432a7ed4bd197e8803cc8614389d8",
   "run": "2026-12-18T21:01:19.374127+00:00",
   "start": "2002-08-01T04:00:00+00:00",
   "end": "2026-12-17T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.049033 a period (#2948); its mean excess over the benchmark is -0.000296 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2290, one-sided p 0.9999 over 293 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.049033 (#2948), and its mean excess over the benchmark is -0.000296"
     },
     {
       "name": "maximum drawdown",

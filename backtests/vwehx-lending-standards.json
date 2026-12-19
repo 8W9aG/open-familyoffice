@@ -2,12 +2,12 @@
   "strategy": "vwehx-lending-standards",
   "fingerprint": "2b44c39969b4ef9a80f0d1ccd6adee05f341fa41079b8405ac3a1622a7df91ca",
   "family": "hyg-lending-standards",
-  "context": "a15584ee94efee8eaa1667634390a0b9950094f4946415f1989ae047d46823f2",
+  "context": "5e47d04a921fa17a093802b3f874ad4a5e91f79f8e259c3fb4e3edde307181a8",
   "run": "2026-12-16T01:49:25.007121+00:00",
   "start": "1990-10-02T04:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
   "periods": 9116,
-  "verdict": "paper trade",
+  "verdict": "candidate",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.002043 a period (#2948); its mean excess over the benchmark is -0.000010 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0146, one-sided p 0.3944 over 435 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.002043 (#2948), and its mean excess over the benchmark is -0.000010"
     },
     {
       "name": "maximum drawdown",
@@ -781,7 +781,7 @@
     "sharpe": 0.117925434243,
     "sharpe, excess": 0.0590915236042,
     "autocorrelation": 0.216564679202,
-    "ljung-box p": 8.84917672948e-186,
+    "ljung-box p": 8.84917672947e-186,
     "beta, benchmark": 0.400157395878,
     "beta, market": 0.0243838501349,
     "beta, market down": 0.0389587820427,

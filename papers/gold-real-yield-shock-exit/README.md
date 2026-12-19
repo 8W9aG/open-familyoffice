@@ -4,6 +4,10 @@ A weekly rule holds GLD, a fund that holds gold bullion, and moves to Treasury b
 
 **Status:** Preprint. Work left: #1066 (the review of the source, Barsky et al., 2021).
 
+## Note of 20 December 2026
+
+From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.001, with a one-sided p-value of 0.49 over 266 months. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Note of 14 December 2026
 
 From protocol version 11 (#2948), the verdict's check of the excess after costs and tax reads the Sharpe ratio over the bills, not the mean return. The rule passes it when its Sharpe ratio after costs and tax beats GLD's. On the rerun of 14 December 2026, the rule's mean excess over GLD after tax is still just below zero, but its Sharpe ratio after tax beats GLD's by 0.00004 a day. So its verdict is now *paper trade*. The margin is thin, and the evidence in this paper about the few exits that carry the edge stands. The text below gives the record of the earlier protocol.

@@ -2,7 +2,7 @@
   "strategy": "time-series-momentum-bonds-capped",
   "fingerprint": "9e7b90cc03debe31356c2fd680ceaf0331942f3d0a9105b9fb069a13a5d49e0f",
   "family": "time-series-momentum",
-  "context": "e57bf26690626f33d79b51fd2346e6ddd3e8bc4e40a164a30c6a230736a8a719",
+  "context": "1ac48d19b4fc345ea6e323b215d984f4512497ed02b659d241be6a8c5078af5b",
   "run": "2026-12-19T11:58:56.619405+00:00",
   "start": "1981-01-05T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.006610 a period (#2948); its mean excess over the benchmark is 0.000013 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0724, one-sided p 0.2092 over 552 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.006610 (#2948), and its mean excess over the benchmark is 0.000013"
     },
     {
       "name": "maximum drawdown",

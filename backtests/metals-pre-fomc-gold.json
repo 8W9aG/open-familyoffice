@@ -2,7 +2,7 @@
   "strategy": "metals-pre-fomc-gold",
   "fingerprint": "2aae3d8a25876c4c31d64612ebe42e370b3417a4b4f54e95fd17224f508c4d3a",
   "family": "metals-macro-announcement",
-  "context": "38456a6337bc17f013d52e544eff5b62c5be56ce8ae954e421b1d04bbf616041",
+  "context": "a8bd1a2473c2ebe07d583aaef0e18d9f9d5d77983fb3503299f6c03fce88ce3f",
   "run": "2026-12-16T03:58:57.282327+00:00",
   "start": "2024-07-11T06:00:00+00:00",
   "end": "2026-12-16T02:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.006474 a period (#2948); its mean excess over the benchmark is 0.000003 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1286, one-sided p 0.2302 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.006474 (#2948), and its mean excess over the benchmark is 0.000003"
     },
     {
       "name": "maximum drawdown",
@@ -692,7 +692,7 @@
     "mean gross exposure": 0.0301984332963,
     "time in market": 0.030198446937,
     "capital efficiency": 0.566451675218,
-    "dsr": 0.289399630831,
+    "dsr": 0.289402469675,
     "sharpe": 0.022072833659,
     "sharpe, excess": 0.00647359989499,
     "autocorrelation": 0.00930180955813,

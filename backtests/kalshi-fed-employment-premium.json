@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-fed-employment-premium",
   "fingerprint": "b056d371b24b8a655af47867b83565bd4fbdf1b005f0b1f5d119b16be000b1db",
-  "context": "2e014a47cb5380b44b29a3527d486d912013d46c6aa5a45a9c573c08892b7232",
+  "context": "8b17e15c257653e2abee29ccbd99b0d43888e7c88d6da19e7919be329ccdaf24",
   "run": "2026-12-16T03:49:00.676771+00:00",
   "start": "2021-07-04T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.002905 a period (#2948); its mean excess over the benchmark is 0.000001 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0120, one-sided p 0.4850 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.002905 (#2948), and its mean excess over the benchmark is 0.000001"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "metals-weekly-reversal",
   "fingerprint": "4bfbddf7a939a1724c1d60ea85ac2781f2c06cf7c4ec4f6a190d097d9144eee3",
-  "context": "bd771fc58c64da7d0572ee1b0051b6f1609fe3556ec74d26b07579d3f1d7d555",
+  "context": "06909bb469b7cfbf78f888f79683c2f1d3c68f09b3d3b9f3b4ea79f107ba9b6a",
   "run": "2026-12-16T03:59:26.615173+00:00",
   "start": "2000-09-12T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.040655 a period (#2948); its mean excess over the benchmark is -0.000578 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2100, one-sided p 0.9999 over 316 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.040655 (#2948), and its mean excess over the benchmark is -0.000578"
     },
     {
       "name": "maximum drawdown",
