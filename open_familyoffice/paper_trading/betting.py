@@ -42,7 +42,7 @@ closing line value (CLV), as ``betting_checks.score_reports`` does for a backtes
 
 **The credits.** The free plan gives 500 credits a month, and the maintainer chose to stay on it
 (#3598). The 12 leagues of ``football-odds-dispersion-named-books``, P1 and the AFL history fit
-in it. ``docs/analyses/odds-api-credits.md`` shows this on past kick-offs. A pull that returns no match costs no credit.
+in it. ``docs/analyses/odds-api-credits.md`` shows this on past kick-offs.
 
 No real money moves.
 """
