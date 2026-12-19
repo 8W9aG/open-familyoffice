@@ -103,3 +103,20 @@ The thesis expected more than about 1 bp an hour held, and said that a return no
 ## Literature issues opened
 
 None. Issue #1176 already covers Breedon and Ranaldo (2013), and `docs/literature/fx-liquidity.md` covers Mancini, Ranaldo and Wrampelmeyer (2013).
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-08-03 to 2026-12-18, 145,979 hourly periods. Yahoo's history started on 2024-02-16.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +1.3% | -2.8% |
+| Sharpe ratio, net | -1.78 | -7.23 |
+| Maximum drawdown | -2.8% | -48.5% |
+| Costs, of capital | 7.4% | 73.4% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The longer test agrees with the short one: the rule does not beat bills after costs over 23 years.
+
+The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.

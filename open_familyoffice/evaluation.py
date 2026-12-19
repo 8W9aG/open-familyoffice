@@ -85,6 +85,9 @@ class Evaluation:
             one, and ends in the last period before the unit is flat again. The tearsheet
             marks them on the equity chart. A portfolio's record and records before #2757
             have none.
+        exposures: Each period's gross exposure, Σ|w|, or a bet's stake over the bankroll,
+            on the rows of ``series``. The climb reads it as the capital that the unit used
+            (#3483). Records before #3483 have none.
     """
 
     kind: str
@@ -102,6 +105,7 @@ class Evaluation:
     members: dict[str, tuple[float, ...]] = field(default_factory=dict)
     weights: dict[str, float] = field(default_factory=dict)
     trades: tuple[tuple[int, int], ...] = ()
+    exposures: tuple[float, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """The record as a mapping that ``json.dumps`` can write.
@@ -147,6 +151,8 @@ class Evaluation:
             record["weights"] = dict(self.weights)
         if self.trades:  # and one with no trades, before #2757
             record["trades"] = [list(t) for t in self.trades]
+        if self.exposures:  # and one with no exposures, before #3483
+            record[EXPOSURES] = list(self.exposures)
         return record
 
     @classmethod
@@ -193,32 +199,38 @@ class Evaluation:
         fingerprint = f.get("fingerprint")
         if fingerprint is not None and not re.fullmatch(r"[0-9a-f]{64}", str(fingerprint)):
             raise EvaluationError(f"fingerprint {fingerprint!r} is not a SHA-256 in hex")
-        bills = _bills(f.get("bills", []), len(series))
+        bills = _column(f.get("bills", []), len(series), "bills", "a bill return")
         members = _members(f.get("members", {}), len(series))
         weights = _weights(f.get("weights", {}))
         trades = _trades(f.get("trades", []), len(series))
         return cls(f["kind"], f["unit"], at, start, end, trials, metrics, checks, f["verdict"],
-                   series, fingerprint, bills, members, weights, trades)  # fmt: skip
+                   series, fingerprint, bills, members, weights, trades,
+                   _column(f.get(EXPOSURES, []), len(series), EXPOSURES,
+                           "an exposure"))  # fmt: skip
 
 
-def _bills(value: Any, rows: int) -> tuple[float, ...]:
-    """``value`` as a record's bill returns, after a check (#1348).
+def _column(value: Any, rows: int, name: str, item: str) -> tuple[float, ...]:
+    """``value`` as a record's number for each row of its series, after a check.
+
+    The bill returns (#1348) and the exposures (#3483) are such columns.
 
     Args:
         value: The field's value: a list of numbers, or empty.
-        rows: The series' rows, which the bills must match one for one.
+        rows: The series' rows, which the column must match one for one.
+        name: The field's name, for the error.
+        item: What one number is, for the error.
 
     Returns:
-        The bills, or none.
+        The numbers, or none.
 
     Raises:
         EvaluationError: It isn't a list, a number isn't finite, or it has another length.
     """
     if not isinstance(value, list):
-        raise EvaluationError("bills is not a list")
+        raise EvaluationError(f"{name} is not a list")
     if value and len(value) != rows:
-        raise EvaluationError(f"bills has {len(value)} rows, and the series {rows}")
-    return tuple(_number(x, "a bill return") for x in value)
+        raise EvaluationError(f"{name} has {len(value)} rows, and the series {rows}")
+    return tuple(_number(x, item) for x in value)
 
 
 def _members(value: Any, rows: int) -> dict[str, tuple[float, ...]]:
@@ -329,8 +341,9 @@ def _series(value: Any, start: str, end: str) -> tuple[tuple[str, float, float],
 
 FIELDS = frozenset(("kind", "unit", "at", "start", "end", "trials", "metrics", "checks",
                     "verdict"))  # fmt: skip
+EXPOSURES = "exposures"  # the key of each period's gross exposure, on the series' rows (#3483)
 OPTIONAL = frozenset(
-    ("series", "fingerprint", "bills", "members", "weights", "trades")
+    ("series", "fingerprint", "bills", "members", "weights", "trades", EXPOSURES)
 )  # fields that older records lack
 # Liquidity metrics that can be positive infinity when a held ticker has zero average volume.
 UNBOUNDED = frozenset(("max share of daily volume", "days to exit"))

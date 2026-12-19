@@ -55,7 +55,7 @@ from open_familyoffice.phases.contributions import contributions as contribution
 from open_familyoffice.phases.contributions import in_force as in_force
 from open_familyoffice.phases.paced import Paced
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
-from open_familyoffice.schedule import finest
+from open_familyoffice.schedule import due, finest
 from open_familyoffice.sizing.weights import buffer_of, drift, net_buffer
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
@@ -200,6 +200,10 @@ def combined(  # long-function: the policy closure, with the weights and demands
 ) -> Policy:  # fmt: skip
     """The portfolio as one policy: each strategy's checked targets times its weight, summed.
 
+    A strategy decides only when its own horizon is due (``schedule.due``), as in its own run.
+    Between its decisions, the portfolio keeps the strategy's last targets, undrifted, as the
+    live tick does (``tick.act_portfolio``, #3552). So call the policy in time order.
+
     Args:
         registry: The registry.
         portfolio: The portfolio.
@@ -269,6 +273,8 @@ def combined(  # long-function: the policy closure, with the weights and demands
         books[sid] = (out, prices_at(now, set(out)))
         return out
 
+    decided: dict[str, tuple[datetime, dict[str, float]]] = {}  # each one's last act and targets
+
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The portfolio's net targets at ``now``.
 
@@ -279,7 +285,11 @@ def combined(  # long-function: the policy closure, with the weights and demands
         Returns:
             Each ticker's summed weight, buffered when the portfolio sets ``buffer`` (#1640).
         """
-        shares = {sid: own(sid, now, drifted) for sid in parts}
+        for sid in parts:
+            last = decided[sid][0] if sid in decided else None
+            if due(last, registry.strategies[sid].horizon, now):
+                decided[sid] = (now, own(sid, now, drifted))
+        shares = {sid: targets for sid, (_, targets) in decided.items()}
         closes = {}  # pragma: no mutate (only a windowed weighting reads the closes)
         if portfolio.window is not None:
             need = portfolio.window + 1

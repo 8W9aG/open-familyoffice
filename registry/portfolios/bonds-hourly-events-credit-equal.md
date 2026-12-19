@@ -6,7 +6,7 @@ Draw `draw-1214011328`: a revise draw for an hourly portfolio in the bonds marke
 
 - **Claim:** The three bond event and credit sleeves of the minimum-variance book, each with a fixed third, beat the best of the three alone.
 - **Rule:** Hold `fomc-window-tlt`, `tlt-auction-intraday-pressure` and `vwehx-lending-standards-level` with equal weights at each hourly bar, a sleeve in bills keeping its third in bills.
-- **Result:** Sharpe +0.42 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 9% against 29%; paper trade.
+- **Result:** Sharpe +0.46 against buy and hold's +0.25 from 1980 to 2026, with a drawdown of 6% against 29%; paper trade.
 
 ## The claim
 
@@ -86,3 +86,7 @@ Each source that the thesis cites already has a page in `docs/literature/` or an
 ## Note, 2026-12-14: protocol version 11
 
 From 2026-12-14 (#2948), the check "excess after costs and tax" reads the Sharpe ratio over the bills, after costs and tax, less the benchmark's. It read the mean excess return before. On the rerun, the portfolio's Sharpe ratio beats its benchmark's by 0.0049 a period, and its mean excess is −0.000009 a period. The returns are the same as before. The verdict moves from "candidate" to "paper trade".
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.42 to +0.46, the maximum drawdown from 9% to 6%, and the turnover from 1.64% to 1.64% a period. The verdict stays "paper trade". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.

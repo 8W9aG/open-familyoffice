@@ -14,7 +14,7 @@ The portfolio's horizon is the finest of its members' horizons (`schedule.finest
 
 - **Claim:** A Treasury duration sleeve hedges two daily equity sleeves, so under HRP the book beats each member's Sharpe ratio over cash.
 - **Rule:** Hold `treasury-curve-carry`, `us-intl-dual-momentum-daily` and `pead-sp100-sue`, weighted by hierarchical risk parity over 63 daily bars.
-- **Result:** Sharpe +0.32 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 26% against 51%, and a DSR of 0.995; candidate.
+- **Result:** Sharpe +0.34 against buy-and-hold's +0.70 from 1962 to 2026, with a drawdown of 36% against 51%, and a DSR of 0.997; candidate.
 
 ## The claim
 
@@ -107,3 +107,7 @@ The `wanted` entry in the spec records the Gürkaynak–Sack–Wright curve, whi
 ## Literature
 
 The thesis cites two sources outside the members' own: López de Prado (2016) and Campbell, Sunderam and Viceira (2017). Both have pages in `docs/literature/`, so this draw opens no literature issue. The members' sources are covered by their own write-ups.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.32 to +0.34, the maximum drawdown from 26% to 36%, and the turnover from 1.64% to 1.37% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.

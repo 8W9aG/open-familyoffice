@@ -77,3 +77,20 @@ The thesis held only in its weak form. The return before costs was positive, as 
 ## Literature
 
 - Issue #2482 reviews Dao, McGroarty and Urquhart (2016), for its sample end, its threshold, its holding period and its costs.
+
+## Rerun on Dukascopy's history from 2003 (2026-12-18, #3287)
+
+The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The test spans 2003-05-11 to 2026-12-18, 147,440 hourly periods. Yahoo's history started on 2024-02-19.
+
+| | Yahoo, from 2024 | Dukascopy, from 2003 |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -0.3% | -6.7% |
+| Sharpe ratio, net | -1.56 | -3.67 |
+| Maximum drawdown | -6.8% | -80.9% |
+| Costs, of capital | 12.3% | 115.8% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The longer test agrees with the short one: the rule does not beat bills after costs over 23 years.
+
+The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.

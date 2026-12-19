@@ -6,7 +6,7 @@ Draw `draw-1216110535`: an explore draw for a weekly portfolio in the commoditie
 
 - **Claim:** Three commodity strategies that hold different parts of the market and leave it on different signals beat each alone in an equal-weight mix.
 - **Rule:** Hold `gold-real-yield-shock-exit`, `commodity-etfs-financial-conditions` and `dbb-danish-rate-easing` at a third of the capital each; idle cash earns bills.
-- **Result:** Sharpe +0.63 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 31% against 56%; paper trade.
+- **Result:** Sharpe +0.63 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 34% against 56%; paper trade.
 
 ## The claim
 
@@ -132,3 +132,7 @@ The sleeves' own specs list the datasets that would make them better, such as th
 ## Literature
 
 The thesis cites DeMiguel, Garlappi and Uppal (2009), which `docs/literature/optimal-versus-naive-diversification.md` covers, and the sleeves' own sources, which their write-ups cover. So I opened no literature issue. Its verdict is "paper trade", so #3235 asks for its paper, and `papers/awaiting_paper/commodities-weekly-three-sleeves-equal.txt` holds its place.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.63 to +0.63, the maximum drawdown from 31% to 34%, and the turnover from 1.73% to 1.72% a period. The verdict stays "paper trade". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
