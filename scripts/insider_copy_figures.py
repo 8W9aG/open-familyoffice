@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cryptovol_figures import _year  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
+from insider_purchases_figures import FIGURES as PURCHASES  # noqa: E402
 from wallet_copy_figures import _labels, _line  # noqa: E402
 
 PAPER = Path(__file__).resolve().parents[1] / "papers" / "insider-copy"
@@ -215,3 +216,4 @@ def follow(lines: list[dict[str, Any]]) -> str:
 
 
 FIGURES = {PAPER / "media" / f"{f.__name__}.svg": f for f in (wealth, persistence, follow)}
+FIGURES |= PURCHASES  # the paper on purchases alone (#3538)

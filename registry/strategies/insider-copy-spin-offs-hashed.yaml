@@ -1,0 +1,22 @@
+name: "Spin-offs bought by repeat buyers chosen by a hash"
+description: "Copy trading on Form 4, with skill from purchases only (#3538). Each week it holds, in equal shares, the spun-off companies where, over the last 126 daily bars, an open-market purchase was made public by the company's eligible insiders that a hash of their CIK chooses, a fifth of them on average. It is the control of the rule that reads skill: the same insiders, with no skill in the choice. An insider is eligible with at least 3 past purchases whose 126 days ended by the decision. It holds bills when none qualify. Form 4 is public two business days after a trade, and each filing counts from the day after its filing date (sec-insider-owners). The universe is the 92 spin-offs of spin-offs-insider-buys, the smaller stocks whose prices are here. 22 of them are delisted, so a little survivorship bias remains (#231). The benchmark is buy-and-hold of the universe, and the harness also reports 1/N. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+family: insider-copy-skilled
+tickers: [SPINCO-1137411, SPINCO-1164863, SPINCO-1320350, SPINCO-1365135, SPINCO-1383312, SPINCO-1393612, SPINCO-1413329, SPINCO-1457543, SPINCO-1518832, SPINCO-1520744, SPINCO-1524358, SPINCO-1529864, SPINCO-1544229, SPINCO-1564708, SPINCO-1567892, SPINCO-1571123, SPINCO-1579471, SPINCO-1597672, SPINCO-1599617, SPINCO-1601046, SPINCO-1603978, SPINCO-1617406, SPINCO-1620393, SPINCO-1620546, SPINCO-1626115, SPINCO-1630805, SPINCO-1632127, SPINCO-1632790, SPINCO-1637761, SPINCO-1650445, SPINCO-1659166, SPINCO-1671584, SPINCO-1675149, SPINCO-1681622, SPINCO-1683606, SPINCO-1707178, SPINCO-1713863, SPINCO-1720635, SPINCO-1722992, SPINCO-1727263, SPINCO-1733186, SPINCO-1755672, SPINCO-1760965, SPINCO-1761940, SPINCO-1766400, SPINCO-1781335, SPINCO-1783180, SPINCO-1784254, SPINCO-1786842, SPINCO-1788999, SPINCO-1790982, SPINCO-1803599, SPINCO-1803737, SPINCO-1821393, SPINCO-1821825, SPINCO-1822993, SPINCO-1852244, SPINCO-1856437, SPINCO-1867072, SPINCO-1870997, SPINCO-1872789, SPINCO-1877322, SPINCO-1892492, SPINCO-1899883, SPINCO-1902314, SPINCO-1903382, SPINCO-1929561, SPINCO-1932393, SPINCO-1934850, SPINCO-1941365, SPINCO-1944013, SPINCO-1955520, SPINCO-1964738, SPINCO-1967649, SPINCO-1967680, SPINCO-1968487, SPINCO-1968915, SPINCO-1996810, SPINCO-2009684, SPINCO-2011286, SPINCO-2012706, SPINCO-2015845, SPINCO-2023554, SPINCO-2039497, SPINCO-2041385, SPINCO-2067876, SPINCO-2078008, SPINCO-2089271, SPINCO-2090312, SPINCO-2091349, SPINCO-2105139, SPINCO-2128626]
+parameters:
+  least: 3
+  hold: 126
+  share: 0.2
+  window: 126
+  zero: 0
+rule:
+  score: price
+  when: sum(copied(hash, least, hold, share, purchases), window) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lakonishok and Lee (2001)
+  sample_end: 1995
+  published: 2001

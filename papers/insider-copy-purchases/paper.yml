@@ -1,0 +1,13 @@
+type: article
+title: Does Ranking Insiders on Their Purchases Alone Find Better Ones to Copy?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-19'
+version: '1.0'
+url: https://open-familyoffice.com/research/insider-copy-purchases/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:e1d7d6cab9d61009673649d472ce817b45d2251decbc9ec18711638df4f04dde
+  description: SHA-256 of the published text above its addenda, and of its results files
