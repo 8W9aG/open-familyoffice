@@ -1,0 +1,5 @@
+title: SWE-Quant
+credit: Li, Yin, Yan & Sun, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 19 coding agents resolve at most 53.5% of 200 real quant-library fixes, and 72.0% of failures are silent breaks of invariants that pass the old tests. Our agents write their own tests, so #3647 adds property tests of the harness's accounting.
