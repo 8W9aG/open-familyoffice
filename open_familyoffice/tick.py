@@ -391,9 +391,9 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     held = [registry.strategies[h.strategy] for h in p.holdings]
     bars = bar_horizon(finest([s.horizon for s in held]))
     prices = fills(registry, store, p.tickers, at, bars, now=now, fallback=True)
-    # Each strategy's latest targets at or before ``at``, drifted to ``at`` by the fill prices,
-    # as the backtest drifts a member's book between its decisions (#2068). Every holding must
-    # have acted by then.
+    # Each strategy's latest targets at or before ``at``, drifted to ``at`` by the fill prices.
+    # The backtest drifts a member's book between its decisions by the same rule (#2068).
+    # Every holding must have acted by then.
     shares = {}
     for h in p.holdings:
         ledger = store.ledger("strategies", h.strategy)

@@ -202,8 +202,8 @@ def combined(  # long-function: the policy closure, with the weights and demands
 
     A strategy decides only when its own horizon is due (``schedule.due``), as in its own run
     (#3552). Between its decisions, its last targets drift with its tickers' fill prices
-    (``drift``), as a lone strategy's weights drift in ``harness.simulate``, and as the tick
-    drifts its ledger (``tick.act_portfolio``, #2068). So call the policy in time order.
+    (``drift``), as a lone strategy's weights drift in ``harness.simulate``. The tick drifts
+    its ledger by the same rule (``tick.act_portfolio``, #2068). So call the policy in time order.
 
     Args:
         registry: The registry.
