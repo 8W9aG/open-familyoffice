@@ -2,6 +2,12 @@
 
 Draw `draw-1219090033`: an explore draw for a quarterly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The Polymarket Bitcoin series settle in a day or a month, not a quarter. The `KALSHI-FED` ideas about trading already have units (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`). So this unit trades `KALSHI-GDP`, which the draw also suggests. Its signal is weekly initial claims for unemployment insurance (FRED's `ICSA`), which no Kalshi GDP unit reads yet. This thesis is committed before any code is written and before any backtest is run.
 
+## In brief
+
+- **Claim:** Kalshi's GDP markets give too little weight to weekly jobless claims in the quarter.
+- **Rule:** When a quarter's mean claims are 3% from the 13 weeks before it, buy that quarter's GDP markets, yes on a fall and no on a rise, at 15c to 85c, within 90 days of the close, with 3% each.
+- **Result:** Sharpe −0.51 and +2.6% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 5.3%; rejected.
+
 ## The claim
 
 When initial claims in a quarter run 3% or more below the 13 weeks before it, that quarter's real GDP growth is more likely to beat Kalshi's thresholds than the GDP markets price. When claims run 3% or more above, growth is more likely to fall short. So buying yes after a fall of claims and no after a rise, in each Kalshi GDP market on that quarter that closes within 90 days, at 15c to 85c as a taker, and holding to the payout, earns more than Treasury bills after Kalshi's fees.
@@ -46,3 +52,48 @@ Each day at the replay's decision time, read `ICSA` as known then (`params["sign
 
 - **Expected:** a mean excess over bills above 0 after fees, and the side bought winning more often than its mean price.
 - **Refuted by:** a return a year at or below bills', a `rejected` verdict, or a Sharpe ratio over bills at or below 0. Also refuted if the gain comes from one quarter alone. Each quarter's markets win or lose together, so the test has about 20 independent bets and little power.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-gdp-jobless-claims`, on 2026-12-19. The contract replay ran on daily decisions from 2021-07-02 to 2026-12-19 (1,997 days). The parameters are the thesis's, fixed before the run. The record counts 1 trial. The run used a private copy of the local cache, because another run held the lock on the bill rate's pull. The rule is `open_familyoffice/strategies/kalshi/gdp/kalshi_gdp_jobless_claims.py`.
+
+## The result
+
+- **Verdict:** `rejected`. A return of +2.6% a year against bills' +3.7% a year, a Sharpe ratio of −0.51, and a drawdown of 5.3% (`backtests/kalshi-gdp-jobless-claims.json`).
+- **The checks that failed:** the deflated Sharpe ratio (0.117 against the level 0.95, over 1 trial), StepM, and the excess after costs (−0.000030 a day). The in-market Sharpe ratio was −0.03 a day, with a PSR of 0.118 over 1,537 days in the market.
+- **Fills:** 126 of 5,201 orders filled at a later taker trade. The fees were 0.50% of the starting capital. A market with no fill on a day was ordered again the next day, so the orders count market-days, not markets.
+
+The breakdown below comes from the same rule and the same fills, read again with each fill recorded (my own script outside the repo, not a harness check). Its total return matches the record. It is not a second trial.
+
+| Settled positions | Markets | Won | Mean price | Paid | Profit | Per dollar |
+| --- | --- | --- | --- | --- | --- | --- |
+| yes, after a fall of claims | 86 | 43 | 52c | $12,545 | −$3,164 | −25% |
+| no, after a rise of claims | 34 | 12 | 51c | $4,290 | −$3,475 | −81% |
+| all | 120 | 55 | 52c | $16,836 | −$6,639 | −39% |
+
+- **Positions:** 126 positions in 20 GDP events (quarters). 120 in 19 events had settled by the run, and the 6 open ones are all on the fourth quarter of 2026.
+- **Both sides lost.** Each side won less often than its mean price. So the loss isn't one side's bad luck in a period of steady growth.
+- **Two quarters gave most of the loss.** The yes side lost $3,207 on the fourth quarter of 2025 (0 of 10 won) and $2,807 on the first quarter of 2025 (1 of 9 won). Without them, the other 17 quarters still lost $625.
+- **The quarters that paid:** the third quarter of 2023 (yes, 7 of 7 won, +$1,133), the fourth of 2023 (yes, 8 of 9, +$841) and the fourth of 2022 (yes, 7 of 9, +$654).
+- **The risk named before the test.** In the first quarters of 2022 and 2025, claims fell and GDP came in weak. The yes side won 1 of 14 in those two quarters.
+- **After the source:** all 1,997 days are after Gavin and Kliesen's publication. The mean excess is below 0, so the edge did not hold after the source.
+
+**Did the thesis hold?** No. Three tests of refutation are met: the verdict is `rejected`, the return a year is below bills', and the Sharpe ratio over bills is below 0. The side that claims favoured won 46% of the time at a mean price of 52c. This agrees with `kalshi-payrolls-claims`, which lost with the same series on payrolls. The test has 19 settled quarters, so it can't show that claims hold no news about GDP. It shows no sign that Kalshi's prices miss it.
+
+## What the unit had to do without
+
+- **Fills at the quotes.** The replay fills an order only at a later taker trade on its side. 5,075 of 5,201 orders found none.
+- **The parts of GDP that claims don't see.** Trade and inventories move the advance estimate, and no series in the registry gives them before the release.
+- **Few quarters.** Kalshi's GDP markets start in 2021, and each quarter's positions mostly win or lose together.
+- **The source's text.** Only the abstract of Gavin and Kliesen (2002) was read, so the windows and the 3% level are not theirs.
+
+## The datasets that would make it better
+
+The spec's `wanted` gives these:
+
+- Kalshi's historical order book, for fills at the quotes.
+- The Census Bureau's advance goods trade and inventories, to skip the quarters where they decide the GDP print. A rule with them is a new trial in this family, not a fix of this one.
+
+## Literature
+
+The thesis cites Gavin and Kliesen (2002), whose review is open as #2281, and Wolfers and Zitzewitz (2004), which `docs/literature/prediction-markets-survey.md` covers. So this run opened no new issue.
