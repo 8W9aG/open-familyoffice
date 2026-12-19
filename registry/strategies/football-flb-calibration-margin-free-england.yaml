@@ -3,7 +3,7 @@ description: "A revision of football-flb-calibration-by-division, which placed n
 family: football-flb-calibration
 horizon: quarterly
 status: prelive
-tickers: [E0, E1, E2, E3]
+basket: football-england
 benchmark: cash
 parameters:
   z_score: 1.96

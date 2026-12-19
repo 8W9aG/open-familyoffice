@@ -3,7 +3,7 @@ description: "A revision of football-match-significance (Goddard and Asimakopoul
 family: football-match-significance
 horizon: monthly
 status: prelive
-tickers: [E0, E1, E2, E3]
+basket: football-england
 benchmark: cash
 parameters:
   title: 1
