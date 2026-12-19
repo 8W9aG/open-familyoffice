@@ -32,6 +32,8 @@ QUICK = {
                              "prediction_series.py",
     f"{MARKETS}.polymarket_prices": "one market's spans of 14 days, about 20 for a year. A "
                                     "series reports each market from prediction_series.py",
+    f"{MARKETS}.wallets.positions": "one wallet's pages of positions. The script that pulls "
+                                    "many wallets reports each one",
     "open_familyoffice.wikipedia": "one request for a series",
 }  # fmt: skip
 

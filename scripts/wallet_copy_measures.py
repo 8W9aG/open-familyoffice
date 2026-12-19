@@ -121,7 +121,20 @@ def deciles(records: Mapping[float, Record], count: int = DECILES) -> dict[float
     Returns:
         Each wallet's group. Ties go to the lower id first.
     """
-    ranked = sorted(records, key=lambda w: (records[w].t(), w))
+    return deciles_of({w: r.t() for w, r in records.items()}, count)
+
+
+def deciles_of(skills: Mapping[float, float], count: int = DECILES) -> dict[float, int]:
+    """Each wallet's decile of a skill that is already a number (:func:`deciles`).
+
+    Args:
+        skills: Each eligible wallet's skill.
+        count: The number of groups.
+
+    Returns:
+        Each wallet's group. Ties go to the lower id first.
+    """
+    ranked = sorted(skills, key=lambda w: (skills[w], w))
     return {w: i * count // len(ranked) for i, w in enumerate(ranked)}
 
 
@@ -166,20 +179,37 @@ def persistence(markets: Sequence[Settled], cutoffs: Sequence[datetime],
                     if r.n >= min_markets and w in records}  # fmt: skip
         if len(eligible) < DECILES:
             continue
-        group = deciles(eligible)
-        later: dict[float, Record] = {}
-        for m in markets[k:]:
-            if m.settled > cut + horizon:
-                break
-            add(later, Settled(m.market, m.settled, {w: f for w, f in m.flows.items()
-                                                     if w in group}))  # fmt: skip
-        for d in range(DECILES):
-            means = [r.total / r.n for w, r in later.items() if group[w] == d]
-            mean = statistics.fmean(means) if means else None
-            positive = sum(x > 0 for x in means) / len(means) if means else None
-            rows.append({"cutoff": cut.date().isoformat(), "decile": d + 1,
-                         "wallets": sum(1 for g in group.values() if g == d),
-                         "traded": len(means), "mean": mean, "positive": positive})  # fmt: skip
+        rows += window_rows(markets[k:], cut, deciles(eligible), horizon)
+    return rows
+
+
+def window_rows(markets: Iterable[Settled], cut: datetime, group: Mapping[float, int],
+                horizon: timedelta = HORIZON) -> list[dict[str, Any]]:  # fmt: skip
+    """One cut-off's rows of :func:`persistence`: each decile's return in the next ``horizon``.
+
+    Args:
+        markets: The settled markets of the outcome after ``cut``, in order.
+        cut: The cut-off.
+        group: Each eligible wallet's decile, from 0 (:func:`deciles`).
+        horizon: The window after the cut-off.
+
+    Returns:
+        One row a decile.
+    """
+    later: dict[float, Record] = {}
+    for m in markets:
+        if m.settled > cut + horizon:
+            break
+        add(later, Settled(m.market, m.settled, {w: f for w, f in m.flows.items()
+                                                 if w in group}))  # fmt: skip
+    rows = []
+    for d in range(DECILES):
+        means = [r.total / r.n for w, r in later.items() if group[w] == d]
+        mean = statistics.fmean(means) if means else None
+        positive = sum(x > 0 for x in means) / len(means) if means else None
+        rows.append({"cutoff": cut.date().isoformat(), "decile": d + 1,
+                     "wallets": sum(1 for g in group.values() if g == d),
+                     "traded": len(means), "mean": mean, "positive": positive})  # fmt: skip
     return rows
 
 
@@ -313,7 +343,7 @@ def follow_gains(contracts: Sequence[Contract], fee_of: FeeOf, min_markets: int 
     followed = Followed({}, {})
     found: dict[tuple[str, str], dict[str, list[float]]] = {}
     stale = False
-    for when, kind, i, j in events:
+    for _, kind, i, j in events:
         if kind == 0:
             add(followed.records, ranking[i])
             stale = True
@@ -327,15 +357,30 @@ def follow_gains(contracts: Sequence[Contract], fee_of: FeeOf, min_markets: int 
         if not LOW <= leader.side_price(side) <= HIGH:
             continue
         names = [g for g, ws in followed.groups.items() if leader.wallet in ws]
-        for label, delay in DELAYS if names else ():
-            got = follower_price(c, when, delay, leader)
-            if got is None:
-                continue
-            price = got.side_price(side)
-            g = gain(side, got, c.payout, fee_of(c, got.time, price))
-            for name in names:
-                found.setdefault((name, label), {}).setdefault(c.market, []).append(g)
+        add_gains(found, c, leader, names, fee_of)
     return found
+
+
+def add_gains(found: dict[tuple[str, str], dict[str, list[float]]], contract: Contract,
+              leader: Trade, names: Sequence[str], fee_of: FeeOf) -> None:  # fmt: skip
+    """Add what a follower of one trade earns at each delay, for each group of its leader.
+
+    Args:
+        found: For each (group, delay), each market's list of gains, changed in place.
+        contract: The settled market.
+        leader: The trade that is followed.
+        names: The leader's groups. With none, nothing is added.
+        fee_of: The fee of one share of a contract, at a time and a price.
+    """
+    side = YES if leader.yes_taker else NO
+    for label, delay in DELAYS if names else ():
+        got = follower_price(contract, leader.time, delay, leader)
+        if got is None:
+            continue
+        fee = fee_of(contract, got.time, got.side_price(side))
+        g = gain(side, got, contract.payout or 0.0, fee)
+        for name in names:
+            found.setdefault((name, label), {}).setdefault(contract.market, []).append(g)
 
 
 def gain_lines(found: Mapping[tuple[str, str], Mapping[str, list[float]]]
