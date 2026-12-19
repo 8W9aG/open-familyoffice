@@ -2,7 +2,7 @@
 
 An earlier study in this repository ranked the insiders of S&P 100 companies by how well their past trades did, and found that copying the best of them did not pay. Most of those trades were sales, which say little about what an insider knows. This paper removes that noise in two steps, and then moves to smaller companies. First, an insider's record holds purchases only. Second, it also leaves out routine purchases, those made in the same calendar month as in each of the three years before. Third, the purchases-only rule is tested on 92 companies that were spun off from a parent, whose typical stock trades about a twentieth of the dollars a day. Neither step helps. In the S&P 100, the purchases of the insiders with the best records trailed an equal-weighted book of the universe by 2.4% over the next 126 trading days (t = −1.3). The top fifth of buyers did worse than the bottom fifth, by 5.5 points (t = −2.6). Without routine purchases, the numbers barely move. In the spin-offs, the chosen insiders' purchases trailed the universe by 0.8% (t = −0.1), with an error too wide to exclude a large gain or loss. Six pre-registered weekly rules follow from these choices, and the harness rejects all six. In the S&P 100, the skilled rules have Sharpe ratios of 0.44 and 0.41, against 1.00 for buy-and-hold of the universe.
 
-**Status:** Preprint. Work left: #3538 (the checks before it is published).
+**Status:** Published 2026-12-19. Changes since are in the addenda at the end.
 
 ## Introduction
 
