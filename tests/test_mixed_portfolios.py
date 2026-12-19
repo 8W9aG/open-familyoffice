@@ -353,6 +353,10 @@ def test_price_runs_refuses_a_strategy_with_no_rule_and_no_code(tmp_path, monkey
     prices = mixed_portfolios.part(reg, reg.portfolios["p"], betting_portfolios.PRICES)
     with pytest.raises(ValueError, match="^no rule, and no code in strategies/, for s$"):
         mixed_portfolios.price_runs(reg, prices, Store(tmp_path), AT, Settings(FREE))
+    both = _mixed_registry(replace(spy, id="t"), spy)
+    with pytest.raises(ValueError, match="^no rule, and no code in strategies/, for s, t$"):
+        mixed_portfolios.price_runs(both, both.portfolios["p"], Store(tmp_path), AT,
+                                    Settings(FREE))  # fmt: skip
 
 
 def _lines(*sources: Source) -> dict[Source, list[dict[str, float]]]:
