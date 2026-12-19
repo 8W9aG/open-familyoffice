@@ -17,6 +17,13 @@ insiders at each bar:
 - ``hash``: those whose CIK times the golden ratio has a fractional part below ``share``. It is
   the control of #3041: a choice with no skill in it, from the same insiders.
 
+An optional field, ``trades``, says which events count, in the records and in the value (#3538):
+
+- ``all``, the default: every event.
+- ``purchases``: net purchases only, so a sale says nothing about an insider.
+- ``opportunistic``: net purchases that are not routine (:func:`routine`), after Cohen, Malloy and
+  Pomorski (2012).
+
 At each bar, the value is the net dollars that the chosen insiders bought, over their events
 that became public at that bar. A net sale adds nothing. The newest bar also takes the events
 made public after it, up to the reading's time, as ``series`` does.
@@ -29,7 +36,7 @@ from __future__ import annotations
 
 import bisect
 import math
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -40,6 +47,9 @@ from open_familyoffice.tracks import _extend_track
 
 CLOSE = "Close"  # the field of a close, as ``price`` reads it
 PICKS = ("skill", "hash")  # how ``copied`` chooses its insiders
+ALL, PURCHASES, OPPORTUNISTIC = TRADES = ("all", "purchases", "opportunistic")  # what counts
+ROUTINE_YEARS = 3  # the years before in which a routine insider traded in the same month
+Month = tuple[int, int]  # a year and a month of it
 GOLDEN = 0.6180339887498949  # the fractional part of the golden ratio, for the hash
 
 
@@ -52,14 +62,16 @@ def check_params(args: Mapping[str, Any], parameters: Mapping[str, Any], where: 
         where: The node's place in the rule, for the error.
 
     Raises:
-        SpecError: ``pick`` isn't one of :data:`PICKS`, ``least`` isn't a whole number of at
-            least 2, ``hold`` isn't a whole number of at least 1, or ``share`` isn't above 0
-            and at most 1.
+        SpecError: ``pick`` isn't one of :data:`PICKS`, ``trades`` isn't one of
+            :data:`TRADES`, ``least`` isn't a whole number of at least 2, ``hold`` isn't a whole
+            number of at least 1, or ``share`` isn't above 0 and at most 1.
     """
     from open_familyoffice.spec import SpecError
 
     if args["pick"] not in PICKS:
         raise SpecError(f"{where}.copied.pick: one of {', '.join(PICKS)}")
+    if args.get("trades", ALL) not in TRADES:
+        raise SpecError(f"{where}.copied.trades: one of {', '.join(TRADES)}")
     least, hold = float(parameters[args["least"]]), float(parameters[args["hold"]])
     if not (least.is_integer() and least >= 2):
         raise SpecError(f"{where}.copied.least: a whole number, at least 2")
@@ -109,6 +121,63 @@ class Record:
         return mean / math.sqrt(var / self.n)
 
 
+def month_of(time: str) -> Month:
+    """The calendar month of an event's filing date.
+
+    Args:
+        time: The bar's time, in ISO 8601.
+
+    Returns:
+        The year and the month.
+
+    Examples:
+        >>> month_of("2020-03-31T00:00:00+00:00")
+        (2020, 3)
+    """
+    return int(time[:4]), int(time[5:7])
+
+
+def routine(months: Collection[Month], month: Month) -> bool:
+    """Whether a trade is routine: its insider traded in this month of each year before.
+
+    It is the trade-level rule of Cohen, Malloy and Pomorski (2012), read on filing dates. An
+    insider with no trade in one of the :data:`ROUTINE_YEARS` years before has no routine trade.
+
+    Args:
+        months: The months in which the insider filed an open-market trade in the company.
+        month: The trade's own month.
+
+    Returns:
+        True when ``months`` holds the same month of each of the years before.
+
+    Examples:
+        >>> routine({(2017, 3), (2018, 3), (2019, 3)}, (2020, 3))
+        True
+        >>> routine({(2017, 3), (2018, 4), (2019, 3)}, (2020, 3))
+        False
+    """
+    return all((month[0] - k, month[1]) in months for k in range(1, ROUTINE_YEARS + 1))
+
+
+def counted(net: float, trades: str, months: Collection[Month], month: Month) -> float:
+    """The net dollars of one event that ``trades`` counts.
+
+    Args:
+        net: The net dollars that the insider bought.
+        trades: One of :data:`TRADES`.
+        months: The months in which the insider filed an open-market trade in the company.
+        month: The event's own month.
+
+    Returns:
+        ``net``, or 0 when ``trades`` leaves the event out.
+    """
+    if trades == ALL:
+        return net
+    if trades == OPPORTUNISTIC and routine(months, month):
+        return 0.0
+    return max(net, 0.0)
+
+
 def hashed(owner: int, share: float) -> bool:
     """Whether the hash chooses an insider.
 
@@ -155,6 +224,22 @@ class Book:
     # Each worked-out bar's events, by insider: the net dollars bought.
     at: dict[int, dict[int, float]] = field(default_factory=dict)
     picked: set[int] | None = None  # the chosen insiders, or None once an outcome came
+    trades: str = ALL  # which events count
+    # The months in which each insider filed a trade, of the events placed on bars.
+    months: dict[int, set[Month]] = field(default_factory=dict)
+
+    def net(self, bar: Any) -> float:
+        """The net dollars of an event that count (:func:`counted`).
+
+        Args:
+            bar: The event's ``sec-insider-owners`` bar.
+
+        Returns:
+            The net dollars that the insider bought, or 0 when the event doesn't count.
+        """
+        net = bar.values[BUY_VALUE] - bar.values[SELL_VALUE]
+        months = self.months.get(int(bar.values[OWNER]), ())
+        return counted(net, self.trades, months, month_of(bar.time))
 
 
 def _place(book: Book, upto: float) -> None:
@@ -172,13 +257,15 @@ def _place(book: Book, upto: float) -> None:
     while book.seen < len(book.events):
         bar = book.events[book.seen]
         if bar.values[KNOWN] > upto:
-            break
+            # pragma: no mutate, equivalent: nothing follows the loop, so return is the same
+            break  # pragma: no mutate
         j = max(bisect.bisect_left(book.stamps, bar.values[KNOWN]), book.done)
-        net = bar.values[BUY_VALUE] - bar.values[SELL_VALUE]
         day = book.at.setdefault(j, {})
         owner = int(bar.values[OWNER])
-        day[owner] = day.get(owner, 0.0) + net
-        book.seen += 1
+        day[owner] = day.get(owner, 0.0) + book.net(bar)
+        book.months.setdefault(owner, set()).add(month_of(bar.time))
+        # pragma: no mutate, a mutant can loop forever, which a test sees only as a timeout
+        book.seen += 1  # pragma: no mutate
 
 
 def _bought(book: Book, events: Mapping[int, float], pick: str, least: int,
@@ -227,12 +314,13 @@ def book(ctx: Any, args: Mapping[str, Any]) -> Book:
         lambda bs: [float(b.values[CLOSE]) for b in bs if CLOSE in b.values],
     )
     named = (str(args[k]) for k in ("pick", "least", "hold", "share"))
+    trades = args.get("trades", ALL)
     # pragma: no mutate, equivalent: any other first part of the key works too
-    key = ("copied", ctx.ticker, *named)  # pragma: no mutate
+    key = ("copied", ctx.ticker, trades, *named)  # pragma: no mutate
     kept: Book | None = ctx.history.get(key)
     if (kept is None or kept.stamps is not stamps or kept.events is not events
             or kept.done > len(stamps)):  # fmt: skip
-        kept = Book(stamps, events)
+        kept = Book(stamps, events, trades=trades)
         ctx.history[key] = kept
     pick = args["pick"]
     least, hold = (int(ctx.number(args[k])) for k in ("least", "hold"))
@@ -272,7 +360,7 @@ def on_bars(ctx: Any, args: Mapping[str, Any]) -> list[float]:
         if bar.values[KNOWN] > now:
             break
         owner = int(bar.values[OWNER])
-        late[owner] = late.get(owner, 0.0) + bar.values[BUY_VALUE] - bar.values[SELL_VALUE]
+        late[owner] = late.get(owner, 0.0) + kept.net(bar)
     least = int(ctx.number(args["least"]))
     out[-1] += _bought(kept, late, args["pick"], least, ctx.number(args["share"]))
     return out
