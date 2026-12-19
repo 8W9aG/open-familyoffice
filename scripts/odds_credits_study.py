@@ -2,8 +2,8 @@
 
 The free plan gives 500 credits a month. ``paper_trading.odds_schedule`` pulls a league's odds
 only when a match needs a quote before its kick-off. This study runs that rule hour by hour on
-the kick-offs of the strategies' 13 divisions from 2019/20, the first season whose files give a
-time. It asks whether each month fits in the plan. It counts these credits:
+past kick-offs of the strategies' 13 divisions. It starts in 2019/20, the first season whose
+files give a time. It asks whether each month fits in the plan. It counts these credits:
 
 - **quote**: 1 for each pull that :func:`odds_schedule.due` asks for.
 - **close**: 1 for each pull in the hour before a bet's kick-off (``paper_trading.closing``).

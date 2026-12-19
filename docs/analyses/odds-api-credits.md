@@ -4,7 +4,7 @@ The Odds API's free plan gives 500 credits a month. Pulls every 3 hours would ne
 
 ## The schedule
 
-Each hour, the tick reads each league's upcoming matches from the `/events` endpoint, which costs no credit. It pulls the league's odds when a match kicks off in the next 24 hours and has no quote from its last 48 hours. The pull quotes the whole league, and the strategy decides each match of the next 48 hours. So one pull covers the matches of about two days. The closing pull before a bet's kick-off, the daily scores and the AFL history stay as they were.
+Each hour, the tick reads each league's upcoming matches from the `/events` endpoint, which costs no credit. It pulls the league's odds when a match starts in the next 24 hours and has no quote from its last 48 hours. The pull quotes the whole league, and the strategy decides each match of the next 48 hours. So one pull covers the matches of about two days. The closing pull before a bet's kick-off, the daily scores and the AFL history stay as they were.
 
 ## Method
 

@@ -286,4 +286,4 @@ A ninth trial in the family, `football-flb-calibration-pinnacle-second-best` (`d
 
 ### 2026-12-19
 
-The tick no longer pulls the league's odds every 3 hours (#3598). To stay on The Odds API's free plan, it now pulls them when a match kicks off in the next 24 hours and has no quote yet. That pull decides each match of the next 48 hours, so most bets are placed 24 to 48 hours before kick-off. The pull in the hour before a bet's kick-off doesn't change. The store keeps fewer quotes of each match between the decision and the close.
+The tick no longer pulls the league's odds every 3 hours (#3598). To stay on The Odds API's free plan, it now pulls them when a match starts in the next 24 hours and has no quote yet. That pull decides each match of the next 48 hours, so most bets are placed 24 to 48 hours before kick-off. The pull in the hour before a bet's kick-off doesn't change. The store keeps fewer quotes of each match between the decision and the close.

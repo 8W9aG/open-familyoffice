@@ -5,9 +5,9 @@ and a pull of its events costs none (:func:`odds_api.events`). The maintainer ch
 stay on the free plan. So the tick reads a league's events each hour, and pulls its odds only
 when a match needs a quote:
 
-- **The need.** A match needs a quote when it kicks off in the next :data:`PULL_WITHIN` and no
-  pull has quoted it in its decision window (:func:`quoted`). The window is the
-  :data:`DECIDE_WITHIN` before the kick-off.
+- **The need.** A match needs a quote when it kicks off in the next :data:`PULL_WITHIN`. It
+  needs none when a pull has quoted it in its decision window (:func:`quoted`). The window is
+  the :data:`DECIDE_WITHIN` before the kick-off.
 - **One pull for a round.** A pull quotes the whole league, and the strategy then decides each
   match of the next :data:`DECIDE_WITHIN` (``betting.decide``). That time is longer than
   :data:`PULL_WITHIN`, so one pull covers the matches of about two days.
@@ -17,8 +17,8 @@ when a match needs a quote:
 A match that was quoted but not decided does not start a pull. A strategy that fails in every
 tick would otherwise spend a credit at each try.
 
-On the kick-offs of 2019/20 to 2025/26, 13 leagues stay well under the 500 credits in every
-month (``docs/analyses/odds-api-credits.md``).
+On past kick-offs, 13 leagues stay under the 500 credits in every month.
+``docs/analyses/odds-api-credits.md`` gives the numbers.
 """
 
 from __future__ import annotations
