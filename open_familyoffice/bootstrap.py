@@ -182,13 +182,14 @@ def alternative_paths(
     blocks = math.ceil(n / used)
     # Draw block starts uniformly with wraparound modulo n, matching circular(). Draw them all
     # first, so the batch size never alters the paths.
-    starts = np.random.default_rng(seed).integers(0, n, size=(reps, blocks, 1))
+    starts = np.random.default_rng(seed).integers(n, size=(reps, blocks, 1))
     offsets = np.arange(used)
     drawdowns, final = np.empty(reps), np.empty(reps)
     # All the paths at once took about 6 GiB on 147,000 hourly periods (#3568).
     for first in range(0, reps, CHUNK):
         batch = slice(first, first + CHUNK)
-        idx = ((starts[batch] + offsets) % n).reshape(-1, blocks * used)[:, :n]
+        drawn = starts[batch]
+        idx = ((drawn + offsets) % n).reshape(len(drawn), blocks * used)[:, :n]
         wealth = np.cumprod(1.0 + arr[idx], axis=1)
         peak = np.maximum(1.0, np.maximum.accumulate(wealth, axis=1))
         drawdowns[batch] = np.max(1.0 - wealth / peak, axis=1)
