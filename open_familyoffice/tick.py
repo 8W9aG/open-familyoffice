@@ -135,13 +135,13 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
         pairs = zip(s.tickers, sources, strict=True)  # pragma: no mutate, equivalent: one length
         contracts = {x for t, group in pairs if registry.tickers[t].market == PREDICTION
                      for x in group}  # fmt: skip
-        # Skip non-bar ticker sources: sec-xbrl CIKs, index-history symbols, and football-data
-        # match tables (#828, #865, #742).
+        # Skip non-bar ticker sources: sec-xbrl CIKs, index-history symbols, and the match
+        # tables of football-data and AFL Tables (#828, #865, #742, #3508).
         tickers = [
             x
             for group in sources
             for x in group
-            if x.dataset not in (code.XBRL, code.INDEX, "football-data")
+            if x.dataset not in (code.XBRL, code.INDEX, *betting.MATCH_DATASETS)
         ]
         # Read-only tickers pull only their price series at the strategy's bars (#1411).
         read_prices = [registry.tickers[t].price(bar_horizon(s.horizon)) for t in s.reads]

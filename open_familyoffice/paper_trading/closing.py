@@ -26,6 +26,7 @@ from open_familyoffice import betting
 from open_familyoffice.betting_checks import mean_estimate
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
+from open_familyoffice.sports.matches import TWO_WAY
 from open_familyoffice.store import Store
 
 CLOSE_WITHIN = timedelta(hours=1)  # the closing pull comes in this time before a kick-off
@@ -105,6 +106,23 @@ def due(store: Store, last: datetime | None, division: str,
     return False
 
 
+def unit_return(bet: Mapping[str, Any], result: str | None) -> float:
+    """The return on one unit of a settled bet, as :func:`betting.replay` settles it.
+
+    Args:
+        bet: The bet, with its side ("H", "D" or "A"), its price and its division. A bet with
+            no division is in a three-way market.
+        result: The match's result, "H", "D" or "A", or None before it is known.
+
+    Returns:
+        :func:`betting.settle`'s return: ``odds − 1`` for a win, −1 for a loss, and a dead heat
+        at half the stake in a two-way market (#3508).
+    """
+    side = betting.OUTCOMES.index(bet["outcome"])
+    found = betting.OUTCOMES.index(result) if result is not None else None
+    return betting.settle(side, found, bet["odds"], bet.get("division") in TWO_WAY)
+
+
 def record(bet: Mapping[str, Any], row: Mapping[str, Any] | None) -> dict[str, Any]:
     """A bet's closing record, from its event's last quote before kick-off.
 
@@ -125,18 +143,22 @@ def record(bet: Mapping[str, Any], row: Mapping[str, Any] | None) -> dict[str, A
                               "shin": None}  # fmt: skip
     if row is None:
         return record
-    side = betting.OUTCOMES.index(bet["outcome"])
-    prices = {odds_api.BOOKS[key]: [float(p) for p in three] for key, three in row["books"].items()
-              if key in odds_api.BOOKS and all(float(p) > 1.0 for p in three)}  # fmt: skip
+    side, outcome = betting.OUTCOMES.index(bet["outcome"]), bet["outcome"]
+    # Each bookmaker's prices by outcome. A two-way quote has no draw price (None), so its
+    # draw has no key (#3508). A bookmaker with no price on the bet's side is left out.
+    # Each quote holds three prices, so zip's strict flag can't change the result.
+    quoted = {odds_api.BOOKS[key]: dict(zip(betting.OUTCOMES, three))  # noqa: B905
+              for key, three in row["books"].items() if key in odds_api.BOOKS}  # fmt: skip
+    prices = {code: {o: float(p) for o, p in found.items() if p is not None}
+              for code, found in quoted.items()}  # fmt: skip
+    prices = {code: found for code, found in prices.items()
+              if outcome in found and all(p > 1.0 for p in found.values())}  # fmt: skip
     record["quoted"] = row["pulled"]
     if prices:
-        book = max(prices, key=lambda code: prices[code][side])
-        record["bookmaker"], record["odds"] = book, prices[book][side]
-    keyed: dict[str, float] = {}
-    for code, three in prices.items():
-        # Each quote holds three prices, so zip's strict flag can't change the result.
-        pairs = zip(betting.OUTCOMES, three, strict=True)  # pragma: no mutate
-        keyed |= {f"{code}.{football.CLOSING}.{outcome}": price for outcome, price in pairs}
+        book = max(prices, key=lambda code: prices[code][outcome])
+        record["bookmaker"], record["odds"] = book, prices[book][outcome]
+    keyed = {f"{code}.{football.CLOSING}.{o}": price
+             for code, found in prices.items() for o, price in found.items()}  # fmt: skip
     kickoff = datetime.fromisoformat(row["kickoff"])
     # Shin's probabilities read only the odds. The match's other fields are there for a reader,
     # so a mutant of them is equivalent. A mutant of the odds fails the tests of the Shin value.
@@ -193,10 +215,10 @@ def numbers(ledger: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
 
     Returns:
         Each number's label and text, for the paper part's table. A bet's return is per unit
-        staked: ``odds − 1`` when its side won, and −1 when it lost. The closing return is
-        over the settled bets that have a closing price, beside their return at their own
-        price. CLV is ``odds × shin − 1`` (``betting._settle_bet``). There are no numbers
-        before a bet settles.
+        staked (:func:`unit_return`): ``odds − 1`` when its side won, and −1 when it lost. The
+        closing return is over the settled bets that have a closing price, beside their return
+        at their own price. CLV is ``odds × shin − 1`` (``betting._settle_bet``). There are no
+        numbers before a bet settles.
     """
     done = results(ledger)
     closed = {(c["event"], c["outcome"]): c for line in ledger for c in line.get("closed", [])}
@@ -204,11 +226,11 @@ def numbers(ledger: Sequence[Mapping[str, Any]]) -> list[tuple[str, str]]:
     for bet in placed(ledger):
         if bet["event"] not in done:
             continue
-        won = done[bet["event"]][0] == bet["outcome"]
-        taken.append(bet["odds"] - 1.0 if won else -1.0)
+        result = done[bet["event"]][0]
+        taken.append(unit_return(bet, result))
         c = closed.get((bet["event"], bet["outcome"]), {})
         if c.get("odds") is not None:
-            at_close.append(c["odds"] - 1.0 if won else -1.0)
+            at_close.append(unit_return({**bet, "odds": c["odds"]}, result))
             own.append(taken[-1])
         if c.get("shin") is not None:
             clvs.append(bet["odds"] * c["shin"] - 1.0)
