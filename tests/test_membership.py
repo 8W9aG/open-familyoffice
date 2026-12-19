@@ -128,7 +128,8 @@ def test_revisions_read_every_page_and_wait_on_a_429(monkeypatch):
 
 
 def test_a_429_after_every_wait_or_another_error_is_raised(monkeypatch):
-    monkeypatch.setattr(membership.time, "sleep", lambda _s: None)
+    waits = []
+    monkeypatch.setattr(membership.time, "sleep", waits.append)
 
     def busy(request, timeout):
         raise urllib.error.HTTPError("u", 429, "slow", None, None)
@@ -136,6 +137,7 @@ def test_a_429_after_every_wait_or_another_error_is_raised(monkeypatch):
     monkeypatch.setattr(membership.urllib.request, "urlopen", busy)
     with pytest.raises(urllib.error.HTTPError):
         membership.revisions("S&P 100")
+    assert waits == list(membership.WAITS)  # it raises only after the last wait
 
     def broken(request, timeout):
         raise urllib.error.HTTPError("u", 500, "down", None, None)
@@ -182,6 +184,11 @@ def test_the_api_is_asked_with_a_generic_client_name(monkeypatch):
     monkeypatch.setattr(membership.urllib.request, "urlopen", urlopen)
     monkeypatch.setattr(membership.time, "sleep", lambda _s: None)
     assert membership.revisions("S&P 100") == [] and seen == [(web.AGENT, 60)]
+    monkeypatch.setattr(web, "MAX_BYTES", 3)
+    with pytest.raises(
+        ValueError, match=r"^https://en\.wikipedia\.org/\S+: the reply is over 3 bytes$"
+    ):
+        membership.revisions("S&P 100")
 
 
 def test_an_empty_row_in_the_table_is_skipped():

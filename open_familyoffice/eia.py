@@ -139,7 +139,7 @@ def fetch(url: str) -> str:
     headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed hosts)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (fixed hosts)
-        return web.read(response, "eia").decode("utf-8", "replace")
+        return web.read(response, "eia").decode(errors="replace")
 
 
 def _on_or_before(day: date, number: int) -> date:

@@ -175,6 +175,9 @@ def test_fetch_reads_a_url_with_the_project_s_agent(monkeypatch):
     monkeypatch.setattr(g.urllib.request, "urlopen", urlopen)
     assert g.fetch("http://example.test/x", gap=0) == b"body"
     assert asked == [("http://example.test/x", web.AGENT, 120)]
+    monkeypatch.setattr(g, "MAX_ZIP", 3)
+    with pytest.raises(ValueError, match=r"^http://example\.test/x: the reply is over 3 bytes$"):
+        g.fetch("http://example.test/x", gap=0)
 
 
 # The pull

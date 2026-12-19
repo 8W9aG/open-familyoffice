@@ -3,6 +3,7 @@
 The responses are cut from ones the two APIs returned on 2026-11-30.
 """
 
+import gzip
 import io
 import json
 import urllib.error
@@ -237,6 +238,16 @@ def test_each_reads_json_with_a_generic_client_name(monkeypatch, module):
     monkeypatch.setattr(module.urllib.request, "urlopen", urlopen)
     assert module.get("https://example.org/x") == {"ok": 1}
     assert seen == [(web.AGENT, 60)]
+
+
+def test_polymarket_names_the_url_of_a_gzip_reply_that_unpacks_too_large(monkeypatch):
+    packed = gzip.compress(b" " * 1000)
+    monkeypatch.setattr(
+        polymarket.urllib.request, "urlopen", lambda _r, timeout: io.BytesIO(packed)
+    )
+    monkeypatch.setattr(web, "MAX_BYTES", 500)
+    with pytest.raises(ValueError, match=r"^https://example\.org/x is over 500 bytes$"):
+        polymarket._once("https://example.org/x")
 
 
 def test_both_are_registered():
