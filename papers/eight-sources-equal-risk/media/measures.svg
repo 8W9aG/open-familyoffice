@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 403" width="760" height="403" role="img">
+<title>A dot chart with one row a measure and one column of dots a span. 1990-2026: record&#x27;s daily ratio 1.60; monthly ratio 1.39; sizes from the past only (monthly) 1.20; monthly, Lo&#x27;s correction 0.93; best member (monthly) 0.67. 2016-2026: record&#x27;s daily ratio 1.63; monthly ratio 1.54; sizes from the past only (monthly) 1.40; monthly, Lo&#x27;s correction 1.24; best member (monthly) 1.18. July 2021-2026: record&#x27;s daily ratio 1.20; monthly ratio 1.12; sizes from the past only (monthly) 0.91; monthly, Lo&#x27;s correction 1.01; best member (monthly) 1.18.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="403" rx="10"/>
+<text x="20.0" y="30.0" class="title">The record&#x27;s Sharpe ratio of 1.60 falls to 1.39 on months, 1.20 with sizes from</text>
+<text x="20.0" y="53.0" class="title">the past only, and 0.93 once the months&#x27; autocorrelation is counted</text>
+<text x="20.0" y="73.0" class="sub">The pool&#x27;s Sharpe ratio over bills under four measures, on three spans, and that of the member with</text>
+<text x="20.0" y="91.0" class="sub">the highest daily ratio on each span. Lo&#x27;s correction reads 11 monthly autocorrelations.</text>
+<path class="grid" d="M260.0 145.0L260.0 295.0"/>
+<text x="260.0" y="310.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M370.0 145.0L370.0 295.0"/>
+<text x="370.0" y="310.0" class="small" text-anchor="middle">0.5</text>
+<path class="grid" d="M480.0 145.0L480.0 295.0"/>
+<text x="480.0" y="310.0" class="small" text-anchor="middle">1.0</text>
+<path class="grid" d="M590.0 145.0L590.0 295.0"/>
+<text x="590.0" y="310.0" class="small" text-anchor="middle">1.5</text>
+<path class="grid" d="M700.0 145.0L700.0 295.0"/>
+<text x="700.0" y="310.0" class="small" text-anchor="middle">2.0</text>
+<text x="480.0" y="326.0" class="small" text-anchor="middle">Sharpe ratio over bills, a year</text>
+<text x="250.0" y="164.0" class="small" text-anchor="end">record&#x27;s daily ratio</text>
+<path class="grid" d="M260.0 160.0L700.0 160.0"/>
+<circle class="fc1 ring" cx="612.5" cy="160.0" r="4.5"/>
+<circle class="fc2 ring" cx="617.6" cy="160.0" r="4.5"/>
+<circle class="fc3 ring" cx="524.3" cy="160.0" r="4.5"/>
+<text x="250.0" y="194.0" class="small" text-anchor="end">monthly ratio</text>
+<path class="grid" d="M260.0 190.0L700.0 190.0"/>
+<circle class="fc1 ring" cx="565.5" cy="190.0" r="4.5"/>
+<circle class="fc2 ring" cx="598.9" cy="190.0" r="4.5"/>
+<circle class="fc3 ring" cx="506.2" cy="190.0" r="4.5"/>
+<text x="250.0" y="224.0" class="small" text-anchor="end">sizes from the past only (monthly)</text>
+<path class="grid" d="M260.0 220.0L700.0 220.0"/>
+<circle class="fc1 ring" cx="524.3" cy="220.0" r="4.5"/>
+<circle class="fc2 ring" cx="567.0" cy="220.0" r="4.5"/>
+<circle class="fc3 ring" cx="460.9" cy="220.0" r="4.5"/>
+<text x="250.0" y="254.0" class="small" text-anchor="end">monthly, Lo&#x27;s correction</text>
+<path class="grid" d="M260.0 250.0L700.0 250.0"/>
+<circle class="fc1 ring" cx="465.0" cy="250.0" r="4.5"/>
+<circle class="fc2 ring" cx="533.0" cy="250.0" r="4.5"/>
+<circle class="fc3 ring" cx="481.7" cy="250.0" r="4.5"/>
+<text x="250.0" y="284.0" class="small" text-anchor="end">best member (monthly)</text>
+<path class="grid" d="M260.0 280.0L700.0 280.0"/>
+<circle class="fc1 ring" cx="408.2" cy="280.0" r="4.5"/>
+<circle class="fc2 ring" cx="520.6" cy="280.0" r="4.5"/>
+<circle class="fc3 ring" cx="519.7" cy="280.0" r="4.5"/>
+<circle class="fc1" cx="25.0" cy="343.0" r="5"/>
+<text x="35.0" y="347.0">1990-2026</text>
+<circle class="fc2" cx="110.4" cy="343.0" r="5"/>
+<text x="120.4" y="347.0">2016-2026</text>
+<circle class="fc3" cx="195.8" cy="343.0" r="5"/>
+<text x="205.8" y="347.0">July 2021-2026</text>
+</svg>

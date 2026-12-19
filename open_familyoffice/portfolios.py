@@ -200,9 +200,10 @@ def combined(  # long-function: the policy closure, with the weights and demands
 ) -> Policy:  # fmt: skip
     """The portfolio as one policy: each strategy's checked targets times its weight, summed.
 
-    A strategy decides only when its own horizon is due (``schedule.due``), as in its own run.
-    Between its decisions, the portfolio keeps the strategy's last targets, undrifted, as the
-    live tick does (``tick.act_portfolio``, #3552). So call the policy in time order.
+    A strategy decides only when its own horizon is due (``schedule.due``), as in its own run
+    (#3552). Between its decisions, its last targets drift with its tickers' fill prices
+    (``drift``), as a lone strategy's weights drift in ``harness.simulate``. The tick drifts
+    its ledger by the same rule (``tick.act_portfolio``, #2068). So call the policy in time order.
 
     Args:
         registry: The registry.
@@ -216,9 +217,10 @@ def combined(  # long-function: the policy closure, with the weights and demands
             (``portfolio_weights.demand``), by the time, or None to keep none (#1427).
         states: Where a regime portfolio's policy writes its state each time it acts, by the
             time, or None to keep none (#3126).
-        closes: The market's closes (``Market.closes``), which are the fill prices. A member
-            with a buffer drifts its own book by them (#3473). None gives no prices, so such a
-            member buffers against its last targets.
+        closes: The market's closes (``Market.closes``), which are the fill prices. Each
+            member's book drifts by them between its decisions (#2068), and a member with a
+            buffer buffers against that book (#3473). None gives no prices, so each book keeps
+            its last targets.
 
     Returns:
         The policy.
@@ -261,7 +263,8 @@ def combined(  # long-function: the policy closure, with the weights and demands
         books[sid] = (out, prices_at(fills, now, out))
         return out
 
-    decided: dict[str, tuple[datetime, dict[str, float]]] = {}  # each one's last act and targets
+    # Each member's last decision: its time, its targets, and its tickers' fill prices then.
+    decided: dict[str, tuple[datetime, dict[str, float], dict[str, float]]] = {}
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The portfolio's net targets at ``now``.
@@ -276,8 +279,11 @@ def combined(  # long-function: the policy closure, with the weights and demands
         for sid in parts:
             last = decided[sid][0] if sid in decided else None
             if due(last, registry.strategies[sid].horizon, now):
-                decided[sid] = (now, own(sid, now, drifted))
-        shares = {sid: targets for sid, (_, targets) in decided.items()}
+                targets = own(sid, now, drifted)
+                decided[sid] = (now, targets, prices_at(fills, now, targets))
+        # Each book drifts from its decision to now, as it would alone (#2068).
+        shares = {sid: drift(targets, then, prices_at(fills, now, targets))
+                  for sid, (_, targets, then) in decided.items()}  # fmt: skip
         closes = {}  # pragma: no mutate (only a windowed weighting reads the closes)
         if portfolio.window is not None:
             need = portfolio.window + 1

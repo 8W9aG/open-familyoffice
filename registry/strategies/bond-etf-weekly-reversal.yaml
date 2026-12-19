@@ -1,0 +1,37 @@
+name: Weekly reversal across bond ETFs, scaled by each fund's volatility
+description: "Lehmann's weekly reversal (1990) applied to bond ETFs. At the start of each week it ranks AGG, IEF, HYG and TLT by minus their 5-day total return over the standard deviation of their last 63 daily total returns. It holds the one with the highest score, if its 5-day return is below zero, and bills when all four rose. The scaling stops TLT, the most volatile fund, from being the largest loser in most weeks. The benchmark is the four funds bought and held in equal shares. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [AGG, IEF, HYG, TLT]
+parameters:
+  lookback: 5
+  vol_window: 63
+  zero: 0
+  holdings: 1
+rule:
+  score:
+    ratio:
+      a:
+        difference:
+          a: {value: {name: zero}}
+          b: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+      b: {volatility: {of: {price: {dividends: reinvested}}, window: vol_window}}
+  when:
+    lt:
+      a: {return: {of: {price: {dividends: reinvested}}, window: lookback}}
+      b: {value: {name: zero}}
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Lehmann (1990)
+  sample_end: 1986-12-31
+  published: 1990
+wanted:
+  - dataset: ishares-premium-discount
+    provider: iShares (BlackRock)
+    access: free
+    adds: "The daily premium or discount of each iShares bond ETF's closing price to its net asset value, so a rule can see a fall that comes from selling pressure on the fund and not from news about rates or credit."
+    expected: "A reversal that buys a fund only when it trades at a discount to its net asset value, with fewer trades and so lower costs than a reversal of every week's loser."
+    impact: medium
