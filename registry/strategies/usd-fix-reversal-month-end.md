@@ -1,5 +1,11 @@
 # The dollar around the European fixes, on the month's last weekday only
 
+## In brief
+
+- **Claim:** On the month's last weekday, when fixing orders are largest, the dollar's rise before the ECB fix and fall after the London fix pays more than four fills cost.
+- **Rule:** On the month's last weekday only, hold EURUSD and GBPUSD short from 08:00 to 14:00 Frankfurt time and long from 16:00 to 22:00 London time, else bills.
+- **Result:** +0.1% a year against bills' +1.8% a year from 2003 to 2026, Sharpe -2.89, with a drawdown of 15%; rejected.
+
 ## The claim
 
 The US dollar rises against the euro and the pound from the European open to the ECB fix, and falls from the London 4 p.m. fix to the end of the New York day. On the month's last weekday, when the fixing orders are largest, a rule that holds EURUSD and GBPUSD short (long the dollar) in the first window, long (short the dollar) in the second, and bills on every other hour, keeps more of that move after costs than `usd-fix-reversal-euro-pound` did, because it trades on one day a month, not on every day.
@@ -48,3 +54,44 @@ Nothing that bears on the rule. The graph (`registry/graphs/all.json`) is built 
 Expected: the costs fall to about 4 fills a month, about 5 bp a month on half the book. If the move a month-end day is at least the everyday move, about 0.5 to 2.5 bp, and more if the month-end orders are larger, the net return is close to bills. It is held 12 hours a month, so its excess over bills is small, and a DSR of 0.95 over the family's three trials is unlikely. The most likely label is still rejected, but with a loss far smaller than the earlier members' ruin.
 
 Refuted: a return before costs on month-end days that is not positive. That says the fixed-sign pattern doesn't hold on the days with the largest fixing orders, perhaps because the month-end flows have a sign of their own (Melvin and Prins). A net return below bills refutes the rule as a trade.
+
+## The result
+
+The test: `scripts/backtest.py usd-fix-reversal-month-end`, on Dukascopy's hourly `EURUSD` and `GBPUSD` mid bars from 2003-05-04 to 2026-12-18 (147,552 periods). Idle cash earned the three-month bill rate, a held pair earned or paid its carry (#1081), and fills paid half the spread and IBKR's spot-FX commission. The record is `backtests/usd-fix-reversal-month-end.json`.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.000 against the level 0.95, over the family's three trials. StepM doesn't reject a zero alpha. The Sharpe ratio over bills is −2.89.
+
+| Metric | This revision, net | Bills |
+| --- | --- | --- |
+| Total | +1.7% | +52.5% |
+| A year | +0.1% | +1.8% |
+| Volatility | 0.6% | 0.0% |
+| Sharpe ratio over bills | −2.89 | n/a |
+| Max drawdown | −14.9% | 0.0% |
+| Costs, share of capital | 36.6% | |
+
+It held a position in 5.0% of the hours, with a mean gross exposure of 1.1%.
+
+**The cut in fills worked. The thesis did not hold.**
+
+- **The costs fell as planned.** The earlier members paid 99% and 104% of their capital in costs, and both lost all of it by 2007. This revision paid 36.6% over 23 years, and it never came near ruin: its worst drawdown is 15%. The fills a month fell from about 88 to about 4. The costs a fill are still higher than the 1.3 bp of the last member's Yahoo test, because the harness estimates the spread from each bar's range before 2024, when no quoted spread is on record.
+- **The move before costs was not positive on month-end days.** The excess over bills, summed over the periods, is about −40% of capital. The costs are 36.6% of it. So before costs the rule earned about −4% over bills in 23 years, a little below zero. Both windows lost after costs: the morning window about −11% and the evening window about −12%, summed. The thesis said that a return before costs that is not positive refutes it. It does: on the days with the largest fixing orders, the euro and the pound did not move with the fixed-sign pattern. Melvin and Prins's finding, that the month-end move takes its sign from the month's equity returns, is one explanation. This test can't tell.
+
+**After the source.** The source's sample ends on 2019-12-31. The 43,455 periods after it give the rule a Sharpe ratio of +3.00 against the bills' +19.82 (the bills barely vary, so their ratio is large), and a mean excess over bills that is not above 0. Both windows lost after the date too (about −3% each, summed, net). The edge didn't hold after the source.
+
+**The family.** The family now counts three trials. `scripts/backtest.py usd-fix-reversal-month-end --family` reran `usd-european-fix-reversal` and `usd-fix-reversal-euro-pound`; their records are committed with this one.
+
+## What it had to do without
+
+- **The exact fix times.** Hourly bars can't hold to the ECB fix at 14:15 Frankfurt time, so the morning window ends at 14:00.
+- **Quoted spreads before 2024.** Before 2024 the harness estimates the spread from each bar's range, which is higher than the 1 bp quoted for these pairs. So the costs here are likely too high, but the result doesn't rest on them: the move before costs was not positive.
+- **A clean Friday exit.** When the month's last weekday is a Friday, the evening window ends at the market's weekly close, and the position was held over the weekend gap in 130 of the months. Those bars sum to about −1.6% of capital, a small part of the −40%. The result doesn't change without them.
+- **A holiday calendar.** `month_end(weekdays)` counts an exchange holiday as a weekday, so a month that ends on a holiday trades that day, not the last trading day.
+
+## Datasets wanted
+
+None. Dukascopy's hourly bars from 2003 cover the paper's sample. A dataset of the month's fixing volumes would let a rule take the side of the flow, but no such dataset is known to be free.
+
+## Literature issues opened
+
+None. Issue #1740 already asks for a review of Krohn, Mueller and Whelan (2021). Melvin and Prins (2015) and Evans (2014) are cited in `fx-month-end-equity-hedge`, and Serfaty (2026) has its page in `docs/literature/costs-first-locked-rules.md`.

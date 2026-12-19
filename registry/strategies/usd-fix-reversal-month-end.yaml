@@ -1,0 +1,23 @@
+name: Short the euro and the pound before the ECB fix, long them after the London fix, on the month's last weekday
+description: "A revision of usd-fix-reversal-euro-pound, which, like its parent, lost to the costs of four fills a day. Krohn, Mueller and Whelan's fixing pattern (2021): the US dollar rises before the main currency fixes and falls after them, as dealers hedge and then unload the fixing orders of their customers. Only on the month's last weekday, when funds rebalance at the London fix and the fixing orders are largest, it holds EURUSD and GBPUSD short (long the dollar) from 08:00 to 14:00 Frankfurt time and long (short the dollar) from 16:00 to 22:00 London time, in equal shares, and bills at all other times. That is about four fills a month, not about 88. The pairs, hours and signs are the last member's and were not tuned. The benchmark is three-month Treasury bills (cash). It is prelive: it trades nothing until promoted. Its hourly bars are Dukascopy's from 2003."
+horizon: hourly
+status: prelive
+benchmark: cash
+family: usd-european-fix-reversal
+tickers: [EURUSD, GBPUSD]
+parameters:
+  pre_start: 7
+  pre_end: 13
+  post_start: 15
+  post_end: 21
+  mid: 14
+  last: 1
+rule:
+  score: difference(clock(Europe/Berlin), $mid)
+  when: month_end(weekdays) <= $last and ((clock(Europe/Berlin) >= $pre_start and clock(Europe/Berlin) < $pre_end) or (clock(Europe/London) >= $post_start and clock(Europe/London) < $post_end))
+  sizing:
+    weights: equal
+    side: sign
+source:
+  cite: Krohn, Mueller and Whelan (2021)
+  sample_end: 2019-12-31
