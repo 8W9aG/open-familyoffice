@@ -2,6 +2,12 @@
 
 Draw `draw-1219045337`: explore, bonds, monthly.
 
+## In brief
+
+- **Claim:** A high-yield bond fund held only while unemployment is not rising beats the fund held always.
+- **Rule:** Each month, hold VWEHX while UNRATE's three-month mean is at or below its value a year earlier, else bills.
+- **Result:** Sharpe +0.21 against VWEHX's +0.33 from 1980 to 2026, with a drawdown of 20% against 31%; rejected.
+
 ## Thesis
 
 **Claim.** A high-yield bond fund earns its credit premium while the labour market holds, and loses it when the labour market turns. So VWEHX (Vanguard High-Yield Corporate Fund), held only while the unemployment rate is not above its level of a year earlier, earns a higher Sharpe ratio than VWEHX held always, with a smaller largest loss.
@@ -17,3 +23,41 @@ Draw `draw-1219045337`: explore, bonds, monthly.
 **Expected result.** A net Sharpe ratio above VWEHX's over the full sample, with a smaller largest loss, chiefly from stepping out in 2008. The fund should be held in about three months of four.
 
 **Refuted if** the net Sharpe ratio is not above VWEHX's, or the largest loss is not smaller, or the deflated Sharpe ratio fails.
+
+## Result
+
+The harness ran the spec over 1980-02-04 to 2026-12-17 (11,814 daily bars), with the rule checked at the start of each month. The verdict is **rejected**. The thesis did not hold.
+
+| | Strategy, net | VWEHX bought and held |
+|---|---|---|
+| Return a year | +5.2% | +6.3% |
+| Volatility | 4.1% | 5.4% |
+| Sharpe ratio | +0.21 | +0.33 |
+| Largest loss | −19.7% | −31.4% |
+
+- The largest loss was smaller, as expected. The Sharpe ratio was lower, which refutes the claim.
+- The deflated Sharpe ratio is 0.927 over 1 trial, under the level of 0.95. StepM does not reject a zero alpha. The excess over the benchmark after costs and tax is negative.
+- It held the fund 65% of the time, less than the three months in four expected. Its in-market return matched the fund's (in-market excess −0.00008% a bar), and it sat at the 12th percentile of random timing with the same exposure (p = 0.88). So the gate chose no better months than chance.
+
+**Why it failed.** The gate is late at both ends. Unemployment rises after spreads have widened and falls long after they have narrowed, so the bills spells covered more rebound than loss. VWEHX against bills in each spell out of the fund:
+
+| Out of the fund from | VWEHX | Bills |
+|---|---|---|
+| 1980-02 | +1.1% | +22.8% |
+| 1981-12 | +33.6% | +19.9% |
+| 1990-05 | +43.8% | +15.6% |
+| 1996-03 | −1.2% | +1.4% |
+| 2001-04 | +13.0% | +4.7% |
+| 2007-12 | +16.9% | +1.9% |
+| 2020-06 | +9.9% | +0.2% |
+| 2023-09 | +22.0% | +14.3% |
+
+Even the 2008 spell lost to the fund: the gate stepped out in December 2007 but stayed in bills until October 2010, through the 2009 rebound. In 2020 the gate turned only in June, after the March loss and through the recovery. Only the high bill rates of 1980–81 and the short spell of 1996 paid. Other macro gates on this fund did better because they read series that lead the cycle: `vwehx-lending-standards` (bank lending standards, Sharpe +0.75 against +0.49) and `vwehx-curve-inversion-exit` (the inverted yield curve, +0.59 against +0.37) both reached paper trade. Unemployment lags the cycle, so it is the wrong clock for a high-yield fund.
+
+## What it did without
+
+- UNRATE is read as known then, but the unemployment rate is a coincident or lagging measure of the cycle. A forecast of growth, or of defaults, would turn earlier.
+
+## Literature
+
+The gate comes from the growth theme of Brooks (2017), which #1541 already plans to review. No new literature issue was opened.
