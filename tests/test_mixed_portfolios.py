@@ -421,8 +421,10 @@ def test_a_price_sleeve_with_a_missing_series_stops_the_run(tmp_path, monkeypatc
     prices = mixed_portfolios.part(reg, reg.portfolios["p"], betting_portfolios.PRICES)
     with pytest.raises(ValueError) as error:
         mixed_portfolios.price_runs(reg, prices, store, _at(12), Settings(FREE))
-    assert str(error.value) == (f"the store {tmp_path} has no lines of a series: "
-                                "s reads fred/FEDFUNDS, fred/DGS10; t reads fred/FEDFUNDS")
+    assert str(error.value) == (
+        f"the store {tmp_path} has no lines of a series: "
+        "s reads fred/FEDFUNDS, fred/DGS10; t reads fred/FEDFUNDS"
+    )
 
 
 def test_the_command_evaluates_a_mixed_portfolio_and_records_it(tmp_path, monkeypatch):
