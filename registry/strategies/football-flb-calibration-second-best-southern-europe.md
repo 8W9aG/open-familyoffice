@@ -2,6 +2,12 @@
 
 Draw `draw-1219082546`: a revise draw for a quarterly strategy in the sports betting market, of `football-flb-calibration-southern-europe`. This thesis was written before any test. It is a new trial in that unit's family (`family: football-flb-calibration`).
 
+## In brief
+
+- **Claim:** The favourite–longshot curves of Italy, Spain and Greece, fitted at Pinnacle, find sides whose second-best bookmaker price earns more than zero.
+- **Rule:** Bet 1% on a home or away team at the second-best of 14 bookmakers' prices when the 95% lower edge of its league's Pinnacle curve is above 1 / that price.
+- **Result:** Sharpe −0.07 and +1.9% a year, against bills' +2.1% a year, from 2015 to 2026, with a drawdown of 3%; rejected.
+
 ## What failed before
 
 `football-flb-calibration-southern-europe` fitted one favourite–longshot curve for each of Serie A (`I1`), La Liga (`SP1`) and the Greek Super League (`G1`), on 1 / the best odds of up to 14 bookmakers, and bet at those best odds. It placed 730 bets and was rejected. Two of its failures come from the price that it used:
@@ -55,3 +61,57 @@ The rule uses no edge of the graph. The graph's series are not match results, so
 Expected: more bets on favourites than in England, most of them in Italy, where the family's slope is steepest. The closing line value should be better than −1.06%. My prior is that the return per unit staked is small, and that the deflated Sharpe ratio stays below 0.95: the rule starts only when Pinnacle has 1,000 matches in a league, about 2015, and the second-best price pays less than the best.
 
 Refuted if the return per unit staked is at or below zero, if the deflated Sharpe ratio is below 0.95, if StepM doesn't reject against `cash`, if the closing line value is negative, or if the return after 2017 is at or below zero.
+
+## The result
+
+The test: `scripts/backtest.py football-flb-calibration-second-best-southern-europe --family`, on `I1`, `SP1` and `G1` (`football-data`). The unit forecast 10,185 matches with closing prices, from February 2015 to May 2026. The run also refreshed the records of the family's nine earlier trials, so each record counts ten trials.
+
+**Verdict label: rejected.** It placed 60 bets, which lost 2.73% per unit staked. It failed the deflated Sharpe ratio (0.011 over 10 trials), StepM, the excess over bills, and the log and Brier scores against Shin's closing odds.
+
+| Measure | Value | `football-flb-calibration-southern-europe` |
+| --- | --- | --- |
+| Bets | 60 | 730 |
+| Return per unit staked | −2.73% | +3.36% |
+| Random bets at the same prices; the favourite | −2.81% (the rule's p = 0.50); −3.23% | −0.31%; −3.30% |
+| Mean closing line value | +0.15% (48.3% of 60 bets beat it) | −1.06% (41.3%) |
+| Bankroll, a year | +1.9% (bills +2.1%) | +2.8% (bills +1.7%) |
+| Bankroll Sharpe ratio | −0.07 | +0.38 |
+| Max drawdown | −3.4% | −8.0% |
+| Log score | 0.9508, against closing 0.9479 (DM `z = +3.17`) | 0.9516, against 0.9460 |
+| Brier score | 0.5645, against closing 0.5625 (DM `z = +3.53`) | 0.5645, against 0.5610 |
+
+The two records cover different years: this one starts in 2015, when Pinnacle has 1,000 matches in a league, and the earlier one in 2003.
+
+A replay of the rule outside the harness gave the same 60 bets and the same return. I made these splits after the test, so they describe the bets. They are not rules to bet.
+
+| Bets | Number | Return per unit staked (standard error) |
+| --- | --- | --- |
+| `I1` | 54 | −13.0% (11.5%) |
+| `SP1` | 0 | — |
+| `G1` | 6 | +89.8% (16.0%) |
+| To 2017; after 2017 | 18; 42 | −3.8% (22.9%); −2.3% (12.8%) |
+| Odds below 1.50; 1.50 to 2.50; 2.50 or more | 27; 30; 3 | −27.3% (12.8%); +10.1% (15.9%); +90.0% (97.1%) |
+| Booksum of the best prices below 1; 1 or more | 26; 34 | +10.2% (19.0%); −12.6% (13.3%) |
+
+- **The bets were on favourites, as expected, but there were few.** The median odds were 1.50, against 3.0 in England, and 54 of the 60 bets were in Italy. Milan, Inter and Juventus took 25 of them. Asking for a second bookmaker removed almost all the bets that the best price had made.
+- **The slope is there, but two bookmakers seldom pay for it.** On all of Pinnacle's matches before 23 July 2025, the slope β is +0.114 in Italy (t = +4.19), +0.078 in Greece (t = +2.38) and +0.062 in Spain (t = +2.27). These fits use all the data, so they are not a test. Each intercept is negative, from −0.026 to −0.046, so the curve lifts only the strong favourites, and by a few points at most.
+- **Each bet needed a soft price above Pinnacle's.** All 60 prices were above Pinnacle's own, by a median of 2.3%. William Hill gave 17 of them, Interwetten 16 and Bwin 12.
+- **The closing line value rose to about zero.** It was −1.06% in the revised unit and is +0.15% here. So the price was no longer worse than the close, as the thesis expected. But a price equal to the fair close earns nothing, and neither did these bets.
+- **After the source.** The 42 bets after 2017 returned −2.3% per unit, and the mean excess over bills was below zero on both sides of the split. The Sharpe ratio of +1.26 after 2017 is that of the bankroll with its bills, against the bills' +3.60.
+- **Greece's six bets all won.** Six wins are too few to read as an edge.
+
+The thesis is refuted. The return per unit staked is below zero, the DSR is below 0.95, StepM doesn't reject, and the return after 2017 is below zero. Only the closing line value met its test. But 60 bets are few: the standard error of the return is 11 points, so this trial can't exclude a small edge, or a small loss.
+
+It shows what the earlier returns in these leagues needed. The bias is in Pinnacle's prices too, but Pinnacle's margin and the second-best price leave almost nothing to bet on. The 730 bets of the revised unit came from the single best quote, and a bettor can't count on that quote.
+
+With ten trials, all rejected, no verdict in the family changed. The earlier trials have the same returns as before, and each deflated Sharpe ratio fell a little, because it now counts ten trials. `football-flb-calibration-southern-europe` fell from 0.373 to 0.361, and `football-flb-calibration-portugal`, the family's best, from 0.950 to 0.946.
+
+## What it did without
+
+- **Pinnacle's prices before 2012/13.** The files have them only from 2012, so the first fits came in February and March 2015, and in January 2017 for Greece.
+- **Pinnacle's prices from 23 July 2025.** The files call them stale, so the rule bets nothing after that day.
+- **Executable prices.** The second-best price is a check on stale quotes, but the files don't say whether a bookmaker would take the bet. The `exchange-executable-odds` entry in `wanted` covers this.
+
+## Literature issues opened
+
+None. The thesis cites Angelini and De Angelis (2019), Shin (1991, 1993) and football-data.co.uk's notes, which `docs/literature/football-betting-efficiency.md`, `docs/literature/shin-betting-odds.md` and `docs/literature/football-data.md` already review.
