@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.111 against the level 0.95, over 33 trial(s)"
+      "reason": "DSR 0.108 against the level 0.95, over 34 trial(s)"
     },
     {
       "name": "StepM",
@@ -82,7 +82,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is -0.000007 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over AGG is -0.000006 a period"
     },
     {
       "name": "data quality",
@@ -97,7 +97,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AGG, 5843 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 13 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AGG, 5844 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 13 times revised"
     },
     {
       "name": "data quality",
@@ -527,7 +527,7 @@
     "mean gross exposure": 0.565494834995,
     "time in market": 0.839027706952,
     "capital efficiency": 0.0218887429104,
-    "dsr": 0.110632198945,
+    "dsr": 0.108037182821,
     "sharpe": 0.0429669820205,
     "sharpe, excess": 0.0175307607063,
     "autocorrelation": -0.00133972829243,
@@ -536,7 +536,7 @@
     "beta, market": -0.0541863985583,
     "beta, market down": -0.0590275002365,
     "beta, market up": -0.048916526761,
-    "excess over competitor": -6.79124682534e-06,
+    "excess over competitor": -6.38005778245e-06,
     "excess over exposure-matched buy and hold": -1.53967952753e-05,
     "exposure null percentile": 0.796,
     "exposure null p-value": 0.204795204795,
