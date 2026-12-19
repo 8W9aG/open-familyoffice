@@ -13,8 +13,12 @@ tick does this, in order:
    registered prediction-market series is pulled daily, so paper trading has its markets
    (#1495).
 2. **Pull.** A series is due once in each period of its horizon (:mod:`schedule`). The tick
-   pulls each due series, records each value that is new or revised (:class:`store.Store`),
-   and logs the pull. A pull that fails is logged, and the tick goes on.
+   first pulls each due series that a live strategy or an active pool's gate reads
+   (:func:`live_first`, #3616). It pulls the other series after step 4, when the live units
+   have acted and the tick has kept what they wrote. So a slow source that no live unit reads
+   can't stop a live strategy. The tick pulls each due series, records each value that is new
+   or revised (:class:`store.Store`), and logs the pull. A pull that fails is logged, and the
+   tick goes on.
 3. **Strategies.** Each live strategy acts on its newest closed bar in a due period. It records a
    backtest's decision at that bar's start and fills at its close (:func:`act_strategy`, #1235,
    #1262). A prediction-market strategy records its orders instead. It records them at the
@@ -39,9 +43,8 @@ import sys
 import time
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
 
 from labinacan.progress import Stages, quiet
 
@@ -67,12 +70,17 @@ from open_familyoffice.data.markets.fetchers import (
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.web import redact
+from open_familyoffice.event_contracts import events_of
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
 from open_familyoffice.pooling import paper as pool_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
 from open_familyoffice.sizing.weights import apply_buffer, buffer_of, net_buffer
+from open_familyoffice.storage.pull_holes import FAILED as FAILED
+from open_familyoffice.storage.pull_holes import PASSED as PASSED
+from open_familyoffice.storage.pull_holes import STALE_AFTER as STALE_AFTER
+from open_familyoffice.storage.pull_holes import stale
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.tick_reads import (
     data_at,
@@ -96,13 +104,6 @@ from open_familyoffice.units import (
 )
 
 Series = tuple[Source, str]  # a series and its bars' horizon, which the store keeps apart
-# A series whose pulls in this time all failed is a hole (#2603). Two days give a daily-only
-# series two pulls, and let an outage of a few hours pass.
-STALE_AFTER = timedelta(hours=48)
-PASSED = ("ok", "no bars")  # the statuses of a pull that passed (:func:`_pull_one`)
-# How a failed pull's status starts. A pull with no key or SEC contact can never pass, so it counts
-# (#3596). Any other skip, such as a used-up quota, doesn't.
-FAILED = ("error: ", "no fetcher for ", "no key: set ", "no contact: set ")
 
 
 @dataclass
@@ -114,18 +115,22 @@ class Report:
     stale: list[str] = field(default_factory=list)  # the series that :func:`stale` lists
 
 
-def _active_needs(registry: Registry) -> dict[Series, list[str]]:
+def _active_needs(
+    registry: Registry, statuses: Collection[str] = ACTIVE
+) -> dict[Series, list[str]]:
     """Each series that an active strategy or pool needs, with every horizon requesting it.
 
     Args:
         registry: The registry.
+        statuses: The statuses of the strategies to read. The default is every active status.
+            Every active pool's gate series is in the result with any statuses.
 
     Returns:
         Requested horizons keyed by ``(source, bars_horizon)``.
     """
     wanted: dict[Series, list[str]] = {}
     for s in registry.strategies.values():
-        if s.status not in ACTIVE:
+        if s.status not in statuses:
             continue
         # An hourly strategy reads a ticker's hourly source too, when it has one (#1360).
         sources = [(*registry.tickers[t].sources, registry.tickers[t].price(bar_horizon(s.horizon)))
@@ -155,9 +160,10 @@ def _active_needs(registry: Registry) -> dict[Series, list[str]]:
                 wanted.setdefault((source, DAILY), []).append(s.horizon)
             else:
                 wanted.setdefault((source, bar_horizon(s.horizon)), []).append(s.horizon)
-        for rate in code.harness_series(registry, s):  # its cash's rates (#461, #1081)
-            if rate.dataset in registry.datasets:
-                wanted.setdefault((rate, DAILY), []).append(DAILY)
+        # Its cash's rates (#461, #1081), and a contract's event dates (#2852), as daily bars.
+        rates = [r for r in code.harness_series(registry, s) if r.dataset in registry.datasets]
+        for daily in [*events_of(registry, [s]).values(), *rates]:
+            wanted.setdefault((daily, DAILY), []).append(DAILY)
     for source in pool_paper.gate_series(registry):
         wanted.setdefault((source, DAILY), []).append(DAILY)
     return wanted
@@ -203,6 +209,27 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
         if t.wikipedia is not None:
             wanted.setdefault((Source(wikipedia.DATASET, t.wikipedia), DAILY), []).append(DAILY)
     return {series: finest(horizons) for series, horizons in wanted.items()}
+
+
+def live_first(
+    registry: Registry, needed: Mapping[Series, str]
+) -> tuple[dict[Series, str], dict[Series, str]]:
+    """Split the planned series into those that the live units read, and the rest (#3616).
+
+    The tick pulls the first part, lets the live units act, and only then pulls the rest. So
+    a slow source that no live unit reads can't stop a live strategy.
+
+    Args:
+        registry: The registry.
+        needed: Each series' horizon, with its bars' (:func:`needs`).
+
+    Returns:
+        The two parts, each in the order of ``needed`` and with its horizons. The first part
+        has the series of each live strategy and the gate series of each active pool.
+    """
+    live = _active_needs(registry, (LIVE,))
+    first = {series: h for series, h in needed.items() if series in live}
+    return first, {series: h for series, h in needed.items() if series not in live}
 
 
 def pull(
@@ -387,35 +414,6 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     return "acted"
 
 
-def stale(pulls: Iterable[dict[str, Any]], now: datetime, planned: Collection[str]) -> list[str]:
-    """The series whose every pull failed in the last :data:`STALE_AFTER` (#2603).
-
-    A series counts when at least one of its pulls in that time failed (:data:`FAILED`) and
-    none passed (:data:`PASSED`). A pull with no API key counts as failed (#3596). Any other
-    skipped pull, such as one past a quota, neither passes nor fails. A series that the tick
-    no longer plans doesn't count, such as the old key of a renamed symbol (#2649).
-
-    Args:
-        pulls: The records of ``pulls.jsonl`` (:meth:`Store.pulls`).
-        now: The tick's time.
-        planned: The keys of the series that the tick plans, due or not (``Report.pulls``).
-
-    Returns:
-        The series' keys (:func:`store.series_key`), sorted.
-    """
-    failed, passed = set(), set()
-    for record in pulls:
-        if datetime.fromisoformat(record["at"]) < now - STALE_AFTER:
-            continue
-        source = Source(record["dataset"], record["symbol"])
-        key = series_key(source, record.get("horizon", DAILY))
-        if record["status"] in PASSED:
-            passed.add(key)
-        elif record["status"].startswith(FAILED):
-            failed.add(key)
-    return sorted((failed - passed) & set(planned))
-
-
 def run(
     registry: Registry,
     store: Store,
@@ -423,8 +421,13 @@ def run(
     fetchers: Mapping[str, Fetcher] = FETCHERS,
     implementation: Callable[[str], code.Targets | None] = code.implementation,
     odds: odds_api.Get = odds_api.request,
+    checkpoint: Callable[[], None] = lambda: None,
 ) -> Report:
-    """Run one tick: plan, pull, then let the strategies and the portfolios act.
+    """Run one tick: plan, pull the live units' series, let them act, then pull the rest.
+
+    The live units act before the tick pulls the series that no live unit reads (#3616). The
+    tick then writes the state and calls ``checkpoint``. So a slow or hanging source that no
+    live unit reads can't stop or lose an action.
 
     Args:
         registry: The registry.
@@ -433,6 +436,8 @@ def run(
         fetchers: The fetcher of each dataset.
         implementation: Finds a strategy's code.
         odds: Makes a request of The Odds API for a betting strategy (:mod:`paper_trading.betting`).
+        checkpoint: Keeps what the tick wrote so far, after the units act and before the
+            other pulls, such as a commit of the Modal Volume.
 
     Returns:
         What the tick did.
@@ -443,8 +448,9 @@ def run(
     missing = missing_fetchers(_active_needs(registry), fetchers)
     if missing:
         raise ValueError(f"no fetcher for dataset(s): {', '.join(missing)}")
+    first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
-        report = Report(pulls=pull(store, fetchers, needs(registry), now))
+        report = Report(pulls=pull(store, fetchers, first, now))
         report.pulls.update(betting_paper.pull(registry, store, now, odds))  # #3252
         for s in registry.strategies.values():
             if s.status != LIVE:
@@ -459,22 +465,26 @@ def run(
         for p in registry.portfolios.values():
             if p.status == LIVE:
                 report.actions[f"portfolios/{p.id}"] = act_portfolio(registry, store, p.id, now)
+    checkpoint()  # after the batch, so the state has the actions (#3616)
+    report.pulls.update(pull(store, fetchers, rest, now))
     return report
 
 
-def main(root: Path, now: datetime | None = None) -> Report:
+def main(root: Path, now: datetime | None = None,
+         checkpoint: Callable[[], None] = lambda: None) -> Report:  # fmt: skip
     """Run one tick on the store at ``root``, and print what it did as JSON.
 
     Args:
         root: The store's folder: the Modal Volume's mount.
         now: The tick's time, or None for the clock's.
+        checkpoint: Keeps what the tick wrote once the live units act (:func:`run`).
 
     Returns:
         What the tick did.
     """
     now = now or datetime.now(UTC)
     store = Store(root)
-    report = run(load(), store, now)
+    report = run(load(), store, now, checkpoint=checkpoint)
     report.stale = stale(store.pulls(), now, report.pulls)
     print(json.dumps({"pulls": report.pulls, "actions": report.actions,
                       "stale": report.stale}, sort_keys=True))  # fmt: skip

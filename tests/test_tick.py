@@ -343,8 +343,11 @@ def test_main_reports_a_series_whose_pulls_all_failed_for_two_days(tmp_path, cap
     store = Store(tmp_path)
     store.log_pull(Source("sec-insiders", "320193"), T0 - timedelta(hours=1), "error: 403")
     planned = tick.Report(pulls={"sec-insiders/320193": "not due"})
-    monkeypatch.setattr(tick, "run", lambda reg, store, now: planned)
-    report = tick.main(tmp_path, T0)
+    checkpoints = []
+    keep = lambda: checkpoints.append("kept")  # noqa: E731
+    monkeypatch.setattr(tick, "run", lambda reg, store, now, checkpoint: checkpoint() or planned)
+    report = tick.main(tmp_path, T0, keep)
+    assert checkpoints == ["kept"]  # main passes its checkpoint on (#3616)
     assert report.stale == ["sec-insiders/320193"]
     assert json.loads(capsys.readouterr().out)["stale"] == ["sec-insiders/320193"]
 
@@ -409,8 +412,14 @@ def test_stale_reads_a_record_with_no_horizon_as_daily():
 
 def test_main_takes_the_clocks_time_by_default(tmp_path, monkeypatch):
     seen = {}
-    monkeypatch.setattr(tick, "run", lambda reg, store, now: seen.update(now=now) or tick.Report())
+
+    def run(reg, store, now, checkpoint):
+        seen.update(now=now, kept=checkpoint())  # by default the checkpoint keeps nothing
+        return tick.Report()
+
+    monkeypatch.setattr(tick, "run", run)
     tick.main(tmp_path)
+    assert seen["kept"] is None
     assert seen["now"].tzinfo is UTC and (datetime.now(UTC) - seen["now"]).total_seconds() < 60
 
 
@@ -588,7 +597,8 @@ def test_a_tick_and_a_pull_write_the_state_once(root, tmp_path, monkeypatch):  #
     assert pulled > 1 and folds == [pulled]
     folds.clear()
     tick.run(registry, Store(tmp_path / "run"), T0, fetchers, lambda _: None)
-    assert folds == [pulled]
+    first, rest = tick.live_first(registry, tick.needs(registry))
+    assert rest and folds == [len(first), len(rest)]  # one write before the checkpoint (#3616)
 
 
 def test_an_hourly_series_is_not_due_again_in_the_hour_of_its_last_pull(tmp_path):
@@ -603,3 +613,45 @@ def test_a_tick_doesn_t_act_on_a_bar_that_has_not_closed_at_its_time(root, tmp_p
     report = tick.run(load(root), store, T0, fetchers, code({"pair": {"AAA": 0.5}}))
     assert report.actions["strategies/pair"] == "no new bar"
     assert store.ledger("strategies", "pair") == []
+
+
+class Cutoff(BaseException):
+    """The run is cut off, as at Modal's time limit, while a pull hangs."""
+
+
+def test_a_hanging_source_that_no_live_unit_reads_doesn_t_stop_a_live_strategy(root, tmp_path):  # noqa: F811
+    # #3616: hold-a is live and reads AAA and DGS10. pair is prelive and also reads BBB, whose
+    # source hangs until the run is cut off. hold-a acts, and the tick keeps it, first.
+    _status(root, "hold-a", "live")
+    _status(root, "pair", "prelive")
+    store, fetchers, events = Store(tmp_path), Fetchers(), []
+    keep = lambda: events.append("checkpoint")  # noqa: E731
+
+    def hangs(symbol, horizon, last):
+        if symbol != "BBB":
+            return fetchers._fetch(symbol, horizon, last)
+        events.append(("BBB", store.ledger("strategies", "hold-a")))
+        raise Cutoff
+
+    with pytest.raises(Cutoff):
+        tick.run(load(root), store, T0, {"prices": hangs, "rates": fetchers._fetch},
+                 code({"hold-a": {"AAA": 1.0}}), checkpoint=keep)  # fmt: skip
+    acted = [{"at": "2026-01-05T00:00:00+00:00", "targets": {"AAA": 1.0}, "prices": {"AAA": 101.0}}]
+    assert events == ["checkpoint", ("BBB", acted)]
+    assert Store(tmp_path).last_action("strategies", "hold-a") is not None  # the state has it
+
+
+def test_the_live_units_series_come_first_in_the_order_they_are_planned(root):  # noqa: F811
+    _status(root, "hold-a", "prelive")
+    _status(root, "pair", "live")
+    registry = load(root)
+    first, rest = tick.live_first(registry, tick.needs(registry))
+    assert first == {(Source("prices", "AAA"), "daily"): "daily",
+                     (Source("prices", "BBB"), "daily"): "daily"}  # fmt: skip
+    assert rest == {(Source("rates", "DGS10"), "daily"): "daily"}
+    # A traded series' event dates come first too: before #3616 only a graph pulled them.
+    aaa = root / "tickers" / "AAA.yaml"
+    aaa.write_text(aaa.read_text() + "events: DGS10\n")
+    registry = load(root)
+    first, rest = tick.live_first(registry, tick.needs(registry, []))
+    assert first[Source("rates", "DGS10"), "daily"] == "daily" and rest == {}
