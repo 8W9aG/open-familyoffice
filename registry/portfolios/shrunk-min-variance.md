@@ -2,7 +2,7 @@
 
 - **Claim:** Shrunk minimum-variance weights give the lowest volatility and drawdown of the portfolios and beat `1/N` on Sharpe ratio.
 - **Rule:** Hold six multi-asset strategies, with long-only Ledoit-Wolf shrunk minimum-variance weights over 120 daily bars, rebalanced weekly.
-- **Result:** Sharpe +0.32 against the 7-ticker buy and hold's +0.56 from 1993 to 2026, with a drawdown of 21% against 87%, under protocol version 10 (#2836); candidate.
+- **Result:** Sharpe +0.40 against the 7-ticker buy and hold's +0.56 from 1993 to 2026, with a drawdown of 17% against 87%; candidate.
 
 ## Why this portfolio was chosen
 
@@ -60,3 +60,7 @@ The pool holds the exact same six `#425` strategies as `inverse-volatility` and 
 **Note, 2026-12-08 (#1903): the verdict is now rejected, not candidate.** The rerun under decision rule version 7 (`backtests/portfolios/shrunk-min-variance.json`) uses Coinbase BTC-USD bars from 2015-07-20 in place of the earlier 2014-09-18 Yahoo series (9,923 periods against 10,009). That lowers the DSR from 0.980 to 0.924, below the 0.95 level. The primary benchmark stays buy and hold (+2640.9% against reset weekly +2640.9%). The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text above is from the run before the change.
 
 **Note, 2026-12-09 (#2314): the verdict is candidate again.** The rerun dates each daily currency bar on the day of its close. A bar before 2010-08-04 stays on its own day, and a later bar moves to the day before, in every year. The later bars also add a Sunday period in each week before BTC's bars start (10,178 periods against 9,926). The DSR rises from 0.938 to 0.953, just above the 0.95 level. StepM and the excess after costs and tax still fail. The text above is from earlier runs.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.31 to +0.40, the maximum drawdown from 21% to 17%, and the turnover from 2.61% to 1.57% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.

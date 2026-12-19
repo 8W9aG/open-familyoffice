@@ -6,7 +6,7 @@ Draw `draw-1212231533`: a revise draw for a daily portfolio in the equities mark
 
 - **Claim:** Without its losing commodity sleeve, the parent's inverse-volatility mix of a yen rule, crypto and equity timing beats its best sleeve.
 - **Rule:** Hold `yen-stress-trend-exit`, `crypto-vix-calm` and `equity-premium-timing`, reweighted each day by inverse volatility over 252 daily returns.
-- **Result:** Sharpe +0.65 against buy and hold's +0.59 from 1993 to 2026, with a drawdown of 35% against 89%; candidate.
+- **Result:** Sharpe +0.70 against buy and hold's +0.59 from 1993 to 2026, with a drawdown of 44% against 89%; candidate.
 
 ## The claim
 
@@ -85,3 +85,7 @@ The harness says **candidate**. The run covers 1993-02-01 to 2026-12-11, 10,244 
 ## Literature
 
 No new issue. Maillard, Roncalli and Teïletche (2010) is reviewed in `docs/literature/equal-risk-contribution.md`. The sleeves' own sources are covered by their write-ups.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.64 to +0.70, the maximum drawdown from 35% to 44%, and the turnover from 4.24% to 2.75% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.

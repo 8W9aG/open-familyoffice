@@ -15,7 +15,7 @@ The suggested `eurusd-real-value-band` acts each quarter. The portfolio rebalanc
 
 - **Claim:** Currency carry, momentum and value earn at different times, so inverse-volatility weights on five such rules beat the best rule alone.
 - **Rule:** Hold `eurusd-carry`, `eurusd-real-value-band`, `g10-fx-carry-high-vix`, `g10-fx-momentum-3m` and `time-series-momentum-long-capped-fx`, each weighted by the inverse of its last 252 days' volatility, set again each month.
-- **Result:** Sharpe +0.01 against buy and hold's +0.28 from 1996 to 2026, with a drawdown of 20% against 33%; rejected.
+- **Result:** Sharpe +0.02 against buy and hold's +0.32 from 1996 to 2026, with a drawdown of 15% against 32%; rejected.
 
 ## The claim
 
@@ -88,3 +88,7 @@ The portfolio lost 4.4% in 2008 and made 5.9% in 2022.
 
 - Kroencke, Schindler and Schrimpf (2014): #1950, for its sample, its weighting of the composite FX style portfolio and its out-of-sample test.
 - Asness, Moskowitz and Pedersen (2013) is reviewed in `docs/literature/value-momentum-everywhere.md`.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.02 to +0.02, the maximum drawdown from 15% to 15%, and the turnover from 2.14% to 2.11% a period. The verdict stays "rejected". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
