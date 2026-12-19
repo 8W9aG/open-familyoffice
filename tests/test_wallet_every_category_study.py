@@ -210,3 +210,8 @@ def test_the_study_gives_every_ranking_and_stops_on_a_changed_decile(
     earlier[1] = {**earlier[1], "rows": [{**r, "mean": 9.0} for r in earlier[1]["rows"]]}
     with pytest.raises(SystemExit, match="decile 1"):
         ws.study_lines(contracts, markets, cutoffs, logs, sample, earlier, 5)
+
+
+def test_the_run_ends_when_the_earlier_paper_s_did():
+    lines = [{"experiment": "deciles"}, {"experiment": "sample", "at": "2026-12-17T11:00:00+00:00"}]
+    assert ws.run_time(lines) == datetime(2026, 12, 17, 11, tzinfo=UTC)

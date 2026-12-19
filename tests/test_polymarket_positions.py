@@ -105,7 +105,7 @@ def test_markets_of_one_event_have_their_own_ids():
     one, two = (f"0x02268362b61a926c9d66ee0ff0416c4a8e000{k}00" for k in (3, 4))
     assert positions.market_id(one) != positions.market_id(two)
     assert positions.market_id("0xAB") == positions.market_id("0xab")
-    assert positions.market_id("0xab").is_integer() and 0 <= positions.market_id("0xab") < 2**52
+    assert positions.market_id("0xab") == 2902938563955707.0 < 2**52  # exact in a float
 
 
 @pytest.mark.parametrize(

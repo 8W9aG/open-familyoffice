@@ -8,9 +8,9 @@ traded. This script chooses the wallets, and pulls each one's positions
 
 The stored trades hold a wallet's id, not its address. So the script first reads the addresses
 from the Data API's trades of each daily Bitcoin market. It keeps them in ``wallets.json``,
-beside the store. It then pulls two groups of wallets: those with enough settled markets in the
-six series of the earlier paper, and one wallet in :data:`ONE_IN` of all. A wallet whose file
-is in the store already is not read again, so a run that stops goes on from there.
+beside the store. It then pulls two groups of wallets. The first has enough settled markets in
+the six series of the earlier paper. The second is one wallet in :data:`ONE_IN` of all. A wallet
+whose file is in the store already is not read again. So a run that stops goes on from there.
 
 It asks at most :data:`THREADS` pages at once, far below the API's limit of 200 requests in 10
 seconds. Copy ``observations/polymarket-wallets`` from the Volume into the store first.
@@ -143,7 +143,14 @@ def pull_all(store: Store, wallets: Sequence[str], read: polymarket.Get) -> int:
     progress, total = Progress("Wallets read", len(todo)), 0
 
     def one(wallet: str) -> list[Bar]:
-        """One wallet's bars."""
+        """One wallet's bars.
+
+        Args:
+            wallet: Its address.
+
+        Returns:
+            The bars.
+        """
         return tried(lambda: positions.fetch(wallet, "daily", None, read))
 
     with ThreadPoolExecutor(THREADS) as pool:

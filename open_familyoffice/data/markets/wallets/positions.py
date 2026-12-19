@@ -48,10 +48,10 @@ CRYPTO_WORDS = re.compile(
 
 
 def market_id(condition: str) -> float:
-    """A market's id: the first 52 bits of a hash of its condition id, as a float.
+    """A market's id, as a float: the first 52 bits of a hash of its condition id.
 
-    The condition ids of one event's markets can share their first digits, so the id is not
-    the first digits of the condition id itself.
+    The condition ids of one event's markets can share their first digits. So the id is a hash,
+    not those digits.
 
     Args:
         condition: The market's condition id.

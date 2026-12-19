@@ -1,9 +1,9 @@
 """Rank Polymarket wallets on every market that they traded, in every category (#3539).
 
 The paper ``papers/polymarket-wallet-wide-ranking`` ranked each wallet on six series. This study
-ranks the same wallets on their whole record: each settled or closed position that the Data API
-gives for the wallet (``polymarket-wallet-positions``). The outcome stays each wallet's taker
-trades in the next 30 days of the daily Bitcoin series, at the same cut-offs.
+ranks the same wallets on their whole record. That is each settled or closed position that the
+Data API gives for the wallet (``polymarket-wallet-positions``). The outcome stays each wallet's
+taker trades in the next 30 days of the daily Bitcoin series, at the same cut-offs.
 
 - :data:`RANKINGS` gives the rankings: the log that ranks, the wallets that are ranked, and the
   skill (``wallet_record_measures``).
@@ -14,8 +14,8 @@ trades in the next 30 days of the daily Bitcoin series, at the same cut-offs.
 - ``halves`` asks how often a skilled wallet is skilled again, and ``stayed`` how many wallets of
   each decile trade on.
 
-The run ends at the time of the family's recorded run, as the earlier studies did. No run here
-is a new trial. The results go to ``papers/polymarket-wallet-every-category/results.jsonl``:
+The run ends at the time of the earlier paper's run. No run here is a new trial. The results
+go to ``papers/polymarket-wallet-every-category/results.jsonl``:
 
     uv run python scripts/wallet_every_category_study.py --root <store>
 
@@ -58,9 +58,8 @@ WORKERS = 8  # the processes that read the wallets' files
 # in the daily Bitcoin markets, outside crypto and in crypto.
 BITCOIN, SIX, EVERY = "bitcoin", "six", "every"
 BRIDGE, OUTSIDE, CRYPTO = "bitcoin positions", "outside crypto", "crypto"
-# The wallets that are ranked: those with enough markets in the daily Bitcoin series, those of
-# them with enough markets outside crypto, those with enough in the six series, and one trader
-# in ten.
+# The wallets that are ranked. SAME has enough markets in the daily Bitcoin series, and MIXED
+# has enough outside crypto too. WIDER has enough in the six series. SAMPLE is one trader in ten.
 SAME, MIXED, WIDER, SAMPLE = "same", "mixed", "wider", "sample"
 RANKINGS = tuple((log, pool, skill) for pool, logs in (
     (SAME, (BITCOIN, SIX, BRIDGE, EVERY)),
@@ -219,24 +218,39 @@ def _read(task: tuple[Path, str, float]) -> Any:  # pragma: no cover (a worker p
     return np.array(rows, dtype=float).reshape(-1, 6)
 
 
-def load_series(root: Path) -> tuple[datetime, list[Contract], list[Contract]]:  # pragma: no cover
-    """The contracts of the six series, at the time of the family's recorded run.
+def run_time(earlier: Sequence[dict[str, Any]]) -> datetime:
+    """The time at which the earlier paper's run ends.
+
+    The family's backtest can be recorded again, with a later time. So the time comes from the
+    paper's own results, and both studies read the same markets.
+
+    Args:
+        earlier: The earlier paper's results.
+
+    Returns:
+        The time.
+    """
+    return datetime.fromisoformat(next(x["at"] for x in earlier if x["experiment"] == "sample"))
+
+
+def load_series(root: Path, at: datetime
+                ) -> tuple[list[Contract], list[Contract]]:  # pragma: no cover  # fmt: skip
+    """The contracts of the six series, as known at a time.
 
     Args:
         root: The staging store.
+        at: The time.
 
     Returns:
-        The run's time, the daily Bitcoin contracts and those of the other series.
+        The daily Bitcoin contracts and those of the other series.
     """
     from open_familyoffice import event_replay as er
     from open_familyoffice import units
 
     registry, store = units.load(), Store(root)
     unit = registry.strategies[study.FAMILY]
-    at = datetime.fromisoformat(json.loads((study.ROOT / "backtests" / f"{study.FAMILY}.json")
-                                           .read_text())["run"])  # fmt: skip
     own = er.load(store, er.series_of(registry, unit), at, er.venues_of(registry, [unit]))
-    return at, own, er.load(store, [Source(DATASET, s) for s in wide_study.WIDE], at)
+    return own, er.load(store, [Source(DATASET, s) for s in wide_study.WIDE], at)
 
 
 def load_positions(root: Path, wallets: Sequence[str], at: datetime) -> rm.Log:  # pragma: no cover
@@ -270,7 +284,9 @@ def main() -> None:  # pragma: no cover (local store)
     root = parser.parse_args().root
     stages = Stages(4)
     stages.next("Loading the six series")
-    at, contracts, others = load_series(root)
+    earlier = [json.loads(x) for x in wide_study.OUT.read_text().splitlines()]
+    at = run_time(earlier)
+    contracts, others = load_series(root, at)
     markets, six = (wm.settled_markets(c) for c in (contracts, [*contracts, *others]))
     cutoffs = [markets[0].settled + study.STEP * k for k in range(
         1, (markets[-1].settled - markets[0].settled) // study.STEP + 1)]  # fmt: skip
@@ -284,7 +300,6 @@ def main() -> None:  # pragma: no cover (local store)
             CRYPTO: every.where(every.crypto == 1)}  # fmt: skip
     stages.next("Ranking on every market")
     sample = {wallet_id(w) for w in wallets if pulled.sampled(w)}
-    earlier = [json.loads(x) for x in wide_study.OUT.read_text().splitlines()]
     lines = study_lines(contracts, markets, cutoffs, logs, sample, earlier)
     stages.next("Writing the results")
     lines.append({"experiment": "sample", "at": at.isoformat(), "wallets": len(wallets),

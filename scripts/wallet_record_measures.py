@@ -1,15 +1,15 @@
 """Rank Polymarket wallets on their records as arrays, with two skills (#3539).
 
 ``wallet_copy_measures`` keeps one object for each settled market. The whole records of some
-thousand wallets have millions of markets, so here a :class:`Log` holds them as arrays: one
-row for each wallet and market, in the order that the results were known.
+thousand wallets have millions of markets, so here a :class:`Log` holds them as arrays. It has
+one row for each wallet and market, in the order that the results were known.
 
 Each skill is a t-statistic over a wallet's markets, so it is clustered by market:
 
-- :data:`EQUAL` is the skill of ``wallet_book``: the mean of the returns per dollar, each market
-  counted once, over its standard error.
-- :data:`STAKE` is the pooled return, the profit of every market over the dollars of every
-  market, over its standard error as a ratio of two sums. So each market counts by its stake.
+- :data:`EQUAL` is the skill of ``wallet_book``. It is the mean of the returns per dollar over
+  its standard error, with each market counted once.
+- :data:`STAKE` is the pooled return over its standard error. The pooled return is a ratio of two
+  sums, all the profit over all the dollars. So each market counts by its stake.
 """
 
 from __future__ import annotations
@@ -343,7 +343,7 @@ def follow(contracts: Sequence[Contract], fee_of: wm.FeeOf, log: Log, kind: str,
     """Each group's follower gains at each delay, with the groups ranked once a day.
 
     ``wallet_copy_measures.follow_gains`` ranks again after each settlement. With every market
-    that would be millions of rankings, so here each day's groups come from the results known
+    that would be millions of rankings. So here each day's groups come from the results known
     at its start, 00:00 UTC.
 
     Args:
