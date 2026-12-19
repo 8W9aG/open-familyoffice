@@ -43,6 +43,7 @@ from labinacan.progress import Progress
 from open_familyoffice.data.markets import football, web
 
 DIVISION = "AFL"  # the division code of the match rows, and their file's name
+DATASET = "afl-tables"  # the dataset's id in registry/datasets/
 FIRST = 1897  # the first season on AFL Tables
 URL = "https://afltables.com/afl/seas/{season}.html"
 AGENT = "Mozilla/5.0 (compatible; research)"  # a generic agent, as the issue asks
