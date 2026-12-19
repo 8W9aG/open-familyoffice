@@ -1,0 +1,4 @@
+name: "4 English football divisions"
+description: "The Premier League, the Championship, League One and League Two, from football-data.co.uk."
+kind: set
+members: [E0, E1, E2, E3]

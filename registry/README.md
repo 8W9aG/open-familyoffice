@@ -1,6 +1,6 @@
 # The registry
 
-The project's research units. Each unit is one YAML file, `registry/<kind>/<id>.yaml`, and the file's name is the unit's id. An id has letters, digits, `.`, `_` and `-`, and starts with a letter or a digit. `open_familyoffice/units.py` reads the files and checks them, and the site gives each unit a page. Do not write the links back, such as the tickers of a dataset. The loader works them out.
+The project's research units, and the baskets of tickers that they share. Each is one YAML file, `registry/<kind>/<id>.yaml`, and the file's name is the unit's id. An id has letters, digits, `.`, `_` and `-`, and starts with a letter or a digit. `open_familyoffice/units.py` reads the files and checks them, and the site gives each unit a page. Do not write the links back, such as the tickers of a dataset. The loader works them out.
 
 ## Datasets
 
@@ -91,6 +91,25 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 
 **Spun-off companies (`spinco-prices`, #829, #889).** Each kept spinco in `sec-edgar/spin-offs` has a ticker `SPINCO-<CIK>` sourced from `spinco-prices/<CIK>`, so a reused symbol can't mix two companies. The initial pull kept 70 survivors of 779 spincos from Yahoo. Alpha Vantage then filled 21 that Yahoo drops, delisted ones or ones whose symbol Yahoo gives to a later company, as `SPINCO-<CIK>` from `spinco-prices-av/<CIK>` (#970). The pull of 2026-12-02 counted 560 with no distribution date, 110 with no XBRL ticker, 5 with no prices from either source and 13 mismatched.
 
+## Baskets
+
+`registry/baskets/<id>.yaml` is a named group of tickers that strategies share, such as the S&P 100 (#3327). A strategy says `basket: sp100` in place of a list of tickers. `open_familyoffice/baskets/__init__.py` reads the files.
+
+| Field | What it is |
+| --- | --- |
+| `name` | its name as people read it |
+| `description` | what it holds, and its limits, such as survivorship bias |
+| `kind` | `index`, `sector`, `theme` or `set`. A `set` is a fixed list, such as the football divisions |
+| `members` | the ids of its tickers, at least one |
+| `index` | an `index` basket's, and only its: the index whose history the rule's `member` input reads, such as `sp100` |
+| `source`, `formed` | a `sector`'s or a `theme`'s, and only theirs: the `https://` page that states the members, and the date they were chosen |
+| `proxy` | optional: the tradable ticker of a fund that tracks the basket |
+
+- **The order of the members counts.** A strategy's fingerprint hashes its tickers in order. So a list moved to a basket in the same order keeps its backtest. An edit to a basket's members makes the backtest of each of its strategies stale.
+- **Don't write out a list that a basket holds.** A test fails when a strategy's `tickers` are a basket's members in the same order.
+- **An index basket isn't point in time by itself.** It lists each ticker that was a member at any time. The rule's `member` input says who could be held on each date.
+- **No strategy can be on a sector or a theme yet.** Its members were chosen on the `formed` date, so a backtest from before it looks ahead. The harness can't start a backtest at that date yet, and the loader refuses the strategy.
+
 ## Strategies
 
 `registry/strategies/<id>.yaml` is a rule that turns data into actions on one or more tickers.
@@ -101,7 +120,8 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 | `description` | what it does, in one paragraph |
 | `horizon` | how often it acts: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
 | `status` | `prelive` (worked on), `live` (paper traded) or `retired` (stopped) |
-| `tickers` | the ids of the tickers that it trades, at least one |
+| `tickers` | the ids of the tickers that it trades, at least one. A strategy gives `tickers` or `basket`, not both |
+| `basket` | the id of a basket, or a list of them, in place of `tickers` (#3327): see *Baskets*. The strategy trades every member, each once, in the basket's order |
 | `reads` | optional: registered ticker ids that a rule's `ticker()` input may read without trading (#1411). The harness and the tick pull their prices, and they are never scored, held, costed, checked or put in the benchmark. They may be untradable, and may not repeat an id in `tickers` |
 | `datasets` | optional: the series that it reads beyond its tickers' sources, each a `dataset` (an id) and its `symbol` there, such as FRED's `DGS10` |
 | `parameters` | optional: each parameter's name and its one value, a string, a number or `true`/`false`, such as `lookback: 20`. The trial ledger (#7) and the sensitivity tests (#11) name them |

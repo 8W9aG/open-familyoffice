@@ -149,9 +149,10 @@ def test_a_pull_with_no_key_is_skipped_and_tried_again_next_tick(tmp_path, monke
     store = Store(tmp_path)
     registry = _registry(_strategy())
     statuses = betting_paper.pull(registry, store, T0)
-    assert statuses == {"the-odds-api/P1/odds": "skipped: no ODDS_API_KEY"}
+    assert statuses == {"the-odds-api/P1/odds": "no key: set ODDS_API_KEY"}
     assert _last(store) is None
-    assert store.pulls()[-1]["status"] == "skipped: no ODDS_API_KEY"
+    assert store.pulls()[-1]["status"] == "no key: set ODDS_API_KEY"
+    assert tick.stale(store.pulls(), T0, statuses) == ["the-odds-api/P1/odds"]  # #3596
 
 
 def test_a_failed_pull_is_logged_redacted_and_waits_for_its_interval(tmp_path, monkeypatch):

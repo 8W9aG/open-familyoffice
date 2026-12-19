@@ -3,7 +3,7 @@ description: "On the four English divisions, E0 to E3. A season's away share is 
 family: football-low-home-share-away
 horizon: quarterly
 status: prelive
-tickers: [E0, E1, E2, E3]
+basket: football-england
 benchmark: cash
 parameters:
   min_matches: 100

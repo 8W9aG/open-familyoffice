@@ -101,7 +101,7 @@ def test_save_needs_a_time_zone(tmp_path):
 
 def test_a_request_with_no_key_is_skipped(monkeypatch):
     monkeypatch.delenv(odds_api.KEY, raising=False)
-    with pytest.raises(FetchSkipped, match="skipped: no ODDS_API_KEY"):
+    with pytest.raises(FetchSkipped, match="^no key: set ODDS_API_KEY$"):
         odds_api.request(odds_api.URL, {})
 
 

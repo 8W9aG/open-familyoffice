@@ -3,7 +3,7 @@ description: "A revision of crypto-same-month-seasonal, after the stock seasonal
 horizon: monthly
 status: prelive
 family: crypto-same-month-seasonal
-tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+basket: crypto-coinbase
 parameters:
   month: 30
   lag: 335

@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import tick
+from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.graphs import Graph, Member
 from open_familyoffice.store import Bar, Store
@@ -329,9 +330,12 @@ def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsy
 
     for dataset in list(tick.FETCHERS):  # no network, whatever keys the environment holds
         monkeypatch.setitem(tick.FETCHERS, dataset, offline)
+    monkeypatch.delenv(odds_api.KEY, raising=False)
     report = tick.main(tmp_path, T0)
     out = capsys.readouterr().out
-    assert json.loads(out) == {"pulls": report.pulls, "actions": report.actions, "stale": []}
+    keyless = sorted(key for key in report.pulls if key.startswith("the-odds-api/"))
+    assert keyless  # a missing key is a hole, and no other skip is (#3596)
+    assert json.loads(out) == {"pulls": report.pulls, "actions": report.actions, "stale": keyless}
     assert out.startswith('{"actions": ')  # keys in order, so logs compare line by line
 
 
@@ -359,7 +363,7 @@ def test_stale_lists_each_series_that_failed_with_no_pass_in_two_days():
         _pull("fred", "error: timeout", 1),
         _pull("sec-xbrl", "no bars", 5),  # an empty first pull passes
         _pull("sec-xbrl", "error: IncompleteRead", 1),
-        _pull("alpha-vantage", "no key: set ALPHA_VANTAGE_API_KEY", 1),  # a skip doesn't fail
+        _pull("alpha-vantage", "no data: the quota is used up", 1),  # a skip doesn't fail
         _pull("sec-text", "ok", 48.1),  # a pass before the window doesn't count
         _pull("sec-text", "error: 403", 1),
         _pull("cot", "error: 500", 48.1),  # a failure before the window doesn't count
@@ -371,6 +375,18 @@ def test_stale_lists_each_series_that_failed_with_no_pass_in_two_days():
                                               "sec-insiders/X", "sec-text/X"]  # fmt: skip
     assert tick.stale([], T0, planned) == []
     assert timedelta(hours=48) == tick.STALE_AFTER
+
+
+def test_stale_lists_a_series_whose_key_or_contact_is_missing():
+    # #3596: The Odds API had no key for weeks, and nothing reported it.
+    pulls = [
+        _pull("the-odds-api", "no key: set ODDS_API_KEY", 1, "P1/odds"),
+        _pull("sec-text", "no contact: set SEC_USER_AGENT", 1),
+        _pull("fred", "no key: set FRED_API_KEY", 1),
+        _pull("fred", "ok", 2),  # a pass in the window clears it
+    ]
+    planned = {"the-odds-api/P1/odds", "sec-text/X", "fred/X"}
+    assert tick.stale(pulls, T0, planned) == ["sec-text/X", "the-odds-api/P1/odds"]
 
 
 def test_stale_leaves_out_a_series_that_the_tick_no_longer_plans():
