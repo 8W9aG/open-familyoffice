@@ -2,6 +2,12 @@
 
 Draw `draw-1219193848`: an explore draw for a weekly strategy in the prediction markets market. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The idea from `docs/tickers/POLYMARKET-BTC-MONTHLY.md` (a touch price from Bitcoin's volatility) needs each market's strike, which the `polymarket` dataset doesn't store yet. The `KALSHI-FED` report's ideas are tested already (`kalshi-fed-hike-follow`, `kalshi-fed-doubt-bill-lead`, `kalshi-fed-post-decision-follow`). The Polymarket Bitcoin series have 26 strategies already. This unit uses `KALSHI-CPI`, and it trades only in each market's last week. It reads a signal that no strategy reads yet: the 5-year breakeven inflation rate (FRED's `T5YIE`), the bond market's own price of inflation. The run is unattended, so no web source was read. This thesis was committed before any code was written or any test was run. Only the write-ups of `kalshi-payrolls-two-year-yield`, `kalshi-cpi-gasoline-momentum` and the one-line results of the other Kalshi units were read first, never a price, a payout or a breakeven of this test.
 
+## In brief
+
+- **Claim:** Kalshi's CPI prices lag the month's move in the 5-year breakeven inflation rate, the bond market's running price of inflation.
+- **Rule:** In a market's last 7 days, buy yes after a 0.10-point rise of the 5-year breakeven over 28 days or no after a like fall, at 15c to 85c, with 5% of the bankroll, and hold it.
+- **Result:** Sharpe -0.28 and +2.1% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 12.5%; rejected.
+
 ## The claim
 
 In the last week before a CPI release, the side of a Kalshi CPI market that the last 28 days' move in the 5-year breakeven inflation rate favours earns more than Treasury bills after Kalshi's fee. A rise of the breakeven favours yes (CPI's monthly change above the threshold), and a fall favours no.
@@ -42,3 +48,28 @@ At 00:00 UTC each day, for each open `KALSHI-CPI` market:
 Expected, if the claim holds: a return above bills after fees, with gains on both sides and from many releases, not from one.
 
 Refuted if the mean excess over bills is at or below 0 after fees, or if the harness's verdict is `rejected`. The markets of one release share one outcome, so the sample is about one independent bet for each month since 2021, and the test has little power.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-cpi-breakeven-lead`, once, with the spec as committed and no change of a parameter. The contract replay ran each day from 2021-07-02, the first day with both a Kalshi CPI market and 28 days of the breakeven, to 2026-12-19 (1,997 days). It is one trial.
+
+## The result
+
+The harness's verdict is `rejected`. The rule returned +2.1% a year after Kalshi's fee and UK tax, against bills' +3.7% a year, with a Sharpe ratio of −0.28 and a maximum drawdown of 12.5%.
+
+- **Fills.** 116 of 511 orders filled, at later taker trades on the same side before the release. Fees were 1.67% of the starting capital, a large share of what the rule staked.
+- **Checks.** The deflated Sharpe ratio is 0.259 against the level 0.95, over one trial. StepM does not reject a zero alpha. The excess over the benchmark after costs and tax is negative: −0.004% a period.
+- **Exposure.** The mean gross exposure was 0.14%, and the rule was in the market on 12% of days. Idle cash earned the bill rate, so the return is mostly bills less the bets' losses.
+- **After the source.** The whole sample is after Wolfers and Zitzewitz (2004), so there is no before. After it, the mean excess is −0.004% a period.
+
+The thesis did not hold. A month's move of the 5-year breakeven did not tell which side of a CPI threshold would pay in the release's last week, after a taker's fee. This is the result that the thesis expected. The 2-year yield's lead on payrolls (`kalshi-payrolls-two-year-yield`, paper trade) did not carry over to the breakeven on CPI. The likely cause is the one that the thesis gave: most of a breakeven's move is oil and the liquidity of TIPS, which bear on five years of inflation and not on one month's print. Energy's part of the move is also the part that Kalshi's traders see in gasoline prices, which `kalshi-cpi-gasoline-momentum` reads.
+
+## What it had to do without
+
+- **Quotes.** Kalshi's history here is trades only. An order fills only at a later taker trade on its side, so 395 of 511 orders never filled, and the fills that came are the ones that a taker on the same side also wanted.
+- **A short-horizon inflation price.** The 5-year breakeven is the shortest breakeven that FRED publishes each day. A one-month price of CPI, such as CPI swaps or fixings, would read the next print directly.
+- **The consensus.** No economists' forecast of each print is registered, so the rule can't tell news that the consensus already has from news that it lacks.
+
+## Literature
+
+The thesis cites only pages already in `docs/literature/` (`prediction-markets-survey.md` and `kalshi-macro-calibration-bias.md`). It read no new source, as the run was unattended, so it opened no literature issue.
