@@ -21,3 +21,10 @@ rule:
 source:
   cite: Chen, Hong and Stein (2002)
   published: 2002
+wanted:
+  - dataset: thomson-13f-holdings
+    provider: LSEG, through WRDS
+    access: paid
+    adds: "Quarterly 13F holdings by manager from 1980, where the SEC's structured data sets start only in the second quarter of 2013."
+    expected: "A test of the change of breadth over the years of the source and through the 2008 crisis, when this rule could only hold bills."
+    impact: medium
