@@ -6,8 +6,8 @@ from datetime import UTC, datetime, timedelta
 
 from open_familyoffice.event_contracts import NO, SIGNALS, YES, Contract, Order, Trade
 from open_familyoffice.store import Bar
-from open_familyoffice.strategies.kalshi import kalshi_cpi_breakeven_lead as k
 from open_familyoffice.strategies.kalshi import kalshi_payrolls_two_year_yield as lead
+from open_familyoffice.strategies.kalshi.cpi import kalshi_cpi_breakeven_lead as k
 
 AT = datetime(2025, 3, 10, tzinfo=UTC)
 MARKET = "KXCPI-25FEB-T0.3"
