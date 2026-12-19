@@ -56,7 +56,7 @@ from open_familyoffice.phases.contributions import in_force as in_force
 from open_familyoffice.phases.paced import Paced
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.schedule import due, finest
-from open_familyoffice.sizing.weights import buffer_of, drift, net_buffer
+from open_familyoffice.sizing.weights import buffer_of, drift, net_buffer, prices_at
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
@@ -243,18 +243,6 @@ def combined(  # long-function: the policy closure, with the weights and demands
     }  # fmt: skip
     fills = closes or {}
 
-    def prices_at(now: datetime, tickers: set[str]) -> dict[str, float]:
-        """Each ticker's fill price at ``now``, as ``harness.simulate`` drifts by, if it has one.
-
-        Args:
-            now: The time.
-            tickers: The tickers.
-
-        Returns:
-            Each ticker's price.
-        """
-        return {t: fills[t][now] for t in tickers if now in fills.get(t, {})}
-
     def own(sid: str, now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """A member's targets at ``now``, buffered against its own book when it has a buffer.
 
@@ -269,8 +257,8 @@ def combined(  # long-function: the policy closure, with the weights and demands
         if sid not in books:
             return parts[sid](now, drifted)
         targets, then = books[sid]
-        out = parts[sid](now, drift(targets, then, prices_at(now, set(targets))))
-        books[sid] = (out, prices_at(now, set(out)))
+        out = parts[sid](now, drift(targets, then, prices_at(fills, now, targets)))
+        books[sid] = (out, prices_at(fills, now, out))
         return out
 
     decided: dict[str, tuple[datetime, dict[str, float]]] = {}  # each one's last act and targets

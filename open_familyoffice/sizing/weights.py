@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
@@ -424,6 +424,27 @@ def drift(targets: Mapping[str, float], then: Mapping[str, float],
     if value <= 0:
         return dict(targets)
     return {t: w * (1 + moves[t]) / value for t, w in targets.items()}
+
+
+def prices_at(closes: Mapping[str, Mapping[Any, float]], now: Any,
+              tickers: Iterable[str]) -> dict[str, float]:  # fmt: skip
+    """Each ticker's close at ``now``, for the tickers that have one (#3473).
+
+    A market's closes are its fill prices, which ``harness.simulate`` drifts the weights by.
+
+    Args:
+        closes: Each ticker's closes, by time (``Market.closes``).
+        now: The time.
+        tickers: The tickers.
+
+    Returns:
+        Each ticker's price.
+
+    Examples:
+        >>> prices_at({"A": {1: 10.0}, "B": {2: 5.0}}, 1, ["A", "B", "C"])
+        {'A': 10.0}
+    """
+    return {t: closes[t][now] for t in tickers if now in closes.get(t, {})}
 
 
 def net_buffer(target: Mapping[str, float], held: Mapping[str, float],
