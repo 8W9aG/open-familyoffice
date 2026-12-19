@@ -157,7 +157,7 @@ def _of(reg, *strategies, records=None):
 @pytest.mark.parametrize("bias", ["biased", "free"])
 def test_a_list_of_stocks_warns_whether_or_not_its_data_keep_delisted_ones(bias):
     c = _of(_stocks(2, bias), _strategy(["T0", "T1", "FUND"]))
-    assert not c.passed
+    assert (c.name, c.passed) == ("survivorship", False)
     assert c.reason == f"{WARNING} (#3682): it names 2 " + CHOSEN.format("T0, T1")
 
 
