@@ -1,5 +1,11 @@
 Draw `draw-1219074830`: an explore draw for a monthly strategy in the prediction markets market. This thesis was written before any code or any test. It is a new unit, not a revision. The draw's first suggestion, `POLYMARKET-US-ELECTIONS`, reads `polymarket-prices`, a price history with no size or side, which the contract replay can't fill. The second, `POLYMARKET-BTC-DAILY-WALLETS`, holds markets that last a day, which don't fit a monthly horizon. So this unit trades the third, `POLYMARKET-BTC-MONTHLY`, with Coinbase's daily closes of Bitcoin (`coinbase-exchange`, `BTC-USD`) as the signal.
 
+## In brief
+
+- **Claim:** Polymarket's monthly Bitcoin hit-price markets ignore Bitcoin's four-week trend, so the side that gains when the trend goes on is too cheap.
+- **Rule:** After Bitcoin moves 5% in 28 days, buy the side of each strike that gains if the move goes on, at 15c to 85c, with 2% of the bankroll, and hold it.
+- **Result:** Sharpe -0.17 and -4.1% a year, against bills' +4.1% a year, from 2024 to 2026, with a drawdown of 52.2%; rejected.
+
 ## The claim
 
 Polymarket's monthly Bitcoin hit-price markets price Bitcoin's next weeks as if it had no trend. After Bitcoin has moved 5% or more in four weeks, the side of each strike that gains when the move goes on is too cheap. Buying that side as a taker earns more than the bill rate after Polymarket's fee.
@@ -42,3 +48,41 @@ The graph has no edge to or from `POLYMARKET-BTC-MONTHLY`, because the series ha
 Expected: a positive return on each dollar staked after fees, and a return a year above bills', in both rising and falling trends.
 
 Refuted: a return a year at or below bills', or a return on each dollar staked at or below zero after fees. A gain from only one direction of trend would point to Bitcoin's path in this short sample, and not to the claim.
+
+## The test
+
+`scripts/backtest.py polymarket-btc-monthly-bitcoin-trend` ran the rule through the contract replay (`open_familyoffice/event_replay.py`), with the parameters in the thesis, from 3 October 2024 to 19 December 2026. It ran again after one sentence of the module's docstring changed, because that changes the record's fingerprint. No parameter was tried twice. The breakdown below comes from the same replay in a scratch script that records each position. Its orders and fills are the same, so it isn't a second trial.
+
+## The result
+
+**Rejected.** The bankroll lost 4.1% a year, against bills' +4.1% a year. Its Sharpe ratio was -0.17, and its drawdown of 52.2% is over the harness's cap of 50% (`backtests/polymarket-btc-monthly-bitcoin-trend.json`). The deflated Sharpe ratio is 0.403 against the level of 0.95, over 1 trial, and StepM doesn't reject a zero alpha. The trend was 5% or more on 513 of 809 days. Of 956 orders, 167 filled at later taker trades, and fees were 0.48% of the starting capital. The mean gross exposure was 4.7%.
+
+The thesis did not hold. Of the 167 positions, 164 had settled. Their side won 48.8% of the time, at a mean cost of 49.8c a contract with the fee. That is a loss of 6.4% on each dollar staked, and of 1.0% for the average position.
+
+| Trend and side | Positions | Mean cost with fee | Won | Return on each dollar |
+| --- | --- | --- | --- | --- |
+| Rising, all | 84 | 52.3c | 47.6% | -6.4% |
+| Rising, yes | 52 | 43.1c | 42.3% | +2.1% |
+| Rising, no | 32 | 67.2c | 56.2% | -21.4% |
+| Falling, all | 80 | 47.3c | 50.0% | -6.4% |
+| Falling, yes | 48 | 33.9c | 31.2% | -19.6% |
+| Falling, no | 32 | 67.3c | 78.1% | +15.0% |
+
+- **Both directions lost the same.** The thesis expected a gain after rises and after falls. Each lost 6.4% on each dollar. The four parts under them have 32 to 52 positions each and no common sign, so none of them is evidence of an edge.
+- **The prices already held the trend.** The side that the rule bought won about as often as it cost. This agrees with the calibration table in the ticker's report.
+- **The months decide it.** The strikes of one month settle on one path of Bitcoin, so 164 positions are closer to 25 bets. All 8 positions in markets that closed in November 2025 lost. The 17 that close in December 2026 and have settled won 82.4% of the time.
+- **After the source.** The whole sample is after the source's sample ended in 2009. The `after the source` check warns that the mean excess is -0.013% a period, so the source's trend effect doesn't show here.
+
+## What the unit did without
+
+- **Each market's strike and direction.** The rule infers the direction from at least 5 daily price changes. So it can't trade a strike in its first days, when the trend has the most time to act.
+- **An order book.** The replay fills an order only at later taker trades on the same side, and 789 of 956 orders found none. Those that fill are on the side that other takers were buying.
+- **A long sample.** It has 27 months, and Bitcoin had only a few long trends in them.
+
+## Datasets that would help
+
+Recorded under `wanted` in the spec: each market's strike and direction from Polymarket's Gamma API, and a historical order book.
+
+## Literature
+
+No new source. Moskowitz, Ooi and Pedersen (2012) is already reviewed in `docs/literature/time-series-momentum.md`. So no literature issue was opened.
