@@ -1,3 +1,9 @@
+## In brief
+
+- **Claim:** In the hour after a large hourly move in Nasdaq-100 futures, 30-year Treasury bond futures move the other way.
+- **Rule:** Hold ZB for one hour against the sign of an NQ hourly return beyond two standard deviations of its last 120 bars, else bills.
+- **Result:** −11.6% a year against bills' +4.2% from 2024 to 2026, Sharpe −5.71, with a drawdown of 27.0%; rejected.
+
 ## The claim
 
 In the hour after a large hourly move in E-mini Nasdaq-100 futures (`NQ`), 30-year Treasury bond futures (`ZB`) move the other way. After a large fall in stocks, money goes to the long bond (a flight to quality). After a large rise, it leaves the long bond. The rule holds `ZB` for one hour against the direction of the `NQ` shock.
@@ -33,3 +39,29 @@ The sign is not sure. Campbell, Sunderam and Viceira (2017, [Inflation bets or d
 Expected: the rule's mean return in the hours it holds `ZB` is above zero after costs, and its net Sharpe ratio is above that of bills.
 
 Refuted if the net return is not above bills', if the in-market excess over random timing is not significant, or if the rule fails the deflated Sharpe ratio. A negative result with the opposite sign would agree with a positive stock–bond covariance in the sample (Campbell, Sunderam and Viceira).
+
+## The test
+
+`uv run python scripts/backtest.py bonds-against-nasdaq-shock-hourly`, on Yahoo's hourly bars from 2024-07-22 to 2026-12-18 (13,835 bars). It was one trial, with the parameters of the thesis.
+
+## The result
+
+**Rejected.** The rule lost 11.6% a year against bills' +4.2% (`backtests/bonds-against-nasdaq-shock-hourly.json`). Its net Sharpe ratio was −5.71 and its largest drawdown 27.0%. It held `ZB` in 796 of the 13,835 hours (5.8%), over 612 trades. The deflated Sharpe ratio was 0.000 against the level of 0.95. The in-market return was −0.029% an hour, at the 0th percentile of random timing with the same exposure (p = 1.00).
+
+**Before costs the sign held, but weakly.** A check outside the harness, on the same stored bars, took `ZB`'s close-to-close return in each hour after a shock, signed against `NQ`. Over 795 such hours, the mean was +0.82 basis points an hour, with a standard error of 0.59 (t = 1.39), and 47% of the hours gained. That check ignores the roll adjustment and costs, so it is only a guide. The harness charged about 0.31 of return in costs over the test, about 3.9 basis points for each hour held, because each trade enters and leaves within one hour. The trading-speed check says the costs took 513% of the Sharpe ratio before costs. So the costs, not the sign, made the large loss. A lead of under one basis point an hour can't pay a range-estimated spread on a round trip each hour.
+
+**The thesis did not hold** in a form that can be traded. The flight-to-quality lead may exist, but in this sample it is too small to tell from zero, and much smaller than the cost to trade it. The result does not show the sign reversal that a positive stock–bond covariance (Campbell, Sunderam and Viceira) would give.
+
+**After the source.** The whole test falls after the sample end of Lo and MacKinlay (1990), 1987-12-31. The after-the-source check fails: Sharpe −4.27 after the split, against the benchmark's +23.66 (bills, which barely vary).
+
+## What it had to do without
+
+- Yahoo keeps about 730 days of hourly bars, so the test saw about 800 shock hours in one regime of the stock–bond covariance (#1360). Fifteen years of minute bars would cover spells of both signs.
+- The futures' spreads are estimated from each bar's range (#1175), not read from quotes. One tick of `ZB` is 1/32 of a point, about 3 basis points of a price near 107. So even a spread of one tick costs more than the lead of 0.82 basis points an hour, and quotes would not change the verdict.
+- The series is Yahoo's continuous front month, back-adjusted at each roll (#464).
+
+`wanted` in the YAML records Databento's CME data, which adds minute bars and quotes of single contracts from 2010.
+
+## Literature issues
+
+None opened. Both sources the thesis cites have pages in `docs/literature/`: [Contrarian profits and overreaction](../../docs/literature/contrarian-profits-overreaction.md) and [Inflation bets or deflation hedges?](../../docs/literature/campbell-sunderam-viceira-bonds.md).
