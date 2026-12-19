@@ -81,6 +81,8 @@ def test_each_switch_of_a_gate_pays_to_move_the_whole_sleeve():
     assert run.exposures["a"] == [2.0, 0.0, 0.0, 2.0, 2.0, 2.0]
     assert run.charge("a", 4, 0.5) == pytest.approx(0.001)
     assert calls[-1] == ("a", 4, 1.0)
+    assert applied(replace(spec, sizes={}), covers, {"a": [1.0] * 6}, {"a": [0.01] * 6},
+                   charge).charge("a", 4, 0.5) == pytest.approx(0.0005)  # fmt: skip
     assert applied(spec, covers, {"a": [1.0] * 6}, {"a": [0.01] * 6}, None).charge is None
 
 
@@ -156,3 +158,19 @@ def test_a_pool_block_runs_one_kind_as_sleeves_with_its_labels(tmp_path, monkeyp
     shut = mixed_portfolios.evaluate_mixed(reg, p, falls, NOW, settings)
     assert open_.weights == {"a": pytest.approx(0.5), "b": pytest.approx(0.5)}
     assert shut.weights == {"a": 0.0, "b": pytest.approx(1.0)}
+
+
+def test_the_pool_caps_each_sleeve_charges_its_moves_and_reports_its_cuts():
+    runs, excess = {s: _run() for s in "ab"}, {"a": [0.01] * 6, "b": [0.02] * 6}
+    bills = [0.0] * 6
+    *_, capped, report = weighed(runs, excess, T, bills, 0.3, None, None)
+    assert capped == {s: pytest.approx([0.3] * 6) for s in "ab"}
+    *_, cut = weighed(runs, excess, T, bills, None, None, None)
+    assert cut["pool scaled down"].value == 1.0  # 2 is asked of 1 in each period
+    *_, roomy = weighed(runs, excess, T, bills, None, None, PoolSpec(3.0))
+    assert roomy["pool scaled down"].value == 0.0
+    runs["b"] = _run(T[2:4])  # a gives b half of the pool for two periods, then takes it back
+    excess["b"] = [0.0, 0.0, 0.02, 0.02, 0.0, 0.0]
+    free, *_ = weighed(runs, excess, T, bills, None, None, None)
+    paid, *_ = weighed(runs, excess, T, bills, None, lambda _s, _j, moved: 0.01 * moved, None)
+    assert sum(paid) < sum(free) - 0.005
