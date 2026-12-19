@@ -426,7 +426,7 @@ The maintainer set the verdict's rule on 2026-11-28 (#12), and moved it to versi
 
 From 2026-12-19, each strategy in a price portfolio decides at its own horizon (#3552). Before, the portfolio asked every strategy for new targets each time it acted, which is at its finest strategy's horizon. So a monthly strategy beside an hourly one decided each hour. Now the portfolio keeps a strategy's last target weights until the strategy's own horizon is due, as the live tick does. The verdict's rule did not change, so `PROTOCOL_VERSION` stays 13. The returns changed only for price portfolios whose strategies have more than one horizon, and those records were rerun.
 
-From 2026-12-19 too, a strategy's book in a price portfolio drifts with its tickers' prices between its own decisions, as its weights drift when it runs alone (#2068). Before, the portfolio rebalanced the book to the strategy's last targets each time the portfolio acted, in the backtest and in the paper trade. So a monthly strategy in a daily portfolio traded each day. The verdict's rule did not change, and the mixed-horizon records were rerun.
+From 2026-12-20, a strategy's book in a price portfolio drifts with its tickers' prices between its own decisions (#2068). Its weights drift in the same way when it runs alone. Before, the portfolio rebalanced the book to the strategy's last targets each time the portfolio acted, in the backtest and in the paper trade. So a monthly strategy in a daily portfolio traded each day. The verdict's rule did not change, and the mixed-horizon records were rerun.
 
 - **The error rate:** family-wise, with the studentized StepM at 10%.
 - **Candidate:** DSR ≥ 0.95, and the harness caught its planted look-ahead oracle.

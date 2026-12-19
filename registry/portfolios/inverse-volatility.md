@@ -2,7 +2,7 @@
 
 - **Claim:** Inverse-volatility weights cut exposure to volatile strategies, so they lower drawdown and match or beat `1/N` on Sharpe ratio.
 - **Rule:** Hold six multi-asset strategies, weighted in inverse proportion to their volatility over 60 daily bars, with weekly rebalancing.
-- **Result:** Sharpe +0.49 against the 7-ticker buy and hold's +0.56 from 1993 to 2026, with a drawdown of 22% against 87%; candidate.
+- **Result:** Sharpe +0.50 against the 7-ticker buy and hold's +0.56 from 1993 to 2026, with a drawdown of 22% against 87%; candidate.
 
 ## Why this portfolio was chosen
 
@@ -61,3 +61,7 @@ The pool holds all six non-daily multi-asset `#425` strategies across equities, 
 ## Note, 2026-12-19: each member decides at its own horizon
 
 Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.49 to +0.49, the maximum drawdown from 19% to 22%, and the turnover from 2.01% to 1.27% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+## Note, 2026-12-20: each member's book drifts between its decisions
+
+Before 2026-12-20, the portfolio rebalanced each member to its last target weights each time the portfolio acted, also between the member's own decisions (#2068). Now the member's book drifts with its tickers' prices between its decisions, as it does when the member runs alone. On the rerun at the same date, the Sharpe ratio goes from +0.49 to +0.50, the maximum drawdown from 22% to 22%, and the turnover from 1.27% to 1.25% a period. The verdict stays "candidate". The line "Result" above gives the new numbers.
