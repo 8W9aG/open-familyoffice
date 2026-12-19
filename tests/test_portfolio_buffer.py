@@ -7,8 +7,8 @@ import pytest
 
 from open_familyoffice import backtests, tick
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import market, simulate, strategy_policy
-from open_familyoffice.portfolios import combined
+from open_familyoffice.harness import Settings, market, simulate, strategy_policy
+from open_familyoffice.portfolios import combined, simulated_portfolio
 from open_familyoffice.sizing.weights import apply_buffer, net_buffer
 from open_familyoffice.store import Store
 from open_familyoffice.tick_reads import drifted_at
@@ -198,3 +198,12 @@ def test_a_member_buffers_against_its_own_book_not_the_portfolios():
     # With no closes, member a's book does not drift: it holds 0.9. Its new target of 0.8 is
     # within 0.2 of that, so it keeps 0.9. Against the portfolio's 0.45, 0.8 would trade.
     assert policy(AT, {"AAA": 0.45, "BBB": 0.5})["AAA"] == pytest.approx(0.45)
+
+
+def test_the_portfolio_run_drifts_a_buffered_members_book_by_the_markets_closes():
+    reg, p, records = _member(0.5)
+    sim = simulated_portfolio(reg, records, p, SWING, AT, Settings(FREE))
+    _together, alone = _runs(0.5)
+    # Without the market's closes, the member's book would not drift, and its buffer would
+    # keep other weights.
+    assert [h["AAA"] / 0.5 for h in sim.run.held] == pytest.approx([h["AAA"] for h in alone.held])
