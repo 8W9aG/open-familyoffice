@@ -387,8 +387,8 @@ def stale(pulls: Iterable[dict[str, Any]], now: datetime, planned: Collection[st
 
     A series counts when at least one of its pulls in that time failed (:data:`FAILED`) and
     none passed (:data:`PASSED`). A pull with no API key counts as failed (#3596). Any other
-    skipped pull, such as one past a quota, neither passes nor fails. A series that the tick no longer plans doesn't count, such as the old key of a
-    renamed symbol (#2649).
+    skipped pull, such as one past a quota, neither passes nor fails. A series that the tick
+    no longer plans doesn't count, such as the old key of a renamed symbol (#2649).
 
     Args:
         pulls: The records of ``pulls.jsonl`` (:meth:`Store.pulls`).

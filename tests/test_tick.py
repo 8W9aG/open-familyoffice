@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import tick
+from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.graphs import Graph, Member
 from open_familyoffice.store import Bar, Store
@@ -329,9 +330,12 @@ def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsy
 
     for dataset in list(tick.FETCHERS):  # no network, whatever keys the environment holds
         monkeypatch.setitem(tick.FETCHERS, dataset, offline)
+    monkeypatch.delenv(odds_api.KEY, raising=False)
     report = tick.main(tmp_path, T0)
     out = capsys.readouterr().out
-    assert json.loads(out) == {"pulls": report.pulls, "actions": report.actions, "stale": []}
+    keyless = sorted(key for key in report.pulls if key.startswith("the-odds-api/"))
+    assert keyless  # a missing key is a hole, and no other skip is (#3596)
+    assert json.loads(out) == {"pulls": report.pulls, "actions": report.actions, "stale": keyless}
     assert out.startswith('{"actions": ')  # keys in order, so logs compare line by line
 
 
