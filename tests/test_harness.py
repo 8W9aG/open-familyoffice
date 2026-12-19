@@ -184,6 +184,10 @@ def test_the_record_keeps_each_spell_in_the_market():
     assert len(e.trades) > 5
     assert all(last - first == 2 for first, last in e.trades[1:-1])
     assert all(b[0] - a[1] == 3 for a, b in pairwise(e.trades))  # two flat rows between
+    # Each row's gross exposure, for the climb (#3483): 1 in a spell, 0 between them.
+    assert len(e.exposures) == len(e.series)
+    inside = {k for first, last in e.trades for k in range(first, last + 1)}
+    assert all(x == pytest.approx(1.0 if k in inside else 0.0) for k, x in enumerate(e.exposures))
 
 
 def test_spells_are_the_runs_of_periods_that_hold_a_position():
