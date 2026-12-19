@@ -1,4 +1,7 @@
-"""Each member of a portfolio decides at its own horizon, not at every act (#3552)."""
+"""Each member of a portfolio decides at its own horizon, not at every act (#3552).
+
+Between its decisions, its book drifts with its tickers' fill prices (#2068).
+"""
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -9,6 +12,7 @@ from open_familyoffice import portfolios
 from open_familyoffice.harness import Settings, simulate
 from open_familyoffice.portfolios import combined, portfolio_market, simulated_portfolio
 from open_familyoffice.schedule import period
+from open_familyoffice.sizing.weights import drift
 from open_familyoffice.units import SHARED_POOL, Source
 from tests.test_harness import FREE
 from tests.test_portfolios import _world
@@ -75,7 +79,7 @@ def test_each_member_keeps_its_own_horizon(slow, fast):
     assert (calls["a"], calls["b"]) == (_firsts(HOURS, fast), _firsts(HOURS, slow))
 
 
-def test_the_portfolios_run_holds_the_monthly_member_at_its_target_weight():
+def test_with_no_closes_the_portfolio_holds_the_monthly_member_at_its_target_weight():
     reg, p, records = _mixed()
     calls = {"a": [], "b": []}
     settings = Settings(FREE)
@@ -86,6 +90,35 @@ def test_the_portfolios_run_holds_the_monthly_member_at_its_target_weight():
     for t, held in zip(m.times[:-1], run.held, strict=True):
         weights.setdefault(period(t, "monthly"), set()).add(round(held["BBB"], 12))
     assert all(len(ws) == 1 for ws in weights.values())  # its target, undrifted
+
+
+def test_the_monthly_members_book_drifts_with_its_closes_between_its_decisions():
+    reg, p, records = _mixed()
+    calls = {"a": [], "b": []}
+    closes = {"BBB": {t: 100.0 + i % 7 for i, t in enumerate(HOURS)}}
+    policy = combined(reg, p, records, _deciding(calls), closes=closes)
+    out = {t: policy(t, {}) for t in HOURS}
+    asks = calls["b"]
+    for t in HOURS:
+        ask = max(a for a in asks if a <= t)
+        set_at = ((ask - START) // timedelta(hours=1) % 10 + 1) / 10
+        book = drift({"BBB": set_at}, {"BBB": closes["BBB"][ask]}, {"BBB": closes["BBB"][t]})
+        assert out[t]["BBB"] == pytest.approx(0.5 * book["BBB"])
+    held = [out[t]["BBB"] for t in HOURS if asks[0] <= t < asks[1]]
+    assert len(set(held)) == 7  # it moves with the 7 prices of the month, not only at its asks
+
+
+def test_the_drift_moves_the_run_of_a_mixed_portfolio_only():
+    reg, p, records = _mixed()
+    m, records, _ = portfolio_market(reg, records, p, END, Settings(FREE))
+
+    def turnover(closes):
+        policy = combined(reg, p, records, _deciding({"a": [], "b": []}), closes=closes)
+        return simulate(m, policy, FREE, 100_000.0, "hourly").turnover
+
+    assert turnover(m.closes) != pytest.approx(turnover(None))
+    reg.strategies["b"] = replace(reg.strategies["b"], horizon="hourly")
+    assert turnover(m.closes) == pytest.approx(turnover(None))  # each member decides each hour
 
 
 def test_the_recorded_run_asks_the_member_as_often_as_its_run_alone():

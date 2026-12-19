@@ -388,15 +388,18 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     at = portfolio_decision_time(registry, store, p, now)
     if isinstance(at, str):
         return at
-    # Each strategy's latest targets at or before ``at``. Every holding must have acted by then.
-    shares = {}
-    for h in p.holdings:
-        entry = targets_at(store.ledger("strategies", h.strategy), at)
-        if entry is None:
-            return f"{h.strategy} has not acted yet"
-        shares[h.strategy] = entry
     held = [registry.strategies[h.strategy] for h in p.holdings]
     bars = bar_horizon(finest([s.horizon for s in held]))
+    prices = fills(registry, store, p.tickers, at, bars, now=now, fallback=True)
+    # Each strategy's latest targets at or before ``at``, drifted to ``at`` by the fill prices,
+    # as the backtest drifts a member's book between its decisions (#2068). Every holding must
+    # have acted by then.
+    shares = {}
+    for h in p.holdings:
+        ledger = store.ledger("strategies", h.strategy)
+        if targets_at(ledger, at) is None:
+            return f"{h.strategy} has not acted yet"
+        shares[h.strategy] = drifted_at(ledger, at, prices)
     # Only windowed weightings read closes, strictly as visible at ``at`` (before its close).
     closes = {}  # pragma: no mutate, equivalent: no other weighting reads it
     if p.weighting in WINDOWED_WEIGHTINGS:
@@ -405,7 +408,6 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     for sid, weight in holding_weights(p, shares, closes).items():
         for ticker, share in shares[sid].items():
             combined[ticker] = combined.get(ticker, 0.0) + weight * share
-    prices = fills(registry, store, p.tickers, at, bars, now=now, fallback=True)
     if p.buffer is not None:  # as the backtest does, on the weights drifted to now (#1640)
         drifted = drifted_at(store.ledger("portfolios", p.id), at, prices)
         combined = net_buffer(combined, drifted, p.buffer)
