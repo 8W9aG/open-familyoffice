@@ -218,16 +218,20 @@ def test_the_report_runs_each_cap_and_records_each_candidate_as_a_trial(tmp_path
 def test_the_report_holds_every_figure_under_its_name_and_says_the_pool_s():
     lines = []
     report = climb_report.run("p", _world(), DAYS, 0.10, (1.0,), 40, 0, lines.append)
-    assert set(report) == {"pool", "risk", "days", "candidates", "reps", "seed", "climbs", "_steps"}
+    assert set(report) == {"pool", "risk", "days", "candidates", "reps", "seed", "climbs",
+                           "per_year", "search", "_steps"}  # fmt: skip
     assert (report["pool"], report["risk"], report["candidates"]) == ("p", 0.10, len(_world()))
     (one,) = report["climbs"]
     assert set(one) == {"cap", "members", "sharpe", "excess", "scale", "peak", "mean_use",
-                        "labels", "steps"}  # fmt: skip
+                        "search", "sizes", "labels", "steps"}  # fmt: skip
     for k, (row, step) in enumerate(zip(one["steps"], report["_steps"][1.0], strict=True)):
         ranked = sorted(step.scores, key=lambda c: -step.scores[c].value)[:5]
-        assert row == {"step": k, "chosen": step.chosen, "pool": k, "best": [
-            {"strategy": c, "score": step.scores[c].value, "se": step.scores[c].se,
-             "low": step.low[c]} for c in ranked]}  # fmt: skip
+        assert set(row) == {"step", "chosen", "pool", "candidates", "best", "after"}
+        assert (row["step"], row["chosen"], row["pool"]) == (k, step.chosen, k)
+        assert row["candidates"] == len(step.scores)
+        assert row["best"] == [
+            {"strategy": c, "label": _world()[c].label, "score": step.scores[c].value,
+             "se": step.scores[c].se, "low": step.low[c]} for c in ranked]  # fmt: skip
     assert lines[0] == f"cap 1: climbing over {len(_world())} strategies on {len(DAYS)} days"
     assert lines[-2] == f"cap 1: step {len(one['members'])}: none adds; the pool stops"
     assert lines[-1] == (

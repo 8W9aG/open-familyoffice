@@ -8,6 +8,7 @@ takes the capital that its targets use now. A regime switches between two sets o
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,27 @@ WINDOWED_WEIGHTINGS = ("inverse_volatility", "hrp", "shrunk_min_variance")
 SHARED_POOL = "shared_pool"
 # The weights switch with a condition on the market (#3126).
 WEIGHTINGS = ("equal", *WINDOWED_WEIGHTINGS, SHARED_POOL, REGIME)
+
+
+def fixed_weights(path: Path, weights: list[float | None]) -> list[float]:
+    """The holdings' fixed weights, after a check that all or none have one.
+
+    Args:
+        path: The portfolio's file.
+        weights: Each holding's weight, or None.
+
+    Returns:
+        The weights, or none.
+
+    Raises:
+        RegistryError: Only some holdings have a weight, or the weights don't sum to 1.
+    """
+    given = [w for w in weights if w is not None]
+    if given and len(given) < len(weights):
+        raise RegistryError(f"{path}: give every strategy a weight, or none")
+    if given and not math.isclose(sum(given), 1.0):
+        raise RegistryError(f"{path}: the weights sum to {sum(given):g}, not 1")
+    return given
 
 
 def read_weighting(

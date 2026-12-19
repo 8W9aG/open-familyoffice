@@ -17,7 +17,10 @@ from typing import Any
 
 from open_familyoffice.pool_score import Step
 from open_familyoffice.pool_score import record as record_trials
+from open_familyoffice.pooling import search
 from open_familyoffice.pooling.climb_pool import (
+    Calendar,
+    Summary,
     calendar_of,
     climb,
     per_year,
@@ -26,21 +29,53 @@ from open_familyoffice.pooling.climb_pool import (
 )
 from open_familyoffice.pooling.sleeves import Sleeve
 
+CLIMBS = "climbs"  # the backtests' folder of each climbed pool's report, <pool>.json
+BEST = 5  # the candidates that a step's row keeps; the trial ledger keeps them all
 
-def _step_row(k: int, s: Step) -> dict[str, Any]:
-    """One step, as the report keeps it: the chosen strategy and the best few scores.
+
+def _step_row(k: int, s: Step, cal: Calendar, risk: float, cap: float) -> dict[str, Any]:
+    """One step, as the report keeps it: the chosen strategy, the best few scores and the pool.
 
     Args:
         k: The step's index.
         s: The step.
+        cal: The calendar.
+        risk: The risk target, per day.
+        cap: The cap on capital use.
 
     Returns:
-        The step's row.
+        The step's row. Its ``after`` is the pool's Sharpe ratio, its return over the bills a
+        year, and its mean capital in use at its scale, once the chosen strategy is in.
     """
-    best = sorted(s.scores, key=lambda c: -s.scores[c].value)[:5]
-    return {"step": k, "chosen": s.chosen, "pool": len(s.pool),
-            "best": [{"strategy": c, "score": s.scores[c].value, "se": s.scores[c].se,
-                      "low": s.low[c]} for c in best]}  # fmt: skip
+    best = sorted(s.scores, key=lambda c: -s.scores[c].value)[:BEST]
+    pool = [*s.pool, *([s.chosen] if s.chosen is not None else [])]
+    after = summary(cal, pool, risk, cap)
+    return {"step": k, "chosen": s.chosen, "pool": len(s.pool), "candidates": len(s.scores),
+            "best": [{"strategy": c, "label": cal.sleeves[c].label, "score": s.scores[c].value,
+                      "se": s.scores[c].se, "low": s.low[c]} for c in best],
+            "after": {"sharpe": after.sharpe, "excess": after.excess,
+                      "use": after.mean_use * after.scale}}  # fmt: skip
+
+
+def _climb_row(cal: Calendar, steps: Sequence[Step], figures: Summary, searched: search.Search,
+               risk: float, cap: float) -> dict[str, Any]:  # fmt: skip
+    """One cap's climb, as the report keeps it.
+
+    Args:
+        cal: The calendar.
+        steps: The climb's steps.
+        figures: The climbed pool's figures a year.
+        searched: The climb's trials.
+        risk: The risk target, per day.
+        cap: The cap on capital use.
+
+    Returns:
+        The climb's row.
+    """
+    return {"cap": cap, **asdict(figures), "search": asdict(searched),
+            "sizes": {m: cal.sizes[m] for m in figures.members},
+            "labels": {m: cal.sleeves[m].label for m in figures.members},
+            "steps": [_step_row(k, s, cal, risk, cap) for k, s in enumerate(steps)]}  # fmt: skip
 
 
 def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: float,
@@ -67,6 +102,7 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
     cal = with_variants(calendar_of(sleeves, days, daily), gated or {})
     climbs: list[dict[str, Any]] = []
     steps: dict[float, list[Step]] = {}
+    searched: list[search.Search] = []
     for cap in caps:
         echo(f"cap {cap:g}: climbing over {len(cal.sleeves)} strategies on {len(days)} days")
 
@@ -86,18 +122,19 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
                  f"({cal.sleeves[s.chosen].label}) +{e.value * cal.per_year:.4%} a year, "
                  f"5% quantile {low * cal.per_year:+.4%}")  # fmt: skip
 
-        found = climb(cal, daily, cap, reps=reps, seed=seed, tick=tick)
+        sharpes: list[float] = []
+        found = climb(cal, daily, cap, reps=reps, seed=seed, tick=tick, sharpes=sharpes)
+        searched.append(search.found(sharpes, cal.per_year))
         members = [s.chosen for s in found if s.chosen is not None]
         figures = summary(cal, members, daily, cap)
         echo(f"cap {cap:g}: {len(members)} members, Sharpe {figures.sharpe:.2f}, "
              f"{figures.excess:+.2%} a year over bills at k={figures.scale:.2f}, "
              f"mean capital in use {figures.mean_use * figures.scale:.2f}")  # fmt: skip
         steps[cap] = found
-        climbs.append({"cap": cap, **asdict(figures),
-                       "labels": {m: cal.sleeves[m].label for m in members},
-                       "steps": [_step_row(k, s) for k, s in enumerate(found)]})  # fmt: skip
+        climbs.append(_climb_row(cal, found, figures, searched[-1], daily, cap))
     return {"pool": pool, "risk": risk, "days": [days[0], days[-1], len(days)],
             "candidates": len(cal.sleeves), "reps": reps, "seed": seed, "climbs": climbs,
+            "per_year": cal.per_year, "search": asdict(search.joined(searched)),
             "_steps": steps}  # fmt: skip
 
 
@@ -130,3 +167,17 @@ def dumps(report: Mapping[str, Any]) -> str:
         The JSON text.
     """
     return json.dumps({k: v for k, v in report.items() if k != "_steps"}, indent=2) + "\n"
+
+
+def published(folder: Path, pool: str) -> dict[str, Any] | None:
+    """A pool's committed climb report, which its page shows (#3485).
+
+    Args:
+        folder: The folder of the recorded backtests.
+        pool: The pool's name, which is its portfolio's id.
+
+    Returns:
+        The report from :func:`run`, or None for a pool with none.
+    """
+    path = folder / CLIMBS / f"{pool}.json"
+    return json.loads(path.read_text()) if path.exists() else None

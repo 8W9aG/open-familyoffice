@@ -123,13 +123,14 @@ def test_the_tick_bets_before_kick_off_settles_from_the_score_and_records_period
     line = store.ledger("strategies", SID)[-1]
     assert line["decided"] == ["far"] and line["bets"] == []
     assert line["settled"] == [{"event": "soon", "result": "H"}]
-    assert line["returns"] == [["2026-12-18T00:00:00+00:00", 0.0, 0.0]]
+    assert line["returns"][0][:3] == ["2026-12-18T00:00:00+00:00", 0.0, 0.0]
     # The next morning: the day of the win ends. The scores aren't pulled with no bet open.
     report = _run(registry, store, datetime(2026, 12, 19, 9, 7, tzinfo=UTC), api, monkeypatch)
     assert "the-odds-api/P1/scores" not in report.pulls
     line = store.ledger("strategies", SID)[-1]
     assert line["decided"] == []  # "far" is quoted afresh, and was decided once already
-    assert line["returns"] == [["2026-12-19T00:00:00+00:00", pytest.approx(0.02 * 0.5), 0.0]]
+    assert line["returns"] == [["2026-12-19T00:00:00+00:00", pytest.approx(0.02 * 0.5), 0.0,
+                                pytest.approx(0.02)]]  # fmt: skip
     assert api.asked == ["odds", "odds", "scores", "odds"]
 
 
@@ -201,6 +202,48 @@ def test_a_fixture_keeps_the_shared_bookmakers_codes_and_the_others_keys():
     assert m.blind() == m
 
 
+def test_a_fixture_has_the_market_average_of_enough_bookmakers_without_exchanges():
+    books = {"pinnacle": [1.5, 4.0, 6.0], "williamhill": [1.6, 3.8, 5.0],
+             "betfred_uk": [1.7, 3.6, 5.5], "smarkets": [9.0, 9.0, 9.0]}  # fmt: skip
+    row = {"id": "e", "kickoff": "2026-08-01T19:30:00Z", "home": "H", "away": "A",
+           "books": books}  # fmt: skip
+    m = betting_paper.fixture(row, "P1")
+    assert m.three_way("Avg", football.PRE) == pytest.approx((1.6, 3.8, 5.5))
+    del books["betfred_uk"]  # two bookmakers and an exchange: too few for an average
+    assert betting_paper.fixture(row, "P1").three_way("Avg", football.PRE) is None
+
+
+def _picky(history, upcoming, params, state):
+    """Forecast only a match whose quote has a market average, as a rule that reads Avg does.
+
+    It bets on the home team with Betfred, which football-data doesn't have.
+    """
+    del history, params
+    return [betting.Forecast(m.key, (0.5, 0.3, 0.2), (betting.Bet(0, 1.0, "betfred_uk", 1.5),))
+            for m in upcoming if m.three_way("Avg", football.PRE)], state  # fmt: skip
+
+
+def test_act_reports_the_quoted_matches_that_the_strategy_gave_no_forecast_for(tmp_path):
+    s = _strategy()
+    registry, store = _registry(s), Store(tmp_path)
+    _history(tmp_path)
+    full = {"id": "full", "commence_time": "2026-12-18T19:00:00Z", "home_team": "Braga",
+            "away_team": "Arouca", "bookmakers": [
+                {"key": key, "markets": [{"key": "h2h", "outcomes": [
+                    {"name": "Braga", "price": 1.5}, {"name": "Draw", "price": 4.0},
+                    {"name": "Arouca", "price": 6.0}]}]}
+                for key in ("pinnacle", "williamhill", "betfred_uk")]}  # fmt: skip
+    events = [full, _event("thin", "2026-12-18T20:00:00Z", 1.5),
+              _event("bare", "2026-12-18T21:00:00Z", 1.5)]  # fmt: skip
+    odds_api.save(tmp_path, odds_api.ODDS, "P1", odds_api.quotes("P1", lambda u, q: events), T0)
+    status = betting_paper.act(registry, store, s, T0, lambda found: _picky if found is s else None)
+    assert status == "acted; no forecast for 2 of 3 quoted matches"
+    [line] = store.ledger("strategies", SID)
+    assert line["decided"] == ["full", "thin", "bare"]
+    # A bookmaker with no football-data code keeps its Odds API key.
+    assert [(b["bookmaker"], b["book"]) for b in line["bets"]] == [("betfred_uk", "betfred_uk")]
+
+
 @pytest.mark.parametrize(("kickoff", "code"), [
     (datetime(2026, 7, 1, tzinfo=UTC), "2627"),
     (datetime(2026, 6, 30, tzinfo=UTC), "2526"),
@@ -243,6 +286,7 @@ def test_periods_stake_each_bet_at_its_day_s_bankroll_and_pay_bills_on_idle_cash
     e2 = e1 * (1 + r2)
     r3 = (-0.1 * e1 + (e2 - 0.1 * e1) * bill) / e2
     assert [r[1] for r in rows] == pytest.approx([r1, r2, r3])
+    assert [r[3] for r in rows] == pytest.approx([0.1, (0.1 + 0.1 * e1) / e1, 0.1 * e1 / e2])
 
 
 def test_periods_need_a_ledger_and_a_full_day():
@@ -280,9 +324,11 @@ def test_a_betting_strategy_s_paper_part_comes_from_its_periods(tmp_path, monkey
                                                 for d, r in ((14, 0.01), (15, -0.02),
                                                              (16, 0.03))]}])  # fmt: skip
     monkeypatch.setattr(contract_paper, "part_of", lambda ledger: seen.append(ledger) or part)
-    monkeypatch.setattr(closing, "numbers", lambda ledger: [("CLV", "x")])
+    counted = []
+    monkeypatch.setattr(closing, "numbers", lambda ledger: counted.append(ledger) or [("CLV", "x")])
     found = contract_paper.paper(registry, "strategies", s, store, None)
     assert seen[0][0]["decided"] == ["e"]
+    assert counted == [store.ledger("strategies", SID)]
     assert found.numbers == (*part.numbers, ("CLV", "x"))  # the close follows the return
     monkeypatch.setattr(contract_paper, "part_of", lambda ledger: None)
     assert contract_paper.paper(registry, "strategies", s, store, None) is None
@@ -305,8 +351,8 @@ def test_the_edge_of_the_window_is_decided_and_the_default_stake_is_one_percent(
     edge = (T0 + betting_paper.DECIDE_WITHIN).isoformat()
     rows = odds_api.quotes("P1", lambda u, q: [_event("edge", edge, 1.5)])
     odds_api.save(tmp_path, odds_api.ODDS, "P1", rows, T0)
-    events, bets = betting_paper.decide(registry, store, s, T0, step, set())
-    assert events == ["edge"]
+    events, bets, missed = betting_paper.decide(registry, store, s, T0, step, set())
+    assert events == ["edge"] and missed == 0
     assert bets[0]["share"] == betting.UNIT_STAKE
 
 
@@ -547,3 +593,37 @@ def test_a_held_standing_division_keeps_the_live_interval(tmp_path, monkeypatch)
     assert betting_paper.pull(registry, store, T0, api) == {key: "ok"}
     later = T0 + betting_paper.ODDS_EVERY
     assert betting_paper.pull(registry, store, later, api) == {key: "ok"}
+
+
+def _settled_at(at, *results):
+    return {"at": at.isoformat(), "settled": [{"event": e, "result": r} for e, r in results]}
+
+
+def test_every_bet_that_settles_in_one_day_counts():
+    day = datetime(2026, 1, 5, tzinfo=UTC)
+    noon = (day + timedelta(hours=12)).isoformat()
+    ledger = [_bet("lost", noon, share=0.05), _bet("won", noon), _bet("too", noon, odds=3.0),
+              _settled_at(day + timedelta(hours=20), ("lost", "A"), ("won", "H"),
+                          ("too", "H"))]  # fmt: skip
+    [row] = betting_paper.periods(ledger, day + DAY)
+    assert row[1] == pytest.approx(-0.05 + 0.1 * 1.0 + 0.1 * 2.0)
+    assert row[3] == pytest.approx(0.25)
+
+
+def test_a_bet_placed_or_settled_at_midnight_counts_once_on_the_day_that_starts():
+    day = datetime(2026, 1, 5, tzinfo=UTC)
+    ledger = [{"at": day.isoformat()}, _bet("a", (day + DAY).isoformat()),
+              _settled_at(day + 2 * DAY, ("a", "H"))]  # fmt: skip
+    rows = betting_paper.periods(ledger, day + 4 * DAY)
+    assert [r[1] for r in rows] == pytest.approx([0.0, 0.0, 0.1, 0.0])
+    assert [r[3] for r in rows] == pytest.approx([0.0, 0.1, 0.1, 0.0])
+
+
+def test_an_account_that_lost_everything_earns_and_stakes_nothing():
+    day = datetime(2026, 1, 5, tzinfo=UTC)
+    ledger = [_bet("a", day.isoformat(), share=1.0), _settled_at(day, ("a", "A")),
+              _bet("b", (day + DAY).isoformat())]  # fmt: skip
+    old = (day - DAY).isoformat()
+    bills = [{"time": old, "seen_at": old, "values": {"value": 3.6}}]
+    rows = betting_paper.periods(ledger, day + 3 * DAY, bills)
+    assert [(r[1], r[3]) for r in rows] == [(-1.0, 1.0), (0.0, 0.0), (0.0, 0.0)]

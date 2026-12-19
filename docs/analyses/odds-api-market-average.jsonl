@@ -1,0 +1,48 @@
+{"bets": 0, "bias": 0.333, "books": 4.0, "division": "E0", "gap": 0.716, "matches": 10, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.234, "books": 7.0, "division": "E0", "gap": 0.636, "matches": 10, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.005, "books": 38.9, "division": "E0", "gap": 0.424, "matches": 10, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.001, "books": null, "division": "E0", "gap": 0.457, "matches": 30, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": 0.304, "books": 4.0, "division": "E1", "gap": 0.717, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.473, "books": 7.0, "division": "E1", "gap": 0.782, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.37, "books": 35.8, "division": "E1", "gap": 0.633, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.028, "books": null, "division": "E1", "gap": 0.855, "matches": 33, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": 0.196, "books": 4.0, "division": "E2", "gap": 0.736, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.425, "books": 7.0, "division": "E2", "gap": 0.774, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.249, "books": 29.6, "division": "E2", "gap": 0.605, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.133, "books": null, "division": "E2", "gap": 0.76, "matches": 33, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": 0.019, "books": 4.0, "division": "E3", "gap": 0.418, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.224, "books": 7.0, "division": "E3", "gap": 0.443, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.174, "books": 30.8, "division": "E3", "gap": 0.437, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.095, "books": null, "division": "E3", "gap": 0.563, "matches": 33, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 1, "bias": 0.486, "books": 4.0, "division": "D1", "gap": 1.334, "matches": 8, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 1, "bias": 0.238, "books": 7.0, "division": "D1", "gap": 1.335, "matches": 8, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 1, "bias": 0.173, "books": 37.0, "division": "D1", "gap": 1.236, "matches": 8, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": 0.018, "books": null, "division": "D1", "gap": 1.563, "matches": 24, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": 0.292, "books": 4.0, "division": "D2", "gap": 0.63, "matches": 7, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.131, "books": 7.0, "division": "D2", "gap": 0.549, "matches": 7, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.23, "books": 34.0, "division": "D2", "gap": 0.443, "matches": 7, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": 0.037, "books": null, "division": "D2", "gap": 0.428, "matches": 21, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": 0.395, "books": 4.0, "division": "I1", "gap": 0.604, "matches": 8, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.261, "books": 7.0, "division": "I1", "gap": 0.489, "matches": 8, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.204, "books": 39.0, "division": "I1", "gap": 0.448, "matches": 8, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.107, "books": null, "division": "I1", "gap": 0.732, "matches": 24, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": 0.102, "books": 4.0, "division": "I2", "gap": 0.857, "matches": 9, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.205, "books": 7.0, "division": "I2", "gap": 0.943, "matches": 9, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.263, "books": 33.8, "division": "I2", "gap": 0.649, "matches": 9, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.087, "books": null, "division": "I2", "gap": 0.854, "matches": 27, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": 0.251, "books": 4.0, "division": "SP1", "gap": 0.791, "matches": 10, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.134, "books": 7.0, "division": "SP1", "gap": 0.749, "matches": 10, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.105, "books": 34.7, "division": "SP1", "gap": 0.663, "matches": 10, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.053, "books": null, "division": "SP1", "gap": 0.795, "matches": 30, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": -0.0, "books": 3.8, "division": "SP2", "gap": 0.615, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.138, "books": 6.8, "division": "SP2", "gap": 0.629, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.288, "books": 32.2, "division": "SP2", "gap": 0.605, "matches": 11, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.068, "books": null, "division": "SP2", "gap": 0.651, "matches": 33, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": -0.128, "books": 4.0, "division": "G1", "gap": 0.529, "matches": 7, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.057, "books": 7.0, "division": "G1", "gap": 0.576, "matches": 7, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.156, "books": 33.0, "division": "G1", "gap": 0.53, "matches": 7, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.062, "books": null, "division": "G1", "gap": 0.52, "matches": 21, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}
+{"bets": 0, "bias": 0.074, "books": 4.0, "division": "P1", "gap": 0.476, "matches": 7, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "named 4"}
+{"bets": 0, "bias": 0.203, "books": 6.9, "division": "P1", "gap": 0.544, "matches": 7, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "requested"}
+{"bets": 0, "bias": 0.323, "books": 32.3, "division": "P1", "gap": 0.584, "matches": 7, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "regions"}
+{"bets": 0, "bias": -0.181, "books": null, "division": "P1", "gap": 0.533, "matches": 21, "new": 0, "pulled": "2026-12-19", "same": 0, "set": "drift"}

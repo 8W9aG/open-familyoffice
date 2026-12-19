@@ -430,3 +430,6 @@ VENUES: dict[str, CostModel] = {
         ),
     )
 }
+
+# The cost model that a paper record charges, as the harness does. The site and the tick use it.
+PAPER_VENUE = "ibkr-us-stocks"
