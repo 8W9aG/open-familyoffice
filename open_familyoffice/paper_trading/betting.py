@@ -44,6 +44,12 @@ kick-off time with a bet, when no 3-hourly pull falls in its hour. The Primeira 
 bets about twice a week. So the closing pulls add at most about 9 credits a month, and the
 total stays under 320 of the 500.
 
+``football-odds-dispersion-named-books`` bets on 12 leagues (#3594). With P1 and AFL, the
+3-hourly odds of 13 leagues cost about 3,120 credits a month, and the scores up to 780 more. So
+the tick needs about 4,100 a month, which only a paid plan gives (20,000 for US$30 a month in
+December 2026). A pull that returns no match costs no credit. So Ligue 2 (F2) costs nothing while
+The Odds API lists it as inactive, and a league in its break costs nothing.
+
 No real money moves.
 """
 
@@ -72,6 +78,7 @@ SCORES_EVERY = timedelta(hours=24)  # 2 credits a pull, only while a started mat
 # The divisions whose odds the tick pulls with no live strategy on them, to build a history of
 # quotes, and how often. 4 pulls a day is about 120 credits a month (#1504).
 STANDING = {"AFL": timedelta(hours=6)}
+AVERAGE = "Avg"  # football-data's code of the market average, which fixture() gives a quote
 DECIDE_WITHIN = timedelta(hours=48)  # how long before kick-off a match is decided
 DAY = timedelta(days=1)  # the length of a paper period
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)  # the origin of the periods: each 00:00 UTC
@@ -242,14 +249,21 @@ def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
     Returns:
         The match, with no goals, and each price keyed ``<book>.pre.<H|D|A>``. A bookmaker that
         football-data has is keyed by its code (:data:`odds_api.BOOKS`), and any other by its
-        Odds API key, which no rule reads.
+        Odds API key, which no rule reads. The market average (:func:`odds_api.average`) is
+        keyed ``Avg``, as football-data's, when enough bookmakers quote the match (#3594).
     """
     kickoff = datetime.fromisoformat(row["kickoff"])
     found = {}
     for key, prices in row["books"].items():
         book = odds_api.BOOKS.get(key, key)
-        for outcome, price in zip(betting.OUTCOMES, prices, strict=True):
+        # odds_api.quotes() keeps three prices for each bookmaker, so a mutant of strict is
+        # equivalent.
+        for outcome, price in zip(betting.OUTCOMES, prices, strict=True):  # pragma: no mutate
             found[f"{book}.{football.PRE}.{outcome}"] = float(price)
+    if mean := odds_api.average(row["books"]):
+        # Both have three items, so a mutant of strict is equivalent.
+        for outcome, price in zip(betting.OUTCOMES, mean, strict=True):  # pragma: no mutate
+            found[f"{AVERAGE}.{football.PRE}.{outcome}"] = price
     return betting.Match(division, season(kickoff), kickoff.astimezone(UTC).date(), row["home"],
                          row["away"], None, None, found)  # fmt: skip
 
@@ -278,7 +292,8 @@ def _quoted(store: Store, registry: Registry, s: Strategy, now: datetime,
     return found
 
 
-Decision = tuple[list[str], list[dict[str, Any]]]  # the events decided, and the bets placed
+# The events decided, the bets placed, and how many decided events had no forecast.
+Decision = tuple[list[str], list[dict[str, Any]], int]
 
 
 def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
@@ -294,11 +309,13 @@ def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
         decided: The events decided before.
 
     Returns:
-        ``(events, bets)``: the events decided now, and the bets placed on them.
+        ``(events, bets, missed)``: the events decided now, the bets placed on them, and how
+        many of the events the strategy gave no forecast for. A miss means that the quote
+        lacks a price that the rule reads (#3594).
     """
     quoted = _quoted(store, registry, s, now, decided)
     if not quoted:
-        return [], []
+        return [], [], 0
     rows = {}
     upcoming = []
     for division, row in quoted:
@@ -319,7 +336,8 @@ def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
                          "book": keys.get(bet.bookmaker, bet.bookmaker), "odds": bet.odds,
                          "stake": bet.stake, "share": bet.stake * unit_stake,
                          "quoted": row["pulled"]})  # fmt: skip
-    return [row["id"] for _, row in quoted], bets
+    missed = len(upcoming) - len({fc.match_key for fc in forecasts})
+    return [row["id"] for _, row in quoted], bets, missed
 
 
 def settle(store: Store, ledger: Sequence[Mapping[str, Any]]) -> list[dict[str, str]]:
@@ -415,7 +433,9 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         find: Finds the strategy's ``step``. None means :func:`betting.step_for`.
 
     Returns:
-        What happened: "acted", "nothing new", "no code", or the error.
+        What happened: "acted", "nothing new", "no code", or the error. When the strategy gave
+        no forecast for some matches it decided, "acted" is followed by
+        ``"; no forecast for <n> of <m> quoted matches"`` (#3594).
     """
     step = (find or betting.step_for)(s)
     if step is None:
@@ -424,21 +444,24 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         ledger = store.ledger(KIND, s.id)
         # Every line that act() writes has "decided", so a mutant of the default is equivalent.
         decided = {e for line in ledger for e in line.get("decided", [])}  # pragma: no mutate
-        events, bets = decide(registry, store, s, now, step, decided)
+        events, bets, missed = decide(registry, store, s, now, step, decided)
         settled = settle(store, ledger)
         closed = closing.close(store, ledger, now)
         # periods() reads no bet or result of this line: each is in no day that has ended.
         line = {"at": now.isoformat(), "bets": bets,  # pragma: no mutate
                 "decided": events, "settled": settled}  # fmt: skip # pragma: no mutate
-        ends = [r[0] for row in ledger for r in row.get("returns", [])]
+        # Every line that store.act_bets() writes has "returns", so a mutant of the default is
+        # equivalent.
+        ends = [r[0] for row in ledger for r in row.get("returns", [])]  # pragma: no mutate
         # DAILY is the default of records(), so a mutant that drops it is equivalent.
         bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate
         done = periods([*ledger, line], now, bills)
         new = [r for r in done if not ends or r[0] > max(ends)]
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
+    note = f"; no forecast for {missed} of {len(events)} quoted matches" if missed else ""
     if not (events or settled or closed or new):
         return "nothing new"
     store.act_bets(KIND, s.id, now, bets, events, settled, new, closed)
     store.acted(KIND, s.id, now)
-    return "acted"
+    return f"acted{note}"
