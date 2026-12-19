@@ -283,6 +283,29 @@ def signal_records(store: Store, strategy: Strategy) -> dict[Source, list[dict[s
     return {s: store.records(s, bars_of(s, strategy.horizon)) for s in strategy.datasets}
 
 
+def held_signals(
+    store: Store, strategies: Sequence[Strategy]
+) -> dict[str, dict[Source, list[dict[str, Any]]]]:
+    """Each held strategy's :func:`signal_records`, where every signal must have lines (#3527).
+
+    Args:
+        store: The store with each signal's series.
+        strategies: The contract strategies, such as a portfolio's.
+
+    Returns:
+        Each strategy's signals, by its id.
+
+    Raises:
+        ValueError: The store has no lines of a signal. The strategy would then never trade,
+            and its sleeve would hold bills with no error.
+    """
+    found = {s.id: signal_records(store, s) for s in strategies}
+    empty = {f"{k.dataset}/{k.symbol}" for own in found.values() for k, v in own.items() if not v}
+    if empty:
+        raise ValueError(f"no lines in {store.root} for {', '.join(sorted(empty))}")
+    return found
+
+
 def venues_of(registry: Registry, strategies: Sequence[Strategy]) -> dict[Source, str]:
     """The fee venue of each series that the strategies trade: its ticker's ``fees``.
 

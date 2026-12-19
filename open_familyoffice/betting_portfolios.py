@@ -439,7 +439,7 @@ def contract_runs(registry: Registry, portfolio: Portfolio, store: Store, at: da
 
     Raises:
         ValueError: A held strategy has no ``step`` function, or the store holds no bars of a
-            series.
+            series or of a signal.
     """
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     steps = {s.id: event_replay.step_for(s) for s in held}
@@ -454,8 +454,7 @@ def contract_runs(registry: Registry, portfolio: Portfolio, store: Store, at: da
     events = event_replay.event_times(store, registry, held)
     # Each series is loaded once, for all the strategies that trade it.
     loaded = {src: event_replay.load(store, [src], at, venues, events) for src in sources}
-    signals = {s.id: event_replay.signal_records(store, s)
-               for s in held}  # fmt: skip
+    signals = event_replay.held_signals(store, held)
     return contract_replays(registry, portfolio, loaded.__getitem__, steps, at, bills,  # type: ignore[arg-type]
                             signals)  # fmt: skip
 

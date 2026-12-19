@@ -81,6 +81,7 @@ from open_familyoffice.event_contracts import Signals
 from open_familyoffice.event_contracts import StepFn as StepFn
 from open_familyoffice.event_contracts import Trade as Trade
 from open_familyoffice.event_contracts import event_times as event_times
+from open_familyoffice.event_contracts import held_signals as held_signals
 from open_familyoffice.event_contracts import is_contracts as is_contracts
 from open_familyoffice.event_contracts import load as load
 from open_familyoffice.event_contracts import series_of as series_of
