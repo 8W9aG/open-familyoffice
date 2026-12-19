@@ -381,7 +381,8 @@ def test_a_cash_benchmark_s_strategy_shows_its_sharpe_ratio_over_the_bills():
     kept = backtests.load(unit, registry=registry)
     shown = {t.label: t for t in v.view(None, kept, None, None, unit)["tiles"]}
     # +0.79 before #1348, +0.45 before #2292, +0.46 before #2314, +0.50 before #2729,
-    # +0.49 before #2745, +0.51 before the family rerun of draw-1218233234 (#3569)
+    # +0.49 before #2745.
+    # +0.51 before the family rerun of draw-1218233234 (#3569).
     assert shown["Sharpe ratio"].value == "+0.52"
     assert shown["Sharpe ratio"].note == "Cash: —"  # +14.43 before
 
