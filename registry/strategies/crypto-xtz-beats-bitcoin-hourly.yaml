@@ -1,0 +1,29 @@
+name: Tezos while it beats bitcoin over three weeks, else bitcoin, measured hourly
+description: "Each hour it holds the whole book in XTZ-USD while the coin's return over the last 504 hours (three weeks) has been above BTC-USD's by more than 5 percentage points, until that difference is at or below zero, or 2,160 hours after its last hour above 5 points. Else it holds BTC-USD. The idea is the XTZ-USD report's (data_through 2026-12-16), from Liu, Tsyvinski and Wu's three-week momentum in coins (2022), and it counts in the crypto-momentum family, with crypto-momentum-cross-section-3w. The 5-point line is this unit's own, so that the book doesn't switch each hour. Both coins are regulated Coinbase pairs with coinbase-advanced-us fees and range-estimated spreads. The benchmark is an equal mix of the two coins. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: crypto-momentum
+tickers: [XTZ-USD, BTC-USD]
+parameters:
+  window: 504
+  open: 0.05
+  close: 0
+  hold: 2160
+  one: 1
+rule:
+  score: band(difference(return(price, window), return(ticker(BTC-USD), window)), open, close, hold)
+  sizing:
+    weights: equal
+    side: long
+    top: one
+source:
+  cite: "XTZ-USD research report (docs/tickers/XTZ-USD.md), from Liu, Tsyvinski and Wu (2022)"
+  sample_end: 2026-12-16
+  published: 2026-12-16
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for XTZ-USD and BTC-USD by the hour, including the hours just after a three-week lead."
+    expected: "Replaces the range-based spread estimate, which is widest in the hours when this rule switches, so each switch pays what the venue quoted."
+    impact: low
