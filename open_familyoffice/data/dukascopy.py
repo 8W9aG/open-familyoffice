@@ -17,6 +17,11 @@ reads each finished hour's ticks. Each bar is the mean of the BID and ASK candle
 So it is a mid price, like Yahoo's. The spread widens around 22:00 UTC, so one side alone
 would show false moves there. An hour with no volume on either side, such as a weekend hour, is
 left out. Each bar is stamped at its start in UTC, as Yahoo stamps a currency pair's hourly bars.
+
+**The limits (#3612).** The feed can take minutes to give a file. The hourly tick pulls every
+series before a strategy acts, so a slow file would stop them all. So a later pull of a series
+fails after :data:`BUDGET` seconds, and the next tick tries again. A first pull has no limit. No
+pull reads the tick files of the hours when the market is closed (:func:`closed`).
 """
 
 from __future__ import annotations
@@ -29,6 +34,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, timedelta
+from functools import partial
 
 from labinacan.progress import Progress
 
@@ -51,40 +57,85 @@ DEFAULT_POINTS = 1e5
 MAX_BYTES = 8_000_000  # the most that a file may hold when unpacked: an hour's ticks are less
 RETRIES = 8  # the retries of a request that fails or times out
 WAIT = 10.0  # the first pause before a retry, in seconds; each later pause is longer
-TIMEOUT = 60  # the most seconds that one request waits
+TIMEOUT = 60.0  # the most seconds that one request waits
+BUDGET = 120.0  # the seconds that a later pull of one series may take, retries included
+FRIDAY, SATURDAY, SUNDAY = 4, 5, 6  # datetime.weekday()
 AGENT = f"open-familyoffice ({web.REPOSITORY})"  # the User-Agent: the project, not a browser
 
 Get = Callable[[str], bytes | None]  # reads one file's packed bytes, or None when there is none
 Candle = tuple[datetime, dict[str, float]]  # a side's candle: its start, prices and volume
 
 
-def get(path: str) -> bytes | None:
+def get(path: str, deadline: float = math.inf) -> bytes | None:
     """One file of the datafeed, tried again when the feed fails or is slow.
 
-    A request that fails :data:`RETRIES` + 1 times raises its last error, an ``OSError``.
+    A request that fails :data:`RETRIES` + 1 times raises its last error, an ``OSError``. So does
+    one that fails when its next try would start after the deadline.
 
     Args:
         path: The file's path under :data:`URL`.
+        deadline: The time on ``time.monotonic``'s clock when the pull must end. By
+            default there is none.
 
     Returns:
         The file's packed bytes, or None when the feed has no such file (404).
+
+    Raises:
+        TimeoutError: The deadline is past before the first try.
     """
+    if time.monotonic() >= deadline:
+        raise TimeoutError(f"{DATASET}: no time left to read {path}")
     # A fixed https URL and a path that the module builds.
     request = urllib.request.Request(URL + path, headers={"User-Agent": AGENT})  # noqa: S310
     for attempt in range(RETRIES + 1):  # pragma: no mutate, equivalent: the last one raises
         try:
-            with urllib.request.urlopen(request, timeout=TIMEOUT) as response:  # noqa: S310
+            wait = min(TIMEOUT, deadline - time.monotonic())
+            with urllib.request.urlopen(request, timeout=wait) as response:  # noqa: S310
                 return bytes(response.read(MAX_BYTES + 1))
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
-            if attempt == RETRIES:
+            if attempt == RETRIES or _late(attempt, deadline):
                 raise
         except OSError:  # a timeout or a reset connection
-            if attempt == RETRIES:
+            if attempt == RETRIES or _late(attempt, deadline):
                 raise
         time.sleep(WAIT * (attempt + 1))
     return None  # pragma: no cover, the last attempt returns or raises
+
+
+def _late(attempt: int, deadline: float) -> bool:
+    """Whether the try after a failed one would start at the deadline or later.
+
+    Args:
+        attempt: The failed try's number, from 0.
+        deadline: The time on ``time.monotonic``'s clock when the pull must end.
+
+    Returns:
+        True when the pause before the next try uses up the time.
+    """
+    return time.monotonic() + WAIT * (attempt + 1) >= deadline
+
+
+def closed(hour: datetime) -> bool:
+    """Whether the currency market is closed for the whole hour, in winter and in summer.
+
+    The market closes on Friday at 17:00 in New York and opens on Sunday at 17:00. That is
+    21:00 UTC in summer and 22:00 UTC in winter.
+
+    Args:
+        hour: The hour's start, in UTC.
+
+    Returns:
+        True from Friday 22:00 to Sunday 21:00.
+
+    Examples:
+        >>> closed(datetime(2024, 1, 5, 22)), closed(datetime(2024, 1, 7, 21))
+        (True, False)
+    """
+    day = hour.weekday()
+    return day == SATURDAY or (day == FRIDAY and hour.hour >= 22) or (
+        day == SUNDAY and hour.hour < 21)  # fmt: skip
 
 
 def unpack(packed: bytes, record: struct.Struct) -> list[tuple[float, ...]]:
@@ -275,6 +326,8 @@ def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float,
     Returns:
         The day's bars.
     """
+    if day.weekday() == SATURDAY:
+        return []  # the market is closed all day
     start = datetime.combine(day, datetime.min.time(), UTC)
     path = f"{folder(symbol, day)}{day.day:02d}/"
     ended = start + timedelta(days=1) <= until + HOUR
@@ -283,14 +336,14 @@ def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float,
     sides: dict[str, list[Candle]] = {s: [] for s in SIDES}
     hour = start if since is None else max(start, since.replace(minute=0, second=0, microsecond=0))
     while hour <= until and hour < start + timedelta(days=1):
-        if packed_ticks := read(f"{path}{hour.hour:02d}h_ticks.bi5"):
+        if not closed(hour) and (packed_ticks := read(f"{path}{hour.hour:02d}h_ticks.bi5")):
             for side, rows in ticks(packed_ticks, hour, points).items():
                 sides[side] += rows
         hour += HOUR
     return mid(sides)
 
 
-def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
+def fetch(symbol: str, horizon: str, last: str | None, read: Get | None = None,
           now: datetime | None = None) -> list[Bar]:  # fmt: skip
     """Pull a currency pair's hourly mid bars.
 
@@ -303,7 +356,8 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
         symbol: Dukascopy's symbol, such as "EURUSD".
         horizon: "hourly", the only bars that the dataset gives.
         last: The time of the series' last bar, or None for its whole history.
-        read: Reads one file of the datafeed.
+        read: Reads one file of the datafeed. None means :func:`get`, with :data:`BUDGET`
+            seconds for a later pull and no limit for a first one.
         now: The time of the pull, or None for the clock's time.
 
     Returns:
@@ -314,6 +368,8 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get = get,
     """
     if horizon != "hourly":
         raise ValueError(f"{DATASET} gives hourly bars, not {horizon!r}")
+    if read is None:
+        read = get if last is None else partial(get, deadline=time.monotonic() + BUDGET)
     now = now or datetime.now(UTC)
     until = now - HOUR  # a bar that starts by then has closed
     first = datetime.combine(FIRST, datetime.min.time(), UTC)
