@@ -146,6 +146,70 @@ def test_a_purchase_of_under_a_dollar_still_counts():
     assert copy_reads._bought(book, {9: -0.5}, "skill", 2, 0.5) == 0.0
 
 
+def test_purchases_only_leave_sales_out_of_the_record():
+    series = {PX: _closes(7), OWNERS: EVENTS}
+    args = ARGS | {"trades": "purchases"}
+    kept = copy_reads.book(_ctx(series, START + 7 * DAY), args)
+    assert set(kept.records) == {9} and kept.records[9].n == 2
+    assert copy_reads.on_bars(_ctx(series, START + 7 * DAY), args)[5] == 100.0
+    # Insider 10 only sold before, so no pick can choose them now.
+    hashed = args | {"pick": "hash"}
+    assert copy_reads.on_bars(_ctx(series, START + 7 * DAY), hashed) == [0.0] * 7
+
+
+def _yearly(day, year, net=100.0, n=0):
+    """An event filed in January of ``year``, and public at the start of 2025-01-(day + 1)."""
+    at = datetime(year, 1, 5, tzinfo=UTC) + n * timedelta(microseconds=1)
+    return Bar(at.isoformat(), {OWNER: 9.0, "buy_value": max(net, 0.0),
+                                "sell_value": max(-net, 0.0),
+                                KNOWN: (START + day * DAY).timestamp()})  # fmt: skip
+
+
+def test_routine_purchases_count_for_neither_the_record_nor_the_copy():
+    # A trade in January of 2022 (a sale), 2023 and 2024 makes the one of January 2025 routine.
+    events = [_yearly(0, 2022, -50.0), _yearly(1, 2023), _yearly(2, 2024), _yearly(5, 2025)]
+    series = {PX: _closes(9), OWNERS: events}
+    now = START + 9 * DAY
+    every = copy_reads.on_bars(_ctx(series, now), ARGS | {"trades": "purchases"})
+    assert every == [0, 0, 0, 0, 0, 100.0, 0, 0, 0]
+    args = ARGS | {"trades": "opportunistic"}
+    assert copy_reads.on_bars(_ctx(series, now), args) == [0.0] * 9
+    assert copy_reads.book(_ctx(series, now), args).records[9].n == 2  # not bar 5's
+    # Without the sale of 2022, the same purchase is opportunistic.
+    series = {PX: _closes(9), OWNERS: events[1:]}
+    assert copy_reads.on_bars(_ctx(series, now), args)[5] == 100.0
+
+
+def test_a_routine_purchase_after_the_newest_bar_is_left_out_too():
+    events = [_yearly(0, 2022, -50.0), _yearly(1, 2023), _yearly(2, 2024), _yearly(7, 2025)]
+    series = {PX: _closes(7), OWNERS: events}
+    now = START + 7 * DAY + timedelta(hours=1)
+    assert copy_reads.on_bars(_ctx(series, now), ARGS | {"trades": "purchases"})[-1] == 100.0
+    assert copy_reads.on_bars(_ctx(series, now), ARGS | {"trades": "opportunistic"})[-1] == 0.0
+
+
+def test_each_choice_of_trades_keeps_its_own_book():
+    history: dict = {}
+    series = {PX: _closes(7), OWNERS: EVENTS}
+    every = copy_reads.book(_ctx(series, START + 7 * DAY, history), ARGS)
+    buys = copy_reads.book(_ctx(series, START + 7 * DAY, history), ARGS | {"trades": "purchases"})
+    assert every is not buys and set(every.records) == {9, 10} and set(buys.records) == {9}
+
+
+def test_routine_needs_the_same_month_in_each_of_the_three_years_before():
+    three = {(2017, 3), (2018, 3), (2019, 3)}
+    assert copy_reads.routine(three, (2020, 3))
+    assert not copy_reads.routine(three, (2020, 4))
+    for gone in three:
+        assert not copy_reads.routine(three - {gone}, (2020, 3))
+    assert copy_reads.month_of("2025-11-09T00:00:00+00:00") == (2025, 11)
+    assert copy_reads.counted(-4.0, "all", three, (2020, 3)) == -4.0
+    assert copy_reads.counted(-4.0, "purchases", three, (2020, 3)) == 0.0
+    assert copy_reads.counted(0.5, "purchases", three, (2020, 3)) == 0.5
+    assert copy_reads.counted(0.5, "opportunistic", three, (2020, 3)) == 0.0
+    assert copy_reads.counted(0.5, "opportunistic", three, (2020, 4)) == 0.5
+
+
 def test_skill_and_the_hash():
     record = copy_reads.Record()
     assert record.t() == 0.0
@@ -181,6 +245,8 @@ def test_copied_parses_and_checks_its_numbers():
     assert spec.check(rule, PARAMETERS) == rule
     for args, parameters, error in (
         (ARGS | {"pick": "best"}, PARAMETERS, "pick: one of skill, hash"),
+        (ARGS | {"trades": "sales"}, PARAMETERS,
+         "trades: one of all, purchases, opportunistic"),
         (ARGS, {**PARAMETERS, "least": 1}, "least: a whole number, at least 2"),
         (ARGS, {**PARAMETERS, "least": 2.5}, "least: a whole number, at least 2"),
         (ARGS, {**PARAMETERS, "hold": 0}, "hold: a whole number, at least 1"),
@@ -191,6 +257,9 @@ def test_copied_parses_and_checks_its_numbers():
         with pytest.raises(spec.SpecError, match=error):
             spec.check({**rule, "score": {"copied": args}}, parameters)
     assert spec.check(rule, {**PARAMETERS, "share": 1, "hold": 1}) == rule
+    buys = {"copied": ARGS | {"trades": "purchases"}}
+    assert expr.parse("copied(skill, least, hold, share, purchases)") == buys
+    assert spec.check({**rule, "score": buys}, PARAMETERS) == {**rule, "score": buys}
 
 
 def test_a_rule_reads_copied_and_the_strategy_pulls_each_owner_series():
