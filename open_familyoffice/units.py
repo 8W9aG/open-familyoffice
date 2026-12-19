@@ -471,7 +471,7 @@ def load(root: Path = REGISTRY) -> Registry:
     from open_familyoffice.sizing.rules import check_margin
 
     groups = _read(root, baskets.FOLDER, {})
-    reg = Registry(*(_read(root, kind, groups) for kind in KINDS), baskets=groups)
+    reg = Registry(*[*(_read(root, kind, groups) for kind in KINDS), groups])
     unit_links.tickers(reg)
     baskets.check(reg)
     registered = {src for t in reg.tickers.values() for src in t.sources}
