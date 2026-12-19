@@ -497,4 +497,4 @@ def evaluate(
     extra_m, extra_c = extra_reports(rep, capital, mean_exp, seed=seed)
     # The bills go in the record, as the harness's do, so its ratios are over them (#1534).
     return replace(base, metrics={**base.metrics, **extra_m}, checks=base.checks + extra_c,
-                   series=series, bills=rep.bills)  # fmt: skip
+                   series=series, bills=rep.bills, exposures=rep.exposures)  # fmt: skip

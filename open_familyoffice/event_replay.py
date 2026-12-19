@@ -460,4 +460,4 @@ def evaluate(
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))
     extra_m, extra_c = _reports(rep, capital, regime)
     return replace(base, metrics={**base.metrics, **extra_m}, checks=base.checks + extra_c,
-                   series=series, bills=rep.bills)  # fmt: skip
+                   series=series, bills=rep.bills, exposures=rep.exposures)  # fmt: skip

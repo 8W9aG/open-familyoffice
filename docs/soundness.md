@@ -395,6 +395,14 @@ The verdict is a gate: rejected, candidate or paper trade. It doesn't rank the s
   - The climbed pool's own evaluation counts every trial of its climb. So its DSR is deflated by the whole search, as a strategy's is by its own trials.
   - The climbed pool is then paper traded. That forward record is on periods that the climb never saw, and it is the held-out test (P1).
 - *A rejected strategy may join:* its label is shown, and it takes no penalty in the score. A penalty, such as one for a DSR under 0.95, would be a weight that someone chooses, and so one more trial. The pool's deflation and its paper trade carry that check instead.
+- *The climb over every kind (#3483):* `open-familyoffice climb-pool` reads each strategy back from its record (`backtests/<id>.json`), which keeps each period's exposure. So betting and contract strategies are candidates beside price strategies, with no new simulation.
+  - A family's control isn't a candidate. It trades by its family's rule with a random choice, so a pool that holds it would hold luck. Its id ends in `-hashed` or `-random`.
+  - Each strategy is first sized to the risk target, by its own volatility. This sizing reads no mean return.
+  - The members then share one budget of capital, the cap on capital use (`pooling/sleeve_pool.py`, #3482). A strategy holds capital only while it is in the market.
+  - The score is the achievable return of S2 on that pool. The maintainer set the risk target at 10% a year, and asked for one climb at each cap up to 10 (2026-12-18).
+  - Each candidate at each step of each climb is a trial of the pool, `pool-<name>-x<cap>`.
+  - *Regimes (#3484):* `registry/regimes.yaml` fixes four regimes before any climb: high or usual VIX, and a rising or falling 10-year yield. Each strategy is also a candidate gated by each regime, as `<id>@<regime>`. Outside its regime, a gated strategy asks for no capital, so the pool gives that capital to the others.
+  - A gated strategy keeps its own size. A label reads only the values known by 00:00 UTC on the day that the period starts. The climb holds at most one variant of each strategy, and each variant is a trial.
 - *What goes live:* the climbed pool's members, as a live portfolio that is paper traded, each with its label shown. A person still sets `status: live` in the registry (`registry/README.md`), so the lifecycle rules don't change.
 - *Ties:* a tie goes to the lower crash correlation with the pool at that step (#609). Next comes the lower down beta on the market factor, and then the id. The crash correlation changes as the pool grows, so it is found again at each step. The pool's return for it is the mean of its members' returns over the bill rate. The score's own weights change with each candidate, so they give no one pool to compare against. A value that can't be found, as at an empty pool's first step, ranks last.
 
