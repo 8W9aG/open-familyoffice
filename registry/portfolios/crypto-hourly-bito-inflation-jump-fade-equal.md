@@ -6,6 +6,12 @@ The draw suggested `bito-vol-managed-monthly`, `commodities-in-inflation-acceler
 
 **The horizon is not the draw's.** The draw's horizon is weekly, but a portfolio acts at the finest horizon of its members (`portfolios.py`), and `polymarket-btc-daily-quiet-jump-fade` is hourly. No member acts weekly. To keep the draw's weekly horizon, I would have to drop the drawn hourly member, which is choosing the members by hand. So the book runs hourly, and its id says so. The draw still counts as `draw-1219053507`.
 
+## In brief
+
+- **Claim:** BITO under a volatility target, commodities while inflation speeds up and a Polymarket Bitcoin jump fade, in equal thirds, beat the best of the three alone.
+- **Rule:** Hold the three drawn strategies as sleeves of one bankroll, a third each, set again at each bar.
+- **Result:** Sharpe −0.00 and +1.6% a year, against bills' +1.8% a year, from 2005 to 2026, with a drawdown of 32%; rejected.
+
 ## The members
 
 - `bito-vol-managed-monthly` (monthly): BITO at min(1.0, 0.30 / its 21-day annualized volatility), set at the start of each month, with the rest in bills. Its record is rejected (Sharpe −0.04 against BITO's −0.04 from 2021 to 2026, drawdown 58%).
@@ -50,3 +56,38 @@ No ticker report exists for BITO, BTC-USD or `POLYMARKET-BTC-DAILY` in `docs/tic
 Expected: the Polymarket sleeve is the only one with a Sharpe ratio above 0, and it has returns only from 2025. Over the whole calendar, from 2005, the book is mostly the commodities sleeve's third and bills, so its Sharpe ratio over cash will be near 0. I expect the book to be rejected, with a Sharpe ratio over cash below the Polymarket sleeve's.
 
 Refuted if the book's Sharpe ratio over cash is not above the best member's sleeve on the same calendar, or if the deflated Sharpe ratio is below 0.95.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting crypto-hourly-bito-inflation-jump-fade-equal`, one run, through the mixed-portfolio harness (`mixed_portfolios.evaluate_mixed`). The store was a scratch folder with the members' own stored series (Yahoo's BITO, DBA, DBB, DBE, GLD and SLV, Coinbase's daily and hourly BTC-USD, FRED's `CPIAUCSL` and `DTB3`) and a clone of the Polymarket contracts staged from the Modal Volume. The run has 6,154 periods from 2005-01-04 to 2026-12-17: the union of the members' times, about 280 a year, with more periods from March 2025, when the Polymarket sleeve starts. It placed 401 bets and 227 trades. The Polymarket member's own record filled 402 of its 863 orders, so the sleeve here is the member's run. The benchmark is cash.
+
+**Verdict label: rejected.** The thesis did not hold, by both of its tests.
+
+| | Book (net) | `bito-vol-managed-monthly` | `commodities-in-inflation-accelerating` | `polymarket-btc-daily-quiet-jump-fade` | Bills (`DTB3`) |
+| --- | --- | --- | --- | --- | --- |
+| A year, 2005 to 2026 | +1.6% | +0.1% | +0.9% | +2.9% | +1.8% |
+| Volatility | 7.4% | 16.9% | 9.4% | 10.0% | |
+| Sharpe ratio over cash | −0.00 | −0.02 | −0.05 | +0.15 | |
+| Max drawdown | −31.6% | −59.9% | −52.9% | −30.6% | 0% |
+| A year, from 2025-03-16 | +1.0% | −31.0% | +20.0% | +17.9% | |
+| Sharpe ratio over cash, from 2025-03-16 | −0.09 | −1.07 | +1.07 | +0.53 | |
+
+The members' columns are their sleeves on the book's calendar, from the record's `members` series. Each earns the bill rate before its first bar. The Sharpe ratios are a period's mean excess over its standard deviation, times the square root of the periods a year. The record gives a Sharpe ratio over cash a period of −0.00002 for the book and +0.0089 for the Polymarket sleeve.
+
+- **Against the best member.** The book's Sharpe ratio over cash, −0.00, is below the Polymarket sleeve's, +0.15, over the whole calendar. From 2025-03-16, when all three sleeves trade, the book's is −0.09, below both the commodities sleeve's +1.07 and the Polymarket sleeve's +0.53. This is the first refutation that the thesis named.
+- **The deflated Sharpe ratio** is 0.499 against the level 0.95, over 1 trial. This is the second refutation. StepM does not reject zero alpha, and the book's excess over cash after costs and tax is below 0.
+- **The sleeves are not correlated.** The correlations of the sleeves' excess returns are 0.059 (BITO with commodities) and 0.000 for the Polymarket sleeve with each of the others. So the diversification that the mechanism named is there, as in the registry's other mixed books.
+- **The BITO sleeve took the risk.** It gave 60% of the book's risk in the record's contributions, but its Sharpe ratio is below 0. From March 2025 it lost 31% a year, as Bitcoin fell, and in that span it took away what the other two sleeves earned. Equal weights read neither variance nor mean, so the most volatile sleeve, and the worst one, had the largest share of the risk. This is the failure that the thesis expected: a book of one sleeve with a Sharpe ratio above 0 and two below it, in equal thirds.
+- **The horizon did not matter much.** The book acts at the Polymarket sleeve's hours, but the other two sleeves act monthly and quarterly, so the book made only 227 trades in 22 years.
+
+## What the unit had to do without
+
+- **A short overlap.** The three sleeves trade together for only 21 months, from March 2025, when the Polymarket series starts. Before October 2021 the book is the commodities sleeve and bills, and its mean gross exposure is 9.2%.
+- **The Polymarket sleeve's fills.** It fills as a taker at later trades on its side, from the member's own replay. Its record says that a historical order book would fill more orders.
+- **The draw's horizon.** The draw asked for a weekly book, but no member acts weekly, and the hourly member sets the book's horizon.
+
+No dataset would change the verdict of this combination, so the spec lists none under `wanted`. The members' own `wanted` entries stand.
+
+## Literature
+
+The thesis cites DeMiguel, Garlappi and Uppal (2009), which `docs/literature/optimal-versus-naive-diversification.md` covers, and the members' sources, which their own write-ups cover. No literature issue was opened.
