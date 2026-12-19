@@ -1,0 +1,27 @@
+name: The yen against the dollar with the last quarter's move in the US ten-year yield
+description: "At the start of each month, holds JPYUSD (the Japanese yen bought with US dollars) long when the US ten-year Treasury yield (FRED's DGS10, each value read as it was public then) is lower than 63 daily values before, and short when it is higher, with the whole book. Japan's long rates stayed near zero for most of the sample, so the US-Japan long-rate gap moves with the US yield, and the yen, the usual funding currency, gains when that gap narrows. A held pair earns the Japanese three-month rate less the US one, and a short pays it (#1081). The pair pays its quoted spread and IBKR's FX commission. The benchmark is JPYUSD bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [JPYUSD]
+datasets:
+  - {dataset: fred, symbol: DGS10}
+parameters:
+  quarter: 63
+rule:
+  score: difference(lag(series(fred.DGS10), quarter), series(fred.DGS10))
+  sizing:
+    weights: equal
+    side: sign
+wanted:
+  - dataset: monthly ten-year government bond yield of Japan (IRLTLT01JPM156N)
+    provider: OECD, through FRED
+    access: free
+    adds: "Japan's ten-year yield, so the rule reads the change in the US-Japan long-rate gap in place of the US yield alone."
+    expected: "A signal that sees the rise of Japan's yields from 2022, when the Bank of Japan ended its yield control. The rule was rejected with the US yield alone, so the gain is uncertain."
+    impact: low
+  - dataset: cftc-cot
+    provider: Commodity Futures Trading Commission
+    access: free
+    adds: the legacy and TFF reports for the yen futures (6J), next to the euro's 6E
+    expected: "The speculators' and asset managers' positions in the yen, a direct read of the carry positions that the mechanism says unwind."
+    impact: low
