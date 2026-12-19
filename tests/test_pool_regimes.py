@@ -12,7 +12,7 @@ from click.testing import CliRunner
 
 from open_familyoffice import cli, units
 from open_familyoffice.pooling import climb_report, regimes
-from open_familyoffice.pooling.climb_pool import calendar_of, climb, with_variants
+from open_familyoffice.pooling.climb_pool import achievable, calendar_of, climb, path, with_variants
 from open_familyoffice.pooling.regimes import Points, Regime, holds, known_by
 from open_familyoffice.pooling.sleeves import Sleeve
 from open_familyoffice.store import Bar
@@ -202,6 +202,28 @@ def test_the_report_counts_the_variants_and_labels_a_gated_member():
     assert report["candidates"] == 4
     assert report["climbs"][0]["labels"]["split@in"] == "c"
     assert any("step 0: split@in (c)" in line for line in lines)
+    year = calendar_of(world, DAYS, RISK).per_year
+    said = [line for line in lines if "5% quantile" in line]
+    joined = [s for s in report["_steps"][1.0] if s.chosen]
+    assert said == [
+        f"cap 1: step {k}: {s.chosen} (c) +{s.scores[s.chosen].value * year:.4%} a year, "
+        f"5% quantile {s.low[s.chosen] * year:+.4%}" for k, s in enumerate(joined)]  # fmt: skip
+    assert joined[0].low["split@in"] > 0
+
+
+def test_a_climb_from_a_start_scores_each_candidate_against_that_start():
+    world, gated = _world()
+    cal = with_variants(calendar_of(world, DAYS, RISK), gated)
+    (first, *_) = climb(cal, RISK, 1.0, start=["split@in"], reps=5)
+    for s, found in first.scores.items():
+        a, b = (float(achievable(*path(cal, pool, 1.0), RISK, 1.0))
+                for pool in (["split@in", s], ["split@in"]))  # fmt: skip
+        assert found.value == pytest.approx(a - b)
+
+
+def test_a_time_with_a_zone_keeps_it_and_one_with_none_is_in_utc():
+    assert regimes._epoch("2026-01-01T10:00:00+10:00") == _t("2026-01-01")
+    assert regimes._epoch("2026-01-01") == _t("2026-01-01")
 
 
 def test_the_command_gates_by_the_regimes_from_the_shared_cache(tmp_path, monkeypatch):

@@ -277,7 +277,7 @@ def climb(cal: Calendar, risk: float, cap: float, *, start: Sequence[str] = (),
         steps.append(found)
         if tick is not None:
             tick(found)
-        if found.chosen is None or after is None:
+        if found.chosen is None or after is None:  # pragma: no mutate, equivalent: both or none
             break
         pool.append(found.chosen)
         left = [s for s in left if parent(s) != parent(found.chosen)]  # one variant a strategy
