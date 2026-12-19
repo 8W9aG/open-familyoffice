@@ -32,6 +32,7 @@ from open_familyoffice import (
 from open_familyoffice.autocorrelation import lag1
 from open_familyoffice.econometrics import serial
 from open_familyoffice.evaluation import WARNING, Check, Estimate, Evaluation
+from open_familyoffice.gap_test import GapTest, against, hardest
 from open_familyoffice.matching import Payoff
 from open_familyoffice.metrics import min_track_record, moments, sharpe_ratio
 from open_familyoffice.tax import REGIMES, yearly_tax
@@ -289,10 +290,52 @@ def after_tax_cash(
         ``(excess_after_tax, sharpe_gap)``.
     """
     bench = bills if bills else (0.0,) * len(returns)
-    taxes = yearly_tax(regime, (), payoffs=payoffs)
-    after = list(map(operator.sub, returns, tax_shares(times, returns, taxes, regime, capital)))
+    after = _cash_after_tax(times, returns, payoffs, regime, capital)
     excess = statistics.fmean(map(operator.sub, after, bench))
     return excess, cash.excess_sharpe(after, bills).value
+
+
+def _cash_after_tax(times: Sequence[str], returns: Sequence[float], payoffs: Sequence[Payoff],
+                    regime: str, capital: float) -> list[float]:  # fmt: skip
+    """The returns less each period's share of the tax on ``payoffs`` (:func:`tax_shares`).
+
+    Args:
+        times: The end of each period, ISO 8601.
+        returns: Each period's return before tax.
+        payoffs: The realised prediction-market payoffs, in currency.
+        regime: The tax regime's code (:data:`REGIMES`).
+        capital: The starting capital in currency.
+
+    Returns:
+        The returns after tax, one for each period.
+    """
+    taxes = yearly_tax(regime, (), payoffs=payoffs)
+    return list(map(operator.sub, returns, tax_shares(times, returns, taxes, regime, capital)))
+
+
+def cash_gap_test(times: Sequence[str], returns: Sequence[float], bills: Sequence[float],
+                  payoffs: Sequence[Payoff], regime: str, capital: float,
+                  seed: int) -> GapTest:  # fmt: skip
+    """The monthly Sharpe gap over cash after tax on ``payoffs``, and its test (#3583).
+
+    The cash benchmark pays no tax, so its returns are ``bills`` (or 0), as in
+    :func:`after_tax_cash`.
+
+    Args:
+        times: The end of each period, ISO 8601.
+        returns: Each period's return before tax.
+        bills: Each period's bill return, or empty when no rate is known.
+        payoffs: The realised prediction-market payoffs, in currency.
+        regime: The tax regime's code (:data:`REGIMES`).
+        capital: The starting capital in currency.
+        seed: The bootstrap's random seed.
+
+    Returns:
+        The test (``gap_test.against``).
+    """
+    bench = bills if bills else (0.0,) * len(returns)
+    after = _cash_after_tax(times, returns, payoffs, regime, capital)
+    return against(times, after, bench, bills, seed)
 
 
 def contract_portfolio_tax(
@@ -321,6 +364,29 @@ def contract_portfolio_tax(
     Returns:
         ``(excess_after_tax, sharpe_gap)``.
     """
+    scaled = contract_payoffs(replays, times, returns, path, capital)
+    return after_tax_cash(times, returns, bills, scaled, regime, capital)
+
+
+def contract_payoffs(
+    replays: Mapping[str, Any],
+    times: Sequence[str],
+    returns: Sequence[float],
+    path: Mapping[str, Sequence[float]],
+    capital: float,
+) -> list[Payoff]:
+    """Each contract sleeve's payoffs, scaled to the portfolio (:func:`contract_portfolio_tax`).
+
+    Args:
+        replays: Each contract sleeve's standalone replay, by strategy id.
+        times: The portfolio calendar, ISO 8601.
+        returns: Each period's portfolio return before tax.
+        path: Each sleeve's portfolio weight at the start of each period.
+        capital: The starting capital in currency.
+
+    Returns:
+        The payoffs, each times its sleeve's portfolio allocation over its standalone equity.
+    """
     port_wealth = list(itertools.accumulate(returns, lambda w, r: w * (1 + r), initial=capital))[
         :-1
     ]
@@ -337,7 +403,7 @@ def contract_portfolio_tax(
             if sleeve_wealth[j] > 0:
                 scale = port_wealth[k] * path[sid][k] / sleeve_wealth[j]
                 scaled.append(Payoff(p.day, p.amount * scale, p.kind))
-    return after_tax_cash(times, returns, bills, scaled, regime, capital)
+    return scaled
 
 
 def _tax_shares(run: Run, settings: Settings) -> list[float]:
@@ -410,6 +476,35 @@ def _versus(run: Run, benchmarks: Sequence[Run], settings: Settings,
     """
     excess = min(_excess(run, b, settings, first) for b in benchmarks)
     return excess, min(_sharpe_gap(run, b, settings, first) for b in benchmarks)
+
+
+def price_gap_test(run: Run, benchmarks: Sequence[Run], settings: Settings,
+                   first: int = 0) -> GapTest:  # fmt: skip
+    """The run's monthly Sharpe gap over its hardest benchmark after costs and tax (#3583).
+
+    The verdict's check "excess after costs and tax" reads this from protocol 14. Each
+    benchmark is tested on the returns after tax from ``first``, compounded by month
+    (``gap_test.against``). The check reads the test with the largest p-value, because the
+    run must beat every benchmark (``gap_test.hardest``).
+
+    Args:
+        run: The strategy's run.
+        benchmarks: The benchmarks' runs, on the same times, at least one.
+        settings: The tax regime, the capital and the seed.
+        first: The first period, as in :func:`_excess`.
+
+    Returns:
+        The test against the hardest benchmark.
+
+    Raises:
+        ValueError: A benchmark's times differ from the run's.
+    """
+    if any(b.times != run.times for b in benchmarks):
+        raise ValueError("the benchmark's times differ from the strategy's")
+    times, bills = list(run.times[first:]), list(run.bills[first:])
+    ours = _after_tax(run, settings, run.short)[first:]
+    return hardest([against(times, ours, _after_tax(b, settings, run.short)[first:], bills,
+                            settings.seed) for b in benchmarks])  # fmt: skip
 
 
 def _sharpe_gap(run: Run, benchmark: Run, settings: Settings, first: int = 0) -> float:

@@ -16,6 +16,8 @@ from open_familyoffice.betting_portfolios import BETS, CONTRACTS, PRICES
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.event_replay import YES, Contract, Order
+from open_familyoffice.gap_test import GapTest
+from open_familyoffice.harness_checks import contract_payoffs
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
@@ -336,6 +338,15 @@ def test_a_contract_portfolio_s_tax_reads_the_bills_of_its_calendar(tmp_path: Pa
     real = betting_portfolios.contract_portfolio_tax
     monkeypatch.setattr(betting_portfolios, "contract_portfolio_tax",
                         lambda *a: seen.append(a) or real(*a))  # fmt: skip
+    tested = []
+    monkeypatch.setattr(betting_portfolios, "cash_gap_test",
+                        lambda *a: tested.append(a) or GapTest(0.7, 0.03, 9, 2))  # fmt: skip
     p = _folio("a", weighting="equal")
     ev = betting_portfolios.evaluate(p, {"a": rep}, "monthly", NOW, regime="us")
     assert [list(a[3]) for a in seen] == [[b for _t, _r, b in ev.series]]
+    # The monthly test reads the same calendar, bills and scaled payoffs (#3583).
+    ((times, returns, bills, payoffs, regime, capital, _seed),) = tested
+    assert list(bills) == [b for _t, _r, b in ev.series] and regime == "us"
+    assert payoffs == contract_payoffs({"a": rep}, times, returns, seen[0][4], capital)
+    assert ev.metrics["monthly sharpe gap after tax"].value == 0.7
+    assert ev.metrics["monthly sharpe gap p-value"].value == 0.03

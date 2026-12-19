@@ -90,7 +90,7 @@ from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
 from open_familyoffice.fees.rules import Fee
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
-from open_familyoffice.harness_checks import after_tax_cash, averages, tax_check
+from open_familyoffice.harness_checks import after_tax_cash, averages, cash_gap_test, tax_check
 from open_familyoffice.matching import PREDICTION, Payoff
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.units import Strategy
@@ -455,7 +455,9 @@ def evaluate(
         pbo_blocks=16 if len(rep.returns) >= 16 else None,
         # Over bills, a falsy cash_benchmark also gives r − b (verdict.alphas), so it's equivalent.
         exposure=exposure, cash_benchmark=True, bills=rep.bills,  # pragma: no mutate
-        sharpe_gap=gap, bets=rep.filled,
+        sharpe_gap=gap, bets=rep.filled, times=rep.times,
+        gap_test=cash_gap_test(rep.times, rep.returns, rep.bills, rep.payoffs, regime, capital,
+                               seed),  # #3583
     )  # fmt: skip
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))
