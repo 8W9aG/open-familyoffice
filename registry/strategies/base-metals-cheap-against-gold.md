@@ -2,6 +2,12 @@
 
 Draw `draw-1219051539`: an explore draw for a monthly strategy in the commodities market. `DBB` is one of the draw's suggested tickers. Each edge that the draw suggested already has a strategy, so this unit uses none of them. No strategy holds base metals on their price against gold yet. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** base metals earn more in the month after the ratio of gold to base metals is above its three-year mean.
+- **Rule:** Each month, hold DBB while the ratio of GLD to DBB is above its mean of the past 756 daily bars, else bills.
+- **Result:** Sharpe +0.17 against DBB's +0.10 from 2010 to 2026, with a drawdown of 51% against 57%; rejected.
+
 ## The claim
 
 When the ratio of the gold price to the price of a base metals fund is above its mean of the past three years, base metals earn more in the next month than they do at other times. So a rule that holds `DBB` only then earns a higher Sharpe ratio than `DBB` held all the time.
@@ -43,3 +49,38 @@ The latest build has no usable edge into `DBB` (`scripts/ticker_profile.py DBB`,
 Expected: a Sharpe ratio a little above `DBB`'s, with a smaller drawdown, because the rule is out of base metals for part of the time. The absence of a substitution channel makes a weaker result than platinum's likely.
 
 Refuted if the Sharpe ratio is not above `DBB`'s over the full span, or if it is not above `DBB`'s after 2019, the source's year.
+
+## The result
+
+The test: `scripts/backtest.py base-metals-cheap-against-gold`, on Yahoo's daily `DBB` and `GLD` bars, from 2010-02-02 to 2026-12-18 (4,247 periods), rebalanced monthly. The first three years of `DBB` went to the 756-bar window. Idle cash earned the three-month bill rate. It was run once, with the rule above.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.753 against the level 0.95, over one trial. StepM does not reject a zero alpha at a family-wise error of 10%. The maximum drawdown of 51.3% is over the cap of 50%.
+
+| Metric | Strategy, net | DBB bought and held |
+| --- | --- | --- |
+| Total | +60.2% | +28.5% |
+| A year | +2.8% | +1.5% |
+| Volatility | 15.6% | 19.4% |
+| Sharpe ratio | 0.17 | 0.10 |
+| Max drawdown | −51.3% | −57.0% |
+
+**After the source.** The harness splits at 2019-12-31, the year of publication of Huang and Kilic (2019). Before it, the Sharpe ratio was 0.06 against `DBB`'s −0.05. After it, over 1,751 periods, it was 0.61 against 0.49, but the mean excess was −0.004% a period, below zero.
+
+**The thesis passed its own two tests, but the evidence for it is too weak to use.** The Sharpe ratio is above `DBB`'s over the full span and after 2019, and the drawdown is a little smaller. But the lead is small, and a random exposure of the same size does as well or better 28% of the time (p = 0.28). These readings, made after the test from the recorded series, show where the lead comes from. None of them is a trial or changes the verdict:
+
+- **Few bets.** The rule held `DBB` 62.5% of the time, in only eight spells. The last one began in May 2023 and is still open, so the rule has been the same as `DBB` since then.
+- **Held and out.** `DBB`'s mean return was about +6.0% a year in the periods held and −1.0% in the periods out. This points the way the thesis says, but it is within chance.
+- **The slow fall of 2011 to 2016.** The rule's largest loss ran from April 2011 to January 2016. It held `DBB` through most of 2011 and 2012, and lost 24.7% in 2011 and 19.5% in 2015. The thesis named this risk: the three-year mean follows a trend late, and a fund that is cheap against gold can get cheaper.
+- **The gain came from being out.** The rule was out in 2018, when `DBB` lost 19.7%, and in 2022, when it lost 11.9%. It paid for this in 2017 and 2021, when `DBB` gained 30.1% and 29.0% and the rule gained 0.9% and 7.9%.
+
+Platinum and silver gave a larger lead with the same signal. The thesis expected a weaker result here, because no buyer moves between gold and base metals. This result agrees with that, but it does not prove it: the differences between the three metals are also within chance.
+
+## What it did without
+
+- **The paper's own text.** Only the abstract of Huang and Kilic (2019) was read, by an earlier unit. The use of base metals, the three-year mean and the on-off gate are this thesis's.
+- **A longer history.** `DBB` starts in 2007, so the test starts in 2010 and holds only a few independent swings of the ratio. Prices from the London Metal Exchange would give more (`wanted`), but no registered dataset has them.
+- **The fund's distributions in the signal.** The ratio uses closing prices, and `DBB` pays a small distribution in some years. Each one moves the ratio up by its size for as long as the window lasts.
+
+## Literature issues opened
+
+None. The only source is covered by the open issue #2216 (Huang and Kilic 2019). No web search was made in this unattended run.
