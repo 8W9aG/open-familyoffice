@@ -266,7 +266,7 @@ def climb(cal: Calendar, risk: float, cap: float, *, start: Sequence[str] = (),
     """
     rng = random.Random(seed)
     n = len(cal.days)
-    draws = np.array([stationary(n, Q, rng) for _ in range(reps)], dtype=int)
+    draws = np.array([stationary(n, Q, rng) for _ in range(reps)])
     score = scorer(cal, draws, risk, cap)
     pool, steps = list(start), []
     held = {parent(s) for s in start}

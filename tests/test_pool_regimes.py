@@ -58,6 +58,14 @@ def test_a_regime_with_an_unknown_test_or_a_short_window_is_refused(tmp_path, te
         regimes.read(path)
 
 
+def test_a_window_of_two_values_is_the_shortest(tmp_path):
+    path = tmp_path / "regimes.yaml"
+    path.write_text("regimes:\n  - {id: r, series: {dataset: fred, symbol: VIXCLS}, "
+                    "test: zscore-above, window: 2, level: 0, reason: r}\n")  # fmt: skip
+    (found,) = regimes.read(path)
+    assert found.window == 2
+
+
 def test_points_read_the_known_time_and_skip_a_bar_with_no_value():
     bars = [Bar("2000-01-01T00:00:00+00:00", {"value": 1.0, "known": 5.0}),
             Bar("2000-01-02T00:00:00", {"value": 2.0}),
@@ -171,6 +179,8 @@ def test_a_variant_keeps_its_strategy_s_size_and_needs_its_strategy():
     assert cal.sizes["split@in"] == cal.sizes["split"]
     assert cal.exposures["split@in"][1] == cal.sizes["split"]
     assert cal.excess["split@in"][150] == 0.0 and cal.exposures["split@in"][150] == 0.0
+    assert cal.sizes["split"] != 1.0  # so the next line tells the size from its inverse
+    assert cal.excess["split@in"][1] == cal.excess["split"][1] != 0.0
 
 
 def test_the_climb_takes_the_gated_variant_and_one_variant_a_strategy():
