@@ -2,6 +2,12 @@
 
 Draw `draw-1219134910`: an explore draw of a daily strategy on bonds. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** TLT scaled each day to a 10% volatility cuts its largest loss but does not raise its Sharpe ratio by much.
+- **Rule:** Each day, hold TLT at the share that gives 10% volatility on 60 days, at most 1, else bills.
+- **Result:** Sharpe +0.19 against TLT's +0.14 from 2002 to 2026, with a drawdown of 32% against 49%; rejected.
+
 ## Claim
 
 Hold `TLT` each day at the share that gives a 10% volatility a year on its last 60 daily returns, never above 1, and hold three-month Treasury bills with the rest. This cuts the fund's largest loss and its left tail, but it does not raise its Sharpe ratio by much. Harvey et al. (2018) found this for bonds: volatility scaling helps the Sharpe ratio of equities and credit, but not of government bonds.
@@ -35,3 +41,40 @@ The latest build has no usable edge into `TLT` (`docs/tickers/TLT.md`, section 4
 
 - **Expected:** a Sharpe ratio within about 0.1 of the benchmark's (the harness's records put `TLT` at about +0.12 to +0.15), and a largest loss well below the benchmark's 48%, about 35%. The deflated Sharpe ratio will probably fail, because the Sharpe ratio stays near that of bills. So the expected verdict label is "rejected".
 - **Refuted if** the largest loss is not smaller than that of `TLT`, which would show that the volatility clustering doesn't protect the fund. The source's claim on bonds is also refuted if the Sharpe ratio rises by more than 0.1 over that of `TLT`.
+
+## The test
+
+`uv run python scripts/backtest.py tlt-vol-target-daily`, one trial, from 2002-10-25 to 2026-12-18 (6,076 daily bars). The record is `backtests/tlt-vol-target-daily.json`.
+
+| | The rule, net | `TLT` bought and held |
+| --- | --- | --- |
+| Return a year | +3.1% | +2.7% |
+| Volatility | 10.0% | 14.2% |
+| Sharpe ratio | +0.19 | +0.14 |
+| Sortino ratio | +0.27 | +0.20 |
+| Largest loss | 32.5% | 48.9% |
+
+- **Exposure:** the mean share in `TLT` was 78%. The turnover was low: costs took 0.29% of capital over the whole 24 years.
+- **Verdict: rejected.** The deflated Sharpe ratio is 0.823 against the level of 0.95, over one trial. StepM doesn't reject a zero alpha. After costs and UK tax, its Sharpe ratio over bills doesn't beat the benchmark's. The look-ahead oracle, the drawdown cap and the position check passed.
+- **After the source.** Harvey et al.'s data end in 2017, so the harness splits at 2017-12-31. Before it, the rule scored a Sharpe ratio of +0.60 against +0.52 for `TLT`. After it, +0.01 against −0.10. So the small gain in the Sharpe ratio is the same on both sides of the split, and the rule did not lose more after 2017 than before it.
+
+## Did the thesis hold?
+
+Yes, on both parts.
+
+- **The tail fell.** The largest loss fell from 48.9% to 32.5%, by about a third, as expected. The rule's mean share in `TLT` was 53% in 2022 and 55% in 2023, the years of the loss, against 99% to 100% in the calm years 2005 to 2007. It was also small in 2009 (52%), the fund's other bad year.
+- **The Sharpe ratio rose only a little.** It rose by 0.05, less than the 0.1 that would refute Harvey et al.'s finding on bonds. The deflated Sharpe ratio fails, so the gain can't be told from noise. This agrees with their result for 10-year Treasury futures (0.64 against 0.63), not with their result for US bonds from 1963 (0.25 against 0.06). Their fall came mostly from before 1980, which this sample doesn't cover.
+
+So for long Treasuries, a volatility target is a way to cut the tail, not a source of return. That is the paper's advice for assets that are not equities or credit. The rule can be a member of a pool that wants a smaller drawdown from its bond sleeve, but alone it doesn't pass.
+
+## What it did without
+
+- **A plain standard deviation, not an exponential weight.** The interpreter's `target_volatility` reads the standard deviation of the last `window` returns. Harvey et al. used an exponentially weighted estimate with a 20-day half-life. A 60-day window has about the same effective length, but it reacts later to a sudden rise and drops a shock all at once after 60 days.
+- **No leverage.** The rule only scales down. Harvey et al. let the position rise above 1 in calm spells. With the repo's cap, the rule held bills with 22% of its capital on average, and could not hold more of `TLT` when its volatility was low.
+- **A short sample for bonds.** The fund's data start in 2002, so the test has none of the rising yields of the 1960s and 1970s, where Harvey et al. found the loss in the Sharpe ratio.
+
+No dataset is recorded under `wanted`. A longer daily series of long Treasury returns would test the years before 2002, but the registry's FRED yields (`DGS10`) already give that history, and they price a par bond, not a fund.
+
+## Literature issues
+
+None opened. The rule rests on one source, Harvey et al. (2018), which `docs/literature/impact-of-volatility-targeting.md` already reviews. This was an unattended run, so no new source was searched.
