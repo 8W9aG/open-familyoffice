@@ -3,7 +3,7 @@
   "fingerprint": "9e7b90cc03debe31356c2fd680ceaf0331942f3d0a9105b9fb069a13a5d49e0f",
   "family": "time-series-momentum",
   "context": "e57bf26690626f33d79b51fd2346e6ddd3e8bc4e40a164a30c6a230736a8a719",
-  "run": "2026-12-19T02:12:00.115358+00:00",
+  "run": "2026-12-19T11:58:56.619405+00:00",
   "start": "1981-01-05T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
   "periods": 11584,
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.237 against the level 0.95, over 34 trial(s)"
+      "reason": "DSR 0.224 against the level 0.95, over 35 trial(s)"
     },
     {
       "name": "StepM",
@@ -97,7 +97,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AGG, 5844 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 13 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AGG, 5843 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2008-10-10T04:00:00+00:00, 13 times revised"
     },
     {
       "name": "data quality",
@@ -1187,7 +1187,7 @@
     "mean gross exposure": 0.48266799476,
     "time in market": 0.765452348066,
     "capital efficiency": 0.0227061553262,
-    "dsr": 0.237374841259,
+    "dsr": 0.224422887171,
     "sharpe": 0.106691635997,
     "sharpe, excess": 0.0232950108425,
     "autocorrelation": 0.0641883800008,
@@ -1196,7 +1196,7 @@
     "beta, market": -0.00253624377621,
     "beta, market down": 0.00121713951638,
     "beta, market up": -0.00666710791064,
-    "excess over competitor": 1.03377930766e-05,
+    "excess over competitor": 1.01288097124e-05,
     "excess over exposure-matched buy and hold": -2.32118210971e-06,
     "exposure null percentile": 0.635,
     "exposure null p-value": 0.365634365634,

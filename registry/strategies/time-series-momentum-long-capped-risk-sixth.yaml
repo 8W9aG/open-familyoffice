@@ -1,0 +1,39 @@
+name: Time-series momentum, long only, with a risk target for each asset capped at a sixth
+description: "A revision of time-series-momentum-long-capped-risk that caps each asset at a sixth, its equal share of the six, in place of a third, so the risk target can only scale an asset down from an equal share. At the start of each month each of SPY, TLT, GLD, USO, EURUSD and BTC-USD whose return over the last 252 weekday bars is above zero holds 0.40 divided by its volatility over the last 252 bars, divided by six, capped at a sixth. The rest stays in bills. The benchmark is 1/N of the same six. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: time-series-momentum
+tickers: [SPY, TLT, GLD, USO, EURUSD, BTC-USD]
+parameters:
+  lookback: 252
+  vol_window: 252
+  sixth: 0.1667
+  zero: 0
+  target_vol: 0.40
+  one: 1
+rule:
+  score:
+    gt:
+      a:
+        return:
+          of: {price: {days: weekdays}}
+          window: lookback
+      b: {value: {name: zero}}
+  when:
+    gt:
+      a:
+        return:
+          of: {price: {days: weekdays}}
+          window: lookback
+      b: {value: {name: zero}}
+  sizing:
+    weights: forecast
+    side: long
+    window: vol_window
+    target_volatility: target_vol
+    forecast_cap: one
+    cap: sixth
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
