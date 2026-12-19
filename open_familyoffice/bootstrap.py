@@ -153,7 +153,7 @@ def alternative_paths(
     """Drawdown and ruin across circular-block-bootstrapped return paths (#445).
 
     Uses the circular block scheme of :func:`circular` with StepM's default block length
-    (:data:`BLOCK`), evaluated across all ``reps`` paths in vectorized NumPy.
+    (:data:`BLOCK`). Vectorized NumPy evaluates :data:`CHUNK` paths at a time.
 
     Args:
         values: Period returns, at least 2.
@@ -180,17 +180,23 @@ def alternative_paths(
         raise ValueError(f"ruin {ruin} is not in (0, 1)")
     arr = np.asarray(values)
     blocks = math.ceil(n / used)
-    # Draw block starts uniformly with wraparound modulo n, matching circular().
+    # Draw block starts uniformly with wraparound modulo n, matching circular(). Draw them all
+    # first, so the batch size never alters the paths.
     starts = np.random.default_rng(seed).integers(0, n, size=(reps, blocks, 1))
     offsets = np.arange(used)
-    idx = ((starts + offsets) % n).reshape(reps, blocks * used)[:, :n]
-    wealth = np.cumprod(1.0 + arr[idx], axis=1)
-    peak = np.maximum(1.0, np.maximum.accumulate(wealth, axis=1))
-    drawdowns = np.max(1.0 - wealth / peak, axis=1)
+    drawdowns, final = np.empty(reps), np.empty(reps)
+    # All the paths at once took about 6 GiB on 147,000 hourly periods (#3568).
+    for first in range(0, reps, CHUNK):
+        batch = slice(first, first + CHUNK)
+        idx = ((starts[batch] + offsets) % n).reshape(-1, blocks * used)[:, :n]
+        wealth = np.cumprod(1.0 + arr[idx], axis=1)
+        peak = np.maximum(1.0, np.maximum.accumulate(wealth, axis=1))
+        drawdowns[batch] = np.max(1.0 - wealth / peak, axis=1)
+        final[batch] = wealth[:, -1]
     return Paths(
         median_drawdown=float(np.quantile(drawdowns, 0.5)),
         worst_drawdown=float(np.quantile(drawdowns, 0.95)),
-        below_start=float(np.mean(wealth[:, -1] < 1.0)),
+        below_start=float(np.mean(final < 1.0)),
         ruin=float(np.mean(drawdowns > ruin)),
         ruin_level=ruin,
     )
