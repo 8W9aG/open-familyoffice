@@ -1,5 +1,11 @@
 # Quarterly 1/N of the 14 Coinbase coins, less the coins 80% below their one-year high
 
+## In brief
+
+- **Claim:** Among 14 Coinbase coins, dropping each coin that closes more than 80% below its one-year high beats 1/N of the listed coins, with a smaller drawdown.
+- **Rule:** At the start of each quarter, hold in equal shares every coin whose close is at least 20% of its 365-day high, long only, and bills when none is.
+- **Result:** Sharpe +0.63 against the quarterly 1/N's +0.76 from 2016 to 2026, with a drawdown of 91% against 93%; candidate.
+
 ## The claim
 
 Among the 14 coins that Coinbase listed against the US dollar by 2019, a coin that closes more than 80% below its highest close of the last 365 days is more likely to keep falling to its death than to recover. So a book that holds, each quarter, every listed coin in equal shares except those coins beats 1/N of the listed coins after costs, with a smaller drawdown.
@@ -36,3 +42,51 @@ The graph's latest build has BTC-USD, ETH-USD and BITO among its members, and no
 
 - **Expected:** a Sharpe ratio above the quarterly 1/N's and a smaller maximum drawdown, over the full span and in the span after 2022-11-28.
 - **Refuted** if the Sharpe ratio over the full span is not above the quarterly 1/N's, or if the drawdown is not smaller. It is also refuted if the floor almost never binds, so that the book is 1/N.
+
+## The result
+
+The test: `scripts/backtest.py crypto-dying-coin-floor-quarterly`, on Coinbase Exchange's daily bars of the 14 coins. The first 365-day signal comes in October 2016, so the run is 2016-10-02 to 2026-12-18 (3,730 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax.
+
+| | The strategy, net | 1/N, reset each quarter | 1/N, reset each day |
+| --- | --- | --- | --- |
+| A year | +19.2% | +32.1% | +17.9% |
+| Sharpe ratio | +0.63 | +0.76 | +0.62 |
+| Largest drawdown | 91.2% | 92.6% | 93.6% |
+
+**The harness's verdict is candidate, but the thesis is refuted.** The Sharpe ratio is below that of the benchmark, 1/N reset each quarter, and the mean excess over it after costs and tax is −0.030% a period. The drawdown is smaller, but only by 1.4 points. The DSR is 0.978 over one trial, above the level of 0.95. StepM doesn't reject a zero alpha. The drawdown is over the harness's cap of 50%. The book is just above 1/N reset each day (+0.63 against +0.62), which is not the benchmark.
+
+- **Most of the gap is the warm-up, not the floor.** The benchmark holds each coin from its listing. The rule holds a coin only after 365 daily bars, as its signal needs them. In 2017 the rule held BTC, ETH and LTC, and the benchmark also held the coins listed that year. The calendar years, net, against the benchmark:
+
+  | Year | The strategy | 1/N, reset each quarter |
+  | --- | ---: | ---: |
+  | 2016 (from October) | +56.5% | +9.0% |
+  | 2017 | +1,049% | +5,479% |
+  | 2018 | −80.2% | −85.7% |
+  | 2019 | +23.8% | −0.0% |
+  | 2020 | +152.0% | +153.5% |
+  | 2021 | +161.6% | +162.0% |
+  | 2022 | −76.9% | −72.0% |
+  | 2023 | +77.2% | +79.9% |
+  | 2024 | +52.6% | +51.9% |
+  | 2025 | −39.0% | −35.4% |
+  | 2026 | −45.6% | −39.7% |
+
+- **When the floor bound.** From the shared cache's closes, I count 11 of 41 quarter starts at which the floor dropped at least one coin (my count, from the close before each quarter's first day, not the harness's own log). Seven of them are at the bottoms of the two bear markets: ETH, LTC and BCH from October 2018 to April 2019, and five to nine coins from July 2022 to January 2023. So most of the time the floor sold coins after their fall and near their low. That helped in 2018 and 2019, when the dropped coins kept falling or stayed flat, and it hurt from July 2022, when the dropped coins rebounded in 2023. This is the failure the thesis named.
+- **The floor missed the deaths.** Of the coins that Coinbase stopped quoting in this universe, REP-USD's last bar is 2023-03-29 and EOS-USD's is 2025-12-10. The floor did not hold either out in its last quarters. EOS was dropped only in 2022, and REP never. OXT-USD, the coin that the floor dropped most (7 quarters, all of 2026), still trades. So a price floor did not find the coins that died here. It found the market's crashes.
+- **After the source.** The harness splits at the source's sample end, 2021-12-28. Before it, the Sharpe ratio is +1.27 against the benchmark's +1.36. After it (1,816 periods), it is −0.15 against −0.07, with a mean excess of −0.015% a period. So the edge didn't hold after the source.
+- **Time in market.** It held coins on every period. Its excess over buy and hold of the same exposure is below zero.
+- **Beta.** Its beta to the benchmark is 0.92, and to BTC-USD 1.20: 1.30 in falls and 1.08 in rises.
+- **Factors.** Against Fama and French's five factors and momentum, its loading on the market is 1.17 and on profitability −0.67, with an R² of 10%.
+- **Costs.** It turns over 0.4% of itself a day. Costs are small against its losses.
+- **Tails.** The lower tail exponent is 2.97 ± 0.22, below 4, so errors that rest on kurtosis, such as the DSR's, may not hold.
+- **Against the related units.** `crypto-absolute-momentum-quarterly` (rejected, +0.41) dropped every coin with a negative year. This floor drops far fewer coins and does better, but neither beats holding every listed coin each quarter. In this universe a filter on a coin's own past price, checked quarterly, has not beaten 1/N.
+
+## What it had to do without
+
+- **Volume and market value.** Ammann and others model who delists with volume, size and age as well as the lagged return. The grammar has no volume input, and the registry has no market values for these coins (`wanted`: `crypto-market-values`). So the floor uses the price alone, which also falls in a market crash.
+- **A small universe with few deaths.** Fourteen coins from a regulated venue, of which two stopped trading in the sample. The paper's 1,222 delisted coins were mostly small coins that a regulated venue never listed. So this test has little of the risk that the source measures.
+- **Coinbase's last price, not a delisting return.** When Coinbase stops quoting a coin, the store keeps its last close. It does not record a −100% loss, so the benchmark is not charged for the deaths that the floor would avoid.
+
+## Literature
+
+The thesis cites only `docs/literature/crypto-survivorship-bias.md`, which is already reviewed. I read no other source (an unattended run, with no web search), so I opened no literature issue.
