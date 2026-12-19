@@ -7,12 +7,12 @@ import pytest
 
 from open_familyoffice import backtests, tick
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.harness import market, simulate
+from open_familyoffice.harness import market, simulate, strategy_policy
 from open_familyoffice.portfolios import combined
 from open_familyoffice.sizing.weights import apply_buffer, net_buffer
 from open_familyoffice.store import Store
 from open_familyoffice.tick_reads import drifted_at
-from open_familyoffice.units import load
+from open_familyoffice.units import Holding, load
 from tests.test_harness import AT, FREE
 from tests.test_portfolio_weighting import _read
 from tests.test_portfolios import TARGETS, _world
@@ -108,6 +108,9 @@ def test_the_ledger_weights_drift_with_the_prices():
     short = {**line, "targets": {"A": -2.0}, "prices": {"A": 50.0}}
     assert drifted_at([short], at, {"A": 100.0}) == {"A": -2.0}
     assert drifted_at([line], datetime(2026, 1, 1, tzinfo=UTC), {"A": 1.0}) == {}
+    # A line with no prices keeps its weights.
+    bare = {k: v for k, v in line.items() if k != "prices"}
+    assert drifted_at([bare], at, {"A": 100.0}) == {"A": 0.5, "B": 0.5}
 
 
 @pytest.mark.parametrize(("before", "then", "want"), [
@@ -129,3 +132,69 @@ def test_the_tick_buffers_a_live_portfolio_as_the_backtest_does(root, tmp_path, 
                                                       "pair": {"BBB": 1.0}}))  # fmt: skip
     targets = store.ledger("portfolios", "mix")[-1]["targets"]
     assert targets == {t: pytest.approx(w) for t, w in want.items()}
+
+
+# A buffered member (#3473)
+
+
+def _member(weight_a, with_b=True):
+    """A portfolio whose member ``a`` buffers by 0.2, and whose ``b`` holds BBB, if it is in.
+
+    Args:
+        weight_a: Member ``a``'s weight.
+        with_b: Whether the portfolio also holds ``b``, at the rest of the weight.
+
+    Returns:
+        The registry, the portfolio and the records.
+    """
+    reg, p, records = _world()
+    a = replace(reg.strategies["a"], rule={"sizing": {"buffer": "band"}}, parameters={"band": 0.2})
+    holdings = (Holding("a", weight_a), *((Holding("b", 1 - weight_a),) if with_b else ()))
+    p = replace(p, holdings=holdings)
+    return replace(reg, strategies={**reg.strategies, "a": a}), p, records
+
+
+def _swing(_d, now):
+    """A target that moves by less than the buffer on most days, and past it on some."""
+    return {"AAA": (0.5, 0.55, 0.8, 0.52)[now.toordinal() % 4]}
+
+
+SWING = {"a": _swing, "b": TARGETS["b"]}
+
+
+def _runs(weight_a, with_b=True):
+    """The portfolio's run and member ``a``'s run alone, on one market."""
+    reg, p, records = _member(weight_a, with_b)
+    m = market({s.symbol: lines for s, lines in records.items()}, AT)
+    alone = strategy_policy(reg, reg.strategies["a"], records, _swing)
+    policy = combined(reg, p, records, SWING, closes=m.closes)
+    return (simulate(m, policy, FREE, 100_000.0),
+            simulate(m, alone, FREE, 100_000.0))  # fmt: skip
+
+
+def test_a_buffered_member_alone_in_a_portfolio_makes_its_own_trades():
+    together, alone = _runs(1.0, with_b=False)
+    both = (together, alone)
+    held, quantities = ([[h.get("AAA") for h in r.held] for r in both],
+                        [[t.quantity for t in r.trades] for r in both])  # fmt: skip
+    assert held[0] == pytest.approx(held[1]) and quantities[0] == pytest.approx(quantities[1])
+    assert [(t.asset, t.day) for t in together.trades] == [(t.asset, t.day) for t in alone.trades]
+
+
+def test_a_buffered_member_keeps_its_own_held_weight_beside_another_member():
+    together, alone = _runs(0.5)
+    mine = [h["AAA"] for h in alone.held]
+    # The member's buffer kept a drifted weight at least once, so the test reads the buffer.
+    assert any(w not in (0.5, 0.55, 0.8, 0.52) for w in mine)
+    assert [h["AAA"] / 0.5 for h in together.held] == pytest.approx(mine)
+
+
+def test_a_member_buffers_against_its_own_book_not_the_portfolios():
+    reg, p, records = _member(0.5)
+    wants = iter([0.9, 0.8])
+    policy = combined(reg, p, records, {"a": lambda _d, _n: {"AAA": next(wants)},
+                                        "b": TARGETS["b"]})  # fmt: skip
+    assert policy(AT, {}) == {"AAA": pytest.approx(0.45), "BBB": pytest.approx(0.5)}
+    # With no closes, member a's book does not drift: it holds 0.9. Its new target of 0.8 is
+    # within 0.2 of that, so it keeps 0.9. Against the portfolio's 0.45, 0.8 would trade.
+    assert policy(AT, {"AAA": 0.45, "BBB": 0.5})["AAA"] == pytest.approx(0.45)

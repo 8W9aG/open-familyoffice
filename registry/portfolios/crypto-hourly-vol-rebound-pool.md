@@ -6,7 +6,7 @@ Draw `draw-1210222909`: an explore draw for an hourly portfolio in the crypto ma
 
 - **Claim:** In a shared pool, a crash-rebound sleeve takes the capital that an hourly volatility target leaves idle, and lifts the Sharpe ratio above the volatility sleeve's.
 - **Rule:** Each hour, `crypto-vol-managed-hourly` and `crypto-hourly-shock-rebound` each get the gross exposure they ask for, scaled down pro rata when the requests sum to more than 1.
-- **Result:** Sharpe +0.08 against buy and hold's +0.93 from 2015 to 2026, with a drawdown of 98% against 91%; rejected.
+- **Result:** Sharpe +0.21 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 97% against 91%; rejected.
 
 ## A change before the test
 
@@ -54,7 +54,7 @@ Refuted if the net Sharpe ratio is at or below `crypto-vol-managed-hourly`'s ove
 
 The test: `scripts/backtest_portfolios.py --only crypto-hourly-vol-rebound-pool`, one run of `portfolios.evaluate_portfolio`, on Coinbase Exchange's hourly bars from 2015-01-01 to 2026-12-10 (104,674 hours). Idle cash earns FRED's three-month bill rate (`DTB3`), +2.2% a year over the span, and the result is after UK tax. The members' columns are each member alone over the same span, from the record's `members` series, with the Sharpe ratio over bills.
 
-**Verdict label: rejected.** The deflated Sharpe ratio is 0.604 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over buy and hold after costs and tax is −0.000113 an hour. The pool-candidate check fails too: the exposure-matched null gives p = 0.912.
+**Verdict label of the first run: rejected.** The deflated Sharpe ratio is 0.604 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over buy and hold after costs and tax is −0.000113 an hour. The pool-candidate check fails too: the exposure-matched null gives p = 0.912.
 
 | Metric | Pool, net | `crypto-vol-managed-hourly` | `crypto-hourly-shock-rebound` | BTC-USD and ETH-USD held |
 | --- | --- | --- | --- | --- |
@@ -68,6 +68,10 @@ The pool used 75.6% of the book on average: 68.2% for the volatility sleeve and 
 **The thesis did not hold.** The net Sharpe ratio, +0.08, is far below the volatility sleeve's +0.78 over the same span. The pool trailed that sleeve in 11 of the 12 years; it was ahead only in 2017 (+807% against +767%). The rebound sleeve took only 7% of the capital on average, but it took it in the hours after a crash, which are the most volatile hours and the widest spreads. There it took capital that the volatility sleeve would have kept in bills, so the pool's volatility rose from 42.7% to 55.6%. The netting of the two sleeves' trades did not save enough to pay for the rebound sleeve's own loss. Its contribution was −0.0000164 an hour, against the volatility sleeve's +0.0000415. In 2018 and 2022 the pool lost 85% and 73%, against 64% and 52% for the volatility sleeve alone.
 
 The shared pool rule did what it should: it never levered the book, and it left the capital that no member asked for in bills. The fault is the member that it pooled. A shared pool can't make a losing sleeve earn; it only gives it capital when it asks.
+
+## The rerun after #3473
+
+In the first run, the volatility sleeve's 25% buffer compared its target with the pool's net weights, not with its own book (#3473), so it almost never kept a holding. Now it buffers against its own book, as the tick does. The rerun on 2026-12-19, as of the record's time, gives a net Sharpe ratio of +0.21 (it was +0.08 when this page was written), −2.1% a year, and a drawdown of 96.8%. The turnover is 0.52% of the book an hour, and the costs still take 77% of the Sharpe ratio before costs. The local data differ from the first run's only in the last 122 hours. The verdict is still **rejected**: the deflated Sharpe ratio is 0.766 against 0.95.
 
 ## What the pool had to do without
 
