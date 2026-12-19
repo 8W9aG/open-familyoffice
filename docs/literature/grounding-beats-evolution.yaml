@@ -1,0 +1,5 @@
+title: Grounding Beats Evolution
+credit: Würker, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'Finds that LLM agents grounded in a graph of 1,723 papers beat ungrounded ones and make evolution unnecessary, but 48% of those papers postdate the start of the test. Our 302 explore draws show no clear gain from a source. Bears on #1840 and #2089.'
