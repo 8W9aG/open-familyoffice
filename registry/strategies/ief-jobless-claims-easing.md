@@ -86,4 +86,3 @@ Refuted if the net Sharpe ratio over IEF's span is at or below IEF's, or the def
 
 - Ludvigson and Ng (2009), "Macro factors in bond risk premia": issue 1704.
 - Brooks (2017), "A Half Century of Macro Momentum": issue 1541, open already. No new issue was needed.
-
