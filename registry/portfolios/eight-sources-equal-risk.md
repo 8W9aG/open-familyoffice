@@ -6,7 +6,7 @@ Issue #3575. The sections before *The result* were written and committed before 
 
 - **Claim:** Eight sources of return that move little with each other, at equal risk in one pool of capital, beat the best of them alone.
 - **Rule:** Hold one strategy from each source, sized to 2% volatility a year, or two-thirds of that for the three that overlap, with no leverage.
-- **Result:** Not tested yet.
+- **Result:** Sharpe +1.60 from 1990 to 2026, and +1.62 from 2016, with a maximum drawdown of 7.2%; paper trade.
 
 ## The claim
 
@@ -39,4 +39,38 @@ The claim is refuted if the pool's Sharpe ratio is not above its best member's o
 
 ## The result
 
-Not tested yet.
+The test: `scripts/backtest_portfolios.py --betting eight-sources-equal-risk`. The record has 63,085 periods, from 1990-10-02 to 2026-12-19. The verdict is **paper trade**.
+
+| | The portfolio, net of costs |
+|---|---:|
+| Return a year | +9.3% |
+| Volatility a year | 3.8% |
+| Sharpe ratio over bills | +1.60 |
+| Maximum drawdown | 7.2% |
+| Mean gross exposure | 63.8% |
+| Deflated Sharpe ratio, over 100 trials | 1.00 |
+
+**There were two runs.** In the first run, the Kalshi strategy never traded, because the store had no trades of its markets (#3576). That run also gave paper trade, with a Sharpe ratio of 1.53. I repaired the data and ran it again. No member, size or other rule changed between the runs.
+
+This table splits the returns over bills by day.
+
+| Period | Sharpe ratio | Excess return a year |
+|---|---:|---:|
+| 2000 to 2015 | +1.79 | +7.4% |
+| 2016 to 2026 | +1.62 | +7.8% |
+| July 2021 to 2026, with all eight sources | +1.19 | +5.7% |
+
+**The claim holds in the backtest.** From 2016, the pool's Sharpe ratio of 1.62 is a little above its best member's, `crypto-dollar-falling`, at 1.50. The volatility of 4.8% is just below the 5% to 7% that I expected. No member gives more than a third of the risk, but `vwehx-lending-standards` is close, at 30%.
+
+**What weakens the result.**
+
+- **The members were chosen with hindsight.** Each had already passed its own test on these years. The 100 trials count the choice among strategies that passed. They don't count every strategy that was ever tried.
+- **High-yield bonds carry the most.** They give 37% of the return and 30% of the risk. Their own Sharpe ratio is only 0.28 from 2016. The series is a mutual fund's daily price, which can lag its bonds. A lag makes the volatility look lower than it is.
+- **The football bets may not scale.** They return 22% of the stakes and 13% of the pool's return. Bookmakers limit accounts that win. The model's forecasts are also worse than the closing odds, and the pool fails those two checks.
+- **A crash hits most sources together.** From 2020-02-17 to 2020-03-23 the pool fell 7.3% against bills. It did not fall in the crisis of 2008.
+
+**Each member matches its own backtest.** The weekly returns in this run have a correlation of 0.998 or more with those of each member's own record from 2016.
+
+## What would change this
+
+Paper trading gives returns that nobody has seen. After about six months, compare the costs, the fills and the overlap with this record. After a year, compare the returns. The Sharpe ratio will then still have a standard error of about 1. The portfolio stays `prelive` until the maintainer promotes it.
