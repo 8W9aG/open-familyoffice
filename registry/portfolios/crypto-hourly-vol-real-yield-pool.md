@@ -6,7 +6,7 @@ Draw `draw-1210222909`: an explore draw for an hourly portfolio in the crypto ma
 
 - **Claim:** In a shared pool, a monthly real-yield gate takes the capital that an hourly volatility target leaves idle, and lifts the Sharpe ratio above the volatility sleeve's.
 - **Rule:** Each hour, `crypto-vol-managed-hourly` and `crypto-real-yield-or-trend` each get the gross exposure they ask for, scaled down pro rata when the requests sum to more than 1.
-- **Result:** Sharpe −0.04 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 99.8% against 91%; rejected.
+- **Result:** Sharpe +0.04 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 99.7% against 91%; rejected.
 
 ## Why it is tested now
 
@@ -75,3 +75,7 @@ The cause is the pro-rata scaling, not the members. The volatility sleeve asks f
 - **A slower member that decides at its own horizon.** Inside the pool, the monthly member computes its targets again each hour from the daily bars known then (#3552). Its gate changes only when a daily bar comes in, so this adds little of the turnover above. The scaling adds most of it.
 - **Quoted spreads.** The coins' spreads are estimated from each hour's range (#1175).
 - **No family field.** A portfolio spec has no `family` yet (#1554), so the deflated Sharpe ratio counts 1 trial. This pairing is the draw's first thesis, and `crypto-hourly-vol-rebound-pool` was its second.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from −0.04 to +0.04, the maximum drawdown from 99.8% to 99.7%, and the turnover from 0.80% to 0.77% a period. The verdict stays "rejected". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.

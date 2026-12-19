@@ -6,7 +6,7 @@ Draw `draw-1208184208`: a revise draw for a quarterly portfolio in the fx market
 
 - **Claim:** Hierarchical risk parity needs sleeves that differ and earn, so four long-only sleeves beat the six of `hierarchical-risk-parity`.
 - **Rule:** Each month, hold `time-series-momentum-long-nofut`, `volatility-managed-spy`, `hyg-lending-standards` and `crypto-vol-managed`, weighted by hierarchical risk parity over 120 daily bars.
-- **Result:** Sharpe +0.57 against buy and hold's +0.48 from 1993 to 2026, with a drawdown of 18% against 55%; candidate.
+- **Result:** Sharpe +0.64 against buy and hold's +0.55 from 1993 to 2026, with a drawdown of 17% against 84%; candidate.
 
 ## What failed in `hierarchical-risk-parity`
 
@@ -133,3 +133,7 @@ Both are under `wanted` in the spec:
 ## Literature issues opened
 
 None. `docs/literature/` covers the first three sources, and #1628 tracks Lown and Morgan (2006).
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.61 to +0.64, the maximum drawdown from 19% to 17%, and the turnover from 0.98% to 0.96% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.

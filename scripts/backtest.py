@@ -43,6 +43,7 @@ from open_familyoffice.backtests import (
     recorded_family,
     with_split,
 )
+from open_familyoffice.evaluation import EXPOSURES
 from open_familyoffice.factors import kept as factor_fits
 from open_familyoffice.families import root as family_root
 from open_familyoffice.labels import summary
@@ -65,12 +66,10 @@ from backtest_format import (  # noqa: E402
     table,
 )
 
-__all__ = [
-    "BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint", "factor_fits",
-    "failed_reads", "family_members", "fingerprint", "missing_tickers", "pull_strategy",
-    "record", "short", "split", "split_only", "split_report", "split_table", "summary",
-    "summary_line", "table",
-]  # fmt: skip
+__all__ = ["BACKTESTS", "KEPT", "SPLIT", "check_fetchers", "context_fingerprint", "factor_fits",
+           "failed_reads", "family_members", "fingerprint", "missing_tickers", "pull_strategy",
+           "record", "short", "split", "split_only", "split_report", "split_table", "summary",
+           "summary_line", "table"]  # fmt: skip
 
 
 def failed_reads(statuses: Mapping[str, str], sources: Sequence[Any]) -> list[str]:
@@ -212,7 +211,7 @@ def record(
         **({ONE_OVER_N: found} if (found := split(result)) else {}),
         "metrics": {k: result["metrics"][k]["value"] for k in KEPT if k in result["metrics"]},
         SERIES: compact(series),  # the page's charts are drawn from it (#878)
-        **({BILLS: [round(b, DIGITS) for b in bills]} if bills else {}),  # #1348
+        **{k: [round(x, DIGITS) for x in v] for k in (BILLS, EXPOSURES) if (v := result.get(k))},
         **({TRADES: trades} if (trades := result.get(TRADES)) else {}),  # the chart's marks (#2757)
         **factor_fits(result["metrics"]),  # the factor fits (#1842)
         **in_market_kept(result["metrics"], result.get("checks", ())),  # in-market figures (#1535)

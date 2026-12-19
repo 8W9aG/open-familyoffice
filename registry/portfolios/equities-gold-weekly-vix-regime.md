@@ -6,7 +6,7 @@ Issue #3126: the first portfolio with the `regime` weighting. It is one of the s
 
 - **Claim:** A switch to gold in VIX stress, and to SPY otherwise, beats the static mixes of the same two sleeves.
 - **Rule:** Hold `volatility-managed-spy` while the VIX z-score is at most 1, else `gold-real-yield-shock-exit`; keep each state 4 weeks.
-- **Result:** Sharpe 0.48 against buy and hold's 0.59 and the equal mix's 0.65, 1993 to 2026; candidate.
+- **Result:** Sharpe +0.50 against buy and hold's +0.59 and the equal mix's 0.65, 1993 to 2026; candidate.
 
 ## The claim
 
@@ -54,3 +54,7 @@ The condition held at 20.8% of the decisions, and the state changed 132 times. T
 ## Literature issues opened
 
 None. The paper cites the reviews in `docs/literature/` that it uses.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.48 to +0.50, the maximum drawdown from 36% to 34%, and the turnover from 2.75% to 2.55% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
