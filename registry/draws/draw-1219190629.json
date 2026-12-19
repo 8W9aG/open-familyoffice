@@ -1,0 +1,49 @@
+{
+  "id": "draw-1219190629",
+  "drawn_at": "2026-12-19T19:06:29.804779+00:00",
+  "seed": 804779,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "fx",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "CADUSD",
+      "CHFUSD",
+      "JPYUSD",
+      "USDCHF",
+      "USDCAD"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "databento-cme",
+      "alpha-vantage-intraday",
+      "sec-13f-filer-sizes",
+      "sec-insider-owners",
+      "sec-narrative"
+    ],
+    "ideas": [
+      "CADUSD (data_through 2026-12-11): **The two central banks' decision days.** Hold `CADUSD` only on the bars that hold a Bank of Canada or an FOMC decision. Hold it long when the rate gap rose since the last decision, and short when it fell. Source: the `macro-calendar` dataset and the carry channel ([review](../literature/carry.md)). Refuted if, from `data_through` on, the rule's mean on decision bars is not above its mean on random bars (permutation test). Also refuted if its Sharpe is not above bills' after spreads and carry. `data_through: 2026-12-11`.",
+      "CADUSD (data_through 2026-12-11): **The change in the rate gap, on one pair.** Hold `CADUSD` long for a month when the Canadian rate less the US rate rose over the last three months, and short when it fell. `fx-carry-change` tried this as a sort across seven pairs and was rejected, so this is a different form, not a revision that it supports. Source: the carry review and `fx-carry-change`. Refuted if its Sharpe is not above that of holding the pair, after carry and costs, over the whole sample and from `data_through` on. `data_through: 2026-12-11`.",
+      "CADUSD (data_through 2026-12-11): **Out in turbulent conditions.** Hold `CADUSD` short, or hold bills, in the turbulent market conditions, and hold the pair otherwise, with the conditions fitted on the past only (`regime` or `calm`). Source: the condition means of section 4 and the carry-volatility review ([review](../literature/carry-fx-volatility.md)). The section 4 means are in-sample and not reliably below zero. Refuted if the pair's mean in the turbulent conditions is not below its mean in the calm ones, out of sample from `data_through`. `data_through: 2026-12-11`.",
+      "CADUSD (data_through 2026-12-11): **Oil over days, not months.** Hold `CADUSD` with oil's move over the last one to five days, when the pair has not followed it yet. Source: Ferraro, Rogoff and Rossi (2015), through #2585, which would give the horizons at which oil forecasts the Canadian dollar. Wait for that review: `cad-oil-catch-up` found no catch-up at 21 days. Refuted if, from `data_through` on, the rule's Sharpe is not above bills' after spreads and carry. Also refuted if its mean is not above that of random entries. `data_through: 2026-12-11`.",
+      "DEXUSEU (data_through 2026-12-11): **The euro on ECB decision days.** Hold `EURUSD` only on the bars that hold an ECB decision. Hold it long when the US rate less the euro rate fell since the last decision, and short when it rose. Source: the `macro-calendar` dataset and the carry channel ([review](../literature/carry.md)). It needs a current euro-area short rate first (section 3). Refuted if, from `data_through` on, the rule's mean on decision bars is not above its mean on random bars (permutation test). Also refuted if its Sharpe is not above bills' after spreads and carry. `data_through: 2026-12-11`."
+    ],
+    "edges": [
+      "fred/IR3TIB01USM156N -> yahoo-finance/CHFUSD=X: lag 2, sign -1, granger, monthly, q 1.6e-15; graph all-2020-01-01, built 2020-01-01",
+      "fred/DEXSZUS -> yahoo-finance/CHFUSD=X: lag 4, sign -1, granger, daily, q 2.4e-04; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/USDCHF=X -> yahoo-finance/CHFUSD=X: lag 4, sign -1, granger, daily, q 2.8e-13; graph all-2020-01-01, built 2020-01-01",
+      "fred/DEXJPUS -> yahoo-finance/JPYUSD=X: lag 5, sign -1, granger, daily, q 1.5e-04; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/MO -> yahoo-finance/JPYUSD=X: lag 2, sign 1, granger, daily, q 2.8e-05; graph all-2020-01-01, built 2020-01-01"
+    ]
+  },
+  "branch": "experiment/draw-1219190629"
+}
