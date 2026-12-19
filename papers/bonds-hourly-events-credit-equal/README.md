@@ -4,6 +4,10 @@ A fixed-weight bond portfolio holds three sleeves in equal thirds at each hourly
 
 **Status:** Preprint. Work left: #1084 (review of Hillenbrand 2025), #1628 (review of Lown and Morgan 2006), #1810 (review of Fleming et al. 2026), #1554 (portfolio family trial count), #1919 (credit and term factors)
 
+## Note of 19 December 2026
+
+From 19 December 2026 (#3552), each sleeve of a portfolio decides at its own horizon. Before, the portfolio asked the quarterly credit sleeve for new targets at each hourly bar. On the rerun, the Sharpe ratio over bills goes from 0.42 to 0.46, and the maximum drawdown from 8.8% to 6.2%. The verdict stays "paper trade". The earlier trial of this family, `bonds-hourly-events-credit-minvar`, moves from "rejected" to "paper trade", with a Sharpe ratio of 0.26. The text below gives the results of the earlier clock.
+
 ## Introduction
 
 Combining low-correlation strategies with simple equal weights is a standard prescription in portfolio construction. When individual signals operate on distinct calendars or in different market regimes, an equal-weight allocation can reduce variance without estimating a covariance matrix (DeMiguel et al., 2009, [review](../../docs/literature/optimal-versus-naive-diversification.md)). That logic motivates combining three bond strategies that rarely hold risk at the same time: a Federal Reserve meeting window in long-term Treasuries, an intraday Treasury auction cycle, and a quarterly bank-lending-standards filter on high-yield corporate bonds.

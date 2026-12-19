@@ -6,7 +6,7 @@ Draw `draw-1202083231`: an explore draw for a portfolio in the crypto market. Th
 
 - **Claim:** Three crypto timing signals are imperfectly correlated, so an equal-share mix earns a higher net Sharpe ratio than the best of them, `bitcoin-momentum-180d`.
 - **Rule:** Hold `bitcoin-momentum-180d`, `crypto-m2-liquidity` and `crypto-trend-ma` at a third of the capital each, with trades netted before costs.
-- **Result:** Sharpe +0.47 against buy and hold's +0.90 from 2014 to 2026, with a drawdown of 89% against 83%; candidate.
+- **Result:** Sharpe +0.58 against buy and hold's +1.00 from 2014 to 2026, with a drawdown of 90% against 91%; candidate.
 
 ## The claim
 
@@ -62,3 +62,7 @@ Mean gross exposure was 69.8%.
 ## Literature issues opened
 
 None. Its sources are reviewed already. PRs #1278 and #1286, not literature: the portfolio script's fixes.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.54 to +0.58, the maximum drawdown from 91% to 90%, and the turnover from 6.73% to 6.48% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.

@@ -6,7 +6,7 @@ Draw `draw-1202152524`: an explore draw for a daily portfolio in the fx market. 
 
 - **Claim:** Currency carry, value and momentum earn at different times, so a minimum-variance mix beats its best sleeve with a smaller drawdown.
 - **Rule:** Hold `g10-fx-carry`, `fx-g10-value-band` and `g10-fx-momentum-3m` on seven dollar pairs, with shrunk minimum-variance weights over 252 daily returns.
-- **Result:** Sharpe +0.11 against buy and hold's +0.28 from 1996 to 2026, with a drawdown of 15% against 33%, under decision rule version 6 (#1562); rejected.
+- **Result:** Sharpe +0.06 against buy and hold's +0.32 from 1996 to 2026, with a drawdown of 15% against 32%; rejected.
 
 ## The claim
 
@@ -68,3 +68,7 @@ The harness says **candidate**, but the portfolio earned less than bills from 20
 Half confirmed. The styles diversify each other: negative correlations, a Sharpe ratio above each sleeve's, and half the drawdown. But diversifying three weak sleeves did not make a premium: from 2004 the mix earned less than bills after costs. The candidate label rests on the bill rate and on the years before the pairs list.
 
 **Note, 2026-12-03 (#1562): the verdict is now rejected, not candidate.** Decision rule version 6 takes the PSR, the DSR and the trials' Sharpe variance over the excess over the bills, not over the raw returns. The bill rate alone no longer counts as skill. The rerun (`backtests/portfolios/fx-carry-value-momentum.json`) has a DSR of 0.720, against 0.998 before. The failed gating checks are: deflated Sharpe ratio, StepM, excess after costs and tax. The text below is from the run before the change.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.11 to +0.06, the maximum drawdown from 15% to 15%, and the turnover from 2.07% to 1.91% a period. The verdict stays "rejected". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
