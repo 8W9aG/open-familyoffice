@@ -25,8 +25,9 @@ if TYPE_CHECKING:
 
 SIGNALS = "signals"  # the key of the signals' bars in the params that step gets
 # The key of the payouts known at a decision, in the params that step gets (#3041). Its value
-# holds the payout of each contract that settled by then, by its market id.
-SETTLED = "settled"
+# holds the payout of each contract that settled by then, by its market id. It is not
+# "settled", which a spec names as its own parameter (#3492).
+SETTLED = "payouts"
 Signals = Mapping[Source, Sequence[dict[str, Any]]]  # each signal's stored lines
 
 
