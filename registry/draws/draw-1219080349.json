@@ -1,0 +1,49 @@
+{
+  "id": "draw-1219080349",
+  "drawn_at": "2026-12-19T08:03:49.011536+00:00",
+  "seed": 11536,
+  "kind": "strategies",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "quarterly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "tickers": [
+      "6E",
+      "MGC",
+      "HE",
+      "NQ",
+      "CT"
+    ],
+    "datasets": [
+      "yahoo-finance"
+    ],
+    "signals": [
+      "aussportsbetting",
+      "afl-tables",
+      "sec-narrative",
+      "polymarket",
+      "alpha-vantage"
+    ],
+    "ideas": [
+      "CC (data_through 2026-12-17): **Cocoa's carry on single contracts.** Each month, hold `CC` long when the next contract costs less than the front one, and bills otherwise, at a fixed risk. Section 3 shows that the curve was steep in 2024, when the series rose most. Source: [Carry](../literature/carry.md) and section 3. It needs single contracts (`norgate-futures`), because Yahoo's series gives no second contract. Refuted if the net Sharpe ratio after `data_through` is not above that of `CC` held all the time, or if the rule fails the deflated Sharpe ratio. `data_through: 2026-12-17`.",
+      "CC (data_through 2026-12-17): **The roll gap as a curve proxy.** Without single contracts, use the last roll bar's gap from close to open, which the harness already finds, as a sign of the curve's slope. Hold `CC` long until the next roll after a roll that opened below the close, and bills otherwise. Source: section 3 and [Carry](../literature/carry.md). The gap holds the night's move too, so it is a noisy proxy. Refuted if the net Sharpe ratio is not above `CC` held all the time, or if the rule fails the deflated Sharpe ratio. `data_through: 2026-12-17`.",
+      "CC (data_through 2026-12-17): **Hedgers' positions in cocoa.** Add cocoa to `cftc-cot`. Then, each week after the release, compare commercial hedgers' net short position with its mean over the past three years. Hold `CC` long when it is above the mean, and bills otherwise. Source: Basu and Miffre (2013, #2193), which needs its review first. Refuted if, after costs, `CC`'s mean weekly return in the weeks held is not above its mean in the other weeks. `data_through: 2026-12-17`.",
+      "CC (data_through 2026-12-17): **Volatility regimes in cocoa alone.** Cocoa's absolute returns stay high for months (section 4). Hold `CC` long, scaled each month to a fixed volatility over the past 63 days, against `CC` held at a fixed weight. It is a revision in `volatility-managed-softs-metals`'s family, which did not beat its fixed-weight basket. Source: [Volatility-managed portfolios](../literature/volatility-managed-portfolios.md) and [its reply](../literature/volatility-managed-portfolios-reply.md). Refuted if the net Sharpe ratio is not above `CC` held at a fixed weight after `data_through`, or if the rule fails the deflated Sharpe ratio. `data_through: 2026-12-17`.",
+      "CL (data_through 2026-12-15): **Hold crude when stocks are low.** Each week, after the EIA's report, compare `WPSR-CRUDE` with its mean for the same week in the last five years. Hold `CL` long while stocks are well below that mean, else bills. This differs from `crude-roll-yield-filter`, which inferred the curve from `USO` and not from the stocks themselves. Source: the theory of storage, through Gorton, Hayashi and Rouwenhorst (2013, #1486), which needs its review first. Refuted if `CL`'s mean weekly return in low-stock weeks is not above its mean in other weeks, after costs. Also refuted if the rule fails the deflated Sharpe ratio. `data_through: 2026-12-15`."
+    ],
+    "edges": [
+      "yahoo-finance/EURUSD=X -> yahoo-finance/6E=F: lag 1, sign 1, granger, daily, q 2.8e-07; graph all-2020-01-01, built 2020-01-01",
+      "fred/DGS3 -> yahoo-finance/MGC=F: lag 3, sign -1, granger, daily, q 5.4e-04; graph all-2020-01-01, built 2020-01-01",
+      "fred/DGS5 -> yahoo-finance/MGC=F: lag 3, sign -1, granger, daily, q 5.0e-04; graph all-2020-01-01, built 2020-01-01",
+      "fred/TRFVOLUSM227NFWA -> yahoo-finance/HE=F: lag 5, sign -1, granger, monthly, q 5.3e-09; graph all-2020-01-01, built 2020-01-01",
+      "yahoo-finance/MGC=F -> yahoo-finance/HE=F: lag 3, sign -1, granger, daily, q 1.0e-17; graph all-2020-01-01, built 2020-01-01"
+    ]
+  },
+  "branch": "experiment/draw-1219080349"
+}

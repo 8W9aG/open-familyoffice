@@ -1,0 +1,28 @@
+name: The calmer half of sixteen commodity futures, held a quarter
+description: "Revision of commodity-etf-low-volatility (draw-1219080349), in its family. Frazzini and Pedersen (2014)'s betting against beta in commodity futures, with total volatility as the proxy for beta. At the start of each quarter it scores each of the sixteen commodity futures in the registry on the inverse of the volatility of its daily returns over the last 252 bars, and holds the eight calmest long in equal shares, with no leverage. The series are Yahoo's continuous front months, back-adjusted by ratio at each roll. The benchmark is 1/N of the sixteen bought and held. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+family: commodity-etf-low-volatility
+tickers: [CL, NG, HO, GC, SI, HG, PL, ZC, ZW, ZS, KC, SB, CT, CC, LE, HE]
+parameters:
+  one: 1
+  window: 252
+  holdings: 8
+rule:
+  score: ratio(value(one), volatility(price, window))
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Frazzini and Pedersen (2014)
+  sample_end: 2009-12-31
+  published: 2014
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted continuous series with a stated roll for about 27 commodity futures from before 1990, in place of sixteen of Yahoo's front months from 1999."
+    expected: "A ranking by beta on a broader cross-section and over the paper's own years, so the low-risk gap can be measured with fewer chances of luck."
+    impact: medium
