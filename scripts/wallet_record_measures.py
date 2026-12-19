@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, fields
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any
 
 import numpy as np
@@ -27,7 +27,8 @@ from open_familyoffice.event_contracts import NO, YES, Contract
 from open_familyoffice.strategies.polymarket.wallet_book import HIGH, LOW, TOP, Record, hashed_rank
 
 EQUAL, STAKE = "equal", "stake"  # the two skills
-DAY = timedelta(days=1)
+MOST = 1e8  # the most dollars that a wallet can have paid in one market
+LOSS = 1.05  # the largest loss per dollar paid: all of it, and 5% for fees and rounding
 Skills = dict[float, float]  # each eligible wallet's skill
 Array = np.ndarray[Any, Any]
 
@@ -120,6 +121,23 @@ def merged(bars: Iterable[tuple[float, Mapping[str, float]]], wallet: float, lea
     return [(when, wallet, profit, dollars, crypto, market)
             for market, (when, profit, dollars, crypto) in found.items()
             if dollars >= least]  # fmt: skip
+
+
+def possible(log: Log, most: float = MOST, loss: float = LOSS) -> Log:
+    """The rows that a wallet which buys contracts can have.
+
+    A contract costs at most what it can lose. So a loss far above the dollars paid is an error
+    of the source, or a position that the wallet did not only buy.
+
+    Args:
+        log: The log.
+        most: The most dollars paid in one market.
+        loss: The largest loss, as a share of the dollars paid.
+
+    Returns:
+        The log without the other rows.
+    """
+    return log.where((log.dollars <= most) & (log.profit >= -loss * log.dollars))
 
 
 class Sums:

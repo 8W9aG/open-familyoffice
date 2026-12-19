@@ -58,24 +58,32 @@ WORKERS = 8  # the processes that read the wallets' files
 # in the daily Bitcoin markets, outside crypto and in crypto.
 BITCOIN, SIX, EVERY = "bitcoin", "six", "every"
 BRIDGE, OUTSIDE, CRYPTO = "bitcoin positions", "outside crypto", "crypto"
+POSSIBLE = "possible"  # every position, without the impossible rows (``rm.possible``)
 # The wallets that are ranked. SAME has enough markets in the daily Bitcoin series, and MIXED
 # has enough outside crypto too. WIDER has enough in the six series. SAMPLE is one trader in ten.
 SAME, MIXED, WIDER, SAMPLE = "same", "mixed", "wider", "sample"
 RANKINGS = tuple((log, pool, skill) for pool, logs in (
-    (SAME, (BITCOIN, SIX, BRIDGE, EVERY)),
+    (SAME, (BITCOIN, SIX, BRIDGE, EVERY, POSSIBLE)),
     (MIXED, (EVERY, CRYPTO, OUTSIDE)),
-    (WIDER, (SIX, EVERY)),
-    (SAMPLE, (EVERY,)),
+    (WIDER, (SIX, EVERY, POSSIBLE)),
+    (SAMPLE, (EVERY, POSSIBLE)),
 ) for log in logs for skill in (rm.EQUAL, rm.STAKE))  # fmt: skip
 PAIRS = (  # each comparison of two rankings' spreads, at the same cut-offs
     ((EVERY, SAME, rm.EQUAL), (BITCOIN, SAME, rm.EQUAL)),
     ((EVERY, SAME, rm.EQUAL), (SIX, SAME, rm.EQUAL)),
     ((EVERY, SAME, rm.EQUAL), (BRIDGE, SAME, rm.EQUAL)),
     ((EVERY, SAME, rm.STAKE), (EVERY, SAME, rm.EQUAL)),
+    ((EVERY, SAME, rm.STAKE), (SIX, SAME, rm.STAKE)),
+    ((POSSIBLE, SAME, rm.EQUAL), (SIX, SAME, rm.EQUAL)),
     ((OUTSIDE, MIXED, rm.EQUAL), (CRYPTO, MIXED, rm.EQUAL)),
     ((EVERY, WIDER, rm.EQUAL), (SIX, WIDER, rm.EQUAL)),
 )
-FOLLOWED = ((SIX, rm.EQUAL), (EVERY, rm.EQUAL), (EVERY, rm.STAKE))  # the follower's rankings
+FOLLOWED = (
+    (SIX, rm.EQUAL),
+    (EVERY, rm.EQUAL),
+    (EVERY, rm.STAKE),
+    (POSSIBLE, rm.EQUAL),
+)  # the follower's rankings
 
 
 def name(log: str, pool: str, skill: str) -> str:
@@ -191,13 +199,14 @@ def study_lines(contracts: Sequence[Contract], markets: Sequence[wm.Settled],
                **rm.paired(rows[name(*a)], rows[name(*b)])} for a, b in PAIRS]  # fmt: skip
     middle = cutoffs[len(cutoffs) // 2]
     picked = logs[EVERY].where(np.isin(logs[EVERY].wallet, list(sample)))
-    for who, log in ((WIDER, logs[EVERY]), (SAMPLE, picked)):
-        lines += [{"experiment": "halves", "wallets": who, **rm.halves(log, middle, kind,
-                                                                      min_markets)}
-                  for kind in (rm.EQUAL, rm.STAKE)]  # fmt: skip
+    # Only the sample is fair here. The other wallets were pulled because they had enough markets
+    # by the end, so they left less often than a wallet that was chosen at the split.
+    lines += [{"experiment": "halves", "wallets": SAMPLE, **rm.halves(picked, middle, kind,
+                                                                     min_markets)}
+              for kind in (rm.EQUAL, rm.STAKE)]  # fmt: skip
     for log, kind in FOLLOWED:
-        gains = rm.follow(contracts, study.fee_of, logs[log], kind, 2 if log == EVERY
-                          else min_markets, logs[SIX])  # fmt: skip
+        gains = rm.follow(contracts, study.fee_of, logs[log], kind, min_markets if log == SIX
+                          else 2, logs[SIX])  # fmt: skip
         lines += [{**line, "ranking": name(log, WIDER, kind)} for line in wm.gain_lines(gains)]
     return lines
 
@@ -297,7 +306,8 @@ def main() -> None:  # pragma: no cover (local store)
     own = np.isin(every.market, [positions.market_id(c.market) for c in contracts])
     logs = {BITCOIN: rm.settled_log(markets), SIX: rm.settled_log(six), EVERY: every,
             BRIDGE: every.where(own), OUTSIDE: every.where(every.crypto == 0),
-            CRYPTO: every.where(every.crypto == 1)}  # fmt: skip
+            CRYPTO: every.where(every.crypto == 1),
+            POSSIBLE: (sound := rm.possible(every))}  # fmt: skip
     stages.next("Ranking on every market")
     sample = {wallet_id(w) for w in wallets if pulled.sampled(w)}
     lines = study_lines(contracts, markets, cutoffs, logs, sample, earlier)
@@ -306,7 +316,8 @@ def main() -> None:  # pragma: no cover (local store)
                   "sampled": len(sample), "records": len(every.known),
                   "markets": len(np.unique(every.market)),
                   "outside crypto": float((every.crypto == 0).mean()),
-                  "dollars": float(every.dollars.sum())})  # fmt: skip
+                  "impossible": len(every.known) - len(sound.known),
+                  "dollars": float(sound.dollars.sum())})  # fmt: skip
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text("".join(json.dumps(x, sort_keys=True) + "\n" for x in lines))
     print(f"wrote {len(lines)} lines to {OUT.relative_to(study.ROOT)}")

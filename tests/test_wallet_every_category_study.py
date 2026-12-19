@@ -57,6 +57,11 @@ def test_a_position_traded_again_counts_once_and_dust_is_left_out():
     assert [(r[0], r[2], r[5]) for r in got] == [(5.0, 3.0, 7), (7.0, 1.0, 9)]
 
 
+def test_a_loss_above_the_dollars_paid_is_not_possible():
+    log = _log([(0, 1.0, -1.05, 1.0), (0, 2.0, -1.06, 1.0), (0, 3.0, 0.0, 1e8), (0, 4.0, 0.0, 2e8)])
+    assert rm.possible(log).wallet.tolist() == [1.0, 3.0]
+
+
 def test_the_log_is_in_the_order_that_the_results_were_known():
     log = _log([(2, 1.0, 5.0, 1.0), (0, 2.0, 6.0, 1.0), (2, 3.0, 7.0, 1.0)])
     assert log.wallet.tolist() == [2.0, 1.0, 3.0] and log.market.tolist() == [1, 0, 2]
@@ -189,19 +194,20 @@ def test_the_study_gives_every_ranking_and_stops_on_a_changed_decile(
                  for d, m in enumerate(markets)]  # fmt: skip
     cutoffs = [T0 + k * DAY for k in (8, 14, 20)]
     bitcoin = rm.settled_log(markets)
-    logs = dict.fromkeys((ws.BITCOIN, ws.SIX, ws.EVERY, ws.BRIDGE, ws.OUTSIDE, ws.CRYPTO), bitcoin)
+    logs = dict.fromkeys((ws.BITCOIN, ws.SIX, ws.EVERY, ws.BRIDGE, ws.OUTSIDE, ws.CRYPTO,
+                          ws.POSSIBLE), bitcoin)  # fmt: skip
     sample = {float(w) for w in range(12)}
     lines = ws.study_lines(contracts, markets, cutoffs, logs, sample, None, 5)
     deciles = {x["ranking"]: x["rows"] for x in lines if x["experiment"] == "deciles"}
-    assert list(deciles) == [ws.name(*r) for r in ws.RANKINGS] and len(deciles) == 20
+    assert list(deciles) == [ws.name(*r) for r in ws.RANKINGS] and len(deciles) == 26
     assert deciles["every, same, equal"] == wm.by_decile(wm.persistence(markets, cutoffs, 5))
     assert [x["mean"] for x in lines if x["experiment"] == "paired"][:3] == [0.0, 0.0, 0.0]
     assert {x["ranking"] for x in lines if x["experiment"] == "latency"} == {
-        "six, wider, equal", "every, wider, equal", "every, wider, stake"}  # fmt: skip
+        "six, wider, equal", "every, wider, equal", "every, wider, stake",
+        "possible, wider, equal"}  # fmt: skip
     halves = [x for x in lines if x["experiment"] == "halves"]
     assert [(x["wallets"], x["skill"], x["ranked"]) for x in halves] == [
-        ("wider", "equal", 20), ("wider", "stake", 20), ("sample", "equal", 12),
-        ("sample", "stake", 12)]  # fmt: skip
+        ("sample", "equal", 12), ("sample", "stake", 12)]  # fmt: skip
     record = next(x for x in lines if x["experiment"] == "record")
     assert (record["wallets"], record["median"], record["markets"]) == (20, 21.0, 420)
     earlier = [{"experiment": "deciles", "ranking": r, "rows": deciles["bitcoin, same, equal"]}
