@@ -10,7 +10,7 @@ from open_familyoffice import betting, contract_paper, tick
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
-from open_familyoffice.paper_trading import closing
+from open_familyoffice.paper_trading import closing, odds_schedule
 from open_familyoffice.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -67,16 +67,25 @@ def step(history, upcoming, params, state):
 
 
 class Api:
-    """A fake Odds API that counts its requests."""
+    """A fake Odds API that counts its requests: those that cost credits, and the free ones."""
 
     def __init__(self):
         self.events = []
         self.scores = []
         self.asked = []
+        self.free = 0
 
     def __call__(self, url, query):
-        self.asked.append(url.rsplit("/", 1)[1])
-        return self.events if url.endswith("/odds") else self.scores
+        if url.endswith("/events"):
+            self.free += 1
+        else:
+            self.asked.append(url.rsplit("/", 1)[1])
+        return self.scores if url.endswith("/scores") else self.events
+
+
+EVENTS_OK = {"the-odds-api/P1/events": "ok"}  # each tick reads a held league's matches for free
+PULLED = {**EVENTS_OK, "the-odds-api/P1/odds": "ok"}
+NOT_DUE = {**EVENTS_OK, "the-odds-api/P1/odds": "not due"}
 
 
 def _run(registry, store, now, api, monkeypatch):
@@ -92,46 +101,49 @@ def test_the_tick_bets_before_kick_off_settles_from_the_score_and_records_period
     _history(tmp_path)
     api.events = [
         _event("far", "2026-12-19T18:00:00Z", 2.5),  # 57 hours away: later
-        _event("soon", "2026-12-18T19:00:00Z", 1.5),  # 34 hours away: now
+        _event("soon", "2026-12-18T08:00:00Z", 1.5),  # 23 hours away: now
         _event("gone", "2026-12-17T08:00:00Z", 1.5),
     ]  # kicked off: never
     report = _run(registry, store, T0, api, monkeypatch)
     assert report.actions == {f"strategies/{SID}": "acted"}
-    assert report.pulls == {"the-odds-api/P1/odds": "ok"}  # no score while no bet has started
+    # No score while no bet has started.
+    assert report.pulls == PULLED
     assert store.last_action("strategies", SID) == T0
     assert store.pulls()[-1]["status"] == "ok" and store.pulls()[-1]["new"] == 3
     [line] = store.ledger("strategies", SID)
     assert line["decided"] == ["soon"] and line["settled"] == [] and line["returns"] == []
     assert line["bets"] == [{"event": "soon", "division": "P1",
-                             "kickoff": "2026-12-18T19:00:00Z", "home": "Braga",
+                             "kickoff": "2026-12-18T08:00:00Z", "home": "Braga",
                              "away": "Arouca", "outcome": "H", "bookmaker": "PS",
                              "book": "pinnacle", "odds": 1.5, "stake": 1.0, "share": 0.02,
                              "quoted": T0.isoformat()}]  # fmt: skip
     # An hour on: the odds aren't due, so no match is quoted afresh, and no day has ended.
     report = _run(registry, store, T0 + timedelta(hours=1), api, monkeypatch)
-    assert report.pulls == {"the-odds-api/P1/odds": "not due"}
+    assert report.pulls == NOT_DUE
     assert report.actions == {f"strategies/{SID}": "nothing new"}
     assert api.asked == ["odds"]
     # After the match: the scores are pulled, the bet settles, and "far" is decided.
-    api.scores = [{"id": "soon", "commence_time": "2026-12-18T19:00:00Z", "completed": True,
+    api.scores = [{"id": "soon", "commence_time": "2026-12-18T08:00:00Z", "completed": True,
                    "home_team": "Braga", "away_team": "Arouca",
                    "scores": [{"name": "Braga", "score": "2"},
                               {"name": "Arouca", "score": "0"}]}]  # fmt: skip
     after = datetime(2026, 12, 18, 21, 7, tzinfo=UTC)
     report = _run(registry, store, after, api, monkeypatch)
-    assert report.pulls == {"the-odds-api/P1/odds": "ok", "the-odds-api/P1/scores": "ok"}
+    assert report.pulls == {**EVENTS_OK, "the-odds-api/P1/odds": "ok",
+                            "the-odds-api/P1/scores": "ok"}  # fmt: skip
     line = store.ledger("strategies", SID)[-1]
     assert line["decided"] == ["far"] and line["bets"] == []
     assert line["settled"] == [{"event": "soon", "result": "H"}]
     assert line["returns"][0][:3] == ["2026-12-18T00:00:00+00:00", 0.0, 0.0]
-    # The next morning: the day of the win ends. The scores aren't pulled with no bet open.
+    # The next morning: the day of the win ends. The scores aren't pulled with no bet open, and
+    # the odds aren't either, because "far" was quoted the evening before.
     report = _run(registry, store, datetime(2026, 12, 19, 9, 7, tzinfo=UTC), api, monkeypatch)
     assert "the-odds-api/P1/scores" not in report.pulls
     line = store.ledger("strategies", SID)[-1]
-    assert line["decided"] == []  # "far" is quoted afresh, and was decided once already
+    assert line["decided"] == []
     assert line["returns"] == [["2026-12-19T00:00:00+00:00", pytest.approx(0.02 * 0.5), 0.0,
                                 pytest.approx(0.02)]]  # fmt: skip
-    assert api.asked == ["odds", "odds", "scores", "odds"]
+    assert api.asked == ["odds", "odds", "scores"] and api.free == 4
 
 
 def test_a_prelive_betting_strategy_pulls_nothing_and_a_price_strategy_is_not_sent_here(
@@ -149,10 +161,21 @@ def test_a_pull_with_no_key_is_skipped_and_tried_again_next_tick(tmp_path, monke
     store = Store(tmp_path)
     registry = _registry(_strategy())
     statuses = betting_paper.pull(registry, store, T0)
-    assert statuses == {"the-odds-api/P1/odds": "no key: set ODDS_API_KEY"}
+    skipped = "no key: set ODDS_API_KEY"
+    assert statuses == {"the-odds-api/P1/events": skipped, "the-odds-api/P1/odds": "not due"}
     assert _last(store) is None
+    assert store.pulls()[-1]["status"] == skipped
+    assert tick.stale(store.pulls(), T0, statuses) == ["the-odds-api/P1/events"]  # #3596
+
+
+def test_a_standing_pull_with_no_key_is_skipped_and_tried_again_next_tick(tmp_path, monkeypatch):
+    monkeypatch.delenv(odds_api.KEY, raising=False)
+    monkeypatch.setattr(betting_paper, "STANDING", {"AFL": timedelta(hours=6)})
+    store, registry = Store(tmp_path), _registry(_strategy("prelive"))
+    statuses = betting_paper.pull(registry, store, T0)
+    assert statuses == {"the-odds-api/AFL/odds": "no key: set ODDS_API_KEY"}
+    assert store.last_pull(betting_paper.source("AFL", odds_api.ODDS)) is None
     assert store.pulls()[-1]["status"] == "no key: set ODDS_API_KEY"
-    assert tick.stale(store.pulls(), T0, statuses) == ["the-odds-api/P1/odds"]  # #3596
 
 
 def test_a_failed_pull_is_logged_redacted_and_waits_for_its_interval(tmp_path, monkeypatch):
@@ -160,16 +183,80 @@ def test_a_failed_pull_is_logged_redacted_and_waits_for_its_interval(tmp_path, m
     store = Store(tmp_path)
     registry = _registry(_strategy())
 
+    tried = []
+
     def broken(url, query):
+        if url.endswith("/events"):
+            return [_event("soon", "2026-12-18T08:00:00Z", 1.5)]
+        tried.append(url)
         raise OSError("refused at ?apiKey=secret")
 
-    statuses = betting_paper.pull(registry, store, T0, broken)
-    assert statuses == {"the-odds-api/P1/odds": "error: OSError: refused at ?apiKey=***"}
+    failed = {**EVENTS_OK, "the-odds-api/P1/odds": "error: OSError: refused at ?apiKey=***"}
+    assert betting_paper.pull(registry, store, T0, broken) == failed
     assert _last(store) == T0
-    later = T0 + betting_paper.ODDS_EVERY - timedelta(minutes=1)
-    assert betting_paper.pull(registry, store, later, broken) == {"the-odds-api/P1/odds": "not due"}
-    stale = tick.stale(store.pulls(), later, statuses)
-    assert stale == ["the-odds-api/P1/odds"]
+    again = T0 + odds_schedule.RETRY_AFTER
+    waits = betting_paper.pull(registry, store, again - timedelta(minutes=1), broken)
+    assert waits == NOT_DUE
+    assert tick.stale(store.pulls(), again, waits) == ["the-odds-api/P1/odds"]
+    assert betting_paper.pull(registry, store, again, broken) == failed
+    assert len(tried) == 2
+
+
+def test_a_failed_read_of_the_events_is_logged_redacted_and_spends_no_credit(tmp_path, monkeypatch):
+    monkeypatch.setenv(odds_api.KEY, "secret")
+    store, registry, asked = Store(tmp_path), _registry(_strategy()), []
+
+    def broken(url, query):
+        asked.append(url)
+        raise OSError("refused at ?apiKey=secret " + "x" * 400)
+
+    statuses = betting_paper.pull(registry, store, T0, broken)
+    status = statuses["the-odds-api/P1/events"]
+    assert status.startswith("error: OSError: refused at ?apiKey=*** xxx") and len(status) == 300
+    assert statuses["the-odds-api/P1/odds"] == "not due"
+    assert [p["status"] for p in store.pulls()] == [status] and len(asked) == 1
+
+
+def test_one_pull_quotes_a_round_and_a_league_with_no_near_match_costs_nothing(tmp_path):
+    registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
+    friday = datetime(2026, 12, 18, 19, 0, tzinfo=UTC)
+    saturday, sunday = friday + timedelta(hours=23), friday + timedelta(hours=47)
+    api.events = [_event(str(k.day), k.isoformat(), 1.5) for k in (friday, saturday, sunday)]
+    pulled = []
+    for hour in range(72):  # hourly ticks from Thursday 09:07 to past the Sunday match
+        now = T0 + timedelta(hours=hour)
+        if betting_paper.pull(registry, store, now, api)["the-odds-api/P1/odds"] == "ok":
+            pulled.append(now)
+    # The first tick within 24 hours of Friday's match also quotes Saturday's, 47 hours ahead.
+    # Sunday's is then over 48 hours away, so it gets its own pull.
+    assert pulled == [datetime(2026, 12, day, 19 if day == 17 else 18, 7, tzinfo=UTC)
+                      for day in (17, 19)]  # fmt: skip
+    assert api.asked == ["odds", "odds"] and api.free == 72
+
+
+def test_a_match_needs_a_quote_in_its_last_day_once():
+    event = {"id": "m", "kickoff": (T0 + odds_schedule.PULL_WITHIN).isoformat()}
+    assert odds_schedule.due([event], set(), None, T0)
+    assert not odds_schedule.due([event], set(), None, T0 - timedelta(minutes=1))
+    assert not odds_schedule.due([event], set(), None, T0 + odds_schedule.PULL_WITHIN)  # started
+    assert not odds_schedule.due([event], {"m"}, None, T0)
+    assert odds_schedule.due([event, {**event, "id": "n"}], {"m"}, None, T0)
+    assert not odds_schedule.due([], set(), None, T0)
+    assert odds_schedule.due([event], set(), T0 - odds_schedule.RETRY_AFTER, T0)
+    just = T0 - odds_schedule.RETRY_AFTER + timedelta(minutes=1)
+    assert not odds_schedule.due([event], set(), just, T0)
+    assert odds_schedule.PULL_WITHIN < odds_schedule.DECIDE_WITHIN
+    two = {"id": "m", "kickoff": (T0 + timedelta(hours=30)).isoformat()}
+    assert not odds_schedule.due([two], set(), None, T0)
+    assert odds_schedule.due([two], set(), None, T0, timedelta(hours=30))
+
+
+def test_a_quote_counts_only_from_the_decision_window_on():
+    edge = (T0 + odds_schedule.DECIDE_WITHIN).isoformat()
+    late = (T0 + odds_schedule.DECIDE_WITHIN + timedelta(minutes=1)).isoformat()
+    rows = [{"id": "in", "kickoff": edge, "pulled": T0.isoformat()},
+            {"id": "early", "kickoff": late, "pulled": T0.isoformat()}]  # fmt: skip
+    assert odds_schedule.quoted(rows) == {"in"}
 
 
 def test_act_reports_no_code_and_an_error_without_a_match_file(tmp_path):
@@ -339,7 +426,7 @@ def test_the_registry_check_spends_no_credit(tmp_path, monkeypatch):
 
     assert check_registry.no_odds("https://x", {}) == []
     report = _run(_registry(_strategy()), Store(tmp_path), T0, check_registry.no_odds, monkeypatch)
-    assert report.pulls == {"the-odds-api/P1/odds": "ok"}
+    assert report.pulls == NOT_DUE
     assert report.actions == {f"strategies/{SID}": "nothing new"}
 
 
@@ -348,7 +435,7 @@ def test_the_edge_of_the_window_is_decided_and_the_default_stake_is_one_percent(
                  benchmark="cash")  # fmt: skip
     registry, store = _registry(s), Store(tmp_path)
     _history(tmp_path)
-    edge = (T0 + betting_paper.DECIDE_WITHIN).isoformat()
+    edge = (T0 + odds_schedule.DECIDE_WITHIN).isoformat()
     rows = odds_api.quotes("P1", lambda u, q: [_event("edge", edge, 1.5)])
     odds_api.save(tmp_path, odds_api.ODDS, "P1", rows, T0)
     events, bets, missed = betting_paper.decide(registry, store, s, T0, step, set())
@@ -366,7 +453,19 @@ def test_scores_are_pulled_when_any_strategy_on_the_league_has_a_started_bet(tmp
                                             "kickoff": T0.isoformat()}], ["x"], [], [])  # fmt: skip
     api = Api()
     statuses = betting_paper.pull(registry, store, T0, api)  # kick-off is now: started
-    assert statuses == {"the-odds-api/P1/odds": "ok", "the-odds-api/P1/scores": "ok"}
+    assert statuses == {**EVENTS_OK, "the-odds-api/P1/odds": "not due",
+                        "the-odds-api/P1/scores": "ok"}  # fmt: skip
+
+
+def test_the_scores_of_an_open_bet_are_pulled_once_in_their_interval(tmp_path):
+    registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
+    _open_bet(store, kickoff=T0.isoformat())
+    key, again = "the-odds-api/P1/scores", T0 + betting_paper.SCORES_EVERY
+    assert betting_paper.pull(registry, store, T0, api)[key] == "ok"
+    early = again - timedelta(minutes=1)
+    assert betting_paper.pull(registry, store, early, api)[key] == "not due"
+    assert betting_paper.pull(registry, store, again, api)[key] == "ok"
+    assert api.asked == ["scores", "scores"]
 
 
 CLOSE_KICKOFF = "2026-12-17T20:00:00Z"  # an open bet's kick-off in the tests of the close
@@ -394,18 +493,18 @@ def test_the_closing_pull_comes_once_in_the_hour_before_an_open_bet_s_kick_off(t
     registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
     _open_bet(store)
     kickoff = datetime.fromisoformat(CLOSE_KICKOFF)
-    last = kickoff - timedelta(hours=2, minutes=53)  # the 3-hourly pull at 17:07
+    last = kickoff - timedelta(hours=2, minutes=53)  # a pull at 17:07
     store.pulled(betting_paper.source("P1", odds_api.ODDS), last)
     # 18:07: the kick-off is 1 hour 53 minutes away, so no closing pull yet.
     early = kickoff - timedelta(hours=1, minutes=53)
-    assert betting_paper.pull(registry, store, early, api) == {"the-odds-api/P1/odds": "not due"}
+    assert betting_paper.pull(registry, store, early, api) == NOT_DUE
     # 19:07: the kick-off is in the next hour, and the last pull was before that hour.
     near = kickoff - timedelta(minutes=53)
-    assert betting_paper.pull(registry, store, near, api) == {"the-odds-api/P1/odds": "ok"}
+    assert betting_paper.pull(registry, store, near, api) == PULLED
     assert api.asked == ["odds"]
     # A tick later in the same hour finds the closing pull made.
     later = kickoff - timedelta(minutes=10)
-    assert betting_paper.pull(registry, store, later, api) == {"the-odds-api/P1/odds": "not due"}
+    assert betting_paper.pull(registry, store, later, api) == NOT_DUE
 
 
 def test_a_pull_already_in_the_hour_before_kick_off_is_the_closing_pull(tmp_path):
@@ -414,7 +513,7 @@ def test_a_pull_already_in_the_hour_before_kick_off_is_the_closing_pull(tmp_path
     kickoff = datetime.fromisoformat(CLOSE_KICKOFF)
     store.pulled(betting_paper.source("P1", odds_api.ODDS), kickoff - closing.CLOSE_WITHIN)
     now = kickoff - timedelta(minutes=30)
-    assert betting_paper.pull(registry, store, now, api) == {"the-odds-api/P1/odds": "not due"}
+    assert betting_paper.pull(registry, store, now, api) == NOT_DUE
     assert not closing.due(store, _last(store), "P1", [], now)  # no open bet: no pull
     # A bet whose kick-off is now has started: its close is past, even with no pull logged.
     started = [{"event": "x", "kickoff": now.isoformat()}]
@@ -496,14 +595,14 @@ def test_the_tick_records_the_close_at_the_first_tick_after_kick_off(tmp_path, m
     registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
     _history(tmp_path)
     api.events = [_event("soon", "2026-12-18T19:00:00Z", 1.5)]
-    _run(registry, store, T0, api, monkeypatch)
-    regular = datetime(2026, 12, 18, 16, 7, tzinfo=UTC)
-    assert _run(registry, store, regular, api, monkeypatch).pulls == {
-        "the-odds-api/P1/odds": "ok"}  # fmt: skip
+    first = datetime(2026, 12, 17, 19, 7, tzinfo=UTC)  # the first tick within 24 hours
+    assert _run(registry, store, first, api, monkeypatch).pulls == PULLED
+    quiet = datetime(2026, 12, 18, 16, 7, tzinfo=UTC)  # quoted already, and not its last hour
+    assert _run(registry, store, quiet, api, monkeypatch).pulls == NOT_DUE
     api.events = [_event("soon", "2026-12-18T19:00:00Z", 1.45)]
-    close_tick = datetime(2026, 12, 18, 18, 7, tzinfo=UTC)  # 2 hours on: not due by the 3
+    close_tick = datetime(2026, 12, 18, 18, 7, tzinfo=UTC)
     report = _run(registry, store, close_tick, api, monkeypatch)
-    assert report.pulls == {"the-odds-api/P1/odds": "ok"}  # the closing pull
+    assert report.pulls == PULLED  # the closing pull
     after = datetime(2026, 12, 18, 19, 7, tzinfo=UTC)
     report = _run(registry, store, after, api, monkeypatch)
     assert report.actions == {f"strategies/{SID}": "acted"}
@@ -585,14 +684,16 @@ def test_a_standing_division_is_pulled_at_its_own_interval(tmp_path, monkeypatch
     assert api.asked == ["odds", "odds"]
 
 
-def test_a_held_standing_division_keeps_the_live_interval(tmp_path, monkeypatch):
+def test_a_held_standing_division_is_pulled_at_its_interval_and_for_a_quote(tmp_path, monkeypatch):
     monkeypatch.setattr(betting_paper, "STANDING", {"P1": timedelta(hours=6)})
-    api, store = Api(), Store(tmp_path)
-    registry = _registry(_strategy())
-    key = "the-odds-api/P1/odds"
-    assert betting_paper.pull(registry, store, T0, api) == {key: "ok"}
-    later = T0 + betting_paper.ODDS_EVERY
-    assert betting_paper.pull(registry, store, later, api) == {key: "ok"}
+    registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
+    assert betting_paper.pull(registry, store, T0, api) == PULLED  # its interval, with no match
+    api.events = [_event("soon", (T0 + timedelta(hours=20)).isoformat(), 1.5)]
+    assert betting_paper.pull(registry, store, T0 + timedelta(hours=2), api) == NOT_DUE
+    quote = T0 + odds_schedule.RETRY_AFTER  # 3 hours on: the match needs its quote
+    assert betting_paper.pull(registry, store, quote, api) == PULLED
+    assert betting_paper.pull(registry, store, quote + timedelta(hours=5), api) == NOT_DUE
+    assert betting_paper.pull(registry, store, quote + timedelta(hours=6), api) == PULLED
 
 
 def _settled_at(at, *results):
