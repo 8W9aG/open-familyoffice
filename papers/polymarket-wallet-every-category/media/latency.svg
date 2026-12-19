@@ -29,8 +29,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
 <rect class="bg" width="760" height="471" rx="10"/>
-<text x="20.0" y="30.0" class="title">At the next trade, copying the top 20 wallets of every market pays -1.4% a dollar (t = -0.4),</text>
-<text x="20.0" y="53.0" class="title">-3.1% when they are ranked by stake, and +1.8% for the top 20 of six series</text>
+<text x="20.0" y="30.0" class="title">At the next trade, copying the top 20 of every market pays -1.4% a dollar,</text>
+<text x="20.0" y="53.0" class="title">-3.1% when ranked by stake, and +1.8% for the top 20 of six series</text>
 <text x="20.0" y="73.0" class="sub">Mean return per dollar of a follower who buys the leader&#x27;s side in the daily Bitcoin</text>
 <text x="20.0" y="91.0" class="sub">markets, by delay, after the taker fee; each bar spans 2 standard errors a side</text>
 <path class="grid" d="M68.0 363.0L628.0 363.0"/>

@@ -29,8 +29,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 .sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
 </style>
 <rect class="bg" width="760" height="639" rx="10"/>
-<text x="20.0" y="30.0" class="title">On every market, weighting by stake gives a spread of 14.1 points for the same wallets,</text>
-<text x="20.0" y="53.0" class="title">against 10.8 points when each market counts once</text>
+<text x="20.0" y="30.0" class="title">On every market, weighting by stake gives a spread of 14.1 points,</text>
+<text x="20.0" y="53.0" class="title">against 10.8 when each market counts once, for the same wallets</text>
 <text x="20.0" y="73.0" class="sub">The top decile&#x27;s mean return per dollar less the bottom decile&#x27;s, in points, in the</text>
 <text x="20.0" y="91.0" class="sub">next 30 days of the daily Bitcoin markets; each line spans 2 standard errors a side</text>
 <path class="grid" d="M190.0 135.0L190.0 531.0"/>

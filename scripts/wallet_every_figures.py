@@ -96,8 +96,8 @@ def spreads(lines: list[dict[str, Any]]) -> str:
     equal, stake = by[("every, same", "equal")], by[("every, same", "stake")]
     fig = Figure(
         [f"On every market, weighting by stake gives a spread of {stake['mean'] * 100:.1f} "
-         "points for the same wallets,",
-         f"against {equal['mean'] * 100:.1f} points when each market counts once"],
+         "points,",
+         f"against {equal['mean'] * 100:.1f} when each market counts once, for the same wallets"],
         ["The top decile's mean return per dollar less the bottom decile's, in points, in the",
          "next 30 days of the daily Bitcoin markets; each line spans 2 standard errors a side"],
         "Pairs of dots with error bars, one pair per ranking, for a skill that counts each "
@@ -146,10 +146,10 @@ def latency(lines: list[dict[str, Any]]) -> str:
     by = {(x["ranking"], x["delay"]): x for x in found}
     six, every, stake = (by[(r, delays[1])] for r, _, _ in LEADERS)
     fig = Figure(
-        [f"At the next trade, copying the top 20 wallets of every market pays "
-         f"{every['mean']:+.1%} a dollar (t = {every['t']:.1f}),",
-         f"{stake['mean']:+.1%} when they are ranked by stake, and {six['mean']:+.1%} for the "
-         "top 20 of six series"],
+        [f"At the next trade, copying the top 20 of every market pays {every['mean']:+.1%} "
+         "a dollar,",
+         f"{stake['mean']:+.1%} when ranked by stake, and {six['mean']:+.1%} for the top 20 of "
+         "six series"],
         ["Mean return per dollar of a follower who buys the leader's side in the daily Bitcoin",
          "markets, by delay, after the taker fee; each bar spans 2 standard errors a side"],
         "Three lines over four delays: the leader's own price, the next trade, 1 minute and 1 "
