@@ -200,7 +200,7 @@ def study_lines(contracts: Sequence[Contract], markets: Sequence[wm.Settled],
     middle = cutoffs[len(cutoffs) // 2]
     picked = logs[EVERY].where(np.isin(logs[EVERY].wallet, list(sample)))
     # Only the sample is fair here. The other wallets were pulled because they had enough markets
-    # by the end, so they left less often than a wallet that was chosen at the split.
+    # by the end. So they left less often than a wallet that was chosen at the split.
     lines += [{"experiment": "halves", "wallets": SAMPLE, **rm.halves(picked, middle, kind,
                                                                      min_markets)}
               for kind in (rm.EQUAL, rm.STAKE)]  # fmt: skip

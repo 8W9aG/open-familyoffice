@@ -40,7 +40,7 @@ SKILLS = (("equal", "c1", "Each market counts once"), ("stake", "c3", "Weighted 
 LEADERS = (
     ("six, wider, equal", "c2", "Six series"),
     ("every, wider, equal", "c3", "Every market"),
-    ("every, wider, stake", "c4", "Every market, by stake"),
+    ("every, wider, stake", "c1", "Every market, by stake"),
 )
 
 
