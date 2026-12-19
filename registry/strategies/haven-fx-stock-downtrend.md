@@ -83,4 +83,3 @@ None opened. Both sources have reviews in `docs/literature/` (`carry-fx-volatili
 ## Related units
 
 The `yen-calm-filter` family (`yen-calm-filter`, `yen-stress-exit`, `yen-stress-trend-exit`, all rejected) tests the yen as a haven with the VIX on USDJPY, daily. This unit uses a stock trend, the franc too, and a monthly horizon, so it is a new family. Both families find that a stress signal does not time the haven currencies after carry.
-
