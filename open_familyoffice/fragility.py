@@ -349,7 +349,8 @@ def for_portfolio(
         Returns:
             The sub-window run.
         """
-        pol = priced(sm, combined(registry, portfolio, sr, targets_of, settings.feed))
+        pol = priced(sm, combined(registry, portfolio, sr, targets_of, settings.feed,
+                                  closes=sm.closes))  # fmt: skip
         return simulate(sm, pol, settings.venue, settings.capital, horizon)
 
     return probe(run, m, records, price_sources, rerun)

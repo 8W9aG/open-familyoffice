@@ -2,7 +2,7 @@
 
 - **Claim:** Shrunk minimum variance over three weekly futures sleeves, with no quiet low-return sleeve, beats its best member's Sharpe ratio of +0.55.
 - **Rule:** Hold futures risk parity, ES under speculator sentiment and ES and NQ after VIX spikes, with Ledoit-Wolf shrunk minimum-variance weights over 120 bars.
-- **Result:** Sharpe +0.61 against buy and hold's +0.44 from 2000 to 2026, with a drawdown of 29% against 51%; candidate.
+- **Result:** Sharpe +0.60 against buy and hold's +0.43 from 2000 to 2026, with a drawdown of 30% against 51%; candidate.
 
 ## The draw
 
@@ -89,6 +89,10 @@ The change addressed what failed in the first trial in part:
 There is no `source` with a sample end, so no `after the source` check applies.
 
 This is the second trial of the `shrunk-min-variance` family. A portfolio spec can't name its family yet (#1554), so the DSR counts 1 trial, not 2. The sleeves were also chosen by their own records on this sample (above). So the candidate label is more generous than the evidence.
+
+## The rerun after #3473
+
+`futures-risk-parity-commodities-vol-target` has a buffer. In the first run, it compared its target with the portfolio's net weights, not with its own book (#3473). The rerun on 2026-12-19, as of the record's time, buffers it against its own book. On the same local data, the fix moves the Sharpe ratio a week from 0.0495 to 0.0493 and the turnover from 1.623% to 1.620% of the book a week. The rest of the change from the first record is newer data: the last 12 weeks, with 3 fewer weeks. The verdict is still **candidate**.
 
 ## What it had to do without
 
