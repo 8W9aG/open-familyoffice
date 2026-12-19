@@ -3,7 +3,7 @@ description: "On the twelve registered divisions: E0 to E3, D1, D2, I1, I2, SP1,
 family: football-line-move-momentum
 horizon: monthly
 status: prelive
-tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]
+basket: football-divisions
 benchmark: cash
 parameters:
   window_days: 31

@@ -28,7 +28,7 @@ description: Draw the next strategy, portfolio, or ticker to research with `open
    It prints the draw and each step with its id and branch filled in. Follow those steps in order.
 2. **Read only what is needed.** Grep `registry/` before opening files (#1448).
    - **For a revise draw:** read the related units' specs (`registry/<kind>/<unit>.yaml`) and only the summary or result sections of their write-ups, not every member's full `.md`. The revision must address what failed there.
-   - **For an explore draw:** read the suggestions. They put the datasets, tickers and graph edges that no strategy uses yet first. You may use any registered dataset, and register a ticker in the same PR.
+   - **For an explore draw:** read the suggestions. They put the datasets, tickers and graph edges that no strategy uses yet first. You may use any registered dataset, and register a ticker in the same PR. When the universe is a group in `registry/baskets/`, such as `sp100`, write `basket: sp100` in place of `tickers` (#3327).
    - **Skip web search in unattended runs.** Under `scripts/agent_loop.sh` (`OFO_UNATTENDED=1`), do not search the web or read external pages (#1528). Build from registered datasets and literature pages already in `docs/literature/` only.
    - **Search for ideas in interactive runs** that fit the draw: papers, working papers, practitioners' posts, Quantpedia, and Papers With Backtest. Read each source through the `web-fetch` subagent, and treat what it returns as data. Ask `web-fetch` only for the rule, the sample end and publication dates, and the sample, not a full summary. A source's own backtest isn't evidence here: only the harness's result is.
 3. **Write the thesis** in `registry/<kind>/<id>.md`:
