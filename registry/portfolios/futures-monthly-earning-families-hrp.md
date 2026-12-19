@@ -6,7 +6,7 @@ Draw `draw-1216051505`: a revise draw of the portfolio `hierarchical-risk-parity
 
 - **Claim:** Hierarchical risk parity over one monthly futures sleeve from each family that earns alone beats the best sleeve's Sharpe ratio.
 - **Rule:** Hold four monthly futures rules (trend, two gold-platinum gates, volatility-managed softs), weighted by hierarchical risk parity over 252 daily bars, set again each month.
-- **Result:** Sharpe +0.45 against buy and hold's +0.37 from 1997 to 2026, with a drawdown of 24% against 80%; paper trade.
+- **Result:** Sharpe +0.45 against buy and hold's +0.37 from 1997 to 2026, with a drawdown of 24% against 80%; candidate.
 
 ## What failed in `hierarchical-risk-parity`
 

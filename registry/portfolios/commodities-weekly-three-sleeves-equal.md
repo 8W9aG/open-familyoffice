@@ -6,7 +6,7 @@ Draw `draw-1216110535`: an explore draw for a weekly portfolio in the commoditie
 
 - **Claim:** Three commodity strategies that hold different parts of the market and leave it on different signals beat each alone in an equal-weight mix.
 - **Rule:** Hold `gold-real-yield-shock-exit`, `commodity-etfs-financial-conditions` and `dbb-danish-rate-easing` at a third of the capital each; idle cash earns bills.
-- **Result:** Sharpe +0.63 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 34% against 56%; paper trade.
+- **Result:** Sharpe +0.63 against buy and hold's +0.31 from 2004 to 2026, with a drawdown of 34% against 56%; candidate.
 
 ## The claim
 

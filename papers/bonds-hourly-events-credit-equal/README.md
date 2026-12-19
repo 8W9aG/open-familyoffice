@@ -4,6 +4,10 @@ A fixed-weight bond portfolio holds three sleeves in equal thirds at each hourly
 
 **Status:** Preprint. Work left: #1084 (review of Hillenbrand 2025), #1628 (review of Lown and Morgan 2006), #1810 (review of Fleming et al. 2026), #1554 (portfolio family trial count), #1919 (credit and term factors)
 
+## Note of 20 December 2026
+
+From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the portfolio's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.041, with a one-sided p-value of 0.18 over 564 months. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Note of 19 December 2026
 
 From 19 December 2026 (#3552), each sleeve of a portfolio decides at its own horizon. Before, the portfolio asked the quarterly credit sleeve for new targets at each hourly bar. On the rerun, the Sharpe ratio over bills goes from 0.42 to 0.46, and the maximum drawdown from 8.8% to 6.2%. The verdict stays "paper trade". The earlier trial of this family, `bonds-hourly-events-credit-minvar`, moves from "rejected" to "paper trade", with a Sharpe ratio of 0.26. The text below gives the results of the earlier clock.
