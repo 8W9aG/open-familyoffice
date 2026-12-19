@@ -112,6 +112,8 @@ def test_a_change_regime_compares_the_last_value_with_the_one_a_window_before():
     assert holds(_regime("change-at-most", 2, 3.0), p, at)
     assert not holds(_regime("change-at-most", 2, 2.9), p, at)
     assert not holds(_regime("change-at-most", 3, 9.0), p, at)  # too few values
+    assert holds(_regime("change-above", 1, 1.9), p, at)  # 4 less 2, not 4 less 1
+    assert not holds(_regime("change-above", 1, 2.0), p, at)
 
 
 def test_a_label_reads_nothing_known_after_its_period_starts():
@@ -216,6 +218,12 @@ def test_the_report_counts_the_variants_and_labels_a_gated_member():
     assert joined[0].low["split@in"] > 0
     cal = with_variants(calendar_of(world, DAYS, RISK), gated)
     assert report["_steps"][1.0] == climb(cal, RISK, 1.0, reps=30)  # with the draws asked for
+
+
+def test_a_climb_makes_200_draws_unless_told_otherwise():
+    world, _ = _world()
+    cal = calendar_of(world, DAYS, RISK)
+    assert climb(cal, RISK, 1.0) == climb(cal, RISK, 1.0, reps=200)
 
 
 def test_a_climb_from_a_start_scores_each_candidate_against_that_start():
