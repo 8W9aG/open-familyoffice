@@ -1,0 +1,8 @@
+name: Polymarket's closed positions of each wallet
+description: "Every closed or settled position of one wallet, in every category of market, from Polymarket's public Data API (/v2/positions, no key) (#3539). It is for tests that rank wallets on their whole record. The symbol is a wallet's address. Each bar is one position, in one outcome of one market, at the time of its last event: the settlement or the redemption after it, or the last sale. Its profit is final then. The bar holds a market id (the first 52 bits of a hash of the condition id), the outcome's index, the dollars paid for the shares bought, the profit after entry fees, those fees, and whether the market's title names a crypto asset. The API gives no category. A position that its wallet still holds in an open market is left out. When a wallet trades a closed position again, the next pull adds a later bar with the lifetime sums."
+provider: Polymarket
+url: https://docs.polymarket.com/
+access: free
+survivorship: free
+publish: derived
+frequencies: [daily]

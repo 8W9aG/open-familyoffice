@@ -48,6 +48,7 @@ from open_familyoffice.data.markets.fetchers import (
     yahoo,
 )
 from open_familyoffice.data.markets.french_library import french, french_bars
+from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.store import KNOWN, Bar, Store
 from open_familyoffice.units import Source
 
@@ -374,6 +375,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "kalshi": kalshi.fetch, "wikipedia-pageviews": wikipedia.fetch,
             "polymarket": polymarket.fetch, "polymarket-prices": polymarket_prices.fetch,
             "polymarket-wallets": polymarket_wallets.fetch,
+            "polymarket-wallet-positions": wallet_positions.fetch,
             "polymarket-wallet-makers": polymarket_wallet_makers.fetch,
             "spinco-prices": None, "sec-text": None, "sec-narrative": None,
             "spinco-prices-av": None, "coinbase-exchange": coinbase.fetch,
