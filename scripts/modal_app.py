@@ -87,12 +87,15 @@ image = (
 def _tick() -> list[str]:
     """Run one hourly tick on the Volume, then commit what it wrote.
 
+    The tick also commits once the live units have acted, before it pulls the other series.
+    So a source that hangs until the time limit can't lose their actions (#3616).
+
     Returns:
         The series with no passing pull for two days (``tick.stale``, #2603).
     """
     from open_familyoffice.tick import main
 
-    report = main(Path(DATA))
+    report = main(Path(DATA), checkpoint=volume.commit)
     volume.commit()
     return report.stale
 
