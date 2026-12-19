@@ -210,7 +210,8 @@ class World:
         horizon = finest([self.reg.strategies[h.strategy].horizon for h in p.holdings])
         states: dict[datetime, float] = {}
         seen: dict[datetime, dict[str, float]] = {}
-        policy = combined(self.reg, p, recs, self.targets, self.settings.feed, seen, states=states)
+        policy = combined(self.reg, p, recs, self.targets, self.settings.feed, seen,
+                          states=states, closes=m.closes)  # fmt: skip
         run = simulate(m, policy, self.settings.venue, self.settings.capital, horizon)
         acts = sorted(seen)
         return {"times": list(run.times), "returns": list(run.returns),

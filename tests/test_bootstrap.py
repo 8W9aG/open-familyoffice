@@ -1,5 +1,6 @@
 """Alternative paths: circular-block-bootstrapped drawdown and ruin (#445)."""
 
+import tracemalloc
 from datetime import UTC, datetime
 
 import numpy as np
@@ -75,6 +76,48 @@ def test_block_length_keeps_clustered_losses_together_and_seed_reproduces():
     # Same seed reproduces identically; a different seed changes the draw.
     assert kept == bootstrap.alternative_paths(clustered, block=5, reps=500, seed=7)
     assert kept != bootstrap.alternative_paths(clustered, block=5, reps=500, seed=8)
+
+
+@pytest.mark.parametrize("chunk", [1, 7, 20])
+def test_the_batch_size_never_changes_the_paths(monkeypatch, chunk):
+    # 20 paths in batches of 1, of 7 (the last one is short) and of 20, against one batch (#3568).
+    values = [0.10, -0.20, 0.05, -0.10, 0.08, -0.15, 0.02]
+    whole = bootstrap.alternative_paths(values, block=2, reps=20, seed=3, ruin=0.25)
+    monkeypatch.setattr(bootstrap, "CHUNK", chunk)
+    assert bootstrap.alternative_paths(values, block=2, reps=20, seed=3, ruin=0.25) == whole
+
+
+def test_each_path_is_evaluated_once(monkeypatch):
+    rows = []
+    cumprod = np.cumprod
+
+    def counted(values, axis):
+        rows.append(len(values))
+        return cumprod(values, axis=axis)
+
+    monkeypatch.setattr(bootstrap, "CHUNK", 8)
+    monkeypatch.setattr(bootstrap.np, "cumprod", counted)
+    bootstrap.alternative_paths([0.10, -0.20, 0.05], reps=20)
+    assert rows == [8, 8, 4]
+
+
+def test_below_start_reads_the_end_of_each_path():
+    # Each path is the whole series from some start, so it ends at 0.9 × 0.9 × 1.5 > 1. A path
+    # that starts with both losses is below 1 after two periods, but not at its end.
+    paths = bootstrap.alternative_paths([-0.1, -0.1, 0.5], block=3, reps=50)
+    assert paths.below_start == 0.0
+
+
+def test_a_long_series_never_holds_every_path_at_once():
+    # One array of all the paths is reps × n × 8 bytes. The deploy ran out of memory on it (#3568).
+    n, reps = 2_000, 10 * bootstrap.CHUNK
+    tracemalloc.start()
+    try:
+        bootstrap.alternative_paths([0.001, -0.001] * (n // 2), reps=reps)
+        peak = tracemalloc.get_traced_memory()[1]
+    finally:
+        tracemalloc.stop()
+    assert peak < reps * n * 8
 
 
 def test_alternative_paths_validates_bounds_and_handles_minimal_inputs():
