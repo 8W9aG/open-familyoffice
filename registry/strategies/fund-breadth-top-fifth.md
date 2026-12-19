@@ -63,9 +63,9 @@ Refuted if the Sharpe ratio after costs is not above the benchmark's. The weaker
 
 ## The result
 
-The test: `scripts/backtest.py fund-breadth-top-fifth --family`, from 2008-12-09 to 2026-12-18 (4,535 periods), rebalanced weekly. Idle cash earned the three-month bill rate. It was run with the rule above and no other values.
+The test: `scripts/backtest.py`, then `scripts/rejudge.py` to count the family's trials, from 2008-12-09 to 2026-12-18 (4,535 periods), rebalanced weekly. Idle cash earned the three-month bill rate. It was run with the rule above and no other values. The eight earlier trials were rerun at their own recorded times, so that each one's deflated Sharpe ratio counts nine trials.
 
-**Verdict label: candidate.** The deflated Sharpe ratio is DSRVALUE against the level 0.95, over the nine trials of the family. The drawdown of 31.3% is under the cap of 50%. But StepM does not reject a zero alpha at a family-wise error of 10%, and the Sharpe ratio after costs and tax is below the benchmark's. The deflated Sharpe ratio measures the rule against bills, so a high value says only that the rule earned more than bills.
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.995 against the level 0.95, over the nine trials of the family. The drawdown of 31.3% is under the cap of 50%. But StepM does not reject a zero alpha at a family-wise error of 10%, and the Sharpe ratio after costs and tax is below the benchmark's. The deflated Sharpe ratio measures the rule against bills, so a high value says only that the rule earned more than bills.
 
 | Metric | Strategy, net | Universe bought and held | 1/N |
 | --- | --- | --- | --- |
