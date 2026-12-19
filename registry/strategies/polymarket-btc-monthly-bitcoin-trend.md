@@ -70,7 +70,7 @@ The thesis did not hold. Of the 167 positions, 164 had settled. Their side won 4
 
 - **Both directions lost the same.** The thesis expected a gain after rises and after falls. Each lost 6.4% on each dollar. The four parts under them have 32 to 52 positions each and no common sign, so none of them is evidence of an edge.
 - **The prices already held the trend.** The side that the rule bought won about as often as it cost. This agrees with the calibration table in the ticker's report.
-- **The months decide it.** The strikes of one month settle on one path of Bitcoin, so 164 positions are closer to 25 bets. All 8 positions in markets that closed in November 2025 lost. The 17 that close in December 2026 and have settled won 82.4% of the time.
+- **The months decide it.** The strikes of one month settle on one path of Bitcoin, so 164 positions are closer to 26 bets, one for each month in which they close. All 8 positions in markets that closed in November 2025 lost. The 17 that close in December 2026 and have settled won 82.4% of the time.
 - **After the source.** The whole sample is after the source's sample ended in 2009. The `after the source` check warns that the mean excess is -0.013% a period, so the source's trend effect doesn't show here.
 
 ## What the unit did without
