@@ -31,7 +31,6 @@ from typing import Any
 
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.kalshi import (
-    AGENT,
     OVERLAP,
     PAYOUT,
     PRICE,
@@ -71,7 +70,7 @@ def _once(url: str) -> Any:
         The parsed JSON.
     """
     # urllib normalises a header's case, so the names' case is equivalent.
-    headers = {"User-Agent": AGENT, "Accept-Encoding": "gzip"}  # pragma: no mutate, equivalent
+    headers = {"User-Agent": web.AGENT, "Accept-Encoding": "gzip"}  # pragma: no mutate, equivalent
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         raw = web.read(response, url)

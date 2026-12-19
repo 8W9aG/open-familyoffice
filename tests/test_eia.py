@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime, time
 import pytest
 
 from open_familyoffice import eia
+from open_familyoffice.data.markets import web
 from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN
 
@@ -245,7 +246,7 @@ def test_fetch_asks_with_the_project_s_agent(monkeypatch):
     monkeypatch.setattr(eia.web, "read", lambda r, what: read.append((r, what)) or b"\xc3\xa9\xff")
     assert eia.fetch("https://example.test/x") == "é\ufffd"  # a bad byte is replaced
     assert isinstance(read[0][0], Response) and read[0][1] == "eia"
-    assert seen == [("https://example.test/x", eia.AGENT, 120)]
+    assert seen == [("https://example.test/x", web.AGENT, 120)]
 
 
 def test_the_macro_calendar_reads_an_eia_series(monkeypatch):

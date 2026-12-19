@@ -61,7 +61,6 @@ WAIT = 10.0  # the first pause before a retry, in seconds; each later pause is l
 TIMEOUT = 60.0  # the most seconds that one request waits
 BUDGET = 120.0  # the seconds that a later pull of one series may take, retries included
 FRIDAY, SATURDAY, SUNDAY = 4, 5, 6  # datetime.weekday()
-AGENT = f"open-familyoffice ({web.REPOSITORY})"  # the User-Agent: the project, not a browser
 
 Get = Callable[[str], bytes | None]  # reads one file's packed bytes, or None when there is none
 Candle = tuple[datetime, dict[str, float]]  # a side's candle: its start, prices and volume
@@ -87,7 +86,7 @@ def get(path: str, deadline: float = math.inf) -> bytes | None:
     if time.monotonic() >= deadline:
         raise TimeoutError(f"{DATASET}: no time left to read {path}")
     # urllib writes a header's name in its own case, so a mutant of the case is equivalent.
-    agent = {"User-Agent": AGENT}  # pragma: no mutate
+    agent = {"User-Agent": web.AGENT}  # pragma: no mutate
     # A fixed https URL and a path that the module builds.
     request = urllib.request.Request(URL + path, headers=agent)  # noqa: S310
     for attempt in range(RETRIES + 1):  # pragma: no mutate, equivalent: the last one raises

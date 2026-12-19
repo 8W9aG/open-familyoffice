@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime, timedelta
 import pytest
 
 from open_familyoffice.data import dukascopy as dk
+from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import FETCHERS, HOURLY_BACKFILL
 from open_familyoffice.schedule import HOURLY
 
@@ -197,7 +198,7 @@ def test_get_retries_then_returns_the_file_or_none(monkeypatch):
 
     def urlopen(request, timeout):
         calls.append((request.full_url, timeout))
-        assert request.get_header("User-agent") == dk.AGENT
+        assert request.get_header("User-agent") == web.AGENT
         reply = replies.pop(0)
         if isinstance(reply, Exception):
             raise reply

@@ -7,6 +7,7 @@ from datetime import timedelta
 import pytest
 
 from open_familyoffice.data.macro import cleveland_nowcast as n
+from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.store import Bar
 
@@ -78,7 +79,7 @@ def test_fetch_reads_the_measure_of_its_symbol(monkeypatch):
     day = "2025-03-03T00:00:00+00:00"
     assert n.fetch("CPI", "daily", None) == [Bar(day, {"value": 0.1})]
     assert n.fetch("CORE-CPI", "daily", day) == [Bar(day, {"value": 0.2})]
-    assert asked == [(n.URL, "open-familyoffice", 120)] * 2
+    assert asked == [(n.URL, web.AGENT, 120)] * 2
 
 
 def test_fetch_caps_the_reply_and_names_the_dataset(monkeypatch):

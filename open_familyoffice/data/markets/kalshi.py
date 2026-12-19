@@ -38,7 +38,6 @@ from open_familyoffice.store import Bar
 
 DATASET = "kalshi"  # the dataset's registry id
 URL = "https://api.elections.kalshi.com/trade-api/v2"
-AGENT = "open-familyoffice"  # a generic client name, with no personal details
 OVERLAP = timedelta(days=7)  # how far before the last bar a later pull reads trades
 PRICE, SIZE, YES_TAKER = "price", "size", "yes taker"
 RULES = "rules"
@@ -56,7 +55,7 @@ def _once(url: str) -> Any:
     Returns:
         The parsed JSON.
     """
-    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib normalises case
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         return json.loads(web.read(response, url))

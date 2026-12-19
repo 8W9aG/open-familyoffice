@@ -12,6 +12,7 @@ from open_familyoffice import bank_pages, boj_pages
 from open_familyoffice import central_bank_pages as pages
 from open_familyoffice import central_banks as cb
 from open_familyoffice.central_banks import BOC, BOE, BOJ, ECB, RBA, Decision
+from open_familyoffice.data.markets import web
 from open_familyoffice.fomc import NONE_KNOWN
 from open_familyoffice.store import KNOWN
 
@@ -581,7 +582,7 @@ def test_fetch_asks_with_the_project_s_agent(monkeypatch):
         "https://example.test/x",
         bank_pages.PAGE_MAX,
     )
-    assert seen == [("https://example.test/x", bank_pages.AGENT, 120)]
+    assert seen == [("https://example.test/x", web.AGENT, 120)]
 
 
 def test_a_page_s_bad_bytes_are_replaced():

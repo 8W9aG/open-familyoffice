@@ -10,7 +10,7 @@ from datetime import timedelta
 
 import pytest
 
-from open_familyoffice.data.markets import aqr, fetchers
+from open_familyoffice.data.markets import aqr, fetchers, web
 from open_familyoffice.store import Bar
 
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -168,7 +168,7 @@ def test_the_fetcher_reads_the_file_with_a_generic_client_name(aqr_site):
     assert len(aqr.fetch("vme.Global", "monthly", "1957-08-31")) == 3  # every pull reads it all
     [(request, timeout)] = aqr_site
     assert request.full_url == aqr.URL + "Value-and-Momentum-Everywhere-Factors-Monthly.xlsx"
-    assert request.get_header("User-agent") == "open-familyoffice" and timeout == 60
+    assert request.get_header("User-agent") == web.AGENT and timeout == 60
     assert fetchers.BACKFILL["aqr-data-library"] == timedelta(days=70)
 
 

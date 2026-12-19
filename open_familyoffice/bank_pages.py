@@ -13,7 +13,6 @@ from datetime import date
 
 from open_familyoffice.data.markets import web
 
-AGENT = "open-familyoffice"  # a generic client name, with no personal details
 PAGE_MAX = 16 * 1024 * 1024  # the most bytes a page may have: each is under 2 MB
 MONTHS = {m: n for n, m in enumerate(("January", "February", "March", "April", "May", "June",
           "July", "August", "September", "October", "November", "December"), 1)}  # fmt: skip
@@ -36,7 +35,7 @@ def fetch(url: str) -> bytes:
         The bytes.
     """
     # urllib sets a header's name in its own case, so another case of it is the same request.
-    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed hosts)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (fixed hosts)
         return web.read(response, url, PAGE_MAX)

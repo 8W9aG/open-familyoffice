@@ -29,6 +29,9 @@ ZIP_CODECS = (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)  # codecs that honor chu
 # The project's public repository: the contact that a provider's User-Agent policy asks for.
 # It is the Repository URL in pyproject.toml, which tests/test_wikipedia.py checks.
 REPOSITORY = "https://github.com/8W9aG/open-familyoffice"
+# The User-Agent of every fetcher that needs no other. It names the project and its public
+# repository, with no personal detail. EIA's site answers 403 to the bare name (#3691).
+AGENT = f"open-familyoffice ({REPOSITORY})"
 # One well-formed e-mail address: one "@", with a dot in the domain. www.sec.gov answers 403 to
 # an agent whose contact is malformed, such as "a@@b.org", and data.sec.gov doesn't (#2603).
 CONTACT = re.compile(r"[^\s@]+@[^\s@]+\.[^\s@]+")

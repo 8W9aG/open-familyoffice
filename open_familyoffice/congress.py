@@ -44,8 +44,7 @@ PAGE = 100  # the Senate search's rows per request
 MAX_PAGES = 1000  # the most pages read, 100,000 reports; the Senate files a few hundred a year
 MAX_INDEX = 50_000_000  # the largest House index read, in bytes; a year's is about 1 MB
 GAP = 0.5  # seconds between requests to either site
-AGENT = "open-familyoffice research"  # the User-Agent of every request
-HEADERS = {"User-Agent": AGENT, "Referer": SENATE + "/search/"}  # every Senate request's
+HEADERS = {"User-Agent": web.AGENT, "Referer": SENATE + "/search/"}  # every Senate request's
 # The owner codes of the House's reports and the Senate's words, in one vocabulary
 OWNERS = {"SP": "spouse", "JT": "joint", "DC": "child", "Self": "self", "Spouse": "spouse",
           "Joint": "joint", "Child": "child"}  # fmt: skip
@@ -419,7 +418,7 @@ def fetch(url: str, gap: float = GAP) -> bytes:
     """
     time.sleep(gap)
     # pragma: no mutate, equivalent: urllib capitalises HTTP header names
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})  # noqa: S310  # pragma: no mutate
+    request = urllib.request.Request(url, headers={"User-Agent": web.AGENT})  # noqa: S310  # pragma: no mutate
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         return web.read(response, url)
 
