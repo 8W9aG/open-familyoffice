@@ -89,3 +89,19 @@ def test_classes_split_purchases_from_sales():
 def test_the_typical_stock_s_dollars_a_day():
     got = study.typical({"A": [1.0, 3.0, 2.0], "B": [4.0], "C": [6.0], "D": []})
     assert got == {"stocks": 3, "lower quartile": 2.0, "median": 4.0, "upper quartile": 6.0}
+
+
+def test_only_the_checks_that_decide_the_verdict_are_kept():
+    dsr = {"name": "deflated Sharpe ratio", "passed": False, "reason": "DSR 0.5"}
+    warned = {"name": "data quality", "passed": False,
+              "reason": "a warning that doesn't change the verdict (#441): A"}  # fmt: skip
+    assert study.deciding([warned, dsr]) == [dsr]
+
+
+def test_growth_is_counted_from_the_first_holding():
+    days = [["2020-01-01T21", 0.5, 0.5], ["2020-01-02T21", 0.1, 0.2], ["2020-01-03T21", 0.1, 0.0]]
+    got = study.since_held(days, [0.0, 0.004, 0.0])
+    assert got == {"first": "2020-01-02", "rule": pytest.approx(1.21),
+                   "benchmark": pytest.approx(1.2)}  # fmt: skip
+    with pytest.raises(ValueError, match="never held"):
+        study.since_held(days, [0.0, 0.0, 0.0])

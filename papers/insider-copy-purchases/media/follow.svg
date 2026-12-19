@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 491" width="760" height="491" role="img">
+<title>Two panels of three lines over holdings of 5, 21, 63 and 126 bars. In the S&amp;P 100, skilled insiders&#x27; purchases reach -2.4%, those chosen by a hash +0.0%, and every purchase -0.5%. In the spin-offs, skilled insiders&#x27; purchases reach -0.8%, those chosen by a hash -15.1%, and every purchase -2.6%. The lines build up one holding at a time.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes h0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.h0{animation:h0 8s step-end infinite;opacity:1}@keyframes h1{0%{opacity:0}26.7%{opacity:1}100%{opacity:1}}.h1{animation:h1 8s step-end infinite;opacity:1}@keyframes h2{0%{opacity:0}53.3%{opacity:1}100%{opacity:1}}.h2{animation:h2 8s step-end infinite;opacity:1}@keyframes h3{0%{opacity:0}80.0%{opacity:1}100%{opacity:1}}.h3{animation:h3 8s step-end infinite;opacity:1}@keyframes n0{0%{opacity:0}0.0%{opacity:1}26.7%{opacity:0}100%{opacity:0}}.n0{animation:n0 8s step-end infinite;opacity:0}@keyframes n1{0%{opacity:0}26.7%{opacity:1}53.3%{opacity:0}100%{opacity:0}}.n1{animation:n1 8s step-end infinite;opacity:0}@keyframes n2{0%{opacity:0}53.3%{opacity:1}80.0%{opacity:0}100%{opacity:0}}.n2{animation:n2 8s step-end infinite;opacity:0}@keyframes n3{0%{opacity:0}80.0%{opacity:1}100%{opacity:1}}.n3{animation:n3 8s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="491" rx="10"/>
+<text x="20.0" y="30.0" class="title">Insiders with the best purchases: -2.4% over the universe after 126 bars in the</text>
+<text x="20.0" y="53.0" class="title">S&amp;P 100 and -0.8% in spin-offs, against +0.0% and -15.1% by hash</text>
+<text x="20.0" y="73.0" class="sub">Mean return over the equal-weighted universe from the close at which a purchase was public, by</text>
+<text x="20.0" y="91.0" class="sub">holding, with each month averaged first; each line spans 2 standard errors on each side</text>
+<path class="grid" d="M60.0 379.0L320.0 379.0"/>
+<text x="53.0" y="383.0" class="small" text-anchor="end">−0.3</text>
+<path class="grid" d="M60.0 335.0L320.0 335.0"/>
+<text x="53.0" y="339.0" class="small" text-anchor="end">−0.2</text>
+<path class="grid" d="M60.0 291.0L320.0 291.0"/>
+<text x="53.0" y="295.0" class="small" text-anchor="end">−0.1</text>
+<path class="grid" d="M60.0 247.0L320.0 247.0"/>
+<text x="53.0" y="251.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M60.0 203.0L320.0 203.0"/>
+<text x="53.0" y="207.0" class="small" text-anchor="end">0.1</text>
+<path class="grid" d="M60.0 159.0L320.0 159.0"/>
+<text x="53.0" y="163.0" class="small" text-anchor="end">0.2</text>
+<text x="60.0" y="151.0" class="head">S&amp;P 100</text>
+<path class="axis" d="M60.0 247.0L320.0 247.0"/>
+<text x="87.4" y="395.0" class="small" text-anchor="middle">5</text>
+<g class="h0">
+<path class="range sc1" d="M79.2 250.2L79.2 246.4"/>
+<circle class="fc1 ring" cx="79.2" cy="248.3" r="5"/>
+<path class="range sc3" d="M87.4 253.9L87.4 246.7"/>
+<circle class="open sc3" cx="87.4" cy="250.3" r="5"/>
+<path class="range sneutral" d="M95.6 248.3L95.6 245.6"/>
+<circle class="fneutral ring" cx="95.6" cy="247.0" r="5"/>
+</g>
+<text x="155.8" y="395.0" class="small" text-anchor="middle">21</text>
+<g class="h1">
+<path class="line sc1" d="M79.2 248.3L147.6 249.1"/>
+<path class="range sc1" d="M147.6 253.6L147.6 244.7"/>
+<circle class="fc1 ring" cx="147.6" cy="249.1" r="5"/>
+<path class="line sc3" d="M87.4 250.3L155.8 252.3"/>
+<path class="range sc3" d="M155.8 257.6L155.8 247.1"/>
+<circle class="open sc3" cx="155.8" cy="252.3" r="5"/>
+<path class="line sneutral" d="M95.6 247.0L164.0 246.8"/>
+<path class="range sneutral" d="M164.0 249.1L164.0 244.5"/>
+<circle class="fneutral ring" cx="164.0" cy="246.8" r="5"/>
+</g>
+<text x="224.2" y="395.0" class="small" text-anchor="middle">63</text>
+<g class="h2">
+<path class="line sc1" d="M147.6 249.1L216.0 249.9"/>
+<path class="range sc1" d="M216.0 260.7L216.0 239.1"/>
+<circle class="fc1 ring" cx="216.0" cy="249.9" r="5"/>
+<path class="line sc3" d="M155.8 252.3L224.2 249.2"/>
+<path class="range sc3" d="M224.2 262.3L224.2 236.0"/>
+<circle class="open sc3" cx="224.2" cy="249.2" r="5"/>
+<path class="line sneutral" d="M164.0 246.8L232.4 246.1"/>
+<path class="range sneutral" d="M232.4 251.8L232.4 240.4"/>
+<circle class="fneutral ring" cx="232.4" cy="246.1" r="5"/>
+</g>
+<text x="292.6" y="395.0" class="small" text-anchor="middle">126</text>
+<g class="h3">
+<path class="line sc1" d="M216.0 249.9L284.4 257.6"/>
+<path class="range sc1" d="M284.4 274.2L284.4 241.1"/>
+<circle class="fc1 ring" cx="284.4" cy="257.6" r="5"/>
+<path class="line sc3" d="M224.2 249.2L292.6 247.2"/>
+<path class="range sc3" d="M292.6 268.5L292.6 225.8"/>
+<circle class="open sc3" cx="292.6" cy="247.2" r="5"/>
+<path class="line sneutral" d="M232.4 246.1L300.8 249.2"/>
+<path class="range sneutral" d="M300.8 257.1L300.8 241.3"/>
+<circle class="fneutral ring" cx="300.8" cy="249.2" r="5"/>
+</g>
+<text x="190.0" y="410.0" class="small" text-anchor="middle">Bars held</text>
+<path class="grid" d="M365.0 379.0L625.0 379.0"/>
+<text x="358.0" y="383.0" class="small" text-anchor="end">−0.3</text>
+<path class="grid" d="M365.0 335.0L625.0 335.0"/>
+<text x="358.0" y="339.0" class="small" text-anchor="end">−0.2</text>
+<path class="grid" d="M365.0 291.0L625.0 291.0"/>
+<text x="358.0" y="295.0" class="small" text-anchor="end">−0.1</text>
+<path class="grid" d="M365.0 247.0L625.0 247.0"/>
+<text x="358.0" y="251.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M365.0 203.0L625.0 203.0"/>
+<text x="358.0" y="207.0" class="small" text-anchor="end">0.1</text>
+<path class="grid" d="M365.0 159.0L625.0 159.0"/>
+<text x="358.0" y="163.0" class="small" text-anchor="end">0.2</text>
+<text x="365.0" y="151.0" class="head">Spin-offs</text>
+<path class="axis" d="M365.0 247.0L625.0 247.0"/>
+<text x="392.4" y="395.0" class="small" text-anchor="middle">5</text>
+<g class="h0">
+<path class="range sc1" d="M384.2 260.3L384.2 242.3"/>
+<circle class="fc1 ring" cx="384.2" cy="251.3" r="5"/>
+<path class="range sc3" d="M392.4 266.7L392.4 247.1"/>
+<circle class="open sc3" cx="392.4" cy="256.9" r="5"/>
+<path class="range sneutral" d="M400.6 250.5L400.6 243.8"/>
+<circle class="fneutral ring" cx="400.6" cy="247.1" r="5"/>
+</g>
+<text x="460.8" y="395.0" class="small" text-anchor="middle">21</text>
+<g class="h1">
+<path class="line sc1" d="M384.2 251.3L452.6 258.9"/>
+<path class="range sc1" d="M452.6 275.5L452.6 242.3"/>
+<circle class="fc1 ring" cx="452.6" cy="258.9" r="5"/>
+<path class="line sc3" d="M392.4 256.9L460.8 264.0"/>
+<path class="range sc3" d="M460.8 281.3L460.8 246.7"/>
+<circle class="open sc3" cx="460.8" cy="264.0" r="5"/>
+<path class="line sneutral" d="M400.6 247.1L469.0 247.9"/>
+<path class="range sneutral" d="M469.0 255.6L469.0 240.1"/>
+<circle class="fneutral ring" cx="469.0" cy="247.9" r="5"/>
+</g>
+<text x="529.2" y="395.0" class="small" text-anchor="middle">63</text>
+<g class="h2">
+<path class="line sc1" d="M452.6 258.9L521.0 250.5"/>
+<path class="range sc1" d="M521.0 281.2L521.0 219.7"/>
+<circle class="fc1 ring" cx="521.0" cy="250.5" r="5"/>
+<path class="line sc3" d="M460.8 264.0L529.2 279.2"/>
+<path class="range sc3" d="M529.2 302.3L529.2 256.1"/>
+<circle class="open sc3" cx="529.2" cy="279.2" r="5"/>
+<path class="line sneutral" d="M469.0 247.9L537.4 250.9"/>
+<path class="range sneutral" d="M537.4 264.4L537.4 237.4"/>
+<circle class="fneutral ring" cx="537.4" cy="250.9" r="5"/>
+</g>
+<text x="597.6" y="395.0" class="small" text-anchor="middle">126</text>
+<g class="h3">
+<path class="line sc1" d="M521.0 250.5L589.4 250.7"/>
+<path class="range sc1" d="M589.4 310.7L589.4 190.8"/>
+<circle class="fc1 ring" cx="589.4" cy="250.7" r="5"/>
+<path class="line sc3" d="M529.2 279.2L597.6 313.3"/>
+<path class="range sc3" d="M597.6 373.7L597.6 252.9"/>
+<circle class="open sc3" cx="597.6" cy="313.3" r="5"/>
+<path class="line sneutral" d="M537.4 250.9L605.8 258.6"/>
+<path class="range sneutral" d="M605.8 283.6L605.8 233.6"/>
+<circle class="fneutral ring" cx="605.8" cy="258.6" r="5"/>
+</g>
+<text x="495.0" y="410.0" class="small" text-anchor="middle">Bars held</text>
+<g class="n0">
+<text x="625.0" y="151.0" class="head" text-anchor="end">Held: 5 bars</text>
+</g>
+<g class="n1">
+<text x="625.0" y="151.0" class="head" text-anchor="end">Held: 21 bars</text>
+</g>
+<g class="n2">
+<text x="625.0" y="151.0" class="head" text-anchor="end">Held: 63 bars</text>
+</g>
+<g class="n3">
+<text x="625.0" y="151.0" class="head" text-anchor="end">Held: 126 bars</text>
+</g>
+<circle class="fc1" cx="25.0" cy="431.0" r="5"/>
+<text x="35.0" y="435.0">Skilled insiders</text>
+<circle class="open sc3" cx="156.6" cy="431.0" r="5"/>
+<text x="166.6" y="435.0">Insiders by hash</text>
+<circle class="fneutral" cx="288.2" cy="431.0" r="5"/>
+<text x="298.2" y="435.0">Every purchase</text>
+</svg>

@@ -257,13 +257,15 @@ def _place(book: Book, upto: float) -> None:
     while book.seen < len(book.events):
         bar = book.events[book.seen]
         if bar.values[KNOWN] > upto:
-            break
+            # pragma: no mutate, equivalent: nothing follows the loop, so return is the same
+            break  # pragma: no mutate
         j = max(bisect.bisect_left(book.stamps, bar.values[KNOWN]), book.done)
         day = book.at.setdefault(j, {})
         owner = int(bar.values[OWNER])
         day[owner] = day.get(owner, 0.0) + book.net(bar)
         book.months.setdefault(owner, set()).add(month_of(bar.time))
-        book.seen += 1
+        # pragma: no mutate, a mutant can loop forever, which a test sees only as a timeout
+        book.seen += 1  # pragma: no mutate
 
 
 def _bought(book: Book, events: Mapping[int, float], pick: str, least: int,

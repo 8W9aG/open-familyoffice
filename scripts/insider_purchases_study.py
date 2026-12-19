@@ -58,6 +58,7 @@ LEASTS = (3, 5)  # the rules' fewest outcomes, and the first paper's, as a check
 BREADTH = 10  # the fewest stocks with a close for a day of the equal-weighted universe
 LAST = "x126"  # the main outcome, over the universe
 SIZE_SINCE = "2012-01-01"  # the first day of the dollar volumes compared
+WARNING = "a warning that doesn't change the verdict"  # in the reason of a check that only warns
 ROUTINE, UNCLASSED = "routine", "unclassified"  # a trade's class, beside cr.OPPORTUNISTIC
 Day = tuple[float, int, float, cr.Month]  # when public, the insider, net dollars, filing month
 
@@ -71,7 +72,7 @@ def classed(days: Iterable[Day]) -> list[str]:
     Returns:
         ``routine`` (:func:`copy_reads.routine`), ``opportunistic`` for another trade of an
         insider with a trade in each of the three years before, or ``unclassified`` when the
-        insider's history is shorter, as Cohen, Malloy & Pomorski (2012) define them.
+        insider's history is shorter, as Cohen, Malloy and Pomorski (2012) define them.
     """
     months: dict[int, set[cr.Month]] = {}
     out = []
@@ -187,10 +188,14 @@ def experiments(rows: Sequence[Mapping[str, Any]], least: int, last: Mapping[str
     """
     groups = choice(rows, least)
     lost = [r for r in rows if r[LAST] is None and r["x5"] is not None and last[r["ticker"]] < end]
-    sample = {"experiment": "sample", "purchases": len(rows), "lost": len(lost),
-              **{f"{k} purchases": len(v) for k, v in groups.items() if k != "all"},
-              **{f"{k} insiders": len({r["owner"] for r in v}) for k, v in groups.items()},
-              **{f"{k} companies": len({r["ticker"] for r in v}) for k, v in groups.items()}}
+    sample = {
+        "experiment": "sample",
+        "purchases": len(rows),
+        "lost": len(lost),
+        **{f"{k} purchases": len(v) for k, v in groups.items() if k != "all"},
+        **{f"{k} insiders": len({r["owner"] for r in v}) for k, v in groups.items()},
+        **{f"{k} companies": len({r["ticker"] for r in v}) for k, v in groups.items()},
+    }
     out = [sample, {"experiment": "persistence", **cm.persistence(groups["eligible"], LAST)}]
     out += [{"experiment": "follow", "group": k, **cm.follow(v, EXCESS)}
             for k, v in groups.items()]  # fmt: skip
@@ -235,6 +240,43 @@ def typical(volumes: Mapping[str, Sequence[float]]) -> dict[str, Any]:
     return {"stocks": len(mids), "lower quartile": low, "median": mid, "upper quartile": high}
 
 
+def deciding(checks: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The checks that can change a verdict, without the harness's warnings.
+
+    Args:
+        checks: A record's checks, each with its ``name``, ``passed`` and ``reason``.
+
+    Returns:
+        The checks that aren't warnings, in order.
+    """
+    return [c for c in checks if WARNING not in c["reason"]]
+
+
+def since_held(series: Sequence[Sequence[Any]], exposures: Sequence[float]) -> dict[str, Any]:
+    """What a rule and its benchmark grew 1 to, from the rule's first day with a holding.
+
+    The spin-offs' prices start years before the Form 4 data, so a whole run sets years of
+    bills against the benchmark's stocks.
+
+    Args:
+        series: The record's days, each with its date, the rule's return and the benchmark's.
+        exposures: The rule's gross exposure on each day.
+
+    Returns:
+        The first day (``first``), and the growth of the rule and of the benchmark.
+
+    Raises:
+        ValueError: The rule never held anything.
+    """
+    start = next((i for i, x in enumerate(exposures) if x > 0), None)
+    if start is None:
+        raise ValueError("the rule never held anything")
+    rule = bench = 1.0
+    for _, net, base in series[start:]:
+        rule, bench = rule * (1.0 + net), bench * (1.0 + base)
+    return {"first": series[start][0][:10], "rule": rule, "benchmark": bench}
+
+
 def record(unit: str) -> dict[str, Any]:  # pragma: no cover (reads the recorded backtest)
     """A unit's recorded backtest, as the paper reports it.
 
@@ -242,10 +284,11 @@ def record(unit: str) -> dict[str, Any]:  # pragma: no cover (reads the recorded
         unit: The strategy's id.
 
     Returns:
-        Its verdict, checks, metrics, net run and benchmarks, and its wealth and
+        Its verdict, deciding checks, metrics, net run and benchmarks, and its wealth and
         buy-and-hold's at every fifth bar.
     """
     found = json.loads((ROOT / "backtests" / f"{unit}.json").read_text(encoding="utf-8"))
+    found["checks"] = deciding(found["checks"])
     keep = ("verdict", "checks", "metrics", "strategy, net", "buy and hold", "1/N", "start", "end",
             "periods", "in_market")  # fmt: skip
     wealth, w, b = [], 1.0, 1.0
@@ -253,6 +296,7 @@ def record(unit: str) -> dict[str, Any]:  # pragma: no cover (reads the recorded
         w, b = w * (1.0 + net), b * (1.0 + bench)
         wealth.append([when[:10], round(w, 5), round(b, 5)])
     return {"experiment": "record", "member": unit, **{k: found.get(k) for k in keep},
+            "since held": since_held(found["series"], found["exposures"]),
             "wealth": [*wealth[:-1:5], wealth[-1]]}  # fmt: skip
 
 

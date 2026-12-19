@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 459" width="760" height="459" role="img">
+<title>Dot chart of six means with error bars. After purchases: routine -1.3%, opportunistic -1.5%, shorter history -0.3%. After sales: routine +3.2%, opportunistic +1.9%, shorter history +1.0%.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="459" rx="10"/>
+<text x="20.0" y="30.0" class="title">Opportunistic purchases differ from routine ones by -3.4 points (t = -0.7),</text>
+<text x="20.0" y="53.0" class="title">and opportunistic sales from routine ones by -1.3 points (t = -1.2)</text>
+<text x="20.0" y="73.0" class="sub">Mean return of S&amp;P 100 stocks over the equal-weighted universe in the 126 bars after an insider&#x27;s</text>
+<text x="20.0" y="91.0" class="sub">trade was public, with each month averaged first; each line spans 2 standard errors on each side</text>
+<path class="grid" d="M68.0 363.0L588.0 363.0"/>
+<text x="61.0" y="367.0" class="small" text-anchor="end">−0.10</text>
+<path class="grid" d="M68.0 308.0L588.0 308.0"/>
+<text x="61.0" y="312.0" class="small" text-anchor="end">−0.05</text>
+<path class="grid" d="M68.0 253.0L588.0 253.0"/>
+<text x="61.0" y="257.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M68.0 198.0L588.0 198.0"/>
+<text x="61.0" y="202.0" class="small" text-anchor="end">0.05</text>
+<path class="grid" d="M68.0 143.0L588.0 143.0"/>
+<text x="61.0" y="147.0" class="small" text-anchor="end">0.10</text>
+<text x="68.0" y="135.0" class="head">Mean excess return, next 126 bars</text>
+<path class="axis" d="M68.0 253.0L588.0 253.0"/>
+<path class="range sc3" d="M146.0 353.1L146.0 182.3"/>
+<circle class="open sc3" cx="146.0" cy="267.7" r="5"/>
+<path class="range sc1" d="M198.0 346.8L198.0 191.7"/>
+<circle class="fc1 ring" cx="198.0" cy="269.3" r="5"/>
+<path class="range sneutral" d="M250.0 275.5L250.0 237.3"/>
+<circle class="fneutral ring" cx="250.0" cy="256.4" r="5"/>
+<text x="198.0" y="379.0" class="small" text-anchor="middle">After purchases</text>
+<path class="range sc3" d="M406.0 255.5L406.0 179.4"/>
+<circle class="open sc3" cx="406.0" cy="217.4" r="5"/>
+<path class="range sc1" d="M458.0 257.7L458.0 205.8"/>
+<circle class="fc1 ring" cx="458.0" cy="231.7" r="5"/>
+<path class="range sneutral" d="M510.0 258.6L510.0 225.6"/>
+<circle class="fneutral ring" cx="510.0" cy="242.1" r="5"/>
+<text x="458.0" y="379.0" class="small" text-anchor="middle">After sales</text>
+<circle class="open sc3" cx="25.0" cy="399.0" r="5"/>
+<text x="35.0" y="403.0">Routine</text>
+<circle class="fc1" cx="97.2" cy="399.0" r="5"/>
+<text x="107.2" y="403.0">Opportunistic</text>
+<circle class="fneutral" cx="209.0" cy="399.0" r="5"/>
+<text x="219.0" y="403.0">Shorter history</text>
+</svg>

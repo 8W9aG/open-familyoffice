@@ -87,6 +87,8 @@ def test_an_event_public_after_the_newest_bar_counts_there_by_now():
     # Public a second after bar 4's time: not yet at bar 4, but by now it shows there.
     assert copy_reads.on_bars(_ctx(series, START + 4 * DAY + timedelta(hours=1)), ARGS)[-1] == 100
     assert copy_reads.on_bars(_ctx(series, START + 4 * DAY), ARGS)[-1] == 0
+    at_once = START + 4 * DAY + timedelta(seconds=1)  # the moment at which it is public
+    assert copy_reads.on_bars(_ctx(series, at_once), ARGS)[-1] == 100
     assert copy_reads.on_bars(_ctx({PX: [], OWNERS: events}, START), ARGS) == []
 
 
@@ -196,6 +198,18 @@ def test_each_choice_of_trades_keeps_its_own_book():
     assert every is not buys and set(every.records) == {9, 10} and set(buys.records) == {9}
 
 
+def test_each_number_and_pick_keeps_its_own_book():
+    history: dict = {}
+    series = {PX: _closes(7), OWNERS: EVENTS}
+    data = strategies.Data(_registry(), series)
+    numbers = {**PARAMETERS, "least2": 3, "hold2": 3, "share2": 1.0}
+    now = START + 7 * DAY
+    changes = ({}, {"pick": "hash"}, {"least": "least2"}, {"hold": "hold2"}, {"share": "share2"})
+    books = [copy_reads.book(Context(data, ("A",), numbers, "A", now, history=history),
+                             ARGS | change) for change in changes]  # fmt: skip
+    assert len({id(b) for b in books}) == len(changes)
+
+
 def test_routine_needs_the_same_month_in_each_of_the_three_years_before():
     three = {(2017, 3), (2018, 3), (2019, 3)}
     assert copy_reads.routine(three, (2020, 3))
@@ -245,8 +259,7 @@ def test_copied_parses_and_checks_its_numbers():
     assert spec.check(rule, PARAMETERS) == rule
     for args, parameters, error in (
         (ARGS | {"pick": "best"}, PARAMETERS, "pick: one of skill, hash"),
-        (ARGS | {"trades": "sales"}, PARAMETERS,
-         "trades: one of all, purchases, opportunistic"),
+        (ARGS | {"trades": "sales"}, PARAMETERS, "trades: one of all, purchases, opportunistic"),
         (ARGS, {**PARAMETERS, "least": 1}, "least: a whole number, at least 2"),
         (ARGS, {**PARAMETERS, "least": 2.5}, "least: a whole number, at least 2"),
         (ARGS, {**PARAMETERS, "hold": 0}, "hold: a whole number, at least 1"),
