@@ -13,7 +13,8 @@ name: Modal
 #
 # The secret open-familyoffice in Modal holds the data sources' keys. This job writes it
 # from the repository's secrets on each deploy, so the keys live in one place. A key that
-# isn't set is empty, and its fetcher skips its pulls.
+# isn't set is empty, and its fetcher skips its pulls. The tick's run fails when a series
+# has had no passing pull for two days for want of a key (#3596).
 
 on:
   push:
@@ -98,7 +99,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         # The Odds API's key is written only when the repository has it (#3252). Without it,
-        # the tick logs each pull of the-odds-api as skipped.
+        # the tick logs each pull of the-odds-api as "no key", and its run fails (#3596).
         run: |
           uv run --frozen --no-sync modal secret create open-familyoffice \
             "FRED_API_KEY=$FRED_API_KEY" "SEC_USER_AGENT=$SEC_USER_AGENT" \
