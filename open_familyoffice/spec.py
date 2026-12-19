@@ -84,7 +84,7 @@ GRAMMAR: dict[str, dict[str, str]] = {
     **{op: {"days": "text"} for op in MONTH_DAYS},
     "filed": {"field": "text"},
     "insider": {"field": "text"},
-    "copied": COPIED,  # #3385
+    "copied": {**COPIED, "trades?": "text"},  # #3385, #3538
     "followed": {**COPIED, "events?": "text", "weight?": "text"},  # #3391, #3411
     "text": {"field": "text"},  # a measure of the ticker's own 10-K and 10-Q text (#1255)
     "views": {},  # the ticker's own Wikipedia article's daily views (#1334)
