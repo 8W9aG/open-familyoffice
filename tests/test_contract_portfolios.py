@@ -142,6 +142,19 @@ def test_evaluate_contracts_gives_each_sleeve_its_own_signals(tmp_path: Path, mo
     assert seen == {"a": {1}, "b": {None}}
 
 
+def test_evaluate_contracts_refuses_a_sleeve_whose_signal_has_no_lines(
+        tmp_path: Path, monkeypatch):  # fmt: skip
+    store = Store(tmp_path)
+    _fill(store)
+    store.record(Source("prices", "NOW"), [Bar(_at(0).isoformat(), {"value": 2.0})], _at(0))
+    now, off = Source("prices", "NOW"), Source("prices", "OFF")
+    a = replace(_strategy("a", ("KXCPI",)), datasets=(now, off))
+    b = replace(_strategy("b", ("KXFED",)), datasets=(Source("kalshi", "GONE"), off))
+    monkeypatch.setattr(event_replay, "step_for", lambda s: _buy_yes)
+    with pytest.raises(ValueError, match=f"^no lines in {tmp_path} for kalshi/GONE, prices/OFF$"):
+        betting_portfolios.evaluate_contracts(_registry(a, b), _folio("a", "b"), store, NOW)
+
+
 def test_evaluate_contracts_replays_each_sleeve_and_counts_the_filled_orders(
         tmp_path: Path, monkeypatch):  # fmt: skip
     store = Store(tmp_path)
