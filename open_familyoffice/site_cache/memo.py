@@ -9,6 +9,10 @@ cache-dir``), which the deploy restores.
 A memo is on only inside :func:`active`, which ``site.main`` enters. Anywhere else, such
 as in the harness and in the tests, each call computes its result as before.
 
+New results are saved during the build too, every :data:`SAVE_SECONDS`, not only at its end.
+So a build that the kernel kills keeps what it computed, and the next build goes on from there
+(#3578).
+
 A function that is memoed must be pure: its result depends only on its arguments. It must
 not read a file, the store or the clock. Its arguments and its result must pickle.
 
@@ -28,6 +32,7 @@ import importlib.util
 import pickle  # noqa: S403  (the memo reads only the files that this module writes)
 import sqlite3
 import sys
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -35,6 +40,9 @@ from typing import Any, ParamSpec, TypeVar
 
 PACKAGE = "open_familyoffice"  # the modules that a version follows
 FOLDER = "site-memo"  # the memo's subfolder of the cache folder
+# The longest time in seconds that a new result waits for a save when the next one comes. A save
+# adds only the new results, so a short wait costs little and a killed build loses little.
+SAVE_SECONDS = 10.0
 # The SQL of each function's file. SQL reads its words in any case, so no mutant of their case
 # changes what a file holds.
 CREATE = "CREATE TABLE IF NOT EXISTS memo (key TEXT PRIMARY KEY, value BLOB)"  # pragma: no mutate
@@ -48,6 +56,8 @@ R = TypeVar("R")
 _ACTIVE: list[Path | None] = [None]
 # The memoed functions, so that :func:`active` saves each one's new results when it ends.
 _MEMOS: list[_Memo] = []
+# When the memos were last saved, or the active memo began, on time.monotonic's clock.
+_SAVED: list[float] = [0.0]  # pragma: no mutate, equivalent: active sets it before any use
 
 
 def _imports(path: Path, name: str) -> set[str]:
@@ -247,6 +257,13 @@ def _read(path: Path) -> dict[str, bytes]:
     return rows
 
 
+def _save_all() -> None:
+    """Save each memo's new results, and start the wait for the next save again."""
+    for kept in _MEMOS:
+        kept.save()
+    _SAVED[0] = time.monotonic()
+
+
 def memo(fn: Callable[P, R]) -> Callable[P, R]:
     """Keep a pure function's results on disk while a memo is :func:`active`.
 
@@ -280,6 +297,8 @@ def memo(fn: Callable[P, R]) -> Callable[P, R]:
         stored = kept.lookup(folder, found)
         if stored is None:
             stored = kept.keep(found, fn(*args, **kwargs))
+            if time.monotonic() - _SAVED[0] >= SAVE_SECONDS:
+                _save_all()
         result: R = pickle.loads(stored)  # noqa: S301  (bytes that this module pickled)
         return result
 
@@ -288,7 +307,9 @@ def memo(fn: Callable[P, R]) -> Callable[P, R]:
 
 @contextmanager
 def active(folder: Path) -> Iterator[Path]:
-    """Turn on every memo, kept in a folder, and save their new results at the end.
+    """Turn on every memo, kept in a folder, and save their new results.
+
+    The results are saved during the build (:data:`SAVE_SECONDS`) and at its end.
 
     Args:
         folder: The cache folder. The memo keeps its files in its :data:`FOLDER`.
@@ -299,9 +320,9 @@ def active(folder: Path) -> Iterator[Path]:
     chosen = folder / FOLDER
     previous = _ACTIVE[0]
     _ACTIVE[0] = chosen
+    _SAVED[0] = time.monotonic()
     try:
         yield chosen
     finally:
         _ACTIVE[0] = previous
-        for kept in _MEMOS:
-            kept.save()
+        _save_all()
