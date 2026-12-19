@@ -64,4 +64,18 @@ def test_the_page_shows_each_step_and_the_pool_as_it_grows(root, tmp_path):  # n
     assert f">{lead['score'] * report['per_year']:+.2%}<" in page
     assert 'href="../strategies/hold-a.html"' in page and "only in calm" in page
     assert ">rejected<" in page and ">yes<" in page and ">no<" in page
-    assert f"{report['search']['trials']} trials" in page and "No climb yet." not in page
+    assert f"{report['search']['trials']:,} trials" in page and "No climb yet." not in page
+
+
+def test_the_page_says_how_many_trials_the_verdict_counts(root, tmp_path):  # noqa: F811
+    (root / "portfolios" / "mix.yaml").write_text(
+        "name: M\ndescription: D\nstatus: prelive\nweighting: shared_pool\n"
+        "strategies:\n  - strategy: pair\n"
+        "pool:\n  search: {trials: 98765, variance: 2.5}\n")  # fmt: skip
+    report = climb_report.run("mix", _world(), DAYS, 0.10, (1.0,), 20, 0, _quiet)
+    folder = tmp_path / "backtests"
+    (folder / climb_report.CLIMBS).mkdir(parents=True)
+    (folder / climb_report.CLIMBS / "mix.json").write_text(climb_report.dumps(report))
+    page = (_pages(root, folder, tmp_path / "dist") / "portfolios" / "mix.html").read_text()
+    assert f"These climbs made {report['search']['trials']:,} trials." in page
+    assert "The pool's verdict counts 98,765, with every earlier climb for it." in page

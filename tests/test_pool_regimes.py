@@ -12,7 +12,7 @@ from click.testing import CliRunner
 
 from open_familyoffice import cli, units
 from open_familyoffice.pooling import climb_report, regimes
-from open_familyoffice.pooling.climb_pool import calendar_of, climb, with_variants
+from open_familyoffice.pooling.climb_pool import achievable, calendar_of, climb, path, with_variants
 from open_familyoffice.pooling.regimes import Points, Regime, holds, known_by
 from open_familyoffice.pooling.sleeves import Sleeve
 from open_familyoffice.store import Bar
@@ -54,8 +54,19 @@ def test_a_regime_with_an_unknown_test_or_a_short_window_is_refused(tmp_path, te
     path = tmp_path / "regimes.yaml"
     path.write_text(f"regimes:\n  - {{id: x, series: {{dataset: fred, symbol: V}}, "
                     f"test: {test}, window: {window}, level: 0, reason: r}}\n")  # fmt: skip
-    with pytest.raises(ValueError, match="regime 'x': test is one of zscore-above"):
+    with pytest.raises(ValueError) as error:
         regimes.read(path)
+    assert str(error.value) == (
+        "regime 'x': test is one of zscore-above, zscore-at-most, change-above, change-at-most, "
+        "and the window is 2 or more")  # fmt: skip
+
+
+def test_a_window_of_two_values_is_the_shortest(tmp_path):
+    path = tmp_path / "regimes.yaml"
+    path.write_text("regimes:\n  - {id: r, series: {dataset: fred, symbol: VIXCLS}, "
+                    "test: zscore-above, window: 2, level: 0, reason: r}\n")  # fmt: skip
+    (found,) = regimes.read(path)
+    assert found.window == 2
 
 
 def test_points_read_the_known_time_and_skip_a_bar_with_no_value():
@@ -89,6 +100,8 @@ def test_a_z_score_regime_compares_the_last_value_with_its_window():
     assert not holds(_regime("zscore-at-most", 3, z - 0.01), p, at)
     assert not holds(_regime("zscore-at-most", 3, 9.0), p, _t(DAYS[3]))  # no spread: no label
     assert not holds(_regime("zscore-at-most", 9, 9.0), p, at)  # too few values
+    small = _points([0.1, 0.1, 0.1, 0.5])  # a spread far below 1 still gives a label
+    assert holds(_regime("zscore-above", 3, 1.0), small, at)
 
 
 def test_a_change_regime_compares_the_last_value_with_the_one_a_window_before():
@@ -99,6 +112,8 @@ def test_a_change_regime_compares_the_last_value_with_the_one_a_window_before():
     assert holds(_regime("change-at-most", 2, 3.0), p, at)
     assert not holds(_regime("change-at-most", 2, 2.9), p, at)
     assert not holds(_regime("change-at-most", 3, 9.0), p, at)  # too few values
+    assert holds(_regime("change-above", 1, 1.9), p, at)  # 4 less 2, not 4 less 1
+    assert not holds(_regime("change-above", 1, 2.0), p, at)
 
 
 def test_a_label_reads_nothing_known_after_its_period_starts():
@@ -171,6 +186,8 @@ def test_a_variant_keeps_its_strategy_s_size_and_needs_its_strategy():
     assert cal.sizes["split@in"] == cal.sizes["split"]
     assert cal.exposures["split@in"][1] == cal.sizes["split"]
     assert cal.excess["split@in"][150] == 0.0 and cal.exposures["split@in"][150] == 0.0
+    assert cal.sizes["split"] != 1.0  # so the next line tells the size from its inverse
+    assert cal.excess["split@in"][1] == cal.excess["split"][1] != 0.0
 
 
 def test_the_climb_takes_the_gated_variant_and_one_variant_a_strategy():
@@ -192,6 +209,36 @@ def test_the_report_counts_the_variants_and_labels_a_gated_member():
     assert report["candidates"] == 4
     assert report["climbs"][0]["labels"]["split@in"] == "c"
     assert any("step 0: split@in (c)" in line for line in lines)
+    year = calendar_of(world, DAYS, RISK).per_year
+    said = [line for line in lines if "5% quantile" in line]
+    joined = [s for s in report["_steps"][1.0] if s.chosen]
+    assert said == [
+        f"cap 1: step {k}: {s.chosen} (c) +{s.scores[s.chosen].value * year:.4%} a year, "
+        f"5% quantile {s.low[s.chosen] * year:+.4%}" for k, s in enumerate(joined)]  # fmt: skip
+    assert joined[0].low["split@in"] > 0
+    cal = with_variants(calendar_of(world, DAYS, RISK), gated)
+    assert report["_steps"][1.0] == climb(cal, RISK, 1.0, reps=30)  # with the draws asked for
+
+
+def test_a_climb_makes_200_draws_unless_told_otherwise():
+    world, _ = _world()
+    cal = calendar_of(world, DAYS, RISK)
+    assert climb(cal, RISK, 1.0) == climb(cal, RISK, 1.0, reps=200)
+
+
+def test_a_climb_from_a_start_scores_each_candidate_against_that_start():
+    world, gated = _world()
+    cal = with_variants(calendar_of(world, DAYS, RISK), gated)
+    (first, *_) = climb(cal, RISK, 1.0, start=["split@in"], reps=5)
+    for s, found in first.scores.items():
+        a, b = (float(achievable(*path(cal, pool, 1.0), RISK, 1.0))
+                for pool in (["split@in", s], ["split@in"]))  # fmt: skip
+        assert found.value == pytest.approx(a - b)
+
+
+def test_a_time_with_a_zone_keeps_it_and_one_with_none_is_in_utc():
+    assert regimes._epoch("2026-01-01T10:00:00+10:00") == _t("2026-01-01")
+    assert regimes._epoch("2026-01-01") == _t("2026-01-01")
 
 
 def test_the_command_gates_by_the_regimes_from_the_shared_cache(tmp_path, monkeypatch):

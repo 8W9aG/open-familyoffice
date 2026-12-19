@@ -116,10 +116,11 @@ def run(pool: str, sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: flo
             if s.chosen is None:
                 echo(f"cap {cap:g}: step {len(s.pool)}: none adds; the pool stops")
                 return
-            e, low = s.scores[s.chosen], s.low[s.chosen]
+            e = s.scores[s.chosen]
+            low = s.low[s.chosen] or 0.0  # pragma: no mutate, equivalent: a chosen one has one
             echo(f"cap {cap:g}: step {len(s.pool)}: {s.chosen} "
                  f"({cal.sleeves[s.chosen].label}) +{e.value * cal.per_year:.4%} a year, "
-                 f"5% quantile {(low or 0.0) * cal.per_year:+.4%}")  # fmt: skip
+                 f"5% quantile {low * cal.per_year:+.4%}")  # fmt: skip
 
         sharpes: list[float] = []
         found = climb(cal, daily, cap, reps=reps, seed=seed, tick=tick, sharpes=sharpes)
