@@ -1,0 +1,4 @@
+name: "12 European football divisions"
+description: "Twelve divisions of football-data.co.uk: the top four of England, the top two of Germany, Italy and Spain, the second of France and the first of Greece."
+kind: set
+members: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]

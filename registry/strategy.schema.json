@@ -7,8 +7,19 @@
     "name",
     "description",
     "horizon",
-    "status",
-    "tickers"
+    "status"
+  ],
+  "oneOf": [
+    {
+      "required": [
+        "tickers"
+      ]
+    },
+    {
+      "required": [
+        "basket"
+      ]
+    }
   ],
   "properties": {
     "name": {
@@ -52,6 +63,22 @@
         "type": "string",
         "minLength": 1
       }
+    },
+    "basket": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      ]
     },
     "datasets": {
       "type": "array",

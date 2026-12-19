@@ -6,6 +6,7 @@ units, and works out the links back:
 
 - a dataset lists the tickers that come from it, and the strategies that read it;
 - a ticker lists the strategies that trade it, and the portfolios that hold them;
+- a basket lists the strategies on it (:mod:`baskets`);
 - a strategy lists the portfolios that hold it.
 
 It also checks the lifecycle. A live portfolio holds only live strategies, so a strategy that a
@@ -25,6 +26,7 @@ from typing import Any
 import yaml
 
 from open_familyoffice import (
+    baskets,
     expr,
     families,
     fields,
@@ -193,6 +195,7 @@ class Strategy:
     reads: tuple[str, ...] = ()  # tickers the rule reads with ticker() but never trades (#1411)
     model: model_spec.ModelSpec | None = None  # language model provenance and O10 date (#800)
     fill: str = opens.AT_CLOSE  # the price of the day's bar that its orders fill at (#2092)
+    baskets: tuple[str, ...] = ()  # the baskets that its tickers come from (#3327)
 
 
 @dataclass(frozen=True)
@@ -229,6 +232,7 @@ class Registry:
     tickers: dict[str, Ticker]
     strategies: dict[str, Strategy]
     portfolios: dict[str, Portfolio]
+    baskets: dict[str, baskets.Basket] = field(default_factory=dict)
 
 
 def _dataset(path: Path, data: Any) -> Dataset:
@@ -346,7 +350,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"reads", "datasets", "parameters", "rule", "edges", "search", "benchmark",
-                 "leverage", "family", "wanted", "source", "model", "fill"})  # fmt: skip
+                 "leverage", "family", "wanted", "source", "model", "fill", "basket"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
@@ -373,7 +377,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     family=families.parse(path, f.get("family")),
                     wanted=wanted.parse(path, f.get("wanted", [])),
                     source=source_dates.parse(path, f.get("source")),
-                    reads=reads, model=model_spec.parse(path, f.get("model")))  # fmt: skip
+                    reads=reads, model=model_spec.parse(path, f.get("model")),
+                    baskets=f.get("basket", ()))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -418,15 +423,16 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,
-           "portfolios": _portfolio}  # fmt: skip
+           "portfolios": _portfolio, baskets.FOLDER: baskets.parse}  # fmt: skip
 
 
-def _read(root: Path, kind: str) -> dict[str, Any]:
+def _read(root: Path, kind: str, groups: dict[str, baskets.Basket]) -> dict[str, Any]:
     """Every unit of one kind, by id, in id order.
 
     Args:
         root: The registry's folder.
-        kind: One of :data:`KINDS`.
+        kind: One of :data:`READERS`.
+        groups: Every basket, by id, for the strategies that name one.
 
     Returns:
         The units. A kind with no folder has none.
@@ -439,7 +445,9 @@ def _read(root: Path, kind: str) -> dict[str, Any]:
         if not ID.fullmatch(path.stem):
             raise RegistryError(f"{path}: {path.stem!r} is not a valid id")
         text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
-        units[path.stem] = READERS[kind](path, yaml.safe_load(text))
+        data = yaml.safe_load(text)
+        units[path.stem] = READERS[kind](
+            path, baskets.expand(path, data, groups) if kind == "strategies" else data)  # fmt: skip
     return units
 
 
@@ -462,8 +470,10 @@ def load(root: Path = REGISTRY) -> Registry:
     from open_familyoffice import unit_links  # it reads this module's types
     from open_familyoffice.sizing.rules import check_margin
 
-    reg = Registry(*(_read(root, kind) for kind in KINDS))
+    groups = _read(root, baskets.FOLDER, {})
+    reg = Registry(*(_read(root, kind, groups) for kind in KINDS), groups)
     unit_links.tickers(reg)
+    baskets.check(reg)
     registered = {src for t in reg.tickers.values() for src in t.sources}
     for s in reg.strategies.values():
         check_ids("strategies", s.id, "ticker", s.tickers, reg.tickers)
@@ -486,15 +496,5 @@ def load(root: Path = REGISTRY) -> Registry:
             reg.tickers[ticker].strategies.append(s.id)
         for dataset in dict.fromkeys(d.dataset for d in s.datasets):
             reg.datasets[dataset].strategies.append(s.id)
-    for p in reg.portfolios.values():
-        check_ids("portfolios", p.id, "strategy", [h.strategy for h in p.holdings],
-               reg.strategies)  # fmt: skip
-        for h in p.holdings:
-            reg.strategies[h.strategy].portfolios.append(p.id)
-            for ticker in reg.strategies[h.strategy].tickers:
-                if ticker not in p.tickers:
-                    p.tickers.append(ticker)
-                if p.id not in reg.tickers[ticker].portfolios:
-                    reg.tickers[ticker].portfolios.append(p.id)
-        unit_links.lifecycle(reg, p)
+    unit_links.portfolios(reg)
     return reg

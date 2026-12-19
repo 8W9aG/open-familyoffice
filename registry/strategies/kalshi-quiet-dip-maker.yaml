@@ -2,7 +2,7 @@ name: Bid as a maker for a favourite Kalshi Fed, CPI or payrolls side at its fiv
 description: "A revision of kalshi-quiet-dip-buy, whose taker fees, longshot entries (15c to 49c) and one-hour order expiry left it with a loss per dollar staked and 0.75% mean gross exposure. Each hour, for each Kalshi Fed, CPI and payrolls market closing more than 7 and at most 30 days later that traded in the last hour, it checks whether a side is at its 5-day low and priced from 50c to 85c. For each qualifying favourite dip, it rests a maker bid at that low for 5% of the bankroll for up to 24 hours (never past 7 days before close), paying Kalshi's maker fee, and holds each filled contract to settlement. The benchmark is cash. It is prelive: it trades nothing until promoted."
 horizon: hourly
 status: prelive
-tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+basket: kalshi-macro
 benchmark: cash
 family: kalshi-hourly-dip-buy
 parameters:
