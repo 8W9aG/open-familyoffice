@@ -218,7 +218,8 @@ def by_class(rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     for side, sign in (("purchases", 1), ("sales", -1)):
         groups = {c: [r for r in rows if r["net"] * sign > 0 and r["class"] == c]
                   for c in (ROUTINE, cr.OPPORTUNISTIC, UNCLASSED)}  # fmt: skip
-        out += [{"experiment": "class", "side": side, "class": c, **cm.follow(v, EXCESS)}
+        out += [{"experiment": "class", "side": side, "class": c, "trades": len(v),
+             **cm.follow(v, EXCESS)}
                 for c, v in groups.items()]  # fmt: skip
         out.append({"experiment": "class gap", "side": side,
                     **{k: paired(groups[cr.OPPORTUNISTIC], groups[ROUTINE], k)

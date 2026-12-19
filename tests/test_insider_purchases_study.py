@@ -83,6 +83,7 @@ def test_classes_split_purchases_from_sales():
     lines = study.by_class(rows)
     gaps = {x["side"]: x["x126"]["mean"] for x in lines if x["experiment"] == "class gap"}
     assert gaps == {"purchases": pytest.approx(0.03), "sales": pytest.approx(-0.05)}
+    assert [x["trades"] for x in lines[:3]] == [1, 1, 0]
     assert [x["class"] for x in lines[:3]] == ["routine", "opportunistic", "unclassified"]
 
 

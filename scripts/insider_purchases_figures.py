@@ -212,8 +212,8 @@ def rules(lines: list[dict[str, Any]]) -> str:
     ahead = sum(sharpe[v, "skilled"] > base[v] for v, _ in PAIRS)
     best = sum(sharpe[v, "skilled"] > sharpe[v, "hashed"] for v, _ in PAIRS)
     fig = Figure(
-        [f"{ahead or 'None'} of the {len(PAIRS)} rules that copy skilled insiders beat buy-and-hold of their "
-         "universe,",
+        [f"{ahead or 'None'} of the {len(PAIRS)} rules that copy skilled insiders beat "
+         "buy-and-hold of their universe,",
          f"and {best} beat the same rule with insiders chosen by a hash"],
         ["Sharpe ratio of each weekly rule over bills, net of costs and before tax, by the trades "
          "that count",

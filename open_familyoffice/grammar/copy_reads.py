@@ -21,7 +21,7 @@ An optional field, ``trades``, says which events count, in the records and in th
 
 - ``all``, the default: every event.
 - ``purchases``: net purchases only, so a sale says nothing about an insider.
-- ``opportunistic``: net purchases that are not routine (:func:`routine`), after Cohen, Malloy &
+- ``opportunistic``: net purchases that are not routine (:func:`routine`), after Cohen, Malloy and
   Pomorski (2012).
 
 At each bar, the value is the net dollars that the chosen insiders bought, over their events
@@ -140,7 +140,7 @@ def month_of(time: str) -> Month:
 def routine(months: Collection[Month], month: Month) -> bool:
     """Whether a trade is routine: its insider traded in this month of each year before.
 
-    It is the trade-level rule of Cohen, Malloy & Pomorski (2012), read on filing dates. An
+    It is the trade-level rule of Cohen, Malloy and Pomorski (2012), read on filing dates. An
     insider with no trade in one of the :data:`ROUTINE_YEARS` years before has no routine trade.
 
     Args:
