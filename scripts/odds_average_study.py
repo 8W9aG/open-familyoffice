@@ -119,6 +119,14 @@ def cached_pull(day: date) -> Pull:
     """
 
     def pull(division: str) -> list[dict[str, Any]]:
+        """One division's events, from the day's file, or from one request that fills it.
+
+        Args:
+            division: The division's code.
+
+        Returns:
+            The reply's events.
+        """
         path = CACHE / day.isoformat() / f"{division}.json"
         if path.is_file():
             return json.loads(path.read_text(encoding="utf-8"))
