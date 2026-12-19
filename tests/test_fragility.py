@@ -250,3 +250,20 @@ def test_the_probe_reruns_with_the_settings_maker_orders(monkeypatch):
     monkeypatch.setattr(harness, "simulate", seen)
     evaluate(reg, records, s, lambda _d, _n: {"AAA": 1.0}, at, Settings(FREE, maker=True))
     assert makers.count(True) > 1  # the main run, and each crisis rerun too
+
+
+def test_a_portfolios_crisis_rerun_acts_at_its_finest_members_horizon(monkeypatch):
+    from open_familyoffice import fragility, harness
+
+    closes = [100.0 + 0.1 * i for i in range(7)] + [100.0 * (0.98**i) for i in range(1, 15)]
+    reg, s, records, at = _gfc_setup(closes)
+    s = replace(s, horizon="monthly")
+    p = Portfolio("p", "P", "D", "prelive", (Holding("s", None),))
+    reg = Registry(reg.datasets, reg.tickers, {"s": s}, {"p": p})
+    m = harness.market({"AAA": records[Source("prices", "AAA")]}, at)
+    horizons = []
+    monkeypatch.setattr(fragility, "probe", lambda _run, sm, sr, _src, rerun: rerun(sm, sr) and {})
+    monkeypatch.setattr(harness, "simulate", lambda *a, **_k: horizons.append(a[4:]) or "run")
+    fragility.for_portfolio("run", m, records, reg, p, {"s": lambda _d, _n: {"AAA": 1.0}},
+                            Settings(FREE))  # fmt: skip
+    assert horizons == [("monthly",)]
