@@ -13,6 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bonds_minvar_figures as bonds_minvar  # noqa: E402
 import earning_families_hrp_figures as earning_hrp  # noqa: E402
+import eight_sources_figures as eight_sources  # noqa: E402
 import flb_margin_free_equal_figures as flb_mix  # noqa: E402
 import flb_portugal_figures as flb_portugal  # noqa: E402
 import futures_three_sources_figures as three_sources  # noqa: E402
@@ -27,4 +28,5 @@ FIGURES = {
     **three_sources.FIGURES,
     **named_books.FIGURES,
     **bonds_minvar.FIGURES,
+    **eight_sources.FIGURES,
 }
