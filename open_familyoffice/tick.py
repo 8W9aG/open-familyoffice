@@ -325,14 +325,14 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     targets_of = code.targets_for(s, implementation)
     if targets_of is None:
         return "no code"
+    prices = fills(registry, store, s.tickers, at, bar_horizon(s.horizon), now=now)
     try:
         targets = code.checked(s, targets_of(data_at(registry, store, s, at), at))
-        if (buf := buffer_of(s)) is not None:
-            prev = targets_at(store.ledger("strategies", s.id), at) or {}
-            targets = code.checked(s, apply_buffer(targets, prev, buf, s.leverage))
+        if (buf := buffer_of(s)) is not None:  # on the weights drifted to now, as the backtest
+            drifted = drifted_at(store.ledger("strategies", s.id), at, prices)
+            targets = code.checked(s, apply_buffer(targets, drifted, buf, s.leverage))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
-    prices = fills(registry, store, s.tickers, at, bar_horizon(s.horizon), now=now)
     store.act("strategies", s.id, at, targets, prices)
     store.acted("strategies", s.id, at)
     return "acted"
