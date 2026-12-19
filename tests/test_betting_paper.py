@@ -457,6 +457,17 @@ def test_scores_are_pulled_when_any_strategy_on_the_league_has_a_started_bet(tmp
                         "the-odds-api/P1/scores": "ok"}  # fmt: skip
 
 
+def test_the_scores_of_an_open_bet_are_pulled_once_in_their_interval(tmp_path):
+    registry, store, api = _registry(_strategy()), Store(tmp_path), Api()
+    _open_bet(store, kickoff=T0.isoformat())
+    key, again = "the-odds-api/P1/scores", T0 + betting_paper.SCORES_EVERY
+    assert betting_paper.pull(registry, store, T0, api)[key] == "ok"
+    early = again - timedelta(minutes=1)
+    assert betting_paper.pull(registry, store, early, api)[key] == "not due"
+    assert betting_paper.pull(registry, store, again, api)[key] == "ok"
+    assert api.asked == ["scores", "scores"]
+
+
 CLOSE_KICKOFF = "2026-12-17T20:00:00Z"  # an open bet's kick-off in the tests of the close
 
 
