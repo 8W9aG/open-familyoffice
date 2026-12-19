@@ -128,6 +128,7 @@ def cached_pull(day: date) -> Pull:
             The reply's events.
         """
         path = CACHE / day.isoformat() / f"{division}.json"
+        # A pull costs 2 credits, so a rerun on the same day reads the kept reply.
         if path.is_file():
             return json.loads(path.read_text(encoding="utf-8"))
         url = odds_api.URL.format(sport=odds_api.sport(division), endpoint=odds_api.ODDS)
