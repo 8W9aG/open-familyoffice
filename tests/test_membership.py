@@ -176,12 +176,12 @@ def test_the_api_is_asked_with_a_generic_client_name(monkeypatch):
     seen = []
 
     def urlopen(request, timeout):
-        seen.append(request.get_header("User-agent"))
+        seen.append((request.get_header("User-agent"), timeout))
         return io.BytesIO(b'{"query": {"pages": {"1": {}}}}')
 
     monkeypatch.setattr(membership.urllib.request, "urlopen", urlopen)
     monkeypatch.setattr(membership.time, "sleep", lambda _s: None)
-    assert membership.revisions("S&P 100") == [] and seen == [web.AGENT]
+    assert membership.revisions("S&P 100") == [] and seen == [(web.AGENT, 60)]
 
 
 def test_an_empty_row_in_the_table_is_skipped():

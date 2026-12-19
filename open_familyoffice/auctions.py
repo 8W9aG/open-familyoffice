@@ -93,7 +93,8 @@ def fetch(url: str) -> Any:
     Returns:
         The parsed JSON.
     """
-    request = urllib.request.Request(url, headers={"User-Agent": web.AGENT})  # noqa: S310 (fixed hosts)
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed hosts)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (fixed hosts)
         return json.loads(web.read(response, "treasury auctions"))
 
