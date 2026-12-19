@@ -1,0 +1,4 @@
+credit: Hosseininasab & Shayegan, 2026
+section: Forecasts, calibration and scoring
+status: planned
+why: 'In 181 CPI and GDP releases on Kalshi, corrections learned from past price buckets made later Brier scores worse. The AR(1) test behind "non-persistent" cannot see a constant bias, and #3626 tests for one with errors clustered by release.'
