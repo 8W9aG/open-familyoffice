@@ -1,0 +1,34 @@
+name: Buy the side of Polymarket's monthly Bitcoin strikes that Bitcoin's four-week trend favours
+description: "Moskowitz, Ooi and Pedersen (2012) find that a market's past return over 1 to 12 months predicts its next month's return. Each day, the rule reads Bitcoin's log change over the last 28 days from Coinbase's daily closes. After a rise or a fall of 5% or more, it looks at each Polymarket monthly Bitcoin hit-price market that closes within 31 days. It finds whether yes gains when Bitcoin rises or when it falls, from the correlation of their daily changes. It buys the side that gains when the trend goes on, if that side last traded from 15c to 85c, with 2% of the bankroll, as a taker who pays Polymarket's fee. It holds each contract to its resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [POLYMARKET-BTC-MONTHLY]
+datasets:
+  - {dataset: coinbase-exchange, symbol: BTC-USD}
+benchmark: cash
+parameters:
+  lookback: 28
+  move: 0.05
+  min_changes: 5
+  link: 0.5
+  days_to_close: 31
+  low: 0.15
+  high: 0.85
+  stake: 0.02
+source:
+  cite: Moskowitz, Ooi and Pedersen (2012)
+  sample_end: 2009
+  published: 2012
+wanted:
+  - dataset: each market's strike and direction
+    provider: Polymarket's Gamma API
+    access: free
+    adds: "The strike of each market and whether it is a 'reach' or a 'dip to' strike, in place of a direction inferred from at least 5 daily price changes."
+    expected: "Orders from a strike's first day, and a touch chance for each strike from Bitcoin's price and volatility to compare with its price."
+    impact: high
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each decision, in place of the last trade, so an order fills at the quoted ask."
+    expected: "Fills on the 789 of 956 orders that found no later taker trade on their side."
+    impact: medium
