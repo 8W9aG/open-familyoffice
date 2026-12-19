@@ -1,8 +1,8 @@
 {
   "strategy": "kalshi-gdp-jobless-claims",
-  "fingerprint": "33f6e4087a11949f6878db52d5d06f6c14f83f9f1c9db688a471503e1a9d7427",
+  "fingerprint": "3a0771db74552fa9149883df63bf440cb2f804960eb99f279b4854fa658b970a",
   "context": "d73d63d89dbcb252fd6047889bb69f4fb452ede19a74df577289944bce22cf5e",
-  "run": "2026-12-19T09:12:51.838223+00:00",
+  "run": "2026-12-19T09:17:25.193275+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-19T00:00:00+00:00",
   "periods": 1997,

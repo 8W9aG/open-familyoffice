@@ -6,8 +6,8 @@ one quarter's real GDP growth above a threshold? The threshold is in the market'
 market closes (:func:`kalshi_gdp_nowcast.quarter_of`). The signal is the weekly count of
 initial claims for unemployment insurance (FRED's ``ICSA``), dated by each week's Saturday.
 The rule reads it as known at the decision (``params["signals"]``). It reads each open market
-that closes within ``days_to_close`` days. For each one, it compares the mean of the claims in
-the market's quarter with the mean of the ``base_weeks`` weeks before it
+that closes within ``days_to_close`` days. For each one, it finds the mean of the claims in the
+market's quarter. It compares that with the mean of the ``base_weeks`` weeks before the quarter
 (:func:`claims_rise`). After a fall of ``move`` or more, the side is yes. After a rise of
 ``move`` or more, the side is no (:func:`kalshi_gdp_stock_quarter.side_of`). The rule buys
 that side when its last traded price is from ``low`` to ``high``. Each order spends ``stake``
