@@ -72,10 +72,14 @@ PAIRS = (  # each comparison of two rankings' spreads, at the same cut-offs
     ((EVERY, SAME, rm.EQUAL), (BITCOIN, SAME, rm.EQUAL)),
     ((EVERY, SAME, rm.EQUAL), (SIX, SAME, rm.EQUAL)),
     ((EVERY, SAME, rm.EQUAL), (BRIDGE, SAME, rm.EQUAL)),
+    ((SIX, SAME, rm.EQUAL), (BITCOIN, SAME, rm.EQUAL)),
     ((EVERY, SAME, rm.STAKE), (EVERY, SAME, rm.EQUAL)),
     ((EVERY, SAME, rm.STAKE), (SIX, SAME, rm.STAKE)),
     ((POSSIBLE, SAME, rm.EQUAL), (SIX, SAME, rm.EQUAL)),
     ((OUTSIDE, MIXED, rm.EQUAL), (CRYPTO, MIXED, rm.EQUAL)),
+    ((OUTSIDE, MIXED, rm.STAKE), (CRYPTO, MIXED, rm.STAKE)),
+    ((EVERY, MIXED, rm.EQUAL), (CRYPTO, MIXED, rm.EQUAL)),
+    ((EVERY, MIXED, rm.STAKE), (CRYPTO, MIXED, rm.STAKE)),
     ((EVERY, WIDER, rm.EQUAL), (SIX, WIDER, rm.EQUAL)),
 )
 FOLLOWED = (

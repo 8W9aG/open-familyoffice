@@ -86,10 +86,14 @@
 {"against": "bitcoin, same, equal", "experiment": "paired", "mean": -0.03925238808166062, "n": 20, "ranking": "every, same, equal", "se": 0.09959237729576999, "t": -0.3941304459987803}
 {"against": "six, same, equal", "experiment": "paired", "mean": -0.09107435223480796, "n": 20, "ranking": "every, same, equal", "se": 0.07327917566597804, "t": -1.2428408399399047}
 {"against": "bitcoin positions, same, equal", "experiment": "paired", "mean": -0.01258642660194718, "n": 20, "ranking": "every, same, equal", "se": 0.050374684683398896, "t": -0.24985618631763007}
+{"against": "bitcoin, same, equal", "experiment": "paired", "mean": 0.05182196415314735, "n": 20, "ranking": "six, same, equal", "se": 0.06709819229095118, "t": 0.7723302578471406}
 {"against": "every, same, equal", "experiment": "paired", "mean": 0.03268680317980102, "n": 20, "ranking": "every, same, stake", "se": 0.046184879779463554, "t": 0.7077381891191031}
 {"against": "six, same, stake", "experiment": "paired", "mean": -0.02601083979782262, "n": 20, "ranking": "every, same, stake", "se": 0.05187025719253082, "t": -0.5014596264922341}
 {"against": "six, same, equal", "experiment": "paired", "mean": -0.08454522775873949, "n": 20, "ranking": "possible, same, equal", "se": 0.07123260943055167, "t": -1.186889381627483}
 {"against": "crypto, mixed, equal", "experiment": "paired", "mean": -0.13381702581671967, "n": 20, "ranking": "outside crypto, mixed, equal", "se": 0.06752545058435032, "t": -1.9817272548157283}
+{"against": "crypto, mixed, stake", "experiment": "paired", "mean": -0.23871137992920666, "n": 20, "ranking": "outside crypto, mixed, stake", "se": 0.13001770615425307, "t": -1.835991319874536}
+{"against": "crypto, mixed, equal", "experiment": "paired", "mean": -0.0201308329813392, "n": 20, "ranking": "every, mixed, equal", "se": 0.038991629943452004, "t": -0.5162860083185581}
+{"against": "crypto, mixed, stake", "experiment": "paired", "mean": -0.21369627527962237, "n": 20, "ranking": "every, mixed, stake", "se": 0.137253081045996, "t": -1.556950661151343}
 {"against": "six, wider, equal", "experiment": "paired", "mean": 0.009968558761616437, "n": 21, "ranking": "every, wider, equal", "se": 0.1690859071671887, "t": 0.058955586119662416}
 {"experiment": "halves", "ranked": 3712, "ranked, ranked after": 1488, "ranked, skilled after": 68, "skill": "equal", "skilled": 152, "skilled, ranked after": 124, "skilled, skilled after": 16, "split": "2026-02-08", "wallets": "sample"}
 {"experiment": "halves", "ranked": 3712, "ranked, ranked after": 1488, "ranked, skilled after": 80, "skill": "stake", "skilled": 172, "skilled, ranked after": 131, "skilled, skilled after": 21, "split": "2026-02-08", "wallets": "sample"}
