@@ -4,7 +4,7 @@
 
 **Status.** **Planned.** #3626 tests the question that the paper leaves open: a constant bias by price range, with errors clustered by release. #2144 would add that clustering to the harness.
 
-**Read.** Read on 2026-12-19 by a model (Claude), from the repository at commit `728e10c`. **I did not read the paper itself**, because SSRN refuses automated fetches. I read the README in full, the result files, and the scripts for the panel, the corrections, the walk-forward test, the backtest, the AR(1) model and the leakage simulation. I did not run the authors' code. The repository lacks the final price panels, the per-market bias tables and the manuscript that its README lists. So the paper may answer some of the points below.
+**Read.** Read on 2026-12-19 by a model (Claude), from the repository at commit `728e10c`. **I did not read the paper itself**, because SSRN refuses automated fetches. I read the README in full, and the result files. I also read the scripts for the panel, the corrections, the backtest, the AR(1) model and the leakage simulation. I did not run the authors' code. The repository lacks the final price panels, the per-market bias tables and the manuscript that its README lists. So the paper may answer some of the points below.
 
 ## Summary
 
