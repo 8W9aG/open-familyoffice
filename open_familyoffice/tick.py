@@ -99,7 +99,9 @@ Series = tuple[Source, str]  # a series and its bars' horizon, which the store k
 # series two pulls, and let an outage of a few hours pass.
 STALE_AFTER = timedelta(hours=48)
 PASSED = ("ok", "no bars")  # the statuses of a pull that passed (:func:`_pull_one`)
-FAILED = ("error: ", "no fetcher for ")  # how a failed pull's status starts; a skip isn't one
+# How a failed pull's status starts. A pull with no key or SEC contact can never pass, so it counts
+# (#3596). Any other skip, such as a used-up quota, doesn't.
+FAILED = ("error: ", "no fetcher for ", "no key: set ", "no contact: set ")
 
 
 @dataclass
@@ -384,8 +386,8 @@ def stale(pulls: Iterable[dict[str, Any]], now: datetime, planned: Collection[st
     """The series whose every pull failed in the last :data:`STALE_AFTER` (#2603).
 
     A series counts when at least one of its pulls in that time failed (:data:`FAILED`) and
-    none passed (:data:`PASSED`). A skipped pull, such as one with no API key, neither passes
-    nor fails. A series that the tick no longer plans doesn't count, such as the old key of a
+    none passed (:data:`PASSED`). A pull with no API key counts as failed (#3596). Any other
+    skipped pull, such as one past a quota, neither passes nor fails. A series that the tick no longer plans doesn't count, such as the old key of a
     renamed symbol (#2649).
 
     Args:
