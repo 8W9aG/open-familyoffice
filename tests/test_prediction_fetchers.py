@@ -236,7 +236,7 @@ def test_each_reads_json_with_a_generic_client_name(monkeypatch, module):
 
     monkeypatch.setattr(module.urllib.request, "urlopen", urlopen)
     assert module.get("https://example.org/x") == {"ok": 1}
-    assert seen == [("open-familyoffice", 60)]
+    assert seen == [(web.AGENT, 60)]
 
 
 def test_both_are_registered():

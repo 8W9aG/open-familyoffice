@@ -41,7 +41,6 @@ HISTORY = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/ac
 RECENT = "https://www.treasurydirect.gov/TA_WS/securities/auctioned"
 PAGE = 10_000  # the most rows that Fiscal Data gives in one page
 DAYS = 4_000  # how far back TreasuryDirect is asked: more than it keeps
-AGENT = "open-familyoffice"  # the User-Agent of every request
 ANNOUNCED = time(17, 0)  # when an announcement's day is safely past its 11:00 ET release
 USUAL_CLOSE = {"bill": time(11, 30), "cmb": time(11, 30)}  # else 13:00 ET (:data:`COUPON_CLOSE`)
 COUPON_CLOSE = time(13, 0)
@@ -94,7 +93,7 @@ def fetch(url: str) -> Any:
     Returns:
         The parsed JSON.
     """
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})  # noqa: S310 (fixed hosts)
+    request = urllib.request.Request(url, headers={"User-Agent": web.AGENT})  # noqa: S310 (fixed hosts)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (fixed hosts)
         return json.loads(web.read(response, "treasury auctions"))
 

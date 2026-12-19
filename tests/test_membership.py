@@ -9,7 +9,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from open_familyoffice import membership
-from open_familyoffice.data.markets import fetchers
+from open_familyoffice.data.markets import fetchers, web
 from open_familyoffice.store import KNOWN
 
 T0 = datetime(2020, 1, 1, tzinfo=UTC)
@@ -181,7 +181,7 @@ def test_the_api_is_asked_with_a_generic_client_name(monkeypatch):
 
     monkeypatch.setattr(membership.urllib.request, "urlopen", urlopen)
     monkeypatch.setattr(membership.time, "sleep", lambda _s: None)
-    assert membership.revisions("S&P 100") == [] and seen == ["open-familyoffice"]
+    assert membership.revisions("S&P 100") == [] and seen == [web.AGENT]
 
 
 def test_an_empty_row_in_the_table_is_skipped():

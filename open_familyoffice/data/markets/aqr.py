@@ -36,7 +36,6 @@ FILES = {
     "bab": ("Betting-Against-Beta-Equity-Factors-Monthly.xlsx", "BAB Factors"),  # #587
 }
 MAX = 20 * 1024 * 1024  # the most bytes that a download, or a part inside it, may have
-AGENT = "open-familyoffice"  # a generic client name, with no personal details
 _MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 _ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
 _STRINGS = "xl/sharedStrings.xml"
@@ -157,7 +156,7 @@ def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     if name not in FILES:
         raise ValueError(f"{symbol}: the file must be one of {', '.join(FILES)}")
     file, sheet = FILES[name]
-    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib normalises case
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(URL + file, headers=headers)  # noqa: S310
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         # pragma: no mutate, equivalent: any read past MAX shows the download is too big

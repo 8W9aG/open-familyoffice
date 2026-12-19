@@ -50,7 +50,6 @@ WPSR, NGS = "wpsr", "ngs"  # the two families of symbols in macro-calendar
 RELEASE = "release"  # the series of each family that holds its release days
 ARCHIVE = "https://www.eia.gov/petroleum/supply/weekly/archive/"
 SCHEDULE = "https://ir.eia.gov/ngs/schedule.html"
-AGENT = "open-familyoffice"  # the User-Agent of every request
 _PET = "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s={}&f=W"
 _NG = "https://www.eia.gov/dnav/ng/hist/{}w.htm"
 
@@ -137,7 +136,7 @@ def fetch(url: str) -> str:
         The text.
     """
     # urllib sets a header's name in its own case, so another case of it is the same request.
-    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed hosts)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (fixed hosts)
         return web.read(response, "eia").decode("utf-8", "replace")

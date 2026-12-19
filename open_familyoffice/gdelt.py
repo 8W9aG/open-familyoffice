@@ -45,7 +45,6 @@ MAX_CSV = 256 * 1024 * 1024  # cap on one decompressed GDELT GKG CSV
 FUTURE_GRACE = timedelta(hours=1)  # clock skew allowance for newest batch time
 WORKERS = 2  # downloads at once in a back-fill, each with its GAP
 CHUNK = 672  # the batches a back-fill records at once: one week (#966)
-AGENT = "open-familyoffice research"  # the User-Agent of every request
 ORGANISATIONS, GCAM = 13, 17  # the GKG 2.1 fields of the organisations and the GCAM scores
 # Each dimension's field name and its GCAM code, from GDELT's master codebook (2026-12-01)
 DIMENSIONS = {
@@ -192,7 +191,7 @@ def fetch(url: str, gap: float = GAP) -> bytes:
         The file's bytes.
     """
     time.sleep(gap)
-    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib fixes a name's case
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib fixes a name's case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed URL)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (a fixed URL)
         return web.read(response, url, MAX_ZIP)

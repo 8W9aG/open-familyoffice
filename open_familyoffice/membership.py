@@ -152,7 +152,7 @@ def _page(query: dict[str, str]) -> dict[str, Any]:
         urllib.error.HTTPError: Another error, or a 429 after every wait.
     """
     url = f"{API}?{urllib.parse.urlencode(query)}"
-    request = urllib.request.Request(url, headers={"User-Agent": "open-familyoffice"})  # noqa: S310 (a fixed https URL)
+    request = urllib.request.Request(url, headers={"User-Agent": web.AGENT})  # noqa: S310 (a fixed https URL)
     for k, wait in enumerate(WAITS):
         time.sleep(wait)
         try:
