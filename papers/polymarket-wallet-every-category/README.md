@@ -41,13 +41,13 @@ where $P_{w,m}$ is the profit before entry fees and $D_{w,m}$ is the dollars tha
 **Two skills.** The earlier paper's skill is the t-statistic of the mean return per dollar over a wallet's $n$ markets. Each market counts once, whatever the stake:
 
 $$
-t^{\mathrm{equal}}_w = \frac{\bar{r}_w}{s_w / \sqrt{n}}
+t_w^{\mathrm{equal}} = \frac{\bar{r}_w}{s_w / \sqrt{n}}
 $$
 
 Here $\bar{r}_w$ and $s_w$ are the mean and the standard deviation of $r_{w,m}$. The second skill weights each market by its stake. It is the t-statistic of the pooled return $R_w = \sum_m P_{w,m} / \sum_m D_{w,m}$, with the standard error of a ratio of two sums:
 
 $$
-t^{\mathrm{stake}}_w = \frac{R_w}{\frac{1}{\sum_m D_{w,m}} \sqrt{\frac{n}{n-1} \sum_m \left(P_{w,m} - R_w D_{w,m}\right)^2}}
+t_w^{\mathrm{stake}} = \frac{R_w}{\frac{1}{\sum_m D_{w,m}} \sqrt{\frac{n}{n-1} \sum_m \left(P_{w,m} - R_w D_{w,m}\right)^2}}
 $$
 
 Both treat a market as one observation, so both are clustered by market. Under the second, many small bets of one kind cannot carry a ranking on their own.
