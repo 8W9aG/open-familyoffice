@@ -235,3 +235,9 @@ One of the six portfolios is registered as [`equities-gold-weekly-vix-regime`](.
 | momentum or credit | Markov | −0.06 (−0.31 to 0.19) | −0.10 (−0.35 to 0.13) | 0.06 (−0.25 to 0.36) | 0.16, 0.32, 0.47 | 0.33 |
 
 The models that wrote this work are recorded here. A Claude model (Opus 5.5) designed the study, wrote the code and the text, and ran the study. The maintainer opened the issues that asked the question (#3126) and the blends (#3274).
+
+## Addenda
+
+### 2026-12-19
+
+**Each sleeve now decides at its own horizon (#3552).** Before, a portfolio asked every sleeve for new targets each time it acted, at the clock of its fastest sleeve. The registered portfolio `equities-gold-weekly-vix-regime` holds a monthly sleeve and a weekly one. On its rerun, the Sharpe ratio over bills goes from 0.48 to 0.50, and the maximum drawdown from 35.6% to 33.6%. Its verdict stays "candidate". The study's tables were not rerun. They give the results of the earlier clock.

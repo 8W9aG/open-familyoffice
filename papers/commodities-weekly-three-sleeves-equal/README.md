@@ -4,6 +4,10 @@ A portfolio of three commodity strategies holds each one at a third of its capit
 
 **Status:** Preprint. Work left: #1554 (a family trial count for portfolios, which would deflate the choice of sleeves).
 
+## Note of 19 December 2026
+
+From 19 December 2026 (#3552), each sleeve of a portfolio decides at its own horizon. Before, the portfolio asked its monthly sleeve for new targets each week. On a rerun with the same data, the Sharpe ratio over bills stays at 0.63, and the maximum drawdown goes from 31.3% to 34.2%. The verdict stays "paper trade". The text below gives the results of the earlier clock.
+
 ## Introduction
 
 An equal-weight mix of a few strategies is a common way to combine signals, because it needs no estimate of returns or covariances. DeMiguel et al. (2009, [review](../../docs/literature/optimal-versus-naive-diversification.md)) show that, out of sample, such a mix is hard to beat with optimised weights, because the estimation error of the optimiser is larger than its gain. A portfolio of commodity strategies is a good case for this rule. Gorton and Rouwenhorst (2006, [review](../../docs/literature/commodity-futures-facts.md)) report that an equal-weight index of commodity futures earned about the same Sharpe ratio as US stocks from 1959 to 2004, with a low correlation with stocks. Gold, base metals and a broad basket of commodities respond in part to different shocks. A mix of strategies that hold different parts of the market and leave it on different signals should thus have lower risk than each strategy alone.
