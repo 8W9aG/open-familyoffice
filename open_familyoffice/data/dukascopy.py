@@ -85,8 +85,10 @@ def get(path: str, deadline: float = math.inf) -> bytes | None:
     """
     if time.monotonic() >= deadline:
         raise TimeoutError(f"{DATASET}: no time left to read {path}")
+    # urllib writes a header's name in its own case, so a mutant of the case is equivalent.
+    agent = {"User-Agent": AGENT}  # pragma: no mutate
     # A fixed https URL and a path that the module builds.
-    request = urllib.request.Request(URL + path, headers={"User-Agent": AGENT})  # noqa: S310
+    request = urllib.request.Request(URL + path, headers=agent)  # noqa: S310
     for attempt in range(RETRIES + 1):  # pragma: no mutate, equivalent: the last one raises
         try:
             wait = min(TIMEOUT, deadline - time.monotonic())

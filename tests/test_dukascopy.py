@@ -377,3 +377,15 @@ def test_only_a_later_pull_has_a_budget(monkeypatch):
     with pytest.raises(OSError, match="timed out"):
         dk.fetch("EURUSD", HOURLY, None, now=now)
     assert len(clock.timeouts) == dk.RETRIES + 1
+
+
+def test_a_pause_that_ends_before_the_deadline_is_not_late(monkeypatch):
+    Clock(monkeypatch, took=0.0)  # the time is 1000 s, and the first pause is 10 s
+    assert not dk._late(0, 1011.0) and dk._late(0, 1010.0)
+    assert not dk._late(1, 1021.0) and dk._late(1, 1020.0)
+
+
+def test_a_pull_with_no_time_given_reads_up_to_now(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    last = datetime.now(UTC) - timedelta(days=1)
+    assert dk.fetch("EURUSD", HOURLY, last.isoformat(), read=Feed({})) == []
