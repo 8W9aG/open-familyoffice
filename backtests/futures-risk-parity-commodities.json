@@ -2,12 +2,12 @@
   "strategy": "futures-risk-parity-commodities",
   "fingerprint": "c183d077b0c0211470d013fb745f1de991477a4a17906334d440785dad203007",
   "family": "futures-risk-parity-vol-target",
-  "context": "2796537dcef6417aaa05173523596dab7790db736f461c7308424de5cf81da5f",
+  "context": "6cc497647d31bc98b1d98b127a65dea2f8bcf5f520e9aa22d36c8abd0dc50086",
   "run": "2026-12-16T04:21:11.105057+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
   "periods": 6389,
-  "verdict": "paper trade",
+  "verdict": "candidate",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.003074 a period (#2948); its mean excess over the benchmark is -0.000055 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0043, one-sided p 0.4415 over 304 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.003074 (#2948), and its mean excess over the benchmark is -0.000055"
     },
     {
       "name": "maximum drawdown",
@@ -880,11 +880,6 @@
       "reason": "a warning that doesn't change the verdict (#439): HG bar 2025-07-31T04:00:00+00:00 moved -22.25% (9.9\u03c3, over 4\u03c3)"
     },
     {
-      "name": "suspect bars",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#3051): 152 flagged futures bars; (a) all flattened: 152 replaced -> Sharpe 0.70, DSR 0.998, verdict paper trade; (b) unconfirmed only: 24 replaced -> Sharpe 0.69, DSR 0.998, verdict paper trade"
-    },
-    {
       "name": "after the source",
       "passed": false,
       "reason": "a warning that doesn't change the verdict (#1342): 4013 periods after the sample end of Asness, Frazzini and Pedersen (2012), 2010-12-31: Sharpe ratio +0.77 against the benchmark's +0.80, mean excess -0.005% a period"
@@ -917,7 +912,7 @@
     "mean gross exposure": 0.999729365415,
     "time in market": 1.0,
     "capital efficiency": 0.0461994862318,
-    "dsr": 0.99784946801,
+    "dsr": 0.997799348859,
     "sharpe": 0.0601700800209,
     "sharpe, excess": 0.0434693060763,
     "autocorrelation": 0.00747017727365,

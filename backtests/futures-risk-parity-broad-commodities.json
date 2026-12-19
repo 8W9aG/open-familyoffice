@@ -2,7 +2,7 @@
   "strategy": "futures-risk-parity-broad-commodities",
   "fingerprint": "a565f77d643a0ef2e78842a9895a99a8521a0b33a161e7dab1da47addcc59762",
   "family": "futures-risk-parity-vol-target",
-  "context": "f5e011bb471b3c53e11c5cd23e1631661bbee3aee3457127f79abfbf65fbdc46",
+  "context": "2995eff96828c6d2049e00e12993f261b29ffd394fe5f19352c7ca8018563507",
   "run": "2026-12-16T02:00:45.771974+00:00",
   "start": "1998-11-03T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.002155 a period (#2948); its mean excess over the benchmark is -0.000246 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0131, one-sided p 0.3910 over 338 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.002155 (#2948), and its mean excess over the benchmark is -0.000246"
     },
     {
       "name": "maximum drawdown",
@@ -2367,7 +2367,7 @@
     "mean gross exposure": 0.999525490207,
     "time in market": 1.0,
     "capital efficiency": 0.0569169735999,
-    "dsr": 0.904531931449,
+    "dsr": 0.904614609167,
     "sharpe": 0.0320776741751,
     "sharpe, excess": 0.0234450728672,
     "autocorrelation": -0.190242344044,

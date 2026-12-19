@@ -1,7 +1,7 @@
 {
   "strategy": "futures-weekly-breakout",
   "fingerprint": "929088996e3251a7db17e2127706204022a64f1200baa3101e02d38a047ccc02",
-  "context": "3e92b4a910913827f3e2894e7f6f224c43989b9ef2f56944d9e6dd3054898202",
+  "context": "a6cba3c2240b5f6772b520d93a0130539a612e2ea613ecd053ca1e7f90b5e431",
   "run": "2026-12-16T01:47:43.949280+00:00",
   "start": "2000-10-24T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.011652 a period (#2948); its mean excess over the benchmark is -0.000055 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0517, one-sided p 0.8214 over 315 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.011652 (#2948), and its mean excess over the benchmark is -0.000055"
     },
     {
       "name": "maximum drawdown",

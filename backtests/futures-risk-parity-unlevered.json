@@ -2,7 +2,7 @@
   "strategy": "futures-risk-parity-unlevered",
   "fingerprint": "ab38b5cc725823fc6d1c828c002f52b3cca7e73e8374ecd5661bc82d55e1f1c3",
   "family": "futures-risk-parity-vol-target",
-  "context": "25e23314feb3c6a8bd3f181b2a2bde4cc1076f06f0a2045ff65861e84722eac1",
+  "context": "97aa545b6d252e0098212d13103b3a9226a2b9b5aec1abfb9a24e12c505a1a29",
   "run": "2026-12-16T01:47:07.431286+00:00",
   "start": "2000-12-19T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.002352 a period (#2948); its mean excess over the benchmark is -0.000075 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0216, one-sided p 0.7364 over 313 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.002352 (#2948), and its mean excess over the benchmark is -0.000075"
     },
     {
       "name": "maximum drawdown",
@@ -612,7 +612,7 @@
     "mean gross exposure": 0.990584840963,
     "time in market": 1.0,
     "capital efficiency": 0.0319023453059,
-    "dsr": 0.955421640558,
+    "dsr": 0.955394114889,
     "sharpe": 0.0496556908015,
     "sharpe, excess": 0.0313689098747,
     "autocorrelation": -0.00954558073208,

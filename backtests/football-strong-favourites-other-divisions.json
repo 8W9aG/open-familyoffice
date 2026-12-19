@@ -1,7 +1,7 @@
 {
   "strategy": "football-strong-favourites-other-divisions",
   "fingerprint": "0a00dae354a65c342a7ed29fa4d92b4d05088ada019861c7ba2c7006571d732e",
-  "context": "bbaaaff90747bcb11c0291f4a166044841e2398e690fc614ab443f7c8320f342",
+  "context": "a4ff2f94da47714008ae6a886e5a5da10dccec176b182a4321b2b1eb04b4ef0b",
   "run": "2026-12-16T04:24:37.346296+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.004650 a period (#2948); its mean excess over the benchmark is -0.000036 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0047, one-sided p 0.6410 over 6313 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.004650 (#2948), and its mean excess over the benchmark is -0.000036"
     },
     {
       "name": "maximum drawdown",

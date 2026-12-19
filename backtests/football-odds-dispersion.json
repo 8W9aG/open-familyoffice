@@ -1,7 +1,7 @@
 {
   "strategy": "football-odds-dispersion",
   "fingerprint": "eebe2bcedeb663d0c0ba6d19695fa31d4c60ded4e9a26c759e6f694224341c82",
-  "context": "594ca828273a1b21be3ce73256f63e3ab8ae143d571b97be43ae332a27ae5034",
+  "context": "d703a7b5ca33fc2ede99749cb2c34f2f16f60b5d08d770bce0cd1a72db209961",
   "run": "2026-12-18T01:20:27.689311+00:00",
   "start": "2005-08-06T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.004694 a period (#2948); its mean excess over the benchmark is -0.000025 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0047, one-sided p 0.6178 over 3859 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.004694 (#2948), and its mean excess over the benchmark is -0.000025"
     },
     {
       "name": "maximum drawdown",

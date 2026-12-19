@@ -1,7 +1,7 @@
 {
   "strategy": "football-reverse-fixture-revenge",
   "fingerprint": "0084107b5a2e37c674299fe4b8aedbe6b5176a51198143762e4f28cf8fa33caa",
-  "context": "0178741b9ebb1dd902ca6147fa92239c3c0d1a2920c3c32eff1a1d92e02cf3ed",
+  "context": "1022728c803bffa7457e0c61d5f1d16163be0b097b4b1a67aa7b10b54721def8",
   "run": "2026-12-16T04:27:20.028742+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.032254 a period (#2948); its mean excess over the benchmark is -0.000679 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0323, one-sided p 0.9900 over 5345 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.032254 (#2948), and its mean excess over the benchmark is -0.000679"
     },
     {
       "name": "maximum drawdown",
