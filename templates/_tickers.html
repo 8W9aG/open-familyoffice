@@ -32,6 +32,7 @@
 <h1 class="text-2xl font-semibold">{{ title }}</h1>
 <p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">The units with a price or a value: stocks, funds, currency pairs, futures, coins, the outcomes of matches and events, and economic series that no one can trade. Each one links to the datasets that it comes from, and lists the strategies and portfolios that use it.</p>
 <p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">Which tickers help to predict which others, at a lag: <a class="underline" href="{{ root }}graph/index.html">the dependency graph over every ticker</a>, which you can filter and explore. The paper on the graph reports its first, smaller build, <a class="underline" href="{{ root }}graphs/macro.html">macro</a>.</p>
+<p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">Named groups of tickers that strategies share, such as the S&amp;P 100: <a class="underline" href="{{ root }}baskets/index.html">the baskets</a>.</p>
 {% if markets %}
 <p class="mt-2 max-w-prose text-sm tabular-nums text-slate-700 dark:text-slate-300">{{ units | length }} {{ "ticker" if units | length == 1 else "tickers" }}{% for m in markets %}{{ ":" if loop.first else "," }} <a class="underline underline-offset-2" href="#{{ m.slug }}">{{ m.rows | length }} {{ m.noun }}</a>{% endfor %}.</p>
 <p class="mt-1 max-w-prose text-sm tabular-nums text-slate-600 dark:text-slate-400">Research reports: {{ report_coverage.fresh }} fresh, {{ report_coverage.stale }} stale, {{ report_coverage.missing }} missing.</p>

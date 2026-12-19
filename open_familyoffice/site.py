@@ -34,6 +34,7 @@ from open_familyoffice import (
     writeup,
 )
 from open_familyoffice import backtests as recorded
+from open_familyoffice.baskets import pages as basket_pages
 from open_familyoffice.capital import used_by
 from open_familyoffice.charts import zoom
 from open_familyoffice.climb import Climb, Climbs
@@ -156,6 +157,10 @@ def units_section(  # long-function: one pass over the facts writes the units an
                        news=emotions.news(kind, unit, store),  # an equity's emotions (#965)
                        **extra, **context)  # fmt: skip
                 progress.step()
+        for page, view in basket_pages.pages(registry, rows, store).items():  # #3591
+            # A mutant of a template's name is equivalent on a disk blind to case, as on macOS.
+            name = "_baskets.html" if page == "index.html" else "_basket.html"  # pragma: no mutate
+            render(f"baskets/{page}", name, **view)
         render("index.html", "index.html", papers=linked,
                **home.page(registry, rows, root, store, folder, as_of,
                            _tearsheet))  # fmt: skip

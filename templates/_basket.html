@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_units.html" import trail, fact, head, unit_link %}
+{% from "_unit_index.html" import table, pill with context %}
+{% macro strategy_tags(s) %}{{ pill(s.horizon) }} {{ pill(s.status) }}{% endmacro %}
+{% block title %}{{ unit.name }} · {{ title }} · {{ site_title }}{% endblock %}
+{% block content %}
+{{ trail(root, kind, title, unit.id) }}
+<h1 class="text-2xl font-semibold">{{ unit.name }}</h1>
+<p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ unit.description }}</p>
+<dl class="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
+  {% call fact("Kind") %}{{ unit.kind }}{% if unit.index %} of <span class="font-mono">{{ unit.index }}</span>{% endif %}{% endcall %}
+  {% if unit.source %}{% call fact("Source") %}<a class="underline" href="{{ unit.source }}" rel="noopener">{{ unit.source }}</a>{% if unit.formed %}, as formed on {{ unit.formed }}{% endif %}{% endcall %}{% endif %}
+  {% if unit.proxy %}{% call fact("A fund that tracks it") %}{{ unit_link(root, "tickers", unit.proxy) }}{% endcall %}{% endif %}
+  {% call fact("Members") %}{{ members | length }}{% endcall %}
+</dl>
+<section class="mt-8" aria-labelledby="strategies">
+  <h2 id="strategies" class="text-lg font-semibold">Strategies on it</h2>
+  <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">By the net Sharpe ratio, highest first, whatever the verdict. A strategy with no Sharpe ratio comes last, with a dash. The numbers are net of costs, from the evaluation on the Volume, else the backtest in the repo.</p>
+  {{ table(strategy_rows, "strategy", "No strategy names this basket yet.", strategy_tags, [], "strategies") }}
+</section>
+<section class="mt-8" aria-labelledby="members">
+  <h2 id="members" class="text-lg font-semibold">Members</h2>
+  {% if unit.index %}<p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">When each member was in the index, from the <a class="underline" href="{{ root }}datasets/index-history.html">index-history</a> dataset. Its record starts in December 2008, so a stay that starts then may start earlier. "Unknown" means that the site's copy of the store has no membership of the ticker.</p>{% endif %}
+  <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+    <table class="w-full text-left text-sm">
+      {{ head(["Ticker", "Name"] + (["In the index"] if unit.index else [])) }}
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        {% for m in members %}
+        <tr>
+          <td class="whitespace-nowrap px-3 py-2">{{ unit_link(root, "tickers", m.id) }}</td>
+          <td class="px-3 py-2">{{ m.name }}</td>
+          {% if unit.index %}<td class="px-3 py-2 tabular-nums">{% if not m.known %}<span class="text-slate-500">unknown</span>{% else %}{% for s in m.spans %}{{ s.start }} to {{ s.end or "now" }}{% if not loop.last %}; {% endif %}{% else %}not a member in the record{% endfor %}{% endif %}</td>{% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
