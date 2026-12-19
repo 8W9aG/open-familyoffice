@@ -6,7 +6,7 @@ Draw `draw-1213073359`: a revise draw for a portfolio in the crypto market at th
 
 - **Claim:** Hierarchical risk parity over the first rule of each of 20 slow crypto families beats its best member's net Sharpe ratio.
 - **Rule:** Hold the 20 sleeves at HRP weights from their last 365 daily returns, set again each day, with trades netted before costs.
-- **Result:** Sharpe +0.76 against buy and hold's +0.78 from 2015 to 2026, with a drawdown of 79% against 92%; candidate.
+- **Result:** Sharpe +0.83 against buy and hold's +0.77 from 2015 to 2026, with a drawdown of 78% against 92%; candidate.
 
 ## The claim
 
@@ -114,3 +114,7 @@ Across the family's three trials, the four hand-picked slow members of `crypto-m
 ## Literature issues opened
 
 None. Its outside sources, López de Prado (2016) and DeMiguel, Garlappi and Uppal (2009), are reviewed already.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.75 to +0.83, the maximum drawdown from 79% to 78%, and the turnover from 1.90% to 1.01% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
