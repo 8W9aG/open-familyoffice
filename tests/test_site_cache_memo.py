@@ -1,5 +1,8 @@
 """The disk memo of the site build's slow pure functions (site_cache/memo.py, #3353)."""
 
+import multiprocessing
+import os
+import signal
 import sqlite3
 import sys
 import textwrap
@@ -182,3 +185,65 @@ def test_two_builds_in_one_process_and_folder_keep_adding_results(tmp_path):
     with site_memo.active(tmp_path):  # the same memo, after its save
         assert _square(8) == {"value": 64} and _square(7) == {"value": 49}
     assert CALLS == [(7, 0), (8, 0)]
+
+
+def _saved(folder: Path) -> int:
+    """How many results of _square the disk holds."""
+    files = list((folder / site_memo.FOLDER).glob(f"{__name__}._square-*.sqlite"))
+    if not files:
+        return 0
+    with sqlite3.connect(files[0]) as db:
+        (count,) = db.execute("SELECT count(*) FROM memo").fetchone()
+    db.close()
+    return count
+
+
+def _killed_build(folder: Path) -> None:
+    """Compute three results, then die as the kernel kills a build: no cleanup runs."""
+    site_memo.SAVE_SECONDS = 0.0  # each new result is due at once
+    with site_memo.active(folder):
+        for x in (11, 12, 13):
+            _square(x)
+        os.kill(os.getpid(), signal.SIGKILL)
+
+
+def test_a_killed_build_keeps_its_results_for_the_next_build(tmp_path):
+    child = multiprocessing.get_context("spawn").Process(target=_killed_build, args=(tmp_path,))
+    child.start()
+    child.join()
+    assert child.exitcode == -signal.SIGKILL
+    with site_memo.active(tmp_path):
+        assert [_square(x)["value"] for x in (11, 12, 13)] == [121, 144, 169]
+    assert CALLS == []  # each came from the disk
+
+
+def test_new_results_are_saved_once_each_interval(tmp_path, monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(site_memo.time, "monotonic", lambda: now[0])
+    with site_memo.active(tmp_path):
+        now[0] += site_memo.SAVE_SECONDS - 0.5
+        _square(1)
+        assert _saved(tmp_path) == 0  # the wait starts with the build
+        now[0] += 0.5
+        _square(1)
+        assert _saved(tmp_path) == 0  # a hit saves nothing
+        _square(2)
+        assert _saved(tmp_path) == 2
+        now[0] += site_memo.SAVE_SECONDS - 0.5
+        _square(3)
+        assert _saved(tmp_path) == 2  # the wait starts again after a save
+        now[0] += 0.5
+        _square(4)
+        assert _saved(tmp_path) == 4
+        _square(5)
+    assert _saved(tmp_path) == 5  # the rest, at the end
+
+
+def test_a_save_covers_every_memo(tmp_path, monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(site_memo.time, "monotonic", lambda: now[0])
+    with site_memo.active(tmp_path):
+        _square(9)
+        now[0] = site_memo.SAVE_SECONDS
+        labels.summary([0.1, -0.05], 1.0)  # another memo's result is the one that is due
+        assert _saved(tmp_path) == 1
