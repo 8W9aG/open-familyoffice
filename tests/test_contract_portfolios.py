@@ -289,3 +289,17 @@ def test_contract_portfolio_tax_skips_ruined_sleeve():
         {"a": ruined}, times, (-1.0, 0.0), (0.0, 0.0), {"a": [1.0, 1.0]}, "us", 1000.0
     )
     assert excess == pytest.approx(-0.5) and gap < 0
+
+
+def test_a_contract_portfolio_s_tax_reads_the_bills_of_its_calendar(tmp_path: Path, monkeypatch):
+    store = Store(tmp_path)
+    _fill(store)
+    contracts = event_replay.load(store, [Source("kalshi", "KXCPI")], NOW)
+    rep = event_replay.replay(contracts, _buy_yes, {"stake": 0.2}, NOW)
+    seen = []
+    real = betting_portfolios.contract_portfolio_tax
+    monkeypatch.setattr(betting_portfolios, "contract_portfolio_tax",
+                        lambda *a: seen.append(a) or real(*a))  # fmt: skip
+    p = _folio("a", weighting="equal")
+    ev = betting_portfolios.evaluate(p, {"a": rep}, "monthly", NOW, regime="us")
+    assert [list(a[3]) for a in seen] == [[b for _t, _r, b in ev.series]]

@@ -80,6 +80,7 @@ def test_each_switch_of_a_gate_pays_to_move_the_whole_sleeve():
     assert run.excess["a"] == pytest.approx([0.02, -0.002, 0.0, 0.018, 0.02, 0.02])
     assert run.exposures["a"] == [2.0, 0.0, 0.0, 2.0, 2.0, 2.0]
     assert run.charge("a", 4, 0.5) == pytest.approx(0.001)
+    assert calls[-1] == ("a", 4, 1.0)
     assert applied(spec, covers, {"a": [1.0] * 6}, {"a": [0.01] * 6}, None).charge is None
 
 
@@ -98,6 +99,7 @@ def test_the_labels_are_the_climb_s_and_an_hourly_sleeve_keeps_one_a_day(tmp_pat
     found = labelled(GATED, {"a": _run(hours)}, store).inside["a"]
     days = Sleeve(tuple(t[:10] for t in T), (0.01,) * 6, (1.0,) * 6, "")
     up = regimes.parse("up", UP)
+    assert up.reason == ""  # a portfolio's rule gives none
     points = {VIX: regimes.points(store.bars(VIX))}
     climbed = regimes.variants({"a": days}, [up], points)["a@up"].exposures
     assert found == tuple(x > 0 for x in climbed for _ in range(2))
@@ -107,8 +109,13 @@ def test_the_labels_are_the_climb_s_and_an_hourly_sleeve_keeps_one_a_day(tmp_pat
 def test_a_gate_with_no_series_or_no_labels_is_refused(tmp_path):
     with pytest.raises(ValueError, match="no fred/VIXCLS, which the gate 'up' of a reads"):
         labelled(GATED, {"a": _run()}, Store(tmp_path))
-    with pytest.raises(ValueError, match="no regime labels for a"):
-        weighed({"a": _run()}, {"a": [0.0] * 6}, T, [0.0] * 6, None, None, GATED)
+    two = replace(GATED, gates={"b": "up", "a": "up"})
+    with pytest.raises(ValueError, match="^no regime labels for a, b: evaluate the portfolio "
+                                         "with mixed_portfolios.evaluate_mixed$"):  # fmt: skip
+        weighed({"a": _run()}, {"a": [0.0] * 6}, T, [0.0] * 6, None, None, two)
+    bad = replace(GATED, rules={"up": {**UP, "window": 1}})
+    with pytest.raises(ValueError, match="^regime 'up': "):
+        labelled(bad, {"a": _run()}, Store(tmp_path))
 
 
 def test_the_evaluation_agrees_with_the_climb_when_moves_are_free():
@@ -139,6 +146,12 @@ def test_a_pool_block_runs_one_kind_as_sleeves_with_its_labels(tmp_path, monkeyp
     store = _store(tmp_path, range(11))  # it rises each day, so the gate is always open
     settings = Settings(None, "uk", seed=0)
     open_ = mixed_portfolios.evaluate_mixed(reg, p, store, NOW, settings)
+    seeds = []
+    real = betting_portfolios.evaluate
+    monkeypatch.setattr(betting_portfolios, "evaluate",
+                        lambda *a, **k: seeds.append(k["seed"]) or real(*a, **k))  # fmt: skip
+    mixed_portfolios.evaluate_mixed(reg, p, store, NOW, replace(settings, seed=7))
+    assert seeds == [7]
     falls = _store(tmp_path / "falls", range(11, 0, -1))
     shut = mixed_portfolios.evaluate_mixed(reg, p, falls, NOW, settings)
     assert open_.weights == {"a": pytest.approx(0.5), "b": pytest.approx(0.5)}

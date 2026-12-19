@@ -15,8 +15,9 @@ from open_familyoffice.metrics import dsr, psr
 from open_familyoffice.pooling import climb_report
 from open_familyoffice.pooling.climb_pool import calendar_of, climb, path, scorer
 from open_familyoffice.pooling.pool_spec import PoolSpec
-from open_familyoffice.pooling.search import Search, found, joined, per_period
+from open_familyoffice.pooling.search import Search, deflated, found, joined, per_period
 from open_familyoffice.units import SHARED_POOL
+from open_familyoffice.verdict import Case
 from tests.test_betting_portfolios import NOW, _portfolio, _rep
 from tests.test_climb_pool import DAYS, RISK, _sleeve, _world
 
@@ -90,3 +91,14 @@ def test_a_climbed_pool_s_dsr_counts_its_search():
             for e, ev in (("one", one), ("many", many))}  # fmt: skip
     assert "over 1 trial(s)" in said["one"] and "over 500 trial(s)" in said["many"]
     assert statistics.fmean(returns) != 0 and math.isfinite(many.metrics["dsr"].value)
+
+
+def test_two_trials_are_enough_for_a_variance_and_for_a_search():
+    two = found([0.1, 0.3], 100.0)
+    assert two.variance == pytest.approx(statistics.variance([1.0, 3.0]))
+    ones = joined([found([0.1], 100.0), found([0.3], 100.0)])
+    assert (ones.trials, ones.variance) == (2, pytest.approx(two.variance))
+    case = Case("portfolios", "p", "t", T[0], T[-1], [[0.0] * 31], 0, 0.0, [], 0.0, True)
+    counted = deflated(case, PoolSpec(trials=2, variance=1.0), T)
+    assert (counted.trials, counted.variance) == (2, pytest.approx(1 / 365.25))
+    assert deflated(case, PoolSpec(trials=1, variance=1.0), T) is case

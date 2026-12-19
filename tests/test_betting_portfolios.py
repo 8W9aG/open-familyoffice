@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import statistics
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import (
+    backtests,
     betting,
     betting_portfolios,
     cash,
@@ -18,6 +23,8 @@ from open_familyoffice import (
     units,
 )
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.harness_checks import tax_check
+from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 
@@ -323,3 +330,43 @@ def test_the_command_refuses_a_strategy_with_no_step_or_no_matches(tmp_path, mon
     gone = FileNotFoundError("no match file in /store/matches for D1")
     out = _command(monkeypatch, tmp_path, reg, {"a": _back_home, "c": _back_home}, gone)
     assert out.exit_code == 1 and "Error: no match file in /store/matches for D1" in out.output
+
+
+def test_a_shared_pool_passes_its_cap_its_costs_and_its_block_on(monkeypatch):
+    runs = {s: _rep([_day(0), _day(1)], [0.0, 0.1]) for s in "ab"}
+    seen = []
+    monkeypatch.setattr(betting_portfolios, "charges", lambda *a: ("charge", *a))
+    monkeypatch.setattr(betting_portfolios, "weighed", lambda *a: seen.append(a) or "all")
+    p = replace(_portfolio(units.SHARED_POOL), cap=0.4, pool=PoolSpec(2.0))
+    times, bills = [_day(0), _day(1)], [0.0, 0.0]
+    members = {s: ([], [0.1, 0.2], []) for s in "ab"}
+    assert betting_portfolios.weigh(p, runs, times, bills, "daily", members) == "all"
+    excess = {"a": [0.1, 0.2], "b": [0.1, 0.2]}
+    assert seen == [(runs, excess, times, bills, 0.4, ("charge", runs, times), p.pool)]
+
+
+def test_a_betting_portfolio_has_no_tax_check():
+    runs = {s: _rep([_day(0), _day(1), _day(2)], [0.0, 0.1, -0.05]) for s in "ab"}
+    ev = betting_portfolios.evaluate(_portfolio(), runs, "daily", NOW)
+    assert tax_check("uk").name not in [c.name for c in ev.checks]
+
+
+def test_a_portfolio_s_fingerprint_is_the_hash_of_each_field_that_is_set(monkeypatch):
+    monkeypatch.setattr(backtests, "fingerprint", lambda s, code="default": f"{s.id}@{code}")
+    reg = _registry(_strategy("a", ("E0",)), _strategy("b", ("E0",)))
+
+    def sha(**extra):
+        what = {"holdings": [{"strategy": s, "weight": None, "fingerprint": f"{s}@code"}
+                             for s in "ab"], "weighting": "hrp", "window": 5, **extra}  # fmt: skip
+        text = json.dumps(what, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(text.encode()).hexdigest()
+
+    holdings = _portfolio().holdings
+    bare = SimpleNamespace(holdings=holdings, weighting="hrp", window=5, cap=None)
+    assert backtests.portfolio_fingerprint(reg, bare, "code") == sha()
+    pool = PoolSpec(2.0)
+    regime = SimpleNamespace(hashed=lambda: {"level": 1}, signal=SimpleNamespace(id="s"))
+    full = SimpleNamespace(**{**vars(bare), "cap": 0.4}, buffer=0.1, regime=regime, pool=pool)
+    assert backtests.portfolio_fingerprint(reg, full, "code") == sha(
+        cap=0.4, buffer=0.1, regime={"level": 1, "signal": "s@code"},
+        pool=pool.hashed())  # fmt: skip

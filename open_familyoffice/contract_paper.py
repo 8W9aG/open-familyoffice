@@ -156,7 +156,7 @@ def periods(
     after = max([first, *ends])
     # A contract that closed by the first decision can't be bought, and the replay need not run
     # through it.
-    tradable = [c for c in contracts if c.closes > first]
+    tradable = [c for c in contracts if c.closes > first]  # pragma: no mutate, equivalent: >=
     try:
         rep = event_replay.replay(tradable, orders_step(ledger), s.parameters, at, bill_records,
                                   every=event_replay.step_of(s.horizon))  # fmt: skip

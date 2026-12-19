@@ -309,8 +309,11 @@ def weighed(replays: Mapping[str, Any], excess: Mapping[str, Sequence[float]],
     run = applied(spec, covers, {sid: rep.exposures for sid, rep in replays.items()}, excess,
                   charge)  # fmt: skip
     pool = pooled(times, owns, run.exposures, run.excess, bills, cap, run.charge, spec.budget)
-    report = capital.pool_report(pool.path, pool.demands, cap)
+    # The cap decides only the report's share of scaled periods, which the next line replaces.
+    report = capital.pool_report(pool.path, pool.demands, cap)  # pragma: no mutate
     report[capital.SCALED_DOWN] = Estimate(statistics.fmean(pool.scaled) if pool.scaled else 0.0)
-    return (list(pool.returns), list(pool.exposures),
-            {sid: [m * f for m, f in zip(ms, run.factors[sid], strict=True)]
-             for sid, ms in pool.path.items()}, report)  # fmt: skip
+    weights = {}
+    for sid, ms in pool.path.items():
+        pairs = zip(ms, run.factors[sid], strict=True)  # pragma: no mutate, equivalent: one length
+        weights[sid] = [m * f for m, f in pairs]
+    return list(pool.returns), list(pool.exposures), weights, report

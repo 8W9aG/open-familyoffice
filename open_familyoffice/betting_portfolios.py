@@ -279,9 +279,9 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     case = Case("portfolios", portfolio.id, at.isoformat(), times[0], times[-1], [returns], 0,
                 0.0, bills, excess, oracle, seed=seed,  # pragma: no mutate
                 lags=min(5, len(returns) - 1), block=min(5, len(returns)),  # pragma: no mutate
-                pbo_blocks=None, exposure=statistics.fmean(exposures),
-                cash_benchmark=True, bills=bills,  # pragma: no mutate
-                sharpe_gap=gap, bets=None if priced else orders)  # fmt: skip
+                pbo_blocks=None, cash_benchmark=True, bills=bills,  # pragma: no mutate, one row
+                exposure=statistics.fmean(exposures), sharpe_gap=gap,
+                bets=None if priced else orders)  # fmt: skip
     base = judge(deflated(case, portfolio.pool, times))
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip

@@ -243,6 +243,7 @@ def test_periods_stake_each_bet_at_its_day_s_bankroll_and_pay_bills_on_idle_cash
     e2 = e1 * (1 + r2)
     r3 = (-0.1 * e1 + (e2 - 0.1 * e1) * bill) / e2
     assert [r[1] for r in rows] == pytest.approx([r1, r2, r3])
+    assert [r[3] for r in rows] == pytest.approx([0.1, (0.1 + 0.1 * e1) / e1, 0.1 * e1 / e2])
 
 
 def test_periods_need_a_ledger_and_a_full_day():
@@ -280,9 +281,11 @@ def test_a_betting_strategy_s_paper_part_comes_from_its_periods(tmp_path, monkey
                                                 for d, r in ((14, 0.01), (15, -0.02),
                                                              (16, 0.03))]}])  # fmt: skip
     monkeypatch.setattr(contract_paper, "part_of", lambda ledger: seen.append(ledger) or part)
-    monkeypatch.setattr(closing, "numbers", lambda ledger: [("CLV", "x")])
+    counted = []
+    monkeypatch.setattr(closing, "numbers", lambda ledger: counted.append(ledger) or [("CLV", "x")])
     found = contract_paper.paper(registry, "strategies", s, store, None)
     assert seen[0][0]["decided"] == ["e"]
+    assert counted == [store.ledger("strategies", SID)]
     assert found.numbers == (*part.numbers, ("CLV", "x"))  # the close follows the return
     monkeypatch.setattr(contract_paper, "part_of", lambda ledger: None)
     assert contract_paper.paper(registry, "strategies", s, store, None) is None
@@ -547,3 +550,37 @@ def test_a_held_standing_division_keeps_the_live_interval(tmp_path, monkeypatch)
     assert betting_paper.pull(registry, store, T0, api) == {key: "ok"}
     later = T0 + betting_paper.ODDS_EVERY
     assert betting_paper.pull(registry, store, later, api) == {key: "ok"}
+
+
+def _settled_at(at, *results):
+    return {"at": at.isoformat(), "settled": [{"event": e, "result": r} for e, r in results]}
+
+
+def test_every_bet_that_settles_in_one_day_counts():
+    day = datetime(2026, 1, 5, tzinfo=UTC)
+    noon = (day + timedelta(hours=12)).isoformat()
+    ledger = [_bet("lost", noon, share=0.05), _bet("won", noon), _bet("too", noon, odds=3.0),
+              _settled_at(day + timedelta(hours=20), ("lost", "A"), ("won", "H"),
+                          ("too", "H"))]  # fmt: skip
+    [row] = betting_paper.periods(ledger, day + DAY)
+    assert row[1] == pytest.approx(-0.05 + 0.1 * 1.0 + 0.1 * 2.0)
+    assert row[3] == pytest.approx(0.25)
+
+
+def test_a_bet_placed_or_settled_at_midnight_counts_once_on_the_day_that_starts():
+    day = datetime(2026, 1, 5, tzinfo=UTC)
+    ledger = [{"at": day.isoformat()}, _bet("a", (day + DAY).isoformat()),
+              _settled_at(day + 2 * DAY, ("a", "H"))]  # fmt: skip
+    rows = betting_paper.periods(ledger, day + 4 * DAY)
+    assert [r[1] for r in rows] == pytest.approx([0.0, 0.0, 0.1, 0.0])
+    assert [r[3] for r in rows] == pytest.approx([0.0, 0.1, 0.1, 0.0])
+
+
+def test_an_account_that_lost_everything_earns_and_stakes_nothing():
+    day = datetime(2026, 1, 5, tzinfo=UTC)
+    ledger = [_bet("a", day.isoformat(), share=1.0), _settled_at(day, ("a", "A")),
+              _bet("b", (day + DAY).isoformat())]  # fmt: skip
+    old = (day - DAY).isoformat()
+    bills = [{"time": old, "seen_at": old, "values": {"value": 3.6}}]
+    rows = betting_paper.periods(ledger, day + 3 * DAY, bills)
+    assert [(r[1], r[3]) for r in rows] == [(-1.0, 1.0), (0.0, 0.0), (0.0, 0.0)]

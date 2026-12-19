@@ -369,7 +369,7 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     held = [registry.strategies[h.strategy] for h in p.holdings]
     bars = bar_horizon(finest([s.horizon for s in held]))
     # Only windowed weightings read closes, strictly as visible at ``at`` (before its close).
-    closes = {}
+    closes = {}  # pragma: no mutate, equivalent: no other weighting reads it
     if p.weighting in WINDOWED_WEIGHTINGS:
         closes = portfolio_closes(registry, store, p.tickers, at, bars)
     combined: dict[str, float] = {}

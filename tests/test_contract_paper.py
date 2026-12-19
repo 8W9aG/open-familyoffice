@@ -406,3 +406,23 @@ def test_an_hourly_contract_strategy_pulls_its_series_each_hour_and_decides_on_t
     assert (first, second) == (_at(3) + timedelta(hours=5), _at(3) + timedelta(hours=6))
     newest = max(t.time for t in seen[0].trades)
     assert newest == _at(3) + timedelta(hours=5, minutes=30)  # pulled in the same day
+
+
+def test_an_hourly_strategy_s_periods_replay_at_its_own_step(monkeypatch: pytest.MonkeyPatch):
+    seen = []
+
+    def replay(*_args: Any, **kwargs: Any) -> Any:
+        seen.append(kwargs)
+        raise ValueError("no contract")
+
+    monkeypatch.setattr(event_replay, "replay", replay)
+    ledger = [{"at": _at(1).isoformat(), "orders": [], "returns": []}]
+    assert contract_paper.periods(ledger, [], _strategy("hourly"), _at(5)) == []
+    assert seen == [{"every": timedelta(hours=1)}]
+
+
+def test_part_of_reads_a_line_with_no_returns_as_no_periods():
+    rows = [[_at(d).isoformat(), 0.01 * d, 0.0001] for d in (2, 3, 4, 5)]
+    full = contract_paper.part_of([{"returns": rows}])
+    assert full is not None
+    assert contract_paper.part_of([{"at": _at(1).isoformat()}, {"returns": rows}]) == full
