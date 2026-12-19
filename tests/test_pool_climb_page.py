@@ -79,3 +79,10 @@ def test_the_page_says_how_many_trials_the_verdict_counts(root, tmp_path):  # no
     page = (_pages(root, folder, tmp_path / "dist") / "portfolios" / "mix.html").read_text()
     assert f"These climbs made {report['search']['trials']:,} trials." in page
     assert "The pool's verdict counts 98,765, with every earlier climb for it." in page
+
+
+def test_only_a_portfolio_s_page_looks_for_a_climbed_pool(root, tmp_path, monkeypatch):  # noqa: F811
+    asked = []
+    monkeypatch.setattr(climb_report, "published", lambda _f, uid: asked.append(uid))
+    _pages(root, tmp_path / "backtests", tmp_path / "dist")
+    assert asked == ["mix"]

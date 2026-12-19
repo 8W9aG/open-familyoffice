@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
+from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.pooling import regimes
@@ -54,8 +55,9 @@ def labelled(spec: PoolSpec, replays: Mapping[str, Any], store: Store) -> PoolSp
                              f"which the gate {gate!r} of {sid} reads")  # fmt: skip
         own = [t[:10] for t in replays[sid].times]
         days = tuple(sorted(set(own)))
-        cutoffs = regimes.starts(Sleeve(days, (), (), ""))
-        by_day = {d: regimes.holds(regime, series, c) for d, c in zip(days, cutoffs, strict=True)}
+        cutoffs = regimes.starts(Sleeve(days, (), (), ""))  # pragma: no mutate, reads days only
+        pairs = zip(days, cutoffs, strict=True)  # pragma: no mutate, equivalent: one length
+        by_day = {d: regimes.holds(regime, series, c) for d, c in pairs}
         inside[sid] = tuple(by_day[d] for d in own)
     return replace(spec, inside=inside)
 
@@ -103,13 +105,18 @@ def applied(spec: PoolSpec, covers: Mapping[str, Sequence[int | None]],
     for sid, own in exposures.items():
         size = spec.sizes.get(sid, 1.0)
         held = [size if i else 0.0 for i in spec.inside.get(sid, (True,) * len(own))]
-        asks[sid] = [x * f for x, f in zip(own, held, strict=True)]
+        asked = zip(own, held, strict=True)  # pragma: no mutate, equivalent: one length
+        asks[sid] = [x * f for x, f in asked]
         factors[sid] = [0.0 if k is None else held[k] for k in covers[sid]]
-        earned[sid] = [x * f for x, f in zip(excess[sid], factors[sid], strict=True)]
-        for j, (was, now) in enumerate(zip(covers[sid], covers[sid][1:], strict=False)):
+        gains = zip(excess[sid], factors[sid], strict=True)  # pragma: no mutate, one length
+        earned[sid] = [x * f for x, f in gains]
+        for j, (was, now) in enumerate(pairwise(covers[sid])):
             if charge and was is not None and now is not None and held[was] != held[now]:
                 at = j if held[was] else j + 1  # what it leaves, or what it enters
                 earned[sid][j + 1] -= charge(sid, at, size)
+
+    if charge is None:
+        return Applied(asks, earned, factors, None)
 
     def sized(sid: str, j: int, moved: float) -> float:
         """The cost of changing a sleeve's multiplier by ``moved``, on its sized money.
@@ -122,6 +129,6 @@ def applied(spec: PoolSpec, covers: Mapping[str, Sequence[int | None]],
         Returns:
             The cost, as a share of the starting bankroll.
         """
-        return charge(sid, j, moved * spec.sizes.get(sid, 1.0)) if charge else 0.0
+        return charge(sid, j, moved * spec.sizes.get(sid, 1.0))
 
-    return Applied(asks, earned, factors, sized if charge else None)
+    return Applied(asks, earned, factors, sized)

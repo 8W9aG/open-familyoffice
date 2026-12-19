@@ -18,6 +18,7 @@ ratios a year (:mod:`pooling.search`). A climbed pool must state it.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Collection
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -149,7 +150,7 @@ def _search(path: Path, block: dict[str, Any]) -> tuple[int, float]:
     trials, variance = s["trials"], s["variance"]
     if isinstance(trials, bool) or not isinstance(trials, int) or trials < 2:
         raise RegistryError(f"{path}: the pool's search has {trials!r} trials: give 2 or more")
-    if not _number(variance, float("inf")):
+    if not _number(variance, math.inf):
         raise RegistryError(f"{path}: the variance of the pool's search is not above 0")
     return trials, float(variance)
 
@@ -182,7 +183,7 @@ def read(path: Path, f: dict[str, Any], weighting: str | None,
                             f"and at most {MOST:g}")  # fmt: skip
     sizes = _by_strategy(path, block, "sizes", held)
     for sid, size in sizes.items():
-        if not _number(size, float("inf")):
+        if not _number(size, math.inf):
             raise RegistryError(f"{path}: the pool's size of {sid} is not a number above 0")
     gates = _by_strategy(path, block, "gates", held)
     return PoolSpec(float(budget), {s: float(x) for s, x in sizes.items()}, dict(gates),

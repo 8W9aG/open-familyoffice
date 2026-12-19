@@ -65,8 +65,26 @@ def test_an_empty_block_gives_the_defaults_and_needs_no_regimes(tmp_path):
     ],
 )
 def test_a_bad_block_is_refused(tmp_path, block, match):
-    with pytest.raises(RegistryError, match=match):
+    with pytest.raises(RegistryError, match=match) as error:
         _read(tmp_path, block)
+    assert str(error.value).startswith(f"{tmp_path / 'portfolios' / 'p.yaml'}: ")
+
+
+def test_gates_with_no_regime_are_listed_with_the_file_of_the_regimes(tmp_path):
+    with pytest.raises(RegistryError) as error:
+        _read(tmp_path, {"gates": {"a": "panic", "b": "fear"}})
+    file = tmp_path / "regimes.yaml"
+    assert str(error.value).endswith(f": the pool's gates name fear, panic, no regime of {file}")
+
+
+def test_a_portfolio_s_error_names_its_file(tmp_path):
+    data = {"name": "P", "description": "D", "status": "prelive", "weighting": SHARED_POOL,
+            "strategies": [{"strategy": "a"}, {"strategy": "b"}]}  # fmt: skip
+    path = _path(tmp_path)
+    for bad in ({"cap": 2}, {"buffer": 2}, {"wanted": 1}):
+        with pytest.raises(RegistryError) as error:
+            _portfolio(path, {**data, **bad})
+        assert str(error.value).startswith(f"{path}: ")
 
 
 def test_a_block_states_its_search(tmp_path):

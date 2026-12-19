@@ -9,11 +9,13 @@ from types import SimpleNamespace
 import pytest
 
 from open_familyoffice import betting, contract_paper, event_replay, tick
+from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import PAPER_VENUE, VENUES
+from open_familyoffice.harness import CAPITAL
 from open_familyoffice.pooling import paper
 from open_familyoffice.pooling.pool_spec import PoolSpec
 from open_familyoffice.store import Bar, Store
-from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry, Source
+from open_familyoffice.units import SHARED_POOL, Holding, Portfolio, Registry, Source, Strategy
 from tests.test_harness import FREE
 
 START = datetime(2026, 1, 5, 0, 7, tzinfo=UTC)  # the pool's first tick
@@ -35,8 +37,9 @@ def _pool(spec=None, held=("bet", "contract", "price"), status="live") -> Portfo
 @pytest.fixture
 def world(tmp_path, monkeypatch):
     """A registry of one member of each kind, and their ledgers from 2 to 10 January."""
-    monkeypatch.setattr(betting, "is_betting", lambda _r, s: KINDS[s.id] == "bets")
-    monkeypatch.setattr(event_replay, "is_contracts", lambda _r, s: KINDS[s.id] == "contracts")
+    kind = lambda r, s: KINDS[r.strategies[s.id].id]  # noqa: E731 (it needs the registry)
+    monkeypatch.setattr(betting, "is_betting", lambda r, s: kind(r, s) == "bets")
+    monkeypatch.setattr(event_replay, "is_contracts", lambda r, s: kind(r, s) == "contracts")
     store = Store(tmp_path)
     for k in range(2, 11):
         end = _day(k).isoformat()
@@ -61,6 +64,7 @@ def _rows(store):
 def test_a_pool_starts_then_records_each_period_of_the_three_kinds_once(world):
     store, p = world[1], _pool()
     assert _act(world, p, START) == "started" and _rows(store) == []
+    assert store.last_action("portfolios", "p") == START
     assert _act(world, p) == "acted"
     rows = _rows(store)
     # The period that ends on the 5th began before the start, and so did the 6th's.
@@ -69,6 +73,7 @@ def test_a_pool_starts_then_records_each_period_of_the_three_kinds_once(world):
     assert rows[1][1] == pytest.approx(0.002 + 0.01)  # no bet on the 8th
     assert [r[3] for r in rows[:2]] == pytest.approx([0.2 + 0.5 + 0.5, 0.5 + 0.5])
     assert _act(world, p) == "nothing new" and _rows(store) == rows
+    assert [line["orders"] for line in store.ledger("portfolios", "p")] == [[], []]
 
 
 def test_a_period_waits_until_every_member_s_record_covers_it(world):
@@ -125,6 +130,9 @@ def test_a_price_member_earns_the_bill_rate_on_its_idle_cash():
     run = paper.price_track(ledger, FREE, bills)
     assert run.returns == pytest.approx(run.bills) and run.returns[0] > 0
     assert run.exposures == (0.0, 0.0)
+    assert run.oracle_caught is True and run.capital == CAPITAL and run.model is FREE
+    assert run.run.returns == run.hold.returns == run.returns
+    assert run.market.cash and [t.isoformat() for t in run.market.times][-1] == run.times[-1]
 
 
 def test_the_tick_sends_a_pool_here_and_pulls_its_gates_series(world, monkeypatch):
@@ -149,3 +157,72 @@ def test_the_site_shows_the_pool_s_own_periods(world):
     part = contract_paper.paper(registry, "portfolios", p, store, FREE)
     assert part is not None
     assert (part.start, part.end) == (_day(7).isoformat(), _day(10).isoformat())
+
+
+def test_the_first_period_counts_when_it_starts_at_the_pool_s_start(world):
+    p = _pool()
+    _act(world, p, _day(7))
+    _act(world, p)
+    assert [r[0] for r in _rows(world[1])] == [_day(k).isoformat() for k in (8, 9, 10)]
+
+
+def test_the_calendar_s_first_period_has_no_known_start_so_it_never_counts(world):
+    p = _pool()
+    _act(world, p, _day(1))
+    _act(world, p)
+    assert _rows(world[1])[0][0] == _day(3).isoformat()  # the members' first ends on the 2nd
+
+
+def test_the_evaluation_s_rule_gets_the_cap_the_bills_and_the_costs(world, monkeypatch):
+    registry, store = world
+    p = replace(_pool(), cap=0.4)
+    rate = [Bar(_day(1).isoformat(), {"value": 3.6})]
+    store.record(RISK_FREE, rate, _day(1))
+    _act(world, p, START)
+    seen = {}
+    real = paper.weighed
+
+    def spy(*args):
+        seen["weighed"] = args
+        return real(*args)
+
+    def charges(runs, times):
+        seen["charges"] = (runs, times)
+
+    monkeypatch.setattr(paper, "weighed", spy)
+    monkeypatch.setattr(paper, "charges", charges)
+    assert _act(world, p) == "acted"
+    runs, _excess, times, bills, cap, charge, _spec = seen["weighed"]
+    assert cap == 0.4 and charge is None and list(runs) == list(KINDS)
+    assert seen["charges"] == (runs, times)
+    assert bills[1:] == pytest.approx([3.6 / 100 / 360] * (len(times) - 1))
+    assert _rows(store)[0][2] == pytest.approx(3.6 / 100 / 360)
+
+
+def test_a_shut_gate_s_sale_of_a_price_member_pays_its_costs(world, monkeypatch):
+    seen = []
+
+    def charges(_runs, _times):
+        return lambda sid, _k, moved: seen.append(sid) or 0.01 * moved
+
+    monkeypatch.setattr(paper, "charges", charges)
+    inside = {"price": (True, True, True, True, True, False, False, False)}
+    monkeypatch.setattr(paper, "labelled", lambda spec, *_a: replace(spec, inside=inside))
+    p = _pool(PoolSpec(3.0, {}, {"price": "up"}, {"up": UP}))
+    _act(world, p, START)
+    assert _act(world, p) == "acted" and set(seen) == {"price"}
+
+
+def test_a_long_error_of_a_pool_is_cut_to_300_characters(world, monkeypatch):
+    def fail(*_args):
+        raise ValueError("x" * 400)
+
+    _act(world, _pool(), START)
+    monkeypatch.setattr(paper, "periods", fail)
+    assert len(_act(world, _pool())) == 300
+
+
+def test_a_series_that_is_pulled_hourly_only_doesn_t_stop_the_others(world):
+    news, rate = Source("gdelt", "SPY"), Source("fred", "DGS10")
+    s = Strategy("n", "N", "D", "daily", "live", (), (news, rate), {}, benchmark="cash")
+    assert (rate, "daily") in tick._active_needs(Registry({}, {}, {"n": s}, {}))

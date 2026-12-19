@@ -112,6 +112,34 @@ def test_daily_strategy_paper_ledger_matches_backtest_decisions_fills_and_return
     }
 
 
+def test_a_buffered_strategys_paper_ledger_keeps_the_weights_the_backtest_holds(
+    tmp_path, monkeypatch
+):
+    sizing = {"weights": "equal", "side": "long", "buffer": "band"}
+    rule = spec.check({"score": {"price": {}}, "sizing": sizing}, {"band": 0.1})
+    strategy = replace(_momentum_strategy("spy-band", "SPY"), rule=rule, parameters={"band": 0.1})
+    registry = _yahoo_registry(strategy)
+    source = registry.tickers["SPY"].sources[0]
+    monkeypatch.setattr(tick.code, "targets_for", lambda *_a: lambda _d, _n: {"SPY": 0.5})
+    days = [datetime(2026, 1, d, NY_MIDNIGHT, tzinfo=UTC) for d in (2, 5, 6, 7)]
+    store = Store(tmp_path)
+    for day, close in zip(days, [100.0, 120.0, 144.0, 144.0], strict=True):
+        seen = (day + timedelta(days=1)).replace(hour=0, minute=7)
+        store.record(source, [Bar(day.isoformat(), {"Close": close})], seen, DAILY)
+        assert tick.act_strategy(registry, store, strategy, seen, lambda _id: None) == "acted"
+    paper = [line["targets"]["SPY"] for line in store.ledger("strategies", strategy.id)]
+    # The first rise of 20% takes 0.5 to 0.6 / 1.1, inside the buffer, so it stays. The second
+    # takes that to 0.59, past the buffer, so it trades back to 0.5 (#3566).
+    assert paper == pytest.approx([0.5, 0.6 / 1.1, 0.5, 0.5])
+
+    records = {source: store.records(source, DAILY)}
+    m = market({"SPY": records[source]}, days[-1] + timedelta(days=30),
+               {"SPY": backfill(DAILY)[source.dataset]})  # fmt: skip
+    policy = strategy_policy(registry, strategy, records, lambda _d, _n: {"SPY": 0.5})
+    backtest = simulate(m, policy, FREE, CAPITAL, DAILY)
+    assert [held["SPY"] for held in backtest.held] == pytest.approx(paper[:-1])
+
+
 def test_weekly_strategy_acts_once_per_week_on_first_closed_bar(tmp_path):
     strategy = _momentum_strategy("spy-weekly", "SPY", horizon="weekly")
     registry = _yahoo_registry(strategy)

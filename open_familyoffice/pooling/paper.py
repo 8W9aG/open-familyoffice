@@ -153,13 +153,15 @@ def periods(store: Store, p: Portfolio, spec: PoolSpec, runs: Mapping[str, Track
     ends = [datetime.fromisoformat(t) for t in times]
     known = cash.bill_returns(bill_records, ends)
     bills = [known.get(end, 0.0) for end in ends]
-    excess = {sid: aligned(cast(Any, run), times, bills)[1] for sid, run in runs.items()}
+    sleeves = cast(Mapping[str, Any], runs)  # pragma: no mutate, equivalent: cast does nothing
+    excess = {sid: aligned(run, times, bills)[1] for sid, run in sleeves.items()}
     returns, used, _path, _report = weighed(runs, excess, times, bills, p.cap,
                                             charges(runs, times),
                                             labelled(spec, runs, store))  # fmt: skip
     through = min(run.times[-1] for run in runs.values())
     starts = {end: start for start, end in pairwise(times)}
-    return [[t, r, b, u] for t, r, b, u in zip(times, returns, bills, used, strict=True)
+    rows = zip(times, returns, bills, used, strict=True)  # pragma: no mutate, one length
+    return [[t, r, b, u] for t, r, b, u in rows
             if starts.get(t, "") >= since and after < t <= through]  # fmt: skip
 
 

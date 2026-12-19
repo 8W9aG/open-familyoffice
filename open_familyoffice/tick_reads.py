@@ -21,6 +21,7 @@ from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon, due, finest
+from open_familyoffice.sizing.weights import drift
 from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.split_basis import carried
 from open_familyoffice.store import Bar, Store
@@ -297,13 +298,7 @@ def drifted_at(ledger: Sequence[dict[str, Any]], at: datetime,
     entry = next((e for e in reversed(ledger) if datetime.fromisoformat(e["at"]) <= at), None)
     if entry is None:
         return {}
-    then = entry.get("prices", {})
-    moves = {t: prices[t] / then[t] - 1 if then.get(t) and t in prices else 0.0
-             for t in entry["targets"]}  # fmt: skip
-    value = 1 + sum(w * moves[t] for t, w in entry["targets"].items())
-    if value <= 0:
-        return dict(entry["targets"])
-    return {t: w * (1 + moves[t]) / value for t, w in entry["targets"].items()}
+    return drift(entry["targets"], entry.get("prices", {}), prices)
 
 
 def portfolio_closes(
