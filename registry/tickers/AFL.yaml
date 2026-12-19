@@ -1,0 +1,8 @@
+name: Australian Football League (AFL)
+market: sports betting
+venue: Australian bookmakers
+regulated: true
+currency: AUD
+sources:
+  - dataset: afl-tables
+    symbol: AFL

@@ -3,6 +3,7 @@
 import importlib
 import math
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from open_familyoffice.metrics import eta, lag1
 ROOT = Path(__file__).parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 backtest = importlib.import_module("backtest")
+backtest_betting = importlib.import_module("backtest_betting")
 
 
 def test_the_summary_compounds_annualises_and_finds_the_worst_fall():
@@ -135,3 +137,31 @@ def test_family_members_expands_and_deduplicates_in_order():
         "rev-a",
         "other",
     ]
+
+
+def test_a_betting_run_reads_the_first_folder_with_every_match_table(tmp_path):
+    from open_familyoffice.data.markets import football
+    from open_familyoffice.units import Source, Strategy, Ticker
+
+    tickers = {"AFL": Ticker("AFL", "AFL", "sports betting", "v", True, "AUD",
+                             (Source("afl-tables", "AFL"),))}  # fmt: skip
+    registry = type("R", (), {"tickers": tickers})()
+    unit = Strategy("afl-x", "x", "x", "daily", "prelive", ("AFL",), (), {})
+    store, root, staging = tmp_path / "store", tmp_path / "root", tmp_path / "staging"
+    row = {"division": "AFL", "season": "2024", "date": "2024-03-01", "home": "A", "away": "B",
+           "home_goals": 1, "away_goals": 0, "odds": {}}  # fmt: skip
+
+    def save(folder):
+        football.save(folder, "AFL", [row], datetime(2024, 3, 2, tzinfo=UTC))
+
+    # No folder has the table, and no staging folder exists: the strategy's store.
+    assert backtest_betting.match_tables(registry, unit, [store, root], staging) == store
+    save(staging / "aussportsbetting")
+    assert backtest_betting.match_tables(registry, unit, [store, root], staging) == (
+        staging / "aussportsbetting"
+    )
+    save(staging / "afl-tables")  # the ticker's own dataset comes first
+    found = backtest_betting.match_tables(registry, unit, [store, root], staging)
+    assert found == staging / "afl-tables"
+    save(root)
+    assert backtest_betting.match_tables(registry, unit, [store, root], staging) == root

@@ -28,8 +28,10 @@ the two sources' times. So the 7 are as close as the timing lets any mean be
 **AFL.** The tick pulls the AFL's odds with no strategy on them, to build a history of quotes
 (``paper_trading.betting.STANDING``, #1504). An AFL pull names Pinnacle and nine Australian
 bookmakers (:data:`TWO_WAY`). AFL's head-to-head market has two outcomes, so a row's draw price
-is None when a bookmaker gives none. The rows keep The Odds API's team names, which
-``afl.ODDS_API_TEAMS`` maps to AFL Tables' names.
+is None when a bookmaker gives none. Then :func:`average` takes the mean of the home and away
+prices only. The rows keep The Odds API's team names, which ``afl.ODDS_API_TEAMS`` maps to AFL
+Tables' names. ``paper_trading.betting.fixture`` joins a quote to the AFL Tables rows with them
+(#3508).
 
 **The tables.** ``odds/<division>.jsonl`` keeps every pull's rows, each with ``pulled``. So the
 price of each bet can be checked against the quote that the tick saw. ``scores/<division>.jsonl``
@@ -45,7 +47,7 @@ import urllib.request
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 from open_familyoffice.data.markets import web  # also installs the redirect rules for every request
@@ -163,25 +165,28 @@ def _prices(event: Mapping[str, Any], book: Mapping[str, Any],
     return None
 
 
-def average(books: Mapping[str, Sequence[float | None]],
-            minimum: int = MIN_AVERAGE) -> tuple[float, float, float] | None:  # fmt: skip
+def average(books: Mapping[str, Sequence[float | None]], minimum: int = MIN_AVERAGE,
+            two_way: bool = False) -> tuple[float, float | None, float] | None:  # fmt: skip
     """The mean of each outcome's decimal price over the bookmakers, as football-data's ``Avg``.
 
     Args:
         books: Each bookmaker's ``[home, draw, away]`` by its Odds API key, as a row of
             :func:`quotes` has them.
         minimum: The fewest bookmakers that make an average.
+        two_way: Whether the market has no draw price, as AFL's (:data:`TWO_WAY`).
 
     Returns:
-        ``(home, draw, away)``, or None when fewer than ``minimum`` bookmakers have all three
-        prices. An exchange (:data:`NOT_AVERAGED`) is never in the mean.
+        ``(home, draw, away)``, or None when fewer than ``minimum`` bookmakers have each price.
+        In a two-way market, the mean is over the home and away prices, and the draw is None.
+        An exchange (:data:`NOT_AVERAGED`) is never in the mean.
     """
-    full = [[float(x) for x in p if x is not None] for k, p in books.items()
-            if k not in NOT_AVERAGED and None not in p]  # fmt: skip
+    outcomes = (0, 2) if two_way else (0, 1, 2)
+    full = [p for k, p in books.items()
+            if k not in NOT_AVERAGED and all(p[i] is not None for i in outcomes)]  # fmt: skip
     if len(full) < minimum:
         return None
-    home, draw, away = (sum(p[i] for p in full) / len(full) for i in range(3))
-    return home, draw, away
+    mean = {i: sum(cast(float, p[i]) for p in full) / len(full) for i in outcomes}
+    return mean[0], mean.get(1), mean[2]
 
 
 def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:

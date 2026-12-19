@@ -53,6 +53,7 @@ from open_familyoffice.tearsheet_members import in_market_kept
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import backtest_as_of  # noqa: E402
+import backtest_betting  # noqa: E402
 import backtest_jobs  # noqa: E402
 from backtest_format import (  # noqa: E402
     SPLIT,
@@ -261,62 +262,6 @@ def split_only(unit: Any, folder: Path = BACKTESTS) -> dict[str, Any]:
     return kept
 
 
-def _run_betting(
-    registry: Any, unit: Any, root: Path, now: datetime
-) -> tuple[Any, Any]:  # pragma: no cover (network and betting evaluator)
-    """Pull bill rates and match tables, then evaluate a sports-betting strategy (#742).
-
-    Args:
-        registry: The loaded registry.
-        unit: The sports-betting strategy unit.
-        root: Local store root containing ``<strategy>`` and ``shared``.
-        now: Evaluation timestamp, UTC.
-
-    Returns:
-        The strategy unit and its :class:`Evaluation`.
-
-    Raises:
-        SystemExit: No betting ``step`` function, a division with no match file, or no rows.
-    """
-    from open_familyoffice import betting
-    from open_familyoffice.cash import RISK_FREE
-    from open_familyoffice.data.markets import football
-    from open_familyoffice.data.markets.fetchers import FETCHERS
-    from open_familyoffice.pullcache import pull_through, shared_store
-    from open_familyoffice.schedule import DAILY
-    from open_familyoffice.store import Store
-
-    step = betting.step_for(unit)
-    if step is None:
-        raise SystemExit(f"{unit.id} has no betting step() in strategies/")
-    store = Store(root / unit.id)
-    plan = {(RISK_FREE, DAILY): DAILY}
-    pull_through(store, shared_store(root), FETCHERS, plan, datetime.now(UTC),
-                 seed=seed_cache)  # the pull runs now (#2834)  # fmt: skip
-    divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
-    # Look for match tables in the strategy store, the root store, or the local staging folder.
-    staging = Path.home() / ".cache/open-familyoffice/volume-staging/football-data"
-    found = (c for c in (store.root, root, staging) if all(football.has(c, d) for d in divisions))
-    match_root = next(found, store.root)
-    try:
-        matches = betting.load_matches(match_root, divisions, now)
-    except FileNotFoundError as e:
-        raise SystemExit(f"{unit.id}: {e}") from e
-    if not matches:
-        raise SystemExit(f"{unit.id}: no match rows in {match_root / football.MATCHES}")
-    print(f"running the betting evaluator on {unit.id}", file=sys.stderr, flush=True)
-    result = betting.evaluate(
-        unit,
-        matches,
-        step,
-        now,
-        bill_records=store.records(RISK_FREE, DAILY),
-        family=recorded_family(registry, unit),
-    )
-    store.evaluate(result)
-    return unit, result
-
-
 def run(
     strategy: str,
     root: Path,
@@ -360,7 +305,7 @@ def run(
     unit = registry.strategies[strategy]
     now = at if at is not None else datetime.now(UTC)
     if betting.is_betting(registry, unit):
-        return (*_run_betting(registry, unit, root, now), None)
+        return (*backtest_betting.run_betting(registry, unit, root, now), None)
     if event_replay.is_contracts(registry, unit):
         from backtest_contracts import run_contracts
 
