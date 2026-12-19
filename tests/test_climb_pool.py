@@ -184,6 +184,12 @@ def test_every_control_of_the_registry_is_known_by_its_ending():
     assert said <= controls and "insider-copy-hashed" in controls
 
 
+def test_the_same_seed_gives_the_same_report():
+    a, b = (climb_report.run("p", _world(), DAYS, 0.10, (1.0,), 20, 3, lambda _line: None)
+            for _ in range(2))  # fmt: skip
+    assert climb_report.dumps(a) == climb_report.dumps(b)
+
+
 # The report and the command
 
 
@@ -241,6 +247,7 @@ def test_the_command_climbs_from_the_records(tmp_path, monkeypatch):
     reg = type("R", (), {"strategies": dict.fromkeys(ids)})()
     monkeypatch.setattr(units, "load", lambda *_a: reg)
     monkeypatch.setattr("open_familyoffice.backtests.BACKTESTS", tmp_path)
+    monkeypatch.setattr("open_familyoffice.pullcache.CACHE", tmp_path / "cache")  # no series
     out = tmp_path / "climb.json"
     result = CliRunner().invoke(cli.main, ["climb-pool", "p", "--cap", "2", "--reps", "30",
                                            "--since", "2001-01-01", "--store", str(tmp_path),

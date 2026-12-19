@@ -41,6 +41,7 @@ from open_familyoffice.bootstrap import stationary
 from open_familyoffice.crash import Q
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.pool_score import LOW, Step
+from open_familyoffice.pooling.regimes import parent
 from open_familyoffice.pooling.sleeve_pool import pooled
 from open_familyoffice.pooling.sleeves import Sleeve, on
 
@@ -115,6 +116,27 @@ def calendar_of(sleeves: Mapping[str, Sleeve], days: Sequence[str], risk: float)
                     {s: [x * sizes[s] for x in sleeves[s].exposures] for s in kept},
                     {s: sleeves[s] for s in kept}, per_year(days),
                     {s: sizes[s] for s in kept})  # fmt: skip
+
+
+def with_variants(cal: Calendar, gated: Mapping[str, Sleeve]) -> Calendar:
+    """The calendar with gated variants as candidates, each at its strategy's size.
+
+    A variant keeps its strategy's size, so a gate only takes capital away. Sizing it on its
+    volatility inside its regime would size it up after the gate is chosen.
+
+    Args:
+        cal: The calendar.
+        gated: Each gated variant, by its id (:mod:`pooling.regimes`).
+
+    Returns:
+        The calendar with the variants whose strategy it holds.
+    """
+    kept = {s: v for s, v in gated.items() if parent(s) in cal.sizes}
+    sizes = {**cal.sizes, **{s: cal.sizes[parent(s)] for s in kept}}
+    excess = {s: [x * sizes[s] for x in on(v, cal.days)] for s, v in kept.items()}
+    exposures = {s: [x * sizes[s] for x in v.exposures] for s, v in kept.items()}
+    return Calendar(cal.days, {**cal.excess, **excess}, {**cal.exposures, **exposures},
+                    {**cal.sleeves, **kept}, cal.per_year, sizes)  # fmt: skip
 
 
 def path(cal: Calendar, members: Sequence[str],
@@ -228,6 +250,8 @@ def climb(cal: Calendar, risk: float, cap: float, *, start: Sequence[str] = (),
           tick: Callable[[Step], None] | None = None) -> list[Step]:  # fmt: skip
     """Greedy selection over every sleeve: add the best, and repeat until none adds.
 
+    When a candidate joins, the climb drops the other variants of its strategy (#3484).
+
     Args:
         cal: The calendar, with every candidate.
         risk: The risk target, per day.
@@ -242,20 +266,21 @@ def climb(cal: Calendar, risk: float, cap: float, *, start: Sequence[str] = (),
     """
     rng = random.Random(seed)
     n = len(cal.days)
-    draws = np.array([stationary(n, Q, rng) for _ in range(reps)], dtype=int)
+    draws = np.array([stationary(n, Q, rng) for _ in range(reps)])
     score = scorer(cal, draws, risk, cap)
     pool, steps = list(start), []
-    left = sorted(set(cal.sleeves) - set(start))
+    held = {parent(s) for s in start}
+    left = sorted(s for s in cal.sleeves if parent(s) not in held)
     base = score(pool)
     while left:
         found, after = step(pool, left, score, base)
         steps.append(found)
         if tick is not None:
             tick(found)
-        if found.chosen is None or after is None:
+        if found.chosen is None or after is None:  # pragma: no mutate, equivalent: both or none
             break
         pool.append(found.chosen)
-        left.remove(found.chosen)
+        left = [s for s in left if parent(s) != parent(found.chosen)]  # one variant a strategy
         base = after
     return steps
 
