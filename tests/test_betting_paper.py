@@ -200,6 +200,48 @@ def test_a_fixture_keeps_the_shared_bookmakers_codes_and_the_others_keys():
     assert m.blind() == m
 
 
+def test_a_fixture_has_the_market_average_of_enough_bookmakers_without_exchanges():
+    books = {"pinnacle": [1.5, 4.0, 6.0], "williamhill": [1.6, 3.8, 5.0],
+             "betfred_uk": [1.7, 3.6, 5.5], "smarkets": [9.0, 9.0, 9.0]}  # fmt: skip
+    row = {"id": "e", "kickoff": "2026-08-01T19:30:00Z", "home": "H", "away": "A",
+           "books": books}  # fmt: skip
+    m = betting_paper.fixture(row, "P1")
+    assert m.three_way("Avg", football.PRE) == pytest.approx((1.6, 3.8, 5.5))
+    del books["betfred_uk"]  # two bookmakers and an exchange: too few for an average
+    assert betting_paper.fixture(row, "P1").three_way("Avg", football.PRE) is None
+
+
+def _picky(history, upcoming, params, state):
+    """Forecast only a match whose quote has a market average, as a rule that reads Avg does.
+
+    It bets on the home team with Betfred, which football-data doesn't have.
+    """
+    del history, params
+    return [betting.Forecast(m.key, (0.5, 0.3, 0.2), (betting.Bet(0, 1.0, "betfred_uk", 1.5),))
+            for m in upcoming if m.three_way("Avg", football.PRE)], state  # fmt: skip
+
+
+def test_act_reports_the_quoted_matches_that_the_strategy_gave_no_forecast_for(tmp_path):
+    s = _strategy()
+    registry, store = _registry(s), Store(tmp_path)
+    _history(tmp_path)
+    full = {"id": "full", "commence_time": "2026-12-18T19:00:00Z", "home_team": "Braga",
+            "away_team": "Arouca", "bookmakers": [
+                {"key": key, "markets": [{"key": "h2h", "outcomes": [
+                    {"name": "Braga", "price": 1.5}, {"name": "Draw", "price": 4.0},
+                    {"name": "Arouca", "price": 6.0}]}]}
+                for key in ("pinnacle", "williamhill", "betfred_uk")]}  # fmt: skip
+    events = [full, _event("thin", "2026-12-18T20:00:00Z", 1.5),
+              _event("bare", "2026-12-18T21:00:00Z", 1.5)]  # fmt: skip
+    odds_api.save(tmp_path, odds_api.ODDS, "P1", odds_api.quotes("P1", lambda u, q: events), T0)
+    status = betting_paper.act(registry, store, s, T0, lambda found: _picky if found is s else None)
+    assert status == "acted; no forecast for 2 of 3 quoted matches"
+    [line] = store.ledger("strategies", SID)
+    assert line["decided"] == ["full", "thin", "bare"]
+    # A bookmaker with no football-data code keeps its Odds API key.
+    assert [(b["bookmaker"], b["book"]) for b in line["bets"]] == [("betfred_uk", "betfred_uk")]
+
+
 @pytest.mark.parametrize(("kickoff", "code"), [
     (datetime(2026, 7, 1, tzinfo=UTC), "2627"),
     (datetime(2026, 6, 30, tzinfo=UTC), "2526"),
@@ -304,8 +346,8 @@ def test_the_edge_of_the_window_is_decided_and_the_default_stake_is_one_percent(
     edge = (T0 + betting_paper.DECIDE_WITHIN).isoformat()
     rows = odds_api.quotes("P1", lambda u, q: [_event("edge", edge, 1.5)])
     odds_api.save(tmp_path, odds_api.ODDS, "P1", rows, T0)
-    events, bets = betting_paper.decide(registry, store, s, T0, step, set())
-    assert events == ["edge"]
+    events, bets, missed = betting_paper.decide(registry, store, s, T0, step, set())
+    assert events == ["edge"] and missed == 0
     assert bets[0]["share"] == betting.UNIT_STAKE
 
 

@@ -45,7 +45,22 @@ def test_quotes_keep_each_bookmaker_with_the_three_prices_and_cost_one_credit():
     assert query["dateFormat"] == "iso"
     named = query["bookmakers"].split(",")
     assert len(named) <= 10  # one credit for each group of 10
-    assert set(named) == {*odds_api.BOOKS, *odds_api.EXCHANGES}
+    assert set(named) == {*odds_api.BOOKS, *odds_api.EXCHANGES, *odds_api.AVERAGED}
+
+
+def test_the_average_is_the_mean_of_each_price_over_bookmakers_but_not_exchanges():
+    books = {"pinnacle": [2.0, 3.0, 4.0], "williamhill": [2.2, 3.4, 3.6],
+             "betfair_ex_eu": [9.0, 9.0, 9.0], "betfair_ex_au": [9.0, 9.0, 9.0],
+             "matchbook": [9.0, 9.0, 9.0], "tab": [1.8, None, 2.0]}  # fmt: skip
+    assert odds_api.average(books, 2) == pytest.approx((2.1, 3.2, 3.8))
+    assert odds_api.average(books, 3) is None  # a book with no draw price doesn't count
+    assert odds_api.average({"pinnacle": [2.0, 3.0, 4.0]}, 1) == (2.0, 3.0, 4.0)
+    assert odds_api.average({k: books[k] for k in ("pinnacle", "williamhill")}) is None
+    assert odds_api.MIN_AVERAGE == 3
+
+
+def test_ligue_two_has_its_sport_key():
+    assert odds_api.sport("F2") == "soccer_france_ligue_two"
 
 
 def test_an_event_with_no_bookmakers_has_none():
