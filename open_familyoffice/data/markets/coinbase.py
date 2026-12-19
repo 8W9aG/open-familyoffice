@@ -32,7 +32,6 @@ from open_familyoffice.store import Bar
 
 DATASET = "coinbase-exchange"  # the dataset's id in the registry
 API = "https://api.exchange.coinbase.com"
-AGENT = "open-familyoffice"  # a generic client name, with no personal details
 GRANULARITY = {"daily": 86400, "hourly": 3600}  # seconds a candle, by horizon
 PAGE = 300  # the most candles one request gives
 START = datetime(2015, 1, 1, tzinfo=UTC)  # before the exchange opened, so no candle is older
@@ -58,7 +57,7 @@ def get(url: str) -> Any:
         The parsed JSON.
     """
     time.sleep(GAP)
-    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib normalises case
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         return json.loads(web.read(response, url))
