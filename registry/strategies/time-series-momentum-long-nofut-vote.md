@@ -58,7 +58,7 @@ Refuted if the Sharpe ratio over the bills is at or below the parent's (0.0293 a
 
 The test: `scripts/backtest.py time-series-momentum-long-nofut-vote`, on Yahoo Finance daily bars from 1994-02-02 to 2026-12-18 (9,380 periods), with the parent's data and costs. Idle cash earns `DTB3`, and fills pay IBKR costs and UK tax. The record is `backtests/time-series-momentum-long-nofut-vote.json`.
 
-**Verdict label: rejected.** The deflated Sharpe ratio is 0.598 against the level 0.95, over 33 trials. That is the only gating check that fails, as for the parent (0.540, rerun over the same 33 trials). StepM rejects zero alpha, the excess after costs and tax is positive, and the drawdown is under the cap.
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.602 against the level 0.95, over 34 trials. That is the only gating check that fails, as for the parent (0.544, rerun over the same 34 trials). StepM rejects zero alpha, the excess after costs and tax is positive, and the drawdown is under the cap.
 
 | Metric, net | `time-series-momentum-long-nofut-vote` | `time-series-momentum-long-nofut` | Bills (`DTB3`) |
 | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ The test: `scripts/backtest.py time-series-momentum-long-nofut-vote`, on Yahoo F
 
 **After the source.** The harness splits the sample at Hurst, Ooi and Pedersen's sample end, 2016-12-31. The mean excess over the bills was +0.012% a period in the 3,102 periods after it, against +0.014% in the 6,278 periods before it. The harness's Sharpe ratio for each part was +0.89 after and +0.90 before. So the rule did about as well after the source as before it.
 
-**The thesis did not hold.** The vote kept the same return a year, with a little less volatility and a smaller drawdown. Its Sharpe ratio over the bills rose from 0.0294 to 0.0309 a day, about +0.47 to +0.49 a year, not to the +0.6 that the thesis expected. That is above the parent's, so the refutation test in the thesis is not met. But the gain is small against the noise of a Sharpe ratio over 33 years (about ±0.17 a year), so this test cannot tell the two rules apart. The faster signals doubled the turnover and almost doubled the costs, which took back part of what the earlier exits saved. The deflated Sharpe ratio rose from 0.540 to 0.598, far below 0.95.
+**The thesis did not hold.** The vote kept the same return a year, with a little less volatility and a smaller drawdown. Its Sharpe ratio over the bills rose from 0.0294 to 0.0309 a day, about +0.47 to +0.49 a year, not to the +0.6 that the thesis expected. That is above the parent's, so the refutation test in the thesis is not met. But the gain is small against the noise of a Sharpe ratio over 33 years (about ±0.17 a year), so this test cannot tell the two rules apart. The faster signals doubled the turnover and almost doubled the costs, which took back part of what the earlier exits saved. The deflated Sharpe ratio rose from 0.544 to 0.602, far below 0.95.
 
 The same vote on CME futures (`time-series-momentum-futures-vote`) gave a Sharpe ratio of +0.52. On these nine instruments the result is about the same. So in this family the speed of the trend signal is not what holds the Sharpe ratio near +0.5. The limit is more probably the small set of assets: nine instruments, of which four are US equity funds that move together.
 
