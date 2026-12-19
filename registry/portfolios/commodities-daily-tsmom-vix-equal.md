@@ -10,7 +10,7 @@ This revision changes one thing: the trend sleeve. It replaces `commodity-etf-tr
 
 - **Claim:** A monthly trend sleeve in place of a daily one lets the commodity trend and gold-on-VIX mix pay less in costs and earn more over cash.
 - **Rule:** Hold `time-series-momentum-long-commodities` and `gold-vix-safe-haven` at half of the capital each, with daily rebalancing; idle cash earns bills.
-- **Result:** Sharpe +0.06 against buy and hold's +0.50 from 2004 to 2026, with a drawdown of 30% against 46%; rejected.
+- **Result:** Sharpe +0.06 against buy and hold's +0.29 from 2004 to 2026, with a drawdown of 36% against 56%; rejected.
 
 ## The claim
 
@@ -116,3 +116,7 @@ The hedge acted as in the parent. In 2008 the VIX sleeve earned +11.5% when the 
 ## Literature issues opened
 
 None. DeMiguel, Garlappi and Uppal (2009) is in `docs/literature/optimal-versus-naive-diversification.md`. Moskowitz, Ooi and Pedersen (2012) and Baur and Lucey (2010) are cited by the sleeves' own write-ups. Harness issue opened: #2068.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.02 to +0.06, the maximum drawdown from 33% to 36%, and the turnover from 4.26% to 3.15% a period. The verdict stays "rejected". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.

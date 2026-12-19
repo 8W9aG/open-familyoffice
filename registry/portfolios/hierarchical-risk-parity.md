@@ -2,7 +2,7 @@
 
 - **Claim:** Hierarchical risk parity cuts SPY beta and crash correlation across six multi-asset strategies and beats `1/N` and `inverse-volatility` on Sharpe ratio.
 - **Rule:** Hold six multi-asset strategies, weighted by hierarchical risk parity over 120 daily bars, with weekly rebalancing.
-- **Result:** Sharpe +0.35 against the 7-ticker buy and hold's +0.56 from 1993 to 2026, with a drawdown of 19% against 87%; candidate.
+- **Result:** Sharpe +0.44 against the 7-ticker buy and hold's +0.56 from 1993 to 2026, with a drawdown of 18% against 87%; candidate.
 
 ## Why this portfolio was chosen
 
@@ -57,3 +57,7 @@ The pool holds the exact same six `#425` strategies as `inverse-volatility` and 
 
 - **#1036** (`priority: high`, `area: evaluation`): Memoize `interpreter.values` and avoid full-history rescans in forecast rules (>10x speedup).
 - **#1037** (`priority: low`, `area: literature`): Review Raffinot (2018), *The Hierarchical Equal Risk Contribution Portfolio* (HERC), to test dendrogram-cut cluster risk parity against binary-bisection HRP.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.34 to +0.44, the maximum drawdown from 19% to 18%, and the turnover from 2.60% to 1.63% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
