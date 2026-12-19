@@ -1,0 +1,30 @@
+name: Silver on the side of a large session of emerging-market stocks
+description: "Revises slv-follows-eem-hourly to stop its flips on small moves. Each hour, it reads EEM's return over the last 7 hourly bars (one regular session on Alpha Vantage's grid) over the standard deviation of its one-bar returns over the last 140 bars (20 sessions). It holds SLV long when that ratio goes above 2.65 (about one session's standard deviation, the square root of 7), until it is at or below 0 or 7 bars pass with no bar above 2.65. Short is the mirror image. Otherwise it holds three-month Treasury bills. EEM is only read, never held. It rests on the dependency graph's edge from EEM to SLV, a daily Granger edge at a lag of one day with a positive sign, in the build as of 2020-01-01, so the span from 2020 is out of sample. The hourly bars come from Alpha Vantage back to 2006 (#1360). The benchmark is SLV bought and held. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: slv-follows-eem-hourly
+tickers: [SLV]
+reads: [EEM]
+parameters:
+  session: 7
+  window: 140
+  open: 2.65
+  close: 0
+  hold: 7
+rule:
+  score: band(ratio(return(ticker(EEM), session), volatility(ticker(EEM), window)), open, close, hold)
+  sizing:
+    weights: equal
+    side: sign
+edges:
+  - {graph: all, source: yahoo-finance/EEM, target: yahoo-finance/SLV, method: granger}
+source:
+  cite: the dependency graph's build as of 2020-01-01 (all-2020-01-01)
+  published: 2020-01-01
+wanted:
+  - dataset: SLV NBBO quotes, 2006 to 2023
+    provider: NYSE TAQ or Databento
+    access: paid
+    adds: "SLV's real quoted spread in each hour before 2024, in place of the range estimate of about 8 to 36 basis points, which is mostly the bars' volatility (#1175)."
+    expected: "A cost of about 0.1 to 0.2 bp a bar at this rule's turnover, not 1.2 bp, so the rule would likely beat SLV before 2020 (a gross Sharpe ratio of about +0.66 against +0.22). It would still not beat SLV after 2020, where the gross Sharpe ratio was +0.22 against SLV's +0.51."
+    impact: low

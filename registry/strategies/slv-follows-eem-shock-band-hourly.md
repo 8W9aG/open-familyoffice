@@ -1,5 +1,11 @@
 # Silver follows a large session of emerging-market stocks, hour by hour
 
+## In brief
+
+- **Claim:** after a large session of emerging-market stocks, silver moves the same way in the next hours.
+- **Rule:** hold SLV on the side of an EEM session move beyond one standard deviation, for up to one session, and bills otherwise.
+- **Result:** Sharpe -0.36 against SLV's +0.28 from 2006 to 2026, with a drawdown of 92% against 77%; rejected.
+
 ## Thesis
 
 This unit revises `slv-follows-eem-hourly`, a new trial in its family. That unit held `SLV` long or short each hour with the sign of `EEM`'s return over the last 7 hourly bars. It was rejected (Sharpe -4.59 against SLV's +0.27). Its write-up found two faults:
@@ -33,3 +39,34 @@ This revision addresses both. It takes a side only after a large `EEM` session, 
 **Expected result.** Far less turnover than the parent, so a gross edge before 2020 that survives costs. The rule is out of the market in most hours, so it should have a smaller drawdown than `SLV`.
 
 **What refutes it.** A Sharpe ratio not above `SLV`'s after costs over the full span. Or, after 2020-01-01 (the build's date), a mean excess return over `SLV` that is not above 0: then the edge did not hold out of sample.
+
+## Result
+
+**The test.** `uv run python scripts/backtest.py slv-follows-eem-shock-band-hourly`, on Alpha Vantage's hourly bars from 2006-05-26 to 2026-12-18 (36,184 bars). The record is `backtests/slv-follows-eem-shock-band-hourly.json`. This is one trial, the family's second. `--family` reran the parent, so its record counts two trials. Its verdict did not change.
+
+**Verdict: rejected.** Net of costs, the rule lost 9.3% a year, with a Sharpe ratio of -0.36 and a drawdown of 92%. SLV bought and held earned 5.6% a year, with a Sharpe ratio of +0.28 and a drawdown of 77%. The deflated Sharpe ratio is 0.000. The in-market return is about 0, and the exposure null's p-value is 1.000.
+
+**The revision did what it was for, but not enough.** The turnover fell from 0.27 of the book a bar to 0.115. The capital no longer spirals to ruin: the loss is 92%, not 100%. But the rule was in the market in 50% of the bars, more than the thesis expected. A session move beyond one standard deviation is common, and the band keeps the side until the session's return crosses 0. I recomputed the parts from the record's own returns, exposures and bills. The side in each bar is the sign that matches the net return to SLV's. The gross return counts bills in the bars out of the market. An hourly year has about 1,764 bars.
+
+| Span | Gross, an in-market bar | Costs, a bar | Gross Sharpe | Net Sharpe | SLV's Sharpe |
+| --- | --- | --- | --- | --- | --- |
+| 2006 to 2019 (before the build) | +1.58 bp | 1.24 bp | +0.66 | -0.31 | +0.22 |
+| 2020 to 2026 (after the build) | +0.51 bp | 0.70 bp | +0.22 | -0.25 | +0.51 |
+| 2024 to 2026 (quoted spread) | -0.23 bp | 0.22 bp | +0.01 | -0.11 | +0.66 |
+| All | +1.24 bp | 1.06 bp | +0.49 | -0.28 | +0.33 |
+
+My net Sharpe ratios differ a little from the record's, which are of the return over bills.
+
+- **Before 2020, the gross edge was there and the costs took it.** The gross Sharpe ratio was +0.66 against SLV's +0.20 to +0.22, close to the parent's +0.83. The costs were about 1.2 bp a bar, at the range estimate of the spread (8 to 36 bp) that SLV has before 2024 (#1175). That is in sample for the graph's build.
+- **After 2020, the edge was smaller than SLV's own return, before costs.** A gross Sharpe ratio of +0.22 against SLV's +0.51. From 2024, where SLV has a quoted spread of 2 bp and the costs are small, the gross edge was 0.
+
+**The thesis did not hold.** The net Sharpe ratio is below SLV's over the full span. The harness's `after the source` check agrees: after 2020-01-01, the mean excess over SLV was -0.015% a bar, below 0, with a Sharpe ratio of -0.25 against SLV's +0.52. Large EEM sessions do not carry an edge that the small ones lacked. The gross edge in an in-market bar (+1.24 bp) is about the parent's (+0.96 bp). So the size of the move does not select the hours in which silver catches up. The edge from the graph kept a part of its size after the build (a gross Sharpe ratio of +0.22, against the parent's +0.01), but too small a part to beat holding SLV. This matches `papers/graph-edges-out-of-time/`.
+
+**What the unit had to do without.**
+
+- **Quoted spreads before 2024.** With SLV's real spread of about 2 bp, the turnover of 0.115 a bar would cost about 0.1 to 0.2 bp a bar, not 1.2 bp. Then the rule would likely beat SLV before 2020, as the parent would have. It would still not beat SLV after 2020, where the gross edge is below SLV's.
+- **The daily edge in its own form.** The grammar has no operator for the return of the last full session, so the rule reads a rolling 7-bar return each hour, as the parent did.
+
+**Wanted data.** Recorded under `wanted` in the YAML: SLV's quoted spreads from 2006 to 2023. The impact is low, because the edge after 2020 was below SLV's own return before costs.
+
+**Literature issues opened.** None. The mechanism cites Lo and MacKinlay (1990), which `docs/literature/contrarian-profits-overreaction.md` already covers. The main source is the repo's own dependency graph.
