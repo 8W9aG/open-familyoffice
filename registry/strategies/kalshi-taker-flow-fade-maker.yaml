@@ -3,7 +3,7 @@ description: "A revision of kalshi-taker-flow-fade, whose taker orders rarely fi
 horizon: monthly
 status: prelive
 family: kalshi-taker-flow-fade
-tickers: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]
+basket: kalshi-macro
 benchmark: cash
 parameters:
   days_to_close: 30

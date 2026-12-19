@@ -3,7 +3,7 @@ description: "A revision of football-draws-other-divisions, which backed every d
 family: football-draws-other-divisions
 horizon: monthly
 status: prelive
-tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]
+basket: football-divisions
 benchmark: cash
 parameters:
   window_months: 12

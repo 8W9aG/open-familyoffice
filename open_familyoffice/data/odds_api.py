@@ -97,7 +97,7 @@ def request(url: str, query: Mapping[str, str]) -> Any:
     """
     key = os.environ.get(KEY)
     if not key:
-        raise FetchSkipped(f"skipped: no {KEY}")
+        raise FetchSkipped(f"no key: set {KEY}")
     full = f"{url}?{urllib.parse.urlencode({**query, 'apiKey': key})}"
     with urllib.request.urlopen(full, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         return json.loads(web.read(response, url, MAX_BYTES))

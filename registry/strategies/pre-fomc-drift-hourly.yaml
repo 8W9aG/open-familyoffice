@@ -1,7 +1,7 @@
 name: The pre-FOMC drift on SPY, in the paper's own window on hourly bars
-description: "Lucca and Moench's pre-FOMC announcement drift, in the paper's window before the statement, on hourly SPY bars. It holds SPY from about 24 hours before each scheduled FOMC statement to the close of the 12:30 New York bar on its day, before the statement, and three-month Treasury bills otherwise. The dates come from the macro calendar's fomc.statement, known from 1 January of each year. A new trial in the pre-fomc-drift family, whose daily members also take the reaction to the statement. The hourly bars come from Alpha Vantage. The benchmark is cash. It is prelive: it trades nothing until promoted."
+description: "Lucca and Moench's pre-FOMC announcement drift, in the paper's window before the statement, on hourly SPY bars. It holds SPY from about 24 hours before each scheduled FOMC statement to the close of the 12:30 New York bar on its day, before the statement, and three-month Treasury bills otherwise. The dates come from the macro calendar's fomc.statement, known from 1 January of each year. A new trial in the pre-fomc-drift family, whose daily members also take the reaction to the statement. The hourly bars come from Alpha Vantage. The benchmark is cash. It is live: the hourly tick paper trades it (#3601)."
 horizon: hourly
-status: prelive
+status: live
 family: pre-fomc-drift
 benchmark: cash
 tickers: [SPY]

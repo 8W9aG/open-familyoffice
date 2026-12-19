@@ -1,7 +1,7 @@
 name: BTC and ETH in quarters after the broad dollar falls
-description: "Dollar-funding timing for two coins (Avdjiev, Du, Koch and Shin, 2019: a strong dollar tightens global bank leverage and risk-taking). At the start of each quarter it holds BTC-USD and ETH-USD in equal shares when the Federal Reserve's nominal broad dollar index (FRED DTWEXBGS, as known then) fell over its last 63 daily values, and three-month bills otherwise. No source tests this rule on crypto, so the gate is this unit's own. Both coins are survivors and trade on unregulated venues. The benchmark is 1/N of the two coins. It is prelive: it trades nothing until promoted."
+description: "Dollar-funding timing for two coins (Avdjiev, Du, Koch and Shin, 2019: a strong dollar tightens global bank leverage and risk-taking). At the start of each quarter it holds BTC-USD and ETH-USD in equal shares when the Federal Reserve's nominal broad dollar index (FRED DTWEXBGS, as known then) fell over its last 63 daily values, and three-month bills otherwise. No source tests this rule on crypto, so the gate is this unit's own. Both coins are survivors and trade on unregulated venues. The benchmark is 1/N of the two coins. It is live: the hourly tick paper trades it (#3601)."
 horizon: quarterly
-status: prelive
+status: live
 tickers: [BTC-USD, ETH-USD]
 datasets:
   - {dataset: fred, symbol: DTWEXBGS}

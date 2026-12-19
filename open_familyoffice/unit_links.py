@@ -46,6 +46,25 @@ def tickers(reg: Registry) -> None:
             hourly(reg, t, t.hourly)
 
 
+def portfolios(reg: Registry) -> None:
+    """Check each portfolio's strategies and status, and list it on what it holds.
+
+    Args:
+        reg: The registry, whose strategies and tickers get their portfolios.
+    """
+    for p in reg.portfolios.values():
+        check_ids("portfolios", p.id, "strategy", [h.strategy for h in p.holdings],
+                  reg.strategies)  # fmt: skip
+        for h in p.holdings:
+            reg.strategies[h.strategy].portfolios.append(p.id)
+            for ticker in reg.strategies[h.strategy].tickers:
+                if ticker not in p.tickers:
+                    p.tickers.append(ticker)
+                if p.id not in reg.tickers[ticker].portfolios:
+                    reg.tickers[ticker].portfolios.append(p.id)
+        lifecycle(reg, p)
+
+
 def underlying(registry: Registry, ticker: Ticker, chain: Chain) -> None:
     """Check that an option's chain is on a ticker of the right market.
 

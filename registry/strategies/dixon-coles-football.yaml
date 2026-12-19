@@ -2,7 +2,7 @@ name: Dixon–Coles Football (English Divisions)
 description: "Time-weighted Dixon–Coles (1997) Poisson goal model pooled across English divisions E0–E3, backing pre-match fixed-odds outcomes when model probability over bookmaker implied probability exceeds r = 1.10 with unit stakes (#742)."
 horizon: daily
 status: prelive
-tickers: [E0, E1, E2, E3]
+basket: football-england
 benchmark: cash
 parameters:
   xi: 0.0065
