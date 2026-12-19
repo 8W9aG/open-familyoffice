@@ -4,11 +4,15 @@ A dataset with ``survivorship: biased``, such as Yahoo Finance, keeps only the a
 still trade. That matters only to a strategy that chooses from a universe that changes over
 time: index members (``member``) or spin-off cohorts (``since(distribution)``). Such a
 universe had members that failed or were delisted. The data don't show them, so a backtest on
-it sees only the winners. A strategy that names a fixed set of tickers, such as ``SPY``,
+it sees only the winners. A strategy that names a fixed set of funds, such as ``SPY``,
 doesn't choose from a changing universe. So a delisting can't drop one of its assets.
 
+A fixed list of single stocks has another problem (#3682). Whoever wrote the strategy chose
+the stocks after the backtest's start, and knew by then which ones had done well. So the
+harness warns for such a list too, also when its data keep delisted assets.
+
 Before #1058 the harness warned for each strategy that read a biased dataset, which was most
-of them (#231). Now it warns only for a changing universe. Where ``index-history`` gives the
+of them (#231). Now it warns only for those two kinds of universe. Where ``index-history`` gives the
 index's membership, the warning also counts the members that have no price here.
 """
 
@@ -23,10 +27,11 @@ from open_familyoffice.evaluation import WARNING, Check
 from open_familyoffice.membership import ARTICLES, COMPANIES, FIELD
 from open_familyoffice.records import known_lines
 from open_familyoffice.spec import COHORTS, events, indexes, uses
-from open_familyoffice.strategies.own import INDEX, _own
-from open_familyoffice.units import Registry, Source
+from open_familyoffice.strategies.own import INDEX, XBRL, _own
+from open_familyoffice.units import Registry, Source, Strategy
 
 NAME = "survivorship"  # the check's name in a record
+SHOWN = 5  # the most stocks that the warning for a chosen list names
 Records = Mapping[Source, Sequence[dict[str, Any]]]
 
 
@@ -53,6 +58,35 @@ def changing(rule: Any) -> bool:
         False
     """
     return uses(rule, "member") or bool(events(rule) & set(COHORTS))
+
+
+def stock(registry: Registry, ticker: str) -> bool:
+    """Whether a ticker is a single company's stock, and not a fund, a future or a coin.
+
+    Args:
+        registry: The registry.
+        ticker: The ticker's id.
+
+    Returns:
+        True when one of its sources is the accounts that a company files (``own.XBRL``).
+        ``tests/test_survivorship.py`` checks that each other equity is a fund.
+    """
+    return any(s.dataset == XBRL for s in registry.tickers[ticker].sources)
+
+
+def picked(registry: Registry, strategies: Iterable[Strategy]) -> list[str]:
+    """The single stocks that strategies name, with no rule for who was in the universe (#3682).
+
+    Args:
+        registry: The registry.
+        strategies: The strategies, such as a portfolio's holdings.
+
+    Returns:
+        The stocks' tickers, sorted, from each strategy whose rule doesn't choose from a
+        changing universe (:func:`changing`). A strategy with no rule counts.
+    """
+    return sorted({t for s in strategies if not changing(s.rule)
+                   for t in s.tickers if stock(registry, t)})  # fmt: skip
 
 
 def _member_at(changes: tuple[list[str], list[float]], when: str) -> bool:
@@ -120,49 +154,75 @@ def gaps(registry: Registry, records: Records, tickers: Sequence[str], rules: It
     return " ".join(out)
 
 
-def check(registry: Registry, tickers: Sequence[str], moves: bool, gap: str = "") -> Check:
-    """The survivorship check of a strategy or a portfolio (#231, #1058).
+def _chosen(stocks: Sequence[str], start: str) -> str:
+    """Why a list of single stocks is suspect, as a warning's reason (#3682).
+
+    Args:
+        stocks: The stocks, at least one (:func:`picked`).
+        start: The run's first time, ISO 8601.
+
+    Returns:
+        The reason, with the first :data:`SHOWN` stocks.
+    """
+    names = ", ".join(stocks[:SHOWN]) + (", ..." if len(stocks) > SHOWN else "")
+    many = f"{len(stocks)} single stock{'s' if len(stocks) > 1 else ''}"
+    return (f"it names {many} ({names}), and its rule doesn't read which stocks were in the "
+            f"universe at the time. The list was chosen after the run's start on {start[:10]}, "
+            "so it can favour stocks that did well since")  # fmt: skip
+
+
+def check(registry: Registry, tickers: Sequence[str], moves: bool, gap: str = "",
+          stocks: Sequence[str] = (), start: str = "") -> Check:  # fmt: skip
+    """The survivorship check of a strategy or a portfolio (#231, #1058, #3682).
 
     Args:
         registry: The registry.
         tickers: The tickers that it trades.
         moves: Whether it chooses from a universe that changes over time (:func:`changing`).
         gap: The members that its data miss (:func:`gaps`), or "".
+        stocks: The single stocks that it names with no such universe (:func:`picked`).
+        start: The run's first time, ISO 8601. The warning for ``stocks`` names its day.
 
     Returns:
         A warning when it chooses from a changing universe and reads a dataset that drops
-        delisted assets. Otherwise a check that passes, with the reason.
+        delisted assets, or when it names single stocks. Otherwise a check that passes, with
+        the reason.
     """
     sources = {s for t in tickers for s in registry.tickers[t].sources}
     biased = sorted({s.dataset for s in sources
                      if registry.datasets[s.dataset].survivorship == "biased"})  # fmt: skip
+    names = ", ".join(biased)
+    chosen = _chosen(stocks, start) if stocks else ""
+    if moves and biased:
+        return Check(NAME, False, f"{WARNING} (#231, #1058): it chooses from a universe that "
+                     f"changes over time and reads {names}, which drop delisted assets"
+                     + (f": {gap}" if gap else "." if chosen else "")
+                     + (f" Also (#3682), {chosen}" if chosen else ""))  # fmt: skip
+    if chosen:
+        return Check(NAME, False, f"{WARNING} (#3682): {chosen}")
     if not biased:
         return Check(NAME, True, f"{WARNING} (#231): its data keep delisted assets")
-    names = ", ".join(biased)
-    if not moves:
-        return Check(NAME, True, f"not applicable (#1058): it reads {names}, which drop delisted "
-                     "assets, but it names a fixed set of tickers, so no asset leaves its "
-                     "universe")  # fmt: skip
-    return Check(NAME, False, f"{WARNING} (#231, #1058): it chooses from a universe that changes"
-                 f" over time and reads {names}, which drop delisted assets"
-                 + (f": {gap}" if gap else ""))  # fmt: skip
+    return Check(NAME, True, f"not applicable (#1058): it reads {names}, which drop delisted "
+                 "assets, but it names a fixed set of tickers, so no asset leaves its "
+                 "universe")  # fmt: skip
 
 
-def of(registry: Registry, records: Records, tickers: Sequence[str], rules: Sequence[Any],
-       times: Sequence[str], at: datetime) -> Check:  # fmt: skip
-    """The survivorship check of a run, from the rules of its strategies (#1058).
+def of(registry: Registry, records: Records, tickers: Sequence[str],
+       strategies: Sequence[Strategy], times: Sequence[str], at: datetime) -> Check:  # fmt: skip
+    """The survivorship check of a run, from its strategies (#1058, #3682).
 
     Args:
         registry: The registry.
         records: The stored lines of the run's series.
         tickers: The tickers that it trades.
-        rules: The rules of its strategies: one for a strategy, each holding's for a portfolio.
-        times: The run's times, ISO 8601.
+        strategies: The strategy, or each holding's strategy for a portfolio.
+        times: The run's times, ISO 8601, at least one.
         at: When the evaluation is made.
 
     Returns:
-        :func:`check`, which warns when any rule chooses from a changing universe.
+        :func:`check`, which warns when any rule chooses from a changing universe, or when
+        any strategy names single stocks with no such rule.
     """
-    moving = [r for r in rules if changing(r)]
+    moving = [s.rule for s in strategies if changing(s.rule)]
     gap = gaps(registry, records, tickers, moving, times, at) if moving else ""
-    return check(registry, tickers, bool(moving), gap)
+    return check(registry, tickers, bool(moving), gap, picked(registry, strategies), times[0])

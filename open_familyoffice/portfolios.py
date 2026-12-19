@@ -405,7 +405,7 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
                **factors.report(run, m.times, records, at),
                **use.report(alone, means, seed=settings.seed), **frag,
                **{k: Estimate(v) for k, v in regime_switch.summary(states).items()}}  # fmt: skip
-    survivor = survivorship.of(registry, records, tickers, [s.rule for s in held], run.times, at)
+    survivor = survivorship.of(registry, records, tickers, held, run.times, at)
     return Simulated(
         "portfolios", portfolio.id, at, run, benchmarks, not oracle.saw_future, survivor, reports,
         excess_runs(run, m, settings, horizon),

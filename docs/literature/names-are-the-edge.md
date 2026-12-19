@@ -2,7 +2,7 @@
 
 **Citation.** Ethan Kramer (Arctix Capital). "The Names Are the Edge: A Placebo Test of Instrument Choice in Trading Strategies Written by Language Models". SSRN working paper, version 1.1, December 2026, 40 pages, [abstract 7801758](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7801758). Preprint, no venue given. The PDF's own metadata says 8 December 2026. The system studied belongs to the author's firm, "which has an interest in the result". The work was self-funded. Language models helped to build the system, to write the paper and to review it, and no person refereed it. The paper describes replication files with each run's raw output, but the PDF gives no link to them. The backtest engine, the strategies' code and the theses are not released.
 
-**Status.** **Planned.** #3681 would add the paper's placebo to the harness, as a warning. #3682 would fix a gap that this review found in the survivorship check. No code in the repo uses the paper.
+**Status.** **Planned.** #3681 would add the paper's placebo to the harness, as a warning. #3682 fixed a gap that this review found in the survivorship check: it now warns for a list of single stocks (`open_familyoffice/survivorship.py`).
 
 **Read.** Read on 2026-12-19 from the maintainer's PDF, extracted with `pdftotext`. A language model read the whole text, with Appendices A to E and all the tables. Figures 1 to 4 came through as captions only. It didn't see the replication files, so it recomputed none of the paper's numbers. The PDF is not in the repo.
 
@@ -81,7 +81,7 @@ The list returned 21.4% a year when bought once, against 12.6% for the median ra
 
 **The verdict already makes the paper's strongest comparison.** The paper's clearest result is that holding the list did as well as the rule. The harness makes that comparison for every strategy: M7 in `docs/soundness.md` sets each one beside its own tickers held, after costs. StepM then tests the alpha against that benchmark. So a good list alone can't reach "paper trade". `narrative-dcf-sp100` is rejected, and its Sharpe ratio is below its own list's. A good list can still make a strategy a candidate, because that level reads the DSR and not the benchmark.
 
-**The survivorship check misses a hand-picked list.** Since #1058, it passes any fixed set of tickers as "not applicable", and it does so for `narrative-dcf-sp100`. That is right for `SPY` and wrong for 20 stocks chosen after the backtest starts. The loader already refuses a `sector` or `theme` basket for this reason. A plain `tickers` list goes round that rule. #3682 holds the fix.
+**The survivorship check missed a hand-picked list.** From #1058 until #3682, it passed any fixed set of tickers as "not applicable", and it did so for `narrative-dcf-sp100`. That is right for `SPY` and wrong for 20 stocks chosen after the backtest starts. The loader already refuses a `sector` or `theme` basket for this reason. A plain `tickers` list goes round that rule. Since #3682, the check warns for a list of single stocks whose rule reads no membership. #3684 asks the same of lists of coins.
 
 **How to draw the random baskets.** Use the same number of assets, and a pool fixed on the first day. The paper's two arms answer different questions. Uniform draws show what the whole choice was worth. Matched draws show what is left after sector, size, volatility and momentum, all known on the first day. Matched draws are the fairer null for a list chosen for a stated style. #3681 asks for both, with the list held beside the rule.
 

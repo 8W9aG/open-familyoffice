@@ -92,7 +92,7 @@ def simulated_strategy(  # long-function: the run, then each probe and report, i
     checks = (tail + pc + quality.checks(registry, records, firsts, at, strategy.horizon,
               settings.bad_tick_sigmas) + bad_prints.checks(dropped)
               + pointintime.checks(settings.features, m) + fxcarry.check(m, run))  # fmt: skip
-    survivor = survivorship.of(registry, records, tickers, [strategy.rule], run.times, at)
+    survivor = survivorship.of(registry, records, tickers, [strategy], run.times, at)
     return Simulated(
         "strategies", strategy.id, at, run, runs, not oracle.saw_future, survivor, reports, over,
         comp[0] if comp else None, head, checks, edges.check(strategy.edges, settings.graphs, at),

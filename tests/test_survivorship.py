@@ -1,13 +1,14 @@
-"""The survivorship check: only a changing universe gets the warning (#1058)."""
+"""The survivorship check: a changing universe (#1058) or a chosen list of stocks (#3682) warns."""
 
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice import survivorship
+from open_familyoffice import survivorship, units
 from open_familyoffice.evaluation import WARNING
-from open_familyoffice.survivorship import check, gaps
-from open_familyoffice.units import Dataset, Registry, Source, Ticker
+from open_familyoffice.survivorship import check, gaps, of, picked, stock
+from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2010, 1, 1, tzinfo=UTC)
 AT = datetime(2026, 1, 1, tzinfo=UTC)
@@ -121,3 +122,92 @@ def test_times_before_the_first_members_table_are_unknown_not_missing(monkeypatc
     assert gaps(_registry(1), leaves, ["T0"], [MEMBER], _days(5, 15), AT).startswith(
         "on 2010-01-16 only 0 of"
     )  # day 5 is before the first table, so day 15 is the worst
+
+
+# A chosen list of single stocks (#3682)
+
+CHOSEN = (
+    "single stocks ({}), and its rule doesn't read which stocks were in the universe at the "
+    "time. The list was chosen after the run's start on 2010-01-06, so it can favour stocks "
+    "that did well since"
+)
+
+
+def _stocks(n, bias="biased"):
+    """A registry of n companies' stocks, T0 on, and a fund, FUND, on the same prices."""
+    reg = _registry(n, bias)
+    reg.datasets["sec-xbrl"] = _dataset("sec-xbrl", "free")
+    for t, info in list(reg.tickers.items()):
+        reg.tickers[t] = replace(info, sources=(*info.sources, Source("sec-xbrl", "1")))
+    reg.tickers["FUND"] = Ticker("FUND", "F", "equities", "X", True, "USD",
+                                 (Source("prices", "FUND"),))  # fmt: skip
+    return reg
+
+
+def _strategy(tickers, when=None):
+    rule = {"score": {"price": {}}, **({"when": when} if when else {})}
+    return Strategy("s", "S", "D", "daily", "prelive", tuple(tickers), (), rule=rule)
+
+
+def _of(reg, *strategies, records=None):
+    tickers = sorted({t for s in strategies for t in s.tickers})
+    return of(reg, records or {}, tickers, strategies, _days(5, 15), AT)
+
+
+@pytest.mark.parametrize("bias", ["biased", "free"])
+def test_a_list_of_stocks_warns_whether_or_not_its_data_keep_delisted_ones(bias):
+    c = _of(_stocks(2, bias), _strategy(["T0", "T1", "FUND"]))
+    assert (c.name, c.passed) == ("survivorship", False)
+    assert c.reason == f"{WARNING} (#3682): it names 2 " + CHOSEN.format("T0, T1")
+
+
+def test_one_stock_with_no_rule_warns_too():
+    c = _of(_stocks(1), replace(_strategy(["T0"]), rule=None))
+    assert not c.passed and "it names 1 single stock (T0), and" in c.reason
+
+
+@pytest.mark.parametrize(("n", "shown"), [
+    (5, "T0, T1, T2, T3, T4"), (6, "T0, T1, T2, T3, T4, ..."),
+])  # fmt: skip
+def test_the_warning_names_five_stocks_at_most(n, shown):
+    c = _of(_stocks(n), _strategy([f"T{i}" for i in range(n)]))
+    assert f"it names {n} single stocks ({shown}), and" in c.reason
+
+
+def test_a_list_of_funds_is_not_applicable():
+    c = _of(_stocks(1), _strategy(["FUND"]))
+    assert c.passed and c.reason.startswith("not applicable (#1058): it reads prices")
+
+
+def test_a_rule_that_reads_membership_chose_no_list(monkeypatch):
+    monkeypatch.setitem(survivorship.COMPANIES, "sp100", 1)
+    records = _records({"T0": [(0, 1.0)]}, {"T0": 0})
+    for bias, passed in (("biased", False), ("free", True)):
+        reg = _stocks(1, bias)
+        c = _of(reg, _strategy(["T0"], MEMBER), records=records)
+        assert c.passed is passed and "#3682" not in c.reason
+    since = {"since": {"event": "distribution"}}
+    assert picked(reg, [_strategy(["T0"], since)]) == []
+
+
+def test_a_portfolio_is_checked_holding_by_holding(monkeypatch):
+    monkeypatch.setitem(survivorship.COMPANIES, "sp100", 2)
+    reg = _stocks(3)
+    ruled, named = _strategy(["T0"], MEMBER), _strategy(["T2", "T1", "FUND"])
+    assert picked(reg, [ruled, named, named]) == ["T1", "T2"]  # T0 comes from its rule
+    c = _of(reg, ruled, named)  # no known members table, so no gap
+    both = f"{WARNING} (#231, #1058): it chooses from a universe that changes over time and reads "
+    also = " Also (#3682), it names 2 " + CHOSEN.format("T1, T2")
+    assert not c.passed
+    assert c.reason == both + "prices, which drop delisted assets." + also
+    records = _records({"T0": [(0, 1.0)]}, {"T0": 0})
+    c = _of(reg, ruled, named, records=records)
+    assert c.reason.endswith("at least 1 are missing, such as delisted members." + also)
+
+
+def test_each_registered_equity_is_a_company_or_a_fund():
+    reg = units.load()
+    others = [i.name for t, i in reg.tickers.items()
+              if i.market == "equities" and i.tradable and not stock(reg, t)]  # fmt: skip
+    assert others and [n for n in others if not {"ETF", "Trust", "Fund"} & set(n.split())] == []
+    assert stock(reg, "AAPL") and not stock(reg, "SPY")
