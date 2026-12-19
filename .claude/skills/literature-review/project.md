@@ -18,7 +18,7 @@ Ask the reading subagent what the work says about each of these, where it bears 
 A work with no formula still bears on strategy construction when its judgement can become something the harness tests (#751). For each qualitative method, the review asks which of these forms fits:
 
 - **A checklist scored on point-in-time data.** Each criterion becomes a test on data as it was known then. An example is Graham's criteria on the SEC's XBRL fundamentals (`registry/datasets/sec-xbrl.yaml`, #473), each value read as of its filing date.
-- **A language model's reading of dated text.** Filings, letters or news, each read as of its date. Test it only after the model's release, or with masked inputs (#419, #420), and keep `verdict.py`'s leakage note. `real-time-versus-replay.md` measures how far a replay overstates.
+- **A language model's reading of dated text.** Filings, letters or news, each read as of its date. Test it only after the model's release, and keep `verdict.py`'s leakage note. Masked inputs (#419, #420) don't stand in for that test. A model can still date masked text, and its skill falls to chance on the texts it misdates (`undated-but-datable.md`). A masked run can only measure the leak, with accuracy split by whether the model dates each text to the right year. `real-time-versus-replay.md` measures how far a replay overstates.
 - **A stated forecast with a probability.** Score it with a proper scoring rule (`open_familyoffice/scoring.py`, #109).
 - **Expert cues with unit weights.** A few cues, each signed in advance, added with equal weights (Dawes, `improper-linear-models.md`, #421).
 
