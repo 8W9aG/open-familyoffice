@@ -1,0 +1,4 @@
+credit: Oda & Izumi, 2026
+section: Forecasts, calibration and scoring
+status: used
+why: With dates masked, Claude Opus 5.5 forecast the 10-year JGB yield's 20-day direction at 81.2% on articles it dated to the right year and 50.4% on the rest. Masked inputs no longer stand in for a test after release.
