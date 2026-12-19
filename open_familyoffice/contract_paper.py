@@ -14,10 +14,10 @@ limit and a hold. A sale names a position to sell. The tick records the orders s
   :func:`event_replay.replay`, the backtest's own replay. So the fills at later trades, the
   marks at the last trade, the sales and the settlements at the payout have one
   definition. The paper record and the backtest differ only by what the strategy decided.
-- **Record.** The ledger line is ``{"at", "orders", "returns"}``. ``orders`` is the
-  decision (:func:`encode`). ``returns`` holds the paper account's new daily periods, each
-  as ``[end, return, bill]``. A period is new when it ends after the first decision and
-  after the newest period in the ledger. The site has the ledgers but not the trades
+- **Record.** The ledger line is ``{"at", "orders", "returns"}``. ``orders`` is the decision
+  (:func:`encode`). ``returns`` holds the paper account's new daily periods, each as ``[end,
+  return, bill, capital in use]`` (#3485). A period is new when it ends after the first decision
+  and after the newest period in the ledger. The site has the ledgers but not the trades
   (``scripts/store_from_volume.py``). So it joins these periods into the paper part
   (:func:`part_of`).
 
@@ -144,7 +144,7 @@ def periods(
         bill_records: The bill rate's stored lines, for idle cash, or none.
 
     Returns:
-        Each period as ``[end, return, bill]``, in order. Each ends after the first
+        Each period as ``[end, return, bill, capital in use]``. Each ends after the first
         decision and after the newest period in the ledger. The bill is 0 with no rate
         known. There are none when the ledger is empty,
         or when the replay has no contract or too few days yet.
@@ -156,16 +156,16 @@ def periods(
     after = max([first, *ends])
     # A contract that closed by the first decision can't be bought, and the replay need not run
     # through it.
-    tradable = [c for c in contracts if c.closes > first]
+    tradable = [c for c in contracts if c.closes > first]  # pragma: no mutate, equivalent: >=
     try:
         rep = event_replay.replay(tradable, orders_step(ledger), s.parameters, at, bill_records,
                                   every=event_replay.step_of(s.horizon))  # fmt: skip
     except ValueError:  # no contract, or too few days yet
         return []
     bills = rep.bills or (0.0,) * len(rep.returns)
-    # bills has one row per return, so a mutant of strict is equivalent.
-    rows = zip(rep.times, rep.returns, bills, strict=True)  # pragma: no mutate
-    return [[t, r, b] for t, r, b in rows if datetime.fromisoformat(t) > after]  # fmt: skip
+    # Each has one row per return, so a mutant of strict is equivalent.
+    rows = zip(rep.times, rep.returns, bills, rep.exposures, strict=True)  # pragma: no mutate
+    return [[t, r, b, x] for t, r, b, x in rows if datetime.fromisoformat(t) > after]  # fmt: skip
 
 
 def act(registry: Registry, store: Store, s: Strategy, now: datetime,
@@ -221,7 +221,7 @@ def part_of(ledger: Sequence[Mapping[str, Any]]) -> Part | None:
     Returns:
         The part, or None with too few periods.
     """
-    rows = [(t, r, b) for line in ledger for t, r, b in line.get("returns", [])]
+    rows = [(row[0], row[1], row[2]) for line in ledger for row in line.get("returns", [])]
     return part(PAPER_TITLE, rows, (), [b for _, _, b in rows])
 
 
@@ -247,5 +247,7 @@ def paper(registry: Registry, kind: str, unit: Any, store: Store, model: CostMod
         # The bets at the close and their CLV, beside the return (#3307).
         return replace(found, numbers=(*found.numbers, *closing.numbers(ledger)))
     if kind == KIND and event_replay.is_contracts(registry, unit):
+        return part_of(ledger)
+    if getattr(unit, "pool", None) is not None:  # its periods, from its members' (#3485)
         return part_of(ledger)
     return tearsheet.paper(ledger, model, store.records(RISK_FREE))

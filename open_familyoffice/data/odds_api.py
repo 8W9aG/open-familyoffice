@@ -16,6 +16,15 @@ which a betting rule reads (``football_favourites_best_price.BOOKS``). The Odds 
 Bet365, bwin or Interwetten. The exchanges (:data:`EXCHANGES`) are kept under their own keys,
 which no rule reads.
 
+**The market average.** The Odds API gives no average, and a rule such as
+``football_odds_dispersion_named_books`` reads football-data's ``Avg``. :func:`average` takes the
+mean of each outcome's price over a quote's bookmakers, without exchanges. A pull names three
+more bookmakers for it (:data:`AVERAGED`), so the mean has up to 7 at 1 credit. On 110 matches,
+the mean of 7 was 0.70 points of implied probability from ``Avg``. The mean of every UK and EU
+bookmaker (34, at 2 credits) was 0.60. One bookmaker's own price moved 0.73 points between
+the two sources' times. So the 7 are as close as the timing lets any mean be
+(``docs/analyses/odds-api-market-average.md``, #3594).
+
 **AFL.** The tick pulls the AFL's odds with no strategy on them, to build a history of quotes
 (``paper_trading.betting.STANDING``, #1504). An AFL pull names Pinnacle and nine Australian
 bookmakers (:data:`TWO_WAY`). AFL's head-to-head market has two outcomes, so a row's draw price
@@ -33,7 +42,7 @@ import json
 import os
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -67,12 +76,21 @@ SPORTS = {
     "P1": "soccer_portugal_primeira_liga",
     "T1": "soccer_turkey_super_league",
     "G1": "soccer_greece_super_league",
+    # Ligue 2. The Odds API listed it as inactive on 2026-12-19, in Ligue 2's winter break,
+    # with no event. A pull of an inactive league gives no row (#3594).
+    "F2": "soccer_france_ligue_two",
     "AFL": "aussierules_afl",  # AFL Tables' matches (afl.py, #1504)
 }
 # The bookmakers that football-data has too, by their Odds API key, with football-data's code.
 BOOKS = {"pinnacle": "PS", "williamhill": "WH", "ladbrokes_uk": "LB", "betvictor": "VC"}
 EXCHANGES = ("betfair_ex_uk", "smarkets", "matchbook")  # kept, and read by no rule
-REQUESTED = (*BOOKS, *EXCHANGES)  # at most 10, so that an odds request costs 1 credit
+# Bookmakers that no rule bets with. Each quotes almost every match of the strategies'
+# leagues, so they add to the market average (:func:`average`, #3594).
+AVERAGED = ("betfred_uk", "casumo", "tipico_de")
+REQUESTED = (*BOOKS, *EXCHANGES, *AVERAGED)  # at most 10, so that an odds request costs 1 credit
+# The exchanges of every region, which a mean of bookmakers' prices leaves out.
+NOT_AVERAGED = (*EXCHANGES, "betfair_ex_eu", "betfair_ex_au")
+MIN_AVERAGE = 3  # the fewest bookmakers with all three prices that make an average
 # The divisions whose head-to-head market can have no draw price. Each has its own bookmakers,
 # at most 10, which a pull names in place of REQUESTED. AFL's are Australian, and Pinnacle.
 TWO_WAY = {"AFL": ("pinnacle", "sportsbet", "tab", "pointsbetau", "ladbrokes_au", "neds",
@@ -97,7 +115,7 @@ def request(url: str, query: Mapping[str, str]) -> Any:
     """
     key = os.environ.get(KEY)
     if not key:
-        raise FetchSkipped(f"skipped: no {KEY}")
+        raise FetchSkipped(f"no key: set {KEY}")
     full = f"{url}?{urllib.parse.urlencode({**query, 'apiKey': key})}"
     with urllib.request.urlopen(full, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         return json.loads(web.read(response, url, MAX_BYTES))
@@ -143,6 +161,27 @@ def _prices(event: Mapping[str, Any], book: Mapping[str, Any],
             if all(n in found for n in names):
                 return [found[n] for n in names]
     return None
+
+
+def average(books: Mapping[str, Sequence[float | None]],
+            minimum: int = MIN_AVERAGE) -> tuple[float, float, float] | None:  # fmt: skip
+    """The mean of each outcome's decimal price over the bookmakers, as football-data's ``Avg``.
+
+    Args:
+        books: Each bookmaker's ``[home, draw, away]`` by its Odds API key, as a row of
+            :func:`quotes` has them.
+        minimum: The fewest bookmakers that make an average.
+
+    Returns:
+        ``(home, draw, away)``, or None when fewer than ``minimum`` bookmakers have all three
+        prices. An exchange (:data:`NOT_AVERAGED`) is never in the mean.
+    """
+    full = [[float(x) for x in p if x is not None] for k, p in books.items()
+            if k not in NOT_AVERAGED and None not in p]  # fmt: skip
+    if len(full) < minimum:
+        return None
+    home, draw, away = (sum(p[i] for p in full) / len(full) for i in range(3))
+    return home, draw, away
 
 
 def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:

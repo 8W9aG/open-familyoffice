@@ -452,7 +452,7 @@ def schema() -> dict[str, Any]:
     Returns:
         The JSON Schema mapping written to ``registry/strategy.schema.json``.
     """
-    from open_familyoffice import model_spec, source_dates
+    from open_familyoffice import baskets, model_spec, source_dates
     from open_familyoffice.units import HORIZONS, STATUSES
     from open_familyoffice.wanted import ACCESS, IMPACTS
 
@@ -473,12 +473,12 @@ def schema() -> dict[str, Any]:
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Open Family Office strategy", "type": "object", "additionalProperties": False,
-        "required": ["name", "description", "horizon", "status", "tickers"],
+        "required": ["name", "description", "horizon", "status"], "oneOf": baskets.EITHER,
         "properties": {
             "name": text, "description": text, "benchmark": text, "family": text,
             "horizon": {"type": "string", "enum": list(HORIZONS)},
             "status": {"type": "string", "enum": list(STATUSES)},
-            "tickers": {"type": "array", "minItems": 1, "items": text},
+            **baskets.schema(text),
             "datasets": {"type": "array", "items": source},
             "parameters": {"type": "object", "additionalProperties": scalar},
             "reads": {"type": "array", "items": text}, "rule": {"$ref": "#/$defs/rule"},

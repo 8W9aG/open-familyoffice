@@ -1,0 +1,42 @@
+name: The climbed pool of every kind of strategy
+description: "The pool that the climb over every kind of strategy finds (#3481, #3485). The climb read the backtest records of 591 strategies from 2016-01-01 to 2026-12-18: shares, bonds, crypto, futures, currencies, sports bets and prediction markets. It offered each one held always, or held only in one of four market regimes that registry/regimes.yaml fixes. At each step it added the strategy that most raises the pool's return at a volatility of 10% a year, when the 5% bootstrap quantile of the rise was above 0. The members share one budget of capital. Each asks for capital only while it is in the market and in its regime, so a strategy that is seldom in the market costs the others little. This is the climb with a cap on capital use of 1, so the pool borrows nothing. The claim is that the pool's Sharpe ratio over the bills holds after costs on periods that the climb never saw. It is prelive: it trades nothing until a person promotes it."
+status: prelive
+weighting: shared_pool
+strategies:
+  - strategy: crypto-dollar-falling
+  - strategy: football-flb-calibration-portugal
+  - strategy: fomc-pre-window-tlt-macro
+  - strategy: cad-decision-days-gap-trend
+  - strategy: tlt-month-end-penultimate-session
+  - strategy: crypto-range-breakout
+  - strategy: pre-fomc-drift-hourly
+  - strategy: piotroski-f-score-sp100
+  - strategy: hyg-baa-wide-easing
+  - strategy: tlt-month-end-refunding-last-session
+pool:
+  budget: 0.873581  # the cap of 1 times the climb's scale of 0.8736
+  sizes:
+    crypto-dollar-falling: 0.16898
+    football-flb-calibration-portugal: 1.28634
+    fomc-pre-window-tlt-macro: 2.74951
+    cad-decision-days-gap-trend: 5.09888
+    tlt-month-end-penultimate-session: 5.87706
+    crypto-range-breakout: 0.177372
+    pre-fomc-drift-hourly: 4.70939
+    piotroski-f-score-sp100: 1.38079
+    hyg-baa-wide-easing: 3.02607
+    tlt-month-end-refunding-last-session: 6.77461
+  gates:
+    crypto-dollar-falling: calm
+    football-flb-calibration-portugal: rates-falling
+    fomc-pre-window-tlt-macro: calm
+    cad-decision-days-gap-trend: calm
+    tlt-month-end-penultimate-session: calm
+    crypto-range-breakout: fear
+    pre-fomc-drift-hourly: fear
+    piotroski-f-score-sp100: fear
+    hyg-baa-wide-easing: fear
+    tlt-month-end-refunding-last-session: fear
+  search:
+    trials: 252868
+    variance: 7.84104

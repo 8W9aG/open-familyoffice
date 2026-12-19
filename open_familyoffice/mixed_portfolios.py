@@ -23,6 +23,7 @@ from open_familyoffice import betting_portfolios as bp
 from open_familyoffice import cash
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import Settings
+from open_familyoffice.pooling.pool_run import labelled
 from open_familyoffice.price_sleeves import PriceSleeve, sleeve
 from open_familyoffice.schedule import finest
 from open_familyoffice.store import Store
@@ -122,4 +123,6 @@ def evaluate_mixed(registry: Registry, portfolio: Portfolio, store: Store, at: d
             runs |= load(registry, held, store, at, bills)
     ordered = {h.strategy: runs[h.strategy] for h in portfolio.holdings}
     horizon = finest([registry.strategies[h.strategy].horizon for h in portfolio.holdings])
+    if portfolio.pool is not None:  # its gates' labels read the store (#3485)
+        portfolio = replace(portfolio, pool=labelled(portfolio.pool, ordered, store))
     return bp.evaluate(portfolio, ordered, horizon, at, bill_records=bills, seed=settings.seed)

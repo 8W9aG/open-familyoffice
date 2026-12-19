@@ -185,7 +185,8 @@ def achievable(excess: np.ndarray, use: np.ndarray, risk: float, cap: float) -> 
 Scorer = Callable[[Sequence[str]], "Scored"]
 
 
-def scorer(cal: Calendar, draws: np.ndarray, risk: float, cap: float) -> Scorer:
+def scorer(cal: Calendar, draws: np.ndarray, risk: float, cap: float,
+           sharpes: list[float] | None = None) -> Scorer:  # fmt: skip
     """A pool's achievable return on the sample and on each of the draws.
 
     Args:
@@ -193,6 +194,8 @@ def scorer(cal: Calendar, draws: np.ndarray, risk: float, cap: float) -> Scorer:
         draws: The bootstrap's drawn days, one row a draw.
         risk: The risk target, per day.
         cap: The cap on capital use.
+        sharpes: Takes each scored pool's Sharpe ratio per day, or None. A pool with no
+            spread has none.
 
     Returns:
         The scorer.
@@ -208,6 +211,8 @@ def scorer(cal: Calendar, draws: np.ndarray, risk: float, cap: float) -> Scorer:
             Its value on the sample, and on each draw.
         """
         excess, use = path(cal, members, cap)
+        if sharpes is not None and (spread := float(excess.std())) > 0:
+            sharpes.append(float(excess.mean()) / spread)
         whole = float(achievable(excess, use, risk, cap))
         return whole, achievable(excess[draws], use[draws], risk, cap)
 
@@ -247,7 +252,8 @@ def step(pool: Sequence[str], left: Sequence[str], score: Scorer,
 
 def climb(cal: Calendar, risk: float, cap: float, *, start: Sequence[str] = (),
           reps: int = 200, seed: int = 0,
-          tick: Callable[[Step], None] | None = None) -> list[Step]:  # fmt: skip
+          tick: Callable[[Step], None] | None = None,
+          sharpes: list[float] | None = None) -> list[Step]:  # fmt: skip
     """Greedy selection over every sleeve: add the best, and repeat until none adds.
 
     When a candidate joins, the climb drops the other variants of its strategy (#3484).
@@ -260,6 +266,7 @@ def climb(cal: Calendar, risk: float, cap: float, *, start: Sequence[str] = (),
         reps: The number of bootstrap draws.
         seed: The random seed.
         tick: Called with each step when it ends, to report progress, or None.
+        sharpes: Takes each scored pool's Sharpe ratio per day, for the deflation, or None.
 
     Returns:
         Each step. The last has no choice, unless every candidate joined.
@@ -267,7 +274,7 @@ def climb(cal: Calendar, risk: float, cap: float, *, start: Sequence[str] = (),
     rng = random.Random(seed)
     n = len(cal.days)
     draws = np.array([stationary(n, Q, rng) for _ in range(reps)])
-    score = scorer(cal, draws, risk, cap)
+    score = scorer(cal, draws, risk, cap, sharpes)
     pool, steps = list(start), []
     held = {parent(s) for s in start}
     left = sorted(s for s in cal.sleeves if parent(s) not in held)

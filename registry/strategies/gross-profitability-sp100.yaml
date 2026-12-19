@@ -1,11 +1,11 @@
 name: Gross profitability, top 10 of the S&P 100
-description: "Novy-Marx's gross profitability premium (2013) on the S&P 100. Each quarter it scores each member by its gross profits over total assets, from XBRL filings as filed by then: the latest annual revenue less the latest annual cost of goods sold, over the latest total assets. It holds the 10 highest scores in equal shares, long only. A member that files no cost of goods sold, such as most banks, has no score and isn't held. The universe is asset-growth-sp100's, with 17 departed members on Alpha Vantage's prices (#1352), so a little survivorship bias remains. The benchmark is buy-and-hold and 1/N of the universe. It is prelive: it trades nothing until promoted."
+description: "Novy-Marx's gross profitability premium (2013) on the S&P 100. Each quarter it scores each member by its gross profits over total assets, from XBRL filings as filed by then: the latest annual revenue less the latest annual cost of goods sold, over the latest total assets. It holds the 10 highest scores in equal shares, long only. A member that files no cost of goods sold, such as most banks, has no score and isn't held. The universe is asset-growth-sp100's, with 17 departed members on Alpha Vantage's prices (#1352), so a little survivorship bias remains. The benchmark is buy-and-hold and 1/N of the universe. It is live: the hourly tick paper trades it (#3601)."
 horizon: quarterly
-status: prelive
+status: live
 source:
   cite: Novy-Marx (2013)
   published: 2013
-tickers: [AAPL, ABBV, ABT, ACN, ADBE, AMAT, AMD, AMGN, AMT, AMZN, ANET, AVGO, AXP, BA, BAC, BKNG, BLK, BMY, BNY, BRK-B, C, CAT, CMCSA, COF, COP, COST, CRM, CSCO, CVS, CVX, DE, DELL, DHR, DIS, DUK, EMR, FDX, GD, GE, GEV, GILD, GM, GOOG, GOOGL, GS, HD, IBM, INTC, INTU, ISRG, JNJ, JPM, KO, LIN, LLY, LMT, LOW, LRCX, MA, MCD, MDLZ, MDT, META, MMM, MO, MRK, MS, MSFT, MU, NEE, NFLX, NOW, NVDA, ORCL, PANW, PEP, PFE, PG, PLTR, PM, QCOM, RTX, SBUX, SCHW, SNDK, SO, T, TMO, TMUS, TSLA, TXN, UBER, UNH, UNP, UPS, USB, V, VZ, WFC, WMT, XOM, AEP, AES, AIG, ALL, APA, BAX, BIIB, CHTR, CI, CL.N, CPB, CTSH, DVN, EBAY, ETR, EXC, F, FCX, HAL, HIG, HON, HPQ, IP, KHC, KMI, MET, NKE, NOV, NSC, OXY, PYPL, RF, SLB, SPG, TGT, TJX, WMB, WY, XRX, AGN, AVP, BHI, CELG, COV, DD.OLD, DWDP, DD, HNZ, HSH, MER, RTN, TWX, WAG, WBA, AA.OLD, DOW]
+basket: sp100
 wanted:
   - dataset: delisted S&P 100 members' prices
     provider: CRSP or Norgate Data

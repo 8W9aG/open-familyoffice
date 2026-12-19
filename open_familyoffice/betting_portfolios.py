@@ -29,8 +29,7 @@ bankroll.
   rebalance. With it, the return contributions sum to the portfolio's mean return (#1546).
 
 The verdict uses the bill rate as the benchmark, as :func:`betting.evaluate` does. A portfolio
-of price strategies only is one run of :func:`harness.simulate` instead, so that its trades net
-out.
+of price strategies only is one run of :func:`harness.simulate`, so that its trades net out.
 """
 
 from __future__ import annotations
@@ -48,6 +47,7 @@ from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import Contract, Signals
 from open_familyoffice.harness import CAPITAL
 from open_familyoffice.harness_checks import contract_portfolio_tax, tax_check
+from open_familyoffice.pooling.search import deflated
 from open_familyoffice.pooling.sleeve_pool import charges, weighed
 from open_familyoffice.portfolios import contributions, weight
 from open_familyoffice.price_sleeves import PriceSleeve, trades
@@ -235,7 +235,7 @@ def weigh(portfolio: Portfolio, replays: Mapping[str, Replay], times: Sequence[s
     charge = charges(replays, times)
     if portfolio.weighting == SHARED_POOL:
         excess = {sid: m[1] for sid, m in members.items()}
-        return weighed(replays, excess, times, bills, portfolio.cap, charge)
+        return weighed(replays, excess, times, bills, portfolio.cap, charge, portfolio.pool)
     return (*combine(portfolio, times, horizon, members, charge), {})
 
 
@@ -279,10 +279,10 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     case = Case("portfolios", portfolio.id, at.isoformat(), times[0], times[-1], [returns], 0,
                 0.0, bills, excess, oracle, seed=seed,  # pragma: no mutate
                 lags=min(5, len(returns) - 1), block=min(5, len(returns)),  # pragma: no mutate
-                pbo_blocks=None, exposure=statistics.fmean(exposures),
-                cash_benchmark=True, bills=bills,  # pragma: no mutate
-                sharpe_gap=gap, bets=None if priced else orders)  # fmt: skip
-    base = judge(case)
+                pbo_blocks=None, cash_benchmark=True, bills=bills,  # pragma: no mutate, one row
+                exposure=statistics.fmean(exposures), sharpe_gap=gap,
+                bets=None if priced else orders)  # fmt: skip
+    base = judge(deflated(case, portfolio.pool, times))
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip
     own, said = reports(replays)
@@ -326,10 +326,10 @@ def held_kind(registry: Registry, portfolio: Portfolio) -> str:
 
     Returns:
         The one kind (:func:`kind_of`) of every held strategy, or :data:`MIXED` when it holds
-        two or more kinds. A mixed portfolio is evaluated as sleeves (#1709).
+        two or more kinds or has a ``pool`` block (#3485). Both are evaluated as sleeves (#1709).
     """
     kinds = {kind_of(registry, registry.strategies[h.strategy]) for h in portfolio.holdings}
-    return kinds.pop() if len(kinds) == 1 else MIXED
+    return kinds.pop() if len(kinds) == 1 and portfolio.pool is None else MIXED
 
 
 def replays(registry: Registry, portfolio: Portfolio, matches: Sequence[Match],

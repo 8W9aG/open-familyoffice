@@ -1,0 +1,4 @@
+name: "14 Coinbase coins"
+description: "The 14 coins with a long history on Coinbase Exchange, a regulated venue. XRP is not here, because Coinbase suspended its trading from January 2021 to July 2023."
+kind: set
+members: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]

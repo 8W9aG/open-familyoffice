@@ -1,6 +1,6 @@
 # The registry
 
-The project's research units. Each unit is one YAML file, `registry/<kind>/<id>.yaml`, and the file's name is the unit's id. An id has letters, digits, `.`, `_` and `-`, and starts with a letter or a digit. `open_familyoffice/units.py` reads the files and checks them, and the site gives each unit a page. Do not write the links back, such as the tickers of a dataset. The loader works them out.
+The project's research units, and the baskets of tickers that they share. Each is one YAML file, `registry/<kind>/<id>.yaml`, and the file's name is the unit's id. An id has letters, digits, `.`, `_` and `-`, and starts with a letter or a digit. `open_familyoffice/units.py` reads the files and checks them, and the site gives each unit a page. Do not write the links back, such as the tickers of a dataset. The loader works them out.
 
 ## Datasets
 
@@ -91,6 +91,25 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 
 **Spun-off companies (`spinco-prices`, #829, #889).** Each kept spinco in `sec-edgar/spin-offs` has a ticker `SPINCO-<CIK>` sourced from `spinco-prices/<CIK>`, so a reused symbol can't mix two companies. The initial pull kept 70 survivors of 779 spincos from Yahoo. Alpha Vantage then filled 21 that Yahoo drops, delisted ones or ones whose symbol Yahoo gives to a later company, as `SPINCO-<CIK>` from `spinco-prices-av/<CIK>` (#970). The pull of 2026-12-02 counted 560 with no distribution date, 110 with no XBRL ticker, 5 with no prices from either source and 13 mismatched.
 
+## Baskets
+
+`registry/baskets/<id>.yaml` is a named group of tickers that strategies share, such as the S&P 100 (#3327). A strategy says `basket: sp100` in place of a list of tickers. `open_familyoffice/baskets/__init__.py` reads the files.
+
+| Field | What it is |
+| --- | --- |
+| `name` | its name as people read it |
+| `description` | what it holds, and its limits, such as survivorship bias |
+| `kind` | `index`, `sector`, `theme` or `set`. A `set` is a fixed list, such as the football divisions |
+| `members` | the ids of its tickers, at least one |
+| `index` | an `index` basket's, and only its: the index whose history the rule's `member` input reads, such as `sp100` |
+| `source`, `formed` | a `sector`'s or a `theme`'s, and only theirs: the `https://` page that states the members, and the date they were chosen |
+| `proxy` | optional: the tradable ticker of a fund that tracks the basket |
+
+- **The order of the members counts.** A strategy's fingerprint hashes its tickers in order. So a list moved to a basket in the same order keeps its backtest. An edit to a basket's members makes the backtest of each of its strategies stale.
+- **Don't write out a list that a basket holds.** A test fails when a strategy's `tickers` are a basket's members in the same order.
+- **An index basket isn't point in time by itself.** It lists each ticker that was a member at any time. The rule's `member` input says who could be held on each date.
+- **No strategy can be on a sector or a theme yet.** Its members were chosen on the `formed` date, so a backtest from before it looks ahead. The harness can't start a backtest at that date yet, and the loader refuses the strategy.
+
 ## Strategies
 
 `registry/strategies/<id>.yaml` is a rule that turns data into actions on one or more tickers.
@@ -101,7 +120,8 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 | `description` | what it does, in one paragraph |
 | `horizon` | how often it acts: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
 | `status` | `prelive` (worked on), `live` (paper traded) or `retired` (stopped) |
-| `tickers` | the ids of the tickers that it trades, at least one |
+| `tickers` | the ids of the tickers that it trades, at least one. A strategy gives `tickers` or `basket`, not both |
+| `basket` | the id of a basket, or a list of them, in place of `tickers` (#3327): see *Baskets*. The strategy trades every member, each once, in the basket's order |
 | `reads` | optional: registered ticker ids that a rule's `ticker()` input may read without trading (#1411). The harness and the tick pull their prices, and they are never scored, held, costed, checked or put in the benchmark. They may be untradable, and may not repeat an id in `tickers` |
 | `datasets` | optional: the series that it reads beyond its tickers' sources, each a `dataset` (an id) and its `symbol` there, such as FRED's `DGS10` |
 | `parameters` | optional: each parameter's name and its one value, a string, a number or `true`/`false`, such as `lookback: 20`. The trial ledger (#7) and the sensitivity tests (#11) name them |
@@ -240,6 +260,7 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | `window` | the bars that a windowed weighting (`inverse_volatility`, `hrp`, `shrunk_min_variance`) reads, at least 2, and only with it |
 | `cap` | optional, and only with `shared_pool`: the most capital that one strategy takes, a share above 0 and at most 1 (#1427) |
 | `buffer` | optional: a trading buffer on the portfolio's net weights, a share above 0 and at most 1 (#1640). A held net weight stays when its target differs from it by at most `buffer` times its size, as a strategy's `rule.sizing.buffer` does (#1429). The backtest compares the target with the weight drifted to the bar, and the tick with the last targets drifted by the prices since. A kept weight never takes the gross exposure past the larger of 1 and the target's own |
+| `pool` | optional, and only with `shared_pool`: the pool's budget, sizes and gates (#3485, below) |
 | `regime` | with the `regime` weighting, and only with it: the condition and the two sets of weights that it switches between (#3126, below) |
 | `wanted` | optional: datasets that would make the portfolio better, ranked on `/datasets/wanted/` (#1039). Same fields as a strategy's `wanted` |
 
@@ -256,6 +277,21 @@ With a windowed weighting, each strategy's trailing `window`-bar book returns co
 With `shared_pool`, each strategy asks for the gross exposure of its targets now, at most `cap`. When the requests sum to 1 or less, each strategy gets its request, and the rest stays in bills. When they sum to more, each request is scaled down pro rata so that they sum to 1. The rule reads only the targets now, so it has no window (`portfolio_weights.shared_pool`).
 
 A betting, contract or mixed portfolio can weigh by `shared_pool` too (#3482). Its sleeves have no targets in one run, so it reads each sleeve's run alone (`pooling.sleeve_pool.pooled`). At the start of each of its own periods, a sleeve asks for its exposure over the period, at most `cap`. It keeps what it gets until the period ends, because a placed bet or a held position can't be cut halfway. The requests made at one time share the capital that no running sleeve holds, pro rata when they ask for more. So a sleeve that is seldom in the market, such as a rule that bets on a few match days, holds capital only on those days. A move of money between two venues is free and immediate in this model.
+
+The `pool` block states what the climb over every kind finds (#3485). Each field is optional:
+
+| Field | Meaning |
+| --- | --- |
+| `budget` | the capital that the pool shares, as a multiple of the portfolio's own: above 0 and at most 10, and 1 by default |
+| `sizes` | by strategy: the factor on its exposures and returns, above 0, and 1 by default |
+| `gates` | by strategy: the one regime of `registry/regimes.yaml` in which the pool holds it. With no gate, the pool holds it in every regime |
+| `search` | the search that found the pool: `trials`, the candidate pools that the climb scored, and `variance`, the variance of their Sharpe ratios a year. `climb-pool --out` writes both. The deflated Sharpe ratio counts them, so a climbed pool must state them |
+
+A change to a gate's rule changes the portfolio's fingerprint, so its backtest must run again.
+
+The hourly tick paper trades a live portfolio with a `pool` block from its members' own paper records (`pooling/paper.py`). Each member paper trades alone, and the pool's record combines them by the pool's rule. The tick writes a period once, after the record of every member covers it. So the pool's record is as late as its slowest member's.
+
+A climbed pool's page shows its climb from `backtests/climbs/<id>.json`. Write that file with `climb-pool <id> --out`, and commit it with the portfolio.
 
 With `regime`, the `regime` block has these fields:
 

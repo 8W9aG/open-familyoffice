@@ -3,7 +3,7 @@ description: "A revision of football-favourites-pinnacle-value. Its successor, f
 family: football-favourites-best-price
 horizon: daily
 status: prelive
-tickers: [E0, E1, E2, E3, D1, D2, I1, I2, SP1, SP2, F2, G1]
+basket: football-divisions
 benchmark: cash
 parameters:
   min_edge: 0.0
