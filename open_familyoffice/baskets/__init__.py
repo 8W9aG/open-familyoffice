@@ -1,8 +1,8 @@
 """Baskets: named groups of tickers that strategies share, such as the S&P 100 (#3327).
 
 A basket is one file, ``registry/baskets/<slug>.yaml``. A strategy names a basket in place of a
-list of tickers, and :func:`expand` writes the basket's members into the strategy's ``tickers``
-before the strategy is read. So the rest of the package sees the same tickers as for a written
+list of tickers. Before the loader reads the strategy, :func:`expand` writes the basket's members
+into its ``tickers``. So the rest of the package sees the same tickers as for a written
 list, and ``backtests.fingerprint`` hashes the same value. A change to a basket's members makes
 the backtest of each of its strategies stale, because their universe changed.
 
@@ -22,8 +22,6 @@ from datetime import date
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import yaml
-
 from open_familyoffice import fields
 from open_familyoffice.fields import RegistryError, check_ids, choice, ids, read_fields
 
@@ -40,6 +38,8 @@ NEEDS: dict[str, frozenset[str]] = {
     THEME: frozenset({"source", "formed"}),
     SET: frozenset(),
 }
+# The JSON Schema rule that a strategy gives one of the two fields, and not both.
+EITHER = [{"required": ["tickers"]}, {"required": ["basket"]}]
 
 
 @dataclass
@@ -133,6 +133,19 @@ def expand(path: Path, data: Any, baskets: Mapping[str, Basket]) -> Any:
                                 "can't start a backtest at its formed date yet")  # fmt: skip
     tickers = list(dict.fromkeys(t for name in names for t in baskets[name].members))
     return {**data, "basket": names, "tickers": tickers}
+
+
+def schema(text: dict[str, Any]) -> dict[str, Any]:
+    """The JSON Schema of a strategy's ``tickers`` and ``basket`` fields.
+
+    Args:
+        text: The schema of a text that isn't empty.
+
+    Returns:
+        The two fields' schemas, by name. :data:`EITHER` says that a strategy gives one.
+    """
+    several = {"type": "array", "minItems": 1, "items": text}
+    return {"tickers": several, "basket": {"oneOf": [text, several]}}
 
 
 def check(reg: Registry) -> None:

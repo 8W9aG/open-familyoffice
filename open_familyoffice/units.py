@@ -6,8 +6,7 @@ units, and works out the links back:
 
 - a dataset lists the tickers that come from it, and the strategies that read it;
 - a ticker lists the strategies that trade it, and the portfolios that hold them;
-- a basket lists the strategies on it (:mod:`baskets`);
-- a strategy lists the portfolios that hold it.
+- a strategy lists the portfolios that hold it, and a basket the strategies on it.
 
 It also checks the lifecycle. A live portfolio holds only live strategies, so a strategy that a
 live portfolio relies on can't be retired, or go back to prelive. A prelive portfolio holds no
@@ -37,6 +36,7 @@ from open_familyoffice import (
     spec,
     wanted,
 )
+from open_familyoffice.baskets import Basket
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import (
     RegistryError,
@@ -232,7 +232,7 @@ class Registry:
     tickers: dict[str, Ticker]
     strategies: dict[str, Strategy]
     portfolios: dict[str, Portfolio]
-    baskets: dict[str, baskets.Basket] = field(default_factory=dict)
+    baskets: dict[str, Basket] = field(default_factory=dict)
 
 
 def _dataset(path: Path, data: Any) -> Dataset:
@@ -426,7 +426,7 @@ READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,
            "portfolios": _portfolio, baskets.FOLDER: baskets.parse}  # fmt: skip
 
 
-def _read(root: Path, kind: str, groups: dict[str, baskets.Basket]) -> dict[str, Any]:
+def _read(root: Path, kind: str, groups: dict[str, Basket]) -> dict[str, Any]:
     """Every unit of one kind, by id, in id order.
 
     Args:
@@ -471,7 +471,7 @@ def load(root: Path = REGISTRY) -> Registry:
     from open_familyoffice.sizing.rules import check_margin
 
     groups = _read(root, baskets.FOLDER, {})
-    reg = Registry(*(_read(root, kind, groups) for kind in KINDS), groups)
+    reg = Registry(*(_read(root, kind, groups) for kind in KINDS), baskets=groups)
     unit_links.tickers(reg)
     baskets.check(reg)
     registered = {src for t in reg.tickers.values() for src in t.sources}

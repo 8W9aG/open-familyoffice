@@ -93,7 +93,7 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 
 ## Baskets
 
-`registry/baskets/<id>.yaml` is a named group of tickers that strategies share, such as the S&P 100 (#3327). A strategy says `basket: sp100` in place of a list of tickers. `open_familyoffice/baskets.py` reads the files.
+`registry/baskets/<id>.yaml` is a named group of tickers that strategies share, such as the S&P 100 (#3327). A strategy says `basket: sp100` in place of a list of tickers. `open_familyoffice/baskets/__init__.py` reads the files.
 
 | Field | What it is |
 | --- | --- |
