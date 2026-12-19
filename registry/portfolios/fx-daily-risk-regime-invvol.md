@@ -6,7 +6,7 @@ Draw `draw-1204130043`: an explore draw for a daily portfolio in the fx market. 
 
 - **Claim:** Currency momentum gains in the carry unwinds that two calm-market filters exit late, so an inverse-volatility mix beats its best sleeve.
 - **Rule:** Hold `aud-calm-filter`, `yen-stress-exit` and `g10-fx-momentum-3m`, reweighted each day by inverse volatility over 252 daily returns.
-- **Result:** Sharpe −0.20 against buy and hold's +0.29 from 1996 to 2026, with a drawdown of 30% against 34%; rejected.
+- **Result:** Sharpe −0.21 against buy and hold's +0.29 from 1996 to 2026, with a drawdown of 31% against 34%; rejected.
 
 ## The claim
 
@@ -76,3 +76,7 @@ No new issue. Both Menkhoff, Sarno, Schmeling and Schrimpf papers are reviewed i
 ## Note, 2026-12-19: each member decides at its own horizon
 
 Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from −0.59 to −0.20, the maximum drawdown from 59% to 30%, and the turnover from 10.91% to 3.22% a period. The verdict stays "rejected". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+## Note, 2026-12-20: each member's book drifts between its decisions
+
+Before 2026-12-20, the portfolio rebalanced each member to its last target weights each time the portfolio acted, also between the member's own decisions (#2068). Now the member's book drifts with its tickers' prices between its decisions, as it does when the member runs alone. On the rerun at the same date, the Sharpe ratio goes from −0.20 to −0.21, the maximum drawdown from 30% to 31%, and the turnover from 3.22% to 3.06% a period. The verdict stays "rejected". The line "Result" above gives the new numbers.
