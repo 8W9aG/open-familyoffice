@@ -1,0 +1,4 @@
+credit: Kramer, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: 'On random S&P 500 baskets, 180 strategies written by language models fell from a median Sharpe ratio of 1.25 to 0.06. The chosen stocks carried the result. One strategy here names its stocks by hand. #3681 would add the placebo, and #3682 a survivorship warning.'
