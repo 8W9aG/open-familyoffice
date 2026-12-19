@@ -2,7 +2,8 @@
 
 It also copies the daily series that the ticker profiles read, for each ticker with a
 research report in ``docs/tickers/`` (#2433). Without them, the site has no profile and no
-chart for these tickers. The other series stay on the Volume.
+chart for these tickers. It copies the membership series of the index baskets' members too,
+for the baskets' pages (#3591). The other series stay on the Volume.
 
 The deploy runs this before the build (``make deploy-prepare``). The build then reads the
 copy (``OPENFAMILYOFFICE_STORE``), and each tearsheet shows when it was read. The script
@@ -26,6 +27,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 
 from open_familyoffice.autoeval import FAILURES
+from open_familyoffice.baskets import pages as basket_pages
 from open_familyoffice.research import profile, reports
 from open_familyoffice.site import STORE_READ_AT
 from open_familyoffice.store import EVALUATIONS, GRAPHS, LEDGERS, OBSERVATIONS, VOLUME, Store
@@ -117,7 +119,10 @@ def copy(
 
 
 def series(registry: Path = REGISTRY, folder: Path = reports.REPORTS) -> list[str]:
-    """The files of the daily series that the profiles of the reported tickers read (#2433).
+    """The files of the daily series that the site's pages read from the store.
+
+    They are the series that the profiles of the reported tickers read (#2433), and the
+    membership series of the index baskets' members (#3591).
 
     Args:
         registry: The registry's folder.
@@ -126,7 +131,10 @@ def series(registry: Path = REGISTRY, folder: Path = reports.REPORTS) -> list[st
     Returns:
         Each file's path on the Volume, such as ``observations/fred/DTB3.jsonl``.
     """
-    sources = profile.inputs(load(registry), sorted(reports.load(folder)))
+    loaded = load(registry)
+    sources = profile.inputs(loaded, sorted(reports.load(folder)))
+    # The index baskets' pages show each member's stays in the index (#3591).
+    sources = list(dict.fromkeys([*sources, *basket_pages.inputs(loaded)]))
     return [Store(Path()).file(s).as_posix() for s in sources]
 
 
