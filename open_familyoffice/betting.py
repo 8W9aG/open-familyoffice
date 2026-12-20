@@ -23,7 +23,7 @@ from typing import Any
 
 from open_familyoffice import cash, odds, scoring
 from open_familyoffice.betting_checks import extra_reports
-from open_familyoffice.data.markets import afl, football
+from open_familyoffice.data.markets import afl, football, kalshi_matches
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.sports import matches as sports
@@ -41,8 +41,9 @@ settle = sports.settle
 two_way_scores = sports.two_way_scores
 
 DATASET = "football-data"  # match-table dataset id in registry/datasets/
-# Every dataset whose series are match tables, not bars: football-data and AFL Tables (#3508).
-MATCH_DATASETS = (DATASET, afl.DATASET)
+# Every dataset whose series are match tables, not bars: football-data, AFL Tables (#3508) and
+# Kalshi's quotes on football matches (#3719).
+MATCH_DATASETS = (DATASET, afl.DATASET, kalshi_matches.DATASET)
 MARKET = "sports betting"  # ticker market for betting strategies
 UNIT_STAKE = 0.01  # default bankroll share per unit stake (1%)
 CLOSING_BOOKS = ("PS", "Avg", "B365")  # closing-line priority (Pinnacle sharpest, #726)
@@ -118,6 +119,9 @@ def step_for(strategy: Strategy) -> StepFn | None:
 def load_matches(root: Path, divisions: Sequence[str], when: datetime) -> list[Match]:
     """Read completed matches across ``divisions`` from ``root`` as known at ``when``.
 
+    When the store has Kalshi's quotes of a division, its matches also have Kalshi's net odds
+    (:func:`kalshi_matches.with_prices`, #3719).
+
     Args:
         root: Store root containing ``matches/<division>.jsonl``.
         divisions: Division codes, such as ``("E0", "E1", "E2", "E3")``.
@@ -130,7 +134,8 @@ def load_matches(root: Path, divisions: Sequence[str], when: datetime) -> list[M
     found = [
         m
         for div in divisions
-        for row in football.read(root, div, when)
+        for row in kalshi_matches.with_prices(football.read(root, div, when),
+                                              kalshi_matches.read(root, div))  # fmt: skip
         if (m := from_row(row)).outcome is not None
     ]
     found.sort(key=lambda m: (m.played, m.division, m.home, m.away))

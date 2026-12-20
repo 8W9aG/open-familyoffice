@@ -6,3 +6,5 @@ currency: GBP
 sources:
   - dataset: football-data
     symbol: E1
+  - dataset: kalshi-matches
+    symbol: E1
