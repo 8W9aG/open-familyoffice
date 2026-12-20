@@ -1,0 +1,4 @@
+credit: Weng & Lin, 2011
+section: Forecasts, calibration and scoring
+status: planned
+why: 'The update rules behind the trader-skill study (#3709). The paper never tests its uncertainty. For independent games `sigma` is too large, because of a factor that the paper adds by choice. A prior that is too wide can lower the calibration slope as much as #3709 found (#3761).'

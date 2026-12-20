@@ -10,7 +10,7 @@
 - the three benchmark notebooks, with their stored output, as they were on 6 January 2024, three days before publication.
 - the package's manual, API page and FAQ, through a subagent that gave short quotes.
 
-I did not rerun the benchmarks, because Zenodo refused the download of their data. [Weng and Lin (2011)](https://jmlr.org/papers/v12/weng11a.html), the source of the update rules, has its own review issue (#3760).
+I did not rerun the benchmarks, because Zenodo refused the download of their data. [Weng and Lin (2011)](online-ranking.md), the source of the update rules, has its own review (#3760).
 
 ## Summary
 
