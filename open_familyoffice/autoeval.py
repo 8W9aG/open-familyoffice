@@ -33,8 +33,9 @@ from open_familyoffice.costs import VENUES
 from open_familyoffice.data import kalshi_matches
 from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation import Evaluation
-from open_familyoffice.harness import Family, FamilyOf, Settings, evaluate
+from open_familyoffice.harness import Family, FamilyOf, Settings, evaluated
 from open_familyoffice.metrics import sharpe_ratio
+from open_familyoffice.phases import simulated
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.store import Store
 from open_familyoffice.strategies import harness_series, records, targets_for
@@ -113,6 +114,7 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
         ValueError: The strategy has neither a rule nor code.
     """
     ledger, family = Ledger(store.root), unit.family or unit.id  # a revision's root (#1217)
+    sim, settings = None, Settings(VENUES[venue], regime, graphs=store.graph)
     if betting.is_betting(registry, unit):
         step = betting.step_for(unit)
         if step is None:
@@ -133,9 +135,8 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
         code = targets_for(unit)
         if code is None:
             raise ValueError(f"{unit.id} has no rule, and no code in strategies/")
-        result = evaluate(registry, records(registry, store, [unit]), unit, code, now,
-                          Settings(VENUES[venue], regime, graphs=store.graph),
-                          family=trials_before(ledger, family))  # fmt: skip
+        sim, result = evaluated(registry, records(registry, store, [unit]), unit, code, now,
+                                settings, family=trials_before(ledger, family))  # fmt: skip
     fp = fingerprint(unit)
     result = dataclasses.replace(result, fingerprint=fp)
     store.evaluate(result)
@@ -147,7 +148,29 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
         choices={"fingerprint": fp},
         family=family,
     )
+    if sim is not None:
+        _keep(sim, registry, store, unit, settings)
     return result
+
+
+def _keep(sim: simulated.Simulated, registry: Registry, store: Store, unit: Strategy,
+          settings: Settings) -> None:  # fmt: skip
+    """Cache a strategy's simulation under the store's root, so a change to the judging can read it.
+
+    On Modal the store is the Volume, so any machine can make the record from it (#3216). Only
+    a registered strategy is kept, because the cache's key comes from the registry.
+
+    Args:
+        sim: The simulate phase's bundle.
+        registry: The registry.
+        store: The store.
+        unit: The strategy.
+        settings: The evaluation's settings. The graph reader is left out, because only the
+            simulate phase reads it, and the cache can't compare it.
+    """
+    if registry.strategies.get(unit.id) == unit:
+        simulated.keep(sim, registry, dataclasses.replace(settings, graphs=None),
+                       store.root / simulated.SIMULATIONS)  # fmt: skip
 
 
 def _contracts(registry: Registry, store: Store, unit: Strategy, now: datetime,

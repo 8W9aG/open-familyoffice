@@ -11,9 +11,9 @@ SHA-256 for each package source file that the simulate phase used (:func:`used_s
 to a judging module (:data:`JUDGING`) doesn't change those hashes, so the record is judged
 again in milliseconds and not simulated again.
 
-The cache is on this machine only. It is never committed, because an hourly run's fills are
-large. Pickle is its format, because a run holds trades, dividends and marks keyed by tuples,
-and only this machine writes the files.
+The cache is never committed, because an hourly run's fills are large. Machines share it through
+the private Modal Volume (``phases.simulation_volume``, #3216). Pickle is its format, because a
+run holds trades, dividends and marks keyed by tuples, and only this project writes the files.
 """
 
 from __future__ import annotations
@@ -35,6 +35,7 @@ from typing import Any
 from open_familyoffice.data.markets import Unpickler, moved_path
 from open_familyoffice.evaluation import Check, Estimate
 from open_familyoffice.runs import Run
+from open_familyoffice.storage.files import digest
 
 PACKAGE = Path(__file__).resolve().parents[1]  # only this package's files are hashed
 SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, never in git
@@ -329,8 +330,8 @@ def path(kind: str, unit: str, at: datetime, root: Path | None = None) -> Path:
     return (root or default_root()) / kind / unit / f"{at.isoformat().replace(':', '-')}.pkl.gz"
 
 
-def _sidecar(kind: str, unit: str, at: datetime, root: Path | None = None) -> Path:
-    """The file beside a cache file that holds the SHA-256 of the record made from it.
+def sidecar(kind: str, unit: str, at: datetime, root: Path | None = None) -> Path:
+    """The file beside a cache file with the SHA-256 of each record made from it, one a line.
 
     Args:
         kind: "strategies" or "portfolios".
@@ -346,7 +347,7 @@ def _sidecar(kind: str, unit: str, at: datetime, root: Path | None = None) -> Pa
 
 
 def bind(kind: str, unit: str, at: datetime, text: str, root: Path | None = None) -> bool:
-    """Say which record a cached bundle made, so that a rejudge reads only that record.
+    """Add a record to those that a cached bundle made, so that a rejudge can read it.
 
     Args:
         kind: "strategies" or "portfolios".
@@ -360,12 +361,14 @@ def bind(kind: str, unit: str, at: datetime, text: str, root: Path | None = None
     """
     if not path(kind, unit, at, root).is_file():
         return False
-    _sidecar(kind, unit, at, root).write_text(hashlib.sha256(text.encode()).hexdigest())
+    if not bound(kind, unit, at, text, root):  # main's record stays bound beside a branch's
+        with sidecar(kind, unit, at, root).open("a") as f:
+            f.write(f"\n{digest(text)}")
     return True
 
 
 def bound(kind: str, unit: str, at: datetime, text: str, root: Path | None = None) -> bool:
-    """Whether a record is the one that the cached bundle made (:func:`bind`).
+    """Whether a record is one that the cached bundle made (:func:`bind`).
 
     Args:
         kind: "strategies" or "portfolios".
@@ -375,10 +378,9 @@ def bound(kind: str, unit: str, at: datetime, text: str, root: Path | None = Non
         root: The cache's root, or None for :func:`default_root`.
 
     Returns:
-        True when the bound SHA-256 is the record's.
+        True when a bound SHA-256 is the record's.
     """
-    side = _sidecar(kind, unit, at, root)
-    return side.is_file() and side.read_text() == hashlib.sha256(text.encode()).hexdigest()
+    return (f := sidecar(kind, unit, at, root)).is_file() and digest(text) in f.read_text().split()
 
 
 def save(cached: Cached, root: Path | None = None) -> Path:
@@ -397,7 +399,7 @@ def save(cached: Cached, root: Path | None = None) -> Path:
     part = out.with_name(out.name + ".part")
     part.write_bytes(gzip.compress(pickle.dumps(cached, protocol=pickle.HIGHEST_PROTOCOL)))
     part.replace(out)
-    _sidecar(sim.kind, sim.unit, sim.at, root).unlink(missing_ok=True)  # no record made it yet
+    sidecar(sim.kind, sim.unit, sim.at, root).unlink(missing_ok=True)  # no record made it yet
     return out
 
 
@@ -417,7 +419,7 @@ def load(kind: str, unit: str, at: datetime, root: Path | None = None) -> Cached
     found = path(kind, unit, at, root)
     if not found.is_file():
         return None
-    try:  # this machine's own file (module docstring)
+    try:  # this project's own file (module docstring)
         cached: Cached = Unpickler(io.BytesIO(gzip.decompress(found.read_bytes()))).load()
     except (AttributeError, ImportError, EOFError, pickle.UnpicklingError, TypeError):
         return None
@@ -494,5 +496,5 @@ def keep(simulated: Simulated, registry: Any, settings: Any,
             pass
     # An older bundle at this time didn't make the record that comes next, so it goes.
     path(*where).unlink(missing_ok=True)
-    _sidecar(*where).unlink(missing_ok=True)
+    sidecar(*where).unlink(missing_ok=True)
     return None

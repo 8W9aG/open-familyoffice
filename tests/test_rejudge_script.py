@@ -155,3 +155,38 @@ def test_folder_of_each_kind():
     assert rejudge.folder("portfolios", Path("b")) == Path("b") / "portfolios"
     refused = replace(rejudge.Outcome("x", rejudge.SAME), status=rejudge.REFUSED)
     assert refused.line() == "x: refused, "
+
+
+def test_a_record_judged_again_on_a_branch_leaves_mains_bound(recorded):
+    reg, base, root = recorded
+    path = base / "s.json"
+    main = path.read_text()
+    _edit(path, root, verdict="paper trade")
+    assert rejudge.rejudge(reg, "strategies", "s", base, root).status == rejudge.REWRITTEN
+    assert simulated.bound("strategies", "s", AT, main, root)
+
+
+def test_the_newest_simulation_makes_the_record_whatever_the_record_is(recorded):
+    reg, base, root = recorded
+    path = base / "s.json"
+    text = path.read_text()
+    simulated.sidecar("strategies", "s", AT, root).unlink()  # as Modal leaves it
+    path.unlink()
+    found = rejudge.rejudge(reg, "strategies", "s", base, root, at=AT)
+    assert found.status == rejudge.REWRITTEN and path.read_text() == text
+    assert found.verdicts == (rejudge.NO_VERDICT, json.loads(text)["verdict"])
+    assert found.checks == tuple(dict.fromkeys(c["name"] for c in json.loads(text)["checks"]))
+    assert rejudge._run_of("strategies", "s", base) == AT
+    assert rejudge.rejudge(reg, "strategies", "s", base, root).status == rejudge.SAME  # bound now
+    _edit(path, root, bind=False, run="2020-01-01T00:00:00+00:00")  # another run's record
+    again = rejudge.rejudge(reg, "strategies", "s", base, root, at=AT)
+    assert again.status == rejudge.REWRITTEN and path.read_text() == text
+
+
+def test_only_records_without_their_simulation_here_are_wanted(recorded, tmp_path):
+    _reg, base, root = recorded
+    text = (base / "s.json").read_text()
+    assert rejudge.wanted("strategies", ["s", "none"], base, root) == []
+    assert rejudge.wanted("strategies", ["s"], base, tmp_path / "empty") == [("s", AT, text)]
+    simulated.sidecar("strategies", "s", AT, root).write_text("another")
+    assert rejudge.wanted("strategies", ["s"], base, root) == [("s", AT, text)]

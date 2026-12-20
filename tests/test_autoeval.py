@@ -10,6 +10,7 @@ import pytest
 from open_familyoffice import autoeval, strategies
 from open_familyoffice.backtests import fingerprint
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.phases import simulated
 from open_familyoffice.store import Bar
 from open_familyoffice.units import Registry, Source
 from tests.test_harness import _registry, _walk
@@ -155,16 +156,22 @@ def test_evaluate_one_runs_the_harness_and_stamps_the_fingerprint(tmp_path, monk
     assert store.evaluations("strategies", "s")[0] == result
     assert store.done("s", fingerprint(s))
     seen_settings = []
-    real_eval = autoeval.evaluate
+    real_eval = autoeval.evaluated
     monkeypatch.setattr(
         autoeval,
-        "evaluate",
+        "evaluated",
         lambda reg, recs, u, code, at, settings, **kw: (
             seen_settings.append(settings) or real_eval(reg, recs, u, code, at, settings, **kw)
         ),
     )
     autoeval.evaluate_one(registry, store, s, NOW)
     assert seen_settings[0].graphs == store.graph
+    # The bundle stays under the store's root, the Volume on Modal, without the reader (#3216).
+    cached = simulated.load("strategies", "s", NOW, store.root / "simulations")
+    assert cached.settings == replace(seen_settings[0], graphs=None)
+    assert cached.simulated.unit == "s" and simulated.stale(cached.sources) == []
+    autoeval.evaluate_one(registry, store, replace(s, id="other"), NOW)  # not in the registry
+    assert simulated.load("strategies", "other", NOW, store.root / "simulations") is None
 
 
 def test_the_modal_function_runs_after_the_tick_and_commits(monkeypatch):
