@@ -72,7 +72,7 @@ The pool's Sharpe ratio over bills, by span, from its daily excess returns:
 | Span | Sharpe ratio over bills |
 | --- | --- |
 | 1997 to 2026 | +0.40 |
-| 2005 to 2026, after every member's warm-up | +0.41 |
+| 2007 to 2026, after every member's warm-up | +0.39 |
 | 2016 to 2026 | +0.52 |
 | July 2021 to 2026 | about +0.2 |
 
@@ -87,14 +87,14 @@ Each member's mean share of the capital and its share of the pool's risk:
 
 The pool never asked for more than its budget, so it never scaled a request down.
 
-**Did the thesis hold?** No. The pool's Sharpe ratio over bills is +0.40, below the +0.50 that the claim set, and below the +0.57 expected. It is also below the trend member's Sharpe ratio alone (+0.66). The sizes did share out the risk as planned: no member has more than 30% of it. But the commodity index and the relegation bets earn too little to add to the mix, and the index and the trend sleeve hold some of the same commodities, so their returns are not independent. The member records in the pool match their own backtests (Sharpe ratios over bills of about +0.16, +0.61 and +0.39 for the index, trend and platinum), so no price member sat in bills because of a gap in the store.
+**Did the thesis hold?** No. The pool's Sharpe ratio over bills is +0.40, below the +0.50 that the claim set, and below the +0.57 expected. It is also below the trend member's Sharpe ratio alone (+0.66). The sizes did share out the risk as planned: no member has more than 30% of it. But the commodity index and the relegation bets earn too little to add to the mix, and the three futures members are not independent. [The paper](../../papers/futures-monthly-commodity-trend-relegation-pool/README.md) measures this on daily returns (#3766). Correlations that the thesis took as zero give about two-thirds of the shortfall. The index and the trend sleeve move together mostly because both hold gold, copper and corn, but the pool gains little without them. The trend and platinum members alone have a Sharpe ratio of +0.62. The member records in the pool match their own backtests (Sharpe ratios over bills of about +0.16, +0.61 and +0.39 for the index, trend and platinum), so no price member sat in bills because of a gap in the store.
 
 The verdict of paper trade and the refuted claim are both true. The verdict asks whether the pool beats bills after costs with a deflated Sharpe ratio above 0.95. The claim asked for more.
 
 ## What the pool had to do without
 
 - **Back-adjusted futures.** Yahoo's continuous front-month series roll on the provider's day. The harness back-adjusts them by ratio and charges each roll, but the roll jumps still enter each member's volatility and so its size. Recorded under `wanted`.
-- **A shared start.** The trend member starts in 2001 and the platinum member in 2004. With the 365 days of warm-up, all four members are in the pool only from 2005.
+- **A shared start.** The trend member's record starts in 2001 and the platinum member's in 2004. The platinum rule needs three years of prices before its first position, and then 365 days of warm-up. So all four members are in the pool only from January 2007. An earlier version of this page said 2005 (#3766).
 
 ## Literature
 
