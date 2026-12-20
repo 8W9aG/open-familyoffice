@@ -1,0 +1,26 @@
+name: Country fund value, the cheapest third against five years ago, held a quarter
+description: "Asness, Moskowitz and Pedersen's five-year value measure (2013), applied to the 39 registered single-country equity funds: the mean price from 5.5 to 4.5 years ago over today's. The paper measures country value as book to market, which no free dataset gives, so this takes the measure the paper uses for commodities. At the start of each quarter it holds the 13 cheapest funds, a third of the universe, long in equal shares. The benchmark is 1/N of the same 39 funds. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [ARGT, ECH, EDEN, EFNL, EIDO, EIRL, ENOR, ENZL, EPHE, EPOL, EPU, EWA, EWD, EWG, EWH, EWI, EWJ, EWK, EWL, EWM, EWN, EWO, EWP, EWQ, EWU, EWW, EWY, EWZ, EZA, GREK, INDA, KSA, KWT, MCHI, QAT, THD, TUR, UAE, VNM]
+parameters:
+  near: 1134
+  window: 252
+  holdings: 13
+rule:
+  score: ratio(mean(lag(price, near), window), price)
+  sizing:
+    weights: equal
+    side: long
+    top: holdings
+source:
+  cite: Asness, Moskowitz and Pedersen (2013)
+  sample_end: 2011-07-31
+  published: 2013
+wanted:
+  - dataset: MSCI country index book to market
+    provider: MSCI
+    access: paid
+    adds: the paper's own value measure for country indices, monthly, in place of the five-year price ratio
+    expected: a test of the rule as the paper states it, on the same funds
+    impact: medium
