@@ -9,5 +9,5 @@ url: https://open-familyoffice.com/research/order-book-depth/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
 identifiers:
 - type: other
-  value: sha256:ddaddb3808b9cba63916f8c52087c24e4af1c3d5f6ce77b7b868d1909ca31664
+  value: sha256:c21d23b6d0e2df09e0547197510c5ac70ca340d015826b5db194443e93f05d3e
   description: SHA-256 of the published text above its addenda, and of its results files
