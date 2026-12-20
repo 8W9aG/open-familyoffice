@@ -66,8 +66,8 @@ This table gives the Sharpe ratio over bills by day. The interval is a 95% inter
 
 **What the hindsight was worth.** The gap has two parts: the warm-up year of each member, and the sizes themselves. I didn't measure the split.
 
-- **The sizes start far from the final ones.** The first size of the football bets is 0.13, and the parent's is 0.22. The first size of crypto timing is 0.067, and the parent's is 0.039. So the past can give a size that is too small or too large.
-- **Most sizes settle near the parent's.** At the end of the run, each size is within 5% of the parent's.
+- **The sizes start far from the final ones.** The first size of the football bets is 0.13, and the parent's is 0.22. The first size of crypto timing is 0.059, and the parent's is 0.039. So the past can give a size that is too small or too large.
+- **Most sizes settle near the parent's.** At the end of the run, each size is within 6% of the parent's.
 
 **What weakens the result.**
 
