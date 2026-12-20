@@ -4,6 +4,10 @@ authors:
 - name: Will Sackfield
 - name: Open Family Office
 date-released: '2026-12-20'
-version: preprint
+version: '1.0'
 url: https://open-familyoffice.com/research/openskill-trader-skill/index.html
 repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:4d079c6770990a9943c6d150841715489dba94255b860598059539719a9b05d6
+  description: SHA-256 of the published text above its addenda, and of its results files
