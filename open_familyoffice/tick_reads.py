@@ -161,7 +161,8 @@ def _newest(
             if trading_date(bar_time) >= until:
                 continue
             if now is None or _is_closed(bar_time, source.dataset, bars, now):
-                if latest is None or bar_time > latest:
+                # An equal time is the same time.
+                if latest is None or bar_time > latest:  # pragma: no mutate, equivalent
                     latest = bar_time
                 break
     return latest

@@ -141,3 +141,12 @@ def test_hourly_bars_of_a_future_do_not_wait(tmp_path):
     store.record(source, [_bar(THU, 1.0)], _pull(THU), "hourly")
     store.record(source, [_bar(THU, 1.0)], _pull(THU))  # a daily bar, which is pending
     assert tick_reads.newest_bar(registry, store, s, _pull(THU)) == THU
+
+
+def test_a_daily_strategy_does_not_act_on_hourly_bars(tmp_path):
+    registry, store = units.load(), Store(tmp_path)
+    s = replace(registry.strategies["futures-risk-parity-commodities-vol-target"],
+                tickers=("ES",), horizon="daily")  # fmt: skip
+    source = registry.tickers["ES"].price("hourly")
+    store.record(source, [_bar(THU, 1.0)], _pull(THU), "hourly")
+    assert tick_reads.newest_bar(registry, store, s, _pull(FRI)) is None
