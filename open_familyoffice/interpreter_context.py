@@ -20,7 +20,7 @@ import numpy as np
 
 from open_familyoffice import cup_reads, dcf_reads, emotion_reads, fxcarry, greenwald, pair_reads
 from open_familyoffice import wikipedia as wikipedia
-from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
+from open_familyoffice.bartime import acting, hours, month_days, weekend
 from open_familyoffice.cot import DATASET as COT_DATASET
 from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
@@ -32,9 +32,11 @@ from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
+VOLUME = "Volume"  # the bar's field that volume reads
+VOLUMES = ("traded", "quote")  # what volume counts: the units traded, or their value at the close
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
-BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views", "carry",
-              "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm",
+BAR_INPUTS = ("price", "volume", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views",
+              "carry", "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm",
               *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
@@ -365,6 +367,8 @@ class Context:
                     month_days(b.time, weekdays=weekdays, end=end) for b in bs if CLOSE in b.values
                 ],
             )
+        if op == "volume":
+            return self.data.ticker(self.ticker), lambda bs: _volumes(bs, key[2] == "quote")
         if op == "price":
             weekdays = key[2] == "True"
             return (
@@ -423,6 +427,8 @@ class Context:
             return self._reinvested(args)
         if op == "price":
             key: tuple[str, ...] = (self.ticker, CLOSE, str((args or {}).get("days") == "weekdays"))
+        elif op == "volume":
+            key = (self.ticker, VOLUME, (args or {}).get("units", VOLUMES[0]))
         elif op == "series":
             key = (args["dataset"], args["symbol"], args.get("field", VALUE))
         elif op == "clock":
@@ -444,34 +450,25 @@ class Context:
         return vals
 
 
-def event_window(op: str, args: Mapping[str, Any], ctx: Context, back: int) -> float:
-    """Whether an event falls within ``hours`` before or after the reference time (#644).
+def _volumes(bars: Sequence[Any], quote: bool) -> list[float]:
+    """Each bar's traded volume, for each bar with a close, as ``price`` reads them.
 
     Args:
-        op: ``before`` or ``after``.
-        args: The operator's fields.
-        ctx: The reading.
-        back: The offset in price bars of ``ctx.ticker`` when nonzero.
+        bars: The ticker's bars.
+        quote: True to give each volume's value at the bar's close, in the quote currency.
+            False to give the units traded.
 
     Returns:
-        1.0 when an event falls in the window, else 0.0.
-
-    Raises:
-        Short: No reference time can be read at ``back``.
+        One value for each bar with a close. It is NaN for a bar with no volume, as
+        ``log_range`` is for a bar with no range.
     """
-    if back == 0 and ctx.now is not None:
-        ref = ctx.now
-    else:
-        priced = [b for b in ctx.data.ticker(ctx.ticker) if CLOSE in b.values]
-        if back >= len(priced):
-            raise Short
-        ref = datetime.fromisoformat(priced[-1 - back].time)
-    key = ("event", args["dataset"], args["symbol"], args.get("field") or "")
-    if key not in ctx.stamps:
-        bars = ctx._series_bars(args["dataset"], args["symbol"])
-        fld = args.get("field")
-        ctx.stamps[key] = _extend_track(ctx.history, key, bars, lambda bs: event_stamps(bs, fld))
-    return float(in_window(ctx.stamps[key], ref, ctx.number(args["hours"]), after=op == "after"))
+    out = []
+    for b in bars:
+        if CLOSE in b.values:
+            units = b.values.get(VOLUME)
+            out.append(math.nan if units is None
+                       else float(units) * (float(b.values[CLOSE]) if quote else 1.0))  # fmt: skip
+    return out
 
 
 def _clocked(n: Node, op: str, ctx: Context, back: int) -> tuple[Context, int]:
