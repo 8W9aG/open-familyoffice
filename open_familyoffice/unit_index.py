@@ -24,8 +24,9 @@ from pathlib import Path
 from typing import Any, Protocol, TypeVar
 
 from open_familyoffice import backtests as recorded
-from open_familyoffice import labels, portfolio_backtests, tearsheet_view
+from open_familyoffice import labels, tearsheet_view
 from open_familyoffice.climb import Climbs
+from open_familyoffice.phases import portfolio_backtests
 
 KINDS = ("strategies", "portfolios")  # the kinds with these index pages
 INDEX = "index"  # the name of each kind's overview page: <kind>/index.html

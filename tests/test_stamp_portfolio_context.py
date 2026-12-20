@@ -14,10 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import stamp_portfolio_context as spc  # noqa: E402
 from test_simulated import _fixture  # noqa: E402
 
-from open_familyoffice import (
-    backtests,  # noqa: E402
-    portfolio_backtests,  # noqa: E402
-)
+from open_familyoffice import backtests  # noqa: E402
+from open_familyoffice.phases import portfolio_backtests  # noqa: E402
 
 SPREAD = "spread:\n  bps: 2\n  since: 2024-01-01\n  source: https://a.example/\n  checked: {}\n"
 HOURLY = "hourly:\n  dataset: dukascopy\n  symbol: AAA\n"

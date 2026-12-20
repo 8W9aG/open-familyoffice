@@ -26,7 +26,6 @@ from open_familyoffice import (
     home,
     literature,
     paper_index,
-    portfolio_backtests,
     tearsheet_view,
     ticker_index,
     unit_index,
@@ -43,6 +42,7 @@ from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.pooling import climb_report
 from open_familyoffice.portfolios import weight
 from open_familyoffice.research import profile, profile_format

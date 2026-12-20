@@ -8,8 +8,9 @@ from pathlib import Path
 
 from labinacan.site import build as site_build
 
-from open_familyoffice import backtests, portfolio_backtests, site, units
+from open_familyoffice import backtests, site, units
 from open_familyoffice.labels import ANNUAL, label
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.store import Store
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)

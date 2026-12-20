@@ -80,7 +80,7 @@ def load_portfolio(unit: Any, registry: Any, folder: Path = PORTFOLIO_BACKTESTS)
     path = folder / f"{unit.id}.json"
     if not path.is_file():
         return None
-    record = json.loads(path.read_text(encoding="utf-8"))
+    record = json.loads(path.read_text(encoding="utf-8"))  # pragma: no mutate, equivalent: ASCII
     same = (record.get("fingerprint") == portfolio_fingerprint(registry, unit)
             and record.get("context") == portfolio_context(registry, unit))  # fmt: skip
     return Recorded(record, same)

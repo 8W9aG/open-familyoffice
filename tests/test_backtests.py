@@ -16,11 +16,12 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import backtests, draw, families, portfolio_backtests, units
+from open_familyoffice import backtests, draw, families, units
 from open_familyoffice.contracts import LastDay
 from open_familyoffice.evaluation import VERDICTS
 from open_familyoffice.labels import rounded
 from open_familyoffice.metrics import sharpe_ratio
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.units import Source
 
 ROOT = Path(__file__).parents[1]

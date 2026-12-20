@@ -7,8 +7,9 @@ from dataclasses import replace
 import pytest
 import yaml
 
-from open_familyoffice import backtests, portfolio_backtests
+from open_familyoffice import backtests
 from open_familyoffice.fields import RegistryError
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.pooling.pool_spec import PoolSpec, read
 from open_familyoffice.units import Holding, Portfolio, Registry, _portfolio
 from open_familyoffice.weightings import SHARED_POOL, fixed_weights

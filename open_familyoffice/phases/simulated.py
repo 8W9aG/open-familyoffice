@@ -455,7 +455,10 @@ def unit_keys(registry: Any, kind: str, unit: str) -> tuple[str, str]:
     """
     # Imported here: a cycle through the harness.
     from open_familyoffice.backtests import context_fingerprint, fingerprint
-    from open_familyoffice.portfolio_backtests import portfolio_context, portfolio_fingerprint
+    from open_familyoffice.phases.portfolio_backtests import (
+        portfolio_context,
+        portfolio_fingerprint,
+    )
 
     if kind == "strategies":
         strategy = registry.strategies[unit]
