@@ -66,7 +66,8 @@ def words(name: str) -> frozenset[str]:
     Returns:
         The words.
     """
-    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    letters = unicodedata.normalize("NFKD", name)  # each accent becomes its own character
+    plain = "".join(c for c in letters if not unicodedata.combining(c))
     return frozenset(re.findall(r"[a-z0-9]+", plain.lower()))
 
 

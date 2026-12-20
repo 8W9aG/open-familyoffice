@@ -173,6 +173,8 @@ def test_the_asks_of_a_contract_are_the_bids_on_no() -> None:
     assert (found["bid"], found["ask"], found["size"]) == (0.38, 0.4, 2.5)
     assert len(found["asks"]) == kb.LEVELS == 20
     assert found["asks"][:2] == [[0.4, 2.5], [0.7, 10.0]]  # best first
+    fine = kb.side("T", {"no_dollars": [["0.12342", "1.00"]]})
+    assert fine["ask"] == 0.8766  # an ask keeps four decimals, as Kalshi's prices have
     empty = {"ticker": "T", "bid": None, "ask": None, "size": 0.0, "asks": []}
     assert kb.side("T", {"yes_dollars": [], "no_dollars": []}) == empty
     assert kb.side("T", {"yes_dollars": None}) == empty
@@ -194,6 +196,8 @@ def test_a_decided_match_gets_one_row_with_its_books(tmp_path: Path) -> None:
                                    "asks": [[0.4, 500.0], [0.5, 7000.0]]}  # fmt: skip
     assert [first["books"][o]["ticker"] for o in "HA"] == [f"{event}-1", f"{event}-2"]
     assert (second["id"], second["why"], second["books"]) == ("m2", "no open event", {})
+    line = (tmp_path / "kalshi_books" / "D1.jsonl").read_text().splitlines()[0]
+    assert line == json.dumps(first, sort_keys=True)
     # One list of the open markets, and one request for the books.
     assert [path for path, _ in venue.asked] == ["markets", "orderbooks"]
     assert venue.asked[0][1] == {"series_ticker": ["KXBUNDESLIGAGAME"], "limit": ["1000"],
