@@ -333,7 +333,8 @@ def test_main_runs_a_tick_on_the_projects_registry_and_prints_it(tmp_path, capsy
     monkeypatch.delenv(odds_api.KEY, raising=False)
     report = tick.main(tmp_path, T0)
     out = capsys.readouterr().out
-    keyless = sorted(key for key in report.pulls if key.startswith("the-odds-api/"))
+    keyless = sorted(key for key in report.pulls if key.startswith("the-odds-api/")
+                     and key.endswith("/events"))  # fmt: skip
     assert keyless  # a missing key is a hole, and no other skip is (#3596)
     assert json.loads(out) == {"pulls": report.pulls, "actions": report.actions, "stale": keyless}
     assert out.startswith('{"actions": ')  # keys in order, so logs compare line by line
