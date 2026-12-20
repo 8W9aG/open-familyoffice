@@ -11,7 +11,7 @@ which is the backtest's fill.
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import feed, vintages
@@ -22,6 +22,7 @@ from open_familyoffice.data.markets.align import trading_date
 from open_familyoffice.portfolios import close_values
 from open_familyoffice.schedule import DAILY, HOURLY, bar_horizon, due, finest
 from open_familyoffice.sizing.weights import drift
+from open_familyoffice.storage import false_bars, settled_bars
 from open_familyoffice.storage.futures_rolls import adjusted_records
 from open_familyoffice.storage.split_basis import carried
 from open_familyoffice.store import Bar, Store
@@ -106,6 +107,22 @@ def _series_bars(
     return store.bars(ticker.price(other), other), other, ticker.price(other)
 
 
+def _pending(store: Store, source: Source, bars: str) -> date | None:
+    """The trading date of a continuous future's newest daily bar, which isn't settled (#3741).
+
+    Args:
+        store: The store.
+        source: The series.
+        bars: The series' bar horizon.
+
+    Returns:
+        The date, or None for hourly bars and for any other series.
+    """
+    if bars != DAILY:
+        return None
+    return settled_bars.pending(source, false_bars.without(source, store.raw_records(source)))
+
+
 def _newest(
     registry: Registry,
     store: Store,
@@ -116,6 +133,11 @@ def _newest(
     fallback: bool = False,
 ) -> datetime | None:
     """The start of the newest closed bar among ``tickers``.
+
+    A continuous future's newest daily bar isn't settled (:mod:`storage.settled_bars`, #3741). So
+    no ticker's daily bar counts from that bar's date on. A unit of futures and stocks then
+    waits for its futures' fills. A coin's weekend bars wait for Monday's bar too. The tick
+    acts only on the newest bar, so such a unit has no decision at the bars before it.
 
     Args:
         registry: The registry.
@@ -128,12 +150,16 @@ def _newest(
     Returns:
         The latest closed bar's start, or None when no ticker has one.
     """
+    found = [_series_bars(store, registry.tickers[t], preferred, fallback=fallback)
+             for t in tickers]  # fmt: skip
+    waits = [day for _, bars, source in found if (day := _pending(store, source, bars))]
+    until = min(waits, default=date.max)
     latest: datetime | None = None
-    for ticker in tickers:
-        series, bars, source = _series_bars(store, registry.tickers[ticker], preferred,
-                                            fallback=fallback)  # fmt: skip
+    for series, bars, source in found:
         for bar in reversed(series):
             bar_time = datetime.fromisoformat(bar.time)
+            if trading_date(bar_time) >= until:
+                continue
             if now is None or _is_closed(bar_time, source.dataset, bars, now):
                 if latest is None or bar_time > latest:
                     latest = bar_time

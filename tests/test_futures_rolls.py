@@ -226,7 +226,8 @@ def test_a_backtest_and_the_tick_read_a_future_adjusted_and_find_its_own_times(t
     closes = tick_reads.portfolio_closes(reg, store, ["HE"], at, DAILY)["HE"]
     assert closes[0] == pytest.approx(90.0) and closes[k] == 91.0
     own = futures_rolls.own_times(reg, {hogs: found}, ["HE", "SPY", "ZC"])
-    assert own == {"HE": times}  # SPY is no future, and ZC has no lines here
+    # The newest bar isn't settled (#3741). SPY is no future, and ZC has no lines here.
+    assert own == {"HE": times[:-1]}
     no_rule = replace(reg.tickers["HE"], contract=replace(reg.tickers["HE"].contract,
                                                           last_trading_day=None))  # fmt: skip
     bare = replace(reg, tickers={**reg.tickers, "HE": no_rule})
