@@ -55,8 +55,8 @@
     },
     {
       "name": "survivorship",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#231): its data keep delisted assets"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#3684): it names 12 coins (ALGO-USD, BCH-USD, DASH-USD, EOS-USD, ETC-USD, ...) other than bitcoin and ether, and its rule doesn't read which coins were the largest at the time. The list was chosen after the run's start on 2016-02-02, so it can favour coins that lasted or did well since"
     },
     {
       "name": "regulated venues",
@@ -96,12 +96,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
@@ -2061,7 +2061,7 @@
     "mean gross exposure": 0.945886597433,
     "time in market": 1.0,
     "capital efficiency": 0.957536291275,
-    "dsr": 0.9945468328,
+    "dsr": 0.994546169256,
     "sharpe": 0.0619131604169,
     "sharpe, excess": 0.0603366767632,
     "autocorrelation": -0.0386606784947,

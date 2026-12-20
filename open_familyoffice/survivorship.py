@@ -9,7 +9,8 @@ doesn't choose from a changing universe. So a delisting can't drop one of its as
 
 A fixed list of single stocks has another problem (#3682). Whoever wrote the strategy chose
 the stocks after the backtest's start, and knew by then which ones had done well. So the
-harness warns for such a list too, also when its data keep delisted assets.
+harness warns for such a list too, also when its data keep delisted assets. A list of coins
+has the same problem, unless it names only the coins of :data:`LARGEST` (#3684).
 
 Before #1058 the harness warned for each strategy that read a biased dataset, which was most
 of them (#231). Now it warns only for those two kinds of universe. Where ``index-history`` gives the
@@ -19,10 +20,11 @@ index's membership, the warning also counts the members that have no price here.
 from __future__ import annotations
 
 import bisect
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
+from open_familyoffice.data.markets.coinbase import DATASET as COINBASE
 from open_familyoffice.evaluation import WARNING, Check
 from open_familyoffice.membership import ARTICLES, COMPANIES, FIELD
 from open_familyoffice.records import known_lines
@@ -31,7 +33,10 @@ from open_familyoffice.strategies.own import INDEX, XBRL, _own
 from open_familyoffice.units import Registry, Source, Strategy
 
 NAME = "survivorship"  # the check's name in a record
-SHOWN = 5  # the most stocks that the warning for a chosen list names
+SHOWN = 5  # the most stocks or coins that the warning for a chosen list names
+# The coins that a strategy can name with no hindsight, because their size alone chose them from
+# the start (#3684). registry/README.md, *Universes*, gives the ranking behind them.
+LARGEST = frozenset({"BTC-USD", "ETH-USD"})
 Records = Mapping[Source, Sequence[dict[str, Any]]]
 
 
@@ -74,19 +79,36 @@ def stock(registry: Registry, ticker: str) -> bool:
     return any(s.dataset == XBRL for s in registry.tickers[ticker].sources)
 
 
-def picked(registry: Registry, strategies: Iterable[Strategy]) -> list[str]:
-    """The single stocks that strategies name, with no rule for who was in the universe (#3682).
+def smaller_coin(registry: Registry, ticker: str) -> bool:
+    """Whether a ticker is a coin other than the largest ones (:data:`LARGEST`, #3684).
+
+    Args:
+        registry: The registry.
+        ticker: The ticker's id.
+
+    Returns:
+        True when one of its sources is a product of Coinbase Exchange, and it isn't in
+        :data:`LARGEST`. A fund that holds a coin, such as ``BITO``, is not a coin.
+    """
+    sources = registry.tickers[ticker].sources
+    return ticker not in LARGEST and any(s.dataset == COINBASE for s in sources)
+
+
+def picked(registry: Registry, strategies: Iterable[Strategy],
+           single: Callable[[Registry, str], bool] = stock) -> list[str]:  # fmt: skip
+    """The single assets that strategies name, with no rule for who was in the universe (#3682).
 
     Args:
         registry: The registry.
         strategies: The strategies, such as a portfolio's holdings.
+        single: Which tickers count: :func:`stock` or :func:`smaller_coin`.
 
     Returns:
-        The stocks' tickers, sorted, from each strategy whose rule doesn't choose from a
+        Those tickers, sorted, from each strategy whose rule doesn't choose from a
         changing universe (:func:`changing`). A strategy with no rule counts.
     """
     return sorted({t for s in strategies if not changing(s.rule)
-                   for t in s.tickers if stock(registry, t)})  # fmt: skip
+                   for t in s.tickers if single(registry, t)})  # fmt: skip
 
 
 def _member_at(changes: tuple[list[str], list[float]], when: str) -> bool:
@@ -154,26 +176,49 @@ def gaps(registry: Registry, records: Records, tickers: Sequence[str], rules: It
     return " ".join(out)
 
 
-def _chosen(stocks: Sequence[str], start: str) -> str:
-    """Why a list of single stocks is suspect, as a warning's reason (#3682).
+def _named(tickers: Sequence[str], noun: str) -> str:
+    """A list of tickers as a count and its first names, for a warning.
 
     Args:
-        stocks: The stocks, at least one (:func:`picked`).
+        tickers: The tickers, at least one.
+        noun: What one of them is, such as "single stock".
+
+    Returns:
+        Such as ``2 single stocks (AAPL, MSFT)``, with the first :data:`SHOWN` tickers.
+    """
+    names = ", ".join(tickers[:SHOWN]) + (", ..." if len(tickers) > SHOWN else "")
+    return f"{len(tickers)} {noun}{'s' if len(tickers) > 1 else ''} ({names})"
+
+
+def _chosen(stocks: Sequence[str], coins: Sequence[str], start: str) -> str:
+    """Why a list of single stocks or smaller coins is suspect, as a warning's reason.
+
+    Args:
+        stocks: The single stocks (:func:`picked`, #3682).
+        coins: The coins other than the largest ones (:func:`smaller_coin`, #3684).
         start: The run's first time, ISO 8601.
 
     Returns:
-        The reason, with the first :data:`SHOWN` stocks.
+        The reason, or "" when both lists are empty.
     """
-    names = ", ".join(stocks[:SHOWN]) + (", ..." if len(stocks) > SHOWN else "")
-    many = f"{len(stocks)} single stock{'s' if len(stocks) > 1 else ''}"
-    return (f"it names {many} ({names}), and its rule doesn't read which stocks were in the "
-            f"universe at the time. The list was chosen after the run's start on {start[:10]}, "
-            "so it can favour stocks that did well since")  # fmt: skip
+    after = f"The list was chosen after the run's start on {start[:10]}, so it can favour"
+    out = []
+    if stocks:
+        out.append(f"it names {_named(stocks, 'single stock')}, and its rule doesn't read which "
+                   f"stocks were in the universe at the time. {after} stocks that did well "
+                   "since")  # fmt: skip
+    if coins:
+        out.append(f"it names {_named(coins, 'coin')} other than bitcoin and ether, and its "
+                   "rule doesn't read which coins were the largest at the time. "
+                   f"{after} coins that lasted or did well since")  # fmt: skip
+    return ". Also (#3684), ".join(out)
 
 
 def check(registry: Registry, tickers: Sequence[str], moves: bool, gap: str = "",
-          stocks: Sequence[str] = (), start: str = "") -> Check:  # fmt: skip
-    """The survivorship check of a strategy or a portfolio (#231, #1058, #3682).
+          stocks: Sequence[str] = (),
+          start: str = "",  # pragma: no mutate, equivalent: read only with a chosen list
+          coins: Sequence[str] = ()) -> Check:  # fmt: skip
+    """The survivorship check of a strategy or a portfolio (#231, #1058, #3682, #3684).
 
     Args:
         registry: The registry.
@@ -181,25 +226,27 @@ def check(registry: Registry, tickers: Sequence[str], moves: bool, gap: str = ""
         moves: Whether it chooses from a universe that changes over time (:func:`changing`).
         gap: The members that its data miss (:func:`gaps`), or "".
         stocks: The single stocks that it names with no such universe (:func:`picked`).
-        start: The run's first time, ISO 8601. The warning for ``stocks`` names its day.
+        start: The run's first time, ISO 8601. The warning for a chosen list names its day.
+        coins: The coins that it names other than the largest (:func:`smaller_coin`).
 
     Returns:
         A warning when it chooses from a changing universe and reads a dataset that drops
-        delisted assets, or when it names single stocks. Otherwise a check that passes, with
-        the reason.
+        delisted assets, or when it names single stocks or smaller coins. Otherwise a check
+        that passes, with the reason.
     """
     sources = {s for t in tickers for s in registry.tickers[t].sources}
     biased = sorted({s.dataset for s in sources
                      if registry.datasets[s.dataset].survivorship == "biased"})  # fmt: skip
     names = ", ".join(biased)
-    chosen = _chosen(stocks, start) if stocks else ""
+    chosen = _chosen(stocks, coins, start)
+    issue = "#3682" if stocks else "#3684"  # the first list that the reason names
     if moves and biased:
         return Check(NAME, False, f"{WARNING} (#231, #1058): it chooses from a universe that "
                      f"changes over time and reads {names}, which drop delisted assets"
                      + (f": {gap}" if gap else "." if chosen else "")
-                     + (f" Also (#3682), {chosen}" if chosen else ""))  # fmt: skip
+                     + (f" Also ({issue}), {chosen}" if chosen else ""))  # fmt: skip
     if chosen:
-        return Check(NAME, False, f"{WARNING} (#3682): {chosen}")
+        return Check(NAME, False, f"{WARNING} ({issue}): {chosen}")
     if not biased:
         return Check(NAME, True, f"{WARNING} (#231): its data keep delisted assets")
     return Check(NAME, True, f"not applicable (#1058): it reads {names}, which drop delisted "
@@ -209,7 +256,7 @@ def check(registry: Registry, tickers: Sequence[str], moves: bool, gap: str = ""
 
 def of(registry: Registry, records: Records, tickers: Sequence[str],
        strategies: Sequence[Strategy], times: Sequence[str], at: datetime) -> Check:  # fmt: skip
-    """The survivorship check of a run, from its strategies (#1058, #3682).
+    """The survivorship check of a run, from its strategies (#1058, #3682, #3684).
 
     Args:
         registry: The registry.
@@ -221,8 +268,9 @@ def of(registry: Registry, records: Records, tickers: Sequence[str],
 
     Returns:
         :func:`check`, which warns when any rule chooses from a changing universe, or when
-        any strategy names single stocks with no such rule.
+        any strategy names single stocks or smaller coins with no such rule.
     """
     moving = [s.rule for s in strategies if changing(s.rule)]
-    gap = gaps(registry, records, tickers, moving, times, at) if moving else ""
-    return check(registry, tickers, bool(moving), gap, picked(registry, strategies), times[0])
+    gap = gaps(registry, records, tickers, moving, times, at)  # "" when no rule is moving
+    return check(registry, tickers, bool(moving), gap, picked(registry, strategies), times[0],
+                 picked(registry, strategies, smaller_coin))  # fmt: skip

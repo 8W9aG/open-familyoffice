@@ -55,7 +55,7 @@
     {
       "name": "survivorship",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#231, #1058): it chooses from a universe that changes over time and reads alpha-vantage-earnings, yahoo-finance, which drop delisted assets: on 2008-12-03 only 89 of the S&P 100's about 100 members have prices here, so at least 11 are missing, such as delisted members."
+      "reason": "a warning that doesn't change the verdict (#231, #1058): it chooses from a universe that changes over time and reads alpha-vantage-earnings, yahoo-finance, which drop delisted assets: on 2008-12-03 only 89 of the S&P 100's about 100 members have prices here, so at least 11 are missing, such as delisted members. Also (#3684), it names 12 coins (ALGO-USD, BCH-USD, DASH-USD, EOS-USD, ETC-USD, ...) other than bitcoin and ether, and its rule doesn't read which coins were the largest at the time. The list was chosen after the run's start on 1962-01-03, so it can favour coins that lasted or did well since"
     },
     {
       "name": "regulated venues",

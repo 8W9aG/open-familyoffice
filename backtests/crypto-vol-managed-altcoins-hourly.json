@@ -56,8 +56,8 @@
     },
     {
       "name": "survivorship",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#231): its data keep delisted assets"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#3684): it names 2 coins (XLM-USD, XRP-USD) other than bitcoin and ether, and its rule doesn't read which coins were the largest at the time. The list was chosen after the run's start on 2019-02-08, so it can favour coins that lasted or did well since"
     },
     {
       "name": "regulated venues",
@@ -5142,7 +5142,7 @@
     "mean gross exposure": 0.678314598726,
     "time in market": 0.993491399349,
     "capital efficiency": 0.0332215244473,
-    "dsr": 0.177922481363,
+    "dsr": 0.177922265672,
     "sharpe": 0.00119942874255,
     "sharpe, excess": 0.000531347859043,
     "autocorrelation": -0.014100128445,
