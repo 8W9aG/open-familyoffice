@@ -8,7 +8,7 @@ Kalshi lists one event for each match, with a contract on the home team, the awa
 
 Two times matter:
 
-- **The decision** is 17:00 in London on the day that football-data takes the bookmakers' odds: the Friday for a match from Friday to Monday, and the Tuesday for the others. It is an hour before kick-off when that is earlier.
+- **The decision** is 17:00 in London on the day that football-data takes the bookmakers' odds. That is the Friday for a match from Friday to Monday, and the Tuesday for the others. It is an hour before kick-off when that is earlier.
 - **Kick-off** is the last candle that ended by the start of the match.
 
 `scripts/kalshi_matches_study.py` makes the table. *Offered* counts the matches with an ask on all three contracts at the decision. *Spread* is the median of a contract, in cents. *Traded* is the median number of contracts traded on a match by then. *Cost* is the median price of all three contracts with the taker fee, in dollars, for a payout of one dollar. *Gap* is the mean absolute difference between Kalshi's mid price and the bookmakers' average without its margin, in points of probability, at the decision.
