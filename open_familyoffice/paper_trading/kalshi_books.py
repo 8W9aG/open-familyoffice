@@ -48,6 +48,7 @@ RETRY = timedelta(hours=3)  # how long after its decision a match's books are st
 LEVELS = 20  # the most ask levels that a row keeps for one contract
 BATCH = 33  # the matches of one request: Kalshi gives at most 100 books, and a match has 3
 STAKE = 1_000.0  # the order in USD that the numbers test, as #3719 did
+MAKER = False  # an order at the ask is a taker's, which pays the higher fee
 NO_EVENT = "no open event"
 # The Odds API's name of each club whose name shares no words with Kalshi's, or shares them with
 # another club too. The value is football-data's name.
@@ -92,7 +93,7 @@ def club(name: str, known: Iterable[str]) -> str | None:
         return None
     mine = words(name)
     fits = {both[1] for both in clubs.items()
-            if any(words(n) <= mine or mine <= words(n) for n in both)}  # fmt: skip
+            if any(words(n) & mine in (words(n), mine) for n in both)}  # fmt: skip
     return fits.pop() if len(fits) == 1 else None
 
 
@@ -121,14 +122,14 @@ def find(row: Mapping[str, Any], records: Iterable[Mapping[str, Any]]) -> dict[s
     records = list(records)
     known = {_name(r) for r in records} - {TIE}
     home, away = club(row["home"], known), club(row["away"], known)
-    events: dict[str, dict[str, str]] = {}
+    events: dict[str, dict[str | None, str]] = {}  # no event has the club None
     for record in records:
         name = _name(record)
         events.setdefault(record["event_ticker"], {})[TEAMS.get(name, name)] = record["ticker"]
     day = datetime.fromisoformat(row["kickoff"]).astimezone(UTC).date()
     near = [legs for event, legs in events.items() if legs.keys() == {home, away, TIE}
             and abs(kalshi_matches.event_day(event) - day) <= NEAR]  # fmt: skip
-    if home is None or away is None or len(near) != 1:
+    if len(near) != 1:
         return None
     return {"H": near[0][home], "D": near[0][TIE], "A": near[0][away]}
 
@@ -337,7 +338,7 @@ def fill(asks: Iterable[Sequence[float]], usd: float = STAKE) -> float | None:
     for price, size in asks:
         count = min(size, left / price)
         bought += count
-        fees += kalshi_fee(price, count, False)
+        fees += kalshi_fee(price, count, MAKER)
         if size * price >= left:
             return bought / (usd + fees)
         left -= count * price

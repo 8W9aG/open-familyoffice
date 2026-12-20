@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sys
 import urllib.parse
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -101,6 +102,8 @@ def _pull(store: Store, venue: Venue, now: datetime = NOW,
     [
         ("Manchester City", ["Manchester City", "Man Utd"], "Man City"),  # one name at both
         ("Nottingham Forest", ["Nottingham", "Fulham"], "Nott'm Forest"),
+        ("Queens Park Rangers", ["QPR", "Burnley"], "QPR"),  # no word in common
+        ("Sheffield United", ["Sheffield United", "Sheffield"], "Sheffield United"),  # exact first
         ("Inter Milan", ["AC Milan", "Inter"], "Inter"),  # "Milan" fits too
         ("Inter Milan", ["AC Milan", "Milan"], None),  # an alias never fits by its words
         ("AC Milan", ["AC Milan", "Inter"], "AC Milan"),
@@ -133,6 +136,9 @@ def test_a_match_is_found_by_both_clubs_the_tie_and_the_day() -> None:
     # The sides come from the odds table, whatever Kalshi's order.
     swapped = kb.find(_match(home="FSV Mainz 05", away="Borussia Dortmund"), iter(_event()))
     assert swapped == {"H": f"{event}-2", "D": f"{event}-TIE", "A": f"{event}-1"}
+    # Kalshi's own name of a club differs from football-data's.
+    bremen = kb.find(_match(home="Werder Bremen"), _event(home="Bremen"))
+    assert bremen is not None and bremen["H"] == f"{event}-1"
 
 
 @pytest.mark.parametrize(
@@ -281,6 +287,20 @@ def test_only_a_live_strategy_s_match_before_its_kick_off_is_read(tmp_path: Path
     assert "P1" not in km.SERIES
 
 
+def test_every_live_strategy_s_divisions_are_read(tmp_path: Path) -> None:
+    store, registry = Store(tmp_path), _registry(tickers=("D1", "E0"), more=2)
+    units = list(registry.strategies.values())
+    units[0] = replace(units[0], status="prelive")  # it comes first, and stops nothing
+    units[1] = replace(units[1], tickers=("D1",))
+    units[2] = replace(units[2], tickers=("E0",))
+    registry = replace(registry, strategies={s.id: s for s in units})
+    for division, eid, unit in (("D1", "m1", units[1].id), ("E0", "m2", units[2].id)):
+        odds_api.save(tmp_path, odds_api.ODDS, division, [_match(eid)], NOW)
+        _decide(store, [_match(eid)], unit=unit)
+    found = kb.pending(registry, store, NOW)
+    assert {d: [m["id"] for m in ms] for d, ms in found.items()} == {"D1": ["m1"], "E0": ["m2"]}
+
+
 def test_a_match_is_read_from_the_quote_that_its_first_decision_used(tmp_path: Path) -> None:
     store, registry = Store(tmp_path), _registry(more=1)
     later = NOW + timedelta(hours=1)
@@ -338,6 +358,13 @@ def test_the_numbers_count_the_offers_and_the_size() -> None:
     assert kb.numbers(ledger, [_row("m4", [])]) == [
         ("Bets with an offer on Kalshi at the decision", "0 of 1")]  # fmt: skip
     assert kb.numbers(ledger, []) == [] == kb.numbers([], rows)
+    level = [{"at": NOW.isoformat(), "bets": [_bet("m1", odds=theirs)]}]  # the same odds at both
+    assert "(Kalshi better on 0)" in kb.numbers(level, rows)[1][1]
+
+
+def test_rows_are_kept_in_a_store_that_has_no_folder_yet(tmp_path: Path) -> None:
+    kb.save(tmp_path / "new", "D1", [{"id": "m1"}])
+    assert kb.read_rows(tmp_path / "new", "D1") == [{"id": "m1"}]
 
 
 def test_the_paper_part_has_both_prices(tmp_path: Path) -> None:
@@ -349,6 +376,18 @@ def test_the_paper_part_has_both_prices(tmp_path: Path) -> None:
     part = contract_paper.paper(registry, "strategies", registry.strategies[SID], store, None)
     assert part is not None
     assert part.numbers[-3] == ("Bets with an offer on Kalshi at the decision", "1 of 1")
+
+
+def test_a_price_strategy_s_paper_part_gets_the_bill_rate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    unit = replace(_registry().strategies[SID], tickers=())
+    monkeypatch.setattr(betting, "is_betting", lambda *_a: False)
+    monkeypatch.setattr(contract_paper.event_replay, "is_contracts", lambda *_a: False)
+    monkeypatch.setattr(Store, "records", lambda _self, source: [source])
+    monkeypatch.setattr(contract_paper.tearsheet, "paper", lambda *a: a)
+    found: Any = contract_paper.paper(_registry(), "strategies", unit, Store(tmp_path), None)
+    assert found == ([], None, [contract_paper.RISK_FREE])
 
 
 def test_the_tick_reads_the_books_after_its_decisions_are_kept(
