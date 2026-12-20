@@ -2,7 +2,7 @@
   "strategy": "yen-stress-exit",
   "fingerprint": "7f1b5b0ad2368d1928f91dd55d3360e716dccf0eddf57228d779d2ea7673216b",
   "family": "yen-calm-filter",
-  "context": "fec8e02a5e697723c0ef4de4c034034075eb45bec8707839bd3dc24f3df6ca8f",
+  "context": "916c60b58c851cbbcce64140bf333c065e45433a8276cf99e9d9c4a731902096",
   "run": "2026-12-16T01:47:06.221318+00:00",
   "start": "1996-11-04T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
