@@ -90,3 +90,18 @@ The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The t
 The rule loses all its capital. The bars at its worst hours are normal. The equity falls year by year, as it also fell in the 3-year Yahoo test. Over 23 years, those losses compound to zero.
 
 The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.
+
+## Rerun at the quoted spread (2026-12-20, #3296)
+
+A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-08-03 to 2026-12-18, 145,979 hourly periods.
+
+| | Estimated spread before 2024 | Quoted spread |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -100.0% | -100.0% |
+| Sharpe ratio, net | -0.65 | -1.02 |
+| Maximum drawdown | -100.0% | -100.0% |
+| Costs, of capital | 100.3% | 100.3% |
+| Deflated Sharpe ratio | 0.01 | 0.00 |
+
+The rule still loses all its capital at the quoted spread. So the high estimate was not the cause of the loss.
