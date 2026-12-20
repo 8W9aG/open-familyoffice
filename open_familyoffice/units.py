@@ -65,8 +65,8 @@ from open_familyoffice.weightings import (
     read_weighting,
 )
 
-__all__ = ["MAX_LEVERAGE", "MONTH_CODES", "STYLES", "Chain", "Contract",
-           "SHARED_POOL", "WEIGHTINGS", "WINDOWED_WEIGHTINGS"]  # kept importable  # fmt: skip
+__all__ = ["LIVE", "MAX_LEVERAGE", "MONTH_CODES", "PRELIVE", "RETIRED", "STYLES", "Chain",
+           "Contract", "SHARED_POOL", "WEIGHTINGS", "WINDOWED_WEIGHTINGS"]  # fmt: skip
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")

@@ -58,11 +58,15 @@ def test_an_empty_block_gives_the_defaults_and_needs_no_regimes(tmp_path):
         ({"gates": {"a": "panic"}}, "the pool's gates name panic, no regime of"),
         ({"size": 1}, "unknown size"),
         ({"risks": {"z": 0.1}, "warm_up": 9}, "the pool's risks names z, not held"),
-        ({"risks": {"a": 0}, "warm_up": 9}, "the pool's risk of a is 0: give a volatility a year "
-                                            "above 0 and at most 1$"),
+        (
+            {"risks": {"a": 0}, "warm_up": 9},
+            "the pool's risk of a is 0: give a volatility a year above 0 and at most 1$",
+        ),
         ({"risks": {"a": 1.1}, "warm_up": 9}, "the pool's risk of a is 1.1"),
-        ({"risks": {"b": 0.1, "a": 0.1}, "sizes": {"a": 1, "b": 1}, "warm_up": 9},
-         "the pool gives a, b a size and a risk"),
+        (
+            {"risks": {"b": 0.1, "a": 0.1}, "sizes": {"a": 1, "b": 1}, "warm_up": 9},
+            "the pool gives a, b a size and a risk",
+        ),
         ({"risks": {"a": 0.1}}, "the pool's warm_up is None: give whole days above 0"),
         ({"risks": {"a": 0.1}, "warm_up": 0}, "the pool's warm_up is 0"),
         ({"risks": {"a": 0.1}, "warm_up": True}, "the pool's warm_up is True"),

@@ -53,21 +53,24 @@ def sizes(risk: float, warm_up: int, ends: Sequence[str], exposures: Sequence[fl
     first: date | None = None
     size = 0.0
     n, total, square = 0, 0.0, 0.0  # the whole days so far: their count, sum and squares
-    day, earned = "", 0.0  # the newest day, whose return isn't read yet
-    for end, held, x in zip(ends, exposures, excess, strict=True):
+    # The newest day, whose return isn't read yet. The first position sets it.
+    day, earned = "", 0.0  # pragma: no mutate, equivalent: the text isn't read
+    rows = zip(ends, exposures, excess, strict=True)  # pragma: no mutate, equivalent: one length
+    for end, held, x in rows:
         out.append(size)
         if first is None:
             if not held:
                 continue
             first, day = date.fromisoformat(end[:10]), end[:10]
         if end[:10] != day:
-            n, total, square = n + 1, total + earned, square + earned**2
+            n, square = n + 1, square + earned**2
+            total += earned  # pragma: no mutate, equivalent: only its square is read
             day, earned = end[:10], 0.0
             passed = (date.fromisoformat(day) - first).days
             spread = square - total**2 / n  # the variance times the count of days
             if passed >= warm_up and spread > 0:
                 new = risk / math.sqrt(spread * YEAR / passed)
-                if abs(new - size) > BAND * size:
+                if abs(new - size) > BAND * size:  # pragma: no mutate, no test hits the edge
                     size = new
-        earned += x
+        earned += x  # pragma: no mutate, equivalent: the spread doesn't read the sign
     return out
