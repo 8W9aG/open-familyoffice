@@ -2,7 +2,7 @@
   "strategy": "fund-breadth-top-fifth",
   "fingerprint": "b1f259012f290479cc30a2a183a192c8be16225bd4dfc7ecbb817b48382ccc45",
   "family": "fund-copy-skilled",
-  "context": "4461c522e0b93b3014d9cd3211cdb5c7825393ceb062db19c0bebad50ca31d0e",
+  "context": "42a8981c8c37a25235e18fbece3e58887949226b1e636cba0a0a4e08555dcd14",
   "run": "2026-12-19T05:54:37.322645+00:00",
   "start": "2008-12-09T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.022807 a period (#2948); its mean excess over the benchmark is -0.000323 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1130, one-sided p 0.9787 over 217 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.022807 (#2948), and its mean excess over the benchmark is -0.000323"
     },
     {
       "name": "maximum drawdown",
@@ -307,7 +307,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GOOG, 5620 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GOOG, 5620 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2005-10-21T04:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
@@ -547,7 +547,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TXN, 13752 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TXN, 13752 bars: gaps not counted, 3 runs of 5 or more equal closes, the longest 5, 6 suspect moves, first 1983-06-13T04:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
@@ -597,7 +597,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XOM, 16351 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 15 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XOM, 16351 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 1962-05-28T04:00:00+00:00, 14 times revised"
     },
     {
       "name": "data quality",
@@ -39359,7 +39359,7 @@
     "ljung-box p": 6.80590300391e-39,
     "beta, benchmark": 0.635724496756,
     "beta, market": 0.662087567361,
-    "beta, market down": 0.681519796694,
+    "beta, market down": 0.681519796693,
     "beta, market up": 0.641313611788,
     "excess over competitor": -0.000187155320926,
     "excess over exposure-matched buy and hold": -0.000187940722691,

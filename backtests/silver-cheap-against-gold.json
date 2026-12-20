@@ -1,7 +1,7 @@
 {
   "strategy": "silver-cheap-against-gold",
   "fingerprint": "4de4aeed30c51a7554173e48955daaf3f4a52df47d4e5ef88d7a52cf18e02a50",
-  "context": "ce8d105c6fb6e0e7b2f2ef7641f7d8c479471bb7f68626530198024db728af72",
+  "context": "a0dc7553fd6e44b2b87156f1b01438d783954fe77a397b0942930d40c4e82f45",
   "run": "2026-12-17T02:11:48.406323+00:00",
   "start": "2009-05-04T04:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.004775 a period (#2948); its mean excess over the benchmark is -0.000187 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0217, one-sided p 0.6453 over 212 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.004775 (#2948), and its mean excess over the benchmark is -0.000187"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 5192 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 5192 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2013-04-15T04:00:00+00:00, 11 times revised"
     },
     {
       "name": "bad tick",

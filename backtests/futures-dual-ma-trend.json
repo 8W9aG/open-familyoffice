@@ -1,7 +1,7 @@
 {
   "strategy": "futures-dual-ma-trend",
   "fingerprint": "c487b0e2cbad6bbc8daefee71062fd84956a7b44147784e32b4412e37c8131aa",
-  "context": "9f8fb0bd63200da37c2f4bbc9132b5151df94f7fb8f8685645a40e3139edce12",
+  "context": "5cf307ff2db56534600c177ab9e7c238f6c79b2c7620ebc6abd89b0cb5545efe",
   "run": "2026-12-16T04:21:34.288734+00:00",
   "start": "2001-05-31T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.006960 a period (#2948); its mean excess over the benchmark is 0.000028 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0888, one-sided p 0.2279 over 308 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.006960 (#2948), and its mean excess over the benchmark is 0.000028"
     },
     {
       "name": "maximum drawdown",

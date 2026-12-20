@@ -1,7 +1,7 @@
 {
   "strategy": "es-speculator-sentiment",
   "fingerprint": "049684b1956228fd64b1f35588e05703dc287c5040f0316744247c69e5024345",
-  "context": "e9b9136ee16203fc0ade61fdeb3674edd2bd14ec41f0f484779f03d9b9e9e2e9",
+  "context": "554b74fd3850cd8638048058bff7c52080a3eafd47c612c59af12eaea765430b",
   "run": "2026-12-16T04:57:23.904929+00:00",
   "start": "2000-10-31T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.012853 a period (#2948); its mean excess over the benchmark is -0.000192 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0706, one-sided p 0.9259 over 315 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.012853 (#2948), and its mean excess over the benchmark is -0.000192"
     },
     {
       "name": "maximum drawdown",

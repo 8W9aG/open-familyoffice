@@ -1,7 +1,7 @@
 {
   "strategy": "haven-fx-stock-downtrend",
   "fingerprint": "f1811f36aafb7127cf595f3f7b94e9b726f1acaa0b8da8a798e57094134970a3",
-  "context": "fd05675845af9681ee785e5d9f62cd0f1b4f079ee86717a137e7cb7c697f4e41",
+  "context": "355e181f308c1154345e497e9ff71f6883ae08290d1727583b71c38308b70e80",
   "run": "2026-12-19T07:18:55.330253+00:00",
   "start": "1996-11-04T00:00:00+00:00",
   "end": "2026-12-17T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.005272 a period (#2948); its mean excess over the benchmark is 0.000032 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0244, one-sided p 0.3171 over 362 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.005272 (#2948), and its mean excess over the benchmark is 0.000032"
     },
     {
       "name": "maximum drawdown",

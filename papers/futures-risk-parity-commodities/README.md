@@ -222,3 +222,9 @@ The study writes `papers/futures-risk-parity-commodities/results.jsonl` (473 row
 ### Appendix B: Models
 
 Gemini (Antigravity) wrote the study script, generated the figures, and drafted this paper, and an independent research subagent audited all numbers and citations against `results.jsonl` and `docs/literature/`. The maintainer established the protocol and the unit-paper policy (#1846).
+
+## Addenda
+
+### 2026-12-20
+
+**The verdict is now candidate, for its monthly Sharpe gap (#3583).** From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.004, with a one-sided p-value of 0.44 over 304 months. So its verdict is now *candidate*. Its other checks still pass.

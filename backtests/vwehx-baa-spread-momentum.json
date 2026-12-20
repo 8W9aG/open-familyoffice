@@ -1,7 +1,7 @@
 {
   "strategy": "vwehx-baa-spread-momentum",
   "fingerprint": "f98d7a1f45ef23eaf4a578e65d535f6cb72c8d70c9afdd883432a4aed777413d",
-  "context": "a15584ee94efee8eaa1667634390a0b9950094f4946415f1989ae047d46823f2",
+  "context": "5e47d04a921fa17a093802b3f874ad4a5e91f79f8e259c3fb4e3edde307181a8",
   "run": "2026-12-18T02:24:56.490310+00:00",
   "start": "1986-03-04T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.028733 a period (#2948); its mean excess over the benchmark is -0.000073 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1019, one-sided p 0.9810 over 490 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.028733 (#2948), and its mean excess over the benchmark is -0.000073"
     },
     {
       "name": "maximum drawdown",
@@ -775,7 +775,7 @@
     "sharpe": 0.0791440567317,
     "sharpe, excess": 0.0107540187352,
     "autocorrelation": 0.227362036541,
-    "ljung-box p": 2.91280492543e-182,
+    "ljung-box p": 2.91280492544e-182,
     "beta, benchmark": 0.408924518102,
     "beta, market": 0.0270964537085,
     "beta, market down": 0.0376857904294,

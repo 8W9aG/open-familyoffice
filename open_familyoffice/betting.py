@@ -411,6 +411,7 @@ def evaluate(
         seed=seed, lags=min(5, len(rep.returns) - 1), block=min(5, len(rep.returns)),
         pbo_blocks=16 if len(rep.returns) >= 16 else None,
         exposure=mean_exp, cash_benchmark=True, bills=rep.bills, bets=rep.bets,
+        times=rep.times,  # the monthly test of the excess check reads its months (#3583)
     )  # fmt: skip
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))

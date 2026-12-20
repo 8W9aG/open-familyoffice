@@ -1,7 +1,7 @@
 {
   "strategy": "vwehx-cpi-easing",
   "fingerprint": "e0f46d3c9ecbec0beac1c357a7071216bd2f0a8818ad346fda48e89b6d8ecb65",
-  "context": "a15584ee94efee8eaa1667634390a0b9950094f4946415f1989ae047d46823f2",
+  "context": "5e47d04a921fa17a093802b3f874ad4a5e91f79f8e259c3fb4e3edde307181a8",
   "run": "2026-12-16T01:50:04.206346+00:00",
   "start": "1980-04-02T05:00:00+00:00",
   "end": "2026-12-14T05:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.025789 a period (#2948); its mean excess over the benchmark is 0.000080 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1003, one-sided p 0.2192 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.025789 (#2948), and its mean excess over the benchmark is 0.000080"
     },
     {
       "name": "maximum drawdown",

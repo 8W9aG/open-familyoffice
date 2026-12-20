@@ -1,7 +1,7 @@
 {
   "strategy": "football-relegation-zone-home-run-in",
   "fingerprint": "5336df326f422cb47c575c45fc341a1b1674c2d590e420f9ebca3263ec4da562",
-  "context": "c6c2b737347f932daa9fe1d3ad89b75a3e285933885d73b2e7bd5ac208e8c6cb",
+  "context": "7b94605a41943a6df121a17716c15ab18801150c1507077d2c59691e7c83befa",
   "run": "2026-12-17T19:25:00.157277+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.002877 a period (#2948); its mean excess over the benchmark is -0.000022 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0092, one-sided p 0.5568 over 295 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.002877 (#2948), and its mean excess over the benchmark is -0.000022"
     },
     {
       "name": "maximum drawdown",

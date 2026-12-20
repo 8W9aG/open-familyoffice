@@ -2,7 +2,7 @@
   "strategy": "kalshi-quiet-dip-maker",
   "fingerprint": "a0d02f1e15e12fdb9a002f78f0058ab4b489ab89e2df52682b56714eed21c7a0",
   "family": "kalshi-hourly-dip-buy",
-  "context": "a1186535dc1718a700991b4c798e3d9e3e7c0dbb6330de66132f219674c8484f",
+  "context": "09f29bcd14b2a06b6fed2fc7a94045d795f8b45a12867c4885283d0a25c6eb82",
   "run": "2026-12-18T01:20:12.301114+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.006540 a period (#2948); its mean excess over the benchmark is 0.000026 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0352, one-sided p 0.3976 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.006540 (#2948), and its mean excess over the benchmark is 0.000026"
     },
     {
       "name": "maximum drawdown",

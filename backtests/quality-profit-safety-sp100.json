@@ -1,7 +1,7 @@
 {
   "strategy": "quality-profit-safety-sp100",
   "fingerprint": "1f1a874fd767f916c655a7fcc7fe6dca7d15e6036024d748fa39a16c187fef01",
-  "context": "2b69bde16aa69c8e3f1d0c099e473d9397a760faf19d78d0565596952df9e0aa",
+  "context": "c48978dd8a62da3ec0a25cd1e122490e5f44c5dfa883f3b791afe93018e4b836",
   "run": "2026-12-17T22:07:13.490267+00:00",
   "start": "2009-10-02T04:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.013118 a period (#2948); its mean excess over the benchmark is -0.000036 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0603, one-sided p 0.8682 over 207 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.013118 (#2948), and its mean excess over the benchmark is -0.000036"
     },
     {
       "name": "maximum drawdown",

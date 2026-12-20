@@ -1,7 +1,7 @@
 {
   "strategy": "polymarket-btc-weekly-momentum",
   "fingerprint": "82026a3f379bd9a41a7784bc6edf81cd03a3526f9b4a7a39a98afc275178aa22",
-  "context": "9033e0f68f27584b9d4eee8c41155011ace0cbc94283673f38923e8bbf2a05b6",
+  "context": "4c12e08102da387e482d84b7252d4ba97e285ccba383b0c5acb7e7426e4cbcaa",
   "run": "2026-12-16T03:13:12.861159+00:00",
   "start": "2024-10-03T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.001425 a period (#2948); its mean excess over the benchmark is 0.000015 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0131, one-sided p 0.4670 over 27 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.001425 (#2948), and its mean excess over the benchmark is 0.000015"
     },
     {
       "name": "maximum drawdown",

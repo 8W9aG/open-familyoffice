@@ -2,7 +2,7 @@
   "strategy": "pre-fomc-drift-hourly-overlay",
   "fingerprint": "caa49f621dc7a3d3300189fc9639aa3cea6da6cdea18d1fc779b3187c0cf49f8",
   "family": "pre-fomc-drift",
-  "context": "d2b0bb6073360a25a91d0777617a7e7a6787aab7ac4d608b2a7fc88839aa4c51",
+  "context": "c82cc0dc581743abd8882ddbbbdeddd69a8f994a28afb72e9af8b52a95354a82",
   "run": "2026-12-16T03:08:26.168778+00:00",
   "start": "2000-01-03T16:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005013 a period (#2948); its mean excess over the benchmark is -0.000020 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0723, one-sided p 0.9965 over 324 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.005013 (#2948), and its mean excess over the benchmark is -0.000020"
     },
     {
       "name": "maximum drawdown",
@@ -2417,7 +2417,7 @@
     "mean gross exposure": 1.02274069699,
     "time in market": 1.0,
     "capital efficiency": 0.0836285222195,
-    "dsr": 0.91980859718,
+    "dsr": 0.919704174917,
     "sharpe": 0.0137770609339,
     "sharpe, excess": 0.011182190921,
     "autocorrelation": -0.00391300437237,

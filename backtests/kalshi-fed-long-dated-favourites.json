@@ -2,7 +2,7 @@
   "strategy": "kalshi-fed-long-dated-favourites",
   "fingerprint": "a05f106c65228a1f77c1ab19e5a887a1f11bc2c1f899d26e3e6bbb1b975b43de",
   "family": "kalshi-fed-far-favourites",
-  "context": "2e014a47cb5380b44b29a3527d486d912013d46c6aa5a45a9c573c08892b7232",
+  "context": "8b17e15c257653e2abee29ccbd99b0d43888e7c88d6da19e7919be329ccdaf24",
   "run": "2026-12-18T05:26:46.667123+00:00",
   "start": "2021-07-04T00:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.015494 a period (#2948); its mean excess over the benchmark is 0.000018 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1316, one-sided p 0.1818 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.015494 (#2948), and its mean excess over the benchmark is 0.000018"
     },
     {
       "name": "maximum drawdown",

@@ -235,3 +235,7 @@ We reran the rule without the 152 daily bars that the data checks flag across th
 | (b) Unconfirmed only | 24 | 0.71 | 0.998 | paper trade |
 
 Both reruns lift the Sharpe ratio slightly and leave the deflated Sharpe ratio and the verdict unchanged. The unlevered twin (`futures-risk-parity-commodities`) behaves the same way: 0.70 under (a) and 0.69 under (b), with verdict "paper trade". The harness now runs this diagnostic for every paper-trade rule that reads futures.
+
+### 2026-12-20
+
+**The verdict is now candidate, for its monthly Sharpe gap (#3583).** From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.008, with a one-sided p-value of 0.41 over 304 months. So its verdict is now *candidate*. Its other checks still pass.

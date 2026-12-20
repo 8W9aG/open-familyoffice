@@ -1,7 +1,7 @@
 {
   "strategy": "country-etf-momentum-12-1",
   "fingerprint": "4dc3246258bbf4a6cbc55bff1d51f0ab0bd808ba4a0d03e8b6484997e49a45df",
-  "context": "de88a90985a0c82973f4598c3c6170da98d8a37a4b978bfc668f3629afe28514",
+  "context": "837543fe9f7d1a0b3fb8505431aec65b2e1fc915e8e3320aa53e9904ec32742e",
   "run": "2026-12-16T02:44:07.400546+00:00",
   "start": "1997-04-02T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.012822 a period (#2948); its mean excess over the benchmark is -0.000167 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0677, one-sided p 0.9999 over 357 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.012822 (#2948), and its mean excess over the benchmark is -0.000167"
     },
     {
       "name": "maximum drawdown",

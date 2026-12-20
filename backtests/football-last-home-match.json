@@ -1,7 +1,7 @@
 {
   "strategy": "football-last-home-match",
   "fingerprint": "e5e4c036c52dbff4db3d212346e2d5d5b2eb27ccd7087af695d05b0b8e970d87",
-  "context": "d3e511f412f3c68b62f6e15aa3f8cc7b4176e4b4278e5ba0e4d2a3a61514f76c",
+  "context": "23b1c29330d8058092bfd5498392629d32ad4d6a23acff68fc09dbc67b684bfc",
   "run": "2026-12-16T23:18:36.212355+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-16T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.003277 a period (#2948); its mean excess over the benchmark is -0.000031 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0238, one-sided p 0.6568 over 281 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.003277 (#2948), and its mean excess over the benchmark is -0.000031"
     },
     {
       "name": "maximum drawdown",

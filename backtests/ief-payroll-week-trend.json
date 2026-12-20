@@ -2,7 +2,7 @@
   "strategy": "ief-payroll-week-trend",
   "fingerprint": "44b3c7dae1f5aaeee26969307902b8bcbe9795c52a8749592b8e6c7ba96b05f5",
   "family": "ief-announcement-day",
-  "context": "9030dd4c2b9df86f81be9439b739a8b27b2b9360c8b3443b48611315f98db16e",
+  "context": "466dc739580a0c11b6924752827c832bd948b410a9854b6b26cb09c4d65a5394",
   "run": "2026-12-19T20:28:49.700708+00:00",
   "start": "2002-09-27T04:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.039407 a period (#2948); its mean excess over the benchmark is -0.000088 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1759, one-sided p 0.9986 over 292 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.039407 (#2948), and its mean excess over the benchmark is -0.000088"
     },
     {
       "name": "maximum drawdown",

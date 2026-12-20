@@ -1,7 +1,7 @@
 {
   "strategy": "football-low-home-share-away",
   "fingerprint": "8f9c44e3dee22b3b6d9ac235c38df69508e8f1ddfb5ace99b5bd0a0d73a5aa4d",
-  "context": "4f2063e248d224f2484e6c475a7864f5e992bc7f3c9d4610c372df797e2fcaa8",
+  "context": "f552f931f92915502575eb63f202a6eff28e5953c65f183779b152f574396099",
   "run": "2026-12-18T21:49:52.501435+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.078609 a period (#2948); its mean excess over the benchmark is -0.003420 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3947, one-sided p 1.0000 over 298 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.078609 (#2948), and its mean excess over the benchmark is -0.003420"
     },
     {
       "name": "maximum drawdown",

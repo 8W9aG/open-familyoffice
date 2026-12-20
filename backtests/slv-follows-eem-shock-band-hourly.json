@@ -2,7 +2,7 @@
   "strategy": "slv-follows-eem-shock-band-hourly",
   "fingerprint": "1aeb3864a5848dc4ca2c1259c659211f0553ede83265c6b6d4ffb9c47e0e407a",
   "family": "slv-follows-eem-hourly",
-  "context": "f2d30ea5d5248296f6cce3f4b320ce933877916e9ec39c9c643c08eba69f77a5",
+  "context": "464d03937e374701ec155379f7bd39e454610dc7e516c949c597791289801e3e",
   "run": "2026-12-19T03:30:02.004072+00:00",
   "start": "2006-05-26T15:30:00+00:00",
   "end": "2026-12-18T20:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018744 a period (#2948); its mean excess over the benchmark is -0.000146 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2557, one-sided p 0.9450 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018744 (#2948), and its mean excess over the benchmark is -0.000146"
     },
     {
       "name": "maximum drawdown",

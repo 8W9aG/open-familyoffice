@@ -1,7 +1,7 @@
 {
   "strategy": "cad-oil-catch-up",
   "fingerprint": "76dbe88031011245ff4d30193bf40558a81c1ba7d193db6d02194c5e653b03f8",
-  "context": "0ed33205bf6b76e7bc7d0d8e70fef657403da778d1d9313d44d0a173fe22e93f",
+  "context": "a8ffebe3833c3f87bf5e6399ad307e503e1369db386c3e66cb1880e83b896246",
   "run": "2026-12-16T02:08:38.170011+00:00",
   "start": "2003-10-20T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.019622 a period (#2948); its mean excess over the benchmark is -0.000063 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0918, one-sided p 0.8821 over 279 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.019622 (#2948), and its mean excess over the benchmark is -0.000063"
     },
     {
       "name": "maximum drawdown",

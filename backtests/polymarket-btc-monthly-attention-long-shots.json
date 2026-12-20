@@ -1,7 +1,7 @@
 {
   "strategy": "polymarket-btc-monthly-attention-long-shots",
   "fingerprint": "3d763e58969346eb4f6ec0caa5fe311050acaeb017d3f24679371580019cc24f",
-  "context": "9033e0f68f27584b9d4eee8c41155011ace0cbc94283673f38923e8bbf2a05b6",
+  "context": "4c12e08102da387e482d84b7252d4ba97e285ccba383b0c5acb7e7426e4cbcaa",
   "run": "2026-12-16T03:16:23.329126+00:00",
   "start": "2024-10-03T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018479 a period (#2948); its mean excess over the benchmark is -0.000451 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1331, one-sided p 0.6590 over 27 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018479 (#2948), and its mean excess over the benchmark is -0.000451"
     },
     {
       "name": "maximum drawdown",
@@ -65,12 +65,12 @@
     }
   ],
   "strategy, net": {
-    "total": -0.386521382881,
-    "a year": -0.199061479297,
-    "volatility": 0.466019530333,
-    "sharpe": -0.337679471083,
-    "sortino": -0.706370550324,
-    "max drawdown": -0.660546229141
+    "total": -0.386521382982,
+    "a year": -0.199061479357,
+    "volatility": 0.466019530393,
+    "sharpe": -0.337679471146,
+    "sortino": -0.706370550441,
+    "max drawdown": -0.660546229223
   },
   "buy and hold": {
     "total": 0.0929371208932,
@@ -81,18 +81,18 @@
     "max drawdown": 0.0
   },
   "metrics": {
-    "costs": 0.0070567402,
-    "mean gross exposure": 0.0340578403255,
+    "costs": 0.0070567403,
+    "mean gross exposure": 0.0340578403297,
     "time in market": 0.401478476536,
-    "capital efficiency": -4.77978887059,
-    "dsr": 0.308311558536,
-    "sharpe": -0.0137276079439,
-    "sharpe, excess": -0.0182553512596,
+    "capital efficiency": -4.77978887147,
+    "dsr": 0.308311558504,
+    "sharpe": -0.0137276079478,
+    "sharpe, excess": -0.0182553512629,
     "in-market periods": 334.0,
-    "in-market return": -0.00107286524331,
-    "in-market excess over benchmark": -0.00107286524331,
-    "in-market sharpe": -0.0283227813621,
-    "in-market psr": 0.308276980037
+    "in-market return": -0.00107286524364,
+    "in-market excess over benchmark": -0.00107286524364,
+    "in-market sharpe": -0.0283227813672,
+    "in-market psr": 0.308276980004
   },
   "in_market": {
     "periods": 334,

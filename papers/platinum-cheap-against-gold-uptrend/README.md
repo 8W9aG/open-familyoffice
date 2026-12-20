@@ -4,6 +4,10 @@ A monthly rule holds platinum futures when two conditions hold: the ratio of the
 
 **Status:** Preprint. Work left: #2216 (the review of the source, Huang and Kilic, 2019).
 
+## Note of 20 December 2026
+
+From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.048, with a one-sided p-value of 0.23 over 264 months. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 A rule that buys an asset because it is cheap can hold it through a long fall, while it stays cheap and gets cheaper. We call this a value trap. One remedy is to require a positive trend as well, so that the rule waits until the price has turned. Asness et al. (2013) find that value and momentum correlate negatively across asset classes, and that an equal mix of the two is nearly immune to shocks to funding liquidity. Moskowitz et al. (2012) find that a future's return over the past twelve months predicts its return in the next month. These findings suggest a rationale for a trend condition on a value rule, although the step from them to a filter on one rule is ours. Whether it improves a given rule, or only makes the rule hold less, is an empirical question.

@@ -1,7 +1,7 @@
 {
   "strategy": "football-international-break-favourite-fade",
   "fingerprint": "6e3a691e88466b84fe96d3a4a914e28397618212659f6c7ffe1b6b157b05c82d",
-  "context": "2c2dbdad0926ab4aee79daa58954ca89c4876737fd690af71b3ae931351503e9",
+  "context": "fafe76d32bbb6fd87f33faf439c4b35d2594b04a0cd057996a3e70be00a62936",
   "run": "2026-12-16T16:26:28.442841+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.052575 a period (#2948); its mean excess over the benchmark is -0.000394 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2130, one-sided p 1.0000 over 268 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.052575 (#2948), and its mean excess over the benchmark is -0.000394"
     },
     {
       "name": "maximum drawdown",

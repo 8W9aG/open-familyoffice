@@ -1,7 +1,7 @@
 {
   "strategy": "euro-futures-us-hours",
   "fingerprint": "8fb07451d54033315453d32f7751ac1988e7c681e3e44b0b1efb4fd5a6583938",
-  "context": "d94a1275f135ce8a3d4193cadd861cda06d7a17b6021afc84d2e188da4a44ba7",
+  "context": "5afb021f463ffaac2b2de955758523795518634a0c1939ed40cffcdf9efb4f73",
   "run": "2026-12-16T04:30:37.013011+00:00",
   "start": "2024-07-12T06:00:00+00:00",
   "end": "2026-12-16T03:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.027928 a period (#2948); its mean excess over the benchmark is -0.000018 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.6269, one-sided p 0.9959 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.027928 (#2948), and its mean excess over the benchmark is -0.000018"
     },
     {
       "name": "maximum drawdown",

@@ -15,7 +15,7 @@ from itertools import pairwise
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import benchmarks, cli, dividend_tax, harness, tax, verdict
+from open_familyoffice import benchmarks, cli, dividend_tax, gap_test, harness, tax, verdict
 from open_familyoffice.costs import CHECKED, FX_VENUE, IBKR_FX_MINIMUM, VENUES, CostModel
 from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.dividend_tax import Dividend
@@ -35,7 +35,7 @@ from open_familyoffice.harness import (
     one_over_n,
     simulate,
 )
-from open_familyoffice.harness_checks import _sharpe_gap, _versus
+from open_familyoffice.harness_checks import _after_tax, _sharpe_gap, _versus, price_gap_test
 from open_familyoffice.matching import Trade
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.phases import strategy_phases
@@ -487,6 +487,27 @@ def test_versus_takes_the_smallest_mean_and_sharpe_gap_each_on_its_own():
         pytest.approx(_excess(run, calm, settings, 2)),
         pytest.approx(_sharpe_gap(run, calm, settings, 2)),
     )
+
+
+def test_the_price_gap_test_reads_the_hardest_benchmark_after_tax_from_first():
+    # #3583: each benchmark is tested on monthly returns, and the largest p-value counts.
+    rng = random.Random(8)
+    times = tuple((date(2020, 1, 1) + timedelta(days=k)).isoformat() for k in range(730))
+    bills = (0.0001,) * 730
+    moves = [rng.gauss(0.0003, 0.01) for _ in times]
+    run = Run(times, tuple(0.5 * m + rng.gauss(0.001, 0.004) for m in moves), 0.0, 0.0, (),
+              True, bills=bills)  # fmt: skip
+    weak = replace(run, returns=tuple(moves))
+    strong = replace(run, returns=tuple(r + rng.gauss(0.0005, 0.002) for r in run.returns))
+    settings = Settings(FREE, seed=3)
+    tests = [gap_test.against(list(times[30:]), _after_tax(run, settings, True)[30:],
+                              _after_tax(b, settings, True)[30:], list(bills[30:]), 3)
+             for b in (weak, strong)]  # fmt: skip
+    assert tests[1].p_value > tests[0].p_value
+    assert price_gap_test(run, [weak, strong], settings, 30) == tests[1]
+    assert price_gap_test(run, [weak], settings, 30) == tests[0]
+    with pytest.raises(ValueError, match="^the benchmark's times differ from the strategy's$"):
+        price_gap_test(run, [weak, replace(strong, times=times[:1])], settings)
 
 
 def test_a_tax_year_that_ends_before_the_first_period_is_charged_at_the_first():

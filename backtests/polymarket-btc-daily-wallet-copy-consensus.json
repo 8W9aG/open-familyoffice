@@ -2,7 +2,7 @@
   "strategy": "polymarket-btc-daily-wallet-copy-consensus",
   "fingerprint": "b4a54267ff09f8f58aa13445731ddeedf804f3ef1e5aac0aa287cca8b7f4f394",
   "family": "polymarket-btc-daily-wallet-copy-top",
-  "context": "1756d1bc5cf86dc39ed81535ae7f219119812ad8be3460d94a0e97eeaf6544aa",
+  "context": "1536df3f2af337ee87505b55b2d3758ac18832ff61fb60e437dd70eae418c15f",
   "run": "2026-12-18T17:50:54.899131+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.025999 a period (#2948); its mean excess over the benchmark is 0.000094 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1340, one-sided p 0.2278 over 22 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.025999 (#2948), and its mean excess over the benchmark is 0.000094"
     },
     {
       "name": "maximum drawdown",
@@ -86,7 +86,7 @@
     "mean gross exposure": 0.000505585183939,
     "time in market": 0.0345776452969,
     "capital efficiency": 77.6561371559,
-    "dsr": 0.241200491814,
+    "dsr": 0.241278048187,
     "sharpe": 0.05997726316,
     "sharpe, excess": 0.0298966428108,
     "in-market periods": 52.0,

@@ -2,7 +2,7 @@
   "strategy": "insider-open-market-buyers",
   "fingerprint": "c66f81c83691e5961d15d97e7a631a635a038b98a2df9ea4d48559faf88f1334",
   "family": "insider-net-buyers",
-  "context": "4461c522e0b93b3014d9cd3211cdb5c7825393ceb062db19c0bebad50ca31d0e",
+  "context": "42a8981c8c37a25235e18fbece3e58887949226b1e636cba0a0a4e08555dcd14",
   "run": "2026-12-19T23:06:17.217370+00:00",
   "start": "2008-12-09T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020636 a period (#2948); its mean excess over the benchmark is -0.000243 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0782, one-sided p 0.9997 over 217 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.020636 (#2948), and its mean excess over the benchmark is -0.000243"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "football-rest-advantage",
   "fingerprint": "0a4e01b43b0369737f416ae3287e8ceff9167e83ce739b8d140d9271d1cfd63b",
-  "context": "df2168edb78a2ea8b282b8ea62ec48dc968cb9779cd3aa828bde70c0e1a866df",
+  "context": "2f58dc1d913820d399759adfc1d1aa463abada1c8e81c0ac82845f93b2deb756",
   "run": "2026-12-16T04:28:08.400376+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020410 a period (#2948); its mean excess over the benchmark is -0.000304 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1013, one-sided p 0.9456 over 285 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.020410 (#2948), and its mean excess over the benchmark is -0.000304"
     },
     {
       "name": "maximum drawdown",

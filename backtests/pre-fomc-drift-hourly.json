@@ -2,12 +2,12 @@
   "strategy": "pre-fomc-drift-hourly",
   "fingerprint": "bb447c35fec11a4fe56d1e5a15f67f7c84eacffa7e355dda95183399dd1780df",
   "family": "pre-fomc-drift",
-  "context": "d2b0bb6073360a25a91d0777617a7e7a6787aab7ac4d608b2a7fc88839aa4c51",
+  "context": "c82cc0dc581743abd8882ddbbbdeddd69a8f994a28afb72e9af8b52a95354a82",
   "run": "2026-12-16T03:09:15.791692+00:00",
   "start": "2000-01-03T16:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
   "periods": 47404,
-  "verdict": "paper trade",
+  "verdict": "candidate",
   "checks": [
     {
       "name": "look-ahead oracle",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.005346 a period (#2948); its mean excess over the benchmark is 0.000003 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0560, one-sided p 0.2864 over 324 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.005346 (#2948), and its mean excess over the benchmark is 0.000003"
     },
     {
       "name": "maximum drawdown",
@@ -2402,7 +2402,7 @@
     "mean gross exposure": 0.0227406969876,
     "time in market": 0.0227406969876,
     "capital efficiency": 0.759546140341,
-    "dsr": 0.999116360774,
+    "dsr": 0.999113893858,
     "sharpe": 0.038469486958,
     "sharpe, excess": 0.0179619718907,
     "autocorrelation": -0.0456783741421,

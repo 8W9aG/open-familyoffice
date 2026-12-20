@@ -1,7 +1,7 @@
 {
   "strategy": "smh-night-spyd-day-rotation",
   "fingerprint": "b04e223cf9fbce99c9344585e2c25d92f058c2e0405b3b6412a38ddc7525d5f5",
-  "context": "706f85ad88e468eca3fdd31d425103eff7efe068ccc914723812a6d41f0dbc28",
+  "context": "a4b2d89a2be7852abd9a25680d92c9ddd0ea5f0424177cf6a0a1e2724b2f399c",
   "run": "2026-12-16T09:09:53.935798+00:00",
   "start": "2015-10-22T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.129947 a period (#2948); its mean excess over the benchmark is -0.002592 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.0817, one-sided p 0.9728 over 135 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.129947 (#2948), and its mean excess over the benchmark is -0.002592"
     },
     {
       "name": "maximum drawdown",

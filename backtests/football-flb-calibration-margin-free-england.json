@@ -2,7 +2,7 @@
   "strategy": "football-flb-calibration-margin-free-england",
   "fingerprint": "4dc7eba24eb3582cb6b46aa37b78392b86b478016baf96161d75baaec044432d",
   "family": "football-flb-calibration",
-  "context": "594ca828273a1b21be3ce73256f63e3ab8ae143d571b97be43ae332a27ae5034",
+  "context": "d703a7b5ca33fc2ede99749cb2c34f2f16f60b5d08d770bce0cd1a72db209961",
   "run": "2026-12-19T08:31:24.503974+00:00",
   "start": "2002-03-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.019227 a period (#2948); its mean excess over the benchmark is 0.000087 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0751, one-sided p 0.1366 over 243 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.019227 (#2948), and its mean excess over the benchmark is 0.000087"
     },
     {
       "name": "maximum drawdown",

@@ -2,7 +2,7 @@
   "strategy": "football-flb-calibration-second-best-southern-europe",
   "fingerprint": "26eeef5bb97f9038095c817a1bbc7ce98cfdcc4849bdcbc7d5369e0833ca2206",
   "family": "football-flb-calibration",
-  "context": "7020c1abe1a74d63e840eca092218e301fe87eb6cb1f5ea8e34e4e016b295304",
+  "context": "be3bddedd94b7dcb672d00d765a80e31d0a7dd8ecb07bfd42d48e90078f4afb4",
   "run": "2026-12-19T08:30:58.398056+00:00",
   "start": "2015-02-27T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005884 a period (#2948); its mean excess over the benchmark is -0.000009 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0233, one-sided p 0.6036 over 116 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.005884 (#2948), and its mean excess over the benchmark is -0.000009"
     },
     {
       "name": "maximum drawdown",

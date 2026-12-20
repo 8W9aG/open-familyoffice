@@ -2,7 +2,7 @@
   "strategy": "polymarket-btc-release-day-underdogs",
   "fingerprint": "8c95f491d4ce490265416636e30d489b32789d298694eae9f3360c1fdc6944f8",
   "family": "polymarket-btc-daily-favourites",
-  "context": "52f0f310336c4e8a38cb80741f67d862995a037ba125e01c3af8078a1713a572",
+  "context": "e9904e8a1f8a304cdb2b9307f115580868e8692f8fd14fc2d6377665b8a335fe",
   "run": "2026-12-16T21:16:33.509227+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-05T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.024026 a period (#2948); its mean excess over the benchmark is 0.000873 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1286, one-sided p 0.2402 over 22 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.024026 (#2948), and its mean excess over the benchmark is 0.000873"
     },
     {
       "name": "maximum drawdown",

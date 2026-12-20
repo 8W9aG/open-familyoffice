@@ -4,6 +4,10 @@ A portfolio holds three weekly futures strategies, each with its own source of r
 
 **Status:** Preprint. Work left: #1554 (a family trial count for portfolios, which would deflate the choice of sleeves).
 
+## Note of 20 December 2026
+
+From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the portfolio's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.046, with a one-sided p-value of 0.16 over 317 months. So its verdict is now *candidate*. Its other checks still pass. The rerun reads futures prices that the provider has revised since the record, so its series differ a little from those in the text. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 A portfolio of strategies must decide how much capital each strategy gets. Weights in inverse proportion to each strategy's volatility are a common answer, because they need no estimate of mean returns. Maillard et al. (2010, [review](../../docs/literature/equal-risk-contribution.md)) show that such weights give each holding an equal share of the risk when all pairs of holdings have the same correlation. Estimates of mean returns are noisy, and Kan and Zhou (2007, [review](../../docs/literature/parameter-uncertainty-kan-zhou.md)) show that their error can cost an optimised portfolio more than the optimiser gains. A rule that reads only volatilities avoids that error. It has its own weakness, however: a strategy that is quiet in the recent past takes a large weight, whether or not it is safe in a crash.

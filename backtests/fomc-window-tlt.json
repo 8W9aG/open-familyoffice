@@ -1,7 +1,7 @@
 {
   "strategy": "fomc-window-tlt",
   "fingerprint": "a4e37e01eb13aca9e7ca9630c96d1b4507fb766a3b711c1c827a4bfd35e79872",
-  "context": "3f3ba6db580ce7f86faf106f83249225a78345d082982672d41b81eb3529c03d",
+  "context": "dc352e18058f625247d439dc98aed2a7f5308ce5979d84e922660f981aeadb7c",
   "run": "2026-12-16T04:42:40.542656+00:00",
   "start": "2002-07-30T16:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.006182 a period (#2948); its mean excess over the benchmark is -0.000013 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0704, one-sided p 0.8738 over 294 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.006182 (#2948), and its mean excess over the benchmark is -0.000013"
     },
     {
       "name": "maximum drawdown",
@@ -86,7 +86,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 42843 bars: gaps not counted, 0 runs of 5 or more equal closes, 32 suspect moves, first 2003-01-02T14:30:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 42843 bars: gaps not counted, 0 runs of 5 or more equal closes, 32 suspect moves, first 2003-01-02T14:30:00+00:00, 3 times revised"
     },
     {
       "name": "bad tick",
@@ -2666,11 +2666,11 @@
     "mean gross exposure": 0.063641136829,
     "time in market": 0.0637706869588,
     "capital efficiency": 0.209251107363,
-    "dsr": 0.481857652125,
+    "dsr": 0.481876128023,
     "sharpe": 0.0179018406166,
     "sharpe, excess": 0.00769312269646,
     "autocorrelation": -0.0477614364178,
-    "ljung-box p": 4.55376507857e-49,
+    "ljung-box p": 4.55376507851e-49,
     "beta, benchmark": 0.0930543060589,
     "beta, market": -0.0039410024535,
     "beta, market down": -0.00859756832161,

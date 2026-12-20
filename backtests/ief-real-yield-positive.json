@@ -2,7 +2,7 @@
   "strategy": "ief-real-yield-positive",
   "fingerprint": "6ee41c582c1c13cf5261a5452f6beeb5a21dd6e02146b842ac1796ec97a4b655",
   "family": "ief-real-yield-value",
-  "context": "9030dd4c2b9df86f81be9439b739a8b27b2b9360c8b3443b48611315f98db16e",
+  "context": "466dc739580a0c11b6924752827c832bd948b410a9854b6b26cb09c4d65a5394",
   "run": "2026-12-16T07:32:59.386907+00:00",
   "start": "2002-10-02T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.000607 a period (#2948); its mean excess over the benchmark is -0.000004 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0032, one-sided p 0.4697 over 291 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.000607 (#2948), and its mean excess over the benchmark is -0.000004"
     },
     {
       "name": "maximum drawdown",
@@ -91,8 +91,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): IEF, 6135 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): IEF, 6135 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 9 times revised"
     },
     {
       "name": "bad tick",

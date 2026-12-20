@@ -1,7 +1,7 @@
 {
   "strategy": "etf-rod-intraday-momentum",
   "fingerprint": "404a57061e372a9d99616793eadd3ea4c481adf3f7600467c1e8faa032265316",
-  "context": "b1528354634e0a1cf9815c6791cbcc34ce86823793446319b6e4067fa03fc61d",
+  "context": "8468fa7a94b01a19d9d800b67defef73d587e25ae2c6ca70bcd4cc0db7a58078",
   "run": "2026-12-16T04:56:37.776021+00:00",
   "start": "2000-06-06T14:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.546261 a period (#2948); its mean excess over the benchmark is -0.002643 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -3.0178, one-sided p 0.9370 over 319 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.546261 (#2948), and its mean excess over the benchmark is -0.002643"
     },
     {
       "name": "maximum drawdown",

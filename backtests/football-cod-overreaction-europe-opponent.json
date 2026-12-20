@@ -2,7 +2,7 @@
   "strategy": "football-cod-overreaction-europe-opponent",
   "fingerprint": "feba4449e31dc2887183665b5e41bd7da4458c5746e44e24335b593437b532b9",
   "family": "football-cod-overreaction",
-  "context": "04d603f70946c2db5169d64d9cbb7339769a99f9f2bbaa86685b573ebdded5f3",
+  "context": "6f391a8613773602555cdb656e3a9dbb4013bc8e9d26f612e31dfda88c068e7b",
   "run": "2026-12-17T20:05:30.043284+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.066428 a period (#2948); its mean excess over the benchmark is -0.001369 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2908, one-sided p 1.0000 over 284 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.066428 (#2948), and its mean excess over the benchmark is -0.001369"
     },
     {
       "name": "maximum drawdown",
@@ -111,7 +111,7 @@
     "mean gross exposure": 0.0205435684647,
     "time in market": 0.605394190871,
     "capital efficiency": -12.4522978555,
-    "dsr": 6.27831120426e-14,
+    "dsr": 6.28386231938e-14,
     "sharpe": -0.0616095379611,
     "sharpe, excess": -0.0664275393034,
     "autocorrelation": 0.0101269111088,

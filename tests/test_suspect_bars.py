@@ -340,7 +340,8 @@ def test_the_reruns_reuse_mode_a_when_no_peers_are_available():
     assert a is b and a.replaced == 1  # mode (b) is mode (a): no peer confirms a bar
     out = suspect_bars.judged_rerun(a, strat, SEEN, settings, None, True)
     assert out.replaced == 1
-    assert out.verdict == "paper trade"
+    # 100 trading days are under the 6 months that the excess check's test needs (#3583).
+    assert out.verdict == "candidate"
     assert out.sharpe is not None and out.sharpe > 0
     assert out.dsr is not None and out.dsr > 0.95
 

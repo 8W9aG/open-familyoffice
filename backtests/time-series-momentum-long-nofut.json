@@ -2,7 +2,7 @@
   "strategy": "time-series-momentum-long-nofut",
   "fingerprint": "ae76c50eb575cf45fc7a8485b833da62219be986e5d07cbc81e77a77a5876442",
   "family": "time-series-momentum",
-  "context": "f56eacb0d8d5602fabfbcba1b3c99e5f70daf44be8fe45f341ebd5f4c1b5b6a9",
+  "context": "1b79f8c4a7210b7cf6827b06fac085bfa1962e34f038b0643923c96800b576fc",
   "run": "2026-12-19T12:05:46.965500+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.014506 a period (#2948); its mean excess over the benchmark is 0.000069 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0796, one-sided p 0.2049 over 395 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.014506 (#2948), and its mean excess over the benchmark is 0.000069"
     },
     {
       "name": "maximum drawdown",

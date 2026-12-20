@@ -2,7 +2,7 @@
   "strategy": "kalshi-fed-final-week-maker",
   "fingerprint": "d2e566ec7fd3a07d4b362699a36ff0ec17267e36454f4dfab7464db7d3f6e0d3",
   "family": "kalshi-fed-final-week-favourites",
-  "context": "2e014a47cb5380b44b29a3527d486d912013d46c6aa5a45a9c573c08892b7232",
+  "context": "8b17e15c257653e2abee29ccbd99b0d43888e7c88d6da19e7919be329ccdaf24",
   "run": "2026-12-16T03:49:28.778032+00:00",
   "start": "2021-07-04T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.009491 a period (#2948); its mean excess over the benchmark is -0.000020 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0450, one-sided p 0.7178 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.009491 (#2948), and its mean excess over the benchmark is -0.000020"
     },
     {
       "name": "maximum drawdown",

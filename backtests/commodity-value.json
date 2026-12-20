@@ -1,7 +1,7 @@
 {
   "strategy": "commodity-value",
   "fingerprint": "68aeb52b1d260daaf9cb8030430a2241b2658bb1b614bfb161522183c8ab9758",
-  "context": "bb298b54dff25b7e48e81ee5306d242df1b800b291578bb4f2e441d111653907",
+  "context": "36a423e64c22cb0d492b0d23b114bbb34495de50716efba12be34b50dd46acbd",
   "run": "2026-12-16T02:43:00.564930+00:00",
   "start": "2006-04-04T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.016950 a period (#2948); its mean excess over the benchmark is -0.000171 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0869, one-sided p 0.8394 over 249 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.016950 (#2948), and its mean excess over the benchmark is -0.000171"
     },
     {
       "name": "maximum drawdown",

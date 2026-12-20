@@ -4,6 +4,10 @@ A monthly rule holds HYG, a fund of high-yield corporate bonds, or IEF, a fund o
 
 **Status:** Preprint. Work left: #1838 (IEF's quoted spread, which lowers the cost of each switch, and the rerun of this record).
 
+## Note of 20 December 2026
+
+From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.016, with a one-sided p-value of 0.37 over 287 months. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 Time-series momentum is the finding that an asset's own past return predicts its next return. Moskowitz et al. (2012) report it in each of 58 futures markets from 1985 to 2009, government bonds among them. Their markets are futures on one asset each, and they do not test credit, nor the return of one bond fund over another. A rule that holds whichever of two bond funds has the stronger recent return applies their idea to the gap between the funds. Between a high-yield fund and a Treasury fund, that gap is mainly the return of the credit spread, less a gap in duration, so the rule bets that the spread's recent direction persists.

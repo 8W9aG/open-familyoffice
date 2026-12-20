@@ -1,7 +1,7 @@
 {
   "strategy": "copper-gold-treasuries",
   "fingerprint": "dcfb5154fd7032180cd74c08d00346747dfada34581d39214d6ed8c9514b42cf",
-  "context": "4536ba2b79b86761cdb4a3640e94159774aba520251ee1236bf0568f1f0fb53d",
+  "context": "035a362bad6b913363dca3890e9e0550ac153cc284e7e2a772607ab8cb844372",
   "run": "2026-12-16T02:43:54.712293+00:00",
   "start": "2000-12-05T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020701 a period (#2948); its mean excess over the benchmark is -0.000077 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0959, one-sided p 0.9076 over 313 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.020701 (#2948), and its mean excess over the benchmark is -0.000077"
     },
     {
       "name": "maximum drawdown",

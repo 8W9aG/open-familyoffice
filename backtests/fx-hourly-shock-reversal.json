@@ -1,7 +1,7 @@
 {
   "strategy": "fx-hourly-shock-reversal",
   "fingerprint": "a546af358e926f8c6874ec46f2ca6c490bb9e09bf9f37121548d38fb96523789",
-  "context": "1c9a5c02978b4c1f2c3019b83f883bb7c09f7834bad3f16bc0f9053c5102e0d4",
+  "context": "64145b445b65e03f48367827a9ebd9207ba61c2114e2a6348143e298886736fb",
   "run": "2026-12-16T01:53:21.847123+00:00",
   "start": "2024-03-04T06:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.039588 a period (#2948); its mean excess over the benchmark is -0.000008 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.0260, one-sided p 1.0000 over 34 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.039588 (#2948), and its mean excess over the benchmark is -0.000008"
     },
     {
       "name": "maximum drawdown",

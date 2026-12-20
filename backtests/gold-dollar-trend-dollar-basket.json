@@ -2,7 +2,7 @@
   "strategy": "gold-dollar-trend-dollar-basket",
   "fingerprint": "92c7ebd4709ae62c8f4e00573dd79bc52a63e9f846fa3f4b551d6119641fbd2c",
   "family": "gold-dollar-trend",
-  "context": "e0e05ac01c2548509b3ae84c874d29076efb58287b9bbd608b41549f8e9279c7",
+  "context": "ccea81c2a17ef526065343578521b5a421c62362814cfabf70ffac4fcf0fa3aa",
   "run": "2026-12-16T02:01:12.260233+00:00",
   "start": "2005-05-17T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.000530 a period (#2948); its mean excess over the benchmark is -0.000039 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0054, one-sided p 0.4559 over 260 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.000530 (#2948), and its mean excess over the benchmark is -0.000039"
     },
     {
       "name": "maximum drawdown",
@@ -832,7 +832,7 @@
     "mean gross exposure": 0.997333165258,
     "time in market": 0.997522069072,
     "capital efficiency": 0.0843022204378,
-    "dsr": 0.975994544044,
+    "dsr": 0.975990884964,
     "sharpe": 0.0370803563918,
     "sharpe, excess": 0.030507155848,
     "autocorrelation": -0.0382091924006,

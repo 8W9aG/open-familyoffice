@@ -2,7 +2,7 @@
   "strategy": "spy-intraday-momentum-timed",
   "fingerprint": "8fb9c8d1ebb94f63a1cb6be987a12a43c120899e7633ce15da450d6bdebd8be6",
   "family": "spy-intraday-momentum",
-  "context": "d2b0bb6073360a25a91d0777617a7e7a6787aab7ac4d608b2a7fc88839aa4c51",
+  "context": "c82cc0dc581743abd8882ddbbbdeddd69a8f994a28afb72e9af8b52a95354a82",
   "run": "2026-12-16T02:17:33.038551+00:00",
   "start": "2000-01-04T14:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.015805 a period (#2948); its mean excess over the benchmark is -0.000048 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1792, one-sided p 0.9229 over 324 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.015805 (#2948), and its mean excess over the benchmark is -0.000048"
     },
     {
       "name": "maximum drawdown",
@@ -2417,11 +2417,11 @@
     "mean gross exposure": 0.142139496995,
     "time in market": 0.142281482732,
     "capital efficiency": -0.10764330921,
-    "dsr": 6.55945570083e-09,
+    "dsr": 6.89929957609e-09,
     "sharpe": 0.00197849712443,
     "sharpe, excess": -0.00664137776854,
     "autocorrelation": 0.00132919877025,
-    "ljung-box p": 2.65295194518e-91,
+    "ljung-box p": 2.65295194538e-91,
     "beta, benchmark": -0.00755948079751,
     "beta, market": 0.000259231526618,
     "beta, market down": 0.00219394499125,

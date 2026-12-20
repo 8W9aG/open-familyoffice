@@ -2,7 +2,7 @@
   "strategy": "kalshi-ladder-vwap-momentum",
   "fingerprint": "7cc1c91970d836a6bfdd2d0f466a46ae14226617b9a46524dab80fdc5dfe6a96",
   "family": "kalshi-momentum",
-  "context": "a1186535dc1718a700991b4c798e3d9e3e7c0dbb6330de66132f219674c8484f",
+  "context": "09f29bcd14b2a06b6fed2fc7a94045d795f8b45a12867c4885283d0a25c6eb82",
   "run": "2026-12-19T04:01:36.895050+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-19T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.004508 a period (#2948); its mean excess over the benchmark is -0.000011 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0193, one-sided p 0.5756 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.004508 (#2948), and its mean excess over the benchmark is -0.000011"
     },
     {
       "name": "maximum drawdown",

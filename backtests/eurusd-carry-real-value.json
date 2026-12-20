@@ -2,7 +2,7 @@
   "strategy": "eurusd-carry-real-value",
   "fingerprint": "ee3b6d01601c4127bed38852724b41b3444e3d655465f847034fe6a3f8217bbe",
   "family": "eurusd-carry",
-  "context": "9945f59ab5c0b207efc96f9e1d57802111c2e2a661f45f7991cf33fd20f49524",
+  "context": "db3f1e87242a39cf352a78627d96d09d13d7a4e5a1ecc6e4f5e8e19dba043332",
   "run": "2026-12-16T04:54:26.078222+00:00",
   "start": "2004-02-03T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.013886 a period (#2948); its mean excess over the benchmark is -0.000046 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0118, one-sided p 0.5479 over 275 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.013886 (#2948), and its mean excess over the benchmark is -0.000046"
     },
     {
       "name": "maximum drawdown",
@@ -91,8 +91,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5970 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): EURUSD, 5970 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 15 times revised"
     },
     {
       "name": "bad tick",
@@ -207,7 +207,7 @@
     "mean gross exposure": 0.359580732939,
     "time in market": 0.359891964889,
     "capital efficiency": -0.0329175762209,
-    "dsr": 0.0266952461385,
+    "dsr": 0.0266940072784,
     "sharpe": 0.00736281008641,
     "sharpe, excess": -0.0138857250238,
     "autocorrelation": -0.0331903892643,

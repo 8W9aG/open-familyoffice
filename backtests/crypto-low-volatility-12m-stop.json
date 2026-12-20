@@ -2,7 +2,7 @@
   "strategy": "crypto-low-volatility-12m-stop",
   "fingerprint": "6a371976fd3536bc57449468eb2d67830779e1b93af8049831c699b91d3ebce7",
   "family": "crypto-low-volatility-monthly",
-  "context": "94fc27e21e26df20cf7f665711358ae2993f94d2de3c6130064d4bd239c2a963",
+  "context": "6dc29ff0743cfda1fa99848a54df5ba8c974411f8741b6d1f462261e4ceacf0d",
   "run": "2026-12-16T04:12:02.795010+00:00",
   "start": "2017-01-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.028047 a period (#2948); its mean excess over the benchmark is -0.001359 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1404, one-sided p 0.9903 over 120 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.028047 (#2948), and its mean excess over the benchmark is -0.001359"
     },
     {
       "name": "maximum drawdown",

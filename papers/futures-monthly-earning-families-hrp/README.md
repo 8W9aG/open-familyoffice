@@ -4,6 +4,10 @@ Hierarchical risk parity (HRP) weights a portfolio by its holdings' variances an
 
 **Status:** Preprint. Work left: #1554 (the portfolio's family in its DSR).
 
+## Note of 20 December 2026
+
+From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the portfolio's monthly Sharpe ratio over the bills, after costs and tax, trails its benchmark's by 0.002, with a one-sided p-value of 0.51 over 351 months. So its verdict is now *candidate*. Its other checks still pass. The rerun reads futures prices that the provider has revised since the record, so its series differ a little from those in the text. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 A portfolio of strategies is a bet that several sources of return, each with its own risk, combine into a steadier whole (Markowitz, 1952). The gain needs two conditions: the sources must not move together, and each must earn its share of the risk. A weighting rule decides how far the second condition holds. Rules that use no estimate of the mean, such as inverse volatility and HRP, avoid the large errors that estimated means bring (Chopra & Ziemba, 1993). But they then give the most capital to the quietest source, whatever it earns.

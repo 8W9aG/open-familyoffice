@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-gdp-final-week-revision",
   "fingerprint": "9b90dcc798f504ab96c8f607e17f614027c35bf951da57ac61f71949838848f4",
-  "context": "d73d63d89dbcb252fd6047889bb69f4fb452ede19a74df577289944bce22cf5e",
+  "context": "0380f00cb5bba6199ed06d88f11b30b1d16b2a425f7ad97ceb540cd890fec052",
   "run": "2026-12-16T03:50:19.645768+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.016433 a period (#2948); its mean excess over the benchmark is 0.000039 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0924, one-sided p 0.1772 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.016433 (#2948), and its mean excess over the benchmark is 0.000039"
     },
     {
       "name": "maximum drawdown",

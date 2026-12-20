@@ -6,7 +6,7 @@ Draw `draw-1212211127`: explore, bonds, monthly.
 
 - **Claim:** whichever of high yield and Treasuries has the stronger six months keeps it for the next month.
 - **Rule:** each month, holds all in HYG or all in IEF, whichever has the higher 126-day total return.
-- **Result:** Sharpe +0.48 against buy and hold's +0.28 from 2003 to 2026, with a drawdown of 26% against 17%; paper trade.
+- **Result:** Sharpe +0.48 against buy and hold's +0.28 from 2003 to 2026, with a drawdown of 26% against 17%; candidate.
 
 ## Thesis
 

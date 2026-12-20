@@ -46,7 +46,12 @@ from open_familyoffice.betting import Match, StepFn
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import Contract, Signals
 from open_familyoffice.harness import CAPITAL
-from open_familyoffice.harness_checks import contract_portfolio_tax, tax_check
+from open_familyoffice.harness_checks import (
+    cash_gap_test,
+    contract_payoffs,
+    contract_portfolio_tax,
+    tax_check,
+)
 from open_familyoffice.pooling.search import deflated
 from open_familyoffice.pooling.sleeve_pool import charges, weighed
 from open_familyoffice.portfolios import contributions, weight
@@ -270,9 +275,12 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     contracts_only = all(isinstance(r, event_replay.Replay) for r in replays.values())
     if contracts_only:
         excess, gap = contract_portfolio_tax(replays, times, returns, bills, path, regime, capital)
+        scaled = contract_payoffs(replays, times, returns, path, capital)
+        tested = cash_gap_test(times, returns, bills, scaled, regime, capital, seed)  # #3583
     else:
         pairs = zip(returns, bills, strict=True)  # pragma: no mutate, equivalent: one length
-        excess, gap = statistics.fmean(r - b for r, b in pairs), None
+        # The verdict tests the returns before tax on these times (verdict.gap).
+        excess, gap, tested = statistics.fmean(r - b for r, b in pairs), None, None
     oracle = all(rep.oracle_caught for rep in replays.values())
     orders = sum(placed(rep) for rep in replays.values() if not isinstance(rep, PriceSleeve))
     priced = any(isinstance(rep, PriceSleeve) for rep in replays.values())  # it holds (#3123)
@@ -281,7 +289,7 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
                 lags=min(5, len(returns) - 1), block=min(5, len(returns)),  # pragma: no mutate
                 pbo_blocks=None, cash_benchmark=True, bills=bills,  # pragma: no mutate, one row
                 exposure=statistics.fmean(exposures), sharpe_gap=gap,
-                bets=None if priced else orders)  # fmt: skip
+                bets=None if priced else orders, times=times, gap_test=tested)  # fmt: skip
     base = judge(deflated(case, portfolio.pool, times))
     sharpes = {f"sharpe over cash {sid}": cash.excess_sharpe(m[0], bills)
                for sid, m in members.items()}  # fmt: skip

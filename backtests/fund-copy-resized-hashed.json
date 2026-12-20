@@ -2,7 +2,7 @@
   "strategy": "fund-copy-resized-hashed",
   "fingerprint": "1ad73e764a6a23c267a67f5f47cc448990c7fcd7c79fbb8b84ab550d532c180e",
   "family": "fund-copy-skilled",
-  "context": "4461c522e0b93b3014d9cd3211cdb5c7825393ceb062db19c0bebad50ca31d0e",
+  "context": "42a8981c8c37a25235e18fbece3e58887949226b1e636cba0a0a4e08555dcd14",
   "run": "2026-12-17T23:43:57.028435+00:00",
   "start": "2008-12-09T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.028838 a period (#2948); its mean excess over the benchmark is -0.000428 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1441, one-sided p 0.9972 over 217 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.028838 (#2948), and its mean excess over the benchmark is -0.000428"
     },
     {
       "name": "maximum drawdown",

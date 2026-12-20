@@ -4,7 +4,7 @@
 
 - **Claim:** DBB earns more for its risk unless Danish money-market rates rose over the last three months.
 - **Rule:** Each month, hold DBB unless Denmark's three-month interbank rate is above its value three months before, else bills.
-- **Result:** Sharpe +0.44 against DBB's +0.09 from 2007 to 2026, with a drawdown of 31% against 61%; paper trade.
+- **Result:** Sharpe +0.44 against DBB's +0.09 from 2007 to 2026, with a drawdown of 31% against 61%; candidate.
 
 ## The claim
 

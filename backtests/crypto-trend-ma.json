@@ -1,7 +1,7 @@
 {
   "strategy": "crypto-trend-ma",
   "fingerprint": "cda05f6b9dfb45812fd45aca85768a707ba58ca3df9e6eb33ca6688ae10e314c",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T04:15:35.412817+00:00",
   "start": "2015-08-10T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.067649 a period (#2948); its mean excess over the benchmark is -0.002516 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2812, one-sided p 0.9960 over 137 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.067649 (#2948), and its mean excess over the benchmark is -0.002516"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "football-leader-fade-run-in",
   "fingerprint": "414465dc37b7c207ec0a70991b4d56c91db0463ad004f03df970933fdcd8dc17",
-  "context": "06dcef22a2bf2ad08c1ef6b3b805765b59edea3cc0c3cb449c00ddb25f8f616e",
+  "context": "22f0758abfe38d3b2d1f4ad96cbeb1f4a04a2147a43a83b187bf14de10745278",
   "run": "2026-12-16T04:38:53.436738+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-17T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.033617 a period (#2948); its mean excess over the benchmark is -0.000296 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1213, one-sided p 0.9768 over 277 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.033617 (#2948), and its mean excess over the benchmark is -0.000296"
     },
     {
       "name": "maximum drawdown",

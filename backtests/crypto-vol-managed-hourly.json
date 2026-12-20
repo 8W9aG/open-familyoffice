@@ -2,7 +2,7 @@
   "strategy": "crypto-vol-managed-hourly",
   "fingerprint": "fa9c3fe2837a9dd3afff78434246e54701ba5f68b4e7c5243fa6a9fa1a1d5076",
   "family": "crypto-vol-managed",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T04:15:54.981058+00:00",
   "start": "2015-01-08T02:00:00+00:00",
   "end": "2026-12-16T03:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.006921 a period (#2948); its mean excess over the benchmark is 0.000032 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.2796, one-sided p 0.0705 over 144 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.006921 (#2948), and its mean excess over the benchmark is 0.000032"
     },
     {
       "name": "maximum drawdown",

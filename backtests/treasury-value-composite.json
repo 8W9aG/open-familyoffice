@@ -2,7 +2,7 @@
   "strategy": "treasury-value-composite",
   "fingerprint": "e485645ec5e1e31a4ed60554e10c58ce8657a7d032a9e17757900ec2570dea1b",
   "family": "treasury-value-5y",
-  "context": "b8d32770aa7745b45bbfc0c6058756073b7fae18458144a6779094305ccebca0",
+  "context": "1e0dd9b65c7c2bc098440173303e1d0d3ffab4d0da81abebdd65dfcb3638db93",
   "run": "2026-12-16T01:53:32.580794+00:00",
   "start": "2008-04-02T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.007119 a period (#2948); its mean excess over the benchmark is -0.000033 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0309, one-sided p 0.7051 over 225 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.007119 (#2948), and its mean excess over the benchmark is -0.000033"
     },
     {
       "name": "maximum drawdown",

@@ -2,7 +2,7 @@
   "strategy": "kalshi-quiet-day-vwap-reversal",
   "fingerprint": "3a65f06a8ef1a7a37a57cba9cc3e2aa77a6b5574365c03526c702f17ba7e8702",
   "family": "kalshi-daily-reversal",
-  "context": "a1186535dc1718a700991b4c798e3d9e3e7c0dbb6330de66132f219674c8484f",
+  "context": "09f29bcd14b2a06b6fed2fc7a94045d795f8b45a12867c4885283d0a25c6eb82",
   "run": "2026-12-16T03:54:27.237293+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.030021 a period (#2948); its mean excess over the benchmark is 0.000117 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1801, one-sided p 0.0576 over 66 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.030021 (#2948), and its mean excess over the benchmark is 0.000117"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     "mean gross exposure": 0.00624762711467,
     "time in market": 0.373571372606,
     "capital efficiency": 8.12079112436,
-    "dsr": 0.843673287645,
+    "dsr": 0.843672763611,
     "sharpe": 0.0624363664836,
     "sharpe, excess": 0.0362520703997,
     "in-market periods": 766.0,

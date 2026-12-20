@@ -1,7 +1,7 @@
 {
   "strategy": "btc-expiry-week",
   "fingerprint": "c741bd04428691f74af675952e4535cfaa2ba283470cc99236993846c6af37c4",
-  "context": "739971e77736295796fc790e7ac3a4a1b3d322410d1d5330a2ff69ccaa6eecea",
+  "context": "e4fd9b8ccface404e7d01e8b941fcaa74e9a193a921470a1a4e46e7ec33c121f",
   "run": "2026-12-16T02:07:00.244675+00:00",
   "start": "2020-01-31T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.027028 a period (#2948); its mean excess over the benchmark is -0.000872 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1317, one-sided p 0.9996 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.027028 (#2948), and its mean excess over the benchmark is -0.000872"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",

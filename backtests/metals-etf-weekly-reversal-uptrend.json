@@ -2,7 +2,7 @@
   "strategy": "metals-etf-weekly-reversal-uptrend",
   "fingerprint": "3a72d87e8a86cd0cdb68bccdfb35e7587d405b202f97fe818b36380192cb69da",
   "family": "metals-etf-weekly-reversal",
-  "context": "e026a80fd31217c3cd3ca3855180ae202414a5d2c179b9a931b8f44d1d003fde",
+  "context": "86f2a62db8315cccca0a438a4f501c57042d18f419769a024a232fb9c808a4a3",
   "run": "2026-12-18T02:02:32.079440+00:00",
   "start": "2005-09-07T04:00:00+00:00",
   "end": "2026-12-17T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.056457 a period (#2948); its mean excess over the benchmark is -0.000729 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2748, one-sided p 0.9997 over 256 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.056457 (#2948), and its mean excess over the benchmark is -0.000729"
     },
     {
       "name": "maximum drawdown",

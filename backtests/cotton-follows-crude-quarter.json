@@ -1,7 +1,7 @@
 {
   "strategy": "cotton-follows-crude-quarter",
   "fingerprint": "923694c3b28fdaf57cb6f77bcd3568b3a4afd1fee171fd80efc089a86f417182",
-  "context": "abed29ff14f8c31e40be230351a615266472df5709869b66b6908e965455e91a",
+  "context": "3c905136dde08eea200498f719cbd5f7dab9f804231e42bb58f6af49112c75ee",
   "run": "2026-12-16T19:59:56.300232+00:00",
   "start": "2000-02-02T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.007051 a period (#2948); its mean excess over the benchmark is -0.000053 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0338, one-sided p 0.7993 over 323 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.007051 (#2948), and its mean excess over the benchmark is -0.000053"
     },
     {
       "name": "maximum drawdown",
@@ -86,7 +86,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CT, 6760 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-12-07T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CT, 6760 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2007-12-07T05:00:00+00:00, 8 times revised"
     },
     {
       "name": "bad tick",

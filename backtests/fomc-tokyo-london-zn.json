@@ -2,7 +2,7 @@
   "strategy": "fomc-tokyo-london-zn",
   "fingerprint": "ff6dfc133a0d5d0515d822d9dae67abc1016b418d39cdb2135d1588b7bcda76f",
   "family": "fomc-window-tlt",
-  "context": "51e06b9636264f35478ba659444975a48e2e7b35ad8fa3593fa01ea153947d75",
+  "context": "69b3bb3a4f7bdad66999408e0cab6b6642233de1d286894afbc8b52b3d9488a9",
   "run": "2026-12-16T04:49:53.891881+00:00",
   "start": "2024-07-15T00:00:00+00:00",
   "end": "2026-12-16T03:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.004741 a period (#2948); its mean excess over the benchmark is -0.000000 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0912, one-sided p 0.7272 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.004741 (#2948), and its mean excess over the benchmark is -0.000000"
     },
     {
       "name": "maximum drawdown",
@@ -77,7 +77,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZN, 13891 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 17 suspect moves, first 2024-08-02T12:00:00+00:00, 35 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZN, 13891 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 17 suspect moves, first 2024-08-02T12:00:00+00:00, 222 times revised"
     },
     {
       "name": "bad tick",
@@ -782,11 +782,11 @@
     "mean gross exposure": 0.0238318089929,
     "time in market": 0.0238318093455,
     "capital efficiency": -0.119030038451,
-    "dsr": 0.171658983707,
+    "dsr": 0.171642248053,
     "sharpe": 0.0626291527664,
     "sharpe, excess": -0.00474065820343,
     "autocorrelation": 0.0911719211067,
-    "ljung-box p": 8.05439344574e-107,
+    "ljung-box p": 8.05439344566e-107,
     "beta, benchmark": 1.59893413645e-24,
     "beta, market": -0.00196944337357,
     "beta, market down": 0.000843390233164,

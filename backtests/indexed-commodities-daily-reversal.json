@@ -1,7 +1,7 @@
 {
   "strategy": "indexed-commodities-daily-reversal",
   "fingerprint": "3ce80e57aceb0002783645101da13f85da01cc91d7aada028dd658d310ed3206",
-  "context": "b4c1123d0e93ffc9367506cf0390b92c210de5c70747ba7042d2bcf759ab5bca",
+  "context": "e65e02cfc43400af580bc46c652e67196fe38b8f973340c467d0389a1966b3a7",
   "run": "2026-12-16T03:26:42.585825+00:00",
   "start": "2001-03-06T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.755287 a period (#2948); its mean excess over the benchmark is -0.011643 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -2.5775, one-sided p 0.9866 over 310 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.755287 (#2948), and its mean excess over the benchmark is -0.011643"
     },
     {
       "name": "maximum drawdown",

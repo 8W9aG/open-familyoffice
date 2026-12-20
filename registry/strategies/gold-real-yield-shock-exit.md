@@ -6,7 +6,7 @@ Draw `draw-1211060659`: a revise draw for a weekly strategy in the commodities m
 
 - **Claim:** Gold falls in the weeks after a sharp rise in the real yield, so a rule that leaves gold only then beats holding it.
 - **Rule:** Each week, hold GLD unless the 10-year TIPS yield rose over 0.5 point in 20 days, else bills.
-- **Result:** Sharpe +0.58 against GLD's +0.49 from 2004 to 2026, with a drawdown of 38% against 46%; paper trade.
+- **Result:** Sharpe +0.58 against GLD's +0.49 from 2004 to 2026, with a drawdown of 38% against 46%; candidate.
 
 ## What failed in the family
 

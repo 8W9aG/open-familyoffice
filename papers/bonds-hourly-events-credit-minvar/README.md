@@ -4,6 +4,10 @@ A bond portfolio holds three sleeves that the repository's evaluator rejects one
 
 **Status:** Preprint. Work left: #1084 (review of Hillenbrand 2025), #1628 (review of Lown and Morgan 2006), #1810 (review of Fleming et al. 2026), #1554 (portfolio family trial count), #1919 (credit and term factors).
 
+## Note of 20 December 2026
+
+From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the portfolio's monthly Sharpe ratio over the bills, after costs and tax, trails its benchmark's by 0.007, with a one-sided p-value of 0.56 over 564 months. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.
+
 ## Introduction
 
 Minimum-variance weighting is a standard answer to the estimation error of mean-variance optimisation, because it needs no forecast of mean returns. Kritzman et al. (2010, [review](../../docs/literature/fallacy-of-1-over-n.md)) argue that it beats naive $1/N$ weights out of sample, while DeMiguel et al. (2009, [review](../../docs/literature/optimal-versus-naive-diversification.md)) find that $1/N$ is rarely beaten. Ledoit and Wolf (2004, [review](../../docs/literature/honey-shrunk-covariance.md)) shrink the sample covariance matrix toward a constant-correlation target, so that an optimiser bets less on its noisiest entries. Each of these studies holds assets that are always invested. The question that they leave open is how a covariance-based weighting behaves when each sleeve holds risk only part of the time, and sits in Treasury bills otherwise.

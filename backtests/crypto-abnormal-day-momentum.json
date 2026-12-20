@@ -1,7 +1,7 @@
 {
   "strategy": "crypto-abnormal-day-momentum",
   "fingerprint": "e1f23b062b3f86e099a3c3826bd33c7efdd74985268a852566df415029ff15b3",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T02:55:56.647604+00:00",
   "start": "2016-07-21T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.192731 a period (#2948); its mean excess over the benchmark is -0.004103 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.9350, one-sided p 0.9999 over 126 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.192731 (#2948), and its mean excess over the benchmark is -0.004103"
     },
     {
       "name": "maximum drawdown",
@@ -101,12 +101,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",
@@ -520,7 +520,7 @@
     "sharpe": -0.140565519266,
     "sharpe, excess": -0.145127376818,
     "autocorrelation": 0.0571003780675,
-    "ljung-box p": 3.79532317747e-05,
+    "ljung-box p": 3.79532317748e-05,
     "beta, benchmark": -0.0201166206558,
     "beta, market": -0.0771479875736,
     "beta, market down": -0.017944605487,
@@ -533,7 +533,7 @@
     "in-market return": -0.0140023173167,
     "in-market excess over benchmark": -0.0216259635482,
     "in-market sharpe": -0.286971837435,
-    "in-market psr": 6.67459984227e-07
+    "in-market psr": 6.67459984172e-07
   },
   "factors": {
     "FF5 + momentum": {

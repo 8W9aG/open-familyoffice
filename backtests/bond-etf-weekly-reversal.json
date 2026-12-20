@@ -1,7 +1,7 @@
 {
   "strategy": "bond-etf-weekly-reversal",
   "fingerprint": "90ba2c3cd673930667dfc8dd1b1aead95dd79fa041e64bdb10f25d30a20b410a",
-  "context": "0e843b9d3152356135e7ff4891cd1706250c64701a676766d4c0a6a9687766bc",
+  "context": "6c61b2784045b7170fa2dfbb856c9346616049319653a1299f65410d29bf1a53",
   "run": "2026-12-19T13:22:53.844037+00:00",
   "start": "2002-11-05T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.050852 a period (#2948); its mean excess over the benchmark is -0.000418 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2508, one-sided p 0.9999 over 290 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.050852 (#2948), and its mean excess over the benchmark is -0.000418"
     },
     {
       "name": "maximum drawdown",

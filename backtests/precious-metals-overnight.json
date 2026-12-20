@@ -1,7 +1,7 @@
 {
   "strategy": "precious-metals-overnight",
   "fingerprint": "c2221b425580e4ac2acfc80d9795e3deed59d47dc890fdc88d66397fcfc965de",
-  "context": "624bea5ce15e99db07044f43971d9c221568d9cc41a7f95f441889cf5d9b1265",
+  "context": "2642a6fcbf0e99970bb146d39b2638885f3ea4eded7c37153ac0d8eeb6e0de81",
   "run": "2026-12-17T07:16:29.816170+00:00",
   "start": "2004-11-18T16:30:00+00:00",
   "end": "2026-12-16T20:30:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.101458 a period (#2948); its mean excess over the benchmark is -0.002227 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.1002, one-sided p 0.9986 over 266 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.101458 (#2948), and its mean excess over the benchmark is -0.002227"
     },
     {
       "name": "maximum drawdown",
@@ -96,12 +96,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 38847 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 51 suspect moves, first 2004-12-08T14:30:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 38847 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 51 suspect moves, first 2004-12-08T14:30:00+00:00, 3 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SLV, 36312 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 60 suspect moves, first 2007-06-26T13:30:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SLV, 36312 bars: gaps not counted, 2 runs of 5 or more equal closes, the longest 5, 60 suspect moves, first 2007-06-26T13:30:00+00:00, 3 times revised"
     },
     {
       "name": "bad tick",

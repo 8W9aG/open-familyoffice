@@ -2,7 +2,7 @@
   "strategy": "euro-futures-europe-hours-short",
   "fingerprint": "8445bfadf833f1a68a88f398f079135346a6899730a43a810ceb0afd0c2db657",
   "family": "euro-futures-us-hours",
-  "context": "d94a1275f135ce8a3d4193cadd861cda06d7a17b6021afc84d2e188da4a44ba7",
+  "context": "5afb021f463ffaac2b2de955758523795518634a0c1939ed40cffcdf9efb4f73",
   "run": "2026-12-16T04:55:18.896644+00:00",
   "start": "2024-07-12T06:00:00+00:00",
   "end": "2026-12-16T03:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.032723 a period (#2948); its mean excess over the benchmark is -0.000017 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.6756, one-sided p 0.9996 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.032723 (#2948), and its mean excess over the benchmark is -0.000017"
     },
     {
       "name": "maximum drawdown",
@@ -87,7 +87,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): 6E, 13948 bars: gaps not counted, 0 runs of 5 or more equal closes, 22 suspect moves, first 2024-08-02T12:00:00+00:00, 14 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): 6E, 13948 bars: gaps not counted, 0 runs of 5 or more equal closes, 22 suspect moves, first 2024-08-02T12:00:00+00:00, 269 times revised"
     },
     {
       "name": "bad tick",
@@ -752,7 +752,7 @@
     "mean gross exposure": 0.260431955078,
     "time in market": 0.260433099097,
     "capital efficiency": -0.37106689728,
-    "dsr": 2.6425596988e-05,
+    "dsr": 2.64260709092e-05,
     "sharpe": -0.0187234036881,
     "sharpe, excess": -0.0327226590271,
     "autocorrelation": -0.000378222910397,

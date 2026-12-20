@@ -1,7 +1,7 @@
 {
   "strategy": "graph-multileg-fixed",
   "fingerprint": "4268e4222070834825c820f4acd6eb0267cf093adbd0d02f4887f2f0ff4e3309",
-  "context": "0eeb05084c3fd7987b907abfdc4bfab33cf63de143ae82e6fb97fd1526c77d53",
+  "context": "b1da16c0d3da1c49178dce4c89b9e8bcf705e87d40ede647e55b164aaf99aa24",
   "run": "2026-12-16T02:57:51.354702+00:00",
   "start": "2012-05-07T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.091801 a period (#2948); its mean excess over the benchmark is -0.001375 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.4570, one-sided p 1.0000 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.091801 (#2948), and its mean excess over the benchmark is -0.001375"
     },
     {
       "name": "maximum drawdown",
@@ -311,7 +311,7 @@
     "mean gross exposure": 0.939633724087,
     "time in market": 0.999455782313,
     "capital efficiency": -0.304028328264,
-    "dsr": 2.03935213094e-06,
+    "dsr": 2.01211327178e-06,
     "sharpe": -0.084062159748,
     "sharpe, excess": -0.093990949755,
     "autocorrelation": 0.00327525785252,

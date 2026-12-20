@@ -2,7 +2,7 @@
   "strategy": "aud-copper-trend",
   "fingerprint": "ed17804f5997d08f8133531899ce62ac357b47d202e6cd166468efdc6cada996",
   "family": "aud-calm-filter",
-  "context": "c1136f59e7597de81a521a9b8e5188913973f79fd1ef053f801cd4ef810e3fa4",
+  "context": "bc40aba6d751010000118ffde5d42ae6c01d9979ce12be89af9465b87809d0a6",
   "run": "2026-12-16T01:59:07.416197+00:00",
   "start": "2006-05-18T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.007545 a period (#2948); its mean excess over the benchmark is 0.000025 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0347, one-sided p 0.2594 over 248 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.007545 (#2948), and its mean excess over the benchmark is 0.000025"
     },
     {
       "name": "maximum drawdown",
@@ -92,7 +92,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5356 bars: 868 expected days missing in 866 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): AUDUSD, 5356 bars: 868 expected days missing in 866 runs, the longest 2, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-04-06T00:00:00+00:00, 17 times revised"
     },
     {
       "name": "bad tick",

@@ -2,7 +2,7 @@
   "strategy": "graph-multileg-sprt-stepped",
   "fingerprint": "71879bf4a35223ff44e7c5c805641d1ef5b22817fd4cb7bdb1d345c2cbf55f55",
   "family": "graph-multileg-fixed",
-  "context": "0eeb05084c3fd7987b907abfdc4bfab33cf63de143ae82e6fb97fd1526c77d53",
+  "context": "b1da16c0d3da1c49178dce4c89b9e8bcf705e87d40ede647e55b164aaf99aa24",
   "run": "2026-12-16T02:58:12.510458+00:00",
   "start": "2012-05-07T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.055659 a period (#2948); its mean excess over the benchmark is -0.000205 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2547, one-sided p 0.9902 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.055659 (#2948), and its mean excess over the benchmark is -0.000205"
     },
     {
       "name": "maximum drawdown",

@@ -2,7 +2,7 @@
   "strategy": "crypto-funding-four-hours-runup",
   "fingerprint": "8fb6f3cdc73f65d00df39ea5799e9882ff6cac489f7db4095fda5e268a2d4a6d",
   "family": "crypto-funding-hour",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T03:09:51.596470+00:00",
   "start": "2015-01-04T02:00:00+00:00",
   "end": "2026-12-16T02:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.192449 a period (#2948); its mean excess over the benchmark is -0.000909 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -2.0809, one-sided p 0.9977 over 144 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.192449 (#2948), and its mean excess over the benchmark is -0.000909"
     },
     {
       "name": "maximum drawdown",
@@ -97,12 +97,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104811 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104811 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 110 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93146 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93146 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 89 times revised"
     },
     {
       "name": "bad tick",

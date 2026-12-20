@@ -1,7 +1,7 @@
 {
   "strategy": "ivv-danish-rate-easing-weekly",
   "fingerprint": "48b902ae00d969d57c9dc84a6d31db412a7f74adfed6dcbf419cd0b14bb7c18b",
-  "context": "959eca0a305807fc2c515ace45de2bd052f7f74c3bfa71706cb2f457fbe2322a",
+  "context": "7d9a5d4f6aa9161ce6298a8b51b703f7cc99923035a9c59672e02724248c5f82",
   "run": "2026-12-16T18:26:11.714548+00:00",
   "start": "2000-05-23T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005387 a period (#2948); its mean excess over the benchmark is -0.000236 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0281, one-sided p 0.6012 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.005387 (#2948), and its mean excess over the benchmark is -0.000236"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): IVV, 6683 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): IVV, 6683 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2007-02-27T05:00:00+00:00, 8 times revised"
     },
     {
       "name": "bad tick",
@@ -302,10 +302,10 @@
     "autocorrelation": -0.0464957102014,
     "ljung-box p": 0.000277946241155,
     "beta, benchmark": 0.433583000934,
-    "beta, market": 0.423880289503,
-    "beta, market down": 0.391053683625,
-    "beta, market up": 0.458652355857,
-    "excess over competitor": -0.000120713965641,
+    "beta, market": 0.423386931175,
+    "beta, market down": 0.39029329087,
+    "beta, market up": 0.458469353481,
+    "excess over competitor": -0.000120667910428,
     "excess over exposure-matched buy and hold": 3.04133142735e-05,
     "exposure null percentile": 0.912,
     "exposure null p-value": 0.0889110889111,
@@ -318,65 +318,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.0316114,
-        0.0178177
+        0.0317274,
+        0.0177657
       ],
       "loadings": {
         "Mkt-RF": [
-          0.421345,
-          0.0369019
+          0.42135,
+          0.0368895
         ],
         "SMB": [
-          -0.0303978,
-          0.0236878
+          -0.0300038,
+          0.023618
         ],
         "HML": [
-          -0.0573129,
-          0.0308207
+          -0.0574258,
+          0.0307399
         ],
         "RMW": [
-          -0.0483047,
-          0.030052
+          -0.0456521,
+          0.0298486
         ],
         "CMA": [
-          0.128034,
-          0.0401531
+          0.129789,
+          0.039944
         ],
         "Mom": [
-          -0.0448533,
-          0.0185939
+          -0.0452898,
+          0.0185247
         ]
       },
-      "r2": 0.434798,
-      "periods": 6633,
-      "left out": 48
+      "r2": 0.434352,
+      "periods": 6650,
+      "left out": 31
     },
     "Carhart": {
       "alpha": [
-        0.0313351,
-        0.0176658
+        0.0317765,
+        0.0176027
       ],
       "loadings": {
         "Mkt-RF": [
-          0.416891,
-          0.034622
+          0.416335,
+          0.0345514
         ],
         "SMB": [
-          -0.00605204,
-          0.0246024
+          -0.00613299,
+          0.0245414
         ],
         "HML": [
-          -0.0275959,
-          0.0263182
+          -0.0266849,
+          0.0262886
         ],
         "Mom": [
-          -0.0347306,
-          0.0191056
+          -0.0350142,
+          0.0190313
         ]
       },
-      "r2": 0.430661,
-      "periods": 6633,
-      "left out": 48
+      "r2": 0.430182,
+      "periods": 6650,
+      "left out": 31
     }
   },
   "in_market": {

@@ -1,7 +1,7 @@
 {
   "strategy": "fx-negative-skew-side",
   "fingerprint": "3b53d962e5cf21a305e51b3a26196e2aa9499746cc72a0827cf41932dd73dc5d",
-  "context": "1e0d8f94accf4e6a786c22ad96ba836477972fca589a636c6fe6d020b45ffe82",
+  "context": "d2039eb8058bb90ddc6b47025b17f90b85af9e8c95dfb41ba24e827ea851db20",
   "run": "2026-12-16T01:56:27.729709+00:00",
   "start": "1997-11-10T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.053416 a period (#2948); its mean excess over the benchmark is -0.000242 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2415, one-sided p 1.0000 over 350 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.053416 (#2948), and its mean excess over the benchmark is -0.000242"
     },
     {
       "name": "maximum drawdown",
@@ -776,7 +776,7 @@
     "mean gross exposure": 1.0,
     "time in market": 1.0,
     "capital efficiency": -0.0630544167454,
-    "dsr": 2.87563221846e-07,
+    "dsr": 2.89513885532e-07,
     "sharpe": -0.0347990311498,
     "sharpe, excess": -0.0534162072147,
     "autocorrelation": 0.0049781673391,

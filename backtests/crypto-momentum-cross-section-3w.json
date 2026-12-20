@@ -2,7 +2,7 @@
   "strategy": "crypto-momentum-cross-section-3w",
   "fingerprint": "90e7e050929d15063f8f1b00b8e04ddf348f9d24720002faa62a21a7e07d5592",
   "family": "crypto-momentum",
-  "context": "94fc27e21e26df20cf7f665711358ae2993f94d2de3c6130064d4bd239c2a963",
+  "context": "6dc29ff0743cfda1fa99848a54df5ba8c974411f8741b6d1f462261e4ceacf0d",
   "run": "2026-12-19T06:35:42.431235+00:00",
   "start": "2015-08-18T00:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.034231 a period (#2948); its mean excess over the benchmark is -0.001437 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1594, one-sided p 0.9997 over 137 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.034231 (#2948), and its mean excess over the benchmark is -0.001437"
     },
     {
       "name": "maximum drawdown",

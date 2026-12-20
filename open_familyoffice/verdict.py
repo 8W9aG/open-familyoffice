@@ -35,6 +35,13 @@ it bumps that number, which ``scripts/changelog.py`` counts as breaking.
   levered rule passed where its unlevered twin, with the same Sharpe ratio, failed. The
   mean excess stays in the record as a metric.
 
+- **A tested monthly gap** from version 14 (#3583). The check "excess after costs and tax"
+  passes only when the gap of the Sharpe ratios on monthly returns is above 0, and a
+  one-sided test finds it so at :data:`GAP_LEVEL` (:attr:`Case.gap_test`, ``gap_test``).
+  Up to version 13, any per-period gap above 0 passed. One unit passed by 1.6% of its own
+  Sharpe ratio, a gap that a bootstrap put at −0.02 [−0.33, +0.28] a month. The per-period
+  gap stays in the record as a metric.
+
 - **Futures without roll gaps** from version 10 (#2836). A provider's continuous futures
   series, such as Yahoo's, is back-adjusted by ratio at each roll of the future's stated
   rule (``futures_rolls``). Each roll gap went to a holder as a return that no one could
@@ -82,6 +89,7 @@ from dataclasses import dataclass
 
 from open_familyoffice.cash import TOLERANCE, drawdown_check, excess_sharpe
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
+from open_familyoffice.gap_test import GapTest, against
 from open_familyoffice.metrics import dsr, psr, sharpe
 from open_familyoffice.metrics import mean_gross as mean_gross  # a simulate phase reads it (#3196)
 from open_familyoffice.overfitting import pbo
@@ -98,6 +106,7 @@ FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
 MIN_BETS = 1  # the least bets or filled orders of a discrete event run that is judged (#3123)
 MAX_DRAWDOWN = 0.50  # the largest drawdown of a "paper trade", as a share of the peak (#3118)
+GAP_LEVEL = 0.10  # the largest one-sided p-value of the monthly Sharpe gap (#3583), as FWER's
 LEAKAGE = (
     "it calls a language model, so its backtest has a large amount of leakage: the model may "
     "have seen the outcomes. Its paper test should run longer than other strategies'."
@@ -175,6 +184,11 @@ class Case:
             check reads in place of ``exposure`` (#3123). None for continuous markets.
         trials: The trials of a search whose rows aren't kept, as a climbed pool's (#3485).
             The DSR counts them when they are more than the rows.
+        times: The end of each of the rows' periods, ISO 8601, which put them in months for
+            :func:`gap`. Empty puts each period in its own month.
+        gap_test: The monthly Sharpe gap after costs and tax, and its test, against the
+            hardest benchmark (#3583). The check "excess after costs and tax" reads it. None
+            takes the test of the selected row over ``benchmark``, before tax (:func:`gap`).
     """
 
     kind: str
@@ -200,6 +214,8 @@ class Case:
     sharpe_gap: float | None = None
     bets: int | None = None
     trials: int = 1
+    times: Sequence[str] = ()
+    gap_test: GapTest | None = None
 
 
 def sharpe_gap(case: Case) -> float:
@@ -224,6 +240,45 @@ def sharpe_gap(case: Case) -> float:
         return case.sharpe_gap
     ours, theirs = case.rows[case.selected], case.benchmark
     return excess_sharpe(ours, case.bills).value - excess_sharpe(theirs, case.bills).value
+
+
+def gap(case: Case) -> GapTest:
+    """The monthly Sharpe gap that the check "excess after costs and tax" tests (#3583).
+
+    Args:
+        case: The case.
+
+    Returns:
+        :attr:`Case.gap_test` when the harness gave it. Otherwise the test of the selected
+        row over ``benchmark``, before tax, on :attr:`Case.times`, with StepM's seed.
+    """
+    if case.gap_test is not None:
+        return case.gap_test
+    ours = case.rows[case.selected]
+    # With no times, each period is its own month: a distinct "month" key for each.
+    times = case.times or [f"{k:07d}" for k in range(len(ours))]  # pragma: no mutate
+    return against(times, ours, case.benchmark, case.bills, case.seed)
+
+
+def _excess_check(case: Case, tested: GapTest) -> Check:
+    """The check "excess after costs and tax": a monthly Sharpe gap that a test finds above 0.
+
+    Args:
+        case: The case, for the mean excess and the per-period gap that the reason gives.
+        tested: The monthly gap's test (:func:`gap`).
+
+    Returns:
+        The check. It passes when the gap is above 0 and its one-sided p-value is at most
+        :data:`GAP_LEVEL`.
+    """
+    passed = tested.gap > 0 and tested.p_value <= GAP_LEVEL
+    reason = (f"its monthly Sharpe ratio over the bills beats the benchmark's by "
+              f"{tested.gap:.4f}, one-sided p {tested.p_value:.4f} over {tested.months} "
+              f"month(s), " + ("at most" if passed else "not at most") + f" the level "
+              f"{GAP_LEVEL:.0%} with a gap above 0 (#3583); per period the gap is "
+              f"{sharpe_gap(case):.6f} (#2948), and its mean excess over the benchmark is "
+              f"{case.excess_after_tax:.6f}")  # fmt: skip
+    return Check("excess after costs and tax", passed, reason)
 
 
 def over_bills(row: Sequence[float], bills: Sequence[float]) -> list[float]:
@@ -413,13 +468,15 @@ def _flat(case: Case, reason: str) -> Evaluation:
                       metrics, checks, "rejected")  # fmt: skip
 
 
-def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float) -> dict[str, Estimate]:
+def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float,
+             tested: GapTest) -> dict[str, Estimate]:  # fmt: skip
     """The verdict's metrics: the raw Sharpe ratio, and the PSR, DSR and PBO over the bills.
 
     Args:
         case: The case.
         excess: Each trial's row less the bills (:func:`_excess`).
         deflated: The selected trial's DSR.
+        tested: The monthly Sharpe gap's test (:func:`gap`).
 
     Returns:
         The metrics, by name. PBO is left out with one trial, or when ``pbo_blocks`` is None.
@@ -430,6 +487,8 @@ def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float) -> 
         "dsr": Estimate(deflated),
         "excess after tax": Estimate(case.excess_after_tax),
         "sharpe gap after tax": Estimate(sharpe_gap(case)),
+        "monthly sharpe gap after tax": Estimate(tested.gap),
+        "monthly sharpe gap p-value": Estimate(tested.p_value),
     }
     if case.pbo_blocks is not None and len(case.rows) >= 2:
         result = pbo(excess, case.pbo_blocks)
@@ -463,7 +522,8 @@ def judge(case: Case) -> Evaluation:
         first = over[0]  # pragma: no mutate
         return _flat(case, f"every period returned the bill rate plus {first:.6g}, so its "
                            "excess over the bills has no Sharpe ratio to test (#1562)")  # fmt: skip
-    metrics = _metrics(case, excess, deflated := _deflated(case, excess))
+    tested = gap(case)
+    metrics = _metrics(case, excess, deflated := _deflated(case, excess), tested)
     checks = [
         _oracle(case),
         Check("deflated Sharpe ratio", deflated >= DSR_LEVEL,
@@ -472,10 +532,7 @@ def judge(case: Case) -> Evaluation:
         Check("StepM", chosen := _beats(case),
               f"StepM on alpha at a family-wise error of {FWER:.0%} "
               + ("rejects" if chosen else "does not reject") + " it against zero"),
-        Check("excess after costs and tax", (gap := sharpe_gap(case)) > 0,
-              f"its Sharpe ratio over the bills beats the benchmark's by {gap:.6f} a period "
-              f"(#2948); its mean excess over the benchmark is {case.excess_after_tax:.6f} "
-              "a period"),
+        _excess_check(case, tested),
         drawdown_check(returns, case.benchmark, case.bills, MAX_DRAWDOWN),
     ]  # fmt: skip
     if case.uses_model:

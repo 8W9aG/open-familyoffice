@@ -1,7 +1,7 @@
 {
   "strategy": "nasdaq-futures-after-oil-falls",
   "fingerprint": "8dcca60d7928443ecfe58ca08d3bf2d0e26e07e61079adb28361ebe43cccd486",
-  "context": "eb7fc449bdc82980f593b6a14cdfb88ff69d0a46c24b14f006e8f0fd9b88d013",
+  "context": "4bbca3ca8de13e8c74354acc57a245421cd1f2644cf1e57883c4ad6e39e34b78",
   "run": "2026-12-16T04:00:49.886370+00:00",
   "start": "2000-10-03T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018663 a period (#2948); its mean excess over the benchmark is -0.000313 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0961, one-sided p 0.9737 over 315 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018663 (#2948), and its mean excess over the benchmark is -0.000313"
     },
     {
       "name": "maximum drawdown",

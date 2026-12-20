@@ -2,7 +2,7 @@
   "strategy": "hyg-equity-lead-daily-lag",
   "fingerprint": "9e5b71d7bcf33ba485899be036e180f2c071b4c0e951c367834b22b007587585",
   "family": "hyg-equity-lead",
-  "context": "ede57ed42b688c1469a2e59d227ac30ea4d9cc2e008ce6b3d220b4f6ec372c14",
+  "context": "7f0ee2ba802d9d36158929af7bd539c8defe33bdbcb98a9656a8f6d04593e13b",
   "run": "2026-12-16T02:59:38.398913+00:00",
   "start": "2007-04-11T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.029218 a period (#2948); its mean excess over the benchmark is -0.000088 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3923, one-sided p 0.9999 over 237 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.029218 (#2948), and its mean excess over the benchmark is -0.000088"
     },
     {
       "name": "maximum drawdown",
@@ -4646,7 +4646,7 @@
     "sharpe": -0.00961734090839,
     "sharpe, excess": -0.0152266296809,
     "autocorrelation": -0.0335669671144,
-    "ljung-box p": 1.72756681484e-28,
+    "ljung-box p": 1.72756681485e-28,
     "beta, benchmark": 0.42212416345,
     "beta, market": 0.095940232857,
     "beta, market down": 0.109089302995,
@@ -4655,7 +4655,7 @@
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 19120.0,
-    "in-market return": 6.74115184266e-07,
+    "in-market return": 6.74115184265e-07,
     "in-market excess over benchmark": -4.85495967052e-05,
     "in-market sharpe": 0.000317050306577,
     "in-market psr": 0.518083823106

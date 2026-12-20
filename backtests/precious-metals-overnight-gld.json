@@ -2,7 +2,7 @@
   "strategy": "precious-metals-overnight-gld",
   "fingerprint": "7688a026fbab9a3d4e9f686f2194654a8f58aa4daeb9cf2a8df55027b67a0ac0",
   "family": "precious-metals-overnight",
-  "context": "50b9a953febe5cce1cfa3a572f173a3cc0791ca0272847d848cc8be949d88358",
+  "context": "83b44a8ab1164185b1c5e66bb42a4809cd40a31b4f4003e7d1c87d9175119603",
   "run": "2026-12-17T07:18:09.128021+00:00",
   "start": "2004-11-18T16:30:00+00:00",
   "end": "2026-12-16T20:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.075303 a period (#2948); its mean excess over the benchmark is -0.000911 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.7126, one-sided p 0.8120 over 266 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.075303 (#2948), and its mean excess over the benchmark is -0.000911"
     },
     {
       "name": "maximum drawdown",
@@ -82,7 +82,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): GLD, 38847 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 51 suspect moves, first 2004-12-08T14:30:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): GLD, 38847 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 51 suspect moves, first 2004-12-08T14:30:00+00:00, 3 times revised"
     },
     {
       "name": "bad tick",

@@ -1,7 +1,7 @@
 {
   "strategy": "gold-vix-safe-haven",
   "fingerprint": "ed59a42f93935bce3cb65d366772084c02c7b3b7cda117f6cadbda261b97be02",
-  "context": "3da4705b98754cafd94e687311a062447b9e313889a97d5f54f21cfa19229f9b",
+  "context": "1ea4a8234516f2c7f34bca3a5b8fc1f186d54beaeeaad4bba318a9a52e520360",
   "run": "2026-12-18T18:46:08.174717+00:00",
   "start": "2004-11-22T05:00:00+00:00",
   "end": "2026-12-17T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.041680 a period (#2948); its mean excess over the benchmark is -0.000429 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2082, one-sided p 0.9992 over 266 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.041680 (#2948), and its mean excess over the benchmark is -0.000429"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "fx-dollar-yield-slope",
   "fingerprint": "015ffe142a4883cf848dc48e871e5e9d3463a4e856a2fef5be9156b21dbe755d",
-  "context": "9a93adf013cfc2418636f404d4d4480c95a3d4825e350f175f4ba04105abf21b",
+  "context": "32d7ef276e2d117582975573d12a6257f974462042e24832c36bf5fe55e61b69",
   "run": "2026-12-16T01:51:01.516291+00:00",
   "start": "1996-11-01T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.003501 a period (#2948); its mean excess over the benchmark is -0.000051 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0171, one-sided p 0.6049 over 362 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.003501 (#2948), and its mean excess over the benchmark is -0.000051"
     },
     {
       "name": "maximum drawdown",

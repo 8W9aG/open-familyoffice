@@ -2,7 +2,7 @@
   "strategy": "bch-btc-trend-band-daily",
   "fingerprint": "c92ea449cfbb30394f028f8cee1cceb032ae10f20f085aea013b8eab09a9ee73",
   "family": "bch-btc-dual-trend-daily",
-  "context": "8f05300ada718631d90f11b51ca6ff6d5efc42ff0521ba7ed289dc515aad38f4",
+  "context": "b13c18d022391c5e47d6c31379522ce2a2dcfc2145fca1f6fcaa8fd861573156",
   "run": "2026-12-16T17:34:51.392522+00:00",
   "start": "2015-10-29T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.019779 a period (#2948); its mean excess over the benchmark is -0.000969 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1058, one-sided p 0.9324 over 135 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.019779 (#2948), and its mean excess over the benchmark is -0.000969"
     },
     {
       "name": "maximum drawdown",

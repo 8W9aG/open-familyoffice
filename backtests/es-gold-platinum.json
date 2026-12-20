@@ -1,7 +1,7 @@
 {
   "strategy": "es-gold-platinum",
   "fingerprint": "b7cb741d81e5a4dbf84c39bc001a4be1f33647e1a8cdfa523f1b109c8f51b311",
-  "context": "e9b9136ee16203fc0ade61fdeb3674edd2bd14ec41f0f484779f03d9b9e9e2e9",
+  "context": "554b74fd3850cd8638048058bff7c52080a3eafd47c612c59af12eaea765430b",
   "run": "2026-12-16T04:57:36.542303+00:00",
   "start": "2003-10-02T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.015846 a period (#2948); its mean excess over the benchmark is -0.000204 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0955, one-sided p 0.9925 over 279 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.015846 (#2948), and its mean excess over the benchmark is -0.000204"
     },
     {
       "name": "maximum drawdown",
