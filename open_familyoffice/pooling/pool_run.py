@@ -101,11 +101,10 @@ def own_sizes(spec: PoolSpec, sid: str, ends: Sequence[str], cover: Sequence[int
     """
     if sid not in spec.risks:
         return [spec.sizes.get(sid, 1.0)] * len(exposures)
-    own = [0.0] * len(exposures)
-    for k, x in zip(cover, excess, strict=True):  # pragma: no mutate, equivalent: one length
-        if k is not None:
-            own[k] = x  # a return is booked at the period's end, the last time that it covers
-    return past_sizes.sizes(spec.risks[sid], spec.warm_up, ends, exposures, own)
+    pairs = zip(cover, excess, strict=True)  # pragma: no mutate, equivalent: one length
+    # A return is booked at its period's end, the last time that the period covers.
+    own = {k: x for k, x in pairs if k is not None}
+    return past_sizes.sizes(spec.risks[sid], spec.warm_up, ends, exposures, list(own.values()))
 
 
 def applied(spec: PoolSpec, owns: Mapping[str, Sequence[str]],

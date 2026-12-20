@@ -8,14 +8,14 @@ periods is the target over the volatility that the member has had so far:
 - **The cutoff.** A period reads only the days before the day on which the period starts. So
   the fill at the period's start never uses its own day's return.
 - **The volatility** is of the member's daily returns over the bills, a year. A day's return is
-  the sum of the returns of the periods that end on that day. So an hourly member has one new
-  size a day at most.
+  the sum over the periods that end on that day. So an hourly member has at most one new size
+  a day.
 - **The warm-up.** The size is 0 until ``warm_up`` days after the first day.
-- **The band.** A new size takes effect only when it is more than ``BAND`` away from the size
-  in use, as a share of that size. Without the band, the member pays for a small fill each day.
+- **The band.** A new size takes effect only when it is more than ``BAND`` of the size in use
+  away from it. Without the band, the member pays for a small fill each day.
 
-The module only computes the sizes. :func:`pool_run.applied` scales the member, and charges
-each change of its size.
+The module only computes the sizes. The caller is :func:`pool_run.applied`. It scales the
+member, and charges each change of its size.
 """
 
 from __future__ import annotations

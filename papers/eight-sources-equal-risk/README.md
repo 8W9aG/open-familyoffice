@@ -179,7 +179,7 @@ With sizes from the past only, the rebuilt pool's Sharpe ratio falls from 1.60 t
 | 2016 to 2026 | 1.64 | 1.54 | 1.52 | 1.40 |
 | With all eight | 1.11 | 0.94 | 1.06 | 0.91 |
 
-The sizes' hindsight is thus worth about 0.1 to 0.2 of Sharpe ratio. It does not change the verdict on its own, because the pool's ratio with sizes from the past only is still above 1.4 over the full run. But it is a cost that a live pool pays and the record does not. Issue #3668 asks for a revision of the pool that sizes each member from its past in the harness itself.
+The sizes' hindsight is thus worth about 0.1 to 0.2 of Sharpe ratio. It does not change the verdict on its own, because the pool's ratio with sizes from the past only is still above 1.4 over the full run. But it is a cost that a live pool pays and the record does not. A later run in the harness agrees with this estimate (#3668). The portfolio [`eight-sources-past-risk`](../../registry/portfolios/eight-sources-past-risk.md) sizes each member from its past, with the pool's scale-down and the cost of each change of size. Its Sharpe ratio is 1.42 over the full run, its largest fall is 7.3%, and its verdict is also "paper trade".
 
 ## Does the high-yield fund's smooth price flatter the pool?
 
@@ -226,7 +226,7 @@ There are other ways to read the results. The pool's strength from 2000 to 2015,
 ## Limitations
 
 - **Selection on known results.** The thesis chose the eight members from strategies that had passed their own tests on the same years. The DSR counts 100 trials, but it cannot count the strategies that were tried and rejected before those 100 (#1554).
-- **The rebuild is not the harness.** The analyses of shares, removals and sizes from the past use a linear rebuild that ignores the pool's scale-down, the netting of trades and the costs of the pool's own rebalancing. It tracks the record with a correlation of 0.96 to 0.98. A run in the harness with sizes from the past only is #3668.
+- **The rebuild is not the harness.** The analyses of shares, removals and sizes from the past use a linear rebuild that ignores the pool's scale-down, the netting of trades and the costs of the pool's own rebalancing. It tracks the record with a correlation of 0.96 to 0.98. For sizes from the past only, a run in the harness gives 1.42 where the rebuild gives 1.41 (#3668).
 - **The calendar.** The daily Sharpe ratios depend on how the days of each span are counted. We follow the sizes' own rule, but a ratio on $\sqrt{252}$ would be about 17% lower from 2016. The monthly ratios avoid the choice.
 - **Lo's correction.** The correction on eleven monthly lags is noisy, and a mean that changes over time biases it upward. We report it on the first lag too, and treat the two as a range.
 - **The members' sources.** Two members, crypto timing and company quality, have no paper, and their sources are not reviewed here. Their records are each member's own.
