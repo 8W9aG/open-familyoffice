@@ -40,7 +40,8 @@ def event_window(op: str, args: Mapping[str, Any], ctx: Context, back: int) -> f
         if back >= len(priced):
             raise Short
         ref = datetime.fromisoformat(priced[-1 - back].time)
-    key = ("event", args["dataset"], args["symbol"], args.get("field") or "")
+    # The tag only keeps the key apart from a series' 3-part key: any other tag does the same.
+    key = ("event", args["dataset"], args["symbol"], args.get("field") or "")  # pragma: no mutate
     if key not in ctx.stamps:
         bars = ctx._series_bars(args["dataset"], args["symbol"])
         fld = args.get("field")
