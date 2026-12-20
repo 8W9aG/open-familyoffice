@@ -318,6 +318,19 @@ def _file(root: Path, division: str) -> Path:
     return root / FOLDER / f"{division}.jsonl"
 
 
+def has(root: Path, division: str) -> bool:
+    """Whether a store has the quotes of a division.
+
+    Args:
+        root: The store's root.
+        division: The division's code.
+
+    Returns:
+        True when the division's file exists.
+    """
+    return _file(root, division).is_file()
+
+
 def save(root: Path, division: str, rows: Iterable[Mapping[str, Any]]) -> int:
     """Write a division's quotes. Each settled event has one final row, so this replaces the file.
 
@@ -346,10 +359,9 @@ def read(root: Path, division: str) -> list[dict[str, Any]]:
     Returns:
         The rows, or none when the store has no quotes of the division.
     """
-    path = _file(root, division)
-    if not path.is_file():
+    if not has(root, division):
         return []
-    text = path.read_text(encoding="utf-8")  # pragma: no mutate (ASCII JSON)
+    text = _file(root, division).read_text(encoding="utf-8")  # pragma: no mutate (ASCII JSON)
     return [json.loads(line) for line in text.splitlines()]
 
 

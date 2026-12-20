@@ -11,9 +11,10 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import betting, tick, units
+from open_familyoffice import autoeval, betting, tick, units
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data.markets import football
+from open_familyoffice.store import Store
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -305,3 +306,27 @@ def test_the_tick_never_pulls_the_quotes_of_a_strategy_that_reads_them() -> None
     needed = tick._active_needs(registry, {unit.status})
     assert needed
     assert km.DATASET not in {source.dataset for source, _ in needed}
+
+
+def test_the_tick_waits_for_the_quotes_before_it_evaluates_the_strategy(tmp_path: Path) -> None:
+    registry, store = units.load(), Store(tmp_path)
+    unit = registry.strategies["football-odds-dispersion-kalshi"]
+    for division in unit.tickers:
+        football.save(tmp_path, division, [_row()], NOW)
+    absent = autoeval.missing(registry, store, unit)
+    assert absent == [f"kalshi-matches/{d}" for d in unit.tickers]
+    for division in unit.tickers[1:]:
+        km.save(tmp_path, division, [_quotes(None)])
+    assert autoeval.missing(registry, store, unit) == [f"kalshi-matches/{unit.tickers[0]}"]
+    km.save(tmp_path, unit.tickers[0], [_quotes(None)])
+    assert autoeval.missing(registry, store, unit) == []
+    # A betting strategy that reads no quotes doesn't wait for them.
+    other = registry.strategies["football-odds-dispersion-named-books"]
+    assert autoeval.missing(registry, Store(tmp_path), other) == []
+
+
+def test_a_strategy_still_waits_for_its_match_rows(tmp_path: Path) -> None:
+    registry = units.load()
+    unit = registry.strategies["football-odds-dispersion-named-books"]
+    absent = autoeval.missing(registry, Store(tmp_path), unit)
+    assert absent == [f"football-data/{d}" for d in unit.tickers]

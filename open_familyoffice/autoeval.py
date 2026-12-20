@@ -30,6 +30,7 @@ from open_familyoffice import betting, event_replay
 from open_familyoffice.backtests import fingerprint
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.costs import VENUES
+from open_familyoffice.data import kalshi_matches
 from open_familyoffice.data.markets import football
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import Family, FamilyOf, Settings, evaluate
@@ -237,11 +238,11 @@ def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
         optional (``strategies.harness_series``, #461, #1081).
     """
     if betting.is_betting(registry, unit):
-        return [
-            f"{src.dataset}/{src.symbol}"
-            for t in unit.tickers
-            if not football.has(store.root, (src := registry.tickers[t].sources[0]).symbol)
-        ]
+        tables = [registry.tickers[t].sources[0] for t in unit.tickers]
+        absent = [s for s in tables if not football.has(store.root, s.symbol)]
+        absent += [s for s in unit.datasets if s.dataset == kalshi_matches.DATASET
+                   and not kalshi_matches.has(store.root, s.symbol)]  # fmt: skip
+        return [f"{s.dataset}/{s.symbol}" for s in absent]
     if event_replay.is_contracts(registry, unit):
         traded = event_replay.series_of(registry, unit)  # contracts have daily bars (#1495)
         absent = [s for s in traded if not store.bars(s)]
