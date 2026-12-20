@@ -69,6 +69,8 @@ def test_a_ticker_called_as_a_page_clashes_whatever_its_case():
     for name in ("Equities", "index", "sports-betting"):
         with pytest.raises(ValueError, match=f"called {name}: that page"):
             _ticker_pages([_ticker(name), _ticker("ok")])
+    with pytest.raises(ValueError, match="called FX, index: that page"):  # each one is named
+        _ticker_pages([_ticker("index"), _ticker("FX")])
     assert "economic.html" not in _ticker_pages([_ticker("ECON")])  # a prefix isn't a clash
 
 
