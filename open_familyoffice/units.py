@@ -38,6 +38,9 @@ from open_familyoffice import (
 from open_familyoffice.baskets import Basket
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import (
+    LIVE,
+    PRELIVE,
+    RETIRED,
     RegistryError,
     check_ids,
     choice,
@@ -62,8 +65,8 @@ from open_familyoffice.weightings import (
     read_weighting,
 )
 
-__all__ = ["MAX_LEVERAGE", "MONTH_CODES", "STYLES", "Chain", "Contract",
-           "SHARED_POOL", "WEIGHTINGS", "WINDOWED_WEIGHTINGS"]  # kept importable  # fmt: skip
+__all__ = ["LIVE", "MAX_LEVERAGE", "MONTH_CODES", "PRELIVE", "RETIRED", "STYLES", "Chain",
+           "Contract", "SHARED_POOL", "WEIGHTINGS", "WINDOWED_WEIGHTINGS"]  # fmt: skip
 
 REGISTRY = Path(__file__).resolve().parents[1] / "registry"
 KINDS = ("datasets", "tickers", "strategies", "portfolios")
@@ -87,10 +90,7 @@ SURVIVORSHIP = ("free", "biased", "unknown")
 # What the public site may show from a dataset: its values, or only results derived from it.
 # Or nothing yet, while its terms are unread or need a contract (#340).
 PUBLISH = ("raw", "derived", "none")
-# The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
-PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
-STATUSES = (PRELIVE, LIVE, RETIRED)
-ACTIVE = (PRELIVE, LIVE)  # the statuses whose data the tick pulls; only LIVE units act
+STATUSES, ACTIVE = (PRELIVE, LIVE, RETIRED), (PRELIVE, LIVE)  # ACTIVE: the tick pulls its data
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
 
 

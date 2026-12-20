@@ -1,6 +1,7 @@
 {
   "portfolio": "futures-monthly-trend-crypto-equity-invvol",
   "fingerprint": "443775de9acc5e02d4cacc04391ed3375de2987c91a7d484989ff8dfe514b0ca",
+  "context": "6165a7581e80d8a9a66c364ad6caa5afa4d786b17e91ed0543e44de00b398f6d",
   "run": "2026-12-18T04:17:56.676239+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-17T05:00:00+00:00",

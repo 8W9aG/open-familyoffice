@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import backtests, unit_links, units
+from open_familyoffice import unit_links, units
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.portfolios import combined, evaluate_portfolio, regime_reader
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.switching.regime import REGIME, Switch, forced_at, signals, summary
@@ -287,15 +288,15 @@ def test_a_regime_portfolio_s_record_has_its_on_share_and_its_switches():
 def test_the_fingerprint_reads_the_regime_and_keeps_the_others():
     reg, p, _records = _regime_world()
     plain = replace(p, weighting=None, regime=None)
-    assert backtests.portfolio_fingerprint(reg, plain) == backtests.portfolio_fingerprint(
-        reg, replace(plain, regime=None))  # fmt: skip
-    base = backtests.portfolio_fingerprint(reg, p)
-    assert base != backtests.portfolio_fingerprint(reg, plain)
+    print_of = portfolio_backtests.portfolio_fingerprint
+    assert print_of(reg, plain) == print_of(reg, replace(plain, regime=None))
+    base = portfolio_backtests.portfolio_fingerprint(reg, p)
+    assert base != portfolio_backtests.portfolio_fingerprint(reg, plain)
     for changed in (replace(p.regime, hold=2), replace(p.regime, on={"a": 0.5, "b": 0.5}),
                     replace(p.regime, off={"a": 1.0, "b": 0.0}),
                     _regime_world(when="price < $zero")[1].regime,
                     replace(p.regime, blend=True)):  # fmt: skip
-        assert backtests.portfolio_fingerprint(reg, replace(p, regime=changed)) != base
+        assert portfolio_backtests.portfolio_fingerprint(reg, replace(p, regime=changed)) != base
 
 
 def test_a_regime_portfolio_without_weights_is_equal_outside_the_harness():

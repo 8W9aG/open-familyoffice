@@ -306,10 +306,20 @@ The `pool` block states what the climb over every kind finds (#3485). Each field
 | --- | --- |
 | `budget` | the capital that the pool shares, as a multiple of the portfolio's own: above 0 and at most 10, and 1 by default |
 | `sizes` | by strategy: the factor on its exposures and returns, above 0, and 1 by default |
+| `risks` | by strategy, in place of a size: its target volatility a year, above 0 and at most 1 (#3668, below) |
+| `warm_up` | with `risks`, and only with it: the days after its first position before a strategy with a risk has a size |
 | `gates` | by strategy: the one regime of `registry/regimes.yaml` in which the pool holds it. With no gate, the pool holds it in every regime |
 | `search` | the search that found the pool: `trials`, the candidate pools that the climb scored, and `variance`, the variance of their Sharpe ratios a year. `climb-pool --out` writes both. The deflated Sharpe ratio counts them, so a climbed pool must state them |
 
 A change to a gate's rule changes the portfolio's fingerprint, so its backtest must run again.
+
+A size in `sizes` that comes from a strategy's whole record knows the future. With `risks`, the size is the target over the strategy's volatility so far (`pooling/past_sizes.py`, #3668):
+
+- The volatility is of the strategy's daily returns over the bills. It reads the days from its first position to the day before the one on which the period starts.
+- The size is 0 until `warm_up` days after the first position.
+- A new size takes effect only when it is more than 5% away from the size in use (`pool_spec.BAND`). Each change pays the venue's cost of the money that it moves.
+
+A portfolio with `risks` can't be `live` yet. Its paper trade would read only paper records, which are too short to size from.
 
 The hourly tick paper trades a live portfolio with a `pool` block from its members' own paper records (`pooling/paper.py`). Each member paper trades alone, and the pool's record combines them by the pool's rule. The tick writes a period once, after the record of every member covers it. So the pool's record is as late as its slowest member's.
 

@@ -26,6 +26,7 @@ from typing import Any, Protocol, TypeVar
 from open_familyoffice import backtests as recorded
 from open_familyoffice import labels, tearsheet_view
 from open_familyoffice.climb import Climbs
+from open_familyoffice.phases import portfolio_backtests
 
 KINDS = ("strategies", "portfolios")  # the kinds with these index pages
 INDEX = "index"  # the name of each kind's overview page: <kind>/index.html
@@ -279,7 +280,9 @@ def kept(kind: str, unit: Any, folder: Path, registry: Any) -> Any:
     """
     if kind == "strategies":
         return recorded.load(unit, folder)
-    return recorded.load_portfolio(unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name)
+    return portfolio_backtests.load_portfolio(
+        unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name
+    )
 
 
 def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registry: Any,

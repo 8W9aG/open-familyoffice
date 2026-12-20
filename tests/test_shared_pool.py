@@ -7,9 +7,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from open_familyoffice import backtests, capital, portfolio_weights, tick
+from open_familyoffice import capital, portfolio_weights, tick
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.portfolio_weights import compute_weights, scaled_down, shared_pool
 from open_familyoffice.portfolios import combined, evaluate_portfolio
 from open_familyoffice.store import Store
@@ -138,8 +139,8 @@ def test_a_bad_cap_is_refused(fields, match):
 
 def test_the_fingerprint_reads_the_cap_and_keeps_the_others():
     reg, p, _records = _pooled()
-    none = backtests.portfolio_fingerprint(reg, p)
-    assert backtests.portfolio_fingerprint(reg, replace(p, cap=0.5)) != none
+    none = portfolio_backtests.portfolio_fingerprint(reg, p)
+    assert portfolio_backtests.portfolio_fingerprint(reg, replace(p, cap=0.5)) != none
 
 
 # The report

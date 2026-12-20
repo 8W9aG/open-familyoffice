@@ -1,6 +1,7 @@
 {
   "portfolio": "equities-hourly-clock-hrp",
   "fingerprint": "24cb579d08171345362e5b567ab5ec1db949955beea21a749fbaff976520f66d",
+  "context": "02467182ffbe373dd758a2a5dd8a90d1b93c9b2a2b1e2bec47d5bb614788ccc8",
   "run": "2026-12-16T06:51:50.832401+00:00",
   "start": "2000-01-03T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",

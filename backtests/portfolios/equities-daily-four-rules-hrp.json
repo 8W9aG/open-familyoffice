@@ -1,6 +1,7 @@
 {
   "portfolio": "equities-daily-four-rules-hrp",
   "fingerprint": "a619e6e2fa1b023e8edb9faa8c28f49bef7c74fe7b3aea8a3d27dffae12b6cbc",
+  "context": "0e9402c835d96fad86f4f810f013517529e8dd6b257249cd385ca8b90d104947",
   "run": "2026-12-16T06:19:36.019829+00:00",
   "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
