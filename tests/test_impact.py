@@ -34,7 +34,7 @@ def _sigma(closes):
     return statistics.stdev([b / a - 1 for a, b in zip(closes, closes[1:], strict=False)])
 
 
-def test_the_harness_charges_half_the_handbooks_unit_y_from_protocol_14():
+def test_the_harness_charges_half_the_handbooks_unit_y_from_protocol_15():
     assert impact.Y == 0.5
     m = _market()
     assert Impact(m).share("A", m.times[-1], 4.0) == pytest.approx(
@@ -258,6 +258,23 @@ def test_both_fills_of_a_realized_roll_pay_the_days_order_at_its_bar():
     assert rolls.roll_trade_cost(FREE, 40.0, roll, 0.0, 10.0, (0.01, 0.02)) == pytest.approx(
         40.0 * (90.0 * 0.01 + 95.0 * 0.02)
     )
+
+
+def test_two_realized_rolls_in_one_period_add_up():
+    days = _days(len(CLOSES))
+    roll = futures.Roll(days[-1], "F", "G", 90.0, 95.0)
+    both = ("A", "B")
+    m = Market(days, {t: dict(zip(days, CLOSES, strict=True)) for t in both}, {},
+               {t: {} for t in both}, volumes={t: dict.fromkeys(days, 1000.0) for t in both},
+               multipliers=dict.fromkeys(both, 10.0),
+               roll_events={t: {days[-1]: roll} for t in both})  # fmt: skip
+
+    def paid(units):
+        return rolls.roll_cost(FREE, units, m, days[-2], days[-1], Impact(m, y=1.0))
+
+    one = paid({"A": 40.0})
+    assert one > 0
+    assert paid({"A": 40.0, "B": 40.0}) == pytest.approx(2 * one)
 
 
 def test_a_run_pays_impact_on_its_rolls():
