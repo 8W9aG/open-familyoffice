@@ -121,3 +121,23 @@ def test_reach_lookback_and_move_have_defaults():
     params = {"min_days_to_close": 30, "days_to_close": 120, "low": 0.75, "high": 0.95,
               "stake": 0.02, SIGNALS: {SIGNAL: _bills(-0.20)} | _rate(4.33)}  # fmt: skip
     assert k.step(AT, OPEN, params)[0] == [FAR_YES, FAR_NO, NEAR_NO]
+
+
+def test_a_market_that_closes_at_the_decision_is_not_a_meeting_ahead():
+    now = _contract("KXFED-25MAR-T4.00", 0.5, 0)
+    assert k.meetings([now, *OPEN], AT) == [date(2025, 3, 31), date(2025, 4, 30)]
+
+
+def test_a_market_with_no_threshold_first_doesnt_stop_the_rest():
+    assert k.step(AT, [_contract("NO-THRESHOLD", 0.80), *OPEN], _params(None, 4.33))[0] == ALL
+
+
+def test_the_specs_lookback_is_read():
+    # The older bar is 29 days back, so a 40-day lookback finds no bar that old.
+    params = _params(-0.20, 4.33) | {"lookback": 40}
+    assert k.step(AT, OPEN, params)[0] == ALL
+
+
+def test_the_specs_move_is_read():
+    params = _params(-0.20, 4.33) | {"move": 0.30}
+    assert k.step(AT, OPEN, params)[0] == ALL
