@@ -34,15 +34,15 @@ The lines are in `kalshi-match-quotes.jsonl`. The rule's bets are in its last li
 
 ## What it shows
 
-- **There is a history, and it is short.** The first matches are from May 2025, and six divisions start in 2026. 4,312 matches joined.
+- **There is a history, and it is short.** The first matches are from May 2025, and seven divisions start in 2026. 4,312 matches joined.
 - **Kalshi agrees with the bookmakers.** Its mid price is about 1 point of probability from their average in each division, and at most 1.5. So a contract that is 5 points too cheap is rare.
-- **Kalshi isn't cheaper in total.** The three contracts cost about USD 1.065 at the asks with the fee. The bookmakers' mean margin is similar, at 6.7% of the stake.
-- **Two days before a match, only the top leagues trade.** By the decision, the median Premier League match had traded 39,350 contracts. The median match had traded under 60 in League One, League Two, 2. Bundesliga, Serie B, La Liga 2 and Greece. Most of the trade comes in the last hours.
+- **All three outcomes cost a little less on Kalshi than at the average bookmaker.** The median match costs USD 1.066 at Kalshi's asks with the fee, and USD 1.068 at the average odds, for a payout of one dollar.
+- **Two days before a match, only the top leagues trade.** By the decision, the median Premier League match had traded 39,350 contracts. The median match had traded under 60 in League One, League Two, 2. Bundesliga, Serie B, La Liga 2 and Greece. Most of the trade comes after the decision.
 - **The dispersion rule finds almost nothing to buy.** It placed 24 bets in 4,278 matches, at -31.7% per unit staked, with a standard error of 24.6%. [Its write-up](../../registry/strategies/football-odds-dispersion-kalshi.md) has the result.
 
 ## Limits
 
 - The candles don't give the size on offer, so an ask in this table may be for a few contracts.
 - The bookmakers' average has no minute. Part of each gap is the time between the two prices.
-- Play-offs are not in football-data's files, so their events are refused. So are 38 events that Kalshi settled at a fair price.
+- Play-offs are not in football-data's files, so their events are refused. So are 41 events that Kalshi settled at a fair price.
 - The AFL has 218 settled matches, from 5 March to 26 September 2026, with a median of about 18,600 contracts traded on a match. Its quotes are not measured here.

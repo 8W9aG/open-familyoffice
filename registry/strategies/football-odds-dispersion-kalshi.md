@@ -51,7 +51,7 @@ Rejected. Run once with `scripts/backtest.py` on 2025-05-16 to 2026-12-16, 369 m
 | --- | --- | --- |
 | Matches with a consensus and three offers | 4,278 | 4,312 joined |
 | Bets | 24 | 856 for the named-bookmaker rule, over 21 seasons |
-| Return per unit staked | -31.7% (standard error 24.6%) | Price-matched random bets: -9.2%; the favourite: -3.9% |
+| Return per unit staked | -31.7% (standard error 24.6%) | At Kalshi's prices too: price-matched random bets, -9.2%; the favourite, -3.9% |
 | Bets won | 7 | 9.7 expected by the consensus without its margin |
 | Mean closing line value | -2.5% | 37.5% of the bets beat the closing line |
 | Bankroll return a year | -1.0% | Bills: +4.0% |
@@ -63,7 +63,7 @@ Rejected. Run once with `scripts/backtest.py` on 2025-05-16 to 2026-12-16, 369 m
 
 - The checks that pass are the look-ahead oracle, the drawdown and the position. The checks that fail are the deflated Sharpe ratio, StepM, the excess over cash, the pool candidate check, both scores against the closing odds, the closing line value and the betting benchmarks.
 - **Why there are so few bets.** At the decision, Kalshi's mid price is about 1 point from the bookmakers' average in each division (`docs/analyses/kalshi-match-quotes.md`). A gap of 5 points after the fee is far outside that.
-- **Where the bets are.** 21 of the 24 are outside the top leagues, where a contract has hardly traded two days before the match. Only 5 of the 24 contracts had traded as many contracts by the decision as the stake buys. Those 5 returned +26.8% and the other 19 returned -47.1%, but these groups are too small to compare.
+- **Where the bets are.** 21 of the 24 are outside the Premier League, the Bundesliga, Serie A and La Liga. There, a contract has hardly traded two days before the match. Only 5 of the 24 contracts had traded as many contracts by the decision as the stake buys. Those 5 returned +26.8% and the other 19 returned -47.1%, but these groups are too small to compare.
 - **What the closing line says.** The bets were at worse prices than the closing odds, on average. The named-bookmaker rule's were 10.0% better. So here the price was nearer to right than the consensus, which is the argument against the thesis. 24 bets can't settle it.
 - **The family.** With four trials, `football-odds-dispersion-named-books` has a deflated Sharpe ratio of 0.989, and it stays "paper trade". The other two stay rejected.
 
