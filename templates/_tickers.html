@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{# The tickers' index (#1364): a section for each market with its newest tickers, and a page for each market with all of them, newest first. unit_index.ticker_pages gives "view", "markets" and, on a market's page, "market". #}
+{# The tickers' index (#1364): a section for each market with its newest tickers, and a page for each market with all of them, newest first, under the strategies on them by Sharpe ratio (#3715). ticker_index.pages gives "view", "markets" and, on a market's page, "market". #}
 {% from "_units.html" import trail, unit_links %}
-{% from "_unit_index.html" import frame, name_cell, added_cell, pill with context %}
+{% from "_unit_index.html" import frame, name_cell, added_cell, pill, strategy_tags, table as unit_table with context %}
 
 {% macro tags(t) %}{{ pill(t.venue) }} {{ pill(t.currency) }}{% if not t.tradable %} {{ pill("not tradable") }}{% endif %}{% endmacro %}
 
@@ -24,6 +24,13 @@
 {% endcall %}
 {% endmacro %}
 
+{# How many strategies a market has, as its links write it. #}
+{% macro strategy_count(m) -%}
+{% set n = m.strategies | length %}{{ n }} {{ "strategy" if n == 1 else "strategies" }}
+{%- endmacro %}
+
+{% macro strategy_table(rows) %}{{ unit_table(rows, "strategy", "No strategy " ~ ("holds one of these tickers" if market.tradable else "reads one of these series") ~ " yet.", strategy_tags, [], "strategies") }}{% endmacro %}
+
 {% block title %}{% if market %}{{ market.heading }} · {% endif %}{{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
 {% set dated %}Newest first, by the date each ticker was added to the registry.{% endset %}
@@ -42,6 +49,7 @@
 <p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ m.about }}{% if m.more %} The {{ m.recent | length }} newest, by the date each was added to the registry.{% endif %}</p>
 {{ table(m.recent) }}
 {% if m.more %}<p class="mt-2 text-sm"><a class="underline underline-offset-2" href="{{ root }}tickers/{{ m.slug }}.html">View all {{ m.rows | length }} {{ m.noun }}</a></p>{% endif %}
+{% if m.strategies %}<p class="mt-2 text-sm"><a class="underline underline-offset-2" href="{{ root }}tickers/{{ m.slug }}.html#strategies">{{ strategy_count(m) }} that {{ ("hold" if m.tradable else "read") ~ ("s" if m.strategies | length == 1 else "") }} {{ "them" if m.rows | length > 1 else "it" }}, by Sharpe ratio</a></p>{% endif %}
 </section>
 {% endfor %}
 {% else %}
@@ -49,7 +57,7 @@
 {% endif %}
 {% else %}
 {{ trail(root, kind, title, market.heading) }}
-<h1 class="text-2xl font-semibold">{{ market.heading }}: every ticker, newest first</h1>
+<h1 class="text-2xl font-semibold">{{ market.heading }}</h1>
 <p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">{{ market.about }}</p>
 <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Markets">
   {% for m in markets %}
@@ -57,7 +65,23 @@
   {% endfor %}
   <a class="px-3 py-1 underline underline-offset-2" href="{{ root }}tickers/index.html">Back to the overview</a>
 </nav>
-<p class="mt-3 max-w-prose text-sm tabular-nums text-slate-600 dark:text-slate-400">{{ market.rows | length }} {{ "ticker" if market.rows | length == 1 else "tickers" }}. Research reports: {{ market.coverage.fresh }} fresh, {{ market.coverage.stale }} stale, {{ market.coverage.missing }} missing. {{ dated }}</p>
+<p class="mt-4 text-sm tabular-nums">On this page: <a class="underline underline-offset-2" href="#strategies">{{ strategy_count(market) }}</a>, <a class="underline underline-offset-2" href="#tickers">{{ market.rows | length }} {{ "ticker" if market.rows | length == 1 else "tickers" }}</a>.</p>
+<section class="mt-8" aria-labelledby="strategies">
+<h2 id="strategies" class="text-lg font-semibold">{{ "Strategies" if market.tradable else "Strategies that read these series" }}</h2>
+<p class="mt-1 max-w-prose text-sm text-slate-600 dark:text-slate-400">{% if market.tradable %}Each strategy that holds at least one of these tickers.{% else %}No strategy can hold an economic series. Each of these reads at least one of them to decide its trades.{% endif %} By the net Sharpe ratio, highest first, whatever the verdict. A strategy with no Sharpe ratio comes last, with a dash. The numbers are net of costs, from the evaluation on the Volume, else the backtest in the repo.</p>
+<p class="mt-2 max-w-prose text-sm text-slate-600 dark:text-slate-400">The order is a guide. It doesn't show that one strategy beats another, because the backtests cover different dates and horizons. The best of many tries also looks good partly by luck. So read the verdict and the deflated Sharpe ratio (DSR) beside it.</p>
+{{ strategy_table(market.strategies[:best]) }}
+{% if market.strategies | length > best %}
+<details class="mt-3">
+<summary class="cursor-pointer text-sm underline underline-offset-2">Show the other {{ market.strategies | length - best }}</summary>
+{{ strategy_table(market.strategies[best:]) }}
+</details>
+{% endif %}
+</section>
+<section class="mt-8" aria-labelledby="tickers">
+<h2 id="tickers" class="text-lg font-semibold">Tickers</h2>
+<p class="mt-1 max-w-prose text-sm tabular-nums text-slate-600 dark:text-slate-400">{{ market.rows | length }} {{ "ticker" if market.rows | length == 1 else "tickers" }}. Research reports: {{ market.coverage.fresh }} fresh, {{ market.coverage.stale }} stale, {{ market.coverage.missing }} missing. {{ dated }}</p>
 {{ table(market.rows) }}
+</section>
 {% endif %}
 {% endblock %}

@@ -135,7 +135,8 @@ def units_section(  # long-function: one pass over the facts writes the units an
             items = list(units.values())
             views = (unit_index.pages(items, found_facts[kind]) if kind in unit_index.KINDS
                      else ticker_index.pages(items, ticker_index.facts(items, root,
-                                                                       loaded_reports, as_of))
+                                                                       loaded_reports, as_of),
+                                             rows["strategies"])
                      if kind == ticker_index.KIND else {"index.html": {}})  # fmt: skip
             for page, view in views.items():
                 render(f"{kind}/{page}", f"_{kind}.html", units=items, **view,
