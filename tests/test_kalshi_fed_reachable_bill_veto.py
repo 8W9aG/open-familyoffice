@@ -45,8 +45,8 @@ def _params(moved: float | None, rate: float | None = None) -> dict:
     return params
 
 
-# The funds rate is 4.33. One meeting is 30 days out and one 60 days out, so the market at 60
-# days has two meetings and a reach of 0.50: 4.50 is near, and 3.50 and 5.00 are far.
+# The funds rate is 4.33. One meeting is 30 days out and one 60 days out. So the market at 60
+# days has two meetings and a reach of 0.50. 4.50 is near, and 3.50 and 5.00 are far.
 OPEN = [_contract("KXFED-25MAY-T4.50", 0.80), _contract("KXFED-25MAY-T3.50", 0.90),
         _contract("KXFED-25MAY-T5.00", 0.10), _contract("KXFED-25MAY-T4.75", 0.20),
         _contract("NO-THRESHOLD", 0.80), _contract("KXFED-25APR-T4.50", 0.50, 30)]  # fmt: skip

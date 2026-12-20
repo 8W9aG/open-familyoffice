@@ -4,10 +4,10 @@ Draw-1220140146. A revision of ``kalshi-fed-far-favourites-bill-veto``, in the
 ``kalshi-fed-far-favourites`` family. It chooses the markets and sides with that family's
 ``step`` and the spec's parameters. It reads the side that the 3-month bill yield's move
 favours, as the parent does. It vetoes an order against that side only when the market is in
-reach (:func:`in_reach`). A market is in reach when its threshold is within ``reach`` points
-for each meeting, up to and including its own, of the federal funds rate. The funds rate is
-FRED's ``DGS3MO`` less ``T3MFF``, as :mod:`kalshi_fed_hike_follow` reads it. When the funds rate
-is unknown, every market is in reach, so the rule is the parent's.
+reach (:func:`in_reach`). Count the meetings up to and including the market's own. The market
+is in reach when its threshold is within ``reach`` points a meeting of the federal funds rate.
+The funds rate is FRED's ``DGS3MO`` less ``T3MFF``, as :mod:`kalshi_fed_hike_follow` reads it.
+When the funds rate is unknown, every market is in reach, so the rule is the parent's.
 :mod:`open_familyoffice.event_replay` fills each order as a taker and holds it to its payout.
 """
 
