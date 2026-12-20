@@ -1,0 +1,31 @@
+name: Buy no on the Fed threshold in doubt after a stock sell-off that the 2-year yield joins
+description: "A revision of kalshi-fed-stock-selloff, which lost on the sell-offs that came from inflation news. Each day, it reads SPY's close and the 2-year Treasury yield (FRED's DGS2), each as known then, and their changes over 14 days. Only after a log fall of 5% or more in SPY and a fall of 0.15 points or more in the yield, for each FOMC meeting whose Kalshi markets close within 60 days, it takes only the threshold whose last trade is nearest 50c, and buys no, the side of a lower rate, if that side's last traded price is from 15c to 85c. Each order is 5% of the bankroll, as a taker who pays Kalshi's fee, and it holds each contract to the decision. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: kalshi-fed-stock-selloff
+tickers: [KALSHI-FED]
+datasets:
+  - {dataset: yahoo-finance, symbol: SPY}
+  - {dataset: fred, symbol: DGS2}
+benchmark: cash
+parameters:
+  days_to_close: 60
+  lookback: 14
+  move: 0.05
+  yield_move: 0.15
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+wanted:
+  - dataset: 30-day fed funds futures (ZQ)
+    provider: CME, through Databento
+    access: paid
+    adds: "The futures-implied probability of each FOMC decision, each day after a sell-off, in place of the 2-year yield's move, which prices two years of rates and not one meeting."
+    expected: "No bought only where Kalshi's price for the meeting is above the futures' probability of a cut. Here the 2-year yield fell with stocks in March 2025, but the Fed held in May, and the side lost its largest stake."
+    impact: high
+  - dataset: historical order book
+    provider: Kalshi
+    access: paid
+    adds: "The best bid and ask with their sizes on each Fed market, in place of trades alone."
+    expected: "Fills on the day of the signal. Here 9 of 12 orders found no later taker trade on their side."
+    impact: medium
