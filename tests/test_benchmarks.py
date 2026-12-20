@@ -16,6 +16,7 @@ from open_familyoffice.data.markets.actions import DIVIDEND
 from open_familyoffice.harness import Settings, evaluate, market
 from open_familyoffice.quotes import Spread
 from open_familyoffice.strategies import reads
+from tests.test_futures_rolls import HOGS
 
 FREE = CostModel("test", lambda *_a: 0.0, "https://example.org/", "2026-01-01", "direct")
 AT = datetime(2026, 12, 1, tzinfo=UTC)
@@ -246,6 +247,19 @@ def test_aligned_market_handles_missing_short_dividends_volumes_and_pay_lags():
     am_gap = benchmarks.aligned_market(reg, recs, "SPY", m_gap, AT, settings)
     assert am_gap is not None and gap_div_time in am_gap.dividends["SPY"]
     assert None not in am_gap.dividends["SPY"]
+
+
+def test_a_benchmark_future_rolls_on_its_own_bars_not_on_the_strategy_s_times():
+    reg, _ = _reg({"AAA": "equities", "HE": "futures"}, traded=("AAA",))
+    hogs = replace(reg.tickers["HE"], contract=HOGS)
+    reg = replace(reg, tickers={**reg.tickers, "HE": hogs})
+    m = market({"AAA": _series([100.0] * 100, hour=5)}, AT)
+    lines = {units.Source("prices", "HE"): _series([80.0] * 100, hour=4)}
+    am = benchmarks.aligned_market(reg, lines, "HE", m, AT, Settings(FREE))
+    assert am is not None
+    rolls = am.roll_bars["HE"]
+    assert rolls and {t.hour for t in rolls} == {4}  # its own stamps, not the strategy's 05:00
+    assert am.rolls == {}  # so no estimated roll day is charged too
 
 
 def test_evaluate_with_cash_benchmark_passes_a_market_neutral_strategy_and_warns_on_competitor():
