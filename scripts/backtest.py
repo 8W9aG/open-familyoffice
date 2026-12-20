@@ -47,7 +47,7 @@ from open_familyoffice.evaluation import EXPOSURES
 from open_familyoffice.factors import kept as factor_fits
 from open_familyoffice.families import root as family_root
 from open_familyoffice.labels import summary
-from open_familyoffice.phases import simulated
+from open_familyoffice.phases import simulated, simulation_volume
 from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.tearsheet_members import in_market_kept
 
@@ -384,6 +384,7 @@ def record_all(targets: list[str], options: dict[str, Any],
         kept = record(unit, done, at, registry)
         write_atomic(path, text := dumps(kept))  # another worker may read it (#3198)
         simulated.bind("strategies", strategy, at, text)  # the record its cache made (#3196)
+        simulation_volume.share_apart("strategies", [(strategy, at)])  # (#3216)
         if o["verbose"]:
             print_verbose(strategy, result, done, kept, path)
         else:
