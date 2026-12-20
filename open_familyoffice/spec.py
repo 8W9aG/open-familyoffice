@@ -13,19 +13,18 @@ A rule has four parts:
 - ``sizing``: how the scores become shares (:func:`interpreter.size`).
 - ``scale``: a node, optional, that shrinks each share (:func:`regimes.scale.scaled`, #1532).
 
-A node is a mapping with one key, its operator. ``price`` is the ticker's close (with
-``days: weekdays`` for Mon–Fri in UTC, #823), and ``volume`` its traded volume. ``series`` reads a dataset aligned on bars
-(:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821), ``month_start`` and
-``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824). Ticker inputs
-read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``copied`` (#3385), ``followed``
-(#3391), ``views``
-(#1334), ``emotion`` (#1986) and ``cup`` (#1912). They also read ``carry`` (#1415), ``earnings``
-(#915), ``greenwald`` (#806), ``piotroski`` (#811) and ``member`` (#865). ``regime`` and
-``calm`` read the market's condition from :mod:`conditions` (#1532). ``log_range``,
-``log_hold``, ``overnight_news``, ``gap`` and ``panel_forecast`` are in :mod:`overnight`
-(#2092). ``period_first`` and ``period_min`` read a child in a block of calendar months
-(:mod:`grammar.periods`, #2470). ``comps`` gives a ticker's value less that of its nearest peers
-(:mod:`grammar.comps`, #2533). Each other node reads children at offset ``back``.
+A node is a mapping with one key, its operator. ``price`` is the ticker's close (with ``days:
+weekdays`` for Mon–Fri in UTC, #823), and ``volume`` its traded volume (#3749). ``series`` reads a
+dataset aligned on bars (:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821),
+``month_start`` and ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS
+(#824). Ticker inputs read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``copied``
+(#3385), ``followed`` (#3391), ``views`` (#1334), ``emotion`` (#1986) and ``cup`` (#1912). They also
+read ``carry`` (#1415), ``earnings`` (#915), ``greenwald`` (#806), ``piotroski`` (#811) and
+``member`` (#865). ``regime`` and ``calm`` read the market's condition from :mod:`conditions`
+(#1532). ``log_range``, ``log_hold``, ``overnight_news``, ``gap`` and ``panel_forecast`` are in
+:mod:`overnight` (#2092). ``period_first`` and ``period_min`` read a child in a block of calendar
+months (:mod:`grammar.periods`, #2470). ``comps`` gives a ticker's value less that of its nearest
+peers (:mod:`grammar.comps`, #2533). Each other node reads children at offset ``back``.
 :func:`interpreter.interpret` reads only ``data`` up to ``now``, so no rule looks ahead.
 
 :func:`family` and :func:`trial` name a rule for the ledger. Two rules that differ only in a
@@ -139,8 +138,6 @@ RULE = {"score": "node", "when?": "node", "sizing": "sizing", "scale?": "node"}
 DAYS = ("all", "weekdays")
 # What price does with a dividend: leave it out, or reinvest it on its ex-date (#1251).
 DIVIDENDS = ("excluded", "reinvested")
-# What volume counts: the units traded (shares or coins), or their value at the close.
-VOLUMES = ("traded", "quote")
 DISTRIBUTION = "distribution"  # a spinco's Form 10 distribution date (#829)
 EARNINGS = "earnings"  # a ticker's latest 8-K Item 2.02 earnings release (#2354)
 EVENTS = (DISTRIBUTION, EARNINGS)  # the events that ``since`` measures days from
@@ -226,13 +223,11 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
         raise SpecError(f"{where}.{op}.days: one of {', '.join(DAYS)}")
     if op == "price" and args.get("dividends", "excluded") not in DIVIDENDS:
         raise SpecError(f"{where}.price.dividends: one of {', '.join(DIVIDENDS)}")
-    if op == "volume" and args.get("units", VOLUMES[0]) not in VOLUMES:
-        raise SpecError(f"{where}.volume.units: one of {', '.join(VOLUMES)}")
     for name, allowed in _FIELD_CHOICES:
         if op == name and args["field"] not in allowed:
             raise SpecError(f"{where}.{name}.field: one of {', '.join(allowed)}")
-    for (name, key), choices in choices_from().items():
-        if op == name and args[key] not in choices:
+    for (name, key), choices in choices_from().items():  # an optional field's default is first
+        if op == name and args.get(key, choices[0]) not in choices:
             raise SpecError(f"{where}.{name}.{key}: one of {', '.join(choices)}")
     if op == "since" and args["event"] not in EVENTS:
         raise SpecError(f"{where}.since.event: one of {', '.join(EVENTS)}")

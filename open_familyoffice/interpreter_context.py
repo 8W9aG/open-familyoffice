@@ -20,29 +20,23 @@ import numpy as np
 
 from open_familyoffice import cup_reads, dcf_reads, emotion_reads, fxcarry, greenwald, pair_reads
 from open_familyoffice import wikipedia as wikipedia
-from open_familyoffice.bartime import acting, event_stamps, hours, in_window, month_days, weekend
+from open_familyoffice.bartime import acting, hours, month_days, weekend
 from open_familyoffice.cot import DATASET as COT_DATASET
 from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.overnight import reads as nights
-from open_familyoffice.spec import (
-    EVENT_WINDOWS,
-    GRAMMAR,
-    MONTH_DAYS,
-    PERIODS,
-    VOLUMES,
-    Parameters,
-)
+from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
 VOLUME = "Volume"  # the bar's field that volume reads
+VOLUMES = ("traded", "quote")  # what volume counts: the units traded, or their value at the close
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
-BAR_INPUTS = ("price", "volume", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views", "carry",
-              "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm",
+BAR_INPUTS = ("price", "volume", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views",
+              "carry", "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm",
               *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
           "member", *(op for op in BAR_INPUTS if op not in EVENT_WINDOWS))  # fmt: skip
@@ -475,36 +469,6 @@ def _volumes(bars: Sequence[Any], quote: bool) -> list[float]:
             out.append(math.nan if units is None
                        else float(units) * (float(b.values[CLOSE]) if quote else 1.0))  # fmt: skip
     return out
-
-
-def event_window(op: str, args: Mapping[str, Any], ctx: Context, back: int) -> float:
-    """Whether an event falls within ``hours`` before or after the reference time (#644).
-
-    Args:
-        op: ``before`` or ``after``.
-        args: The operator's fields.
-        ctx: The reading.
-        back: The offset in price bars of ``ctx.ticker`` when nonzero.
-
-    Returns:
-        1.0 when an event falls in the window, else 0.0.
-
-    Raises:
-        Short: No reference time can be read at ``back``.
-    """
-    if back == 0 and ctx.now is not None:
-        ref = ctx.now
-    else:
-        priced = [b for b in ctx.data.ticker(ctx.ticker) if CLOSE in b.values]
-        if back >= len(priced):
-            raise Short
-        ref = datetime.fromisoformat(priced[-1 - back].time)
-    key = ("event", args["dataset"], args["symbol"], args.get("field") or "")
-    if key not in ctx.stamps:
-        bars = ctx._series_bars(args["dataset"], args["symbol"])
-        fld = args.get("field")
-        ctx.stamps[key] = _extend_track(ctx.history, key, bars, lambda bs: event_stamps(bs, fld))
-    return float(in_window(ctx.stamps[key], ref, ctx.number(args["hours"]), after=op == "after"))
 
 
 def _clocked(n: Node, op: str, ctx: Context, back: int) -> tuple[Context, int]:
