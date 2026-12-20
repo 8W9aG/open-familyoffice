@@ -696,7 +696,7 @@ def test_profile_reads_a_ratio_future_back_adjusted_at_its_roll(tmp_path):
                     LastDay(0, "start", 3))  # fmt: skip
     future = Ticker("HE", "Hogs", "futures", "CME", True, "USD", (source,), contract=hogs)
     got = tp.compute(future, ctx)
-    assert got is not None and got.periods == len(days) - 1
+    assert got is not None and got.periods == len(days) - 2  # the newest isn't settled (#3741)
     assert got.mean_period == pytest.approx(0.0)  # the roll's 10% is gone
     assert got.history[-1][1] == pytest.approx(1.0)
     # The same series with no roll rule, or no contract, keeps the gap as a return.
