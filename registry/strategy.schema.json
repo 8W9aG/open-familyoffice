@@ -467,6 +467,35 @@
         {
           "type": "object",
           "properties": {
+            "volume": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "units": {
+                      "type": "string",
+                      "enum": [
+                        "traded",
+                        "quote"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "volume"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "series": {
               "type": "object",
               "properties": {

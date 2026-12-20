@@ -272,6 +272,10 @@ def _windowed(op: str, child: Node, window: int, ctx: Context, back: int) -> flo
     if op in OPS:
         return moment(op, _window_slice(child, window + 1, ctx, back))
     xs = _window_slice(child, window, ctx, back)
+    # A NaN, such as a bar with no volume, has no order, so these three would depend on where
+    # it falls. They give NaN, as mean and sum do, and a comparison with NaN is false.
+    if op in ("median", "min", "max") and any(math.isnan(x) for x in xs):
+        return math.nan
     if op == "mean":
         return statistics.fmean(xs)
     if op == "min":
