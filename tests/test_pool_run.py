@@ -75,21 +75,21 @@ def test_each_switch_of_a_gate_pays_to_move_the_whole_sleeve():
 
     spec = replace(GATED, sizes={"a": 2.0}, inside={"a": (True, False, False, True, True, True)})
     covers = {"a": spans(T, T)}
-    run = applied(spec, covers, {"a": [1.0] * 6}, {"a": [0.01] * 6}, charge)
+    run = applied(spec, {"a": T}, covers, {"a": [1.0] * 6}, {"a": [0.01] * 6}, charge)
     assert calls == [("a", 0, 2.0), ("a", 3, 2.0)]  # it leaves period 0's and enters period 3's
     assert run.excess["a"] == pytest.approx([0.02, -0.002, 0.0, 0.018, 0.02, 0.02])
     assert run.exposures["a"] == [2.0, 0.0, 0.0, 2.0, 2.0, 2.0]
     assert run.charge("a", 4, 0.5) == pytest.approx(0.001)
     assert calls[-1] == ("a", 4, 1.0)
-    assert applied(replace(spec, sizes={}), covers, {"a": [1.0] * 6}, {"a": [0.01] * 6},
+    assert applied(replace(spec, sizes={}), {"a": T}, covers, {"a": [1.0] * 6}, {"a": [0.01] * 6},
                    charge).charge("a", 4, 0.5) == pytest.approx(0.0005)  # fmt: skip
-    assert applied(spec, covers, {"a": [1.0] * 6}, {"a": [0.01] * 6}, None).charge is None
+    assert applied(spec, {"a": T}, covers, {"a": [1.0] * 6}, {"a": [0.01] * 6}, None).charge is None
 
 
 def test_a_sleeve_outside_its_dates_has_no_factor_and_pays_no_switch():
     covers = {"a": spans(T[2:4], T)}
     spec = replace(GATED, inside={"a": (True, True)})
-    run = applied(spec, covers, {"a": [1.0, 1.0]}, {"a": [0.0] * 6}, lambda *_a: 1.0)
+    run = applied(spec, {"a": T[2:4]}, covers, {"a": [1.0, 1.0]}, {"a": [0.0] * 6}, lambda *_a: 1.0)
     assert run.factors["a"] == [0.0 if k is None else 1.0 for k in covers["a"]]
     assert run.excess["a"] == [0.0] * 6
 

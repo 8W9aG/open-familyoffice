@@ -57,6 +57,21 @@ def test_an_empty_block_gives_the_defaults_and_needs_no_regimes(tmp_path):
         ({"gates": {"z": "calm"}}, "the pool's gates names z, not held"),
         ({"gates": {"a": "panic"}}, "the pool's gates name panic, no regime of"),
         ({"size": 1}, "unknown size"),
+        ({"risks": {"z": 0.1}, "warm_up": 9}, "the pool's risks names z, not held"),
+        (
+            {"risks": {"a": 0}, "warm_up": 9},
+            "the pool's risk of a is 0: give a volatility a year above 0 and at most 1$",
+        ),
+        ({"risks": {"a": 1.1}, "warm_up": 9}, "the pool's risk of a is 1.1"),
+        (
+            {"risks": {"b": 0.1, "a": 0.1}, "sizes": {"a": 1, "b": 1}, "warm_up": 9},
+            "the pool gives a, b a size and a risk",
+        ),
+        ({"risks": {"a": 0.1}}, "the pool's warm_up is None: give whole days above 0"),
+        ({"risks": {"a": 0.1}, "warm_up": 0}, "the pool's warm_up is 0"),
+        ({"risks": {"a": 0.1}, "warm_up": True}, "the pool's warm_up is True"),
+        ({"risks": {"a": 0.1}, "warm_up": 2.5}, "the pool's warm_up is 2.5"),
+        ({"warm_up": 9}, "the pool's warm_up goes only with risks"),
         ({"search": {"trials": 9}}, "missing variance"),
         ({"search": {"trials": 1, "variance": 1}}, "search has 1 trials: give 2 or more"),
         ({"search": {"trials": True, "variance": 1}}, "search has True trials"),
@@ -90,6 +105,28 @@ def test_a_portfolio_s_error_names_its_file(tmp_path):
 def test_a_block_states_its_search(tmp_path):
     found = _read(tmp_path, {"search": {"trials": 2, "variance": 1}})
     assert (found.trials, found.variance) == (2, 1.0)
+
+
+def test_a_block_gives_a_strategy_a_risk_in_place_of_a_size(tmp_path):
+    found = _read(tmp_path, {"sizes": {"b": 2}, "risks": {"a": 1}, "warm_up": 1})
+    assert (found.sizes, found.risks, found.warm_up) == ({"b": 2.0}, {"a": 1.0}, 1)
+    assert isinstance(found.risks["a"], float)
+    # The risks are in the fingerprint, and a pool with none keeps its own.
+    assert found.hashed()["risks"] == {"a": 1.0} and found.hashed()["warm_up"] == 1
+    assert not {"risks", "warm_up"} & set(_read(tmp_path, {}).hashed())
+
+
+def test_a_pool_with_risks_is_not_live(tmp_path):
+    f = {"pool": {"risks": {"a": 0.1}, "warm_up": 9}, "status": "live"}
+    with pytest.raises(RegistryError) as error:
+        read(_path(tmp_path), f, SHARED_POOL, ["a"])
+    assert str(error.value) == (
+        f"{tmp_path / 'portfolios' / 'p.yaml'}: a pool with risks can't be live: the paper trade "
+        "reads only paper records, which have no past to size from")  # fmt: skip
+    assert read(_path(tmp_path), {**f, "status": "prelive"}, SHARED_POOL, ["a"]).risks
+    sized = read(_path(tmp_path), {"pool": {"sizes": {"a": 1}}, "status": "live"},
+                 SHARED_POOL, ["a"])  # fmt: skip
+    assert sized.sizes == {"a": 1.0}
 
 
 def test_a_block_needs_the_shared_pool(tmp_path):
