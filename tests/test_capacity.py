@@ -3,7 +3,7 @@
 import math
 import statistics
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, time, timedelta
 
 import pytest
 
@@ -135,6 +135,22 @@ def test_a_fill_is_charged_against_the_wealth_at_its_days_first_period():
     one = capacity.drag(_run(m, [0.0] * (len(times) - 1), trades), m, CAPITAL)
     assert one > 0
     assert capacity.drag(_run(m, returns, trades), m, CAPITAL) == pytest.approx(one)
+
+
+def test_a_fill_on_the_end_bar_is_charged_against_the_last_wealth():
+    # The run's last fill is on its end bar, after its last period: a day with no period start.
+    m = _market()
+    periods = DAYS - 1
+    returns = [0.0] * (periods - 1) + [1.0]  # the last period doubles the wealth
+    drag = capacity.drag(_run(m, returns, [_buy(m, periods)]), m, CAPITAL)
+    # The fill pays its impact at the day's start. The open position pays again to close at
+    # the end bar's time, on top of the day's order. Both are charged on the last wealth, 2 × C₀.
+    impact = Impact(m, y=1.0)
+    opened = impact.share("A", datetime.combine(m.times[periods].date(), time(), UTC), 1000.0)
+    assert opened == pytest.approx(_share(periods, 1000.0))
+    closed = impact.share("A", m.times[periods], 1000.0)
+    cost = (opened + closed) * CLOSES[periods] * 1000.0 / (2 * CAPITAL)
+    assert drag == pytest.approx(cost / periods)
 
 
 def test_the_stress_report_carries_the_capacity():
