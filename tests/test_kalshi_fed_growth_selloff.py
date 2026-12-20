@@ -65,3 +65,21 @@ def test_step_buys_nothing_without_the_yield():
     c = _contract("KXFED-24SEP-T5.25", 0.50)
     assert m.step(AT, [c], _params(two=None))[0] == []
     assert m.step(AT, [c], {})[0] == []
+
+
+def test_step_buys_when_the_yield_falls_by_exactly_yield_move():
+    c = _contract("KXFED-24SEP-T5.25", 0.50)
+    two = [Bar((LAST - timedelta(days=14)).isoformat(), {"value": 4.50}),
+           Bar(LAST.isoformat(), {"value": 4.25})]  # fmt: skip
+    params = {SIGNALS: {selloff.SIGNAL: _spy(-0.08), m.YIELD: two}, "yield_move": 0.25}
+    assert m.step(AT, [c], params)[0] == [Order(c.market, NO, selloff.STAKE)]
+
+
+def test_step_reads_the_yield_over_lookback_days():
+    c = _contract("KXFED-24SEP-T5.25", 0.50)
+    spy = [Bar((LAST - timedelta(days=21)).isoformat(), {selloff.FIELD: 500.0}),
+           *_spy(-0.08)]  # fmt: skip
+    # The yield falls 0.10 over 14 days, too little, and 0.20 over 21 days, enough.
+    params = {SIGNALS: {selloff.SIGNAL: spy, m.YIELD: _yield(-0.10)}}
+    assert m.step(AT, [c], params)[0] == []
+    assert m.step(AT, [c], params | {"lookback": 21})[0] == [Order(c.market, NO, selloff.STAKE)]

@@ -1,9 +1,9 @@
 {
   "strategy": "kalshi-fed-growth-selloff",
-  "fingerprint": "20432b730b3688fd21692c281f738635a7d0ef74781addc9ed8666b6c1f3990d",
+  "fingerprint": "efdba11ccfd1a83aaffe208e83bbcd0f1c34da19f0bd051b6a9db3ecf2fd2766",
   "family": "kalshi-fed-stock-selloff",
   "context": "2e014a47cb5380b44b29a3527d486d912013d46c6aa5a45a9c573c08892b7232",
-  "run": "2026-12-20T16:25:37.083658+00:00",
+  "run": "2026-12-20T16:32:00.772533+00:00",
   "start": "2021-07-04T00:00:00+00:00",
   "end": "2026-12-20T00:00:00+00:00",
   "periods": 1996,

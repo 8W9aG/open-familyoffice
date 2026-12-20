@@ -1,14 +1,14 @@
 """Buy no on the Fed threshold in doubt after a stock sell-off that the 2-year yield joins.
 
-Draw-1220161939. It revises :mod:`kalshi_fed_stock_selloff`, which bought no after every
-fall in SPY and lost on the falls that came from inflation news. At each decision, the rule
-reads SPY's daily closes from Yahoo Finance and the 2-year Treasury yield (FRED's DGS2), each
-as known then (``params["signals"]``, from the spec's ``datasets``). It buys only when SPY's
-log change over ``lookback`` days is at or below ``-move`` and the yield's change over the
-same days is at or below ``-yield_move`` percentage points. A falling 2-year yield shows
-that the bond market expects a lower rate, so the fall is about growth and not inflation.
-Then the rule buys no, the side of a lower rate, on each near meeting's threshold in doubt,
-as :func:`kalshi_fed_stock_selloff.step` does.
+Draw-1220161939. It revises :mod:`kalshi_fed_stock_selloff`. That rule bought no after
+every fall in SPY, and it lost on the falls that came from inflation news. At each
+decision, this rule reads SPY's daily closes from Yahoo Finance. It also reads the 2-year
+Treasury yield (FRED's DGS2). It reads each as known then, from ``params["signals"]``. It
+buys only when two conditions are true. SPY's log change over ``lookback`` days is at or
+below ``-move``. The yield's change over the same days is at or below ``-yield_move``
+points. A falling 2-year yield shows that the bond market expects a lower rate, so the fall
+is about growth and not inflation. Then the rule buys no, the side of a lower rate, on
+each near meeting's threshold in doubt, as :func:`kalshi_fed_stock_selloff.step` does.
 """
 
 from __future__ import annotations
