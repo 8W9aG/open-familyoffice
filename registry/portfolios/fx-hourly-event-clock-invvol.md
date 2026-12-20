@@ -114,3 +114,18 @@ Its currency-pair members now read Dukascopy's hourly mid bars (`dukascopy`), no
 | Deflated Sharpe ratio | 0.00 | 0.00 |
 
 The longer test agrees with the short one. Each member loses after costs over 23 years, and inverse-volatility weights do not change that.
+
+## Rerun at the quoted spread (2026-12-20, #3296)
+
+A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-05-04 to 2026-12-18, 147,805 hourly periods.
+
+| | Estimated spread before 2024 | Quoted spread |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -8.2% | -4.3% |
+| Sharpe ratio, net | -5.14 | -3.20 |
+| Maximum drawdown | -86.8% | -64.9% |
+| Costs, of capital | 111.3% | 94.4% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The costs are lower at the quoted spread, but the verdict does not change. So the high estimate was not the cause of the rejection.

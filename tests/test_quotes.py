@@ -1,13 +1,15 @@
 """A ticker's quoted spread replaces the estimate from its ``since`` (#841)."""
 
-from datetime import date
+from dataclasses import replace
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
-from open_familyoffice import units
+from open_familyoffice import quotes, units
+from open_familyoffice.backtests import context_fingerprint
 from open_familyoffice.fields import RegistryError
-from open_familyoffice.quotes import Spread, quoted, spread
+from open_familyoffice.quotes import Spread, hourly_key, own_spreads, quoted, spread
 
 PATH = Path("registry/tickers/X.yaml")
 BLOCK = {"bps": 1, "since": date(2001, 4, 9), "source": "https://example.org/x",
@@ -75,3 +77,77 @@ def test_the_harness_charges_the_quoted_spread():
     assert any(v > 0.0001 for v in plain.spreads["AAA"].values())
     assert set(cheap.spreads["AAA"].values()) == {0.0001}
     assert set(cheap.spreads["AAA"]) >= {t.strftime("%Y-%m") for t in cheap.times}
+
+
+QUOTE = Spread(1.0, date(2024, 1, 1), "https://example.org", date(2026, 12, 1))
+HOUR = datetime(2010, 3, 1, 21, tzinfo=UTC)
+
+
+def _hourly(spreads, close=2.0):
+    """Hourly stored lines from HOUR on, one for each quoted spread (None for no quote)."""
+    return [{"time": (HOUR + timedelta(hours=i)).isoformat(),
+             "seen_at": (HOUR + timedelta(hours=i + 1)).isoformat(),
+             "values": {"Close": close, "High": close * 1.01, "Low": close * 0.99}
+             | ({} if s is None else {"Spread": s})} for i, s in enumerate(spreads)]  # fmt: skip
+
+
+def test_a_bar_s_own_quote_is_charged_when_it_is_wider_than_the_registry_s():
+    bars = [(HOUR + timedelta(hours=i), v) for i, v in enumerate([
+        {"Close": 2.0, "Spread": 0.001},  # 5 bp, wider than the registry's 1
+        {"Close": 2.0, "Spread": 0.0001},  # 0.5 bp, a bank's price that a client doesn't get
+        {"Close": 2.0, "Spread": -0.001},  # a crossed quote
+        {"Close": 2.0}, {"Close": 0.0, "Spread": 0.001}, {"Spread": 0.001},
+        {"Close": 0.5, "Spread": 0.001},  # 20 bp
+    ])]  # fmt: skip
+    times = [t for t, _ in bars]
+    found = own_spreads(bars, QUOTE)
+    assert found == pytest.approx(
+        {times[0]: 0.0005, times[1]: 0.0001, times[2]: 0.0001, times[6]: 0.002}
+    )
+    assert own_spreads(bars, None) == {}  # the bank's quote alone is only a lower bound
+
+
+def test_a_fill_pays_its_own_bar_s_quote_and_the_month_s_spread_without_one():
+    from open_familyoffice.harness import market
+
+    end = datetime(2026, 1, 1, tzinfo=UTC)
+    m = market({"P": _hourly([0.002, None, 0.004, 0.00001])}, end, None, {"P": QUOTE})
+    m = replace(m, spreads={"P": {"2010-03": 0.03}})
+    paid = [m.spread("P", HOUR + timedelta(hours=i)) for i in range(4)]
+    assert paid == pytest.approx([0.001, 0.03, 0.002, 0.0001])  # from before the quote's since
+    assert m.spread("P", datetime(2010, 4, 1, tzinfo=UTC)) == 0.0  # no estimate yet
+    assert market({"P": _hourly([0.002, 0.002])}, end).bar_spreads == {"P": {}}
+
+
+def test_the_simulation_charges_each_fill_its_bar_s_quote():
+    from open_familyoffice.harness import market, simulate
+    from tests.test_harness import FREE
+
+    end = datetime(2026, 1, 1, tzinfo=UTC)
+    m = market({"P": _hourly([0.002, 0.02, 0.002])}, end, None, {"P": QUOTE})
+    weights = iter([{"P": 1.0}, {}])
+    run = simulate(m, lambda now, held: next(weights), FREE, 1000.0)
+    # Half of 10 bp on the way in. Half of 100 bp on the way out, on what is left.
+    assert [t.costs for t in run.trades] == pytest.approx([0.5, 5.0], rel=1e-3)
+
+
+def test_the_datasets_marked_as_quoting_are_those_whose_pairs_hash_it():
+    assert (
+        hourly_key(units.Source("dukascopy", "EURUSD"), QUOTE) == "dukascopy/EURUSD at its quotes"
+    )
+    assert hourly_key(units.Source("dukascopy", "EURUSD"), None) == "dukascopy/EURUSD"
+    spy = units.Source("alpha-vantage-intraday", "SPY")
+    assert hourly_key(spy, QUOTE) == "alpha-vantage-intraday/SPY"
+
+
+def test_only_an_hourly_record_on_quoting_bars_hashes_the_new_cost(monkeypatch):
+    reg = units.load()
+
+    def contexts():
+        ids = ("eurusd-us-hours", "pre-fomc-drift-hourly", "fx-majors-tsmom")
+        return {s: context_fingerprint(reg, reg.strategies[s]) for s in ids}
+
+    now = contexts()
+    monkeypatch.setattr(quotes, "QUOTING", frozenset())
+    before = contexts()
+    assert [s for s in now if now[s] != before[s]] == ["eurusd-us-hours"]
