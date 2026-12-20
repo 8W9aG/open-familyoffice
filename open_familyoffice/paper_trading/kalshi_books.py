@@ -94,8 +94,11 @@ def club(name: str, known: Iterable[str]) -> str | None:
         return None
     mine = words(name)
     # One name's words are all in the other's when they share as many as the shorter name has.
-    fits = {both[1] for both in clubs.items()
-            if any(len(words(n) & mine) == min(len(words(n)), len(mine)) for n in both)}  # fmt: skip
+    fits = {
+        both[1]
+        for both in clubs.items()
+        if any(len(words(n) & mine) == min(len(words(n)), len(mine)) for n in both)
+    }
     return fits.pop() if len(fits) == 1 else None
 
 
