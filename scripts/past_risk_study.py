@@ -2,10 +2,16 @@
 
 ``scripts/past_risk_pool.py`` pools the members' own runs under four rules of size. This study
 first checks the two ends against the recorded backtests: the portfolio's own and its
-parent's. It then splits the gap between the two into the warm-up year and the sizes, and
-writes the rest of the paper's numbers: results by span, the best member, the shares of risk
-and return, each member left out, the factor loadings, Lo's correction, the two crises and the
-length of a paper trade. It writes ``papers/eight-sources-past-risk/results.jsonl``.
+parent's. It then splits the gap between the two into the warm-up year and the sizes.
+
+It also writes the paper's other numbers:
+
+- the results by span, and the best member.
+- each member's share of the risk and the return, and the pool without it.
+- the factor loadings, and Lo's correction.
+- the two crises, and the length of a paper trade.
+
+It writes ``papers/eight-sources-past-risk/results.jsonl``.
 
     uv run python scripts/past_risk_study.py --store <a store with every member's series>
 """

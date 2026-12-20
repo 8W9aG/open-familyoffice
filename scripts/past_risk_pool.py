@@ -1,8 +1,8 @@
 """Pool the eight sources' own runs again under other rules of size (#3755).
 
-The paper on ``eight-sources-past-risk`` asks how much of its parent's Sharpe ratio the sizes'
-hindsight gave, and which part of the rule lost it. This module replays the eight members once,
-then runs the harness's own shared pool on those runs, with a size for each member and period:
+The paper on ``eight-sources-past-risk`` asks what the hindsight in its parent's sizes was
+worth. This module replays the eight members once. Then it runs the harness's own shared pool
+on those runs, with a size for each member and period. There are four rules of size:
 
 - ``hindsight``: the parent's size, from the member's whole record.
 - ``warm-up only``: the parent's size, but 0 until the member has a size from its past.

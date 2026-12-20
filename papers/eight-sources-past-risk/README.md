@@ -157,7 +157,7 @@ Figure 4 and Table 3 give the cost, by taking the hindsight from one member at a
 
 **Figure 4.** The fall in the pool's daily Sharpe ratio over the full run when one member is sized from its past only, with its warm-up year, and the other seven keep the parent's sizes.
 
-This corrects a reading in the parent's paper, which suggested that the loss comes from members whose volatility rose, so that their early sizes were too large. Gold and crypto timing did start with too large a size, but within a year both were below the parent's, and they cost the pool almost nothing. The more expensive error was the opposite one. Over the eight members, the sizes that were too small cost 0.049 in sum, and those that were too large 0.024. A member that starts in a turbulent time is held too small for years, because an expanding window forgets nothing. A rolling window would forget, but its length would be one more parameter to choose, and we did not try one.
+This differs from a reading in the parent's paper, which suggested that the loss comes from members whose volatility rose, so that their early sizes were too large. Gold and crypto timing did start with too large a size, but within a year both were below the parent's, and they cost the pool almost nothing. The more expensive error was the opposite one. Over the eight members, the sizes that were too small cost 0.049 in sum, and those that were too large 0.024. A member that starts in a turbulent time is held too small for years, because an expanding window forgets nothing. A rolling window would forget, but its length would be one more parameter to choose, and we did not try one.
 
 ## Does the pool beat its best member?
 

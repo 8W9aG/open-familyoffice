@@ -128,7 +128,7 @@ def sizes(lines: list[dict]) -> str:  # long-function: eight small panels, built
     return fig.render()
 
 
-def split(lines: list[dict]) -> str:
+def split(lines: list[dict]) -> str:  # long-function: paired bars by span, with alt text
     """Figure 2: the warm-up's part and the sizes' part of the gap, by span.
 
     Args:
@@ -157,6 +157,7 @@ def split(lines: list[dict]) -> str:
             for s, name in SPAN_NAMES
         ),
     )
+    # The axis holds a negative part too, so that a later rerun can't draw outside the panel.
     every = [rows[s][k] for s, _ in SPAN_NAMES for k in ("warm_up", "sizes")]
     low, high = min(-0.05, *every) - 0.02, max(0.2, *every) + 0.06
     step = 44
@@ -268,6 +269,7 @@ def wealth(lines: list[dict]) -> str:  # long-function: two panels, growth and f
     top.head("growth of 1 (log scale)")
     low.grid_y([-10, -5, 0], 0)
     low.head("fall from peak, %")
+    # Bills never fall, so they have no line in the lower panel.
     for key, cls, _, _ in series:
         top.curve(xs, [math.log10(m[key]) for m in months], cls)
         if key != "bills":
