@@ -30,6 +30,7 @@ from open_familyoffice.bartime import per_year, per_year_stamps
 from open_familyoffice.change_moments import OPS, moment
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.grammar import comps, periods
+from open_familyoffice.grammar.event_windows import event_window
 from open_familyoffice.grammar.window_slices import SLICED, sliceable, sliced
 from open_familyoffice.interpreter_context import (
     CLOSE,
@@ -42,7 +43,6 @@ from open_familyoffice.interpreter_context import (
     _clocked,
     _Track,
     clock_of,
-    event_window,
 )
 from open_familyoffice.overnight import panel
 from open_familyoffice.regimes import reads as regime_reads
