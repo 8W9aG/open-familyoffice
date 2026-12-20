@@ -6,9 +6,11 @@ import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import pytest
 
+from open_familyoffice import literature, paper_index
 from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import clear_xbrl
 
@@ -45,6 +47,54 @@ def _no_simulation_cache(monkeypatch, tmp_path):
     from open_familyoffice.phases import simulated
 
     monkeypatch.setattr(simulated, "default_root", lambda: tmp_path / simulated.SIMULATIONS)
+
+
+# The folders whose README.md the site build generates, each with the module that writes it.
+# Git ignores both files, so a checkout can have an old copy, or none.
+ROOT = Path(__file__).parents[1]
+INDEX_FOLDERS = {literature: ROOT / literature.LITERATURE, paper_index: ROOT / paper_index.PAPERS}
+REAL_INDEXES = frozenset(str(folder / mod.INDEX) for mod, folder in INDEX_FOLDERS.items())
+
+
+def _refuse_index_writes(event: str, args: tuple) -> None:
+    """Fail a test that opens a real generated index to write it (#3701).
+
+    Another worker can build the site at that moment, and its pages then change between two
+    builds. This is an audit hook, so it sees each ``open`` of this process, whatever code calls
+    it. It does not see a subprocess.
+    """
+    if event != "open":
+        return
+    path, _, flags = args
+    if isinstance(path, int) or not flags & (os.O_WRONLY | os.O_RDWR):
+        return  # a file that is already open, or a read
+    if os.path.abspath(os.fsdecode(path)) in REAL_INDEXES:
+        raise AssertionError(f"a test writes the real {os.fsdecode(path)}: use tmp_path (#3701)")
+
+
+sys.addaudithook(_refuse_index_writes)
+
+
+@pytest.fixture(autouse=True)
+def _no_real_index(monkeypatch):
+    """No test writes the real literature or papers index (#3701).
+
+    ``site.main`` writes both. Here ``write_index`` does nothing for the real folder, and
+    works as usual for any other.
+    """
+
+    def skip_real(module, real):
+        write = module.write_index
+
+        def write_index(folder=real, *args, **kwargs):
+            if Path(folder).resolve() == real.resolve():
+                return folder / module.INDEX
+            return write(folder, *args, **kwargs)
+
+        return write_index
+
+    for module, real in INDEX_FOLDERS.items():
+        monkeypatch.setattr(module, "write_index", skip_real(module, real))
 
 
 @pytest.fixture(autouse=True)
