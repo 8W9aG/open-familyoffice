@@ -51,13 +51,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import weather_kalshi_measures as wm  # noqa: E402
 from weather_kalshi_results import CITIES, DECISIONS, results  # noqa: E402
 
-from open_familyoffice.data.markets import kalshi  # noqa: E402
+from open_familyoffice.data.markets import kalshi, web  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PAPER = "weather-forecast-kalshi"
 OUT = ROOT / "papers" / PAPER / "results.jsonl"
 CACHE = Path.home() / ".cache" / "open-familyoffice" / "weather-study"
-AGENT = kalshi.AGENT  # a generic client name, with no personal details
+AGENT = web.AGENT  # the project and its repository, with no personal details
 
 FIRST = date(2021, 3, 1)  # Open-Meteo's GFS 2 m temperature archive starts in March 2021
 LAST = date(2026, 12, 15)  # the last day of the sample: every market of it has settled

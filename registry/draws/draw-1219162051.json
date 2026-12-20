@@ -1,0 +1,17 @@
+{
+  "id": "draw-1219162051",
+  "drawn_at": "2026-12-19T16:20:51.271097+00:00",
+  "seed": 271097,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "fx",
+  "horizon": "hourly",
+  "unit": "usd-fix-reversal-euro-pound",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1219162051"
+}

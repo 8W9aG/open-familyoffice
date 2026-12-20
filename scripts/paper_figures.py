@@ -84,7 +84,7 @@ import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
 import unit_paper_figures  # noqa: E402
 import volspy_figures  # noqa: E402
-import wallet_wide_figures as wallets  # noqa: E402  (both wallet papers)
+import wallet_every_figures as wallets  # noqa: E402  (the three wallet papers)
 import weather_kalshi_figures as weather_kalshi  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402

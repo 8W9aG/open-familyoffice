@@ -1,7 +1,7 @@
 {
   "strategy": "narrative-dcf-sp100",
   "fingerprint": "eb5758c2ae24c59883baf61804062c2e642733c7ae15d1fe37e3b2a450d5c1cd",
-  "context": "2381739780bee2ccf87374b446c7bae1be6369ba6b58d7c340967e2a71345980",
+  "context": "89b7926773cd3e5612247ea51cba9a52a7408b40598ac3a405c4be9ec10481f9",
   "run": "2026-12-16T03:59:52.639672+00:00",
   "start": "2020-02-04T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1126, one-sided p 0.8063 over 83 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.021068 (#2948), and its mean excess over the benchmark is -0.000128"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.021068 a period (#2948); its mean excess over the benchmark is -0.000128 a period"
     },
     {
       "name": "maximum drawdown",
@@ -60,8 +60,8 @@
     },
     {
       "name": "survivorship",
-      "passed": true,
-      "reason": "not applicable (#1058): it reads alpha-vantage-earnings, yahoo-finance, which drop delisted assets, but it names a fixed set of tickers, so no asset leaves its universe"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#3682): it names 20 single stocks (AAPL, AMZN, CAT, COST, CRM, ...), and its rule doesn't read which stocks were in the universe at the time. The list was chosen after the run's start on 2020-02-04, so it can favour stocks that did well since"
     },
     {
       "name": "regulated venues",

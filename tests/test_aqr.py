@@ -4,12 +4,13 @@ AQR's terms forbid publishing its data, so no test uses AQR's own file.
 """
 
 import io
+import tracemalloc
 import zipfile
 from datetime import timedelta
 
 import pytest
 
-from open_familyoffice.data.markets import aqr, fetchers
+from open_familyoffice.data.markets import aqr, fetchers, web
 from open_familyoffice.store import Bar
 
 MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -118,6 +119,20 @@ def test_a_part_over_the_cap_is_refused(monkeypatch):
         aqr.cells(workbook(SHEET), "QMJ Factors")
 
 
+def test_a_part_that_states_a_false_size_is_not_unpacked_whole():
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("part", bytes(20_000_000))
+    archive = zipfile.ZipFile(io.BytesIO(out.getvalue()))
+    archive.getinfo("part").file_size = 1000
+    tracemalloc.start()
+    with pytest.raises(zipfile.BadZipFile):
+        aqr._part(archive, "part")
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < 2_000_000
+
+
 def test_a_part_at_the_cap_is_read(monkeypatch):
     data = workbook(SHEET)
     biggest = max(i.file_size for i in zipfile.ZipFile(io.BytesIO(data)).infolist())
@@ -153,7 +168,7 @@ def test_the_fetcher_reads_the_file_with_a_generic_client_name(aqr_site):
     assert len(aqr.fetch("vme.Global", "monthly", "1957-08-31")) == 3  # every pull reads it all
     [(request, timeout)] = aqr_site
     assert request.full_url == aqr.URL + "Value-and-Momentum-Everywhere-Factors-Monthly.xlsx"
-    assert request.get_header("User-agent") == "open-familyoffice" and timeout == 60
+    assert request.get_header("User-agent") == web.AGENT and timeout == 60
     assert fetchers.BACKFILL["aqr-data-library"] == timedelta(days=70)
 
 

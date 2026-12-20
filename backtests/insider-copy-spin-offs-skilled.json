@@ -56,8 +56,8 @@
     },
     {
       "name": "survivorship",
-      "passed": true,
-      "reason": "not applicable (#1058): it reads spinco-prices, which drop delisted assets, but it names a fixed set of tickers, so no asset leaves its universe"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#3682): it names 92 single stocks (SPINCO-1137411, SPINCO-1164863, SPINCO-1320350, SPINCO-1365135, SPINCO-1383312, ...), and its rule doesn't read which stocks were in the universe at the time. The list was chosen after the run's start on 2001-12-26, so it can favour stocks that did well since"
     },
     {
       "name": "regulated venues",

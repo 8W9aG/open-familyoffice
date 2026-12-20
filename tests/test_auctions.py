@@ -6,6 +6,7 @@ from datetime import UTC, date, datetime, time
 import pytest
 
 from open_familyoffice import auctions as a
+from open_familyoffice.data.markets import web
 from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN
 
@@ -202,7 +203,7 @@ def test_fetch_asks_with_the_project_s_agent(monkeypatch):
     monkeypatch.setattr(a.web, "read", lambda r, what: read.append((r, what)) or b'{"ok": 1}')
     assert a.fetch("https://example.test/x") == {"ok": 1}
     assert isinstance(read[0][0], Response) and read[0][1] == "treasury auctions"
-    assert seen == [("https://example.test/x", a.AGENT, 120)]
+    assert seen == [("https://example.test/x", web.AGENT, 120)]
 
 
 def test_the_macro_calendar_reads_an_auction_series(monkeypatch):

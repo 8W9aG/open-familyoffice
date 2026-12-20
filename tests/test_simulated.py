@@ -366,6 +366,18 @@ def test_with_reruns_simulates_the_suspect_bars_on_the_cleaned_records(monkeypat
     assert set(seen[0][1]) == {"AAA", "SPY"} and Source("prices", "AAA") in seen[0][0]
 
 
+def test_the_simulate_phase_says_its_stages_and_keeps_the_prepared_suspect_bars(
+    monkeypatch, capsys
+):
+    reg, strat, _, records = _fixture()
+    monkeypatch.setattr(suspect_bars, "prepared", lambda *_a: Suspect(("ES",), 3))
+    sim = strategy_phases.simulated_strategy(reg, records, strat, _timed, AT, Settings(FREE))
+    assert sim.suspect == Suspect(("ES",), 3)
+    said = [line for line in capsys.readouterr().err.splitlines() if line.startswith("[")]
+    total = len(strategy_phases.STAGES)
+    assert said[0] == f"[1/{total}] s: {strategy_phases.STAGES[0]}"
+
+
 def test_prepared_and_simulated_give_none_for_a_strategy_with_no_future():
     reg, strat, _, records = _fixture()
     firsts = {t: Source("prices", t) for t in strat.tickers}

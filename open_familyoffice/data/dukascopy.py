@@ -35,6 +35,7 @@ import urllib.request
 from collections.abc import Callable, Iterable
 from datetime import UTC, date, datetime, timedelta
 from functools import partial
+from typing import Any
 
 from labinacan.progress import Progress
 
@@ -60,7 +61,6 @@ WAIT = 10.0  # the first pause before a retry, in seconds; each later pause is l
 TIMEOUT = 60.0  # the most seconds that one request waits
 BUDGET = 120.0  # the seconds that a later pull of one series may take, retries included
 FRIDAY, SATURDAY, SUNDAY = 4, 5, 6  # datetime.weekday()
-AGENT = f"open-familyoffice ({web.REPOSITORY})"  # the User-Agent: the project, not a browser
 
 Get = Callable[[str], bytes | None]  # reads one file's packed bytes, or None when there is none
 Candle = tuple[datetime, dict[str, float]]  # a side's candle: its start, prices and volume
@@ -86,14 +86,14 @@ def get(path: str, deadline: float = math.inf) -> bytes | None:
     if time.monotonic() >= deadline:
         raise TimeoutError(f"{DATASET}: no time left to read {path}")
     # urllib writes a header's name in its own case, so a mutant of the case is equivalent.
-    agent = {"User-Agent": AGENT}  # pragma: no mutate
+    agent = {"User-Agent": web.AGENT}  # pragma: no mutate
     # A fixed https URL and a path that the module builds.
     request = urllib.request.Request(URL + path, headers=agent)  # noqa: S310
     for attempt in range(RETRIES + 1):  # pragma: no mutate, equivalent: the last one raises
         try:
             wait = min(TIMEOUT, deadline - time.monotonic())
             with urllib.request.urlopen(request, timeout=wait) as response:  # noqa: S310
-                return bytes(response.read(MAX_BYTES + 1))
+                return _body(response, path, deadline)
         except urllib.error.HTTPError as e:
             if e.code == 404:
                 return None
@@ -104,6 +104,31 @@ def get(path: str, deadline: float = math.inf) -> bytes | None:
                 raise
         time.sleep(WAIT * (attempt + 1))
     return None  # pragma: no cover, the last attempt returns or raises
+
+
+def _body(response: Any, path: str, deadline: float) -> bytes:
+    """A reply's body, at most one byte over :data:`MAX_BYTES`, read before the deadline.
+
+    ``read1`` returns after one read of the connection, so the time is checked between reads.
+    ``read`` would wait for all the bytes, and the request's timeout limits only one wait.
+
+    Args:
+        response: The open reply.
+        path: The file's path, for the error.
+        deadline: The time on ``time.monotonic``'s clock when the pull must end.
+
+    Returns:
+        The bytes.
+
+    Raises:
+        TimeoutError: The deadline passed before the body ended.
+    """
+    body = b""
+    while chunk := response.read1(min(web.CHUNK, MAX_BYTES + 1 - len(body))):
+        body += chunk
+        if time.monotonic() >= deadline:
+            raise TimeoutError(f"{DATASET}: no time left to read {path}")
+    return body
 
 
 def _late(attempt: int, deadline: float) -> bool:

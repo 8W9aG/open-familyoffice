@@ -76,8 +76,8 @@ def coverage(narrow: Sequence[wm.Settled], wide: Sequence[wm.Settled], cutoffs: 
     """
     rows = []
     for cut in cutoffs:
-        own = _counts(m for m in narrow if m.settled <= cut)
-        every = _counts(m for m in wide if m.settled <= cut)
+        own = counts(m for m in narrow if m.settled <= cut)
+        every = counts(m for m in wide if m.settled <= cut)
         eligible = [w for w, n in own.items() if n >= min_markets]
         ratios = sorted(every[w] / own[w] for w in eligible)
         rows.append({"cutoff": cut.date().isoformat(), "eligible": len(eligible),
@@ -88,7 +88,7 @@ def coverage(narrow: Sequence[wm.Settled], wide: Sequence[wm.Settled], cutoffs: 
     return rows
 
 
-def _counts(markets: Iterable[wm.Settled]) -> dict[float, int]:
+def counts(markets: Iterable[wm.Settled]) -> dict[float, int]:
     """Each wallet's number of settled markets.
 
     Args:

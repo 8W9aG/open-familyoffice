@@ -67,7 +67,6 @@ DATASET = "cftc-cot"
 RELEASE = "release"  # the symbol of the release days
 LEGACY, DISAGG, TFF = "legacy", "disagg", "tff"  # the three reports
 API = "https://publicreporting.cftc.gov/resource/{}.json"
-AGENT = "open-familyoffice"  # the User-Agent of every request
 DATE = "report_date_as_yyyy_mm_dd"  # the API's column of a report's date
 CODE = "cftc_contract_market_code"  # the API's column of a market's code
 
@@ -182,10 +181,10 @@ def fetch(url: str) -> str:
         The text.
     """
     # urllib sets a header's name in its own case, so another case of it is the same request.
-    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed hosts)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (fixed hosts)
-        return web.read(response, "cftc").decode("utf-8", "replace")
+        return web.read(response, "cftc").decode(errors="replace")
 
 
 def query(resource: str, where: str, select: str | None = None,

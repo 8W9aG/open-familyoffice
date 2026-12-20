@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import math
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -30,7 +31,7 @@ RANKINGS = (
 TOP = "top 20 by skill"  # the latency group that the third figure draws
 
 
-def _scale(values: list[float], step: float) -> tuple[float, float]:
+def scale(values: list[float], step: float) -> tuple[float, float]:
     """The panel's range: the values' range, out to whole steps, with 0 inside it.
 
     Args:
@@ -45,26 +46,28 @@ def _scale(values: list[float], step: float) -> tuple[float, float]:
     return round(low, 2), round(high, 2)
 
 
-def _build_up(fig: Figure, panel: Panel, by: dict[str, list[dict[str, Any]]]) -> str:
+def build_up(fig: Figure, panel: Panel, by: dict[str, list[dict[str, Any]]],
+             rankings: Sequence[tuple[str, str, str]] = RANKINGS) -> str:  # fmt: skip
     """Draw each ranking's bars, one ranking at a time, with a label of the one shown.
 
     Args:
         fig: The figure.
         panel: The panel.
         by: Each ranking's rows of the decile table.
+        rankings: Each ranking, its colour class and its label, in the order that they appear.
 
     Returns:
         The motion's CSS.
     """
-    starts = [HOLD * i / (len(RANKINGS) - 1) for i in range(len(RANKINGS))]
+    starts = [HOLD * i / (len(rankings) - 1) for i in range(len(rankings))]
     css = "".join(reveal(f"r{i}", at, CYCLE) for i, at in enumerate(starts))
-    for i, (ranking, colour, _) in enumerate(RANKINGS):
+    for i, (ranking, colour, _) in enumerate(rankings):
         fig.marks.append(f'<g class="r{i}">')
         for g in by[ranking][:-1]:
             x = panel.x(g["decile"]) + (i - 1) * 14
             fig.bar(x - 6, panel.y(0.0), 12, panel.y(g["mean"]) - panel.y(0.0), f"f{colour}")
         fig.marks.append("</g>")
-    for (cls, style), (_, _, label) in zip(counter("n", starts, CYCLE), RANKINGS, strict=True):
+    for (cls, style), (_, _, label) in zip(counter("n", starts, CYCLE), rankings, strict=True):
         css += style
         fig.marks.append(f'<g class="{cls}">')
         fig.text(panel.left + panel.width, panel.top - 8, f"Showing: {label}", "head", "end")
@@ -99,12 +102,12 @@ def deciles(lines: list[dict[str, Any]]) -> str:
         f"{every['mean'] * 100:+.1f} points (t = {every['t']:.1f}).",
     )  # fmt: skip
     groups = [g for rows in by.values() for g in rows[:-1]]
-    low, high = _scale([g["mean"] for g in groups], 0.05)
+    low, high = scale([g["mean"] for g in groups], 0.05)
     panel = Panel(fig, (68, fig.body_top + 44, 590, 220), (0.5, 10.5), (low, high))
     panel.grid_y([round(low + 0.05 * k, 2) for k in range(round((high - low) * 20) + 1)], 2)
     panel.head("Mean return per dollar, next 30 days")
     panel.horizontal(0.0, "axis")
-    fig.motion = _build_up(fig, panel, by)
+    fig.motion = build_up(fig, panel, by)
     for d in range(1, 11):
         fig.text(panel.x(d), panel.top + panel.height + 16, str(d), "small", "middle")
     panel.x_title("Decile of skill at the cut-off: 1 is the lowest t-statistic, 10 the highest")
@@ -167,7 +170,7 @@ def statistics_mean(values: list[float]) -> float:
     return sum(values) / len(values) if values else 0.0
 
 
-def _delay_line(fig: Figure, panel: Panel, rows: list[dict[str, Any]], shift: float,
+def delay_line(fig: Figure, panel: Panel, rows: list[dict[str, Any]], shift: float,
                 colour: str) -> None:  # fmt: skip
     """Draw one ranking's line over the delays, with a dot and a range of 2 standard errors.
 
@@ -217,13 +220,13 @@ def latency(lines: list[dict[str, Any]]) -> str:
             for r, _, label in shown),
     )  # fmt: skip
     marks = [by[(r, d)] for r, _, _ in shown for d in delays]
-    low, high = _scale([x["mean"] + s * 2 * x["se"] for x in marks for s in (-1, 1)], 0.05)
+    low, high = scale([x["mean"] + s * 2 * x["se"] for x in marks for s in (-1, 1)], 0.05)
     panel = Panel(fig, (68, fig.body_top + 28, 500, 220), (-0.4, len(delays) - 0.6), (low, high))
     panel.grid_y([round(low + 0.05 * k, 2) for k in range(round((high - low) * 20) + 1)], 2)
     panel.head("Mean return per dollar, after the fee")
     panel.horizontal(0.0, "axis")
     for k, (r, colour, _) in enumerate(shown):
-        _delay_line(fig, panel, [by[(r, d)] for d in delays], k - 0.5, colour)
+        delay_line(fig, panel, [by[(r, d)] for d in delays], k - 0.5, colour)
     for i, d in enumerate(delays):
         fig.text(panel.x(i), panel.top + panel.height + 16, d, "small", "middle")
     panel.x_title("The follower's delay after the leader's trade")
@@ -265,7 +268,7 @@ def sides(lines: list[dict[str, Any]]) -> str:
         f"every wallet, it is {every['mean'] * 100:+.1f} points (t = {every['t']:.1f}).",
     )  # fmt: skip
     groups = [g for rows in by.values() for g in rows[:-1]]
-    low, high = _scale([g["mean"] for g in groups], 0.05)
+    low, high = scale([g["mean"] for g in groups], 0.05)
     panel = Panel(fig, (68, fig.body_top + 28, 590, 220), (0.5, 10.5), (low, high))
     panel.grid_y([round(low + 0.05 * k, 2) for k in range(round((high - low) * 20) + 1)], 2)
     panel.head("Mean return per dollar, next 30 days")

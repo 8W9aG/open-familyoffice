@@ -48,6 +48,30 @@ def test_quotes_keep_each_bookmaker_with_the_three_prices_and_cost_one_credit():
     assert set(named) == {*odds_api.BOOKS, *odds_api.EXCHANGES, *odds_api.AVERAGED}
 
 
+@pytest.mark.parametrize("bad", [None, 5, "soon", "2026-12-19T18:00:00"])
+def test_an_event_whose_kickoff_has_no_zoned_time_is_left_out(bad):
+    wrong = {**EVENT, "id": "ev0", "commence_time": bad}
+    assert [r["id"] for r in odds_api.quotes("P1", lambda *_: [wrong, EVENT])] == ["ev1"]
+    with pytest.raises(ValueError, match="^the-odds-api: no event of P1 has a kick-off with a "):
+        odds_api.quotes("P1", lambda *_: [wrong])
+
+
+def test_events_give_each_match_s_kick_off_from_the_free_endpoint():
+    asked = []
+
+    def get(url, query):
+        asked.append((url, dict(query)))
+        return [EVENT, {**EVENT, "id": "bad", "commence_time": "soon"}, {"id": "none"}]
+
+    assert odds_api.events("P1", get) == [{"id": "ev1", "kickoff": "2026-12-19T18:00:00Z"}]
+    url = "https://api.the-odds-api.com/v4/sports/soccer_portugal_primeira_liga/events"
+    assert asked == [(url, {"dateFormat": "iso"})]
+
+
+def test_a_reply_with_no_event_gives_no_row():
+    assert odds_api.quotes("P1", lambda *_: []) == []
+
+
 def test_the_average_is_the_mean_of_each_price_over_bookmakers_but_not_exchanges():
     books = {"pinnacle": [2.0, 3.0, 4.0], "williamhill": [2.2, 3.4, 3.6],
              "betfair_ex_eu": [9.0, 9.0, 9.0], "betfair_ex_au": [9.0, 9.0, 9.0],

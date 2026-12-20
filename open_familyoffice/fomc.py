@@ -247,10 +247,7 @@ def _read(url: str) -> str:
     Raises:
         ValueError: The page is larger than :data:`PAGE_MAX`.
     """
-    # A generic client name, with no contact.
-    headers = {
-        "User-Agent": "open-familyoffice"  # pragma: no mutate, equivalent: urllib normalises case
-    }  # pragma: no mutate, equivalent: urllib normalises case
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         page = web.read(response, url, PAGE_MAX)

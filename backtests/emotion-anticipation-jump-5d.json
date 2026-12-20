@@ -2,7 +2,7 @@
   "strategy": "emotion-anticipation-jump-5d",
   "fingerprint": "289170846c6f3a88644b2b973a5b8bdf87d74ccaadc4bc947e8cdb64df5f6a0b",
   "family": "emotion-fear-jump-5d",
-  "context": "74b84e0665d6cd81bd94b20667731f04e5e2e944bb1ce616778ff1c1831c5c7c",
+  "context": "ff1fd29261dc425d71d59fd28b8e86488a6d6e23f405ed8bb7aee5a4bed44c1a",
   "run": "2026-12-16T04:32:22.171658+00:00",
   "start": "2023-03-10T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.9462, one-sided p 0.9982 over 46 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.182818 (#2948), and its mean excess over the benchmark is -0.001761"
+      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.181885 a period (#2948); its mean excess over the benchmark is -0.001754 a period"
     },
     {
       "name": "maximum drawdown",
@@ -56,8 +56,8 @@
     },
     {
       "name": "survivorship",
-      "passed": true,
-      "reason": "not applicable (#1058): it reads alpha-vantage-earnings, yahoo-finance, which drop delisted assets, but it names a fixed set of tickers, so no asset leaves its universe"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#3682): it names 132 single stocks (AAPL, ABBV, ABT, ACN, ADBE, ...), and its rule doesn't read which stocks were in the universe at the time. The list was chosen after the run's start on 2023-03-10, so it can favour stocks that did well since"
     },
     {
       "name": "regulated venues",
@@ -87,7 +87,7 @@
     {
       "name": "competitor",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.001761 a period"
+      "reason": "a warning that doesn't change the verdict (#961): its mean excess over SPY is -0.001754 a period"
     },
     {
       "name": "data quality",
@@ -36526,11 +36526,11 @@
     }
   ],
   "strategy, net": {
-    "total": -0.654096392031,
-    "a year": -0.245570413635,
-    "volatility": 0.152659705957,
-    "sharpe": -2.14880715317,
-    "sortino": -2.79307693141,
+    "total": -0.651796213286,
+    "a year": -0.244241982382,
+    "volatility": 0.152887535797,
+    "sharpe": -2.13148422023,
+    "sortino": -2.77468911,
     "max drawdown": -0.68754467998
   },
   "buy and hold": {
@@ -36542,29 +36542,29 @@
     "max drawdown": -0.187928692866
   },
   "metrics": {
-    "costs": 0.355808761569,
-    "turnover": 0.35249100829,
+    "costs": 0.355338731527,
+    "turnover": 0.351725750404,
     "mean gross exposure": 0.993657505285,
     "time in market": 0.993657505285,
-    "capital efficiency": -0.317344116616,
-    "dsr": 1.89848137211e-14,
-    "sharpe": -0.11152813465,
-    "sharpe, excess": -0.130279496935,
-    "autocorrelation": -0.0396502400018,
-    "ljung-box p": 0.387988969296,
-    "beta, benchmark": -0.86038499434,
+    "capital efficiency": -0.315541040875,
+    "dsr": 2.56461518688e-14,
+    "sharpe": -0.110622813436,
+    "sharpe, excess": -0.129346512802,
+    "autocorrelation": -0.0387408507029,
+    "ljung-box p": 0.41930958826,
+    "beta, benchmark": -0.861668533512,
     "beta, market": -0.843324947421,
     "beta, market down": -0.840241156191,
     "beta, market up": -0.846228849636,
-    "excess over competitor": -0.00176072066294,
-    "excess over exposure-matched buy and hold": -0.00187818573669,
+    "excess over competitor": -0.00175358576508,
+    "excess over exposure-matched buy and hold": -0.00187105083882,
     "exposure null percentile": 0.0,
     "exposure null p-value": 1.0,
     "in-market periods": 940.0,
-    "in-market return": -0.00126344323715,
-    "in-market excess over benchmark": -0.00174107149492,
-    "in-market sharpe": -0.130667123251,
-    "in-market psr": 1.58559781926e-05
+    "in-market return": -0.00125626279739,
+    "in-market excess over benchmark": -0.00173389105516,
+    "in-market sharpe": -0.129731076648,
+    "in-market psr": 1.83553203332e-05
   },
   "factors": {
     "FF5 + momentum": {
@@ -36633,30 +36633,30 @@
   "in_market": {
     "periods": 940,
     "return": [
-      -0.00126344,
-      0.000297428
+      -0.00125626,
+      0.000298775
     ],
     "benchmark_return": [
       0.000477628,
       0.000285569
     ],
     "excess": [
-      -0.00174107,
-      0.000557335
+      -0.00173389,
+      0.000558547
     ],
     "sharpe": [
-      -0.130667,
-      0.0327553
+      -0.129731,
+      0.0327534
     ],
     "benchmark_sharpe": [
       0.0492247,
       0.0326362
     ],
     "sharpe_diff": [
-      -0.179892,
-      0.06312
+      -0.178956,
+      0.0631186
     ],
-    "psr": 1.5856e-05,
+    "psr": 1.83553e-05,
     "null_percentile": 0.0,
     "null_p_value": 1.0,
     "pool_candidate": {
@@ -37611,8 +37611,8 @@
     ["2026-12-08T05:00:00+00:00", -0.0057014, 0.0044651],
     ["2026-12-09T05:00:00+00:00", 0.004493, 0.0005384],
     ["2026-12-10T05:00:00+00:00", 0.0317919, -0.0293205],
-    ["2026-12-11T05:00:00+00:00", 0.006589, 0.0025444],
-    ["2026-12-14T05:00:00+00:00", 0.0137211, -0.0111443],
-    ["2026-12-15T05:00:00+00:00", 0.0130388, -0.0127038]
+    ["2026-12-11T05:00:00+00:00", 0.004812, 0.0025444],
+    ["2026-12-14T05:00:00+00:00", 0.0162724, -0.0111443],
+    ["2026-12-15T05:00:00+00:00", 0.019014, -0.0127038]
   ]
 }

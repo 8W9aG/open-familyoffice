@@ -11,6 +11,7 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice import congress as c
+from open_familyoffice.data.markets import web
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source
 
@@ -158,7 +159,7 @@ def test_a_session_accepts_the_notice_and_sends_its_token():
     session.accept()
     assert session.token == "tok123" and opener.timeouts == [60, 60]
     get, post = opener.requests
-    assert get.data is None and get.get_header("User-agent") == c.AGENT
+    assert get.data is None and get.get_header("User-agent") == web.AGENT
     assert post.data == b"prohibition_agreement=1&csrfmiddlewaretoken=tok123"
     assert post.get_header("X-csrftoken") == "tok123"
     assert post.get_header("Referer") == c.SENATE + "/search/"
@@ -303,7 +304,7 @@ def test_fetch_reads_a_url_with_the_project_s_agent(monkeypatch):
 
     monkeypatch.setattr(c.urllib.request, "urlopen", urlopen)
     assert c.fetch("https://example.test/x", gap=0) == b"body"
-    assert asked == [("https://example.test/x", c.AGENT, 60)]
+    assert asked == [("https://example.test/x", web.AGENT, 60)]
 
 
 def _house_get(missing=(), broken=()):

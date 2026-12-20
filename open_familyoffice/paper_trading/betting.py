@@ -6,13 +6,14 @@ A price strategy gives target shares, and a contract strategy gives orders
 match. So the paper trade reads the prices of The Odds API (:mod:`odds_api`) before kick-off.
 The tick does this for each live betting strategy:
 
-- **Pull.** It pulls the odds of each of the strategy's divisions every :data:`ODDS_EVERY`.
-  It also pulls a division's odds once in the hour before an open bet's kick-off (:mod:`closing`,
-  #3307). It doesn't when a pull in that hour was made already. One pull reads the whole league,
-  so the bets of one kick-off share it. It pulls the scores every :data:`SCORES_EVERY` while a bet
-  whose match has kicked off is open. The free plan's credits set the intervals
-  (:mod:`odds_api`, *The cost*). The tick also pulls the odds of each :data:`STANDING` division,
-  such as AFL. No strategy needs to hold it. These pulls build a history of quotes (#1504).
+- **Pull.** It reads the upcoming matches of each of the strategy's divisions, which costs no
+  credit. It pulls a division's odds when one of these matches needs a quote before its kick-off
+  (:mod:`odds_schedule`, #3598). It also pulls the odds once in the hour before an open bet's
+  kick-off (:mod:`closing`, #3307). It doesn't when a pull in that hour was made already. One pull
+  reads the whole league, so the bets of one kick-off share it. It pulls the scores every
+  :data:`SCORES_EVERY` while a bet whose match has kicked off is open. The tick also pulls the
+  odds of each :data:`STANDING` division, such as AFL, at its own interval. No strategy needs to
+  hold it. These pulls build a history of quotes (#1504).
 - **Decide.** A match is decided once. That is at the first tick whose own pull quotes the
   match with a kick-off in the next :data:`DECIDE_WITHIN`. football-data's pre-match odds are
   taken about as early, on the Tuesday or Friday afternoon before a match. The strategy's
@@ -39,17 +40,9 @@ made at ``at``. A tick with nothing to record writes no line. :func:`closing.num
 the paper record's return at the bet's price and at the best closing price. It also gives the
 closing line value (CLV), as ``betting_checks.score_reports`` does for a backtest.
 
-**The credits.** One live league costs about 240 credits a month for the 3-hourly odds. The
-daily scores cost up to 60 more while a started bet is open. A closing pull costs 1 for each
-kick-off time with a bet, when no 3-hourly pull falls in its hour. The Primeira Liga strategy
-bets about twice a week. So the closing pulls add at most about 9 credits a month, and the
-total stays under 320 of the 500.
-
-``football-odds-dispersion-named-books`` bets on 12 leagues (#3594). With P1 and AFL, the
-3-hourly odds of 13 leagues cost about 3,120 credits a month, and the scores up to 780 more. So
-the tick needs about 4,100 a month, which only a paid plan gives (20,000 for US$30 a month in
-December 2026). A pull that returns no match costs no credit. So Ligue 2 (F2) costs nothing while
-The Odds API lists it as inactive, and a league in its break costs nothing.
+**The credits.** The free plan gives 500 credits a month, and the maintainer chose to stay on it
+(#3598). The 12 leagues of ``football-odds-dispersion-named-books``, P1 and the AFL history fit
+in it. ``docs/analyses/odds-api-credits.md`` shows this on past kick-offs.
 
 No real money moves.
 """
@@ -66,22 +59,21 @@ from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import afl, football
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.data.markets.web import redact
-from open_familyoffice.paper_trading import closing
+from open_familyoffice.paper_trading import closing, odds_schedule
 from open_familyoffice.paper_trading.closing import placed as _bets
 from open_familyoffice.paper_trading.closing import results as _settled
+from open_familyoffice.paper_trading.odds_schedule import DECIDE_WITHIN
 from open_familyoffice.schedule import DAILY
 from open_familyoffice.sports.matches import TWO_WAY
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source, Strategy
 
 KIND = "strategies"  # the ledger kind of a betting strategy
-ODDS_EVERY = timedelta(hours=3)  # 8 odds pulls a day, about 240 credits a month for a league
 SCORES_EVERY = timedelta(hours=24)  # 2 credits a pull, only while a started match is open
 # The divisions whose odds the tick pulls with no live strategy on them, to build a history of
 # quotes, and how often. 4 pulls a day is about 120 credits a month (#1504).
 STANDING = {"AFL": timedelta(hours=6)}
 AVERAGE = "Avg"  # football-data's code of the market average, which fixture() gives a quote
-DECIDE_WITHIN = timedelta(hours=48)  # how long before kick-off a match is decided
 DAY = timedelta(days=1)  # the length of a paper period
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)  # the origin of the periods: each 00:00 UTC
 
@@ -117,7 +109,7 @@ def source(division: str, table: str) -> Source:
 
     Args:
         division: The division's code.
-        table: :data:`odds_api.ODDS` or :data:`odds_api.SCORES`.
+        table: :data:`odds_api.ODDS`, :data:`odds_api.SCORES` or :data:`odds_api.EVENTS`.
 
     Returns:
         The source, such as ``the-odds-api`` and ``P1/odds``.
@@ -171,6 +163,31 @@ def _pull_table(store: Store, division: str, table: str, now: datetime,
     return "ok"
 
 
+def _upcoming(division: str, store: Store, now: datetime,
+              get: odds_api.Get) -> tuple[str, list[dict[str, str]]]:  # fmt: skip
+    """Read a division's upcoming matches, at no credit, and log the pull.
+
+    Args:
+        division: The division's code.
+        store: The store.
+        now: The tick's time.
+        get: Makes a request (:func:`odds_api.request`).
+
+    Returns:
+        ``(status, events)``. The status is "ok", or why the pull was skipped or failed. Then
+        there is no event, and the next tick tries again.
+    """
+    found: list[dict[str, str]] = []
+    try:
+        found, status = odds_api.events(division, get), "ok"
+    except FetchSkipped as skipped:
+        status = redact(str(skipped))
+    except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
+        status = redact(f"error: {type(error).__name__}: {error}")[:300]
+    store.log_pull(source(division, odds_api.EVENTS), now, status)
+    return status, found
+
+
 def _due(store: Store, series: Source, every: timedelta, now: datetime) -> bool:
     """Whether a table's interval has passed since its last pull.
 
@@ -199,9 +216,10 @@ def pull(registry: Registry, store: Store, now: datetime,
 
     Returns:
         Each table's status by its key (``store.series_key``), "ok", "not due", or why it was
-        skipped or failed. A division's scores are listed only while a bet on a match that has
-        kicked off is open. A :data:`STANDING` division that no live strategy holds is pulled at
-        its own interval.
+        skipped or failed. A live strategy's division also has the status of its events. Its
+        odds are pulled when :func:`odds_schedule.due` or :func:`closing.due` says so. A
+        division's scores are listed only while a bet on a match that has kicked off is open. A
+        :data:`STANDING` division's odds are pulled at its own interval, held or not.
     """
     pending: dict[str, list[dict[str, Any]]] = {}  # each division's open bets
     for s in live(registry):
@@ -213,18 +231,22 @@ def pull(registry: Registry, store: Store, now: datetime,
         pending.setdefault(division, [])
     statuses = {}
     for division, bets in pending.items():
-        started = any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets)
-        every = ODDS_EVERY if division in held else STANDING[division]
-        tables = [(odds_api.ODDS, every)]
-        if started:
-            tables.append((odds_api.SCORES, SCORES_EVERY))
-        for table, every in tables:
-            series = source(division, table)
-            due = _due(store, series, every, now)
-            if table == odds_api.ODDS and not due:
-                due = closing.due(store, store.last_pull(series), division, bets, now)
-            status = _pull_table(store, division, table, now, get) if due else "not due"
-            statuses[series_key(series)] = status
+        series = source(division, odds_api.ODDS)
+        last = store.last_pull(series)
+        due = division in STANDING and _due(store, series, STANDING[division], now)
+        if division in held:
+            status, events = _upcoming(division, store, now, get)
+            statuses[series_key(source(division, odds_api.EVENTS))] = status
+            done = odds_schedule.quoted(odds_api.read(store.root, odds_api.ODDS, division))
+            due = (due or odds_schedule.due(events, done, last, now)
+                   or closing.due(store, last, division, bets, now))  # fmt: skip
+        tables = [(odds_api.ODDS, due)]
+        if any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets):
+            scores = source(division, odds_api.SCORES)
+            tables.append((odds_api.SCORES, _due(store, scores, SCORES_EVERY, now)))
+        for table, wanted in tables:
+            status = _pull_table(store, division, table, now, get) if wanted else "not due"
+            statuses[series_key(source(division, table))] = status
     return statuses
 
 

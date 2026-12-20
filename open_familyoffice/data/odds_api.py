@@ -7,8 +7,10 @@ and not as bars. A match has team names, and several matches share a kick-off.
 
 **The cost.** The free plan gives 500 credits a month. One odds request costs 1 credit for
 each group of 10 named bookmakers, so :func:`quotes` names at most 10 (:data:`REQUESTED`).
-One scores request with ``daysFrom`` costs 2 credits. ``paper_trading.betting`` sets how
-often the tick pulls each table.
+One scores request with ``daysFrom`` costs 2 credits. A request of a league's events, which
+gives each match's kick-off and no price, costs none (:func:`events`). So the tick reads the
+events to choose when to pull the odds (``paper_trading.odds_schedule``, #3598).
+``paper_trading.betting`` sets how often the tick pulls the scores.
 
 **The bookmakers.** A row keeps each bookmaker's home, draw and away prices by its Odds API
 key. :data:`BOOKS` maps the bookmakers that football-data has too to football-data's codes,
@@ -58,6 +60,7 @@ KEY = "ODDS_API_KEY"  # the environment variable of the API key
 URL = "https://api.the-odds-api.com/v4/sports/{sport}/{endpoint}"
 MAX_BYTES = 2 * 1024 * 1024  # the most one reply may hold: a league's odds are about 50 KB
 ODDS, SCORES = "odds", "scores"  # the two tables, and the endpoints that fill them
+EVENTS = "events"  # the endpoint of a league's upcoming matches, with no price and at no cost
 DAYS_FROM = 3  # the days of completed matches that a scores request asks for: the API's most
 # Each football-data division and its Odds API sport key.
 SPORTS = {
@@ -189,6 +192,37 @@ def average(books: Mapping[str, Sequence[float | None]], minimum: int = MIN_AVER
     return mean[0], mean.get(1), mean[2]
 
 
+def _zoned(time: Any) -> bool:
+    """Whether a value from a reply is an ISO 8601 time with a time zone.
+
+    Args:
+        time: The value, which can be of any type.
+
+    Returns:
+        True when the tick can compare it with its own time.
+    """
+    try:
+        return datetime.fromisoformat(time).tzinfo is not None
+    except (TypeError, ValueError):
+        return False
+
+
+def events(division: str, get: Get = request) -> list[dict[str, str]]:
+    """Each upcoming match of a division, without prices. The request costs no credit.
+
+    Args:
+        division: The division's code.
+        get: Makes a request (:func:`request`).
+
+    Returns:
+        One row per match: ``id``, as :func:`quotes` gives it, and ``kickoff`` (ISO 8601, UTC).
+        An event whose kick-off is not a time with a zone is left out.
+    """
+    found = get(URL.format(sport=sport(division), endpoint=EVENTS), {"dateFormat": "iso"})
+    return [{"id": e["id"], "kickoff": e["commence_time"]} for e in found
+            if _zoned(e.get("commence_time"))]  # fmt: skip
+
+
 def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
     """Each upcoming match of a division, with each requested bookmaker's prices now.
 
@@ -200,18 +234,27 @@ def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
         One row per match: ``id``, ``kickoff`` (ISO 8601, UTC), ``home``, ``away``, and
         ``books``, each bookmaker's ``[home, draw, away]`` by its Odds API key. A bookmaker
         without the three prices is left out. In a :data:`TWO_WAY` division the draw can be
-        None, and the teams keep The Odds API's names.
+        None, and the teams keep The Odds API's names. An event whose kick-off is not a time
+        with a zone is left out.
+
+    Raises:
+        ValueError: The reply has events, and none has a kick-off with a zone.
     """
     two_way = division in TWO_WAY
     query = {"markets": "h2h", "oddsFormat": "decimal", "dateFormat": "iso",
              "bookmakers": ",".join(TWO_WAY.get(division, REQUESTED))}  # fmt: skip
     rows = []
-    for event in get(URL.format(sport=sport(division), endpoint=ODDS), query):
+    events = get(URL.format(sport=sport(division), endpoint=ODDS), query)
+    for event in events:
+        if not _zoned(event.get("commence_time")):
+            continue
         books = {b["key"]: p for b in event.get("bookmakers", [])
                  if (p := _prices(event, b, two_way))}  # fmt: skip
         rows.append({"id": event["id"], "kickoff": event["commence_time"],
                      "home": event["home_team"], "away": event["away_team"],
                      "books": books})  # fmt: skip
+    if events and not rows:
+        raise ValueError(f"{DATASET}: no event of {division} has a kick-off with a time zone")
     return rows
 
 

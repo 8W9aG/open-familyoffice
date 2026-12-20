@@ -2,12 +2,14 @@
 
 import io
 import lzma
+import math
 import urllib.error
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
 from open_familyoffice.data import dukascopy as dk
+from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import FETCHERS, HOURLY_BACKFILL
 from open_familyoffice.schedule import HOURLY
 
@@ -179,9 +181,9 @@ def test_fetch_refuses_daily_bars_and_is_registered():
 class Reply(io.BytesIO):
     sizes: list = []
 
-    def read(self, size=-1):
+    def read1(self, size=-1):
         self.sizes.append(size)
-        return super().read(size)
+        return super().read1(size)
 
     def __enter__(self):
         return self
@@ -196,7 +198,7 @@ def test_get_retries_then_returns_the_file_or_none(monkeypatch):
 
     def urlopen(request, timeout):
         calls.append((request.full_url, timeout))
-        assert request.get_header("User-agent") == dk.AGENT
+        assert request.get_header("User-agent") == web.AGENT
         reply = replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
@@ -207,9 +209,32 @@ def test_get_retries_then_returns_the_file_or_none(monkeypatch):
     assert dk.get("EURUSD/2024/00/BID_candles_hour_1.bi5") == b"data"
     assert calls[0] == (dk.URL + "EURUSD/2024/00/BID_candles_hour_1.bi5", dk.TIMEOUT)
     assert sleeps == [dk.WAIT, 2 * dk.WAIT]
-    assert Reply.sizes[-1] == dk.MAX_BYTES + 1  # reads at most one byte past the cap
     replies.append(urllib.error.HTTPError("u", 404, "none", {}, None))
     assert dk.get("x") is None
+
+
+def test_a_body_is_read_in_parts_to_one_byte_past_the_cap(monkeypatch):
+    monkeypatch.setattr(dk, "MAX_BYTES", 10)
+    monkeypatch.setattr(dk.web, "CHUNK", 4)
+    Reply.sizes.clear()
+    assert dk._body(Reply(b"x" * 20), "x", math.inf) == b"x" * 11
+    assert Reply.sizes == [4, 4, 3, 0]  # the read of 0 bytes ends the loop
+    assert dk._body(Reply(b"x" * 10), "x", math.inf) == b"x" * 10
+
+
+def test_a_slow_body_stops_at_the_deadline(monkeypatch):
+    clock = Clock(monkeypatch, took=0.0)
+
+    class Slow(Reply):
+        def read1(self, size=-1):
+            clock.now += 10.0
+            return super().read1(1)
+
+    monkeypatch.setattr(dk.urllib.request, "urlopen", lambda *_, **__: Slow(b"x" * 100))
+    with pytest.raises(TimeoutError, match="^dukascopy: no time left to read x$"):
+        dk.get("x", deadline=1030.0)
+    assert clock.now == 1030.0  # and no pause or second try
+    assert dk._body(Slow(b"xy"), "x", 1060.1) == b"xy"
 
 
 @pytest.mark.parametrize(

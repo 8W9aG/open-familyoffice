@@ -1,0 +1,4 @@
+credit: Wang, 2026
+section: Trading costs and tax
+status: planned
+why: 'A fund keeps (h / (h + T))² of a cost-free backtest, with h the half-life of the signal and T the time the fund needs to trade. At $100,000 that is near 99% for the strategies that pass here, so it is no screen. #1390 would measure the decay itself.'
