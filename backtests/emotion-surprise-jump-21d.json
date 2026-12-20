@@ -2,7 +2,7 @@
   "strategy": "emotion-surprise-jump-21d",
   "fingerprint": "8a7670c1d2a9b1042222eca83f3f3f906041f74daa8935fbc09f2f0da017daa6",
   "family": "emotion-fear-jump-5d",
-  "context": "ff1fd29261dc425d71d59fd28b8e86488a6d6e23f405ed8bb7aee5a4bed44c1a",
+  "context": "74b84e0665d6cd81bd94b20667731f04e5e2e944bb1ce616778ff1c1831c5c7c",
   "run": "2026-12-16T04:53:20.236465+00:00",
   "start": "2023-04-03T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.030274 a period (#2948); its mean excess over the benchmark is -0.000296 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1699, one-sided p 0.9848 over 45 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.030274 (#2948), and its mean excess over the benchmark is -0.000296"
     },
     {
       "name": "maximum drawdown",
@@ -36547,7 +36547,7 @@
     "mean gross exposure": 1.0,
     "time in market": 1.0,
     "capital efficiency": 0.0588106600506,
-    "dsr": 0.00337688577978,
+    "dsr": 0.00339131602055,
     "sharpe": 0.0466903929847,
     "sharpe, excess": 0.0263501380842,
     "autocorrelation": -0.0278195085272,

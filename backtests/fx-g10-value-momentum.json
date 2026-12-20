@@ -1,7 +1,7 @@
 {
   "strategy": "fx-g10-value-momentum",
   "fingerprint": "4f30e252f01fc9cfa0106d96d4bec58b8d27a33744b15a225f53d387a12c00af",
-  "context": "1e0d8f94accf4e6a786c22ad96ba836477972fca589a636c6fe6d020b45ffe82",
+  "context": "d2039eb8058bb90ddc6b47025b17f90b85af9e8c95dfb41ba24e827ea851db20",
   "run": "2026-12-16T01:52:33.553467+00:00",
   "start": "2008-10-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.016702 a period (#2948); its mean excess over the benchmark is -0.000064 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0076, one-sided p 0.5266 over 219 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.016702 (#2948), and its mean excess over the benchmark is -0.000064"
     },
     {
       "name": "maximum drawdown",

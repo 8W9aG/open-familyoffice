@@ -1,7 +1,7 @@
 {
   "strategy": "wheat-corn-reversion",
   "fingerprint": "9b878e4eed553a261107e96f30f8ea33e25fd82219bd0da2a42627a7ce5ed7a4",
-  "context": "304553e330da2675b27921f0b7cd6d0d9aed02e12b46aa6025059ee5c70de8d8",
+  "context": "44ca177b7c18310c51e0ffb4baad02935d4c1f28a56a65418fe384c1d6139721",
   "run": "2026-12-16T01:47:55.066086+00:00",
   "start": "2001-09-05T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.005199 a period (#2948); its mean excess over the benchmark is 0.000115 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0306, one-sided p 0.3518 over 304 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.005199 (#2948), and its mean excess over the benchmark is 0.000115"
     },
     {
       "name": "maximum drawdown",

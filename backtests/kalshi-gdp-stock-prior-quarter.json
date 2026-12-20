@@ -2,7 +2,7 @@
   "strategy": "kalshi-gdp-stock-prior-quarter",
   "fingerprint": "46c0d44783496b84dcf28ab46f7aedcac34813441ea2b40067cd5a18cae7f17f",
   "family": "kalshi-gdp-stock-quarter",
-  "context": "d73d63d89dbcb252fd6047889bb69f4fb452ede19a74df577289944bce22cf5e",
+  "context": "0380f00cb5bba6199ed06d88f11b30b1d16b2a425f7ad97ceb540cd890fec052",
   "run": "2026-12-16T03:50:55.909426+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.012643 a period (#2948); its mean excess over the benchmark is -0.000017 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0497, one-sided p 0.7138 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.012643 (#2948), and its mean excess over the benchmark is -0.000017"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     "mean gross exposure": 0.00529311417328,
     "time in market": 0.636342940685,
     "capital efficiency": -1.14232489211,
-    "dsr": 0.077681115239,
+    "dsr": 0.0777051947488,
     "sharpe": 0.0640029292034,
     "sharpe, excess": -0.0126428218747,
     "in-market periods": 1279.0,

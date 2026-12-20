@@ -1,7 +1,7 @@
 {
   "strategy": "g10-fx-carry",
   "fingerprint": "4b1909219eca750f2e5f5267ef496a8201594a6415d49d1607a2ac030dae83b4",
-  "context": "1e0d8f94accf4e6a786c22ad96ba836477972fca589a636c6fe6d020b45ffe82",
+  "context": "d2039eb8058bb90ddc6b47025b17f90b85af9e8c95dfb41ba24e827ea851db20",
   "run": "2026-12-16T01:59:02.061282+00:00",
   "start": "2003-10-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.015202 a period (#2948); its mean excess over the benchmark is -0.000041 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0814, one-sided p 0.8629 over 279 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.015202 (#2948), and its mean excess over the benchmark is -0.000041"
     },
     {
       "name": "maximum drawdown",

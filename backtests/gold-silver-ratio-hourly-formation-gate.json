@@ -2,7 +2,7 @@
   "strategy": "gold-silver-ratio-hourly-formation-gate",
   "fingerprint": "5e986df7085e86321080f254c7ffc945df596b36649d194ff9c52178b665e967",
   "family": "gold-silver-ratio-hourly",
-  "context": "624bea5ce15e99db07044f43971d9c221568d9cc41a7f95f441889cf5d9b1265",
+  "context": "2642a6fcbf0e99970bb146d39b2638885f3ea4eded7c37153ac0d8eeb6e0de81",
   "run": "2026-12-18T11:52:44.179680+00:00",
   "start": "2007-05-02T14:30:00+00:00",
   "end": "2026-12-17T20:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.028946 a period (#2948); its mean excess over the benchmark is -0.000073 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3350, one-sided p 0.9999 over 236 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.028946 (#2948), and its mean excess over the benchmark is -0.000073"
     },
     {
       "name": "maximum drawdown",

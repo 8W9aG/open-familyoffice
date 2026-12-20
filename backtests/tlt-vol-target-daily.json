@@ -1,7 +1,7 @@
 {
   "strategy": "tlt-vol-target-daily",
   "fingerprint": "32df747b73abe7fb5606e5fa75ed6d9f9442f76f8d722209a1e639512332f6b8",
-  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "context": "8a4b0aeba202ac780f666548d6522a0dce6432a7ed4bd197e8803cc8614389d8",
   "run": "2026-12-19T13:50:36.325345+00:00",
   "start": "2002-10-25T04:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.002216 a period (#2948); its mean excess over the benchmark is -0.000029 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0096, one-sided p 0.7033 over 291 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.002216 (#2948), and its mean excess over the benchmark is -0.000029"
     },
     {
       "name": "maximum drawdown",
