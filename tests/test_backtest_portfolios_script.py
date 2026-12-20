@@ -49,6 +49,10 @@ def test_a_portfolio_record_keeps_each_mean_weight_and_contribution():
     reg, p, records = _world()
     e = evaluate_portfolio(reg, records, p, TARGETS, AT, Settings(FREE))
     kept = bp._portfolio_record(reg, p, e, AT)
+    # The record keeps its members' cost context, so a new cost makes it stale (#3747).
+    from open_familyoffice.portfolio_backtests import portfolio_context
+
+    assert kept["context"] == portfolio_context(reg, p)
     assert kept[backtests.WEIGHTS] == {"a": 0.6, "b": 0.4}
     shares = {s: round(e.metrics[f"contribution {s} return"].value, backtests.DIGITS) for s in "ab"}
     assert kept[backtests.CONTRIBUTIONS] == shares

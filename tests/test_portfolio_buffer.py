@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from open_familyoffice import backtests, tick
+from open_familyoffice import portfolio_backtests, tick
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings, market, simulate, strategy_policy
 from open_familyoffice.portfolios import combined, simulated_portfolio
@@ -36,10 +36,10 @@ def test_a_bad_buffer_is_refused(value):
 
 def test_the_fingerprint_reads_the_buffer_and_keeps_the_others():
     reg, p, _ = _world()
-    none = backtests.portfolio_fingerprint(reg, p)
-    assert backtests.portfolio_fingerprint(reg, replace(p, buffer=0.1)) != none
-    assert backtests.portfolio_fingerprint(reg, replace(p, buffer=0.2)) != (
-        backtests.portfolio_fingerprint(reg, replace(p, buffer=0.1)))  # fmt: skip
+    none = portfolio_backtests.portfolio_fingerprint(reg, p)
+    assert portfolio_backtests.portfolio_fingerprint(reg, replace(p, buffer=0.1)) != none
+    assert portfolio_backtests.portfolio_fingerprint(reg, replace(p, buffer=0.2)) != (
+        portfolio_backtests.portfolio_fingerprint(reg, replace(p, buffer=0.1)))  # fmt: skip
 
 
 # The rule

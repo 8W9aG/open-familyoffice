@@ -1,6 +1,7 @@
 {
   "portfolio": "fx-hourly-event-clock-invvol",
   "fingerprint": "9e5e9dc34c8eb0311aaebedff4e941b3c82d34df3fde15b009414ce79f226d1d",
+  "context": "87420d3ca5481f9c88cb2ab1a50d0f63b25632daf727bb33a3b602a1f0a8d37a",
   "run": "2026-12-18T19:39:20.779291+00:00",
   "start": "2003-05-04T22:00:00+00:00",
   "end": "2026-12-18T18:00:00+00:00",

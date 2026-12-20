@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import cash, portfolios
+from open_familyoffice import cash, portfolio_backtests, portfolios
 from open_familyoffice.costs import CostModel
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.evaluation import Check
@@ -281,7 +281,7 @@ def test_unit_keys_hash_the_spec_and_the_costs_without_the_protocol(monkeypatch)
     monkeypatch.setattr(backtests, "PROTOCOL_VERSION", 99)
     assert simulated.unit_keys(reg, "strategies", "s") == (fingerprint, context)
     p_fingerprint, p_context = simulated.unit_keys(reg, "portfolios", "p")
-    assert p_fingerprint == backtests.portfolio_fingerprint(reg, folio)
+    assert p_fingerprint == portfolio_backtests.portfolio_fingerprint(reg, folio)
     one = backtests.context_fingerprint(reg, strat, 1)
     assert p_context == hashlib.sha256(one.encode()).hexdigest()
     spread = replace(

@@ -1,6 +1,7 @@
 {
   "portfolio": "football-price-beats-reference-equal",
   "fingerprint": "ef3b154d48fb44be38aebdeff4f487bd3ef13b61c5f309e195e575e8cf6e76d1",
+  "context": "88eedec647f8794e3e81c17cb38b07c19d38d25228f622cb7f265e45dfc60cae",
   "run": "2026-12-16T06:38:13.853949+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",

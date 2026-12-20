@@ -1,6 +1,7 @@
 {
   "portfolio": "bonds-hourly-events-credit-minvar",
   "fingerprint": "2766c0c8af35dbf73dd4c5ebf2a6b61d8c16ff88c95fdcba719c9e23f252c13b",
+  "context": "ac2419a8d93c5e68bf4bc7db76cf8d5ed39cc583449707790596c7e0657ff09f",
   "run": "2026-12-16T05:25:46.263459+00:00",
   "start": "1980-01-03T05:00:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",

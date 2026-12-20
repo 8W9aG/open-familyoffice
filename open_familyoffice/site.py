@@ -26,6 +26,7 @@ from open_familyoffice import (
     home,
     literature,
     paper_index,
+    portfolio_backtests,
     tearsheet_view,
     ticker_index,
     unit_index,
@@ -209,7 +210,9 @@ def _tearsheet(
     kept = (
         recorded.load(unit, folder, registry)
         if kind == "strategies"
-        else recorded.load_portfolio(unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name)
+        else portfolio_backtests.load_portfolio(
+            unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name
+        )
     )
     record, read_at, ran, traded, failure = None, None, None, None, None
     # A portfolio's strategies' weights, for its members' table (#1351). A rule other than "equal"

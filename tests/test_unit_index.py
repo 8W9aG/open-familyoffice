@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 from labinacan.site import build as site_build
 
-from open_familyoffice import labels, site
+from open_familyoffice import labels, portfolio_backtests, site
 from open_familyoffice import unit_index as si
 from open_familyoffice.backtests import BENCHMARK, NET
 from open_familyoffice.evaluation import Estimate
@@ -367,11 +367,12 @@ def test_a_portfolio_row_beats_or_trails_its_best_member(root, tmp_path):  # noq
     members = {"hold-a": [0.02 * ((-1) ** i) + 0.004 for i in range(60)],
                "pair": [0.005 * ((-1) ** (i // 2)) for i in range(60)]}  # fmt: skip
     _portfolio_record(root, tmp_path, members)
-    from open_familyoffice import backtests as bt
     from open_familyoffice import units
 
     reg = units.load(root)
-    kept = bt.load_portfolio(reg.portfolios["mix"], reg, tmp_path / "backtests" / "portfolios")
+    kept = portfolio_backtests.load_portfolio(
+        reg.portfolios["mix"], reg, tmp_path / "backtests" / "portfolios"
+    )
     found = si.row(reg.portfolios["mix"], None, kept, None, None)
     assert found.best == "hold-a" and found.best_sharpe is not None and found.sharpe is not None
     assert found.over == pytest.approx(found.sharpe - found.best_sharpe)

@@ -19,6 +19,7 @@ from open_familyoffice import (
     cash,
     cli,
     metrics,
+    portfolio_backtests,
     portfolio_weights,
     units,
 )
@@ -363,10 +364,10 @@ def test_a_portfolio_s_fingerprint_is_the_hash_of_each_field_that_is_set(monkeyp
 
     holdings = _portfolio().holdings
     bare = SimpleNamespace(holdings=holdings, weighting="hrp", window=5, cap=None)
-    assert backtests.portfolio_fingerprint(reg, bare, "code") == sha()
+    assert portfolio_backtests.portfolio_fingerprint(reg, bare, "code") == sha()
     pool = PoolSpec(2.0)
     regime = SimpleNamespace(hashed=lambda: {"level": 1}, signal=SimpleNamespace(id="s"))
     full = SimpleNamespace(**{**vars(bare), "cap": 0.4}, buffer=0.1, regime=regime, pool=pool)
-    assert backtests.portfolio_fingerprint(reg, full, "code") == sha(
+    assert portfolio_backtests.portfolio_fingerprint(reg, full, "code") == sha(
         cap=0.4, buffer=0.1, regime={"level": 1, "signal": "s@code"},
         pool=pool.hashed())  # fmt: skip
