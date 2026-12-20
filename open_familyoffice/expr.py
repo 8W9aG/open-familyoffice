@@ -404,6 +404,7 @@ def _choices() -> dict[tuple[str, str], list[str]]:
         **spec.choices_from(),
         ("filed", "field"): list(XBRL_NAMES),
         ("cup", "field"): list(spec.CUP_FIELDS),
+        ("volume", "units"): list(spec.VOLUMES),
         ("cot", "report"): list(cot.REPORTS),
         ("cot", "field"): cot.all_fields(),
         ("greenwald", "field"): list(spec.GREENWALD_FIELDS),

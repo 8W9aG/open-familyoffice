@@ -14,7 +14,7 @@ A rule has four parts:
 - ``scale``: a node, optional, that shrinks each share (:func:`regimes.scale.scaled`, #1532).
 
 A node is a mapping with one key, its operator. ``price`` is the ticker's close (with
-``days: weekdays`` for Mon–Fri in UTC, #823). ``series`` reads a dataset aligned on bars
+``days: weekdays`` for Mon–Fri in UTC, #823), and ``volume`` its traded volume. ``series`` reads a dataset aligned on bars
 (:func:`interpreter.clock_of`, #1074). ``clock`` gives the bar hour (#821), ``month_start`` and
 ``month_end`` count calendar days (#1203), and ``forecast`` fits past OLS (#824). Ticker inputs
 read ``filed`` (#828), ``text`` (#1255), ``insider`` (#908), ``copied`` (#3385), ``followed``
@@ -79,6 +79,7 @@ COPIED = {"pick": "text", "least": "param", "hold": "param", "share": "param"}  
 GRAMMAR: dict[str, dict[str, str]] = {
     "price": {"days?": "text", "dividends?": "text"},
     "ticker": {"id": "text"},  # another of the strategy's tickers' close (#1188)
+    "volume": {"units?": "text"},  # the ticker's traded volume on each bar with a close
     "series": {"dataset": "text", "symbol": "text", "field?": "text"},
     "clock": {"zone": "text"},
     **{op: {"days": "text"} for op in MONTH_DAYS},
@@ -138,6 +139,8 @@ RULE = {"score": "node", "when?": "node", "sizing": "sizing", "scale?": "node"}
 DAYS = ("all", "weekdays")
 # What price does with a dividend: leave it out, or reinvest it on its ex-date (#1251).
 DIVIDENDS = ("excluded", "reinvested")
+# What volume counts: the units traded (shares or coins), or their value at the close.
+VOLUMES = ("traded", "quote")
 DISTRIBUTION = "distribution"  # a spinco's Form 10 distribution date (#829)
 EARNINGS = "earnings"  # a ticker's latest 8-K Item 2.02 earnings release (#2354)
 EVENTS = (DISTRIBUTION, EARNINGS)  # the events that ``since`` measures days from
@@ -223,6 +226,8 @@ def _check_choice(op: str, args: Mapping[str, Any], where: str) -> None:
         raise SpecError(f"{where}.{op}.days: one of {', '.join(DAYS)}")
     if op == "price" and args.get("dividends", "excluded") not in DIVIDENDS:
         raise SpecError(f"{where}.price.dividends: one of {', '.join(DIVIDENDS)}")
+    if op == "volume" and args.get("units", VOLUMES[0]) not in VOLUMES:
+        raise SpecError(f"{where}.volume.units: one of {', '.join(VOLUMES)}")
     for name, allowed in _FIELD_CHOICES:
         if op == name and args["field"] not in allowed:
             raise SpecError(f"{where}.{name}.field: one of {', '.join(allowed)}")

@@ -26,14 +26,22 @@ from open_familyoffice.data.markets.actions import DIVIDEND, total_index
 from open_familyoffice.data.markets.fetchers import BACKFILL
 from open_familyoffice.feed import Readings as Feed
 from open_familyoffice.overnight import reads as nights
-from open_familyoffice.spec import EVENT_WINDOWS, GRAMMAR, MONTH_DAYS, PERIODS, Parameters
+from open_familyoffice.spec import (
+    EVENT_WINDOWS,
+    GRAMMAR,
+    MONTH_DAYS,
+    PERIODS,
+    VOLUMES,
+    Parameters,
+)
 from open_familyoffice.store import KNOWN
 from open_familyoffice.tracks import _extend_track as _extend_track
 from open_familyoffice.tracks import _Track as _Track
 
 CLOSE, VALUE = "Close", "value"  # the fields that price and series read by default
+VOLUME = "Volume"  # the bar's field that volume reads
 # The inputs that read one value at each of the ticker's bars with a close (#1074, #1188).
-BAR_INPUTS = ("price", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views", "carry",
+BAR_INPUTS = ("price", "volume", "clock", *MONTH_DAYS, "insider", "copied", "followed", "views", "carry",
               "since", "ticker", *EVENT_WINDOWS, "emotion", "cup", "regime", "calm",
               *nights.INPUTS)  # fmt: skip
 INPUTS = ("series", "filed", "text", "cot", "earnings", "greenwald", "narrative", "piotroski",
@@ -365,6 +373,8 @@ class Context:
                     month_days(b.time, weekdays=weekdays, end=end) for b in bs if CLOSE in b.values
                 ],
             )
+        if op == "volume":
+            return self.data.ticker(self.ticker), lambda bs: _volumes(bs, key[2] == "quote")
         if op == "price":
             weekdays = key[2] == "True"
             return (
@@ -423,6 +433,8 @@ class Context:
             return self._reinvested(args)
         if op == "price":
             key: tuple[str, ...] = (self.ticker, CLOSE, str((args or {}).get("days") == "weekdays"))
+        elif op == "volume":
+            key = (self.ticker, VOLUME, (args or {}).get("units", VOLUMES[0]))
         elif op == "series":
             key = (args["dataset"], args["symbol"], args.get("field", VALUE))
         elif op == "clock":
@@ -442,6 +454,27 @@ class Context:
             vals = [*vals[1:], hours(acting(newest, self.now).isoformat(), key[2])]
         self.cache[key] = vals  # pragma: no mutate, equivalent: a miss works the list out again
         return vals
+
+
+def _volumes(bars: Sequence[Any], quote: bool) -> list[float]:
+    """Each bar's traded volume, for each bar with a close, as ``price`` reads them.
+
+    Args:
+        bars: The ticker's bars.
+        quote: True to give each volume's value at the bar's close, in the quote currency.
+            False to give the units traded.
+
+    Returns:
+        One value for each bar with a close. It is NaN for a bar with no volume, as
+        ``log_range`` is for a bar with no range.
+    """
+    out = []
+    for b in bars:
+        if CLOSE in b.values:
+            units = b.values.get(VOLUME)
+            out.append(math.nan if units is None
+                       else float(units) * (float(b.values[CLOSE]) if quote else 1.0))  # fmt: skip
+    return out
 
 
 def event_window(op: str, args: Mapping[str, Any], ctx: Context, back: int) -> float:
