@@ -152,7 +152,7 @@ def _read(volume: Volume, path: str) -> bytes:
 
 
 def share(volume: Volume, root: Path, kind: str, unit: str, at: datetime, fresh: bool,
-          keep: datetime | None) -> list[str]:  # fmt: skip
+          keep: datetime | None) -> list[datetime]:  # fmt: skip
     """Upload one bound bundle and its sidecar, then remove the unit's old bundles.
 
     Args:
@@ -166,7 +166,7 @@ def share(volume: Volume, root: Path, kind: str, unit: str, at: datetime, fresh:
         keep: The ``run`` time of the unit's record on main, or None to remove nothing.
 
     Returns:
-        The names of the bundles removed.
+        The as-of times of the bundles removed.
     """
     bundle, side = (f(kind, unit, at, root) for f in (simulated.path, simulated.sidecar))
     if not bundle.is_file() or not side.is_file():  # nothing was cached, so no record is bound
@@ -187,7 +187,7 @@ def share(volume: Volume, root: Path, kind: str, unit: str, at: datetime, fresh:
         for path in (simulated.path(kind, unit, t, root), simulated.sidecar(kind, unit, t, root)):
             if path.name in files:
                 volume.remove_file(_remote(path, root))
-    return [simulated.path(kind, unit, t, root).name for t in gone]
+    return gone
 
 
 def fetch(volume: Volume, root: Path, kind: str, want: Want) -> datetime | None:
@@ -207,7 +207,7 @@ def fetch(volume: Volume, root: Path, kind: str, want: Want) -> datetime | None:
     files = held(volume, kind, unit)
     if at is None:
         at = max((at_of(n) for n in files if n.endswith(BUNDLE)), default=None)
-    if at is None or simulated.path(kind, unit, at, root).name not in files:
+    if at is None or simulated.path(kind, unit, at).name not in files:
         return None
     bundle, side = (f(kind, unit, at, root) for f in (simulated.path, simulated.sidecar))
     made = _read(volume, _remote(side, root)).decode() if side.name in files else ""
@@ -304,7 +304,7 @@ def _from_env(work: Callable[..., Any], args: tuple[Any, ...]) -> Any:
     return work(volume_seed.from_env(), *args)
 
 
-def _apart(work: Callable[..., Any], *args: Any) -> Any:  # pragma: no cover (a child process)
+def _apart(work: Callable[..., Any], *args: Any) -> Any:
     """Run ``work`` on the Volume in a child process, whose Modal threads end with it (#1771).
 
     Args:
@@ -338,7 +338,7 @@ def share_apart(kind: str, items: Sequence[tuple[str, datetime]], fresh: bool = 
     except Exception as error:  # noqa: BLE001 (the child died: the record is already written)
         failed = [f"simulations not shared: {type(error).__name__}: {error}"]
     for line in failed:
-        print(line, file=sys.stderr, flush=True)
+        print(line, file=sys.stderr)
 
 
 def fetch_apart(kind: str, wants: Sequence[Want],

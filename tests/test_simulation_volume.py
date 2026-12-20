@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -135,7 +134,7 @@ def test_the_volume_keeps_the_two_newest_and_main_s(tmp_path, volume):
         assert sv.share(volume, tmp_path, KIND, UNIT, at, True, None) == []  # main not readable
     _bundle(tmp_path, times[4])
     gone = sv.share(volume, tmp_path, KIND, UNIT, times[4], True, times[1])
-    assert gone == [simulated.path(KIND, UNIT, t).name for t in (times[0], times[2])]
+    assert gone == [times[0], times[2]]
     assert len(volume.removed) == 4  # each with its sidecar
     left = {sv.at_of(n) for n in sv.held(volume, KIND, UNIT) if n.endswith(sv.BUNDLE)}
     assert left == {times[1], times[3], times[4]}
@@ -182,14 +181,14 @@ def test_main_run_reads_the_record_on_main(monkeypatch):
     calls = []
 
     def run(args, **kw):
-        calls.append((args, kw["cwd"]))
+        calls.append((args, kw))
         return SimpleNamespace(stdout=json.dumps({"run": AT.isoformat()}))
 
     monkeypatch.setattr(subprocess, "run", run)
     assert sv.main_run("strategies", "s") == sv.main_run("portfolios", "p") == AT
-    assert [c[0][-1] for c in calls] == ["origin/main:backtests/s.json",
-                                         "origin/main:backtests/portfolios/p.json"]  # fmt: skip
-    assert calls[0][1] == BACKTESTS.parent
+    how = {"cwd": BACKTESTS.parent, "capture_output": True, "text": True, "check": True}
+    assert calls == [(["git", "show", "origin/main:backtests/s.json"], how),
+                     (["git", "show", "origin/main:backtests/portfolios/p.json"], how)]  # fmt: skip
 
     def fails(*_a, **_k):
         raise subprocess.CalledProcessError(128, "git")
@@ -221,6 +220,52 @@ def test_one_unit_that_fails_does_not_stop_the_others(tmp_path, volume, monkeypa
     assert "b: simulation not fetched: gone" in capsys.readouterr().err
 
 
+def test_each_unit_is_shared_with_its_own_record_on_main(tmp_path, volume, monkeypatch):
+    calls, bars = [], []
+    monkeypatch.setattr(sv, "Progress", lambda what, n: (
+        bars.append((what, n)) or SimpleNamespace(step=lambda: bars.append("step"))))  # fmt: skip
+    monkeypatch.setattr(sv, "main_run", lambda kind, unit: (kind, unit, "on main"))
+    monkeypatch.setattr(sv, "share", lambda *args: calls.append(args))
+    assert sv.share_all(volume, tmp_path, KIND, [("a", AT), ("b", AT)], False) == []
+    assert calls == [(volume, tmp_path, KIND, u, AT, False, (KIND, u, "on main")) for u in "ab"]
+    sv.fetch_all(volume, tmp_path, KIND, [("a", None, None)])
+    assert bars == [("simulations shared", 2), "step", "step", ("simulations looked up", 1), "step"]
+
+
+def test_the_work_runs_in_one_spawned_child_with_the_credentials_volume(monkeypatch, volume):
+    made = []
+
+    class Pool:
+        """A pool that runs its task here and records how it was made."""
+
+        def __init__(self, **kw):
+            made.append(kw)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_exc):
+            return None
+
+        def submit(self, task, *args):
+            return SimpleNamespace(result=lambda: task(*args))
+
+    monkeypatch.setattr(volume_seed, "from_env", lambda: volume)
+    monkeypatch.setattr(sv, "ProcessPoolExecutor", Pool)
+    assert sv._apart(lambda *args: args, 1, 2) == (volume, 1, 2)
+    assert made[0]["max_workers"] == 1
+    assert made[0]["mp_context"].get_start_method() == "spawn"
+
+
+def test_a_backtest_s_upload_is_fresh_by_default(tmp_path, monkeypatch, volume):
+    calls = []
+    monkeypatch.setattr(volume_seed, "from_env", lambda: volume)
+    monkeypatch.setattr(sv, "_apart", lambda *args: calls.append(args) or [])
+    sv.share_apart(KIND, [(UNIT, AT)], root=tmp_path)
+    sv.share_apart(KIND, [(UNIT, AT)], False, tmp_path)
+    assert calls == [(sv.share_all, tmp_path, KIND, [(UNIT, AT)], f) for f in (True, False)]
+
+
 def test_with_no_credentials_nothing_runs(tmp_path, monkeypatch):
     monkeypatch.setattr(sv, "_apart", lambda *_a: pytest.fail("a child started"))
     sv.share_apart(KIND, [(UNIT, AT)])
@@ -241,7 +286,6 @@ def test_with_credentials_the_work_runs_apart_on_the_cache(tmp_path, monkeypatch
     assert len(volume.puts) == 3
     assert sv.fetch_apart(KIND, [(UNIT, AT, "record")], tmp_path / "two") == {UNIT: AT}
     assert _bound(tmp_path / "two", "record")
-    sys.stderr.flush()
     capsys.readouterr()
 
     def dies(*_a):

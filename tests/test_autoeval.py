@@ -167,6 +167,9 @@ def test_evaluate_one_runs_the_harness_and_stamps_the_fingerprint(tmp_path, monk
     autoeval.evaluate_one(registry, store, s, NOW)
     assert seen_settings[0].graphs == store.graph
     # The bundle stays under the store's root, the Volume on Modal, without the reader (#3216).
+    monkeypatch.setattr(simulated, "default_root", lambda: tmp_path / "this machine's cache")
+    autoeval.evaluate_one(registry, store, s, NOW)
+    assert not simulated.default_root().exists()
     cached = simulated.load("strategies", "s", NOW, store.root / "simulations")
     assert cached.settings == replace(seen_settings[0], graphs=None)
     assert cached.simulated.unit == "s" and simulated.stale(cached.sources) == []

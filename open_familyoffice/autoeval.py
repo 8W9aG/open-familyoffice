@@ -126,7 +126,8 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
             matches,
             step,
             now,
-            bill_records=store.records(RISK_FREE, DAILY),
+            # DAILY is the default of records(), so a mutant that drops it is equivalent.
+            bill_records=store.records(RISK_FREE, DAILY),  # pragma: no mutate
             family=trials_before(ledger, family),
         )
     elif event_replay.is_contracts(registry, unit):

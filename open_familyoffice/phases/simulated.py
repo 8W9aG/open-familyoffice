@@ -35,7 +35,7 @@ from typing import Any
 from open_familyoffice.data.markets import Unpickler, moved_path
 from open_familyoffice.evaluation import Check, Estimate
 from open_familyoffice.runs import Run
-from open_familyoffice.storage.files import digest
+from open_familyoffice.storage.files import digest, write_atomic
 
 PACKAGE = Path(__file__).resolve().parents[1]  # only this package's files are hashed
 SIMULATIONS = "simulations"  # the cache's folder, beside the backtests' store, never in git
@@ -395,10 +395,7 @@ def save(cached: Cached, root: Path | None = None) -> Path:
     """
     sim = cached.simulated
     out = path(sim.kind, sim.unit, sim.at, root)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    part = out.with_name(out.name + ".part")
-    part.write_bytes(gzip.compress(pickle.dumps(cached, protocol=pickle.HIGHEST_PROTOCOL)))
-    part.replace(out)
+    write_atomic(out, gzip.compress(pickle.dumps(cached, protocol=pickle.HIGHEST_PROTOCOL)))
     sidecar(sim.kind, sim.unit, sim.at, root).unlink(missing_ok=True)  # no record made it yet
     return out
 
