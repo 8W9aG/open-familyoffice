@@ -156,11 +156,7 @@ def persistence(narrow: Sequence[wm.Settled], wide: Sequence[Played], cutoffs: S
             for w, (r, _, _) in wide[j].games.items():
                 records.setdefault(w, Record()).add(r)
             j += 1
-        while g < len(groups) and groups[g][0] <= cut:
-            for w, games in groups[g][1].items():
-                for r in rated.values():
-                    r.play(w, games)
-            g += 1
+        g = play_until(groups, g, cut, rated.values())
         while i < len(later) and later[i].settled <= cut:
             i += 1
         # The calibration reads every cut-off, as in the paper's first design, so the windows
@@ -176,6 +172,27 @@ def persistence(narrow: Sequence[wm.Settled], wide: Sequence[Played], cutoffs: S
         for name, r in rated.items():
             rows[name] += wm.window_rows(window, cut, rank(r, pool))
     return rows, points, fits
+
+
+def play_until(groups: Groups, start: int, cut: datetime, rated: Iterable[sn.Grouped]) -> int:
+    """Rate the groups from ``start`` that settled by ``cut``, in each rating.
+
+    Args:
+        groups: The groups of :func:`groups_of`.
+        start: The first group not yet rated.
+        cut: The cut-off.
+        rated: The ratings, changed in place.
+
+    Returns:
+        The first group not yet rated after this.
+    """
+    rated = list(rated)
+    while start < len(groups) and groups[start][0] <= cut:
+        for w, games in groups[start][1].items():
+            for r in rated:
+                r.play(w, games)
+        start += 1
+    return start
 
 
 def calibration(later: Sequence[Played], rated: sn.Grouped, cut: datetime,
