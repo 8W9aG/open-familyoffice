@@ -167,7 +167,7 @@ def test_series_names_the_files_of_the_reported_tickers(tmp_path):
     )
     found = sfv.series(folder=reports)
     assert found[0] == "observations/fred/DTB3.jsonl"
-    assert found[-1] == "observations/yahoo-finance/MSFT.jsonl"
+    assert "observations/yahoo-finance/MSFT.jsonl" in found
 
 
 def test_main_copies_the_series_too(tmp_path, capsys, monkeypatch):
@@ -176,3 +176,9 @@ def test_main_copies_the_series_too(tmp_path, capsys, monkeypatch):
     assert sfv.main([str(tmp_path)], volume) == 0
     assert capsys.readouterr().out.endswith("observations/: 1 of 1 series\n")
     assert json.loads((tmp_path / "observations/fred/DTB3.jsonl").read_text()) == {}
+
+
+def test_series_names_the_membership_of_the_index_baskets_members(tmp_path):
+    found = sfv.series(folder=tmp_path)  # no reports: only the baskets' series (#3591)
+    assert "observations/index-history/sp100.AAPL.jsonl" in found
+    assert len(found) == len(set(found))

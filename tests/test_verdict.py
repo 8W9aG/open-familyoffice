@@ -54,7 +54,7 @@ def test_the_rule_is_version_14_with_the_maintainers_levels():
     # for a strategy that trades or reads one (#2836). The Sharpe ratio, not the mean, in the
     # excess check (#2948). Bets, not exposure, for a discrete event run (#3123). A 50% cap on
     # the drawdown of a paper trade (#3118). Price impact on each fill (#3492).
-    assert v.PROTOCOL_VERSION == 14 and v.MAX_DRAWDOWN == 0.50
+    assert v.PROTOCOL_VERSION == 15 and v.MAX_DRAWDOWN == 0.50
     assert {8} == v.EDGES_ONLY and {10} == v.FUTURES_ONLY
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE, v.MIN_BETS) == (0.95, 0.10, 0.01, 1)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)

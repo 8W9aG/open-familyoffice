@@ -2,7 +2,7 @@ name: Quarterly inverse-volatility risk parity across the 14 coins Coinbase list
 description: "Equal-correlation risk parity (Maillard, Roncalli and Teïletche, 2010; Asness, Frazzini and Pedersen, 2012) on the 14 Coinbase Exchange coins quoted in US dollars that traded in the 300 days to 2019-12-31, delisted ones included, less stablecoins and XRP. At the start of each quarter it holds every ready coin long only with weight proportional to the inverse of its trailing 365-day standard deviation of daily returns, unlevered and normalised to sum to 1. Each coin enters once it has 366 daily closes. One window and one weighting rule are tried. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
 horizon: quarterly
 status: prelive
-tickers: [BTC-USD, ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+basket: crypto-coinbase
 parameters:
   window: 365
 rule:

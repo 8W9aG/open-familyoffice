@@ -112,6 +112,34 @@ def test_daily_strategy_paper_ledger_matches_backtest_decisions_fills_and_return
     }
 
 
+def test_a_buffered_strategys_paper_ledger_keeps_the_weights_the_backtest_holds(
+    tmp_path, monkeypatch
+):
+    sizing = {"weights": "equal", "side": "long", "buffer": "band"}
+    rule = spec.check({"score": {"price": {}}, "sizing": sizing}, {"band": 0.1})
+    strategy = replace(_momentum_strategy("spy-band", "SPY"), rule=rule, parameters={"band": 0.1})
+    registry = _yahoo_registry(strategy)
+    source = registry.tickers["SPY"].sources[0]
+    monkeypatch.setattr(tick.code, "targets_for", lambda *_a: lambda _d, _n: {"SPY": 0.5})
+    days = [datetime(2026, 1, d, NY_MIDNIGHT, tzinfo=UTC) for d in (2, 5, 6, 7)]
+    store = Store(tmp_path)
+    for day, close in zip(days, [100.0, 120.0, 144.0, 144.0], strict=True):
+        seen = (day + timedelta(days=1)).replace(hour=0, minute=7)
+        store.record(source, [Bar(day.isoformat(), {"Close": close})], seen, DAILY)
+        assert tick.act_strategy(registry, store, strategy, seen, lambda _id: None) == "acted"
+    paper = [line["targets"]["SPY"] for line in store.ledger("strategies", strategy.id)]
+    # The first rise of 20% takes 0.5 to 0.6 / 1.1, inside the buffer, so it stays. The second
+    # takes that to 0.59, past the buffer, so it trades back to 0.5 (#3566).
+    assert paper == pytest.approx([0.5, 0.6 / 1.1, 0.5, 0.5])
+
+    records = {source: store.records(source, DAILY)}
+    m = market({"SPY": records[source]}, days[-1] + timedelta(days=30),
+               {"SPY": backfill(DAILY)[source.dataset]})  # fmt: skip
+    policy = strategy_policy(registry, strategy, records, lambda _d, _n: {"SPY": 0.5})
+    backtest = simulate(m, policy, FREE, CAPITAL, DAILY)
+    assert [held["SPY"] for held in backtest.held] == pytest.approx(paper[:-1])
+
+
 def test_weekly_strategy_acts_once_per_week_on_first_closed_bar(tmp_path):
     strategy = _momentum_strategy("spy-weekly", "SPY", horizon="weekly")
     registry = _yahoo_registry(strategy)
@@ -236,6 +264,57 @@ def test_windowed_daily_portfolio_matches_backtest_with_zero_lookahead(tmp_path)
     assert made is not None
     paper_run = simulate(made[0], made[1], FREE, CAPITAL)
     assert paper_run.returns == pytest.approx(backtest.returns)
+
+
+def test_a_weekly_sleeve_drifts_alike_in_the_tick_and_the_backtest(tmp_path):
+    def spread(sid: str, tickers: tuple[str, ...], horizon: str) -> Strategy:
+        """A rule that holds each of ``tickers`` at an equal share, so its book can drift."""
+        rule = spec.check(
+            {"score": {"value": {"name": "one"}}, "sizing": {"weights": "equal", "side": "long"}},
+            {"one": 1.0},
+        )
+        return Strategy(sid, sid, "Spread", horizon, "live", tickers, (),
+                        parameters={"one": 1.0}, rule=rule)  # fmt: skip
+
+    weekly = spread("both-weekly", ("SPY", "TLT"), "weekly")
+    daily = _momentum_strategy("tlt-daily", "TLT")
+    portfolio = Portfolio("mix", "Mix", "Weekly and daily", "live",
+                          (Holding(weekly.id, None), Holding(daily.id, None)),
+                          tickers=("SPY", "TLT"))  # fmt: skip
+    registry = _yahoo_registry(weekly, daily, portfolio=portfolio)
+    src_spy, src_tlt = (registry.tickers[t].sources[0] for t in ("SPY", "TLT"))
+    days = [datetime(2026, 1, d, NY_MIDNIGHT, tzinfo=UTC) for d in (5, 6, 7, 8, 9, 12, 13)]
+    spy = [100.0, 104.0, 103.0, 110.0, 108.0, 115.0, 117.0]
+    tlt = [100.0, 99.0, 101.0, 100.5, 102.0, 101.0, 103.0]
+    store = Store(tmp_path)
+    for i, day in enumerate(days):
+        seen = (day + timedelta(days=1)).replace(hour=0, minute=7)
+        store.record(src_spy, [Bar(day.isoformat(), {"Close": spy[i]})], seen, DAILY)
+        store.record(src_tlt, [Bar(day.isoformat(), {"Close": tlt[i]})], seen, DAILY)
+        for s in (weekly, daily):
+            assert tick.act_strategy(registry, store, s, seen, lambda _id: None) in {
+                "acted",
+                "not due",
+            }
+        assert tick.act_portfolio(registry, store, portfolio.id, seen) == "acted"
+    # The weekly sleeve acted on the first bar of each week only (#2068).
+    acted = [line["at"] for line in store.ledger("strategies", weekly.id)]
+    assert acted == [days[0].isoformat(), days[5].isoformat()]
+
+    records = {src_spy: store.records(src_spy, DAILY), src_tlt: store.records(src_tlt, DAILY)}
+    delays = {"SPY": backfill(DAILY)[src_spy.dataset], "TLT": backfill(DAILY)[src_tlt.dataset]}
+    m = market({"SPY": records[src_spy], "TLT": records[src_tlt]}, days[-1] + timedelta(days=30),
+               delays)  # fmt: skip
+    targets_map = {weekly.id: targets_for(weekly), daily.id: targets_for(daily)}
+    policy = portfolios.combined(registry, portfolio, records, targets_map, closes=m.closes)
+    ledger = store.ledger("portfolios", portfolio.id)
+    assert [line["at"] for line in ledger] == [d.isoformat() for d in days]
+    for line, day in zip(ledger, days, strict=True):
+        assert line["targets"] == pytest.approx(policy(day, {}))
+    # On 13 January the weekly book of 12 January has drifted from its half in each ticker.
+    up, down = 117.0 / 115.0, 103.0 / 101.0
+    half = 0.5 * up / (up + down)  # its weight in the portfolio times its drifted share of SPY
+    assert ledger[-1]["targets"]["SPY"] == pytest.approx(half) and half != pytest.approx(0.25)
 
 
 def test_mixed_hourly_and_daily_portfolio_syncs_targets_and_falls_back_to_daily(tmp_path):

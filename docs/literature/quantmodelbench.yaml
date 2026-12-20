@@ -1,0 +1,5 @@
+title: QuantModelBench
+credit: Luo, Gao, Liang & Zhang, 2026
+section: 'Evaluation: Sharpe inference and overfitting'
+status: planned
+why: Five LLM agent systems, frozen and scored on 12 hidden months, trail a 12-month t-statistic rule in factor timing and a rank MLP in stock selection. Its bootstrap treats cases that share months as independent. Bears on the draw loop, #3640, #2089 and #877.

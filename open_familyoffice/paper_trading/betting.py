@@ -6,13 +6,14 @@ A price strategy gives target shares, and a contract strategy gives orders
 match. So the paper trade reads the prices of The Odds API (:mod:`odds_api`) before kick-off.
 The tick does this for each live betting strategy:
 
-- **Pull.** It pulls the odds of each of the strategy's divisions every :data:`ODDS_EVERY`.
-  It also pulls a division's odds once in the hour before an open bet's kick-off (:mod:`closing`,
-  #3307). It doesn't when a pull in that hour was made already. One pull reads the whole league,
-  so the bets of one kick-off share it. It pulls the scores every :data:`SCORES_EVERY` while a bet
-  whose match has kicked off is open. The free plan's credits set the intervals
-  (:mod:`odds_api`, *The cost*). The tick also pulls the odds of each :data:`STANDING` division,
-  such as AFL. No strategy needs to hold it. These pulls build a history of quotes (#1504).
+- **Pull.** It reads the upcoming matches of each of the strategy's divisions, which costs no
+  credit. It pulls a division's odds when one of these matches needs a quote before its kick-off
+  (:mod:`odds_schedule`, #3598). It also pulls the odds once in the hour before an open bet's
+  kick-off (:mod:`closing`, #3307). It doesn't when a pull in that hour was made already. One pull
+  reads the whole league, so the bets of one kick-off share it. It pulls the scores every
+  :data:`SCORES_EVERY` while a bet whose match has kicked off is open. The tick also pulls the
+  odds of each :data:`STANDING` division, such as AFL, at its own interval. No strategy needs to
+  hold it. These pulls build a history of quotes (#1504).
 - **Decide.** A match is decided once. That is at the first tick whose own pull quotes the
   match with a kick-off in the next :data:`DECIDE_WITHIN`. football-data's pre-match odds are
   taken about as early, on the Tuesday or Friday afternoon before a match. The strategy's
@@ -26,11 +27,12 @@ The tick does this for each live betting strategy:
   best price of the bet's side over the bookmakers that a rule can bet with. It also has Shin's
   probability of the side from the sharpest closing book (``betting.CLOSING_BOOKS``).
 - **Settle.** A bet settles when the scores table has its match. A win pays the wager times
-  ``odds − 1``, and a loss loses the wager, as :func:`betting.replay` settles a bet.
-- **Returns.** Each ledger line holds the paper account's new daily periods, as
-  ``[end, return, bill]``, as a contract strategy's do. A wager is its share of the bankroll at
-  the start of its day. Idle cash earns the bill rate. So the site's paper part comes from
-  :func:`contract_paper.part_of`.
+  ``odds − 1``, and a loss loses the wager, as :func:`betting.replay` settles a bet. An AFL
+  match that ends level is a dead heat, which pays half the wager at the price (#3508).
+- **Returns.** Each ledger line holds the paper account's new daily periods, as ``[end, return,
+  bill, share staked]``, as a contract strategy's do (#3485). A wager is its share of the
+  bankroll at the start of its day. Idle cash earns the bill rate. So the site's paper part
+  comes from :func:`contract_paper.part_of`.
 
 The ledger line is ``{"at", "bets", "decided", "settled", "closed", "returns"}``. ``decided``
 lists each event decided at ``at``, with a bet or not. ``closed`` lists the closing records
@@ -38,11 +40,9 @@ made at ``at``. A tick with nothing to record writes no line. :func:`closing.num
 the paper record's return at the bet's price and at the best closing price. It also gives the
 closing line value (CLV), as ``betting_checks.score_reports`` does for a backtest.
 
-**The credits.** One live league costs about 240 credits a month for the 3-hourly odds. The
-daily scores cost up to 60 more while a started bet is open. A closing pull costs 1 for each
-kick-off time with a bet, when no 3-hourly pull falls in its hour. The Primeira Liga strategy
-bets about twice a week. So the closing pulls add at most about 9 credits a month, and the
-total stays under 320 of the 500.
+**The credits.** The free plan gives 500 credits a month, and the maintainer chose to stay on it
+(#3598). The 12 leagues of ``football-odds-dispersion-named-books``, P1 and the AFL history fit
+in it. ``docs/analyses/odds-api-credits.md`` shows this on past kick-offs.
 
 No real money moves.
 """
@@ -56,23 +56,24 @@ from typing import Any
 from open_familyoffice import betting, cash
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data import odds_api
-from open_familyoffice.data.markets import football
+from open_familyoffice.data.markets import afl, football
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.data.markets.web import redact
-from open_familyoffice.paper_trading import closing
+from open_familyoffice.paper_trading import closing, odds_schedule
 from open_familyoffice.paper_trading.closing import placed as _bets
 from open_familyoffice.paper_trading.closing import results as _settled
+from open_familyoffice.paper_trading.odds_schedule import DECIDE_WITHIN
 from open_familyoffice.schedule import DAILY
+from open_familyoffice.sports.matches import TWO_WAY
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source, Strategy
 
 KIND = "strategies"  # the ledger kind of a betting strategy
-ODDS_EVERY = timedelta(hours=3)  # 8 odds pulls a day, about 240 credits a month for a league
 SCORES_EVERY = timedelta(hours=24)  # 2 credits a pull, only while a started match is open
 # The divisions whose odds the tick pulls with no live strategy on them, to build a history of
 # quotes, and how often. 4 pulls a day is about 120 credits a month (#1504).
 STANDING = {"AFL": timedelta(hours=6)}
-DECIDE_WITHIN = timedelta(hours=48)  # how long before kick-off a match is decided
+AVERAGE = "Avg"  # football-data's code of the market average, which fixture() gives a quote
 DAY = timedelta(days=1)  # the length of a paper period
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)  # the origin of the periods: each 00:00 UTC
 
@@ -108,7 +109,7 @@ def source(division: str, table: str) -> Source:
 
     Args:
         division: The division's code.
-        table: :data:`odds_api.ODDS` or :data:`odds_api.SCORES`.
+        table: :data:`odds_api.ODDS`, :data:`odds_api.SCORES` or :data:`odds_api.EVENTS`.
 
     Returns:
         The source, such as ``the-odds-api`` and ``P1/odds``.
@@ -162,6 +163,31 @@ def _pull_table(store: Store, division: str, table: str, now: datetime,
     return "ok"
 
 
+def _upcoming(division: str, store: Store, now: datetime,
+              get: odds_api.Get) -> tuple[str, list[dict[str, str]]]:  # fmt: skip
+    """Read a division's upcoming matches, at no credit, and log the pull.
+
+    Args:
+        division: The division's code.
+        store: The store.
+        now: The tick's time.
+        get: Makes a request (:func:`odds_api.request`).
+
+    Returns:
+        ``(status, events)``. The status is "ok", or why the pull was skipped or failed. Then
+        there is no event, and the next tick tries again.
+    """
+    found: list[dict[str, str]] = []
+    try:
+        found, status = odds_api.events(division, get), "ok"
+    except FetchSkipped as skipped:
+        status = redact(str(skipped))
+    except Exception as error:  # noqa: BLE001 (one failed pull mustn't stop the tick)
+        status = redact(f"error: {type(error).__name__}: {error}")[:300]
+    store.log_pull(source(division, odds_api.EVENTS), now, status)
+    return status, found
+
+
 def _due(store: Store, series: Source, every: timedelta, now: datetime) -> bool:
     """Whether a table's interval has passed since its last pull.
 
@@ -190,9 +216,10 @@ def pull(registry: Registry, store: Store, now: datetime,
 
     Returns:
         Each table's status by its key (``store.series_key``), "ok", "not due", or why it was
-        skipped or failed. A division's scores are listed only while a bet on a match that has
-        kicked off is open. A :data:`STANDING` division that no live strategy holds is pulled at
-        its own interval.
+        skipped or failed. A live strategy's division also has the status of its events. Its
+        odds are pulled when :func:`odds_schedule.due` or :func:`closing.due` says so. A
+        division's scores are listed only while a bet on a match that has kicked off is open. A
+        :data:`STANDING` division's odds are pulled at its own interval, held or not.
     """
     pending: dict[str, list[dict[str, Any]]] = {}  # each division's open bets
     for s in live(registry):
@@ -204,18 +231,22 @@ def pull(registry: Registry, store: Store, now: datetime,
         pending.setdefault(division, [])
     statuses = {}
     for division, bets in pending.items():
-        started = any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets)
-        every = ODDS_EVERY if division in held else STANDING[division]
-        tables = [(odds_api.ODDS, every)]
-        if started:
-            tables.append((odds_api.SCORES, SCORES_EVERY))
-        for table, every in tables:
-            series = source(division, table)
-            due = _due(store, series, every, now)
-            if table == odds_api.ODDS and not due:
-                due = closing.due(store, store.last_pull(series), division, bets, now)
-            status = _pull_table(store, division, table, now, get) if due else "not due"
-            statuses[series_key(series)] = status
+        series = source(division, odds_api.ODDS)
+        last = store.last_pull(series)
+        due = division in STANDING and _due(store, series, STANDING[division], now)
+        if division in held:
+            status, events = _upcoming(division, store, now, get)
+            statuses[series_key(source(division, odds_api.EVENTS))] = status
+            done = odds_schedule.quoted(odds_api.read(store.root, odds_api.ODDS, division))
+            due = (due or odds_schedule.due(events, done, last, now)
+                   or closing.due(store, last, division, bets, now))  # fmt: skip
+        tables = [(odds_api.ODDS, due)]
+        if any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets):
+            scores = source(division, odds_api.SCORES)
+            tables.append((odds_api.SCORES, _due(store, scores, SCORES_EVERY, now)))
+        for table, wanted in tables:
+            status = _pull_table(store, division, table, now, get) if wanted else "not due"
+            statuses[series_key(source(division, table))] = status
     return statuses
 
 
@@ -242,16 +273,31 @@ def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
     Returns:
         The match, with no goals, and each price keyed ``<book>.pre.<H|D|A>``. A bookmaker that
         football-data has is keyed by its code (:data:`odds_api.BOOKS`), and any other by its
-        Odds API key, which no rule reads.
+        Odds API key, which no rule reads. The market average (:func:`odds_api.average`) is
+        keyed ``Avg``, as football-data's, when enough bookmakers quote the match (#3594). A
+        price that the quote doesn't have, such as AFL's draw, has no key. An AFL quote's teams
+        get AFL Tables' names (:func:`afl.team`), so that the match joins the history (#3508).
     """
     kickoff = datetime.fromisoformat(row["kickoff"])
     found = {}
     for key, prices in row["books"].items():
         book = odds_api.BOOKS.get(key, key)
-        for outcome, price in zip(betting.OUTCOMES, prices, strict=True):
-            found[f"{book}.{football.PRE}.{outcome}"] = float(price)
-    return betting.Match(division, season(kickoff), kickoff.astimezone(UTC).date(), row["home"],
-                         row["away"], None, None, found)  # fmt: skip
+        # odds_api.quotes() keeps three prices for each bookmaker, so a mutant of strict is
+        # equivalent.
+        for outcome, price in zip(betting.OUTCOMES, prices, strict=True):  # pragma: no mutate
+            if price is not None:
+                found[f"{book}.{football.PRE}.{outcome}"] = float(price)
+    two_way = division in TWO_WAY
+    if mean := odds_api.average(row["books"], two_way=two_way):
+        # Both have three items, so a mutant of strict is equivalent.
+        for outcome, price in zip(betting.OUTCOMES, mean, strict=True):  # pragma: no mutate
+            if price is not None:
+                found[f"{AVERAGE}.{football.PRE}.{outcome}"] = price
+    home, away = row["home"], row["away"]
+    if division == afl.DIVISION:
+        home, away = afl.team(home) or home, afl.team(away) or away
+    return betting.Match(division, season(kickoff), kickoff.astimezone(UTC).date(), home, away,
+                         None, None, found)  # fmt: skip
 
 
 def _quoted(store: Store, registry: Registry, s: Strategy, now: datetime,
@@ -278,7 +324,8 @@ def _quoted(store: Store, registry: Registry, s: Strategy, now: datetime,
     return found
 
 
-Decision = tuple[list[str], list[dict[str, Any]]]  # the events decided, and the bets placed
+# The events decided, the bets placed, and how many decided events had no forecast.
+Decision = tuple[list[str], list[dict[str, Any]], int]
 
 
 def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
@@ -294,11 +341,13 @@ def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
         decided: The events decided before.
 
     Returns:
-        ``(events, bets)``: the events decided now, and the bets placed on them.
+        ``(events, bets, missed)``: the events decided now, the bets placed on them, and how
+        many of the events the strategy gave no forecast for. A miss means that the quote
+        lacks a price that the rule reads (#3594).
     """
     quoted = _quoted(store, registry, s, now, decided)
     if not quoted:
-        return [], []
+        return [], [], 0
     rows = {}
     upcoming = []
     for division, row in quoted:
@@ -319,7 +368,8 @@ def decide(registry: Registry, store: Store, s: Strategy, now: datetime,
                          "book": keys.get(bet.bookmaker, bet.bookmaker), "odds": bet.odds,
                          "stake": bet.stake, "share": bet.stake * unit_stake,
                          "quoted": row["pulled"]})  # fmt: skip
-    return [row["id"] for _, row in quoted], bets
+    missed = len(upcoming) - len({fc.match_key for fc in forecasts})
+    return [row["id"] for _, row in quoted], bets, missed
 
 
 def settle(store: Store, ledger: Sequence[Mapping[str, Any]]) -> list[dict[str, str]]:
@@ -369,8 +419,8 @@ def periods(ledger: Sequence[Mapping[str, Any]], now: datetime,
         bill_records: The bill rate's stored lines, or none.
 
     Returns:
-        Each period as ``[end, return, bill]``, in order, ending at each 00:00 UTC up to
-        ``now``. There are none when the ledger is empty or before its first full day.
+        Each period as ``[end, return, bill, share staked]``, in order, ending at each 00:00
+        UTC up to ``now``. There are none when the ledger is empty or before its first full day.
     """
     if not ledger:
         return []
@@ -394,11 +444,12 @@ def periods(ledger: Sequence[Mapping[str, Any]], now: datetime,
                 continue  # settled on an earlier day
             staked += wager
             if at is not None and datetime.fromisoformat(at) < end:
-                pnl += wager * (bets[i]["odds"] - 1.0) if result == bets[i]["outcome"] else -wager
+                pnl += wager * closing.unit_return(bets[i], result)
         bill = bills.get(end, 0.0)
         r = (pnl + max(equity - staked, 0.0) * bill) / equity if equity > 0 else 0.0
+        opening = equity
         equity = max(equity * (1.0 + r), 0.0)
-        rows.append([end.isoformat(), r, bill])
+        rows.append([end.isoformat(), r, bill, staked / opening if opening > 0 else 0.0])
     return rows
 
 
@@ -414,7 +465,9 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         find: Finds the strategy's ``step``. None means :func:`betting.step_for`.
 
     Returns:
-        What happened: "acted", "nothing new", "no code", or the error.
+        What happened: "acted", "nothing new", "no code", or the error. When the strategy gave
+        no forecast for some matches it decided, "acted" is followed by
+        ``"; no forecast for <n> of <m> quoted matches"`` (#3594).
     """
     step = (find or betting.step_for)(s)
     if step is None:
@@ -423,21 +476,24 @@ def act(registry: Registry, store: Store, s: Strategy, now: datetime,
         ledger = store.ledger(KIND, s.id)
         # Every line that act() writes has "decided", so a mutant of the default is equivalent.
         decided = {e for line in ledger for e in line.get("decided", [])}  # pragma: no mutate
-        events, bets = decide(registry, store, s, now, step, decided)
+        events, bets, missed = decide(registry, store, s, now, step, decided)
         settled = settle(store, ledger)
         closed = closing.close(store, ledger, now)
         # periods() reads no bet or result of this line: each is in no day that has ended.
         line = {"at": now.isoformat(), "bets": bets,  # pragma: no mutate
                 "decided": events, "settled": settled}  # fmt: skip # pragma: no mutate
-        ends = [r[0] for row in ledger for r in row.get("returns", [])]
+        # Every line that store.act_bets() writes has "returns", so a mutant of the default is
+        # equivalent.
+        ends = [r[0] for row in ledger for r in row.get("returns", [])]  # pragma: no mutate
         # DAILY is the default of records(), so a mutant that drops it is equivalent.
         bills = store.records(RISK_FREE, DAILY)  # pragma: no mutate
         done = periods([*ledger, line], now, bills)
         new = [r for r in done if not ends or r[0] > max(ends)]
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
+    note = f"; no forecast for {missed} of {len(events)} quoted matches" if missed else ""
     if not (events or settled or closed or new):
         return "nothing new"
     store.act_bets(KIND, s.id, now, bets, events, settled, new, closed)
     store.acted(KIND, s.id, now)
-    return "acted"
+    return f"acted{note}"

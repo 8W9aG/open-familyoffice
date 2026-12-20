@@ -8,6 +8,7 @@ import pytest
 
 from open_familyoffice import cot, releases
 from open_familyoffice import cot_calendar as cal
+from open_familyoffice.data.markets import web
 from open_familyoffice.fomc import ET
 from open_familyoffice.store import KNOWN
 
@@ -225,4 +226,7 @@ def test_fetch_names_the_project_and_reads_the_reply(monkeypatch):
 
     monkeypatch.setattr(cot.urllib.request, "urlopen", urlopen)
     assert cot.fetch(cot.SCHEDULE) == "caf\ufffd"  # replaced, not refused
-    assert asked == {"url": cot.SCHEDULE, "agent": "open-familyoffice", "timeout": 120}
+    assert asked == {"url": cot.SCHEDULE, "agent": web.AGENT, "timeout": 120}
+    monkeypatch.setattr(web, "MAX_BYTES", 3)
+    with pytest.raises(ValueError, match=r"^cftc: the reply is over 3 bytes$"):
+        cot.fetch(cot.SCHEDULE)

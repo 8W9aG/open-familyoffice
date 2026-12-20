@@ -4,6 +4,10 @@ Replays a betting strategy match-by-match on pre-match odds into daily bankroll 
 Judges that series with :func:`verdict.judge` using DSR, StepM against cash, and a planted
 look-ahead oracle. Bookmaker margin (Shin's method, :mod:`odds`) is the cost model. Proper
 scoring vs closing odds, CLV, and random/favourite benchmarks come from :mod:`betting_checks`.
+
+A two-way market, such as AFL's, has no draw price (:mod:`sports.matches`, #3508). The replay
+reads each match's prices with :meth:`Match.quote`. It settles a bet with :func:`payoff`, so a
+dead heat pays half the stake at the price. It scores only the home and away outcomes.
 """
 
 from __future__ import annotations
@@ -19,113 +23,30 @@ from typing import Any
 
 from open_familyoffice import cash, odds, scoring
 from open_familyoffice.betting_checks import extra_reports
-from open_familyoffice.data.markets import football
+from open_familyoffice.data.markets import afl, football
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
+from open_familyoffice.sports import matches as sports
 from open_familyoffice.units import Registry, Strategy
 from open_familyoffice.verdict import Case, judge
 
+# The match types live in sports.matches (#3508). They stay importable from here as before.
+OUTCOMES = sports.OUTCOMES
+Bet = sports.Bet
+Forecast = sports.Forecast
+Match = sports.Match
+from_row = sports.from_row
+payoff = sports.payoff
+settle = sports.settle
+two_way_scores = sports.two_way_scores
+
 DATASET = "football-data"  # match-table dataset id in registry/datasets/
+# Every dataset whose series are match tables, not bars: football-data and AFL Tables (#3508).
+MATCH_DATASETS = (DATASET, afl.DATASET)
 MARKET = "sports betting"  # ticker market for betting strategies
-OUTCOMES = ("H", "D", "A")  # home win (0), draw (1), away win (2)
 UNIT_STAKE = 0.01  # default bankroll share per unit stake (1%)
 CLOSING_BOOKS = ("PS", "Avg", "B365")  # closing-line priority (Pinnacle sharpest, #726)
 PRE_BOOKS = ("Avg", "PS", "B365", "Max", "WH", "BFE", "BW")  # fallback pre-match books
-
-
-@dataclass(frozen=True)
-class Match:
-    """One football match from :mod:`open_familyoffice.data.markets.football`.
-
-    Attributes:
-        division: Division code, such as ``"E0"``.
-        season: Four-digit season code, such as ``"2324"``.
-        played: Calendar date of the match.
-        home: Home team name.
-        away: Away team name.
-        home_goals: Full-time home goals, or None before the result is known.
-        away_goals: Full-time away goals, or None before the result is known.
-        odds: Decimal odds keyed ``"<book>.<stage>.<H|D|A>"``.
-    """
-
-    division: str
-    season: str
-    played: date
-    home: str
-    away: str
-    home_goals: int | None
-    away_goals: int | None
-    odds: Mapping[str, float]
-
-    @property
-    def key(self) -> tuple[str, str, str]:
-        """Match key ``(date_iso, home, away)``."""
-        return self.played.isoformat(), self.home, self.away
-
-    @property
-    def outcome(self) -> int | None:
-        """Outcome index: 0 (home), 1 (draw), 2 (away), or None if unplayed."""
-        if self.home_goals is None or self.away_goals is None:
-            return None
-        if self.home_goals > self.away_goals:
-            return 0
-        return 1 if self.home_goals == self.away_goals else 2
-
-    def three_way(self, book: str, stage: str) -> tuple[float, float, float] | None:
-        """Three-way decimal odds ``(H, D, A)`` for ``book`` and ``stage``, or None.
-
-        Args:
-            book: Bookmaker code, such as ``"PS"`` or ``"Avg"``.
-            stage: Odds stage, ``football.PRE`` or ``football.CLOSING``.
-
-        Returns:
-            ``(o_home, o_draw, o_away)``, or None if any price is missing or ``<= 1``.
-        """
-        vals = [self.odds.get(f"{book}.{stage}.{o}") for o in OUTCOMES]
-        if any(v is None or not math.isfinite(v) or v <= 1.0 for v in vals):
-            return None
-        return float(vals[0]), float(vals[1]), float(vals[2])  # type: ignore[arg-type]
-
-    def blind(self) -> Match:
-        """Pre-match view: goals cleared and only ``*.pre.*`` odds kept.
-
-        Returns:
-            A copy of this match with goals set to None and closing odds removed.
-        """
-        pre = {k: v for k, v in self.odds.items() if f".{football.PRE}." in k}
-        return Match(self.division, self.season, self.played, self.home, self.away, None, None, pre)
-
-
-@dataclass(frozen=True)
-class Bet:
-    """One fixed-odds bet placed on a match outcome before kickoff.
-
-    Attributes:
-        outcome: Outcome index (0=H, 1=D, 2=A).
-        stake: Stake size in units (positive; multiplied by ``unit_stake`` of bankroll).
-        bookmaker: Bookmaker code whose pre-match price was taken.
-        odds: Decimal pre-match odds on ``outcome``.
-    """
-
-    outcome: int
-    stake: float
-    bookmaker: str
-    odds: float
-
-
-@dataclass(frozen=True)
-class Forecast:
-    """A strategy's probability forecast and optional bets on one upcoming match.
-
-    Attributes:
-        match_key: ``(date_iso, home, away)`` matching an upcoming fixture.
-        probs: Predicted ``(p_home, p_draw, p_away)`` summing to 1.
-        bets: Bets placed on this match before kickoff.
-    """
-
-    match_key: tuple[str, str, str]
-    probs: tuple[float, float, float]
-    bets: tuple[Bet, ...] = ()
 
 
 StepFn = Callable[
@@ -194,20 +115,6 @@ def step_for(strategy: Strategy) -> StepFn | None:
     return fn
 
 
-def from_row(row: Mapping[str, Any]) -> Match:
-    """Convert one :mod:`football` match row dict into a :class:`Match`.
-
-    Args:
-        row: Match row dict from :func:`football.read`.
-
-    Returns:
-        The typed :class:`Match`.
-    """
-    return Match(str(row["division"]), str(row["season"]), date.fromisoformat(str(row["date"])),
-                 str(row["home"]), str(row["away"]), row.get("home_goals"),
-                 row.get("away_goals"), dict(row.get("odds") or {}))  # fmt: skip
-
-
 def load_matches(root: Path, divisions: Sequence[str], when: datetime) -> list[Match]:
     """Read completed matches across ``divisions`` from ``root`` as known at ``when``.
 
@@ -237,28 +144,31 @@ def _closing_probs(match: Match) -> tuple[float, float, float] | None:
         match: Completed match with odds.
 
     Returns:
-        Shin-de-margined ``(p_home, p_draw, p_away)``, or None if no closing book exists.
+        Shin-de-margined ``(p_home, p_draw, p_away)``, or None if no closing book exists. In
+        a two-way market (:attr:`Match.priced`) the draw's probability is 0.
     """
     for book in CLOSING_BOOKS:
-        prices = match.three_way(book, football.CLOSING)
+        prices = match.quote(book, football.CLOSING)
         if prices is not None and sum(1.0 / p for p in prices) >= 1.0:
             probs, _ = odds.probabilities(prices)
-            return probs[0], probs[1], probs[2]
+            found = dict(zip(match.priced, probs, strict=True))
+            return found[0], found.get(1, 0.0), found[2]
     return None
 
 
-def _pre_prices(match: Match, preferred: str) -> tuple[float, float, float] | None:
-    """Pre-match 3-way odds for ``preferred``, falling back across :data:`PRE_BOOKS`.
+def _pre_prices(match: Match, preferred: str) -> tuple[float, ...] | None:
+    """Pre-match odds for ``preferred``, falling back across :data:`PRE_BOOKS`.
 
     Args:
         match: Match with pre-match odds.
         preferred: Preferred bookmaker code.
 
     Returns:
-        ``(o_home, o_draw, o_away)``, or None if unavailable.
+        The odds of each outcome in :attr:`Match.priced`, such as ``(o_home, o_draw, o_away)``,
+        or None if unavailable.
     """
     for book in (preferred, *(b for b in PRE_BOOKS if b != preferred)):
-        prices = match.three_way(book, football.PRE)
+        prices = match.quote(book, football.PRE)
         if prices is not None and sum(1.0 / p for p in prices) >= 1.0:
             return prices
     return None
@@ -297,7 +207,8 @@ def _settle_bet(
         closing: Shin de-margined closing probabilities, or None.
 
     Returns:
-        ``(pnl_currency, vig_currency, unit_pnl, clv)``.
+        ``(pnl_currency, vig_currency, unit_pnl, clv)``. The P&L is :func:`payoff`'s, so a
+        dead heat in a two-way market pays half the stake at the price.
 
     Raises:
         ValueError: Invalid outcome/stake or odds mismatching the pre-match price.
@@ -308,13 +219,12 @@ def _settle_bet(
     pre_price = match.odds.get(key)
     if pre_price is None or not math.isclose(bet.odds, pre_price, rel_tol=1e-9):
         raise ValueError(f"bet odds {bet.odds} do not match pre-match price {key}={pre_price}")
-    won = match.outcome == bet.outcome
-    pnl = wager * (bet.odds - 1.0) if won else -wager
-    unit_pnl = bet.stake * (bet.odds - 1.0) if won else -bet.stake
-    prices = match.three_way(bet.bookmaker, football.PRE)
+    unit = payoff(match, bet.outcome, bet.odds)
+    pnl, unit_pnl = wager * unit, bet.stake * unit
+    prices = match.quote(bet.bookmaker, football.PRE)
     if prices is not None and sum(1.0 / p for p in prices) >= 1.0:
         fair, _ = odds.probabilities(prices)
-        vig = wager * max(0.0, 1.0 - bet.odds * fair[bet.outcome])
+        vig = wager * max(0.0, 1.0 - bet.odds * fair[match.priced.index(bet.outcome)])
     else:
         vig = 0.0
     clv = bet.odds * closing[bet.outcome] - 1.0 if closing is not None else None
@@ -399,24 +309,27 @@ def replay(  # long-function: one causal match-date loop settling forecasts and 
         bill, day_pnl, day_staked = cash_map.get(t, 0.0), 0.0, 0.0
         for m in by_key.values():
             if m.outcome is not None and (mp := _pre_prices(m, preferred_book)) is not None:
-                pool_outcomes.extend((mp[i], mp[i] - 1.0 if i == m.outcome else -1.0)
-                                     for i in range(3))  # fmt: skip
+                pool_outcomes.extend((p, payoff(m, i, p))
+                                     for i, p in zip(m.priced, mp, strict=True))  # fmt: skip
         for fc in forecasts:
             match = by_key.get(fc.match_key)
             if match is None or match.outcome is None:
                 continue
             actual, closing = match.outcome, _closing_probs(match)
-            if closing is not None:
-                model_log.append(scoring.log_score(fc.probs, actual))
+            # A two-way market scores two outcomes, so a dead heat has none to score.
+            probs = two_way_scores(fc.probs) if match.two_way else fc.probs
+            if closing is not None and actual in match.priced:
+                model_log.append(scoring.log_score(probs, actual))
                 closing_log.append(scoring.log_score(closing, actual))
-                model_brier.append(scoring.brier(fc.probs, actual))
+                model_brier.append(scoring.brier(probs, actual))
                 closing_brier.append(scoring.brier(closing, actual))
             pre = _pre_prices(match, preferred_book)
             if pre is not None:
                 margins.append(1.0 - 1.0 / sum(1.0 / p for p in pre))
-                random_rois.append((pre[actual] - 3.0) / 3.0)
-                fav = min(range(3), key=lambda idx: pre[idx])
-                fav_rois.append(pre[fav] - 1.0 if actual == fav else -1.0)
+                quoted = dict(zip(match.priced, pre, strict=True))
+                random_rois.append(statistics.fmean(payoff(match, i, p) for i, p in quoted.items()))
+                fav = min(quoted, key=quoted.__getitem__)
+                fav_rois.append(payoff(match, fav, quoted[fav]))
             for bet in fc.bets:
                 if equity <= 0:
                     break
@@ -497,4 +410,4 @@ def evaluate(
     extra_m, extra_c = extra_reports(rep, capital, mean_exp, seed=seed)
     # The bills go in the record, as the harness's do, so its ratios are over them (#1534).
     return replace(base, metrics={**base.metrics, **extra_m}, checks=base.checks + extra_c,
-                   series=series, bills=rep.bills)  # fmt: skip
+                   series=series, bills=rep.bills, exposures=rep.exposures)  # fmt: skip

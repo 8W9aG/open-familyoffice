@@ -1,0 +1,26 @@
+name: Base metals while they are cheap against gold
+description: "Huang and Kilic's (2019) safe-over-procyclical metal ratio, built from gold and base metals, as a gate on base metals. At the start of each month it holds DBB (Invesco DB Base Metals Fund) long while the ratio of GLD to DBB prices is above its mean over the last 756 daily bars, about three years, and three-month Treasury bills otherwise. A high ratio is a time of high risk, when a procyclical metal should pay a high return, and a time when base metals are cheap against gold. GLD is read and never held. The window and the zero threshold are those of es-gold-platinum, platinum-cheap-against-gold and silver-cheap-against-gold, not tuned. The benchmark is DBB bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [DBB]
+reads: [GLD]
+benchmark: DBB
+parameters:
+  window: 756
+  zero: 0
+rule:
+  score: price
+  when: zscore(ratio(ticker(GLD), ticker(DBB)), window) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Huang and Kilic (2019)
+  published: 2019
+wanted:
+  - dataset: lme-base-metal-prices
+    provider: London Metal Exchange, through a licensed vendor
+    access: paid
+    adds: "Daily LME cash and three-month prices of aluminium, copper and zinc from before 2007, where DBB starts only in 2007."
+    expected: "More slow swings of the ratio of gold to base metals, so a test of the timing with some power, and a test before 2010."
+    impact: medium

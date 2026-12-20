@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 477" width="760" height="477" role="img">
+<title>Two panels. Left: grouped bars of the monthly Sharpe ratio for the minimum-variance book, buy and hold, and the equal-thirds book over 1980-2026, 2002-2026 and 2014-2026. Over 1980-2026 they are 0.21, 0.23 and 0.38. Right: four bars of the PSR and DSR, per bar and daily, with a line at 0.95. Only the per-bar value over 1 trial (0.962) is above it.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="477" rx="10"/>
+<text x="20.0" y="30.0" class="title">On monthly returns the book&#x27;s Sharpe ratio (0.21) is below buy and hold&#x27;s (0.23),</text>
+<text x="20.0" y="53.0" class="title">and over the family&#x27;s two trials its DSR falls to 0.90 per bar and 0.87 daily</text>
+<text x="20.0" y="73.0" class="sub">Left: annualised Sharpe ratio over three-month bills on monthly returns, net of costs, before tax, by span.</text>
+<text x="20.0" y="91.0" class="sub">Right: the probabilistic Sharpe ratio over 1 trial and the deflated Sharpe ratio over 2 trials, against the level 0.95.</text>
+<path class="grid" d="M64.0 316.0L424.0 316.0"/>
+<text x="57.0" y="320.0" class="small" text-anchor="end">0.00</text>
+<path class="grid" d="M64.0 257.7L424.0 257.7"/>
+<text x="57.0" y="261.7" class="small" text-anchor="end">0.25</text>
+<path class="grid" d="M64.0 199.3L424.0 199.3"/>
+<text x="57.0" y="203.3" class="small" text-anchor="end">0.50</text>
+<path class="dip" d="M64.0 316.0L424.0 316.0"/>
+<text x="64.0" y="133.0" class="head">monthly Sharpe ratio over bills</text>
+<rect class="fc1" x="80.8" y="266.6" width="26.4" height="49.4" rx="1.5"/>
+<text x="94.0" y="262.6" class="small" text-anchor="middle">+0.21</text>
+<rect class="fc2" x="110.8" y="261.3" width="26.4" height="54.7" rx="1.5"/>
+<text x="124.0" y="257.3" class="small" text-anchor="middle">+0.23</text>
+<rect class="fc3" x="140.8" y="228.5" width="26.4" height="87.5" rx="1.5"/>
+<text x="154.0" y="224.5" class="small" text-anchor="middle">+0.38</text>
+<text x="124.0" y="367.0" class="small" text-anchor="middle">1980-2026</text>
+<rect class="fc1" x="200.8" y="266.5" width="26.4" height="49.5" rx="1.5"/>
+<text x="214.0" y="262.5" class="small" text-anchor="middle">+0.21</text>
+<rect class="fc2" x="230.8" y="239.9" width="26.4" height="76.1" rx="1.5"/>
+<text x="244.0" y="235.9" class="small" text-anchor="middle">+0.33</text>
+<rect class="fc3" x="260.8" y="206.7" width="26.4" height="109.3" rx="1.5"/>
+<text x="274.0" y="202.7" class="small" text-anchor="middle">+0.47</text>
+<text x="244.0" y="367.0" class="small" text-anchor="middle">2002-2026</text>
+<rect class="fc1" x="320.8" y="316.0" width="26.4" height="11.7" rx="1.5"/>
+<text x="334.0" y="337.7" class="small" text-anchor="middle">-0.05</text>
+<rect class="fc2" x="350.8" y="295.8" width="26.4" height="20.2" rx="1.5"/>
+<text x="364.0" y="291.8" class="small" text-anchor="middle">+0.09</text>
+<rect class="fc3" x="380.8" y="254.5" width="26.4" height="61.5" rx="1.5"/>
+<text x="394.0" y="250.5" class="small" text-anchor="middle">+0.26</text>
+<text x="364.0" y="367.0" class="small" text-anchor="middle">2014-2026</text>
+<path class="grid" d="M480.0 351.0L730.0 351.0"/>
+<text x="473.0" y="355.0" class="small" text-anchor="end">0.80</text>
+<path class="grid" d="M480.0 298.5L730.0 298.5"/>
+<text x="473.0" y="302.5" class="small" text-anchor="end">0.85</text>
+<path class="grid" d="M480.0 246.0L730.0 246.0"/>
+<text x="473.0" y="250.0" class="small" text-anchor="end">0.90</text>
+<path class="grid" d="M480.0 193.5L730.0 193.5"/>
+<text x="473.0" y="197.5" class="small" text-anchor="end">0.95</text>
+<path class="grid" d="M480.0 141.0L730.0 141.0"/>
+<text x="473.0" y="145.0" class="small" text-anchor="end">1.00</text>
+<path class="dip" d="M480.0 193.5L730.0 193.5"/>
+<text x="480.0" y="133.0" class="head">PSR and DSR of the book</text>
+<rect class="fc1" x="492.5" y="180.7" width="37.5" height="170.3" rx="1.5"/>
+<text x="511.2" y="176.7" class="small" text-anchor="middle">0.962</text>
+<text x="511.2" y="367.0" class="small" text-anchor="middle">per bar, 1 trial</text>
+<rect class="fneutral" x="555.0" y="245.4" width="37.5" height="105.6" rx="1.5"/>
+<text x="573.8" y="241.4" class="small" text-anchor="middle">0.901</text>
+<text x="573.8" y="379.0" class="small" text-anchor="middle">per bar, 2 trials</text>
+<rect class="fneutral" x="617.5" y="208.0" width="37.5" height="143.0" rx="1.5"/>
+<text x="636.2" y="204.0" class="small" text-anchor="middle">0.936</text>
+<text x="636.2" y="367.0" class="small" text-anchor="middle">daily, 1 trial</text>
+<rect class="fneutral" x="680.0" y="281.0" width="37.5" height="70.0" rx="1.5"/>
+<text x="698.8" y="277.0" class="small" text-anchor="middle">0.867</text>
+<text x="698.8" y="379.0" class="small" text-anchor="middle">daily, 2 trials</text>
+<circle class="fc1" cx="25.0" cy="399.0" r="5"/>
+<text x="35.0" y="403.0">minimum-variance book</text>
+<circle class="fc2" cx="189.6" cy="399.0" r="5"/>
+<text x="199.6" y="403.0">buy and hold</text>
+<circle class="fc3" cx="294.8" cy="399.0" r="5"/>
+<text x="304.8" y="403.0">equal-thirds book</text>
+</svg>

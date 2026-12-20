@@ -6,7 +6,7 @@ Draw `draw-1214023722`: an explore draw for a portfolio in the crypto market at 
 
 - **Claim:** Hierarchical risk parity over four coin sleeves and four slow sleeves from other markets beats its best member's net Sharpe ratio.
 - **Rule:** Hold eight monthly or quarterly sleeves at HRP weights from their last 365 daily returns, set again each day, with trades netted before costs.
-- **Result:** Sharpe +0.72 against buy and hold's +0.70 from 1962 to 2026, with a drawdown of 21% against 51%; candidate.
+- **Result:** Sharpe +0.71 against buy and hold's +0.70 from 1962 to 2026, with a drawdown of 17% against 51%; candidate.
 
 ## The claim
 
@@ -102,3 +102,7 @@ The book's case is its risk: it kept most of the best members' Sharpe ratio with
 ## Literature issues opened
 
 None. Its outside sources, López de Prado (2016) and DeMiguel, Garlappi and Uppal (2009), are reviewed already.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from +0.72 to +0.71, the maximum drawdown from 21% to 17%, and the turnover from 0.42% to 0.41% a period. The verdict stays "candidate". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.

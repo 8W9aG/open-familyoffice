@@ -1,6 +1,6 @@
 # The registry
 
-The project's research units. Each unit is one YAML file, `registry/<kind>/<id>.yaml`, and the file's name is the unit's id. An id has letters, digits, `.`, `_` and `-`, and starts with a letter or a digit. `open_familyoffice/units.py` reads the files and checks them, and the site gives each unit a page. Do not write the links back, such as the tickers of a dataset. The loader works them out.
+The project's research units, and the baskets of tickers that they share. Each is one YAML file, `registry/<kind>/<id>.yaml`, and the file's name is the unit's id. An id has letters, digits, `.`, `_` and `-`, and starts with a letter or a digit. `open_familyoffice/units.py` reads the files and checks them, and the site gives each unit a page. Do not write the links back, such as the tickers of a dataset. The loader works them out.
 
 ## Datasets
 
@@ -15,7 +15,7 @@ The project's research units. Each unit is one YAML file, `registry/<kind>/<id>.
 | `access` | `free`, `key` (a free key) or `paid` |
 | `frequencies` | the horizons of its data: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
 | `publish` | what the public site may show from it: `raw` (its values, because its terms allow it), `derived` (only results computed from it, such as metrics, verdicts and a strategy's returns) or `none` (nothing yet, while its terms are unread or need a contract). Yahoo's values stay private on the Modal Volume (#340). |
-| `survivorship` | `free` (it keeps delisted and expired assets), `biased` (it drops them) or `unknown` (the provider doesn't say). A backtest on a `biased` dataset overstates returns ([crypto-survivorship-bias](../docs/literature/crypto-survivorship-bias.md)). This matters only to a strategy that chooses from a universe that changes over time, so the harness warns only then (#1058): see *Universes*. |
+| `survivorship` | `free` (it keeps delisted and expired assets), `biased` (it drops them) or `unknown` (the provider doesn't say). A backtest on a `biased` dataset overstates returns ([crypto-survivorship-bias](../docs/literature/crypto-survivorship-bias.md)). This matters only to a strategy that chooses from a universe that changes over time, so the harness warns only then (#1058). A list of single stocks (#3682), or of coins other than bitcoin and ether (#3684), gets its own warning, whatever the dataset: see *Universes*. |
 
 A dataset that needs a paid plan or a key that the project doesn't have yet is asked for in an issue first.
 
@@ -65,7 +65,28 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 
 **Its departed members (#890, #1352).** The members that left the index since 2008 and still trade read Yahoo (#890). Sixteen that were delisted, or whose symbol passed to another company, read, as 17 tickers, `alpha-vantage-prices` (#1352): AGN, AVP, BHI, CELG, COV, `DD.OLD` (E. I. du Pont to 2017-08-31), DWDP, DD (DuPont de Nemours from 2019-06-03), HNZ, HSH (to 2012-06-27, before a bad bar), MER, RTN, TWX, WAG, WBA, `AA.OLD` (Alcoa, now Howmet, under HWM) and DOW (Dow Inc.). Each one's CIK was checked on SEC EDGAR. Sixteen are still missing. Ten symbols passed to another company, and Alpha Vantage has only the later one: APC, EMC, MON, S, WB, EP, SGP, FOX, FOXA and NWSA. Five have no series: BNI, CBS, NYX, TYC and WYE. AABA's membership is one revision of the article in 2020, after Altaba was delisted.
 
-**When the harness warns (#1058).** A strategy chooses from a universe that changes over time when its rule reads `member` (an index's members as known then) or `since(distribution)` (a cohort of spin-offs). Only such a strategy gets the survivorship warning, when one of its tickers reads a `biased` dataset (`open_familyoffice/survivorship.py`). A strategy that names a fixed set of tickers, such as `SPY`, or a basket of ETFs, futures or currency pairs, passes the check: no asset leaves its universe, so the delisted assets that the data drop aren't assets it could hold. For a `member` rule, the warning also counts the index's members with a price here, at the time of the run when they are fewest, from the index's first known members table on. The index has about `membership.COMPANIES` members, so the rest are missing, such as delisted members. #1352 adds Alpha Vantage's delisted prices for these strategies.
+**When the harness warns (#1058).** A strategy chooses from a universe that changes over time when its rule reads `member` (an index's members as known then) or `since(distribution)` (a cohort of spin-offs). Such a strategy gets the survivorship warning when one of its tickers reads a `biased` dataset (`open_familyoffice/survivorship.py`). A strategy that names a fixed set of funds, such as `SPY`, or a basket of ETFs, futures or currency pairs, passes the check: no asset leaves its universe, so the delisted assets that the data drop aren't assets it could hold. For a `member` rule, the warning also counts the index's members with a price here, at the time of the run when they are fewest, from the index's first known members table on. The index has about `membership.COMPANIES` members, so the rest are missing, such as delisted members. #1352 adds Alpha Vantage's delisted prices for these strategies.
+
+**A list of single stocks gets the warning too (#3682).** The list was chosen when the strategy was written, after the backtest's start. So it can favour stocks that did well since. The harness warns when a strategy names at least one single stock and its rule reads neither `member` nor `since(distribution)`. It warns even when the dataset keeps delisted stocks, because the problem is the choice and not the data. A single stock is a ticker with a `sec-xbrl` source, which holds the accounts that a company files. To clear the warning, take the stocks from an index basket and read `member` in the rule.
+
+**A list of coins gets the warning too, unless it names only bitcoin and ether (#3684).** The harness warns when a strategy names a coin other than `BTC-USD` and `ETH-USD` (`survivorship.LARGEST`) and its rule reads neither `member` nor `since(distribution)`. A coin is a ticker with a `coinbase-exchange` source, so the fund `BITO` isn't one. Coinbase's data keep delisted coins, but that doesn't show that the list was chosen without hindsight.
+
+The rule comes from a ranking of Coinbase's 480 USD products on 2026-12-20, delisted ones too, without stablecoins and wrapped or staked coins. It ranks them by dollar volume over the 90 days before each date. A list of *n* coins passes when its coins are the *n* largest, each time that one of them first has 90 days of bars:
+
+| List | Result |
+| --- | --- |
+| bitcoin | passes: the only coin in October 2015, and the largest at the start of 126 of 135 months |
+| bitcoin and ether | passes: the two largest in August 2016, and at the start of 118 of 124 months since |
+| bitcoin and BCH | fails: BCH was 4th of 4 |
+| bitcoin and XTZ | fails: XTZ was 11th of 14 |
+| XLM and XRP | fails: they were 7th and 5th of 10 |
+| FIL | fails: it was 23rd of 36 |
+| EOS, FIL, XRP and XTZ | fails: none was in the top four |
+| `crypto-coinbase`, 14 coins | fails from June 2019, when XLM joined. Only 4 of the 14 were among the 14 largest in January 2022 |
+
+- **The pair isn't always the two largest.** Litecoin or XRP passed ether in six months, such as January 2018 and February to May 2025.
+- **Coinbase's own choice stays.** The ranking covers only the coins that Coinbase chose to list, and it listed four or fewer until August 2018.
+- **A strategy that holds bitcoin among funds passes.** The ranking says nothing on whether bitcoin belonged in such a list before it traded.
 
 ```text
 AAPL ABBV ABT ACN ADBE AMAT AMD AMGN AMT AMZN ANET AVGO AXP BA BAC BKNG BLK BMY BNY BRK-B C CAT
@@ -91,6 +112,25 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 
 **Spun-off companies (`spinco-prices`, #829, #889).** Each kept spinco in `sec-edgar/spin-offs` has a ticker `SPINCO-<CIK>` sourced from `spinco-prices/<CIK>`, so a reused symbol can't mix two companies. The initial pull kept 70 survivors of 779 spincos from Yahoo. Alpha Vantage then filled 21 that Yahoo drops, delisted ones or ones whose symbol Yahoo gives to a later company, as `SPINCO-<CIK>` from `spinco-prices-av/<CIK>` (#970). The pull of 2026-12-02 counted 560 with no distribution date, 110 with no XBRL ticker, 5 with no prices from either source and 13 mismatched.
 
+## Baskets
+
+`registry/baskets/<id>.yaml` is a named group of tickers that strategies share, such as the S&P 100 (#3327). A strategy says `basket: sp100` in place of a list of tickers. `open_familyoffice/baskets/__init__.py` reads the files.
+
+| Field | What it is |
+| --- | --- |
+| `name` | its name as people read it |
+| `description` | what it holds, and its limits, such as survivorship bias |
+| `kind` | `index`, `sector`, `theme` or `set`. A `set` is a fixed list, such as the football divisions |
+| `members` | the ids of its tickers, at least one |
+| `index` | an `index` basket's, and only its: the index whose history the rule's `member` input reads, such as `sp100` |
+| `source`, `formed` | a `sector`'s or a `theme`'s, and only theirs: the `https://` page that states the members, and the date they were chosen |
+| `proxy` | optional: the tradable ticker of a fund that tracks the basket |
+
+- **The order of the members counts.** A strategy's fingerprint hashes its tickers in order. So a list moved to a basket in the same order keeps its backtest. An edit to a basket's members makes the backtest of each of its strategies stale.
+- **Don't write out a list that a basket holds.** A test fails when a strategy's `tickers` are a basket's members in the same order.
+- **An index basket isn't point in time by itself.** It lists each ticker that was a member at any time. The rule's `member` input says who could be held on each date.
+- **No strategy can be on a sector or a theme yet.** Its members were chosen on the `formed` date, so a backtest from before it looks ahead. The harness can't start a backtest at that date yet, and the loader refuses the strategy.
+
 ## Strategies
 
 `registry/strategies/<id>.yaml` is a rule that turns data into actions on one or more tickers.
@@ -101,7 +141,8 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 | `description` | what it does, in one paragraph |
 | `horizon` | how often it acts: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
 | `status` | `prelive` (worked on), `live` (paper traded) or `retired` (stopped) |
-| `tickers` | the ids of the tickers that it trades, at least one |
+| `tickers` | the ids of the tickers that it trades, at least one. A strategy gives `tickers` or `basket`, not both |
+| `basket` | the id of a basket, or a list of them, in place of `tickers` (#3327): see *Baskets*. The strategy trades every member, each once, in the basket's order |
 | `reads` | optional: registered ticker ids that a rule's `ticker()` input may read without trading (#1411). The harness and the tick pull their prices, and they are never scored, held, costed, checked or put in the benchmark. They may be untradable, and may not repeat an id in `tickers` |
 | `datasets` | optional: the series that it reads beyond its tickers' sources, each a `dataset` (an id) and its `symbol` there, such as FRED's `DGS10` |
 | `parameters` | optional: each parameter's name and its one value, a string, a number or `true`/`false`, such as `lookback: 20`. The trial ledger (#7) and the sensitivity tests (#11) name them |
@@ -240,6 +281,7 @@ The interpreter reads only the bars up to now. A ticker whose score or condition
 | `window` | the bars that a windowed weighting (`inverse_volatility`, `hrp`, `shrunk_min_variance`) reads, at least 2, and only with it |
 | `cap` | optional, and only with `shared_pool`: the most capital that one strategy takes, a share above 0 and at most 1 (#1427) |
 | `buffer` | optional: a trading buffer on the portfolio's net weights, a share above 0 and at most 1 (#1640). A held net weight stays when its target differs from it by at most `buffer` times its size, as a strategy's `rule.sizing.buffer` does (#1429). The backtest compares the target with the weight drifted to the bar, and the tick with the last targets drifted by the prices since. A kept weight never takes the gross exposure past the larger of 1 and the target's own |
+| `pool` | optional, and only with `shared_pool`: the pool's budget, sizes and gates (#3485, below) |
 | `regime` | with the `regime` weighting, and only with it: the condition and the two sets of weights that it switches between (#3126, below) |
 | `wanted` | optional: datasets that would make the portfolio better, ranked on `/datasets/wanted/` (#1039). Same fields as a strategy's `wanted` |
 
@@ -256,6 +298,21 @@ With a windowed weighting, each strategy's trailing `window`-bar book returns co
 With `shared_pool`, each strategy asks for the gross exposure of its targets now, at most `cap`. When the requests sum to 1 or less, each strategy gets its request, and the rest stays in bills. When they sum to more, each request is scaled down pro rata so that they sum to 1. The rule reads only the targets now, so it has no window (`portfolio_weights.shared_pool`).
 
 A betting, contract or mixed portfolio can weigh by `shared_pool` too (#3482). Its sleeves have no targets in one run, so it reads each sleeve's run alone (`pooling.sleeve_pool.pooled`). At the start of each of its own periods, a sleeve asks for its exposure over the period, at most `cap`. It keeps what it gets until the period ends, because a placed bet or a held position can't be cut halfway. The requests made at one time share the capital that no running sleeve holds, pro rata when they ask for more. So a sleeve that is seldom in the market, such as a rule that bets on a few match days, holds capital only on those days. A move of money between two venues is free and immediate in this model.
+
+The `pool` block states what the climb over every kind finds (#3485). Each field is optional:
+
+| Field | Meaning |
+| --- | --- |
+| `budget` | the capital that the pool shares, as a multiple of the portfolio's own: above 0 and at most 10, and 1 by default |
+| `sizes` | by strategy: the factor on its exposures and returns, above 0, and 1 by default |
+| `gates` | by strategy: the one regime of `registry/regimes.yaml` in which the pool holds it. With no gate, the pool holds it in every regime |
+| `search` | the search that found the pool: `trials`, the candidate pools that the climb scored, and `variance`, the variance of their Sharpe ratios a year. `climb-pool --out` writes both. The deflated Sharpe ratio counts them, so a climbed pool must state them |
+
+A change to a gate's rule changes the portfolio's fingerprint, so its backtest must run again.
+
+The hourly tick paper trades a live portfolio with a `pool` block from its members' own paper records (`pooling/paper.py`). Each member paper trades alone, and the pool's record combines them by the pool's rule. The tick writes a period once, after the record of every member covers it. So the pool's record is as late as its slowest member's.
+
+A climbed pool's page shows its climb from `backtests/climbs/<id>.json`. Write that file with `climb-pool <id> --out`, and commit it with the portfolio.
 
 With `regime`, the `regime` block has these fields:
 
@@ -276,6 +333,10 @@ The registry reads the condition as a strategy on `ticker` that holds it while t
 A strategy whose spread can't be read yet, or is 0 (as in cash), gets weight 0. If no strategy has positive spread, the weights fall back to equal. The harness (`portfolios.combined`) and the hourly tick use the same rule (`portfolios.weights`).
 
 A `live` portfolio holds only `live` strategies. So a strategy that a live portfolio holds can't be retired, or go back to prelive, until the portfolio retires or drops it. A `prelive` portfolio holds no `retired` strategy. A `retired` portfolio may hold any strategy.
+
+## Regimes
+
+`registry/regimes.yaml` holds the market regimes that the climb over every kind of strategy can gate a strategy by (`open-familyoffice climb-pool`, #3484). Each regime is a rule on one stored series, with no fitted parameters, and a reason. A `zscore-above` or `zscore-at-most` rule compares the last value's z-score over the last `window` values with `level`. A `change-above` or `change-at-most` rule compares the last value less the value `window` values before it with `level`. Write a regime here before a climb reads it. A regime added after a climb is a new trial of every pool that it gates.
 
 ## Evaluations
 

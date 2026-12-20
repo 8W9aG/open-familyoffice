@@ -1,0 +1,17 @@
+{
+  "id": "draw-1219202524",
+  "drawn_at": "2026-12-19T20:25:24.183993+00:00",
+  "seed": 183993,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "daily",
+  "unit": "ief-payroll-week-trend",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1219202524"
+}

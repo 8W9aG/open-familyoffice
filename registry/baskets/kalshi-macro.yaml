@@ -1,0 +1,4 @@
+name: "3 Kalshi macro series"
+description: "Kalshi's markets on the Federal Reserve's rate decision, on consumer prices and on payrolls."
+kind: set
+members: [KALSHI-FED, KALSHI-CPI, KALSHI-PAYROLLS]

@@ -1,0 +1,26 @@
+{
+  "id": "draw-1219053507",
+  "drawn_at": "2026-12-19T05:35:07.376882+00:00",
+  "seed": 376882,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "crypto",
+  "horizon": "weekly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "bito-vol-managed-monthly",
+      "commodities-in-inflation-accelerating",
+      "polymarket-btc-daily-quiet-jump-fade"
+    ],
+    "weighting": [
+      "equal"
+    ]
+  },
+  "branch": "experiment/draw-1219053507"
+}

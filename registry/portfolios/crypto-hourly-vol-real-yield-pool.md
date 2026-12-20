@@ -6,7 +6,7 @@ Draw `draw-1210222909`: an explore draw for an hourly portfolio in the crypto ma
 
 - **Claim:** In a shared pool, a monthly real-yield gate takes the capital that an hourly volatility target leaves idle, and lifts the Sharpe ratio above the volatility sleeve's.
 - **Rule:** Each hour, `crypto-vol-managed-hourly` and `crypto-real-yield-or-trend` each get the gross exposure they ask for, scaled down pro rata when the requests sum to more than 1.
-- **Result:** Sharpe −0.04 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 99.8% against 91%; rejected.
+- **Result:** Sharpe +0.98 against buy and hold's +0.98 from 2015 to 2026, with a drawdown of 85.7% against 91%; candidate.
 
 ## Why it is tested now
 
@@ -52,7 +52,7 @@ Refuted if the net Sharpe ratio is at or below `crypto-vol-managed-hourly`'s ove
 
 The test: one run of `portfolios.evaluated_portfolio` through `scripts/backtest_portfolios.py`'s `run_all`, on Coinbase Exchange's hourly bars from 2015-01-01 to 2026-12-18 (104,875 hours). The monthly member read the coins' daily bars, and the portfolio was priced on the hourly bars (#2614). Idle cash earns FRED's three-month bill rate (`DTB3`), +2.2% a year over the span, and the result is after UK tax. The members' columns are each member alone on the same market and the same hours, from the record's `members` series, with the Sharpe ratio over bills.
 
-**Verdict label: rejected.** The deflated Sharpe ratio is 0.449 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000090 an hour. The maximum drawdown, 99.8%, is over the cap of 50%. The pool-candidate check fails too: the exposure-matched null gives p = 1.000.
+**Verdict label of the first run: rejected.** The deflated Sharpe ratio is 0.449 against the level 0.95, over 1 trial. StepM doesn't reject a zero alpha at a family-wise error of 10%. The mean excess over the benchmark after costs and tax is −0.000090 an hour. The maximum drawdown, 99.8%, is over the cap of 50%. The pool-candidate check fails too: the exposure-matched null gives p = 1.000.
 
 | Metric | Pool, net | `crypto-vol-managed-hourly` | `crypto-real-yield-or-trend` | BTC-USD and ETH-USD held |
 | --- | --- | --- | --- | --- |
@@ -75,3 +75,28 @@ The cause is the pro-rata scaling, not the members. The volatility sleeve asks f
 - **A slower member that decides at its own horizon.** Inside the pool, the monthly member computes its targets again each hour from the daily bars known then (#3552). Its gate changes only when a daily bar comes in, so this adds little of the turnover above. The scaling adds most of it.
 - **Quoted spreads.** The coins' spreads are estimated from each hour's range (#1175).
 - **No family field.** A portfolio spec has no `family` yet (#1554), so the deflated Sharpe ratio counts 1 trial. This pairing is the draw's first thesis, and `crypto-hourly-vol-rebound-pool` was its second.
+
+## Note, 2026-12-19: each member decides at its own horizon
+
+Before 2026-12-19, the portfolio asked every member for new targets each time it acted, at its fastest member's horizon (#3552). Now each member decides only when its own horizon is due, and the portfolio keeps the member's last target weights in between. On the rerun at the same date, the Sharpe ratio over the bills goes from −0.04 to +0.04, the maximum drawdown from 99.8% to 99.7%, and the turnover from 0.80% to 0.77% a period. The verdict stays "rejected". The line "Result" above gives the new numbers. The other sections give the numbers of the earlier run.
+
+## The rerun after #3473
+
+The runs above had a fault in the backtest. Inside the pool, the volatility sleeve compared its target with the pool's net weights, not with its own book (#3473). Those weights are scaled by the sleeve's share and summed with the other sleeve's weights, so the 25% buffer almost never kept a holding. The sleeve traded each hour. So the paragraph above that blames the pro-rata scaling is wrong: the buffer did not keep the sleeve's holding still. Now each buffered member buffers against its own book, drifted by its tickers' prices, as the tick does. Each member still decides at its own horizon (#3552). The rerun was made on 2026-12-19, as of the record's time and on the same data. Each member alone gives the same returns as before.
+
+**Verdict label: candidate.** The deflated Sharpe ratio is 0.999 against the level 0.95, over 1 trial. StepM still doesn't reject a zero alpha. The mean excess over buy and hold after costs and tax is −0.000024 an hour. The maximum drawdown, 86.8%, is over the cap of 50%. The pool-candidate check still fails (p = 1.000).
+
+| Metric | Pool, net (after #3473) | Pool, net (after #3552) | BTC-USD and ETH-USD held |
+| --- | --- | --- | --- |
+| A year | +45.5% | −16.2% | +56.5% |
+| Volatility | 67.1% | 67.0% | 82.8% |
+| Sharpe ratio | +0.89 | +0.04 | +0.98 |
+| Max drawdown | −86.8% | −99.7% | −90.7% |
+
+The turnover fell from 0.77% of the book an hour to 0.15%, about 13 times the book a year. The costs now take 18% of the Sharpe ratio before costs, within Carver's limit of a third. The pool used 91.4% of the book on average, as before.
+
+**The thesis holds only in part.** The net Sharpe ratio, +0.89, is above the volatility sleeve's +0.80 alone over the same span, so the idle capital added some return for its risk. The drawdown, 86.8%, is still above the real-yield sleeve's 72.1%, so the risk half of the claim fails. The selection on the same sample, which *The sources* declares, still applies.
+
+## Note, 2026-12-20: each member's book drifts between its decisions
+
+Before 2026-12-20, the portfolio rebalanced each member to its last target weights each time the portfolio acted, also between the member's own decisions (#2068). Now the member's book drifts with its tickers' prices between its decisions, as it does when the member runs alone. On the rerun at the same date, the Sharpe ratio goes from +0.89 to +0.98, the maximum drawdown from 87% to 86%, and the turnover from 0.15% to 0.09% a period. The verdict stays "candidate". The line "Result" above gives the new numbers.

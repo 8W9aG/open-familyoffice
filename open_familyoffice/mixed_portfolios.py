@@ -21,14 +21,18 @@ from typing import Any
 
 from open_familyoffice import betting_portfolios as bp
 from open_familyoffice import cash
+from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import Settings
+from open_familyoffice.pooling.pool_run import labelled
 from open_familyoffice.price_sleeves import PriceSleeve, sleeve
-from open_familyoffice.schedule import finest
+from open_familyoffice.schedule import bar_horizon, finest
 from open_familyoffice.store import Store
+from open_familyoffice.strategies import XBRL, at_bars, filed, targets_for
 from open_familyoffice.strategies import records as stored
-from open_familyoffice.strategies import targets_for
-from open_familyoffice.units import Portfolio, Registry
+from open_familyoffice.units import Portfolio, Registry, Source, Strategy
+
+FILINGS = "sec-"  # the start of each dataset of filings, where one firm can have no series
 
 # Runs one kind's part of a portfolio: (registry, part, store, at, bill lines) to its runs.
 Loader = Callable[[Registry, Portfolio, Store, datetime, Sequence[dict[str, Any]]],
@@ -51,6 +55,38 @@ def part(registry: Registry, portfolio: Portfolio, kind: str) -> Portfolio:
     return replace(portfolio, holdings=held)
 
 
+def absent(registry: Registry, strategy: Strategy,
+           records: Mapping[Source, Sequence[Any]]) -> list[str]:  # fmt: skip
+    """The series that a price strategy's rule reads and that have no stored lines (#3527).
+
+    A rule runs to the end without them: its condition is never true, so the sleeve holds
+    bills for the whole run. One firm often files no such field, so filings count as absent
+    only when no firm has any. That is judged for each dataset, and for each field of
+    ``sec-xbrl``. Every other series must have lines.
+
+    Args:
+        registry: The registry.
+        strategy: The price strategy.
+        records: Each series' stored lines, as ``strategies.records`` gives them.
+
+    Returns:
+        Each absent series as ``<dataset>/<symbol>``, and each absent group of filings as
+        ``<dataset>/*`` or ``<dataset>/*.<field>``.
+    """
+    lines = at_bars(registry, records, [strategy])
+    bars = bar_horizon(strategy.horizon)  # an hourly strategy reads a ticker's hourly source
+    tickers = [*strategy.tickers, *strategy.reads, *benchmark_tickers(registry, strategy)]
+    reads = [*(registry.tickers[t].price(bars) for t in tickers), *strategy.datasets]
+    found: dict[str, bool] = {}  # whether each series, or group of filings, has lines
+    for source in [*reads, *filed(registry, strategy)]:
+        name = f"{source.dataset}/{source.symbol}"
+        if source.dataset.startswith(FILINGS) and source not in reads:
+            _cik, dot, field = source.symbol.rpartition(".")
+            name = f"{source.dataset}/*{dot + field if source.dataset == XBRL else ''}"
+        found[name] = found.get(name, False) or bool(lines.get(source))
+    return [name for name, has in found.items() if not has]
+
+
 def price_runs(registry: Registry, portfolio: Portfolio, store: Store, at: datetime,
                settings: Settings) -> dict[str, PriceSleeve]:  # fmt: skip
     """Run each held price strategy alone on the store's series, as a sleeve.
@@ -66,7 +102,8 @@ def price_runs(registry: Registry, portfolio: Portfolio, store: Store, at: datet
         Each held strategy's sleeve, by its id.
 
     Raises:
-        ValueError: A held strategy has no rule and no code, or its series can't be read.
+        ValueError: A held strategy has no rule and no code, or the store has no lines of a
+            series that its rule reads (:func:`absent`).
     """
     held = [registry.strategies[h.strategy] for h in portfolio.holdings]
     codes = {s.id: targets_for(s) for s in held}
@@ -74,6 +111,10 @@ def price_runs(registry: Registry, portfolio: Portfolio, store: Store, at: datet
     if missing:
         raise ValueError(f"no rule, and no code in strategies/, for {', '.join(missing)}")
     records = stored(registry, store, held)
+    holes = {s.id: names for s in held if (names := absent(registry, s, records))}
+    if holes:
+        said = "; ".join(f"{sid} reads {', '.join(names)}" for sid, names in holes.items())
+        raise ValueError(f"the store {store.root} has no lines of a series: {said}")
     return {s.id: sleeve(registry, records, s, codes[s.id], at, settings)  # type: ignore[arg-type]
             for s in held}  # fmt: skip
 
@@ -122,4 +163,6 @@ def evaluate_mixed(registry: Registry, portfolio: Portfolio, store: Store, at: d
             runs |= load(registry, held, store, at, bills)
     ordered = {h.strategy: runs[h.strategy] for h in portfolio.holdings}
     horizon = finest([registry.strategies[h.strategy].horizon for h in portfolio.holdings])
+    if portfolio.pool is not None:  # its gates' labels read the store (#3485)
+        portfolio = replace(portfolio, pool=labelled(portfolio.pool, ordered, store))
     return bp.evaluate(portfolio, ordered, horizon, at, bill_records=bills, seed=settings.seed)

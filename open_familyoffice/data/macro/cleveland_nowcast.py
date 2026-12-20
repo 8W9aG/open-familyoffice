@@ -29,7 +29,6 @@ from open_familyoffice.store import Bar
 
 DATASET = "cleveland-fed-nowcast"
 URL = "https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/nowcast_month.json"
-AGENT = "open-familyoffice"  # a generic client name, with no personal details
 DELAY = timedelta(days=1)  # from a bar's time, 00:00 UTC, to when it counts as known
 VALUE, PRIOR = "value", "prior"  # the nowcasts of the day's own month and of the month before
 FIELDS = (VALUE, PRIOR)  # a bar's fields, by how many months the forecast month is behind
@@ -90,7 +89,7 @@ def fetch(symbol: str, horizon: str, last: str | None) -> list[Bar]:
     del horizon, last  # the nowcasts are daily, and every pull reads the whole file
     if symbol not in MEASURES:
         raise ValueError(f"{symbol}: the measure must be one of {', '.join(MEASURES)}")
-    headers = {"User-Agent": AGENT}  # pragma: no mutate, equivalent: urllib normalises case
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib normalises case
     request = urllib.request.Request(URL, headers=headers)  # noqa: S310 (a fixed https URL)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (as above)
         charts = json.loads(web.read(response, DATASET))

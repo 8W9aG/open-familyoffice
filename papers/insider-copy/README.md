@@ -155,3 +155,9 @@ The two rules are [`insider-copy-skilled`](https://open-familyoffice.com/strateg
 ### The models
 
 Claude Opus 5.5, an Anthropic model, wrote the plan, the code, the study and this paper, as an agent of the repository. No person read the paper before it was published.
+
+## Addenda
+
+### 2026-12-19
+
+**The control is now rejected, because the family has eight trials (#3538).** A follow-up paper, [Does Ranking Insiders on Their Purchases Alone Find Better Ones to Copy?](../insider-copy-purchases/README.md), tests three of the limitations above: sales in the record, routine trades and the largest stocks only. None of the changes makes the ranking work. Its six rules join this paper's two in one family. Over eight trials, the control's DSR falls from 0.998 to 0.944 and StepM no longer rejects a zero alpha, so its verdict goes from *candidate* to *rejected*. The skilled rule's DSR falls from 0.868 to 0.504, and it stays rejected. The new records run to 18 December 2026.

@@ -6,7 +6,7 @@ Draw `draw-1208220426`: a revise draw for `crypto-momentum-180d` (weekly, crypto
 
 - **Claim:** Halving a coin's share while its last month is down cuts the drawdown of the 180-day trend rule and raises its Sharpe ratio.
 - **Rule:** Each week, hold BTC-USD and ETH-USD in equal shares while their 180-day return is above zero, at half size if the 30-day return is below zero, else bills.
-- **Result:** Sharpe +1.17 against buy and hold's +1.04 from 2016 to 2026, with a drawdown of 76% against 88%; candidate.
+- **Result:** Sharpe +1.17 against buy and hold's +1.05 from 2016 to 2026, with a drawdown of 76% against 88%; rejected.
 
 ## What failed in `crypto-momentum-180d`
 
@@ -86,6 +86,8 @@ Both rules' numbers are from runs on the same data. The benchmark is BTC-USD alo
 This trial makes 8 in the family of `crypto-momentum`, so the 7 earlier members were rerun, on data to 2026-12-07. No verdict changes. The deflated Sharpe ratios of the three earlier candidates are now close to the level of 0.95: 0.956 for `crypto-momentum-180d` (0.959 before), 0.956 for `bitcoin-momentum-180d-vol-target` (0.959 before) and 0.952 for `crypto-momentum-90d-capped` (0.956 before). One more trial could move the last one below it.
 
 **Note (2026-12-15, draw-1215194630).** `crypto-momentum-90d-band` became the 13th trial in the family. The family's rerun, on data to 2026-12-14, gives this unit a deflated Sharpe ratio of 0.951 over 13 trials, against 0.947 in its last record. That is just above the level of 0.95, so its verdict changes from rejected to candidate. Its rule and its Sharpe ratio, +1.17, don't change. Each member's DSR rose a little in this rerun. The new trial's Sharpe ratio is near the family's mean, so it narrows the spread of Sharpe ratios that the DSR reads, and one more day of bars came in. So the margin is small, and a later trial can move it back.
+
+**Note (2026-12-19, draw-1219060913).** `crypto-xtz-beats-bitcoin-hourly` became the 15th trial in the family. The family's rerun, on data to 2026-12-18, gives this unit a deflated Sharpe ratio of 0.947 over 15 trials, against 0.955 over 14 in its last record. That is below the level of 0.95, so its verdict changes from candidate to rejected. Its rule and its Sharpe ratio, +1.17, don't change. The new trial's Sharpe ratio, +0.47, is far below the family's others, so it widens the spread of Sharpe ratios that the DSR reads.
 
 ## What it did without
 

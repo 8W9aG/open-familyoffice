@@ -7,8 +7,10 @@ and not as bars. A match has team names, and several matches share a kick-off.
 
 **The cost.** The free plan gives 500 credits a month. One odds request costs 1 credit for
 each group of 10 named bookmakers, so :func:`quotes` names at most 10 (:data:`REQUESTED`).
-One scores request with ``daysFrom`` costs 2 credits. ``paper_trading.betting`` sets how
-often the tick pulls each table.
+One scores request with ``daysFrom`` costs 2 credits. A request of a league's events, which
+gives each match's kick-off and no price, costs none (:func:`events`). So the tick reads the
+events to choose when to pull the odds (``paper_trading.odds_schedule``, #3598).
+``paper_trading.betting`` sets how often the tick pulls the scores.
 
 **The bookmakers.** A row keeps each bookmaker's home, draw and away prices by its Odds API
 key. :data:`BOOKS` maps the bookmakers that football-data has too to football-data's codes,
@@ -16,11 +18,22 @@ which a betting rule reads (``football_favourites_best_price.BOOKS``). The Odds 
 Bet365, bwin or Interwetten. The exchanges (:data:`EXCHANGES`) are kept under their own keys,
 which no rule reads.
 
+**The market average.** The Odds API gives no average, and a rule such as
+``football_odds_dispersion_named_books`` reads football-data's ``Avg``. :func:`average` takes the
+mean of each outcome's price over a quote's bookmakers, without exchanges. A pull names three
+more bookmakers for it (:data:`AVERAGED`), so the mean has up to 7 at 1 credit. On 110 matches,
+the mean of 7 was 0.70 points of implied probability from ``Avg``. The mean of every UK and EU
+bookmaker (34, at 2 credits) was 0.60. One bookmaker's own price moved 0.73 points between
+the two sources' times. So the 7 are as close as the timing lets any mean be
+(``docs/analyses/odds-api-market-average.md``, #3594).
+
 **AFL.** The tick pulls the AFL's odds with no strategy on them, to build a history of quotes
 (``paper_trading.betting.STANDING``, #1504). An AFL pull names Pinnacle and nine Australian
 bookmakers (:data:`TWO_WAY`). AFL's head-to-head market has two outcomes, so a row's draw price
-is None when a bookmaker gives none. The rows keep The Odds API's team names, which
-``afl.ODDS_API_TEAMS`` maps to AFL Tables' names.
+is None when a bookmaker gives none. Then :func:`average` takes the mean of the home and away
+prices only. The rows keep The Odds API's team names, which ``afl.ODDS_API_TEAMS`` maps to AFL
+Tables' names. ``paper_trading.betting.fixture`` joins a quote to the AFL Tables rows with them
+(#3508).
 
 **The tables.** ``odds/<division>.jsonl`` keeps every pull's rows, each with ``pulled``. So the
 price of each bet can be checked against the quote that the tick saw. ``scores/<division>.jsonl``
@@ -33,10 +46,10 @@ import json
 import os
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from urllib.parse import quote
 
 from open_familyoffice.data.markets import web  # also installs the redirect rules for every request
@@ -47,6 +60,7 @@ KEY = "ODDS_API_KEY"  # the environment variable of the API key
 URL = "https://api.the-odds-api.com/v4/sports/{sport}/{endpoint}"
 MAX_BYTES = 2 * 1024 * 1024  # the most one reply may hold: a league's odds are about 50 KB
 ODDS, SCORES = "odds", "scores"  # the two tables, and the endpoints that fill them
+EVENTS = "events"  # the endpoint of a league's upcoming matches, with no price and at no cost
 DAYS_FROM = 3  # the days of completed matches that a scores request asks for: the API's most
 # Each football-data division and its Odds API sport key.
 SPORTS = {
@@ -67,12 +81,21 @@ SPORTS = {
     "P1": "soccer_portugal_primeira_liga",
     "T1": "soccer_turkey_super_league",
     "G1": "soccer_greece_super_league",
+    # Ligue 2. The Odds API listed it as inactive on 2026-12-19, in Ligue 2's winter break,
+    # with no event. A pull of an inactive league gives no row (#3594).
+    "F2": "soccer_france_ligue_two",
     "AFL": "aussierules_afl",  # AFL Tables' matches (afl.py, #1504)
 }
 # The bookmakers that football-data has too, by their Odds API key, with football-data's code.
 BOOKS = {"pinnacle": "PS", "williamhill": "WH", "ladbrokes_uk": "LB", "betvictor": "VC"}
 EXCHANGES = ("betfair_ex_uk", "smarkets", "matchbook")  # kept, and read by no rule
-REQUESTED = (*BOOKS, *EXCHANGES)  # at most 10, so that an odds request costs 1 credit
+# Bookmakers that no rule bets with. Each quotes almost every match of the strategies'
+# leagues, so they add to the market average (:func:`average`, #3594).
+AVERAGED = ("betfred_uk", "casumo", "tipico_de")
+REQUESTED = (*BOOKS, *EXCHANGES, *AVERAGED)  # at most 10, so that an odds request costs 1 credit
+# The exchanges of every region, which a mean of bookmakers' prices leaves out.
+NOT_AVERAGED = (*EXCHANGES, "betfair_ex_eu", "betfair_ex_au")
+MIN_AVERAGE = 3  # the fewest bookmakers with all three prices that make an average
 # The divisions whose head-to-head market can have no draw price. Each has its own bookmakers,
 # at most 10, which a pull names in place of REQUESTED. AFL's are Australian, and Pinnacle.
 TWO_WAY = {"AFL": ("pinnacle", "sportsbet", "tab", "pointsbetau", "ladbrokes_au", "neds",
@@ -97,7 +120,7 @@ def request(url: str, query: Mapping[str, str]) -> Any:
     """
     key = os.environ.get(KEY)
     if not key:
-        raise FetchSkipped(f"skipped: no {KEY}")
+        raise FetchSkipped(f"no key: set {KEY}")
     full = f"{url}?{urllib.parse.urlencode({**query, 'apiKey': key})}"
     with urllib.request.urlopen(full, timeout=60) as response:  # noqa: S310 (a fixed https URL)
         return json.loads(web.read(response, url, MAX_BYTES))
@@ -145,6 +168,61 @@ def _prices(event: Mapping[str, Any], book: Mapping[str, Any],
     return None
 
 
+def average(books: Mapping[str, Sequence[float | None]], minimum: int = MIN_AVERAGE,
+            two_way: bool = False) -> tuple[float, float | None, float] | None:  # fmt: skip
+    """The mean of each outcome's decimal price over the bookmakers, as football-data's ``Avg``.
+
+    Args:
+        books: Each bookmaker's ``[home, draw, away]`` by its Odds API key, as a row of
+            :func:`quotes` has them.
+        minimum: The fewest bookmakers that make an average.
+        two_way: Whether the market has no draw price, as AFL's (:data:`TWO_WAY`).
+
+    Returns:
+        ``(home, draw, away)``, or None when fewer than ``minimum`` bookmakers have each price.
+        In a two-way market, the mean is over the home and away prices, and the draw is None.
+        An exchange (:data:`NOT_AVERAGED`) is never in the mean.
+    """
+    outcomes = (0, 2) if two_way else (0, 1, 2)
+    full = [p for k, p in books.items()
+            if k not in NOT_AVERAGED and all(p[i] is not None for i in outcomes)]  # fmt: skip
+    if len(full) < minimum:
+        return None
+    mean = {i: sum(cast(float, p[i]) for p in full) / len(full) for i in outcomes}
+    return mean[0], mean.get(1), mean[2]
+
+
+def _zoned(time: Any) -> bool:
+    """Whether a value from a reply is an ISO 8601 time with a time zone.
+
+    Args:
+        time: The value, which can be of any type.
+
+    Returns:
+        True when the tick can compare it with its own time.
+    """
+    try:
+        return datetime.fromisoformat(time).tzinfo is not None
+    except (TypeError, ValueError):
+        return False
+
+
+def events(division: str, get: Get = request) -> list[dict[str, str]]:
+    """Each upcoming match of a division, without prices. The request costs no credit.
+
+    Args:
+        division: The division's code.
+        get: Makes a request (:func:`request`).
+
+    Returns:
+        One row per match: ``id``, as :func:`quotes` gives it, and ``kickoff`` (ISO 8601, UTC).
+        An event whose kick-off is not a time with a zone is left out.
+    """
+    found = get(URL.format(sport=sport(division), endpoint=EVENTS), {"dateFormat": "iso"})
+    return [{"id": e["id"], "kickoff": e["commence_time"]} for e in found
+            if _zoned(e.get("commence_time"))]  # fmt: skip
+
+
 def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
     """Each upcoming match of a division, with each requested bookmaker's prices now.
 
@@ -156,18 +234,27 @@ def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
         One row per match: ``id``, ``kickoff`` (ISO 8601, UTC), ``home``, ``away``, and
         ``books``, each bookmaker's ``[home, draw, away]`` by its Odds API key. A bookmaker
         without the three prices is left out. In a :data:`TWO_WAY` division the draw can be
-        None, and the teams keep The Odds API's names.
+        None, and the teams keep The Odds API's names. An event whose kick-off is not a time
+        with a zone is left out.
+
+    Raises:
+        ValueError: The reply has events, and none has a kick-off with a zone.
     """
     two_way = division in TWO_WAY
     query = {"markets": "h2h", "oddsFormat": "decimal", "dateFormat": "iso",
              "bookmakers": ",".join(TWO_WAY.get(division, REQUESTED))}  # fmt: skip
     rows = []
-    for event in get(URL.format(sport=sport(division), endpoint=ODDS), query):
+    events = get(URL.format(sport=sport(division), endpoint=ODDS), query)
+    for event in events:
+        if not _zoned(event.get("commence_time")):
+            continue
         books = {b["key"]: p for b in event.get("bookmakers", [])
                  if (p := _prices(event, b, two_way))}  # fmt: skip
         rows.append({"id": event["id"], "kickoff": event["commence_time"],
                      "home": event["home_team"], "away": event["away_team"],
                      "books": books})  # fmt: skip
+    if events and not rows:
+        raise ValueError(f"{DATASET}: no event of {division} has a kick-off with a time zone")
     return rows
 
 

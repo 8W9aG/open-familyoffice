@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from open_familyoffice.data.markets import coinbase, fetchers
+from open_familyoffice.data.markets import coinbase, fetchers, web
 from open_familyoffice.schedule import DAILY, HOURLY
 
 NOW = datetime(2026, 12, 2, 12, tzinfo=UTC)
@@ -197,7 +197,7 @@ def test_get_sends_a_generic_agent_and_parses_json(monkeypatch):
 
     monkeypatch.setattr(coinbase.web, "read", read)
     assert coinbase.get("https://api.exchange.coinbase.com/products") == [{"id": "X"}]
-    assert seen == {"agent": "open-familyoffice", "timeout": 60, "slept": coinbase.GAP}
+    assert seen == {"agent": web.AGENT, "timeout": 60, "slept": coinbase.GAP}
 
 
 def _bars(*closes):

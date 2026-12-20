@@ -33,6 +33,7 @@ from open_familyoffice.harness import (
 from open_familyoffice.matching import Trade
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost
 from open_familyoffice.runs import Run
+from open_familyoffice.storage.bar_keys import DailyBars
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
 from tests.test_betting_portfolios import _back_home, _matches, _rep
@@ -389,6 +390,82 @@ def test_price_runs_refuses_a_strategy_with_no_rule_and_no_code(tmp_path, monkey
     prices = mixed_portfolios.part(reg, reg.portfolios["p"], betting_portfolios.PRICES)
     with pytest.raises(ValueError, match="^no rule, and no code in strategies/, for s$"):
         mixed_portfolios.price_runs(reg, prices, Store(tmp_path), AT, Settings(FREE))
+    both = _mixed_registry(replace(spy, id="t"), spy)
+    with pytest.raises(ValueError, match="^no rule, and no code in strategies/, for s, t$"):
+        mixed_portfolios.price_runs(both, both.portfolios["p"], Store(tmp_path), AT,
+                                    Settings(FREE))  # fmt: skip
+
+
+def _lines(*sources: Source) -> dict[Source, list[dict[str, float]]]:
+    return {s: [{"value": 1.0}] for s in sources}
+
+
+def test_absent_names_each_ticker_benchmark_and_dataset_with_no_lines():
+    bet, spy = _strategies()
+    reg = _mixed_registry(bet, spy)
+    reg.tickers["REF"] = replace(reg.tickers["SPY"], id="REF", sources=(Source("prices", "REF"),))
+    reg.tickers["IDX"] = replace(reg.tickers["SPY"], id="IDX", sources=(Source("prices", "IDX"),))
+    rate = Source("fred", "FEDFUNDS")
+    s = replace(spy, reads=("REF",), benchmark="IDX", datasets=(rate,))
+    every = [Source("prices", t) for t in ("SPY", "REF", "IDX")] + [rate]
+    assert mixed_portfolios.absent(reg, s, _lines(*every)) == []
+    for gone in every:
+        held = _lines(*every) | {gone: []}  # a series that was read and has no line
+        assert mixed_portfolios.absent(reg, s, held) == [f"{gone.dataset}/{gone.symbol}"]
+    assert mixed_portfolios.absent(reg, s, {}) == [f"{x.dataset}/{x.symbol}" for x in
+                                                   sorted(every, key=every.index)]  # fmt: skip
+
+
+def test_absent_reads_each_strategy_s_own_bars():
+    _bet, spy = _strategies()
+    reg = _mixed_registry(spy)
+    hourly = Source("prices-hourly", "SPY")
+    reg.tickers["SPY"] = replace(reg.tickers["SPY"], hourly=hourly)
+    daily = Source("prices", "SPY")
+    assert mixed_portfolios.absent(reg, spy, _lines(daily)) == []
+    fast = replace(spy, horizon="hourly")
+    assert mixed_portfolios.absent(reg, fast, _lines(daily)) == ["prices-hourly/SPY"]
+    assert mixed_portfolios.absent(reg, fast, _lines(hourly)) == []
+    # A mix keeps the daily bars of a series under their own key (#2614).
+    mix = {daily: [], DailyBars("prices", "SPY"): [{"value": 1.0}]}
+    assert mixed_portfolios.absent(reg, spy, mix) == []
+
+
+def test_absent_judges_filings_by_group_and_every_other_series_alone(monkeypatch):
+    _bet, spy = _strategies()
+    reg = _mixed_registry(spy)
+    price = Source("prices", "SPY")
+    own = [Source("sec-xbrl", "1.assets"), Source("sec-xbrl", "2@2026-07-01...assets"),
+           Source("sec-xbrl", "1.cogs"), Source("sec-text", "1.5"), Source("sec-text", "2"),
+           Source("index-history", "sp100.A"), Source("index-history", "sp100.B")]  # fmt: skip
+    monkeypatch.setattr(mixed_portfolios, "filed", lambda _r, _s: own)
+    assert mixed_portfolios.absent(reg, spy, _lines(price)) == [
+        "sec-xbrl/*.assets", "sec-xbrl/*.cogs", "sec-text/*", "index-history/sp100.A",
+        "index-history/sp100.B"]  # fmt: skip
+    # One firm's series is enough for its group, whether the first or the last has it.
+    some = _lines(price, own[1], own[2], own[3], own[5])
+    assert mixed_portfolios.absent(reg, spy, some) == ["index-history/sp100.B"]
+    # A filing series that the strategy names in its datasets is judged alone.
+    named = replace(spy, datasets=(own[3],))
+    kept = _lines(price, *own) | {own[3]: []}
+    assert mixed_portfolios.absent(reg, named, kept) == ["sec-text/1.5"]
+
+
+def test_a_price_sleeve_with_a_missing_series_stops_the_run(tmp_path, monkeypatch):
+    bet, spy = _strategies()
+    gated = replace(spy, datasets=(Source("fred", "FEDFUNDS"), Source("fred", "DGS10")))
+    also = replace(spy, id="t", datasets=(Source("fred", "FEDFUNDS"),))
+    reg = _mixed_registry(gated, bet, also)
+    store = _mixed_store(tmp_path)
+    monkeypatch.setattr("open_familyoffice.strategies.implementation",
+                        lambda _sid: lambda _d, _n: {"SPY": 1.0})  # fmt: skip
+    prices = mixed_portfolios.part(reg, reg.portfolios["p"], betting_portfolios.PRICES)
+    with pytest.raises(ValueError) as error:
+        mixed_portfolios.price_runs(reg, prices, store, _at(12), Settings(FREE))
+    assert str(error.value) == (
+        f"the store {tmp_path} has no lines of a series: "
+        "s reads fred/FEDFUNDS, fred/DGS10; t reads fred/FEDFUNDS"
+    )
 
 
 def test_the_command_evaluates_a_mixed_portfolio_and_records_it(tmp_path, monkeypatch):

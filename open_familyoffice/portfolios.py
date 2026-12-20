@@ -55,8 +55,8 @@ from open_familyoffice.phases.contributions import contributions as contribution
 from open_familyoffice.phases.contributions import in_force as in_force
 from open_familyoffice.phases.paced import Paced
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
-from open_familyoffice.schedule import finest
-from open_familyoffice.sizing.weights import net_buffer
+from open_familyoffice.schedule import due, finest
+from open_familyoffice.sizing.weights import buffer_of, drift, net_buffer, prices_at
 from open_familyoffice.storage import bad_prints
 from open_familyoffice.storage.futures_rolls import own_times
 from open_familyoffice.store import Bar
@@ -196,8 +196,14 @@ def combined(  # long-function: the policy closure, with the weights and demands
     seen: MutableMapping[datetime, dict[str, float]] | None = None,
     asked: MutableMapping[datetime, dict[str, float]] | None = None,
     states: MutableMapping[datetime, float] | None = None,
+    *, closes: Mapping[str, Mapping[datetime, float]] | None = None,
 ) -> Policy:  # fmt: skip
     """The portfolio as one policy: each strategy's checked targets times its weight, summed.
+
+    A strategy decides only when its own horizon is due (``schedule.due``), as in its own run
+    (#3552). Between its decisions, its last targets drift with its tickers' fill prices
+    (``drift``), as a lone strategy's weights drift in ``harness.simulate``. The tick drifts
+    its ledger by the same rule (``tick.act_portfolio``, #2068). So call the policy in time order.
 
     Args:
         registry: The registry.
@@ -211,6 +217,10 @@ def combined(  # long-function: the policy closure, with the weights and demands
             (``portfolio_weights.demand``), by the time, or None to keep none (#1427).
         states: Where a regime portfolio's policy writes its state each time it acts, by the
             time, or None to keep none (#3126).
+        closes: The market's closes (``Market.closes``), which are the fill prices. Each
+            member's book drifts by them between its decisions (#2068), and a member with a
+            buffer buffers against that book (#3473). None gives no prices, so each book keeps
+            its last targets.
 
     Returns:
         The policy.
@@ -226,6 +236,35 @@ def combined(  # long-function: the policy closure, with the weights and demands
     delays = _ticker_delays(registry, [registry.strategies[h.strategy] for h in portfolio.holdings])
     state = (None if portfolio.regime is None
              else regime_reader(registry, portfolio.regime, records, read, events))  # fmt: skip
+    # A member with a buffer buffers against its own book (#3473). The book is its last
+    # targets and its tickers' fill prices then. It drifts to now as the tick's ledger does
+    # (``drift``). A member with no buffer reads no drifted weights.
+    books: dict[str, tuple[dict[str, float], dict[str, float]]] = {
+        h.strategy: ({}, {}) for h in portfolio.holdings
+        if buffer_of(registry.strategies[h.strategy]) is not None
+    }  # fmt: skip
+    fills = closes or {}
+
+    def own(sid: str, now: datetime, drifted: dict[str, float]) -> dict[str, float]:
+        """A member's targets at ``now``, buffered against its own book when it has a buffer.
+
+        Args:
+            sid: The member's id.
+            now: The time.
+            drifted: The portfolio's drifted weights, which a member with no buffer ignores.
+
+        Returns:
+            The member's targets.
+        """
+        if sid not in books:
+            return parts[sid](now, drifted)
+        targets, then = books[sid]
+        out = parts[sid](now, drift(targets, then, prices_at(fills, now, targets)))
+        books[sid] = (out, prices_at(fills, now, out))
+        return out
+
+    # Each member's last decision: its time, its targets, and its tickers' fill prices then.
+    decided: dict[str, tuple[datetime, dict[str, float], dict[str, float]]] = {}
 
     def policy(now: datetime, drifted: dict[str, float]) -> dict[str, float]:
         """The portfolio's net targets at ``now``.
@@ -237,8 +276,14 @@ def combined(  # long-function: the policy closure, with the weights and demands
         Returns:
             Each ticker's summed weight, buffered when the portfolio sets ``buffer`` (#1640).
         """
-        # pragma: no mutate, equivalent: each strategy's policy ignores the drifted weights
-        shares = {sid: part(now, drifted) for sid, part in parts.items()}  # pragma: no mutate
+        for sid in parts:
+            last = decided[sid][0] if sid in decided else None
+            if due(last, registry.strategies[sid].horizon, now):
+                targets = own(sid, now, drifted)
+                decided[sid] = (now, targets, prices_at(fills, now, targets))
+        # Each book drifts from its decision to now, as it would alone (#2068).
+        shares = {sid: drift(targets, then, prices_at(fills, now, targets))
+                  for sid, (_, targets, then) in decided.items()}  # fmt: skip
         closes = {}  # pragma: no mutate (only a windowed weighting reads the closes)
         if portfolio.window is not None:
             need = portfolio.window + 1
@@ -335,7 +380,8 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
     stages = Stages(len(STAGES))  # an hourly run can take minutes, so it says where it is (#1748)
     stages.next(f"{portfolio.id}: {STAGES[0]} on {len(m.times)} times")
     pace = Paced(f"{portfolio.id}: periods simulated", m.times, 2 + len(held))  # (#3213)
-    policy = combined(registry, portfolio, records, targets_of, feed, seen, asked, states)
+    policy = combined(registry, portfolio, records, targets_of, feed, seen, asked, states,
+                      closes=m.closes)  # fmt: skip
     run = simulate(m, pace(0, policy), model, capital, horizon)
     stages.next(f"{portfolio.id}: {STAGES[1]}")
     benchmarks = benchmark_runs(m, tickers, model, capital, horizon)
@@ -359,7 +405,7 @@ def simulated_portfolio(  # long-function: one run, then its members, benchmarks
                **factors.report(run, m.times, records, at),
                **use.report(alone, means, seed=settings.seed), **frag,
                **{k: Estimate(v) for k, v in regime_switch.summary(states).items()}}  # fmt: skip
-    survivor = survivorship.of(registry, records, tickers, [s.rule for s in held], run.times, at)
+    survivor = survivorship.of(registry, records, tickers, held, run.times, at)
     return Simulated(
         "portfolios", portfolio.id, at, run, benchmarks, not oracle.saw_future, survivor, reports,
         excess_runs(run, m, settings, horizon),

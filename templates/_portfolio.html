@@ -45,7 +45,9 @@
 {{ full_writeup() }}
 {{ evidence() }}
 <h2 class="mt-8 text-lg font-semibold">The climb</h2>
-{% if climb %}
+{% if pool_climb %}
+{% include "_pool_climb.html" %}
+{% elif climb %}
 <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">The pool score over every strategy, whatever its verdict, on {{ climb.at[:10] }}, at a risk target of {{ climb.risk }} and a cap on capital use of {{ climb.cap }} (<code>docs/soundness.md</code> §6). A strategy joins only when the 5% quantile of its score is above 0. Each row is a trial of the pool, the strategies passed over included.</p>
 <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
   <table class="w-full text-left text-sm">

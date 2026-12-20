@@ -70,6 +70,7 @@ from open_familyoffice.data.markets.alpha_vantage_prices import (
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
+from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
 from open_familyoffice.data.markets.yahoo_rows import utc as _utc
@@ -454,5 +455,5 @@ FETCHERS: dict[str, Fetcher] = {
     filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced))),
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
-    dukascopy.DATASET: dukascopy.fetch,
+    dukascopy.DATASET: dukascopy.fetch, wallet_positions.DATASET: wallet_positions.fetch,
 }  # fmt: skip

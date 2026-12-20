@@ -45,7 +45,46 @@ def test_quotes_keep_each_bookmaker_with_the_three_prices_and_cost_one_credit():
     assert query["dateFormat"] == "iso"
     named = query["bookmakers"].split(",")
     assert len(named) <= 10  # one credit for each group of 10
-    assert set(named) == {*odds_api.BOOKS, *odds_api.EXCHANGES}
+    assert set(named) == {*odds_api.BOOKS, *odds_api.EXCHANGES, *odds_api.AVERAGED}
+
+
+@pytest.mark.parametrize("bad", [None, 5, "soon", "2026-12-19T18:00:00"])
+def test_an_event_whose_kickoff_has_no_zoned_time_is_left_out(bad):
+    wrong = {**EVENT, "id": "ev0", "commence_time": bad}
+    assert [r["id"] for r in odds_api.quotes("P1", lambda *_: [wrong, EVENT])] == ["ev1"]
+    with pytest.raises(ValueError, match="^the-odds-api: no event of P1 has a kick-off with a "):
+        odds_api.quotes("P1", lambda *_: [wrong])
+
+
+def test_events_give_each_match_s_kick_off_from_the_free_endpoint():
+    asked = []
+
+    def get(url, query):
+        asked.append((url, dict(query)))
+        return [EVENT, {**EVENT, "id": "bad", "commence_time": "soon"}, {"id": "none"}]
+
+    assert odds_api.events("P1", get) == [{"id": "ev1", "kickoff": "2026-12-19T18:00:00Z"}]
+    url = "https://api.the-odds-api.com/v4/sports/soccer_portugal_primeira_liga/events"
+    assert asked == [(url, {"dateFormat": "iso"})]
+
+
+def test_a_reply_with_no_event_gives_no_row():
+    assert odds_api.quotes("P1", lambda *_: []) == []
+
+
+def test_the_average_is_the_mean_of_each_price_over_bookmakers_but_not_exchanges():
+    books = {"pinnacle": [2.0, 3.0, 4.0], "williamhill": [2.2, 3.4, 3.6],
+             "betfair_ex_eu": [9.0, 9.0, 9.0], "betfair_ex_au": [9.0, 9.0, 9.0],
+             "matchbook": [9.0, 9.0, 9.0], "tab": [1.8, None, 2.0]}  # fmt: skip
+    assert odds_api.average(books, 2) == pytest.approx((2.1, 3.2, 3.8))
+    assert odds_api.average(books, 3) is None  # a book with no draw price doesn't count
+    assert odds_api.average({"pinnacle": [2.0, 3.0, 4.0]}, 1) == (2.0, 3.0, 4.0)
+    assert odds_api.average({k: books[k] for k in ("pinnacle", "williamhill")}) is None
+    assert odds_api.MIN_AVERAGE == 3
+
+
+def test_ligue_two_has_its_sport_key():
+    assert odds_api.sport("F2") == "soccer_france_ligue_two"
 
 
 def test_an_event_with_no_bookmakers_has_none():
@@ -101,7 +140,7 @@ def test_save_needs_a_time_zone(tmp_path):
 
 def test_a_request_with_no_key_is_skipped(monkeypatch):
     monkeypatch.delenv(odds_api.KEY, raising=False)
-    with pytest.raises(FetchSkipped, match="skipped: no ODDS_API_KEY"):
+    with pytest.raises(FetchSkipped, match="^no key: set ODDS_API_KEY$"):
         odds_api.request(odds_api.URL, {})
 
 

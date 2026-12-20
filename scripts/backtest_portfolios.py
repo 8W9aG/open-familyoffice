@@ -28,10 +28,11 @@ import backtest as bt  # noqa: E402
 import backtest_as_of  # noqa: E402
 import backtest_jobs  # noqa: E402
 from evaluate_sleeves import evaluate_sleeves  # noqa: E402
+from portfolio_pull import pull_held  # noqa: E402
 from portfolio_record import portfolio_record as _portfolio_record  # noqa: E402
 
 from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score, units  # noqa: E402
-from open_familyoffice.betting_portfolios import PRICES, held_kind, kind_of  # noqa: E402
+from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
 from open_familyoffice.phases import simulated  # noqa: E402
@@ -406,36 +407,6 @@ def run_betting(store_root: Path, pid: str, venue: str = "ibkr-us-stocks", regim
     return ev
 
 
-def pull_held(store_root: Path, extra: Sequence[str] = ()) -> None:  # pragma: no cover (network)
-    """Fill the store with every series that the portfolios' strategies read (#1040).
-
-    It pulls through the shared cache of ``pullcache``, so a series is fetched once (#1093).
-
-    Args:
-        store_root: The local store.
-        extra: More strategies to pull for, by id, such as a study's own portfolio (#1427).
-    """
-    from open_familyoffice.data.markets.fetchers import FETCHERS
-    from open_familyoffice.event_contracts import events_of
-    from open_familyoffice.pullcache import CACHE, pull_through, shared_store
-    from open_familyoffice.schedule import DAILY, bar_horizon
-    from open_familyoffice.strategies import harness_series, reads
-
-    reg = units.load()
-    held = {h.strategy for p in reg.portfolios.values() for h in p.holdings
-            if kind_of(reg, reg.strategies[h.strategy]) == PRICES} | set(extra)  # fmt: skip
-    plan = {}
-    for unit in [*(reg.strategies[s] for s in sorted(held)), *signals(reg.portfolios.values())]:
-        bars = bar_horizon(unit.horizon)
-        plan |= {(source, bars): bars for source in reads(reg, unit)}
-        plan |= {(rate, DAILY): DAILY for rate in harness_series(reg, unit)}  # #461, #1081
-    others = [reg.strategies[h.strategy] for p in reg.portfolios.values() for h in p.holdings]
-    plan |= {(s, DAILY): DAILY for s in events_of(reg, others).values()}  # (#2852)
-    # The seed from the Modal Volume, when it can be read, runs under the pull's locks (#1108).
-    print(pull_through(Store(store_root), shared_store(CACHE), FETCHERS, plan,
-                       datetime.now(UTC), seed=bt.seed_cache))  # fmt: skip
-
-
 def main() -> None:  # pragma: no cover
     """CLI entry point to evaluate portfolios and print a full #591 summary."""
     faulthandler.enable()  # a crash prints every thread's Python stack (#1771)
@@ -458,6 +429,8 @@ def main() -> None:  # pragma: no cover
     from open_familyoffice.pullcache import CACHE
 
     if args.betting:
+        if args.pull:
+            pull_held(args.store or CACHE / "portfolios", only=[args.betting])
         ev = run_betting(args.store or CACHE / "portfolios", args.betting, as_of=args.as_of)
         print(f"{args.betting}: {ev.verdict}")
         for check in ev.checks:

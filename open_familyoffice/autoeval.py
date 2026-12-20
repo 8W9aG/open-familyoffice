@@ -238,9 +238,9 @@ def missing(registry: Registry, store: Store, unit: Strategy) -> list[str]:
     """
     if betting.is_betting(registry, unit):
         return [
-            f"{betting.DATASET}/{sym}"
+            f"{src.dataset}/{src.symbol}"
             for t in unit.tickers
-            if not football.has(store.root, sym := registry.tickers[t].sources[0].symbol)
+            if not football.has(store.root, (src := registry.tickers[t].sources[0]).symbol)
         ]
     if event_replay.is_contracts(registry, unit):
         traded = event_replay.series_of(registry, unit)  # contracts have daily bars (#1495)

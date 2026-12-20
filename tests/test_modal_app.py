@@ -80,10 +80,16 @@ def test_the_tick_returns_its_holes_after_committing(monkeypatch, tmp_path):
     from open_familyoffice import tick
 
     report = tick.Report(stale=["fred/X"])
-    monkeypatch.setattr(tick, "main", lambda root: calls.append(str(root)) or report)
+
+    def main(root, checkpoint):  # the live units act, then the tick commits (#3616)
+        calls.append(str(root))
+        checkpoint()
+        return report
+
+    monkeypatch.setattr(tick, "main", main)
     monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
     assert modal_app._tick() == ["fred/X"]
-    assert calls == [modal_app.DATA, "commit"]
+    assert calls == [modal_app.DATA, "commit", "commit"]
 
 
 def test_evaluate_task_runs_the_evaluate_command_on_the_volume_then_commits(monkeypatch):

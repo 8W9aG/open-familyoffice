@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from open_familyoffice import labels
+from open_familyoffice import evaluation, labels
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.capital import SCALED_DOWN
 from open_familyoffice.contracts import hashed, reads_future
@@ -41,9 +41,9 @@ MEMBERS = "members"  # a portfolio record's key for each strategy's returns alon
 WEIGHTS = "weights"  # its key for each strategy's mean weight over the run (#1519)
 CONTRIBUTIONS = "contributions"  # and for each one's share of the mean return a period (#1519)
 TRADES = "trades"  # its key for each spell in the market, as [first row, last row] (#2757)
+LINES = (BILLS, TRADES, evaluation.EXPOSURES)  # the keys that a record's file keeps on one line
 DIGITS = 7  # a recorded return's decimal places: a tenth of a basis point, to keep files small
-# The metrics of the harness that a record keeps, beside the table's.
-KEPT = (
+KEPT = (  # the metrics of the harness that a record keeps, beside the table's
     "costs",
     "turnover",
     "mean gross exposure",
@@ -397,7 +397,7 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
         code: Folder of coded strategy modules.
 
     Returns:
-        SHA-256 hex of holdings, weights, weighting, window, cap, buffer, regime and members.
+        SHA-256 hex of holdings, weights, weighting, window, cap, buffer, regime, pool and members.
     """
     what: dict[str, Any] = {
         "holdings": [{"strategy": h.strategy, "weight": h.weight,
@@ -405,12 +405,12 @@ def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES
                      for h in portfolio.holdings],
         "weighting": portfolio.weighting,
         "window": portfolio.window,
-        # A field that most portfolios leave out goes in only when it is set: the cap, the
-        # buffer (#1640) and the regime (#3126). So the other portfolios keep their fingerprints.
+        # A field goes in only when it is set, so the other portfolios keep their fingerprints.
         **({"cap": portfolio.cap} if portfolio.cap is not None else {}),
         **({"buffer": b} if (b := getattr(portfolio, "buffer", None)) is not None else {}),
         **({"regime": {**r.hashed(), "signal": fingerprint(r.signal, code)}}
            if (r := getattr(portfolio, "regime", None)) is not None else {}),
+        **({"pool": p.hashed()} if (p := getattr(portfolio, "pool", None)) is not None else {}),
     }  # fmt: skip
     text = json.dumps(what, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(text.encode()).hexdigest()
@@ -450,8 +450,8 @@ def compact(series: Sequence[Sequence[Any]]) -> list[list[Any]]:
 def dumps(record: Mapping[str, Any]) -> str:
     """A record as its file holds it: indented, with each series row on one line.
 
-    The bills and the trades, when it has them, are each on one line before the series
-    (#1348, #2757). Each member's returns in a portfolio's record are on one line too (#1351).
+    The keys of :data:`LINES` are each on one line before the series (#1348, #2757, #3483).
+    Each member's returns in a portfolio's record are on one line too (#1351).
     Each other float is rounded to ``labels.SIGNIFICANT`` digits (#3211).
 
     Args:
@@ -460,9 +460,9 @@ def dumps(record: Mapping[str, Any]) -> str:
     Returns:
         The JSON text, ending in a new line.
     """
-    kept = {k: v for k, v in record.items() if k not in (SERIES, BILLS, MEMBERS, TRADES)}
+    kept = {k: v for k, v in record.items() if k not in (SERIES, *LINES, MEMBERS)}
     head = json.dumps(labels.rounded(kept), indent=2)  # no machine's last digits (#3211)
-    for key in (BILLS, TRADES):  # each on one line (#1348, #2757)
+    for key in LINES:  # each on one line (#1348, #2757, #3483)
         if key in record:
             head = f'{head[:-2]},\n  "{key}": {json.dumps(record[key])}\n}}'
     if MEMBERS in record:  # each member's returns on one line, as the bills (#1351)

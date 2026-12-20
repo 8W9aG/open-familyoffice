@@ -2,12 +2,14 @@
 
 import io
 import lzma
+import math
 import urllib.error
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
 from open_familyoffice.data import dukascopy as dk
+from open_familyoffice.data.markets import web
 from open_familyoffice.data.markets.fetchers import FETCHERS, HOURLY_BACKFILL
 from open_familyoffice.schedule import HOURLY
 
@@ -179,9 +181,9 @@ def test_fetch_refuses_daily_bars_and_is_registered():
 class Reply(io.BytesIO):
     sizes: list = []
 
-    def read(self, size=-1):
+    def read1(self, size=-1):
         self.sizes.append(size)
-        return super().read(size)
+        return super().read1(size)
 
     def __enter__(self):
         return self
@@ -196,7 +198,7 @@ def test_get_retries_then_returns_the_file_or_none(monkeypatch):
 
     def urlopen(request, timeout):
         calls.append((request.full_url, timeout))
-        assert request.get_header("User-agent") == dk.AGENT
+        assert request.get_header("User-agent") == web.AGENT
         reply = replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
@@ -207,9 +209,32 @@ def test_get_retries_then_returns_the_file_or_none(monkeypatch):
     assert dk.get("EURUSD/2024/00/BID_candles_hour_1.bi5") == b"data"
     assert calls[0] == (dk.URL + "EURUSD/2024/00/BID_candles_hour_1.bi5", dk.TIMEOUT)
     assert sleeps == [dk.WAIT, 2 * dk.WAIT]
-    assert Reply.sizes[-1] == dk.MAX_BYTES + 1  # reads at most one byte past the cap
     replies.append(urllib.error.HTTPError("u", 404, "none", {}, None))
     assert dk.get("x") is None
+
+
+def test_a_body_is_read_in_parts_to_one_byte_past_the_cap(monkeypatch):
+    monkeypatch.setattr(dk, "MAX_BYTES", 10)
+    monkeypatch.setattr(dk.web, "CHUNK", 4)
+    Reply.sizes.clear()
+    assert dk._body(Reply(b"x" * 20), "x", math.inf) == b"x" * 11
+    assert Reply.sizes == [4, 4, 3, 0]  # the read of 0 bytes ends the loop
+    assert dk._body(Reply(b"x" * 10), "x", math.inf) == b"x" * 10
+
+
+def test_a_slow_body_stops_at_the_deadline(monkeypatch):
+    clock = Clock(monkeypatch, took=0.0)
+
+    class Slow(Reply):
+        def read1(self, size=-1):
+            clock.now += 10.0
+            return super().read1(1)
+
+    monkeypatch.setattr(dk.urllib.request, "urlopen", lambda *_, **__: Slow(b"x" * 100))
+    with pytest.raises(TimeoutError, match="^dukascopy: no time left to read x$"):
+        dk.get("x", deadline=1030.0)
+    assert clock.now == 1030.0  # and no pause or second try
+    assert dk._body(Slow(b"xy"), "x", 1060.1) == b"xy"
 
 
 @pytest.mark.parametrize(
@@ -299,3 +324,93 @@ def test_fetch_keeps_the_bars_of_each_month(monkeypatch):
     now = datetime(2024, 3, 1, 1, tzinfo=UTC)
     bars = dk.fetch("EURUSD", HOURLY, "2024-01-01T03:00:00+00:00", read=Feed(files), now=now)
     assert [b.time for b in bars] == ["2024-01-01T00:00:00+00:00", "2024-02-01T00:00:00+00:00"]
+
+
+@pytest.mark.parametrize(("when", "shut"), [
+    (datetime(2024, 1, 5, 21), False), (datetime(2024, 1, 5, 22), True),
+    (datetime(2024, 1, 6, 0), True), (datetime(2024, 1, 6, 23), True),
+    (datetime(2024, 1, 7, 20), True), (datetime(2024, 1, 7, 21), False),
+    (datetime(2024, 1, 4, 22), False), (datetime(2024, 1, 8, 0), False),
+])  # fmt: skip
+def test_the_market_is_closed_from_friday_night_to_sunday_night(when, shut):
+    assert dk.closed(when.replace(tzinfo=UTC)) is shut
+
+
+def test_a_weekend_pull_reads_no_file_of_a_closed_hour(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    feed = Feed({})
+    last = "2024-01-05T21:00:00+00:00"  # a Friday's last bar
+    sunday = datetime(2024, 1, 7, 22, 5, tzinfo=UTC)
+    dk.fetch("EURUSD", HOURLY, last, read=feed, now=sunday)
+    friday = "EURUSD/2024/00/05/"
+    assert feed.paths == [f"{friday}BID_candles_min_1.bi5",
+                          *(f"{friday}{h}h_ticks.bi5" for h in (18, 19, 20, 21)),
+                          "EURUSD/2024/00/07/21h_ticks.bi5"]  # fmt: skip
+    feed.paths.clear()
+    assert dk.day_bars("EURUSD", date(2024, 1, 6), sunday, feed, 1e5) == []
+    assert feed.paths == []
+
+
+class Clock:
+    """A clock that only a sleep or a request moves."""
+
+    def __init__(self, monkeypatch, took):
+        self.now, self.took, self.timeouts = 1000.0, took, []
+        monkeypatch.setattr(dk.time, "monotonic", lambda: self.now)
+        monkeypatch.setattr(dk.time, "sleep", self.sleep)
+        monkeypatch.setattr(dk.urllib.request, "urlopen", self.urlopen)
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+    def urlopen(self, _request, timeout):
+        self.timeouts.append(timeout)
+        self.now += min(self.took, timeout)
+        raise self.error
+
+    error: Exception = OSError("timed out")
+
+
+@pytest.mark.parametrize(
+    "error", [OSError("timed out"), urllib.error.HTTPError("u", 503, "busy", {}, None)]
+)
+def test_get_stops_at_its_deadline(monkeypatch, error):
+    clock = Clock(monkeypatch, took=50.0)
+    clock.error = error
+    with pytest.raises(type(error)):
+        dk.get("x", deadline=1120.0)
+    # 50 s, a pause of 10 s, 50 s, and then a pause of 20 s would pass the deadline.
+    assert clock.timeouts == [60.0, 60.0] and clock.now == 1110.0
+    clock.now, clock.took = 1085.0, 25.0
+    with pytest.raises(type(error)):
+        dk.get("x", deadline=1120.0)
+    assert clock.timeouts[2:] == [35.0] and clock.now == 1110.0  # 10 s more is the deadline
+    clock.now = 1120.0
+    with pytest.raises(TimeoutError, match="^dukascopy: no time left to read x$"):
+        dk.get("x", deadline=1120.0)
+    assert len(clock.timeouts) == 3
+
+
+def test_only_a_later_pull_has_a_budget(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    clock = Clock(monkeypatch, took=60.0)
+    now = datetime(2024, 2, 2, 15, 5, tzinfo=UTC)
+    with pytest.raises(OSError, match="timed out"):
+        dk.fetch("EURUSD", HOURLY, "2024-02-02T13:00:00+00:00", now=now)
+    assert clock.timeouts == [60.0, 50.0] and clock.now == 1000.0 + dk.BUDGET
+    clock.timeouts.clear()
+    with pytest.raises(OSError, match="timed out"):
+        dk.fetch("EURUSD", HOURLY, None, now=now)
+    assert len(clock.timeouts) == dk.RETRIES + 1
+
+
+def test_a_pause_that_ends_before_the_deadline_is_not_late(monkeypatch):
+    Clock(monkeypatch, took=0.0)  # the time is 1000 s, and the first pause is 10 s
+    assert not dk._late(0, 1011.0) and dk._late(0, 1010.0)
+    assert not dk._late(1, 1021.0) and dk._late(1, 1020.0)
+
+
+def test_a_pull_with_no_time_given_reads_up_to_now(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    last = datetime.now(UTC) - timedelta(days=1)
+    assert dk.fetch("EURUSD", HOURLY, last.isoformat(), read=Feed({})) == []

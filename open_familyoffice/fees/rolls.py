@@ -2,7 +2,7 @@
 
 A holder of a continuous series sells the old contract and buys the new one at each roll.
 Carver counts that as two trades (``docs/literature/advanced-futures-trading-strategies.md``).
-Each leg pays the venue's fee, the spread and, from protocol version 14, the price impact of
+Each leg pays the venue's fee, the spread and, from protocol version 15, the price impact of
 the day's order (#3492).
 """
 

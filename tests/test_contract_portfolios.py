@@ -142,6 +142,19 @@ def test_evaluate_contracts_gives_each_sleeve_its_own_signals(tmp_path: Path, mo
     assert seen == {"a": {1}, "b": {None}}
 
 
+def test_evaluate_contracts_refuses_a_sleeve_whose_signal_has_no_lines(
+        tmp_path: Path, monkeypatch):  # fmt: skip
+    store = Store(tmp_path)
+    _fill(store)
+    store.record(Source("prices", "NOW"), [Bar(_at(0).isoformat(), {"value": 2.0})], _at(0))
+    now, off = Source("prices", "NOW"), Source("prices", "OFF")
+    a = replace(_strategy("a", ("KXCPI",)), datasets=(now, off))
+    b = replace(_strategy("b", ("KXFED",)), datasets=(Source("kalshi", "GONE"), off))
+    monkeypatch.setattr(event_replay, "step_for", lambda s: _buy_yes)
+    with pytest.raises(ValueError, match=f"^no lines in {tmp_path} for kalshi/GONE, prices/OFF$"):
+        betting_portfolios.evaluate_contracts(_registry(a, b), _folio("a", "b"), store, NOW)
+
+
 def test_evaluate_contracts_replays_each_sleeve_and_counts_the_filled_orders(
         tmp_path: Path, monkeypatch):  # fmt: skip
     store = Store(tmp_path)
@@ -177,10 +190,33 @@ def test_contract_runs_load_each_series_with_its_ticker_s_fee_venue(tmp_path: Pa
     assert runs["a"].fees > 0  # KXCPI names no fees, so it pays Kalshi's
 
 
+def test_contract_runs_load_each_series_with_its_scheduled_events(tmp_path: Path, monkeypatch):
+    store = Store(tmp_path)
+    _fill(store)
+    event = Source("prices", "FOMC")
+    store.record(event, [Bar(_at(5).isoformat(), {"value": 1.0})], _at(0))
+    reg = _registry(_strategy("a", ("KXCPI",)), _strategy("b", ("KXFED",)))
+    reg.tickers["FOMC"] = replace(reg.tickers["SPY"], id="FOMC", sources=(event,))
+    reg.tickers["KXFED"].events = "FOMC"
+    monkeypatch.setattr(event_replay, "step_for", lambda s: _buy_yes)
+    real, seen = event_replay.load, []
+
+    def spy(store, sources, at, venues=None, events=None):
+        seen.append(events)
+        return real(store, sources, at, venues, events)
+
+    monkeypatch.setattr(event_replay, "load", spy)
+    betting_portfolios.contract_runs(reg, _folio("a", "b"), store, NOW, store.records(RISK_FREE))
+    assert seen == [{Source("kalshi", "KXFED"): (_at(5),)}] * 2
+
+
 def test_evaluate_contracts_refuses_a_strategy_with_no_step_or_a_series_with_no_bars(
         tmp_path: Path, monkeypatch):  # fmt: skip
     store = Store(tmp_path)
     reg = _registry(_strategy("a", ("KXCPI",)), _strategy("b", ("KXFED",)))
+    monkeypatch.setattr(event_replay, "step_for", lambda s: None)
+    with pytest.raises(ValueError, match="^no contract step\\(\\) in strategies/ for a, b$"):
+        betting_portfolios.evaluate_contracts(reg, _folio("a", "b"), store, NOW)
     monkeypatch.setattr(event_replay, "step_for", lambda s: None if s.id == "b" else _buy_yes)
     with pytest.raises(ValueError, match="^no contract step\\(\\) in strategies/ for b$"):
         betting_portfolios.evaluate_contracts(reg, _folio("a", "b"), store, NOW)
@@ -289,3 +325,17 @@ def test_contract_portfolio_tax_skips_ruined_sleeve():
         {"a": ruined}, times, (-1.0, 0.0), (0.0, 0.0), {"a": [1.0, 1.0]}, "us", 1000.0
     )
     assert excess == pytest.approx(-0.5) and gap < 0
+
+
+def test_a_contract_portfolio_s_tax_reads_the_bills_of_its_calendar(tmp_path: Path, monkeypatch):
+    store = Store(tmp_path)
+    _fill(store)
+    contracts = event_replay.load(store, [Source("kalshi", "KXCPI")], NOW)
+    rep = event_replay.replay(contracts, _buy_yes, {"stake": 0.2}, NOW)
+    seen = []
+    real = betting_portfolios.contract_portfolio_tax
+    monkeypatch.setattr(betting_portfolios, "contract_portfolio_tax",
+                        lambda *a: seen.append(a) or real(*a))  # fmt: skip
+    p = _folio("a", weighting="equal")
+    ev = betting_portfolios.evaluate(p, {"a": rep}, "monthly", NOW, regime="us")
+    assert [list(a[3]) for a in seen] == [[b for _t, _r, b in ev.series]]

@@ -1,7 +1,7 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
 The maintainer set the rule on 2026-11-28 (#12). ``docs/soundness.md`` dates each version
-since. This is version 14, from 2026-12-18 (#3492), :data:`PROTOCOL_VERSION`. Any change to
+since. This is version 15, from 2026-12-20 (#3492), :data:`PROTOCOL_VERSION`. Any change to
 it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
@@ -24,7 +24,7 @@ it bumps that number, which ``scripts/changelog.py`` counts as breaking.
   maximum drawdown must be at most :data:`MAX_DRAWDOWN`. Over it, the unit passes when it is
   under it at the benchmark's volatility (``cash.drawdown_check``). Else it is a candidate.
 
-- **Price impact** from version 14 (#3492). Each price fill pays the square-root law's
+- **Price impact** from version 15 (#3492). Each price fill pays the square-root law's
   impact, Y × σ × √(Q / V), with Y = 0.5 (``fees.impact``, #699). A futures roll and a
   sleeve's move of money pay it too. Each day's order is charged alone, with no memory of
   the days before.
@@ -87,7 +87,7 @@ from open_familyoffice.metrics import mean_gross as mean_gross  # a simulate pha
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 14  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 15  # the decision rule's version: a change to the rule bumps it
 # The versions that changed the rule only for a strategy that names graph edges (#2744).
 EDGES_ONLY = frozenset({8})
 # The versions that changed the rule only for a strategy that trades or reads a future.
@@ -173,6 +173,8 @@ class Case:
             ``benchmark`` (:func:`sharpe_gap`).
         bets: A discrete event run's bets or filled contract orders, which the position
             check reads in place of ``exposure`` (#3123). None for continuous markets.
+        trials: The trials of a search whose rows aren't kept, as a climbed pool's (#3485).
+            The DSR counts them when they are more than the rows.
     """
 
     kind: str
@@ -197,6 +199,7 @@ class Case:
     bills: Sequence[float] = ()
     sharpe_gap: float | None = None
     bets: int | None = None
+    trials: int = 1
 
 
 def sharpe_gap(case: Case) -> float:
@@ -298,9 +301,9 @@ def _deflated(case: Case, rows: Sequence[Sequence[float]]) -> float:
         The probability that its true Sharpe ratio beats the best of the trials by luck.
     """
     returns = rows[case.selected]
-    if len(rows) < 2:
+    if (count := max(len(rows), case.trials)) < 2:
         return psr(returns)  # one trial: the luck of the best is 0
-    return dsr(returns, len(rows), case.variance)
+    return dsr(returns, count, case.variance)
 
 
 def alphas(
@@ -464,8 +467,8 @@ def judge(case: Case) -> Evaluation:
     checks = [
         _oracle(case),
         Check("deflated Sharpe ratio", deflated >= DSR_LEVEL,
-              f"DSR {deflated:.3f} against the level {DSR_LEVEL}, over {len(case.rows)} "
-              f"trial(s)"),
+              f"DSR {deflated:.3f} against the level {DSR_LEVEL}, over "
+              f"{max(len(case.rows), case.trials)} trial(s)"),
         Check("StepM", chosen := _beats(case),
               f"StepM on alpha at a family-wise error of {FWER:.0%} "
               + ("rejects" if chosen else "does not reject") + " it against zero"),

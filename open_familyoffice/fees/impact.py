@@ -36,7 +36,7 @@ from open_familyoffice.stress import VOLUME_DAYS
 if TYPE_CHECKING:  # the harness imports this module, so its types come in only for checks
     from open_familyoffice.harness import Market
 
-# The harness's Y, from protocol version 14 (#3492). Tóth et al. find Y "of order unity" (#497).
+# The harness's Y, from protocol version 15 (#3492). Tóth et al. find Y "of order unity" (#497).
 # Webster's magnitudes fit 0.5 to 1 (#498). It is one trial of Y: no other value was run (#7).
 Y = 0.5
 

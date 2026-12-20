@@ -1,0 +1,74 @@
+# The climbed pool of every kind of strategy
+
+Issues #3481 and #3485. The sections before *The result* were written before the pool was evaluated. The climb's own figures were known then.
+
+## In brief
+
+- **Claim:** Strategies of every kind, sharing one pool of capital and each held only in its market regime, beat the best of them alone.
+- **Rule:** Hold ten strategies at the sizes that the climb found, each only while its regime holds, and use at most 87% of the capital.
+- **Result:** Sharpe +1.15 from 2000 to 2026, and +1.96 over the years that the climb chose from, against +0.28 in the five years before them; rejected.
+
+## The claim
+
+One pool of capital, shared by strategies of every kind, gives a Sharpe ratio over bills above each member's own. The members are seldom in the market at the same time. So capital that one leaves idle works for another.
+
+## How the members were found
+
+- **The candidates.** The climb read the backtest records of 591 strategies, whatever their verdict. They cover shares, bonds, crypto, futures, currencies, sports bets and prediction markets. Controls, such as a placebo, were left out (#3483).
+- **The regimes.** Each strategy could join as itself, or held only in one of four market regimes. `registry/regimes.yaml` fixed the regimes before any climb read them (#3484). That makes 2,955 candidates.
+- **The score.** At each step, the climb added the candidate that most raised the pool's return at a volatility of 10% a year. A candidate joined only when the 5% bootstrap quantile of its rise was above 0.
+- **The caps.** The maintainer asked to see caps on capital use up to 10 times the capital. This pool is the climb at a cap of 1, so it borrows nothing. It also had the highest Sharpe ratio of the five caps. The page shows them all.
+
+## The exact rule
+
+- Each member trades by its own spec, at the size that `pool.sizes` gives.
+- A member with a gate asks for capital only while its regime holds. The label reads only values known by the start of the day.
+- The members share a budget of 87.4% of the capital. When they ask for more, each is scaled down pro rata. The rest is in bills.
+
+## Hindsight
+
+The pool was chosen from the same years that its backtest covers. So the backtest is in sample for the choice of members, their sizes and their gates. Seven of the ten members are rejected strategies on their own records. The climbs for this pool scored 252,868 pools, with and without regimes and with and without controls. The verdict counts them all. Only periods after 2026-12-18 are out of sample.
+
+## The result expected, and what refutes it
+
+The climb charges nothing for a switch at a gate, and this evaluation does. So the Sharpe ratio should be below the climb's 2.40. The pool should fail the deflated Sharpe ratio check. The best of that many trials with no edge would be expected to reach a Sharpe ratio of about 12.
+
+The claim is refuted if the pool's Sharpe ratio is not above its best member's on the same periods. It is also refuted if paper trading gives a Sharpe ratio of 0 or less over a year.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting all-kinds-climbed-pool`, run once. The record has 60,183 periods, from 2000-01-03 to 2026-12-18. The verdict is **rejected**.
+
+| | The pool, net of costs |
+|---|---:|
+| Return a year | +10.8% |
+| Volatility a year | 7.4% |
+| Sharpe ratio over bills | +1.15 |
+| Maximum drawdown | 12.8% |
+| Mean gross exposure | 10.5% |
+| Deflated Sharpe ratio, over 252,868 trials | 0.00 |
+
+**The edge is in the years that chose it.** The climb read only 2016 and later. This table splits the returns over bills by day.
+
+| Period | Sharpe ratio | Excess return a year | What the period is |
+|---|---:|---:|---|
+| 2010-11-23 to 2015-12-31 | +0.28 | +2.1% | The climb never saw it |
+| 2016-01-01 to 2026-12-18 | +1.96 | +19.9% | The climb chose from it |
+
+The standard error of the first Sharpe ratio is about 0.44. So those five years don't show an edge, and they don't rule out a small one. They are not a clean test either. Crypto has history only from late 2015, and the authors of each strategy could see those years. Before 2010-11-23 the pool is almost all in bills. The store has no VIX value that was known before that day, so the `fear` and `calm` gates stay shut.
+
+**The checks.**
+
+- It fails the deflated Sharpe ratio check, as expected.
+- It fails three checks on its football bets. The model's forecasts are no better than the closing odds, by the log score and by the Brier score. The bets also got worse prices than the closing odds, by 0.68% on average. The bets did return 6.45% of the stakes.
+- It passes the look-ahead, StepM, drawdown, position and excess return checks.
+
+**Against the expectation.** The pool's Sharpe ratio from 2016 is below the climb's 2.40, as expected. The evaluation charges each switch at a gate, and the climb doesn't. No run here measures how much of the gap that explains. The pool's Sharpe ratio is above its best member's, `crypto-dollar-falling`, on the whole span. So the backtest does not refute the claim, but the trials and the earlier years give it little support.
+
+**Two members carry the pool.** `crypto-dollar-falling` is 45% of its risk and the football bets are 36%. Together they give about 69% of its return. The pool lost about 10% against bills in 2026 to date.
+
+**Each member matches its own backtest.** The weekly returns of each member in this run have a correlation of 0.995 or more with those of its own record from 2016. So no member sat in bills for want of data.
+
+## What would change this
+
+Only new data can. The pool is `prelive`. If a person promotes the pool and its members, paper trading gives returns that no climb has seen.

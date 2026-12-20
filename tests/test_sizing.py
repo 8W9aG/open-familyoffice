@@ -438,7 +438,7 @@ def test_buffer_cuts_turnover_in_simulate_and_applies_in_tick(tmp_path):
     assert len(run_plain.trades) == 4 and len(run_buf.trades) == 1
     assert run_buf.turnover < run_plain.turnover
 
-    # Live tick.act_strategy applies the same buffer against the prior ledger targets.
+    # Live tick.act_strategy applies the same buffer against the ledger's drifted weights.
     store = Store(tmp_path)
     store.record(SRC_A, [Bar(r["time"], r["values"]) for r in recs[:2]], ds[1], "daily")
     store.act("strategies", "buf", ds[0], {"AAA": 0.95}, {"AAA": 100.0})

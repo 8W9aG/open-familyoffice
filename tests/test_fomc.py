@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from open_familyoffice import fomc
-from open_familyoffice.data.markets import fetchers
+from open_familyoffice.data.markets import fetchers, web
 from open_familyoffice.data.markets.fetchers import macro_calendar as pull
 from open_familyoffice.store import KNOWN, Store
 from open_familyoffice.units import Source
@@ -134,7 +134,7 @@ def test_the_fetcher_reads_each_year_s_page_then_the_calendar_with_a_generic_cli
     urls = [request.full_url for request, _ in fed]
     assert urls == [fomc.HISTORY.format(year=y) for y in range(1936, 2021)] + [fomc.URL]
     assert all(timeout == 60 for _, timeout in fed)
-    assert {request.get_header("User-agent") for request, _ in fed} == {"open-familyoffice"}
+    assert {request.get_header("User-agent") for request, _ in fed} == {web.AGENT}
     assert fetchers.FETCHERS["macro-calendar"] is pull
     # Eight release days in each saved year from 2007 to 2020, then 2023's and 2025's.
     assert len(bars) == 6 * 8 + 16

@@ -121,7 +121,7 @@ FRED = {
     "T10Y2Y": ("daily", "diff"),
     "T3MFF": ("daily", "diff"),
     "T10Y3M": ("daily", "diff"),
-    "T10YIE": ("daily", "diff"), "TREAST": ("weekly", "log"),
+    "T5YIE": ("daily", "diff"), "T10YIE": ("daily", "diff"), "TREAST": ("weekly", "log"),
     "TRFVOLUSM227NFWA": ("monthly", "log"),
     "UNRATE": ("monthly", "diff"), "VIXCLS": ("daily", "log"),
     **{f"DEX{c}": ("daily", "log") for c in ("BZUS", "CAUS", "DNUS", "JPUS", "NOUS", "SDUS", "SZUS",

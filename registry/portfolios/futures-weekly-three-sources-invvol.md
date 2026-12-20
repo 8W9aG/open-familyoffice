@@ -2,7 +2,7 @@
 
 - **Claim:** Inverse-volatility weights over three weekly futures sources match `1/N` of the same three on Sharpe ratio and cut its drawdown by 5 points.
 - **Rule:** Hold futures risk parity, ES under speculator sentiment and euro futures under speculator extremes, weighted by 1/sigma over 60 bars.
-- **Result:** Sharpe +0.64 against buy and hold's +0.44 from 2000 to 2026, with a drawdown of 30% against 52%; paper trade.
+- **Result:** Sharpe +0.61 against buy and hold's +0.44 from 2000 to 2026, with a drawdown of 30% against 52%; paper trade.
 
 ## The draw
 
@@ -98,6 +98,10 @@ This is the opposite of the first trial. There, inverse volatility cut the drawd
 Against the best member alone, the portfolio's +0.64 is below +0.70, as expected. The euro sleeve adds a source with no correlation, but at an equal-risk share it adds less than it costs the risk-parity sleeve's weight. The climb agrees.
 
 There is no source date, so there is no `after the source` check.
+
+## The rerun after #3473
+
+`futures-risk-parity-commodities-vol-target` has a buffer. In the first run, it compared its target with the portfolio's net weights, not with its own book (#3473). The rerun on 2026-12-19, as of the record's time, buffers it against its own book. On the same local data, the fix moves the net Sharpe ratio from +0.619 to +0.612 and the turnover from 2.33% to 2.31% of the book a week. Most of the change from the first record (Sharpe +0.64, turnover 4.21%) comes from newer data for `euro-futures-speculator-extremes-weekly`: alone on the portfolio's market, it grows 1.30 times from 2010 to 2026, against 1.43 times in the first run and in its own record of 2026-12-16. Two local stores give the newer series. The tax check now passes. The verdict is still **paper trade**.
 
 ## What it had to do without
 

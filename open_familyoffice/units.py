@@ -6,7 +6,7 @@ units, and works out the links back:
 
 - a dataset lists the tickers that come from it, and the strategies that read it;
 - a ticker lists the strategies that trade it, and the portfolios that hold them;
-- a strategy lists the portfolios that hold it.
+- a strategy lists the portfolios that hold it, and a basket the strategies on it.
 
 It also checks the lifecycle. A live portfolio holds only live strategies, so a strategy that a
 live portfolio relies on can't be retired, or go back to prelive. A prelive portfolio holds no
@@ -15,7 +15,6 @@ retired strategy. ``registry/README.md`` describes the fields of each kind.
 
 from __future__ import annotations
 
-import math
 import re
 from collections.abc import Collection
 from dataclasses import dataclass, field
@@ -25,6 +24,7 @@ from typing import Any
 import yaml
 
 from open_familyoffice import (
+    baskets,
     expr,
     families,
     fields,
@@ -35,6 +35,7 @@ from open_familyoffice import (
     spec,
     wanted,
 )
+from open_familyoffice.baskets import Basket
 from open_familyoffice.contracts import MONTH_CODES, STYLES, Chain, Contract, chain, contract
 from open_familyoffice.fields import (
     RegistryError,
@@ -47,6 +48,7 @@ from open_familyoffice.fields import (
 )
 from open_familyoffice.overnight import opens
 from open_familyoffice.pairs import FX, Rates, rates
+from open_familyoffice.pooling import pool_spec
 from open_familyoffice.quotes import Spread, spread
 from open_familyoffice.spec import MAX_LEVERAGE
 from open_familyoffice.switching import regime as regime_switch
@@ -54,6 +56,7 @@ from open_familyoffice.weightings import (
     SHARED_POOL,
     WEIGHTINGS,
     WINDOWED_WEIGHTINGS,
+    fixed_weights,
     read_buffer,
     read_cap,
     read_weighting,
@@ -87,6 +90,7 @@ PUBLISH = ("raw", "derived", "none")
 # The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
 PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
 STATUSES = (PRELIVE, LIVE, RETIRED)
+ACTIVE = (PRELIVE, LIVE)  # the statuses whose data the tick pulls; only LIVE units act
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # also the page's file name
 
 
@@ -193,6 +197,7 @@ class Strategy:
     reads: tuple[str, ...] = ()  # tickers the rule reads with ticker() but never trades (#1411)
     model: model_spec.ModelSpec | None = None  # language model provenance and O10 date (#800)
     fill: str = opens.AT_CLOSE  # the price of the day's bar that its orders fill at (#2092)
+    baskets: tuple[str, ...] = ()  # the baskets that its tickers come from (#3327)
 
 
 @dataclass(frozen=True)
@@ -219,6 +224,7 @@ class Portfolio:
     regime: regime_switch.Regime | None = None  # the regime weighting's switch (#3126)
     wanted: tuple[wanted.Wanted, ...] = ()  # datasets that would improve this portfolio (#1039)
     buffer: float | None = None  # the trading buffer on its net weights (#1640)
+    pool: pool_spec.PoolSpec | None = None  # a shared pool's budget, sizes and gates (#3485)
 
 
 @dataclass
@@ -229,6 +235,7 @@ class Registry:
     tickers: dict[str, Ticker]
     strategies: dict[str, Strategy]
     portfolios: dict[str, Portfolio]
+    baskets: dict[str, Basket] = field(default_factory=dict)
 
 
 def _dataset(path: Path, data: Any) -> Dataset:
@@ -346,7 +353,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"reads", "datasets", "parameters", "rule", "edges", "search", "benchmark",
-                 "leverage", "family", "wanted", "source", "model", "fill"})  # fmt: skip
+                 "leverage", "family", "wanted", "source", "model", "fill", "basket"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
@@ -373,7 +380,8 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     family=families.parse(path, f.get("family")),
                     wanted=wanted.parse(path, f.get("wanted", [])),
                     source=source_dates.parse(path, f.get("source")),
-                    reads=reads, model=model_spec.parse(path, f.get("model")))  # fmt: skip
+                    reads=reads, model=model_spec.parse(path, f.get("model")),
+                    baskets=f.get("basket", ()))  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -392,7 +400,8 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         RegistryError: It holds no strategy, holds one twice, or its weights are wrong.
     """
     f = read_fields(path, data, {"name", "description", "status", "strategies"},
-                    {"weighting", "window", "cap", "wanted", "regime", "buffer"})  # fmt: skip
+                    {"weighting", "window", "cap", "wanted", "regime", "buffer",
+                     "pool"})  # fmt: skip
     if not isinstance(f["strategies"], list) or not f["strategies"]:
         raise RegistryError(f"{path}: strategies is not a list with at least one strategy")
     holdings = []
@@ -402,31 +411,28 @@ def _portfolio(path: Path, data: Any) -> Portfolio:
         if weight is not None and (not isinstance(weight, int | float) or weight <= 0):
             raise RegistryError(f"{path}: the weight of {h['strategy']} is not positive")
         holdings.append(Holding(str(h["strategy"]), None if weight is None else float(weight)))
-    ids(path, "strategies", [h.strategy for h in holdings])  # each strategy once
-    weights = [h.weight for h in holdings]
-    if None in weights and any(w is not None for w in weights):
-        raise RegistryError(f"{path}: give every strategy a weight, or none")
-    given = [w for w in weights if w is not None]
-    if None not in weights and not math.isclose(sum(given), 1.0):
-        raise RegistryError(f"{path}: the weights sum to {sum(given):g}, not 1")
+    held = ids(path, "strategies", [h.strategy for h in holdings])  # each strategy once
+    given = fixed_weights(path, [h.weight for h in holdings])
     status = choice(path, "status", f["status"], STATUSES)
     weighting, window = read_weighting(path, f, given)
-    regime = regime_switch.read(path, f, [h.strategy for h in holdings], _strategy)
+    regime = regime_switch.read(path, f, held, _strategy)
     return Portfolio(path.stem, f["name"], f["description"], status, tuple(holdings), [], weighting,
                      window, read_cap(path, f, weighting), regime,
-                     wanted.parse(path, f.get("wanted", [])), read_buffer(path, f))  # fmt: skip
+                     wanted.parse(path, f.get("wanted", [])), read_buffer(path, f),
+                     pool_spec.read(path, f, weighting, held))  # fmt: skip
 
 
 READERS = {"datasets": _dataset, "tickers": _ticker, "strategies": _strategy,
-           "portfolios": _portfolio}  # fmt: skip
+           "portfolios": _portfolio, baskets.FOLDER: baskets.parse}  # fmt: skip
 
 
-def _read(root: Path, kind: str) -> dict[str, Any]:
+def _read(root: Path, kind: str, groups: dict[str, Basket]) -> dict[str, Any]:
     """Every unit of one kind, by id, in id order.
 
     Args:
         root: The registry's folder.
-        kind: One of :data:`KINDS`.
+        kind: One of :data:`READERS`.
+        groups: Every basket, by id, for the strategies that name one.
 
     Returns:
         The units. A kind with no folder has none.
@@ -439,7 +445,9 @@ def _read(root: Path, kind: str) -> dict[str, Any]:
         if not ID.fullmatch(path.stem):
             raise RegistryError(f"{path}: {path.stem!r} is not a valid id")
         text = path.read_text(encoding="utf-8")  # pragma: no mutate, equivalent: UTF-8
-        units[path.stem] = READERS[kind](path, yaml.safe_load(text))
+        data = yaml.safe_load(text)
+        units[path.stem] = READERS[kind](
+            path, baskets.expand(path, data, groups) if kind == "strategies" else data)  # fmt: skip
     return units
 
 
@@ -462,8 +470,10 @@ def load(root: Path = REGISTRY) -> Registry:
     from open_familyoffice import unit_links  # it reads this module's types
     from open_familyoffice.sizing.rules import check_margin
 
-    reg = Registry(*(_read(root, kind) for kind in KINDS))
+    groups = _read(root, baskets.FOLDER, {})
+    reg = Registry(*[*(_read(root, kind, groups) for kind in KINDS), groups])
     unit_links.tickers(reg)
+    baskets.check(reg)
     registered = {src for t in reg.tickers.values() for src in t.sources}
     for s in reg.strategies.values():
         check_ids("strategies", s.id, "ticker", s.tickers, reg.tickers)
@@ -486,15 +496,5 @@ def load(root: Path = REGISTRY) -> Registry:
             reg.tickers[ticker].strategies.append(s.id)
         for dataset in dict.fromkeys(d.dataset for d in s.datasets):
             reg.datasets[dataset].strategies.append(s.id)
-    for p in reg.portfolios.values():
-        check_ids("portfolios", p.id, "strategy", [h.strategy for h in p.holdings],
-               reg.strategies)  # fmt: skip
-        for h in p.holdings:
-            reg.strategies[h.strategy].portfolios.append(p.id)
-            for ticker in reg.strategies[h.strategy].tickers:
-                if ticker not in p.tickers:
-                    p.tickers.append(ticker)
-                if p.id not in reg.tickers[ticker].portfolios:
-                    reg.tickers[ticker].portfolios.append(p.id)
-        unit_links.lifecycle(reg, p)
+    unit_links.portfolios(reg)
     return reg

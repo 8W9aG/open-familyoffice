@@ -1,0 +1,8 @@
+name: Bitcoin futures, commodities in inflation and Polymarket's daily Bitcoin market, in equal thirds
+description: "The three strategies of draw-1219053507 as sleeves of one bankroll: bito-vol-managed-monthly (BITO scaled to a 30% volatility target, monthly), commodities-in-inflation-accelerating (DBA, DBB, DBE, GLD and SLV while US CPI is high and still speeding up, quarterly) and polymarket-btc-daily-quiet-jump-fade (buy the side of Polymarket's daily Bitcoin market that fell 10c in an hour while Bitcoin barely moved, hourly). Each sleeve holds a third of the book at every bar (DeMiguel, Garlappi and Uppal 2009). The book runs hourly, the finest horizon of its members. The claim is that the book's Sharpe ratio over cash is above its best member's. The benchmark is cash. It is prelive: it trades nothing until promoted."
+status: prelive
+weighting: equal
+strategies:
+  - strategy: bito-vol-managed-monthly
+  - strategy: commodities-in-inflation-accelerating
+  - strategy: polymarket-btc-daily-quiet-jump-fade

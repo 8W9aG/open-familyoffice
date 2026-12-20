@@ -10,6 +10,14 @@ The portfolio [`crypto-macro-signal-mix`](https://open-familyoffice.com/portfoli
 
 From protocol version 13 (#3118), a paper trade's maximum drawdown must be at most 50%, or at most 50% once vol-targeted to its benchmark's volatility. On the rerun of 16 December 2026, the portfolio's maximum drawdown is 62.7%. The portfolio is already less volatile than its benchmark, so vol-targeting does not scale it down, and the exemption does not apply. So its verdict is now *candidate*. Its other checks still pass, and its returns are the same as before on every shared day. The text below gives the record of the earlier protocol.
 
+## Note of 19 December 2026
+
+From 19 December 2026 (#3552), each sleeve of a portfolio decides at its own horizon. Before, the portfolio asked all four sleeves for new targets each week, at the clock of `crypto-momentum-180d`. This paper named that shared clock as one cause of the cadence-and-rebalancing drag. On a rerun with the same data, the Sharpe ratio over bills goes from 1.15 to 1.31, the maximum drawdown from 62.7% to 58.1%, and the turnover from 1.34% to 1.00% a day. The drawdown is still over the cap of 50%, so the verdict stays *candidate*. The text below gives the results of the earlier clock.
+
+## Note of 20 December 2026
+
+From 20 December 2026 (#2068), each sleeve's book drifts with its prices between the sleeve's own decisions, as it does when the sleeve runs alone. Before, the portfolio rebalanced each sleeve to its last targets each week. On a rerun with the same data, the Sharpe ratio goes from 1.31 to 1.33 and the turnover from 1.00% to 0.92% a day. The maximum drawdown stays 58%, so the verdict stays *candidate*.
+
 ## Introduction
 
 In this repository, any portfolio whose recorded backtest receives the verdict "paper trade" requires a standalone research paper before live or paper deployment (#1846). The portfolio [`crypto-macro-signal-mix`](https://open-familyoffice.com/portfolios/crypto-macro-signal-mix.html) revises `crypto-signal-mix`, an earlier three-sleeve crypto portfolio whose daily 20-day moving-average sleeve (`crypto-trend-ma`) generated $6.74\%$ daily turnover and surrendered most of its pre-cost edge to trading costs. To solve both cost drag and signal redundancy, `crypto-macro-signal-mix` combines four slower timing sleeves in equal quarter weights: weekly 180-day price momentum (`crypto-momentum-180d`), quarterly US M2 money-supply growth (`crypto-m2-liquidity`), quarterly broad US dollar depreciation (`crypto-dollar-falling`), and monthly low equity volatility (`crypto-vix-calm`).

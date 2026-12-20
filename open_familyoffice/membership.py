@@ -152,7 +152,8 @@ def _page(query: dict[str, str]) -> dict[str, Any]:
         urllib.error.HTTPError: Another error, or a 429 after every wait.
     """
     url = f"{API}?{urllib.parse.urlencode(query)}"
-    request = urllib.request.Request(url, headers={"User-Agent": "open-familyoffice"})  # noqa: S310 (a fixed https URL)
+    headers = {"User-Agent": web.AGENT}  # pragma: no mutate, equivalent: urllib fixes the case
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (a fixed https URL)
     for k, wait in enumerate(WAITS):
         time.sleep(wait)
         try:
@@ -162,7 +163,7 @@ def _page(query: dict[str, str]) -> dict[str, Any]:
         except urllib.error.HTTPError as error:
             if error.code != 429 or k == len(WAITS) - 1:
                 raise
-    raise AssertionError("unreachable")  # pragma: no cover
+    raise AssertionError("unreachable")  # pragma: no cover  # pragma: no mutate, unreachable
 
 
 def revisions(article: str) -> list[tuple[datetime, str]]:
