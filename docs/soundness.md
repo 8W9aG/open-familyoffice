@@ -289,6 +289,7 @@ So each decision acts on the last close it saw, at the first close after it. Qua
 The rule rests on when each price became public (`records.known_times`). A line is public at the earlier of its `seen_at` and its time plus the dataset's back-fill delay, unless it carries `KNOWN`:
 
 - Yahoo's and Coinbase's daily bars take a day, and their hourly bars an hour (`fetchers.BACKFILL`, `fetchers.HOURLY_BACKFILL`, #1229). Spin-co prices take a day.
+- The Volume of a Yahoo continuous future (`=F`) comes later than its bar (#3290). The tick pulls after New York's 18:00 reopening. So the newest bar often has about the first hour of the next session's Volume at first. A session later it has the Volume of the bar before: 226 of 245 bars from 20 November to 18 December 2026 did. With two later weekday bars, 265 of 267 had their own Volume. A stock's first Volume is close to its final one, with a median of 99.9%. No strategy reads Yahoo's Volume, and `tests/test_volume_guard.py` fails when one starts to. The harness reads it for the fill cap, the price impact and the capacity. It takes the values known at the run's end, so only the last two sessions of a run can have a wrong one.
 - Kalshi, Polymarket, football-data and Norgate have no delay. Their lines count from `seen_at`, which comes after the bar starts.
 - No price fetcher stamps `KNOWN`.
 - A ticker that isn't tradable, such as the FOMC calendar on `macro-calendar`, may be public at its own time, since the harness never fills at it.
