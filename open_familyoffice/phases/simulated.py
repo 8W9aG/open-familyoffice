@@ -450,19 +450,21 @@ def unit_keys(registry: Any, kind: str, unit: str) -> tuple[str, str]:
         unit: The unit's id.
 
     Returns:
-        The fingerprint and the context. A portfolio's context covers each held strategy.
+        The fingerprint and the context. A portfolio's context covers each held strategy
+        (``portfolio_backtests.portfolio_context``).
     """
     # Imported here: a cycle through the harness.
-    from open_familyoffice.backtests import context_fingerprint, fingerprint, portfolio_fingerprint
+    from open_familyoffice.backtests import context_fingerprint, fingerprint
+    from open_familyoffice.phases.portfolio_backtests import (
+        portfolio_context,
+        portfolio_fingerprint,
+    )
 
     if kind == "strategies":
         strategy = registry.strategies[unit]
         return fingerprint(strategy), context_fingerprint(registry, strategy, 1)
     portfolio = registry.portfolios[unit]
-    held = [registry.strategies[h.strategy] for h in portfolio.holdings]
-    contexts = ",".join(context_fingerprint(registry, s, 1) for s in held)
-    return (portfolio_fingerprint(registry, portfolio),
-            hashlib.sha256(contexts.encode()).hexdigest())  # fmt: skip
+    return portfolio_fingerprint(registry, portfolio), portfolio_context(registry, portfolio)
 
 
 def keep(simulated: Simulated, registry: Any, settings: Any,

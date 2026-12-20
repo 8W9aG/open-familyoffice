@@ -1,6 +1,7 @@
 {
   "portfolio": "prediction-hourly-two-venues-invvol",
   "fingerprint": "24cd2818f00062b33d43fa7d1f3d28929bd822887dd60f6a105cbd0295202c99",
+  "context": "98d131d6ad94e3d965248d1b8cc0eb6ced99e9f727beff3def4640df07cc9ba1",
   "run": "2026-12-16T06:24:40.606946+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",

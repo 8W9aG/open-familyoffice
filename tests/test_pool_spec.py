@@ -9,6 +9,7 @@ import yaml
 
 from open_familyoffice import backtests
 from open_familyoffice.fields import RegistryError
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.pooling.pool_spec import PoolSpec, read
 from open_familyoffice.units import Holding, Portfolio, Registry, _portfolio
 from open_familyoffice.weightings import SHARED_POOL, fixed_weights
@@ -149,6 +150,6 @@ def test_the_fingerprint_reads_the_block_and_the_gate_s_rule(monkeypatch):
     reg = Registry({}, {}, {"a": None}, {})
     gate = PoolSpec(1.0, {}, {"a": "calm"}, {"calm": {"level": 1.0}})
     moved = replace(gate, rules={"calm": {"level": 2.0}})
-    prints = [backtests.portfolio_fingerprint(reg, replace(plain, pool=x))
+    prints = [portfolio_backtests.portfolio_fingerprint(reg, replace(plain, pool=x))
               for x in (None, PoolSpec(), gate, moved)]  # fmt: skip
     assert len(set(prints)) == 4

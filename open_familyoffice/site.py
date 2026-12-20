@@ -42,6 +42,7 @@ from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.graph import FDR, Edge
 from open_familyoffice.graph_versions import Builds, merged
 from open_familyoffice.graphs import MACRO, NAME, Graph, graph
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.pooling import climb_report
 from open_familyoffice.portfolios import weight
 from open_familyoffice.research import profile, profile_format
@@ -209,7 +210,9 @@ def _tearsheet(
     kept = (
         recorded.load(unit, folder, registry)
         if kind == "strategies"
-        else recorded.load_portfolio(unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name)
+        else portfolio_backtests.load_portfolio(
+            unit, registry, folder / recorded.PORTFOLIO_BACKTESTS.name
+        )
     )
     record, read_at, ran, traded, failure = None, None, None, None, None
     # A portfolio's strategies' weights, for its members' table (#1351). A rule other than "equal"
