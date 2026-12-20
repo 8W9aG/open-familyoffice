@@ -1,6 +1,7 @@
 {
   "portfolio": "crypto-hourly-vol-rebound-pool",
   "fingerprint": "89497b9900d14a89770be41b9e9d6a3f94700e6c8ce51ce86acceb892bcdcebe",
+  "context": "665425267c169106cec68852941d43c1504059a4a6d6df629e9767b98fe98f6c",
   "run": "2026-12-16T06:04:27.038045+00:00",
   "start": "2015-01-01T01:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",

@@ -16,6 +16,7 @@ import backtest as bt  # noqa: E402
 
 from open_familyoffice import backtests, units  # noqa: E402
 from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
+from open_familyoffice.phases import portfolio_backtests  # noqa: E402
 from open_familyoffice.switching.regime import ON_SHARE, SWITCHES  # noqa: E402
 from open_familyoffice.units import Portfolio  # noqa: E402
 
@@ -46,7 +47,9 @@ def portfolio_record(  # long-function: one record, key by key
     bills = [float(b) for b in done.get(backtests.BILLS, [])]  # the ratios are over them (#1348)
     return {
         "portfolio": unit.id,
-        "fingerprint": backtests.portfolio_fingerprint(registry, unit),
+        "fingerprint": portfolio_backtests.portfolio_fingerprint(registry, unit),
+        # Kept apart from the fingerprint, so a held ticker's new cost makes it stale (#3747).
+        "context": portfolio_backtests.portfolio_context(registry, unit),
         "run": when.isoformat(),
         "start": series[0][0],
         "end": series[-1][0],

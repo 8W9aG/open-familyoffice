@@ -1,6 +1,7 @@
 {
   "portfolio": "bonds-weekly-hedging-pressure-relegation-invvol",
   "fingerprint": "f91c962cfca006e9493b800f70f0e1fb0008ced95e1b2d37068bf5fca8d46b3f",
+  "context": "1476cd6ab34290aae396aa8948c83229a0dcff3b0b33be9cf52f3564cc352ef2",
   "run": "2026-12-17T08:49:15.795763+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
