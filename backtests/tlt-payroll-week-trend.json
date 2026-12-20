@@ -2,7 +2,7 @@
   "strategy": "tlt-payroll-week-trend",
   "fingerprint": "fa8afba852780baea888f1250ef44c2be8606ad55138e4b54695588d1516a95c",
   "family": "ief-announcement-day",
-  "context": "be98858bb131348b954e45a2df62f9bca31289c5dac3b23e65989378a131ccae",
+  "context": "8a4b0aeba202ac780f666548d6522a0dce6432a7ed4bd197e8803cc8614389d8",
   "run": "2026-12-19T20:30:08.475409+00:00",
   "start": "2002-09-27T04:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.013343 a period (#2948); its mean excess over the benchmark is 0.000061 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0591, one-sided p 0.1602 over 292 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.013343 (#2948), and its mean excess over the benchmark is 0.000061"
     },
     {
       "name": "maximum drawdown",

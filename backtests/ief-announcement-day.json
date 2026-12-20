@@ -1,7 +1,7 @@
 {
   "strategy": "ief-announcement-day",
   "fingerprint": "b7f62712adada720d02189c25aac43b4880d8876682fba172a38e9071c3ee33a",
-  "context": "9030dd4c2b9df86f81be9439b739a8b27b2b9360c8b3443b48611315f98db16e",
+  "context": "466dc739580a0c11b6924752827c832bd948b410a9854b6b26cb09c4d65a5394",
   "run": "2026-12-19T20:28:42.877809+00:00",
   "start": "2002-08-01T04:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.090323 a period (#2948); its mean excess over the benchmark is -0.000285 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.4081, one-sided p 1.0000 over 293 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.090323 (#2948), and its mean excess over the benchmark is -0.000285"
     },
     {
       "name": "maximum drawdown",
