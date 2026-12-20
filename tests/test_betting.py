@@ -149,6 +149,9 @@ def test_replay_and_evaluate_produce_verdict_scores_clv_and_benchmarks():
     ev = betting.evaluate(strat, matches, simple_step, NOW, bill_records=bills)
     assert ev.verdict in ("rejected", "candidate", "paper trade")
     assert len(ev.series) == 12
+    # The excess check's test reads calendar months, not each day as a month (#3583).
+    check = next(c for c in ev.checks if c.name == "excess after costs and tax")
+    assert "over 1 month(s)" in check.reason
     assert len(ev.exposures) == 12 and any(x > 0 for x in ev.exposures)  # each day's stake (#3483)
     # The record keeps its bills, the cash benchmark's returns, as the harness's do (#1534).
     assert ev.bills == tuple(r[2] for r in ev.series) and max(ev.bills) > 0
@@ -549,10 +552,11 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
     from open_familyoffice import exposure_benchmark
 
     start = date(2025, 1, 1)
-    # 150 match days: 120 losing home days and 30 winning home days. The strategy bets on 10
-    # winning days at a tiny stake. Its mean gross exposure is < 1%, but it beats the null.
+    # 210 match days, 7 months: the excess check's monthly test needs 6 (#3583). The strategy
+    # bets on its 15 winning days at a tiny stake. Its mean gross exposure is < 1%, but it
+    # beats the null.
     # From protocol 12 a betting run is judged on its bets, not its exposure (#3123).
-    win_days = set(range(10, 150, 14))
+    win_days = set(range(10, 210, 14))
     matches = [
         _match(
             start + timedelta(days=i),
@@ -562,7 +566,7 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
             1,
             pre=(2.50 + 0.05 * (i % 3), 3.40, 3.20),
         )
-        for i in range(150)
+        for i in range(210)
     ]
 
     def selective_step(history, upcoming, params, state):
@@ -574,7 +578,7 @@ def test_betting_evaluate_reports_in_market_capital_efficiency_and_pool_candidat
         return fcs, state
 
     strat = _strategy(params={"bookmaker": "Avg", "unit_stake": 0.01})
-    bills = _bills([start + timedelta(days=i) for i in range(150)])
+    bills = _bills([start + timedelta(days=i) for i in range(210)])
     ev = betting.evaluate(strat, matches, selective_step, NOW, bill_records=bills, seed=1)
     checks = {c.name: c for c in ev.checks}
     assert ev.metrics["mean gross exposure"].value < 0.01 and ev.at == NOW.isoformat()

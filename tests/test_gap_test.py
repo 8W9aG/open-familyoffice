@@ -100,3 +100,21 @@ def test_the_hardest_benchmark_has_the_largest_p_value_then_the_smallest_gap():
     )
     assert g.hardest([easy, hard]) == hard
     assert g.hardest([hard, tied, easy]) == tied
+
+
+def test_every_case_that_the_package_builds_names_its_times():
+    # #3583: a Case with no times tests each period as its own month. The betting harness
+    # forgot them once, and 98 records tested a match day as a month. So each Case that the
+    # package builds must pass times= or gap_test=.
+    import ast
+    from pathlib import Path
+
+    root = Path(__file__).parents[1] / "open_familyoffice"
+    missing = []
+    for path in sorted(root.rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Call) and getattr(node.func, "id", None) == "Case":
+                names = {k.arg for k in node.keywords}
+                if not names & {"times", "gap_test"}:
+                    missing.append(f"{path.relative_to(root)}:{node.lineno}")
+    assert not missing, f"a Case with no times: {missing}"
