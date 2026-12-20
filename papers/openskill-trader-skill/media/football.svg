@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 411" width="760" height="411" role="img">
+<title>Five horizontal bars of mean log loss. Closing odds: 1.027. Elo: 1.046. Pi-ratings: 1.049. OpenSkill: 1.051. OpenSkill, own chances: 1.068.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="411" rx="10"/>
+<text x="20.0" y="30.0" class="title">Every rating forecasts worse than the closing odds (1.027), and OpenSkill (1.051)</text>
+<text x="20.0" y="53.0" class="title">is behind Elo (1.046) and the pi-ratings (1.049)</text>
+<text x="20.0" y="73.0" class="sub">Mean log loss over 28,895 matches in five divisions, 2012 to 2026, lower is better.</text>
+<text x="20.0" y="91.0" class="sub">Added to the odds, OpenSkill changes the log loss by -0.00003 (t = -0.2)</text>
+<path class="grid" d="M190.0 143.0L190.0 323.0"/>
+<text x="190.0" y="338.0" class="small" text-anchor="middle">1.02</text>
+<path class="grid" d="M278.0 143.0L278.0 323.0"/>
+<text x="278.0" y="338.0" class="small" text-anchor="middle">1.03</text>
+<path class="grid" d="M366.0 143.0L366.0 323.0"/>
+<text x="366.0" y="338.0" class="small" text-anchor="middle">1.04</text>
+<path class="grid" d="M454.0 143.0L454.0 323.0"/>
+<text x="454.0" y="338.0" class="small" text-anchor="middle">1.05</text>
+<path class="grid" d="M542.0 143.0L542.0 323.0"/>
+<text x="542.0" y="338.0" class="small" text-anchor="middle">1.06</text>
+<path class="grid" d="M630.0 143.0L630.0 323.0"/>
+<text x="630.0" y="338.0" class="small" text-anchor="middle">1.07</text>
+<text x="190.0" y="135.0" class="head">Mean log loss</text>
+<rect class="fc1" x="190.0" y="150.0" width="63.9" height="22.0" rx="1.5"/>
+<text x="182.0" y="165.0" class="small" text-anchor="end">Closing odds</text>
+<text x="259.9" y="165.0" class="small">1.027</text>
+<rect class="fc3" x="190.0" y="186.0" width="232.1" height="22.0" rx="1.5"/>
+<text x="182.0" y="201.0" class="small" text-anchor="end">Elo</text>
+<text x="428.1" y="201.0" class="small">1.046</text>
+<rect class="fc3" x="190.0" y="222.0" width="251.9" height="22.0" rx="1.5"/>
+<text x="182.0" y="237.0" class="small" text-anchor="end">Pi-ratings</text>
+<text x="447.9" y="237.0" class="small">1.049</text>
+<rect class="fc2" x="190.0" y="258.0" width="274.4" height="22.0" rx="1.5"/>
+<text x="182.0" y="273.0" class="small" text-anchor="end">OpenSkill</text>
+<text x="470.4" y="273.0" class="small">1.051</text>
+<rect class="fc2" x="190.0" y="294.0" width="420.0" height="22.0" rx="1.5"/>
+<text x="182.0" y="309.0" class="small" text-anchor="end">OpenSkill, own chances</text>
+<text x="616.0" y="309.0" class="small">1.068</text>
+<text x="410.0" y="354.0" class="small" text-anchor="middle">Mean log loss per match, from 1.02</text>
+</svg>
