@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0185, one-sided p 0.9614 over 6312 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018488 (#2948), and its mean excess over the benchmark is -0.000383"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1243, one-sided p 0.9848 over 298 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018488 (#2948), and its mean excess over the benchmark is -0.000383"
     },
     {
       "name": "maximum drawdown",
