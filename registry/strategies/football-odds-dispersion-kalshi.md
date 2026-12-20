@@ -71,7 +71,7 @@ A rerun with a lower alpha would be a search on the same 19 months, so none was 
 
 ## What it did without
 
-- The size on offer at each ask. #3725 records it as the paper trade runs.
+- The size on offer at each ask. Since #3725, the paper trade of `football-odds-dispersion-named-books` records it for each match that it decides on.
 - The minute of football-data's average.
 
 ## Literature issues

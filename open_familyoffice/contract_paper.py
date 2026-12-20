@@ -36,7 +36,7 @@ from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.contract_replay.feeds import with_signals
 from open_familyoffice.costs import CostModel
 from open_familyoffice.event_contracts import Contract, Order, Sell, StepFn
-from open_familyoffice.paper_trading import closing
+from open_familyoffice.paper_trading import closing, kalshi_books
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.store import Store
 from open_familyoffice.tearsheet import PAPER_TITLE, Part, part
@@ -244,8 +244,11 @@ def paper(registry: Registry, kind: str, unit: Any, store: Store, model: CostMod
         found = part_of(ledger)
         if found is None:
             return None
-        # The bets at the close and their CLV, beside the return (#3307).
-        return replace(found, numbers=(*found.numbers, *closing.numbers(ledger)))
+        # The bets at the close and their CLV, beside the return (#3307), and at Kalshi (#3725).
+        divisions = [registry.tickers[t].sources[0].symbol for t in unit.tickers]
+        rows = [row for d in divisions for row in kalshi_books.read_rows(store.root, d)]
+        more = (*closing.numbers(ledger), *kalshi_books.numbers(ledger, rows))
+        return replace(found, numbers=(*found.numbers, *more))
     if kind == KIND and event_replay.is_contracts(registry, unit):
         return part_of(ledger)
     if getattr(unit, "pool", None) is not None:  # its periods, from its members' (#3485)
