@@ -331,7 +331,7 @@ class Store(GraphVersions, TickState):
         return self._lines(Path(PULLS))
 
     def act(self, kind: str, unit: str, now: datetime, targets: dict[str, float],
-            prices: dict[str, float]) -> None:  # fmt: skip
+            prices: dict[str, float], regime: dict[str, Any] | None = None) -> None:  # fmt: skip
         """Record one paper-trading action: the unit's target weights, and the prices.
 
         Args:
@@ -340,9 +340,11 @@ class Store(GraphVersions, TickState):
             now: When the tick acted.
             targets: The share of the unit's capital in each ticker.
             prices: Each ticker's latest price when the tick acted.
+            regime: A regime portfolio's state (``switching.paper``, #3272), or None.
         """
         self._append(Path(LEDGERS) / kind / f"{unit}.jsonl",
-                     {"at": now.isoformat(), "targets": targets, "prices": prices})  # fmt: skip
+                     {"at": now.isoformat(), "targets": targets, "prices": prices,
+                      **({} if regime is None else {"regime": regime})})  # fmt: skip
 
     def act_contracts(self, kind: str, unit: str, now: datetime, orders: list[dict[str, Any]],
                       returns: list[list[Any]]) -> None:  # fmt: skip

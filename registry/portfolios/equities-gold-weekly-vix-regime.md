@@ -48,7 +48,7 @@ The condition held at 20.8% of the decisions, and the state changed 132 times. T
 
 ## What it did without
 
-- **Paper trading.** The hourly tick keeps no switch state, so a regime portfolio can't be live yet (#3272).
+- **Paper trading.** The hourly tick can paper trade a regime portfolio (#3272). This one isn't live, because its verdict is "candidate".
 - **A blend.** A weight that moves with the condition's strength, in place of a hard switch, is #3274.
 
 ## Literature issues opened
