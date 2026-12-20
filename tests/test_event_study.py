@@ -221,6 +221,11 @@ def test_the_study_prints_its_smallest_p_values(tmp_path, monkeypatch, capsys):
     printed = capsys.readouterr().out
     assert "1 trials, 1 found at 10%, 1 clear their costs, 0 firmly" in printed
     assert "10.0 [    5.0,    15.0]" in printed
+    study.main(["--out", str(out), "--table"])
+    line = (
+        "| x | hedged stock | 1 sessions | 100 | 60 | +10.0 | +5.0 to +15.0 | 0.001 | 10.0 | 5.0 |"
+    )
+    assert capsys.readouterr().out.splitlines()[2:] == [line]
     study.main(["--out", str(out), "--holdout"])
     study.main(["--out", str(out), "--holdout"])
     assert "read before" in capsys.readouterr().out

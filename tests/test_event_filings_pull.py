@@ -100,8 +100,10 @@ def test_a_document_that_is_gone_is_no_event_and_another_error_is_raised():
 
     row = {"form": "424B5", "accession": "a-5", "document": "a.htm"}
     assert pull.counts(row, 7, broken(404)) is False
-    with pytest.raises(urllib.error.HTTPError):
+    with pytest.raises(urllib.error.HTTPError) as caught:
         pull.counts(row, 7, broken(500))
+    assert caught.value.__notes__ == [
+        "424B5 of CIK 7: https://www.sec.gov/Archives/edgar/data/7/a5/a.htm"]  # fmt: skip
 
 
 def test_the_pull_writes_a_file_a_company_and_keeps_its_answers(tmp_path):

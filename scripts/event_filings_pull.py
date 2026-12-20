@@ -185,6 +185,7 @@ def counts(row: dict[str, Any], cik: int, get: Get) -> bool:
         raw = get(url)
     except urllib.error.HTTPError as error:
         if error.code != NOT_FOUND:
+            error.add_note(f"{row['form']} of CIK {cik}: {url}")
             raise
         return False
     if stake:

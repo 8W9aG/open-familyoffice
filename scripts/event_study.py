@@ -14,7 +14,7 @@ The rules were posted on #3729 before any return was read. In short:
 
 Build the catalogue first (``scripts/event_catalogue.py``). Then:
 
-    uv run python scripts/event_study.py [--holdout]
+    uv run python scripts/event_study.py [--holdout | --table]
 
 It writes ``docs/analyses/event-catalogue.jsonl``, one line a pair, and prints a summary.
 """
@@ -287,6 +287,30 @@ def rounded(row: Mapping[str, Any]) -> str:
                        for k, v in row.items()}) + "\n"  # fmt: skip
 
 
+def table(rows: Iterable[Mapping[str, Any]]) -> str:
+    """The study's trials as a Markdown table, for ``docs/analyses/event-catalogue.md``.
+
+    The break-even cost is the size of the mean: the round trip that would take all of it.
+
+    Args:
+        rows: The recorded rows.
+
+    Returns:
+        The table, with a line for each tested pair, in the order recorded.
+    """
+    lines = ["| type | on | holding | events | days | mean, bp | 95% interval | adjusted p | "
+             "break-even, bp | cost, bp |", "|---|---|---|" + "---:|" * 7]  # fmt: skip
+    for r in rows:
+        if r["sample"] == "study" and "p" in r:
+            mean, low, high, cost = (r[k] * BP for k in ("mean", "low", "high", "cost"))
+            cells = (r["type"], r.get("instrument", "hedged stock"), r["holding"],
+                     f"{r['events']:,}", f"{r['days']:,}", f"{mean:+.1f}",
+                     f"{low:+.1f} to {high:+.1f}", f"{r['q']:.3f}", f"{abs(mean):.1f}",
+                     f"{cost:.1f}")  # fmt: skip
+            lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def spread_of(registry: units.Registry, names: Iterable[str]) -> dict[str, float]:
     """Each ticker's registered spread in basis points, or the median of those that have one.
 
@@ -349,14 +373,18 @@ def main(args: Sequence[str] | None = None) -> None:
     parser.add_argument("--staging", type=Path, default=STAGING)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--holdout", action="store_true", help="read 2024 onward, once")
+    parser.add_argument("--table", action="store_true", help="print the recorded trials")
     given = parser.parse_args(args)
+    if given.table:
+        print(table(map(json.loads, given.out.read_text(encoding="utf-8").splitlines())))
+        return
     registry = units.load()
     reader = Reader([Store(given.staging), Store(given.store)])
     events = read(given.staging / catalogue.OUT)
     if given.holdout:
-        table = [json.loads(x) for x in given.out.read_text(encoding="utf-8").splitlines()]
-        passed = {key(r) for r in table if r.get("found")}
-        if not passed or any(r["sample"] == "holdout" for r in table):
+        recorded = [json.loads(x) for x in given.out.read_text(encoding="utf-8").splitlines()]
+        passed = {key(r) for r in recorded if r.get("found")}
+        if not passed or any(r["sample"] == "holdout" for r in recorded):
             print("The holdout stays shut: no pair passed, or it was read before.")
             return
         rows = [r for r in run(registry, reader, events, HELD_OUT, HELD_END) if key(r) in passed]
