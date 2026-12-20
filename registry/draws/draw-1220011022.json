@@ -1,0 +1,17 @@
+{
+  "id": "draw-1220011022",
+  "drawn_at": "2026-12-20T01:10:22.377423+00:00",
+  "seed": 377423,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "quarterly",
+  "unit": "hyg-lending-standards",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1220011022"
+}
