@@ -40,7 +40,8 @@ def drag(run: Run, m: Market, capital: float) -> float:
     """The mean impact cost a period at Y = 1, as a share of the wealth, on the run's fills.
 
     Each fill pays :class:`impact.Impact`'s share of its price. A fill holds its day only. So
-    its wealth is the run's wealth at the start of the first period on the fill's day.
+    its wealth is the run's wealth at the start of the first period on the fill's day. A fill
+    on the end bar's day, when no period starts on that day, uses the run's last wealth.
     The position left at the run's end pays the impact to close it, at the last close, against
     the last wealth. The harness marks it at the close with no cost, which flatters a position
     that moves the price (``docs/literature/price-impact-handbook.md``).
@@ -58,13 +59,15 @@ def drag(run: Run, m: Market, capital: float) -> float:
     for i, r in enumerate(run.returns):
         starts.setdefault(m.times[i].date(), wealth)
         wealth *= 1 + r
+    end = m.times[len(run.returns)]
+    # A fill on the end bar's day, when no period starts on that day, uses the last wealth.
+    starts.setdefault(end.date(), wealth)
     charged, total, held = Impact(m, y=1.0), 0.0, defaultdict[str, float](float)
     for trade in run.trades:
         size = abs(trade.quantity)
         at = datetime.combine(trade.day, time(), UTC)  # pragma: no mutate, equivalent: date read
         total += charged.share(trade.asset, at, size) * trade.price * size / starts[trade.day]
         held[trade.asset] += trade.quantity  # pragma: no mutate, equivalent: only abs is read
-    end = m.times[len(run.returns)]
     for asset, units in held.items():
         price = m.closes.get(asset, {}).get(end)
         if price is not None and wealth > 0:  # a ruined run has nothing left to close
