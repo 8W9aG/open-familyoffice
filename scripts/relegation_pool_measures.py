@@ -322,6 +322,28 @@ def longest_fall(book: Book, pool: PoolPath, episode: dict) -> dict:
                                             for s, x in pool.parts.items()}}  # fmt: skip
 
 
+def live_ratios(frame: Frame) -> list[dict]:
+    """Each member's Sharpe ratio in the pool from the day on which it first earned something.
+
+    On the full run, a member that joined late has zeros before it joined. They lower its ratio.
+
+    Args:
+        frame: The daily series.
+
+    Returns:
+        One ``live`` row a member, with its first day.
+    """
+    days, ser = frame
+    rows = []
+    for s in MEMBERS:
+        first = days[int(np.flatnonzero(ser[f"part {s}"])[0])]
+        own, ppy = _cut(frame, first, SPANS[0][2])
+        x = own[f"part {s}"]
+        rows.append({"kind": "live", "member": s, "first": first,
+                     "sharpe": float(x.mean() / x.std(ddof=1) * ppy**0.5)})  # fmt: skip
+    return rows
+
+
 def evidence(book: Book, pools: dict[str, PoolPath]) -> list[dict]:
     """The chance that a pool's true ratio is above zero, by the harness's own formula.
 

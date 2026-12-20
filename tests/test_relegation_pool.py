@@ -90,3 +90,12 @@ def test_the_recorded_fall_adds_up_and_the_overlap_starts_from_the_pool(rows):
     assert not whole["index_without"] and not whole["trend_without"] and "boot" not in whole
     pair = whole["corr"][MEMBERS.index(INDEX)][MEMBERS.index(TREND)]
     assert pair == pytest.approx(0.49, abs=0.01)
+
+
+def test_a_live_ratio_starts_at_the_members_first_return():
+    days = [f"2020-01-{d:02d}" for d in range(1, 31)]
+    x = np.where(np.arange(30) < 10, 0.0, np.resize([0.02, -0.01], 30))
+    rows = study.live_ratios((days, {f"part {s}": x for s in MEMBERS}))
+    assert {r["first"] for r in rows} == {"2020-01-11"}
+    own = x[10:]
+    assert rows[0]["sharpe"] == pytest.approx(own.mean() / own.std(ddof=1) * 365.25**0.5)

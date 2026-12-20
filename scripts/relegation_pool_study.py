@@ -54,6 +54,7 @@ from relegation_pool_measures import (  # noqa: E402
     fall,
     frame_of,
     gap_split,
+    live_ratios,
     longest_fall,
     name,
     overlap,
@@ -67,8 +68,8 @@ from open_familyoffice.store import Store  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "papers" / UNIT / "results.jsonl"
 RECORD = ROOT / "backtests" / "portfolios" / f"{UNIT}.json"
-SAME = 2e-6  # a record rounds its returns, so a replay can be this far from it
-NEAR = 1e-5  # the widest gap allowed, which only the last two bars of the replay come near
+SAME = 2e-6  # the rounding of a record's returns.
+NEAR = 1e-5  # The widest gap allowed. Only the last two bars come near it.
 
 
 def loadings(book: Book, returns: np.ndarray, store: Path, at: datetime) -> list[dict]:
@@ -192,6 +193,7 @@ def main() -> None:  # long-function: one deterministic pass over the pools, row
     print("the spans, the gap and the comparisons", flush=True)
     rows += span_rows(frames, list(pools))
     rows += gap_split(frames["daily"])
+    rows += live_ratios(frames["daily"])
     rows += compare(frames)
     print("the overlap and the fall", flush=True)
     rows += overlap(full, less, bills)
