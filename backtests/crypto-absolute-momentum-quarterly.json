@@ -55,8 +55,8 @@
     },
     {
       "name": "survivorship",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#231): its data keep delisted assets"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#3684): it names 12 coins (ALGO-USD, BCH-USD, DASH-USD, EOS-USD, ETC-USD, ...) other than bitcoin and ether, and its rule doesn't read which coins were the largest at the time. The list was chosen after the run's start on 2016-10-02, so it can favour coins that lasted or did well since"
     },
     {
       "name": "regulated venues",
@@ -96,37 +96,37 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4168 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4168 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3865 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3865 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): LTC-USD, 3774 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2016-12-23T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): LTC-USD, 3774 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2016-12-23T00:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BCH-USD, 3284 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2018-11-20T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BCH-USD, 3284 bars: gaps not counted, 0 runs of 5 or more equal closes, 7 suspect moves, first 2018-11-20T00:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETC-USD, 3053 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2019-04-07T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETC-USD, 3053 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2019-04-07T00:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZRX-USD, 2988 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2022-04-20T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZRX-USD, 2988 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2022-04-20T00:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XLM-USD, 2835 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2019-09-18T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XLM-USD, 2835 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2019-09-18T00:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
@@ -140,28 +140,28 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): LINK-USD, 2730 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): LINK-USD, 2730 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): XTZ-USD, 2690 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2024-11-18T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): XTZ-USD, 2690 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2024-11-18T00:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ALGO-USD, 2681 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2021-09-08T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ALGO-USD, 2681 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2021-09-08T00:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): DASH-USD, 2648 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-10-01T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): DASH-USD, 2648 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2025-10-01T00:00:00+00:00, 5 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): OXT-USD, 2558 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2020-08-14T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): OXT-USD, 2558 bars: gaps not counted, 0 runs of 5 or more equal closes, 6 suspect moves, first 2020-08-14T00:00:00+00:00, 5 times revised"
     },
     {
       "name": "bad tick",
@@ -2067,9 +2067,9 @@
     "autocorrelation": -0.0525363437481,
     "ljung-box p": 0.000679610999387,
     "beta, benchmark": 0.824381109113,
-    "beta, market": 1.05403427268,
-    "beta, market down": 1.23049188015,
-    "beta, market up": 0.860055854948,
+    "beta, market": 1.05280836214,
+    "beta, market down": 1.22103869367,
+    "beta, market up": 0.867446910898,
     "excess over competitor": -0.000895343004856,
     "excess over exposure-matched buy and hold": -0.00082515078818,
     "exposure null percentile": 0.134,
@@ -2083,65 +2083,65 @@
   "factors": {
     "FF5 + momentum": {
       "alpha": [
-        0.218709,
-        0.244938
+        0.219887,
+        0.243611
       ],
       "loadings": {
         "Mkt-RF": [
-          1.08279,
-          0.160047
+          1.07963,
+          0.160109
         ],
         "SMB": [
-          0.172642,
-          0.178032
+          0.178202,
+          0.176891
         ],
         "HML": [
-          0.225718,
-          0.154865
+          0.220771,
+          0.154052
         ],
         "RMW": [
-          -0.661835,
-          0.202655
+          -0.643506,
+          0.199001
         ],
         "CMA": [
-          0.0519194,
-          0.245914
+          0.0481607,
+          0.244834
         ],
         "Mom": [
-          0.16362,
-          0.0903816
+          0.161094,
+          0.0901143
         ]
       },
-      "r2": 0.0824927,
-      "periods": 2518,
-      "left out": 69
+      "r2": 0.0820267,
+      "periods": 2534,
+      "left out": 47
     },
     "Carhart": {
       "alpha": [
-        0.209123,
-        0.245341
+        0.209257,
+        0.24392
       ],
       "loadings": {
         "Mkt-RF": [
-          1.1155,
-          0.151942
+          1.1131,
+          0.151642
         ],
         "SMB": [
-          0.425242,
-          0.169962
+          0.426369,
+          0.16932
         ],
         "HML": [
-          0.158808,
-          0.12134
+          0.155627,
+          0.121005
         ],
         "Mom": [
-          0.218052,
-          0.0843837
+          0.215769,
+          0.0840228
         ]
       },
-      "r2": 0.0784031,
-      "periods": 2518,
-      "left out": 69
+      "r2": 0.0781259,
+      "periods": 2534,
+      "left out": 47
     }
   },
   "in_market": {

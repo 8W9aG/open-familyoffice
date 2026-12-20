@@ -55,8 +55,8 @@
     },
     {
       "name": "survivorship",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#231): its data keep delisted assets"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#3684): it names 1 coin (BCH-USD) other than bitcoin and ether, and its rule doesn't read which coins were the largest at the time. The list was chosen after the run's start on 2015-08-20, so it can favour coins that lasted or did well since"
     },
     {
       "name": "regulated venues",
@@ -96,12 +96,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BCH-USD, 3283 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 7 suspect moves, first 2018-11-20T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BCH-USD, 3283 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 7 suspect moves, first 2018-11-20T00:00:00+00:00, 4 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",

@@ -1,4 +1,4 @@
-"""The survivorship check: a changing universe (#1058) or a chosen list of stocks (#3682) warns."""
+"""The survivorship check: a changing universe (#1058) or a chosen list (#3682, #3684) warns."""
 
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
@@ -7,7 +7,7 @@ import pytest
 
 from open_familyoffice import survivorship, units
 from open_familyoffice.evaluation import WARNING
-from open_familyoffice.survivorship import check, gaps, of, picked, stock
+from open_familyoffice.survivorship import LARGEST, check, gaps, of, picked, smaller_coin, stock
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
 T0 = datetime(2010, 1, 1, tzinfo=UTC)
@@ -48,6 +48,7 @@ def test_only_member_and_since_change_a_universe():
 
 def test_a_fixed_universe_on_biased_data_passes_and_says_why():
     c = check(_registry(), ["T0", "T1"], moves=False)
+    assert c.name == "survivorship"
     assert c.passed and c.reason == (
         "not applicable (#1058): it reads prices, which drop delisted assets, but it names a "
         "fixed set of tickers, so no asset leaves its universe"
@@ -56,6 +57,7 @@ def test_a_fixed_universe_on_biased_data_passes_and_says_why():
 
 def test_a_changing_universe_on_biased_data_warns_with_its_gap():
     c = check(_registry(), ["T0"], moves=True, gap="the gap.")
+    assert c.name == "survivorship"
     assert c.passed is False and c.reason == (
         f"{WARNING} (#231, #1058): it chooses from a universe that changes over time and reads "
         "prices, which drop delisted assets: the gap."
@@ -66,7 +68,16 @@ def test_a_changing_universe_on_biased_data_warns_with_its_gap():
 @pytest.mark.parametrize("moves", [True, False])
 def test_data_that_keep_delisted_assets_pass_either_way(moves):
     c = check(_registry(bias="free"), ["T0"], moves=moves)
+    assert c.name == "survivorship"
     assert c.passed and c.reason == f"{WARNING} (#231): its data keep delisted assets"
+
+
+def test_the_reason_names_each_dataset_that_drops_delisted_assets():
+    reg = _registry(1)
+    reg.datasets["other"] = _dataset("other", "biased")
+    reg.tickers["B"] = Ticker("B", "B", "equities", "X", True, "USD", (Source("other", "B"),))
+    c = check(reg, ["T0", "B"], moves=False)
+    assert c.reason.startswith("not applicable (#1058): it reads other, prices, which drop")
 
 
 def _records(members, prices):
@@ -211,3 +222,64 @@ def test_each_registered_equity_is_a_company_or_a_fund():
               if i.market == "equities" and i.tradable and not stock(reg, t)]  # fmt: skip
     assert others and [n for n in others if not {"ETF", "Trust", "Fund"} & set(n.split())] == []
     assert stock(reg, "AAPL") and not stock(reg, "SPY")
+
+
+# A chosen list of coins (#3684)
+
+COINS = (
+    " other than bitcoin and ether, and its rule doesn't read which coins were the largest at "
+    "the time. The list was chosen after the run's start on 2010-01-06, so it can favour coins "
+    "that lasted or did well since"
+)
+
+
+def _coins(*symbols, stocks=0):
+    """A registry of coins on Coinbase's data, which keep delisted ones, and some stocks."""
+    reg = _stocks(stocks)
+    reg.datasets["coinbase-exchange"] = _dataset("coinbase-exchange", "free")
+    for t in symbols:
+        reg.tickers[t] = Ticker(t, "C", "crypto", "X", True, "USD",
+                                (Source("coinbase-exchange", t),))  # fmt: skip
+    return reg
+
+
+@pytest.mark.parametrize("coins", [["BTC-USD"], ["ETH-USD"], ["BTC-USD", "ETH-USD"]])
+def test_bitcoin_and_ether_pass(coins):
+    c = _of(_coins(*coins), _strategy(coins))
+    assert c.passed and c.reason == f"{WARNING} (#231): its data keep delisted assets"
+
+
+def test_a_list_with_a_smaller_coin_warns_and_names_only_the_smaller_ones():
+    coins = ["BTC-USD", "ETH-USD", "LTC-USD", "BCH-USD"]
+    c = _of(_coins(*coins), _strategy(coins))
+    assert (c.name, c.passed) == ("survivorship", False)
+    assert c.reason == f"{WARNING} (#3684): it names 2 coins (BCH-USD, LTC-USD)" + COINS
+
+
+def test_one_smaller_coin_warns():
+    c = _of(_coins("FIL-USD"), _strategy(["FIL-USD"]))
+    assert not c.passed and c.reason == f"{WARNING} (#3684): it names 1 coin (FIL-USD)" + COINS
+
+
+def test_a_list_of_stocks_and_coins_gives_both_reasons():
+    reg = _coins("LTC-USD", stocks=1)
+    c = _of(reg, _strategy(["T0"]), _strategy(["LTC-USD"]))
+    stocks = "it names 1 single stock (T0), and " + CHOSEN.partition("({}), and ")[2]
+    coins = "it names 1 coin (LTC-USD)" + COINS
+    assert c.reason == f"{WARNING} (#3682): {stocks}. Also (#3684), {coins}"
+
+
+def test_a_portfolio_with_a_changing_universe_also_warns_for_its_coins():
+    reg = _coins("LTC-USD", stocks=1)
+    c = _of(reg, _strategy(["T0"], MEMBER), _strategy(["LTC-USD"]))
+    assert not c.passed
+    assert c.reason.endswith("which drop delisted assets. Also (#3684), it names 1 coin (LTC-USD)"
+                             + COINS)  # fmt: skip
+
+
+def test_each_registered_coin_is_one_of_the_largest_or_a_smaller_one():
+    reg = units.load()
+    coins = {t for t, i in reg.tickers.items() if i.market == units.CRYPTO and i.tradable}
+    rest = sorted(t for t in coins - LARGEST if not smaller_coin(reg, t))
+    assert coins > LARGEST and rest == ["BITO"]  # a fund that holds bitcoin futures
+    assert smaller_coin(reg, "FIL-USD") and not smaller_coin(reg, "SPY")
