@@ -2,7 +2,7 @@
 
 A portfolio with the ``regime`` weighting switches between two sets of weights
 (:mod:`open_familyoffice.switching.regime`). The backtest keeps the switch in its policy. Each
-tick is a new process, so it keeps the switch in the portfolio's ledger.
+tick is a new process, so it keeps the switch in the portfolio's ledger:
 
 - **Read.** :func:`decide` reads the condition at the decision's time through
   ``harness.strategy_policy``, the backtest's own reader. The tick pulls the series that the
