@@ -51,7 +51,7 @@ Refuted: if the Sharpe ratio with 2007-07 to 2009-12 left out is not above the f
 
 ## The test
 
-`uv run python scripts/backtest.py vwehx-lending-standards-trend`, on 2026-12-20. It ran on daily bars from 1990-10-02 to 2026-12-18 (9,120 bars), as the fifth trial of the family `hyg-lending-standards`. The rule acts once a quarter. Then `--family` reran the four earlier members, so that each record counts 5 trials.
+`uv run python scripts/backtest.py vwehx-lending-standards-trend`, on 2026-12-20. It ran on daily bars from 1990-10-02 to 2026-12-18 (9,120 bars), as the fifth trial of the family `hyg-lending-standards`. The rule acts once a quarter. Then `--family` reran the four earlier members, so that each record counts 5 trials. That rerun first stopped on a bug of the harness: the capacity report failed for a fill on a run's end bar, which `hyg-lending-standards` had on 2026-12-18. #3716 fixed it. No earlier member's verdict changed.
 
 ## The result
 
