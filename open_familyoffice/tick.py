@@ -151,8 +151,8 @@ def _active_needs(
         # Read-only tickers pull only their price series at the strategy's bars (#1411).
         read_prices = [registry.tickers[t].price(bar_horizon(s.horizon)) for t in s.reads]
         for source in [*tickers, *read_prices, *s.datasets, *code.filed(registry, s)]:
-            if source.dataset in code.HOURLY_ONLY:
-                continue  # pull-gdelt pulls every ticker's news at once, not one per series
+            if source.dataset in (*code.HOURLY_ONLY, *betting.MATCH_DATASETS):
+                continue  # pull-gdelt pulls all news at once, and match tables come by hand
             # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).
             if source.dataset in code.DAILY_ONLY:
                 wanted.setdefault((source, DAILY), []).append(DAILY)

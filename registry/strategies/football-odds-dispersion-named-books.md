@@ -81,6 +81,8 @@ Paper trade. Run with `scripts/backtest.py` on 2005-07-29 to 2026-05-31, 5,071 m
 - The closing line value compares the price taken with the closing odds. The rule takes the best of many prices, so most of its bets beat a closing consensus partly by construction.
 - The family's other members keep their verdicts after the rerun with three trials. `football-odds-dispersion-all-divisions` now has a deflated Sharpe ratio of 0.333, and `football-odds-dispersion` 0.009. Both stay rejected.
 
+- **2026-12-19 (#3719):** `football-odds-dispersion-kalshi` is the family's fourth trial: this rule's consensus at Kalshi's asks. It placed 24 bets and is rejected. With four trials, this unit's deflated Sharpe ratio is 0.989, and its verdict stays "paper trade".
+
 ## What it did without
 
 - The paper used closing odds. The harness gives a strategy only the pre-closing odds, because the closing odds are not known before kickoff.
