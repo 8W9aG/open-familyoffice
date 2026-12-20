@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import betting, odds
+from open_familyoffice import betting
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data.markets import football
 
@@ -51,10 +51,8 @@ def test_a_division_counts_only_matches_with_three_offers(tmp_path: Path) -> Non
     cost = 0.40 + 0.07 * 0.4 * 0.6 + 2 * (0.26 + 0.07 * 0.26 * 0.74)
     assert line["pre"] == {"offered": 1, "spread": 2.0, "traded": 5030,
                            "cost": pytest.approx(cost, abs=1e-4)}  # fmt: skip
-    # Shin's method takes the average's margin off, against mids of 0.39, 0.25 and 0.25.
-    (home, draw, away), _ = odds.probabilities((1.9, 3.8, 3.8))
-    each = [abs(0.39 - home), abs(0.25 - draw), abs(0.25 - away)]
-    assert line["gap"] == pytest.approx(100 * sum(each) / 3, abs=0.01)
+    # The average is 0.5, 0.25 and 0.25 without its margin, against mids of 0.39, 0.25 and 0.25.
+    assert line["gap"] == pytest.approx(11 / 3, abs=0.01)
     assert line["bias"] == pytest.approx(-11 / 3, abs=0.01)
 
 
@@ -75,11 +73,21 @@ def test_the_bets_are_the_rules_and_count_what_had_traded(tmp_path: Path) -> Non
     assert (line["bets"], line["won"], line["price"]) == (1, 1, pytest.approx(price, abs=1e-4))
     assert line["roi"] == pytest.approx(1 / price - 1, abs=1e-4)
     assert line["expected"] == 0.5
+    assert line["se"] is None  # one bet has no standard error
     # The stake of 1,000 buys 2,399 contracts, and 5,000 had traded.
     assert line["filled"]["bets"] == 1
     assert line["unfilled"] == {"bets": 0, "roi": None}
     assert list(line["by_division"]) == ["D1"]
     assert line["by_side"]["D"]["bets"] == 0
+
+
+def test_two_bets_have_a_standard_error_and_no_bets_have_no_numbers(tmp_path: Path) -> None:
+    _store(tmp_path)
+    matches = betting.load_matches(tmp_path, ["D1"], datetime.now(UTC))
+    line = study.bets_line(tmp_path, [matches[0], matches[0]], PARAMS)
+    assert (line["bets"], line["se"]) == (2, 0.0)  # two equal bets
+    none = study.bets_line(tmp_path, [], PARAMS)
+    assert (none["bets"], none["roi"], none["se"], none["price"]) == (0, None, None, None)
 
 
 def test_main_writes_a_line_per_division_and_one_for_the_bets(

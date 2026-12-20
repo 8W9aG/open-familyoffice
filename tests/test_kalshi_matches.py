@@ -73,7 +73,11 @@ def _candle(end: datetime, bid: float, ask: float, volume: float, live: bool = T
 )
 def test_the_decision_is_when_football_data_takes_its_odds(kickoff: str, expected: str) -> None:
     at = datetime.fromisoformat(kickoff).replace(tzinfo=UTC)
-    assert km.decision(at) == datetime.fromisoformat(expected).replace(tzinfo=UTC)
+    # The result is in UTC whatever the zone of the kick-off or of the machine.
+    for kicked in (at, at.astimezone(football.UK)):
+        found = km.decision(kicked)
+        assert found == datetime.fromisoformat(expected).replace(tzinfo=UTC)
+        assert found.tzinfo is UTC
 
 
 def test_an_event_ticker_gives_its_date() -> None:

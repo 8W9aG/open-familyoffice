@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from open_familyoffice import betting, odds, units
+from open_familyoffice.betting_checks import mean_estimate
 from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data.markets import football
 from open_familyoffice.harness import CAPITAL
@@ -81,7 +82,8 @@ def gaps(quotes: Sequence[Mapping[str, Any]],
 
     Returns:
         The difference for each contract, in points of probability. The average's margin is taken
-        off with Shin's method first. A match without three offers or an average has none.
+        off first, in proportion, as the rule's forecast does. A match without three offers or an
+        average has none.
     """
     out = []
     for q in quotes:
@@ -90,7 +92,7 @@ def gaps(quotes: Sequence[Mapping[str, Any]],
         sides = q["quotes"][football.PRE]
         if mean is None or not offered(sides):
             continue
-        fair, _ = odds.probabilities(mean)
+        fair, _ = odds.probabilities(mean, "basic")
         mids = [(sides[o]["bid"] + sides[o]["ask"]) / 2 for o in betting.OUTCOMES]
         # Both have one item per outcome.
         out += [100 * (m - p) for m, p in zip(mids, fair, strict=True)]
@@ -131,9 +133,10 @@ def bets_line(root: Path, matches: Sequence[betting.Match],
 
     Returns:
         The results line: the bets, how many won, their mean price, the sum of their chances by
-        the bookmakers' fair average, the return per unit staked, and by division and outcome the
-        bets and the return. ``filled`` counts the bets whose contract had traded at least as
-        many contracts by the decision as the first day's stake buys.
+        the bookmakers' fair average, and the return per unit staked with its standard error. It
+        has the bets and the return by division and outcome too. ``filled`` counts the bets whose
+        contract had traded enough by the decision: as many contracts as the first day's stake
+        buys.
     """
     traded = {((q["date"], q["home"], q["away"]), o): s["traded"]
               for d in {m.division for m in matches} for q in km.read(root, d)
@@ -162,8 +165,10 @@ def bets_line(root: Path, matches: Sequence[betting.Match],
         mean = round(statistics.fmean(r["pnl"] for r in part), 4) if part else None
         return {"bets": len(part), "roi": mean}
 
+    error = mean_estimate([r["pnl"] for r in rows]).se if rows else None
     return {
-        "kind": "bets", **group(rows), "won": sum(r["won"] for r in rows),
+        "kind": "bets", **group(rows), "se": None if error is None else round(error, 4),
+        "won": sum(r["won"] for r in rows),
         "expected": round(sum(r["fair"] for r in rows), 1),
         "price": round(statistics.fmean(r["price"] for r in rows), 4) if rows else None,
         "filled": group([r for r in rows if r["filled"]]),
