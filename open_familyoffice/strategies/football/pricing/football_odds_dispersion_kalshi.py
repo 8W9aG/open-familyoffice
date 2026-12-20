@@ -3,10 +3,10 @@
 This revises :mod:`football_odds_dispersion` (Kaunitz, Zhong and Kreiner 2017). The consensus
 is unchanged: for each outcome, it is 1 over the mean of the bookmakers' pre-match odds
 (``Avg``). The bet price is Kalshi's: the odds that its ask gives a taker after the fee
-(:func:`kalshi_matches.net_odds`), on the day that football-data takes the bookmakers' odds. A
-unit bet is placed when those odds are above ``1 / (pcons - alpha)``, so when the contract costs
-less than the consensus less ``alpha``. The forecast for the scoring checks is the consensus,
-scaled to sum to 1. No state is kept between match dates.
+(:func:`kalshi_matches.net_odds`). The ask is from the day football-data takes the bookmakers'
+odds. A unit bet is placed when those odds are above ``1 / (pcons - alpha)``. So the contract
+costs less than the consensus less ``alpha``. The forecast for the scoring checks is the
+consensus, scaled to sum to 1. No state is kept between match dates.
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from open_familyoffice import betting
+from open_familyoffice.data.kalshi_matches import BOOK
 from open_familyoffice.data.markets import football
-from open_familyoffice.data.markets.kalshi_matches import BOOK
 from open_familyoffice.strategies.football_odds_dispersion import ALPHA, CONSENSUS
 
 

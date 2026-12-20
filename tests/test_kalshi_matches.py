@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from open_familyoffice import betting
+from open_familyoffice import betting, tick, units
+from open_familyoffice.data import kalshi_matches as km
 from open_familyoffice.data.markets import football
-from open_familyoffice.data.markets import kalshi_matches as km
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
@@ -296,3 +296,12 @@ def test_the_pull_saves_each_division_and_reads_a_cached_market_once(
 def test_the_pull_needs_the_match_rows_first(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError, match="D1"):
         puller.pull(tmp_path, "D1", tmp_path / "c", NOW, lambda _url: json.loads("{}"))
+
+
+def test_the_tick_never_pulls_the_quotes_of_a_strategy_that_reads_them() -> None:
+    registry = units.load()
+    unit = registry.strategies["football-odds-dispersion-kalshi"]
+    assert {d.dataset for d in unit.datasets} == {km.DATASET}
+    needed = tick._active_needs(registry, {unit.status})
+    assert needed
+    assert km.DATASET not in {source.dataset for source, _ in needed}

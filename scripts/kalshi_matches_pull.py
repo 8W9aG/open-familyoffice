@@ -25,7 +25,8 @@ from typing import Any
 
 from labinacan.progress import Progress
 
-from open_familyoffice.data.markets import football, kalshi, kalshi_matches
+from open_familyoffice.data import kalshi_matches
+from open_familyoffice.data.markets import football, kalshi
 
 STAGING = Path.home() / ".cache/open-familyoffice/volume-staging/kalshi-matches"
 WORKERS = 4  # requests at a time: Kalshi answers 429 to more
@@ -86,6 +87,7 @@ def pull(root: Path, division: str, cache: Path, now: datetime,
         found = {o: cached(cache, dict(m), end, read) for o, m in event.markets.items()}
         return kalshi_matches.row_of(event, found)
 
+    # pool.map keeps the events' order, so the file's order is the same in each pull.
     rows = []
     with ThreadPoolExecutor(WORKERS) as pool:
         for row in pool.map(one, events):

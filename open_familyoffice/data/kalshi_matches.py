@@ -3,25 +3,25 @@
 Kalshi lists one event for each match, with three contracts: the home team, the away team and
 the tie. Each pays one dollar when its outcome happens after 90 minutes and stoppage time.
 :data:`SERIES` has the series of each division. :func:`join` finds the football-data row of each
-event, and :func:`quote` gives a match's bid, ask and contracts traded at two times before
-kick-off. :func:`save` keeps the quotes in their own table, and :func:`with_prices` puts them in
-the match rows as the odds of one more bookmaker, :data:`BOOK`.
+event. :func:`quote` gives a contract's bid, ask and contracts traded at a time. :func:`row_of`
+takes it at the decision and at kick-off. :func:`save` keeps the quotes in their own table.
+:func:`with_prices` puts them in the match rows as the odds of one more bookmaker, :data:`BOOK`.
 
-**The prices.** Kalshi's hourly candles give the best bid and ask at the end of each hour, for
-settled markets too. They don't give the size on offer. :func:`net_odds` turns an ask into the
-decimal odds that a taker gets after Kalshi's fee.
+**The prices.** Kalshi's hourly candles give the best bid and ask at the end of each hour. Settled
+markets keep theirs. The candles don't give the size on offer. :func:`net_odds` turns an ask into
+the decimal odds that a taker gets after Kalshi's fee.
 
-**The time.** football-data takes its pre-closing odds on Friday afternoon for a weekend match and
-on Tuesday afternoon for a midweek one, without the minute. :func:`decision` is 17:00 in London on
-that day, or an hour before kick-off when that is earlier. A quote is the last candle that ended
-by then. So it is never older than the bookmakers' average by design, and never after kick-off.
+**The time.** football-data takes its pre-closing odds on Friday afternoon for a weekend match. For
+a midweek match, it takes them on Tuesday afternoon. It doesn't give the minute. :func:`decision`
+is 17:00 in London on that day, or an hour before kick-off when that is earlier. A quote is the
+last candle that ended by then.
 
 **The kick-off** comes from football-data. A market closes when its match ends, so ``close_time``
 depends on the match, and nothing here reads it (#3643).
 
-**What is refused.** An event is refused, with its reason, when its teams and date fit no match
-row, when it didn't settle at zero or one dollar, or when it doesn't have three contracts. An
-unknown team name raises ``ValueError``, so that a new club is added to :data:`TEAMS`.
+**What is refused.** :func:`join` refuses an event, with its reason, in three cases. Its teams and
+date fit no match row, it didn't settle at zero or one dollar, or it doesn't have three contracts.
+An unknown team name raises ``ValueError``, so that a new club is added to :data:`TEAMS`.
 """
 
 from __future__ import annotations

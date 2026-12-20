@@ -23,7 +23,8 @@ from typing import Any
 
 from open_familyoffice import cash, odds, scoring
 from open_familyoffice.betting_checks import extra_reports
-from open_familyoffice.data.markets import afl, football, kalshi_matches
+from open_familyoffice.data import kalshi_matches
+from open_familyoffice.data.markets import afl, football
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.sports import matches as sports
@@ -134,8 +135,9 @@ def load_matches(root: Path, divisions: Sequence[str], when: datetime) -> list[M
     found = [
         m
         for div in divisions
-        for row in kalshi_matches.with_prices(football.read(root, div, when),
-                                              kalshi_matches.read(root, div))  # fmt: skip
+        for row in kalshi_matches.with_prices(
+            football.read(root, div, when), kalshi_matches.read(root, div)
+        )
         if (m := from_row(row)).outcome is not None
     ]
     found.sort(key=lambda m: (m.played, m.division, m.home, m.away))
