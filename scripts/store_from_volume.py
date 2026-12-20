@@ -3,8 +3,8 @@
 It also copies the daily series that the ticker profiles read, for each ticker with a
 research report in ``docs/tickers/`` (#2433). Without them, the site has no profile and no
 chart for these tickers. It copies the membership series of the index baskets' members too,
-for the baskets' pages (#3591), and Kalshi's order books at the paper trade's bets (#3725).
-The other series stay on the Volume.
+for the baskets' pages (#3591). Another folder is Kalshi's order books at the paper trade's
+decisions (#3725). The other series stay on the Volume.
 
 The deploy runs this before the build (``make deploy-prepare``). The build then reads the
 copy (``OPENFAMILYOFFICE_STORE``), and each tearsheet shows when it was read. The script
