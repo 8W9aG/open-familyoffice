@@ -73,4 +73,4 @@ This table splits the returns over bills by day.
 
 ## What would change this
 
-Paper trading gives returns that nobody has seen. After about six months, compare the costs, the fills and the overlap with this record. After a year, compare the returns. The Sharpe ratio will then still have a standard error of about 1. The portfolio stays `prelive` until the maintainer promotes it.
+Paper trading gives returns that nobody has seen. After about six months, compare the costs, the fills and the overlap with this record. After a year, compare the returns. The Sharpe ratio will then still have a standard error of about 1. The portfolio is `live` from 2026-12-20: the hourly tick paper trades it, with no real money (#3481).
