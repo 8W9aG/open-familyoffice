@@ -10,6 +10,9 @@ The portfolio's ``pool`` block states them. The evaluation uses them in two step
 pays to leave a price strategy, and to enter it again. So each switch pays the cost of moving
 the whole sleeve, while the strategy itself holds a position. A sleeve of bets or contracts
 holds cash between its orders, so a switch costs it nothing.
+
+**A size from past volatility changes** (:mod:`pooling.past_sizes`, #3668). Each change pays the
+cost of the money that it moves, by the same rule. The first size after the warm-up pays too.
 """
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ from dataclasses import dataclass, replace
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
-from open_familyoffice.pooling import regimes
+from open_familyoffice.pooling import past_sizes, regimes
 from open_familyoffice.pooling.sleeves import Sleeve
 
 if TYPE_CHECKING:  # sleeve_pool reads this module
@@ -69,7 +72,7 @@ class Applied:
     Attributes:
         exposures: Each sleeve's exposure in each of its own periods, sized and gated.
         excess: Each sleeve's return over the bills at each calendar time, sized and gated,
-            less the cost of each switch of its gate.
+            less the cost of each switch of its gate and each change of its size.
         factors: Each sleeve's factor at each calendar time: its size, or 0 outside its regime.
         charge: The cost of a change of a sleeve's multiplier, on its sized money, or None.
     """
@@ -80,13 +83,40 @@ class Applied:
     charge: Charge | None
 
 
-def applied(spec: PoolSpec, covers: Mapping[str, Sequence[int | None]],
+def own_sizes(spec: PoolSpec, sid: str, ends: Sequence[str], cover: Sequence[int | None],
+              exposures: Sequence[float], excess: Sequence[float]) -> list[float]:  # fmt: skip
+    """A sleeve's size in each of its own periods, before its gate.
+
+    Args:
+        spec: The portfolio's ``pool`` block.
+        sid: The sleeve's strategy's id.
+        ends: The end of each of the sleeve's periods.
+        cover: The sleeve's own period at each calendar time.
+        exposures: The sleeve's exposure in each of its own periods.
+        excess: The sleeve's return over the bills at each calendar time.
+
+    Returns:
+        Its fixed size in each period, or its sizes from its past volatility when the block
+        gives it a risk.
+    """
+    if sid not in spec.risks:
+        return [spec.sizes.get(sid, 1.0)] * len(exposures)
+    own = [0.0] * len(exposures)
+    for k, x in zip(cover, excess, strict=True):  # pragma: no mutate, equivalent: one length
+        if k is not None:
+            own[k] += x
+    return past_sizes.sizes(spec.risks[sid], spec.warm_up, ends, exposures, own)
+
+
+def applied(spec: PoolSpec, owns: Mapping[str, Sequence[str]],
+            covers: Mapping[str, Sequence[int | None]],
             exposures: Mapping[str, Sequence[float]], excess: Mapping[str, Sequence[float]],
             charge: Charge | None) -> Applied:  # fmt: skip
     """The sleeves, sized and gated.
 
     Args:
         spec: The portfolio's ``pool`` block, with its labels (:func:`labelled`).
+        owns: The end of each of each sleeve's own periods.
         covers: Each sleeve's own period at each calendar time (``sleeve_pool.spans``).
         exposures: Each sleeve's exposure in each of its own periods.
         excess: Each sleeve's return over the bills at each calendar time.
@@ -103,8 +133,9 @@ def applied(spec: PoolSpec, covers: Mapping[str, Sequence[int | None]],
                          "with mixed_portfolios.evaluate_mixed")  # fmt: skip
     asks, earned, factors = {}, {}, {}
     for sid, own in exposures.items():
-        size = spec.sizes.get(sid, 1.0)
-        held = [size if i else 0.0 for i in spec.inside.get(sid, (True,) * len(own))]
+        sizes = own_sizes(spec, sid, owns[sid], covers[sid], own, excess[sid])
+        opened = zip(sizes, spec.inside.get(sid, (True,) * len(own)), strict=True)
+        held = [size if i else 0.0 for size, i in opened]
         asked = zip(own, held, strict=True)  # pragma: no mutate, equivalent: one length
         asks[sid] = [x * f for x, f in asked]
         factors[sid] = [0.0 if k is None else held[k] for k in covers[sid]]
@@ -112,8 +143,8 @@ def applied(spec: PoolSpec, covers: Mapping[str, Sequence[int | None]],
         earned[sid] = [x * f for x, f in gains]
         for j, (was, now) in enumerate(pairwise(covers[sid])):
             if charge and was is not None and now is not None and held[was] != held[now]:
-                at = j if held[was] else j + 1  # what it leaves, or what it enters
-                earned[sid][j + 1] -= charge(sid, at, size)
+                at = j + 1 if held[now] else j  # what it enters or resizes, or what it leaves
+                earned[sid][j + 1] -= charge(sid, at, abs(held[now] - held[was]))
 
     if charge is None:
         return Applied(asks, earned, factors, None)
@@ -129,6 +160,6 @@ def applied(spec: PoolSpec, covers: Mapping[str, Sequence[int | None]],
         Returns:
             The cost, as a share of the starting bankroll.
         """
-        return charge(sid, j, moved * spec.sizes.get(sid, 1.0))
+        return charge(sid, j, moved * factors[sid][j])
 
     return Applied(asks, earned, factors, sized)
