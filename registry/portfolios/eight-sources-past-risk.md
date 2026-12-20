@@ -64,7 +64,7 @@ This table gives the Sharpe ratio over bills by day. The interval is a 95% inter
 
 **The claim holds.** The hindsight in the sizes gave 0.18 of the parent's 1.60, or about a ninth. The pool passes every check of the verdict without it. The result is close to the 1.41 that the paper's rebuild estimated.
 
-**What the hindsight was worth.** The gap has two parts: the warm-up year of each member, and the sizes themselves. I didn't measure the split.
+**What the hindsight was worth.** The gap has two parts: the warm-up year of each member, and the sizes themselves. [The paper](../../papers/eight-sources-past-risk/README.md) measures the split on daily returns (#3755). The sizes give 0.08 of the gap of 0.17, and the warm-up year gives 0.09.
 
 - **The sizes start far from the final ones.** The first size of the football bets is 0.13, and the parent's is 0.22. The first size of crypto timing is 0.059, and the parent's is 0.039. So the past can give a size that is too small or too large.
 - **Most sizes settle near the parent's.** At the end of the run, each size is within 6% of the parent's.
@@ -78,4 +78,4 @@ This table gives the Sharpe ratio over bills by day. The interval is a 95% inter
 
 ## What would change this
 
-The parent is the portfolio that the hourly tick paper trades. This one can't be paper traded yet, because the paper records are too short to size from (#3754). Expect the parent's live Sharpe ratio to be nearer to this record than to its own. Its paper is #3755.
+The parent is the portfolio that the hourly tick paper trades. This one can't be paper traded yet, because the paper records are too short to size from (#3754). Expect the parent's live Sharpe ratio to be nearer to this record than to its own. Its paper is [Eight Sources of Return, Sized From the Past](../../papers/eight-sources-past-risk/README.md).
