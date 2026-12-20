@@ -15,7 +15,7 @@ The project's research units, and the baskets of tickers that they share. Each i
 | `access` | `free`, `key` (a free key) or `paid` |
 | `frequencies` | the horizons of its data: `quarterly`, `monthly`, `weekly`, `daily` or `hourly` |
 | `publish` | what the public site may show from it: `raw` (its values, because its terms allow it), `derived` (only results computed from it, such as metrics, verdicts and a strategy's returns) or `none` (nothing yet, while its terms are unread or need a contract). Yahoo's values stay private on the Modal Volume (#340). |
-| `survivorship` | `free` (it keeps delisted and expired assets), `biased` (it drops them) or `unknown` (the provider doesn't say). A backtest on a `biased` dataset overstates returns ([crypto-survivorship-bias](../docs/literature/crypto-survivorship-bias.md)). This matters only to a strategy that chooses from a universe that changes over time, so the harness warns only then (#1058). A list of single stocks gets its own warning, whatever the dataset (#3682): see *Universes*. |
+| `survivorship` | `free` (it keeps delisted and expired assets), `biased` (it drops them) or `unknown` (the provider doesn't say). A backtest on a `biased` dataset overstates returns ([crypto-survivorship-bias](../docs/literature/crypto-survivorship-bias.md)). This matters only to a strategy that chooses from a universe that changes over time, so the harness warns only then (#1058). A list of single stocks (#3682), or of coins other than bitcoin and ether (#3684), gets its own warning, whatever the dataset: see *Universes*. |
 
 A dataset that needs a paid plan or a key that the project doesn't have yet is asked for in an issue first.
 
@@ -67,7 +67,26 @@ Futures and futures options have no adequate free source (#221). Yahoo Finance's
 
 **When the harness warns (#1058).** A strategy chooses from a universe that changes over time when its rule reads `member` (an index's members as known then) or `since(distribution)` (a cohort of spin-offs). Such a strategy gets the survivorship warning when one of its tickers reads a `biased` dataset (`open_familyoffice/survivorship.py`). A strategy that names a fixed set of funds, such as `SPY`, or a basket of ETFs, futures or currency pairs, passes the check: no asset leaves its universe, so the delisted assets that the data drop aren't assets it could hold. For a `member` rule, the warning also counts the index's members with a price here, at the time of the run when they are fewest, from the index's first known members table on. The index has about `membership.COMPANIES` members, so the rest are missing, such as delisted members. #1352 adds Alpha Vantage's delisted prices for these strategies.
 
-**A list of single stocks gets the warning too (#3682).** The list was chosen when the strategy was written, after the backtest's start. So it can favour stocks that did well since. The harness warns when a strategy names at least one single stock and its rule reads neither `member` nor `since(distribution)`. It warns even when the dataset keeps delisted stocks, because the problem is the choice and not the data. A single stock is a ticker with a `sec-xbrl` source, which holds the accounts that a company files. To clear the warning, take the stocks from an index basket and read `member` in the rule. Lists of coins don't get this warning yet: #3684 decides which ones need it.
+**A list of single stocks gets the warning too (#3682).** The list was chosen when the strategy was written, after the backtest's start. So it can favour stocks that did well since. The harness warns when a strategy names at least one single stock and its rule reads neither `member` nor `since(distribution)`. It warns even when the dataset keeps delisted stocks, because the problem is the choice and not the data. A single stock is a ticker with a `sec-xbrl` source, which holds the accounts that a company files. To clear the warning, take the stocks from an index basket and read `member` in the rule.
+
+**A list of coins gets the warning too, unless it names only bitcoin and ether (#3684).** The harness warns when a strategy names a coin other than `BTC-USD` and `ETH-USD` (`survivorship.LARGEST`) and its rule reads neither `member` nor `since(distribution)`. A coin is a ticker with a `coinbase-exchange` source, so the fund `BITO` isn't one. Coinbase's data keep delisted coins, but that doesn't show that the list was chosen without hindsight.
+
+The rule comes from a ranking of Coinbase's 480 USD products on 2026-12-20, delisted ones too, without stablecoins and wrapped or staked coins. It ranks them by dollar volume over the 90 days before each date. A list of *n* coins passes when its coins are the *n* largest, each time that one of them first has 90 days of bars:
+
+| List | Result |
+| --- | --- |
+| bitcoin | passes: the only coin in October 2015, and the largest at the start of 126 of 135 months |
+| bitcoin and ether | passes: the two largest in August 2016, and at the start of 118 of 124 months since |
+| bitcoin and BCH | fails: BCH was 4th of 4 |
+| bitcoin and XTZ | fails: XTZ was 11th of 14 |
+| XLM and XRP | fails: they were 7th and 5th of 10 |
+| FIL | fails: it was 23rd of 36 |
+| EOS, FIL, XRP and XTZ | fails: none was in the top four |
+| `crypto-coinbase`, 14 coins | fails from June 2019, when XLM joined. Only 4 of the 14 were among the 14 largest in January 2022 |
+
+- **The pair isn't always the two largest.** Litecoin or XRP passed ether in six months, such as January 2018 and February to May 2025.
+- **Coinbase's own choice stays.** The ranking covers only the coins that Coinbase chose to list, and it listed four or fewer until August 2018.
+- **A strategy that holds bitcoin among funds passes.** The ranking says nothing on whether bitcoin belonged in such a list before it traded.
 
 ```text
 AAPL ABBV ABT ACN ADBE AMAT AMD AMGN AMT AMZN ANET AVGO AXP BA BAC BKNG BLK BMY BNY BRK-B C CAT

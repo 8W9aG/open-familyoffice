@@ -48,7 +48,8 @@ def test_only_member_and_since_change_a_universe():
 
 def test_a_fixed_universe_on_biased_data_passes_and_says_why():
     c = check(_registry(), ["T0", "T1"], moves=False)
-    assert c.name == "survivorship" and c.passed and c.reason == (
+    assert c.name == "survivorship"
+    assert c.passed and c.reason == (
         "not applicable (#1058): it reads prices, which drop delisted assets, but it names a "
         "fixed set of tickers, so no asset leaves its universe"
     )
@@ -56,7 +57,8 @@ def test_a_fixed_universe_on_biased_data_passes_and_says_why():
 
 def test_a_changing_universe_on_biased_data_warns_with_its_gap():
     c = check(_registry(), ["T0"], moves=True, gap="the gap.")
-    assert c.name == "survivorship" and c.passed is False and c.reason == (
+    assert c.name == "survivorship"
+    assert c.passed is False and c.reason == (
         f"{WARNING} (#231, #1058): it chooses from a universe that changes over time and reads "
         "prices, which drop delisted assets: the gap."
     )
