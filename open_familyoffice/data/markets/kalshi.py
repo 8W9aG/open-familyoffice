@@ -126,12 +126,13 @@ def trades(ticker: str, since: datetime | None, read: Get) -> list[dict[str, Any
     return list(found.values())
 
 
-def series_markets(series: str, read: Get) -> dict[str, dict[str, Any]]:
+def series_markets(series: str, read: Get, only_open: bool = False) -> dict[str, dict[str, Any]]:
     """Every market of a series in both tiers, open and settled, each once.
 
     Args:
         series: The series' ticker, such as "KXFED".
         read: Reads a URL as JSON.
+        only_open: Whether to list only the markets open now, which are all in the live tier.
 
     Returns:
         Each market's record, by its ticker. The live tier's record of a market replaces the
@@ -141,8 +142,10 @@ def series_markets(series: str, read: Get) -> dict[str, dict[str, Any]]:
         RuntimeError: A tier still had pages after :data:`web.MAX_PAGES`.
     """
     found: dict[str, dict[str, Any]] = {}
-    for prefix in TIERS:
+    for prefix in ("",) if only_open else TIERS:
         query = {"series_ticker": series, "limit": 1000}
+        if only_open:
+            query["status"] = "open"
         for _ in range(web.MAX_PAGES):
             page = read(f"{URL}{prefix}/markets?" + urllib.parse.urlencode(query))
             found |= {m["ticker"]: m for m in page["markets"]}

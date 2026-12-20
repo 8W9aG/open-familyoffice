@@ -59,7 +59,7 @@ from open_familyoffice import (
 from open_familyoffice import strategies as code
 from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import odds_api
-from open_familyoffice.data.markets import insider_owners
+from open_familyoffice.data.markets import insider_owners, kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -73,6 +73,7 @@ from open_familyoffice.data.markets.web import redact
 from open_familyoffice.event_contracts import events_of
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
+from open_familyoffice.paper_trading import kalshi_books
 from open_familyoffice.pooling import paper as pool_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
@@ -424,6 +425,7 @@ def run(
     implementation: Callable[[str], code.Targets | None] = code.implementation,
     odds: odds_api.Get = odds_api.request,
     checkpoint: Callable[[], None] = lambda: None,
+    books: kalshi.Get = kalshi.get,
 ) -> Report:
     """Run one tick: plan, pull the live units' series, let them act, then pull the rest.
 
@@ -440,6 +442,7 @@ def run(
         odds: Makes a request of The Odds API for a betting strategy (:mod:`paper_trading.betting`).
         checkpoint: Keeps what the tick wrote so far, after the units act and before the
             other pulls, such as a commit of the Modal Volume.
+        books: Reads Kalshi's order books of the matches just decided (:mod:`kalshi_books`).
 
     Returns:
         What the tick did.
@@ -468,6 +471,7 @@ def run(
             if p.status == LIVE:
                 report.actions[f"portfolios/{p.id}"] = act_portfolio(registry, store, p.id, now)
     checkpoint()  # after the batch, so the state has the actions (#3616)
+    report.pulls.update(kalshi_books.pull(registry, store, now, books))  # #3725
     report.pulls.update(pull(store, fetchers, rest, now))
     return report
 

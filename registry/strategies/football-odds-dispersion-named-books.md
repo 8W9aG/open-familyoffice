@@ -82,6 +82,7 @@ Paper trade. Run with `scripts/backtest.py` on 2005-07-29 to 2026-05-31, 5,071 m
 - The family's other members keep their verdicts after the rerun with three trials. `football-odds-dispersion-all-divisions` now has a deflated Sharpe ratio of 0.333, and `football-odds-dispersion` 0.009. Both stay rejected.
 
 - **2026-12-19 (#3719):** `football-odds-dispersion-kalshi` is the family's fourth trial: this rule's consensus at Kalshi's asks. It placed 24 bets and is rejected. With four trials, this unit's deflated Sharpe ratio is 0.989, and its verdict stays "paper trade".
+- **2026-12-20 (#3725):** the paper trade now reads Kalshi's order books just after it decides on a match. Its paper record gives the odds of its bets at the bookmaker and on Kalshi, and whether Kalshi had USD 1,000 on offer. The rule doesn't read these prices.
 
 ## What it did without
 
