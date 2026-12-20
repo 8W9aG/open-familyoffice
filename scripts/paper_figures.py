@@ -76,6 +76,7 @@ import range_breakout_channel_figures as rbc_channel  # noqa: E402
 import regime_random_figures as regime_random  # noqa: E402
 import regime_switching_figures as regime_switching  # noqa: E402
 import risk_parity_vol_target_figures as risk_parity_vol_target  # noqa: E402
+import skill_rating_figures as wallets  # noqa: E402  (the three wallet papers and #3709)
 import soccer_figures as soccer  # noqa: E402
 import sortino_figures  # noqa: E402
 import strategy_families_figures as families  # noqa: E402
@@ -84,7 +85,6 @@ import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
 import unit_paper_figures  # noqa: E402
 import volspy_figures  # noqa: E402
-import wallet_every_figures as wallets  # noqa: E402  (the three wallet papers)
 import weather_kalshi_figures as weather_kalshi  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
