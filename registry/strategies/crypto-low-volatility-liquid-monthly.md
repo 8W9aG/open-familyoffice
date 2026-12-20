@@ -1,5 +1,11 @@
 # The four calmest of the 14 Coinbase coins that still trade $1 million a day, monthly
 
+## In brief
+
+- **Claim:** Among 14 Coinbase coins, dropping coins whose median day traded under $1 million before the low-volatility rank beats the rank on all 14.
+- **Rule:** At the start of each month, hold in equal shares the four calmest (180-day volatility) of the coins with a 90-day median dollar volume of at least $1 million.
+- **Result:** Sharpe +1.03 against 1/N's +0.64 and the unfloored parent's +1.21 from 2016 to 2026, with a drawdown of 91% against 94%; candidate.
+
 ## The claim
 
 `crypto-low-volatility-monthly` holds the four calmest of 14 Coinbase coins each month. A coin that is dying gets calm before its end: its price stops moving because few people trade it. Such a coin can then enter the book. A liquidity floor removes it first. So the four calmest coins among those whose median day over the last 90 days traded at least $1 million on Coinbase earn more for their risk than the four calmest of all 14 coins.
@@ -34,3 +40,33 @@ The latest build has no usable edge into or out of XTZ-USD (`docs/tickers/XTZ-US
 
 - **Expected:** a Sharpe ratio above the parent's over the whole run, and a smaller drawdown, from fewer months in coins that later fell to near zero.
 - **Refuted:** the Sharpe ratio is at or below the parent's, or the floor changes no holding: the parent's four calmest are always above $1 million a day. The report's own test is the span after 2026-12-16, which the run doesn't have yet. So the run can't show that after-source test now, and the verdict rests on the whole run, which includes the years that gave the idea.
+
+## The result
+
+The test: `scripts/backtest.py crypto-low-volatility-liquid-monthly`, on Coinbase Exchange's daily bars of the 14 coins from 2016-02-02 to 2026-12-19 (3,974 periods). Idle cash earns the three-month bill rate (`DTB3`). Fills pay the harness's costs and UK tax. The grammar had no input for volume, so #3749 added `volume`, with `units: quote` for the value at the close, before this test. The family was then rerun to the same end with `--family`, so each of its four records counts four trials.
+
+| | This unit, net | The parent, `crypto-low-volatility-monthly` | BTC-USD bought and held | 1/N of the listed coins |
+| --- | --- | --- | --- | --- |
+| A year | +64.6% | +87.0% | +32.6% | +20.7% |
+| Sharpe ratio | +1.03 | +1.21 | +0.76 | +0.64 |
+| Largest drawdown | 91.1% | 91.2% | 92.2% | 93.6% |
+
+**The verdict is candidate.** The deflated Sharpe ratio is 0.969 over 4 trials, against the level of 0.95. StepM rejects a zero alpha at a family-wise error of 10%. The mean excess over 1/N after costs and tax is +0.047% a period. Only the drawdown check fails: 91.1% against the cap of 50%. The other three members keep their verdicts in the rerun: the parent is a candidate, and `crypto-low-volatility-12m` (+0.75) and `crypto-low-volatility-12m-stop` (+0.18) are rejected.
+
+**The thesis is refuted.** The floor changed the book, but it made the result worse, not better. The Sharpe ratio is 0.18 below the parent's, and the drawdown is the same.
+
+- **The floor changed the book in 54 of 131 months** (a replay of both rankings from the cached bars, not the harness's own record). It dropped REP-USD in 77 months, ZRX-USD in 59, OXT-USD in 54, DASH-USD in 50, XTZ-USD in 37, EOS-USD in 34 and ETC-USD in 30. Each slot went mostly to ETH-USD, LTC-USD, BCH-USD or LINK-USD, the next calm coins that still traded. The floor never left the book in bills.
+- **Why it lost.** The thin coins that the parent held were calm in the six months before, and did not die in the month after. Their slots went to larger coins that fell as much as the market. The parent's edge over the floored book is about 22 points a year, so some of the parent's return comes from thin, calm coins. That return may not be possible to earn at size. The harness charges a thin coin only the spread that its daily range shows.
+- **After the source.** The idea's source is the report on XTZ-USD, with data to 2026-12-16. The run has only 3 periods after that date, too few for the check (the minimum is 36). So the after-source test, which the report asked for, can't be made yet. The whole run includes the years that gave the idea, so the result carries hindsight.
+- **Warnings.** The survivorship warning applies: the 14 coins were chosen in 2019, after the run's start. A floor on volume is a step towards a universe that changes in time, but it doesn't remove the coins that Coinbase never listed. The lower tail exponent is 2.83, so the kurtosis-based errors may not hold. Costs take 7% of the Sharpe ratio before costs.
+
+## What it had to do without
+
+- **A floor relative to the universe.** The report proposed a share of the universe's median dollar volume. The grammar can't read a median across the coins, so the floor is a fixed $1 million. Crypto's volume grew over the run, so a fixed floor is stricter in early years than in late ones.
+- **Volume on Coinbase only.** A coin's volume here is its Coinbase volume. Its volume on all venues is larger, and a coin can be thin on Coinbase and liquid elsewhere (`wanted`).
+- **Bills in place of a dropped coin.** The report proposed bills. The top-four rank gives the slot to the next candidate.
+- **Quoted spreads.** Each coin's spread is the harness's estimate from daily ranges.
+
+## Literature issues opened
+
+None. The sources, [crypto-survivorship-bias](../../docs/literature/crypto-survivorship-bias.md) and [kaya-mostowfi-low-volatility-crypto](../../docs/literature/kaya-mostowfi-low-volatility-crypto.md), have pages in `docs/literature/`, and this run read no other source.
