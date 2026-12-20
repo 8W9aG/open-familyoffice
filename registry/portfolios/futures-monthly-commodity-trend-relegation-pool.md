@@ -2,6 +2,12 @@
 
 Draw `draw-1220153523` (explore, futures, monthly, a shared pool). The sections before *The result* were written and committed before the portfolio's one test.
 
+## In brief
+
+- **Claim:** In a pool with futures trend, platinum and relegation bets at equal risk, the commodity premium sits in a mix with a Sharpe ratio over bills above +0.50.
+- **Rule:** Hold four rules in one pool of capital, each sized to 2% volatility a year over its own volatility so far.
+- **Result:** Sharpe +0.40 from 1997 to 2026, return +4.0% a year against bills' +2.2%, with a drawdown of 15%; paper trade.
+
 ## The claim
 
 The commodity premium of Gorton and Rouwenhorst (2006) loses to bills after costs when it is held alone at a gross of 1 (`commodity-futures-equal-weight-index`: Sharpe +0.15, drawdown 62%). In one pool of capital with three other sources, each sized to the same small volatility from its own past, it becomes part of a mix whose Sharpe ratio over bills is above +0.50.
@@ -47,3 +53,49 @@ The members were chosen with their records known: two by the draw, and two becau
 Expected: a Sharpe ratio over bills of about +0.55 over the full run, with a maximum drawdown below 10%. With four members of near-zero correlation at equal risk, the pool's Sharpe ratio is about twice the mean of the members' Sharpe ratios (+0.15, +0.66, +0.43 and -0.11), which is +0.57. The pool will probably not beat the trend member alone (+0.66), because the index and the relegation bets earn less than it does.
 
 The claim is refuted if the Sharpe ratio over bills is below +0.50, or if the verdict is rejected. The rules don't change after the test, whatever the result.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --store <a clone of the portfolio store> --pull --betting futures-monthly-commodity-trend-relegation-pool`. There was one run. The record has 12,170 periods, from 1997-11-04 to 2026-12-17. The verdict is **paper trade**: the deflated Sharpe ratio is 0.985 over one trial, StepM rejects a zero alpha, and the drawdown is under the cap. The relegation member fails its own betting checks (log score, Brier score and closing line value against the closing odds), but those checks don't decide the pool's verdict.
+
+| Net of costs | Pool |
+| --- | --- |
+| Return a year | +4.0% |
+| Bills' return a year | +2.2% |
+| Volatility a year | 4.6% |
+| Sharpe ratio over bills | +0.40 |
+| Maximum drawdown | 14.6% |
+| Mean gross exposure | 35% |
+
+The pool's Sharpe ratio over bills, by span, from its daily excess returns:
+
+| Span | Sharpe ratio over bills |
+| --- | --- |
+| 1997 to 2026 | +0.40 |
+| 2005 to 2026, after every member's warm-up | +0.41 |
+| 2016 to 2026 | +0.52 |
+| July 2021 to 2026 | about +0.2 |
+
+Each member's mean share of the capital and its share of the pool's risk:
+
+| Member | Capital used | Share of the risk |
+| --- | --- | --- |
+| `commodity-futures-equal-weight-index` | 11.9% | 27% |
+| `time-series-momentum-futures-slots` | 17.6% | 30% |
+| `platinum-cheap-against-gold` | 5.3% | 26% |
+| `football-relegation-sensitive-games` | 0.02% | 17% |
+
+The pool never asked for more than its budget, so it never scaled a request down.
+
+**Did the thesis hold?** No. The pool's Sharpe ratio over bills is +0.40, below the +0.50 that the claim set, and below the +0.57 expected. It is also below the trend member's Sharpe ratio alone (+0.66). The sizes did share out the risk as planned: no member has more than 30% of it. But the commodity index and the relegation bets earn too little to add to the mix, and the index and the trend sleeve hold some of the same commodities, so their returns are not independent. The member records in the pool match their own backtests (Sharpe ratios over bills of about +0.16, +0.61 and +0.39 for the index, trend and platinum), so no price member sat in bills because of a gap in the store.
+
+The verdict of paper trade and the refuted claim are both true. The verdict asks whether the pool beats bills after costs with a deflated Sharpe ratio above 0.95. The claim asked for more.
+
+## What the pool had to do without
+
+- **Back-adjusted futures.** Yahoo's continuous front-month series roll on the provider's day. The harness back-adjusts them by ratio and charges each roll, but the roll jumps still enter each member's volatility and so its size. Recorded under `wanted`.
+- **A shared start.** The trend member starts in 2001 and the platinum member in 2004. With the 365 days of warm-up, all four members are in the pool only from 2005.
+
+## Literature
+
+The four members' sources are covered: Gorton and Rouwenhorst (2006) by `docs/literature/commodity-futures-facts.md`, Moskowitz, Ooi and Pedersen (2012) by `docs/literature/time-series-momentum.md`, Huang and Kilic (2019) by #2216, and Elaad, Kantor and Krumer (2018) by #1499. No new literature issue was opened.

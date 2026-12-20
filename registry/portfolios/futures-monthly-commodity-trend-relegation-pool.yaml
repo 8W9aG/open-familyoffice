@@ -1,0 +1,25 @@
+name: Commodity premium, futures trend, platinum and relegation bets, in one pool sized from the past
+description: "Draw draw-1220153523 (explore, futures, monthly, a shared pool). Four sources in one pool of capital with a budget of 1: commodity-futures-equal-weight-index (Gorton and Rouwenhorst's equal-weighted commodity futures, long at all times), time-series-momentum-futures-slots (long-only twelve-month trend in eight CME futures, else bills), platinum-cheap-against-gold (PL while it is cheap against gold) and football-relegation-sensitive-games (last-day bets on teams in danger of relegation). Each member is sized to a volatility of 2% a year over its own daily volatility so far, after 365 days of warm-up, and a new size takes effect only when it is more than 5% away from the one in use. A member asks for capital only while it holds a position, so idle capital stays in bills. The claim is that the commodity premium, which loses to bills alone, sits in a mix whose Sharpe ratio over bills is above +0.50. The rules were fixed before the test."
+status: prelive
+weighting: shared_pool
+strategies:
+  - strategy: commodity-futures-equal-weight-index
+  - strategy: time-series-momentum-futures-slots
+  - strategy: platinum-cheap-against-gold
+  - strategy: football-relegation-sensitive-games
+pool:
+  budget: 1
+  risks:  # a volatility of 2% a year for each member
+    commodity-futures-equal-weight-index: 0.02
+    time-series-momentum-futures-slots: 0.02
+    platinum-cheap-against-gold: 0.02
+    football-relegation-sensitive-games: 0.02
+  warm_up: 365
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted continuous futures, with each contract's own roll, for the 15 commodities of the index, the eight futures of the trend sleeve, and PL and GC, from the 1980s."
+    expected: "Member returns with no roll jumps, so each size reads the member's true volatility, and a shared sample that starts before 2005, so the trend and platinum sleeves are not in bills for the run's first eight years."
+    impact: medium
