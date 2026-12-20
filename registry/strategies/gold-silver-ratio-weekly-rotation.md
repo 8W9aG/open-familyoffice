@@ -2,6 +2,12 @@
 
 Draw `draw-1220031648`: an explore draw for a weekly strategy in the commodities market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** The gold-to-silver ratio returns to its one-year mean, so holding the cheaper metal beats holding both.
+- **Rule:** Each week, hold SLV when GLD/SLV is above its 252-day mean, else GLD.
+- **Result:** Sharpe +0.31 against buy and hold's +0.35 from 2007 to 2026, with a drawdown of 62% against 59%; rejected.
+
 ## The claim
 
 The gold-to-silver price ratio returns toward its mean over months. So a fund that holds silver (SLV) while the ratio is above its one-year mean, and gold (GLD) while it is below, earns more than holding the two in equal halves.
@@ -34,3 +40,25 @@ The GLD report (`docs/tickers/GLD.md`, data_through 2026-12-10, section 4) says 
 Expected: a Sharpe ratio above the benchmark's, with a drawdown not much greater than the benchmark's. Silver is held about half the time, so the volatility is between gold's and silver's.
 
 Refuted if the Sharpe is not above the benchmark's over the whole sample from 2006, when SLV started. It is also refuted if the excess comes only from one span, such as silver's rise in 2010 or 2025, and the rule lags the benchmark in the other years.
+
+## The result
+
+`scripts/backtest.py gold-silver-ratio-weekly-rotation` ran from 2007-05-08 (the first week with 252 days of the ratio) to 2026-12-18, 4,937 days, as one trial. The record is `backtests/gold-silver-ratio-weekly-rotation.json`.
+
+| | a year | Sharpe | maximum drawdown |
+|---|---|---|---|
+| the rule, net | +6.2% | +0.31 | −62.5% |
+| GLD and SLV held in equal halves | +7.4% | +0.35 | −58.8% |
+
+The verdict is **rejected**. The rule's Sharpe is below the benchmark's, so its excess after costs and tax is negative. The deflated Sharpe ratio is 0.91 against the level of 0.95, and the drawdown is over the cap of 50%. It turned over 3% of capital a day on average: a switch between the metals each few weeks.
+
+The thesis did not hold. The rule beat the benchmark in 9 of 20 calendar years. It led in 2009, 2012, 2019, 2023 and 2024, and lagged most in 2010 (+37% against +54%) and 2025 (+71% against +102%). Those two years are silver's large rallies, when the ratio fell far below its mean and the rule held gold. So over one year the ratio trended more than it reverted: a falling ratio kept falling, and the rule held the metal that lagged. That is the reverse of the mechanism. The spec sets no `source`, so there is no after-the-source check.
+
+## What it did without
+
+- SLV starts in April 2006, so the sample has about 20 years and only a few long swings of the ratio. The ratio itself goes back to the 1960s in the London fixing prices, but no registered dataset holds them.
+- One window, 252 days, was tested. No other window was tried, so the result is not a search.
+
+## Literature issues opened
+
+None. The thesis cites no paper, and the unattended run did not search for one.
