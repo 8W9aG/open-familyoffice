@@ -114,18 +114,17 @@ def lifecycle(registry: Registry, portfolio: Portfolio) -> None:
 
 
 def regime(registry: Registry, portfolio: Portfolio) -> None:
-    """Check a regime portfolio's condition: its ticker and its series, and the status (#3126).
+    """Check a regime portfolio's condition: its ticker and its series (#3126).
 
-    The condition's ticker need not be tradable, because the portfolio never trades it. The
-    hourly tick keeps no switch state, so a regime portfolio can't be live yet (#3272).
+    The condition's ticker need not be tradable, because the portfolio never trades it.
 
     Args:
         registry: The registry.
         portfolio: The portfolio.
 
     Raises:
-        RegistryError: The ticker or a dataset isn't registered, a series is no ticker's
-            source, or the portfolio is live.
+        RegistryError: The ticker or a dataset isn't registered, or a series is no ticker's
+            source.
     """
     if portfolio.regime is None:
         return
@@ -137,9 +136,6 @@ def regime(registry: Registry, portfolio: Portfolio) -> None:
     if loose := [f"{d.dataset} {d.symbol}" for d in signal.datasets if d not in registered]:
         raise RegistryError(f"{where}: the regime reads {', '.join(loose)}, which is no "
                             "ticker's source")  # fmt: skip
-    if portfolio.status == LIVE:
-        raise RegistryError(f"{where}: a regime portfolio can't be live yet: the tick keeps "
-                            "no switch state (#3272)")  # fmt: skip
 
 
 def hourly(reg: Registry, ticker: Ticker, source: Source) -> None:

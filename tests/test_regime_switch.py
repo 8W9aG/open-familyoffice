@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import backtests, units
+from open_familyoffice import backtests, unit_links, units
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings
 from open_familyoffice.portfolios import combined, evaluate_portfolio, regime_reader
@@ -118,22 +118,26 @@ def test_the_registry_checks_the_condition_s_ticker_and_series(root):  # noqa: F
     assert p.regime.signal.datasets == (units.Source("rates", "DGS10"),)
     assert p.tickers == ["AAA", "BBB"]  # the condition's ticker isn't held
     for text, match in (
-        (_regime_yaml(ticker="ZZZ"), "regime ticker"),
-        (_regime_yaml(dataset="nowhere"), "regime dataset"),
-        (_regime_yaml(symbol="DGS2"), "the regime reads rates DGS2, which is no ticker's source"),
+        (_regime_yaml(ticker="ZZZ"), "^portfolios/switch: regime ticker 'ZZZ' is not in the"),
+        (_regime_yaml(dataset="nowhere"), "^portfolios/switch: regime dataset 'nowhere' is not"),
+        (_regime_yaml(symbol="DGS2"), "^portfolios/switch: the regime reads rates DGS2, which is "
+                                      "no ticker's source$"),
+        (_regime_yaml(symbol="DGS2}\n    - {dataset: rates, symbol: DGS5"),
+         "the regime reads rates DGS2, rates DGS5, which"),
     ):  # fmt: skip
         _write(root, "portfolios", "switch", text)
         with pytest.raises(RegistryError, match=match):
             units.load(root)
 
 
-def test_a_regime_portfolio_can_t_be_live_yet(root):  # noqa: F811
+def test_a_regime_portfolio_can_be_live(root):  # noqa: F811
     for unit in ("hold-a", "pair"):
         path = root / "strategies" / f"{unit}.yaml"
         path.write_text(path.read_text().replace("status: prelive", "status: live"))
     _write(root, "portfolios", "switch", _regime_yaml(status="live"))
-    with pytest.raises(RegistryError, match="a regime portfolio can't be live yet"):
-        units.load(root)
+    reg = units.load(root)
+    assert reg.portfolios["switch"].status == "live"  # the tick keeps its state (#3272)
+    unit_links.regime(reg, reg.portfolios["switch"])  # it raises nothing
 
 
 def test_the_registry_reads_a_blend_as_the_scale_of_a_holding_of_its_ticker():
@@ -295,7 +299,7 @@ def test_the_fingerprint_reads_the_regime_and_keeps_the_others():
 
 
 def test_a_regime_portfolio_without_weights_is_equal_outside_the_harness():
-    # The tick can't hold a regime portfolio (#3272); the plain weights fall back to equal.
+    # The tick reads a regime's weights from switching.paper; the plain weights are equal.
     from open_familyoffice.portfolios import weights
 
     _reg, p, _records = _regime_world()

@@ -241,3 +241,7 @@ The models that wrote this work are recorded here. A Claude model (Opus 5.5) des
 ### 2026-12-19
 
 **Each sleeve now decides at its own horizon (#3552).** Before, a portfolio asked every sleeve for new targets each time it acted, at the clock of its fastest sleeve. The registered portfolio `equities-gold-weekly-vix-regime` holds a monthly sleeve and a weekly one. On its rerun, the Sharpe ratio over bills goes from 0.48 to 0.50, and the maximum drawdown from 35.6% to 33.6%. Its verdict stays "candidate". The study's tables were not rerun. They give the results of the earlier clock.
+
+### 2026-12-20
+
+**A regime portfolio can now be paper traded (#3272).** The hourly tick keeps the switch's state in the portfolio's ledger. The first paper decision begins in the backtest's state. No result of this paper changes. `equities-gold-weekly-vix-regime` is not live, because its verdict is "candidate".
