@@ -2,6 +2,12 @@
 
 Draw `draw-1220042040`: an explore draw for an hourly strategy in the futures market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Euro, gold and Nasdaq futures keep moving in the direction of their last month's return.
+- **Rule:** Each hour, hold 6E, MGC and NQ long or short by the sign of their return over the last 480 bars, weighted by inverse volatility.
+- **Result:** Sharpe −0.37 against buy and hold's +1.08 from 2024 to 2026, with a drawdown of 13% against 15%; rejected.
+
 ## The claim
 
 Each of Euro FX futures (`6E`), COMEX micro gold futures (`MGC`) and E-mini Nasdaq-100 futures (`NQ`) keeps moving in the direction of its return over the last month. A book that holds each one long when its return over the last month is above zero and short when it is below, sized by the inverse of its volatility and checked every hour, earns more than the three held long in equal shares, after costs.
@@ -40,3 +46,37 @@ No ticker report exists for `6E` or `MGC` in `docs/tickers/`. The report on `NQ`
 ## The result expected, and what refutes it
 
 Expected: a small edge, a Sharpe ratio a little above 1/N's, with a smaller drawdown, because the rule leaves a market that turns. The thesis is refuted if the net Sharpe ratio is not above 1/N's over the backtest, or if the rule fails the deflated Sharpe ratio. About 730 days of hourly bars give about two years: a real edge of the paper's size could not be told from noise in that span, so a candidate verdict is not expected.
+
+## The test
+
+`uv run python scripts/backtest.py futures-one-month-trend-hourly`, one trial, on 13,604 hourly bars from 2024-08-12 to 2026-12-18. The numbers come from `backtests/futures-one-month-trend-hourly.json`.
+
+| | The rule, net | Buy and hold (equal shares) | 1/N, rebalanced |
+| --- | ---: | ---: | ---: |
+| Return a year | +0.3% | +18.4% | +12.4% |
+| Volatility | 9.1% | 12.7% | |
+| Sharpe ratio over bills | −0.37 | +1.08 | +0.67 |
+| Maximum drawdown | 13.5% | 15.2% | 17.3% |
+
+- **Verdict: rejected.** The deflated Sharpe ratio is 0.29, against the level of 0.95. StepM does not reject a zero alpha. The excess over the benchmark after costs is below zero. The look-ahead oracle was caught, and the drawdown is under the cap.
+- **Costs:** costs summed to 15.2% of capital over the 2.4 years, against a net gain of 0.8%. So the rule earned about 16% before costs, about 6.6% a year. That is still below the benchmark. The book traded about 4% of its gross each hour, about 92% a day, although the buffer kept a weight that moved by less than 25%. Most of the trading comes when a one-month return is near zero and changes sign.
+- **Exposure:** the book was in the market in every bar, at a mean gross of 98%. Its beta to the benchmark is −0.04. So it did not hold the long side of the three futures' rise, which is what the critique says a trend book earns most from.
+- **Factors:** the Carhart alpha on the record's 557 daily periods is −0.025, with a standard error of 0.058, so it is not told from zero.
+- **After the source:** the whole backtest is after the paper's sample end of 2009. After it, the rule's Sharpe ratio is +0.08 against the benchmark's +1.41, with a mean excess below zero. The edge did not hold after the source's date.
+
+**Did the thesis hold?** No. The net Sharpe ratio is far below buy and hold's, and the rule fails the deflated Sharpe ratio. Even before costs it earned less than the three futures held long. In this span the three futures held long rose 18% a year, and a one-month sign spent part of the time short in rising markets. This agrees with Huang, Li, Wang and Zhou: a rule that held the assets' long side earned more than the trend signal. It is one trial in two years of three markets, so it says little about the paper's monthly rule over decades.
+
+## What the unit did without
+
+- **About two years of bars.** Yahoo keeps about 730 days of hourly bars of futures (#1360). The first 480 bars are the signal's window, so the trading span is shorter still. With three markets and two years, a real edge of the paper's size, a Sharpe ratio near 1 for a diversified book of 58 markets, can't be told from noise.
+- **A continuous series with roll gaps.** Yahoo splices front-month contracts at an unstated day, with no adjustment (#464). A month's return across a roll holds the gap between contracts, which can flip the sign.
+- **Estimated spreads.** The futures' spreads are estimated from hourly ranges (#1175), not quoted.
+- **Three markets.** The paper's Sharpe ratio comes from 58 contracts with low correlations. Three give few independent bets.
+
+## Datasets that would help
+
+Databento's CME data (`databento-cme`, paid) would give hourly bars and quoted spreads of single contracts from 2010, with a stated roll. That is recorded under `wanted` in the spec.
+
+## Literature issues
+
+None opened. The rule rests on Moskowitz, Ooi and Pedersen (`docs/literature/time-series-momentum.md`), and the critique on Huang, Li, Wang and Zhou (`docs/literature/time-series-momentum-is-it-there.md`). Both have pages. No web search was made, because this is an unattended run.
