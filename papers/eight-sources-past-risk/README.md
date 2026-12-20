@@ -171,7 +171,7 @@ The pool combines well because most of its sources move apart, which the parent'
 
 **Table 4.** Each member's share of the pool's daily risk and of its mean excess return, in percent, and the pool's daily Sharpe ratio without that member. The pool's ratio with all members is 1.52 from 2016 and 1.00 with all eight.
 
-| Member | Risk, 2016 to 2026 | Return, 2016 to 2026 | Ratio without it | Risk, all eight | Return, all eight | Ratio without it, all eight |
+| Member | Risk from 2016 | Return from 2016 | Ratio without it from 2016 | Risk with all eight | Return with all eight | Ratio without it with all eight |
 | --- | --- | --- | --- | --- | --- | --- |
 | Crypto timing | 16 | 32 | 1.14 | 10 | 22 | 0.84 |
 | Prediction markets | 5 | 9 | 1.39 | 10 | 28 | 0.70 |
