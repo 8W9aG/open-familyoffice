@@ -67,6 +67,8 @@ def _candle(end: datetime, bid: float, ask: float, volume: float, live: bool = T
         ("2026-12-18T17:30", "2026-12-18T16:30"),
         # In summer, 17:00 in London is 16:00 UTC.
         ("2026-08-22T14:00", "2026-08-21T16:00"),
+        # 23:30 UTC on a Thursday in summer is Friday in London, so it is not a midweek match.
+        ("2026-08-20T23:30", "2026-08-20T22:30"),
     ],
 )
 def test_the_decision_is_when_football_data_takes_its_odds(kickoff: str, expected: str) -> None:
@@ -158,6 +160,23 @@ def test_candles_come_from_the_tier_that_has_the_market() -> None:
         f"{base}/historical/markets/{ticker}/candlesticks?{query}",
         f"{base}/series/KXBUNDESLIGAGAME/markets/{ticker}/candlesticks?{query}",
     ]
+
+
+@pytest.mark.parametrize("late", [timedelta(0), timedelta(minutes=6)])
+def test_a_market_listed_at_or_after_kick_off_has_no_candles_and_no_request(
+    late: timedelta,
+) -> None:
+    def read(url: str) -> Any:
+        raise AssertionError(f"no request is needed: {url}")
+
+    opened = (KICKOFF + late).isoformat()
+    assert km.candles(_leg("RBL", "Leipzig", open_time=opened), KICKOFF, read) == []
+
+
+def test_a_market_that_opened_just_before_kick_off_is_read() -> None:
+    opened = (KICKOFF - timedelta(seconds=1)).isoformat()
+    leg = _leg("RBL", "Leipzig", open_time=opened)
+    assert km.candles(leg, KICKOFF, lambda _url: {"candlesticks": [{"x": 1}]}) == [{"x": 1}]
 
 
 def test_candles_are_none_when_no_tier_has_the_market_and_another_error_stops() -> None:
@@ -254,6 +273,7 @@ def test_the_matches_of_a_store_with_quotes_have_kalshis_odds(tmp_path: Path) ->
     assert bare.three_way(km.BOOK, football.PRE) is None
     quotes = _quotes({"bid": 0.48, "ask": 0.5, "traded": 9.0})
     assert km.save(tmp_path, "D1", [quotes]) == 1
+    assert km.save(tmp_path / "new" / "store", "D1", [quotes]) == 1  # it makes the folders
     assert km.read(tmp_path, "D1") == [quotes]
     (priced,) = betting.load_matches(tmp_path, ["D1"], NOW)
     offers = priced.three_way(km.BOOK, football.PRE)

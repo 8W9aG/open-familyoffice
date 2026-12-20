@@ -213,11 +213,14 @@ def candles(record: Mapping[str, Any], end: datetime, read: Get) -> list[dict[st
         read: Reads a URL as JSON.
 
     Returns:
-        The candles, in time order, or none when neither tier has the market.
+        The candles, in time order. There are none when neither tier has the market, or when it
+        opened at or after ``end``: Kalshi listed a few matches just after their kick-off.
     """
     ticker = str(record["ticker"])
     series = ticker.split("-")[0]
     start = int(datetime.fromisoformat(record["open_time"]).timestamp())
+    if start >= int(end.timestamp()):
+        return []  # Kalshi answers 400 to a window that ends before it starts
     query = urllib.parse.urlencode(
         {"start_ts": start, "end_ts": int(end.timestamp()), "period_interval": 60})  # fmt: skip
     for prefix in TIERS:
