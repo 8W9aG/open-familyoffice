@@ -37,7 +37,7 @@ from open_familyoffice.one_over_n import (
     reset,
 )
 from open_familyoffice.overnight import opens, split
-from open_familyoffice.quotes import quoted
+from open_familyoffice.quotes import own_spreads, quoted
 from open_familyoffice.schedule import DAILY, bar_horizon
 from open_familyoffice.spreads import lagged, monthly
 from open_familyoffice.storage.futures_rolls import own_times
@@ -310,6 +310,7 @@ def aligned_market(registry: Registry, records: Records, ticker: str, m: Market,
         dividends=net_dividends({ticker: divs}, sources, settings.regime), spreads=spreads,
         volumes={ticker: vols}, pay_lags=pay_lags, dividend_sources=sources,
         highs={}, lows={},
+        bar_spreads={ticker: {stamp(t): s for t, s in own_spreads(parsed, tk.spread).items()}},
     )  # fmt: skip
     priced = futures.priced(
         aligned, {ticker: tk.contract}, own_times(registry, records, [ticker])

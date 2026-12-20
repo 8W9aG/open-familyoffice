@@ -10,6 +10,9 @@ from collections.abc import Container, Iterable, Mapping
 from pathlib import Path
 from typing import Any, cast
 
+# The lifecycle of a strategy or a portfolio: worked on, paper traded, or stopped.
+PRELIVE, LIVE, RETIRED = "prelive", "live", "retired"
+
 
 class RegistryError(ValueError):
     """A unit's file is wrong: a missing or unknown field, a bad value, or a bad reference."""

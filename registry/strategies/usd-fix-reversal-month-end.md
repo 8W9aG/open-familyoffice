@@ -95,3 +95,18 @@ None. Dukascopy's hourly bars from 2003 cover the paper's sample. A dataset of t
 ## Literature issues opened
 
 None. Issue #1740 already asks for a review of Krohn, Mueller and Whelan (2021). Melvin and Prins (2015) and Evans (2014) are cited in `fx-month-end-equity-hedge`, and Serfaty (2026) has its page in `docs/literature/costs-first-locked-rules.md`.
+
+## Rerun at the quoted spread (2026-12-20, #3296)
+
+A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-05-04 to 2026-12-18, 147,552 hourly periods.
+
+| | Estimated spread before 2024 | Quoted spread |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | +0.1% | +0.4% |
+| Sharpe ratio, net | -2.89 | -2.46 |
+| Maximum drawdown | -14.9% | -11.5% |
+| Costs, of capital | 36.6% | 31.0% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The costs are lower at the quoted spread, but the verdict does not change. So the high estimate was not the cause of the rejection.

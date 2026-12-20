@@ -8,17 +8,29 @@ liquid fund, a large stock (#2302) or a currency pair can give its quoted spread
 registry. It names the page that states the spread and the day it was read. The spread holds
 from ``since``. Before decimalisation, a spread was a sixteenth or an eighth of a dollar, so
 the estimate stays for the months before ``since``.
+
+Some hourly bars keep the quoted spread at their own close (:data:`BAR_SPREAD`, #3296), as
+Dukascopy's do from 2003. That quote is a bank's, on its own dealing venue. A retail client can
+pay more, so it is only a lower bound. From 2013, EURUSD's median is about 0.2 to 0.4 basis
+points, where the registry's published minimum is 1. So a fill on such a bar pays the wider of
+the bar's quote and the registry's spread (:func:`own_spreads`). This holds before ``since`` too.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from open_familyoffice.fields import RegistryError, https, positive, read_fields
+
+if TYPE_CHECKING:
+    from open_familyoffice.units import Source  # units imports this module
+
+BAR_SPREAD = "Spread"  # a bar's field: its quoted spread at its close, in units of the price
+QUOTING = frozenset({"dukascopy"})  # the datasets whose hourly bars have BAR_SPREAD
 
 
 @dataclass(frozen=True)
@@ -93,3 +105,38 @@ def quoted(estimated: Mapping[str, float], quote: Spread | None,
     out = {m: s for m, s in estimated.items() if m < start}
     out |= {m: quote.bps / 10_000 for m in months if m >= start}
     return out
+
+
+def own_spreads(bars: Iterable[tuple[datetime, Mapping[str, float]]],
+            quote: Spread | None) -> dict[datetime, float]:  # fmt: skip
+    """Each bar's spread, where the bar keeps its own quote (#3296).
+
+    Args:
+        bars: Each bar's stamp and fields.
+        quote: The ticker's quoted spread from the registry, or None. It is the least that a
+            fill pays, whatever its ``since``.
+
+    Returns:
+        The spread at each bar with a quote and a close above 0, as a share of the close: the
+        wider of the bar's and the registry's. It is empty when ``quote`` is None, because a
+        bank's quote alone is only a lower bound. A crossed quote, below 0, gives the registry's.
+    """
+    if quote is None:
+        return {}
+    least = quote.bps / 10_000
+    return {t: max(v[BAR_SPREAD] / v["Close"], least)
+            for t, v in bars if BAR_SPREAD in v and v.get("Close", 0.0) > 0}  # fmt: skip
+
+
+def hourly_key(source: Source, quote: Spread | None) -> str:
+    """An hourly source as a record's cost context hashes it (``backtests.context_fingerprint``).
+
+    Args:
+        source: The ticker's hourly source.
+        quote: The ticker's quoted spread from the registry, or None.
+
+    Returns:
+        The dataset and the symbol, marked when the bars' own quotes set the fills' cost.
+    """
+    marked = " at its quotes" if source.dataset in QUOTING and quote is not None else ""
+    return f"{source.dataset}/{source.symbol}{marked}"

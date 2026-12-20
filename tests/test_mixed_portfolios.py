@@ -97,6 +97,14 @@ def test_a_move_costs_nothing_while_the_sleeve_is_cash_or_when_nothing_moves():
     assert moving_cost(empty, _at(0).isoformat(), 0.5) == 0.0
 
 
+def test_a_move_pays_the_quote_of_the_bar_that_it_fills_at():
+    free = CostModel("free", lambda _p, _q, _m: 0.0, "https://example.org/", "2026-01-01", CHECKED)
+    s = _sleeve([100.0, 50.0], [{"SPY": 1.0}], model=free, spread=0.01,
+                bar_spreads={"SPY": {_at(0, 21): 0.002}})  # fmt: skip
+    # Half of 0.2% on half of the capital, not half of the month's 1% (#3296).
+    assert moving_cost(s, _at(1, 21).isoformat(), 0.5) == pytest.approx(0.0005)
+
+
 def test_a_move_skips_a_close_at_or_below_0_and_pays_the_spread_and_the_multiplier():
     s = _sleeve([0.0, 50.0], [{"ES": 1.0}], ticker="ES", model=UNIT, multipliers={"ES": 50.0})
     assert moving_cost(s, _at(1, 21).isoformat(), 0.5) == 0.0

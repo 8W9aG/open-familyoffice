@@ -41,6 +41,7 @@ from labinacan.progress import Progress
 
 from open_familyoffice.bartime import HOUR
 from open_familyoffice.data.markets import web
+from open_familyoffice.quotes import BAR_SPREAD
 from open_familyoffice.store import Bar
 
 DATASET = "dukascopy"  # the dataset's id in the registry
@@ -51,7 +52,6 @@ SIDES = ("BID", "ASK")
 CANDLE = struct.Struct(">5if")  # start, open, close, low, high, volume
 TICK = struct.Struct(">3i2f")  # milliseconds, ask, bid, ask volume, bid volume
 FIELDS = ("Open", "Close", "Low", "High")  # a candle's prices, in the file's order
-SPREAD = "Spread"  # a bar's quoted spread at its close: ASK less BID (#3287)
 # Points a unit of price: a yen pair quotes 3 decimals, the other pairs 5.
 POINTS = {"USDJPY": 1e3}
 DEFAULT_POINTS = 1e5
@@ -269,7 +269,7 @@ def mid(sides: dict[str, list[Candle]]) -> list[Bar]:
             continue
         values = {name: (bid[name] + other[name]) / 2 for name in FIELDS}
         values["Volume"] = bid["Volume"] + other["Volume"]
-        values[SPREAD] = other["Close"] - bid["Close"]
+        values[BAR_SPREAD] = other["Close"] - bid["Close"]
         if all(math.isfinite(v) for v in values.values()):
             bars.append(Bar(hour.isoformat(), values))
     return bars
