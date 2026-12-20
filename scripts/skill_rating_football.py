@@ -109,6 +109,14 @@ class Teams:
         """
 
         def one(name: str) -> Any:
+            """One player's rating in the match's division.
+
+            Args:
+                name: The team, or :data:`HOME`.
+
+            Returns:
+                The model's rating, at the prior when the player has no game.
+            """
             prior = (0.0 if name == HOME else sm.MODEL.mu, sm.MODEL.sigma)  # a team sums its mus
             mu, sigma = self.ratings.get((match.division, name), prior)
             return sm.MODEL.rating(mu=mu, sigma=sigma)

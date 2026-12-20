@@ -199,6 +199,8 @@ def persistence(narrow: Sequence[wm.Settled], wide: Sequence[Played], cutoffs: S
     points: list[tuple[Any, float, float]] = []
     names = {m.market for m in narrow}
     later = [p for p in wide if p.market in names]
+    # k, j and i walk the outcome markets, the ranking markets and the outcome games. Each
+    # stops at the cut-off, so a score reads only the markets that settled by then.
     k = j = i = 0
     progress = Progress("cut-offs ranked", len(cutoffs))
     for cut in cutoffs:
@@ -212,6 +214,7 @@ def persistence(narrow: Sequence[wm.Settled], wide: Sequence[Played], cutoffs: S
             j += 1
         while i < len(later) and later[i].settled <= cut:
             i += 1
+        # Each ranking sorts its own pool of wallets into deciles, and measures the window.
         for name, kind, same in rankings:
             pool = eligible(scores, own, kind, same, min_markets)
             if len(pool) < wm.DECILES:

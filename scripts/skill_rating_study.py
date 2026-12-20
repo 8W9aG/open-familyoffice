@@ -100,6 +100,8 @@ def polymarket() -> list[dict[str, Any]]:  # pragma: no cover (reads the local s
     from open_familyoffice.store import Store
     from open_familyoffice.units import Source
 
+    # The run time and the cut-offs are those of the wide-ranking paper, so that its
+    # t-statistic deciles can be checked again here.
     stages = Stages(3)
     stages.next("Loading the contracts")
     registry = units.load()
