@@ -72,8 +72,8 @@ def conditions(registry: Registry) -> list[Strategy]:
 def history(registry: Registry, store: Store, p: Portfolio, at: datetime) -> list[datetime]:
     """The portfolio's decision times in the periods before the one of ``at``.
 
-    They are the times at which its backtest acts (``harness.simulate``): the first bar of its
-    tickers in each period of its finest strategy's horizon.
+    Its backtest acts at the same times (``harness.simulate``). Each one is the first bar of
+    its tickers in a period of its finest strategy's horizon.
 
     Args:
         registry: The registry.
