@@ -216,6 +216,13 @@ def test_aligned_market_handles_missing_short_dividends_volumes_and_pay_lags():
     assert am.spreads["SPY"]["2024-01"] == pytest.approx(0.0001)
     assert am.pay_lags["SPY"] == {date(2024, 1, 2): 15.0}
     assert am.multipliers == {} and am.rolls == {} and am.highs == {} and am.lows == {}
+    # A benchmark's fills pay its bars' own quotes too, at the strategy's times (#3296).
+    assert am.bar_spreads == {"SPY": {}}
+    quoting = [spy_lines[0] | {"values": spy_lines[0]["values"] | {"Spread": 0.4}}, *spy_lines[1:]]
+    own = benchmarks.aligned_market(
+        reg, recs | {units.Source("prices", "SPY"): quoting}, "SPY", m, AT, settings
+    )
+    assert own is not None and own.bar_spreads == {"SPY": {m.times[0]: pytest.approx(0.002)}}
     # Ticker without pay-date source has empty pay_lags, and backfill delay is respected.
     yf_src = units.Source("yahoo-finance", "GLD")
     gld = units.Ticker("GLD", "GLD", "commodities", "X", True, "USD", (yf_src,))
