@@ -29,6 +29,7 @@ import unicodedata
 import urllib.parse
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
 from typing import Any
 
@@ -48,7 +49,7 @@ RETRY = timedelta(hours=3)  # how long after its decision a match's books are st
 LEVELS = 20  # the most ask levels that a row keeps for one contract
 BATCH = 33  # the matches of one request: Kalshi gives at most 100 books, and a match has 3
 STAKE = 1_000.0  # the order in USD that the numbers test, as #3719 did
-MAKER = False  # an order at the ask is a taker's, which pays the higher fee
+taker_fee = partial(kalshi_fee, maker=False)  # an order at the ask is a taker's
 NO_EVENT = "no open event"
 # The Odds API's name of each club whose name shares no words with Kalshi's, or shares them with
 # another club too. The value is football-data's name.
@@ -92,8 +93,9 @@ def club(name: str, known: Iterable[str]) -> str | None:
     if name in ALIASES:
         return None
     mine = words(name)
+    # One name's words are all in the other's when they share as many as the shorter name has.
     fits = {both[1] for both in clubs.items()
-            if any(words(n) & mine in (words(n), mine) for n in both)}  # fmt: skip
+            if any(len(words(n) & mine) == min(len(words(n)), len(mine)) for n in both)}  # fmt: skip
     return fits.pop() if len(fits) == 1 else None
 
 
@@ -338,7 +340,7 @@ def fill(asks: Iterable[Sequence[float]], usd: float = STAKE) -> float | None:
     for price, size in asks:
         count = min(size, left / price)
         bought += count
-        fees += kalshi_fee(price, count, MAKER)
+        fees += taker_fee(price, count)
         if size * price >= left:
             return bought / (usd + fees)
         left -= count * price
