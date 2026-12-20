@@ -20,6 +20,7 @@ import futures_three_sources_figures as three_sources  # noqa: E402
 import odds_named_books_figures as named_books  # noqa: E402
 import past_risk_figures as past_risk  # noqa: E402
 import payrolls_two_year_figures as payrolls_2y  # noqa: E402
+import relegation_pool_figures as relegation_pool  # noqa: E402
 
 FIGURES = {
     **flb_portugal.FIGURES,
@@ -31,4 +32,5 @@ FIGURES = {
     **bonds_minvar.FIGURES,
     **eight_sources.FIGURES,
     **past_risk.FIGURES,
+    **relegation_pool.FIGURES,
 }
