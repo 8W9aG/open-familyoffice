@@ -21,13 +21,12 @@ A period in which the tick never ran has no decision, so it doesn't count toward
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any, cast
 
 from open_familyoffice import strategies as code
-from open_familyoffice.benchmarks import Policy
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.data.markets.align import by_day, carry
 from open_familyoffice.harness import strategy_policy
@@ -121,8 +120,26 @@ def rebuilt(ledger: Sequence[dict[str, Any]], hold: int, at: datetime) -> Switch
     return None
 
 
-def _started(registry: Registry, store: Store, p: Portfolio, regime: Regime, read: Policy,
-             at: datetime) -> Switch:  # fmt: skip
+def _reader(registry: Registry, store: Store,
+            signal: Strategy) -> Callable[[datetime], dict[str, float]]:  # fmt: skip
+    """The condition's targets at a time, as the backtest reads them (``portfolios.regime_reader``).
+
+    Args:
+        registry: The registry.
+        store: The store.
+        signal: The condition.
+
+    Returns:
+        The targets as a function of the time. The rule ignores the drifted weights, because a
+        condition has no buffer.
+    """
+    rule = cast(code.Targets, code.targets_for(signal))  # pragma: no mutate, equivalent: a cast
+    policy = strategy_policy(registry, signal, code.records(registry, store, [signal]), rule)
+    return lambda t: policy(t, {})  # pragma: no mutate, equivalent: the rule ignores the weights
+
+
+def _started(registry: Registry, store: Store, p: Portfolio, regime: Regime,
+             read: Callable[[datetime], dict[str, float]], at: datetime) -> Switch:  # fmt: skip
     """The switch of a portfolio's first decision, run over its past decision times.
 
     Args:
@@ -130,7 +147,7 @@ def _started(registry: Registry, store: Store, p: Portfolio, regime: Regime, rea
         store: The store.
         p: The portfolio.
         regime: Its regime.
-        read: The condition, as a policy.
+        read: The condition's targets at a time.
         at: The time of the decision.
 
     Returns:
@@ -139,7 +156,7 @@ def _started(registry: Registry, store: Store, p: Portfolio, regime: Regime, rea
     switch = Switch(regime.hold)
     if regime.hold > 1:
         for t in history(registry, store, p, at):
-            switch.step(holds(read(t, {})))
+            switch.step(holds(read(t)))
     return switch
 
 
@@ -159,16 +176,14 @@ def decide(registry: Registry, store: Store, p: Portfolio, at: datetime) -> Deci
     regime = p.regime
     if regime is None:
         return None
-    signal = regime.signal
     try:
-        read = strategy_policy(registry, signal, code.records(registry, store, [signal]),
-                               cast(code.Targets, code.targets_for(signal)))  # fmt: skip
+        read = _reader(registry, store, regime.signal)
         if regime.blend:
-            share = blended(read(at, {}))
+            share = blended(read(at))
             return Decision(weights(regime, share), {"on": share})
         switch = (rebuilt(store.ledger(KIND, p.id), regime.hold, at)
                   or _started(registry, store, p, regime, read, at))  # fmt: skip
-        reading = holds(read(at, {}))
+        reading = holds(read(at))
         on = switch.step(reading)
     except Exception as error:  # noqa: BLE001 (one portfolio mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]

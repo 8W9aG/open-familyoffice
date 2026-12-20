@@ -138,6 +138,51 @@ def test_a_later_revision_of_the_data_doesn_t_change_the_state_in_the_ledger(tmp
     assert store.ledger("portfolios", "p")[-1]["regime"]["on"] is True  # kept for its hold
 
 
+def test_the_next_decision_follows_the_ledger_and_not_a_replay_of_the_past(tmp_path):
+    reg, p = _live(hold=10)
+    store = _bars(tmp_path)
+    at = START + 5 * DAY
+    # The backtest is off here, so only the ledger can give this state.
+    store.act("portfolios", "p", at, {}, {}, {"reading": True, "on": True, "kept": 4})
+    store.acted("portfolios", "p", at)
+    assert _backtest(reg, p, store)[0][at + DAY] is False
+    _ticks(reg, store, 6, 6)
+    line = store.ledger("portfolios", "p")[-1]
+    assert line["regime"] == {"reading": False, "on": True, "kept": 5}
+    assert line["targets"] == {"AAA": 1.0, "BBB": 0.0}
+
+
+def test_with_a_hold_of_1_the_first_decision_does_not_replay_the_past(tmp_path):
+    reg, _p = _live(hold=1)
+    store = _bars(tmp_path)
+    _ticks(reg, store, 8, 9)  # the condition hasn't held since the bar before
+    assert [line["regime"] for line in store.ledger("portfolios", "p")] == [
+        {"reading": False, "on": False, "kept": 0}, {"reading": True, "on": True, "kept": 0}
+    ]  # fmt: skip
+
+
+def test_an_hourly_portfolio_s_past_decisions_are_its_hourly_bars(tmp_path):
+    reg, p = _live(horizon="hourly")
+    hourly, hour = Source("prices", "AAA-1h"), timedelta(hours=1)
+    reg.tickers["AAA"] = replace(reg.tickers["AAA"], hourly=hourly)
+    store = Store(tmp_path)
+    for i in range(4):
+        t = START + i * hour
+        store.record(hourly, [Bar(t.isoformat(), {"Close": 50.0})], t + hour, "hourly")
+    store.record(A, [Bar((START - DAY).isoformat(), {"Close": 50.0})], START)
+    # The fake delay is a day, so the bars before START + 3 hours show a day later.
+    at = START + DAY + 3 * hour
+    assert paper.history(reg, store, p, at) == [START + i * hour for i in range(4)]
+
+
+def test_the_past_decisions_of_a_store_filled_later_are_its_bars_not_its_pulls(tmp_path):
+    reg, p = _live()
+    store = Store(tmp_path)
+    late = START + 400 * DAY  # one pull gave every bar, long after each one closed
+    store.record(A, [Bar((START + i * DAY).isoformat(), {"Close": 50.0}) for i in range(9)], late)
+    assert paper.history(reg, store, p, START + 4 * DAY) == [START + i * DAY for i in range(4)]
+
+
 def test_the_past_decisions_are_the_first_bar_of_each_earlier_period(tmp_path):
     reg, p = _live(horizon="weekly")
     store = _bars(tmp_path)
