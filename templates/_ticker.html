@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% from "_units.html" import trail, fact, unit_link, link_class, scheme %}
 {% from "_tearsheet.html" import verdict_style %}
-{% from "_unit_index.html" import table, pill with context %}
-{% macro strategy_tags(s) %}{{ pill(s.horizon) }} {{ pill(s.status) }}{% endmacro %}
+{% from "_unit_index.html" import table, pill, strategy_tags with context %}
 {% macro portfolio_tags(p) %}{{ pill(p.status) }} {{ pill(scheme(p)) }}{% endmacro %}
 {% macro role(r) %}{{ r.role }}{% endmacro %}
 {# A chip in the page's header (#3116): slate, brand or amber. #}

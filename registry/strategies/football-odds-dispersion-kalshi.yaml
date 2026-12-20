@@ -1,0 +1,40 @@
+name: Buy a Kalshi match contract when it costs less than the bookmakers' consensus
+description: "A revision of football-odds-dispersion-named-books at a price that a trader can take by API. It keeps Kaunitz, Zhong and Kreiner's (2017) consensus, alpha = 0.05, the stake and the twelve divisions. For each outcome of a football match, the consensus probability is 1 over football-data's mean pre-match odds (Avg), less alpha. It buys one unit, 1% of the bankroll, of Kalshi's contract on the outcome when the ask and the taker fee cost less than that. The ask is the one at 17:00 in London on the day football-data takes the bookmakers' odds, or an hour before kick-off when that is earlier. The benchmark is cash."
+family: football-odds-dispersion
+horizon: daily
+status: prelive
+basket: football-divisions
+datasets:
+  - dataset: kalshi-matches
+    symbol: E0
+  - dataset: kalshi-matches
+    symbol: E1
+  - dataset: kalshi-matches
+    symbol: E2
+  - dataset: kalshi-matches
+    symbol: E3
+  - dataset: kalshi-matches
+    symbol: D1
+  - dataset: kalshi-matches
+    symbol: D2
+  - dataset: kalshi-matches
+    symbol: I1
+  - dataset: kalshi-matches
+    symbol: I2
+  - dataset: kalshi-matches
+    symbol: SP1
+  - dataset: kalshi-matches
+    symbol: SP2
+  - dataset: kalshi-matches
+    symbol: F2
+  - dataset: kalshi-matches
+    symbol: G1
+benchmark: cash
+parameters:
+  alpha: 0.05
+  unit_stake: 0.01
+  bookmaker: KALSHI
+source:
+  cite: Kaunitz, Zhong and Kreiner (2017)
+  sample_end: 2015
+  published: 2017

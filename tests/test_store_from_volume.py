@@ -64,8 +64,9 @@ def test_it_copies_each_folder_and_stamps_the_time(tmp_path):
     assert (copy / "read_at.txt").read_text() == "2026-11-28T14:00:00+00:00\n"
     assert (copy / "failures" / "strategies" / "pair.jsonl").read_bytes() == b'{"d": 4}\n'
     assert notes == ["evaluations/: 1 file(s)", "ledgers/: 1 file(s)", "graphs/: 1 file(s)",
-                     "failures/: 1 file(s)"]  # fmt: skip
-    assert sfv.FOLDERS == ("evaluations", "ledgers", "graphs", "failures")
+                     "failures/: 1 file(s)",
+                     "kalshi_books/ isn't on the Volume yet, so the copy is empty"]  # fmt: skip
+    assert sfv.FOLDERS == ("evaluations", "ledgers", "graphs", "failures", "kalshi_books")
     assert int(FileEntryType.FILE) == sfv.FILE
 
 
@@ -124,6 +125,7 @@ def test_main_prints_each_note(tmp_path, capsys, monkeypatch):
         "evaluations/ isn't on the Volume yet, so the copy is empty\nledgers/: 1 file(s)\n"
         "graphs/ isn't on the Volume yet, so the copy is empty\n"
         "failures/ isn't on the Volume yet, so the copy is empty\n"
+        "kalshi_books/ isn't on the Volume yet, so the copy is empty\n"
         "observations/: 0 of 0 series\n"
     )
     assert volume.reads == ["ledgers/portfolios/mix.jsonl"]

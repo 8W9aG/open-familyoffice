@@ -4,6 +4,9 @@
 :data:`MARKET_PAGES`, with its :data:`~unit_index.SHOWN` newest tickers. A market with more
 links to its own page, ``tickers/<slug>.html``, which lists all of them, newest first. The
 dates, the order and the number shown are the strategies' index's (:mod:`unit_index`).
+
+A market's page also lists the strategies that hold one of its tickers, by net Sharpe ratio
+(#3715). No one can trade an economic series, so that page lists the strategies that read one.
 """
 
 from __future__ import annotations
@@ -14,10 +17,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from open_familyoffice import labels
 from open_familyoffice.pairs import FX
 from open_familyoffice.research import reports as ticker_reports
 from open_familyoffice.research.reports import FRESH, MISSING, STALE, Coverage, Report
-from open_familyoffice.unit_index import INDEX, SHOWN, added, newest, shown
+from open_familyoffice.research.ticker_units import by_sharpe, touches
+from open_familyoffice.unit_index import INDEX, SHOWN, Row, added, metric_text, newest, shown
 from open_familyoffice.units import ECONOMIC, FUTURES, FUTURES_OPTIONS, OPTIONS
 
 KIND = "tickers"  # the kind whose index this module writes
@@ -72,6 +77,7 @@ class Market:
         heading: Its heading.
         about: One sentence on what it holds.
         rows: Every ticker in it, newest first.
+        strategies: The strategies on it (:func:`strategies_on`), by net Sharpe ratio (#3715).
     """
 
     market: str
@@ -79,6 +85,12 @@ class Market:
     heading: str
     about: str
     rows: tuple[TickerRow, ...]
+    strategies: tuple[Row, ...] = ()
+
+    @property
+    def tradable(self) -> bool:
+        """Whether strategies can hold its tickers. They can only read an economic series."""
+        return self.market != ECONOMIC
 
     @property
     def noun(self) -> str:
@@ -132,7 +144,30 @@ def facts(
     return out
 
 
-def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+def strategies_on(market: str, tickers: list[Any], strategies: list[Row]) -> tuple[Row, ...]:
+    """The strategies on a market's page, by net Sharpe ratio (#3715).
+
+    Args:
+        market: The market, as in ``units.MARKETS``.
+        tickers: The market's tickers.
+        strategies: Every strategy's index row.
+
+    Returns:
+        The rows of the strategies that hold at least one of the tickers, in the order of
+        :func:`~research.ticker_units.by_sharpe`. For the economic series, the rows of the
+        strategies that read at least one of them.
+    """
+    if market == ECONOMIC:
+        on = [r for r in strategies if any(touches(r.unit, t) for t in tickers)]
+    else:
+        ids = {t.id for t in tickers}
+        on = [r for r in strategies if not ids.isdisjoint(r.unit.tickers)]
+    return tuple(by_sharpe(on))
+
+
+def pages(
+    units: list[Any], found: dict[str, dict[str, Any]], strategies: list[Row]
+) -> dict[str, dict[str, Any]]:
     """The tickers' index and a page for each market, with the context their template reads.
 
     The markets come in the order of ``units.MARKET_PAGES``. A market with no tickers has no
@@ -141,11 +176,13 @@ def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[
     Args:
         units: The tickers.
         found: Their facts (:func:`facts`).
+        strategies: Every strategy's index row (:func:`unit_index.facts`).
 
     Returns:
         Each page's path under ``tickers/`` and its context: "view" (:data:`INDEX` or the
         market's slug), "markets" (each :class:`Market` with tickers), "market" (the page's
-        :class:`Market`, or None on the index) and "shown".
+        :class:`Market`, or None on the index). Also "best" (:data:`SHOWN`, the strategies
+        shown first), and the formats that the tables read.
 
     Raises:
         ValueError: A ticker's id is the name of one of the pages. The check ignores case,
@@ -156,13 +193,16 @@ def pages(units: list[Any], found: dict[str, dict[str, Any]]) -> dict[str, dict[
     if clash:
         raise ValueError(f"a ticker can't be called {', '.join(clash)}: that page lists them")
     rows = [found[u.id]["row"] for u in units]
-    markets = [Market(market, slug, heading, about,
-                      tuple(newest([r for r in rows if r.unit.market == market])))
-               for market, (slug, heading, about) in MARKET_PAGES.items()]  # fmt: skip
-    markets = [m for m in markets if m.rows]
+    markets = []
+    for market, (slug, heading, about) in MARKET_PAGES.items():
+        own = newest([r for r in rows if r.unit.market == market])
+        if own:
+            on = strategies_on(market, [r.unit for r in own], strategies)
+            markets.append(Market(market, slug, heading, about, tuple(own), on))
     states = [r.report_state for r in rows]
     report_coverage = Coverage(states.count(FRESH), states.count(STALE), states.count(MISSING))
-    common = {"markets": markets, "shown": shown, "report_coverage": report_coverage}
+    common = {"markets": markets, "report_coverage": report_coverage, "best": SHOWN,
+              "shown": shown, "metric_label": labels.label, "metric_text": metric_text}  # fmt: skip
     out = {f"{INDEX}.html": {"view": INDEX, "market": None, **common}}
     for m in markets:
         out[f"{m.slug}.html"] = {"view": m.slug, "market": m, **common}

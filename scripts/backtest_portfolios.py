@@ -35,7 +35,7 @@ from open_familyoffice import backtests, cash, climb, crash, metrics, pool_score
 from open_familyoffice.betting_portfolios import PRICES, held_kind  # noqa: E402
 from open_familyoffice.costs import VENUES  # noqa: E402
 from open_familyoffice.harness import Settings  # noqa: E402
-from open_familyoffice.phases import simulated  # noqa: E402
+from open_familyoffice.phases import simulated, simulation_volume  # noqa: E402
 from open_familyoffice.portfolios import evaluated_portfolio  # noqa: E402
 from open_familyoffice.store import Store  # noqa: E402
 from open_familyoffice.strategies import records as strategy_records  # noqa: E402
@@ -350,10 +350,10 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
         text = backtests.dumps(_portfolio_record(reg, reg.portfolios[pid], evals[pid], times[pid]))
         (backtests.PORTFOLIO_BACKTESTS / f"{pid}.json").write_text(text)
         simulated.bind("portfolios", pid, times[pid], text)  # the record its cache made (#3196)
+    simulation_volume.share_apart("portfolios", list(times.items()))  # (#3216)
     all_ids = [*pids, equal_p.id]
     stages.next("comparing the portfolios and climbing the pool score")
     extra = _compare_and_climb(recs, evals, all_ids, strat_ids, alone[equal_p.id], ledger, at)
-    verdicts = {pid: evals[pid].verdict for pid in all_ids}
     checks = {pid: [(c.name, c.passed, c.reason) for c in evals[pid].checks] for pid in all_ids}
     metrics = {
         pid: {k: {"value": v.value, "se": v.se} for k, v in evals[pid].metrics.items()}
@@ -362,7 +362,7 @@ def run_all(store_root: Path, venue: str = "ibkr-us-stocks", regime: str = "uk",
     return {
         **extra,
         "timings": timings,
-        "verdicts": verdicts,
+        "verdicts": {pid: evals[pid].verdict for pid in all_ids},
         "checks": checks,
         "all_metrics": metrics,
     }

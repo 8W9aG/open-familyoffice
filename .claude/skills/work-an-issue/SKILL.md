@@ -37,12 +37,12 @@ Open work is in GitHub issues, and Linear mirrors them (`docs/development.md`, *
 
    If the plan would change the decision rule, say so. That needs a `PROTOCOL_VERSION` bump (`docs/PROTOCOL.md` §6).
 
-   **A change to the judging only rejudges, and doesn't rerun.** The judging is the tax, the harness's checks (`harness_checks.py`), the verdict (`verdict.py`) and a protocol bump. Each backtest caches its simulate phase on this machine (`open_familyoffice/phases/simulated.py`, #3196). Rewrite the records from that cache:
+   **A change to the judging only rejudges, and doesn't rerun.** The judging is the tax, the harness's checks (`harness_checks.py`), the verdict (`verdict.py`) and a protocol bump. Each backtest caches its simulate phase on its machine (`open_familyoffice/phases/simulated.py`, #3196) and on the Modal Volume (`simulation_volume.py`, #3216). Rewrite the records from that cache:
    ```bash
    uv run python scripts/rejudge.py --all                 # strategies
    uv run python scripts/rejudge.py --all --portfolios
    ```
-   It prints one line for each record that changed or that it refused. It refuses a record that only a full rerun can give. Such a record has no cache at its time, or another machine made it. Or its spec, its costs or a source file of its simulation changed. Rerun only those with `scripts/backtest.py --as-of record`.
+   It prints one line for each record that changed or that it refused. It refuses a record that only a full rerun can give. Such a record has no cache at its time, here or on the Volume, or it was edited after its run. Or its spec, its costs or a source file of its simulation changed. Rerun only those with `scripts/backtest.py --as-of record`. A backtest on Modal writes no record: `scripts/rejudge.py <strategy> --newest` makes it from that backtest's simulation.
 
    **A research question produces a paper.** An issue labelled `area: research questions` is done only when its result is a paper in `papers/<paper>/`, written with the `write-paper` skill. A `docs/analyses/` page can hold the data, but it isn't the deliverable. The maintainer decided this on 2026-11-14. Its plan names the paper and its figures.
 

@@ -9,6 +9,9 @@
 <span class="whitespace-nowrap rounded-full border border-slate-300 px-2 py-0.5 text-xs text-slate-700 dark:border-slate-700 dark:text-slate-300">{{ word }}</span>
 {%- endmacro %}
 
+{# A strategy's pills, under its name in a table on any kind's page. #}
+{% macro strategy_tags(s) %}{{ pill(s.horizon) }} {{ pill(s.status) }}{% endmacro %}
+
 {# A row's verdict badge, with "(backtest)" when it comes from the backtest in the repo, or "not evaluated". The home page shows it too (#1708). #}
 {% macro verdict(r) -%}
 {% if r.verdict %}<span class="rounded px-2 py-0.5 text-xs font-semibold {{ verdict_style.get(r.verdict, 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100') }}">{{ r.verdict | capitalize }}</span>{% if r.source == "backtest" %} <span class="text-xs text-slate-500">(backtest)</span>{% endif %}{% else %}<span class="text-slate-500">not evaluated</span>{% endif %}

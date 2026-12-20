@@ -102,12 +102,14 @@ def _us(day, close):
 def test_a_read_leaves_out_the_bars_before_the_first_true_day(tmp_path):
     store, first = Store(tmp_path), false_bars.FIRST_DAYS["MGC=F"]
     assert first == date(2012, 4, 27)
-    bars = [_us(date(2012, 4, 25), 164.1), _us(first, 1664.8), _us(date(2012, 4, 30), 1664.2)]
+    bars = [_us(date(2012, 4, 25), 164.1), _us(first, 1664.8), _us(date(2012, 4, 30), 1664.2),
+            _us(date(2012, 5, 1), 1662.4)]  # fmt: skip
     store.record(MGC, bars, NOW)
-    assert store.bars(MGC) == bars[1:]
-    assert [line["time"] for line in store.records(MGC)] == [b.time for b in bars[1:]]
-    assert store.as_of(MGC, NOW) == bars[1:]
-    assert len(store.raw_records(MGC)) == 3  # the file keeps them as Yahoo sent them
+    kept = bars[1:3]  # the newest bar isn't settled (#3741)
+    assert store.bars(MGC) == kept
+    assert [line["time"] for line in store.records(MGC)] == [b.time for b in kept]
+    assert store.as_of(MGC, NOW) == kept
+    assert len(store.raw_records(MGC)) == 4  # the file keeps them as Yahoo sent them
 
 
 @pytest.mark.parametrize(("source", "horizon"), [
@@ -117,8 +119,9 @@ def test_a_read_leaves_out_the_bars_before_the_first_true_day(tmp_path):
 ])  # fmt: skip
 def test_another_series_keeps_its_bars_before_the_day(tmp_path, source, horizon):
     store, bar = Store(tmp_path), _us(date(2012, 4, 25), 164.1)
-    store.record(source, [bar], NOW, horizon)
-    assert store.bars(source, horizon) == [bar]
+    later = _us(date(2012, 4, 26), 164.2)  # it settles a future's daily bar (#3741)
+    store.record(source, [bar, later], NOW, horizon)
+    assert store.bars(source, horizon)[0] == bar
 
 
 # The days of #3275: Friday, Saturday, Sunday and Monday. Yahoo gave CL=F a Sunday bar.
@@ -128,10 +131,11 @@ FRIDAY, SATURDAY, SUNDAY, MONDAY = (date(2026, 12, 11) + timedelta(days=i) for i
 @pytest.mark.parametrize("symbol", ["CL=F", "MGC=F"])  # MGC=F also has a first true day
 def test_a_read_leaves_out_a_futures_weekend_bars(tmp_path, symbol):
     store, source = Store(tmp_path), Source("yahoo-finance", symbol)
-    bars = [_us(FRIDAY, 77.2), _us(SATURDAY, 77.3), _us(SUNDAY, 77.41), _us(MONDAY, 77.52)]
+    bars = [_us(FRIDAY, 77.2), _us(SATURDAY, 77.3), _us(SUNDAY, 77.41), _us(MONDAY, 77.52),
+            _us(MONDAY + timedelta(days=1), 77.6)]  # fmt: skip
     store.record(source, bars, NOW)
-    assert store.bars(source) == [bars[0], bars[3]]
-    assert len(store.raw_records(source)) == 4  # the file keeps them as Yahoo sent them
+    assert store.bars(source) == [bars[0], bars[3]]  # the newest isn't settled (#3741)
+    assert len(store.raw_records(source)) == 5  # the file keeps them as Yahoo sent them
 
 
 @pytest.mark.parametrize(("source", "horizon"), [
