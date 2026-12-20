@@ -2,7 +2,7 @@
   "strategy": "vwehx-200-day-trend-30-day-out",
   "fingerprint": "0a6eae45a78682e9d860e1583c2f524d14d1cf06f984286855028b37bf60dc8f",
   "family": "hyg-total-return-trend",
-  "context": "5e47d04a921fa17a093802b3f874ad4a5e91f79f8e259c3fb4e3edde307181a8",
+  "context": "e6847b814c9fa9d04812567524b076dead20627ef73b423314272e72e1f07e1c",
   "run": "2026-12-17T20:31:34.788929+00:00",
   "start": "1980-11-18T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.889 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.872 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -777,7 +777,7 @@
     "mean gross exposure": 0.727805046069,
     "time in market": 0.727805046069,
     "capital efficiency": 0.0191041826864,
-    "dsr": 0.889016601143,
+    "dsr": 0.87206955471,
     "sharpe": 0.0920128994645,
     "sharpe, excess": 0.0238407909373,
     "autocorrelation": 0.110297718279,
