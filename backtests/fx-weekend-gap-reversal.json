@@ -1,7 +1,7 @@
 {
   "strategy": "fx-weekend-gap-reversal",
   "fingerprint": "665ff6a93e28400c8f3ccb989ae5b214a2309da26a71ebc0441752fe73072366",
-  "context": "95929c4339f7362c86e9b643159f2ab2f20fea8045f81a9194c141cd5dc0015a",
+  "context": "b2dcfc40d63e193e3ced0ba7a2f90c7c4eb44045141bbf92eb4934651bb5299c",
   "run": "2026-12-18T13:00:28.312862+00:00",
   "start": "2003-05-11T23:00:00+00:00",
   "end": "2026-12-18T12:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.038932 a period (#2948); its mean excess over the benchmark is -0.000011 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.7226, one-sided p 0.9346 over 284 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.038932 (#2948), and its mean excess over the benchmark is -0.000011"
     },
     {
       "name": "maximum drawdown",
@@ -39910,7 +39910,7 @@
     "sharpe": -0.0291132934314,
     "sharpe, excess": -0.0389324644275,
     "autocorrelation": -0.00441399441307,
-    "ljung-box p": 1.20107517457e-24,
+    "ljung-box p": 1.20107517455e-24,
     "beta, benchmark": 3.06157018876e-23,
     "beta, market": 0.000671671906915,
     "beta, market down": -0.000447305095997,

@@ -1,7 +1,7 @@
 {
   "strategy": "futures-one-month-trend-hourly",
   "fingerprint": "05994204aa7e1071213b3c9ed48ab5914e0605e5462a6820e4aa03791919f5f1",
-  "context": "d6d481ce20077d0cf1273654709d4c160f532f7d0b601f274e9f2737f8668389",
+  "context": "d4025f074af504191e259c92b8490a8f5aa01075c304c6118f914e350f837997",
   "run": "2026-12-20T04:24:36.747514+00:00",
   "start": "2024-08-12T02:00:00+00:00",
   "end": "2026-12-18T21:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018859 a period (#2948); its mean excess over the benchmark is -0.000029 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.4610, one-sided p 0.9106 over 29 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018859 (#2948), and its mean excess over the benchmark is -0.000029"
     },
     {
       "name": "maximum drawdown",

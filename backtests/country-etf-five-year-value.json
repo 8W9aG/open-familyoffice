@@ -1,7 +1,7 @@
 {
   "strategy": "country-etf-five-year-value",
   "fingerprint": "1abb48f801264c5df94bea06c223a456d754e9af0a8f3497aee5fe8c4d64a07e",
-  "context": "de88a90985a0c82973f4598c3c6170da98d8a37a4b978bfc668f3629afe28514",
+  "context": "837543fe9f7d1a0b3fb8505431aec65b2e1fc915e8e3320aa53e9904ec32742e",
   "run": "2026-12-20T13:21:38.265321+00:00",
   "start": "2001-10-02T04:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.006984 a period (#2948); its mean excess over the benchmark is -0.000088 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0376, one-sided p 0.9741 over 303 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.006984 (#2948), and its mean excess over the benchmark is -0.000088"
     },
     {
       "name": "maximum drawdown",

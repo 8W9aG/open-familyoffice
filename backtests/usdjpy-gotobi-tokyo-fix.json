@@ -1,7 +1,7 @@
 {
   "strategy": "usdjpy-gotobi-tokyo-fix",
   "fingerprint": "7ade35db2acd26dad837a1e829e42c2dbc724f430f708010b4afc959b0d79b62",
-  "context": "f53826086cefe93af8e5cdfe8f93372507fa6fac4b2f4ca51cd96dfc99881f91",
+  "context": "ff2280a869ffe954067f01d5e81b3928746bef26d1963865205d1a7507b7fadc",
   "run": "2026-12-18T09:40:46.320990+00:00",
   "start": "2003-05-05T00:00:00+00:00",
   "end": "2026-12-18T08:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.012507 a period (#2948); its mean excess over the benchmark is -0.000002 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2405, one-sided p 0.9459 over 284 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.012507 (#2948), and its mean excess over the benchmark is -0.000002"
     },
     {
       "name": "maximum drawdown",

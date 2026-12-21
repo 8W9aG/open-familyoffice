@@ -2,7 +2,7 @@
   "strategy": "vwehx-lending-standards-level-or-easing",
   "fingerprint": "cea65902de4987ff77ab7a75c0170fcfadab7bf612d35201cbb250cef8e5c184",
   "family": "hyg-lending-standards",
-  "context": "a15584ee94efee8eaa1667634390a0b9950094f4946415f1989ae047d46823f2",
+  "context": "5e47d04a921fa17a093802b3f874ad4a5e91f79f8e259c3fb4e3edde307181a8",
   "run": "2026-12-20T01:56:03.833876+00:00",
   "start": "1990-10-02T04:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.000641 a period (#2948); its mean excess over the benchmark is -0.000010 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0028, one-sided p 0.4758 over 435 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.000641 (#2948), and its mean excess over the benchmark is -0.000010"
     },
     {
       "name": "maximum drawdown",

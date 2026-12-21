@@ -1,7 +1,7 @@
 {
   "strategy": "usd-european-fix-reversal",
   "fingerprint": "4cd04334e65972807ef720a564f69a1c2cdae01bab0046733c14dc73a1c63905",
-  "context": "3692efe4773d74e73a482acdf4831b801be64e3af6c6a35b4f43bce5ff6933d3",
+  "context": "e5ca1413fd318d0235f75d9505dd3a8256df7ed16bac88d2504033418bed58e0",
   "run": "2026-12-19T17:55:37.199376+00:00",
   "start": "2003-05-04T23:00:00+00:00",
   "end": "2026-12-18T21:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.021523 a period (#2948); its mean excess over the benchmark is -0.000078 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2181, one-sided p 0.8140 over 284 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.021523 (#2948), and its mean excess over the benchmark is -0.000078"
     },
     {
       "name": "maximum drawdown",

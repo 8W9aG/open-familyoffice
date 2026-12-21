@@ -2,7 +2,7 @@
   "strategy": "usd-fix-reversal-month-end",
   "fingerprint": "e86145775b901fd94fd85f82bc9d0759bda03d3a60aa35d9cee8862f8ee23f72",
   "family": "usd-european-fix-reversal",
-  "context": "7c08517ec8ff6442b9b45fd443a571ae35e472ccfa5b3538a2c167dca37b7815",
+  "context": "d353e8664ebcc59146023097d840945777d3b7877fd7dd7695977e5e6b5ee3c8",
   "run": "2026-12-19T17:38:57.909838+00:00",
   "start": "2003-05-04T23:00:00+00:00",
   "end": "2026-12-18T21:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.031241 a period (#2948); its mean excess over the benchmark is -0.000002 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.6952, one-sided p 0.8386 over 284 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.031241 (#2948), and its mean excess over the benchmark is -0.000002"
     },
     {
       "name": "maximum drawdown",
@@ -12386,7 +12386,7 @@
     "sharpe": 0.00819916288545,
     "sharpe, excess": -0.0312409986869,
     "autocorrelation": 0.00303255684813,
-    "ljung-box p": 2.05113040871e-236,
+    "ljung-box p": 2.05113040908e-236,
     "beta, benchmark": 6.10722573188e-24,
     "beta, market": 4.05775211245e-05,
     "beta, market down": 0.000152834016892,

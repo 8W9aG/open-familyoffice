@@ -2,7 +2,7 @@
   "strategy": "aud-nzd-sydney-monday-short",
   "fingerprint": "fec3d82f50ba5177398bc75ba919c21767fccb8917d510955ee85ea797c8240a",
   "family": "aud-nzd-sydney-hours-short",
-  "context": "7dd55edfdd3c79becad2b70f91b35bd56192aff61937b6201299ec0d17774633",
+  "context": "58af02c21adbcb246ddd2d99708c1eec6467a9fccde05530e18052ef73704208",
   "run": "2026-12-18T18:15:05.952764+00:00",
   "start": "2003-08-03T23:00:00+00:00",
   "end": "2026-12-18T17:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.090435 a period (#2948); its mean excess over the benchmark is -0.000007 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -2.1310, one-sided p 0.9428 over 281 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.090435 (#2948), and its mean excess over the benchmark is -0.000007"
     },
     {
       "name": "maximum drawdown",
@@ -9446,7 +9446,7 @@
     "sharpe": -0.0508344429419,
     "sharpe, excess": -0.0904347604859,
     "autocorrelation": 0.0540458707701,
-    "ljung-box p": 2.51788842518e-277,
+    "ljung-box p": 2.51788842515e-277,
     "beta, benchmark": 1.85821780959e-23,
     "beta, market": 0.000139340982037,
     "beta, market down": -0.000167319705227,

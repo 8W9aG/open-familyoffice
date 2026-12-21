@@ -1,7 +1,7 @@
 {
   "strategy": "hyg-lending-standards",
   "fingerprint": "339843d73a4a5f846f16f5f92790296db9b82b9db3f7746c62b4acfff32d57a4",
-  "context": "b0d3b7583e417e93af1325c0d3080fa584f18e9d89cc32478967d231e8e06f54",
+  "context": "2e01dc044d9579664a51a57983ec922c13b43932bf4ae31666067d99983be832",
   "run": "2026-12-20T01:53:08.056438+00:00",
   "start": "2007-07-03T04:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.011295 a period (#2948); its mean excess over the benchmark is 0.000020 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0495, one-sided p 0.2571 over 234 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.011295 (#2948), and its mean excess over the benchmark is 0.000020"
     },
     {
       "name": "maximum drawdown",
