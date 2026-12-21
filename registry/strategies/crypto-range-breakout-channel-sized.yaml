@@ -1,0 +1,35 @@
+name: Crypto 60-day smoothed Donchian channel breakout, forecast-sized with buffer
+description: "A revision of crypto-range-breakout (draw-1221052405, trial 3 in family crypto-range-breakout) applying Carver's continuous forecast-scaled volatility targeting (25% annual target, 2.0 forecast cap, 60-day window, 50% coin cap) and 10% trading buffer to the 15-day smoothed 60-day Donchian channel breakout on BTC-USD and ETH-USD, holding three-month Treasury bills (DTB3) with idle cash. Both coins trade on regulated Coinbase Exchange, with range-estimated spreads (#1175) and Coinbase Advanced US Intro fees. The benchmark is 1/N of the two coins held long. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: crypto-range-breakout
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  channel: 60
+  smooth: 15
+  zero: 0
+  target_vol: 0.25
+  forecast_cap: 2.0
+  half: 0.5
+  buffer: 0.10
+rule:
+  score: mean(ratio(difference(difference(price, min(price, channel)), difference(max(price, channel), price)), difference(max(price, channel), min(price, channel))), smooth)
+  when: mean(ratio(difference(difference(price, min(price, channel)), difference(max(price, channel), price)), difference(max(price, channel), min(price, channel))), smooth) > $zero
+  sizing:
+    weights: forecast
+    side: long
+    window: channel
+    target_volatility: target_vol
+    forecast_cap: forecast_cap
+    cap: half
+    buffer: buffer
+source:
+  cite: Carver (2023)
+  published: 2023-04-18
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for BTC-USD and ETH-USD on regulated venues, day by day."
+    expected: "Replaces the range-based spread estimate, which dominates Coinbase rebalancing costs and may overstate spread drag on buffered forecast adjustments."
+    impact: high
