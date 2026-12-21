@@ -1,0 +1,30 @@
+name: Biopharma net open-market insider buyers in an uptrend
+description: "Weekly Form 4 insider-buying strategy across 13 registered biopharma stocks (KOD, REGN, EYPT, OCUL, BIIB, GILD, AMGN, ABBV, BMY, JNJ, LLY, MRK, PFE), grounded in Lakonishok and Lee (2001) and Cohen, Malloy and Pomorski (2012). Each week it holds biopharma stocks whose open-market insider share purchases exceed open-market sales over the trailing 126 daily bars (sec-insiders) and that close above their 200-day mean price, weighted inversely by 63-day volatility and capped at 33% per name so idle cash earns three-month Treasury bills. The benchmark is 1/N of the 13 biopharma stocks bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [KOD, REGN, EYPT, OCUL, BIIB, GILD, AMGN, ABBV, BMY, JNJ, LLY, MRK, PFE]
+parameters:
+  window: 126
+  trend: 200
+  vol_window: 63
+  cap: 0.33
+  level: 1
+rule:
+  score: price
+  when: sum(insider(buys), window) > sum(insider(sells), window) and ratio(price, mean(price, trend)) > $level
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    cap: cap
+source:
+  cite: Cohen, Malloy and Pomorski (2012)
+  sample_end: 2007
+  published: 2012
+wanted:
+  - dataset: sec-insiders per reporting owner
+    provider: U.S. Securities and Exchange Commission
+    access: free
+    adds: "Each insider's own trade history from Form 4, so the rule can separate routine from opportunistic purchases (#911)."
+    expected: "Removes routine calendar trades and sharpens the information content of insider purchases."
+    impact: medium
