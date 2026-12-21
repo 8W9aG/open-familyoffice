@@ -1,1 +1,0 @@
-strategies/crypto-range-breakout-channel-sized #3777
