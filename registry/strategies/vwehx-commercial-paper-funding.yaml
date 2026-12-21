@@ -1,0 +1,35 @@
+name: High-yield bonds while financial commercial paper is expanding
+description: "At the start of each week, holds VWEHX (Vanguard High-Yield Corporate Fund, Investor Shares), with dividends reinvested, when US financial commercial paper outstanding (FRED FINCP, weekly, seasonally adjusted, as known then) is above its level 52 weekly observations earlier, and three-month Treasury bills otherwise. Adrian, Etula and Shin (2015) use financial commercial paper as a weekly indicator of financial intermediary funding liquidity, and Adrian, Etula and Muir (2014) and He, Kelly and Manela (2017) show that intermediary funding conditions price corporate bonds. The benchmark is VWEHX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [VWEHX]
+benchmark: VWEHX
+datasets:
+  - {dataset: fred, symbol: FINCP}
+parameters:
+  lookback: 52
+  zero: 0
+rule:
+  score:
+    price: {dividends: reinvested}
+  when: difference(series(fred.FINCP), lag(series(fred.FINCP), lookback)) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Adrian, Etula and Shin (2015)
+  sample_end: 2014-12-31
+  published: 2015
+wanted:
+  - dataset: financial-commercial-paper-vintages-pre-2010
+    provider: Federal Reserve Board
+    access: free
+    adds: "First-published weekly values of US financial commercial paper outstanding from 2001 to January 2010, before ALFRED's first vintage of FINCP."
+    expected: "Removes any revision hindsight in the 2001 to 2009 commercial-paper signal, including the 2007 to 2009 credit contraction."
+    impact: medium
+  - dataset: broker-dealer-leverage-weekly
+    provider: Federal Reserve Bank of New York (Primary Dealer Statistics)
+    access: free
+    adds: "Weekly primary-dealer corporate bond inventories and repo financing balances back to 2001."
+    expected: "Measures dealer balance-sheet capacity in corporate credit directly, rather than through aggregate financial commercial paper."
+    impact: medium
