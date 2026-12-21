@@ -2,6 +2,12 @@
 
 Draw `draw-1221052405`: a revise draw for `crypto-range-breakout` (daily, crypto). This unit is trial 3 in `family: crypto-range-breakout`; `crypto-range-breakout` (trial 1) and `crypto-range-breakout-channel` (trial 2) stay published unchanged and will be rerun with the family so all three records count 3 trials. This thesis was written and committed before any test.
 
+## In brief
+
+- **Claim:** Carver forecast-scaled 25% volatility targeting and a 10% buffer on the 15-day smoothed 60-day Donchian channel cuts drawdown below 50% while beating buy-and-hold.
+- **Rule:** Daily, forecast-size BTC-USD and ETH-USD on positive 15-day smoothed 60-day channel position at 25% target volatility, 50% coin cap, and 10% buffer, else bills.
+- **Result:** Sharpe +1.31 against buy-and-hold's +1.04 from 2015 to 2026, drawdown 26% against 91%, costs 17% of gross Sharpe; paper trade.
+
 ## What failed in `crypto-range-breakout` and `crypto-range-breakout-channel`
 
 The first two trials in `family: crypto-range-breakout` trade `BTC-USD` and `ETH-USD` on Coinbase Exchange daily bars with three-month Treasury bills (`DTB3`) for idle cash:
@@ -84,3 +90,49 @@ Neither `BTC-USD` nor `ETH-USD` has a ticker research report in `docs/tickers/` 
   - Net Sharpe ratio is at or below `1/N`'s `+1.03` (failing `excess after costs and tax`), or
   - Costs exceed one-third of gross Sharpe (`trading speed` fails), or
   - Deflated Sharpe ratio over the 3-trial family falls below `0.95`.
+
+## The test
+
+`uv run python scripts/backtest.py crypto-range-breakout-channel-sized --family`, on regulated Coinbase Exchange daily bars for `BTC-USD` and `ETH-USD` (from each coin's listing), from `2015-10-03` to `2026-12-20` (4,097 daily periods). Idle cash earns FRED's three-month Treasury bill rate (`DTB3`). Fills pay Coinbase Advanced US Intro fees (`0.9%` taker) plus half the daily range-estimated spread (#1175), and UK tax applies. The benchmark is buy-and-hold of the two coins (`1/N` on each coin's listing), and `BTC-USD` held alone is the competitor. All three family members were rerun together so every record counts 3 trials.
+
+## The result
+
+**Paper trade**, and the thesis held on every pre-test criterion. The record is `backtests/crypto-range-breakout-channel-sized.json`.
+
+| Metric | `crypto-range-breakout-channel-sized` (net) | `crypto-range-breakout-channel` (net, rerun) | `crypto-range-breakout` (net, rerun) | Buy and hold |
+| --- | --- | --- | --- | --- |
+| Return a year | +31.5% | +56.4% | +46.7% | +61.3% |
+| Total return | +2,064% | +14,942% | +7,378% | +21,270% |
+| Volatility | 21.2% | 50.9% | 49.4% | 75.7% |
+| Sharpe ratio | +1.31 | +1.11 | +1.00 | +1.04 |
+| Sortino ratio | +2.10 | +1.67 | +1.58 | +1.53 |
+| Max drawdown | −25.9% | −60.6% | −63.5% | −90.5% |
+| Turnover a day | 1.11% | 2.01% | 4.84% | — |
+| Costs' share of gross Sharpe | 17% (pass) | 17% (pass) | 35% (fail) | — |
+| Mean gross exposure | 22.9% | 51.7% | 38.0% | 100% |
+| Time in market | 62.8% | 62.8% | 38.2% | 100% |
+| DSR (3 trials) | 1.000 | 0.999 | 0.998 | — |
+
+The buy-and-hold column is over this unit's span (`2015-10-03` to `2026-12-20`, 4,097 days). All three strategy columns come from the `--family` rerun on the same Coinbase Exchange data through `2026-12-20`.
+
+- **Gating checks:** Every gating check passed — `look-ahead oracle`, `deflated Sharpe ratio` (`1.000` vs `0.95` over 3 trials), `StepM` (rejects zero alpha at 10% FWER), `excess after costs and tax` (Sharpe over bills beats buy-and-hold by `+0.002744` a period, vs `+0.001032` for `crypto-range-breakout-channel`), **`maximum drawdown`** (`25.9%`, cleanly under the `50%` `#3118` cap), and `position` (`22.91%` mean gross exposure).
+- **Non-gating checks and factors:** `trading speed` passed (`17%` of gross Sharpe, inside Carver's one-third limit), as did `risk-free rate`, `tax`, `survivorship`, `regulated venues`, `crisis windows`, and `benchmark`. FF5 + momentum annualised alpha is `+26.9% ± 6.9%` (`R² = 0.018`), and exposure-matched excess over buy-and-hold is `+0.000321` a period. `pool candidate` missed the 0.05 null threshold slightly (`p = 0.060`, 2,573 in-market periods, in-market PSR `1.000`), and `tail exponent` warned (`1.96 ± 0.14`).
+- **Did the thesis hold? Yes.** Every pre-test prediction was met:
+  - Maximum drawdown dropped from `−60.6%` to `−25.9%` (at the low end of the pre-test `−25%` to `−45%` range), clearing the `#3118` drawdown gate that held `crypto-range-breakout-channel` at `candidate`.
+  - Net Sharpe rose `+0.20` over `crypto-range-breakout-channel` (`+1.31` vs `+1.11`) and `+0.27` over buy-and-hold (`+1.04`), while realised volatility landed at `21.2%` against the `25%` target.
+  - Daily turnover fell 45% from `2.01%` to `1.11%`, keeping cost drag at `17%` of gross Sharpe even with continuous forecast and volatility re-sizing.
+- **After the source (Carver 2023, `2023-04-18`):** **Pass.** Across the 1,342 days after `2023-04-18`, net Sharpe was `+0.85` against buy-and-hold's `+0.25` (mean excess `+0.007%` a period), compared with `+1.65` against `+1.36` before `2023-04-18` (2,755 days). By contrast, `crypto-range-breakout-channel` earned `+0.35` with `−0.004%` mean excess over the same post-publication window, showing that volatility targeting and continuous forecast scaling drove the post-2023 out-of-sample improvement as well as the full-sample drawdown reduction.
+
+## Its family's trials (2026-12-21, #1256)
+
+This revision makes `family: crypto-range-breakout` three trials. Rerunning the family via `--family` updated both earlier records to 3 trials through `2026-12-20`: `crypto-range-breakout` (`candidate`, DSR `0.998`, Sharpe `+1.00`) and `crypto-range-breakout-channel` (`candidate`, DSR `0.999`, Sharpe `+1.11`). Neither earlier member's verdict changed, so their write-ups stay unchanged.
+
+## What it had to do without
+
+- **Quoted Coinbase bid-ask spreads (#1175).** Spreads remain estimated from daily high-low ranges rather than quoted order-book spreads (`wanted: crypto-quoted-spreads`).
+- **A broader survivorship-free coin universe (#663).** The strategy trades only `BTC-USD` and `ETH-USD`, the two largest coins on Coinbase Exchange (`#3684`).
+- **Blended EWMA and long-run volatility.** Carver (2023) blends a 32-day EWMA (0.7) with a long-run volatility average (0.3); the grammar's `target_volatility` uses a single trailing `60`-day simple standard deviation window (`channel: 60`).
+
+## Literature
+
+- Already covered: Carver (2023) in `docs/literature/advanced-futures-trading-strategies.md`; Carver (2015) in `docs/literature/systematic-trading-carver.md`; Moreira and Muir (2017) in `docs/literature/volatility-managed-portfolios.md` and `docs/literature/volatility-managed-portfolios-reply.md`; Brock, Lakonishok and LeBaron (1992) in #1269. No new literature issues were needed.
