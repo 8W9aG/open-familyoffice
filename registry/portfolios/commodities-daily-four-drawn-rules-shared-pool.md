@@ -2,6 +2,12 @@
 
 Draw `draw-1221065558`: a revise draw for a daily portfolio in the futures market, on `commodities-daily-four-drawn-rules-minvar`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Replacing shrunk minimum variance with a 0.25-capped shared pool on the same four sleeves raises the Sharpe ratio over bills above +0.60.
+- **Rule:** Hold the four drawn sleeves in one shared pool capped at 0.25 per sleeve, with idle capital in bills.
+- **Result:** Sharpe +0.84 and +9.6% a year, against bills' +1.9% a year, from 2000 to 2026, with a drawdown of 18%; paper trade.
+
 ## What failed in the parent
 
 `commodities-daily-four-drawn-rules-minvar` held four drawn sleeves under `shrunk_min_variance` with a 252-date window: `commodity-futures-restrictive-policy` (quarterly), `metals-etf-weekly-shock-uptrend` (weekly), `hyg-equity-stale-exit` (weekly) and `football-odds-dispersion-named-books` (daily). It was rejected, with a Sharpe ratio over bills of +0.25 a year, a deflated Sharpe ratio of 0.903 over 1 trial, and StepM failing to reject zero alpha.
@@ -57,3 +63,45 @@ The four members are unchanged from the parent draw, so no new member selection 
 Expected: with the football sleeve running near 1.0x (excess return about +7.2% a year, volatility about 8.2%) and each price sleeve capped at 0.25x (combined excess return near +0.3% a year, combined volatility near 3.4%, near-zero correlation with football), the portfolio should earn about +9% a year against bills' +1.9% with volatility near 9%, a Sharpe ratio over bills near +0.80, a maximum drawdown near 15% to 20%, a deflated Sharpe ratio above 0.95, and a verdict of `paper trade`.
 
 Refuted if the portfolio's Sharpe ratio over bills is at or below +0.60 a year, or if the deflated Sharpe ratio is below 0.95, or if the verdict is `rejected`. The rules will not change after the test, whatever the result.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting commodities-daily-four-drawn-rules-shared-pool`, through the mixed-portfolio harness (`mixed_portfolios.evaluate_mixed` and `pooling/sleeve_pool.py`). The run has 11,677 periods from 2000-10-03 to 2026-12-18, about 446 periods a year. It placed 856 bets and 838 trades. The benchmark is cash.
+
+**Verdict label: paper trade.** The thesis held on every condition.
+
+| Metric (net of costs) | Shared pool (`cap: 0.25`) | Parent (`shrunk_min_variance`) | Bills (`DTB3`) |
+| --- | ---: | ---: | ---: |
+| Return a year | +9.6% | +3.2% | +1.9% |
+| Total return | +998.5% | +128.7% | +63.4% |
+| Volatility a year | 8.9% | 5.8% | 0.1% |
+| Sharpe ratio over bills | +0.84 | +0.25 | |
+| Sortino ratio | +1.60 | +0.39 | |
+| Maximum drawdown | −17.7% | −16.1% | 0.0% |
+| Mean gross exposure | 30.1% | 17.5% | |
+| Deflated Sharpe ratio | 1.000 | 0.903 | |
+
+Each member's capital usage, return contribution and risk share in the shared pool:
+
+| Member | Capital used | Return contribution (a period) | Share of risk |
+| --- | ---: | ---: | ---: |
+| `commodity-futures-restrictive-policy` | 9.3% | +0.000023 | 5.2% |
+| `football-odds-dispersion-named-books` | 0.2% | +0.000192 | 83.8% |
+| `hyg-equity-stale-exit` | 19.1% | +0.000014 | 6.6% |
+| `metals-etf-weekly-shock-uptrend` | 1.6% | +0.000005 | 4.4% |
+
+- **The thesis held.** The Sharpe ratio over bills rose from +0.25 to +0.84, well above the +0.60 threshold and close to the +0.80 expected. The deflated Sharpe ratio is 1.000 (0.999992 over 1 trial), and StepM rejects zero alpha at the 10% family-wise level.
+- **No crowding out occurred.** The pool never scaled down a request (`pool scaled down: 0`). Mean gross exposure was 30.1%, with 69.9% of capital earning bills on average.
+- **The betting sleeve drove the result.** `football-odds-dispersion-named-books` used only 0.16% of capital on average but supplied 81.9% of return contributions and 83.8% of total risk. Its Sharpe ratio over bills on the book's calendar is +0.87 (+0.0414 a period), slightly above the combined pool's +0.84 (+0.0406 a period). The three price sleeves add modest diversification without matching the football sleeve's Sharpe ratio.
+- **Other checks.** The look-ahead oracle, excess after costs and tax (+0.040579 Sharpe a period, +0.000172 mean excess a period), maximum drawdown (17.7% against the 50% cap) and position check all pass. The football sleeve's own betting checks match its standalone record: closing line value is +10.0% (88.0% beating the closing line) and ROI is +22.0% against −8.0% for price-matched random bets, while its log and Brier scores remain worse than closing odds. Those diagnostic checks do not decide the portfolio verdict.
+- **Paper issue.** Because the verdict is `paper trade`, paper issue #3781 was opened and recorded in `papers/awaiting_paper/commodities-daily-four-drawn-rules-shared-pool.txt`.
+
+## What it had to do without
+
+- **Family DSR counting (#1554).** Portfolio specs cannot yet declare `family`, so the harness reports DSR over 1 trial rather than 2. Given the z-score behind DSR 0.999992, a two-trial count would still stay far above 0.95.
+- **Same member limits as the parent.** The football sleeve uses football-data's named bookmakers' odds with no quote timestamps, and the futures sleeve uses Yahoo's continuous front months with back-adjusted rolls (#464).
+- **Single-source concentration.** Even though all four drawn sleeves stay in the pool, 83.8% of risk comes from `football-odds-dispersion-named-books`. Any live account limits or stale-quote slippage on bookmakers would hit most of the return.
+
+## Literature
+
+All cited sources are already covered in `docs/literature/` or open issues: DeMiguel, Garlappi and Uppal (2009) in `docs/literature/optimal-versus-naive-diversification.md`, Jensen, Johnson and Mercer (2000) #1957, Kang, Rouwenhorst and Tang (2020) #1107, Kwan (1996) #1483 and Kaunitz, Zhong and Kreiner (2017) #67. No new literature issue was opened.
