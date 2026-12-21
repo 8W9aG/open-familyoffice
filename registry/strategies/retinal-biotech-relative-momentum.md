@@ -4,9 +4,9 @@ Added alongside the registration of `KOD`, `REGN`, `EYPT`, `OCUL`, and `XBI` (#3
 
 ## In brief
 
-- **Claim:** Retinal biopharmaceutical stocks that outperform both zero and the broader biotech ETF (`XBI`) over the prior six months continue to outperform on a risk-adjusted basis over the next month, while inverse-volatility sizing dampens clinical-trial gap risk.
-- **Rule:** Each month, rank `KOD`, `REGN`, `EYPT`, and `OCUL` on their trailing 126-day return relative to `XBI`; hold up to the top two whose 126-day absolute return and relative return vs. `XBI` are both strictly positive, weighted inversely by 63-day volatility and capped at 50% each, with idle cash in three-month Treasury bills.
-- **Result:** Sharpe +0.22 against benchmark +0.61 from 2006 to 2026, with a maximum drawdown of −87.2% against −77.0%; rejected.
+- **Claim:** Retinal biotech stocks beating zero and `XBI` over six months outperform on a risk-adjusted basis next month.
+- **Rule:** Monthly, hold up to the top two of `KOD`, `REGN`, `EYPT`, `OCUL` on 126-day return over `XBI` when both absolute and relative returns are positive, inverse-63d-vol weighted, capped at 50%; else bills.
+- **Result:** Net Sharpe +0.22 vs. +0.61 (2006–2026), max drawdown −87.2% vs. −77.0%; rejected.
 
 ## The claim
 
