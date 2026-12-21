@@ -48,6 +48,7 @@ def sizing(lines: list[dict]) -> str:  # long-function: one figure, its text fir
 
     starts = [0.0, 22.0, 44.0, 66.0]
     styles: list[str] = []
+    # Reveal each portfolio bar in sequence so readers can compare Sharpe and drawdown.
     for idx, ((key, label, fill), (cls, css)) in enumerate(
         zip(SIZING_ORDER, counter("rs", starts, CYCLE), strict=True)
     ):
@@ -97,6 +98,7 @@ def beta_hedge(lines: list[dict]) -> str:  # long-function: one figure, its text
     gap = 6.0
     group_w = len(series) * bar_w + (len(series) - 1) * gap
     y0 = panel.y(0.0)
+    # Draw three adjacent bars per ticker so unhedged and hedged Sharpe sit side by side.
     for g_idx, r in enumerate(rows):
         xc = panel.x(g_idx + 0.5)
         left = xc - group_w / 2
