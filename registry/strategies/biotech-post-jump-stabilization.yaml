@@ -1,0 +1,39 @@
+name: Biopharma post-jump pullback and volatility-compression reversion
+description: "Weekly post-catalyst stabilization proxy across 13 registered biopharma stocks (KOD, REGN, EYPT, OCUL, BIIB, GILD, AMGN, ABBV, BMY, JNJ, LLY, MRK, PFE), grounded in Corwin (2003). Biotech equities often follow large positive clinical catalysts with immediate follow-on equity offerings that create temporary inelastic-demand pullbacks before stabilizing. Each week it holds biopharma stocks with a trailing 63-day gain above 20%, a 10-day pullback below -5%, and 5-day volatility below 20-day volatility, weighted inversely by 63-day volatility and capped at 33% per name so idle cash earns three-month Treasury bills. Exact 424B5 SEO and ClinicalTrials.gov catalyst calendars wait on #3804. The benchmark is 1/N of the 13 biopharma stocks bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [KOD, REGN, EYPT, OCUL, BIIB, GILD, AMGN, ABBV, BMY, JNJ, LLY, MRK, PFE]
+parameters:
+  runup_window: 63
+  min_runup: 0.20
+  pullback_window: 10
+  max_pullback: -0.05
+  short_vol: 5
+  long_vol: 20
+  vol_window: 63
+  cap: 0.33
+rule:
+  score: return(price, runup_window)
+  when: return(price, runup_window) > $min_runup and return(price, pullback_window) < $max_pullback and volatility(price, short_vol) < volatility(price, long_vol)
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    cap: cap
+source:
+  cite: Corwin (2003)
+  sample_end: 1998
+  published: 2003
+wanted:
+  - dataset: sec-edgar-424b5
+    provider: U.S. Securities and Exchange Commission
+    access: free
+    adds: "Point-in-time Form 424B5 prospectus supplement dates and offering prices (#3804)."
+    expected: "Replaces the price-pullback proxy with exact post-SEO offering-price anchors."
+    impact: high
+  - dataset: clinicaltrials-gov
+    provider: U.S. National Library of Medicine
+    access: free
+    adds: "Point-in-time Phase 3 primary completion dates from ClinicalTrials.gov API v2 (#3804)."
+    expected: "Enables pre-catalyst run-up entry with mechanical exit before binary readouts."
+    impact: high
