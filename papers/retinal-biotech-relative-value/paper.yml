@@ -1,0 +1,13 @@
+type: article
+title: Beta Hedging, Jump Spillovers, and Fractional Kelly Sizing in Retinal Biopharmaceutical Equities
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-21'
+version: '1.0'
+url: https://open-familyoffice.com/research/retinal-biotech-relative-value/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:0a5e1715a2fe75598c000ff09db1a8a062b21b245ee73f016aa5cf97a7a9e78f
+  description: SHA-256 of the published text above its addenda, and of its results files

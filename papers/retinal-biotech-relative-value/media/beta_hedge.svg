@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 365" width="760" height="365" role="img">
+<title>Grouped bar chart of unhedged, OLS-hedged, and jump-robust hedged Sharpe ratios.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+</style>
+<rect class="bg" width="760" height="365" rx="10"/>
+<text x="20.0" y="30.0" class="title">Jump-robust XBI beta hedging improved KOD Sharpe over OLS (0.70 vs. 0.68),</text>
+<text x="20.0" y="53.0" class="title">but clinical drawdowns stayed above 95% on all three small-cap peers</text>
+<text x="20.0" y="73.0" class="sub">126-day rolling XBI beta; jump-robust excludes |r| &gt; 4 sigma days.</text>
+<path class="grid" d="M80.0 317.0L660.0 317.0"/>
+<text x="73.0" y="321.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M80.0 260.8L660.0 260.8"/>
+<text x="73.0" y="264.8" class="small" text-anchor="end">0.2</text>
+<path class="grid" d="M80.0 204.5L660.0 204.5"/>
+<text x="73.0" y="208.5" class="small" text-anchor="end">0.5</text>
+<path class="grid" d="M80.0 148.2L660.0 148.2"/>
+<text x="73.0" y="152.2" class="small" text-anchor="end">0.8</text>
+<path class="grid" d="M80.0 92.0L660.0 92.0"/>
+<text x="73.0" y="96.0" class="small" text-anchor="end">1.0</text>
+<text x="152.5" y="335.0" class="axis" text-anchor="middle">KOD</text>
+<rect class="fneutral" x="104.5" y="125.1" width="28.0" height="191.9" rx="1.5"/>
+<text x="118.5" y="120.1" class="label" text-anchor="middle">0.85</text>
+<rect class="fc2" x="138.5" y="164.2" width="28.0" height="152.8" rx="1.5"/>
+<text x="152.5" y="159.2" class="label" text-anchor="middle">0.68</text>
+<rect class="fc1" x="172.5" y="159.3" width="28.0" height="157.7" rx="1.5"/>
+<text x="186.5" y="154.3" class="label" text-anchor="middle">0.70</text>
+<text x="297.5" y="335.0" class="axis" text-anchor="middle">REGN</text>
+<rect class="fneutral" x="249.5" y="157.5" width="28.0" height="159.5" rx="1.5"/>
+<text x="263.5" y="152.5" class="label" text-anchor="middle">0.71</text>
+<rect class="fc2" x="283.5" y="211.7" width="28.0" height="105.3" rx="1.5"/>
+<text x="297.5" y="206.7" class="label" text-anchor="middle">0.47</text>
+<rect class="fc1" x="317.5" y="210.4" width="28.0" height="106.6" rx="1.5"/>
+<text x="331.5" y="205.4" class="label" text-anchor="middle">0.47</text>
+<text x="442.5" y="335.0" class="axis" text-anchor="middle">EYPT</text>
+<rect class="fneutral" x="394.5" y="280.1" width="28.0" height="36.9" rx="1.5"/>
+<text x="408.5" y="275.1" class="label" text-anchor="middle">0.16</text>
+<rect class="fc2" x="428.5" y="308.4" width="28.0" height="8.6" rx="1.5"/>
+<text x="442.5" y="303.4" class="label" text-anchor="middle">0.04</text>
+<rect class="fc1" x="462.5" y="308.7" width="28.0" height="8.3" rx="1.5"/>
+<text x="476.5" y="303.7" class="label" text-anchor="middle">0.04</text>
+<text x="587.5" y="335.0" class="axis" text-anchor="middle">OCUL</text>
+<rect class="fneutral" x="539.5" y="259.2" width="28.0" height="57.8" rx="1.5"/>
+<text x="553.5" y="254.2" class="label" text-anchor="middle">0.26</text>
+<rect class="fc2" x="573.5" y="302.8" width="28.0" height="14.2" rx="1.5"/>
+<text x="587.5" y="297.8" class="label" text-anchor="middle">0.06</text>
+<rect class="fc1" x="607.5" y="302.4" width="28.0" height="14.6" rx="1.5"/>
+<text x="621.5" y="297.4" class="label" text-anchor="middle">0.07</text>
+<circle class="fneutral" cx="85.0" cy="358.0" r="5"/>
+<text x="95.0" y="362.0">Unhedged</text>
+<circle class="fc2" cx="163.8" cy="358.0" r="5"/>
+<text x="173.8" y="362.0">OLS XBI hedge</text>
+<circle class="fc1" cx="275.6" cy="358.0" r="5"/>
+<text x="285.6" y="362.0">Jump-robust hedge</text>
+</svg>
