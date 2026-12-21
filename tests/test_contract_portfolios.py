@@ -343,11 +343,12 @@ def test_a_contract_portfolio_s_tax_reads_the_bills_of_its_calendar(tmp_path: Pa
     monkeypatch.setattr(harness_gap, "cash_gap_test",
                         lambda *a: tested.append(a) or GapTest(0.7, 0.03, 9, 2))  # fmt: skip
     p = _folio("a", weighting="equal")
-    ev = betting_portfolios.evaluate(p, {"a": rep}, "monthly", NOW, regime="us")
+    ev = betting_portfolios.evaluate(p, {"a": rep}, "monthly", NOW, regime="us", seed=7)
     assert [list(a[3]) for a in seen] == [[b for _t, _r, b in ev.series]]
-    # The monthly test reads the same calendar, bills and scaled payoffs (#3583).
-    ((times, returns, bills, payoffs, regime, capital, _seed),) = tested
-    assert list(bills) == [b for _t, _r, b in ev.series] and regime == "us"
+    # The monthly test reads the same calendar, bills, seed and scaled payoffs (#3583).
+    ((times, returns, bills, payoffs, regime, capital, seen_seed),) = tested
+    assert list(bills) == [b for _t, _r, b in ev.series] and regime == "us" and seen_seed == 7
     assert payoffs == contract_payoffs({"a": rep}, times, returns, seen[0][4], capital)
+    assert len(contract_payoffs({"a": rep}, times, returns, seen[0][4], 0.5)) == len(payoffs)
     assert ev.metrics["monthly sharpe gap after tax"].value == 0.7
     assert ev.metrics["monthly sharpe gap p-value"].value == 0.03

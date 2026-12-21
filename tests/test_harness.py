@@ -510,6 +510,33 @@ def test_the_price_gap_test_reads_the_hardest_benchmark_after_tax_from_first():
     assert price_gap_test(run, [weak], settings, 30) == tests[0]
     with pytest.raises(ValueError, match="^the benchmark's times differ from the strategy's$"):
         price_gap_test(run, [weak, replace(strong, times=times[:1])], settings)
+    # strategy_phases._case passes the post-build offset k into price_gap_test (#3583).
+    sim = strategy_phases.Simulated(
+        kind="strategies",
+        unit="edge-s",
+        at=T0.isoformat(),
+        run=run,
+        benchmarks=(weak,),
+        oracle_ok=True,
+        survivor=None,
+    )
+    from types import SimpleNamespace
+
+    strat = Strategy(
+        "edge-s",
+        "Edge",
+        "long",
+        "daily",
+        "candidate",
+        (),
+        (),
+        source=SimpleNamespace(split=(date(2020, 7, 1),)),  # type: ignore[arg-type]
+        edges=("all",),  # type: ignore[arg-type]
+    )
+    case, _ = strategy_phases._case(sim, strat, T0, settings, None)
+    k = times.index("2020-07-02")
+    assert case.gap_test == price_gap_test(run, [weak], settings, k)
+    assert case.gap_test != price_gap_test(run, [weak], settings, 0)
 
 
 def test_a_tax_year_that_ends_before_the_first_period_is_charged_at_the_first():

@@ -109,7 +109,10 @@ def test_every_case_that_the_package_builds_names_its_times():
     import ast
     from pathlib import Path
 
-    root = Path(__file__).parents[1] / "open_familyoffice"
+    repo = Path(__file__).parents[1]
+    if repo.name == "mutants":
+        repo = repo.parent
+    root = repo / "open_familyoffice"
     missing = []
     for path in sorted(root.rglob("*.py")):
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
