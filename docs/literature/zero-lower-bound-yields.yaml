@@ -1,0 +1,5 @@
+title: Zero lower bound and Treasury yields
+credit: Swanson & Williams, 2014
+section: Bonds, FX and commodities
+status: planned
+why: Measures daily Treasury yield sensitivity to 12 macro releases (1990–2012). Two-year yields stayed responsive in 2008–2010 and became constrained only after August 2011 forward guidance, while 5- and 10-year yields stayed unconstrained. Fixed basis-point thresholds on DGS2 freeze under ZLB compression (#3791).
