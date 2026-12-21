@@ -1,0 +1,18 @@
+name: "EyePoint Pharmaceuticals"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: EYPT
+  - dataset: sec-edgar
+    symbol: "1314102"
+  - dataset: sec-xbrl
+    symbol: "1314102"
+  - dataset: sec-insiders
+    symbol: "1314102"
+wikipedia: "EyePoint Pharmaceuticals"
+aliases:
+  - eyepoint
+  - eyepoint pharmaceuticals
