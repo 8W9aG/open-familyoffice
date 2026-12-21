@@ -50,14 +50,14 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <text x="123.1" y="366.5" class="small" text-anchor="middle">-35</text>
 <rect class="fc1" x="147.9" y="163.8" width="47.6" height="1.8" rx="1.5"/>
 <text x="172.7" y="159.8" class="small" text-anchor="middle">+0</text>
-<rect class="fc3" x="197.5" y="165.7" width="47.6" height="94.9" rx="1.5"/>
-<text x="222.2" y="273.5" class="small" text-anchor="middle">-18</text>
+<rect class="fc3" x="197.5" y="165.7" width="47.6" height="95.0" rx="1.5"/>
+<text x="222.2" y="273.6" class="small" text-anchor="middle">-18</text>
 <text x="398.0" y="394.0" class="small" text-anchor="middle">2020-02 to 2020-03</text>
 <rect class="fc2" x="323.6" y="165.7" width="47.6" height="117.8" rx="1.5"/>
 <text x="348.4" y="296.4" class="small" text-anchor="middle">-22</text>
 <rect class="fc1" x="373.2" y="165.1" width="47.6" height="0.6" rx="1.5"/>
 <text x="398.0" y="161.1" class="small" text-anchor="middle">+0</text>
-<rect class="fc3" x="422.8" y="165.7" width="47.6" height="61.4" rx="1.5"/>
+<rect class="fc3" x="422.8" y="165.7" width="47.6" height="61.5" rx="1.5"/>
 <text x="447.6" y="240.1" class="small" text-anchor="middle">-12</text>
 <text x="623.3" y="394.0" class="small" text-anchor="middle">2021-12 to 2022-09</text>
 <rect class="fc2" x="549.0" y="165.7" width="47.6" height="86.4" rx="1.5"/>
@@ -65,7 +65,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <rect class="fc1" x="598.5" y="162.6" width="47.6" height="3.1" rx="1.5"/>
 <text x="623.3" y="158.6" class="small" text-anchor="middle">+1</text>
 <rect class="fc3" x="648.1" y="165.7" width="47.6" height="42.0" rx="1.5"/>
-<text x="672.9" y="220.6" class="small" text-anchor="middle">-8</text>
+<text x="672.9" y="220.7" class="small" text-anchor="middle">-8</text>
 <circle class="fc2" cx="25.0" cy="420.0" r="5"/>
 <text x="35.0" y="424.0">HYG bought and held</text>
 <circle class="fc1" cx="176.4" cy="420.0" r="5"/>

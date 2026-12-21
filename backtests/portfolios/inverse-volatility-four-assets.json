@@ -1,6 +1,7 @@
 {
   "portfolio": "inverse-volatility-four-assets",
   "fingerprint": "fc58f681d93e661d35ecdff488879e6c968e243472daaf04a758436266528952",
+  "context": "0f6485fa8366999a48aa70ee0e8084357adfae0dc9904ef1f038638694576670",
   "run": "2026-12-16T05:49:34.859382+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

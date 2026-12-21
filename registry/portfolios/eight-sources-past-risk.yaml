@@ -1,0 +1,28 @@
+name: Eight sources of return, sized from the past
+description: "A revision of eight-sources-equal-risk (#3668). It holds the same eight strategies at the same shares of the risk, in one pool of capital with a budget of 1. Only the sizes change. The parent divides each target volatility by the volatility of the member's whole record, so its sizes know the future. Here each size reads only the days before: 2% a year over the volatility of the member's daily returns over the bills so far. Company quality, futures and gold have two-thirds of that. A member waits 365 days after its first position before it has a size, and until then its share stays in bills. A new size takes effect when it is more than 5% away from the one in use, and the pool pays the cost of each change. The claim is that most of the parent's Sharpe ratio doesn't need the hindsight. The search counts the parent's 100 trials and this one. The rules were fixed before the test."
+status: prelive
+weighting: shared_pool
+strategies:
+  - strategy: crypto-dollar-falling
+  - strategy: kalshi-gdp-stock-quarter
+  - strategy: football-odds-dispersion-named-books
+  - strategy: gross-profitability-sp100
+  - strategy: pre-fomc-drift-hourly
+  - strategy: vwehx-lending-standards
+  - strategy: futures-risk-parity-commodities-vol-target
+  - strategy: gold-real-yield-shock-exit
+pool:
+  budget: 1
+  risks:  # a volatility of 2% a year; two-thirds of that for the three that overlap
+    crypto-dollar-falling: 0.02
+    kalshi-gdp-stock-quarter: 0.02
+    football-odds-dispersion-named-books: 0.02
+    gross-profitability-sp100: 0.013333
+    pre-fomc-drift-hourly: 0.02
+    vwehx-lending-standards: 0.02
+    futures-risk-parity-commodities-vol-target: 0.013333
+    gold-real-yield-shock-exit: 0.013333
+  warm_up: 365
+  search:
+    trials: 101
+    variance: 0.08467

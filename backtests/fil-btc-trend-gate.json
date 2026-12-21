@@ -55,8 +55,8 @@
     },
     {
       "name": "survivorship",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#231): its data keep delisted assets"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#3684): it names 1 coin (FIL-USD) other than bitcoin and ether, and its rule doesn't read which coins were the largest at the time. The list was chosen after the run's start on 2021-01-29, so it can favour coins that lasted or did well since"
     },
     {
       "name": "regulated venues",

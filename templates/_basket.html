@@ -1,7 +1,6 @@
 {% extends "base.html" %}
 {% from "_units.html" import trail, fact, head, unit_link %}
-{% from "_unit_index.html" import table, pill with context %}
-{% macro strategy_tags(s) %}{{ pill(s.horizon) }} {{ pill(s.status) }}{% endmacro %}
+{% from "_unit_index.html" import table, strategy_tags with context %}
 {% block title %}{{ unit.name }} · {{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
 {{ trail(root, kind, title, unit.id) }}

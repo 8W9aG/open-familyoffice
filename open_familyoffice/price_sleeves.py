@@ -103,7 +103,7 @@ def moving_cost(s: PriceSleeve, at: str, moved: float) -> float:
     start's closes. Each ticker that the sleeve holds in the period makes one fill of
     ``moved × capital × |w| / price`` units. :func:`futures.fill` charges it as
     :func:`harness.simulate` does: with the ticker's venue (:func:`fills.payer`), its spread
-    that month and its multiplier. Before the run's first period and after its last, the
+    then and its multiplier. Before the run's first period and after its last, the
     sleeve is cash, so a move costs nothing.
 
     Args:
@@ -127,7 +127,7 @@ def moving_cost(s: PriceSleeve, at: str, moved: float) -> float:
         quantity = moved * s.capital * abs(w) / price
         if quantity <= 0:
             continue
-        spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
+        spread = m.spread(ticker, start) * price
         cost += futures.fill(payer(m, ticker, s.model), price, quantity, spread,
                              m.multipliers.get(ticker, 1.0))  # fmt: skip
     return cost / s.capital

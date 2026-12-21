@@ -1,6 +1,7 @@
 {
   "portfolio": "cross-asset-daily-invvol-earning-sleeves",
   "fingerprint": "e6cf6375081b76a7f59b129ad82170d1c4e86ca5d8103cce07b5240a55c4826e",
+  "context": "f4206b9c73fd4c1934394455c5452b0662fbf6a752004d78d629c49a9e1d27c4",
   "run": "2026-12-16T06:03:44.871991+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

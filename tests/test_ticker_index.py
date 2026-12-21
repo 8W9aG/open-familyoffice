@@ -8,7 +8,10 @@ from labinacan.site import build as site_build
 
 from open_familyoffice import site, units
 from open_familyoffice import ticker_index as ti
-from tests.test_units import root  # noqa: F401  (a fixture)
+from open_familyoffice import unit_index as si
+from open_familyoffice.units import Source
+from tests.test_backtests_site import _kept
+from tests.test_units import STRATEGY, _write, root  # noqa: F401  (root is a fixture)
 
 TEMPLATES = Path(__file__).parents[1] / "templates"
 
@@ -18,8 +21,13 @@ def _ticker(id_, market="equities", added=None, tradable=True):
     return ti.TickerRow(unit, added)
 
 
-def _ticker_pages(rows):
-    return ti.pages([r.unit for r in rows], {r.unit.id: {"row": r} for r in rows})
+def _ticker_pages(rows, strategies=()):
+    return ti.pages([r.unit for r in rows], {r.unit.id: {"row": r} for r in rows}, list(strategies))
+
+
+def _strategy(id_, sharpe=None, verdict=None, **uses):
+    unit = SimpleNamespace(id=id_, **{"tickers": [], "reads": [], "datasets": [], **uses})
+    return si.Row(unit, verdict, "", None, None, None, sharpe, None, None, None, None, None)
 
 
 def test_the_market_pages_name_every_market_once_and_no_other():
@@ -61,6 +69,8 @@ def test_a_ticker_called_as_a_page_clashes_whatever_its_case():
     for name in ("Equities", "index", "sports-betting"):
         with pytest.raises(ValueError, match=f"called {name}: that page"):
             _ticker_pages([_ticker(name), _ticker("ok")])
+    with pytest.raises(ValueError, match="called FX, index: that page"):  # each one is named
+        _ticker_pages([_ticker("index"), _ticker("FX")])
     assert "economic.html" not in _ticker_pages([_ticker("ECON")])  # a prefix isn't a clash
 
 
@@ -105,7 +115,8 @@ def test_the_tickers_index_and_a_market_page_are_built(root, tmp_path):  # noqa:
     assert 'aria-current="page">Equities</span>' in equities
     assert 'href="../tickers/economic.html">Economic series</a>' in equities
     assert 'href="../tickers/index.html">Back to the overview</a>' in equities
-    assert "Equities: every ticker, newest first" in equities and "12 tickers." in equities
+    assert ">Equities</h1>" in equities and "12 tickers. Research reports:" in equities
+    assert "Newest first, by the date each ticker was added" in equities
     assert 'aria-current="page">Economic series</span>' in economic and "1 ticker." in economic
 
 
@@ -194,3 +205,96 @@ def test_tickers_index_and_ticker_pages_show_reports_badges_coverage_and_profile
 
     dgs = (out / "tickers" / "DGS10.html").read_text()
     assert "No research report yet." in dgs and "No data in this build." in dgs
+
+
+def test_a_market_lists_the_strategies_that_hold_its_tickers_by_sharpe_ratio():
+    tickers = [_ticker("E1"), _ticker("E2"), _ticker("EURUSD", "fx"), _ticker("BTC", "crypto")]
+    strategies = [
+        _strategy("none", tickers=["E1"]),
+        _strategy("low", -0.5, "paper trade", tickers=["E1", "E2"]),
+        _strategy("both", 0.4, "candidate", tickers=["E2", "EURUSD"]),
+        _strategy("high", 2.0, "rejected", tickers=["E2"]),
+        _strategy("reader", 9.0, tickers=["EURUSD"], reads=["E1"]),  # it only reads an equity
+    ]
+    found = _ticker_pages(tickers, strategies)
+    on = {m.slug: [r.unit.id for r in m.strategies] for m in found["index.html"]["markets"]}
+    assert on == {
+        "equities": ["high", "both", "low", "none"],  # whatever the verdict, None last
+        "fx": ["reader", "both"],  # "both" is on each of its markets' pages
+        "crypto": [],
+    }
+    page = found["equities.html"]
+    assert page["market"].tradable and page["best"] == si.SHOWN
+    assert page["shown"] is si.shown and page["metric_text"] is si.metric_text
+    assert page["metric_label"]("time in market") == si.labels.label("time in market")
+
+
+def test_the_economic_series_list_the_strategies_that_read_one():
+    source = Source(dataset="fred", symbol="DGS10")
+    rate = _ticker("DGS10", units.ECONOMIC, tradable=False)
+    rate.unit.sources = [source]
+    other = _ticker("CPI", units.ECONOMIC, tradable=False)
+    other.unit.sources = []
+    strategies = [
+        _strategy("by-source", 0.1, tickers=["E1"], datasets=[source]),
+        _strategy("by-name", 0.7, tickers=["E1"], reads=["CPI"]),
+        _strategy("neither", 3.0, tickers=["E1"]),
+    ]
+    page = _ticker_pages([_ticker("E1"), rate, other], strategies)["economic.html"]
+    assert [r.unit.id for r in page["market"].strategies] == ["by-name", "by-source"]
+    assert not page["market"].tradable
+
+
+def _site(root, out, backtests=None):  # noqa: F811
+    section = site.units_section(root, None, backtests)
+    site_build.build(out, templates=TEMPLATES, sections=(section,))
+    return {p.name: p.read_text() for p in (out / "tickers").iterdir()}
+
+
+def test_a_market_page_shows_its_strategies_above_its_tickers(root, tmp_path):  # noqa: F811
+    _write(root, "strategies", "rate-reader", STRATEGY.format(tickers="AAA") + "reads: [DGS10]\n")
+    (root / "tickers" / "BOND.yaml").write_text(
+        (root / "tickers" / "AAA.yaml").read_text().replace("market: equities", "market: bonds")
+    )
+    built = _site(root, tmp_path / "dist", tmp_path / "none")
+    equities, economic, index = (built[f"{p}.html"] for p in ("equities", "economic", "index"))
+    assert 'href="#strategies">3 strategies</a>' in equities
+    assert 'href="#tickers">2 tickers</a>' in equities
+    assert equities.index('<h2 id="strategies"') < equities.index('<h2 id="tickers"')
+    assert 'href="../strategies/pair.html"' in equities and "<details" not in equities
+    assert "The order is a guide." in equities and "net of costs" in equities
+    assert ">Strategies that read these series</h2>" in economic
+    assert 'href="../strategies/rate-reader.html"' in economic
+    assert "No strategy holds one of these tickers yet." in built["bonds.html"]
+    assert 'href="#strategies">0 strategies</a>' in built["bonds.html"]
+    # The overview links to each market's strategies, and has no table of them.
+    assert 'equities.html#strategies">3 strategies that hold them, by Sharpe ratio</a>' in index
+    assert 'economic.html#strategies">' in index and 'bonds.html#strategies"' not in index
+    assert "../strategies/pair.html" not in index
+
+
+def test_more_than_ten_strategies_fold_the_others_away(root, tmp_path):  # noqa: F811
+    for i in range(si.SHOWN - 2):  # with the fixture's two, exactly SHOWN
+        _write(root, "strategies", f"s{i}", STRATEGY.format(tickers="AAA"))
+    assert "<details" not in _site(root, tmp_path / "ten", tmp_path / "none")["equities.html"]
+    _write(root, "strategies", "z-last", STRATEGY.format(tickers="AAA"))
+    page = _site(root, tmp_path / "more", tmp_path / "none")["equities.html"]
+    first, folded = page.split("<details", 1)
+    folded = folded.split("</details>")[0]
+    assert ">Show the other 1</summary>" in folded
+    assert first.count('href="../strategies/') - first.count("strategies/index.html") == si.SHOWN
+    assert "../strategies/z-last.html" in folded and "../strategies/z-last.html" not in first
+
+
+def test_a_new_backtest_changes_its_market_s_page_in_a_cached_build(root, tmp_path):  # noqa: F811
+    # The build's memo keeps parts by their inputs (#3353), so no page can go stale.
+    from open_familyoffice.site_cache import memo
+
+    (tmp_path / "backtests").mkdir()
+    with memo.active(tmp_path / "cache"):
+        before = _site(root, tmp_path / "before", tmp_path / "backtests")["equities.html"]
+        _kept(root, tmp_path / "backtests")  # a rejected "pair", with a Sharpe ratio of 0.50
+        after = _site(root, tmp_path / "after", tmp_path / "backtests")["equities.html"]
+    assert "Rejected</span>" not in before and before.index("hold-a") < before.index("pair.html")
+    assert "Rejected</span>" in after and ">+0.50</td>" in after
+    assert after.index("strategies/pair.html") < after.index("strategies/hold-a.html")

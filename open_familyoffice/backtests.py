@@ -26,6 +26,7 @@ from open_familyoffice.labels import SUMMARY, periods_a_year, rho_of, yearly
 from open_familyoffice.metrics import sharpe_ratio
 from open_familyoffice.out_of_sample import NAME, SECTION, check, heading, split, table
 from open_familyoffice.overnight.opens import AT_CLOSE
+from open_familyoffice.quotes import hourly_key
 from open_familyoffice.units import HOURLY, REGISTRY
 from open_familyoffice.verdict import PROTOCOL_VERSION, applies, over_bills
 
@@ -150,10 +151,9 @@ def context_fingerprint(registry: Any, unit: Any, protocol: int | None = None) -
         # names them hashes them, so the other records keep their hash (#2852).
         if ticker.events is not None:
             tickers[name]["events"] = ticker.events
-        # An hourly strategy's bars come from a ticker's hourly source, when it has one. Only
-        # then is it hashed, so the other records keep their hash (#1360).
+        # Only an hourly strategy with an hourly source hashes it, so others keep theirs (#1360).
         if unit.horizon == HOURLY and ticker.hourly is not None:
-            tickers[name]["hourly"] = f"{ticker.hourly.dataset}/{ticker.hourly.symbol}"
+            tickers[name]["hourly"] = hourly_key(ticker.hourly, spread)
     # Protocol 10 changed the rule only for a unit that trades or reads a future (#2836).
     futured = reads_future(registry, unit)
     what: dict[str, Any] = {
@@ -386,53 +386,6 @@ def recorded_family(
         return rows, statistics.variance(ratios) if len(ratios) > 1 else 0.0
 
     return family_on
-
-
-def portfolio_fingerprint(registry: Any, portfolio: Any, code: Path = STRATEGIES) -> str:
-    """The SHA-256 of what decides a portfolio's backtest result (#614).
-
-    Args:
-        registry: Loaded registry holding the portfolio's strategies.
-        portfolio: The portfolio (``units.Portfolio``).
-        code: Folder of coded strategy modules.
-
-    Returns:
-        SHA-256 hex of holdings, weights, weighting, window, cap, buffer, regime, pool and members.
-    """
-    what: dict[str, Any] = {
-        "holdings": [{"strategy": h.strategy, "weight": h.weight,
-                      "fingerprint": fingerprint(registry.strategies[h.strategy], code)}
-                     for h in portfolio.holdings],
-        "weighting": portfolio.weighting,
-        "window": portfolio.window,
-        # A field goes in only when it is set, so the other portfolios keep their fingerprints.
-        **({"cap": portfolio.cap} if portfolio.cap is not None else {}),
-        **({"buffer": b} if (b := getattr(portfolio, "buffer", None)) is not None else {}),
-        **({"regime": {**r.hashed(), "signal": fingerprint(r.signal, code)}}
-           if (r := getattr(portfolio, "regime", None)) is not None else {}),
-        **({"pool": p.hashed()} if (p := getattr(portfolio, "pool", None)) is not None else {}),
-    }  # fmt: skip
-    text = json.dumps(what, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(text.encode()).hexdigest()
-
-
-def load_portfolio(unit: Any, registry: Any, folder: Path = PORTFOLIO_BACKTESTS) -> Recorded | None:
-    """A portfolio's recorded backtest in ``backtests/portfolios/<id>.json``, or None.
-
-    Args:
-        unit: The portfolio (``units.Portfolio``).
-        registry: Loaded registry used to verify :func:`portfolio_fingerprint`.
-        folder: Folder holding portfolio backtest JSON records.
-
-    Returns:
-        Recorded backtest with staleness flag, or None when absent.
-    """
-    path = folder / f"{unit.id}.json"
-    if not path.is_file():
-        return None
-    record = json.loads(path.read_text(encoding="utf-8"))
-    same = record.get("fingerprint") == portfolio_fingerprint(registry, unit)
-    return Recorded(record, same)
 
 
 def compact(series: Sequence[Sequence[Any]]) -> list[list[Any]]:

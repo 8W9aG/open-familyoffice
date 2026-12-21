@@ -25,10 +25,12 @@ tick does this, in order:
    replay's newest decision time, with its paper account's new periods
    (:func:`contract_paper.act`, #1755). A betting strategy pulls The Odds API's quotes and
    scores, bets before kick-off and settles from the scores (:mod:`paper_trading.betting`, #3252).
+   Once the tick has kept its work, it reads Kalshi's books for the new decisions (#3725).
 4. **Portfolios.** A live portfolio acts at the start of the newest closed bar in each period of
    its holdings' finest horizon (:func:`act_portfolio`, #1262). Its strategies are all live
    (:func:`units.load` checks it). It combines each strategy's targets as of that bar by its
-   weight, and fills at that bar's close. With no weights, each strategy gets an equal share.
+   weight, and fills at that bar's close. With no weights, each gets an equal share. A regime
+   portfolio keeps its state in its ledger (:mod:`switching.paper`, #3272).
 5. **Holes.** The tick lists each series that has failed for :data:`STALE_AFTER` with no
    passing pull (:func:`stale`). The Modal app fails its run while the list isn't empty, so a
    pull that never passes is seen (#2603).
@@ -59,7 +61,7 @@ from open_familyoffice import (
 from open_familyoffice import strategies as code
 from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import odds_api
-from open_familyoffice.data.markets import insider_owners
+from open_familyoffice.data.markets import insider_owners, kalshi
 from open_familyoffice.data.markets.fetchers import (
     FETCHERS,
     ROOTED,
@@ -73,6 +75,7 @@ from open_familyoffice.data.markets.web import redact
 from open_familyoffice.event_contracts import events_of
 from open_familyoffice.graphs import HORIZON, Graph, graph
 from open_familyoffice.paper_trading import betting as betting_paper
+from open_familyoffice.paper_trading import kalshi_books
 from open_familyoffice.pooling import paper as pool_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
@@ -82,6 +85,7 @@ from open_familyoffice.storage.pull_holes import PASSED as PASSED
 from open_familyoffice.storage.pull_holes import STALE_AFTER as STALE_AFTER
 from open_familyoffice.storage.pull_holes import stale
 from open_familyoffice.store import Store, series_key
+from open_familyoffice.switching import paper as regime_paper
 from open_familyoffice.tick_reads import (
     data_at,
     decision_time,
@@ -115,21 +119,20 @@ class Report:
     stale: list[str] = field(default_factory=list)  # the series that :func:`stale` lists
 
 
-def _active_needs(
-    registry: Registry, statuses: Collection[str] = ACTIVE
-) -> dict[Series, list[str]]:
-    """Each series that an active strategy or pool needs, with every horizon requesting it.
+def _active_needs(registry: Registry,
+                  statuses: Collection[str] = ACTIVE) -> dict[Series, list[str]]:  # fmt: skip
+    """Each series that an active strategy, pool or regime needs, with every horizon asking.
 
     Args:
         registry: The registry.
-        statuses: The statuses of the strategies to read. The default is every active status.
+        statuses: The statuses of the strategies, and of the portfolios whose regimes, to read.
             Every active pool's gate series is in the result with any statuses.
 
     Returns:
         Requested horizons keyed by ``(source, bars_horizon)``.
     """
     wanted: dict[Series, list[str]] = {}
-    for s in registry.strategies.values():
+    for s in [*registry.strategies.values(), *regime_paper.conditions(registry)]:
         if s.status not in statuses:
             continue
         # An hourly strategy reads a ticker's hourly source too, when it has one (#1360).
@@ -151,8 +154,8 @@ def _active_needs(
         # Read-only tickers pull only their price series at the strategy's bars (#1411).
         read_prices = [registry.tickers[t].price(bar_horizon(s.horizon)) for t in s.reads]
         for source in [*tickers, *read_prices, *s.datasets, *code.filed(registry, s)]:
-            if source.dataset in code.HOURLY_ONLY:
-                continue  # pull-gdelt pulls every ticker's news at once, not one per series
+            if source.dataset in (*code.HOURLY_ONLY, *betting.MATCH_DATASETS):
+                continue  # pull-gdelt pulls all news at once, and match tables come by hand
             # Form 4 sums and page views have daily bars only, pulled once a day (#908, #1334).
             if source.dataset in code.DAILY_ONLY:
                 wanted.setdefault((source, DAILY), []).append(DAILY)
@@ -193,9 +196,8 @@ def needs(registry: Registry, graphs: Iterable[Graph] | None = None) -> dict[Ser
     Returns:
         The horizon to pull each series and bars at: the strategies' series in the order
         they name them, then the graphs' members, then each prediction-market series, then
-        each ticker's Wikipedia article. A
-        series that hourly and daily strategies both read is two entries, one for each bars'
-        horizon (#840).
+        each ticker's Wikipedia article. A series that hourly and daily strategies both read
+        is two entries, one for each bars' horizon (#840).
     """
     wanted = _active_needs(registry)
     for g in [graph(registry)] if graphs is None else graphs:
@@ -247,8 +249,8 @@ def pull(
         now: The tick's time.
 
     Returns:
-        Each series' status, by ``<dataset>/<symbol>``, with ``@hourly`` for hourly bars:
-        "ok", "not due", "no bars" (first pull returned nothing), or why it failed.
+        Each series' status, by ``<dataset>/<symbol>``, with ``@hourly`` for hourly bars: "ok",
+        "not due", "no bars" (first pull returned nothing), or why it failed.
     """
     clear_xbrl()
     insiders.clear()
@@ -388,8 +390,7 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     at = portfolio_decision_time(registry, store, p, now)
     if isinstance(at, str):
         return at
-    held = [registry.strategies[h.strategy] for h in p.holdings]
-    bars = bar_horizon(finest([s.horizon for s in held]))
+    bars = bar_horizon(finest([registry.strategies[h.strategy].horizon for h in p.holdings]))
     prices = fills(registry, store, p.tickers, at, bars, now=now, fallback=True)
     # Each strategy's latest targets at or before ``at``, drifted to ``at`` by the fill prices.
     # The backtest drifts a member's book between its decisions by the same rule (#2068).
@@ -404,14 +405,18 @@ def act_portfolio(registry: Registry, store: Store, portfolio_id: str, now: date
     closes = {}  # pragma: no mutate, equivalent: no other weighting reads it
     if p.weighting in WINDOWED_WEIGHTINGS:
         closes = portfolio_closes(registry, store, p.tickers, at, bars)
+    regime = regime_paper.decide(registry, store, p, at)  # None for another weighting (#3272)
+    if isinstance(regime, str):
+        return regime
     combined: dict[str, float] = {}
-    for sid, weight in holding_weights(p, shares, closes).items():
+    by_strategy = regime.weights if regime else holding_weights(p, shares, closes)
+    for sid, weight in by_strategy.items():
         for ticker, share in shares[sid].items():
             combined[ticker] = combined.get(ticker, 0.0) + weight * share
     if p.buffer is not None:  # as the backtest does, on the weights drifted to now (#1640)
         drifted = drifted_at(store.ledger("portfolios", p.id), at, prices)
         combined = net_buffer(combined, drifted, p.buffer)
-    store.act("portfolios", p.id, at, combined, prices)
+    store.act("portfolios", p.id, at, combined, prices, regime.line if regime else None)
     store.acted("portfolios", p.id, at)
     return "acted"
 
@@ -424,6 +429,7 @@ def run(
     implementation: Callable[[str], code.Targets | None] = code.implementation,
     odds: odds_api.Get = odds_api.request,
     checkpoint: Callable[[], None] = lambda: None,
+    books: kalshi.Get = kalshi.get,
 ) -> Report:
     """Run one tick: plan, pull the live units' series, let them act, then pull the rest.
 
@@ -440,6 +446,7 @@ def run(
         odds: Makes a request of The Odds API for a betting strategy (:mod:`paper_trading.betting`).
         checkpoint: Keeps what the tick wrote so far, after the units act and before the
             other pulls, such as a commit of the Modal Volume.
+        books: Reads Kalshi's order books of the matches just decided (:mod:`kalshi_books`).
 
     Returns:
         What the tick did.
@@ -447,8 +454,7 @@ def run(
     Raises:
         ValueError: An active strategy reads a dataset that has no fetcher in ``fetchers``.
     """
-    missing = missing_fetchers(_active_needs(registry), fetchers)
-    if missing:
+    if missing := missing_fetchers(_active_needs(registry), fetchers):
         raise ValueError(f"no fetcher for dataset(s): {', '.join(missing)}")
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
@@ -468,6 +474,7 @@ def run(
             if p.status == LIVE:
                 report.actions[f"portfolios/{p.id}"] = act_portfolio(registry, store, p.id, now)
     checkpoint()  # after the batch, so the state has the actions (#3616)
+    report.pulls.update(kalshi_books.pull(registry, store, now, books))  # #3725
     report.pulls.update(pull(store, fetchers, rest, now))
     return report
 

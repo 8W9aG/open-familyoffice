@@ -6,3 +6,5 @@ currency: EUR
 sources:
   - dataset: football-data
     symbol: I2
+  - dataset: kalshi-matches
+    symbol: I2

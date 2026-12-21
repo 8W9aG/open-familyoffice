@@ -6,3 +6,5 @@ currency: EUR
 sources:
   - dataset: football-data
     symbol: F2
+  - dataset: kalshi-matches
+    symbol: F2

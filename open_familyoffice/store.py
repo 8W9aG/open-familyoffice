@@ -52,7 +52,13 @@ from open_familyoffice.records import (
     public as public,
 )
 from open_familyoffice.schedule import BAR_HORIZONS, DAILY
-from open_familyoffice.storage import false_bars, late_posts, proxy_facts, share_counts
+from open_familyoffice.storage import (
+    false_bars,
+    late_posts,
+    proxy_facts,
+    settled_bars,
+    share_counts,
+)
 from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.storage.state import STATE as STATE
 from open_familyoffice.storage.state import TickState
@@ -210,7 +216,8 @@ class Store(GraphVersions, TickState):
         """Every line of a series, in the order the tick wrote them, with its ``seen_at``.
 
         It leaves out the bars that are known to be false (:mod:`storage.false_bars`, #2292,
-        #2625, #3275).
+        #2625, #3275). It leaves out what was seen of a continuous future's daily bar before a
+        later weekday bar existed (:mod:`storage.settled_bars`, #3741).
         It also corrects the :data:`KNOWN` of the series that FRED posts later than their
         vintage's date (:mod:`storage.late_posts`, #2297). It leaves out a share count that a
         filer tagged in thousands or millions (:mod:`storage.share_counts`, #2532). It leaves out
@@ -226,7 +233,9 @@ class Store(GraphVersions, TickState):
         lines = late_posts.corrected(source, self.raw_records(source, horizon))
         lines = share_counts.without(source, lines)
         lines = proxy_facts.without(source, lines)
-        return false_bars.without(source, lines) if horizon == DAILY else lines
+        if horizon != DAILY:
+            return lines
+        return settled_bars.settled(source, false_bars.without(source, lines))
 
     def raw_records(self, source: Source, horizon: str = DAILY) -> list[dict[str, Any]]:
         """Every line of a series' file as the fetcher made it, for code that writes a file.
@@ -331,7 +340,7 @@ class Store(GraphVersions, TickState):
         return self._lines(Path(PULLS))
 
     def act(self, kind: str, unit: str, now: datetime, targets: dict[str, float],
-            prices: dict[str, float]) -> None:  # fmt: skip
+            prices: dict[str, float], regime: dict[str, Any] | None = None) -> None:  # fmt: skip
         """Record one paper-trading action: the unit's target weights, and the prices.
 
         Args:
@@ -340,9 +349,11 @@ class Store(GraphVersions, TickState):
             now: When the tick acted.
             targets: The share of the unit's capital in each ticker.
             prices: Each ticker's latest price when the tick acted.
+            regime: A regime portfolio's state (``switching.paper``, #3272), or None.
         """
         self._append(Path(LEDGERS) / kind / f"{unit}.jsonl",
-                     {"at": now.isoformat(), "targets": targets, "prices": prices})  # fmt: skip
+                     {"at": now.isoformat(), "targets": targets, "prices": prices,
+                      **({} if regime is None else {"regime": regime})})  # fmt: skip
 
     def act_contracts(self, kind: str, unit: str, now: datetime, orders: list[dict[str, Any]],
                       returns: list[list[Any]]) -> None:  # fmt: skip

@@ -1,0 +1,17 @@
+{
+  "id": "draw-1220140146",
+  "drawn_at": "2026-12-20T14:01:46.031501+00:00",
+  "seed": 31501,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "quarterly",
+  "unit": "kalshi-fed-far-favourites-bill-veto",
+  "notes": [],
+  "redraws": [
+    "market futures options: no registered dataset prices it",
+    "market options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1220140146"
+}

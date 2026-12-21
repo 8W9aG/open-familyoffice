@@ -1,0 +1,33 @@
+name: Nasdaq-100 futures when leveraged funds are shorter than usual
+description: "From NQ's research report (docs/tickers/NQ.md, section 8, data_through 2026-12-10): a crowded short by leveraged funds may unwind and push the index up. Each week it reads the leveraged funds' net position in Nasdaq-100 futures, in contracts, from the CFTC's Traders in Financial Futures report (tff.NQ) as released by then. It takes that position's z-score over the last 156 reports. It holds NQ (CME E-mini Nasdaq-100 futures, Yahoo's front month, back-adjusted by ratio at each roll) long with the whole book when the z-score is below 0, that is when the position is below its three-year mean, and bills otherwise. The values are the report's, not tuned. The report's history is known only from December 2010. The benchmark is NQ held all the time. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [NQ]
+datasets:
+  - {dataset: cftc-cot, symbol: tff.NQ}
+parameters:
+  history: 156
+  zero: 0
+rule:
+  score: price
+  when: zscore(series(cftc-cot.tff.NQ, lev_net), history) < $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: NQ's research report (docs/tickers/NQ.md, data_through 2026-12-10)
+  sample_end: 2026-12-10
+wanted:
+  - dataset: cftc-cot
+    provider: Commodity Futures Trading Commission
+    access: free
+    adds: "The Traders in Financial Futures report with options combined (futures and options) for the Nasdaq-100, in place of futures only, so the leveraged funds' position includes their options."
+    expected: "A fuller view of leveraged funds' position. The futures-only result was near random timing (exposure null p = 0.45), so a large change is unlikely."
+    impact: low
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: "about USD 199 a month (CME Standard)"
+    adds: "Daily bars of each E-mini Nasdaq-100 contract, so the series can be back-adjusted with a stated roll, in place of Yahoo's front month."
+    expected: "Removes roll jumps from the returns that the rule holds or misses. Most likely does not change the verdict."
+    impact: low

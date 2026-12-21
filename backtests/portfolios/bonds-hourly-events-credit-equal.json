@@ -1,6 +1,7 @@
 {
   "portfolio": "bonds-hourly-events-credit-equal",
   "fingerprint": "18006910a03609f9dfaddc10b7b5eb29bee85a80070c3043677827288cedd3fe",
+  "context": "ac2419a8d93c5e68bf4bc7db76cf8d5ed39cc583449707790596c7e0657ff09f",
   "run": "2026-12-16T05:15:51.642548+00:00",
   "start": "1980-01-03T05:00:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",

@@ -18,7 +18,7 @@ from open_familyoffice.costs import CostModel
 from open_familyoffice.data.markets.actions import basis
 from open_familyoffice.evaluation import Check
 from open_familyoffice.harness import Run, Settings, evaluate, evaluated
-from open_familyoffice.phases import simulated, strategy_phases
+from open_familyoffice.phases import portfolio_backtests, simulated, strategy_phases
 from open_familyoffice.phases.simulated import Rerun, Simulated, Suspect, Unsimulated
 from open_familyoffice.storage import suspect_bars
 from open_familyoffice.units import Dataset, Holding, Portfolio, Registry, Source, Strategy, Ticker
@@ -281,7 +281,7 @@ def test_unit_keys_hash_the_spec_and_the_costs_without_the_protocol(monkeypatch)
     monkeypatch.setattr(backtests, "PROTOCOL_VERSION", 99)
     assert simulated.unit_keys(reg, "strategies", "s") == (fingerprint, context)
     p_fingerprint, p_context = simulated.unit_keys(reg, "portfolios", "p")
-    assert p_fingerprint == backtests.portfolio_fingerprint(reg, folio)
+    assert p_fingerprint == portfolio_backtests.portfolio_fingerprint(reg, folio)
     one = backtests.context_fingerprint(reg, strat, 1)
     assert p_context == hashlib.sha256(one.encode()).hexdigest()
     spread = replace(
@@ -425,3 +425,16 @@ def test_checks_simulate_and_judge_the_reruns_at_the_evaluation_s_time(monkeypat
     (check,) = suspect_bars.checks(*args, "paper trade")
     assert check.passed and seen == [AT, AT]
     assert suspect_bars.checks(*args, "reject") == ()
+
+
+def test_a_sidecar_lists_each_record_once_in_the_cache_s_own_folder(tmp_path):
+    root = tmp_path / "elsewhere"  # not the default root
+    out = simulated.save(simulated.Cached(_sim(), "f", "c", Settings(FREE), {}), root)
+    assert gzip.decompress(out.read_bytes())[1] == pickle.HIGHEST_PROTOCOL
+    side = simulated.sidecar("strategies", "s", AT, root)
+    assert side == root / "strategies" / "s" / "2026-12-01T00-00-00+00-00.record"
+    for text in ("one", "two", "one"):
+        assert simulated.bind("strategies", "s", AT, text, root)
+    want = [hashlib.sha256(text.encode()).hexdigest() for text in ("one", "two")]
+    assert side.read_text().split() == want
+    assert sorted(p.name for p in out.parent.iterdir()) == [out.name, side.name]  # no part left

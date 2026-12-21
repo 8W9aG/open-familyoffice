@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from open_familyoffice import backtests, units
+from open_familyoffice import unit_links, units
 from open_familyoffice.fields import RegistryError
 from open_familyoffice.harness import Settings
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.portfolios import combined, evaluate_portfolio, regime_reader
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.switching.regime import REGIME, Switch, forced_at, signals, summary
@@ -118,22 +119,26 @@ def test_the_registry_checks_the_condition_s_ticker_and_series(root):  # noqa: F
     assert p.regime.signal.datasets == (units.Source("rates", "DGS10"),)
     assert p.tickers == ["AAA", "BBB"]  # the condition's ticker isn't held
     for text, match in (
-        (_regime_yaml(ticker="ZZZ"), "regime ticker"),
-        (_regime_yaml(dataset="nowhere"), "regime dataset"),
-        (_regime_yaml(symbol="DGS2"), "the regime reads rates DGS2, which is no ticker's source"),
+        (_regime_yaml(ticker="ZZZ"), "^portfolios/switch: regime ticker 'ZZZ' is not in the"),
+        (_regime_yaml(dataset="nowhere"), "^portfolios/switch: regime dataset 'nowhere' is not"),
+        (_regime_yaml(symbol="DGS2"), "^portfolios/switch: the regime reads rates DGS2, which is "
+                                      "no ticker's source$"),
+        (_regime_yaml(symbol="DGS2}\n    - {dataset: rates, symbol: DGS5"),
+         "the regime reads rates DGS2, rates DGS5, which"),
     ):  # fmt: skip
         _write(root, "portfolios", "switch", text)
         with pytest.raises(RegistryError, match=match):
             units.load(root)
 
 
-def test_a_regime_portfolio_can_t_be_live_yet(root):  # noqa: F811
+def test_a_regime_portfolio_can_be_live(root):  # noqa: F811
     for unit in ("hold-a", "pair"):
         path = root / "strategies" / f"{unit}.yaml"
         path.write_text(path.read_text().replace("status: prelive", "status: live"))
     _write(root, "portfolios", "switch", _regime_yaml(status="live"))
-    with pytest.raises(RegistryError, match="a regime portfolio can't be live yet"):
-        units.load(root)
+    reg = units.load(root)
+    assert reg.portfolios["switch"].status == "live"  # the tick keeps its state (#3272)
+    unit_links.regime(reg, reg.portfolios["switch"])  # it raises nothing
 
 
 def test_the_registry_reads_a_blend_as_the_scale_of_a_holding_of_its_ticker():
@@ -283,19 +288,19 @@ def test_a_regime_portfolio_s_record_has_its_on_share_and_its_switches():
 def test_the_fingerprint_reads_the_regime_and_keeps_the_others():
     reg, p, _records = _regime_world()
     plain = replace(p, weighting=None, regime=None)
-    assert backtests.portfolio_fingerprint(reg, plain) == backtests.portfolio_fingerprint(
-        reg, replace(plain, regime=None))  # fmt: skip
-    base = backtests.portfolio_fingerprint(reg, p)
-    assert base != backtests.portfolio_fingerprint(reg, plain)
+    print_of = portfolio_backtests.portfolio_fingerprint
+    assert print_of(reg, plain) == print_of(reg, replace(plain, regime=None))
+    base = portfolio_backtests.portfolio_fingerprint(reg, p)
+    assert base != portfolio_backtests.portfolio_fingerprint(reg, plain)
     for changed in (replace(p.regime, hold=2), replace(p.regime, on={"a": 0.5, "b": 0.5}),
                     replace(p.regime, off={"a": 1.0, "b": 0.0}),
                     _regime_world(when="price < $zero")[1].regime,
                     replace(p.regime, blend=True)):  # fmt: skip
-        assert backtests.portfolio_fingerprint(reg, replace(p, regime=changed)) != base
+        assert portfolio_backtests.portfolio_fingerprint(reg, replace(p, regime=changed)) != base
 
 
 def test_a_regime_portfolio_without_weights_is_equal_outside_the_harness():
-    # The tick can't hold a regime portfolio (#3272); the plain weights fall back to equal.
+    # The tick reads a regime's weights from switching.paper; the plain weights are equal.
     from open_familyoffice.portfolios import weights
 
     _reg, p, _records = _regime_world()

@@ -1,6 +1,7 @@
 {
   "portfolio": "futures-hourly-clock-hrp",
   "fingerprint": "9cad7b0364bc18c55fee09c3c4f0fc25d893b21d1aaf64668dcb136eb82d242c",
+  "context": "a49c132b0de87264384ab8405d5c53df49b821ff20c7236e1ad9f61a626bc58a",
   "run": "2026-12-16T05:20:27.255700+00:00",
   "start": "2024-07-11T05:00:00+00:00",
   "end": "2026-12-16T03:00:00+00:00",

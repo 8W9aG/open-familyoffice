@@ -1,6 +1,7 @@
 {
   "portfolio": "futures-weekly-three-families-minvar",
   "fingerprint": "49da7dab08d1183d4273ae80b654012a0ee44db345e3787de288e69b68486f20",
+  "context": "294de43939d648282aafe4dd305173baaae6a5c741286449af0d386abb62855a",
   "run": "2026-12-16T05:31:34.771931+00:00",
   "start": "2000-08-31T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

@@ -3,7 +3,8 @@
 It also copies the daily series that the ticker profiles read, for each ticker with a
 research report in ``docs/tickers/`` (#2433). Without them, the site has no profile and no
 chart for these tickers. It copies the membership series of the index baskets' members too,
-for the baskets' pages (#3591). The other series stay on the Volume.
+for the baskets' pages (#3591). Another folder is Kalshi's order books at the paper trade's
+decisions (#3725). The other series stay on the Volume.
 
 The deploy runs this before the build (``make deploy-prepare``). The build then reads the
 copy (``OPENFAMILYOFFICE_STORE``), and each tearsheet shows when it was read. The script
@@ -28,12 +29,14 @@ from typing import Any, Protocol
 
 from open_familyoffice.autoeval import FAILURES
 from open_familyoffice.baskets import pages as basket_pages
+from open_familyoffice.paper_trading.kalshi_books import FOLDER as KALSHI_BOOKS
 from open_familyoffice.research import profile, reports
 from open_familyoffice.site import STORE_READ_AT
 from open_familyoffice.store import EVALUATIONS, GRAPHS, LEDGERS, OBSERVATIONS, VOLUME, Store
 from open_familyoffice.units import REGISTRY, load
 
-FOLDERS = (EVALUATIONS, LEDGERS, GRAPHS, FAILURES)  # what the site build reads from the store
+# What the site build reads from the store.
+FOLDERS = (EVALUATIONS, LEDGERS, GRAPHS, FAILURES, KALSHI_BOOKS)
 FILE = 1  # modal.volume.FileEntryType.FILE
 
 

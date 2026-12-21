@@ -1,6 +1,7 @@
 {
   "portfolio": "bonds-weekly-six-rules-invvol",
   "fingerprint": "af7bee06deac97475d2626c16cbbc8ef91c743538ed7e4a40c5e0da4cd62f098",
+  "context": "b0e53a41f68ab4c43dc4da278a52d2790423ffa13d19fff3634685a8a0673d34",
   "run": "2026-12-16T07:18:04.691558+00:00",
   "start": "1993-04-02T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

@@ -1,6 +1,7 @@
 {
   "portfolio": "futures-weekly-three-sources-invvol",
   "fingerprint": "02c09bb179cafd70e826152a30a43544f8bb1f67e8c33f14edcd3b1471f849c9",
+  "context": "08c6fafaea7dff3d7f1ebf17e596505f30baf449f4e7db2743c27ea0646a1130",
   "run": "2026-12-17T01:27:18.628117+00:00",
   "start": "2000-08-31T04:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",

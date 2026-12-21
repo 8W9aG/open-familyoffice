@@ -467,6 +467,8 @@ def test_betting_loads_matches_autoeval_and_skips_tick_pulls(tmp_path: Path):
     checks_by_name = {c.name: c for c in ev.checks}
     assert checks_by_name["risk-free rate"].passed is True
     assert isinstance(checks_by_name["brier score vs closing"].passed, bool)
+    # The second run is the family's second trial in the ledger.
+    assert (ev.trials, autoeval.evaluate_one(reg, store, strat, NOW).trials) == (1, 2)
     # Missing step() module raises ValueError in autoeval.evaluate_one.
     bad = _strategy("no-such-betting-module")
     with pytest.raises(ValueError, match="no betting step"):

@@ -13,6 +13,7 @@ writer, such as the workers of ``scripts/backtest.py --jobs``. So:
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import os
 import tempfile
 from collections.abc import Iterable, Iterator
@@ -21,6 +22,18 @@ from pathlib import Path
 from urllib.parse import quote
 
 LOCKS = "locks"  # the folder of a store's lock files
+
+
+def digest(text: str) -> str:
+    """The SHA-256 of a file's text, as a simulation's sidecar names a record (#3216).
+
+    Args:
+        text: The text.
+
+    Returns:
+        The hash.
+    """
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def write_atomic(path: Path, data: str | bytes) -> None:

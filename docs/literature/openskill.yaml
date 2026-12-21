@@ -1,0 +1,4 @@
+credit: Joshy, 2024
+section: Forecasts, calibration and scoring
+status: planned
+why: 'The rating package that the trader-skill study uses (#3709). TrueSkill predicts more winners in both of its tables. `sigma` is sound for independent games, but with each result copied 10 times, its 95% interval holds the true skill 53% of the time.'

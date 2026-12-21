@@ -1,11 +1,10 @@
 {% extends "base.html" %}
 {# The strategies' index pages (#1056): the shared layout is in _unit_index.html. #}
-{% from "_unit_index.html" import index, pill, number with context %}
+{% from "_unit_index.html" import index, number, strategy_tags with context %}
 
-{% macro tags(unit) %}{{ pill(unit.horizon) }} {{ pill(unit.status) }}{% endmacro %}
 {% macro score(r) %}{{ number(r.score, "{:.6f}") }}{% endmacro %}
 
 {% block title %}{{ title }} · {{ site_title }}{% endblock %}
 {% block content %}
-{{ index("strategy", "strategies", "The rules that turn data into actions on one or more tickers.", tags, [("Pool score", score, true)]) }}
+{{ index("strategy", "strategies", "The rules that turn data into actions on one or more tickers.", strategy_tags, [("Pool score", score, true)]) }}
 {% endblock %}
