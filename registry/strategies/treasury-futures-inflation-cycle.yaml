@@ -1,0 +1,49 @@
+name: Treasury futures on the trend-inflation yield cycle
+description: "Cieslak and Povala's (2015) trend-inflation yield cycle on US Treasury futures. At the start of each quarter, each of CBOT 10-year (ZN) and 30-year (ZB) Treasury futures is held in a fixed 50% slot when a rolling five-year OLS regression (60 monthly-spaced samples) of its next-quarter return on FRED's 1-year yield (DGS1), 10-year yield (DGS10) and 10-year trailing mean of 12-month CPI inflation (CPIAUCSL, as known at each bar) forecasts a positive excess return, and three-month Treasury bills otherwise. A linear combination of DGS1, DGS10 and trend inflation spans the paper's short- and long-maturity interest-rate cycles, and a back-adjusted future's price return is already over financing. All parameters are fixed before the test. The benchmark is 1/N of ZN and ZB held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [ZN, ZB]
+datasets:
+  - {dataset: fred, symbol: DGS1}
+  - {dataset: fred, symbol: DGS10}
+  - {dataset: fred, symbol: CPIAUCSL}
+parameters:
+  window: 60
+  ahead: 63
+  step: 21
+  year: 12
+  decade: 120
+  hundredth: 0.01
+  zero: 0
+  slot: 0.5
+rule:
+  score: price
+  when: "forecast(return(price, ahead), [series(fred.DGS1), series(fred.DGS10), ratio(mean(return(series(fred.CPIAUCSL), year), decade), $hundredth)], window, ahead, step) > $zero"
+  sizing:
+    weights: equal
+    side: long
+    cap: slot
+source:
+  cite: Cieslak and Povala (2015)
+  sample_end: 2011-12-31
+  published: 2015-10-01
+wanted:
+  - dataset: fred-core-cpi
+    provider: Federal Reserve Bank of St. Louis (FRED CPILFESL)
+    access: key
+    adds: "Monthly US core CPI (less food and energy, CPILFESL) with ALFRED vintages from 1957, in place of headline CPIAUCSL."
+    expected: "Removes energy and food spikes from trend inflation so tau tracks the core-CPI anchor used by Cieslak and Povala (2015)."
+    impact: medium
+  - dataset: fed-gsw-yield-curve
+    provider: Board of Governors of the Federal Reserve System (Gürkaynak, Sack and Wright)
+    access: free
+    adds: "Daily zero-coupon US Treasury yields across maturities 1 to 20+ years from 1971, in place of FRED par yields DGS1 and DGS10."
+    expected: "Matches the paper's zero-coupon maturity cycles across the curve and allows the average long-maturity cycle factor rather than a single 10-year par yield."
+    impact: medium
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted continuous ZN and ZB futures with a stated active-contract roll before delivery and history before 2000."
+    expected: "Removes Yahoo's thin delivery-month bars and adds the 1980s and 1990s disinflation regimes to a short 2005-to-2026 forecast sample."
+    impact: high
