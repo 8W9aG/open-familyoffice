@@ -1,0 +1,31 @@
+name: Follow large-dollar wallets against the crowd in Polymarket's daily Bitcoin markets
+description: "Prediction markets mix a crowd of small retail takers with a few larger wallets. Polymarket's daily markets ask whether Bitcoin's price at noon New York time is above its price at noon the day before. Each hour, for each open market closing within a day, the rule reads taker trades from the last three hours with a wallet address. It sums each wallet's net dollars spent on Up or Down. When at least 10 directional wallets spent at least USD 1,000, and at least 70% of directional dollars are on the opposite side of the majority of wallets, it buys the dollar-majority side at 15c to 85c with 5% of the bankroll, as a taker who pays Polymarket's fee. It holds the contract to resolution. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+tickers: [POLYMARKET-BTC-DAILY-WALLETS]
+benchmark: cash
+parameters:
+  days_to_close: 1
+  window: 3
+  min_wallets: 10
+  min_dollars: 1000
+  dollar_share: 0.70
+  low: 0.15
+  high: 0.85
+  stake: 0.05
+source:
+  cite: Mitts and Ofir (2026)
+  published: 2026-03-25
+wanted:
+  - dataset: historical order book
+    provider: a third-party archive of Polymarket's order book
+    access: paid
+    adds: "The best bid and ask with their sizes at each hour, in place of a last trade and fills at later taker trades."
+    expected: "A check of whether large-dollar wallets leave any edge after the quoted spread."
+    impact: high
+  - dataset: wallet-level entity clustering on Polygon
+    provider: an on-chain analytics provider
+    access: paid
+    adds: "A mapping from Polygon addresses to common owners, so one trader using many addresses does not count as many wallets."
+    expected: "A cleaner split between concentrated whales and a dispersed retail crowd."
+    impact: medium

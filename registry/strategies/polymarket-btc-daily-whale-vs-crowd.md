@@ -4,6 +4,12 @@ Draw `draw-1221061101`: an explore draw for an hourly strategy in the prediction
 
 The draw put `POLYMARKET-US-ELECTIONS` first, as the one prediction-market ticker that no strategy uses. It was not taken. Its only source, `polymarket-prices`, holds one price at each step with no size and no side, so the contract replay can't fill an order from it (`open_familyoffice/data/markets/polymarket_prices.py`). This unit takes the draw's next suggested ticker, `POLYMARKET-BTC-DAILY-WALLETS`, and its first suggested dataset, `polymarket-wallets`.
 
+## In brief
+
+- **Claim:** When concentrated taker dollars disagree with the majority of wallets in Polymarket's daily Bitcoin markets, following the dollars beats bills.
+- **Rule:** Each hour, buy the side with at least 70% of 3-hour net taker dollars when most wallets are on the other side, at 15c to 85c.
+- **Result:** +7.3% a year against bills' +4.0% from 2025 to 2026, Sharpe +0.27, drawdown 33.9%, DSR 0.642; rejected.
+
 ## The claim
 
 In Polymarket's daily Bitcoin up-or-down markets, when most distinct taker wallets over the last three hours are net buyers of one side while at least 70% of the net taker dollars are on the opposite side, the concentrated dollars are better informed than the small-ticket crowd. Buying the side of the dollar majority each hour as a taker, at a price from 15c to 85c, and holding to resolution earns more than three-month bills after Polymarket's fee.
@@ -58,3 +64,29 @@ The benchmark is cash (three-month bills). One set of parameters is run, with no
 Expected: if large-dollar wallets carry information that an hourly taker can still capture, the chosen side wins more often than its mean fill price plus Polymarket's fee, and the bankroll beats three-month bills. Because hourly execution is slower than the few-second decay Reichenbach and Walther (2026) report, a return near or below bills is a serious possibility.
 
 Refuted if the return per dollar staked after fees is at or below 0, or if the bankroll earns at or below three-month bills over the test.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-daily-whale-vs-crowd`, run on `POLYMARKET-BTC-DAILY-WALLETS` from 16 March 2025 to 19 December 2026 (644 days), from the Modal Volume's copy (`polymarket-wallets`). The contract replay steps hourly, fills each order as a taker at later trades on the same side within the hour, charges Polymarket's fee schedule in force at each date, and holds filled contracts to resolution. Idle cash earns FRED's three-month bill rate (`DTB3`), and the verdict is evaluated after United Kingdom tax. One set of parameters was run, with no search.
+
+## The result
+
+**Rejected.** The strategy earned +13.2% in all, or +7.3% a year, against three-month bills' +7.2% in all (+4.0% a year), with annualised volatility of 39.2%, a Sharpe ratio of +0.27, a Sortino ratio of +0.38, and a maximum drawdown of 33.9%.
+
+- **Gating checks.** The rule passed `excess after costs and tax` (+0.013918 Sharpe a period over bills, mean excess +0.029% a period), `maximum drawdown` (33.9% against the 50% cap), `position` (514 filled orders), `look-ahead oracle`, and `contract fills`. It failed the statistical gates: `deflated Sharpe ratio` was 0.642 against the 0.95 threshold over 1 trial, and `StepM` did not reject zero alpha at a 10% family-wise error rate.
+- **Fills and costs.** 514 of 1,544 hourly orders filled at later taker trades within the hour, with 0 sales before settlement. Fees totalled 1.84% of starting capital. Two-thirds of signals found no later taker trade on the same side within the hour.
+- **After the source.** Split at 25 March 2026 (publication of Mitts and Ofir's account): before the split (375 days), Sharpe was +0.42 with mean excess +0.039% a period; after the split (269 days), Sharpe was +0.31 with mean excess +0.016% a period. The `after the source` check passed, with a positive but weak edge in both halves.
+
+The thesis is not strongly supported: although following concentrated dollars against the wallet-count crowd beat bills slightly in both halves of the sample—faring better than the rejected wallet-copy and new-wallet rules—the volatility is high relative to the excess return, so the gain cannot be separated from noise.
+
+## What it did without
+
+- **An order book.** The rule reads the last traded price and fills only at later taker trades within the hour, not at quoted asks; 1,030 of 1,544 orders did not fill.
+- **Wallet entity clustering.** One trader splitting orders across multiple Polygon addresses counts as multiple wallets.
+- **Crisis windows.** The sample begins in March 2025 and covers none of the historical crisis windows (`crisis windows` warning).
+
+Under `wanted`, the spec asks for a historical Polymarket order book and Polygon wallet-level entity clustering.
+
+## Literature
+
+The thesis cites `docs/literature/informed-trading-prediction-markets.md` (Mitts and Ofir, 2026), `docs/literature/polymarket-market-selection.md` (Reichenbach and Walther, 2026), and `docs/literature/kalshi-makers-takers.md` (Bürgi, Deng and Whelan, 2025). All three are already reviewed in `docs/literature/`, so no new literature issue was opened.
