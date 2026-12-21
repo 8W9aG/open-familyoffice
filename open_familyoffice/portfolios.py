@@ -34,6 +34,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import capital as use
 from open_familyoffice.benchmarks import Policy
+from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
@@ -47,7 +48,7 @@ from open_familyoffice.harness import (
     simulate,
     strategy_policy,
 )
-from open_familyoffice.harness_checks import _excess, _versus, price_gap_test
+from open_familyoffice.harness_checks import _excess, _versus
 from open_familyoffice.harness_checks import with_checks as _report
 from open_familyoffice.market_setup import Market
 from open_familyoffice.oracle import Oracle

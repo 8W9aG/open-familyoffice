@@ -15,7 +15,9 @@ from itertools import pairwise
 import pytest
 from click.testing import CliRunner
 
-from open_familyoffice import benchmarks, cli, dividend_tax, gap_test, harness, tax, verdict
+from open_familyoffice import benchmarks, cli, dividend_tax, harness, tax, verdict
+from open_familyoffice.bootstrap_blocks import gap_test
+from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.costs import CHECKED, FX_VENUE, IBKR_FX_MINIMUM, VENUES, CostModel
 from open_familyoffice.data.markets.actions import known_at
 from open_familyoffice.dividend_tax import Dividend
@@ -35,7 +37,7 @@ from open_familyoffice.harness import (
     one_over_n,
     simulate,
 )
-from open_familyoffice.harness_checks import _after_tax, _sharpe_gap, _versus, price_gap_test
+from open_familyoffice.harness_checks import _after_tax, _sharpe_gap, _versus
 from open_familyoffice.matching import Trade
 from open_familyoffice.oracle import Oracle
 from open_familyoffice.phases import strategy_phases

@@ -13,10 +13,11 @@ from click.testing import CliRunner
 
 from open_familyoffice import betting_portfolios, cli, event_replay, units
 from open_familyoffice.betting_portfolios import BETS, CONTRACTS, PRICES
+from open_familyoffice.bootstrap_blocks import harness_gap
+from open_familyoffice.bootstrap_blocks.gap_test import GapTest
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data.markets import kalshi
 from open_familyoffice.event_replay import YES, Contract, Order
-from open_familyoffice.gap_test import GapTest
 from open_familyoffice.harness_checks import contract_payoffs
 from open_familyoffice.prediction_series import PAYOUT
 from open_familyoffice.store import Bar, Store
@@ -335,11 +336,11 @@ def test_a_contract_portfolio_s_tax_reads_the_bills_of_its_calendar(tmp_path: Pa
     contracts = event_replay.load(store, [Source("kalshi", "KXCPI")], NOW)
     rep = event_replay.replay(contracts, _buy_yes, {"stake": 0.2}, NOW)
     seen = []
-    real = betting_portfolios.contract_portfolio_tax
-    monkeypatch.setattr(betting_portfolios, "contract_portfolio_tax",
+    real = harness_gap.contract_portfolio_tax
+    monkeypatch.setattr(harness_gap, "contract_portfolio_tax",
                         lambda *a: seen.append(a) or real(*a))  # fmt: skip
     tested = []
-    monkeypatch.setattr(betting_portfolios, "cash_gap_test",
+    monkeypatch.setattr(harness_gap, "cash_gap_test",
                         lambda *a: tested.append(a) or GapTest(0.7, 0.03, 9, 2))  # fmt: skip
     p = _folio("a", weighting="equal")
     ev = betting_portfolios.evaluate(p, {"a": rep}, "monthly", NOW, regime="us")

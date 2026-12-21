@@ -7,8 +7,8 @@ from dataclasses import replace
 import pytest
 
 from open_familyoffice import verdict as v
+from open_familyoffice.bootstrap_blocks.gap_test import GapTest, against
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
-from open_familyoffice.gap_test import GapTest, against
 from open_familyoffice.metrics import dsr, psr, sharpe_ratio
 from open_familyoffice.overfitting import Pbo
 

@@ -24,8 +24,9 @@ from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import edges, evaluation, labels
 from open_familyoffice.benchmarks import CASH, named_runs
+from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.evaluation import Check
-from open_familyoffice.harness_checks import _versus, price_gap_test
+from open_familyoffice.harness_checks import _versus
 from open_familyoffice.phases.simulated import Rerun, Suspect, Unsimulated
 from open_familyoffice.storage.suspect_data import (
     CONFIRM_RATIO,

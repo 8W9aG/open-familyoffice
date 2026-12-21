@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from open_familyoffice import gap_test as g
+from open_familyoffice.bootstrap_blocks import gap_test as g
 from open_familyoffice.sharpe_test import bootstrap_test
 
 
