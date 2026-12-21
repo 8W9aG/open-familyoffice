@@ -1,7 +1,7 @@
 {
   "strategy": "softs-closed-hours-premium",
   "fingerprint": "4bc7c0959be091c09b70e02fa8038d8e586868f3fa4736a16f6bd86b4c5a6d8a",
-  "context": "78416c16b1b471f78415af9301d47c5f622174483e09eb5a451599018cccebb8",
+  "context": "33fb9bd14a6d8d4cea8589612feba4cfa8b372b471eab0638477ace367fae09a",
   "run": "2026-12-17T21:06:50.860328+00:00",
   "start": "2024-07-22T10:00:00+00:00",
   "end": "2026-12-17T18:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.225940 a period (#2948); its mean excess over the benchmark is -0.001805 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.3305, one-sided p 1.0000 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.225940 (#2948), and its mean excess over the benchmark is -0.001805"
     },
     {
       "name": "maximum drawdown",

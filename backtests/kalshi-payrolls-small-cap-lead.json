@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-payrolls-small-cap-lead",
   "fingerprint": "cb6b8b48e9a09cb23d231cf30217573f42335ca743729169712b0d6e6a6333e5",
-  "context": "21495cbf18aefa8a77b736ff45929e76196b944983770830f9d11ed1ac079228",
+  "context": "f6e662b6c1824ff420ecd8a227bab96e234264fc0fb697edbecb680df8fd3dac",
   "run": "2026-12-16T03:54:14.637378+00:00",
   "start": "2023-03-12T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.004358 a period (#2948); its mean excess over the benchmark is 0.000022 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0237, one-sided p 0.4168 over 46 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.004358 (#2948), and its mean excess over the benchmark is 0.000022"
     },
     {
       "name": "maximum drawdown",

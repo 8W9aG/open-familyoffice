@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-payrolls-unemployment-trend",
   "fingerprint": "3c078792f7de692ce4d09a84f36f9bde2d366fdb31d6cc286cfab12991c74bdc",
-  "context": "21495cbf18aefa8a77b736ff45929e76196b944983770830f9d11ed1ac079228",
+  "context": "f6e662b6c1824ff420ecd8a227bab96e234264fc0fb697edbecb680df8fd3dac",
   "run": "2026-12-16T20:57:45.072096+00:00",
   "start": "2023-03-12T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.016976 a period (#2948); its mean excess over the benchmark is -0.000021 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1171, one-sided p 0.8058 over 46 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.016976 (#2948), and its mean excess over the benchmark is -0.000021"
     },
     {
       "name": "maximum drawdown",

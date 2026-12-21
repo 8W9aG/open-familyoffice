@@ -1,7 +1,7 @@
 {
   "strategy": "football-line-move-momentum",
   "fingerprint": "3d8a05791ec2423a35dd0ea370a6ab9d0b8fbf8210e2b74ede9887f884094cee",
-  "context": "4f2063e248d224f2484e6c475a7864f5e992bc7f3c9d4610c372df797e2fcaa8",
+  "context": "f552f931f92915502575eb63f202a6eff28e5953c65f183779b152f574396099",
   "run": "2026-12-16T04:37:52.895176+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.000471 a period (#2948); its mean excess over the benchmark is 0.000008 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0051, one-sided p 0.5294 over 298 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.000471 (#2948), and its mean excess over the benchmark is 0.000008"
     },
     {
       "name": "maximum drawdown",

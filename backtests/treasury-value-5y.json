@@ -1,7 +1,7 @@
 {
   "strategy": "treasury-value-5y",
   "fingerprint": "b35dad18e04c7e7bad5726116131308647a17b130085cf51d1e89fb62a8fdbfa",
-  "context": "b8d32770aa7745b45bbfc0c6058756073b7fae18458144a6779094305ccebca0",
+  "context": "1e0dd9b65c7c2bc098440173303e1d0d3ffab4d0da81abebdd65dfcb3638db93",
   "run": "2026-12-16T01:53:49.191614+00:00",
   "start": "2000-10-03T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -16,7 +16,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.391 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.390 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.016663 a period (#2948); its mean excess over the benchmark is -0.000076 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0782, one-sided p 0.9164 over 315 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.016663 (#2948), and its mean excess over the benchmark is -0.000076"
     },
     {
       "name": "maximum drawdown",
@@ -281,7 +281,7 @@
     "mean gross exposure": 0.292244318755,
     "time in market": 0.293412264724,
     "capital efficiency": -0.00537880804893,
-    "dsr": 0.391230225031,
+    "dsr": 0.390049644173,
     "sharpe": 0.0253645016968,
     "sharpe, excess": -0.00231871729013,
     "autocorrelation": -0.0281463910722,

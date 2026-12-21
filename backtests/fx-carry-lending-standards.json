@@ -1,7 +1,7 @@
 {
   "strategy": "fx-carry-lending-standards",
   "fingerprint": "1bc1d50bae6d008a787439c4e38179b6981663bf140e9bc59d3af3d712124f48",
-  "context": "b6dd266b5789b5df1f9c7bd85c3eb06a3be33db3bdc6e3e0c7a3db39c30c04d0",
+  "context": "1d81062331a8dc1ac1bfd2c1749e4e4cfa277b2c43cf32eaf4be64563e5b6948",
   "run": "2026-12-19T19:09:17.372768+00:00",
   "start": "2004-01-05T00:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.004009 a period (#2948); its mean excess over the benchmark is -0.000022 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0200, one-sided p 0.3582 over 276 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.004009 (#2948), and its mean excess over the benchmark is -0.000022"
     },
     {
       "name": "maximum drawdown",

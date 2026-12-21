@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-macro-yes-optimism-fade",
   "fingerprint": "129bb7b14605d393274b2cc0a9668784b11f56055cbe106892950fda9c59527d",
-  "context": "db788ab0967f5747d9d3e6af0df34002c254ff3a8e0de0de05bebd4172fd8135",
+  "context": "565b1cf26bec5485c696e63c8ccedb5511088f3815b35aad574581f9742ccedf",
   "run": "2026-12-16T03:53:28.173066+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.020297 a period (#2948); its mean excess over the benchmark is 0.000075 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1092, one-sided p 0.1736 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.020297 (#2948), and its mean excess over the benchmark is 0.000075"
     },
     {
       "name": "maximum drawdown",

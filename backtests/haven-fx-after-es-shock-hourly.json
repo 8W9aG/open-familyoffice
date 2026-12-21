@@ -1,7 +1,7 @@
 {
   "strategy": "haven-fx-after-es-shock-hourly",
   "fingerprint": "ae246f3e6c641d6054d20dcb50c7c1b67290939828aa3a0cbccf03f3b9d15ebe",
-  "context": "ed7a440e799b79c6744b01485a13bb32fe32981f9d51b72765696e1d60c18a20",
+  "context": "14d564797fb61c098bdba8d9ff95c07b7fae5dda0ab1b49de2ffc95c568d11c9",
   "run": "2026-12-16T08:51:35.311063+00:00",
   "start": "2024-07-19T13:00:00+00:00",
   "end": "2026-12-16T07:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.028999 a period (#2948); its mean excess over the benchmark is -0.000012 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.7473, one-sided p 0.9984 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.028999 (#2948), and its mean excess over the benchmark is -0.000012"
     },
     {
       "name": "maximum drawdown",

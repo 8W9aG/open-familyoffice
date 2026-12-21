@@ -2,7 +2,7 @@
   "strategy": "bond-etf-risk-adj-momentum-tr",
   "fingerprint": "710e457893085b5cc92123e436500acc1d8fb1216a1124a5853b595a5c06eee7",
   "family": "bond-etf-risk-adj-momentum",
-  "context": "0e843b9d3152356135e7ff4891cd1706250c64701a676766d4c0a6a9687766bc",
+  "context": "6c61b2784045b7170fa2dfbb856c9346616049319653a1299f65410d29bf1a53",
   "run": "2026-12-17T23:23:42.306420+00:00",
   "start": "2003-02-04T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.010474 a period (#2948); its mean excess over the benchmark is -0.000045 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0472, one-sided p 0.8230 over 287 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.010474 (#2948), and its mean excess over the benchmark is -0.000045"
     },
     {
       "name": "maximum drawdown",

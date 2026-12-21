@@ -321,6 +321,29 @@ def contract_portfolio_tax(
     Returns:
         ``(excess_after_tax, sharpe_gap)``.
     """
+    scaled = contract_payoffs(replays, times, returns, path, capital)
+    return after_tax_cash(times, returns, bills, scaled, regime, capital)
+
+
+def contract_payoffs(
+    replays: Mapping[str, Any],
+    times: Sequence[str],
+    returns: Sequence[float],
+    path: Mapping[str, Sequence[float]],
+    capital: float,
+) -> list[Payoff]:
+    """Each contract sleeve's payoffs, scaled to the portfolio (:func:`contract_portfolio_tax`).
+
+    Args:
+        replays: Each contract sleeve's standalone replay, by strategy id.
+        times: The portfolio calendar, ISO 8601.
+        returns: Each period's portfolio return before tax.
+        path: Each sleeve's portfolio weight at the start of each period.
+        capital: The starting capital in currency.
+
+    Returns:
+        The payoffs, each times its sleeve's portfolio allocation over its standalone equity.
+    """
     port_wealth = list(itertools.accumulate(returns, lambda w, r: w * (1 + r), initial=capital))[
         :-1
     ]
@@ -337,7 +360,7 @@ def contract_portfolio_tax(
             if sleeve_wealth[j] > 0:
                 scale = port_wealth[k] * path[sid][k] / sleeve_wealth[j]
                 scaled.append(Payoff(p.day, p.amount * scale, p.kind))
-    return after_tax_cash(times, returns, bills, scaled, regime, capital)
+    return scaled
 
 
 def _tax_shares(run: Run, settings: Settings) -> list[float]:

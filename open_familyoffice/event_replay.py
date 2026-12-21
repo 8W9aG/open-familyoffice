@@ -54,6 +54,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import cash, exposure_benchmark, stress, tails
+from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
 from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
 from open_familyoffice.contract_fills import Fill as Fill
 from open_familyoffice.contract_fills import (
@@ -455,7 +456,9 @@ def evaluate(
         pbo_blocks=16 if len(rep.returns) >= 16 else None,
         # Over bills, a falsy cash_benchmark also gives r − b (verdict.alphas), so it's equivalent.
         exposure=exposure, cash_benchmark=True, bills=rep.bills,  # pragma: no mutate
-        sharpe_gap=gap, bets=rep.filled,
+        sharpe_gap=gap, bets=rep.filled, times=rep.times,
+        gap_test=cash_gap_test(rep.times, rep.returns, rep.bills, rep.payoffs, regime, capital,
+                               seed),  # #3583
     )  # fmt: skip
     base = judge(case)
     series = tuple((rep.times[k], rep.returns[k], bench[k]) for k in range(len(rep.returns)))

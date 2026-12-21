@@ -2,7 +2,7 @@
   "strategy": "crack-spread-fade-ho-cl-stocks-daily",
   "fingerprint": "748f6751e189503b64829b5bbc17549ebce9399b8157b3c24a887d7121581ef4",
   "family": "crack-spread-fade-ho-cl-daily",
-  "context": "b6bf1cd517af901cee275da6572b6129f468fb8f74705a6cdf1310fd8ac1d259",
+  "context": "618c89e0b87dce156310769ae611ea0c64baf0a7caf33a71a6f7cfe20eff660d",
   "run": "2026-12-16T02:48:48.048363+00:00",
   "start": "2016-07-29T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.024073 a period (#2948); its mean excess over the benchmark is -0.000087 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0665, one-sided p 0.6692 over 126 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.024073 (#2948), and its mean excess over the benchmark is -0.000087"
     },
     {
       "name": "maximum drawdown",

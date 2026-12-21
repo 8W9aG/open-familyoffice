@@ -1,7 +1,7 @@
 {
   "strategy": "natgas-follows-micro-gold",
   "fingerprint": "b25359317d41889bb01352cbf70ac62ccae7583e8011fd1289101ce32d4a4cb7",
-  "context": "8f72298bdde35841924b687487c23f66d0e7a5b3bbfed235f3fc5ff8c24e64cc",
+  "context": "852efa28c6514ae70bda8863700514a7865ae1a67fa5a25855dae08306da1a18",
   "run": "2026-12-16T07:34:06.645138+00:00",
   "start": "2012-05-03T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.292871 a period (#2948); its mean excess over the benchmark is -0.013624 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.4975, one-sided p 0.8126 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.292871 (#2948), and its mean excess over the benchmark is -0.013624"
     },
     {
       "name": "maximum drawdown",

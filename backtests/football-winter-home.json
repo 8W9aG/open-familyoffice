@@ -1,7 +1,7 @@
 {
   "strategy": "football-winter-home",
   "fingerprint": "cd006da927566ac9eecdd41d2ce155f38efd47bd4dea255edda06cc7c132f63f",
-  "context": "a367dfa2e16ff7e21956749eb96be4cad3d73c9c3f595fde1b4a26309bdb06b5",
+  "context": "fcb4da35b27b4370093c7ba8db958f89a03f2b8b9a9a3fb2b7e930a619e047bd",
   "run": "2026-12-16T04:21:48.679578+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.067780 a period (#2948); its mean excess over the benchmark is -0.002148 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2755, one-sided p 1.0000 over 298 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.067780 (#2948), and its mean excess over the benchmark is -0.002148"
     },
     {
       "name": "maximum drawdown",

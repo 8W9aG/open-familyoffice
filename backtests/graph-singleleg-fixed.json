@@ -2,7 +2,7 @@
   "strategy": "graph-singleleg-fixed",
   "fingerprint": "93f177fe86011412f6181a0b04a5ae64d50c2fba5661778c0364ef163f8a14b7",
   "family": "graph-multileg-fixed",
-  "context": "21a9e5440aacefd8b6e822d921635a1dbd5555b93746b7acd05c08297475333b",
+  "context": "e4bb6a2d1a01064d19dd43469c0facd4f7c5697c7d85e54d41325148c9ecab50",
   "run": "2026-12-16T02:58:23.548147+00:00",
   "start": "2012-05-07T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.094106 a period (#2948); its mean excess over the benchmark is -0.002616 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.4213, one-sided p 1.0000 over 84 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.094106 (#2948), and its mean excess over the benchmark is -0.002616"
     },
     {
       "name": "maximum drawdown",
@@ -86,8 +86,8 @@
     },
     {
       "name": "data quality",
-      "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): CC, 6760 bars: 272 expected days missing in 250 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "passed": false,
+      "reason": "a warning that doesn't change the verdict (#441): CC, 6760 bars: 272 expected days missing in 250 runs, the longest 3, 0 runs of 5 or more equal closes, 0 suspect moves, 7 times revised"
     },
     {
       "name": "bad tick",
@@ -217,7 +217,7 @@
     "mean gross exposure": 0.951473030663,
     "time in market": 0.998366902559,
     "capital efficiency": -0.53175956211,
-    "dsr": 1.20450729446e-06,
+    "dsr": 1.1573152392e-06,
     "sharpe": -0.0899442510801,
     "sharpe, excess": -0.0905298424913,
     "autocorrelation": 0.00413905531068,

@@ -2,7 +2,7 @@
   "strategy": "index-futures-vix-fade",
   "fingerprint": "927cf183cbaf078b4807b9348e71ddb50bd6a21bfe11d4361c8d5e78792c0027",
   "family": "index-futures-vix-spike",
-  "context": "31cdd8fc24080a06e013f2222b1d6fcfca51d3481693c930b211ba53490cf2b8",
+  "context": "395e88580684bf4cc975a211ba8ddc00eedc9c2ea46f4ec3642fcc78a24bcf4d",
   "run": "2026-12-16T03:27:14.112354+00:00",
   "start": "2000-09-26T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.633 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.635 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.017665 a period (#2948); its mean excess over the benchmark is -0.000276 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0899, one-sided p 0.9547 over 316 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.017665 (#2948), and its mean excess over the benchmark is -0.000276"
     },
     {
       "name": "maximum drawdown",
@@ -447,7 +447,7 @@
     "mean gross exposure": 0.200282093264,
     "time in market": 0.200302114804,
     "capital efficiency": 0.0432875325012,
-    "dsr": 0.632502732034,
+    "dsr": 0.634598689032,
     "sharpe": 0.0175652418655,
     "sharpe, excess": 0.00554507704579,
     "autocorrelation": 0.0106935785139,

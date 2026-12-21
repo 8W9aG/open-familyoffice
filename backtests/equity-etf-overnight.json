@@ -1,7 +1,7 @@
 {
   "strategy": "equity-etf-overnight",
   "fingerprint": "531f8e1d5ff85c612f2fc96ad4e05948507443c15f3ba0ac883a42e619fd2f1a",
-  "context": "b7b2601925f218d546129cf7412a15db91e10f0b967df60adf05dac47aa7c86b",
+  "context": "2a634f014943566338c2c894f4d80c2d9bf66518fb5c550b061f9c1d737e2b96",
   "run": "2026-12-16T09:04:20.562234+00:00",
   "start": "2000-05-26T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.024165 a period (#2948); its mean excess over the benchmark is -0.000497 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3539, one-sided p 0.9489 over 320 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.024165 (#2948), and its mean excess over the benchmark is -0.000497"
     },
     {
       "name": "maximum drawdown",

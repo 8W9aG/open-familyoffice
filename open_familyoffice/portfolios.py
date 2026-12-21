@@ -34,6 +34,7 @@ from open_familyoffice import (
 )
 from open_familyoffice import capital as use
 from open_familyoffice.benchmarks import Policy
+from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.data.markets.actions import CLOSE, basis
 from open_familyoffice.dividend_tax import net_dividends
 from open_familyoffice.evaluation import Estimate, Evaluation
@@ -439,7 +440,8 @@ def judged_portfolio(sim: Simulated, registry: Registry, portfolio: Portfolio, a
                 [list(run.returns)], 0, 0.0, benchmarks[0].returns, excess,  # pragma: no mutate
                 sim.oracle_ok, seed=settings.seed, lags=min(5, len(run.returns) - 1),
                 block=min(5, len(run.returns)), exposure=mean_gross(run.held),
-                bills=run.bills, sharpe_gap=gap)  # the PSR over the bills (#1562)  # fmt: skip
+                bills=run.bills, sharpe_gap=gap,  # the PSR over the bills (#1562)
+                times=run.times, gap_test=price_gap_test(run, benchmarks, settings))  # fmt: skip
     over = {name: Estimate(_excess(run, b, settings)) for name, b in sim.excess_over.items()}
     base = benchmarks[0].returns
     # One market gives equal lengths, so strict=True is equivalent.

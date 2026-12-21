@@ -1,7 +1,7 @@
 {
   "strategy": "yen-calm-filter",
   "fingerprint": "dbc01101a3d7f10f9cce7cf6770a0794738e7fe67289154a7d86d5c04299c407",
-  "context": "b0515b027c16f7303435ff30c2ff63b8fa3a99324a95909802363ab0ca7ac357",
+  "context": "fec8e02a5e697723c0ef4de4c034034075eb45bec8707839bd3dc24f3df6ca8f",
   "run": "2026-12-16T01:47:41.110512+00:00",
   "start": "1996-11-04T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.014130 a period (#2948); its mean excess over the benchmark is -0.000097 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0667, one-sided p 0.9355 over 362 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.014130 (#2948), and its mean excess over the benchmark is -0.000097"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7806 bars: 907 expected days missing in 891 runs, the longest 11, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): USDJPY, 7806 bars: 907 expected days missing in 891 runs, the longest 11, 0 runs of 5 or more equal closes, 2 suspect moves, first 2011-10-31T00:00:00+00:00, 15 times revised"
     },
     {
       "name": "bad tick",
@@ -348,11 +348,11 @@
     "max drawdown": -0.329084788885
   },
   "buy and hold": {
-    "total": 2.97943395095,
-    "a year": 0.0469366793402,
-    "volatility": 0.103751476782,
-    "sharpe": 0.278891873098,
-    "sortino": 0.388839372692,
+    "total": 2.97943393766,
+    "a year": 0.046936679224,
+    "volatility": 0.103750974796,
+    "sharpe": 0.278890986603,
+    "sortino": 0.388836387518,
     "max drawdown": -0.342521216857
   },
   "metrics": {
@@ -366,12 +366,12 @@
     "sharpe, excess": 0.00284264015222,
     "autocorrelation": -0.0127973815439,
     "ljung-box p": 0.114371082,
-    "beta, benchmark": 0.453620336809,
+    "beta, benchmark": 0.453624730901,
     "beta, market": 0.0222201622242,
     "beta, market down": 0.0322053023691,
     "beta, market up": 0.0115575788343,
     "excess over competitor": 1.23291217264e-05,
-    "excess over exposure-matched buy and hold": -3.90654184922e-05,
+    "excess over exposure-matched buy and hold": -3.90653114738e-05,
     "exposure null percentile": 0.094,
     "exposure null p-value": 0.906093906094,
     "in-market periods": 4192.0,
@@ -492,8 +492,8 @@
     "after": {
       "periods": 4675,
       "sharpe": 0.552405657303,
-      "benchmark sharpe": 0.659910733541,
-      "mean excess": -8.79582887701e-05
+      "benchmark sharpe": 0.659908474237,
+      "mean excess": -8.79579465241e-05
     },
     "too short": false
   },
@@ -8303,7 +8303,7 @@
     ["2026-12-09T00:00:00+00:00", 0.0001175, 0.0024199],
     ["2026-12-10T00:00:00+00:00", 0.0001183, 0.0030737],
     ["2026-12-13T00:00:00+00:00", 0.000355, -0.0003752],
-    ["2026-12-14T00:00:00+00:00", 0.0001181, 0.0029686],
-    ["2026-12-15T00:00:00+00:00", 0.0001181, -0.0002208]
+    ["2026-12-14T00:00:00+00:00", 0.0001181, 0.0023614],
+    ["2026-12-15T00:00:00+00:00", 0.0001181, 0.0003848]
   ]
 }

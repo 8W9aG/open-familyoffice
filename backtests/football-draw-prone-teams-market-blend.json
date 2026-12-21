@@ -2,7 +2,7 @@
   "strategy": "football-draw-prone-teams-market-blend",
   "fingerprint": "6f74075205e13c93f9e072f93f3aa002182a7ae2dcb30bbc5dceb91e4b57ee5d",
   "family": "football-draw-prone-teams",
-  "context": "688cbb4ad2e24597285df50d9637a83d7d03c199eb3ea89dd34d2c9dd4d3b7f8",
+  "context": "ebe94c4e6df53239664d7091050b7cf71e8ce14871ac5e144f32e4e9475cab02",
   "run": "2026-12-18T00:19:56.110610+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.083780 a period (#2948); its mean excess over the benchmark is -0.001973 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3382, one-sided p 1.0000 over 295 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.083780 (#2948), and its mean excess over the benchmark is -0.001973"
     },
     {
       "name": "maximum drawdown",

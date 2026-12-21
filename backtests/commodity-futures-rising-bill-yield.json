@@ -2,7 +2,7 @@
   "strategy": "commodity-futures-rising-bill-yield",
   "fingerprint": "e02176e0aaa49479bdbf13b9cb16f81bd91b835e1acb498c81fcee9f7ef574b7",
   "family": "commodity-futures-restrictive-policy",
-  "context": "bb298b54dff25b7e48e81ee5306d242df1b800b291578bb4f2e441d111653907",
+  "context": "36a423e64c22cb0d492b0d23b114bbb34495de50716efba12be34b50dd46acbd",
   "run": "2026-12-16T02:36:03.445513+00:00",
   "start": "2000-10-03T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.025957 a period (#2948); its mean excess over the benchmark is -0.000197 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1337, one-sided p 0.9813 over 315 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.025957 (#2948), and its mean excess over the benchmark is -0.000197"
     },
     {
       "name": "maximum drawdown",

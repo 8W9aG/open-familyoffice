@@ -1,7 +1,7 @@
 {
   "strategy": "polymarket-btc-daily-fair-value",
   "fingerprint": "ab0f9041041644e600645e8837ade67f7e01540e30098c9cae8ae626cd26ea4f",
-  "context": "52f0f310336c4e8a38cb80741f67d862995a037ba125e01c3af8078a1713a572",
+  "context": "e9904e8a1f8a304cdb2b9307f115580868e8692f8fd14fc2d6377665b8a335fe",
   "run": "2026-12-16T13:40:32.781986+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-05T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.068814 a period (#2948); its mean excess over the benchmark is -0.002200 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.5281, one-sided p 0.9894 over 22 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.068814 (#2948), and its mean excess over the benchmark is -0.002200"
     },
     {
       "name": "maximum drawdown",

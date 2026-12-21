@@ -270,7 +270,7 @@ def test_evaluate_with_cash_benchmark_passes_a_market_neutral_strategy_and_warns
         traded=("AAA",),
     )
     rng = random.Random(7)
-    n = 120
+    n = 240  # 8 months: the excess check's monthly test needs at least 6 (#3583)
     # AAA rises steadily (+0.3%/day) with low noise; SPY rises much faster (+1.0%/day).
     aaa, spy = [100.0], [100.0]
     for _ in range(n):

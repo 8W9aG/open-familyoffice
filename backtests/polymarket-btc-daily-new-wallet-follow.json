@@ -1,7 +1,7 @@
 {
   "strategy": "polymarket-btc-daily-new-wallet-follow",
   "fingerprint": "aafd44234d1f176414350a473efe4dae5ef0dc7a8bacf0deac74c57bb413df6b",
-  "context": "1756d1bc5cf86dc39ed81535ae7f219119812ad8be3460d94a0e97eeaf6544aa",
+  "context": "1536df3f2af337ee87505b55b2d3758ac18832ff61fb60e437dd70eae418c15f",
   "run": "2026-12-17T16:10:13.957108+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-17T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.044109 a period (#2948); its mean excess over the benchmark is -0.001552 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1899, one-sided p 0.7728 over 22 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.044109 (#2948), and its mean excess over the benchmark is -0.001552"
     },
     {
       "name": "maximum drawdown",

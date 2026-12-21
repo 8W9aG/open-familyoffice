@@ -1,7 +1,7 @@
 {
   "strategy": "football-heavy-defeat-rebound",
   "fingerprint": "e219e86b0d57516ccf4f494d08a37ad860d35c4caa05421a2cddace3884ee5be",
-  "context": "2e5ee2565e7d94a3ead7e7d20eee009887fffe110e4fac5950ac8eadc47c0153",
+  "context": "b6edf79e7c5229a58cca668e9d62e9d02e319c70acb9bb91cead3c5a74823784",
   "run": "2026-12-16T04:32:09.361046+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.045277 a period (#2948); its mean excess over the benchmark is -0.000673 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1916, one-sided p 0.9990 over 298 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.045277 (#2948), and its mean excess over the benchmark is -0.000673"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "us-intl-dual-momentum-daily",
   "fingerprint": "a6c62e061c9b99132a7773d38ce36dea86104ac285078ca42e36e13a7493f848",
-  "context": "8ac2654290fbe078c05a100d254a0de179b4eef2486aa7d740c95f7aa7e39343",
+  "context": "b36cdc76dbf98f2cd122ac505faa1bb0de06d8f6ecebcc6e5b97d1074cf94d68",
   "run": "2026-12-16T01:52:23.127628+00:00",
   "start": "2001-05-23T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.012606 a period (#2948); its mean excess over the benchmark is -0.000184 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0741, one-sided p 0.8931 over 308 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.012606 (#2948), and its mean excess over the benchmark is -0.000184"
     },
     {
       "name": "maximum drawdown",

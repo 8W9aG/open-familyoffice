@@ -2,7 +2,7 @@
   "strategy": "bitcoin-momentum-180d-vol-target",
   "fingerprint": "21bf812921dd38ba9eaa923ac5f698ec5fc20b1a980a3df021270e3066043086",
   "family": "crypto-momentum",
-  "context": "739971e77736295796fc790e7ac3a4a1b3d322410d1d5330a2ff69ccaa6eecea",
+  "context": "e4fd9b8ccface404e7d01e8b941fcaa74e9a193a921470a1a4e46e7ec33c121f",
   "run": "2026-12-19T06:34:30.602493+00:00",
   "start": "2016-01-19T00:00:00+00:00",
   "end": "2026-12-18T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.002821 a period (#2948); its mean excess over the benchmark is -0.000903 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0193, one-sided p 0.6175 over 132 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.002821 (#2948), and its mean excess over the benchmark is -0.000903"
     },
     {
       "name": "maximum drawdown",

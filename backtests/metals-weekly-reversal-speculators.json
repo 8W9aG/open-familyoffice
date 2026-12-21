@@ -2,7 +2,7 @@
   "strategy": "metals-weekly-reversal-speculators",
   "fingerprint": "42e2746f4776cded605660bf52201146e0968144f856959ac8c3d329ccbf524d",
   "family": "metals-weekly-reversal",
-  "context": "bd771fc58c64da7d0572ee1b0051b6f1609fe3556ec74d26b07579d3f1d7d555",
+  "context": "06909bb469b7cfbf78f888f79683c2f1d3c68f09b3d3b9f3b4ea79f107ba9b6a",
   "run": "2026-12-16T03:59:39.827596+00:00",
   "start": "2000-09-12T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.026353 a period (#2948); its mean excess over the benchmark is -0.000326 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1437, one-sided p 0.9950 over 316 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.026353 (#2948), and its mean excess over the benchmark is -0.000326"
     },
     {
       "name": "maximum drawdown",
@@ -607,7 +607,7 @@
     "mean gross exposure": 0.480842749955,
     "time in market": 0.489768076398,
     "capital efficiency": -0.165472077835,
-    "dsr": 0.0022410103659,
+    "dsr": 0.00226610980063,
     "sharpe": -0.0195234293287,
     "sharpe, excess": -0.0255901206314,
     "autocorrelation": -0.0487623884672,

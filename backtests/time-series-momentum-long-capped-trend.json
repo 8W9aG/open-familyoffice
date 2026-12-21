@@ -2,7 +2,7 @@
   "strategy": "time-series-momentum-long-capped-trend",
   "fingerprint": "07e7298b1a31a12fe835a8fc95fca682353343b402e1847d107f45803f9b73ee",
   "family": "time-series-momentum",
-  "context": "a0893b74b3d5f4b4031a8153e8703fcd112fb78c2377b3d6a023f5c964a5a461",
+  "context": "05cfd4bc147c3d13bfbf33f0f341fcfb92cb82aa48cf341d6bc7b7f83f0d5fdb",
   "run": "2026-12-19T12:05:09.185987+00:00",
   "start": "1994-02-02T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.010793 a period (#2948); its mean excess over the benchmark is -0.000485 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0436, one-sided p 0.8271 over 395 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.010793 (#2948), and its mean excess over the benchmark is -0.000485"
     },
     {
       "name": "maximum drawdown",

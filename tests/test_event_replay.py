@@ -790,6 +790,12 @@ def test_evaluate_gives_judge_the_runs_case(monkeypatch):
                                  event_replay.CAPITAL)  # fmt: skip
     assert case.excess_after_tax == pytest.approx(excess)
     assert case.sharpe_gap == pytest.approx(gap)
+    from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
+
+    # The monthly test over cash, after tax, with StepM's seed (#3583).
+    assert case.times == rep.times
+    assert case.gap_test == cash_gap_test(rep.times, rep.returns, rep.bills, rep.payoffs, "uk",
+                                          event_replay.CAPITAL, 7)  # fmt: skip
     tax = next(c for c in ev.checks if c.name == "tax")
     assert tax.passed
     assert tax.reason == "after tax under uk, with open positions not sold at the end"
@@ -1384,8 +1390,13 @@ def test_evaluate_applies_tax_to_excess_and_sharpe_gap_by_regime():
     ]
     ae_pair = event_replay.evaluate(_strategy(), pair, _buy_all(stake=0.25), NOW, regime="ae")
     us_pair = event_replay.evaluate(_strategy(), pair, _buy_all(stake=0.25), NOW, regime="us")
-    assert next(c for c in ae_pair.checks if c.name == "excess after costs and tax").passed is True
-    assert next(c for c in us_pair.checks if c.name == "excess after costs and tax").passed is False
+    assert ae_pair.metrics["sharpe gap after tax"].value > 0
+    assert us_pair.metrics["sharpe gap after tax"].value < 0
+    # Days in one month are too few for the monthly test, so the check fails both (#3583).
+    for pair_run in (ae_pair, us_pair):
+        check = next(c for c in pair_run.checks if c.name == "excess after costs and tax")
+        assert check.passed is False and "over 1 month(s)" in check.reason
+        assert pair_run.metrics["monthly sharpe gap p-value"].value == 1.0
     # Passing a leaky feed causes the planted look-ahead oracle check to fail.
     leaky = event_replay.evaluate(_strategy(), pair, _buy_all(stake=0.1), NOW, feed=lambda c, _t: c)
     assert next(c for c in leaky.checks if c.name == "look-ahead oracle").passed is False

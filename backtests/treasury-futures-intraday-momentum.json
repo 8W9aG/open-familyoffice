@@ -1,7 +1,7 @@
 {
   "strategy": "treasury-futures-intraday-momentum",
   "fingerprint": "95bd958b35c52958e3a2e19cc2ba1aaa663c71b924c32f7fc6f33e5e3434614a",
-  "context": "b8d32770aa7745b45bbfc0c6058756073b7fae18458144a6779094305ccebca0",
+  "context": "1e0dd9b65c7c2bc098440173303e1d0d3ffab4d0da81abebdd65dfcb3638db93",
   "run": "2026-12-16T01:54:29.063679+00:00",
   "start": "2024-07-15T22:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.082274 a period (#2948); its mean excess over the benchmark is -0.000014 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.3643, one-sided p 0.9972 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.082274 (#2948), and its mean excess over the benchmark is -0.000014"
     },
     {
       "name": "maximum drawdown",
@@ -96,12 +96,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZN, 13888 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 17 suspect moves, first 2024-08-02T12:00:00+00:00, 35 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZN, 13888 bars: gaps not counted, 7 runs of 5 or more equal closes, the longest 6, 17 suspect moves, first 2024-08-02T12:00:00+00:00, 218 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ZB, 13890 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2024-08-15T12:00:00+00:00, 16 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ZB, 13890 bars: gaps not counted, 5 runs of 5 or more equal closes, the longest 6, 11 suspect moves, first 2024-08-15T12:00:00+00:00, 146 times revised"
     },
     {
       "name": "bad tick",

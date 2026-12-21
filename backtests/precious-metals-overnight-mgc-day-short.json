@@ -2,7 +2,7 @@
   "strategy": "precious-metals-overnight-mgc-day-short",
   "fingerprint": "b49a86add2bc092615899707713242e4dfe7260d04230476dce1e728fccb530a",
   "family": "precious-metals-overnight",
-  "context": "a9eca166cd606b012761c9f7a5f948739bf96c9c3cfbbb32ebec4250d560f3ce",
+  "context": "c59892392165fb0afcb6144361b46da68ec77dfe00a3694b85ea975d14f86537",
   "run": "2026-12-17T07:31:14.520178+00:00",
   "start": "2024-07-15T06:00:00+00:00",
   "end": "2026-12-17T06:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.011874 a period (#2948); its mean excess over the benchmark is 0.000036 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.3472, one-sided p 0.0424 over 30 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.011874 (#2948), and its mean excess over the benchmark is 0.000036"
     },
     {
       "name": "maximum drawdown",

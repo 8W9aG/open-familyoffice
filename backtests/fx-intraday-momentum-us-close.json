@@ -1,7 +1,7 @@
 {
   "strategy": "fx-intraday-momentum-us-close",
   "fingerprint": "b2df3783018448a19672a7e8d79853fbc15dbd20c5cda92cdba76713ef2bae39",
-  "context": "dbf18b9d9d3c6d682b54b135257d3a7afea0b0d8079cffed4b7fbf9a6bcbbe06",
+  "context": "a99018e214336af4b7a1ac22cc4541f092027f759b4677941d503500bb50c75a",
   "run": "2026-12-18T12:18:05.279507+00:00",
   "start": "2003-05-05T20:00:00+00:00",
   "end": "2026-12-18T11:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018083 a period (#2948); its mean excess over the benchmark is -0.000076 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3706, one-sided p 0.7983 over 284 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018083 (#2948), and its mean excess over the benchmark is -0.000076"
     },
     {
       "name": "maximum drawdown",

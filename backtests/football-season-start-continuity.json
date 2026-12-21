@@ -2,7 +2,7 @@
   "strategy": "football-season-start-continuity",
   "fingerprint": "1ad9951b1ee86030a4f54c7e7d992bb27af594014e963859ea1460d2ee1150cb",
   "family": "football-season-start-reversion",
-  "context": "4f2063e248d224f2484e6c475a7864f5e992bc7f3c9d4610c372df797e2fcaa8",
+  "context": "f552f931f92915502575eb63f202a6eff28e5953c65f183779b152f574396099",
   "run": "2026-12-16T04:26:52.412821+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.024686 a period (#2948); its mean excess over the benchmark is -0.000127 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1136, one-sided p 0.9812 over 298 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.024686 (#2948), and its mean excess over the benchmark is -0.000127"
     },
     {
       "name": "maximum drawdown",
@@ -105,7 +105,7 @@
     "sharpe": -0.00991827243219,
     "sharpe, excess": -0.0246861086295,
     "autocorrelation": -0.0248678078621,
-    "ljung-box p": 8.85803839297e-09,
+    "ljung-box p": 8.85803839296e-09,
     "exposure null percentile": 0.904,
     "exposure null p-value": 0.0969030969031,
     "in-market periods": 569.0,

@@ -2,7 +2,7 @@
   "strategy": "polymarket-btc-daily-news-surge-favourites",
   "fingerprint": "3986874851e90506d28a30f4ee5d241f484f10bbd494310925064bab860df783",
   "family": "polymarket-btc-daily-favourites",
-  "context": "52f0f310336c4e8a38cb80741f67d862995a037ba125e01c3af8078a1713a572",
+  "context": "e9904e8a1f8a304cdb2b9307f115580868e8692f8fd14fc2d6377665b8a335fe",
   "run": "2026-12-16T21:16:11.653878+00:00",
   "start": "2025-03-16T00:00:00+00:00",
   "end": "2026-12-05T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.051132 a period (#2948); its mean excess over the benchmark is -0.000237 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3478, one-sided p 0.9672 over 22 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.051132 (#2948), and its mean excess over the benchmark is -0.000237"
     },
     {
       "name": "maximum drawdown",

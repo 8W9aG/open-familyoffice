@@ -1,7 +1,7 @@
 {
   "strategy": "crude-overnight-uso",
   "fingerprint": "dcfa39ee86f96c845e861c207f77ff33fd4b7cc5b83ec36daea694bac25ef9ec",
-  "context": "eb1aa905b2fc5be8f3d7edb67026ac7c3076f50a02541565f6c8f418ecc6a8a4",
+  "context": "137840daa6b6db011ef5c41d6f1b0317687a6b5820a8a60e77b23ce1ffd2bc0e",
   "run": "2026-12-16T09:01:48.746958+00:00",
   "start": "2006-04-10T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.119501 a period (#2948); its mean excess over the benchmark is -0.002945 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.4904, one-sided p 0.8280 over 249 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.119501 (#2948), and its mean excess over the benchmark is -0.002945"
     },
     {
       "name": "maximum drawdown",

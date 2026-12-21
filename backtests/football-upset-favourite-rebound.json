@@ -1,7 +1,7 @@
 {
   "strategy": "football-upset-favourite-rebound",
   "fingerprint": "be0f26dc33bb0901039c412d0e02db92b7afe41f5eb16a5c8fe0e4c728210a02",
-  "context": "50bd405fd585f0ecb407a8996ca3b89b91e82e7cdf785ca6db21f76ebf9d52f1",
+  "context": "b2a00977527c79e5f40b839a5ee594e5dea89e57bd502647e88df6b4695d8f9a",
   "run": "2026-12-16T04:23:54.264170+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-21T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.007643 a period (#2948); its mean excess over the benchmark is 0.000017 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0341, one-sided p 0.2846 over 278 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.007643 (#2948), and its mean excess over the benchmark is 0.000017"
     },
     {
       "name": "maximum drawdown",

@@ -2,7 +2,7 @@
   "strategy": "crypto-nfci-turn",
   "fingerprint": "8a7a1024e35754ede11fa47b37f8ac3b7af531260f519364408d8b398eed3216",
   "family": "crypto-credit-calm",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-17T18:42:22.170883+00:00",
   "start": "2015-07-28T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.000089 a period (#2948); its mean excess over the benchmark is -0.000263 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0059, one-sided p 0.5553 over 138 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.000089 (#2948), and its mean excess over the benchmark is -0.000263"
     },
     {
       "name": "maximum drawdown",
@@ -97,12 +97,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4168 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4168 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3865 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3865 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",

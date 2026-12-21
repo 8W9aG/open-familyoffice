@@ -1,7 +1,7 @@
 {
   "strategy": "football-goal-difference-table",
   "fingerprint": "0d5a11d03b1661773951ee8672429b6ff7348cd9c1d22f8ba421399141e85edb",
-  "context": "04d603f70946c2db5169d64d9cbb7339769a99f9f2bbaa86685b573ebdded5f3",
+  "context": "6f391a8613773602555cdb656e3a9dbb4013bc8e9d26f612e31dfda88c068e7b",
   "run": "2026-12-16T04:40:00.885677+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.004372 a period (#2948); its mean excess over the benchmark is 0.000030 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0179, one-sided p 0.3878 over 284 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.004372 (#2948), and its mean excess over the benchmark is 0.000030"
     },
     {
       "name": "maximum drawdown",

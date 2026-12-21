@@ -185,7 +185,7 @@ def test_record_line_reads_committed_family():
     recorded = json.loads(he.RECORD.read_text())
     family = {k: json.loads((ROOT / "backtests" / f"{k}.json").read_text()) for k in he.FAMILY}
     got = he.record_line(recorded, family)
-    assert got["verdict"] == "paper trade" and got["trials"] == 5
+    assert got["verdict"] == "candidate" and got["trials"] == 5
     assert all(c["name"] != "bad tick" for c in got["checks"])
     assert [f["unit"] for f in got["family"]] == list(he.FAMILY)
 

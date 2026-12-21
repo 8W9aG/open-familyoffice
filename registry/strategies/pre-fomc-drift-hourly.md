@@ -8,7 +8,7 @@ It is a new trial in the `pre-fomc-drift` family: the same claim as `pre-fomc-dr
 
 - **Claim:** The S&P 500 rises in the day before a scheduled FOMC statement, and the rise ends before the statement.
 - **Rule:** Hold SPY from 15:30 on the day before each scheduled FOMC statement to 13:30 on its day, and bills otherwise.
-- **Result:** +3.8% a year against bills' +2.0% from 2000 to 2026, Sharpe +0.76, with a drawdown of 4.9%; paper trade.
+- **Result:** +3.8% a year against bills' +2.0% from 2000 to 2026, Sharpe +0.76, with a drawdown of 4.9%; candidate.
 
 ## The claim
 

@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-payrolls-claims",
   "fingerprint": "1c946f75f73d7ed12000ff8b9a65d0c422fea3071d405d5c9decf4744a5282db",
-  "context": "21495cbf18aefa8a77b736ff45929e76196b944983770830f9d11ed1ac079228",
+  "context": "f6e662b6c1824ff420ecd8a227bab96e234264fc0fb697edbecb680df8fd3dac",
   "run": "2026-12-16T03:54:09.590524+00:00",
   "start": "2023-03-12T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.024398 a period (#2948); its mean excess over the benchmark is -0.000100 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1327, one-sided p 0.8342 over 46 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.024398 (#2948), and its mean excess over the benchmark is -0.000100"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "football-home-longshot-lay",
   "fingerprint": "cba59374ba58d32a7cfe1fe9c443538887a1e2a999aba273450156cebbcfb904",
-  "context": "4c0122b33f0248caec075b7cfb6e65e894825851d45f796cca7fccd647a0b507",
+  "context": "6a8607a93480a796f57aeb3a2774c03868e1c7700b717f5e56be45efaa288e76",
   "run": "2026-12-16T07:33:48.214093+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.067060 a period (#2948); its mean excess over the benchmark is -0.000186 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2848, one-sided p 1.0000 over 298 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.067060 (#2948), and its mean excess over the benchmark is -0.000186"
     },
     {
       "name": "maximum drawdown",
@@ -110,7 +110,7 @@
     "mean gross exposure": 0.00483891445802,
     "time in market": 0.232502777337,
     "capital efficiency": -9.39761637817,
-    "dsr": 1.60021945306e-07,
+    "dsr": 1.60021945361e-07,
     "sharpe": -0.0396021082323,
     "sharpe, excess": -0.0670599058241,
     "autocorrelation": 0.0405976805357,

@@ -1,7 +1,7 @@
 {
   "strategy": "eth-btc-ratio-hourly",
   "fingerprint": "61e1469f8eee3a0ebcf6205a2aa3ba7b8c6ea6af9301d59a3e4e9b9c67a490ef",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T04:07:01.339083+00:00",
   "start": "2016-05-29T01:00:00+00:00",
   "end": "2026-12-16T03:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.101720 a period (#2948); its mean excess over the benchmark is -0.000300 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.7300, one-sided p 0.9999 over 128 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.101720 (#2948), and its mean excess over the benchmark is -0.000300"
     },
     {
       "name": "maximum drawdown",
@@ -101,12 +101,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104812 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 108 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 104812 bars: gaps not counted, 37 runs of 5 or more equal closes, the longest 167, 171 suspect moves, first 2015-01-05T01:00:00+00:00, 110 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93147 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 87 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 93147 bars: gaps not counted, 16 runs of 5 or more equal closes, the longest 359, 112 suspect moves, first 2016-05-23T00:00:00+00:00, 89 times revised"
     },
     {
       "name": "bad tick",
@@ -10885,7 +10885,7 @@
     "sharpe": -0.0908375994491,
     "sharpe, excess": -0.0920070049653,
     "autocorrelation": 0.0706685811182,
-    "ljung-box p": 6.94586792965e-253,
+    "ljung-box p": 6.94586792745e-253,
     "beta, benchmark": -0.00772657129164,
     "beta, market": -0.000414221122877,
     "beta, market down": 0.00527820242941,

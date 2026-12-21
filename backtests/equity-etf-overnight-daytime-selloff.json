@@ -2,7 +2,7 @@
   "strategy": "equity-etf-overnight-daytime-selloff",
   "fingerprint": "93183999aba5e56ea4d659850115289f11dc2bd43e1103169d0215ea6c243be9",
   "family": "equity-etf-overnight",
-  "context": "b7b2601925f218d546129cf7412a15db91e10f0b967df60adf05dac47aa7c86b",
+  "context": "2a634f014943566338c2c894f4d80c2d9bf66518fb5c550b061f9c1d737e2b96",
   "run": "2026-12-16T04:58:32.161488+00:00",
   "start": "2000-06-28T13:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020112 a period (#2948); its mean excess over the benchmark is -0.000112 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2455, one-sided p 0.9299 over 319 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.020112 (#2948), and its mean excess over the benchmark is -0.000112"
     },
     {
       "name": "maximum drawdown",
@@ -5422,11 +5422,11 @@
     "mean gross exposure": 0.0304759952569,
     "time in market": 0.0432520744658,
     "capital efficiency": -0.20745199608,
-    "dsr": 0.0272116052725,
+    "dsr": 0.0269094410138,
     "sharpe": 0.00396853285305,
     "sharpe, excess": -0.00195190761485,
     "autocorrelation": 0.000229702386627,
-    "ljung-box p": 3.2068887802e-13,
+    "ljung-box p": 3.20688878022e-13,
     "beta, benchmark": 7.03815724674e-24,
     "beta, market": 0.144050667987,
     "beta, market down": 0.149994394821,

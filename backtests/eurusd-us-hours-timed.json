@@ -2,7 +2,7 @@
   "strategy": "eurusd-us-hours-timed",
   "fingerprint": "27f94e0214cb94865172dbea165b256af4e8b6a442eecf3daf6131529aa40f14",
   "family": "eurusd-us-hours",
-  "context": "f5a1b29b70bd021702238a6dfa9482f2c466b9fcfd06a27b5ec5972081c1a335",
+  "context": "ea582a8ac1febf2d51e74c56cdaced16f4412c48d0a94f73652ac7e42cc6a9a2",
   "run": "2026-12-18T18:54:22.945093+00:00",
   "start": "2003-05-04T23:00:00+00:00",
   "end": "2026-12-18T17:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.019224 a period (#2948); its mean excess over the benchmark is -0.000085 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2632, one-sided p 0.9789 over 284 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.019224 (#2948), and its mean excess over the benchmark is -0.000085"
     },
     {
       "name": "maximum drawdown",

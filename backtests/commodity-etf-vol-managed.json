@@ -2,7 +2,7 @@
   "strategy": "commodity-etf-vol-managed",
   "fingerprint": "e7daead43eaa52d3e6017d4e12a74394da8700a5a55f08b7394721bf673eb64c",
   "family": "commodity-etf-low-volatility",
-  "context": "8d979ee8a1df06863f40046b4d77ca8a5e7ec713eefa0daf9d0e37e5139ac6cb",
+  "context": "fd6c372504c3cf8f1cddbe1fd03b313fa53acd5bf2cfecd4047cc321df11b558",
   "run": "2026-12-19T08:19:09.970061+00:00",
   "start": "2007-01-04T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005653 a period (#2948); its mean excess over the benchmark is -0.000076 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0165, one-sided p 0.7522 over 240 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.005653 (#2948), and its mean excess over the benchmark is -0.000076"
     },
     {
       "name": "maximum drawdown",

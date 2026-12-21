@@ -2,7 +2,7 @@
   "strategy": "kalshi-ladder-maker-arbitrage",
   "fingerprint": "20affb724fcafa6e7b47cc8b5f3a6a9bf42114ec02aece946dd7d6e923ca0b54",
   "family": "kalshi-ladder-arbitrage",
-  "context": "a1186535dc1718a700991b4c798e3d9e3e7c0dbb6330de66132f219674c8484f",
+  "context": "09f29bcd14b2a06b6fed2fc7a94045d795f8b45a12867c4885283d0a25c6eb82",
   "run": "2026-12-16T03:53:02.325198+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.020694 a period (#2948); its mean excess over the benchmark is -0.000009 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1213, one-sided p 0.8398 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.020694 (#2948), and its mean excess over the benchmark is -0.000009"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     "mean gross exposure": 0.00117896293288,
     "time in market": 0.431176067751,
     "capital efficiency": -2.91684695406,
-    "dsr": 0.101730638258,
+    "dsr": 0.101729716594,
     "sharpe": 0.198979885493,
     "sharpe, excess": -0.020694091793,
     "in-market periods": 868.0,

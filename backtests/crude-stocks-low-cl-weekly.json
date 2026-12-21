@@ -1,7 +1,7 @@
 {
   "strategy": "crude-stocks-low-cl-weekly",
   "fingerprint": "7f466a34d38bcce4dfda9bad62ad41c6b2f84e1b47da607741bc4c7116c1e266",
-  "context": "c39a31e3b2311e70c800f9c2b28de5965c8961ab4acefcee061795bee5bb45a2",
+  "context": "bd6189011e2ea3fb6eac0c1d2149aa873faea84b0ccf956ace97b0230e1486b2",
   "run": "2026-12-17T14:35:43.461972+00:00",
   "start": "2016-08-02T04:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.007228 a period (#2948); its mean excess over the benchmark is -0.000261 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0360, one-sided p 0.6413 over 125 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.007228 (#2948), and its mean excess over the benchmark is -0.000261"
     },
     {
       "name": "maximum drawdown",
@@ -86,7 +86,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): CL, 6607 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): CL, 6607 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-09T04:00:00+00:00, 13 times revised"
     },
     {
       "name": "bad tick",

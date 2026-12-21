@@ -1,7 +1,7 @@
 {
   "strategy": "football-ghost-games-away",
   "fingerprint": "c40e203c84d2c6022924a6bba0486b4b07fdda879986d294e533805997227ed6",
-  "context": "86fecbcef3cabddfcbfc07ea68483b77291ab93f1b663cbb1751fcf60309e7b7",
+  "context": "41deb1338a9331a190df5df66279682bdf840e8f5e65d38938b14bd31581e686",
   "run": "2026-12-16T04:30:12.680024+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.006363 a period (#2948); its mean excess over the benchmark is 0.000100 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0167, one-sided p 0.1414 over 285 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.006363 (#2948), and its mean excess over the benchmark is 0.000100"
     },
     {
       "name": "maximum drawdown",

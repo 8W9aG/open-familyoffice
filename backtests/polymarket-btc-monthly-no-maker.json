@@ -2,7 +2,7 @@
   "strategy": "polymarket-btc-monthly-no-maker",
   "fingerprint": "4cc264c59fca4a06d121380a1013bd48b0cd82733e1ebf08ac0334b676570845",
   "family": "polymarket-btc-monthly-yes-optimism-fade",
-  "context": "9033e0f68f27584b9d4eee8c41155011ace0cbc94283673f38923e8bbf2a05b6",
+  "context": "4c12e08102da387e482d84b7252d4ba97e285ccba383b0c5acb7e7426e4cbcaa",
   "run": "2026-12-16T01:49:11.312921+00:00",
   "start": "2024-10-03T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.075602 a period (#2948); its mean excess over the benchmark is -0.000655 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.5050, one-sided p 0.9936 over 27 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.075602 (#2948), and its mean excess over the benchmark is -0.000655"
     },
     {
       "name": "maximum drawdown",
@@ -91,7 +91,7 @@
     "mean gross exposure": 0.078939691967,
     "time in market": 0.93799505406,
     "capital efficiency": -3.03397492912,
-    "dsr": 0.00328347414569,
+    "dsr": 0.00326433327346,
     "sharpe": -0.0628598346625,
     "sharpe, excess": -0.0756018405513,
     "in-market periods": 771.0,

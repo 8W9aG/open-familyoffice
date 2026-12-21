@@ -2,7 +2,7 @@
   "strategy": "spin-offs-smallest-8",
   "fingerprint": "d8a810a0a62e2663c29c9d509a1e2595f1e2fc54164ad2b0a16cb360e67dac92",
   "family": "spin-offs",
-  "context": "fb7b9935aa42b5edfe3598669d954a3f37b7809d1135b08f7313e7b282b2b811",
+  "context": "7825cac9dae32b3b9b9103df37b65db2255dbe14b47f1af7127c493c7c5dd5c4",
   "run": "2026-12-18T08:44:43.659320+00:00",
   "start": "2009-06-02T04:00:00+00:00",
   "end": "2026-12-17T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.015733 a period (#2948); its mean excess over the benchmark is -0.000223 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0819, one-sided p 0.9722 over 211 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.015735 (#2948), and its mean excess over the benchmark is -0.000223"
     },
     {
       "name": "maximum drawdown",
@@ -82,7 +82,7 @@
     {
       "name": "benchmark",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +557.9%, reset monthly +480.3%)"
+      "reason": "a warning that doesn't change the verdict (#1903): the verdict read buy and hold (buy and hold +558.0%, reset monthly +480.4%)"
     },
     {
       "name": "competitor",
@@ -102,7 +102,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1164863, 6182 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2003-04-24T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1164863, 6182 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2003-04-24T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -112,17 +112,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1365135, 5085 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2012-10-31T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1365135, 5085 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2012-10-31T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1383312, 4968 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2018-08-07T04:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1383312, 4968 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2018-08-07T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1393612, 4511 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2020-01-24T05:00:00+00:00, 7 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1393612, 4511 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2020-01-24T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -206,8 +206,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1620393, 2956 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1620393, 2956 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -217,7 +217,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1626115, 2827 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-16T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1626115, 2827 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-16T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -227,7 +227,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1632127, 2898 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 2025-05-02T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1632127, 2898 bars: gaps not counted, 1 runs of 5 or more equal closes, the longest 5, 2 suspect moves, first 2025-05-02T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -252,12 +252,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1671584, 2619 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2017-09-01T04:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1671584, 2619 bars: gaps not counted, 0 runs of 5 or more equal closes, 5 suspect moves, first 2017-09-01T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1675149, 2556 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1675149, 2556 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -272,7 +272,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1707178, 947 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2019-03-22T04:00:00+00:00, 3 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1707178, 947 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2019-03-22T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -302,17 +302,17 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1755672, 1903 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-01T05:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1755672, 1903 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-02-01T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1760965, 1902 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2023-02-28T05:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1760965, 1902 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2023-02-28T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1761940, 582 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 2 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1761940, 582 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -357,22 +357,22 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1803737, 971 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2023-10-03T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1803737, 971 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2023-10-03T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1821393, 969 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2021-04-27T04:00:00+00:00, 1 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1821393, 969 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2021-04-27T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1821825, 1400 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2023-02-16T05:00:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1821825, 1394 bars: gaps not counted, 0 runs of 5 or more equal closes, 2 suspect moves, first 2023-02-16T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1822993, 1330 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1822993, 1330 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -382,7 +382,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1856437, 1360 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-03-07T05:00:00+00:00, 2 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1856437, 1360 bars: gaps not counted, 0 runs of 5 or more equal closes, 3 suspect moves, first 2024-03-07T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -397,7 +397,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1872789, 1191 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2024-05-09T04:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1872789, 1191 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2024-05-09T04:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -407,7 +407,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1892492, 1122 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2023-01-04T05:00:00+00:00, 8 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1892492, 1122 bars: gaps not counted, 0 runs of 5 or more equal closes, 4 suspect moves, first 2023-01-04T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -436,8 +436,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1934850, 1021 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1934850, 1021 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -471,8 +471,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1968487, 767 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 6 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1968487, 767 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -481,8 +481,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1996810, 685 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-1996810, 685 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -496,8 +496,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2012706, 615 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 1 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2012706, 615 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -506,8 +506,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2023554, 461 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 4 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2023554, 462 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -517,7 +517,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2041385, 374 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2026-02-05T05:00:00+00:00, 5 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2041385, 374 bars: gaps not counted, 0 runs of 5 or more equal closes, 1 suspect moves, first 2026-02-05T05:00:00+00:00, 0 times revised"
     },
     {
       "name": "data quality",
@@ -526,8 +526,8 @@
     },
     {
       "name": "data quality",
-      "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2078008, 184 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 5 times revised"
+      "passed": true,
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2078008, 184 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "data quality",
@@ -552,7 +552,7 @@
     {
       "name": "data quality",
       "passed": true,
-      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2128626, 54 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): SPINCO-2128626, 55 bars: gaps not counted, 0 runs of 5 or more equal closes, 0 suspect moves, 0 times revised"
     },
     {
       "name": "bad tick",
@@ -6604,16 +6604,16 @@
     "max drawdown": -0.833093081915
   },
   "buy and hold": {
-    "total": 5.57873619606,
-    "a year": 0.113372867095,
-    "volatility": 0.253485501646,
-    "sharpe": 0.501684278611,
-    "sortino": 0.794098837523,
+    "total": 5.5803554205,
+    "a year": 0.113388487429,
+    "volatility": 0.253487511658,
+    "sharpe": 0.501739650456,
+    "sortino": 0.794191906672,
     "max drawdown": -0.55706152487
   },
   "1/N": {
-    "a year": 0.0941390570432,
-    "sharpe": 0.436575037106,
+    "a year": 0.0941391903533,
+    "sharpe": 0.43657324812,
     "max drawdown": -0.574513999101
   },
   "metrics": {
@@ -6622,12 +6622,12 @@
     "mean gross exposure": 0.954827882353,
     "time in market": 0.961721404304,
     "capital efficiency": 0.0702902538936,
-    "dsr": 0.689268251911,
+    "dsr": 0.689000370913,
     "sharpe": 0.0172767801701,
     "sharpe, excess": 0.0141277741029,
     "autocorrelation": -0.0526821356646,
     "ljung-box p": 4.14009249918e-08,
-    "beta, benchmark": 0.785513330039,
+    "beta, benchmark": 0.785518788597,
     "beta, market": 1.0145594888,
     "beta, market down": 1.04397601307,
     "beta, market up": 0.982325461235,
@@ -6637,7 +6637,7 @@
     "exposure null p-value": 1.0,
     "in-market periods": 4246.0,
     "in-market return": 0.000277880667003,
-    "in-market excess over benchmark": -0.000235009996154,
+    "in-market excess over benchmark": -0.000235070089251,
     "in-market sharpe": 0.0144377919702,
     "in-market psr": 0.839298092445
   },
@@ -6712,24 +6712,24 @@
       0.0002911
     ],
     "benchmark_return": [
-      0.000512891,
-      0.000232725
+      0.000512951,
+      0.000232728
     ],
     "excess": [
-      -0.00023501,
-      0.000194179
+      -0.00023507,
+      0.000194177
     ],
     "sharpe": [
       0.0144378,
       0.0153473
     ],
     "benchmark_sharpe": [
-      0.0321648,
+      0.0321683,
       0.0153505
     ],
     "sharpe_diff": [
-      -0.017727,
-      0.0122897
+      -0.0177305,
+      0.0122895
     ],
     "psr": 0.839298,
     "null_percentile": 0.0,
@@ -6753,8 +6753,8 @@
     "after": {
       "periods": 4415,
       "sharpe": 0.288920717282,
-      "benchmark sharpe": 0.562714071656,
-      "mean excess": -0.000222137531144
+      "benchmark sharpe": 0.56276906563,
+      "mean excess": -0.000222195356738
     },
     "too short": false
   },
@@ -11159,23 +11159,23 @@
     ["2026-11-18T05:00:00+00:00", 0.0087608, 0.0060216],
     ["2026-11-19T05:00:00+00:00", -0.0052012, -0.0229545],
     ["2026-11-20T05:00:00+00:00", -0.0598682, -0.0283243],
-    ["2026-11-23T05:00:00+00:00", 0.0587524, 0.0290603],
-    ["2026-11-24T05:00:00+00:00", -0.0062029, 0.0037942],
-    ["2026-11-25T05:00:00+00:00", 0.0242126, 0.014646],
+    ["2026-11-23T05:00:00+00:00", 0.0587524, 0.0286272],
+    ["2026-11-24T05:00:00+00:00", -0.0062029, 0.003181],
+    ["2026-11-25T05:00:00+00:00", 0.0242126, 0.0156937],
     ["2026-11-27T05:00:00+00:00", 0.0256035, 0.0166476],
-    ["2026-11-30T05:00:00+00:00", -0.0034387, -0.0027895],
-    ["2026-12-01T05:00:00+00:00", 0.0220057, 0.006163],
-    ["2026-12-02T05:00:00+00:00", -0.0148822, 0.0029925],
+    ["2026-11-30T05:00:00+00:00", -0.0034387, -0.0030613],
+    ["2026-12-01T05:00:00+00:00", 0.0220057, 0.0064473],
+    ["2026-12-02T05:00:00+00:00", -0.0148822, 0.0029727],
     ["2026-12-03T05:00:00+00:00", 0.0099359, -0.0005086],
-    ["2026-12-04T05:00:00+00:00", 0.015669, 0.0031803],
-    ["2026-12-07T05:00:00+00:00", -0.0342204, -0.0189948],
-    ["2026-12-08T05:00:00+00:00", -0.0113388, -0.0046348],
+    ["2026-12-04T05:00:00+00:00", 0.015669, 0.0031705],
+    ["2026-12-07T05:00:00+00:00", -0.0342204, -0.0189951],
+    ["2026-12-08T05:00:00+00:00", -0.0113388, -0.0046248],
     ["2026-12-09T05:00:00+00:00", 0.0208515, 0.0057819],
-    ["2026-12-10T05:00:00+00:00", -0.0197025, -0.0302581],
+    ["2026-12-10T05:00:00+00:00", -0.0197025, -0.0302484],
     ["2026-12-11T05:00:00+00:00", 0.0064865, 0.007875],
     ["2026-12-14T05:00:00+00:00", -0.0088409, -0.013322],
     ["2026-12-15T05:00:00+00:00", -0.0043138, -0.0180795],
     ["2026-12-16T05:00:00+00:00", -0.0009366, 0.002476],
-    ["2026-12-17T05:00:00+00:00", 0.0381434, 0.0223319]
+    ["2026-12-17T05:00:00+00:00", 0.0381434, 0.0225835]
   ]
 }

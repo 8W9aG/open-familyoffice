@@ -1,7 +1,7 @@
 {
   "strategy": "fx-five-year-value",
   "fingerprint": "12e3462b95f399c6c6d71375bde00ee9d53847d6a5b8e1db926b1fdefa50dac7",
-  "context": "8e38509dba9cb5268eb09de85e94eab6353c5dbd0ea63c2835777f21c17e2014",
+  "context": "9f922dea10835dc1a83e64f3f702427a0bb15330b75952cf657243c480f8a1d2",
   "run": "2026-12-16T01:51:18.806738+00:00",
   "start": "2001-10-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.031035 a period (#2948); its mean excess over the benchmark is -0.000175 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1508, one-sided p 0.9510 over 303 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.031035 (#2948), and its mean excess over the benchmark is -0.000175"
     },
     {
       "name": "maximum drawdown",
@@ -461,7 +461,7 @@
     "mean gross exposure": 0.99753562041,
     "time in market": 1.0,
     "capital efficiency": -0.014140761293,
-    "dsr": 0.0208026798844,
+    "dsr": 0.0208026806398,
     "sharpe": 0.00272587001577,
     "sharpe, excess": -0.010651236297,
     "autocorrelation": -0.0364809023681,

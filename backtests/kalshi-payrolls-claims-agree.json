@@ -2,7 +2,7 @@
   "strategy": "kalshi-payrolls-claims-agree",
   "fingerprint": "4685c357962542e3381a5b7c886aa9476d5ffb0754b4b43aa30cbfd256a16a42",
   "family": "kalshi-payrolls-claims",
-  "context": "21495cbf18aefa8a77b736ff45929e76196b944983770830f9d11ed1ac079228",
+  "context": "f6e662b6c1824ff420ecd8a227bab96e234264fc0fb697edbecb680df8fd3dac",
   "run": "2026-12-16T03:54:00.917753+00:00",
   "start": "2023-03-12T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.031910 a period (#2948); its mean excess over the benchmark is -0.000056 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1842, one-sided p 0.9494 over 46 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.031910 (#2948), and its mean excess over the benchmark is -0.000056"
     },
     {
       "name": "maximum drawdown",
@@ -86,7 +86,7 @@
     "mean gross exposure": 0.000336175108622,
     "time in market": 0.026032394346,
     "capital efficiency": -60.9086001939,
-    "dsr": 0.105940306113,
+    "dsr": 0.105928505729,
     "sharpe": 0.0387993281916,
     "sharpe, excess": -0.0319101376572,
     "in-market periods": 40.0,

@@ -2,7 +2,7 @@
   "strategy": "metals-pre-window-gold",
   "fingerprint": "372b0289326aec07fa7967df16f848b76295083baf17a268b3752dce187ffdf7",
   "family": "metals-macro-announcement",
-  "context": "38456a6337bc17f013d52e544eff5b62c5be56ce8ae954e421b1d04bbf616041",
+  "context": "a8bd1a2473c2ebe07d583aaef0e18d9f9d5d77983fb3503299f6c03fce88ce3f",
   "run": "2026-12-16T03:52:57.800454+00:00",
   "start": "2024-07-11T06:00:00+00:00",
   "end": "2026-12-16T02:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.012107 a period (#2948); its mean excess over the benchmark is -0.000010 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2706, one-sided p 0.9158 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.012107 (#2948), and its mean excess over the benchmark is -0.000010"
     },
     {
       "name": "maximum drawdown",

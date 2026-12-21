@@ -2,7 +2,7 @@
   "strategy": "football-flb-calibration-portugal",
   "fingerprint": "27c6149e215d66c1eae9492ae229f9839262ed4be37d46718dc4dda913548cba",
   "family": "football-flb-calibration",
-  "context": "0595b56761e5f95c9bf9edbd55bc43bfb0dc5e85109213f8c4160a1fc4ad4663",
+  "context": "5890310ce69200cfd085dcb6728e278f4f2662092fb313223b952d8a142edc48",
   "run": "2026-12-19T08:31:50.302269+00:00",
   "start": "2003-11-02T00:00:00+00:00",
   "end": "2026-05-16T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.073123 a period (#2948); its mean excess over the benchmark is 0.000362 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.2553, one-sided p 0.0002 over 226 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.073123 (#2948), and its mean excess over the benchmark is 0.000362"
     },
     {
       "name": "maximum drawdown",

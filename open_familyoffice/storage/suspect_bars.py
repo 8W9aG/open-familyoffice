@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING, Any
 
 from open_familyoffice import edges, evaluation, labels
 from open_familyoffice.benchmarks import CASH, named_runs
+from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.evaluation import Check
 from open_familyoffice.harness_checks import _versus
 from open_familyoffice.phases.simulated import Rerun, Suspect, Unsimulated
@@ -130,7 +131,8 @@ def judged_rerun(rerun: Rerun, strategy: Strategy, at: datetime, settings: Setti
         [*others, list(run.returns[k:])], len(others), variance, held.returns[k:], excess,
         oracle_ok, strategy.model is not None, min(5, n), min(5, n - 1), settings.seed,
         exposure=mean_gross(run.held[k:]), sharpe_gap=gap,
-        cash_benchmark=strategy.benchmark == CASH, bills=run.bills[k:],
+        cash_benchmark=strategy.benchmark == CASH, bills=run.bills[k:], times=run.times[k:],
+        gap_test=price_gap_test(run, runs, settings, k),
     )  # fmt: skip
     judged = judge(case)
     start, end = datetime.fromisoformat(run.times[0]), datetime.fromisoformat(run.times[-1])

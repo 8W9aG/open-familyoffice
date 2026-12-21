@@ -2,7 +2,7 @@
   "strategy": "crypto-low-volatility-liquid-monthly",
   "fingerprint": "c8a8d7d9503ac752233d13747bded3d2fed95fc8b5ac6e146480b9ff87aca841",
   "family": "crypto-low-volatility-monthly",
-  "context": "94fc27e21e26df20cf7f665711358ae2993f94d2de3c6130064d4bd239c2a963",
+  "context": "6dc29ff0743cfda1fa99848a54df5ba8c974411f8741b6d1f462261e4ceacf0d",
   "run": "2026-12-20T12:05:29.036821+00:00",
   "start": "2016-02-02T00:00:00+00:00",
   "end": "2026-12-19T00:00:00+00:00",
@@ -26,8 +26,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.011555 a period (#2948); its mean excess over the benchmark is 0.000469 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0518, one-sided p 0.1037 over 131 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.011555 (#2948), and its mean excess over the benchmark is 0.000469"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "smh-vol-target-hourly",
   "fingerprint": "905b38d75667b21c99ef1a7271675b4ecb4196950ea45364d90c829458879d5d",
-  "context": "b9458c3b6710acdb404db87f5b15d7a32a05f600436a38610c074a55cc4f86f5",
+  "context": "cba7b77d5f5e7771821e39c247154c12c242661df8b3810576cce70daf998407",
   "run": "2026-12-18T02:26:26.440516+00:00",
   "start": "2000-06-12T15:30:00+00:00",
   "end": "2026-12-17T20:30:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.008572 a period (#2948); its mean excess over the benchmark is -0.000073 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1069, one-sided p 0.9965 over 319 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.008572 (#2948), and its mean excess over the benchmark is -0.000073"
     },
     {
       "name": "maximum drawdown",

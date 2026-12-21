@@ -2,7 +2,7 @@
   "strategy": "fomc-window-tlt-trend",
   "fingerprint": "74892f40ff7fbe040ec25f7c07c68473e3dbcf58d97d6a864a403d637fdc7017",
   "family": "fomc-window-tlt",
-  "context": "3f3ba6db580ce7f86faf106f83249225a78345d082982672d41b81eb3529c03d",
+  "context": "dc352e18058f625247d439dc98aed2a7f5308ce5979d84e922660f981aeadb7c",
   "run": "2026-12-16T04:49:17.861161+00:00",
   "start": "2003-08-01T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.001298 a period (#2948); its mean excess over the benchmark is -0.000001 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0462, one-sided p 0.3324 over 281 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.001298 (#2948), and its mean excess over the benchmark is -0.000001"
     },
     {
       "name": "maximum drawdown",
@@ -82,7 +82,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): TLT, 42843 bars: gaps not counted, 0 runs of 5 or more equal closes, 32 suspect moves, first 2003-01-02T14:30:00+00:00, 0 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): TLT, 42843 bars: gaps not counted, 0 runs of 5 or more equal closes, 32 suspect moves, first 2003-01-02T14:30:00+00:00, 3 times revised"
     },
     {
       "name": "bad tick",
@@ -2662,11 +2662,11 @@
     "mean gross exposure": 0.0292857490628,
     "time in market": 0.0292857490628,
     "capital efficiency": 0.308075400092,
-    "dsr": 0.406802516736,
+    "dsr": 0.406816330065,
     "sharpe": 0.0202631954493,
     "sharpe, excess": 0.00679306481831,
     "autocorrelation": -0.0921783784222,
-    "ljung-box p": 6.58351926296e-132,
+    "ljung-box p": 6.5835192626e-132,
     "beta, benchmark": -1.11327605005e-23,
     "beta, market": -0.00715028523163,
     "beta, market down": -0.0120547029856,

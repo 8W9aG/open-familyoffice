@@ -2,7 +2,7 @@
   "strategy": "commodity-momentum-vol-managed",
   "fingerprint": "9e2404f458c19cd585712de4d0135e6b92d75415b61c74a1fed5bbecbb2318b5",
   "family": "commodity-momentum",
-  "context": "7948df2f32df803ae0cee59d788d185cc34736f0e88614cd93819dd1e03217a7",
+  "context": "a562b07cc94541b55f561171e766fa51f49322ddb7b791b29bb343ac1f5465a0",
   "run": "2026-12-19T09:42:09.697975+00:00",
   "start": "2001-04-03T04:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.026147 a period (#2948); its mean excess over the benchmark is 0.000187 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1205, one-sided p 0.0156 over 309 month(s), at most the level 10% with a gap above 0 (#3583); per period the gap is 0.026147 (#2948), and its mean excess over the benchmark is 0.000187"
     },
     {
       "name": "maximum drawdown",

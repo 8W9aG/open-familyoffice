@@ -2,7 +2,7 @@
   "strategy": "crypto-trend-ma-sized",
   "fingerprint": "51f804a102d1e252ea3aa42bd2ad81df39212e8ae538a5028bfa4fa3eb109936",
   "family": "crypto-trend-ma",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-16T02:01:48.926853+00:00",
   "start": "2015-08-11T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.042871 a period (#2948); its mean excess over the benchmark is -0.001878 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2059, one-sided p 0.9993 over 137 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.042871 (#2948), and its mean excess over the benchmark is -0.001878"
     },
     {
       "name": "maximum drawdown",
@@ -97,12 +97,12 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): BTC-USD, 4167 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2019-04-02T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 6 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): ETH-USD, 3864 bars: 0 expected days missing in 0 runs, the longest 0, 0 runs of 5 or more equal closes, 2 suspect moves, first 2020-03-12T00:00:00+00:00, 7 times revised"
     },
     {
       "name": "bad tick",
@@ -517,7 +517,7 @@
     "mean gross exposure": 0.244280435848,
     "time in market": 0.614957780458,
     "capital efficiency": 0.245020678785,
-    "dsr": 0.555914354655,
+    "dsr": 0.555931691065,
     "sharpe": 0.0174912328655,
     "sharpe, excess": 0.0126820954325,
     "autocorrelation": 0.030965535435,

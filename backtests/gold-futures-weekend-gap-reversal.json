@@ -2,7 +2,7 @@
   "strategy": "gold-futures-weekend-gap-reversal",
   "fingerprint": "a6eec7547305192805a253fbaddba92df4c29928e9390f3af504d23ae37d366d",
   "family": "fx-weekend-gap-reversal",
-  "context": "a9eca166cd606b012761c9f7a5f948739bf96c9c3cfbbb32ebec4250d560f3ce",
+  "context": "c59892392165fb0afcb6144361b46da68ec77dfe00a3694b85ea975d14f86537",
   "run": "2026-12-16T08:42:37.261473+00:00",
   "start": "2024-07-22T00:00:00+00:00",
   "end": "2026-12-16T07:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018209 a period (#2948); its mean excess over the benchmark is -0.000015 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3425, one-sided p 0.9782 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018209 (#2948), and its mean excess over the benchmark is -0.000015"
     },
     {
       "name": "maximum drawdown",
@@ -82,7 +82,7 @@
     {
       "name": "data quality",
       "passed": false,
-      "reason": "a warning that doesn't change the verdict (#441): MGC, 13931 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 2024-08-02T14:00:00+00:00, 113 times revised"
+      "reason": "a warning that doesn't change the verdict (#441): MGC, 13931 bars: gaps not counted, 0 runs of 5 or more equal closes, 9 suspect moves, first 2024-08-02T14:00:00+00:00, 270 times revised"
     },
     {
       "name": "bad tick",
@@ -737,7 +737,7 @@
     "mean gross exposure": 0.0837197335616,
     "time in market": 0.0837192474674,
     "capital efficiency": -1.04491348943,
-    "dsr": 0.000446622673164,
+    "dsr": 5.58012525076e-11,
     "sharpe": -0.00964665771246,
     "sharpe, excess": -0.0182094646889,
     "autocorrelation": -0.0531032180771,

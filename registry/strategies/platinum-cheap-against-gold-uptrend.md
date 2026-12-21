@@ -6,7 +6,7 @@ Draw `draw-1214211247`: a revise draw for `platinum-cheap-against-gold` (`horizo
 
 - **Claim:** adding a twelve-month uptrend filter to `platinum-cheap-against-gold` avoids secular bear markets and cuts its maximum drawdown.
 - **Rule:** Each month, hold `PL` when `GC / PL` is above its 756-bar mean and `PL` has a positive 252-bar return, else bills.
-- **Result:** Sharpe +0.40 against `PL`'s +0.19 from 2004 to 2026, with a drawdown of 45.6% against 71.4%; paper trade.
+- **Result:** Sharpe +0.40 against `PL`'s +0.19 from 2004 to 2026, with a drawdown of 45.6% against 71.4%; candidate.
 
 ## The claim
 

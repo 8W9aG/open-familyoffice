@@ -1,7 +1,7 @@
 {
   "strategy": "crypto-altcoin-rally-band-hourly",
   "fingerprint": "ae7ea68349dc12fff242de79146ffd5fcbc17a0ea5056d793beee5c042b9d0d9",
-  "context": "26fae699628ea7a643e31d9bb339e62378a5b13b850d7f8f5b06e6c6872c003e",
+  "context": "87de1f777a4cd7aca572f50c0c00c9b0ead7da783a1b7214ea711f368d853af7",
   "run": "2026-12-16T21:20:11.882348+00:00",
   "start": "2019-02-22T03:00:00+00:00",
   "end": "2026-12-16T20:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.003741 a period (#2948); its mean excess over the benchmark is -0.000035 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0932, one-sided p 0.9147 over 95 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.003741 (#2948), and its mean excess over the benchmark is -0.000035"
     },
     {
       "name": "maximum drawdown",

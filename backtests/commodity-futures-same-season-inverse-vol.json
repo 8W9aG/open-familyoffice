@@ -2,7 +2,7 @@
   "strategy": "commodity-futures-same-season-inverse-vol",
   "fingerprint": "cf80c2ed83123d464af0ba386e1d09db59749de0ac8c316feaa54ab5693819f8",
   "family": "commodity-futures-same-month",
-  "context": "c9846b839ebc181b5fecb97e039358ec84d31b3aaf7c9c336f90840fbbbb9146",
+  "context": "457532ead40c2e9c5ebc1e42c766ecec9460e8c0327b4cfbcf86c86c2f80cbcf",
   "run": "2026-12-17T17:23:36.824217+00:00",
   "start": "2005-02-02T05:00:00+00:00",
   "end": "2026-12-16T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.062721 a period (#2948); its mean excess over the benchmark is -0.000288 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2861, one-sided p 1.0000 over 263 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.062721 (#2948), and its mean excess over the benchmark is -0.000288"
     },
     {
       "name": "maximum drawdown",

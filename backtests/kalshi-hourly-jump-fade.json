@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-hourly-jump-fade",
   "fingerprint": "bb753a0e8862b084b21f88635c63c4e4899fb8154667727579f99593faeeddb4",
-  "context": "a1186535dc1718a700991b4c798e3d9e3e7c0dbb6330de66132f219674c8484f",
+  "context": "09f29bcd14b2a06b6fed2fc7a94045d795f8b45a12867c4885283d0a25c6eb82",
   "run": "2026-12-16T03:03:19.434402+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.001049 a period (#2948); its mean excess over the benchmark is 0.000002 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0055, one-sided p 0.4760 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.001049 (#2948), and its mean excess over the benchmark is 0.000002"
     },
     {
       "name": "maximum drawdown",
@@ -85,7 +85,7 @@
     "mean gross exposure": 0.00466873852978,
     "time in market": 0.623655032231,
     "capital efficiency": 0.138609925117,
-    "dsr": 0.375064633528,
+    "dsr": 0.375065070653,
     "sharpe": 0.0604715325201,
     "sharpe, excess": 0.00104944155691,
     "in-market periods": 1268.0,

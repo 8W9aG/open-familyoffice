@@ -1,7 +1,7 @@
 {
   "strategy": "crypto-reversal-quarterly",
   "fingerprint": "f744f3e535f468d51d8b446a3e43b2396f2aca1e93610ade9c5a5fe8f186181c",
-  "context": "94fc27e21e26df20cf7f665711358ae2993f94d2de3c6130064d4bd239c2a963",
+  "context": "6dc29ff0743cfda1fa99848a54df5ba8c974411f8741b6d1f462261e4ceacf0d",
   "run": "2026-12-16T03:00:50.169917+00:00",
   "start": "2016-01-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.003366 a period (#2948); its mean excess over the benchmark is -0.000062 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0140, one-sided p 0.7155 over 132 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.003366 (#2948), and its mean excess over the benchmark is -0.000062"
     },
     {
       "name": "maximum drawdown",

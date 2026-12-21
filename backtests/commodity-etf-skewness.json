@@ -1,7 +1,7 @@
 {
   "strategy": "commodity-etf-skewness",
   "fingerprint": "30c8faa5f95df2dfdca0a38c3926e3374221f172cfe417c5e900b1a09e157846",
-  "context": "8d979ee8a1df06863f40046b4d77ca8a5e7ec713eefa0daf9d0e37e5139ac6cb",
+  "context": "fd6c372504c3cf8f1cddbe1fd03b313fa53acd5bf2cfecd4047cc321df11b558",
   "run": "2026-12-18T20:49:04.386616+00:00",
   "start": "2007-05-02T04:00:00+00:00",
   "end": "2026-12-17T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.025312 a period (#2948); its mean excess over the benchmark is -0.000263 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1141, one-sided p 0.9006 over 236 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.025312 (#2948), and its mean excess over the benchmark is -0.000263"
     },
     {
       "name": "maximum drawdown",
@@ -761,7 +761,7 @@
     "mean gross exposure": 1.00266004029,
     "time in market": 1.0,
     "capital efficiency": -0.0285121150927,
-    "dsr": 0.107941829779,
+    "dsr": 0.107956992371,
     "sharpe": -0.00565996650756,
     "sharpe, excess": -0.0124249595959,
     "autocorrelation": -0.0398508812104,

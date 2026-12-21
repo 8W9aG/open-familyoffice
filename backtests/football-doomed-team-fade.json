@@ -1,7 +1,7 @@
 {
   "strategy": "football-doomed-team-fade",
   "fingerprint": "715182b1f5b378343186e057a37468c718987090e6330a35d1d0e86f37956435",
-  "context": "5b9ec3818b30b621190a6d7a37f85bac2730d4de23320d4412cf46265cf6c7cc",
+  "context": "3b8e464d27be3562cc6ecdb94ce7d13f15c8978683ee8d262a193d3590662bd9",
   "run": "2026-12-16T07:33:34.096571+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.002927 a period (#2948); its mean excess over the benchmark is -0.000008 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0119, one-sided p 0.5818 over 278 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.002927 (#2948), and its mean excess over the benchmark is -0.000008"
     },
     {
       "name": "maximum drawdown",
@@ -104,7 +104,7 @@
     "sharpe": 0.0303311446319,
     "sharpe, excess": -0.00292682625779,
     "autocorrelation": 0.0500376309398,
-    "ljung-box p": 3.97600367263e-09,
+    "ljung-box p": 3.97600367262e-09,
     "exposure null percentile": 0.857,
     "exposure null p-value": 0.143856143856,
     "in-market periods": 263.0,

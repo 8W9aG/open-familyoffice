@@ -2,7 +2,7 @@
   "strategy": "football-favourites-beat-pinnacle-price",
   "fingerprint": "1a3a477b3f4eb25b417a956c68f83e862bd39b5c86292b0944f145c31954bb51",
   "family": "football-favourites-best-price",
-  "context": "4f2063e248d224f2484e6c475a7864f5e992bc7f3c9d4610c372df797e2fcaa8",
+  "context": "f552f931f92915502575eb63f202a6eff28e5953c65f183779b152f574396099",
   "run": "2026-12-16T04:43:43.081428+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.001215 a period (#2948); its mean excess over the benchmark is -0.000027 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0071, one-sided p 0.5460 over 298 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.001215 (#2948), and its mean excess over the benchmark is -0.000027"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "base-metals-cheap-against-gold",
   "fingerprint": "ad6f190a0be6e086be3b5557c24c1c33dfb137f72588a6b18c435bea05dc44eb",
-  "context": "d61b98b70a5518db2f121adf7a516731a062c9f043e3e8b7da4fd4d6ac3a3fad",
+  "context": "3d9563f8a188d6ab7075b7a6978484336107f9fc15f99c5627ce0e4c2db40d94",
   "run": "2026-12-19T05:17:17.713145+00:00",
   "start": "2010-02-02T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.000722 a period (#2948); its mean excess over the benchmark is -0.000005 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0041, one-sided p 0.4658 over 203 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.000722 (#2948), and its mean excess over the benchmark is -0.000005"
     },
     {
       "name": "maximum drawdown",

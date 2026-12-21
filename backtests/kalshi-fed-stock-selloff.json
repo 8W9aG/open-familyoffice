@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-fed-stock-selloff",
   "fingerprint": "87914fb44bd52b01ee4a627e4933d773d6c41384b5db90655aeeb17d6f8d0bd8",
-  "context": "2e014a47cb5380b44b29a3527d486d912013d46c6aa5a45a9c573c08892b7232",
+  "context": "8b17e15c257653e2abee29ccbd99b0d43888e7c88d6da19e7919be329ccdaf24",
   "run": "2026-12-17T10:50:23.117228+00:00",
   "start": "2021-07-04T00:00:00+00:00",
   "end": "2026-12-17T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.005378 a period (#2948); its mean excess over the benchmark is -0.000004 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0293, one-sided p 0.5552 over 66 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.005378 (#2948), and its mean excess over the benchmark is -0.000004"
     },
     {
       "name": "maximum drawdown",

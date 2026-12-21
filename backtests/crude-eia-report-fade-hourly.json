@@ -2,7 +2,7 @@
   "strategy": "crude-eia-report-fade-hourly",
   "fingerprint": "01b44b53ee8dbd2abad7f299c573f251376128927aefa62d83dfc7f6e46a1f2c",
   "family": "crude-eia-report-drift-hourly",
-  "context": "c39a31e3b2311e70c800f9c2b28de5965c8961ab4acefcee061795bee5bb45a2",
+  "context": "bd6189011e2ea3fb6eac0c1d2149aa873faea84b0ccf956ace97b0230e1486b2",
   "run": "2026-12-16T02:54:29.096206+00:00",
   "start": "2024-07-15T04:00:00+00:00",
   "end": "2026-12-16T01:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.018427 a period (#2948); its mean excess over the benchmark is -0.000021 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3563, one-sided p 0.9808 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.018427 (#2948), and its mean excess over the benchmark is -0.000021"
     },
     {
       "name": "maximum drawdown",

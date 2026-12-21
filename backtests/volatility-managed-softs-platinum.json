@@ -2,7 +2,7 @@
   "strategy": "volatility-managed-softs-platinum",
   "fingerprint": "5997a63257c93150d785cc6cc4729b92cd4f05c5ca3f6bdcf7b777b73fa86858",
   "family": "volatility-managed-softs-metals",
-  "context": "9b7c57f06b441e6b8c312535aa011bb513a14d6a322e4b4d22a62d3b1cc34ecd",
+  "context": "4e1090d1360353f7d8bdb9df58932c3ece209974abbbd71d46bc52abeb6b3bff",
   "run": "2026-12-16T01:51:06.515132+00:00",
   "start": "1998-01-05T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.014466 a period (#2948); its mean excess over the benchmark is -0.000330 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0637, one-sided p 0.8981 over 348 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.014466 (#2948), and its mean excess over the benchmark is -0.000330"
     },
     {
       "name": "maximum drawdown",

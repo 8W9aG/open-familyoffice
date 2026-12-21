@@ -2,7 +2,7 @@
   "strategy": "tlt-cross-asset-reprieve-only-as-hedge",
   "fingerprint": "004f0388beb6c5466a5a99d559f8ad1d3153d08f1f865ba406e025aa78af9a79",
   "family": "tlt-cross-asset-momentum",
-  "context": "468a2f8a8a32d43744124126d49fa4b62cb0fd9edd30f49ef7b0f2d67ff8fd2f",
+  "context": "70128dda1ee4add126ac39a17d172c2ca42189a3be752dbad64fdf7b466c0f9f",
   "run": "2026-12-18T03:23:41.178700+00:00",
   "start": "2002-10-02T04:00:00+00:00",
   "end": "2026-12-17T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.009922 a period (#2948); its mean excess over the benchmark is -0.000080 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0473, one-sided p 0.8626 over 291 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.009922 (#2948), and its mean excess over the benchmark is -0.000080"
     },
     {
       "name": "maximum drawdown",

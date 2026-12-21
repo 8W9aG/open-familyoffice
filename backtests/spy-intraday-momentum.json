@@ -1,7 +1,7 @@
 {
   "strategy": "spy-intraday-momentum",
   "fingerprint": "4fdd7059b1e866c7600e46f4c4beac21d06353512f0f089cb8870fb018266e13",
-  "context": "d2b0bb6073360a25a91d0777617a7e7a6787aab7ac4d608b2a7fc88839aa4c51",
+  "context": "c82cc0dc581743abd8882ddbbbdeddd69a8f994a28afb72e9af8b52a95354a82",
   "run": "2026-12-16T02:18:57.845222+00:00",
   "start": "2000-01-04T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.049367 a period (#2948); its mean excess over the benchmark is -0.000092 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.5187, one-sided p 0.9999 over 324 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.049367 (#2948), and its mean excess over the benchmark is -0.000092"
     },
     {
       "name": "maximum drawdown",

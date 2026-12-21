@@ -1,7 +1,7 @@
 {
   "strategy": "aud-nzd-sydney-hours-short",
   "fingerprint": "9f38cb5fa2d59cdbec4d217b46bab40fb2956735ca2dbb65f227cf89f79ac2d1",
-  "context": "7dd55edfdd3c79becad2b70f91b35bd56192aff61937b6201299ec0d17774633",
+  "context": "58af02c21adbcb246ddd2d99708c1eec6467a9fccde05530e18052ef73704208",
   "run": "2026-12-18T18:06:54.063109+00:00",
   "start": "2003-08-03T23:00:00+00:00",
   "end": "2026-12-18T17:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.022442 a period (#2948); its mean excess over the benchmark is -0.000077 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.2992, one-sided p 0.9369 over 281 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.022442 (#2948), and its mean excess over the benchmark is -0.000077"
     },
     {
       "name": "maximum drawdown",

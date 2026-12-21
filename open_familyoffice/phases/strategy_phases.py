@@ -26,6 +26,7 @@ from open_familyoffice import (
     survivorship,
 )
 from open_familyoffice.benchmarks import CASH, competitor_check, named_runs, side_simulated
+from open_familyoffice.bootstrap_blocks.harness_gap import price_gap_test
 from open_familyoffice.evaluation import Estimate, Evaluation
 from open_familyoffice.fragility import for_strategy as fragility
 from open_familyoffice.harness import STAGES, Family, FamilyOf, Records, Settings
@@ -195,7 +196,8 @@ def _case(sim: Simulated, strategy: Strategy, at: datetime, settings: Settings,
                 sim.benchmarks[0].returns[k:], excess, sim.oracle_ok, strategy.model is not None,
                 min(5, n), min(5, n - 1), settings.seed, exposure=mean_gross(run.held[k:]),
                 sharpe_gap=gap, cash_benchmark=strategy.benchmark == CASH,
-                bills=run.bills[k:])  # fmt: skip
+                bills=run.bills[k:], times=run.times[k:],
+                gap_test=price_gap_test(run, sim.benchmarks, settings, k))  # #3583  # fmt: skip
     return case, resolved
 
 

@@ -2,7 +2,7 @@
   "strategy": "aud-sydney-to-london-short",
   "fingerprint": "37e4e0f28aaba230f3dc0364c266e2fa8c8970d581306de83e532031f1676ffd",
   "family": "aud-nzd-sydney-hours-short",
-  "context": "159421117aae130065c21c6693badfefeafa21c27c46afed704e9f3415f8ac88",
+  "context": "7bd38545045402ddade316e7472933bae9f5e308540db8760bdda547f2895057",
   "run": "2026-12-18T18:34:03.538166+00:00",
   "start": "2003-08-03T23:00:00+00:00",
   "end": "2026-12-18T17:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.024024 a period (#2948); its mean excess over the benchmark is -0.000082 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3448, one-sided p 0.8214 over 281 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.024024 (#2948), and its mean excess over the benchmark is -0.000082"
     },
     {
       "name": "maximum drawdown",

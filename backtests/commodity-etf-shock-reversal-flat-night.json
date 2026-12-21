@@ -2,7 +2,7 @@
   "strategy": "commodity-etf-shock-reversal-flat-night",
   "fingerprint": "ae6b7745c2de97075c9a7c1d1c344d5e05c41dec20ee85e49222ea030ae27674",
   "family": "commodity-etf-hourly-shock-reversal",
-  "context": "b3dd225a896fb024767318f42caec2e03205c21c14e1b64e8d39c0e8f46e822f",
+  "context": "4386c85eb31fe887c6dccb0adacc80edc1043414155e08a109dc2ef7c7fa3d43",
   "run": "2026-12-16T08:47:50.347846+00:00",
   "start": "2004-12-20T18:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.027306 a period (#2948); its mean excess over the benchmark is -0.000030 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3454, one-sided p 1.0000 over 265 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.027306 (#2948), and its mean excess over the benchmark is -0.000030"
     },
     {
       "name": "maximum drawdown",
@@ -8381,7 +8381,7 @@
     "sharpe": -0.0176877145194,
     "sharpe, excess": -0.0273064110808,
     "autocorrelation": -0.0497838542622,
-    "ljung-box p": 6.00986841753e-42,
+    "ljung-box p": 6.00986841756e-42,
     "beta, benchmark": 7.47418781149e-23,
     "beta, market": -0.00149820030279,
     "beta, market down": -0.000638911724216,

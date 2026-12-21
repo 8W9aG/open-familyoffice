@@ -2,7 +2,7 @@
   "strategy": "crypto-intraday-momentum-ny-afternoon",
   "fingerprint": "39ce13dec110eb21d0f7f2aff67620eaacdddf5bfc7627932f9446b604c47806",
   "family": "crypto-intraday-momentum",
-  "context": "58c571a262bd32efa69c889678b16d6c50c5793cfd28cc216095adc2dbb39bea",
+  "context": "2367284fdc092d20a236c42f714ffb123bf1aa09e786b2ff9affcd4f81ec9fea",
   "run": "2026-12-18T07:52:13.907182+00:00",
   "start": "2015-01-01T07:00:00+00:00",
   "end": "2026-12-18T06:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.180029 a period (#2948); its mean excess over the benchmark is -0.000796 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -3.8406, one-sided p 0.8404 over 144 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.180029 (#2948), and its mean excess over the benchmark is -0.000796"
     },
     {
       "name": "maximum drawdown",

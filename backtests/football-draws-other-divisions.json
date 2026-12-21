@@ -1,7 +1,7 @@
 {
   "strategy": "football-draws-other-divisions",
   "fingerprint": "b2b194a66f0623ef032a4bfc1203c19380eef1344de0f3f756ff71b3528188be",
-  "context": "e24e9c356bdb163267921b9f935ba61510fc54a2ae6dc8157fd0c33528d1f2d5",
+  "context": "a9cd463d8bf43a18e5106972db6865793e3272805d98a4048e94a1d3db41bc64",
   "run": "2026-12-18T03:11:30.006539+00:00",
   "start": "2000-08-11T00:00:00+00:00",
   "end": "2026-05-31T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.115261 a period (#2948); its mean excess over the benchmark is -0.007885 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.5942, one-sided p 1.0000 over 298 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.115261 (#2948), and its mean excess over the benchmark is -0.007885"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "g10-fx-carry-high-vix",
   "fingerprint": "118f931a65fd6e27d26f6cf1a94417a039de154862ada4be659ac73d4e327adc",
-  "context": "1e0d8f94accf4e6a786c22ad96ba836477972fca589a636c6fe6d020b45ffe82",
+  "context": "d2039eb8058bb90ddc6b47025b17f90b85af9e8c95dfb41ba24e827ea851db20",
   "run": "2026-12-16T01:58:26.572839+00:00",
   "start": "2003-10-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.022780 a period (#2948); its mean excess over the benchmark is -0.000076 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1170, one-sided p 0.9419 over 279 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.022780 (#2948), and its mean excess over the benchmark is -0.000076"
     },
     {
       "name": "maximum drawdown",

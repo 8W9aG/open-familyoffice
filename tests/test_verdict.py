@@ -7,6 +7,7 @@ from dataclasses import replace
 import pytest
 
 from open_familyoffice import verdict as v
+from open_familyoffice.bootstrap_blocks.gap_test import GapTest, against
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import dsr, psr, sharpe_ratio
 from open_familyoffice.overfitting import Pbo
@@ -47,21 +48,21 @@ def case(rows, bench, selected, **kw):
     return v.Case(**(base | kw))
 
 
-def test_the_rule_is_version_13_with_the_maintainers_levels():
+def test_the_rule_is_version_14_with_the_maintainers_levels():
     # StepM on alpha (#324), flat runs (#882), no-position runs (#861), and named benchmarks (#961).
     # Statistics over bills (#1562) and the harder of buy-and-hold and reset (#1903). The
     # window after the graph build for a strategy on edges (#2744). Futures without roll gaps
     # for a strategy that trades or reads one (#2836). The Sharpe ratio, not the mean, in the
     # excess check (#2948). Bets, not exposure, for a discrete event run (#3123). A 50% cap on
-    # the drawdown of a paper trade (#3118).
-    assert v.PROTOCOL_VERSION == 13 and v.MAX_DRAWDOWN == 0.50
+    # the drawdown of a paper trade (#3118). A tested monthly Sharpe gap at 10% (#3583).
+    assert v.PROTOCOL_VERSION == 14 and v.MAX_DRAWDOWN == 0.50 and v.GAP_LEVEL == 0.10
     assert {8} == v.EDGES_ONLY and {10} == v.FUTURES_ONLY
     assert (v.DSR_LEVEL, v.FWER, v.MIN_EXPOSURE, v.MIN_BETS) == (0.95, 0.10, 0.01, 1)
     default = v.Case("strategies", "x", "a", "b", "c", [[0.0]], 0, 0.0, [0.0], 0.0, True)
     assert (default.uses_model, default.block, default.lags, default.seed) == (False, 5, 5, 0)
     assert (default.reps, default.pbo_blocks, default.exposure) == (1000, 16, None)
     assert default.cash_benchmark is False and default.bills == ()
-    assert default.sharpe_gap is None
+    assert default.sharpe_gap is None and default.gap_test is None and default.times == ()
 
 
 def test_a_look_ahead_oracle_passes_every_statistic_so_only_the_oracle_check_stops_it():
@@ -91,16 +92,26 @@ def test_a_trial_with_no_edge_is_rejected_on_its_dsr():
 def test_a_candidate_needs_stepm_and_a_positive_excess_to_paper_trade():
     bench, rows = world()
     best = len(rows) - 1
-    no_excess = v.judge(case(rows, bench, best, sharpe_gap=0.0))
+    no_excess = v.judge(case(rows, bench, best, sharpe_gap=0.0,
+                             gap_test=GapTest(0.0, 0.01, 12, 2)))  # fmt: skip
     assert no_excess.verdict == "candidate"
     assert no_excess.checks[3].reason == (
-        "its Sharpe ratio over the bills beats the benchmark's by 0.000000 a period (#2948); "
-        "its mean excess over the benchmark is 0.001000 a period"
+        "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0000, one-sided p "
+        "0.0100 over 12 month(s), not at most the level 10% with a gap above 0 (#3583); per "
+        "period the gap is 0.000000 (#2948), and its mean excess over the benchmark is 0.001000"
     )
     assert not no_excess.checks[3].passed
     assert no_excess.metrics["sharpe gap after tax"].value == 0.0
-    # The mean excess is a metric only (#2948): a negative one with a positive gap passes.
-    assert v.judge(case(rows, bench, best, excess_after_tax=-1.0, sharpe_gap=1e-9)).checks[3].passed
+    assert no_excess.metrics["monthly sharpe gap after tax"].value == 0.0
+    assert no_excess.metrics["monthly sharpe gap p-value"].value == 0.01
+    # The mean excess and the per-period gap are metrics only (#2948, #3583).
+    passed = v.judge(case(rows, bench, best, excess_after_tax=-1.0, sharpe_gap=-1.0,
+                          gap_test=GapTest(1e-9, 0.10, 12, 2)))  # fmt: skip
+    assert passed.checks[3].passed
+    assert "at most the level 10% with a gap above 0" in passed.checks[3].reason
+    # A gap above 0 that the test doesn't separate from 0 fails (#3583).
+    loose = case(rows, bench, best, gap_test=GapTest(0.5, 0.1001, 12, 2))
+    assert not v.judge(loose).checks[3].passed
     paper = v.judge(case(rows, bench, best))
     assert (
         paper.checks[2].reason
@@ -460,7 +471,9 @@ def test_a_levered_twin_gets_the_same_excess_check_as_its_rule():
     # #2948: a rule and its twin at twice the size over the bills have the same Sharpe ratio.
     # So they get the same result from the check, though the twin's mean excess is larger.
     bills = [0.0001] * T
-    swing = [1 if k % 2 else -1 for k in range(T)]
+    rng = random.Random(3)
+    noise = [rng.gauss(0, 0.5) for _ in range(T)]  # the test needs a spread to studentize
+    swing = [(1 if k % 2 else -1) + n - statistics.fmean(noise) for k, n in enumerate(noise)]
     bench = [b + 0.0006 + 0.01 * s for b, s in zip(bills, swing, strict=True)]  # SR 0.06
     rule = [b + 0.0003 + 0.002 * s for b, s in zip(bills, swing, strict=True)]  # SR 0.15
     twin = [b + 2 * (r - b) for r, b in zip(rule, bills, strict=True)]
@@ -469,8 +482,24 @@ def test_a_levered_twin_gets_the_same_excess_check_as_its_rule():
     assert gaps[0] == pytest.approx(gaps[1])
     assert gaps[0] > 0  # a smaller mean than the benchmark's, at a higher Sharpe ratio
     assert statistics.fmean(rule) < statistics.fmean(bench)
+    # The monthly test is on the Sharpe ratios too, so it gives both the same p-value (#3583).
+    tests = [v.gap(case([r], bench, 0, bills=bills)) for r in (rule, twin)]
+    assert tests[0].gap == pytest.approx(tests[1].gap) and tests[0].gap > 0
+    assert tests[0].p_value == pytest.approx(tests[1].p_value)
     checks = [v.judge(case([r], bench, 0, bills=bills)).checks[3].passed for r in (rule, twin)]
-    assert checks == [True, True]
+    assert checks[0] == checks[1]
+
+
+def test_with_no_test_given_the_verdict_tests_the_row_by_its_times_months():
+    # #3583: a case whose harness gave no test is tested before tax, by its times' months.
+    bench, rows = world()
+    times = [f"2020-{1 + k // 20:02d}-{1 + k % 20:02d}" for k in range(T)]  # 12 months of 20
+    given = case(rows, bench, 0, times=times, seed=4)
+    assert v.gap(given) == against(times, rows[0], bench, (), 4)
+    assert v.gap(given).months == 12
+    # With no times, each period is its own month.
+    assert v.gap(case(rows, bench, 0, seed=4)).months == T
+    assert v.gap(case(rows, bench, 0, gap_test=GapTest(9.0, 0.5, 1, 1))).gap == 9.0
 
 
 def test_against_the_bills_the_gap_is_the_rules_own_sharpe_ratio():

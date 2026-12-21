@@ -1,7 +1,7 @@
 {
   "strategy": "natgas-storage-deficit-hourly",
   "fingerprint": "26815087bb0c9e189be49e7ff3dcce65cf087544d07616592241ca05b895527c",
-  "context": "8f72298bdde35841924b687487c23f66d0e7a5b3bbfed235f3fc5ff8c24e64cc",
+  "context": "852efa28c6514ae70bda8863700514a7865ae1a67fa5a25855dae08306da1a18",
   "run": "2026-12-16T04:01:01.356504+00:00",
   "start": "2024-07-19T05:00:00+00:00",
   "end": "2026-12-16T03:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.009519 a period (#2948); its mean excess over the benchmark is -0.000090 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.3515, one-sided p 0.9628 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.009519 (#2948), and its mean excess over the benchmark is -0.000090"
     },
     {
       "name": "maximum drawdown",

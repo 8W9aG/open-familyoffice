@@ -1,7 +1,7 @@
 {
   "strategy": "distillate-stocks-low-ho-cl-weekly",
   "fingerprint": "05d1e49033cbb670ee1bf36351a5e7f8c23d89c25007839c9f84c1becff06914",
-  "context": "b6bf1cd517af901cee275da6572b6129f468fb8f74705a6cdf1310fd8ac1d259",
+  "context": "618c89e0b87dce156310769ae611ea0c64baf0a7caf33a71a6f7cfe20eff660d",
   "run": "2026-12-16T04:16:58.256429+00:00",
   "start": "2016-08-02T04:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.017815 a period (#2948); its mean excess over the benchmark is -0.000149 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.1009, one-sided p 0.8434 over 125 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.017815 (#2948), and its mean excess over the benchmark is -0.000149"
     },
     {
       "name": "maximum drawdown",

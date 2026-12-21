@@ -2,7 +2,7 @@
   "strategy": "copper-gold-treasuries-band",
   "fingerprint": "9b4b0076c7904ba0eea1c854e9fd44617603f9b4119e73c5e65046ecf4488fa3",
   "family": "copper-gold-treasuries",
-  "context": "4536ba2b79b86761cdb4a3640e94159774aba520251ee1236bf0568f1f0fb53d",
+  "context": "035a362bad6b913363dca3890e9e0550ac153cc284e7e2a772607ab8cb844372",
   "run": "2026-12-16T02:43:22.111479+00:00",
   "start": "2001-12-11T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.570 against the level 0.95, over 2 trial(s)"
+      "reason": "DSR 0.571 against the level 0.95, over 2 trial(s)"
     },
     {
       "name": "StepM",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.008829 a period (#2948); its mean excess over the benchmark is -0.000043 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0421, one-sided p 0.7089 over 301 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.008829 (#2948), and its mean excess over the benchmark is -0.000043"
     },
     {
       "name": "maximum drawdown",
@@ -502,7 +502,7 @@
     "mean gross exposure": 0.368163162915,
     "time in market": 0.368153675187,
     "capital efficiency": 0.0104321523419,
-    "dsr": 0.570159908765,
+    "dsr": 0.571120419098,
     "sharpe": 0.0387154433557,
     "sharpe, excess": 0.00691446503675,
     "autocorrelation": 0.0482832022922,

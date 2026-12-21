@@ -1,72 +1,26 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
 The maintainer set the rule on 2026-11-28 (#12). ``docs/soundness.md`` dates each version
-since. This is version 13, from 2026-12-16 (#3118), :data:`PROTOCOL_VERSION`. Any change to
+since. This is version 14, from 2026-12-20 (#3583), :data:`PROTOCOL_VERSION`. Any change to
 it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 
-- **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or when the
-  harness's planted look-ahead oracle was not caught. Statistics can't see leakage, so
-  only the oracle can. Version 3 also rejects a run whose returns never vary, such as one
-  that held nothing with no bill rate known. It has no Sharpe ratio to test, and version 2
-  stopped with an error. Version 4 also rejects a run whose mean gross exposure is under
-  :data:`MIN_EXPOSURE`. Idle cash earns the bill rate, so a run that held almost nothing
-  has a steady return that the DSR takes for skill. From version 12 (#3123), a discrete
-  event strategy, which bets or fills contract orders, is not held to that least. It is
-  rejected only when it placed no bet and filled no order (:attr:`Case.bets`).
+- **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or the oracle
+  was not caught. Flat returns (v3) and gross exposure under :data:`MIN_EXPOSURE` (v4) also
+  reject. From v12 (#3123), discrete event runs pass position checks with at least one bet
+  or filled order (:attr:`Case.bets`).
 - **Candidate** otherwise.
-- **Over the bills** from version 6 (#1562). The PSR, the DSR, PBO and the trials' Sharpe
-  variance use each trial's excess over the bill rate (:attr:`Case.bills`). Raw returns
-  gave a run in bills a high Sharpe ratio from the bill rate alone. That run passed the DSR.
-- **Paper trade** when the studentized StepM also rejects it at :data:`FWER`, on each
-  trial's alpha against zero (:func:`alphas`). Also, its Sharpe ratio after costs and tax
-  must beat the benchmark's. Version 1 tested the returns against the benchmark's, which
-  passed a trial for holding more of the benchmark (#324). From version 13 (#3118), its
-  maximum drawdown must be at most :data:`MAX_DRAWDOWN`. Over it, the unit passes when it is
-  under it at the benchmark's volatility (``cash.drawdown_check``). Else it is a candidate.
-
-- **Sharpe ratio, not mean** from version 11 (#2948). The check "excess after costs and
-  tax" reads :attr:`Case.sharpe_gap`. That is the trial's Sharpe ratio over the bills,
-  after costs and tax, less the benchmark's. Up to version 10 it read the mean excess return, so a
-  levered rule passed where its unlevered twin, with the same Sharpe ratio, failed. The
-  mean excess stays in the record as a metric.
-
-- **Futures without roll gaps** from version 10 (#2836). A provider's continuous futures
-  series, such as Yahoo's, is back-adjusted by ratio at each roll of the future's stated
-  rule (``futures_rolls``). Each roll gap went to a holder as a return that no one could
-  earn. The rule and the returns now read the adjusted prices, and a roll is charged on
-  its own bar. Version 10 changes the rule only for a strategy that trades or reads a future
-  (:data:`FUTURES_ONLY`).
-
-- **Autocorrelation** from version 9 (#2745). The PSR and the DSR take the 2026 variance
-  (``metrics.sr_variance``) at the threshold, with the judged returns' lag-1
-  autocorrelation. Positive autocorrelation, such as a stale-priced fund's, widens the error,
-  so such a fund no longer passes the DSR as easily. The DSR's threshold is still the 2014
-  expected maximum. The 2026 paper's revised DSR takes its error from the trials' spread
-  only, so it would drop the selected trial's autocorrelation.
-
-- **After the graph build** from version 8 (#2744). A strategy that names dependency-graph
-  edges is judged on the periods after its source's date, which is the build's date. The
-  build saw every day before it, so only the window after it is evidence. The DSR, StepM and
-  the excess check read that window only. The harness keeps the whole span as a report.
-  Version 8 changes the rule only for such a strategy (:data:`EDGES_ONLY`).
-
-Other parts of the rule:
-
-- PBO is reported with the spread of its logits, but not gated on, until #5 calibrates a
-  level.
-- A backtest's Sharpe ratio is not halved.
-- Betting and prediction-market strategies are judged on returns, like the others.
-- A strategy that calls a language model may be backtested. Its verdict says that the
-  backtest has a large amount of leakage, and that its paper test should run longer.
-
-By default, the benchmark runs buy-and-hold and a horizon-reset version of the universe (#261,
-#1903). Two or more assets add 1/N. From version 7 (#1903), the primary benchmark is the
-harder of buy-and-hold and reset by compounded return. StepM, betas and the recorded series
-read it, so dividends left in cash give no free excess. A named ticker benchmark (#961) uses
-the same pair, while ``cash`` stays a single run. StepM tests excess over ``cash`` directly,
-and regresses out β̂ for any risky benchmark. From version 6, it regresses the trial's excess
-over the bills on the benchmark's. :attr:`Case.excess_after_tax` must beat every benchmark.
-The harness also reports excess over the market's main competitor as a non-gating warning.
+- **Over the bills** (v6, #1562): PSR, DSR, PBO and trial Sharpe variance use excess over
+  the bill rate (:attr:`Case.bills`).
+- **Paper trade** when StepM rejects alpha at :data:`FWER` (:func:`alphas`, #324). Max
+  drawdown must be at most :data:`MAX_DRAWDOWN` (v13, #3118), or under it when vol-targeted.
+  The monthly Sharpe gap over bills after costs and tax must beat 0 at one-sided
+  :data:`GAP_LEVEL` (v14, #3583). Earlier versions used per-period gap (v11) or mean excess.
+- **Other versions:** v7 (#1903) picks the harder of buy-and-hold and reset benchmarks (plus
+  1/N for 2+ assets; ``cash`` stays single). v8 (#2744) judges graph-edge strategies after
+  the build date (:data:`EDGES_ONLY`). v9 (#2745) uses lag-1 autocorrelation in PSR/DSR
+  variance. v10 (#2836) back-adjusts continuous futures by ratio (:data:`FUTURES_ONLY`). PBO
+  is reported, not gated (#5). Sharpe is not halved. Betting and prediction markets are
+  judged on returns. LLM strategies carry a leakage warning.
 """
 
 from __future__ import annotations
@@ -75,6 +29,7 @@ import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from open_familyoffice.bootstrap_blocks.gap_test import GapTest, case_gap, excess_check
 from open_familyoffice.cash import TOLERANCE, drawdown_check, excess_sharpe
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.metrics import dsr, psr, sharpe
@@ -82,7 +37,7 @@ from open_familyoffice.metrics import mean_gross as mean_gross  # a simulate pha
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 13  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 14  # the decision rule's version: a change to the rule bumps it
 # The versions that changed the rule only for a strategy that names graph edges (#2744).
 EDGES_ONLY = frozenset({8})
 # The versions that changed the rule only for a strategy that trades or reads a future.
@@ -93,6 +48,7 @@ FWER = 0.10  # StepM's family-wise error rate across the ledger's trials
 MIN_EXPOSURE = 0.01  # the least mean gross exposure, Σ|w|, of a run that is judged (#861)
 MIN_BETS = 1  # the least bets or filled orders of a discrete event run that is judged (#3123)
 MAX_DRAWDOWN = 0.50  # the largest drawdown of a "paper trade", as a share of the peak (#3118)
+GAP_LEVEL = 0.10  # the largest one-sided p-value of the monthly Sharpe gap (#3583), as FWER's
 LEAKAGE = (
     "it calls a language model, so its backtest has a large amount of leakage: the model may "
     "have seen the outcomes. Its paper test should run longer than other strategies'."
@@ -170,6 +126,11 @@ class Case:
             check reads in place of ``exposure`` (#3123). None for continuous markets.
         trials: The trials of a search whose rows aren't kept, as a climbed pool's (#3485).
             The DSR counts them when they are more than the rows.
+        times: The end of each of the rows' periods, ISO 8601, which put them in months for
+            :func:`gap`. Empty puts each period in its own month.
+        gap_test: The monthly Sharpe gap after costs and tax, and its test, against the
+            hardest benchmark (#3583). The check "excess after costs and tax" reads it. None
+            takes the test of the selected row over ``benchmark``, before tax (:func:`gap`).
     """
 
     kind: str
@@ -195,6 +156,8 @@ class Case:
     sharpe_gap: float | None = None
     bets: int | None = None
     trials: int = 1
+    times: Sequence[str] = ()
+    gap_test: GapTest | None = None
 
 
 def sharpe_gap(case: Case) -> float:
@@ -219,6 +182,20 @@ def sharpe_gap(case: Case) -> float:
         return case.sharpe_gap
     ours, theirs = case.rows[case.selected], case.benchmark
     return excess_sharpe(ours, case.bills).value - excess_sharpe(theirs, case.bills).value
+
+
+def gap(case: Case) -> GapTest:
+    """The monthly Sharpe gap that the check "excess after costs and tax" tests (#3583).
+
+    Args:
+        case: The case.
+
+    Returns:
+        :attr:`Case.gap_test` when given, else the before-tax test on :attr:`Case.times`.
+    """
+    return case_gap(
+        case.gap_test, case.times, case.rows[case.selected], case.benchmark, case.bills, case.seed
+    )
 
 
 def over_bills(row: Sequence[float], bills: Sequence[float]) -> list[float]:
@@ -408,13 +385,15 @@ def _flat(case: Case, reason: str) -> Evaluation:
                       metrics, checks, "rejected")  # fmt: skip
 
 
-def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float) -> dict[str, Estimate]:
+def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float,
+             tested: GapTest) -> dict[str, Estimate]:  # fmt: skip
     """The verdict's metrics: the raw Sharpe ratio, and the PSR, DSR and PBO over the bills.
 
     Args:
         case: The case.
         excess: Each trial's row less the bills (:func:`_excess`).
         deflated: The selected trial's DSR.
+        tested: The monthly Sharpe gap's test (:func:`gap`).
 
     Returns:
         The metrics, by name. PBO is left out with one trial, or when ``pbo_blocks`` is None.
@@ -425,6 +404,8 @@ def _metrics(case: Case, excess: Sequence[Sequence[float]], deflated: float) -> 
         "dsr": Estimate(deflated),
         "excess after tax": Estimate(case.excess_after_tax),
         "sharpe gap after tax": Estimate(sharpe_gap(case)),
+        "monthly sharpe gap after tax": Estimate(tested.gap),
+        "monthly sharpe gap p-value": Estimate(tested.p_value),
     }
     if case.pbo_blocks is not None and len(case.rows) >= 2:
         result = pbo(excess, case.pbo_blocks)
@@ -458,7 +439,8 @@ def judge(case: Case) -> Evaluation:
         first = over[0]  # pragma: no mutate
         return _flat(case, f"every period returned the bill rate plus {first:.6g}, so its "
                            "excess over the bills has no Sharpe ratio to test (#1562)")  # fmt: skip
-    metrics = _metrics(case, excess, deflated := _deflated(case, excess))
+    tested = gap(case)
+    metrics = _metrics(case, excess, deflated := _deflated(case, excess), tested)
     checks = [
         _oracle(case),
         Check("deflated Sharpe ratio", deflated >= DSR_LEVEL,
@@ -467,10 +449,7 @@ def judge(case: Case) -> Evaluation:
         Check("StepM", chosen := _beats(case),
               f"StepM on alpha at a family-wise error of {FWER:.0%} "
               + ("rejects" if chosen else "does not reject") + " it against zero"),
-        Check("excess after costs and tax", (gap := sharpe_gap(case)) > 0,
-              f"its Sharpe ratio over the bills beats the benchmark's by {gap:.6f} a period "
-              f"(#2948); its mean excess over the benchmark is {case.excess_after_tax:.6f} "
-              "a period"),
+        excess_check(tested, sharpe_gap(case), case.excess_after_tax, GAP_LEVEL),
         drawdown_check(returns, case.benchmark, case.bills, MAX_DRAWDOWN),
     ]  # fmt: skip
     if case.uses_model:

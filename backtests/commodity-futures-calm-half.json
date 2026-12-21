@@ -2,7 +2,7 @@
   "strategy": "commodity-futures-calm-half",
   "fingerprint": "4ee63c740eb8892954245104bc0bca9aff8d0ec0a58c7b2742f00a50e068ce41",
   "family": "commodity-etf-low-volatility",
-  "context": "c9846b839ebc181b5fecb97e039358ec84d31b3aaf7c9c336f90840fbbbb9146",
+  "context": "457532ead40c2e9c5ebc1e42c766ecec9460e8c0327b4cfbcf86c86c2f80cbcf",
   "run": "2026-12-19T08:16:23.055768+00:00",
   "start": "1999-01-05T05:00:00+00:00",
   "end": "2026-12-18T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.000827 a period (#2948); its mean excess over the benchmark is -0.000197 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0058, one-sided p 0.4465 over 336 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.000827 (#2948), and its mean excess over the benchmark is -0.000197"
     },
     {
       "name": "maximum drawdown",

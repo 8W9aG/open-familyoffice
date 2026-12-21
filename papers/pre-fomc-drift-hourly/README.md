@@ -253,3 +253,7 @@ An explore draw of the repository's experiment loop (`draw-1204232817`) proposed
 ### 2026-12-12
 
 **UK tax now treats a gain on SPY as income (#2746).** SPY is not on HMRC's list of reporting funds. So the harness now taxes each gain on a sale of SPY as an offshore income gain, at the income rate, with no annual exempt amount and no offset from capital losses. The rule sells SPY at the end of each window before a statement, so the tax on each of its gains rises. The rerun of 12 December 2026 has data to 10 December 2026 and seven trials in the family. It gives the mean excess over bills after costs and tax as $+0.0003\%$ a bar, against $+0.0009\%$ in the record that the text describes. That is still above zero, and the DSR over seven trials is 0.999, so the verdict stays *paper trade*. The text, the tables and `results.jsonl` give the earlier record.
+
+### 2026-12-20
+
+**The verdict is now candidate, for its monthly Sharpe gap (#3583).** From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.056, with a one-sided p-value of 0.29 over 324 months. So its verdict is now *candidate*. Its other checks still pass.

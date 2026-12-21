@@ -1,7 +1,7 @@
 {
   "strategy": "equity-etf-closing-half-hour-periodicity",
   "fingerprint": "9197ebf9ad3fa0ba35b29c050a4d2e777af64f2e33b4020a995274f349bc5739",
-  "context": "90002c6b17fd6b8e293de8ebba9a5b2622fd158ecbf3fb84f70037a3c21af6d2",
+  "context": "65ba98078a1a55d6cac8f71f4aa9d7ef2448fd344ed44009a011a81a1ef46137",
   "run": "2026-12-18T05:21:14.062229+00:00",
   "start": "2000-02-01T15:30:00+00:00",
   "end": "2026-12-17T20:30:00+00:00",
@@ -26,7 +26,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.515099 a period (#2948); its mean excess over the benchmark is -0.002198 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -1.9302, one-sided p 0.9600 over 323 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.515099 (#2948), and its mean excess over the benchmark is -0.002198"
     },
     {
       "name": "maximum drawdown",

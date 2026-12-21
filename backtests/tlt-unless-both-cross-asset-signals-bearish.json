@@ -2,7 +2,7 @@
   "strategy": "tlt-unless-both-cross-asset-signals-bearish",
   "fingerprint": "ddf21fe61ce2430825e83b079834161f0f4a1a2721a3d5aa3eb0c6f3b33ab4b8",
   "family": "tlt-cross-asset-momentum",
-  "context": "468a2f8a8a32d43744124126d49fa4b62cb0fd9edd30f49ef7b0f2d67ff8fd2f",
+  "context": "70128dda1ee4add126ac39a17d172c2ca42189a3be752dbad64fdf7b466c0f9f",
   "run": "2026-12-18T03:24:04.007896+00:00",
   "start": "2002-10-02T04:00:00+00:00",
   "end": "2026-12-17T05:00:00+00:00",
@@ -27,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by -0.009791 a period (#2948); its mean excess over the benchmark is -0.000080 a period"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0469, one-sided p 0.8643 over 291 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.009791 (#2948), and its mean excess over the benchmark is -0.000080"
     },
     {
       "name": "maximum drawdown",

@@ -1,7 +1,7 @@
 {
   "strategy": "gold-follows-euro-shock-hourly",
   "fingerprint": "6d3e6dae5d51d0319506507a26cd4b7d48e117528c90e83773888fb6aa91f4dc",
-  "context": "a9eca166cd606b012761c9f7a5f948739bf96c9c3cfbbb32ebec4250d560f3ce",
+  "context": "c59892392165fb0afcb6144361b46da68ec77dfe00a3694b85ea975d14f86537",
   "run": "2026-12-17T22:20:40.485097+00:00",
   "start": "2024-07-22T11:00:00+00:00",
   "end": "2026-12-17T21:00:00+00:00",
@@ -25,8 +25,8 @@
     },
     {
       "name": "excess after costs and tax",
-      "passed": true,
-      "reason": "its Sharpe ratio over the bills beats the benchmark's by 0.005291 a period (#2948); its mean excess over the benchmark is 0.000004 a period"
+      "passed": false,
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.1055, one-sided p 0.2812 over 30 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.005291 (#2948), and its mean excess over the benchmark is 0.000004"
     },
     {
       "name": "maximum drawdown",
