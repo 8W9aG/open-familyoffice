@@ -8,3 +8,5 @@ sources:
     symbol: XBI
   - dataset: alpha-vantage
     symbol: XBI
+  - dataset: alpha-vantage-options
+    symbol: XBI

@@ -384,6 +384,7 @@ def test_each_dataset_of_the_registry_has_a_fetcher():
             "alpha-vantage-earnings": alpha_vantage_earnings.fetch,
             "gdelt": gdelt.kept, "international-results": cups.fetch,
             "cleveland-fed-nowcast": cleveland_nowcast.fetch, "dukascopy": dukascopy.fetch,
+            "alpha-vantage-options": fetchers.alpha_vantage_options.fetch,
             } == {k: f.__wrapped__ if k in WINDOWED else f for k, f in FETCHERS.items()} | {
                 "sec-insiders": None, "sec-insider-owners": None, "sec-13f": None,
                 "sec-13f-filers": None, "sec-13f-filer-sizes": None, "spinco-prices": None,
