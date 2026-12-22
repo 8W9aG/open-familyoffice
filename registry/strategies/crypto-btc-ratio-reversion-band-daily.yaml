@@ -1,0 +1,32 @@
+name: Altcoins stretched below bitcoin while bitcoin trends up
+description: "Each day this holds each of 13 Coinbase altcoins from the day when the z-score of its price in bitcoin, over the last 50 days, is below -1, until that z-score is at or above 0, or 50 days after its last day below -1. It holds a coin only while BTC-USD's close is above the mean of its last 50 daily closes. Each held coin takes a thirteenth of the book, and the rest is in bills. It revises fil-btc-relative-trend-gate, which held Filecoin when its ratio to bitcoin was above its mean and lost more than a random holding did. Dobrynskaya (2023) finds that momentum across coins reverses beyond a month, driven by past losers. The z-score, its lines and the gate are this unit's own. Filecoin is left out, because the family's records already imply its result. The 13 coins are the crypto-coinbase basket less bitcoin, delisted coins too. The benchmark is the 13 coins bought and held, and 1/N. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+family: fil-btc-trend-gate
+tickers: [ETH-USD, LTC-USD, BCH-USD, ETC-USD, ZRX-USD, XLM-USD, EOS-USD, REP-USD, LINK-USD, XTZ-USD, ALGO-USD, DASH-USD, OXT-USD]
+reads: [BTC-USD]
+parameters:
+  window: 50
+  open: 1
+  close: 0
+  hold: 50
+  zero: 0
+  slot: 0.0769
+rule:
+  score: price
+  when: ticker(BTC-USD) > mean(ticker(BTC-USD), window) and band(difference($zero, zscore(ratio(price, ticker(BTC-USD)), window)), open, close, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: slot
+source:
+  cite: Dobrynskaya (2023)
+  sample_end: 2020
+  published: 2023-03-25
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for each Coinbase coin, day by day."
+    expected: "Replaces the range-based spread estimate, which sets the cost of each of the rule's many small trades in thin coins."
+    impact: medium
