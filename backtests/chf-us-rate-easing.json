@@ -1,7 +1,7 @@
 {
   "strategy": "chf-us-rate-easing",
   "fingerprint": "4dee56a40fe09d6947779687bf9b3c9b9f82ed83a9bd707b3ade77e3ff4c91b0",
-  "context": "65d6b5b87962a272b9f6c7ddbdb95ec6062b5588220c139e6b2da05ad0c8cde0",
+  "context": "8ba1efd3cc9a2a1082f509909c97c07f54444d2d45009ef20c54a50f039dce51",
   "run": "2026-12-16T02:17:08.134298+00:00",
   "start": "2003-10-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
