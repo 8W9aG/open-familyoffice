@@ -68,6 +68,12 @@ def test_events_give_each_match_s_kick_off_from_the_free_endpoint():
     assert asked == [(url, {"dateFormat": "iso"})]
 
 
+@pytest.mark.parametrize("bad", [None, 5, [], ["ev1"], {"id": "ev1"}])
+def test_an_upcoming_match_whose_id_is_not_text_is_left_out(bad):
+    found = odds_api.events("P1", lambda *_: [{**EVENT, "id": bad}, EVENT])
+    assert [r["id"] for r in found] == ["ev1"]
+
+
 def test_a_reply_with_no_event_gives_no_row():
     assert odds_api.quotes("P1", lambda *_: []) == []
 

@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from labinacan.progress import Progress
 
@@ -45,7 +46,7 @@ def cached(cache: Path, record: dict[str, Any], end: datetime,
     Returns:
         The candles.
     """
-    path = cache / f"{record['ticker']}.json"
+    path = cache / f"{quote(record['ticker'], safe='')}.json"  # one file, whatever the ticker
     if not path.is_file():
         found = kalshi_matches.candles(record, end, read)
         part = path.with_suffix(".part")  # a stopped pull leaves no half file

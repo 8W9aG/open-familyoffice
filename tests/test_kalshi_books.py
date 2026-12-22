@@ -186,6 +186,21 @@ def test_the_asks_of_a_contract_are_the_bids_on_no() -> None:
     assert kb.side("T", {"yes_dollars": None}) == empty
 
 
+@pytest.mark.parametrize("bad", [
+    ["1.0000", "5.00"], ["0.0000", "5.00"], ["-0.1000", "5.00"], ["1.1000", "5.00"],
+    ["NaN", "5.00"], ["Infinity", "5.00"], ["0.7000", "NaN"], ["0.7000", "Infinity"],
+    ["0.7000", "0.00"], ["0.7000", "-1.00"], ["0.99999", "5.00"],
+])  # fmt: skip
+def test_a_level_that_no_one_can_trade_is_left_out(bad: list[str]) -> None:
+    good = [["0.6000", "2.50"]]
+    found = kb.side("T", {"yes_dollars": good, "no_dollars": [bad, *good]})
+    assert (found["bid"], found["ask"], found["size"]) == (0.6, 0.4, 2.5)
+    assert found["asks"] == [[0.4, 2.5]]
+    if bad[0] != "0.99999":  # as a bid it is a price, but its ask rounds to 0
+        assert kb.side("T", {"yes_dollars": [bad, *good]})["bid"] == 0.6
+    assert kb.fill(found["asks"], 1.0) is not None
+
+
 def test_a_decided_match_gets_one_row_with_its_books(tmp_path: Path) -> None:
     store, venue = Store(tmp_path), Venue(_event())
     absent = _match("m2", "VfB Stuttgart", "Augsburg")
