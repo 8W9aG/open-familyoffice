@@ -1,0 +1,4 @@
+credit: Petajisto, 2011
+section: Event-driven strategies
+status: planned
+why: S&P 500 additions averaged +8.8% and deletions -15.1% from announcement to effective date (1990-2005); motivates post-inclusion reversion testing on index-history (#1366).
