@@ -26,7 +26,7 @@ import json
 import statistics
 import sys
 from bisect import bisect_right
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
@@ -220,25 +220,55 @@ def recorded(path: Path) -> list[dict[str, Any]]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
 
 
-def held_out(registry: units.Registry, reader: Reader, events: Sequence[Event], out: Path) -> None:
+def tested(rows: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The trials of an earlier study's record.
+
+    Args:
+        rows: Its rows.
+
+    Returns:
+        The rows with a p-value, less the holdout's and those of a check.
+    """
+    return [r for r in rows if r["sample"] == "study" and "p" in r and not r.get("check")]
+
+
+def held_out(out: Path, trials: Callable[[], list[dict[str, Any]]]) -> None:
     """Read the holdout once, for the pairs that passed, and add its rows to the record.
 
     Args:
-        registry: The registry.
-        reader: Reads the series.
-        events: The catalogue.
         out: The record.
+        trials: Runs the holdout and gives every pair's row. It isn't called when the holdout
+            stays shut.
     """
     before = recorded(out)
     passed = {study.key(r) for r in before if r.get("found")}
     if not passed or any(r["sample"] == "holdout" for r in before):
         print("The holdout stays shut: no pair passed, or it was read before.")
         return
-    trials, _ = run(registry, reader, events, study.HELD_OUT, study.HELD_END)
-    lines = [study.rounded({"sample": "holdout", **r}) for r in trials if study.key(r) in passed]
+    lines = [study.rounded({"sample": "holdout", **r}) for r in trials() if study.key(r) in passed]
     with out.open("a", encoding="utf-8") as file:
         file.writelines(lines)
     print("".join(lines), end="")
+
+
+def record(out: Path, trials: Sequence[dict[str, Any]], checks: Sequence[dict[str, Any]],
+           earlier: Sequence[dict[str, Any]]) -> None:  # fmt: skip
+    """Judge the trials with the earlier ones as one family, and write the record.
+
+    Args:
+        out: The record.
+        trials: This study's rows.
+        checks: The rows that aren't trials.
+        earlier: The earlier studies' trials.
+    """
+    judged = study.judged([*trials, *earlier])[: len(trials)]
+    lines = [study.rounded({"sample": "study", **r}) for r in (*judged, *checks)]
+    out.write_text("".join(lines), encoding="utf-8")
+    print("".join(lines), end="")
+    mine = [r for r in judged if "p" in r]
+    print(f"{len(mine)} trials beside {len(earlier)} earlier ones, "
+          f"{sum(r['found'] for r in mine)} found at {study.RATE:.0%}, "
+          f"{sum(r['clears'] for r in mine)} clear their costs")  # fmt: skip
 
 
 def options(args: Sequence[str] | None) -> argparse.Namespace:
@@ -276,18 +306,11 @@ def main(args: Sequence[str] | None = None) -> None:
     reader = Reader([Store(p) for p in (*given.surprises, given.staging, given.store)])
     events = study.read(given.staging / catalogue.OUT)
     if given.holdout:
-        held_out(registry, reader, events, given.out)
+        held_out(given.out, lambda: run(registry, reader, events, study.HELD_OUT,
+                                        study.HELD_END)[0])  # fmt: skip
         return
     trials, checks = run(registry, reader, events, study.FIRST, study.LAST)
-    earlier = [r for r in recorded(given.first_study) if r["sample"] == "study" and "p" in r]
-    judged = study.judged([*trials, *earlier])[: len(trials)]
-    lines = [study.rounded({"sample": "study", **r}) for r in (*judged, *checks)]
-    given.out.write_text("".join(lines), encoding="utf-8")
-    print("".join(lines), end="")
-    tested = [r for r in judged if "p" in r]
-    print(f"{len(tested)} trials beside {len(earlier)} earlier ones, "
-          f"{sum(r['found'] for r in tested)} found at {study.RATE:.0%}, "
-          f"{sum(r['clears'] for r in tested)} clear their costs")  # fmt: skip
+    record(given.out, trials, checks, tested(recorded(given.first_study)))
 
 
 if __name__ == "__main__":  # pragma: no cover
