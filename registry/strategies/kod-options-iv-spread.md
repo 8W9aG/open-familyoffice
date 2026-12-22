@@ -6,7 +6,7 @@ Built for #3798 to test Cremers and Weinbaum's (2010) put-call parity IV spread 
 
 - **Claim:** Positive call-minus-put IV spread without extreme front-month IV inversion forecasts positive forward returns in `KOD`.
 - **Rule:** Weekly, hold `KOD` when `iv_spread` exceeds its 126-bar mean and `term_slope < 0.15`. Otherwise hold bills.
-- **Result:** Net Sharpe −0.02 vs. +0.91 (2022–2026), max drawdown −86.4%, DSR 0.48, rejected.
+- **Result:** Net Sharpe −0.02 vs. +0.91 (2022–2026), max drawdown −86.4%, DSR 0.48; rejected.
 
 ## The claim
 
@@ -45,7 +45,7 @@ Refuted if net Sharpe fails to beat `KOD` buy-and-hold or if the rule misses `KO
 
 The test ran `scripts/backtest.py kod-options-iv-spread` on Yahoo Finance `KOD` bars and `alpha-vantage-options/KOD` weekly bars from 2022-07-12 to 2026-12-18 (1,116 periods). Idle cash earned FRED's three-month bill rate (`DTB3`). We ran one trial.
 
-**Verdict label: rejected.** Look-ahead oracle and position (23.97% mean gross exposure) passed. It failed deflated Sharpe ratio (0.484 vs. 0.95 over 1 trial), StepM, excess after costs and tax (monthly Sharpe gap −0.2596, $p = 0.8982$), maximum drawdown (86.4% vs. 50% cap), and pool candidate (`null p = 0.839`, in-market PSR 0.560 vs. 0.95).
+**Verdict label: rejected.** Look-ahead oracle and position (23.97% mean gross exposure) passed. It failed DSR (0.484 vs. 0.95), StepM, and excess after costs ($p = 0.8982$). It also failed max drawdown (86.4% vs. 50%) and pool candidate (`null p = 0.839`).
 
 | Metric | Strategy, net | KOD bought and held |
 | --- | --- | --- |
