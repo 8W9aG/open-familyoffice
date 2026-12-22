@@ -1,0 +1,24 @@
+name: S&P 100 share-count shrink minus asset growth composite
+description: "Quarterly capital-allocation discipline composite on the S&P 100, combining Ikenberry, Lakonishok and Vermaelen (1995) with Titman, Wei and Xie (2004) and Cooper, Gulen and Schill (2008). Each quarter it ranks point-in-time S&P 100 members by year-over-year net diluted share reduction minus year-over-year total asset growth from XBRL filings, and holds the top 25 names weighted inversely by 63-day volatility with a 10% cap. The benchmark is 1/N of the universe. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+basket: sp100
+parameters:
+  zero: 0
+  one: 1
+  vol_window: 63
+  holdings: 25
+  cap: 0.10
+rule:
+  score: difference(rank(difference($zero, ratio(filed(shares_diluted), lag(filed(shares_diluted), one)))), rank(ratio(filed(assets), lag(filed(assets), one))))
+  when: member(sp100) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    top: holdings
+    cap: cap
+source:
+  cite: Ikenberry, Lakonishok and Vermaelen (1995)
+  sample_end: 1990
+  published: 1995

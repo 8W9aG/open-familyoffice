@@ -1,0 +1,23 @@
+name: Post-S&P 100 inclusion fade on top-quintile run-ups
+description: "Monthly post-inclusion mean-reversion strategy on the S&P 100, grounded in Petajisto (2011, #1366) and SNDK's September 2026 inclusion. Each month it identifies new S&P 100 additions (member(sp100) > 0 while lag(member(sp100), 60) <= 0) whose trailing 126-day return ranks in the top quintile of the universe (percentile > 0.80), and holds them short in equal weights capped at 25% per name, keeping unallocated cash in three-month Treasury bills. The benchmark is cash (DTB3). It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+benchmark: cash
+basket: sp100
+parameters:
+  hold: 60
+  runup: 126
+  pct: 0.80
+  cap: 0.25
+  zero: 0.0
+rule:
+  score: difference($zero, return(price, runup))
+  when: member(sp100) > $zero and lag(member(sp100), hold) <= $zero and percentile(return(price, runup)) > $pct
+  sizing:
+    weights: equal
+    side: sign
+    cap: cap
+source:
+  cite: Petajisto (2011)
+  sample_end: 2005
+  published: 2011
