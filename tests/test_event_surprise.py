@@ -214,3 +214,5 @@ def test_the_new_trials_and_the_first_study_s_are_one_family(stored, monkeypatch
     split.main([*common, "--holdout"])
     assert "read before" in capsys.readouterr().out
     assert len(asked) == 2
+    split.main([*common, "--table"])
+    assert capsys.readouterr().out.splitlines() == table  # the holdout's row isn't a trial

@@ -208,11 +208,47 @@ def run(registry: units.Registry, reader: Reader, events: Sequence[Event], first
     return trials, checks
 
 
-def main(args: Sequence[str] | None = None) -> None:
-    """Run the split study, or read the holdout for the pairs that passed.
+def recorded(path: Path) -> list[dict[str, Any]]:
+    """The rows of a record.
+
+    Args:
+        path: The file.
+
+    Returns:
+        The rows.
+    """
+    return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
+
+
+def held_out(registry: units.Registry, reader: Reader, events: Sequence[Event], out: Path) -> None:
+    """Read the holdout once, for the pairs that passed, and add its rows to the record.
+
+    Args:
+        registry: The registry.
+        reader: Reads the series.
+        events: The catalogue.
+        out: The record.
+    """
+    before = recorded(out)
+    passed = {study.key(r) for r in before if r.get("found")}
+    if not passed or any(r["sample"] == "holdout" for r in before):
+        print("The holdout stays shut: no pair passed, or it was read before.")
+        return
+    trials, _ = run(registry, reader, events, study.HELD_OUT, study.HELD_END)
+    lines = [study.rounded({"sample": "holdout", **r}) for r in trials if study.key(r) in passed]
+    with out.open("a", encoding="utf-8") as file:
+        file.writelines(lines)
+    print("".join(lines), end="")
+
+
+def options(args: Sequence[str] | None) -> argparse.Namespace:
+    """Read the command's options.
 
     Args:
         args: The command's arguments, or None for ``sys.argv``.
+
+    Returns:
+        The options.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     parser.add_argument("--store", type=Path, default=catalogue.STORE)
@@ -223,19 +259,16 @@ def main(args: Sequence[str] | None = None) -> None:
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--holdout", action="store_true", help="read 2024 onward, once")
     parser.add_argument("--table", action="store_true", help="print the recorded trials")
-    given = parser.parse_args(args)
+    return parser.parse_args(args)
 
-    def recorded(path: Path) -> list[dict[str, Any]]:
-        """The rows of a record.
 
-        Args:
-            path: The file.
+def main(args: Sequence[str] | None = None) -> None:
+    """Run the split study, or read the holdout for the pairs that passed.
 
-        Returns:
-            The rows.
-        """
-        return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines()]
-
+    Args:
+        args: The command's arguments, or None for ``sys.argv``.
+    """
+    given = options(args)
     if given.table:
         print(study.table(r for r in recorded(given.out) if not r.get("check")))
         return
@@ -243,17 +276,7 @@ def main(args: Sequence[str] | None = None) -> None:
     reader = Reader([Store(p) for p in (*given.surprises, given.staging, given.store)])
     events = study.read(given.staging / catalogue.OUT)
     if given.holdout:
-        before = recorded(given.out)
-        passed = {study.key(r) for r in before if r.get("found")}
-        if not passed or any(r["sample"] == "holdout" for r in before):
-            print("The holdout stays shut: no pair passed, or it was read before.")
-            return
-        trials, _ = run(registry, reader, events, study.HELD_OUT, study.HELD_END)
-        lines = [study.rounded({"sample": "holdout", **r}) for r in trials
-                 if study.key(r) in passed]  # fmt: skip
-        with given.out.open("a", encoding="utf-8") as file:
-            file.writelines(lines)
-        print("".join(lines), end="")
+        held_out(registry, reader, events, given.out)
         return
     trials, checks = run(registry, reader, events, study.FIRST, study.LAST)
     earlier = [r for r in recorded(given.first_study) if r["sample"] == "study" and "p" in r]
