@@ -6,9 +6,13 @@ portfolio's strategies and a ticker's datasets. #1360 moved the checks here from
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import astuple
+from typing import Any
 
 from open_familyoffice.fields import RegistryError, check_ids
+from open_familyoffice.schedule import bar_horizon
+from open_familyoffice.spec import EVENT_WINDOWS
 from open_familyoffice.units import (
     FUTURES,
     FUTURES_OPTIONS,
@@ -21,8 +25,12 @@ from open_familyoffice.units import (
     Portfolio,
     Registry,
     Source,
+    Strategy,
     Ticker,
 )
+
+# Operators that name a (dataset, symbol) series directly in a rule (#3614).
+SERIES_OPS = ("series", *EVENT_WINDOWS)
 
 
 def tickers(reg: Registry) -> None:
@@ -136,6 +144,57 @@ def regime(registry: Registry, portfolio: Portfolio) -> None:
     if loose := [f"{d.dataset} {d.symbol}" for d in signal.datasets if d not in registered]:
         raise RegistryError(f"{where}: the regime reads {', '.join(loose)}, which is no "
                             "ticker's source")  # fmt: skip
+    rule_series(registry, signal, where)
+
+
+def _named_series(value: Any) -> list[Source]:
+    """Return each ``Source`` named by a ``series``, ``before`` or ``after`` node (#3614).
+
+    Args:
+        value: A checked rule, a node, or any part of one.
+
+    Returns:
+        The named sources, in the order they appear.
+    """
+    if isinstance(value, Mapping):
+        if len(value) == 1:
+            [(op, args)] = value.items()
+            if op in SERIES_OPS:
+                return [Source(args["dataset"], args["symbol"])]
+        return [s for v in value.values() for s in _named_series(v)]
+    if isinstance(value, list):
+        return [s for v in value for s in _named_series(v)]
+    return []
+
+
+def rule_series(registry: Registry, strategy: Strategy, where: str) -> None:
+    """Check that every series a rule names is in ``datasets`` or a ticker's price series (#3614).
+
+    A rule's ``series``, ``before`` and ``after`` nodes read only the series the strategy pulls.
+    Those are its ``datasets`` and each ticker's price series at its bars, for ``tickers`` and
+    ``reads``. An unlisted source has no bars in the backtest, so the loader refuses the spec.
+
+    Args:
+        registry: The registry.
+        strategy: The strategy (or a regime portfolio's signal strategy).
+        where: The unit's path label for the error, such as ``strategies/my-id``.
+
+    Raises:
+        RegistryError: The rule names a series not in ``datasets`` or its tickers' price series.
+    """
+    if strategy.rule is None:
+        return
+    bars = bar_horizon(strategy.horizon)
+    allowed = set(strategy.datasets) | {
+        registry.tickers[t].price(bars) for t in (*strategy.tickers, *strategy.reads)
+    }
+    missing = list(dict.fromkeys(s for s in _named_series(strategy.rule) if s not in allowed))
+    if missing:
+        names = ", ".join(f"{s.dataset}.{s.symbol}" for s in missing)
+        lines = ", ".join(f"{{dataset: {s.dataset}, symbol: {s.symbol}}}" for s in missing)
+        raise RegistryError(
+            f"{where}: rule reads {names}, which is not in datasets: add {lines} under datasets"
+        )
 
 
 def hourly(reg: Registry, ticker: Ticker, source: Source) -> None:
