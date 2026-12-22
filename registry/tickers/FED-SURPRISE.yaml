@@ -1,0 +1,9 @@
+name: Kalshi FOMC rate decision surprise
+market: economic
+venue: Kalshi
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: release-forecasts
+    symbol: fed.surprise

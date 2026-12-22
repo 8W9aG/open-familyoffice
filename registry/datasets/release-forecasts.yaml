@@ -1,0 +1,8 @@
+name: Economic release forecasts
+description: "Pre-release market-implied median forecasts and realised surprises for four US economic releases, from Kalshi's greater-than strike ladders (#1405): headline monthly CPI (cpi, from KXCPI), nonfarm payrolls (payrolls, from KXPAYROLLS), the FOMC federal funds target upper bound (fed, from KXFED), and quarterly real GDP growth (gdp, from KXGDP). Each family has two series. <family>.forecast holds the implied median at the pre-release cutoff: the earlier of the market close and 30 minutes before the scheduled release (08:30 America/New_York for CPI, payrolls and GDP; 14:00 America/New_York for FOMC). Prices come from the last traded hourly candle in the seven days ending at that cutoff, across both live and historical Kalshi tiers. Adjacent listed strikes must bracket 0.50 without inversion; CPI and Fed use the discrete upper bracket strike while payrolls and GDP linearly interpolate between the bracketing strikes. Events without traded bracketing strikes have no bar. <family>.surprise holds forecast, actual, surprise (actual less forecast), and forecast_time, stamped conservatively at settlement so no post-release number leaks before publication. Historical coverage depends on Kalshi listings and liquidity."
+provider: Kalshi
+url: https://docs.kalshi.com/getting_started/historical_data
+access: free
+publish: derived
+survivorship: free
+frequencies: [daily]
