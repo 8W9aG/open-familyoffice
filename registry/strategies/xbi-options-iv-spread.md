@@ -6,7 +6,7 @@ Built for #3798 to test put-call parity IV spread and volatility term-structure 
 
 - **Claim:** Holding `XBI` only when its IV spread beats its six-month mean and term structure is in contango improves risk-adjusted returns.
 - **Rule:** Weekly, hold `XBI` when `zscore(iv_spread, 126) > 0` and `term_slope < 0`. Otherwise hold bills.
-- **Result:** Net Sharpe −0.92 vs. +0.18 (2021–2026), max drawdown −45.8% vs. −55.0%, DSR 0.01. Rejected.
+- **Result:** Net Sharpe −0.92 vs. +0.18 (2021–2026), max drawdown −45.8% vs. −55.0%, DSR 0.01, rejected.
 
 ## The claim
 

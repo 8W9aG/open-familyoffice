@@ -6,7 +6,7 @@ Built for #3798 to test Cremers and Weinbaum's (2010) put-call parity IV spread 
 
 - **Claim:** Positive call-minus-put IV spread without extreme front-month IV inversion forecasts positive forward returns in `KOD`.
 - **Rule:** Weekly, hold `KOD` when `iv_spread` exceeds its 126-bar mean and `term_slope < 0.15`. Otherwise hold bills.
-- **Result:** Net Sharpe −0.02 vs. +0.91 (2022–2026), max drawdown −86.4%, DSR 0.48. Rejected.
+- **Result:** Net Sharpe −0.02 vs. +0.91 (2022–2026), max drawdown −86.4%, DSR 0.48, rejected.
 
 ## The claim
 
