@@ -1,0 +1,22 @@
+name: Back the home team when the away team is on a consecutive away match
+description: "On the Primeira Liga (P1), Serie A (I1), the 2. Bundesliga (D2) and League Two (E3). A team's away run is the number of consecutive away league matches it played in the same division and season before the match date. When the away team of a fixture played away in its previous league match (an away run of at least 1, so this fixture is at least its second consecutive away league match), it bets one unit, 1% of the bankroll, on the home team to win, at the best pre-match price among the individual bookmakers in football-data's files (not the Avg or Max summaries, and not the Betfair exchange). Draws, away teams and other matches aren't bet. The rule is this unit's own, motivated by Goossens and Spieksma (2012) on consecutive away breaks in European football schedules. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [P1, I1, D2, E3]
+benchmark: cash
+parameters:
+  min_away_run: 1
+  unit_stake: 0.01
+wanted:
+  - dataset: football-all-competitions-schedule
+    provider: Football-Data.org or UEFA / domestic cup calendars
+    access: key
+    adds: Every club's domestic cup and European matches with venue and date across all competitions
+    expected: Captures consecutive away trips across league, cup, and European competitions, where travel fatigue is highest
+    impact: medium
+  - dataset: football-stadium-coordinates
+    provider: OpenStreetMap or Wikidata club stadium locations
+    access: free
+    adds: Travel distance between each club's home ground and the away venue for each fixture
+    expected: Separates long-distance consecutive away trips from short local derbies
+    impact: low
