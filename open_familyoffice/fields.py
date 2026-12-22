@@ -249,22 +249,23 @@ def ids(path: Path, name: str, value: Any) -> tuple[str, ...]:
     return tuple(value)
 
 
-def aliases(path: Path, value: Any) -> tuple[str, ...]:
-    """A ticker's aliases: the other names that news gives it, each in lower case (#963).
+def aliases(path: Path, value: Any, name: str = "aliases") -> tuple[str, ...]:
+    """A ticker's news names, each in lower case (#963, #3447).
 
     Args:
         path: The ticker's file.
-        value: The parsed ``aliases`` field.
+        value: The parsed ``aliases`` or ``title_names`` field.
+        name: The field's name, for the error.
 
     Returns:
-        The aliases.
+        The names.
 
     Raises:
         RegistryError: The value isn't a list of non-empty strings in lower case.
     """
     if not isinstance(value, list) or not all(isinstance(a, str) and a and a == a.lower()
                                               for a in value):  # fmt: skip
-        raise RegistryError(f"{path}: aliases is not a list of names in lower case")
+        raise RegistryError(f"{path}: {name} is not a list of names in lower case")
     return tuple(value)
 
 

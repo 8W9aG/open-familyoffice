@@ -20,9 +20,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import html
 import json
-import re
 import urllib.error
 from collections.abc import Iterable, Mapping
 from datetime import UTC, datetime, timedelta
@@ -40,8 +38,8 @@ LABEL = ROOT / "logs" / "gdelt-title-to-label.jsonl"  # the articles to label; n
 FIRST = datetime(2026, 1, 3, tzinfo=UTC)  # the first batch of the sample
 EVERY = timedelta(hours=85)  # between batches: 3.5 days, so the hour of day turns round
 COUNT = 100  # the batches in the sample
-EXTRAS, URL = 26, 4  # the GKG 2.1 fields of V2ExtrasXML and the article's URL
-TITLE = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.DOTALL)
+EXTRAS, URL = gdelt.EXTRAS, 4  # the GKG 2.1 fields of V2ExtrasXML and the article's URL
+TITLE = gdelt.TITLE
 PER = 25  # the title-only articles to label for each ticker
 # The tickers whose title-only articles are labelled. These are the six of the issue, META,
 # and tickers whose one-word name is also a common word.
@@ -63,19 +61,7 @@ def sample(first: datetime = FIRST, every: timedelta = EVERY, count: int = COUNT
     return [first + every * k for k in range(count)]
 
 
-def title(row: list[str]) -> str:
-    """An article's page title, with its HTML entities decoded.
-
-    Args:
-        row: The article's GKG fields.
-
-    Returns:
-        The title, or "" when the row has none.
-    """
-    if len(row) <= EXTRAS:
-        return ""
-    found = TITLE.search(row[EXTRAS])
-    return html.unescape(found.group(1)).strip() if found else ""
+title = gdelt.title
 
 
 def in_title(cleaned: str, named: Mapping[str, str]) -> dict[str, str]:

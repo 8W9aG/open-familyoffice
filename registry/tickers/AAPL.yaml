@@ -23,6 +23,7 @@ sources:
   - dataset: sec-13f-filer-sizes
     symbol: "037833100"
 wikipedia: "Apple_Inc."
+title_names: ["apple"]  # page-title match (#3447)
 spread:
   bps: 2.37
   since: 2013-01-01

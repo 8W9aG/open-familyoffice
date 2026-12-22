@@ -136,11 +136,11 @@ class Ticker:
     spread: Spread | None = None  # its quoted spread, for a liquid fund (#841)
     wikipedia: str | None = None  # its article on English Wikipedia, for page views (#964)
     aliases: tuple[str, ...] = ()  # other names that news gives it, in lower case (#963)
+    title_names: tuple[str, ...] = ()  # allowlisted page-title names for GDELT (#3447)
     rates: Rates | None = None  # a tradable currency pair's, and only a pair's (#1081)
     fees: str | None = None  # the costs.VENUES key whose fee each fill pays, if not the run's
     events: str | None = None  # the ticker of the events that cancel a taker's order (#2852)
-    # The series of its hourly bars, when not its first source: a longer history (#1360)
-    hourly: Source | None = None
+    hourly: Source | None = None  # hourly bars source when not the first (#1360)
     team: str | None = None  # its country's national team, as cups names it (#1912)
     dividend_source: str | None = None  # its dividends' country, if not its currency's (#2475)
     value_field: str | None = None  # the field its research profile reads, if not "value"
@@ -301,29 +301,28 @@ def _ticker(path: Path, data: Any) -> Ticker:
             tradable ticker in the crypto market trades on a venue that is not regulated.
     """
     required = {"name", "market", "venue", "regulated", "currency", "sources"}
-    optional = {"contract", "chain", "tradable", "spread", "wikipedia", "aliases", "rates", "fees",
-                "hourly", "team", "dividend_source", "value_field", "events"}  # fmt: skip
+    optional = {
+        "contract", "chain", "tradable", "spread", "wikipedia", "aliases", "title_names",
+        "rates", "fees", "hourly", "team", "dividend_source", "value_field", "events",
+    }  # fmt: skip
     f = read_fields(path, data, required, optional)
     market = choice(path, "market", f["market"], MARKETS)
     tradable = flag(path, "tradable", f["tradable"]) if "tradable" in f else True
     if market == ECONOMIC and tradable:
         raise RegistryError(f"{path}: a ticker in {ECONOMIC} doesn't trade: set tradable: false")
     regulated = flag(path, "regulated", f["regulated"])
-    # Unregulated venues' prices include wash trades, so a coin that a strategy holds must
-    # trade on a regulated venue. A coin that is only a signal says tradable: false (#1701).
+    # Tradable crypto needs a regulated venue; signal-only coins set tradable: false (#1701).
     if market == CRYPTO and tradable and not regulated:
         why = "a tradable crypto ticker needs a regulated venue: take its prices from"
         raise RegistryError(f"{path}: {why} coinbase-exchange, or set tradable: false")
-    # Only a future has a contract block, and only an option or a futures option a chain.
     wants = {FUTURES: "contract", OPTIONS: "chain", FUTURES_OPTIONS: "chain"}.get(market)
     for block in ("contract", "chain"):
         if block == wants and block not in f:
             raise RegistryError(f"{path}: a ticker in {market} needs a {block} block")
         if block != wants and block in f:
             raise RegistryError(f"{path}: a ticker in {market} has no {block} block")
-    hourly = None
-    if "hourly" in f:  # one source, so _sources never names the field in an error
-        hourly = _sources(path, "hourly", [f["hourly"]], 1)[0]  # pragma: no mutate, equivalent
+    hourly = (_sources(path, "hourly", [f["hourly"]], 1)[0] if "hourly" in f
+              else None)  # fmt: skip # pragma: no mutate, equivalent
     return Ticker(path.stem, f["name"], market, f["venue"], regulated, f["currency"],
                   _sources(path, "sources", f["sources"], 1),
                   contract(path, f["contract"]) if "contract" in f else None,
@@ -331,6 +330,7 @@ def _ticker(path: Path, data: Any) -> Ticker:
                   spread(path, f["spread"]) if "spread" in f else None,
                   fields.title(path, f["wikipedia"]) if "wikipedia" in f else None,
                   aliases=fields.aliases(path, f.get("aliases", [])),
+                  title_names=fields.aliases(path, f.get("title_names", []), "title_names"),
                   rates=rates(path, f.get("rates"), market == FX and tradable),
                   fees=str(f["fees"]) if "fees" in f else None, events=f.get("events"),
                   team=fields.team(path, f["team"]) if "team" in f else None, hourly=hourly,

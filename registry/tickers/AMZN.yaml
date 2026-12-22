@@ -21,6 +21,7 @@ sources:
   - dataset: sec-13f-filer-sizes
     symbol: "023135106"
 wikipedia: "Amazon_(company)"
+title_names: ["amazon"]  # page-title match (#3447)
 spread:
   bps: 4.47
   since: 2013-01-01
