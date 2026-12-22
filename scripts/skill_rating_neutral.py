@@ -4,8 +4,8 @@ The paper on OpenSkill ratings of trader skill (#3709) found two faults in its r
 
 - The cautious score ``mu - 3 sigma`` is not neutral across prices. With no skill, it puts
   most of the top decile on traders who buy at middle prices.
-- ``sigma`` falls too fast, because many markets settle at the same moment on related events,
-  and the rating counts each of them as an independent game.
+- ``sigma`` falls too fast. Many markets settle together on related events, and the rating
+  counts each one as an independent game.
 
 This module gives the second design:
 
@@ -20,8 +20,8 @@ This module gives the second design:
   ranking, whatever the prices.
 - :func:`fitted_rho` fits the correlation of the results of one group by moments, so that a
   group can count as its effective number of games.
-- :func:`fitted_sigma` fits the prior ``sigma`` by moments, from cross-products of the results
-  of different groups only, so that the correlation within a group does not enter.
+- :func:`fitted_sigma` fits the prior ``sigma`` by moments from cross-products of different
+  groups. Correlation within a group does not enter.
 """
 
 from __future__ import annotations
@@ -299,11 +299,11 @@ def fitted_sigma(players: Iterable[Sequence[Sequence[tuple[float, bool]]]],
                  rule: Rule = PACKAGE) -> dict[str, Any]:  # fmt: skip
     """The prior sigma fitted by moments, from each player's groups of games.
 
-    With skill ``d`` in the log-odds of a win, a game at price ``p`` has the expected excess
-    win ``E[s - p] = p (1 - p) d`` to first order. For a group ``g``, let ``x_g`` be the sum of
+    With skill ``d`` in log-odds, a game at price ``p`` has expected excess win
+    ``E[s - p] = p (1 - p) d`` to first order. For a group ``g``, let ``x_g`` be the sum of
     ``s - p`` and ``a_g`` the sum of ``p (1 - p)``. Then, for two different groups of one
-    player, ``E[x_g x_h] = a_g a_h E[d^2]``. Groups are independent given ``d``, so the
-    correlation within a group does not enter. The fit is
+    player, ``E[x_g x_h] = a_g a_h E[d^2]``. Groups are independent given ``d``, so
+    within-group correlation does not enter. The fit is
 
         ``var(d) = sum over players of sum_{g != h} x_g x_h / the same sum of a_g a_h``.
 
@@ -338,9 +338,9 @@ def fitted_sigma(players: Iterable[Sequence[Sequence[tuple[float, bool]]]],
 def fitted_rho(players: Iterable[Sequence[Sequence[tuple[float, bool]]]]) -> dict[str, Any]:
     """The correlation of the results of one group, fitted by moments.
 
-    For two games ``i`` and ``j`` of one group, ``E[(s_i - p_i)(s_j - p_j)]`` is near
-    ``rho sqrt(p_i (1 - p_i) p_j (1 - p_j))``, when skill is small. The fit is the sum of the
-    cross-products over the pairs of every group, over the same sum of the root variances.
+    When skill is small, two games in one group have covariance
+    ``rho * sqrt(p_i * (1 - p_i) * p_j * (1 - p_j))``. The fit divides the sum of
+    cross-products over every group's pairs by the sum of root variances.
 
     Args:
         players: Each player's groups, each a sequence of ``(price, won)``.

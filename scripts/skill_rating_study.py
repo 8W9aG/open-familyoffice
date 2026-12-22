@@ -111,6 +111,7 @@ def polymarket_inputs() -> tuple[Any, Any, Any, Any]:  # pragma: no cover (reads
     from open_familyoffice.units import Source
 
     print("loading the contracts", flush=True)
+    # Match the wide-ranking paper's run time so the t-statistic deciles reproduce exactly.
     registry = units.load()
     unit = registry.strategies[study.FAMILY]
     store = Store(study.STAGING)
@@ -118,6 +119,7 @@ def polymarket_inputs() -> tuple[Any, Any, Any, Any]:  # pragma: no cover (reads
     at = datetime.fromisoformat(run)
     contracts = er.load(store, er.series_of(registry, unit), at, er.venues_of(registry, [unit]))
     others = er.load(store, [Source(DATASET, s) for s in wide.WIDE], at)
+    # Space cut-offs every 30 days from the first to the last settled Bitcoin market.
     markets = wm.settled_markets(contracts)
     first, last = markets[0].settled, markets[-1].settled
     cutoffs = [first + study.STEP * k for k in range(1, (last - first) // study.STEP + 1)]

@@ -1,13 +1,13 @@
 """The Polymarket test of the second rating design (#3761).
 
-The setup is that of :mod:`skill_rating_polymarket`: the same six series, the same 21
-cut-offs, the same wallets and the same outcome in the next 30 days of the daily Bitcoin
-markets. Here each rating variant of :data:`skill_rating_simulation.VARIANTS` ranks the wallets
-by the neutral score within bands of price (:func:`skill_rating_neutral.banded`). The games of
-one wallet that settle at the same moment make one group.
+The setup matches :mod:`skill_rating_polymarket`: the same six series, 21 cut-offs and
+wallets. The outcome is the next 30 days of daily Bitcoin markets. Here each rating variant of
+:data:`skill_rating_simulation.VARIANTS` ranks the wallets by the neutral score within bands of
+price (:func:`skill_rating_neutral.banded`). The games of one wallet that settle at the same
+moment make one group.
 
-The prior sigma and rho of the fitted variants are fitted on the games that settled before the
-first cut-off, so no score reads a later result.
+The fitted variants estimate prior sigma and rho from games settled before the first cut-off.
+No score reads a later result.
 """
 
 from __future__ import annotations
@@ -159,8 +159,8 @@ def persistence(narrow: Sequence[wm.Settled], wide: Sequence[Played], cutoffs: S
         g = play_until(groups, g, cut, rated.values())
         while i < len(later) and later[i].settled <= cut:
             i += 1
-        # The calibration reads every cut-off, as in the paper's first design, so the windows
-        # are the same even where too few wallets are ranked.
+        # Calibration reads every cut-off, as in the first design.
+        # That keeps the windows identical even when too few wallets are ranked.
         for name, r in rated.items():
             points[name] += calibration(later[i:], r, cut)
         pool = [w for w, n in own.items() if n >= min_markets and w in records]
@@ -222,10 +222,9 @@ def calibration(later: Sequence[Played], rated: sn.Grouped, cut: datetime,
 class Leaders:
     """The top wallets by the neutral score ranked within bands, kept as games are rated.
 
-    A wallet's share within its band is ``1 - r / (n - 1)``, where ``r`` is its place from the
-    top of the band and ``n`` the band's wallets. So the top wallets overall are among the top
-    ``top`` wallets of each band. Each band keeps those, and only the wallets just rated can
-    change them.
+    A wallet's share in its band is ``1 - r / (n - 1)``. Here ``r`` is its place from the top
+    and ``n`` is the band size. So the top wallets overall are among the top ``top`` wallets of
+    each band. Each band keeps those, and only the wallets just rated can change them.
 
     Attributes:
         rated: The rating.
@@ -297,8 +296,8 @@ def follow(contracts: Sequence[Contract], wide: Sequence[Played], fee_of: wm.Fee
            ) -> dict[tuple[str, str], dict[str, list[float]]]:  # fmt: skip
     """A follower's gains after the top wallets of one variant, at each delay, by market.
 
-    As in :func:`skill_rating_polymarket.follow_rated`, the trades and the settlements are
-    read in time order, and the leaders at a trade come only from games that settled by then.
+    As in :func:`skill_rating_polymarket.follow_rated`, trades and settlements are read in time
+    order. The leaders at a trade come only from games settled by then.
 
     Args:
         contracts: The outcome series' contracts, each with all its trades.

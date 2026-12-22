@@ -239,9 +239,9 @@ def neutral_no_skill(seed: int, traders: int, games: int, prices: Sequence[float
                      top: float = 0.1) -> list[dict[str, Any]]:  # fmt: skip
     """Each price group's share of the top of a ranking of traders with no skill (#3761).
 
-    This is :func:`no_skill` for the scores of the second design. Ties at the edge of the top
-    share the places that are left (:func:`skill_rating_neutral.top_shares`), so the order of
-    the traders does not favour a price.
+    This is :func:`no_skill` for the scores of the second design. Ties at the edge share the
+    remaining places (:func:`skill_rating_neutral.top_shares`). So trader order does not
+    favour a price.
 
     Args:
         seed: The random seed.
@@ -350,9 +350,8 @@ def event(rng: random.Random, skill: float, size: int, rho: float
 
 
 NORMAL = statistics.NormalDist()
-# The ratings of the second design: (name, rule, grouped, what is fitted). R4 was added after
-# the simulation showed that a weight of 1 / m overcorrects for games that are not perfectly
-# correlated, and before any run on real data.
+# The ratings of the second design: (name, rule, grouped, what is fitted). We added R4 before
+# any run on real data, after simulation showed 1 / m overcorrects under partial correlation.
 VARIANTS = (("R0: one update a game", sn.PACKAGE, False, ""),
             ("R1: grouped", sn.PACKAGE, True, ""),
             ("R2: grouped, gamma 1, tau 0", sn.Rule(tau=0.0, gamma_one=True), True, ""),
