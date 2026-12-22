@@ -1,0 +1,30 @@
+name: S&P 100 GDELT fear-spike reversal with cooled attention
+description: "Weekly news-emotion and attention-exhaustion rule on the S&P 100 GDELT universe (including SNDK), grounded in Barber and Odean (2008) and Da, Engelberg and Gao (2011). Each week it holds up to ten point-in-time S&P 100 members whose GDELT fear score jumped above 2 standard deviations in the last 21 trading days, whose 10-day return has stabilized above zero, and whose 5-day Wikipedia attention ratio has cooled below 1.5 times its 252-day average, weighted inversely by 63-day volatility (20% cap). Idle cash earns three-month Treasury bills. The benchmark is SPY. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+benchmark: SPY
+basket: sp100-gdelt
+parameters:
+  fear_z: 2.0
+  hold: 21
+  mom_window: 10
+  recent: 5
+  year: 252
+  max_attn: 1.5
+  vol_window: 63
+  holdings: 10
+  cap: 0.20
+  zero: 0.0
+rule:
+  score: emotion(fear)
+  when: member(sp100) > $zero and sum(gt(emotion(fear), $fear_z), hold) > $zero and return(price, mom_window) > $zero and ratio(mean(views, recent), mean(views, year)) < $max_attn
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    top: holdings
+    cap: cap
+source:
+  cite: Barber and Odean (2008)
+  sample_end: 1999
+  published: 2008

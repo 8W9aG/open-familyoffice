@@ -1,6 +1,7 @@
 {
   "portfolio": "equities-weekly-four-sources-minvar",
   "fingerprint": "e84eac5575a177627d7b909737c44c9c3f405090f3cd71c954c546ee3ff20d82",
+  "context": "7a10cd0ba0fdbaf660e19c217186fe9b6e9f73edfea858236bb4cd530be73866",
   "run": "2026-12-16T06:13:39.393951+00:00",
   "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

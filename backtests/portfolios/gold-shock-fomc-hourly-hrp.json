@@ -1,6 +1,7 @@
 {
   "portfolio": "gold-shock-fomc-hourly-hrp",
   "fingerprint": "6c2cbdc31ba62574adf4bb7a1d09aa87b1a675bd715fd7f9000d1f5c0dc2ea9c",
+  "context": "95ebc4e309dc4c096f47d8b49678663045cacca32cafb5f39c9b2dd261ff644c",
   "run": "2026-12-16T05:50:50.083199+00:00",
   "start": "2000-01-03T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",

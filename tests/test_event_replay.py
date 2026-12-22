@@ -790,7 +790,7 @@ def test_evaluate_gives_judge_the_runs_case(monkeypatch):
                                  event_replay.CAPITAL)  # fmt: skip
     assert case.excess_after_tax == pytest.approx(excess)
     assert case.sharpe_gap == pytest.approx(gap)
-    from open_familyoffice.harness_checks import cash_gap_test
+    from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
 
     # The monthly test over cash, after tax, with StepM's seed (#3583).
     assert case.times == rep.times

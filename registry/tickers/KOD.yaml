@@ -1,0 +1,20 @@
+name: "Kodiak Sciences"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: KOD
+  - dataset: sec-edgar
+    symbol: "1468748"
+  - dataset: sec-xbrl
+    symbol: "1468748"
+  - dataset: sec-insiders
+    symbol: "1468748"
+  - dataset: alpha-vantage-options
+    symbol: KOD
+aliases:
+  - kodiak sciences
+  - tarcocimab
+  - zenkuda

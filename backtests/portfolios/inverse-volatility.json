@@ -1,6 +1,7 @@
 {
   "portfolio": "inverse-volatility",
   "fingerprint": "c5a7fb76dae9b1bb7b647b7cb58a31774c7db5cf7fa1ffc8be2f40f3c371e7de",
+  "context": "174280c442b1b5ff7d6d748ae1b684371f86cdf3160eddf81c27c73331e25312",
   "run": "2026-12-16T05:43:44.559371+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

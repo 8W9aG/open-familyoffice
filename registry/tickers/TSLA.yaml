@@ -21,6 +21,7 @@ sources:
   - dataset: sec-13f-filer-sizes
     symbol: "88160R101"
 wikipedia: "Tesla,_Inc."
+title_names: ["tesla"]  # page-title match (#3447)
 spread:
   bps: 7.78
   since: 2013-01-01

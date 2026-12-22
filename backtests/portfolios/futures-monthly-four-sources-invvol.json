@@ -1,6 +1,7 @@
 {
   "portfolio": "futures-monthly-four-sources-invvol",
   "fingerprint": "00c27e7ded6fe9464080d754bfc65e3558f6a34daabebc6505e92342b3efb69f",
+  "context": "b342e85e41f7aa0f66aea2b6b23ff86ec1bcfc3894f748595f5b0f787859bec0",
   "run": "2026-12-16T05:24:39.517879+00:00",
   "start": "1997-10-30T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

@@ -1,6 +1,7 @@
 {
   "portfolio": "bonds-daily-curve-carry-two-equity-rules-hrp",
   "fingerprint": "688644b3f67e80e8052230cb897aaa534e52142685d84bc8256b42e5200ab747",
+  "context": "368f98e532529e2f0415df51690273a2dd151d80705eb3f7206a80f92f1fe71b",
   "run": "2026-12-16T11:11:33.432837+00:00",
   "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

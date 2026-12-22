@@ -54,6 +54,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from open_familyoffice import cash, exposure_benchmark, stress, tails
+from open_familyoffice.bootstrap_blocks.harness_gap import cash_gap_test
 from open_familyoffice.contract_fills import FILL_WINDOW as FILL_WINDOW
 from open_familyoffice.contract_fills import Fill as Fill
 from open_familyoffice.contract_fills import (
@@ -90,7 +91,7 @@ from open_familyoffice.event_contracts import step_for as step_for
 from open_familyoffice.event_contracts import venues_of as venues_of
 from open_familyoffice.fees.rules import Fee
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
-from open_familyoffice.harness_checks import after_tax_cash, averages, cash_gap_test, tax_check
+from open_familyoffice.harness_checks import after_tax_cash, averages, tax_check
 from open_familyoffice.matching import PREDICTION, Payoff
 from open_familyoffice.schedule import DAILY, HOURLY
 from open_familyoffice.units import Strategy

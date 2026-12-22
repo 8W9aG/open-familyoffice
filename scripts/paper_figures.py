@@ -67,6 +67,7 @@ import news_count_figures as news  # noqa: E402
 import newsvol_figures as newsvol  # noqa: E402
 import newsvol_hold_figures as newsvol_hold  # noqa: E402
 import order_book_depth_figures as depth  # noqa: E402
+import paper_figures_extra as extra_figures  # noqa: E402
 import pcmci_weighting_figures as pcmci_weighting  # noqa: E402
 import platinum_gold_figures as platinum_gold  # noqa: E402
 import platinum_uptrend_figures as platinum_uptrend  # noqa: E402
@@ -84,8 +85,6 @@ import tax_figures  # noqa: E402
 import tsmom_figures  # noqa: E402
 import unit_paper_figures  # noqa: E402
 import volspy_figures  # noqa: E402
-import wallet_every_figures as wallets  # noqa: E402  (the three wallet papers)
-import weather_kalshi_figures as weather_kalshi  # noqa: E402
 from figure_motion import counter, reveal  # noqa: E402
 from figure_svg import Figure, Panel  # noqa: E402
 from inference_figures import whisker as _whisker  # noqa: E402
@@ -484,8 +483,7 @@ FIGURES: dict[Path, Callable[[list[dict]], str]] = {
     **price_beats.FIGURES,
     **commod3.FIGURES,
     **regime_switching.FIGURES,
-    **weather_kalshi.FIGURES,
-    **wallets.FIGURES,
+    **extra_figures.FIGURES,
 }
 
 

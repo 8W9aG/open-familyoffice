@@ -50,17 +50,13 @@ from typing import Any
 from open_familyoffice import capital
 from open_familyoffice.evaluation import Estimate
 from open_familyoffice.pooling.pool_run import applied
-from open_familyoffice.pooling.pool_spec import PoolSpec
+from open_familyoffice.pooling.pool_spec import BAND, PoolSpec
 from open_familyoffice.portfolio_weights import BUDGET
 from open_familyoffice.price_sleeves import PriceSleeve, moving_cost
 
 # The cost of moving money in or out of a sleeve. Its arguments are the sleeve's id, the
 # calendar's index and the money moved. Money and cost are shares of the starting bankroll.
 Charge = Callable[[str, int, float], float]
-
-# The no-trade band: the largest rise in a sleeve's multiplier, as a share of the multiplier,
-# that the pool doesn't make (#3506).
-BAND = 0.05
 
 
 @dataclass(frozen=True)
@@ -306,7 +302,7 @@ def weighed(replays: Mapping[str, Any], excess: Mapping[str, Sequence[float]],
     spec = spec or PoolSpec()
     owns = {sid: rep.times for sid, rep in replays.items()}
     covers = {sid: spans(own, times) for sid, own in owns.items()}
-    run = applied(spec, covers, {sid: rep.exposures for sid, rep in replays.items()}, excess,
+    run = applied(spec, owns, covers, {sid: rep.exposures for sid, rep in replays.items()}, excess,
                   charge)  # fmt: skip
     pool = pooled(times, owns, run.exposures, run.excess, bills, cap, run.charge, spec.budget)
     # The cap decides only the report's share of scaled periods, which the next line replaces.

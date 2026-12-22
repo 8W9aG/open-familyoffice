@@ -1,0 +1,26 @@
+{
+  "id": "draw-1220153523",
+  "drawn_at": "2026-12-20T15:35:23.670806+00:00",
+  "seed": 670806,
+  "kind": "portfolios",
+  "mode": "explore",
+  "market": "futures",
+  "horizon": "monthly",
+  "unit": null,
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {
+    "strategies": [
+      "commodity-futures-equal-weight-index",
+      "crypto-xtz-beats-bitcoin-hourly",
+      "football-relegation-sensitive-games"
+    ],
+    "weighting": [
+      "shared_pool"
+    ]
+  },
+  "branch": "experiment/draw-1220153523"
+}

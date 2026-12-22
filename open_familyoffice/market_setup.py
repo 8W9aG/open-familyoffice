@@ -52,6 +52,8 @@ class Market:
             rates were known (#1081). Every pair has an entry, and none takes capital.
         fees: Each ticker that pays its own venue's fees, with that venue (#1347).
         fill: One of ``opens.FILLS``: with ``open``, each "close" is the day's open (#2092).
+        bar_spreads: Each ticker's proportional spread at each bar with its own quote, which a
+            fill pays in place of the month's (``quotes.own_spreads``, #3296).
     """
 
     times: list[datetime]
@@ -71,6 +73,20 @@ class Market:
     carry: dict[str, dict[datetime, float]] = field(default_factory=dict)
     fees: dict[str, str] = field(default_factory=dict)
     fill: str = opens.AT_CLOSE
+    bar_spreads: dict[str, dict[datetime, float]] = field(default_factory=dict)
+
+    def spread(self, ticker: str, at: datetime) -> float:
+        """The spread that a fill pays, as a share of the price.
+
+        Args:
+            ticker: The ticker.
+            at: The time of the bar that the order fills at.
+
+        Returns:
+            The bar's own spread, else the month's, else 0.
+        """
+        own = self.bar_spreads.get(ticker, {}).get(at)
+        return self.spreads[ticker].get(at.strftime("%Y-%m"), 0.0) if own is None else own
 
     @cached_property
     def reported(self) -> dict[str, datetime]:

@@ -1,6 +1,7 @@
 {
   "portfolio": "equities-hourly-two-rules-equal",
   "fingerprint": "2ce9230f2fd1f21c662e540e14c2aacc2294afb6b807d57f6ca45248b5681b1a",
+  "context": "fe5aaca5d33123d02afc3b13f33f693f52256777e79d81387042d93c28e5bb6b",
   "run": "2026-12-16T06:27:48.374785+00:00",
   "start": "2000-01-03T15:30:00+00:00",
   "end": "2026-12-15T20:30:00+00:00",

@@ -1,0 +1,17 @@
+{
+  "id": "draw-1221065558",
+  "drawn_at": "2026-12-21T06:55:58.498408+00:00",
+  "seed": 498408,
+  "kind": "portfolios",
+  "mode": "revise",
+  "market": "futures",
+  "horizon": "daily",
+  "unit": "commodities-daily-four-drawn-rules-minvar",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1221065558"
+}

@@ -1,0 +1,35 @@
+name: The four calmest of the 14 Coinbase coins that still trade $1 million a day, monthly
+description: "A new member of the crypto-low-volatility-monthly family, from the research report on XTZ-USD (data through 2026-12-16): a liquidity floor before the low-volatility rank. The universe is the 14 coins of the crypto-coinbase basket, each Coinbase Exchange coin quoted in US dollars that traded in the 300 days to 2019-12-31, delisted ones too, less stablecoins and XRP. At the start of each month a coin is a candidate only when the median of its daily dollar volume on Coinbase (its close times the coins traded) over the last 90 daily bars is at least $1 million. The book holds, in equal shares and long only, the four candidates with the lowest standard deviation of daily changes over the last 180 daily bars, every candidate while four or fewer pass, and bills when none passes. One window and one floor are tried. The benchmark is 1/N of the listed coins. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+family: crypto-low-volatility-monthly
+basket: crypto-coinbase
+parameters:
+  window: 180
+  liquidity: 90
+  floor: 1000000
+  top: 4
+  zero: 0
+rule:
+  score: difference($zero, volatility(price, window))
+  when: median(volume(quote), liquidity) >= $floor
+  sizing:
+    weights: equal
+    side: long
+    top: top
+source:
+  cite: the research report on XTZ-USD, section 8, via docs/tickers/XTZ-USD.md
+  sample_end: 2026-12-16
+wanted:
+  - dataset: crypto-volumes-all-venues
+    provider: CoinGecko
+    access: key
+    adds: "Each coin's daily traded volume over all venues, as known each day, for the coins Coinbase lists."
+    expected: "Sets the floor on the coin's whole market, not on one venue, so a coin that is thin on Coinbase but traded elsewhere is not dropped."
+    impact: medium
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical quoted bid-ask spreads for each Coinbase coin, day by day."
+    expected: "Charges the thin, calm coins that the parent holds their real cost, which would show whether the parent's lead over this floor can be earned."
+    impact: medium

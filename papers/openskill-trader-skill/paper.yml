@@ -1,0 +1,13 @@
+type: article
+title: Does an OpenSkill Rating Measure Trader Skill Better than a t-Statistic?
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-20'
+version: '1.0'
+url: https://open-familyoffice.com/research/openskill-trader-skill/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:f429255b89bc3975d90899348adc7e0c47f8de231553a1cf976deb281fec293a
+  description: SHA-256 of the published text above its addenda, and of its results files

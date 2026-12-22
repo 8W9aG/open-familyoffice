@@ -10,6 +10,7 @@ from labinacan.site import build as site_build
 
 from open_familyoffice import backtests, site, units
 from open_familyoffice.labels import ANNUAL, label
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.store import Store
 from tests.test_tearsheet import _record, _series
 from tests.test_units import root  # noqa: F401  (a fixture)
@@ -143,14 +144,17 @@ def test_a_portfolio_page_shows_no_strategy_backtest(root, tmp_path):  # noqa: F
 def test_a_portfolio_page_shows_recorded_backtest_and_writeup(root, tmp_path):  # noqa: F811
     registry = units.load(root)
     unit = registry.portfolios["mix"]
-    fp = backtests.portfolio_fingerprint(registry, unit)
-    assert fp != backtests.portfolio_fingerprint(registry, replace(unit, weighting="equal"))
+    fp = portfolio_backtests.portfolio_fingerprint(registry, unit)
+    assert fp != portfolio_backtests.portfolio_fingerprint(
+        registry, replace(unit, weighting="equal")
+    )
     (root / "portfolios" / "mix.md").write_text("## Thesis\n\nOutperforms $1/N$.\n")
     pdir = tmp_path / "backtests" / "portfolios"
     pdir.mkdir(parents=True)
     rec = {
         "portfolio": "mix",
         "fingerprint": fp,
+        "context": portfolio_backtests.portfolio_context(registry, unit),
         "run": "2026-12-01T12:00:00+00:00",
         "start": "2020-01-02T05:00:00+00:00",
         "end": "2026-11-27T05:00:00+00:00",
@@ -162,9 +166,10 @@ def test_a_portfolio_page_shows_recorded_backtest_and_writeup(root, tmp_path):  
         "metrics": {"turnover": 0.15, "costs": 0.002},
     }
     (pdir / "mix.json").write_text(json.dumps(rec))
-    assert backtests.load_portfolio(unit, registry, pdir).current is True
+    assert portfolio_backtests.load_portfolio(unit, registry, pdir).current is True
     assert (
-        backtests.load_portfolio(replace(unit, weighting="equal"), registry, pdir).current is False
+        portfolio_backtests.load_portfolio(replace(unit, weighting="equal"), registry, pdir).current
+        is False
     )
     _build(root, tmp_path)
     page = (tmp_path / "dist" / "portfolios" / "mix.html").read_text()
@@ -252,7 +257,9 @@ def _portfolio_record(root, tmp_path, members=None):  # noqa: F811
     unit = registry.portfolios["mix"]
     rows = backtests.compact(_series([0.01 * ((-1) ** i) + 0.001 for i in range(60)]))
     rec = {**({backtests.MEMBERS: members} if members else {}),
-           "portfolio": "mix", "fingerprint": backtests.portfolio_fingerprint(registry, unit),
+           "portfolio": "mix",
+           "fingerprint": portfolio_backtests.portfolio_fingerprint(registry, unit),
+           "context": portfolio_backtests.portfolio_context(registry, unit),
            "run": "2026-12-01T12:00:00+00:00", "start": rows[0][0], "end": rows[-1][0],
            "periods": len(rows), "verdict": "candidate", "checks": [], backtests.NET: NET,
            backtests.BENCHMARK: HOLD, "metrics": {}, backtests.SERIES: rows}  # fmt: skip
@@ -277,7 +284,7 @@ def test_a_portfolio_page_draws_and_tables_each_member(root, tmp_path):  # noqa:
     members = {"hold-a": [0.02 * ((-1) ** i) + 0.002 for i in range(60)],
                "pair": [0.005 * ((-1) ** (i // 2)) for i in range(60)]}  # fmt: skip
     _portfolio_record(root, tmp_path, members)
-    kept = backtests.load_portfolio(units.load(root).portfolios["mix"], units.load(root),
+    kept = portfolio_backtests.load_portfolio(units.load(root).portfolios["mix"], units.load(root),
                                     tmp_path / "backtests" / "portfolios")  # fmt: skip
     assert kept.members == members
     section = site.units_section(root, None, tmp_path / "backtests")

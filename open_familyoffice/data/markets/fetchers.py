@@ -40,7 +40,7 @@ from open_familyoffice import fred as api
 from open_familyoffice import holdings as sec13f
 from open_familyoffice.bartime import HOUR
 from open_familyoffice.data import dukascopy
-from open_familyoffice.data.macro import cleveland_nowcast
+from open_familyoffice.data.macro import cleveland_nowcast, release_forecasts
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,
@@ -70,6 +70,7 @@ from open_familyoffice.data.markets.alpha_vantage_prices import (
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
+from open_familyoffice.data.markets.options import alpha_vantage as alpha_vantage_options
 from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
@@ -93,10 +94,12 @@ EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
             "spinco-prices-av": timedelta(days=1), "alpha-vantage-prices": timedelta(days=1),
+            alpha_vantage_options.DATASET: timedelta(days=1),
             filings.DATASET: timedelta(0),  # accepted (#928)
             narrative.DATASET: timedelta(0),  # stamped at filing acceptance time (#800)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
             "sec-edgar": timedelta(0), "macro-calendar": timedelta(0),  # with release times
+            release_forecasts.DATASET: timedelta(0),  # stamped at cutoff or settlement (#1405)
             cot.DATASET: timedelta(0),  # each bar stores its release (#1398)
             alpha_vantage_earnings.DATASET: timedelta(0),  # at the reacting close (#3333)
             wikipedia.DATASET: timedelta(days=1),  # views come out hours after the day (#964)
@@ -454,6 +457,8 @@ FETCHERS: dict[str, Fetcher] = {
     alpha_vantage_earnings.DATASET: windowed(alpha_vantage_earnings.fetch),  # #3333
     filings.DATASET: windowed(functools.partial(filings.fetch, get=spinoffs.retried(_sec_paced))),
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
+    release_forecasts.DATASET: release_forecasts.fetch,  # #1405
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
     dukascopy.DATASET: dukascopy.fetch, wallet_positions.DATASET: wallet_positions.fetch,
+    alpha_vantage_options.DATASET: alpha_vantage_options.fetch,
 }  # fmt: skip

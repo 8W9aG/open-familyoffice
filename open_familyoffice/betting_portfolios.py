@@ -1,12 +1,8 @@
 """Evaluate a portfolio of betting (#1529) or contract strategies, or of mixed kinds (#1709).
 
-A betting strategy or a contract strategy has no price bars, so
-:func:`portfolios.evaluate_portfolio` can't run it. Each betting strategy runs alone through
-:func:`betting.replay` instead, into its bankroll's returns on its own match dates. Each
-contract strategy runs alone through :func:`event_replay.replay`, into its bankroll's daily
-returns. In a portfolio that mixes kinds, each price strategy runs alone too, on its own
-backtest's market (:mod:`price_sleeves`). This module holds those runs as sleeves of one
-bankroll.
+A betting or contract strategy has no price bars, so :func:`portfolios.evaluate_portfolio`
+can't run it. Betting sleeves run through :func:`betting.replay` and contract sleeves through
+:func:`event_replay.replay`. Mixed portfolios add :mod:`price_sleeves` in one bankroll.
 
 - **The calendar** is every date on which a member has a return.
 - **A member's return on a date** is its own return when it has one. Before its first date
@@ -43,15 +39,11 @@ from typing import Any
 
 from open_familyoffice import betting, betting_checks, cash, event_replay, portfolio_weights
 from open_familyoffice.betting import Match, StepFn
+from open_familyoffice.bootstrap_blocks.harness_gap import contract_portfolio_excess
 from open_familyoffice.evaluation import Check, Estimate, Evaluation
 from open_familyoffice.event_contracts import Contract, Signals
 from open_familyoffice.harness import CAPITAL
-from open_familyoffice.harness_checks import (
-    cash_gap_test,
-    contract_payoffs,
-    contract_portfolio_tax,
-    tax_check,
-)
+from open_familyoffice.harness_checks import tax_check
 from open_familyoffice.pooling.search import deflated
 from open_familyoffice.pooling.sleeve_pool import charges, weighed
 from open_familyoffice.portfolios import contributions, weight
@@ -274,12 +266,10 @@ def evaluate(portfolio: Portfolio, replays: Mapping[str, Replay], horizon: str, 
     returns, exposures, path, pool = weigh(portfolio, replays, times, bills, horizon, members)
     contracts_only = all(isinstance(r, event_replay.Replay) for r in replays.values())
     if contracts_only:
-        excess, gap = contract_portfolio_tax(replays, times, returns, bills, path, regime, capital)
-        scaled = contract_payoffs(replays, times, returns, path, capital)
-        tested = cash_gap_test(times, returns, bills, scaled, regime, capital, seed)  # #3583
+        excess, gap, tested = contract_portfolio_excess(
+            replays, times, returns, bills, path, regime, capital, seed)  # fmt: skip
     else:
         pairs = zip(returns, bills, strict=True)  # pragma: no mutate, equivalent: one length
-        # The verdict tests the returns before tax on these times (verdict.gap).
         excess, gap, tested = statistics.fmean(r - b for r, b in pairs), None, None
     oracle = all(rep.oracle_caught for rep in replays.values())
     orders = sum(placed(rep) for rep in replays.values() if not isinstance(rep, PriceSleeve))

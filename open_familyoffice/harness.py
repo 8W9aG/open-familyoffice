@@ -51,7 +51,7 @@ from open_familyoffice.one_over_n import BenchmarkRuns, pair_runs
 from open_familyoffice.overnight import opens
 from open_familyoffice.phases.simulated import Simulated, used_sources, watched
 from open_familyoffice.pointintime import Feature
-from open_familyoffice.quotes import Spread, quoted
+from open_familyoffice.quotes import Spread, own_spreads, quoted
 from open_familyoffice.ready import visible_records
 from open_familyoffice.runs import Run as Run
 from open_familyoffice.schedule import bar_horizon, due
@@ -98,6 +98,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     if not tickers:
         raise ValueError("a run needs at least one ticker")
     closes, dividends, spreads, volumes, highs, lows = {}, {}, {}, {}, {}, {}
+    bar_spreads = {}  # each bar's own quote (#3296)
     for ticker, records in tickers.items():
         shown = basis(records, end, (delays or {}).get(ticker))
         parsed = opens.priced([(datetime.fromisoformat(b.time), b.values) for b in shown], fill)
@@ -105,6 +106,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
         dividends[ticker] = {t: d for t, v in parsed if (d := v.get(DIVIDEND))}
         months = {b.time[:7] for b in shown}  # "YYYY-MM", as simulate looks a spread up
         spreads[ticker] = quoted(lagged(monthly(shown)), (quotes or {}).get(ticker), months)
+        bar_spreads[ticker] = own_spreads(parsed, (quotes or {}).get(ticker))
         volumes[ticker] = {t: v["Volume"] for t, v in parsed if "Volume" in v}
         highs[ticker] = {t: v["High"] for t, v in parsed if "High" in v}
         lows[ticker] = {t: v["Low"] for t, v in parsed if "Low" in v}
@@ -113,7 +115,7 @@ def market(tickers: Mapping[str, Sequence[dict[str, Any]]], end: datetime,
     if len(times) < 2:
         raise ValueError(f"{len(times)} time(s): a run needs at least 2")
     return Market(times, closes, dividends, spreads, volumes, highs=by_day(highs),
-                  lows=by_day(lows), fill=fill)  # fmt: skip
+                  lows=by_day(lows), fill=fill, bar_spreads=bar_spreads)  # fmt: skip
 
 
 def spells(held: Sequence[Mapping[str, float]]) -> tuple[tuple[int, int], ...]:
@@ -213,7 +215,7 @@ def simulate(m: Market, policy: Policy, model: CostModel, capital: float,  # lon
             if stays:
                 fills.hold(target, weights, ticker)
                 continue
-            spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
+            spread = m.spread(ticker, start) * price
             quantity, owned = abs(change) * capital / price, units.get(ticker, 0.0)
             if not target.get(ticker) and owned > 0:  # pragma: no mutate, sell out every unit
                 quantity = owned

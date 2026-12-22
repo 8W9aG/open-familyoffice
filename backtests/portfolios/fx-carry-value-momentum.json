@@ -1,6 +1,7 @@
 {
   "portfolio": "fx-carry-value-momentum",
   "fingerprint": "1cf1d14e18ac63d35d00ad55b41311c4204e1a0c900b2a8d83c2927201c996b7",
+  "context": "0f98fccb5578a684cd454d6bac79a1c89e4f7fe79c3ca2565a3fcfecb65f299c",
   "run": "2026-12-16T05:34:38.233390+00:00",
   "start": "1996-11-01T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",

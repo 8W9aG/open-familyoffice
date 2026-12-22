@@ -1,0 +1,9 @@
+name: Kalshi pre-release US CPI forecast
+market: economic
+venue: Kalshi
+regulated: false
+currency: USD
+tradable: false
+sources:
+  - dataset: release-forecasts
+    symbol: cpi.forecast

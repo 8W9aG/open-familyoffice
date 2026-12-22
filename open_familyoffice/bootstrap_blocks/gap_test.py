@@ -1,18 +1,16 @@
 """The test of the check "excess after costs and tax": a monthly Sharpe gap above zero (#3583).
 
-From protocol version 14, the check passes only when the unit's Sharpe ratio over the bills
-beats its benchmark's on monthly returns, and a one-sided test separates the gap from zero
-at ``verdict.GAP_LEVEL``. The maintainer chose this on #3583 (option 4: a test on returns
-compounded to a fixed frequency, monthly, at one-sided 10%).
+From protocol version 14, the check requires a positive monthly Sharpe gap over bills. A
+one-sided test must separate the gap from zero at ``verdict.GAP_LEVEL``. The maintainer chose
+option 4 on #3583: monthly returns at one-sided 10%.
 
 - **Monthly returns.** :func:`monthly` compounds each calendar month's returns and bills.
-  A stale price, such as a fund's daily price on hourly bars, makes the returns of short
-  bars autocorrelated and makes their Sharpe ratio too high. A month removes most of that
-  effect. It also puts records with different bar lengths on one scale.
+  Stale prices on short bars create autocorrelation and inflate the Sharpe ratio. Monthly
+  compounding removes most of that effect and puts different bar lengths on one scale.
 - **Against a benchmark that varies:** Ledoit and Wolf's (2008) studentized circular block
   bootstrap of the difference of two Sharpe ratios (``sharpe_test.bootstrap_test``). That
-  test is two-sided and symmetric, so the one-sided p-value is half its p-value when the gap
-  is above zero, and 1 less that half when it is not.
+  test is two-sided and symmetric. The one-sided p-value is half its p-value when the gap is
+  positive, and 1 minus that half otherwise.
 - **Against cash:** the benchmark's excess over the bills is 0 each month, so its Sharpe
   ratio is 0. A Sharpe ratio is above 0 exactly when the mean excess is above 0. So
   :func:`_mean_test` tests the mean monthly excess against 0, with a studentized circular
@@ -32,6 +30,7 @@ from dataclasses import dataclass
 from itertools import groupby
 
 from open_familyoffice.bootstrap import circular, politis_white_block
+from open_familyoffice.evaluation import Check
 from open_familyoffice.sharpe_test import MIN_PERIODS, bootstrap_test
 
 REPS = 4999  # the bootstrap samples of each test, as in sharpe_test.bootstrap_test
@@ -108,8 +107,8 @@ def _sharpe(values: Sequence[float]) -> float:
 def _block_se(values: Sequence[float], block: int) -> float:
     """The standard error of the mean, from the means of non-overlapping blocks.
 
-    With l = ⌊T/b⌋ blocks of b periods, the long-run variance is (b/l)·Σⱼ (m̄ⱼ − m̄)², where
-    m̄ⱼ is block j's mean and m̄ the whole mean. The error is its root over √T.
+    With l = ⌊T/b⌋ blocks of b periods, the long-run variance is (b/l)·Σⱼ (m̄ⱼ − m̄)². Here
+    m̄ⱼ is block j's mean and m̄ is the overall mean. The error is its root over √T.
 
     Args:
         values: The series, at least ``block`` long.
@@ -202,3 +201,55 @@ def hardest(tests: Sequence[GapTest]) -> GapTest:
         That test.
     """
     return max(tests, key=lambda t: (t.p_value, -t.gap))
+
+
+def case_gap(
+    tested: GapTest | None,
+    times: Sequence[str],
+    ours: Sequence[float],
+    benchmark: Sequence[float],
+    bills: Sequence[float],
+    seed: int,
+) -> GapTest:
+    """Return ``tested`` when given, else test ``ours`` against ``benchmark`` on ``times``.
+
+    Args:
+        tested: The precomputed gap test, or None.
+        times: Period end times, or empty to treat each period as its own month.
+        ours: Selected trial returns.
+        benchmark: Benchmark returns.
+        bills: Bill returns, or empty.
+        seed: Bootstrap random seed.
+
+    Returns:
+        The monthly Sharpe gap test.
+    """
+    if tested is not None:
+        return tested
+    # With no times, each period is its own month: a distinct "month" key for each.
+    keys = times or [f"{k:07d}" for k in range(len(ours))]  # pragma: no mutate
+    return against(keys, ours, benchmark, bills, seed)
+
+
+def excess_check(tested: GapTest, per_period: float, mean_excess: float, level: float) -> Check:
+    """The check "excess after costs and tax": a monthly Sharpe gap tested above 0 (#3583).
+
+    Args:
+        tested: The monthly gap's test.
+        per_period: Per-period Sharpe gap over the benchmark (#2948).
+        mean_excess: Mean excess return over the benchmark after tax.
+        level: One-sided significance level.
+
+    Returns:
+        The check. It passes when ``tested.gap > 0`` and ``tested.p_value <= level``.
+    """
+    passed = tested.gap > 0 and tested.p_value <= level
+    reason = (
+        f"its monthly Sharpe ratio over the bills beats the benchmark's by "
+        f"{tested.gap:.4f}, one-sided p {tested.p_value:.4f} over {tested.months} "
+        f"month(s), " + ("at most" if passed else "not at most") + f" the level "
+        f"{level:.0%} with a gap above 0 (#3583); per period the gap is "
+        f"{per_period:.6f} (#2948), and its mean excess over the benchmark is "
+        f"{mean_excess:.6f}"
+    )
+    return Check("excess after costs and tax", passed, reason)

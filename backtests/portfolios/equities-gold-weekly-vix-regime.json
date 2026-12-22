@@ -1,6 +1,7 @@
 {
   "portfolio": "equities-gold-weekly-vix-regime",
   "fingerprint": "e1974959ae98e871466a9e139b9a14bbd09dab06d3bbba7e4ecb0abb2c65e9eb",
+  "context": "a17432bcfd8356c974fa7b4802aadcdcb2560fa0b8e01778e33adb2ce559ab99",
   "run": "2026-12-16T16:40:04.303650+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

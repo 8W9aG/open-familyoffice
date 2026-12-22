@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 376" width="760" height="376" role="img">
+<title>Scatter chart of broken-strategy detection versus surviving-strategy false-kill rate.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes rr0{0%{opacity:0}0.0%{opacity:1}13.0%{opacity:0}100%{opacity:0}}.rr0{animation:rr0 9s step-end infinite;opacity:0}@keyframes rr1{0%{opacity:0}13.0%{opacity:1}26.0%{opacity:0}100%{opacity:0}}.rr1{animation:rr1 9s step-end infinite;opacity:0}@keyframes rr2{0%{opacity:0}26.0%{opacity:1}39.0%{opacity:0}100%{opacity:0}}.rr2{animation:rr2 9s step-end infinite;opacity:0}@keyframes rr3{0%{opacity:0}39.0%{opacity:1}52.0%{opacity:0}100%{opacity:0}}.rr3{animation:rr3 9s step-end infinite;opacity:0}@keyframes rr4{0%{opacity:0}52.0%{opacity:1}65.0%{opacity:0}100%{opacity:0}}.rr4{animation:rr4 9s step-end infinite;opacity:0}@keyframes rr5{0%{opacity:0}65.0%{opacity:1}100%{opacity:1}}.rr5{animation:rr5 9s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="376" rx="10"/>
+<text x="20.0" y="30.0" class="title">SPRT beat 1.5x drawdown on detection at one-fourth the false-kill rate,</text>
+<text x="20.0" y="53.0" class="title">while 3.0x drawdown missed 88% of breaks on the 249-strategy library</text>
+<text x="20.0" y="73.0" class="sub">50/50 split (83 broken, 166 surviving). Upper-left is better; HWM recovery in ().</text>
+<path class="grid" d="M80.0 96.0L80.0 328.0"/>
+<text x="80.0" y="343.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M173.3 96.0L173.3 328.0"/>
+<text x="173.3" y="343.0" class="small" text-anchor="middle">5.0</text>
+<path class="grid" d="M266.7 96.0L266.7 328.0"/>
+<text x="266.7" y="343.0" class="small" text-anchor="middle">10.0</text>
+<path class="grid" d="M360.0 96.0L360.0 328.0"/>
+<text x="360.0" y="343.0" class="small" text-anchor="middle">15.0</text>
+<path class="grid" d="M453.3 96.0L453.3 328.0"/>
+<text x="453.3" y="343.0" class="small" text-anchor="middle">20.0</text>
+<path class="grid" d="M546.7 96.0L546.7 328.0"/>
+<text x="546.7" y="343.0" class="small" text-anchor="middle">25.0</text>
+<path class="grid" d="M640.0 96.0L640.0 328.0"/>
+<text x="640.0" y="343.0" class="small" text-anchor="middle">30.0</text>
+<path class="grid" d="M80.0 328.0L640.0 328.0"/>
+<text x="73.0" y="332.0" class="small" text-anchor="end">0.0</text>
+<path class="grid" d="M80.0 276.4L640.0 276.4"/>
+<text x="73.0" y="280.4" class="small" text-anchor="end">20.0</text>
+<path class="grid" d="M80.0 224.9L640.0 224.9"/>
+<text x="73.0" y="228.9" class="small" text-anchor="end">40.0</text>
+<path class="grid" d="M80.0 173.3L640.0 173.3"/>
+<text x="73.0" y="177.3" class="small" text-anchor="end">60.0</text>
+<path class="grid" d="M80.0 121.8L640.0 121.8"/>
+<text x="73.0" y="125.8" class="small" text-anchor="end">80.0</text>
+<text x="360.0" y="359.0" class="small" text-anchor="middle">False-kill rate on surviving strategies (%)</text>
+<text x="80.0" y="86.0" class="axis">Detection rate on broken strategies (%)</text>
+<g class="rr0">
+<circle class="fc2" cx="484.9" cy="244.1" r="6.0"/>
+<text x="492.9" y="258.1" class="label">DD 1.5x (65% rec.)</text>
+</g>
+<g class="rr1">
+<circle class="fneutral" cx="147.4" cy="296.9" r="6.0"/>
+<text x="155.4" y="300.9" class="label">DD 3.0x (50% rec.)</text>
+</g>
+<g class="rr2">
+<circle class="fneutral" cx="215.0" cy="244.1" r="6.0"/>
+<text x="223.0" y="248.1" class="label">PSR-zero (59% rec.)</text>
+</g>
+<g class="rr3">
+<circle class="fc3" cx="507.3" cy="123.0" r="6.0"/>
+<text x="499.3" y="115.0" class="label" text-anchor="end">PSR-break (53% rec.)</text>
+</g>
+<g class="rr4">
+<circle class="fc1" cx="181.2" cy="216.2" r="6.0"/>
+<text x="189.2" y="220.2" class="label">SPRT (24% rec.)</text>
+</g>
+<g class="rr5">
+<circle class="fc1" cx="496.1" cy="175.8" r="6.0"/>
+<text x="504.1" y="169.8" class="label">Reset-SPRT (30% rec.)</text>
+</g>
+</svg>

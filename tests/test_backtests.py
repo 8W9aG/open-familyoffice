@@ -21,6 +21,7 @@ from open_familyoffice.contracts import LastDay
 from open_familyoffice.evaluation import VERDICTS
 from open_familyoffice.labels import rounded
 from open_familyoffice.metrics import sharpe_ratio
+from open_familyoffice.phases import portfolio_backtests
 from open_familyoffice.units import Source
 
 ROOT = Path(__file__).parents[1]
@@ -72,10 +73,9 @@ def test_every_backtest_belongs_to_a_registered_strategy():
 
 @pytest.mark.parametrize("portfolio", sorted(REGISTRY.portfolios))
 def test_every_portfolio_has_a_current_recorded_backtest_and_writeup(portfolio):
-    from open_familyoffice import backtests
 
     unit = REGISTRY.portfolios[portfolio]
-    kept = backtests.load_portfolio(unit, registry=REGISTRY)
+    kept = portfolio_backtests.load_portfolio(unit, registry=REGISTRY)
     assert kept is not None and kept.current, f"{portfolio} needs a current portfolio backtest"
     assert kept.record["portfolio"] == portfolio
     assert kept.record["verdict"] in VERDICTS
@@ -194,6 +194,48 @@ def test_a_record_keeps_its_bills_and_its_ratios_are_over_them():
     text = backtests.dumps(kept)
     assert '  "exposures": [1.0, 0.1234568, 0.0],\n' in text  # on one line, rounded (#3483)
     assert json.loads(text) == rounded(kept)
+
+
+def test_a_portfolio_record_goes_stale_when_a_held_ticker_s_costs_change(tmp_path):
+    """A held ticker's new spread, contract or hourly source makes the record stale (#3747)."""
+    unit = REGISTRY.portfolios["eight-sources-equal-risk"]
+    held = [REGISTRY.strategies[h.strategy] for h in unit.holdings]
+    ticker = REGISTRY.tickers
+    spread = next(t for s in held for t in s.tickers if ticker[t].spread is not None)
+    future = next(t for s in held for t in s.tickers if ticker[t].contract is not None)
+    hourly = next(t for s in held if s.horizon == "hourly" for t in s.tickers
+                  if ticker[t].hourly is not None)  # fmt: skip
+    rec = {"portfolio": unit.id,
+           "fingerprint": portfolio_backtests.portfolio_fingerprint(REGISTRY, unit),
+           "context": portfolio_backtests.portfolio_context(REGISTRY, unit)}  # fmt: skip
+    (tmp_path / f"{unit.id}.json").write_text(json.dumps(rec))
+    assert portfolio_backtests.load_portfolio(unit, REGISTRY, tmp_path).current
+    s, c = ticker[spread].spread, ticker[future].contract
+    for name, change in ((spread, {"spread": replace(s, bps=s.bps + 1)}),
+                         (future, {"contract": replace(c, multiplier=c.multiplier * 2)}),
+                         (hourly, {"hourly": Source("dukascopy", "OTHER")})):  # fmt: skip
+        reg = replace(REGISTRY, tickers={**ticker, name: replace(ticker[name], **change)})
+        assert portfolio_backtests.portfolio_fingerprint(reg, unit) == rec["fingerprint"]
+        assert not portfolio_backtests.load_portfolio(unit, reg, tmp_path).current, name
+    # A display field changes nothing, and a record from before #3747 has no context.
+    named = replace(REGISTRY, tickers={**ticker, spread: replace(ticker[spread], name="Other")})
+    assert portfolio_backtests.load_portfolio(unit, named, tmp_path).current
+    (tmp_path / f"{unit.id}.json").write_text(json.dumps({**rec, "context": None}))
+    assert not portfolio_backtests.load_portfolio(unit, REGISTRY, tmp_path).current
+    assert portfolio_backtests.load_portfolio(unit, REGISTRY, tmp_path / "none") is None
+
+
+def test_a_portfolio_context_is_the_simulation_cache_s_and_ignores_the_protocol(monkeypatch):
+    """One hash keys the cache and the record, so a rejudge stamps a current context."""
+    from open_familyoffice.phases import simulated
+
+    unit = REGISTRY.portfolios["eight-sources-equal-risk"]
+    context = portfolio_backtests.portfolio_context(REGISTRY, unit)
+    assert simulated.unit_keys(REGISTRY, "portfolios", unit.id)[1] == context
+    monkeypatch.setattr(backtests, "PROTOCOL_VERSION", 999)
+    assert portfolio_backtests.portfolio_context(REGISTRY, unit) == context
+    other = REGISTRY.portfolios["fx-hourly-event-clock-invvol"]
+    assert portfolio_backtests.portfolio_context(REGISTRY, other) != context
 
 
 def test_context_fingerprint_tracks_protocol_spreads_and_contracts(monkeypatch, tmp_path):
@@ -600,10 +642,9 @@ def test_a_portfolio_record_keeps_each_member_on_one_line():
 
 @pytest.mark.parametrize("portfolio", sorted(REGISTRY.portfolios))
 def test_every_portfolio_record_keeps_its_members_on_its_times(portfolio):
-    from open_familyoffice import backtests
 
     unit = REGISTRY.portfolios[portfolio]
-    kept = backtests.load_portfolio(unit, registry=REGISTRY)
+    kept = portfolio_backtests.load_portfolio(unit, registry=REGISTRY)
     assert list(kept.members) == [h.strategy for h in unit.holdings], (
         f"{portfolio}'s backtest has no members' series: rerun backtest_portfolios.py (#1351)"
     )

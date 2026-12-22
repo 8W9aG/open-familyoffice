@@ -1,6 +1,7 @@
 {
   "portfolio": "commodities-monthly-momentum-breakeven-equal",
   "fingerprint": "6692c32ad2d8ff72733074c5c99d826a1f70c479362c20de31b07be29adf6b60",
+  "context": "323a894034e051aace7c311ce290920e9328a1d182a52cf47f317d437b798878",
   "run": "2026-12-16T06:01:33.591071+00:00",
   "start": "2004-11-19T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

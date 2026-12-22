@@ -1,6 +1,7 @@
 {
   "portfolio": "futures-monthly-trend-sides-equal",
   "fingerprint": "9a61464263fbab2dbd7d67d915a37df2ffc326df4056481ef4d7151ddeae5aff",
+  "context": "f8c94fd55ca6d14e36771477d59ba15e65860adee81e478c4683d9d798ebcf09",
   "run": "2026-12-16T05:28:30.273209+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

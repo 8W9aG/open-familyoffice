@@ -94,3 +94,18 @@ The pairs now read Dukascopy's hourly mid bars (`dukascopy`), not Yahoo's. The t
 The longer test agrees with the short one: the rule does not beat bills after costs over 23 years.
 
 The `wanted` entry for Dukascopy's hourly bars is met, so the YAML no longer lists it.
+
+## Rerun at the quoted spread (2026-12-20, #3296)
+
+A fill on these pairs now pays the bar's own quoted spread, or the registry's minimum when that is wider (`open_familyoffice/quotes.py`). Before, a fill before 2024 paid an estimate from the bars' ranges, which is mostly volatility. Both runs use the same bars, 2003-05-11 to 2026-12-18, 147,440 hourly periods.
+
+| | Estimated spread before 2024 | Quoted spread |
+|---|---|---|
+| Verdict | rejected | rejected |
+| Return a year, net | -6.7% | -5.2% |
+| Sharpe ratio, net | -3.67 | -3.09 |
+| Maximum drawdown | -80.9% | -72.3% |
+| Costs, of capital | 115.8% | 109.9% |
+| Deflated Sharpe ratio | 0.00 | 0.00 |
+
+The costs are lower at the quoted spread, but the verdict does not change. So the high estimate was not the cause of the rejection.

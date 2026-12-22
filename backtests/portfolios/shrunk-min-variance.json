@@ -1,6 +1,7 @@
 {
   "portfolio": "shrunk-min-variance",
   "fingerprint": "1fb4524b968bc59a3103dcced248b935fd2c1624862570b5ace8d8dbdcbd66d3",
+  "context": "174280c442b1b5ff7d6d748ae1b684371f86cdf3160eddf81c27c73331e25312",
   "run": "2026-12-16T05:12:32.990999+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

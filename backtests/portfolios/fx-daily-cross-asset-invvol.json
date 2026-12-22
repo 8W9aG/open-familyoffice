@@ -1,6 +1,7 @@
 {
   "portfolio": "fx-daily-cross-asset-invvol",
   "fingerprint": "1d58b6513745b218c99efe33c40a2cff63eb9c8099f911d03e25ec8843b2bfd3",
+  "context": "5afea14262eba5c4ca0fda08d5181062d76318bc29d6a6924532eb36aa8c678a",
   "run": "2026-12-16T05:37:26.915708+00:00",
   "start": "1993-02-01T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

@@ -19,9 +19,9 @@ from open_familyoffice.units import Registry, Source, Ticker
 AT = datetime(2026, 12, 1, 22, 0, tzinfo=UTC)
 
 
-def _ticker(i, name, market="equities", tradable=True, names=()):
+def _ticker(i, name, market="equities", tradable=True, names=(), title_names=()):
     return Ticker(i, name, market, "X", True, "USD", (Source("p", i),), tradable=tradable,
-                  aliases=tuple(names))  # fmt: skip
+                  aliases=tuple(names), title_names=tuple(title_names))  # fmt: skip
 
 
 REGISTRY = Registry({}, {
@@ -29,14 +29,17 @@ REGISTRY = Registry({}, {
     "GOOG": _ticker("GOOG", "Alphabet Inc. (Class C)"),
     "GOOGL": _ticker("GOOGL", "Alphabet Inc. (Class A)", names=("alphabet", "google")),
     "KO": _ticker("KO", "The Coca-Cola Company"),
-    "SPY": _ticker("SPY", "Nvidia", market="funds"),  # not an equity: never matched
-    "OLD": _ticker("OLD", "Old Co", tradable=False),
+    "UBER": _ticker("UBER", "Uber", names=("uber technologies",), title_names=("uber",)),
+    "SPY": _ticker("SPY", "Nvidia", market="funds", title_names=("spy",)),  # not an equity
+    "OLD": _ticker("OLD", "Old Co", tradable=False, title_names=("old",)),
 }, {}, {})  # fmt: skip
 
 
-def _row(orgs, scores):
+def _row(orgs, scores, page=None):
     row = [""] * 27
     row[g.ORGANISATIONS], row[g.GCAM] = orgs, scores
+    if page is not None:
+        row[g.EXTRAS] = f"<PAGE_LINKS>a;b</PAGE_LINKS><PAGE_TITLE>{page}</PAGE_TITLE>"
     return row
 
 
@@ -99,8 +102,48 @@ def test_gdelt_s_spellings_of_the_companies_whose_name_keeps_a_word():  # #3425
 def test_names_cover_tradable_equities_and_an_alias_wins():
     named = g.names(REGISTRY)
     assert named == {"alphabet": "GOOGL", "google": "GOOGL", "nvidia": "NVDA",
-                     "coca cola": "KO"}  # fmt: skip
+                     "coca cola": "KO", "uber": "UBER", "uber technologies": "UBER"}  # fmt: skip
     assert "old co" not in named  # untradable
+
+
+def test_title_names_cover_tradable_equities_and_first_id_wins():  # #3447
+    extra = Registry({}, {
+        "B": _ticker("B", "Beta", title_names=("shared", "beta's")),
+        "A": _ticker("A", "Alpha", title_names=("shared",)),
+        "F": _ticker("F", "Fund", market="funds", title_names=("fund",)),
+        "U": _ticker("U", "Untradable", tradable=False, title_names=("untradable",)),
+    }, {}, {})  # fmt: skip
+    assert g.title_names(extra) == {"shared": "A", "beta": "B"}
+    assert g.title_names(REGISTRY) == {"uber": "UBER"}
+
+
+def test_title_extracts_decoded_page_title_or_empty():  # #3447
+    assert g.title(_row("", "wc:10", " Uber &amp; Lyft&#39;s\nplan ")) == "Uber & Lyft's\nplan"
+    assert g.title(_row("", "wc:10")) == ""
+    assert g.title([""] * 26) == ""  # len(row) == EXTRAS has no V2ExtrasXML field
+
+
+def test_bars_matches_allowlisted_title_names_once_as_whole_words():  # #3447
+    from open_familyoffice import units
+
+    found = [
+        _row("", "wc:10,c15.15:2", "Uber's new fares"),  # title only
+        _row("uber technologies", "wc:20,c15.15:1", "Uber cuts fares"),  # both: counts once
+        _row("", "wc:10", "Ubers and applesauce"),  # substrings: no match
+        _row("", "wc:15", "Amazon &amp; Apple join Tesla, Nike, Cisco"),  # five brands in title
+    ]
+    titled = g.title_names(units.load()) | {"": "BAD"}
+    tickers, total = g.bars(found, g.names(units.load()), AT, titled)
+    assert tickers["UBER"].values["mentions"] == 2
+    assert tickers["UBER"].values["words"] == 30
+    assert tickers["UBER"].values["wna anger"] == 3
+    for sym in ("AMZN", "AAPL", "TSLA", "NKE", "CSCO"):
+        assert tickers[sym].values["mentions"] == 1
+    assert "BAD" not in tickers
+    assert total.values["articles"] == 4
+    # Without titled, title-only rows are not matched
+    org_only, _ = g.bars(found, g.names(units.load()), AT)
+    assert set(org_only) == {"UBER"} and org_only["UBER"].values["mentions"] == 1
 
 
 def test_aliases_are_a_list_of_names_in_lower_case():
@@ -110,6 +153,8 @@ def test_aliases_are_a_list_of_names_in_lower_case():
     for bad in ("google", ["Google"], [""], [3]):
         with pytest.raises(RegistryError, match="^registry/tickers/X.yaml: aliases is not"):
             aliases(path, bad)
+        with pytest.raises(RegistryError, match="^registry/tickers/X.yaml: title_names is not"):
+            aliases(path, bad, "title_names")
 
 
 # A batch
@@ -133,7 +178,7 @@ def test_a_batch_s_rows_come_from_its_zip():
 def test_each_mentioned_ticker_gets_a_bar_and_every_article_counts_in_all():
     found = [_row("nvidia;google", "wc:100,c15.15:2,c5.33:1,c6.6:4"),
              _row("NVIDIA Corp.;the coca-cola company", "wc:50,c15.15:1"),
-             _row("white house", "wc:20"), ["too", "short"]]  # fmt: skip
+             _row("white house", "wc:20"), _row("white house", ""), ["too", "short"]]  # fmt: skip
     tickers, total = g.bars(found, g.names(REGISTRY), AT)
     assert set(tickers) == {"NVDA", "GOOGL", "KO"}
     nvda = tickers["NVDA"].values
@@ -141,7 +186,7 @@ def test_each_mentioned_ticker_gets_a_bar_and_every_article_counts_in_all():
     assert (nvda["liwc anxiety"], nvda["lm uncertainty"], nvda["wna joy"]) == (1, 4, 0)
     assert set(nvda) == {"mentions", "words", KNOWN, *g.DIMENSIONS}
     assert tickers["KO"].values["mentions"] == 1
-    assert total.values == {"articles": 3, "words": 170, KNOWN: AT.timestamp()}
+    assert total.values == {"articles": 4, "words": 170, KNOWN: AT.timestamp()}
     assert tickers["NVDA"].time == total.time == AT.isoformat()
 
 
@@ -280,6 +325,8 @@ def test_the_back_fill_reads_each_batch_once_and_resumes_after_a_stop(tmp_path, 
     assert g.backfill(store, REGISTRY, last, start, AT, AT) == {"batches": 0, "missing": 1,
                                                                  "bars": 0}  # fmt: skip
     assert last.asked == [g.BATCH.format(stamp=_stamp(times[1]))]  # only the missing one again
+    two_missing = FakeGdelt(AT, missing=(_stamp(times[0]), _stamp(times[1])))
+    assert g.backfill(Store(tmp_path / "m"), REGISTRY, two_missing, start, AT, AT)["missing"] == 2
 
 
 def test_a_back_fill_of_some_tickers_reads_every_batch_and_leaves_all(tmp_path):  # #2007
@@ -287,7 +334,8 @@ def test_a_back_fill_of_some_tickers_reads_every_batch_and_leaves_all(tmp_path):
     g.backfill(store, REGISTRY, FakeGdelt(AT), start, AT, AT)
     every = Source(g.DATASET, g.ALL)
     before = store.records(every, HOURLY)
-    both = FakeGdelt(AT, found=[_row("nvidia;google", "wc:10"), _row("google", "wc:4")])
+    both = FakeGdelt(AT, found=[_row("nvidia;google", "wc:10", "Uber cuts fares"),
+                                _row("google", "wc:4")])  # fmt: skip
     found = g.backfill(store, REGISTRY, both, start, AT, AT + g.STEP, only={"GOOGL"})
     assert found == {"batches": 2, "missing": 0, "bars": 2}
     assert len(both.asked) == 2  # batches that _all holds are read again
@@ -296,6 +344,18 @@ def test_a_back_fill_of_some_tickers_reads_every_batch_and_leaves_all(tmp_path):
     assert [b.values["mentions"] for b in googl] == [2, 2]
     nvda = store.bars(Source(g.DATASET, "NVDA"), HOURLY)
     assert [b.values["mentions"] for b in nvda] == [1, 1]  # the first run's bars only
+    assert store.bars(Source(g.DATASET, "UBER"), HOURLY) == []  # filtered out of titled
+    uber_run = g.backfill(store, REGISTRY, both, start, AT, AT + g.STEP, only={"UBER"})
+    assert uber_run == {"batches": 2, "missing": 0, "bars": 2}
+    uber = store.bars(Source(g.DATASET, "UBER"), HOURLY)
+    assert [b.values["mentions"] for b in uber] == [1, 1]
+
+
+def test_pull_matches_allowlisted_title_names(tmp_path):  # #3447
+    store = Store(tmp_path)
+    fake = FakeGdelt(AT, found=[_row("", "wc:10,c15.15:1", "Uber launches robots")])
+    assert g.pull(store, REGISTRY, fake, AT) == {"batches": 1, "missing": 0, "bars": 1}
+    assert [b.values["mentions"] for b in store.bars(Source(g.DATASET, "UBER"), HOURLY)] == [1]
 
 
 def test_the_back_fill_downloads_with_the_workers_given(tmp_path, monkeypatch):
@@ -353,8 +413,22 @@ def test_a_ticker_file_s_aliases_load():
             "sources": [{"dataset": "yahoo-finance", "symbol": "GOOGL"}]}  # fmt: skip
     path = Path("registry/tickers/GOOGL.yaml")
     assert units._ticker(path, data).aliases == ()
+    assert units._ticker(path, data).title_names == ()
     assert units._ticker(path, data | {"aliases": ["google"]}).aliases == ("google",)
-    assert units.load().tickers["GOOGL"].aliases == ("alphabet", "google")
+    assert units._ticker(path, data | {"title_names": ["google"]}).title_names == ("google",)
+    reg = units.load()
+    assert reg.tickers["GOOGL"].aliases == ("alphabet", "google")
+    brands = ("AMZN", "AAPL", "TSLA", "UBER", "NKE", "CSCO")
+    assert {t: reg.tickers[t].title_names for t in brands} == {
+        "AMZN": ("amazon",),
+        "AAPL": ("apple",),
+        "TSLA": ("tesla",),
+        "UBER": ("uber",),
+        "NKE": ("nike",),
+        "CSCO": ("cisco",),
+    }
+    with pytest.raises(RegistryError, match=r"^registry/tickers/GOOGL\.yaml: title_names is not"):
+        units._ticker(path, data | {"title_names": ["Google"]})
     for bad in ({"aliases": ["Google"]}, {"tradable": "yes"}, {"spread": "wide"}):
         with pytest.raises(RegistryError, match="^registry/tickers/GOOGL.yaml: "):  # the file
             units._ticker(path, data | bad)

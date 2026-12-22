@@ -1,6 +1,7 @@
 {
   "portfolio": "bonds-weekly-hedging-pressure-relegation-minvar",
   "fingerprint": "6b4b4d816b478118e737f6549784ee423333d49361e931518e332f3fe1dab8b9",
+  "context": "1476cd6ab34290aae396aa8948c83229a0dcff3b0b33be9cf52f3564cc352ef2",
   "run": "2026-12-16T07:17:29.666622+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",

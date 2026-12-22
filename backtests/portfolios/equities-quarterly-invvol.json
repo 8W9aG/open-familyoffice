@@ -1,6 +1,7 @@
 {
   "portfolio": "equities-quarterly-invvol",
   "fingerprint": "c887fcbf60f5a65f9e1db8b012fb19e20a485d054a78b58fe07ffcb56b9f32e6",
+  "context": "5d11f0261d325e390f2c6d0cee9db64aab8694dae73586881e9a4dee9eb899e4",
   "run": "2026-12-16T06:37:58.367565+00:00",
   "start": "1962-01-03T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
