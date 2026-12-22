@@ -354,3 +354,11 @@ def test_a_strategy_still_waits_for_its_match_rows(tmp_path: Path) -> None:
     unit = registry.strategies["football-odds-dispersion-named-books"]
     absent = autoeval.missing(registry, Store(tmp_path), unit)
     assert absent == [f"football-data/{d}" for d in unit.tickers]
+
+
+def test_a_market_s_candles_stay_in_their_folder(tmp_path: Path) -> None:
+    cache = tmp_path / "candles"
+    cache.mkdir()
+    (cache / "..%2Fout.json").write_text("[1]", encoding="utf-8")
+    found = puller.cached(cache, {"ticker": "../out"}, NOW, lambda _: pytest.fail("a request"))
+    assert found == [1]

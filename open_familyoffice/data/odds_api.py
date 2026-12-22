@@ -216,11 +216,11 @@ def events(division: str, get: Get = request) -> list[dict[str, str]]:
 
     Returns:
         One row per match: ``id``, as :func:`quotes` gives it, and ``kickoff`` (ISO 8601, UTC).
-        An event whose kick-off is not a time with a zone is left out.
+        An event whose id is not text, or whose kick-off is not a time with a zone, is left out.
     """
     found = get(URL.format(sport=sport(division), endpoint=EVENTS), {"dateFormat": "iso"})
     return [{"id": e["id"], "kickoff": e["commence_time"]} for e in found
-            if _zoned(e.get("commence_time"))]  # fmt: skip
+            if isinstance(e.get("id"), str) and _zoned(e.get("commence_time"))]  # fmt: skip
 
 
 def quotes(division: str, get: Get = request) -> list[dict[str, Any]]:
