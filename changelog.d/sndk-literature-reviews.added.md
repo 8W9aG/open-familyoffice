@@ -1,1 +1,0 @@
-- **Sandisk (`SNDK`) literature reviews.** Added six reviews in `docs/literature/` covering Cohen & Frazzini (#2320), Ikenberry et al. (#1369), Petajisto (#1366), buybacks, capex, and semiconductor learning curves.

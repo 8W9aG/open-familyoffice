@@ -1,1 +1,0 @@
-- **`transformers` goes from 5.24.1 to 5.25.0**, the first version that fixes Dependabot's open alert ([uv.lock](../uv.lock)).
