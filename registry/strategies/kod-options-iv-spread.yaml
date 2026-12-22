@@ -1,0 +1,23 @@
+name: Kodiak Sciences timed by options IV spread and term structure
+description: "Weekly options-flow timing on Kodiak Sciences (KOD), grounded in Cremers and Weinbaum (2010) and Bohmann and Patel (2022). Each week it reads KOD's matched-strike 30-to-90 DTE call-minus-put implied volatility spread (iv_spread) and front-to-back ATM term slope (term_slope) from alpha-vantage-options. It holds KOD when iv_spread is above its trailing 126-bar mean and term_slope is below 0.15 (avoiding extreme inverted pre-catalyst IV spikes), and three-month Treasury bills otherwise. The benchmark is KOD bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [KOD]
+datasets:
+  - dataset: alpha-vantage-options
+    symbol: KOD
+benchmark: KOD
+parameters:
+  window: 126
+  zero: 0.0
+  max_slope: 0.15
+rule:
+  score: price
+  when: zscore(series(alpha-vantage-options.KOD, iv_spread), window) > $zero and series(alpha-vantage-options.KOD, term_slope) < $max_slope
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Cremers and Weinbaum (2010)
+  sample_end: 2005
+  published: 2010

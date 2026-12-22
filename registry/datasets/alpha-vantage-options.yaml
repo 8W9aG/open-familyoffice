@@ -1,0 +1,8 @@
+name: Alpha Vantage historical options surface summaries
+description: "Point-in-time daily and weekly options-surface summaries derived from Alpha Vantage's `HISTORICAL_OPTIONS` endpoint (#3798). Each bar summarizes one symbol's end-of-day chain into matched-strike at-the-money implied volatility (`call_iv`, `put_iv`, `iv_spread`, `atm_iv`), term structure (`front_iv`, `back_iv`, `term_slope`), volume and open interest (`call_vol`, `put_vol`, `cp_vol_ratio`, `call_oi`, `put_oi`), and ATM bid-ask spread (`atm_spread_bps`). History starts in 2008-01-02 (or a stock's option listing) and becomes public one day after each bar. Needs a premium key set as `ALPHA_VANTAGE_API_KEY`. The site shows derived results only."
+provider: Alpha Vantage Inc.
+url: https://www.alphavantage.co/documentation/#historical-options
+access: key
+survivorship: unknown
+publish: derived
+frequencies: [weekly, daily]

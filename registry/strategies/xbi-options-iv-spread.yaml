@@ -1,0 +1,22 @@
+name: Biotech ETF (XBI) timed by options IV spread and term contango
+description: "Weekly options-surface timing on the SPDR S&P Biotech ETF (XBI), grounded in Cremers and Weinbaum (2010). Each week it reads XBI's matched-strike 30-to-90 DTE call-minus-put implied volatility spread (iv_spread) and front-to-back ATM term slope (term_slope) from alpha-vantage-options. It holds XBI when iv_spread is above its trailing 126-bar mean and term_slope is negative (normal volatility contango, avoiding stressed backwardation), and three-month Treasury bills otherwise. The benchmark is XBI bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [XBI]
+datasets:
+  - dataset: alpha-vantage-options
+    symbol: XBI
+benchmark: XBI
+parameters:
+  window: 126
+  zero: 0.0
+rule:
+  score: price
+  when: zscore(series(alpha-vantage-options.XBI, iv_spread), window) > $zero and series(alpha-vantage-options.XBI, term_slope) < $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Cremers and Weinbaum (2010)
+  sample_end: 2005
+  published: 2010
