@@ -1,5 +1,11 @@
 # Commodity ETFs while US M2 money growth runs above its five-year trend
 
+## In brief
+
+- **Claim:** Broad commodity ETFs earn a higher net Sharpe ratio and smaller drawdown when held only while US M2 growth exceeds its five-year mean.
+- **Rule:** Hold `DBA`, `DBB`, `DBE`, `USO`, and `SLV` equally each quarter when 12-month `M2SL` growth beats its 60-month mean, else bills.
+- **Result:** Sharpe +0.02 against the quarterly-reset benchmark's +0.12 from 2006 to 2026, with a drawdown of 71.6% against 73.7%; rejected.
+
 ## Thesis
 
 ### Claim
@@ -61,3 +67,57 @@ None of these edges involve `fred/M2SL`, and this thesis uses none of them.
   It should also show a smaller maximum drawdown and a positive monthly Sharpe gap against the benchmark.
 - **Refuted:** The strategy fails to beat the `1/N` benchmark's net Sharpe ratio over the full sample or after `2014`.
   It is also refuted if its Deflated Sharpe Ratio and StepM test fail to separate its alpha from zero after costs.
+
+## Result
+
+The harness tested `commodities-m2-liquidity-trend` from `2006-07-05` to `2026-12-21` (`5,149` trading days, `2,262` in-market days, `7` trades, mean gross exposure `43.92%`).
+The verdict is **rejected**.
+The thesis did not hold.
+
+| Metric | Strategy (net) | Benchmark (reset quarterly) |
+| --- | ---: | ---: |
+| Annualised return | +0.8% | +2.2% |
+| Total return | +18.1% | +55.8% |
+| Volatility | 15.1% | 20.3% |
+| Sharpe ratio | +0.02 | +0.12 |
+| Sortino ratio | +0.02 | +0.17 |
+| Maximum drawdown | -71.6% | -73.7% |
+
+Key harness checks failed across return, statistical significance, and risk:
+
+- **Deflated Sharpe ratio:** `0.532` against the `0.95` threshold over `1` trial (failed).
+- **StepM:** Does not reject zero alpha at a `10%` family-wise error rate (failed).
+- **Excess after costs and tax:** Monthly Sharpe gap over bills against the benchmark is `-0.0363` (`p = 0.7830` one-sided over `246` months), with mean daily excess `-0.000105` (failed).
+- **Maximum drawdown:** `71.6%`, above the `50%` cap (failed).
+  Vol-targeted to the benchmark's volatility (`1.00x`), the drawdown remains `71.6%`.
+- **After the source (`2008-06-30`):** Over `4,648` post-sample trading days, net Sharpe is `-0.05` against the benchmark's `+0.11`, with mean daily excess `-0.012%`.
+  Before `2008-06-30` (`501` trading days), net Sharpe was `+1.77` against `+1.07`.
+  The edge did not hold after the source's sample end.
+- **Pool candidate:** Does not qualify (`null p = 0.649` against `0.05`, in-market return `+0.003%`, in-market PSR `0.541` against `0.95`).
+- **Costs and warnings:** Trading costs took `10%` of gross Sharpe (passed).
+  The lower tail exponent is `1.98 ± 0.12` (warning), and mean daily excess over `GLD` is `-0.000358` (warning).
+  FF5 plus momentum alpha is `-1.67%` a year (SE `3.20%`).
+
+Post-2008 US M2 surges occurred during emergency easing in late `2008` and `2020`, when commodity prices fell sharply.
+Later, the `2022` commodity rally arrived as 12-month M2 growth slowed below its five-year trend.
+As a result, the gate kept the book exposed to major commodity drawdowns and missed part of the post-pandemic inflation rally.
+
+## Limitations
+
+- **US M2 proxy:** The rule uses US `M2SL` rather than the OECD-wide global liquidity aggregate studied by Belke, Bordon, and Hendricks (2014).
+- **ETF sample and listing dates:** `USO` and `SLV` start in `2006`, while `DBA`, `DBB`, and `DBE` list in `2007`.
+  The sample misses the `1970` to `2006` monetary cycles that the source covers.
+- **Roll drag in ETFs:** Commodity ETFs hold front-month or near-dated futures and absorb roll costs and management fees.
+
+## Wanted datasets
+
+Recorded under `wanted` in `registry/strategies/commodities-m2-liquidity-trend.yaml`:
+
+- **`norgate-futures` (Norgate Data, paid, medium impact):** Back-adjusted continuous commodity futures from the `1980s` to test earlier monetary cycles and Belke, Bordon, and Hendricks's sample period.
+- **`oecd-broad-money` (OECD / BIS, free, medium impact):** Monthly OECD broad money aggregates with release vintages to match the source's global liquidity measure.
+
+## Literature issues
+
+- `#3823`: Review Belke, Bordon and Hendricks (2014): Monetary policy, global liquidity and commodity price dynamics.
+- `#3824`: Review Frankel (2006, 2008): The Effect of Monetary Policy on Real Commodity Prices.
+- `#3802`: Review Gargano and Timmermann (2014): forecasting commodity price indexes using macroeconomic and financial predictors (already open).
