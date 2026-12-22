@@ -464,13 +464,12 @@ def load(root: Path = REGISTRY) -> Registry:
         The registry.
 
     Raises:
-        RegistryError: A strategy names a ticker that can't be traded, or reads a series that
-            is no ticker's source.
+        RegistryError: A strategy names an untradable ticker or an unlisted series.
     """
     from open_familyoffice import unit_links  # it reads this module's types
     from open_familyoffice.sizing.rules import check_margin
 
-    groups = _read(root, baskets.FOLDER, {})
+    groups = _read(root, baskets.FOLDER, {})  # pragma: no mutate, equivalent: unused for baskets
     reg = Registry(*[*(_read(root, kind, groups) for kind in KINDS), groups])
     unit_links.tickers(reg)
     baskets.check(reg)
@@ -492,6 +491,7 @@ def load(root: Path = REGISTRY) -> Registry:
         families.check(reg.strategies, s)
         check_margin(s, reg.tickers)
         opens.check(reg, s)
+        unit_links.rule_series(reg, s, f"strategies/{s.id}")
         for ticker in s.tickers:
             reg.tickers[ticker].strategies.append(s.id)
         for dataset in dict.fromkeys(d.dataset for d in s.datasets):

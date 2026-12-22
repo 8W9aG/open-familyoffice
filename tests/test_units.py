@@ -1128,3 +1128,193 @@ def test_a_tickers_events_name_a_ticker_in_the_registry(root):
     _write(root, "tickers", "AAA", TICKER.format(symbol="AAA") + "events: NOPE\n")
     with pytest.raises(RegistryError, match="^tickers/AAA: events 'NOPE' is not in the registry$"):
         load(root)
+
+
+def test_rule_series_refuses_unlisted_sources_in_score_when_scale_and_events(root):
+    # Unlisted series in when, scale, and repeated inside an `and` list are reported once in order.
+    _write(
+        root,
+        "strategies",
+        "miss",
+        STRATEGY.format(tickers="AAA")
+        + """parameters:
+  x: 0
+  h: 24
+rule:
+  score: price
+  when: series(rates.DGS10) > $x and before(rates, FOMC, h) > $x and series(rates.DGS10) > $x
+  scale: series(prices.BBB, Close)
+  sizing: {weights: equal, side: long}
+""",
+    )
+    with pytest.raises(
+        RegistryError,
+        match=(
+            r"^strategies/miss: rule reads rates\.DGS10, rates\.FOMC, prices\.BBB, "
+            r"which is not in datasets: add \{dataset: rates, symbol: DGS10\}, "
+            r"\{dataset: rates, symbol: FOMC\}, \{dataset: prices, symbol: BBB\} under datasets$"
+        ),
+    ):
+        load(root)
+
+    # Also refuses `after` and `series` in `score`.
+    _write(
+        root,
+        "strategies",
+        "miss",
+        STRATEGY.format(tickers="AAA")
+        + """parameters:
+  x: 0
+  h: 24
+rule:
+  score: series(rates.DGS10)
+  when: after(rates, FOMC, h) > $x
+  sizing: {weights: equal, side: long}
+""",
+    )
+    with pytest.raises(
+        RegistryError,
+        match=(
+            r"^strategies/miss: rule reads rates\.DGS10, rates\.FOMC, "
+            r"which is not in datasets: add \{dataset: rates, symbol: DGS10\}, "
+            r"\{dataset: rates, symbol: FOMC\} under datasets$"
+        ),
+    ):
+        load(root)
+
+
+def test_rule_series_allows_datasets_and_ticker_or_read_price_series_at_bars(root):
+    # Allowed through datasets, traded ticker's price series, and reads ticker's price series.
+    _write(
+        root,
+        "strategies",
+        "ok",
+        STRATEGY.format(tickers="AAA")
+        + "reads: [BBB]\n"
+        + RATES
+        + """parameters:
+  x: 0
+  h: 24
+rule:
+  score: series(prices.AAA, Close)
+  when: series(rates.DGS10) > $x and after(prices, BBB, h) > $x
+  scale: series(rates.DGS10)
+  sizing: {weights: equal, side: long}
+""",
+    )
+    assert "ok" in load(root).strategies
+
+    # A ticker's secondary source is not loaded as its price series, so reading it is refused.
+    _write(
+        root,
+        "tickers",
+        "AAA",
+        TICKER.format(symbol="AAA") + "  - dataset: rates\n    symbol: DGS10\n",
+    )
+    _write(
+        root,
+        "strategies",
+        "sec",
+        STRATEGY.format(tickers="AAA")
+        + """parameters:
+  x: 0
+rule:
+  score: price
+  when: series(rates.DGS10) > $x
+  sizing: {weights: equal, side: long}
+""",
+    )
+    with pytest.raises(
+        RegistryError,
+        match=r"^strategies/sec: rule reads rates\.DGS10, which is not in datasets: "
+        r"add \{dataset: rates, symbol: DGS10\} under datasets$",
+    ):
+        load(root)
+
+
+def test_rule_series_checks_price_series_at_the_strategys_bars(root):
+    _write(root, "datasets", "bars", DATASET.replace("[daily, hourly]", "[hourly]"))
+    _write(
+        root, "tickers", "AAA", TICKER.format(symbol="AAA") + HOURLY_SOURCE.format(dataset="bars")
+    )
+    # Hourly strategy allows the ticker's hourly source, not its daily source.
+    _write(
+        root,
+        "strategies",
+        "hr",
+        STRATEGY.format(tickers="AAA").replace("horizon: daily", "horizon: hourly")
+        + """parameters:
+  x: 0
+rule:
+  score: price
+  when: series(bars.AAA.H, Close) > $x
+  sizing: {weights: equal, side: long}
+""",
+    )
+    assert "hr" in load(root).strategies
+
+    _write(
+        root,
+        "strategies",
+        "hr",
+        STRATEGY.format(tickers="AAA").replace("horizon: daily", "horizon: hourly")
+        + """parameters:
+  x: 0
+rule:
+  score: price
+  when: series(prices.AAA, Close) > $x
+  sizing: {weights: equal, side: long}
+""",
+    )
+    with pytest.raises(
+        RegistryError,
+        match=r"^strategies/hr: rule reads prices\.AAA, which is not in datasets: "
+        r"add \{dataset: prices, symbol: AAA\} under datasets$",
+    ):
+        load(root)
+
+
+def test_regime_portfolio_refuses_unlisted_series_in_when_and_blend(root):
+    regime_head = (
+        P
+        + "  - strategy: hold-a\n  - strategy: pair\n"
+        + "weighting: regime\nregime:\n  ticker: AAA\n"
+        + "  then: {hold-a: 1}\n  otherwise: {pair: 1}\n"
+    )
+    _write(
+        root,
+        "portfolios",
+        "sw",
+        regime_head + "  parameters: {x: 0}\n  when: series(rates.DGS10) > $x\n",
+    )
+    with pytest.raises(
+        RegistryError,
+        match=r"^portfolios/sw: rule reads rates\.DGS10, which is not in datasets: "
+        r"add \{dataset: rates, symbol: DGS10\} under datasets$",
+    ):
+        load(root)
+
+    # Listing the series under regime.datasets passes.
+    _write(
+        root,
+        "portfolios",
+        "sw",
+        regime_head
+        + "  datasets:\n    - dataset: rates\n      symbol: DGS10\n"
+        + "  parameters: {x: 0}\n  when: series(rates.DGS10) > $x\n",
+    )
+    assert "sw" in load(root).portfolios
+
+    # Blend (`scale`) also refuses an unlisted series.
+    _write(
+        root,
+        "portfolios",
+        "sw",
+        regime_head + "  blend: series(rates.DGS10)\n",
+    )
+    with pytest.raises(
+        RegistryError,
+        match=r"^portfolios/sw: rule reads rates\.DGS10, which is not in datasets: "
+        r"add \{dataset: rates, symbol: DGS10\} under datasets$",
+    ):
+        load(root)
