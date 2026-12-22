@@ -44,7 +44,6 @@ from open_familyoffice.data.macro import cleveland_nowcast
 from open_familyoffice.data.markets import (
     alpha_vantage_earnings,
     alpha_vantage_intraday,
-    alpha_vantage_options,
     aqr,
     coinbase,
     cups,
@@ -71,6 +70,7 @@ from open_familyoffice.data.markets.alpha_vantage_prices import (
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
+from open_familyoffice.data.markets.options import alpha_vantage as alpha_vantage_options
 from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept

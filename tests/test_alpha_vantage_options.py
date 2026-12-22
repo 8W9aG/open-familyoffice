@@ -1,4 +1,4 @@
-"""Unit tests for ``open_familyoffice.data.markets.alpha_vantage_options`` (#3798)."""
+"""Unit tests for ``open_familyoffice.data.markets.options.alpha_vantage`` (#3798)."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from datetime import date
 
 import pytest
 
-from open_familyoffice.data.markets import alpha_vantage_options as avo
 from open_familyoffice.data.markets.fetchers import BACKFILL, FETCHERS, FetchSkipped
+from open_familyoffice.data.markets.options import alpha_vantage as avo
 
 
 def _contract(
