@@ -1,8 +1,8 @@
 # Does an OpenSkill Rating Measure Trader Skill Better than a t-Statistic?
 
-Our earlier papers measure a trader's skill as the t-statistic of its past returns. A Bayesian rating such as OpenSkill gives each trader an estimate and an uncertainty from its first result, so it may rank short records better. We rate Polymarket wallets, 13F filers and football teams with OpenSkill. In a prediction market, the price is the opponent: a wallet that buys at a fair price and has no skill gains no rating on average. In a simulation, this rating recovers planted skill a little better than the t-statistic. But its cautious score, the mean less three uncertainties, favours traders who buy at middle prices. On the real data it ranks worse. For the same Polymarket wallets, the top decile beats the bottom by 3.3 points a market in the next 30 days, against 20.0 points for the t-statistic. The paired difference is −16.6 points (t = −2.3). The rating's uncertainty is about five times too small. Among 13F filers, no score finds skill that persists. In football, OpenSkill forecasts worse than Elo, the pi-ratings and the closing odds, and it adds nothing to the odds. So OpenSkill, as pre-registered here, does not measure trader skill better than the t-statistic.
+Our earlier papers measure a trader's skill as the t-statistic of its past returns. A Bayesian rating such as OpenSkill gives each trader an estimate and an uncertainty from its first result, so it may rank short records better. We rate Polymarket wallets, 13F filers and football teams with OpenSkill. In a prediction market, the price is the opponent: a wallet that buys at a fair price and has no skill gains no rating on average. In a simulation, this rating recovers planted skill a little better than the t-statistic. But its cautious score, the mean less three uncertainties, favours traders who buy at middle prices. On the real data it ranks worse. For the same Polymarket wallets, the top decile beats the bottom by 3.3 points a market in the next 30 days, against 20.0 points for the t-statistic. The paired difference is −16.6 points (t = −2.3). The rating's uncertainty is about five times too small. Among 13F filers, no score finds skill that persists. In football, OpenSkill forecasts worse than Elo, the pi-ratings and the closing odds, and it adds nothing to the odds. So OpenSkill, as pre-registered here, does not measure trader skill better than the t-statistic. A second design fixes the bias but not the gap. It ranks a neutral score, $(\mu - \mu_0)/\sigma$, within bands of price, and it updates once for the games that settle together. This raises the rating's spread to 11.7 points (t = 2.5), but it is still 8.3 points behind the t-statistic (t = −1.5). Grouping does not fix the uncertainty, because few of a wallet's games settle together. A narrower prior fitted on the past raises the calibration slope from 0.19 to 0.46, which is still far below 1.
 
-**Status:** Preprint. Work left: #3761 (a rank-neutral rating with grouped games).
+**Status:** Published 2026-12-22. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -18,15 +18,16 @@ The contributions are these:
 - A simulation that tests five scores of skill for a bias towards a price, and for how well each recovers planted skill.
 - Point-in-time tests of the rating against the t-statistic on the same Polymarket wallets and the same 13F filers as the earlier papers, with the paired difference of their spreads, and with a follower's return after costs.
 - A test of the calibration of the rating's uncertainty on Polymarket.
+- A second design, with a score that is neutral across prices and games grouped by their settlement, tested on the same wallets in five variants.
 - A comparison of OpenSkill with Elo, the pi-ratings and the closing odds in 28,895 football matches, and a test of whether any rating adds information to the odds.
 
 The paper bears on research question 18 in [`docs/research-questions.md`](../../docs/research-questions.md), which asks whether a follower can earn by copying other investors' public positions.
 
 ## Related work
 
-Weng and Lin (2011) give a Bayesian approximation for online ranking. After each game, it updates a Gaussian belief about each player's strength in closed form, so that a system can rate many players as their games come in. OpenSkill (Joshy, 2024) implements their models as an open Python package under the MIT licence. No study in this repository used the package, or TrueSkill, the system that it was built to rival, before this one. We use the package's full-pairing Bradley-Terry model (`BradleyTerryFull`) with its default settings. The package recommends its Plackett-Luce model for most uses. But a game here has only two sides, and the Bradley-Terry update has the closed form that the price-opponent design needs.
+Weng and Lin (2011, [review](../../docs/literature/online-ranking.md)) give a Bayesian approximation for online ranking. After each game, it updates a Gaussian belief about each player's strength in closed form, so that a system can rate many players as their games come in. OpenSkill (Joshy, 2024, [review](../../docs/literature/openskill.md)) implements their models as an open Python package under the MIT licence. No study in this repository used the package, or TrueSkill, the system that it was built to rival, before this one. We use the package's full-pairing Bradley-Terry model (`BradleyTerryFull`) with its default settings. The package recommends its Plackett-Luce model for most uses. But a game here has only two sides, and the Bradley-Terry update has the closed form that the price-opponent design needs.
 
-Reichenbach and Walther (2026, [review](../../docs/literature/polymarket-market-selection.md)) measure the skill of Polymarket wallets as the t-statistic of a wallet's gain per contract, clustered by market. They call a wallet skilled when that t-statistic, with the largest of three clusterings, is above 3.0 over at least 25 settled markets. The earlier papers of this project take both thresholds from them. The gain per contract already enters the price, because a contract bought at $p$ gains $1 - p$ when it wins and loses $p$ when it loses. Our rating keeps that property, and it adds a prior and an uncertainty.
+Reichenbach and Walther (2026, [review](../../docs/literature/polymarket-market-selection.md)) measure the skill of Polymarket wallets as the t-statistic of a wallet's gain per contract, clustered by market. They call a wallet skilled when that t-statistic is above 3.0 over at least 25 settled markets. The earlier papers of this project take both thresholds from them. The gain per contract already enters the price, because a contract bought at $p$ gains $1 - p$ when it wins and loses $p$ when it loses. Our rating keeps that property, and it adds a prior and an uncertainty.
 
 In football, rating systems that read only results are common, and the project has tested two. The goal-based Elo rating of Hvattum and Arntzen (2010) and the pi-ratings of Constantinou and Fenton (2013) each underlie a rule in this repository, `football-elo-disagreement` and `football-pi-ratings`. Both rules were rejected after they lost money against the odds. Teams are the use that OpenSkill was built for, so football tests the package where it should do best.
 
@@ -69,6 +70,8 @@ Among 13F filers, each position outcome is one game against the universe at a pr
 **Data.** The Polymarket data are those of the wide-ranking paper: the taker trades of six series (four daily crypto series, monthly Bitcoin price targets and the Federal Reserve's rate decisions), known up to 17 December 2026. They hold 4,012 settled markets and 894,172 wallets. The 13F data are those of the fund-copy paper: 1,455,516 opened and closed positions of 11,002 filers in 140 S&P 100 stocks, from May 2013 to December 2026. The football data are the match results and odds of football-data.co.uk for the five divisions of `football-pi-ratings`: England's Premier League, Championship and League Two, Germany's 2. Bundesliga and France's Ligue 2.
 
 **Trials.** This study runs no new strategy, so the harness records no new trial. Each ranking is a diagnostic. On Polymarket there are four new rankings and one follower. Among 13F filers there are two new rankings of two outcomes and two followers. In football there are four forecasts and three blends with the odds. We fixed the game, the score, the settings and the tests on the issue before any run on real data. The only change after the first run was a bug that a unit test found before any football result: the home-advantage player started at $\mu = 25$, and OpenSkill adds a team's means, so it now starts at 0.
+
+The second design (#3761) has five more rankings and one more follower on Polymarket. The issue and its plan fixed its score, its grouping, four of its variants and its primary variant before any run on real data. A simulation then showed that a group weight of $1/m$ overcorrects when games are only partly correlated. So we added a fifth variant, with a fitted correlation, before the run on real data. The calibration of the first run skipped the first cut-off, so its windows were not those of the first design. We fixed that and ran again. The rankings did not change.
 
 **Replication.** The t-statistic rankings on Polymarket are computed again from the stored trades, and the script stops unless each decile's mean matches the wide-ranking paper's within $10^{-6}$. They matched. Among 13F filers, the events match the fund-copy paper's exactly. But the closes in the shared store have been pulled again since that paper's run, so the t-statistic's spread of signed excess returns is now −0.25 points (t = −1.2), against the published −0.32 points (t = −1.5). All three scores are compared on today's closes.
 
@@ -136,7 +139,7 @@ For every wallet, the rating does better than for the same wallets, but still wo
 
 The rating's uncertainty is far too small. If the ratings were calibrated, a wallet's excess wins over the price, $y - p$, would rise one for one with the rating's predicted edge, $q - p$, out of sample. We take each rated wallet's games in the Bitcoin markets of the 30 days after each cut-off, with the rating at the cut-off: 142,081 games. The least-squares slope of $y - p$ on $q - p$ is 0.19, with a standard error of 0.023, clustered by the 611 times at which the markets settled. Its distance from 1 has a t-statistic of −35.
 
-So the rating's edges are about five times too large. The model treats each game as independent. But many markets settle at the same moment on related events, such as the four daily crypto markets of one day, and a wallet often trades several of them. Their results move together, so each one adds less information than the model counts, and $\sigma$ falls too fast. A smaller $\sigma$ makes the cautious score trust the mean too soon, which is a second reason why it ranks badly.
+So the rating's edges are about five times too large. The model treats each game as independent. We expected the cause to be markets that settle at the same moment on related events, such as the four daily crypto markets of one day. Their results move together, so each would add less information than the model counts. The second design tests this and finds that it is not the main cause: few of a wallet's games settle together. A prior that is far wider than the spread of skill explains more of the gap. A smaller $\sigma$ makes the cautious score trust the mean too soon, which is a second reason why it ranks badly.
 
 ## Does a follower of the rating earn more?
 
@@ -151,11 +154,55 @@ A follower of the rating's top 20 wallets loses. At each Bitcoin trade, the foll
 
 The rating's top 20 traded often: 178,780 followed trades in 562 markets. The follower lost 3.9% a dollar at the next trade (t = −1.7), against a gain of 1.6% (t = 0.6) behind the t-statistic's top 20. Neither is far from zero, and neither group gives the follower an edge.
 
+## Does a neutral score with grouped games fix the rating?
+
+A second design fixes the bias of the score, and it closes most of the gap in the spread. But it still ranks worse than the t-statistic, and its uncertainty is still too small. The design changes three things.
+
+**A neutral score.** The score is $z = (\mu - \mu_0)/\sigma$, the distance of a player's mean from the prior in units of its uncertainty. Each wallet is ranked by $z$ within one of five bands of its mean price, each 0.2 wide, and the rank is a share from 0 to 1. Without the bands, $z$ is not neutral on short records. A record of 25 games is discrete, so the top tail of $z$ differs by price. With no skill, $z$ alone puts 41% of the top decile on buyers at 0.5, 30% on those at 0.1 and 29% on those at 0.9. The standard error of a fair share is 2.7 points. Even a wallet's excess wins over the price, over their error with no skill, put 40% on buyers at 0.5. Within bands, each price has 33%, as it must by construction. Figure 5 shows the shares. At 100 games, $z$ alone is near fair: 35%, 31% and 34%. With planted skill, the band rank recovers the order as well as $\mu$ does: a Spearman correlation of 0.26, 0.48 and 0.72 at 5, 25 and 100 games.
+
+![Figure 5: four groups of three bars. The cautious score puts 77% of the top decile on buyers at 0.5. The neutral score alone puts 41% there. Ranked within bands of price, each price has 33%. The excess wins over their error put 40% on buyers at 0.5.](media/neutral_no_skill.svg)
+
+**Figure 5.** The share of each price in the top decile of 3,000 simulated traders with no skill, each with 25 games, by score. Ties at the edge of the top decile share the places that are left. The horizontal line is the fair share of 33%.
+
+**Grouped games.** The games of one wallet that settle at the same moment make one update. We wrote the update of the package's `BradleyTerryFull` again, so that each game can have a weight $w$. The weight multiplies the change in $\mu$ and the fall in the variance, as a tempered likelihood does. With one game of weight 1, the result is the package's to $10^{-12}$. In a group of $m$ games, each game's change comes from the rating before the group, and each has the weight $1/(1 + (m - 1)\rho)$, where $\rho$ is the correlation of the group's results. With $\rho = 1$, a group counts as one game.
+
+**Five variants.** Each variant is ranked by the neutral score within bands:
+
+- **R0**: one update a game, with the package's settings, as in the first design.
+- **R1**: grouped with $\rho = 1$. The plan fixed this as the primary variant.
+- **R2**: R1 with $\gamma = 1$ and $\tau = 0$, the rule that the derivation of Weng and Lin (2011, [review](../../docs/literature/online-ranking.md)) gives. The package's default $\gamma = \sigma/c$ makes the variance fall more slowly. Both settings are set in the constructor, because the package ignores `rate(tau=0)`.
+- **R3**: R1 with a prior $\sigma$ fitted by moments on the games that settled before the first cut-off. For two groups $g$ and $h$ of one wallet, the expected product of their excess wins is $a_g a_h$ times the variance of skill in log-odds, where $a_g$ is the sum of $p(1 - p)$ over the group. Groups are independent given skill, so the correlation within a group does not enter.
+- **R4**: R3, with $\rho$ fitted by moments from the products of the excess wins within each group.
+
+A simulation tests the grouping first. Each of 1,000 traders has a skill drawn from a normal with a standard deviation of 0.3 in log-odds. It plays 25 events of 4 games to be rated, and 25 more to test the rating. The results of one event come from latent normals with a correlation of 0 or 0.8. Figure 6 gives the calibration slope of each variant. With the package's prior, the slope is below 1 even for independent games: 0.55 for R0. A prior that is far wider than the spread of skill makes the rating move too far on each result. Grouping raises it a little, to 0.65. The fitted prior with $\rho = 1$ overcorrects, at 2.09, because it throws away three quarters of the information of independent games. With $\rho$ fitted too, R4 has a slope of 0.87 for independent games and 0.88 at a correlation of 0.8.
+
+![Figure 6: five rows, one per variant, each with three slopes and their 95% intervals. On Polymarket, R0 to R2 have slopes of 0.19, and R3 and R4 have 0.46. In the simulation, R4 has slopes of 0.87 and 0.88.](media/calibration.svg)
+
+**Figure 6.** The calibration slope of each variant: the least-squares slope of each game's excess win over the price on the rating's predicted edge. The intervals are 95%, clustered by event in the simulation and by settlement time on Polymarket. A calibrated rating has a slope of 1.
+
+On Polymarket, grouping does almost nothing. Of the 3,172,852 games, only 152,155 (4.8%) share their settlement moment with another game of the same wallet, and the largest group has 11 games. The fitted $\rho$ is 0.007. So the slope on the same 142,081 games and 611 settlement times stays at 0.19 for R0, R1 and R2 (standard error 0.023). The fitted prior $\sigma$ is 3.0, against the package's 8.33, and it raises the slope to 0.46 for R3 (standard error 0.039, t = −14.0) and R4 (standard error 0.038, t = −14.3). That is still far below 1. Table 4 gives the slopes and the spreads.
+
+**Table 4.** Each variant of the second design on the same wallets and cut-offs as Table 2. The spread is the top decile less the bottom decile, in points of return per dollar in the next 30 days, averaged over the cut-offs. The paired difference is against the t-statistic's spread, over 20 cut-offs. The slope is clustered by settlement time.
+
+| Ranking | Spread | Against the t-statistic | Calibration slope |
+| --- | --- | --- | --- |
+| t-statistic | +20.0 (t 5.2) | | |
+| OpenSkill, $\mu - 3\sigma$ (first design) | +3.3 (t 0.5) | −16.6 (t −2.3) | 0.19 (0.023) |
+| R0: one update a game | +15.2 (t 4.2) | −4.7 (t −1.0) | 0.19 (0.023) |
+| R1: grouped (primary) | +11.7 (t 2.5) | −8.3 (t −1.5) | 0.19 (0.023) |
+| R2: grouped, $\gamma = 1$, $\tau = 0$ | +12.3 (t 3.5) | −7.6 (t −2.1) | 0.19 (0.023) |
+| R3: grouped, fitted prior $\sigma$ | +13.3 (t 2.7) | −6.6 (t −1.2) | 0.46 (0.039) |
+| R4: grouped by fitted $\rho$, fitted prior $\sigma$ | +14.8 (t 3.4) | −5.1 (t −1.0) | 0.46 (0.038) |
+
+The neutral score fixes the bottom decile. The first design's lowest decile lost only 3.0% a market. The neutral score's lowest decile loses 14.6% to 17.2%, so the spread rises from 3.3 points to between 11.7 and 15.2 points. But no variant beats the t-statistic. Each paired difference is negative, from −4.7 to −8.3 points, and the t-statistic's bottom decile still loses more, at 22.9%. Table 7 in the appendix gives the deciles.
+
+A follower of R1's top 20 wallets, chosen at each trade by the band rank, gains 7.8% a dollar at the next trade after the taker fee (t = 2.1). This is over 21,189 followed trades in 362 markets. It gains 7.0% (t = 1.9) at the leader's price, 6.0% (t = 1.7) after 1 minute, and 2.0% (t = 0.4) after 1 hour. The second design adds five rankings and this follower to the trials of the paper, and the follower is tested at four delays. A t-statistic of 2.1 at one delay is not evidence of an edge after that many tests, and the gain falls away within the hour. So, as the issue required, we write no copy rule.
+
 ## Does the rating find skill among 13F filers?
 
-Among 13F filers, no score finds skill that persists, and the rating does no better than the t-statistic. We follow the fund-copy paper. In each month, each score ranks the events of filers with at least 5 ended outcomes into fifths. The spread of the top fifth over the bottom fifth is averaged over 155 months, with Newey-West errors of 6 lags. Table 4 gives the spreads, and Figure 4 draws the fifths.
+Among 13F filers, no score finds skill that persists, and the rating does no better than the t-statistic. We follow the fund-copy paper. In each month, each score ranks the events of filers with at least 5 ended outcomes into fifths. The spread of the top fifth over the bottom fifth is averaged over 155 months, with Newey-West errors of 6 lags. Table 5 gives the spreads, and Figure 4 draws the fifths.
 
-**Table 4.** The top fifth less the bottom fifth, in points over 63 trading days, averaged over 155 months with Newey-West errors, and the paired difference from the t-statistic.
+**Table 5.** The top fifth less the bottom fifth, in points over 63 trading days, averaged over 155 months with Newey-West errors, and the paired difference from the t-statistic.
 
 | Score | Signed excess, all events | Against the t-statistic | Opened positions | Against the t-statistic |
 | --- | --- | --- | --- | --- |
@@ -185,7 +232,9 @@ The last test asks whether a rating adds information to the odds. We fit a poole
 
 ## Discussion
 
-The rating fails on real traders for two reasons that the simulation and the calibration test name. First, its cautious score sorts traders by the prices that they pay, as well as by their skill. With no skill, it puts three quarters of the top decile on buyers at middle prices. Polymarket's wallets differ in the prices that they pay, so on real data the score's bottom decile holds wallets with an uncertain rating, not those that lose. Second, the rating's uncertainty is about five times too small, because markets that settle together are not independent games. Each fault is in the pre-registered design, not in the package, and #3761 tests a design that addresses both: a score that is neutral across prices, and games that settle together grouped into one update.
+The rating fails on real traders for two reasons that the simulation and the calibration test name. First, its cautious score sorts traders by the prices that they pay, as well as by their skill. With no skill, it puts three quarters of the top decile on buyers at middle prices. Polymarket's wallets differ in the prices that they pay, so on real data the score's bottom decile holds wallets with an uncertain rating, not those that lose. Second, the rating's uncertainty is about five times too small. The second design separates the two faults. Ranking a neutral score within bands of price fixes the first fault, and it lifts the spread from 3.3 to 11.7 points for the primary variant. Grouping the games that settle together does not fix the second fault, because only 4.8% of the games share a settlement with another game of the same wallet. A prior fitted on the past, about a third as wide as the package's, more than doubles the calibration slope. But the slope stays below 0.5, so the games of one wallet carry less information about its next results than even a calibrated prior allows. One reading is that skill is not stable: a wallet's edge in one month says less about its edge in the next one than a fixed skill would. The rating has no term for that except $\tau$, which is tiny here.
+
+After both changes, the rating still ranks the same wallets worse than the t-statistic, by 4.7 to 8.3 points in the spread. One difference may explain this. The t-statistic reads the size of each return, and the rating reads only a win or a loss against the price. A wallet that buys a longshot and wins gains much more than one that buys a favourite and wins. The t-statistic weighs that, and the rating, by design, does not. We did not test this reading.
 
 The t-statistic is not neutral across prices either: with no skill, it puts 74% of the top decile on buyers of favourites. It still ranks the same wallets far better than the rating, which suggests that its bias costs less on this data. One reading is that the t-statistic's bias falls on traders with long runs of small gains, who seldom have the lowest returns next. The rating's bias falls on the bottom decile, which carries most of the t-statistic's spread in the wide-ranking paper.
 
@@ -193,7 +242,8 @@ Among 13F filers, where the price of each game is the same, the rating and the t
 
 ## Limitations
 
-- **One design was tested.** We pre-registered one game, one score and the package's default settings, and we did not tune them. A neutral score, grouped games or another $\tau$ may do better, and #3761 tests the first two.
+- **Two designs were tested.** We pre-registered the first design's game, score and settings, and we did not tune them. The second design changed the score and the grouping, and fitted the prior $\sigma$ and the group correlation $\rho$ on the games before the first cut-off. We did not try a rating that drifts faster, with a larger $\tau$, or a game that reads the size of each return.
+- **The bands are coarse.** Five bands of the mean price make the score neutral for traders who buy at one price. A wallet that buys at both extremes has a middle mean price, so its band is not the price of its games.
 - **The minor side is left out.** A wallet with dollars on both sides of a market plays only its main side, and 36% of the wallet-market pairs had both sides.
 - **Taker trades only.** As in the wide-ranking paper's first sections, the rating reads only taker trades, not the maker's side of each fill.
 - **The 13F closes moved.** The t-statistic's 13F spreads differ from the published ones because the closes were pulled again. The comparison here is like for like, but it is not the published sample's prices.
@@ -203,12 +253,12 @@ Among 13F filers, where the price of each game is the same, the rating and the t
 
 ## Conclusion
 
-As pre-registered, an OpenSkill rating does not measure trader skill better than the t-statistic. With the price as an opponent, its update gives a trader with no skill no gain at any price, and it recovers planted skill a little better than the t-statistic in a simulation. But its cautious score favours traders at middle prices, and its uncertainty is about five times too small on Polymarket. For the same wallets, its spread is 3.3 points against 20.0 for the t-statistic. Among 13F filers, no score finds skill that persists. In football, it forecasts worse than Elo, the pi-ratings and the odds, and adds nothing to the odds. No copy or betting rule follows.
+As pre-registered, an OpenSkill rating does not measure trader skill better than the t-statistic. With the price as an opponent, its update gives a trader with no skill no gain at any price, and it recovers planted skill a little better than the t-statistic in a simulation. But its cautious score favours traders at middle prices, and its uncertainty is about five times too small on Polymarket. For the same wallets, its spread is 3.3 points against 20.0 for the t-statistic. Among 13F filers, no score finds skill that persists. In football, it forecasts worse than Elo, the pi-ratings and the odds, and adds nothing to the odds. A second design, with a neutral score ranked within bands of price and games grouped by settlement, fixes the bias. Its spread is 11.7 points, but it is still behind the t-statistic. Its slope rises to 0.46 only with a narrower prior, because few games settle together. No copy or betting rule follows.
 
 ## References
 
-- Constantinou, A. C., & Fenton, N. E. (2013). *Determining the level of ability of football teams by dynamic ratings based on the relative discrepancies in scores between adversaries*. Journal of Quantitative Analysis in Sports, 9(1), 37–50. [doi.org/10.1515/jqas-2012-0036](https://doi.org/10.1515/jqas-2012-0036).
 - Angelini, G., & De Angelis, L. (2019). *Efficiency of online football betting markets*. International Journal of Forecasting, 35(2), 712–721. [doi.org/10.1016/j.ijforecast.2018.07.008](https://doi.org/10.1016/j.ijforecast.2018.07.008).
+- Constantinou, A. C., & Fenton, N. E. (2013). *Determining the level of ability of football teams by dynamic ratings based on the relative discrepancies in scores between adversaries*. Journal of Quantitative Analysis in Sports, 9(1), 37–50. [doi.org/10.1515/jqas-2012-0036](https://doi.org/10.1515/jqas-2012-0036).
 - Hvattum, L. M., & Arntzen, H. (2010). *Using ELO ratings for match result prediction in association football*. International Journal of Forecasting, 26(3), 460–470. [doi.org/10.1016/j.ijforecast.2009.10.002](https://doi.org/10.1016/j.ijforecast.2009.10.002).
 - Joshy, V. (2024). *OpenSkill: A faster asymmetric multi-team, multiplayer rating system*. Journal of Open Source Software, 9(93), 5901. [doi.org/10.21105/joss.05901](https://doi.org/10.21105/joss.05901).
 - Newey, W. K., & West, K. D. (1987). *A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix*. Econometrica, 55(3), 703–708. [doi.org/10.2307/1913610](https://doi.org/10.2307/1913610).
@@ -227,14 +277,16 @@ uv run python scripts/skill_rating_study.py simulation   # seed 3709
 uv run python scripts/skill_rating_study.py polymarket
 uv run python scripts/skill_rating_study.py fund
 uv run python scripts/skill_rating_study.py football
+uv run python scripts/skill_rating_study.py "neutral simulation"   # seeds 3761 and 3709
+uv run python scripts/skill_rating_study.py neutral
 uv run python scripts/paper_figures.py
 ```
 
-Each part replaces its own lines in `results.jsonl`. The simulation's seeds are 3709 for the traders with no skill, and 3709 plus the record length for the planted skill. The measures are in `scripts/skill_rating_measures.py`, the simulation in `scripts/skill_rating_simulation.py`, and each part's code is in `scripts/skill_rating_polymarket.py`, `scripts/skill_rating_fund.py` and `scripts/skill_rating_football.py`. `tests/test_skill_rating.py` tests them, including that a trader with no skill has an expected change of zero at any price.
+Each part replaces its own lines in `results.jsonl`. The simulation's seeds are 3709 for the traders with no skill, and 3709 plus the record length for the planted skill. The measures are in `scripts/skill_rating_measures.py`, the simulation in `scripts/skill_rating_simulation.py`, and each part's code is in `scripts/skill_rating_polymarket.py`, `scripts/skill_rating_fund.py` and `scripts/skill_rating_football.py`. `tests/test_skill_rating.py` tests them, including that a trader with no skill has an expected change of zero at any price. The second design's update, score and fits are in `scripts/skill_rating_neutral.py`, its Polymarket test in `scripts/skill_rating_neutral_polymarket.py`, and its simulation at the end of `scripts/skill_rating_simulation.py`. `tests/test_skill_rating_neutral.py` tests them, including that one update a game gives the package's result. The no-skill seeds of the second design are 3761 plus the record length. Its planted-skill seeds are those of the first design. The seed of its calibration test is 3761.
 
 ### The deciles for every wallet
 
-**Table 5.** Each decile for every wallet. The value is the mean over 21 cut-offs of the decile's mean return per dollar in the next 30 days, with its standard error in points. The t-statistic column repeats the wide-ranking paper.
+**Table 6.** Each decile for every wallet. The value is the mean over 21 cut-offs of the decile's mean return per dollar in the next 30 days, with its standard error in points. The t-statistic column repeats the wide-ranking paper.
 
 | Decile | t-statistic | OpenSkill, $\mu - 3\sigma$ | Shrunk mean |
 | --- | --- | --- | --- |
@@ -249,3 +301,21 @@ Each part replaces its own lines in `results.jsonl`. The simulation's seeds are 
 | 9 | −6.6% (3.4) | −7.9% (1.7) | −7.2% (1.8) |
 | 10 (highest) | −3.0% (4.4) | −5.7% (4.9) | −0.9% (7.5) |
 | Top less bottom | +21.4 points (t 4.0) | +9.8 points (t 2.0) | −6.8 points (t −0.4) |
+
+### The deciles of the second design
+
+**Table 7.** Each decile of each ranking of the second design for the same wallets. The value is the mean over cut-offs of the decile's mean return per dollar in the next 30 days, with its standard error in points.
+
+| Decile | t-statistic | R0 | R1 | R2 | R3 | R4 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 (lowest) | −22.9% (3.6) | −17.2% (2.8) | −14.6% (3.7) | −15.5% (2.9) | −14.8% (3.6) | −15.7% (3.1) |
+| 2 | −2.4% (11.8) | −2.5% (7.0) | −3.3% (7.8) | −4.5% (7.9) | −4.2% (8.8) | −4.3% (6.2) |
+| 3 | −11.5% (1.6) | −14.4% (2.6) | −15.3% (2.6) | −14.1% (2.1) | −12.3% (2.3) | −14.5% (2.5) |
+| 4 | −12.2% (2.9) | −9.7% (3.3) | −7.6% (3.5) | −13.4% (2.2) | −14.7% (2.1) | −13.1% (2.3) |
+| 5 | −10.5% (3.4) | −11.9% (2.5) | −15.1% (2.7) | −10.2% (4.0) | −11.5% (3.0) | −9.6% (3.3) |
+| 6 | −14.4% (2.3) | −12.0% (2.4) | −8.8% (3.0) | −10.4% (2.1) | −7.6% (3.2) | −11.2% (2.5) |
+| 7 | −5.0% (2.8) | −13.5% (2.7) | −13.5% (2.7) | −13.0% (4.1) | −12.7% (4.6) | −13.4% (4.0) |
+| 8 | −5.8% (3.0) | −13.9% (2.5) | −15.4% (2.9) | −9.9% (1.6) | −15.3% (2.4) | −14.3% (1.9) |
+| 9 | −7.1% (2.1) | −5.7% (1.8) | −5.8% (1.5) | −6.7% (2.8) | −7.8% (2.2) | −6.8% (2.2) |
+| 10 (highest) | −3.0% (1.7) | −2.0% (3.2) | −2.9% (3.1) | −3.2% (1.9) | −1.5% (3.3) | −0.9% (3.3) |
+| Top less bottom | +20.0 points (t 5.2) | +15.2 points (t 4.2) | +11.7 points (t 2.5) | +12.3 points (t 3.5) | +13.3 points (t 2.7) | +14.8 points (t 3.4) |

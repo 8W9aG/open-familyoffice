@@ -1,0 +1,35 @@
+name: Commodity ETFs while US M2 money growth runs above its five-year trend
+description: "After Belke, Bordon and Hendricks (2014), who find that broad liquidity expansions lead aggregate commodity prices over subsequent quarters. At the start of each quarter it holds DBA, DBB, DBE, USO and SLV, a fifth each, while trailing 12-month US M2 money growth (FRED M2SL, read as known then from ALFRED vintages) sits above its trailing 60-month mean, and holds three-month Treasury bills otherwise. Using US M2SL as a proxy for OECD liquidity, the 60-month baseline and the five ETFs are this test's choices, not the paper's. The benchmark is 1/N of the five funds held long. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+tickers: [DBA, DBB, DBE, USO, SLV]
+datasets:
+  - {dataset: fred, symbol: M2SL}
+parameters:
+  year: 12
+  history: 60
+  zero: 0
+rule:
+  score: price
+  when: difference(return(series(fred.M2SL), year), mean(return(series(fred.M2SL), year), history)) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Belke, Bordon and Hendricks (2014)
+  sample_end: 2008-06-30
+  published: 2014
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: "Back-adjusted continuous commodity futures with stated rolls from the 1980s, in place of ETFs from 2007, so the rule sees the monetary cycles of the 1980s, 1990s and early 2000s."
+    expected: "More monetary expansions and contractions, and a test over Belke, Bordon and Hendricks's own years as well as after 2008."
+    impact: medium
+  - dataset: oecd-broad-money
+    provider: OECD / BIS
+    access: free
+    adds: "Monthly OECD broad money aggregates (US, euro area, Japan, UK and Canada) with release vintages, in place of US M2 alone."
+    expected: "A liquidity signal closer to the global aggregate that Belke, Bordon and Hendricks (2014) study, reducing sensitivity to US-only money market shifts."
+    impact: medium
