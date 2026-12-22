@@ -4,9 +4,9 @@ Built for the `SNDK` deep dive to test whether combining GDELT fear spikes with 
 
 ## In brief
 
-- **Claim:** Buying S&P 100 stocks after a 2-sigma GDELT fear spike once Wikipedia attention cools below 1.5x its annual mean and 10-day return turns positive captures post-panic stabilization.
-- **Rule:** Weekly, hold up to ten point-in-time S&P 100 GDELT stocks with a 2-sigma fear jump in the last 21 bars, positive 10-day return, and 5-day Wikipedia views below 1.5x the 252-day mean, inverse-63-day-volatility weighted (20% cap). Idle cash earns bills.
-- **Result:** Net Sharpe +0.26 vs. +0.91 for `SPY` (2023–2026), annualized return +7.7%, max drawdown −22.1%, turnover 33.7%, DSR 0.69; rejected.
+- **Claim:** Buying S&P 100 stocks after a 2-sigma GDELT fear spike once attention cools and 10-day momentum stabilizes captures reversals.
+- **Rule:** Weekly, hold up to ten S&P 100 GDELT stocks with a 2-sigma fear jump in 21 bars, positive 10-day return, and 5-day Wikipedia views under 1.5x the 252-day mean, inverse-vol weighted (20% cap).
+- **Result:** Net Sharpe +0.26 vs. +0.91 for `SPY` (2023–2026), +7.7%/yr, DD −22.1%, DSR 0.69; rejected.
 
 ## The claim and mechanism
 

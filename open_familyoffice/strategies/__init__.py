@@ -266,9 +266,9 @@ class Data:
             splits = [
                 (b.time, datetime.fromisoformat(b.time).timestamp())
                 for b in bars
-                if float(b.values.get(actions.SPLIT, 0.0)) > 1.0
+                if actions.SPLIT in b.values and float(b.values[actions.SPLIT]) > 1.0
             ]
-            return spincos.days_since(bars, splits) if splits else []
+            return spincos.days_since(bars, splits)
         cik = _own(self.registry, ticker, SPINCOS) or _own(self.registry, ticker, DELISTED)
         if cik is None:
             return []

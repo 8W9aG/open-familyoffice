@@ -4,9 +4,9 @@ Built for the `SNDK` deep dive to test whether requiring positive post-earnings 
 
 ## In brief
 
-- **Claim:** Among S&P 100 firms whose annual diluted EPS more than doubled, holding only those with positive 21-day post-earnings confirmation captures post-earnings drift while avoiding peak-cycle reversals.
-- **Rule:** Monthly, hold point-in-time S&P 100 members within 60 calendar days of an 8-K Item 2.02 earnings release whose annual filed diluted EPS more than doubled year over year and whose 21-day return is positive, inverse-63-day-volatility weighted (20% cap). Idle cash earns bills.
-- **Result:** Net Sharpe +0.18 vs. +0.78 for 1/N (2010–2026), annualized return +2.7%, volatility 8.1%, max drawdown −25.7%, DSR 0.77; rejected.
+- **Claim:** Requiring positive 21-day price confirmation on doubling-EPS S&P 100 firms avoids peak-cycle sell-the-news traps.
+- **Rule:** Monthly, hold S&P 100 members within 60 days of an earnings 8-K whose annual diluted EPS doubled and whose 21-day return is positive, inverse-63-day-volatility weighted (20% cap). Idle cash earns bills.
+- **Result:** Net Sharpe +0.18 vs. +0.78 for 1/N (2010–2026), +2.7%/yr, DD −25.7%, DSR 0.77; rejected.
 
 ## The claim and mechanism
 

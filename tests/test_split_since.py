@@ -33,7 +33,7 @@ def test_since_split_counts_calendar_days_after_forward_split() -> None:
         Bar("2026-11-17T21:00:00+00:00", {"Close": 99.0}),
         Bar("2026-11-18T21:00:00+00:00", {"Close": 100.0, SPLIT: 1.0}),  # 1:1 ignored
         Bar("2026-11-19T21:00:00+00:00", {"Close": 101.0, SPLIT: 0.5}),  # reverse split ignored
-        Bar("2026-11-20T21:00:00+00:00", {"Close": 90.0, SPLIT: 8.0}),  # 8-for-1 forward split
+        Bar("2026-11-20T21:00:00+00:00", {"Close": 90.0, SPLIT: 1.5}),  # 3-for-2 forward split
         Bar("2026-11-23T21:00:00+00:00", {"Close": 95.0}),
         Bar("2026-11-25T21:00:00+00:00", {"Close": 96.0}),
     ]

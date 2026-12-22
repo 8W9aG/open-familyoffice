@@ -1220,7 +1220,8 @@
                   "type": "string",
                   "enum": [
                     "distribution",
-                    "earnings"
+                    "earnings",
+                    "split"
                   ]
                 }
               },
