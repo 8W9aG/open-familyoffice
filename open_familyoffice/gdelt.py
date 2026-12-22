@@ -6,8 +6,10 @@ set of GCAM's own dimensions, named by their source, with no map to other emotio
 #965's definitions file sets that map before any return is read.
 
 An article counts for an equity when one of its organisations, cleaned, equals the ticker's
-cleaned name or one of its ``aliases`` (``units.Ticker``). Each mentioned ticker gets a bar per
-batch, with its mentions, words and :data:`DIMENSIONS`' counts, known at the batch's time.
+cleaned name or one of its ``aliases`` (``units.Ticker``). It also counts when its cleaned
+``<PAGE_TITLE>`` holds one of the ticker's ``title_names`` as whole words (#3447). Each mentioned
+ticker gets a bar per batch, with its mentions, words and :data:`DIMENSIONS`' counts, known at the
+batch's time.
 The series :data:`ALL` holds each batch's articles and words, the denominator. The tick
 fetches forward only. :func:`backfill` reads GDELT's archived batches before the first run on
 this machine, which the maintainer chose on #966, with no BigQuery.
@@ -15,6 +17,7 @@ this machine, which the maintainer chose on #966, with no BigQuery.
 
 from __future__ import annotations
 
+import html
 import io
 import math
 import re
@@ -45,7 +48,8 @@ MAX_CSV = 256 * 1024 * 1024  # cap on one decompressed GDELT GKG CSV
 FUTURE_GRACE = timedelta(hours=1)  # clock skew allowance for newest batch time
 WORKERS = 2  # downloads at once in a back-fill, each with its GAP
 CHUNK = 672  # the batches a back-fill records at once: one week (#966)
-ORGANISATIONS, GCAM = 13, 17  # the GKG 2.1 fields of the organisations and the GCAM scores
+ORGANISATIONS, GCAM, EXTRAS = 13, 17, 26  # GKG 2.1 fields: organisations, GCAM, V2ExtrasXML
+TITLE = re.compile(r"<PAGE_TITLE>(.*?)</PAGE_TITLE>", re.DOTALL)
 # Each dimension's field name and its GCAM code, from GDELT's master codebook (2026-12-01)
 DIMENSIONS = {
     "wna anger": "c15.15", "wna anticipation": "c15.20", "wna disgust": "c15.81",
@@ -110,6 +114,54 @@ def names(registry: Registry) -> dict[str, str]:
     return found
 
 
+def title_names(registry: Registry) -> dict[str, str]:
+    """Each name that counts in a page title for an equity ticker (#3447).
+
+    Args:
+        registry: The registry.
+
+    Returns:
+        The ticker's id by each cleaned ``title_names`` entry. Where two tickers share one,
+        the first by id keeps it.
+    """
+    found: dict[str, str] = {}
+    equities = [t for t in sorted(registry.tickers.values(), key=lambda t: t.id)
+                if t.market == "equities" and t.tradable]  # fmt: skip
+    for ticker in equities:
+        for name in ticker.title_names:
+            found.setdefault(clean(name), ticker.id)
+    return found
+
+
+def title(row: list[str]) -> str:
+    """An article's page title, with its HTML entities decoded (#3447).
+
+    Args:
+        row: The article's GKG fields.
+
+    Returns:
+        The title, or "" when the row has none.
+    """
+    if len(row) <= EXTRAS:
+        return ""
+    found = TITLE.search(row[EXTRAS])
+    return html.unescape(found.group(1)).strip() if found else ""
+
+
+def _matched_title(row: list[str], titled: Mapping[str, str]) -> set[str]:
+    """The tickers whose allowlisted name the article's cleaned page title holds as words.
+
+    Args:
+        row: The article's GKG fields.
+        titled: The ticker's id by each allowlisted page-title name (:func:`title_names`).
+
+    Returns:
+        The matched ticker ids.
+    """
+    padded = f" {clean(title(row))} "
+    return {ticker for name, ticker in titled.items() if name and f" {name} " in padded}
+
+
 def gcam(field: str) -> dict[str, float]:
     """A GCAM field's word count and counts by code.
 
@@ -148,13 +200,15 @@ def rows(raw: bytes) -> list[list[str]]:
 
 
 def bars(found: Iterable[list[str]], named: Mapping[str, str],
-         at: datetime) -> tuple[dict[str, Bar], Bar]:  # fmt: skip
+         at: datetime,
+         titled: Mapping[str, str] | None = None) -> tuple[dict[str, Bar], Bar]:  # fmt: skip
     """A batch's bar for each ticker it mentions, and its bar of every article.
 
     Args:
         found: The batch's rows (:func:`rows`).
         named: The ticker's id by each name that counts for it (:func:`names`).
         at: The batch's time, when its counts became public.
+        titled: The ticker's id by each allowlisted page-title name (:func:`title_names`).
 
     Returns:
         Each mentioned ticker's bar, with ``mentions``, ``words`` and each of
@@ -168,6 +222,8 @@ def bars(found: Iterable[list[str]], named: Mapping[str, str],
         scores = gcam(row[GCAM])
         articles, words = articles + 1, words + scores.get("wc", 0.0)
         tickers = {named[o] for o in map(clean, row[ORGANISATIONS].split(";")) if o in named}
+        if titled:
+            tickers |= _matched_title(row, titled)
         for ticker in tickers:
             cell = each.setdefault(ticker, {"mentions": 0.0, "words": 0.0} |
                                    dict.fromkeys(DIMENSIONS, 0.0))  # fmt: skip
@@ -231,13 +287,16 @@ def due(last: datetime | None, newest: datetime) -> list[datetime]:
     return [newest - STEP * k for k in reversed(range(count))]
 
 
-def batch(get: Get, named: Mapping[str, str], at: datetime) -> tuple[dict[str, Bar], Bar] | None:
+def batch(
+    get: Get, named: Mapping[str, str], at: datetime, titled: Mapping[str, str] | None = None
+) -> tuple[dict[str, Bar], Bar] | None:
     """One batch's bars (:func:`bars`), read from GDELT.
 
     Args:
         get: Reads one URL.
         named: The ticker's id by each name that counts for it (:func:`names`).
         at: The batch's time.
+        titled: The ticker's id by each allowlisted page-title name (:func:`title_names`).
 
     Returns:
         The bars, or None when GDELT skipped the batch (a 404). Any other HTTP error stops
@@ -251,7 +310,7 @@ def batch(get: Get, named: Mapping[str, str], at: datetime) -> tuple[dict[str, B
         if error.code != 404:
             raise
         return None
-    return bars(rows(raw), named, at)
+    return bars(rows(raw), named, at, titled)
 
 
 def stamps(start: datetime, end: datetime) -> list[datetime]:
@@ -296,9 +355,10 @@ def backfill(store: Store, registry: Registry, get: Get, start: datetime, end: d
     Returns:
         How many batches were read and missing, and the ticker bars recorded.
     """
-    named, every = names(registry), Source(DATASET, ALL)
+    named, titled, every = names(registry), title_names(registry), Source(DATASET, ALL)
     if only:
         named = {name: ticker for name, ticker in named.items() if ticker in only}
+        titled = {name: ticker for name, ticker in titled.items() if ticker in only}
     kept = set() if only else {bar.time for bar in store.bars(every, HOURLY)}
     todo = [at for at in stamps(start, end) if at.isoformat() not in kept]
     counts = {"batches": 0, "missing": 0, "bars": 0}
@@ -308,7 +368,7 @@ def backfill(store: Store, registry: Registry, get: Get, start: datetime, end: d
             chunk = todo[first : first + CHUNK]
             each: dict[str, list[Bar]] = {}
             totals = []
-            for found in pool.map(lambda at: batch(get, named, at), chunk):
+            for found in pool.map(lambda at: batch(get, named, at, titled), chunk):
                 progress.step()
                 if found is None:
                     counts["missing"] += 1  # GDELT skipped the batch
@@ -361,7 +421,7 @@ def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str,
     Raises:
         ValueError: GDELT's newest batch timestamp is beyond :data:`FUTURE_GRACE`.
     """
-    named, every = names(registry), Source(DATASET, ALL)
+    named, titled, every = names(registry), title_names(registry), Source(DATASET, ALL)
     kept = store.bars(every, HOURLY)
     last = datetime.fromisoformat(kept[-1].time) if kept else None
     counts = {"batches": 0, "missing": 0, "bars": 0}
@@ -369,7 +429,7 @@ def pull(store: Store, registry: Registry, get: Get, now: datetime) -> dict[str,
     if newest > now + FUTURE_GRACE:
         raise ValueError(f"GDELT's latest batch {newest.isoformat()} is in the future")
     for at in due(last, newest):
-        found = batch(get, named, at)
+        found = batch(get, named, at, titled)
         if found is None:
             counts["missing"] += 1  # GDELT skipped the batch
             continue

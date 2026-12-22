@@ -22,6 +22,7 @@ sources:
     symbol: "90353T100"
 wikipedia: "Uber"
 aliases: ["uber technologies"]  # news names it so (#3425)
+title_names: ["uber"]  # page-title match (#3447)
 spread:
   bps: 9.13
   since: 2013-01-01

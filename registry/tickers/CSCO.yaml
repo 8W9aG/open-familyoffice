@@ -21,6 +21,7 @@ sources:
   - dataset: sec-13f-filer-sizes
     symbol: "17275R102"
 wikipedia: "Cisco"
+title_names: ["cisco"]  # page-title match (#3447)
 spread:
   bps: 4.47
   since: 2013-01-01
