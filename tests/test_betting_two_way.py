@@ -62,6 +62,20 @@ def test_a_two_way_match_prices_home_and_away_and_a_football_match_all_three():
     assert _afl(START, 1, 0, pre=(float("nan"), 2.0)).quote("PS", football.PRE) is None
 
 
+def test_an_afl_row_gives_its_scoring_shots_and_a_blind_match_hides_them():
+    row = {"division": "AFL", "season": "2024", "date": "2024-03-01", "home": "Sydney",
+           "away": "Geelong", "home_goals": 86, "away_goals": 75, "odds": {},
+           "home_quarters": [[3, 2], [12, 14]], "away_quarters": [[1, 4], [11, 9]]}  # fmt: skip
+    m = matches.from_row(row)
+    assert (m.home_shots, m.away_shots) == (26, 20)  # the last quarter, goals plus behinds
+    blind = m.blind()
+    assert (blind.home_shots, blind.away_shots) == (None, None)
+    # A football row has no quarters, and an unplayed match may have an empty list.
+    del row["home_quarters"]
+    m = matches.from_row(row | {"away_quarters": []})
+    assert (m.home_shots, m.away_shots) == (None, None)
+
+
 @pytest.mark.parametrize(
     ("two_way", "result", "outcome", "expected"),
     [

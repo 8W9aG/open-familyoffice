@@ -14,7 +14,7 @@ this return, and :func:`settle` gives it from a result's index.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
@@ -40,6 +40,9 @@ class Match:
         home_goals: Full-time home goals (points in AFL), or None before the result is known.
         away_goals: Full-time away goals (points in AFL), or None before the result is known.
         odds: Decimal odds keyed ``"<book>.<stage>.<H|D|A>"``.
+        home_shots: The home team's scoring shots, which are its goals plus its behinds in AFL.
+            None before the result is known, and in a division whose rows don't give them.
+        away_shots: The away team's scoring shots, or None.
     """
 
     division: str
@@ -50,6 +53,8 @@ class Match:
     home_goals: int | None
     away_goals: int | None
     odds: Mapping[str, float]
+    home_shots: int | None = None
+    away_shots: int | None = None
 
     @property
     def key(self) -> tuple[str, str, str]:
@@ -118,10 +123,11 @@ class Match:
         return tuple(float(v) for v in vals)  # type: ignore[arg-type]
 
     def blind(self) -> Match:
-        """Pre-match view: goals cleared and only ``*.pre.*`` odds kept.
+        """Pre-match view: goals and shots cleared, and only ``*.pre.*`` odds kept.
 
         Returns:
-            A copy of this match with goals set to None and closing odds removed.
+            A copy of this match with goals and scoring shots set to None and closing odds
+            removed.
         """
         pre = {k: v for k, v in self.odds.items() if f".{football.PRE}." in k}
         return Match(self.division, self.season, self.played, self.home, self.away, None, None, pre)
@@ -209,6 +215,19 @@ class Forecast:
     bets: tuple[Bet, ...] = ()
 
 
+def _shots(quarters: Sequence[Sequence[int]] | None) -> int | None:
+    """A team's scoring shots in a match, from its score at each quarter.
+
+    Args:
+        quarters: The team's ``[goals, behinds]`` at the end of each quarter, cumulative, as
+            :func:`afl.rows <open_familyoffice.data.markets.afl.rows>` keeps them. Or None.
+
+    Returns:
+        Its goals plus its behinds at the end of the match, or None with no quarters.
+    """
+    return sum(quarters[-1]) if quarters else None
+
+
 def from_row(row: Mapping[str, Any]) -> Match:
     """Convert one :mod:`football` match row dict into a :class:`Match`.
 
@@ -220,4 +239,5 @@ def from_row(row: Mapping[str, Any]) -> Match:
     """
     return Match(str(row["division"]), str(row["season"]), date.fromisoformat(str(row["date"])),
                  str(row["home"]), str(row["away"]), row.get("home_goals"),
-                 row.get("away_goals"), dict(row.get("odds") or {}))  # fmt: skip
+                 row.get("away_goals"), dict(row.get("odds") or {}),
+                 _shots(row.get("home_quarters")), _shots(row.get("away_quarters")))  # fmt: skip
