@@ -1,0 +1,1 @@
+- **Sandisk (`SNDK`) deep-dive post.** Added [`posts/sndk-memory-cycle/README.md`](../posts/sndk-memory-cycle/README.md) summarizing the `SNDK` literature review, cycle analysis, and ten testable strategies, listed in [`posts/README.md`](../posts/README.md).
