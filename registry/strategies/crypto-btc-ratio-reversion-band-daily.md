@@ -2,6 +2,12 @@
 
 Draw `draw-1222221505`: a revise draw for a daily strategy in the crypto market. It drew `fil-btc-relative-trend-gate`, so this unit is a new trial in the family of `fil-btc-trend-gate`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** An altcoin stretched far below its 50-day price in bitcoin catches up while bitcoin trends up.
+- **Rule:** Each day bitcoin is above its 50-day mean, hold each of 13 coins from a ratio z-score below -1 until it is back at 0, else bills.
+- **Result:** Sharpe +0.23 against the 13 coins' buy and hold +0.70 from 2016 to 2026, with a drawdown of 59% against 94%; rejected.
+
 ## The claim
 
 When bitcoin trends up and an altcoin's price in bitcoin is stretched far below its 50-day mean, the altcoin catches up. So a rule that holds each of 13 Coinbase altcoins from such a stretch until its return to the mean earns more for its risk, after costs, than the 13 coins held all the time.
@@ -54,3 +60,38 @@ Refuted if either is true:
 - On its days in the market, the rule does no better than a random holding of the same size (null p-value above 0.05). Then the stretch picks no better days than chance, and any gain is only from holding less.
 
 If both pass, the edge must also hold after 2020, the end of Dobrynskaya's sample.
+
+## The result
+
+`uv run python scripts/backtest.py crypto-btc-ratio-reversion-band-daily --family`, from 2016-07-08 to 2026-12-21 (3,819 daily bars), after Coinbase's costs and UK tax. Verdict: **rejected**.
+
+| | The rule | The 13 coins bought and held | 1/N |
+| --- | --- | --- | --- |
+| Return a year | +5.1% | +26.1% | +15.6% |
+| Sharpe ratio | +0.23 | +0.70 | +0.60 |
+| Largest drawdown | -59.3% | -93.8% | -95.3% |
+
+The rule's volatility was 27% a year, against 88% for the coins bought and held.
+
+- **It failed each check that decides the verdict, except the least position and the look-ahead oracle.** The deflated Sharpe ratio is 0.260 against 0.95, over the family's 5 trials. StepM doesn't reject a zero alpha. The excess check failed, with a monthly Sharpe ratio 0.12 below the benchmark's. The drawdown of 59.3% is over the cap of 50%.
+- **Its days were no better than chance.** It held at least one coin on 49% of days, with 21% of the book in coins on average. A random holding of the same exposure did better in 74% of draws (null p-value 0.74).
+- **The smaller drawdown is from holding less.** With a fifth of the book in coins, a fall in the coins costs the book less. The null test above says that the choice of days added nothing to that.
+- **The band didn't fix the costs.** Costs took 71% of the Sharpe ratio before costs. The book still turned over 3.4% a day.
+- **After the source.** The backtest is split at the end of Dobrynskaya's sample, 2020-12-31. Before it, over 1,638 bars, the rule's Sharpe ratio was +0.30 against the benchmark's +1.14. After it, over 2,181 bars, it was +0.33 against +0.34. The mean excess over the benchmark is negative on both sides, so there was no edge after the source.
+
+**Did the thesis hold?** No. Both tests of the refutation are met: the Sharpe ratio isn't above that of the coins bought and held, and the null p-value is above 0.05.
+
+**What it says about the unit it revises.** The guess in `fil-btc-relative-trend-gate`'s write-up doesn't carry over. Filecoin did better on the days when its ratio to bitcoin was low, but in 13 other coins, a low ratio didn't pick good days. So the Filecoin pattern is more likely to be that one coin's history than a rule about altcoins. This is not a clean copy of the Filecoin split: this unit uses a z-score and a band, not the ratio's side of its mean. Relative strength against bitcoin over 50 days has now failed in this family in both directions, on different coins.
+
+**The family.** The rerun recounts the four earlier units over 5 trials, with data to 2026-12-21. All four stay rejected.
+
+## What it did without
+
+- **A universe chosen as of each day.** The 13 coins were chosen after the run's start, from coins listed by 2019. Delisted ones are in it, but coins that never reached Coinbase are not. That can favour both the rule and its benchmark. A survivor-free crypto dataset is #663.
+- **Many coins in the early years.** The run starts with ETH-USD alone, and the others list later, so the first years test few coins.
+- **Quoted spreads.** The spreads are estimated from each day's range, which matters for a rule whose costs took most of its Sharpe ratio. `wanted` in the spec records the dataset.
+- **The paper.** Only the abstract of Dobrynskaya (2023) was read, so its exact sorts and horizons beyond a month weren't used.
+
+## Literature issues opened
+
+None. Dobrynskaya (2023) is #2655, Detzel et al. (2021) is #1064, and Liu, Tsyvinski and Wu (2022) has a review in `docs/literature/crypto-risk-factors.md`.
