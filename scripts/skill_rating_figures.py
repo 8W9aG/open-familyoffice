@@ -227,8 +227,119 @@ def fund(lines: list[dict[str, Any]]) -> str:
     return fig.render()
 
 
+# The scores of Figure 5 (#3761), their colour classes and their labels.
+NEUTRAL = (
+    ("OpenSkill, price as opponent", "c2", "mu - 3 sigma"),
+    ("neutral (mu - mu0) / sigma", "c5", "(mu - mu0) / sigma"),
+    ("neutral, ranked within price bands", "c1", "(mu - mu0) / sigma,|within price bands"),
+    ("excess wins over their error", "c4", "Excess wins over|their error"),
+)
+
+
+def neutral_no_skill(lines: list[dict[str, Any]]) -> str:
+    """Figure 5: the no-skill shares of the scores of the second design (#3761).
+
+    Args:
+        lines: The paper's results.
+
+    Returns:
+        The SVG.
+    """
+    rows = [x for x in _part(lines, "neutral simulation")
+            if x["experiment"] == "no skill" and x["games"] == 25]  # fmt: skip
+    prices = sorted({r["price"] for r in rows})
+    share = {(r["score"], r["price"]): r["share of top"] for r in rows}
+    fair, se = rows[0]["fair share"], rows[0]["se"]
+    z = share[(NEUTRAL[1][0], 0.5)]
+    fig = Figure(
+        ["Ranked within bands of price, the neutral score gives each price its fair share;",
+         f"alone, it puts {z:.0%} of the top decile on buyers at 0.5"],
+        [f"{rows[0]['traders']:,} simulated traders with no skill at each price, each with "
+         f"{rows[0]['games']} games at a fair",
+         f"price. The fair share is {fair:.0%}, with a standard error of {se * 100:.1f} points"],
+        "Four groups of three bars, one group per score, one bar per price. "
+        + " ".join(f"{label.replace('|', ' ')}: "
+                   + ", ".join(f"{share[(s, p)]:.0%} at {p:.1f}" for p in prices)
+                   + "." for s, _, label in NEUTRAL),
+    )  # fmt: skip
+    panel = Panel(fig, (68, fig.body_top + 28, 590, 220), (0.5, len(NEUTRAL) + 0.5), (0.0, 1.0))
+    panel.grid_y([0.0, 0.25, 0.5, 0.75, 1.0], 2)
+    panel.head("Share of the top decile")
+    panel.horizontal(fair, "axis")
+    colours = ("c1", "c2", "c3")
+    for i, (score, _, _) in enumerate(NEUTRAL):
+        for j, p in enumerate(prices):
+            x = panel.x(i + 1) + (j - 1) * 22
+            fig.bar(x - 9, panel.y(0.0), 18, panel.y(share[(score, p)]) - panel.y(0.0),
+                    f"f{colours[j]}")  # fmt: skip
+        for k, part in enumerate(NEUTRAL[i][2].split("|")):
+            fig.text(panel.x(i + 1), panel.top + panel.height + 16 + 12 * k, part, "small",
+                     "middle")  # fmt: skip
+    fig.legend(
+        panel.top + panel.height + 52,
+        [(f"f{c}", f"Bought at {p:.1f}") for c, p in zip(colours, prices, strict=True)],
+    )
+    fig.bottom = panel.top + panel.height + 60
+    return fig.render()
+
+
+# The sources of Figure 6's slopes: (label, colour class).
+SLOPES = (("Simulated, independent games", "c3"), ("Simulated, rho 0.8 in events of 4", "c2"),
+          ("Polymarket, daily Bitcoin markets", "c1"))  # fmt: skip
+
+
+def calibration(lines: list[dict[str, Any]]) -> str:
+    """Figure 6: the calibration slope of each rating variant, simulated and on Polymarket.
+
+    Args:
+        lines: The paper's results.
+
+    Returns:
+        The SVG.
+    """
+    sim = [x for x in _part(lines, "neutral simulation") if x["experiment"] == "calibration"]
+    real = [x for x in _part(lines, "neutral") if x["experiment"] == "calibration"]
+    variants = [x["ranking"] for x in real]
+    got = {(SLOPES[0][0], x["variant"]): x for x in sim if x["rho"] == 0.0}
+    got |= {(SLOPES[1][0], x["variant"]): x for x in sim if x["rho"] > 0.0}
+    got |= {(SLOPES[2][0], x["ranking"]): x for x in real}
+    one, fitted = (got[(SLOPES[2][0], v)] for v in (variants[1], variants[3]))
+    fig = Figure(
+        [f"On Polymarket, grouping leaves the slope at {one['slope']:.2f}; a narrower prior "
+         f"raises it to {fitted['slope']:.2f},",
+         "still far below the 1 of a calibrated rating"],
+        ["The slope of each game's excess win over the price on the rating's predicted edge, "
+         "with a",
+         "95% interval clustered by event (simulated) or by settlement time (Polymarket)"],
+        "Five rows, one per rating variant, each with three slopes. "
+        + " ".join(f"{v}: " + ", ".join(f"{got[(src, v)]['slope']:.2f} {src.lower()}"
+                                        for src, _ in SLOPES) + "." for v in variants),
+    )  # fmt: skip
+    panel = Panel(fig, (250, fig.body_top + 28, 400, 260), (0.0, 2.4), (len(variants) + 0.5, 0.5))
+    panel.grid_x([0.0, 0.5, 1.0, 1.5, 2.0], 1)
+    panel.head("Calibration slope")
+    panel.vertical(1.0, "axis")
+    for i, v in enumerate(variants, start=1):
+        name, _, rest = v.partition(": ")
+        fig.text(panel.left - 8, panel.y(i) - 2, name, "ink", "end")
+        fig.text(panel.left - 8, panel.y(i) + 11, rest, "small", "end")
+        for j, (src, colour) in enumerate(SLOPES):
+            x = got[(src, v)]
+            y = panel.y(i) + (j - 1) * 12
+            lo, hi = x["slope"] - 1.96 * x["se"], x["slope"] + 1.96 * x["se"]
+            fig.line(panel.x(max(lo, 0.0)), y, panel.x(min(hi, 2.4)), y, f"range s{colour}")
+            fig.dot(panel.x(x["slope"]), y, 4, f"f{colour}")
+    panel.x_title("Slope: 1 is calibrated, below 1 means the rating's edges are too large")
+    fig.legend(panel.top + panel.height + 52, [(f"f{c}", src) for src, c in SLOPES])
+    fig.bottom = panel.top + panel.height + 60
+    return fig.render()
+
+
 # This paper's figures, and the three wallet papers', so that paper_figures.py imports one module.
 FIGURES = {
     **wallet_every_figures.FIGURES,
-    **{PAPER / "media" / f"{f.__name__}.svg": f for f in (deciles, no_skill, football, fund)},
+    **{
+        PAPER / "media" / f"{f.__name__}.svg": f
+        for f in (deciles, no_skill, football, fund, neutral_no_skill, calibration)
+    },
 }
