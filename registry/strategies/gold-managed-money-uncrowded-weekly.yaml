@@ -1,0 +1,35 @@
+name: Micro gold futures when managed money is below its three-year mean
+description: "Under the hedging-pressure and speculative-crowding hypothesis (de Roon, Nijman, and Veld 2000; Basu and Miffre 2013; Kang, Rouwenhorst, and Tang 2020), crowded managed-money longs in commodity futures lower subsequent returns. Each week it reads the managed money category's net long position as a share of open interest in COMEX gold futures from the CFTC's disaggregated Commitments of Traders report (disagg.GC), read point-in-time from each report's release. It takes that share's z-score over the last 156 reports (three years). It holds MGC (COMEX micro gold futures, Yahoo's front month, back-adjusted by ratio at each roll) long with the whole book when the z-score is below 0, and three-month Treasury bills otherwise. The 156-report window and zero threshold are fixed before the test, not tuned. The benchmark is MGC bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [MGC]
+datasets:
+  - {dataset: cftc-cot, symbol: disagg.GC}
+parameters:
+  history: 156
+  zero: 0
+rule:
+  score: price
+  when: zscore(ratio(series(cftc-cot.disagg.GC, mm_net), series(cftc-cot.disagg.GC, open_interest)), history) < $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Kang, Rouwenhorst and Tang (2020)
+  sample_end: 2014-11-01
+  published: 2020
+wanted:
+  - dataset: norgate-futures
+    provider: Norgate Data
+    access: paid
+    cost: about USD 270 a year
+    adds: single COMEX gold and micro gold contracts with a stated roll rule, back to the 1980s
+    expected: removes any residual roll-day mismatch in Yahoo's continuous MGC=F series and extends the gold price history back to the start of the disaggregated COT record in May 2010
+    impact: medium
+  - dataset: databento-cme
+    provider: Databento
+    access: paid
+    cost: about USD 199 a month
+    adds: quoted bid-ask spreads for COMEX micro gold futures prior to 2024
+    expected: replaces the daily-range spread estimate before 2024 with measured top-of-book spreads
+    impact: low
