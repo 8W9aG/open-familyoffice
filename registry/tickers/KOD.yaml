@@ -12,6 +12,8 @@ sources:
     symbol: "1468748"
   - dataset: sec-insiders
     symbol: "1468748"
+  - dataset: alpha-vantage-options
+    symbol: KOD
 aliases:
   - kodiak sciences
   - tarcocimab

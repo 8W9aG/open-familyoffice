@@ -70,6 +70,7 @@ from open_familyoffice.data.markets.alpha_vantage_prices import (
 from open_familyoffice.data.markets.filers import holdings as filer_holdings
 from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.french_library import french
+from open_familyoffice.data.markets.options import alpha_vantage as alpha_vantage_options
 from open_familyoffice.data.markets.wallets import positions as wallet_positions
 from open_familyoffice.data.markets.yahoo_rows import YAHOO_ACTIONS as YAHOO_ACTIONS
 from open_familyoffice.data.markets.yahoo_rows import kept as _kept
@@ -93,6 +94,7 @@ EARNINGS_CLOSE = "8-K 2.02 close"  # the first close after an earnings release (
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 BACKFILL = {"yahoo-finance": timedelta(days=1), "spinco-prices": timedelta(days=1),
             "spinco-prices-av": timedelta(days=1), "alpha-vantage-prices": timedelta(days=1),
+            alpha_vantage_options.DATASET: timedelta(days=1),
             filings.DATASET: timedelta(0),  # accepted (#928)
             narrative.DATASET: timedelta(0),  # stamped at filing acceptance time (#800)
             "french-library": timedelta(days=70), "aqr-data-library": timedelta(days=70),
@@ -456,4 +458,5 @@ FETCHERS: dict[str, Fetcher] = {
     narrative.DATASET: functools.partial(narrative.fetch, get=spinoffs.retried(_sec_paced)),
     cleveland_nowcast.DATASET: cleveland_nowcast.fetch, **{m.DATASET: m.fetch for m in _MARKETS},
     dukascopy.DATASET: dukascopy.fetch, wallet_positions.DATASET: wallet_positions.fetch,
+    alpha_vantage_options.DATASET: alpha_vantage_options.fetch,
 }  # fmt: skip
