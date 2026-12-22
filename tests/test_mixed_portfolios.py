@@ -97,6 +97,11 @@ def test_a_move_costs_nothing_while_the_sleeve_is_cash_or_when_nothing_moves():
     assert moving_cost(s, _at(1, 21).isoformat(), 0.0) == 0.0  # no quantity, no fill
     empty = _sleeve([100.0], [])
     assert moving_cost(empty, _at(0).isoformat(), 0.5) == 0.0
+    # A zero-weight ticker is skipped without stopping later tickers in the same book.
+    two = _sleeve([100.0, 50.0], [{"ZERO": 0.0, "SPY": 1.0}], model=UNIT)
+    closes = {**two.market.closes, "ZERO": two.market.closes["SPY"]}
+    two = replace(two, market=replace(two.market, closes=closes))
+    assert moving_cost(two, _at(1, 21).isoformat(), 0.5) == pytest.approx(500 / CAPITAL)
 
 
 def test_a_move_pays_the_quote_of_the_bar_that_it_fills_at():
