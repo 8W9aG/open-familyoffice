@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 365" width="760" height="365" role="img">
+<title>Horizontal bar chart comparing Sharpe ratios and drawdowns of four retinal sizing rules.</title>
+<style>:root{--surface:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#6b6a66;--neutral:#8a8985;--wash:#d9d8d2;--grid:#e8e7e2;--axis:#bdbcb5;--c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a}@media (prefers-color-scheme: dark){:root{--surface:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--muted:#a3a299;--neutral:#8f8e86;--wash:#3f3f3b;--grid:#2c2c2a;--axis:#55554f;--c1:#3987e5;--c2:#d95926;--c3:#199e70}}
+.bg{fill:var(--surface)}
+text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;fill:var(--ink2);font-size:12px}
+.title{fill:var(--ink);font-size:17px;font-weight:600}
+.sub{font-size:13px}
+.head{fill:var(--ink);font-size:13px;font-weight:600}
+.ink{fill:var(--ink)}
+.small{fill:var(--muted);font-size:11px}
+.grid{stroke:var(--grid);stroke-width:1}
+.axis{stroke:var(--axis);stroke-width:1}
+.dip{stroke:var(--neutral);stroke-width:1}
+.curve{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.line{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.range{stroke-width:2;stroke-linecap:round}
+.ring{stroke:var(--surface);stroke-width:2}
+.open{fill:var(--surface);stroke-width:2}
+.soft{opacity:.25}
+.ridge path{vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+.bg2{fill:var(--surface)}
+.mesh{fill:none;stroke:var(--surface);stroke-width:.7;stroke-opacity:.8}
+.contour{stroke:var(--ink);stroke-width:2;stroke-linecap:round}
+.dipfloor{stroke:var(--ink);stroke-width:1.4;stroke-opacity:.75}
+.fc1{fill:var(--c1)}.fc2{fill:var(--c2)}.fc3{fill:var(--c3)}
+.fneutral{fill:var(--neutral)}.fwash{fill:var(--wash)}
+.sc1{stroke:var(--c1)}.sc2{stroke:var(--c2)}.sc3{stroke:var(--c3)}
+.sneutral{stroke:var(--neutral)}.swash{stroke:var(--wash)}
+@keyframes rs0{0%{opacity:0}0.0%{opacity:1}22.0%{opacity:0}100%{opacity:0}}.rs0{animation:rs0 8s step-end infinite;opacity:0}@keyframes rs1{0%{opacity:0}22.0%{opacity:1}44.0%{opacity:0}100%{opacity:0}}.rs1{animation:rs1 8s step-end infinite;opacity:0}@keyframes rs2{0%{opacity:0}44.0%{opacity:1}66.0%{opacity:0}100%{opacity:0}}.rs2{animation:rs2 8s step-end infinite;opacity:0}@keyframes rs3{0%{opacity:0}66.0%{opacity:1}100%{opacity:1}}.rs3{animation:rs3 8s step-end infinite;opacity:1}</style>
+<rect class="bg" width="760" height="365" rx="10"/>
+<text x="20.0" y="30.0" class="title">Inverse-volatility weighting raised retinal Sharpe to 0.79 and cut drawdown to 54%,</text>
+<text x="20.0" y="53.0" class="title">while a 5%-capped Kelly satellite lifted XBI Sharpe from 0.43 to 0.55</text>
+<text x="20.0" y="73.0" class="sub">Daily returns, 2019-01 to 2026-12 (1,999 days). Bars reveal each portfolio in turn.</text>
+<path class="grid" d="M145.0 92.0L145.0 317.0"/>
+<text x="145.0" y="332.0" class="small" text-anchor="middle">0.0</text>
+<path class="grid" d="M248.0 92.0L248.0 317.0"/>
+<text x="248.0" y="332.0" class="small" text-anchor="middle">0.2</text>
+<path class="grid" d="M351.0 92.0L351.0 317.0"/>
+<text x="351.0" y="332.0" class="small" text-anchor="middle">0.4</text>
+<path class="grid" d="M454.0 92.0L454.0 317.0"/>
+<text x="454.0" y="332.0" class="small" text-anchor="middle">0.6</text>
+<path class="grid" d="M557.0 92.0L557.0 317.0"/>
+<text x="557.0" y="332.0" class="small" text-anchor="middle">0.8</text>
+<text x="402.5" y="348.0" class="small" text-anchor="middle">Annualised Sharpe ratio</text>
+<text x="135.0" y="124.1" class="axis" text-anchor="end">Equal-weight 1/4</text>
+<g class="rs0">
+<rect class="fc2" x="145.0" y="106.1" width="362.0" height="28.0" rx="1.5"/>
+<text x="515.0" y="124.1" class="label">0.70 (DD 71%)</text>
+</g>
+<text x="135.0" y="180.4" class="axis" text-anchor="end">Inverse-vol 63d</text>
+<g class="rs1">
+<rect class="fc1" x="145.0" y="162.4" width="404.3" height="28.0" rx="1.5"/>
+<text x="557.3" y="180.4" class="label">0.79 (DD 54%)</text>
+</g>
+<text x="135.0" y="236.6" class="axis" text-anchor="end">Kelly sat + XBI</text>
+<g class="rs2">
+<rect class="fc3" x="145.0" y="218.6" width="284.8" height="28.0" rx="1.5"/>
+<text x="437.8" y="236.6" class="label">0.55 (DD 63%)</text>
+</g>
+<text x="135.0" y="292.9" class="axis" text-anchor="end">XBI buy &amp; hold</text>
+<g class="rs3">
+<rect class="fneutral" x="145.0" y="274.9" width="220.9" height="28.0" rx="1.5"/>
+<text x="373.9" y="292.9" class="label">0.43 (DD 64%)</text>
+</g>
+</svg>

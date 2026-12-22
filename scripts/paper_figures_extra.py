@@ -1,0 +1,13 @@
+"""More paper figure registrations split out of ``scripts/paper_figures.py``."""
+
+from __future__ import annotations
+
+import retinal_biotech_figures as retinal_biotech
+import skill_rating_figures as wallets
+import weather_kalshi_figures as weather_kalshi
+
+FIGURES = {
+    **weather_kalshi.FIGURES,
+    **wallets.FIGURES,
+    **retinal_biotech.FIGURES,
+}
