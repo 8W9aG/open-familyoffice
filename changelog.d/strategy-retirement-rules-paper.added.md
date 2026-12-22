@@ -1,1 +1,0 @@
-- Published research paper `strategy-retirement-rules` comparing drawdown multiples, PSR floors, SPRT, and Reset-SPRT on 249 library strategies and 6,000 simulated paths.
