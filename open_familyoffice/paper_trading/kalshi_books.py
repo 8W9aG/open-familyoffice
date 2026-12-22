@@ -23,6 +23,7 @@ It places no order, and Kalshi's market data needs no key.
 from __future__ import annotations
 
 import json
+import math
 import re
 import statistics
 import unicodedata
@@ -139,6 +140,22 @@ def find(row: Mapping[str, Any], records: Iterable[Mapping[str, Any]]) -> dict[s
     return {"H": near[0][home], "D": near[0][TIE], "A": near[0][away]}
 
 
+def levels(found: Iterable[Sequence[str]] | None, ask: bool = False) -> list[list[float]]:
+    """The levels of one side of an order book that someone can trade.
+
+    Args:
+        found: The bids as ``[price, contracts]``, or None for an empty side.
+        ask: Whether to give the asks on the other side, each at one less the bid's price.
+
+    Returns:
+        Each level's price and contracts. A level is left out when its price is not between 0
+        and 1, or its size is not a finite number above 0.
+    """
+    pairs = [(float(price), float(size)) for price, size in found or []]
+    priced = [[round(1.0 - price, 4) if ask else price, size] for price, size in pairs]
+    return [[price, size] for price, size in priced if 0 < price < 1 and 0 < size < math.inf]
+
+
 def side(ticker: str, book: Mapping[str, Any]) -> dict[str, Any]:
     """The offers of one contract, from its order book.
 
@@ -151,9 +168,8 @@ def side(ticker: str, book: Mapping[str, Any]) -> dict[str, Any]:
         ``asks``, the best :data:`LEVELS` asks as ``[price, contracts]``, best first. With
         nothing on offer, ``ask`` is None and ``size`` is 0. With no bid, ``bid`` is None.
     """
-    bids = [float(price) for price, _ in book.get("yes_dollars") or []]
-    asks = sorted([round(1.0 - float(price), 4), float(size)]
-                  for price, size in book.get("no_dollars") or [])  # fmt: skip
+    bids = [price for price, _ in levels(book.get("yes_dollars"))]
+    asks = sorted(levels(book.get("no_dollars"), ask=True))
     best, size = asks[0] if asks else (None, 0.0)
     return {"ticker": ticker, "bid": max(bids, default=None), "ask": best, "size": size,
             "asks": asks[:LEVELS]}  # fmt: skip
