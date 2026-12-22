@@ -1,0 +1,13 @@
+type: article
+title: 'Strategy Retirement Rules Head to Head: Drawdown Multiples, PSR Floors, and SPRT'
+authors:
+- name: Will Sackfield
+- name: Open Family Office
+date-released: '2026-12-22'
+version: '1.0'
+url: https://open-familyoffice.com/research/strategy-retirement-rules/index.html
+repository-code: https://github.com/8W9aG/open-familyoffice
+identifiers:
+- type: other
+  value: sha256:c0cc54c9fa4ea643433ccf8b6682d07138c5495b099ee97086f36dc5ce270a4e
+  description: SHA-256 of the published text above its addenda, and of its results files

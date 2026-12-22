@@ -40,6 +40,8 @@ How long a paper trade must run, for each horizon, to confirm or reject a candid
 
 *So far* (2026-11-29): [How long must a paper trade run?](../papers/paper-trading-length/README.md) shows that for returns, the length is to first order a calendar time. It does not depend on the sampling frequency. It is about 6.2/S² years at 5% with 80% power, for a live annual Sharpe ratio S. That is 6.2 years at S = 1, and four times as long if the backtest's Sharpe ratio is expected to halve. Bets are counted in bets: a 3% edge at odds of 2.3 needs about 9 seasons of 988 bets. Testing at every look confirmed up to 40% of paper trades of returns with no edge. A sequential probability ratio test kept false confirmations near 5%. It decided in about half the time when the edge was as planned or absent.
 
+*So far* (2026-12-22), on retirement rules: [Strategy Retirement Rules Head to Head](../papers/strategy-retirement-rules/README.md) compares six retirement rules on 249 library strategies and 6,000 simulated paths. On a 50/50 split (83 broken, 166 surviving), 1.5× drawdown flagged 32.5% of breaks (5.20 yr) while falsely killing 21.7% of survivors. Of its flagged strategies, 65.1% later reached a new high. Meanwhile, 3.0× drawdown was unreachable for 44.6% of the library and caught only 12.0% of breaks. Wald's SPRT beat 1.5× drawdown on every library metric (43.4% detection in 2.71 yr, 5.4% survivor false kills, 24.4% HWM recovery). Reset-SPRT removed mid-life banked-profit inertia (97.5% detection in 2.83 yr versus 73.5% in 4.67 yr for cumulative SPRT). It also kept volatility-spike false kills at 5.8%, against 62.9% for 1.5× drawdown.
+
 ## 6. Closing line value
 
 Does closing line value predict future betting profit, and in which markets? Issue #33.
