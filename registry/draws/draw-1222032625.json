@@ -1,0 +1,17 @@
+{
+  "id": "draw-1222032625",
+  "drawn_at": "2026-12-22T03:26:25.995518+00:00",
+  "seed": 995518,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "prediction markets",
+  "horizon": "daily",
+  "unit": "kalshi-fed-doubt-bill-lead",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1222032625"
+}
