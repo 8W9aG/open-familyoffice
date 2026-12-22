@@ -7,6 +7,8 @@ the lines of the other parts:
     uv run python scripts/skill_rating_study.py polymarket
     uv run python scripts/skill_rating_study.py fund
     uv run python scripts/skill_rating_study.py football
+    uv run python scripts/skill_rating_study.py "neutral simulation"
+    uv run python scripts/skill_rating_study.py neutral
 
 - ``simulation``: the checks on simulated traders (:mod:`skill_rating_simulation`).
 - ``polymarket``: the wallets of ``papers/polymarket-wallet-wide-ranking``
@@ -16,6 +18,9 @@ the lines of the other parts:
   store of ``scripts/backtest.py``.
 - ``football``: the five divisions of ``football-pi-ratings`` (:mod:`skill_rating_football`),
   from the staged football-data matches.
+- ``neutral simulation``: the second design's checks on simulated traders (#3761).
+- ``neutral``: the second design on the same Polymarket wallets
+  (:mod:`skill_rating_neutral_polymarket`, #3761).
 
 No run here is a strategy, so none is a trial of the harness. The paper counts each ranking as
 a diagnostic.
@@ -60,17 +65,20 @@ def simulation() -> list[dict[str, Any]]:
     return out
 
 
-def check_published(lines: list[dict[str, Any]], published: list[dict[str, Any]]) -> None:
+def check_published(lines: list[dict[str, Any]], published: list[dict[str, Any]],
+                    pairs: dict[str, str] | None = None) -> None:  # fmt: skip
     """Stop unless the t-statistic deciles are those of the wide-ranking paper.
 
     Args:
         lines: The Polymarket lines.
         published: The wide-ranking paper's lines.
+        pairs: Each ranking here, with the published ranking that it must match. The default
+            is :data:`PUBLISHED`.
 
     Raises:
         SystemExit: A decile's mean differs by more than ``1e-6``.
     """
-    for mine, theirs in PUBLISHED.items():
+    for mine, theirs in (PUBLISHED if pairs is None else pairs).items():
         got = next(x["rows"] for x in lines
                    if x.get("experiment") == "deciles" and x["ranking"] == mine)  # fmt: skip
         was = next(x["rows"] for x in published
@@ -80,19 +88,21 @@ def check_published(lines: list[dict[str, Any]], published: list[dict[str, Any]]
                 raise SystemExit(f"{mine}, decile {a['decile']}: {a['mean']} is not {b['mean']}")
 
 
-def polymarket() -> list[dict[str, Any]]:  # pragma: no cover (reads the local store)
-    """The lines of the Polymarket part.
+def polymarket_inputs() -> tuple[Any, Any, Any, Any]:  # pragma: no cover (reads the store)
+    """The contracts, the cut-offs and the fees of the Polymarket parts.
+
+    The run time and the cut-offs are those of the wide-ranking paper, so that its
+    t-statistic deciles can be checked again here.
 
     Returns:
-        The lines.
+        The daily Bitcoin contracts, the other series' contracts, the cut-offs, and the fee
+        of one share.
     """
     from datetime import datetime
 
-    import skill_rating_polymarket as sp
     import wallet_copy_measures as wm
     import wallet_copy_study as study
     import wallet_rank_wide_study as wide
-    from labinacan.progress import Stages
 
     from open_familyoffice import event_replay as er
     from open_familyoffice import units
@@ -100,10 +110,8 @@ def polymarket() -> list[dict[str, Any]]:  # pragma: no cover (reads the local s
     from open_familyoffice.store import Store
     from open_familyoffice.units import Source
 
-    # The run time and the cut-offs are those of the wide-ranking paper, so that its
-    # t-statistic deciles can be checked again here.
-    stages = Stages(3)
-    stages.next("Loading the contracts")
+    print("loading the contracts", flush=True)
+    # Match the wide-ranking paper's run time so the t-statistic deciles reproduce exactly.
     registry = units.load()
     unit = registry.strategies[study.FAMILY]
     store = Store(study.STAGING)
@@ -111,13 +119,34 @@ def polymarket() -> list[dict[str, Any]]:  # pragma: no cover (reads the local s
     at = datetime.fromisoformat(run)
     contracts = er.load(store, er.series_of(registry, unit), at, er.venues_of(registry, [unit]))
     others = er.load(store, [Source(DATASET, s) for s in wide.WIDE], at)
+    # Space cut-offs every 30 days from the first to the last settled Bitcoin market.
     markets = wm.settled_markets(contracts)
     first, last = markets[0].settled, markets[-1].settled
     cutoffs = [first + study.STEP * k for k in range(1, (last - first) // study.STEP + 1)]
-    stages.next("Rating the wallets")
-    lines = sp.lines(contracts, others, cutoffs, study.fee_of)
-    check_published(lines, [json.loads(x) for x in WIDE.read_text().splitlines()])
-    stages.next("Writing the results")
+    return contracts, others, cutoffs, study.fee_of
+
+
+def published() -> list[dict[str, Any]]:
+    """The wide-ranking paper's lines.
+
+    Returns:
+        The lines.
+    """
+    return [json.loads(x) for x in WIDE.read_text().splitlines()]
+
+
+def polymarket() -> list[dict[str, Any]]:  # pragma: no cover (reads the local store)
+    """The lines of the Polymarket part.
+
+    Returns:
+        The lines.
+    """
+    import skill_rating_polymarket as sp
+
+    contracts, others, cutoffs, fee_of = polymarket_inputs()
+    print("rating the wallets", flush=True)
+    lines = sp.lines(contracts, others, cutoffs, fee_of)
+    check_published(lines, published())
     return lines
 
 
@@ -172,6 +201,49 @@ def fund() -> list[dict[str, Any]]:  # pragma: no cover (reads the local store)
     return lines
 
 
+NEUTRAL_SEED = 3761  # the seed of the second design's simulation
+EVENTS = 25  # the events of each simulated trader in each half of the calibration test
+EVENT_SIZE = 4  # the games of an event: the four daily crypto markets of one day
+RHOS = (0.0, 0.8)  # the correlations of an event's results in the calibration test
+SKILL_SD = 0.3  # the sd of simulated skill, in log-odds
+
+
+def neutral_simulation() -> list[dict[str, Any]]:
+    """The lines of the second design's simulation (#3761).
+
+    Returns:
+        The no-skill rows by price and record length, the planted-skill rows by record length,
+        and the calibration rows by variant and correlation.
+    """
+    out = []
+    for n in (GAMES, 100):
+        out += [{"part": "neutral simulation", "experiment": "no skill", **r}
+                for r in ss.neutral_no_skill(NEUTRAL_SEED + n, TRADERS, n, PRICES)]  # fmt: skip
+    for n in LENGTHS:
+        out += [{"part": "neutral simulation", "experiment": "planted", **r}
+                for r in ss.neutral_planted(SEED + n, TRADERS, n)]  # fmt: skip
+    for rho in RHOS:
+        out += [{"part": "neutral simulation", "experiment": "calibration", **r}
+                for r in ss.calibration_sim(NEUTRAL_SEED, TRADERS, EVENTS, EVENT_SIZE, rho,
+                                            SKILL_SD)]  # fmt: skip
+    return out
+
+
+def neutral() -> list[dict[str, Any]]:  # pragma: no cover (reads the local store)
+    """The lines of the second design's Polymarket test (#3761).
+
+    Returns:
+        The lines.
+    """
+    import skill_rating_neutral_polymarket as sn
+
+    contracts, others, cutoffs, fee_of = polymarket_inputs()
+    print("rating the wallets", flush=True)
+    lines = sn.lines(contracts, others, cutoffs, fee_of)
+    check_published(lines, published(), {sn.T_SAME: PUBLISHED["t-statistic, same wallets"]})
+    return lines
+
+
 MATCHES = Path.home() / ".cache" / "open-familyoffice" / "volume-staging" / "football-data"
 
 
@@ -218,7 +290,14 @@ def main(argv: list[str]) -> None:  # pragma: no cover (reads the local stores)
     Args:
         argv: The parts.
     """
-    parts = {"simulation": simulation, "polymarket": polymarket, "fund": fund, "football": football}
+    parts = {
+        "simulation": simulation,
+        "polymarket": polymarket,
+        "fund": fund,
+        "football": football,
+        "neutral simulation": neutral_simulation,
+        "neutral": neutral,
+    }
     for part in argv or list(parts):
         write(part, parts[part]())
 
