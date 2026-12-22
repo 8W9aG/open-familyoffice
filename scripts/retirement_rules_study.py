@@ -17,15 +17,22 @@ from __future__ import annotations
 import json
 import math
 import statistics
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from open_familyoffice.autocorrelation import MAX_RHO
-from open_familyoffice.metrics import psr_from
-from open_familyoffice.sizing.sprt import LOWER, MIN_OBS, llr_from_stats
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from retirement_rules_core import (  # noqa: E402
+    RULES,
+    annual_sharpe,
+    eval_path,
+    max_drawdown,
+    wilson,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKTESTS = ROOT / "backtests"
@@ -33,209 +40,26 @@ OUT = ROOT / "papers" / "strategy-retirement-rules" / "results.jsonl"
 SEED = 3046
 MIN_BT_SR = 0.30
 MIN_BT_DD = 0.005
-PSR_FLOOR = 0.05
-CHECKS_PER_YEAR = 12
 SIM_REPS = 1000
 SIM_BT_YEARS = 5
 SIM_FWD_YEARS = 10
 SIM_PER_YEAR = 252
 SIM_SR_BT = 1.0
 SIM_VOL = 0.12
-RULES = ("DD-1.5x", "DD-3.0x", "PSR-break", "PSR-zero", "SPRT", "Reset-SPRT")
-
-
-def max_drawdown(returns: list[float]) -> float:
-    """Compute peak-to-trough maximum drawdown of a simple return series."""
-    eq, peak, mdd = 1.0, 1.0, 0.0
-    for r in returns:
-        eq *= 1.0 + r
-        peak = max(peak, eq)
-        if peak > 0.0:
-            mdd = max(mdd, 1.0 - eq / peak)
-    return mdd
-
-
-def annual_sharpe(excess: list[float], per_year: float) -> float | None:
-    """Compute annualised Sharpe ratio from excess returns."""
-    if len(excess) < 2:
-        return None
-    sd = statistics.stdev(excess)
-    return None if sd <= 0.0 else (statistics.fmean(excess) / sd) * math.sqrt(per_year)
-
-
-def wilson(hits: int, total: int) -> list[float]:
-    """Return the 95% Wilson score interval for a binomial proportion."""
-    if total == 0:
-        return [0.0, 0.0]
-    p, z = hits / total, 1.959963984540054
-    denom = 1.0 + z * z / total
-    centre = (p + z * z / (2.0 * total)) / denom
-    half = z * math.sqrt(p * (1.0 - p) / total + z * z / (4.0 * total * total)) / denom
-    return [round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)]
-
-
-def first_dd_flag(returns: list[float], threshold: float) -> int | None:
-    """Return the first index where peak-to-trough drawdown reaches ``threshold``."""
-    if threshold >= 1.0:
-        return None
-    eq, peak = 1.0, 1.0
-    for idx, r in enumerate(returns):
-        eq *= 1.0 + r
-        peak = max(peak, eq)
-        if peak > 0.0 and (1.0 - eq / peak) >= threshold:
-            return idx
-    return None
-
-
-def _check_indices(n: int, per_year: float) -> list[int]:
-    """Return monthly check indices starting at or after ``MIN_OBS``."""
-    step = max(1, round(per_year / CHECKS_PER_YEAR))
-    return [i for i in range(step - 1, n, step) if (i + 1) >= MIN_OBS]
-
-
-def _fast_psr(
-    n: int,
-    s1: float,
-    s2: float,
-    s3: float,
-    s4: float,
-    sxy: float,
-    first: float,
-    last: float,
-    threshold: float,
-) -> float | None:
-    """Compute exact 2026 AR(1) PSR in O(1) from running power sums and lag-1 sum."""
-    mean = s1 / n
-    m2 = s2 / n - mean * mean
-    if m2 <= 1e-24:
-        return None
-    sd_sample = math.sqrt(m2 * n / (n - 1))
-    sr = mean / sd_sample
-    m3 = s3 / n - 3.0 * mean * (s2 / n) + 2.0 * mean**3
-    m4 = s4 / n - 4.0 * mean * (s3 / n) + 6.0 * mean * mean * (s2 / n) - 3.0 * mean**4
-    skew = m3 / (m2**1.5)
-    kurt = m4 / (m2 * m2)
-    # Exact sample lag-1 autocorrelation matching open_familyoffice.autocorrelation.lag1.
-    # sum_{t=1}^{n-1} (x_t - mu)(x_{t-1} - mu)
-    cov_num = sxy - mean * (2.0 * s1 - first - last) + (n - 1) * mean * mean
-    den = n * m2
-    rho = max(-MAX_RHO, min(MAX_RHO, cov_num / den)) if den > 0.0 else 0.0
-    try:
-        return psr_from(sr, n, skew, kurt, threshold, rho)
-    except ValueError:
-        return None
-
-
-def first_stat_flags(  # long-function: runs 4 statistical rules in one O(T) pass
-    excess: list[float], per_year: float, planned_sr: float
-) -> dict[str, int | None]:
-    """Run PSR-break, PSR-zero, SPRT, and Reset-SPRT on one forward excess-return series."""
-    checks = _check_indices(len(excess), per_year)
-    sr_plan_per_bar = planned_sr / math.sqrt(per_year)
-    flags: dict[str, int | None] = {
-        "PSR-break": None,
-        "PSR-zero": None,
-        "SPRT": None,
-        "Reset-SPRT": None,
-    }
-    # Step 1: track running power sums for O(1) SPRT, Reset-SPRT, and exact AR(1) PSR.
-    s1 = s2 = s3 = s4 = sxy = 0.0
-    prev_llr = cusum = 0.0
-    prev_r = 0.0
-    first_r = excess[0] if excess else 0.0
-    check_set = set(checks)
-    for idx, r in enumerate(excess):
-        r2 = r * r
-        s1 += r
-        s2 += r2
-        s3 += r2 * r
-        s4 += r2 * r2
-        if idx > 0:
-            sxy += r * prev_r
-        prev_r = r
-        if idx not in check_set:
-            continue
-        n = idx + 1
-        # Step 2: evaluate SPRT and Reset-SPRT at this monthly check.
-        llr = llr_from_stats(n, s1, s2, planned_sr, per_year)
-        cusum = min(0.0, cusum + (llr - prev_llr))
-        prev_llr = llr
-        if flags["SPRT"] is None and llr <= LOWER:
-            flags["SPRT"] = idx
-        if flags["Reset-SPRT"] is None and cusum <= LOWER:
-            flags["Reset-SPRT"] = idx
-        # Step 3: evaluate 2026 non-normal AR(1) PSR floors at this monthly check.
-        if flags["PSR-break"] is None:
-            p_val = _fast_psr(n, s1, s2, s3, s4, sxy, first_r, r, sr_plan_per_bar)
-            if p_val is not None and p_val <= PSR_FLOOR:
-                flags["PSR-break"] = idx
-        if flags["PSR-zero"] is None:
-            p_val = _fast_psr(n, s1, s2, s3, s4, sxy, first_r, r, 0.0)
-            if p_val is not None and p_val <= PSR_FLOOR:
-                flags["PSR-zero"] = idx
-    return flags
-
-
-def eval_path(  # long-function: computes rule flags and post-flag outcomes
-    rets: list[float],
-    bills: list[float],
-    per_year: float,
-    dd_bt: float,
-    sr_bt: float,
-    plan_mult: float = 0.5,
-) -> dict[str, dict[str, Any]]:
-    """Evaluate all six retirement rules on one forward return path."""
-    excess = [r - rf for r, rf in zip(rets, bills, strict=True)]
-    planned_sr = max(0.05, sr_bt * plan_mult)
-    # Step 1: find first trigger index for drawdown and statistical rules.
-    idx_map: dict[str, int | None] = {
-        "DD-1.5x": first_dd_flag(rets, 1.5 * dd_bt),
-        "DD-3.0x": first_dd_flag(rets, 3.0 * dd_bt),
-    }
-    idx_map.update(first_stat_flags(excess, per_year, planned_sr))
-    # Step 2: compute full equity curve so post-flag recovery and stopped metrics are exact.
-    eq = [1.0]
-    for r in rets:
-        eq.append(eq[-1] * (1.0 + r))
-    full_mdd = max_drawdown(rets)
-    out: dict[str, dict[str, Any]] = {}
-    for rule, fidx in idx_map.items():
-        if fidx is None:
-            out[rule] = {
-                "flagged": False,
-                "years": None,
-                "recovered_hwm": False,
-                "recovered_pos_sr": False,
-                "post_sufficient": False,
-                "stopped_sr": annual_sharpe(excess, per_year),
-                "stopped_mdd": full_mdd,
-            }
-            continue
-        # Step 3: measure post-flag recovery (new high-water mark and positive post-flag Sharpe).
-        peak_at_flag = max(eq[: fidx + 2])
-        rem_eq = eq[fidx + 2 :]
-        recovered_hwm = any(v >= peak_at_flag for v in rem_eq)
-        rem_excess = excess[fidx + 1 :]
-        post_sufficient = len(rem_excess) >= round(per_year)
-        post_sr = annual_sharpe(rem_excess, per_year) if post_sufficient else None
-        stopped_rets = rets[: fidx + 1] + bills[fidx + 1 :]
-        stopped_excess = excess[: fidx + 1] + [0.0] * (len(excess) - fidx - 1)
-        out[rule] = {
-            "flagged": True,
-            "years": (fidx + 1) / per_year,
-            "recovered_hwm": recovered_hwm,
-            "recovered_pos_sr": bool(post_sr is not None and post_sr > 0.0),
-            "post_sufficient": post_sufficient,
-            "stopped_sr": annual_sharpe(stopped_excess, per_year),
-            "stopped_mdd": max_drawdown(stopped_rets),
-        }
-    return out
 
 
 def summarize_cohort(  # long-function: aggregates detection, false-kill, recovery, economics
     records: list[dict[str, Any]], cohort_name: str
 ) -> list[dict[str, Any]]:
-    """Aggregate rule performance metrics across a cohort of evaluated strategies."""
+    """Aggregate rule performance metrics across a cohort of evaluated strategies.
+
+    Args:
+        records: List of evaluated strategy dictionaries with ``broke``, ``strong``, and ``rules``.
+        cohort_name: Identifier written into the ``cohort`` field of each summary row.
+
+    Returns:
+        One summary dictionary per retirement rule in :data:`RULES`.
+    """
     broke = [r for r in records if r["broke"]]
     surv = [r for r in records if not r["broke"]]
     strong = [r for r in records if r["strong"]]
@@ -293,7 +117,11 @@ def summarize_cohort(  # long-function: aggregates detection, false-kill, recove
 
 
 def load_library() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:  # long-function: JSON I/O
-    """Load 50/50-split and source-date-OOS-split strategy records from ``backtests/``."""
+    """Load 50/50-split and source-date-OOS-split strategy records from ``backtests/``.
+
+    Returns:
+        Tuple ``(half_records, oos_records)`` of evaluated library cohorts.
+    """
     half_records: list[dict[str, Any]] = []
     oos_records: list[dict[str, Any]] = []
     for path in sorted(BACKTESTS.glob("*.json")):
@@ -383,14 +211,27 @@ def load_library() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:  # long
 
 
 def _sim_shocks(rng: np.random.Generator, n: int, *, fat: bool = False) -> np.ndarray:
-    """Draw unit-variance shocks (normal or Student-t with 4 df)."""
+    """Draw unit-variance shocks (normal or Student-t with 4 df).
+
+    Args:
+        rng: NumPy random generator.
+        n: Number of shocks to draw.
+        fat: When ``True``, draw unit-variance Student-t(4) shocks.
+
+    Returns:
+        One-dimensional NumPy array of length ``n``.
+    """
     if not fat:
         return rng.standard_normal(n)
     return rng.standard_t(4, n) * math.sqrt(0.5)
 
 
 def run_simulation() -> list[dict[str, Any]]:  # long-function: runs 6 ground-truth MC scenarios
-    """Simulate 1,000 paths across five ground-truth edge and break scenarios."""
+    """Simulate 1,000 paths across six ground-truth edge and break scenarios.
+
+    Returns:
+        Summary rows for each ``(scenario, rule)`` pair.
+    """
     rng = np.random.default_rng(SEED)
     n_bt = SIM_BT_YEARS * SIM_PER_YEAR
     n_fwd = SIM_FWD_YEARS * SIM_PER_YEAR

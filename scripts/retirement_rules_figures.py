@@ -28,7 +28,14 @@ RULE_ORDER = ("DD-1.5x", "DD-3.0x", "PSR-zero", "PSR-break", "SPRT", "Reset-SPRT
 
 
 def library_tradeoff(lines: list[dict]) -> str:  # long-function: animated scatter trade-off
-    """Figure 1, animated: detection vs. false-kill trade-off on the 249-strategy library."""
+    """Figure 1, animated: detection vs. false-kill trade-off on the 249-strategy library.
+
+    Args:
+        lines: Recorded JSONL rows from ``results.jsonl``.
+
+    Returns:
+        SVG markup string.
+    """
     rows = {
         r["rule"]: r
         for r in lines
@@ -77,7 +84,14 @@ def library_tradeoff(lines: list[dict]) -> str:  # long-function: animated scatt
 
 
 def drawdown_strata(lines: list[dict]) -> str:  # long-function: two-stratum grouped bar chart
-    """Figure 2: detection and false-kill rates for low-DD (<20%) vs. high-DD (>=33%) strata."""
+    """Figure 2: detection and false-kill rates for low-DD (<20%) vs. high-DD (>=33%) strata.
+
+    Args:
+        lines: Recorded JSONL rows from ``results.jsonl``.
+
+    Returns:
+        SVG markup string.
+    """
     low = {
         r["rule"]: r
         for r in lines
@@ -127,7 +141,14 @@ def drawdown_strata(lines: list[dict]) -> str:  # long-function: two-stratum gro
 
 
 def sim_regimes(lines: list[dict]) -> str:  # long-function: Monte Carlo stress comparison
-    """Figure 3: volatility-spike false kills vs. year-2 break detection in Monte Carlo."""
+    """Figure 3: volatility-spike false kills vs. year-2 break detection in Monte Carlo.
+
+    Args:
+        lines: Recorded JSONL rows from ``results.jsonl``.
+
+    Returns:
+        SVG markup string.
+    """
     vol = {
         r["rule"]: r
         for r in lines
