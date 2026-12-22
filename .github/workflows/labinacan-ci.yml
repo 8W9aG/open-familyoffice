@@ -69,8 +69,10 @@ jobs:
       ${{ !cancelled() && !github.event.pull_request.draft
       && needs.code-changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
-    # The suite takes a few minutes. A hung step fails here, not at GitHub's 6-hour limit.
-    timeout-minutes: 30
+    # The job took 18 to 28 minutes in December 2026, and 30 on a slow runner (#3840). A hung
+    # test fails after 3 minutes (pyproject.toml), and a hung step here. The limit stays under
+    # the 45 minutes that auto-merge.yml waits.
+    timeout-minutes: 40
     permissions:
       contents: read
       pull-requests: read  # the PR's closing issues, for the paper status step (#5395)
