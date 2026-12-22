@@ -1,0 +1,23 @@
+name: S&P 100 post-split drift for 12 months
+description: "Monthly post-split drift strategy on the S&P 100, grounded in Ikenberry, Rankine and Stice (1996, #1369) and motivated by SNDK's eight-for-one split on 2026-11-20. Each month it holds point-in-time S&P 100 members between 2 and 365 calendar days after a forward stock split ex-date (since(split) >= 2 and since(split) <= 365, skipping day-one noise), weighted inversely by 63-day volatility with a 20% cap. Idle cash earns three-month Treasury bills. The benchmark is 1/N of the universe. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+basket: sp100
+parameters:
+  min_days: 2
+  max_days: 365
+  vol_window: 63
+  cap: 0.20
+  zero: 0.0
+rule:
+  score: price
+  when: member(sp100) > $zero and since(split) >= $min_days and since(split) <= $max_days
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    cap: cap
+source:
+  cite: Ikenberry, Rankine and Stice (1996)
+  sample_end: 1990
+  published: 1996

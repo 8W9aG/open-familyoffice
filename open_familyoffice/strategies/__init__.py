@@ -32,6 +32,7 @@ from open_familyoffice import factors, fxcarry, gdelt, spec, spincos, spinoffs
 from open_familyoffice.benchmarks import benchmark_tickers
 from open_familyoffice.betas import MARKET
 from open_familyoffice.cash import RISK_FREE
+from open_familyoffice.data.markets import actions
 from open_familyoffice.data.markets.fetchers import backfill as backfill
 from open_familyoffice.data.markets.paydates import DATASET as PAY_DATASET
 from open_familyoffice.interpreter import interpret
@@ -260,6 +261,14 @@ class Data:
         if event == spec.EARNINGS:
             releases = pead.stamped(self.earnings(ticker, "change"))
             return spincos.days_since(self.ticker(ticker), releases)
+        if event == spec.SPLIT:
+            bars = self.ticker(ticker)
+            splits = [
+                (b.time, datetime.fromisoformat(b.time).timestamp())
+                for b in bars
+                if float(b.values.get(actions.SPLIT, 0.0)) > 1.0
+            ]
+            return spincos.days_since(bars, splits) if splits else []
         cik = _own(self.registry, ticker, SPINCOS) or _own(self.registry, ticker, DELISTED)
         if cik is None:
             return []

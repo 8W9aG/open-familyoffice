@@ -712,7 +712,7 @@ def test_since_reads_days_from_a_spinco_event_causally():
     assert read({"since": {"event": "distribution"}}, {"A": [1.0]}, series=ages) == 45.0
     assert read({"since": {"event": "distribution"}}, {"A": [1.0]}, series=ages, back=1) == 10.0
     with pytest.raises(
-        spec.SpecError, match=r"^rule.score.since.event: one of distribution, earnings$"
+        spec.SpecError, match=r"^rule.score.since.event: one of distribution, earnings, split$"
     ):
         spec.node({"since": {"event": "merger"}}, P, "rule.score")
 

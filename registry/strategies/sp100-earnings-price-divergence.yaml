@@ -1,0 +1,25 @@
+name: S&P 100 earnings-price confirmation filter on doubling EPS
+description: "Monthly post-earnings confirmation filter on the S&P 100, grounded in Bernard and Thomas (1989) and SNDK's peak-cycle earnings-price divergence (docs/tickers/SNDK.md). Among point-in-time S&P 100 members within 60 calendar days of an 8-K Item 2.02 earnings release whose annual filed diluted EPS more than doubled year over year, it holds long only those with positive 21-day returns (filtering out peak-cycle sell-the-news divergences), weighted inversely by 63-day volatility and capped at 20% per name. Idle cash earns three-month Treasury bills. The benchmark is 1/N of the universe. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+basket: sp100
+parameters:
+  hold: 60
+  react: 21
+  vol_window: 63
+  one: 1
+  double: 2.0
+  cap: 0.20
+  zero: 0.0
+rule:
+  score: return(price, react)
+  when: member(sp100) > $zero and since(earnings) <= $hold and ratio(filed(eps_diluted), lag(filed(eps_diluted), one)) > $double and return(price, react) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    cap: cap
+source:
+  cite: Bernard and Thomas (1989)
+  sample_end: 1986
+  published: 1989
