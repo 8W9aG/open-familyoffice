@@ -2,6 +2,12 @@
 
 Draw `draw-1222032625` (revise, prediction markets, daily, revising `kalshi-fed-doubt-bill-lead`). This unit is a new trial in the `kalshi-fed-bill-lead` family, so its spec names `family: kalshi-fed-bill-lead`. Because `kalshi-fed-doubt-bill-lead` took its idea from section 8 of the research report on `KALSHI-FED` (`docs/tickers/KALSHI-FED.md`, `data_through: 2026-12-14`), this revision also carries hindsight and counts as a trial in that family. This thesis was committed before any code was written or any backtest was run.
 
+## In brief
+
+- **Claim:** Within 30 days of an FOMC meeting, the threshold in doubt favoured by `T3MFF` beats bills after fees.
+- **Rule:** When `T3MFF` is at least 0.125 points from zero, buy that side of the threshold nearest 50c at 15c to 85c, staking 5%.
+- **Result:** Sharpe −0.53 and +2.0% a year, against bills' +3.7% a year, from 2021 to 2026, with an 8.7% drawdown; rejected.
+
 ## The claim
 
 Within 30 days before an FOMC decision, take the one Kalshi Fed threshold of each meeting whose last trade is nearest 50c. The side that FRED's 3-month Treasury yield minus the federal funds rate (`T3MFF`) favours earns more than bills after Kalshi's fee. A spread of +0.125 percentage points or more favours yes ("the upper bound is above the threshold"). A spread of −0.125 percentage points or less favours no.
@@ -43,3 +49,25 @@ All parameters were chosen before the test and are not searched. The `spread: 0.
 Expected, if the claim holds: many more filled positions than the 4 of `kalshi-fed-doubt-bill-lead`, and a return above bills after fees from gains across multiple meetings.
 
 Refuted by a mean excess over bills at or below 0, by fewer than 40 settled positions, or by a `rejected` verdict. Kalshi had about 45 meetings from 2021 to 2026, and some are holds with `T3MFF` near zero. So the rule may still fall short of 40 positions if only one threshold per meeting fills.
+
+## The test
+
+`uv run python scripts/backtest.py kalshi-fed-doubt-bill-spread --family` ran the rule once through the contract replay (`open_familyoffice/event_replay.py`) on Kalshi's Fed decision markets (`KXFED` and `FED`), from 4 July 2021 to 22 December 2026 (1,998 daily periods). It read FRED's `T3MFF` as known at each decision. It also reran `kalshi-fed-bill-lead` and `kalshi-fed-doubt-bill-lead`, so both earlier records now count 3 trials. Neither earlier verdict changed: both stay `rejected`. The rule is in `open_familyoffice/strategies/kalshi/fed/kalshi_fed_doubt_bill_spread.py`, and its tests are in `tests/test_kalshi_fed_doubt_bill_spread.py`. It is one trial.
+
+## The result
+
+**Rejected.** The bankroll earned +2.0% a year (+11.4% total) against bills' +3.7% a year (+22.2% total), with 3.5% volatility (`backtests/kalshi-fed-doubt-bill-spread.json`). Its Sharpe ratio was −0.53, its Sortino ratio −0.63, and its maximum drawdown 8.7%. The deflated Sharpe ratio is 0.023 against the 0.95 level over 3 trials, and StepM does not reject zero alpha. Its monthly Sharpe gap against bills is −0.1089 (one-sided p = 0.8332 over 66 months), and its daily mean excess is −0.0045%.
+
+The revision expanded activity from 4 filled positions in `kalshi-fed-doubt-bill-lead` to 22 filled positions out of 289 orders. Fees took 1.20% of starting capital, with 0.45% mean gross exposure and 23.9% time in market (489 days). That still falls below the 40-position floor, and the thesis is refuted on returns too. The rule was active in 27 months (15 positive, 12 negative). Yearly daily excess summed to 0.00 percentage points in 2021, −7.01 in 2022, and −1.45 in 2023. It summed to +1.38 in 2024, −0.87 in 2025, and −0.96 in 2026. The worst daily drops came in 2022 (2022-07-15 at −3.00% and 2022-09-23 at −2.45%) and on 2023-06-01 (−2.87%). Even during the active hiking and cutting cycles, `T3MFF` did not beat Kalshi's threshold-in-doubt prices after fees.
+
+**After the source.** Only 8 periods fall after the `KALSHI-FED` report's `data_through` of 14 December 2026, under the 36 needed to judge.
+
+## What it had to do without
+
+- **No order book.** Only 22 of 289 orders filled at later taker trades on the same side, and fills reflect stale trade prices without bid-ask spreads.
+- **A three-month spread as a proxy for one meeting.** `T3MFF` averages expectations over three months, so later meetings can push it past ±0.125 points even when the near meeting is a hold. CME 30-day fed funds futures (`ZQ`) would price each meeting directly and are listed under `wanted`.
+- **Short history.** Five and a half years of Kalshi Fed markets hold too few contested meetings to reach 40 settled positions on one threshold per meeting.
+
+## Literature
+
+Every source cited by this thesis is already covered. The `KALSHI-FED` research report is `docs/tickers/KALSHI-FED.md`, and Page and Clemen (2013) is `docs/literature/prediction-market-calibration.md`. Karnaukh (2018) is covered by #2325, and Diercks, Katz and Wright (2026) is covered by #1321. No new literature issue was opened.
