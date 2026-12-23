@@ -269,7 +269,8 @@ def _pull_atp(spec: str) -> None:
         spec: A season, such as ``2027``, or a range, such as ``2026-2027``. Empty means this
             year's season. Run it weekly from January to November, before ``pull-tennis-data``.
     """
-    from open_familyoffice.data.markets import afl, atp
+    from open_familyoffice.data import atp
+    from open_familyoffice.data.markets import afl
 
     for line in atp.pull(Path(DATA), afl.seasons(spec or str(datetime.now(UTC).year))):
         print(line)

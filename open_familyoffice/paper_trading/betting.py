@@ -56,15 +56,14 @@ from typing import Any
 from open_familyoffice import betting, cash
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data import odds_api
-from open_familyoffice.data.markets import afl, atp, football
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.paper_trading import closing, odds_schedule
 from open_familyoffice.paper_trading.closing import placed as _bets
 from open_familyoffice.paper_trading.closing import results as _settled
+from open_familyoffice.paper_trading.fixtures import fixture
 from open_familyoffice.paper_trading.odds_schedule import DECIDE_WITHIN
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.sports.matches import TWO_WAY
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source, Strategy
 
@@ -73,7 +72,6 @@ SCORES_EVERY = timedelta(hours=24)  # 2 credits a pull, only while a started mat
 # The divisions pulled with no live strategy, and how often. AFL needs about 120 credits a month
 # (#1504). ATP needs one a day for each active tournament, and most months have one or two (#3930).
 STANDING = {"AFL": timedelta(hours=6), "ATP": timedelta(hours=24)}
-AVERAGE = "Avg"  # football-data's code of the market average, which fixture() gives a quote
 DAY = timedelta(days=1)  # the length of a paper period
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)  # the origin of the periods: each 00:00 UTC
 
@@ -250,61 +248,6 @@ def pull(registry: Registry, store: Store, now: datetime,
             status = _pull_table(store, division, table, now, get) if wanted else "not due"
             statuses[series_key(source(division, table))] = status
     return statuses
-
-
-def season(kickoff: datetime) -> str:
-    """football-data's code of the season of a kick-off, such as "2627" for 2026/27.
-
-    Args:
-        kickoff: The kick-off.
-
-    Returns:
-        The code. A season starts on 1 July.
-    """
-    start = kickoff.year if kickoff.month >= 7 else kickoff.year - 1
-    return f"{start % 100:02d}{(start + 1) % 100:02d}"
-
-
-def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
-    """A quote's row as a blind match, with football-data's codes where a bookmaker has one.
-
-    Args:
-        row: A row of the odds table (:func:`odds_api.quotes`).
-        division: The division's code.
-
-    Returns:
-        The match, with no goals, and each price keyed ``<book>.pre.<H|D|A>``. A bookmaker that
-        football-data has is keyed by its code (:data:`odds_api.BOOKS`), and any other by its
-        Odds API key, which no rule reads. The market average (:func:`odds_api.average`) is
-        keyed ``Avg``, as football-data's, when enough bookmakers quote the match (#3594). A
-        price that the quote doesn't have, such as AFL's draw, has no key. An AFL quote's teams
-        get AFL Tables' names (:func:`afl.team`), so that the match joins the history (#3508).
-        An ATP quote gets the sides of the ATP rows (:func:`atp.quote`), and the calendar year as
-        its season (#3930).
-    """
-    if division == atp.DIVISION:
-        row = atp.quote(row)
-    kickoff = datetime.fromisoformat(row["kickoff"])
-    found = {}
-    for key, prices in row["books"].items():
-        book = odds_api.BOOKS.get(key, key)
-        # odds_api.quotes() keeps three prices for each bookmaker, so a mutant of strict is
-        # equivalent.
-        for outcome, price in zip(betting.OUTCOMES, prices, strict=True):  # pragma: no mutate
-            if price is not None:
-                found[f"{book}.{football.PRE}.{outcome}"] = float(price)
-    two_way = division in TWO_WAY
-    if mean := odds_api.average(row["books"], two_way=two_way):
-        # Both have three items, so a mutant of strict is equivalent.
-        for outcome, price in zip(betting.OUTCOMES, mean, strict=True):  # pragma: no mutate
-            if price is not None:
-                found[f"{AVERAGE}.{football.PRE}.{outcome}"] = price
-    home, away = row["home"], row["away"]
-    if division == afl.DIVISION:
-        home, away = afl.team(home) or home, afl.team(away) or away
-    code = str(kickoff.year) if division == atp.DIVISION else season(kickoff)
-    return betting.Match(division, code, kickoff.astimezone(UTC).date(), home, away,
-                         None, None, found)  # fmt: skip
 
 
 def _quoted(store: Store, registry: Registry, s: Strategy, now: datetime,

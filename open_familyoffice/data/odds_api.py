@@ -32,7 +32,7 @@ the two sources' times. So the 7 are as close as the timing lets any mean be
 bookmakers (:data:`TWO_WAY`). AFL's head-to-head market has two outcomes, so a row's draw price
 is None when a bookmaker gives none. Then :func:`average` takes the mean of the home and away
 prices only. The rows keep The Odds API's team names, which ``afl.ODDS_API_TEAMS`` maps to AFL
-Tables' names. ``paper_trading.betting.fixture`` joins a quote to the AFL Tables rows with them
+Tables' names. ``paper_trading.fixtures.fixture`` joins a quote to the AFL Tables rows with them
 (#3508).
 
 **ATP.** The Odds API has one sport key for each big tournament (:data:`TOURNAMENTS`), and no key

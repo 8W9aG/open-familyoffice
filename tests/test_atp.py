@@ -17,7 +17,8 @@ from click.testing import CliRunner
 from open_familyoffice import betting, units
 from open_familyoffice import draw as d
 from open_familyoffice.cli import main
-from open_familyoffice.data.markets import atp, football
+from open_familyoffice.data import atp
+from open_familyoffice.data.markets import football
 from open_familyoffice.sports import matches
 from open_familyoffice.units import Source
 

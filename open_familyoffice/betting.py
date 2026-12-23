@@ -23,8 +23,8 @@ from typing import Any
 
 from open_familyoffice import cash, odds, scoring
 from open_familyoffice.betting_checks import extra_reports
-from open_familyoffice.data import kalshi_matches
-from open_familyoffice.data.markets import afl, atp, football
+from open_familyoffice.data import atp, kalshi_matches
+from open_familyoffice.data.markets import afl, football
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
 from open_familyoffice.sports import matches as sports
@@ -42,8 +42,8 @@ settle = sports.settle
 two_way_scores = sports.two_way_scores
 
 DATASET = "football-data"  # match-table dataset id in registry/datasets/
-# Every dataset whose series are match tables, not bars: football-data, AFL Tables (#3508),
-# ESPN's ATP matches (#3930) and Kalshi's quotes on football matches (#3719).
+# Every dataset whose series are match tables, not bars. They are football-data, AFL Tables
+# (#3508), ESPN's ATP matches (#3930) and Kalshi's quotes on football matches (#3719).
 MATCH_DATASETS = (DATASET, afl.DATASET, atp.DATASET, kalshi_matches.DATASET)
 MARKET = "sports betting"  # ticker market for betting strategies
 UNIT_STAKE = 0.01  # default bankroll share per unit stake (1%)

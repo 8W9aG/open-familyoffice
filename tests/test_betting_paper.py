@@ -10,7 +10,7 @@ from open_familyoffice import betting, contract_paper, tick
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
-from open_familyoffice.paper_trading import closing, odds_schedule
+from open_familyoffice.paper_trading import closing, fixtures, odds_schedule
 from open_familyoffice.store import Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
 
@@ -320,7 +320,7 @@ def test_act_reports_no_code_and_an_error_without_a_match_file(tmp_path):
 def test_a_fixture_keeps_the_shared_bookmakers_codes_and_the_others_keys():
     row = {"id": "e", "kickoff": "2026-08-01T19:30:00Z", "home": "H", "away": "A",
            "books": {"pinnacle": [1.5, 4.0, 6.0], "smarkets": [1.6, 4.1, 6.2]}}  # fmt: skip
-    m = betting_paper.fixture(row, "P1")
+    m = fixtures.fixture(row, "P1")
     assert m == betting.Match("P1", "2627", date(2026, 8, 1), "H", "A", None, None,
                               {"PS.pre.H": 1.5, "PS.pre.D": 4.0, "PS.pre.A": 6.0,
                                "smarkets.pre.H": 1.6, "smarkets.pre.D": 4.1,
@@ -333,10 +333,10 @@ def test_a_fixture_has_the_market_average_of_enough_bookmakers_without_exchanges
              "betfred_uk": [1.7, 3.6, 5.5], "smarkets": [9.0, 9.0, 9.0]}  # fmt: skip
     row = {"id": "e", "kickoff": "2026-08-01T19:30:00Z", "home": "H", "away": "A",
            "books": books}  # fmt: skip
-    m = betting_paper.fixture(row, "P1")
+    m = fixtures.fixture(row, "P1")
     assert m.three_way("Avg", football.PRE) == pytest.approx((1.6, 3.8, 5.5))
     del books["betfred_uk"]  # two bookmakers and an exchange: too few for an average
-    assert betting_paper.fixture(row, "P1").three_way("Avg", football.PRE) is None
+    assert fixtures.fixture(row, "P1").three_way("Avg", football.PRE) is None
 
 
 def _picky(history, upcoming, params, state):
@@ -376,7 +376,7 @@ def test_act_reports_the_quoted_matches_that_the_strategy_gave_no_forecast_for(t
     (datetime(2099, 12, 1, tzinfo=UTC), "9900"),
 ])  # fmt: skip
 def test_season_starts_on_the_first_of_july(kickoff, code):
-    assert betting_paper.season(kickoff) == code
+    assert fixtures.season(kickoff) == code
 
 
 def _bet(event, placed, odds=2.0, share=0.1, outcome="H"):

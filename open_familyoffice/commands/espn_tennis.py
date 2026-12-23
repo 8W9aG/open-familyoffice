@@ -16,7 +16,8 @@ def command(seasons: str, root: Path) -> None:
         seasons: A year, such as 2026, or a range, such as 2007-2026.
         root: The store's root.
     """
-    from open_familyoffice.data.markets import afl, atp
+    from open_familyoffice.data import atp
+    from open_familyoffice.data.markets import afl
 
     for line in atp.pull(root, afl.seasons(seasons)):
         click.echo(line)

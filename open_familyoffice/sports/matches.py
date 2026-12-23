@@ -14,9 +14,9 @@ this return, and :func:`settle` gives it from a result's index.
 some bets and returns the stake (#3930). :meth:`Match.void` says which:
 
 - A walkover is void at every bookmaker.
-- At Pinnacle, a bet on a match that ends by a retirement or a disqualification stands once one set
-  is complete, and is void before that (its `betting rules
-  <https://www.pinnacle.com/en/future/betting-rules>`_, read on 2026-12-24).
+- At Pinnacle, a retirement or a disqualification leaves the bet standing once one set is
+  complete. Before that, the bet is void. This is from its `betting rules
+  <https://www.pinnacle.com/en/future/betting-rules>`_, read on 2026-12-24.
 - At bet365, a bet is void when the match isn't completed. bet365's own page can't be read by a
   program, so this rests on `Flashscore's table
   <https://www.flashscore.co.uk/betting/guide/tennis-retirement-rules/>`_. bet365 also has an offer
@@ -34,7 +34,8 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from open_familyoffice.data.markets import atp, football
+from open_familyoffice.data import atp
+from open_familyoffice.data.markets import football
 
 OUTCOMES = ("H", "D", "A")  # home win (0), draw (1), away win (2)
 DRAW = 1  # the index of the draw

@@ -15,7 +15,7 @@ from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data import odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.paper_trading import betting as betting_paper
-from open_familyoffice.paper_trading import closing
+from open_familyoffice.paper_trading import closing, fixtures
 from open_familyoffice.sports import matches
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Dataset, Registry, Source, Strategy, Ticker
@@ -224,19 +224,17 @@ def _afl_quote(home="Sydney Swans", away="Geelong Cats", event="afl1"):
 
 
 def test_an_afl_quote_joins_the_afl_tables_rows_by_team_and_keeps_two_prices():
-    m = betting_paper.fixture(_afl_quote(), "AFL")
+    m = fixtures.fixture(_afl_quote(), "AFL")
     assert (m.home, m.away, m.division) == ("Sydney", "Geelong", "AFL")
     assert m.quote("PS", football.PRE) == (1.5, 2.6)
     assert m.quote("Avg", football.PRE) == pytest.approx((1.5, 2.6))
     assert not any(k.endswith(".D") for k in m.odds)
     assert m.odds["sportsbet.pre.H"] == 1.55
     # A club that afl.ODDS_API_TEAMS doesn't name keeps The Odds API's name.
-    assert betting_paper.fixture(_afl_quote(home="Tasmania Devils"), "AFL").home == (
-        "Tasmania Devils"
-    )
+    assert fixtures.fixture(_afl_quote(home="Tasmania Devils"), "AFL").home == ("Tasmania Devils")
     # A football quote keeps its own names.
     football_row = {**_afl_quote(home="Sydney Swans"), "books": {"pinnacle": [2.0, 3.0, 4.0]}}
-    assert betting_paper.fixture(football_row, "E0").home == "Sydney Swans"
+    assert fixtures.fixture(football_row, "E0").home == "Sydney Swans"
 
 
 def test_an_atp_quote_takes_the_sides_and_the_season_of_the_atp_rows():
@@ -244,11 +242,11 @@ def test_an_atp_quote_takes_the_sides_and_the_season_of_the_atp_rows():
            "away": "Carlos Alcaraz",
            "books": {"pinnacle": [2.6, None, 1.5], "betfred_uk": [2.5, None, 1.55],
                      "casumo": [2.7, None, 1.45]}}  # fmt: skip
-    m = betting_paper.fixture(row, "ATP")
+    m = fixtures.fixture(row, "ATP")
     assert (m.home, m.away, m.season) == ("Carlos Alcaraz", "Novak Djokovic", "2026")
     assert m.quote("PS", football.PRE) == (1.5, 2.6)
     assert m.quote("Avg", football.PRE) == pytest.approx((1.5, 2.6))
-    assert betting_paper.fixture(_afl_quote(), "AFL").season == "2526"
+    assert fixtures.fixture(_afl_quote(), "AFL").season == "2526"
 
 
 def test_an_afl_bet_closes_on_a_two_way_quote(tmp_path):

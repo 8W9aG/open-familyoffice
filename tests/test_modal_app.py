@@ -396,8 +396,7 @@ def test_an_atp_task_pulls_the_given_seasons_or_this_year_then_commits(monkeypat
     """Each ATP task pulls into the Volume, and this year's season when given none (#3930)."""
     from datetime import UTC, datetime
 
-    from open_familyoffice.data import tennis_data
-    from open_familyoffice.data.markets import atp
+    from open_familyoffice.data import atp, tennis_data
 
     modal_app, calls = _app(), []
     module = {"pull-atp": atp, "pull-tennis-data": tennis_data}[task]

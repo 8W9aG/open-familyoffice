@@ -3,12 +3,12 @@
 tennis-data.co.uk has one workbook for each ATP season, which its page links to (:data:`PAGE`).
 :func:`links` reads the links, because the folder in them is not a fixed name. :func:`matches`
 reads a workbook, and :func:`join` puts its prices in ESPN's rows of the same matches (:mod:`atp
-<open_familyoffice.data.markets.atp>`).
+<open_familyoffice.data.atp>`).
 
 **The terms.** The site says: "Its use is intended for private individuals only, not commerical or
 data training products using automated bots/scrapers/AI." The maintainer accepted it on #3930, on
-the same basis as football-data.co.uk. So the rows stay private on the Modal Volume, the site
-shows only results derived from them, nothing is trained on them, and a pull is rare and slow.
+the same basis as football-data.co.uk. So the rows stay private on the Modal Volume, and the
+site shows only results derived from them. Nothing is trained on them. A pull is rare and slow.
 
 **The time of the prices.** The site's notes say that they "generally represent the most recent
 before play starts". So each price is a **closing** price, keyed ``<book>.closing.<H|A>``, and
@@ -23,8 +23,8 @@ its best-of is wrong. So a row that doesn't join has none of these fields.
 joins the ESPN row whose two players fit the two names (:func:`fits`), at most :data:`DAYS` days
 away. The sheet's date is often a day after ESPN's UTC date. :data:`NAMES` has the players
 whose two spellings differ by more. A sheet row with no ESPN row is left out and counted. So is
-a row whose winner, or whose end (:data:`ENDS`), isn't ESPN's: one of the two sources is wrong, and
-the end decides whether a bet is void.
+a row whose winner, or whose end (:data:`ENDS`), isn't ESPN's. One of the two sources is then
+wrong, and the end decides whether a bet is void.
 """
 
 from __future__ import annotations
@@ -43,7 +43,8 @@ from typing import Any
 import xlrd
 from labinacan.progress import Progress
 
-from open_familyoffice.data.markets import aqr, atp, football, web
+from open_familyoffice.data import atp
+from open_familyoffice.data.markets import aqr, football, web
 
 DATASET = "tennis-data"  # the dataset's id in registry/datasets/
 SITE = "https://tennis-data.co.uk/"

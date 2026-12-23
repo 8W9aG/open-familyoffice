@@ -6,8 +6,8 @@ match rows in the shape of :func:`football.rows`. So :func:`football.save` keeps
 no ATP match before :data:`FIRST`. Its API has no documentation and no terms of its own.
 
 **The sides.** ``home`` is the player whose name comes first in the alphabet (:func:`sides`), so a
-row's sides say nothing about its result. ESPN's own order can't be used, because it can depend
-on the result, and neither can tennis-data's, which lists the winner first. The rule needs no
+row's sides say nothing about its result. ESPN's own order can depend on the result, and
+tennis-data lists the winner first, so neither order can be used. The rule needs no
 ranking, so it gives an Odds API quote the same sides (:func:`quote`).
 
 **The result.** ``home_goals`` and ``away_goals`` are 1 for the winner and 0 for the loser,
@@ -196,7 +196,8 @@ def _match(found: Mapping[str, Any], event: Mapping[str, Any]) -> dict[str, Any]
     if not first - SLACK <= start.date() <= last + SLACK:
         return None
     return {
-        "division": DIVISION, "season": str(event["season"]["year"]), "date": start.date().isoformat(),
+        "division": DIVISION, "season": str(event["season"]["year"]),
+        "date": start.date().isoformat(),
         "kickoff": _kickoff(start, bool(found.get("timeValid"))), "home": home, "away": away,
         "home_goals": int(won == [home]), "away_goals": int(won == [away]),
         "home_games": games[0], "away_games": games[1], "ended": ended,

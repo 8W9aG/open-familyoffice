@@ -13,8 +13,9 @@ import pytest
 from click.testing import CliRunner
 
 from open_familyoffice.cli import main
+from open_familyoffice.data import atp
 from open_familyoffice.data import tennis_data as td
-from open_familyoffice.data.markets import atp, football
+from open_familyoffice.data.markets import football
 from tests.test_aqr import workbook
 
 PULLED = datetime(2026, 12, 24, 9, tzinfo=UTC)
