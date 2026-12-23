@@ -1,0 +1,26 @@
+name: Micron insider-selling exhaustion filter
+description: "Monthly Form 4 insider-flow filter on Micron Technology (MU), grounded in Lakonishok and Lee (2001) and docs/tickers/MU.md. MU insiders recorded zero open-market buys from 2020 to 2025 while annual sales climbed from $13.85 million to $333.05 million in 2026. Each month it holds MU long when trailing 63-day insider share sales are below their trailing 252-day quarterly pace (or when insiders log any open-market purchase over the trailing 63 days), and holds three-month Treasury bills during heavy insider distribution waves. The benchmark is MU bought and held. It is prelive: it trades nothing until promoted."
+horizon: monthly
+status: prelive
+tickers: [MU]
+parameters:
+  short_win: 63
+  long_win: 252
+  zero: 0.0
+rule:
+  score: difference(sum(insider(buys), short_win), sum(insider(sells), short_win))
+  when: mean(insider(sells), short_win) <= mean(insider(sells), long_win) or sum(insider(buys), short_win) > $zero
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Lakonishok and Lee (2001)
+  sample_end: 1995
+  published: 2001
+wanted:
+  - dataset: sec-insiders non-10b5-1 discretionary filter
+    provider: U.S. Securities and Exchange Commission
+    access: free
+    adds: "Separates discretionary insider sales from pre-scheduled Rule 10b5-1 plans for CIK 723125."
+    expected: "Removes mechanical calendar sales from the distribution signal."
+    impact: medium

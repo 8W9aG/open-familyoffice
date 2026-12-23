@@ -1,0 +1,28 @@
+name: Micron timed by Korea DRAM oligopoly lead-lag
+description: "Weekly cross-border industry lead-lag rule on Micron Technology (MU), grounded in Cohen and Frazzini (2008) and docs/tickers/MU.md. Samsung Electronics and SK Hynix dominate the South Korean equity index (EWY), giving MU a 0.761 daily correlation with EWY in 2025-2026 (0.497 since 2000). Each week it holds MU long when EWY's trailing 21-day return is positive and outperforms SPY's trailing 21-day return (confirming global DRAM demand in Seoul), and holds three-month Treasury bills otherwise. The benchmark is MU bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [MU]
+datasets:
+  - {dataset: yahoo-finance, symbol: EWY}
+  - {dataset: yahoo-finance, symbol: SPY}
+parameters:
+  lookback: 21
+  zero: 0.0
+rule:
+  score: difference(return(series(yahoo-finance.EWY, Close), lookback), return(series(yahoo-finance.SPY, Close), lookback))
+  when: return(series(yahoo-finance.EWY, Close), lookback) > $zero and return(series(yahoo-finance.EWY, Close), lookback) > return(series(yahoo-finance.SPY, Close), lookback)
+  sizing:
+    weights: equal
+    side: long
+source:
+  cite: Cohen and Frazzini (2008)
+  sample_end: 2004
+  published: 2008
+wanted:
+  - dataset: Samsung Electronics (005930.KS) and SK Hynix (000660.KS) daily prices
+    provider: Yahoo Finance
+    access: free
+    adds: "Direct Korean DRAM rival returns instead of the broader MSCI South Korea ETF (EWY)."
+    expected: "Removes non-semiconductor Korean equity noise from the oligopoly lead-lag signal."
+    impact: medium
