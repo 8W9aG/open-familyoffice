@@ -1,0 +1,17 @@
+{
+  "id": "draw-1223045058",
+  "drawn_at": "2026-12-23T04:50:58.275993+00:00",
+  "seed": 275993,
+  "kind": "strategies",
+  "mode": "revise",
+  "market": "bonds",
+  "horizon": "hourly",
+  "unit": "tlt-month-end-refunding-last-session",
+  "notes": [],
+  "redraws": [
+    "market options: no registered dataset prices it",
+    "market futures options: no registered dataset prices it"
+  ],
+  "suggestions": {},
+  "branch": "experiment/draw-1223045058"
+}
