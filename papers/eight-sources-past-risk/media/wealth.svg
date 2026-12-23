@@ -31,7 +31,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <rect class="bg" width="760" height="570" rx="10"/>
 <text x="20.0" y="30.0" class="title">With sizes from the past, 1 grew to 17.0, and to 24.6 with the parent&#x27;s sizes;</text>
 <text x="20.0" y="53.0" class="title">the worst month-end falls were 5.6% and 5.5%</text>
-<text x="20.0" y="73.0" class="sub">Month-end growth of 1 on a log scale (top) and fall from peak in percent (bottom), net of costs and UK tax,</text>
+<text x="20.0" y="73.0" class="sub">Month-end growth of 1 on a log scale (top) and fall from peak in percent (bottom), net of costs and before UK tax,</text>
 <text x="20.0" y="91.0" class="sub">October 1990 to December 2026. Both pools hold the same eight members.</text>
 <path class="grid" d="M55.3 137.0L55.3 312.0"/>
 <text x="55.3" y="327.0" class="small" text-anchor="middle">1990</text>

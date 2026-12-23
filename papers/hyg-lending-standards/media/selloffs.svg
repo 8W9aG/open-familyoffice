@@ -31,8 +31,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 <rect class="bg" width="760" height="457" rx="10"/>
 <text x="20.0" y="30.0" class="title">In each of HYG&#x27;s three largest falls, the rule held bills: HYG fell up to 35%,</text>
 <text x="20.0" y="53.0" class="title">and the rule did not lose</text>
-<text x="20.0" y="73.0" class="sub">The return from HYG&#x27;s peak to its trough, for HYG, the rule net of costs and tax, and HYG at</text>
-<text x="20.0" y="91.0" class="sub">the rule&#x27;s mean exposure with bills for the rest</text>
+<text x="20.0" y="73.0" class="sub">The return from HYG&#x27;s peak to its trough, for HYG, the rule net of costs and before UK tax, and HYG</text>
+<text x="20.0" y="91.0" class="sub">at the rule&#x27;s mean exposure with bills for the rest</text>
 <path class="grid" d="M60.0 379.0L736.0 379.0"/>
 <text x="53.0" y="383.0" class="small" text-anchor="end">−40</text>
 <path class="grid" d="M60.0 325.7L736.0 325.7"/>

@@ -1,6 +1,6 @@
 # The shared pool against equal weights (#1427)
 
-Run on 2026-12-03 by `scripts/shared_pool_study.py`, net of costs, at the IBKR US stocks venue with UK tax. The Sharpe ratio is over the bill rate, a year. `study-event-days` is the study's own portfolio of pre-fomc-drift, equity-turn-of-month, treasury-month-end-tlt, crypto-turn-of-month. It is not in the registry. Each run is a trial in the ledger.
+Run on 2026-12-03 by `scripts/shared_pool_study.py`, net of costs, at the IBKR US stocks venue. The returns are before UK tax, which only the verdict's check of the excess applies. The Sharpe ratio is over the bill rate, a year. `study-event-days` is the study's own portfolio of pre-fomc-drift, equity-turn-of-month, treasury-month-end-tlt, crypto-turn-of-month. It is not in the registry. Each run is a trial in the ledger.
 
 Not run to the end yet: commodities-hourly-minvar, commodities-hourly-pair-overnight-equal.
 

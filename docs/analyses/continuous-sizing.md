@@ -1,6 +1,6 @@
 # Continuous sizing against on/off sizing (#1429)
 
-Six strategies, each run beside a revision that sizes its position continuously. Run on 2026-12-08 by `scripts/backtest.py --family`, net of costs and UK tax, at each strategy's own venue. Each pair has the same tickers, costs, tax and bill rate. The numbers come from `backtests/<strategy>.json`. The Sharpe and Sortino ratios are over the bill rate. *Worst month* is the worst calendar month of net returns. *Turnover* and *costs* are the records' own measures. Each revision is a trial in its family, so the DSR of every member of the family counts it (#7, #1217).
+Six strategies, each run beside a revision that sizes its position continuously. Run on 2026-12-08 by `scripts/backtest.py --family`, net of costs and before UK tax, at each strategy's own venue. Each pair has the same tickers, costs, tax regime and bill rate. The numbers come from `backtests/<strategy>.json`. The Sharpe and Sortino ratios are over the bill rate. *Worst month* is the worst calendar month of net returns. *Turnover* and *costs* are the records' own measures. Each revision is a trial in its family, so the DSR of every member of the family counts it (#7, #1217).
 
 The sizing fields are those of `rule.sizing` (`registry/README.md`):
 

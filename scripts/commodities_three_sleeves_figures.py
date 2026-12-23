@@ -77,7 +77,7 @@ def wealth(lines: list[dict]) -> str:  # long-function: two-panel animated wealt
         ],
         [
             "Month-end growth of 1 (top) and fall from peak in percent (bottom), net of costs "
-            "and UK tax,",
+            "and before UK tax,",
             "March 2008 to December 2026, with the gold sleeve also scaled to the book's monthly "
             "volatility, the rest in bills (green).",
         ],
