@@ -87,6 +87,8 @@ The same daily series, from the record, on the spans when the sleeves trade (Sha
 | 2008-12-09 | +0.51 | +0.54 | +0.66 | +0.30 | +0.27 | +0.90 |
 | 2016-07-06 (all four trade) | +0.48 | +0.71 | +0.62 | +0.17 | +0.10 | +0.84 |
 
+**Rerun after a data fix (#3904).** `sec-insiders` counted some trades twice. The sleeve `insider-open-market-buyers` reads it. On the corrected sums, the portfolio earns 7.20% a year, against 7.19% before the fix. The verdict is the same. The other numbers on this page are from the first run.
+
 **Verdict label: candidate.** The look-ahead oracle, the deflated Sharpe ratio (**DSR 0.994** against 0.95, over 1 trial) and position (35% mean gross exposure) passed. **StepM** failed: it doesn't reject zero alpha at a family-wise error of 10%. The **excess after costs and tax** failed: the mean excess over buy and hold is **−0.000361** a period. The book doesn't qualify for the shared pool (exposure null p = 0.873). Warnings: survivorship (on 2008-12-03 only 79 of the S&P 100's members have prices here), a lower tail exponent of 1.77 ± 0.06 (#455). Costs take 8% of the Sharpe ratio before costs.
 
 **The weights.** The mean weights were 28.6% on `insider-open-market-buyers`, 26.8% on `reits-lead-sp500-weekly`, 24.0% on `efa-euro-rate-easing` and 20.5% on `sp100-attention`. Each period's return came from `insider-open-market-buyers` (0.000101), `efa-euro-rate-easing` (0.000081), `sp100-attention` (0.000077) and `reits-lead-sp500-weekly` (0.000060). The `#596` climb chose only `sp100-attention`. No other sleeve raised the pool score after it: the best, `insider-open-market-buyers`, raised it by 0.000023 ± 0.000017, under one standard error away from 0.
