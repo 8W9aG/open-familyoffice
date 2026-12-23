@@ -2,6 +2,12 @@
 
 Draw `draw-1223045058`: a revise draw of `tlt-month-end-refunding-last-session` for an hourly strategy in the bonds market. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** Long Treasuries rise in the daytime of the month's last session after stocks beat bonds, because balanced funds must then buy bonds.
+- **Rule:** Hold TLT from 10:30 to 16:00 New York time on the month's last session while SPY is ahead of TLT for the month, else bills.
+- **Result:** Sharpe +0.23 and +2.1% a year, against bills' +1.8% a year, from 2002 to 2026, with a drawdown of 4%; rejected.
+
 ## The claim
 
 Funds that hold fixed weights in stocks and bonds must buy bonds at the end of a month in which stocks beat bonds. So long-term Treasuries rise in the daytime of that month's last session. Hold TLT from 10:30 to 16:00 New York time on the last session of a month in which SPY is ahead of TLT, and hold bills at all other hours. The book earns more than bills after costs, and it does so also after 2019.
@@ -65,3 +71,70 @@ Refuted if any of these is true:
 - The held sessions earn no more each than the last sessions that the rule leaves out. That would refute the mechanism, whatever the verdict.
 
 What was known before the test: the parents' write-ups give the mean of all last sessions (+0.03% to +0.05% each), and the loss from 2020 in the months without a refunding (−0.18% each). No split of these sessions by the month's return on stocks and bonds was seen.
+
+## The result
+
+The test: `scripts/backtest.py tlt-month-end-stocks-ahead --family`, on Alpha Vantage's hourly bars from 2002-07-30 to 2026-12-22 (42,876 bars), with idle cash at the three-month bill rate and UK tax. The rule held TLT in 193 of the 293 last sessions, 1,062 bars.
+
+**Verdict label: rejected.** The deflated Sharpe ratio is 0.164 against the level 0.95, over 6 trials in the family. StepM does not reject a zero alpha. The harness's check of the excess after costs and tax fails: the mean excess over bills is −0.000003 a period.
+
+| Metric | Strategy, net | Bills |
+| --- | --- | --- |
+| Total | +67.2% | +54.1% |
+| A year | +2.1% | +1.8% |
+| Volatility | 1.4% | 0.2% |
+| Sharpe ratio | +0.23 | — |
+| Max drawdown | −3.8% | −0.0% |
+
+Time in the market was 2.5%. Costs came to 5.2% of capital. The held bars earned +0.010% each, with an in-market PSR of 0.914. A null of random entries with the same exposure puts that at its 75th percentile (p = 0.25), so the shared pool's test at p = 0.05 fails.
+
+Each held session earned this much more than bills, after costs, by the unit's own record:
+
+| Span | Sessions | Mean a session | Share above bills | t |
+| --- | --- | --- | --- | --- |
+| 2002 to 2014 | 95 | +0.124% | 68% | +2.13 |
+| 2015 to 2019 | 42 | +0.082% | 60% | +1.34 |
+| 2020 to 2026 | 56 | −0.122% | 38% | −1.52 |
+| All | 193 | +0.044% | 58% | +1.09 |
+
+The next table splits the record of `tlt-month-end-last-session`, which holds every last session. So both groups pay the same costs and hold the same hours:
+
+| Span | Stocks ahead (held here) | t | Stocks not ahead (left out here) | t |
+| --- | --- | --- | --- | --- |
+| 2002 to 2014 | +0.155% (95) | +2.59 | +0.003% (55) | +0.03 |
+| 2015 to 2019 | +0.060% (42) | +0.92 | +0.024% (18) | +0.25 |
+| 2020 to 2026 | −0.121% (56) | −1.45 | −0.014% (27) | −0.11 |
+| All | +0.054% (193) | +1.32 | +0.002% (100) | +0.03 |
+
+These counts include the cost of each sale, so they differ a little from the tables in the family's earlier write-ups. The 193 sessions' excess adds up to the record's whole excess over bills.
+
+**The thesis did not hold.** The four tests that it set:
+
+- The return a year is above bills': passed, +2.1% against +1.8%, before tax.
+- The deflated Sharpe ratio: failed, 0.164 against 0.95.
+- The held sessions from 2020 earn more than bills: failed, −0.12% each.
+- The held sessions earn more than those left out: passed over the whole sample, +0.054% against +0.002%. But the difference has a t of only +0.68, and it has the opposite sign from 2020. So it is not evidence for the mechanism.
+
+The mean of +0.044% a session is also below the 0.08% to 0.15% that the thesis expected.
+
+**The after the source check fails.** The split is at the source's publication, 2019-12-31. Before it, the mean excess over bills is +0.0000050 a bar. After it, it is −0.0000056 a bar.
+
+**As a revision, it did not improve.** Its Sharpe ratio is +0.23 against +0.38 for `tlt-month-end-refunding-last-session`. It fixed the parent's small sample, with 193 sessions against 98, but the edge a session fell by more than half. The new condition did not find the months in which the edge survived 2019. It did the opposite: the loss from 2020 is in the months when stocks were ahead.
+
+A split made after the test: from 2020, the held sessions outside the refunding months lost 0.26% each (35 sessions, t −2.90), and those in the refunding months earned +0.10% (21 sessions, t +0.70). Before 2020, the held sessions outside the refunding months earned more than those in them. So neither condition is steady across the spans. A unit that joins the two conditions, or that sells TLT short in the losing months, would be fitted to this table. It would count as a trial here.
+
+## What it did without
+
+- **The flow itself.** SPY's lead over TLT is a proxy for what balanced funds must trade. The rule does not know their weights, their dates, or how many rebalance each quarter or inside a band.
+- **The size of the lead.** The rule asks only whether SPY is ahead. A small lead and a large one count the same, although the demand should grow with the lead. No threshold was tried.
+- **Distributions.** The ratio uses prices without distributions, so it favours SPY a little.
+- **The index's pricing time.** The window holds to 16:00, an hour after Treasury indices price at about 15:00, and it starts at 10:30, not 09:30.
+- **The sources.** Hartley and Schwarz (2019) was read only in summaries, and Harvey, Mazzoleni and Melone (2025) was not read.
+
+## Wanted
+
+`polygon-us-etf-intraday` (Polygon.io, paid, $29/month) is recorded under `wanted` in the spec: minute bars of TLT and SPY, to start the window at 09:30 and end it at 15:00. It is unlikely to change the verdict, because the edge reversed after 2019.
+
+## Literature issues opened
+
+None. Issue #1207 (Hartley and Schwarz, 2019) and issue #1379 (Harvey, Mazzoleni and Melone, 2025) are open and cover both sources.
