@@ -4,7 +4,7 @@
 
 - **Claim:** Conditioning volatility-managed `AMD` exposure on semiconductor sector (`SMH`) relative momentum beats buy-and-hold `AMD`.
 - **Rule:** Hold `AMD` weekly at a 25% volatility target when `SMH`'s 63-day return is positive and beats `SPY`, else bills.
-- **Result:** Sharpe +0.53 against `AMD`'s +0.44 from 2000 to 2026, with a drawdown of 32.8% against 96.2%; candidate (StepM passed).
+- **Result:** Sharpe +0.53 against `AMD`'s +0.44 from 2000 to 2026 (StepM passed), with a drawdown of 32.8% against 96.2%; candidate.
 
 ## Thesis
 
