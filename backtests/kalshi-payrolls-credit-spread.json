@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-payrolls-credit-spread",
   "fingerprint": "db224592108e5e57fcc5b15f84943290e851aeecf03e3957e4a3204f02313bf5",
-  "context": "f6e662b6c1824ff420ecd8a227bab96e234264fc0fb697edbecb680df8fd3dac",
+  "context": "ffa7d703360b55c6ec586c2979c3c401e244e883bdd0b772708c053e0f865f63",
   "run": "2026-12-22T01:57:57.191986+00:00",
   "start": "2023-03-12T00:00:00+00:00",
   "end": "2026-12-22T00:00:00+00:00",

@@ -6,7 +6,7 @@ Draw `draw-1214211247`: a revise draw for `platinum-cheap-against-gold` (`horizo
 
 - **Claim:** adding a twelve-month uptrend filter to `platinum-cheap-against-gold` avoids secular bear markets and cuts its maximum drawdown.
 - **Rule:** Each month, hold `PL` when `GC / PL` is above its 756-bar mean and `PL` has a positive 252-bar return, else bills.
-- **Result:** Sharpe +0.40 against `PL`'s +0.19 from 2004 to 2026, with a drawdown of 45.6% against 71.4%; candidate.
+- **Result:** Sharpe +0.33 against `PL`'s +0.17 from 2004 to 2026, with a drawdown of 51% against 74%, and a DSR of 0.936 with price impact (#3492); rejected.
 
 ## The claim
 
@@ -98,3 +98,5 @@ The rule held `PL` 36.3% of the time (mean gross exposure 34.1%), down from tria
 ## Literature issues opened
 
 None. Huang and Kilic (2019) is tracked by #2216; Moskowitz, Ooi, and Pedersen (2012) and Asness, Moskowitz, and Pedersen (2013) are already reviewed in `docs/literature/`.
+
+**Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills goes from +0.40 to +0.33, and the deflated Sharpe ratio goes from 0.971 to 0.936, under the level of 0.95. The text above gives the record before price impact.

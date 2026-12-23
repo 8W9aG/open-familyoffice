@@ -1,7 +1,7 @@
 {
   "strategy": "fx-weekend-gap-reversal",
   "fingerprint": "665ff6a93e28400c8f3ccb989ae5b214a2309da26a71ebc0441752fe73072366",
-  "context": "05c55d708a43fb62a24c0334cb114f11429e5a1ac1efed42c1cf65d5d80e5c16",
+  "context": "fbc711d2a9edf080a454705973edaa7c00a54ed3aa6b0a34f4752493aeb78a7a",
   "run": "2026-12-18T13:00:28.312862+00:00",
   "start": "2003-05-11T23:00:00+00:00",
   "end": "2026-12-18T12:00:00+00:00",
@@ -39910,7 +39910,7 @@
     "sharpe": -0.01404544746,
     "sharpe, excess": -0.0209034556168,
     "autocorrelation": -0.00984308935891,
-    "ljung-box p": 2.19570057551e-32,
+    "ljung-box p": 2.1957005755e-32,
     "beta, benchmark": 2.34812207554e-23,
     "beta, market": 0.00219216492706,
     "beta, market down": 0.000167883518874,

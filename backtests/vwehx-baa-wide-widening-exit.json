@@ -2,7 +2,7 @@
   "strategy": "vwehx-baa-wide-widening-exit",
   "fingerprint": "3bd9bc71f1529a44a07b7e75e6f309b75a46fae9f7ed4b5d3e979097eb575f58",
   "family": "hyg-credit-spread-value",
-  "context": "5e47d04a921fa17a093802b3f874ad4a5e91f79f8e259c3fb4e3edde307181a8",
+  "context": "e6847b814c9fa9d04812567524b076dead20627ef73b423314272e72e1f07e1c",
   "run": "2026-12-23T18:14:38.380853+00:00",
   "start": "1991-04-02T05:00:00+00:00",
   "end": "2026-12-21T05:00:00+00:00",
@@ -17,7 +17,7 @@
     {
       "name": "deflated Sharpe ratio",
       "passed": false,
-      "reason": "DSR 0.927 against the level 0.95, over 5 trial(s)"
+      "reason": "DSR 0.926 against the level 0.95, over 5 trial(s)"
     },
     {
       "name": "StepM",
@@ -777,7 +777,7 @@
     "mean gross exposure": 0.803690529124,
     "time in market": 0.803690529124,
     "capital efficiency": 0.028451008784,
-    "dsr": 0.926779147493,
+    "dsr": 0.926380213501,
     "sharpe": 0.0830741147354,
     "sharpe, excess": 0.0386106889136,
     "autocorrelation": 0.238453477015,

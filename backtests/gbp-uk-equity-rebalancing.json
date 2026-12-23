@@ -1,7 +1,7 @@
 {
   "strategy": "gbp-uk-equity-rebalancing",
   "fingerprint": "82442a82657e6ec606570f26831cf66da293c4dd9adfc7e5071ebea40a15b044",
-  "context": "84be2563b515274e2790c793ea60556100a9975265b0c85229f06fde10e4b694",
+  "context": "1248f6cfb39bc189ba90841bf0f2d2b1a2fa63aa78669cc02156ddae703ab83c",
   "run": "2026-12-16T01:59:42.214777+00:00",
   "start": "2004-01-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",

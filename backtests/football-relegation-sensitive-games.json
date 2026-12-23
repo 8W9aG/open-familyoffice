@@ -1,7 +1,7 @@
 {
   "strategy": "football-relegation-sensitive-games",
   "fingerprint": "400ae6acf43f90f3540a261cd1f962541f1fd9d566b832607e2ed0066459430e",
-  "context": "c984e369b7da08699872026391572777b7e4aa2eaa367362a127f164977b9f40",
+  "context": "3664c1d4e82a87d3d8041f8f666c5e08aaa489d206a0dca86b80aa334e8f0d1b",
   "run": "2026-12-16T04:28:40.385947+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-05-24T00:00:00+00:00",

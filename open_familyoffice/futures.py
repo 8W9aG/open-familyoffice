@@ -13,7 +13,6 @@ estimated: :data:`LEAD` before the end of the month before each listed contract 
 
 from __future__ import annotations
 
-import bisect
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
@@ -170,26 +169,6 @@ def setup(contracts: Mapping[str, Any], first: date,
     return multipliers, {t: roll_days(c.months, first, last) for t, c in contracts.items()}
 
 
-def roll_trade_cost(
-    model: CostModel, quantity: float, roll: Roll, spread_rate: float, multiplier: float
-) -> float:
-    """The cost of one contract roll: exit the departing contract and enter the next (#898).
-
-    Args:
-        model: The venue's cost model.
-        quantity: The units held of the future.
-        roll: The realized roll with both contracts' actual closes.
-        spread_rate: The proportional bid/ask spread.
-        multiplier: The currency that one point is worth.
-
-    Returns:
-        The cost of both fills, in currency.
-    """
-    return fill(model, roll.old_close, quantity, spread_rate * roll.old_close, multiplier) + fill(
-        model, roll.new_close, quantity, spread_rate * roll.new_close, multiplier
-    )
-
-
 def period_close(m: Market, ticker: str, end: datetime) -> float:
     """The closing price earned on the contract held into ``end`` (#898).
 
@@ -206,39 +185,6 @@ def period_close(m: Market, ticker: str, end: datetime) -> float:
     """
     roll = m.roll_events.get(ticker, {}).get(end)
     return roll.old_close if roll is not None else m.closes[ticker][end]
-
-
-def roll_cost(model: CostModel, units: Mapping[str, float], m: Market, start: datetime,
-              end: datetime) -> float:  # fmt: skip
-    """The cost of the rolls in a period: two fills of each position held through a roll.
-
-    Args:
-        model: The venue's cost model.
-        units: The units held of each ticker.
-        m: The market, with each futures ticker's multiplier and roll schedule: its roll
-            bars by a stated rule (#2836), or its estimated roll days.
-        start: The period's start, whose price and spread such a roll takes.
-        end: The period's end.
-
-    Returns:
-        The cost, in currency.
-    """
-    total = 0.0
-    for ticker, events in m.roll_events.items():
-        held = abs(units.get(ticker, 0.0))
-        roll = events.get(end)
-        if held and roll is not None:
-            rate = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0)
-            total += roll_trade_cost(model, held, roll, rate, m.multipliers[ticker])
-    for ticker in sorted({*m.rolls, *m.roll_bars}):
-        held, bars = abs(units.get(ticker, 0.0)), m.roll_bars.get(ticker, [])
-        k = bisect.bisect_right(bars, start)  # a stated rule's first roll bar after start
-        days = (start.date() < d <= end.date() for d in m.rolls.get(ticker, ()))
-        if held and start in m.closes[ticker] and (k < len(bars) and bars[k] <= end or any(days)):
-            price = m.closes[ticker][start]
-            spread = m.spreads[ticker].get(start.strftime("%Y-%m"), 0.0) * price
-            total += 2 * fill(model, price, held, spread, m.multipliers[ticker])
-    return total
 
 
 def priced(m: Market, contracts: Mapping[str, Any],

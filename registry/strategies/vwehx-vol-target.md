@@ -6,7 +6,7 @@ Draw `draw-1210142231`: an explore draw for a monthly strategy in the bonds mark
 
 - **Claim:** Scaling a high-yield fund to a constant volatility raises its Sharpe ratio, as Harvey et al. (2018) report for credit.
 - **Rule:** Each month, hold VWEHX at the lesser of 1 and 5% over its 63-day volatility, with the rest in bills.
-- **Result:** Sharpe +0.38 against VWEHX's +0.41 from 1980 to 2026, with a drawdown of 27% against 31%; candidate.
+- **Result:** Sharpe +0.31 against VWEHX's +0.34 from 1980 to 2026, with a drawdown of 27% against 31%, and a DSR of 0.9499 with price impact (#3492); rejected.
 
 ## The claim
 
@@ -100,3 +100,5 @@ A high-yield fund's volatility rises in a crash, and its return is highest just 
 ## Literature
 
 Each source that the thesis cites has a page in `docs/literature/`, so no literature issue was opened.
+
+**Note, 2026-12-23 (#3492): the verdict is now "rejected", not "candidate".** Protocol version 15 charges square-root price impact on each price fill, with `Y = 0.5`. The Sharpe ratio over the bills stays +0.31, and the deflated Sharpe ratio goes from 0.9507 to 0.9499, under the level of 0.95. This fund reports no volume, so its own fills pay nothing. The DSR falls because the returns of its family's other trials changed. The text above gives the record before price impact.

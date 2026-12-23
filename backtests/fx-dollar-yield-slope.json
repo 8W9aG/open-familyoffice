@@ -1,7 +1,7 @@
 {
   "strategy": "fx-dollar-yield-slope",
   "fingerprint": "015ffe142a4883cf848dc48e871e5e9d3463a4e856a2fef5be9156b21dbe755d",
-  "context": "32d7ef276e2d117582975573d12a6257f974462042e24832c36bf5fe55e61b69",
+  "context": "a6d6e4c8d08de635f60898a1a8fb0cad581a8fcff3cb680649bbbfcd5b3d78cd",
   "run": "2026-12-16T01:51:01.516291+00:00",
   "start": "1996-11-01T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",

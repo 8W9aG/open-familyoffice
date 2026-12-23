@@ -1,7 +1,7 @@
 """The verdict on a strategy or a portfolio: rejected, candidate or paper trade (#12).
 
 The maintainer set the rule on 2026-11-28 (#12). ``docs/soundness.md`` dates each version
-since. This is version 14, from 2026-12-20 (#3583), :data:`PROTOCOL_VERSION`. Any change to
+since. This is version 15, from 2026-12-20 (#3492), :data:`PROTOCOL_VERSION`. Any change to
 it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 
 - **Rejected** when the deflated Sharpe ratio is under :data:`DSR_LEVEL`, or the oracle
@@ -18,9 +18,10 @@ it bumps that number, which ``scripts/changelog.py`` counts as breaking.
 - **Other versions:** v7 (#1903) picks the harder of buy-and-hold and reset benchmarks (plus
   1/N for 2+ assets; ``cash`` stays single). v8 (#2744) judges graph-edge strategies after
   the build date (:data:`EDGES_ONLY`). v9 (#2745) uses lag-1 autocorrelation in PSR/DSR
-  variance. v10 (#2836) back-adjusts continuous futures by ratio (:data:`FUTURES_ONLY`). PBO
-  is reported, not gated (#5). Sharpe is not halved. Betting and prediction markets are
-  judged on returns. LLM strategies carry a leakage warning.
+  variance. v10 (#2836) back-adjusts continuous futures by ratio (:data:`FUTURES_ONLY`). v15
+  (#3492) charges square-root price impact on each fill. PBO is reported, not gated (#5).
+  Sharpe is not halved. Betting and prediction markets are judged on returns. LLM strategies
+  carry a leakage warning.
 """
 
 from __future__ import annotations
@@ -37,7 +38,7 @@ from open_familyoffice.metrics import mean_gross as mean_gross  # a simulate pha
 from open_familyoffice.overfitting import pbo
 from open_familyoffice.selection import stepm
 
-PROTOCOL_VERSION = 14  # the decision rule's version: a change to the rule bumps it
+PROTOCOL_VERSION = 15  # the decision rule's version: a change to the rule bumps it
 # The metric that keeps the version in an evaluation, so a reader can tell an out-of-date
 # verdict (#3942). It isn't a field, because each cached simulation hashes ``evaluation.py``.
 # A new field there would make every one of them stale.
