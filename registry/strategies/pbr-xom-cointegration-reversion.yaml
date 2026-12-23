@@ -1,0 +1,26 @@
+name: PBR short-term dislocation reversion against XOM
+description: "Weekly short-term mean-reversion rule on Petrobras (PBR) against ExxonMobil (XOM), grounded in Gatev, Goetzmann and Rouwenhorst (2006), Shleifer and Vishny (1994), and docs/tickers/PBR.md. PBR and XOM share crude-oil cash-flow exposure (0.547 full-sample daily correlation), so this rule tests whether short-horizon political or headline pullbacks in PBR relative to XOM revert during crude uptrends or persist as regime breaks. Each week it holds PBR scaled to a 25% annualized volatility target whenever FRED DCOILWTICO's trailing 126-day return is positive and PBR's trailing 21-day return is below XOM's trailing 21-day return, holding three-month Treasury bills otherwise. The benchmark is PBR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PBR]
+datasets:
+  - {dataset: yahoo-finance, symbol: XOM}
+  - {dataset: fred, symbol: DCOILWTICO}
+parameters:
+  short_lookback: 21
+  oil_lookback: 126
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(return(series(yahoo-finance.XOM, Close), short_lookback), return(price, short_lookback))
+  when: return(series(fred.DCOILWTICO), oil_lookback) > $zero and return(price, short_lookback) < return(series(yahoo-finance.XOM, Close), short_lookback)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Gatev, Goetzmann and Rouwenhorst (2006)
+  sample_end: 2002
+  published: 2006

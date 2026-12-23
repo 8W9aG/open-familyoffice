@@ -1,0 +1,24 @@
+name: PBR conditioned on Brazilian real FX regime
+description: "Weekly currency-regime rule on Petrobras (PBR), grounded in Pastor and Veronesi (2013), Chen, Rogoff and Rossi (2010), and docs/tickers/PBR.md. PBR has a -0.450 full-sample daily correlation with FRED DEXBZUS (reals per U.S. dollar) because Brazilian fiscal stress and political shocks simultaneously weaken the real and compress PBR's valuation. Each week it holds PBR scaled to a 25% annualized volatility target whenever the real strengthened over the trailing 63 observations (DEXBZUS return below zero) and PBR's trailing 63-day return is positive, holding three-month Treasury bills otherwise. The benchmark is PBR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PBR]
+datasets:
+  - {dataset: fred, symbol: DEXBZUS}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference($zero, return(series(fred.DEXBZUS), lookback))
+  when: return(series(fred.DEXBZUS), lookback) < $zero and return(price, lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Pastor and Veronesi (2013)
+  sample_end: 2010
+  published: 2013
