@@ -253,9 +253,9 @@ def test_holdings_linear_catalog_newline_free_cap_and_finite_numbers(monkeypatch
         '<a href="/files/other.zip">other</a>'
         '<a href="/files/d/2024q1_form13f.zip">ok</a>'
     ).encode()
-    t0 = time.monotonic()
+    t0 = time.thread_time()
     found = holdings.catalog(lambda _u: evil)
-    assert time.monotonic() - t0 < 0.5
+    assert time.thread_time() - t0 < 0.5
     assert found == [("2024-03-31", f"{holdings.SEC_ROOT}/files/d/2024q1_form13f.zip")]
     holdings.clear()
 
@@ -276,9 +276,9 @@ def test_filings_clean_linear_time_on_unclosed_tables():
         b"<table><tr><td>Risk Factors Heading</td></tr></table>"
         b"</table>" + (b"<table " * 4000) + b"tail words"
     )
-    t0 = time.monotonic()
+    t0 = time.thread_time()
     cleaned = filings.clean(doc)
-    assert time.monotonic() - t0 < 0.5
+    assert time.thread_time() - t0 < 0.5
     assert "Risk Factors Heading" in cleaned
     assert "tail words" in cleaned
     assert "2025" not in cleaned

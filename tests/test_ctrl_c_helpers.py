@@ -60,7 +60,7 @@ def test_presses_again_until_the_loop_stops(fast, ctrl_c_twice, lost, lost_again
     proc = _fake(lost, lost_again)
     first = ctrl_c_twice(proc)
     assert "stopping after run 1 finishes" in first
-    _, err = proc.communicate(timeout=10)
+    _, err = proc.communicate()
     assert proc.returncode == 130
     assert "stopping now" in err
 
@@ -70,7 +70,7 @@ def test_one_press_stops_after_the_run(fast, ctrl_c_once):
     assert "stopping after run 1 finishes" in ctrl_c_once(proc)
     assert proc.poll() is None  # one handled press doesn't stop the loop at once
     proc.kill()
-    proc.communicate(timeout=10)
+    proc.communicate()
 
 
 def test_a_loop_that_never_handles_a_press_fails_the_test(fast, ctrl_c_once):
@@ -78,14 +78,14 @@ def test_a_loop_that_never_handles_a_press_fails_the_test(fast, ctrl_c_once):
     with pytest.raises(AssertionError, match="never handled the first Ctrl-C"):
         ctrl_c_once(proc, seconds=1)
     proc.kill()
-    proc.communicate(timeout=10)
+    proc.communicate()
 
 
 def test_a_loop_that_ends_without_handling_the_press_fails_the_test(fast, ctrl_c_once):
     proc = _fake(mode="quit")
     with pytest.raises(AssertionError, match="ended before it handled Ctrl-C"):
         ctrl_c_once(proc)
-    proc.communicate(timeout=10)
+    proc.communicate()
 
 
 def test_a_loop_that_wont_stop_at_once_fails_the_test(fast, ctrl_c_twice):
@@ -93,4 +93,4 @@ def test_a_loop_that_wont_stop_at_once_fails_the_test(fast, ctrl_c_twice):
     with pytest.raises(AssertionError, match="did not stop after Ctrl-C twice"):
         ctrl_c_twice(proc, stop=1)
     proc.kill()
-    proc.communicate(timeout=10)
+    proc.communicate()

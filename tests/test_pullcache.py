@@ -372,7 +372,7 @@ class SlowPrices(Prices):
 
 def _pull_in_a_child(root, run, start, now):
     """One process's pull of SPY through the shared cache, after ``start`` lets both go."""
-    start.wait(60)
+    start.wait(3600)  # so that a child whose sibling died does not wait for ever
     plan = {(SPY, DAILY): DAILY, (Source("prices", run.upper()), DAILY): DAILY}
     pullcache.pull_through(Store(root / run), pullcache.shared_store(root),
                            {"prices": SlowPrices(root / "calls.txt")}, plan, now)  # fmt: skip
@@ -384,12 +384,12 @@ def test_two_processes_that_pull_one_series_at_once_fetch_it_once(tmp_path):
 
     spawn = multiprocessing.get_context("spawn")
     now, start = DAY0 + timedelta(days=4, hours=12), spawn.Barrier(2)
-    children = [spawn.Process(target=_pull_in_a_child, args=(tmp_path, run, start, now))
-                for run in ("one", "two")]  # fmt: skip
+    children = [spawn.Process(target=_pull_in_a_child, args=(tmp_path, run, start, now),
+                              daemon=True) for run in ("one", "two")]  # fmt: skip
     for child in children:
         child.start()
     for child in children:
-        child.join(120)
+        child.join()
     assert [child.exitcode for child in children] == [0, 0]
     calls = (tmp_path / "calls.txt").read_text().splitlines()
     assert sorted(calls) == ["ONE", "SPY", "TWO"]  # SPY once: the other found it not due

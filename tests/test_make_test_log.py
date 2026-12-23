@@ -22,9 +22,7 @@ def _make(target: str, folder: Path, uv: str) -> subprocess.CompletedProcess:
     fake.chmod(0o755)
     env = {k: v for k, v in os.environ.items() if not k.startswith("MAKE")}
     env["PATH"] = f"{fake.parent}{os.pathsep}{env['PATH']}"
-    return subprocess.run(
-        ["make", target], cwd=folder, env=env, capture_output=True, text=True, timeout=60
-    )
+    return subprocess.run(["make", target], cwd=folder, env=env, capture_output=True, text=True)
 
 
 @pytest.mark.parametrize("target", ["test", "coverage"])

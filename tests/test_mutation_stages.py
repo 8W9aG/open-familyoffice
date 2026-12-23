@@ -315,8 +315,6 @@ def _real(repo):
     return test, [f"pkg.a.x_{fn}__mutmut_1" for fn in "fgh"]
 
 
-# Each of the next two needs a few seconds of CPU, and minutes on a machine far over its load.
-@pytest.mark.timeout(900)
 def test_the_stages_with_the_real_mutmut(repo):
     m = _script()
     test, names = _real(repo)
@@ -333,7 +331,6 @@ def test_the_stages_with_the_real_mutmut(repo):
     assert marker.exists()
 
 
-@pytest.mark.timeout(900)
 def test_a_test_that_always_fails_kills_no_mutant_with_the_real_mutmut(repo):
     m = _script()
     _, names = _real(repo)
