@@ -43,3 +43,5 @@
 **Literature issues opened.** #1623 (Choi, Kronlund and Oh 2022).
 
 **Note, 2026-12-08.** `vwehx-200-day-trend` is a second trial in this family, so this unit was run again, to 2026-12-07. Its deflated Sharpe ratio is now 0.30 over 2 trials, not 0.64 over 1. Its Sharpe ratio is still +0.08, and the verdict is still rejected.
+
+**Note, 2026-12-23.** `hyg-20-day-trend-high-vix` uses this unit's 20-day average only while the VIX is above 20. It is the sixth trial of the family, and it is rejected too, with a Sharpe ratio of +0.02 against HYG's +0.25. This unit's deflated Sharpe ratio is now 0.17 over 6 trials, and its verdict is still rejected.

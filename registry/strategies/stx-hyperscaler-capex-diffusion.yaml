@@ -1,0 +1,25 @@
+name: STX timed by hyperscaler customer diffusion
+description: "Weekly downstream customer lead-lag rule on Seagate Technology (STX), grounded in Cohen and Frazzini (2008), Moreira and Muir (2017), and docs/tickers/STX.md. Cloud hyperscalers Microsoft (MSFT) and Amazon (AMZN) anchor global nearline HDD demand yet exhibit low daily co-movement with STX (0.137 and 0.272 in 2025-2026). Each week it holds STX scaled to a 25% annualized volatility target whenever both MSFT and AMZN post positive trailing 63-day returns, holding three-month Treasury bills otherwise. The benchmark is STX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [STX]
+datasets:
+  - {dataset: yahoo-finance, symbol: MSFT}
+  - {dataset: yahoo-finance, symbol: AMZN}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(series(yahoo-finance.MSFT, Close), lookback)
+  when: return(series(yahoo-finance.MSFT, Close), lookback) > $zero and return(series(yahoo-finance.AMZN, Close), lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Cohen and Frazzini (2008)
+  sample_end: 2004
+  published: 2008

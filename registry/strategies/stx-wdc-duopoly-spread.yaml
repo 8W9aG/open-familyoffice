@@ -1,0 +1,24 @@
+name: STX HDD duopoly relative strength against WDC
+description: "Weekly duopoly relative-strength rule on Seagate Technology (STX) against Western Digital (WDC), grounded in Hou and Robinson (2006), Moreira and Muir (2017), and docs/tickers/STX.md. STX and WDC form the core nearline hard-disk duopoly with 0.700 full-sample daily return correlation (0.896 in 2025-2026), yet areal-density leads such as HAMR Mozaic create multi-quarter relative performance spreads. Each week it holds STX scaled to a 25% annualized volatility target whenever STX's trailing 63-day return is positive and exceeds WDC's trailing 63-day return, holding three-month Treasury bills otherwise. The benchmark is STX bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [STX]
+datasets:
+  - {dataset: yahoo-finance, symbol: WDC}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(return(price, lookback), return(series(yahoo-finance.WDC, Close), lookback))
+  when: return(price, lookback) > $zero and return(price, lookback) > return(series(yahoo-finance.WDC, Close), lookback)
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Hou and Robinson (2006)
+  sample_end: 2001
+  published: 2006

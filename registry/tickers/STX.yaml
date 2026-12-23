@@ -1,0 +1,19 @@
+name: "Seagate Technology"
+market: equities
+venue: NASDAQ
+regulated: true
+currency: USD
+sources:
+  - dataset: yahoo-finance
+    symbol: STX
+  - dataset: sec-edgar
+    symbol: "1137789"
+  - dataset: sec-xbrl
+    symbol: "1137789"
+  - dataset: sec-insiders
+    symbol: "1137789"
+aliases:
+  - seagate
+  - seagate technology
+  - mozaic
+wikipedia: "Seagate_Technology"

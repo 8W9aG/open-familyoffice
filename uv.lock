@@ -1776,7 +1776,7 @@ wheels = [
 
 [[package]]
 name = "labinacan"
-version = "0.1.25"
+version = "0.1.29"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -1789,9 +1789,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "tldextract" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c9/93/c66f18ccde3c83821ab2463259361729f19d5e7b085621609311ab110911/labinacan-0.1.25.tar.gz", hash = "sha256:47ddf744ff32f5925ab2ac31cf99bcca12e38901137240a336350e00bce35a23", size = 1745299, upload-time = "2026-12-17T06:00:06.987Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/97/56/b0d4728578e475fd3bdb118bd23994c8a8195f3848f130fef5676916916c/labinacan-0.1.29.tar.gz", hash = "sha256:79ca5216ef979dfedfb5ca03a42051294ba06f5469bddb93528ac77b417918e9", size = 1748676, upload-time = "2026-12-23T11:23:06.518Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2d/20/e3edb4ea1732424827b18899ebc388ed2caef46d5952c4201dd41369ce0f/labinacan-0.1.25-py3-none-any.whl", hash = "sha256:1928ee9b315d47ccd6023ea971b09d49b96c3a0e389bdb22be7f70147f962490", size = 1732678, upload-time = "2026-12-17T06:00:05.121Z" },
+    { url = "https://files.pythonhosted.org/packages/07/a9/08936da132fae5314310209368ef0af2d1833d8bf095a6e065bc07ef166c/labinacan-0.1.29-py3-none-any.whl", hash = "sha256:2654e46ff8a64b79d813c37ca18f5bc7328a2a7f683f2dca7613e50f0cedcfb0", size = 1733478, upload-time = "2026-12-23T11:23:04.973Z" },
 ]
 
 [package.optional-dependencies]
@@ -3135,7 +3135,7 @@ requires-dist = [
     { name = "exchange-calendars", specifier = "==4.13.4" },
     { name = "joblib", specifier = ">=1.2" },
     { name = "labinacan", extras = ["map"], marker = "extra == 'map'" },
-    { name = "labinacan", extras = ["pii", "r2"], specifier = "==0.1.25" },
+    { name = "labinacan", extras = ["pii", "r2"], specifier = "==0.1.29" },
     { name = "pypdf", specifier = "==7.3.0" },
     { name = "statsmodels", specifier = "==0.15.0" },
     { name = "threadpoolctl", specifier = ">=3.8" },

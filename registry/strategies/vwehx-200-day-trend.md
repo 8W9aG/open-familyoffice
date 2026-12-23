@@ -6,7 +6,7 @@ Draw `draw-1208213751`: an explore draw for a weekly strategy in the bond market
 
 - **Claim:** High-yield bond funds trend over months, so a slow trend rule should miss most of each credit crisis.
 - **Rule:** Each week, hold VWEHX while its total return is above its 200-day average, else bills.
-- **Result:** Sharpe +0.47 against VWEHX's +0.43 from 1980 to 2026, with a drawdown of 15% against 31%; candidate.
+- **Result:** Sharpe +0.42 against VWEHX's +0.36 from 1980 to 2026, with a drawdown of 15% against 31%; rejected.
 
 ## The claim
 
@@ -106,3 +106,5 @@ I know of no dataset that would change this result, so the spec has no `wanted` 
 - Issue #2285: Bektić and Regele (2018), on moving-average timing in corporate bonds.
 - Issue #2286: Counterpoint Mutual Funds (2017), on trend following in high yield.
 - Issue #1623, already open, covers Choi, Kronlund and Oh (2022).
+
+**Note, 2026-12-23.** `hyg-20-day-trend-high-vix` is the sixth trial in this family, so this unit was run again, to 2026-12-21. Its verdict changed from candidate to **rejected**. Its deflated Sharpe ratio is 0.920 over 6 trials, against 0.960 over 5, and the level is 0.95. Its returns barely changed: the Sharpe ratio is +0.42 against VWEHX's +0.36. The text above describes the first run.

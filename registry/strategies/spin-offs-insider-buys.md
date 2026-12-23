@@ -6,7 +6,7 @@ Draw `draw-1218073921`: a revision draw for a monthly strategy in the equities m
 
 - **Claim:** The spin-off premium is in the spincos whose insiders buy their own shares after the forced selling.
 - **Rule:** Hold each spinco from 30 to 1,095 days after its distribution while its insiders bought on the open market in the last 126 days, in equal shares.
-- **Result:** Sharpe +0.25 against buy-and-hold's +0.39 from 2006 to 2026, with a drawdown of 72% against 59%; rejected.
+- **Result:** Sharpe +0.29 against buy-and-hold's +0.39 from 2006 to 2026, with a drawdown of 64% against 59%; rejected.
 
 ## The claim
 
@@ -63,33 +63,35 @@ Refuted: if the Sharpe ratio is at or below `spin-offs`'s 0.47, or if the mean e
 
 The test: `scripts/backtest.py spin-offs-insider-buys`, on the 92 spincos' daily closes, the `sec-edgar/spin-offs` distribution dates, and each spinco's daily Form 4 sums from `sec-insiders`, from 2006-08-02 to 2026-12-17 (5,127 periods). The run starts in 2006 because the SEC's Form 4 data sets start then. So it loses the spin-offs of 2001 to 2005 that `spin-offs` holds. This PR adds a `sec-insiders` source to each of the 92 spincos, and uploads the 89 series that the Modal Volume did not have. Idle cash earns FRED's three-month bill rate (`DTB3`). Fills pay IBKR US stock costs.
 
-**Verdict label: rejected.** The look-ahead oracle and position (mean gross exposure 90%) passed. Trading speed is within Carver's limit: costs take 21% of the Sharpe ratio before costs. Four checks failed:
+**Rerun after a data fix (#3904).** `sec-insiders` counted some trades twice. The numbers here are from the rerun on the corrected sums, at the same date. Before the fix, the rule earned 4.5% a year at a Sharpe ratio of 0.25, with a drawdown of 71.7%. The verdict is the same.
 
-- **Deflated Sharpe ratio:** 0.787 against 0.95, over the family's 4 trials.
+**Verdict label: rejected.** The look-ahead oracle and position (mean gross exposure 90%) passed. Trading speed is within Carver's limit: costs take 20% of the Sharpe ratio before costs. Four checks failed:
+
+- **Deflated Sharpe ratio:** 0.840 against 0.95, over the family's 4 trials.
 - **StepM** does not reject zero alpha at a family-wise error of 10%.
-- **Excess after costs and tax:** the mean excess over buy-and-hold is −0.000058 a period, and the excess over SPY is −0.000126.
-- **Maximum drawdown:** 71.7%, over the cap of 50%. At the benchmark's volatility it is 64.0%.
+- **Excess after costs and tax:** the mean excess over buy-and-hold is −0.000022 a period, and the excess over SPY is −0.000091.
+- **Maximum drawdown:** 64.3%, over the cap of 50%. At the benchmark's volatility it is 56.6%.
 
 | Metric | This rule, net | Buy and hold | 1/N | `spin-offs`, net, 2001 to 2026 |
 | --- | --- | --- | --- | --- |
-| A year | +4.5% | +8.4% | +6.7% | +11.3% |
-| Volatility | 31.4% | 26.5% | | 30.0% |
-| Sharpe ratio | +0.25 | +0.39 | +0.33 | +0.47 |
-| Max drawdown | −71.7% | −58.5% | −58.2% | −59.7% |
+| A year | +5.7% | +8.4% | +6.7% | +11.3% |
+| Volatility | 31.2% | 26.5% | | 30.0% |
+| Sharpe ratio | +0.29 | +0.39 | +0.33 | +0.47 |
+| Max drawdown | −64.3% | −58.5% | −58.2% | −59.7% |
 
 The factor fits (daily):
 
 | | This rule (FF5 and momentum) | `spin-offs` (FF5 and momentum) |
 | --- | --- | --- |
-| Alpha a year | −2.2% (standard error 4.8%) | +3.4% (4.1%) |
-| Market | 0.91 | 0.98 |
-| SMB | 0.36 | 0.52 |
+| Alpha a year | −1.1% (standard error 4.8%) | +3.4% (4.1%) |
+| Market | 0.90 | 0.98 |
+| SMB | 0.35 | 0.52 |
 | HML | 0.26 | 0.19 |
-| Momentum | −0.19 | −0.07 |
+| Momentum | −0.18 | −0.07 |
 
-All of the span is after Greenblatt's book (1997), so the `after the source` check reads the whole run: a Sharpe ratio of 0.31 against the benchmark's 0.45 a period, with a mean excess of −0.000085 a period.
+All of the span is after Greenblatt's book (1997), so the `after the source` check reads the whole run: a Sharpe ratio of 0.35 against the benchmark's 0.45 a period, with a mean excess of −0.000043 a period.
 
-**Did the thesis hold? No.** Both refutations happened. The Sharpe ratio, 0.25, is far below `spin-offs`'s 0.47, and below buy-and-hold and 1/N of the same spincos over the same span. The mean excess after costs and tax is below zero. The rule did lower the SMB loading, from 0.52 to 0.36, as the thesis wanted. But its alpha fell below zero, and it loads −0.19 on momentum. So the spincos whose insiders bought were spincos whose prices had fallen. The insiders bought into losers, and the losers kept losing: insiders' purchases did not mark the spincos that the forced selling had pushed below their value. With the size rank of `spin-offs-smallest-8`, this is the second signal that Greenblatt names that does not pick better spincos than the whole cohort. So far the family's return is the market and small-stock beta of the cohort.
+**Did the thesis hold? No.** Both refutations happened. The Sharpe ratio, 0.29, is far below `spin-offs`'s 0.47, and below buy-and-hold and 1/N of the same spincos over the same span. The mean excess after costs and tax is below zero. The rule did lower the SMB loading, from 0.52 to 0.35, as the thesis wanted. But its alpha fell below zero, and it loads −0.18 on momentum. So the spincos whose insiders bought were spincos whose prices had fallen. The insiders bought into losers, and the losers kept losing: insiders' purchases did not mark the spincos that the forced selling had pushed below their value. With the size rank of `spin-offs-smallest-8`, this is the second signal that Greenblatt names that does not pick better spincos than the whole cohort. So far the family's return is the market and small-stock beta of the cohort.
 
 ## What it did without
 

@@ -1,0 +1,33 @@
+name: A month of New York opening hours in bitcoin and ether, held through a band
+description: "Revises crypto-intraday-momentum-timed, whose daily round trip cost all of its capital. Each 09:00 to 10:00 New York hour is a vote: +1 when a coin's return in it is above 0, and -1 when it is below 0. Each of spot BTC-USD and ETH-USD opens a half sleeve long when its votes over the last 720 hours, about 30 of them, sum to more than 5. It stays long until the sum is at or below 0, or until no hour of the last 720 was above 5. Otherwise that half earns three-month US Treasury bills. Both coins are regulated Coinbase Exchange pairs with coinbase-advanced-us fees and range-estimated spreads (#1175). The benchmark is the two coins held long. It is prelive: it trades nothing until promoted."
+horizon: hourly
+status: prelive
+family: crypto-intraday-momentum
+tickers: [BTC-USD, ETH-USD]
+parameters:
+  one: 1
+  zero: 0
+  vote_start: 10
+  vote_end: 11
+  month: 720
+  open: 5
+  close: 0
+  hold: 720
+  half: 0.5
+rule:
+  score: price
+  when: band(difference(sum(clock(America/New_York) >= $vote_start and clock(America/New_York) < $vote_end and return(price, one) > $zero, month), sum(clock(America/New_York) >= $vote_start and clock(America/New_York) < $vote_end and return(price, one) < $zero, month)), open, close, hold) > $zero
+  sizing:
+    weights: equal
+    side: long
+    cap: half
+source:
+  cite: Shen, Urquhart and Wang (2022)
+  published: 2022
+wanted:
+  - dataset: crypto-quoted-spreads
+    provider: "Kaiko / Coinbase Advanced"
+    access: paid
+    adds: "Historical hourly quoted bid-ask spreads for BTC-USD and ETH-USD on Coinbase Exchange, replacing the range-based spread estimate (#1175)."
+    expected: "Shows whether the range estimate overcharges a rule that opens in fast-moving hours, when the bar's range is wide."
+    impact: medium

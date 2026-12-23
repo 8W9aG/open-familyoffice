@@ -15,6 +15,7 @@ import pytest
 
 from open_familyoffice import filings, gdelt, holdings, insiders, spincos, spinoffs, wikipedia
 from open_familyoffice.data.markets import fetchers, french_library, web
+from open_familyoffice.storage import edgar_pages
 from open_familyoffice.store import Bar, Store
 from open_familyoffice.units import Registry, Source
 
@@ -192,7 +193,7 @@ def test_insiders_validation_and_codec_cap():
 
     bz2_zip = _make_zip({"SUBMISSION.tsv": b"a\n"}, zipfile.ZIP_BZIP2)
     with pytest.raises(ValueError, match="unsupported zip compression"):
-        insiders.days(bz2_zip)
+        insiders.filings(bz2_zip)
 
     bad_extra = json.dumps(
         {
@@ -203,7 +204,7 @@ def test_insiders_validation_and_codec_cap():
         }
     ).encode()
     with pytest.raises(ValueError, match="unexpected SEC submissions"):
-        insiders._pages(320193, "2026-01-01", lambda _u: bad_extra)
+        edgar_pages.pages(320193, "2026-01-01", lambda _u: bad_extra)
 
     bad_acc = json.dumps(
         {
@@ -220,7 +221,7 @@ def test_insiders_validation_and_codec_cap():
         }
     ).encode()
     with pytest.raises(ValueError, match="unexpected SEC accession"):
-        insiders.from_filings(320193, {(2026, 2)}, lambda _u: bad_acc)
+        insiders.from_filings(320193, {(2026, 2)}, lambda _u: bad_acc, "2026-04-01")
 
     mismatched = json.dumps(
         {
@@ -237,7 +238,7 @@ def test_insiders_validation_and_codec_cap():
         }
     ).encode()
     with pytest.raises(ValueError):
-        insiders.from_filings(320193, {(2026, 2)}, lambda _u: mismatched)
+        insiders.from_filings(320193, {(2026, 2)}, lambda _u: mismatched, "2026-04-01")
 
 
 def test_holdings_linear_catalog_newline_free_cap_and_finite_numbers(monkeypatch):
