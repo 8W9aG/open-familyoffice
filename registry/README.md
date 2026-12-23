@@ -297,7 +297,7 @@ With a windowed weighting, each strategy's trailing `window`-bar book returns co
 
 - `inverse_volatility` weights active strategies by $1/\sigma$ (diagonal volatility only).
 - `hrp` clusters active strategies by single-linkage correlation distance and allocates across splits by inverse cluster variance without inverting the covariance matrix (López de Prado, 2016, #600).
-- `shrunk_min_variance` applies Ledoit and Wolf (2004) linear shrinkage toward the constant-correlation target and solves long-only minimum variance (Jagannathan & Ma, 2003, #619, #620).
+- `shrunk_min_variance` applies Ledoit and Wolf (2004) linear shrinkage toward the constant-correlation target and solves long-only minimum variance (Jagannathan & Ma, 2003, #619, #620). It doesn't read the cost of a trade. A version that does is not a weighting here, because it did not beat the others by enough (`docs/analyses/convex-weighting.md`, #3784).
 
 With `shared_pool`, each strategy asks for the gross exposure of its targets now, at most `cap`. When the requests sum to 1 or less, each strategy gets its request, and the rest stays in bills. When they sum to more, each request is scaled down pro rata so that they sum to 1. The rule reads only the targets now, so it has no window (`portfolio_weights.shared_pool`).
 
