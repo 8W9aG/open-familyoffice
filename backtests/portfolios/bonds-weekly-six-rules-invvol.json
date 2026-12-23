@@ -2,6 +2,7 @@
   "portfolio": "bonds-weekly-six-rules-invvol",
   "fingerprint": "af7bee06deac97475d2626c16cbbc8ef91c743538ed7e4a40c5e0da4cd62f098",
   "context": "b0e53a41f68ab4c43dc4da278a52d2790423ffa13d19fff3634685a8a0673d34",
+  "protocol": 15,
   "run": "2026-12-16T07:18:04.691558+00:00",
   "start": "1993-04-02T05:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0041, one-sided p 0.5434 over 405 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.000227 (#2948), and its mean excess over the benchmark is -0.000001"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0687, one-sided p 0.9126 over 405 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.009170 (#2948), and its mean excess over the benchmark is -0.000038"
     },
     {
       "name": "maximum drawdown",
@@ -62,6 +63,11 @@
       "name": "risk-free rate",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#461): idle cash earns FRED's three-month bill rate (DTB3), from its first known rate: the first 1 period(s) earn nothing"
+    },
+    {
+      "name": "tax",
+      "passed": false,
+      "reason": "eurusd-carry-calm-fx, eurusd-carry-real-value held short positions, which the tax rules here don't cover: before tax for each of these, and the other sleeves after tax under uk, with open positions not sold at the end"
     }
   ],
   "strategy, net": {

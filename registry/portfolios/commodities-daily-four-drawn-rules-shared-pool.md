@@ -105,3 +105,5 @@ Each member's capital usage, return contribution and risk share in the shared po
 ## Literature
 
 All cited sources are already covered in `docs/literature/` or open issues: DeMiguel, Garlappi and Uppal (2009) in `docs/literature/optimal-versus-naive-diversification.md`, Jensen, Johnson and Mercer (2000) #1957, Kang, Rouwenhorst and Tang (2020) #1107, Kwan (1996) #1483 and Kaunitz, Zhong and Kreiner (2017) #67. No new literature issue was opened.
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.2316 to 0.2159, with a one-sided p-value of 0.0002. The cost is small because most of the return comes from bets, which are exempt. The verdict is still "paper trade". The returns in the record and in the text above stay before tax.

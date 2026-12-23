@@ -91,3 +91,5 @@ No dataset would change the verdict of this combination, so the spec lists none 
 ## Literature
 
 The thesis cites DeMiguel, Garlappi and Uppal (2009), which `docs/literature/optimal-versus-naive-diversification.md` covers, and the members' sources, which their own write-ups cover. No literature issue was opened.
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills is −0.0391, so the check still fails. The run is also the first with price impact (#3492). The verdict is still "rejected". The returns in the record and in the text above stay before tax.

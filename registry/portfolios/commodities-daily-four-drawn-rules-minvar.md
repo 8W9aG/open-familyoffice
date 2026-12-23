@@ -95,3 +95,5 @@ The first run of this spec used a store that had no `fred/FEDFUNDS`. `--pull` ha
 ## Literature
 
 Each source that the thesis cites already has a page in `docs/literature/` or an issue: Ledoit and Wolf (2004), Jagannathan and Ma (2003) and DeMiguel, Garlappi and Uppal (2009) in `docs/literature/`, Jensen, Johnson and Mercer (2000) #1957, Kang, Rouwenhorst and Tang (2020) #1107, Kwan (1996) #1483 and Kaunitz, Zhong and Kreiner (2017) #67. No new literature issue was opened.
+
+**Note, 2026-12-23 (#3970): the check "excess after costs and tax" is now after tax.** Before, the harness took no tax off a pool of mixed kinds of strategy, although the check's name said so. The monthly gap over bills falls from 0.0692 to 0.0145, and its one-sided p-value rises from 0.11 to 0.40. The check failed before too. The verdict is still "rejected". The returns in the record and in the text above stay before tax.

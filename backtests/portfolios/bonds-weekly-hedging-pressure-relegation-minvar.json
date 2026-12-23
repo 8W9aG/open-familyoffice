@@ -2,6 +2,7 @@
   "portfolio": "bonds-weekly-hedging-pressure-relegation-minvar",
   "fingerprint": "6b4b4d816b478118e737f6549784ee423333d49361e931518e332f3fe1dab8b9",
   "context": "1476cd6ab34290aae396aa8948c83229a0dcff3b0b33be9cf52f3564cc352ef2",
+  "protocol": 15,
   "run": "2026-12-16T07:17:29.666622+00:00",
   "start": "2000-08-12T00:00:00+00:00",
   "end": "2026-12-15T05:00:00+00:00",
@@ -26,7 +27,7 @@
     {
       "name": "excess after costs and tax",
       "passed": false,
-      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by 0.0508, one-sided p 0.1918 over 314 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is 0.008178 (#2948), and its mean excess over the benchmark is 0.000012"
+      "reason": "its monthly Sharpe ratio over the bills beats the benchmark's by -0.0228, one-sided p 0.6574 over 314 month(s), not at most the level 10% with a gap above 0 (#3583); per period the gap is -0.003643 (#2948), and its mean excess over the benchmark is -0.000006"
     },
     {
       "name": "maximum drawdown",
@@ -62,6 +63,11 @@
       "name": "risk-free rate",
       "passed": true,
       "reason": "a warning that doesn't change the verdict (#461): idle cash earns FRED's three-month bill rate (DTB3), from its first known rate: the first 1 period(s) earn nothing"
+    },
+    {
+      "name": "tax",
+      "passed": true,
+      "reason": "after tax under uk, with open positions not sold at the end"
     }
   ],
   "strategy, net": {

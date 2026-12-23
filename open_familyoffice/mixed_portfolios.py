@@ -9,7 +9,8 @@ football rule has no price bars. So each member runs alone, by its kind:
   (:func:`price_sleeves.sleeve`).
 
 :func:`betting_portfolios.evaluate` then holds the runs as sleeves of one bankroll, on the union
-of their times. It judges the bankroll against cash.
+of their times. It judges the bankroll against cash, after the tax of all the sleeves in one
+return (:mod:`pooling.sleeve_tax`, #3970).
 """
 
 from __future__ import annotations
@@ -129,8 +130,8 @@ def evaluate_mixed(registry: Registry, portfolio: Portfolio, store: Store, at: d
         store: The store, with the match tables, the contracts and the price series that the
             members read, and the bill rate.
         at: When the evaluation is made.
-        settings: The venue, the tax regime, the capital, the feed and StepM's seed, for the
-            price sleeves.
+        settings: The venue, the tax regime, the capital, the feed and StepM's seed. The
+            regime and the capital also set the tax of the whole portfolio.
 
     Returns:
         The evaluation, from :func:`betting_portfolios.evaluate`, with the sleeves in the
@@ -165,4 +166,5 @@ def evaluate_mixed(registry: Registry, portfolio: Portfolio, store: Store, at: d
     horizon = finest([registry.strategies[h.strategy].horizon for h in portfolio.holdings])
     if portfolio.pool is not None:  # its gates' labels read the store (#3485)
         portfolio = replace(portfolio, pool=labelled(portfolio.pool, ordered, store))
-    return bp.evaluate(portfolio, ordered, horizon, at, bill_records=bills, seed=settings.seed)
+    return bp.evaluate(portfolio, ordered, horizon, at, bill_records=bills, seed=settings.seed,
+                       regime=settings.regime, capital=settings.capital)  # fmt: skip
