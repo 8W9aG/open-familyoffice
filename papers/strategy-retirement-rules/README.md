@@ -240,3 +240,11 @@ The maintainer posed the research question. Antigravity (Gemini) designed the ex
 | MC `break_t0_neg` (S=-0.5) | PSR-break | 97.9% | 1.17 | -- | 19.0% |
 | MC `break_t0_neg` (S=-0.5) | SPRT | 95.5% | 3.58 | -- | 1.9% |
 | MC `break_t0_neg` (S=-0.5) | Reset-SPRT | 98.9% | 3.25 | -- | 3.3% |
+
+## Addenda
+
+### 2026-12-23
+
+**The returns are before UK tax on gains and dividends (#3964).** The Method (*Terms and setup*) says that the harness evaluates each strategy net of UK tax. The harness applies that tax only to the excess over a benchmark, as in the verdict's check. This study reads the return series of each backtest record, which is net of spreads, commissions and financing and before that tax. One tax is in the returns. Each dividend is net of the tax withheld at source, which is 15% on a US dividend for a UK holder.
+
+No number in this paper changes. The backtest half and the forward half of each strategy have the same basis, so the comparison of the rules holds as it stands. The paper does not test whether tax would change the ranking of the rules.

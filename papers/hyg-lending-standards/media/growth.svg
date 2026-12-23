@@ -30,8 +30,8 @@ text{font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetic
 @keyframes g0{0%{opacity:0}0.0%{opacity:1}100%{opacity:1}}.g0{animation:g0 9s step-end infinite;opacity:1}@keyframes g1{0%{opacity:0}20.0%{opacity:1}100%{opacity:1}}.g1{animation:g1 9s step-end infinite;opacity:1}@keyframes g2{0%{opacity:0}40.0%{opacity:1}100%{opacity:1}}.g2{animation:g2 9s step-end infinite;opacity:1}@keyframes g3{0%{opacity:0}60.0%{opacity:1}100%{opacity:1}}.g3{animation:g3 9s step-end infinite;opacity:1}@keyframes gc0{0%{opacity:0}0.0%{opacity:1}20.0%{opacity:0}100%{opacity:0}}.gc0{animation:gc0 9s step-end infinite;opacity:0}@keyframes gc1{0%{opacity:0}20.0%{opacity:1}40.0%{opacity:0}100%{opacity:0}}.gc1{animation:gc1 9s step-end infinite;opacity:0}@keyframes gc2{0%{opacity:0}40.0%{opacity:1}60.0%{opacity:0}100%{opacity:0}}.gc2{animation:gc2 9s step-end infinite;opacity:0}@keyframes gc3{0%{opacity:0}60.0%{opacity:1}100%{opacity:1}}.gc3{animation:gc3 9s step-end infinite;opacity:1}</style>
 <rect class="bg" width="760" height="504" rx="10"/>
 <text x="20.0" y="30.0" class="title">The rule grew 1 to 2.55 against HYG&#x27;s 2.08, most of the gap from staying out in 2008</text>
-<text x="20.0" y="50.0" class="sub">The growth of 1 at each month end, net of costs and UK tax for the rule. Shaded: the quarters in which</text>
-<text x="20.0" y="68.0" class="sub">the rule held bills. The third line holds HYG at the rule&#x27;s mean exposure and bills for the rest</text>
+<text x="20.0" y="50.0" class="sub">The growth of 1 at each month end, net of costs and before UK tax for the rule. Shaded: the quarters in</text>
+<text x="20.0" y="68.0" class="sub">which the rule held bills. The third line holds HYG at the rule&#x27;s mean exposure and bills for the rest</text>
 <path class="grid" d="M60.0 396.0L610.0 396.0"/>
 <text x="53.0" y="400.0" class="small" text-anchor="end">0.5</text>
 <path class="grid" d="M60.0 335.1L610.0 335.1"/>

@@ -183,7 +183,8 @@ def page(results: Mapping[str, Mapping[str, Mapping[str, Any]]], at: datetime,
         "# The shared pool against equal weights (#1427)",
         "",
         f"Run on {at.date().isoformat()} by `scripts/shared_pool_study.py`, net of costs, at "
-        "the IBKR US stocks venue with UK tax. The Sharpe ratio is over the bill rate, a year. "
+        "the IBKR US stocks venue. The returns are before UK tax, which only the verdict's check "
+        "of the excess applies. The Sharpe ratio is over the bill rate, a year. "
         f"`{EVENT_ID}` is the study's own portfolio of {', '.join(EVENTS)}. It is not in the "
         "registry. Each run is a trial in the ledger.",
         "",

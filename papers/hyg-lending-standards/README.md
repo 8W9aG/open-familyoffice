@@ -1,6 +1,6 @@
 # High-Yield Bonds While Banks Ease Their Lending Standards: A Rule That Missed Three Sell-Offs
 
-A quarterly rule holds HYG, a high-yield corporate bond fund, when the Federal Reserve's survey of bank loan officers shows less net tightening of business-loan standards than the survey before, and holds Treasury bills otherwise. We test it from July 2007 to December 2026, net of trading costs and UK tax, as the first of four trials of its family. The rule earned 4.93% a year with a maximum drawdown of 10.3%, against 3.83% and 35.2% for HYG bought and held, and its Sharpe ratio over bills was 0.58 against 0.26. Its deflated Sharpe ratio was 0.964 over two trials, so the evaluator gave it the verdict "paper trade". A third trial of the family, in December 2026, lowered it to 0.907, under the level of 0.95, so the verdict is now "rejected". A fourth trial lowered it to 0.894, and a fifth to 0.893. The edge is narrower than these numbers suggest. The rule held bills through each of HYG's three largest falls, in 2007–2008, 2020 and 2022, where HYG lost 35%, 22% and 16%. From 2010 on, its Sharpe ratio equals HYG's (0.35 against 0.35). Random timing with the same number of quarters in HYG matched the rule in 1.1% of draws over the whole sample, but in 32% of draws from 2010. A block-bootstrap interval on the Sharpe-ratio difference runs from −0.12 to 0.72. So the excess over HYG comes from 2007–2009 alone. Avoiding the falls of 2020 and 2022 did not lift the rule's Sharpe ratio above HYG's after 2009, because other quarters offset it. The rule appears to be a crash filter whose record rests on one crisis. A paper trade cannot detect a Sharpe ratio of 0.35 in less than about 50 years, so it should check that the rule acts as specified, not that it has an edge.
+A quarterly rule holds HYG, a high-yield corporate bond fund, when the Federal Reserve's survey of bank loan officers shows less net tightening of business-loan standards than the survey before, and holds Treasury bills otherwise. We test it from July 2007 to December 2026, net of trading costs and before UK tax, as the first of four trials of its family. The rule earned 4.93% a year with a maximum drawdown of 10.3%, against 3.83% and 35.2% for HYG bought and held, and its Sharpe ratio over bills was 0.58 against 0.26. Its deflated Sharpe ratio was 0.964 over two trials, so the evaluator gave it the verdict "paper trade". A third trial of the family, in December 2026, lowered it to 0.907, under the level of 0.95, so the verdict is now "rejected". A fourth trial lowered it to 0.894, and a fifth to 0.893. The edge is narrower than these numbers suggest. The rule held bills through each of HYG's three largest falls, in 2007–2008, 2020 and 2022, where HYG lost 35%, 22% and 16%. From 2010 on, its Sharpe ratio equals HYG's (0.35 against 0.35). Random timing with the same number of quarters in HYG matched the rule in 1.1% of draws over the whole sample, but in 32% of draws from 2010. A block-bootstrap interval on the Sharpe-ratio difference runs from −0.12 to 0.72. So the excess over HYG comes from 2007–2009 alone. Avoiding the falls of 2020 and 2022 did not lift the rule's Sharpe ratio above HYG's after 2009, because other quarters offset it. The rule appears to be a crash filter whose record rests on one crisis. A paper trade cannot detect a Sharpe ratio of 0.35 in less than about 50 years, so it should check that the rule acts as specified, not that it has an edge.
 
 **Status:** Preprint. Work left: #1919 (credit and term factors), #2781 (this rule's numbers after tax under the UK offshore-fund rules).
 
@@ -14,7 +14,7 @@ The family has a fourth trial, `vwehx-lending-standards-level-or-easing` (`draw-
 
 ## Note of 12 December 2026
 
-The harness now taxes a gain on a US-listed fund that is not an HMRC reporting fund as income (#2746). VWEHX is not one, so the family's second and fourth trials, `vwehx-lending-standards` and `vwehx-lending-standards-level-or-easing`, now get the verdict "candidate". After tax, each one's mean return over the fund falls below zero. HYG is not a reporting fund either. This rule's record predates the change, so the figures in the text that are net of tax treat HYG's gains as capital gains. Its verdict stays "rejected" under either model. The deflated Sharpe ratio over four trials, 0.894, is under 0.95, and the excess test, the one check that reads tax, cannot raise a verdict that fails it. #2781 reruns the rule under the new tax.
+The harness now taxes a gain on a US-listed fund that is not an HMRC reporting fund as income (#2746). VWEHX is not one, so the family's second and fourth trials, `vwehx-lending-standards` and `vwehx-lending-standards-level-or-easing`, now get the verdict "candidate". After tax, each one's mean return over the fund falls below zero. HYG is not a reporting fund either. This rule's record predates the change, so its mean excesses over HYG and AGG, which are after tax, treat HYG's gains as capital gains. Its verdict stays "rejected" under either model. The deflated Sharpe ratio over four trials, 0.894, is under 0.95, and the excess test, the one check that reads tax, cannot raise a verdict that fails it. #2781 reruns the rule under the new tax.
 
 ## Note of 20 December 2026
 
@@ -30,7 +30,7 @@ This paper tests that rule on HYG, the iShares iBoxx high-yield corporate bond f
 
 Our contributions are:
 
-- A test of the rule from 2007 to 2026, net of costs and UK tax, against HYG bought and held and against HYG held at the rule's own mean exposure.
+- A test of the rule from 2007 to 2026, net of costs and before UK tax, against HYG bought and held and against HYG held at the rule's own mean exposure.
 - A split of the result by period and by sell-off, which shows that the rule's whole excess Sharpe ratio comes from 2007–2009.
 - A random-timing null that holds HYG in as many quarters as the rule. It separates the value of the rule's timing from the value of being out of HYG half the time.
 - The length of paper trade that the measured Sharpe ratios imply, and what a paper trade can check in a shorter time.
@@ -55,7 +55,7 @@ $$D_q < D_{q-1},$$
 
 that is, when the newest survey shows less net tightening than the survey before it. Otherwise it holds three-month Treasury bills. Each survey value is read from FRED's vintages as it was published, so no revision that came later enters the decision. The rule has one parameter, the lag of one survey, which was set before the test as the shortest change that the survey gives.
 
-**Data and venue.** HYG's daily prices come from Yahoo Finance, from 3 July 2007 to 2 December 2026, which gives 4,886 daily returns. HYG trades on NYSE Arca, a regulated venue. Idle cash earns the three-month Treasury bill rate, FRED series `DTB3`. The costs are those of Interactive Brokers' fixed plan for US stocks and ETFs, with a quoted spread of 1 basis point for HYG. The tax is the UK regime for the tax year 2026/27, with the harness's 15% US tax withheld on the fund's distributions, and with open positions not sold at the end.
+**Data and venue.** HYG's daily prices come from Yahoo Finance, from 3 July 2007 to 2 December 2026, which gives 4,886 daily returns. HYG trades on NYSE Arca, a regulated venue. Idle cash earns the three-month Treasury bill rate, FRED series `DTB3`. The costs are those of Interactive Brokers' fixed plan for US stocks and ETFs, with a quoted spread of 1 basis point for HYG. The tax is the UK regime for the tax year 2026/27, with the harness's 15% US tax withheld on the fund's distributions, and with open positions not sold at the end. The harness applies the UK tax on gains and dividends only to the mean excess over a benchmark, as in the verdict's test. The returns in the tables and the figures are before that tax and net of the US tax withheld.
 
 **The measures.** The Sharpe ratio is the mean daily return over bills divided by its standard deviation, times $\sqrt{252}$. The return a year compounds the total return over the calendar span. The maximum drawdown is the largest fall of compounded wealth from a peak, as a share of the peak. Turnover is the mean absolute change of weight a day. Capital efficiency is the mean profit over the mean capital held. The beta is the slope of the rule's daily returns on HYG's.
 
@@ -71,7 +71,7 @@ that is, when the newest survey shows less net tightening than the survey before
 
 Over the whole sample, the rule beat HYG on every measure in Table 1. It earned 4.93% a year against HYG's 3.83%, with 5.95% volatility against 10.83%, so its Sharpe ratio over bills was 0.58 against 0.26. Its maximum drawdown was 10.3%, less than a third of HYG's 35.2%. The rule held HYG in 39 of 78 quarters, with a beta of 0.30 to HYG, and its costs took 5.4% of its Sharpe ratio before costs. The exposure-matched null earned only 2.82% a year, with a drawdown of 18.2%. So half the exposure alone does not explain the result: the rule earned more than HYG with about half of HYG's exposure.
 
-**Table 1.** The rule net of costs and UK tax, HYG bought and held, and HYG held at the rule's mean exposure of 49.8% with bills for the rest, from 3 July 2007 to 2 December 2026 (4,886 daily returns). The Sharpe ratio is over bills, a year.
+**Table 1.** The rule net of costs and before UK tax, HYG bought and held, and HYG held at the rule's mean exposure of 49.8% with bills for the rest, from 3 July 2007 to 2 December 2026 (4,886 daily returns). The Sharpe ratio is over bills, a year.
 
 | | The rule, net | HYG bought and held | HYG at the rule's exposure |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ Figure 1 shows where the gap opens. The rule and HYG start together in mid-2007.
 
 ![Figure 1: the growth of 1 in the rule, HYG and the exposure-matched null, with the quarters out of HYG shaded](media/growth.svg)
 
-**Figure 1.** The growth of 1 at each month end, from July 2007 to December 2026. The rule is net of costs and UK tax. The shaded bands are the quarters in which the rule held bills. The animation adds HYG, then the shaded quarters, then the rule, then the exposure-matched null, and the last frame shows all four.
+**Figure 1.** The growth of 1 at each month end, from July 2007 to December 2026. The rule is net of costs and before UK tax. The shaded bands are the quarters in which the rule held bills. The animation adds HYG, then the shaded quarters, then the rule, then the exposure-matched null, and the last frame shows all four.
 
 ## Where does the excess come from?
 
@@ -108,7 +108,7 @@ The sell-offs tell the same story at a finer scale. Figure 2 takes HYG's three l
 
 ![Figure 2: the return of each series from HYG's peak to its trough, in HYG's three largest falls](media/selloffs.svg)
 
-**Figure 2.** The return from HYG's peak to its trough in each of HYG's three largest falls that do not overlap: 20 September 2007 to 20 November 2008, 14 February to 23 March 2020, and 28 December 2021 to 27 September 2022. The rule is net of costs and UK tax.
+**Figure 2.** The return from HYG's peak to its trough in each of HYG's three largest falls that do not overlap: 20 September 2007 to 20 November 2008, 14 February to 23 March 2020, and 28 December 2021 to 27 September 2022. The rule is net of costs and before UK tax.
 
 The 2020 sell-off needs care. It came from a pandemic, not from a credit cycle. The rule held bills in the first quarter of 2020 because the newest survey that was public on 1 January 2020 showed more net tightening than the survey before it. That survey came before the pandemic, so the decision was right for a reason that the mechanism does not explain. The rule then held HYG in the second quarter of 2020, and held bills in the third and fourth quarters, when HYG recovered.
 

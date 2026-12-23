@@ -68,7 +68,7 @@ def wealth(lines: list[dict]) -> str:  # long-function: two panels, growth and f
         ],
         [
             "Month-end growth of 1 on a log scale (top) and fall from peak in percent (bottom), "
-            "net of costs and UK tax,",
+            "net of costs and before UK tax,",
             "November 1997 to December 2026. The pair was picked after the result was known.",
         ],
         f"Two stacked line charts. Wealth ends at {end['pool']:.2f} for the pool, "
@@ -170,8 +170,8 @@ def mixes(lines: list[dict]) -> str:
             f"together ({value[MIXES[4][1]]:.2f})",
         ],
         [
-            "The daily Sharpe ratio over bills, 1997 to 2026, net of costs and UK tax, of pools "
-            "of some of the four members.",
+            "The daily Sharpe ratio over bills, 1997 to 2026, net of costs and before UK tax, "
+            "of pools of some of the four members.",
             "Each member keeps its own size, and the money of a member left out stays in bills.",
         ],
         "Horizontal bars: " + "; ".join(f"{s} {value[s]:.3f}" for s in order) + ".",
