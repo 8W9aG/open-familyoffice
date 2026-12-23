@@ -2,26 +2,26 @@
 
 The page leads with a badge for the verdict and a row of numbers against buy and hold (#960).
 A strategy can have two records: its backtest in the repo (#874) and its evaluation on the
-Volume. The badge uses the evaluation on the Volume when there is one (:func:`chosen`), as
-the strategies' index does. When both exist, :func:`compare` sets them side by side, so a
-disagreement shows. The checks split into the verdict's checks and the warnings, which
-start with :data:`evaluation.WARNING`.
+Volume. ``phases.judged.choose`` says which one counts (#3942), here and on the index. When both
+exist, :func:`compare` sets them side by side, so a disagreement shows. The checks split into
+the verdict's checks and the warnings, which start with :data:`evaluation.WARNING`.
 """
 
 from __future__ import annotations
 
 import math
-import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
 from open_familyoffice.backtests import BENCHMARK, NET, Recorded
 from open_familyoffice.charts.monte_carlo import section as monte_carlo
-from open_familyoffice.evaluation import WARNING, Evaluation
+from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.heat_table import heat
 from open_familyoffice.labels import SUMMARY, label, periods_a_year, rho_of, summary, text, yearly
+from open_familyoffice.phases.judged import Choice
+from open_familyoffice.site_parts.checks import checks as checks
 from open_familyoffice.tearsheet import CVAR, SORTINO, Part
 from open_familyoffice.tearsheet_members import (
     LONG as LONG,
@@ -35,6 +35,7 @@ from open_familyoffice.tearsheet_members import (
 from open_familyoffice.tearsheet_members import (
     group_warnings as group_warnings,
 )
+from open_familyoffice.verdict import PROTOCOL
 
 REPO = "backtest in the repo"  # the badge's source for a recorded backtest (#874)
 VOLUME = "evaluation on the Volume"  # the badge's source for the store's latest evaluation
@@ -81,13 +82,10 @@ class Badge:
 
 
 def chosen(record: Evaluation | None, kept: Recorded | None) -> Badge | None:
-    """The record that counts: the evaluation on the Volume, else the backtest in the repo.
-
-    The evaluation on the Volume runs on the project's data and counts the project's trials.
-    The backtest in the repo runs on a local pull, and counts the trials of its own store.
+    """The badge of the record that counts.
 
     Args:
-        record: The store's latest evaluation, or None.
+        record: The store's evaluation when it counts (``judged.choose``), or None.
         kept: The recorded backtest, or None.
 
     Returns:
@@ -390,22 +388,37 @@ def _metric(name: str, values: dict[str, Any]) -> str:
     return "—" if found is None else text(name, found)
 
 
-def compare(record: Evaluation | None, kept: Recorded | None) -> list[Row]:
+def compare(record: Evaluation | None, kept: Recorded | None,
+            choice: Choice | None = None) -> list[Row]:  # fmt: skip
     """The two records side by side, or nothing unless the strategy has both.
 
     Args:
         record: The store's latest evaluation, or None.
         kept: The recorded backtest, or None.
+        choice: The choice between them, for the version of the rule that judged each.
 
     Returns:
-        A row for the verdict, the run, the span, the periods, the trials and each metric of
-        :data:`COMPARED`.
+        A row for the verdict, the rule's version, the run, the span, the periods, the trials
+        and each metric of :data:`COMPARED`.
     """
     if record is None or kept is None:
         return []
     k = kept.record
     return [
         Row("Verdict", str(k["verdict"]), record.verdict),
+        *(
+            [
+                Row(
+                    "Decision rule",
+                    *(
+                        f"Protocol {v}" if v else "Not recorded"
+                        for v in (choice.repo, choice.protocol)
+                    ),
+                )
+            ]
+            if choice
+            else []
+        ),
         Row("Run on", day(kept.run), day(record.at)),
         Row(
             "Span",
@@ -416,31 +429,6 @@ def compare(record: Evaluation | None, kept: Recorded | None) -> list[Row]:
         Row("Trials", "Its own run's", f"{record.trials:,}"),
         *(Row(label(n), _metric(n, k["metrics"]), _metric(n, record.metrics)) for n in COMPARED),
     ]
-
-
-def checks(found: Iterable[Any]) -> tuple[list[Shown], list[Shown]]:
-    """The verdict's checks, then the warnings that don't change it.
-
-    Args:
-        found: The checks: ``evaluation.Check`` objects, or a recorded backtest's mappings
-            with the same keys.
-
-    Returns:
-        Both lists, each in the record's order.
-    """
-    verdict: list[Shown] = []
-    warnings: list[Shown] = []
-    for c in found:
-        get = c.get if isinstance(c, dict) else lambda key, c=c: getattr(c, key)
-        reason, issue = str(get("reason")), None
-        warning = reason.startswith(WARNING)
-        if warning:
-            match = re.match(r"\s*\((#\d+)\):?\s*", reason[len(WARNING) :])
-            issue = match.group(1) if match else None
-            reason = reason[len(WARNING) + (match.end() if match else 0) :].lstrip(" :")
-        shown = Shown(str(get("name")), bool(get("passed")), reason[:1].upper() + reason[1:], issue)
-        (warnings if warning else verdict).append(shown)
-    return verdict, warnings
 
 
 def metrics(record: Evaluation | None, kept: Recorded | None,
@@ -459,24 +447,27 @@ def metrics(record: Evaluation | None, kept: Recorded | None,
         return kept.metrics if kept is not None else []
     per_year = periods_a_year(len(record.series), record.start, record.end)
     found = [yearly(n, e.value, e.se, per_year if record.series else None, rho_of(record.metrics))
-             for n, e in record.metrics.items()]  # fmt: skip
+             for n, e in record.metrics.items() if n != PROTOCOL]  # fmt: skip
     extra = backtest.numbers if backtest is not None else ()
     return found + [(name, value) for name, value in extra if name in (SORTINO, CVAR)]
 
 
 def view(record: Evaluation | None, kept: Recorded | None, backtest: Part | None,
-         paper: Part | None, unit: Any = None) -> dict[str, Any]:  # fmt: skip
+         paper: Part | None, unit: Any = None,
+         choice: Choice | None = None) -> dict[str, Any]:  # fmt: skip
     """Everything the page shows from a unit's records, for its template.
 
     Args:
-        record: The store's latest evaluation, or None.
+        record: The store's evaluation when it counts, or None.
         kept: The recorded backtest, or None.
         backtest: The backtest's part, from the evaluation's series, or None.
         paper: The paper record's part, or None.
         unit: The strategy or portfolio, for its benchmark's name, or None for buy and hold.
+        choice: The choice between the two records (#3942), or None.
 
     Returns:
-        ``badge``, ``tiles``, ``benchmark_note``, ``over_bills`` (#1534), ``rows``, ``metrics``,
+        ``badge``, ``superseded`` (when the evaluation that the repo's record replaces was made,
+        or None), ``tiles``, ``benchmark_note``, ``over_bills`` (#1534), ``rows``, ``metrics``,
         ``verdict_checks``, ``warnings``, ``warning_groups`` (#3117), ``backtest_heat``,
         ``paper_heat``, ``monte_carlo``.
     """
@@ -486,9 +477,11 @@ def view(record: Evaluation | None, kept: Recorded | None, backtest: Part | None
     verdict, all_warnings = checks(found)
     unique_warnings, grouped_warnings = group_warnings(all_warnings)
     sides = _sides(record, kept, cash)
-    return {"badge": chosen(record, kept), "tiles": tiles(record, kept, against, cash),
-            "benchmark_note": note, "over_bills": sides is not None and sides[2],
-            "rows": compare(record, kept), "verdict_checks": verdict, "warnings": unique_warnings,
-            "warning_groups": grouped_warnings, "metrics": metrics(record, kept, backtest),
-            "backtest_heat": heat(backtest), "paper_heat": heat(paper),
-            "monte_carlo": monte_carlo(record, kept)}  # fmt: skip
+    old = choice.old if choice is not None else None
+    return {"badge": chosen(record, kept), "superseded": when(old.at) if old else None,
+            "tiles": tiles(record, kept, against, cash), "benchmark_note": note,
+            "over_bills": sides is not None and sides[2],
+            "rows": compare(record or old, kept, choice), "verdict_checks": verdict,
+            "warnings": unique_warnings, "warning_groups": grouped_warnings,
+            "metrics": metrics(record, kept, backtest), "backtest_heat": heat(backtest),
+            "paper_heat": heat(paper), "monte_carlo": monte_carlo(record, kept)}  # fmt: skip

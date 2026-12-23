@@ -15,6 +15,7 @@ _SPEC = importlib.util.spec_from_file_location("next_issue", SCRIPTS / "next_iss
 next_issue = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(next_issue)
 import promote  # noqa: E402  (the module that the preflight imports)
+import statuses  # noqa: E402  (and this one)
 
 ME = {"login": next_issue.issue_state.MAINTAINER}
 ISSUE_LINKS = next_issue.issue_links  # the real one, before the fixture replaces it
@@ -30,6 +31,7 @@ def no_comments(monkeypatch):
     monkeypatch.setattr(next_issue, "active_claim", lambda number: None)
     monkeypatch.setattr(graph_versions, "rebuild_due", lambda issues: None)
     monkeypatch.setattr(promote, "line", lambda: None)
+    monkeypatch.setattr(statuses, "due", list)
 
 
 def _issue(number, area, prio=None, created="2026-11-01", extra=()):
@@ -326,7 +328,8 @@ def test_preflight_lists_a_promotion_that_is_due(monkeypatch):
     monkeypatch.setattr(next_issue, "open_issues_all", list)
     monkeypatch.setattr(next_issue, "linear_states", dict)
     monkeypatch.setattr(unit_papers, "missing", list)
-    assert next_issue.preflight() == ["promotion due: mix"]
+    monkeypatch.setattr(statuses, "due", lambda: ["demotion due: strategies/pair"])
+    assert next_issue.preflight() == ["promotion due: mix", "demotion due: strategies/pair"]
 
 
 def test_an_answered_issue_whose_reply_is_claimed_is_skipped_as_resumed(monkeypatch):

@@ -253,7 +253,7 @@ def test_facts_date_each_strategy_and_each_portfolio_from_its_own_folder(tmp_pat
     assert si.facts("tickers", [unit], None, tmp_path, None, tmp_path) == {}
 
 
-def test_an_evaluation_wins_and_the_backtest_isnt_read(tmp_path, monkeypatch):
+def test_an_evaluation_with_no_backtest_gives_the_row(tmp_path, monkeypatch):
     record = _record(_series([0.01, -0.02, 0.03, 0.01]))
 
     class Store:
@@ -266,11 +266,8 @@ def test_an_evaluation_wins_and_the_backtest_isnt_read(tmp_path, monkeypatch):
         def evaluations(self, _kind, _id):
             return [record]
 
-    def unread(*_args):
-        raise AssertionError("the backtest is read only when there is no evaluation")
-
     monkeypatch.setattr(si, "Climbs", Store)
-    monkeypatch.setattr(si, "kept", unread)
+    monkeypatch.setattr(si, "kept", lambda *_args: None)
     monkeypatch.setattr(si, "added", lambda _root, _kind: {})
     found = si.facts("strategies", [SimpleNamespace(id="a")], tmp_path, tmp_path, None, tmp_path)
     assert found["a"]["row"].verdict == "candidate" and found["a"]["row"].score == 0.25

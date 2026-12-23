@@ -92,6 +92,29 @@ class Evaluations(Store):
         return version in tried
 
 
+def failure(kind: str, unit: Any, store: Path, record: Any) -> dict[str, Any] | None:
+    """A strategy's latest failed automatic evaluation, if it is newer than its evaluation (#894).
+
+    Args:
+        kind: The unit's kind.
+        unit: The unit.
+        store: The store folder.
+        record: The unit's latest evaluation, or None.
+
+    Returns:
+        The failure's ``at`` and ``reason``, and ``changed``: True when the strategy has
+        changed since, so it will be tried again. None when there is no newer failure.
+    """
+    if kind != "strategies":
+        return None
+    found = Evaluations(store).failures(unit.id)
+    if not found or (record is not None and record.at >= found[-1]["at"]):
+        return None
+    last = found[-1]
+    return {"at": last["at"], "reason": last["reason"],
+            "changed": last["fingerprint"] != fingerprint(unit)}  # fmt: skip
+
+
 def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime,
                  venue: str = VENUE, regime: str = REGIME) -> Evaluation:  # fmt: skip
     """Put a strategy through the harness, stamp its fingerprint, and record it.

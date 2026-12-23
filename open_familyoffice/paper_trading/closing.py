@@ -32,6 +32,22 @@ from open_familyoffice.store import Store
 CLOSE_WITHIN = timedelta(hours=1)  # the closing pull comes in this time before a kick-off
 
 
+def unrecorded(ledger: Sequence[Mapping[str, Any]]) -> bool:
+    """Whether a ledger has a result that no recorded period covers yet (#3942).
+
+    A bet settles during a day, and the tick records that day's return after midnight.
+
+    Args:
+        ledger: The ledger's lines.
+
+    Returns:
+        True when the newest result is later than the end of the newest period.
+    """
+    results = [str(line["at"]) for line in ledger if line.get("settled")]
+    ends = [str(end) for line in ledger for end, *_ in line.get("returns", [])]
+    return max(results, default="") > max(ends, default="")
+
+
 def placed(ledger: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """Every bet in a ledger, each with the time of its decision as ``placed``.
 

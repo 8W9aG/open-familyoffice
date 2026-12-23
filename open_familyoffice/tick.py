@@ -458,8 +458,9 @@ def run(
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
         report.pulls.update(betting_paper.pull(registry, store, now, odds))  # #3252
+        settling = {s.id for s in betting_paper.active(registry, store)}  # with open bets (#3942)
         for s in registry.strategies.values():
-            if s.status != LIVE:
+            if s.status != LIVE and s.id not in settling:
                 continue
             if event_replay.is_contracts(registry, s):  # a list of orders, not targets (#1755)
                 report.actions[f"strategies/{s.id}"] = contract_paper.act(registry, store, s, now)
