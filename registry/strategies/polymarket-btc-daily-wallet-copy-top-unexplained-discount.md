@@ -2,6 +2,12 @@
 
 Draw `draw-1223204023`: a revise draw for an hourly strategy in the prediction markets market. It revises `polymarket-btc-daily-wallet-copy-top-discount`. This thesis was written before any test.
 
+## In brief
+
+- **Claim:** A side that skilled wallets bought, and that then fell 2c with no help from Bitcoin, is too cheap.
+- **Rule:** Each hour, buy the top 20 wallets' side at 2c or more below their price, unless Bitcoin moved against it that hour, and hold it.
+- **Result:** Sharpe +0.40 and +12.4% a year, against bills' +4.0% a year, from 2025 to 2026, with a drawdown of 24.3%; rejected.
+
 ## The claim
 
 The 20 most skilled wallets in Polymarket's daily Bitcoin up-or-down markets sometimes buy a side on net in the last hour, and that side then trades 2c or more below the price that they paid. When Bitcoin's own price didn't move against the side in that hour, the lower price is pressure and not news. A taker who buys the side then, and holds it to resolution, earns more than bills.
@@ -61,3 +67,45 @@ Step 6 adds no parameter to set: zero is the only threshold, and the window is t
 Expected: well under the parent's 404 positions, a mean return per dollar above the parent's +2.1%, and a verdict of rejected, because few positions give a wide error.
 
 Refuted if the mean return on each dollar staked is at or below 0, if it is at or below the parent's, or if the bankroll earns at or below bills over the test.
+
+## The test
+
+`uv run python scripts/backtest.py polymarket-btc-daily-wallet-copy-top-unexplained-discount --family --as-of 2026-12-18T18:04:28+00:00`, on the series' markets from 16 March 2025 to 18 December 2026. The trades come from the local copy of the Modal Volume's series, which wasn't pulled again. The run's time is that of the family's last run, so every member reads the same days. The replay fills each order as a taker at the trades of the next hour. Idle cash earns the three-month bill rate, and the verdict is after United Kingdom tax. It is one trial, with no search.
+
+The run also reran the family's other five members, so that each record counts six trials. No member's verdict changed. A replay from a scratch script gave the same total return as the record, and the position counts below.
+
+## The result
+
+**Rejected, and the thesis is refuted.** The bankroll earned 22.7% in all, 12.4% a year, against bills' 4.0% a year. The Sharpe ratio was +0.40 and the drawdown 24.3%. But the thesis set three conditions, and the second failed: the mean return on a dollar staked was +0.35% (t = 0.05), below the parent's +2.1%. The harness rejects the unit too. The deflated Sharpe ratio was 0.156 over the family's six trials, against the level of 0.95. StepM didn't reject zero. The excess after costs and tax had a one-sided p of 0.31.
+
+- **Fills.** The rule sent 366 orders, against the parent's 1,273. 236 of them filled, against 404. The fees were 0.65% of the starting capital.
+- **The positions.** Of 236 settled positions, 133 won, or 56.4%. Without the five best, the mean return per position is -7.4% (t = -1.25).
+- **Why the bankroll rose.** The mean above gives each position the same weight. The bankroll gives a position more weight when more of its order filled, and when the bankroll was larger. A gain that depends on those weights, while the plain mean is zero, isn't evidence of an edge.
+- **After the source.** Split at 28 April 2026, the end of Reichenbach and Walther's data: before it, a Sharpe ratio of +0.88 over 409 days, with a mean excess of +0.070% a day. After it, -0.50 over 234 days, with -0.035% a day. The whole gain came before the split.
+- **The exposure.** The thesis expected the rule to fail a check on mean gross exposure. That was wrong: the harness judges a contract strategy on its number of fills, and the check passed.
+
+## Did Bitcoin's move separate news from pressure?
+
+No. This check was made after the result, so it is a description and not a test. It takes the parent's signals and splits them by Bitcoin's move in the same hour. It reads the first signal of each kind in each market, and compares the side's payout with its last price at the decision, before any spread or fee. 191 markets are in both rows.
+
+| Bitcoin's move in the hour | Markets | Payout less last price | Price move in the next hour |
+| --- | --- | --- | --- |
+| Against the side: the falls that this rule refuses | 359 | +2.6c (t = 1.05) | +0.4c (t = 0.75) |
+| Not against the side: this rule | 237 | +1.7c (t = 0.54) | +1.2c (t = 1.36) |
+
+The mechanism says that the first row should be near zero and the second above it. At the payout, the order is the other way round. In the next hour, the order agrees with the mechanism, but neither number can be told from zero. So the hourly sign of Bitcoin's move doesn't pick out the falls that come back.
+
+Most falls came with Bitcoin against the side: 359 markets had such a signal, and 237 had one of the other kind. That fits the parent's first worry, that a fall is mostly news. But the refused falls didn't lose either, so the market priced both kinds about fairly.
+
+## What it did without
+
+- **Bitcoin's price at each purchase.** The rule reads Bitcoin's move over the whole hour, and not from each leader's purchase to the decision. A move before the purchase blurs the split.
+- **The passing of time.** The fair price of a side that is behind falls each hour with no move in Bitcoin. The rule counts that fall as pressure.
+- **An order book.** The replay fills a taker at the trades that printed in the next hour. It doesn't see the offers at the decision.
+- **A fresh sample.** The change was chosen after the results of the earlier members on the same days, which the family has now used six times.
+
+Under `wanted`, the spec asks for Coinbase's minute bars of Bitcoin, and for Polymarket's on-chain fills with both counterparties.
+
+## Literature
+
+The thesis rests on `docs/literature/polymarket-market-selection.md` and the repo's `polymarket-wallet-copy` paper, both already here. No new source was read, so no literature issue was opened.
