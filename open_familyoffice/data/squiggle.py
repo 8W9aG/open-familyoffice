@@ -1,13 +1,13 @@
 """Upcoming AFL matches from Squiggle, as rows of the football match table (#3509).
 
-AFL Tables (:mod:`afl`) lists only completed matches. Squiggle (``api.squiggle.com.au``) gives
-each season's whole fixture, from about four months before its first match. :func:`upcoming`
-turns it into rows in the shape of :func:`afl.rows`, for the matches that have not started. So
-``betting.from_row`` reads them with no change.
+AFL Tables (:mod:`afl`) lists only completed matches. Squiggle gives each season's whole fixture,
+from about four months before its first match. :func:`upcoming` gives a row, in the shape of
+:func:`afl.rows`, for each match that has not started. So ``betting.from_row`` reads them with no
+change.
 
-**The names and the times.** Squiggle's club and venue names are AFL Tables' names. On the 218
-matches of 2026, the date at the venue, the teams, the kick-off, the venue, the finals flag and
-the score were equal to AFL Tables'. The kick-off comes from Squiggle's Unix time.
+**The names and the times.** Squiggle's club and venue names are AFL Tables' names. The kick-off
+comes from Squiggle's Unix time. The 218 matches of 2026 have the same date at the venue, teams,
+kick-off, venue, finals flag and score in both sources.
 
 **A match with no row.** The AFL sets the dates of the last rounds during the season. Until then,
 Squiggle gives every match of such a round the same local start time. In December 2026, rounds
@@ -17,9 +17,9 @@ Squiggle gives every match of such a round the same local start time. In Decembe
 **The use of the API.** Squiggle is free. Its rules say that a client's User-Agent must name the
 client and give a contact e-mail address. The maintainer sets it in :data:`AGENT`, and with none
 there is no request (:func:`agent`). A role address names no person. The rules also ask a client
-to keep replies and to ask rarely. So :func:`games` keeps each season's reply in the store, and asks again only when the
-reply is :data:`EVERY` old. The hourly tick doesn't read Squiggle: The Odds API gives it the
-kick-off of each match that it can bet on.
+to keep replies and to ask rarely. So :func:`games` keeps each season's reply in the store. It
+asks again only when the reply is :data:`EVERY` old. The hourly tick doesn't read Squiggle: The
+Odds API gives it the kick-off of each match that it can bet on.
 """
 
 from __future__ import annotations
@@ -61,16 +61,13 @@ def agent() -> str:
 
 
 def fetch(season: int) -> list[dict[str, Any]]:
-    """Download one season's games from Squiggle.
+    """Download one season's games from Squiggle, with the contact of :func:`agent`.
 
     Args:
         season: The season's year, such as 2027.
 
     Returns:
         The games, as Squiggle gives them.
-
-    Raises:
-        FetchSkipped: :data:`AGENT` has no contact address (:func:`agent`).
     """
     url = URL.format(season=season)
     request = urllib.request.Request(url, headers={"User-Agent": agent()})  # noqa: S310 (fixed https host)

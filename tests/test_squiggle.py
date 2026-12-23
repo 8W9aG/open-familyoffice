@@ -1,7 +1,8 @@
 """Upcoming AFL matches from Squiggle (#3509).
 
-The fixture is cut from the API's real replies of December 2026: the 2026 Grand Final, two matches
-of round 1 of 2027, two of round 17 of 2027, whose times are not set, and a final with no teams.
+The fixture is cut from the API's real replies of December 2026. It has the 2026 Grand Final, two
+matches of round 1 of 2027, and two of round 17, whose times are not set. The last game is a final
+with no teams.
 """
 
 import copy

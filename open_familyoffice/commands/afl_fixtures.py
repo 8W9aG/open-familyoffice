@@ -18,7 +18,7 @@ def command(season: int, root: Path) -> None:
         root: The store's root.
 
     Raises:
-        ClickException: The User-Agent has no contact address (``squiggle.agent``).
+        click.ClickException: The User-Agent has no contact address (``squiggle.agent``).
     """
     from open_familyoffice.data import squiggle
     from open_familyoffice.data.markets.fetchers import FetchSkipped

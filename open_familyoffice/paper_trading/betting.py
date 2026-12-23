@@ -64,7 +64,7 @@ from open_familyoffice.paper_trading.closing import placed as _bets
 from open_familyoffice.paper_trading.closing import results as _settled
 from open_familyoffice.paper_trading.odds_schedule import DECIDE_WITHIN
 from open_familyoffice.schedule import DAILY
-from open_familyoffice.sports.matches import TWO_WAY
+from open_familyoffice.sports.matches import TWO_WAY, season
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.units import LIVE, Registry, Source, Strategy
 
@@ -251,23 +251,6 @@ def pull(registry: Registry, store: Store, now: datetime,
     return statuses
 
 
-def season(kickoff: datetime, division: str) -> str:
-    """The season of a kick-off, as the division's match table writes it.
-
-    Args:
-        kickoff: The kick-off.
-        division: The division's code.
-
-    Returns:
-        football-data's code, such as "2627" for 2026/27. A football season starts on 1 July. An
-        AFL season is one year, such as "2027", as AFL Tables has it (#3509).
-    """
-    if division == afl.DIVISION:
-        return str(kickoff.year)
-    start = kickoff.year if kickoff.month >= 7 else kickoff.year - 1
-    return f"{start % 100:02d}{(start + 1) % 100:02d}"
-
-
 def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
     """A quote's row as a blind match, with football-data's codes where a bookmaker has one.
 
@@ -282,7 +265,7 @@ def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
         keyed ``Avg``, as football-data's, when enough bookmakers quote the match (#3594). A
         price that the quote doesn't have, such as AFL's draw, has no key. An AFL quote's teams
         get AFL Tables' names (:func:`afl.team`), and its season is AFL Tables' year
-        (:func:`season`), so that the match joins the history (#3508, #3509).
+        (:func:`matches.season`), so that the match joins the history (#3508, #3509).
     """
     kickoff = datetime.fromisoformat(row["kickoff"])
     found = {}
