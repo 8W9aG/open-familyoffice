@@ -1,6 +1,11 @@
-"""Shared pytest fixtures: isolated fetcher caches, no keys, and Ctrl-C for the agent loop."""
+"""Shared pytest fixtures: isolated fetcher caches, no keys, and Ctrl-C for the agent loop.
 
+It also adds the option ``--shard``.
+"""
+
+import argparse
 import os
+import re
 import select
 import signal
 import subprocess
@@ -18,6 +23,41 @@ from open_familyoffice.data.markets.fetchers import clear_xbrl
 # The expression parser recurses once per level of a rule. So the deepest rule in the registry
 # then passes Python's default limit of 1,000 while the tests load it (#1986).
 sys.setrecursionlimit(max(sys.getrecursionlimit(), 4000))
+
+
+def parse_shard(text: str) -> tuple[int, int]:
+    """The shard and the number of shards that ``text``, such as ``2/4``, names.
+
+    Raises ``argparse.ArgumentTypeError`` unless ``text`` is K/N with K from 1 to N.
+    """
+    match = re.fullmatch(r"([0-9]+)/([0-9]+)", text)
+    if not match or not 1 <= int(match[1]) <= int(match[2]):
+        raise argparse.ArgumentTypeError(f"{text!r} is not K/N with K from 1 to N")
+    return int(match[1]), int(match[2])
+
+
+def in_shard(node_ids: list[str], shard: int, count: int) -> set[str]:
+    """The tests of ``node_ids`` that ``shard`` of ``count`` runs: every ``count``-th one.
+
+    It counts in sorted order, because two machines can list a folder in different orders. So
+    each test is in exactly one shard, and the slow tests of one file go to different shards.
+    """
+    return set(sorted(node_ids)[shard - 1 :: count])
+
+
+def pytest_addoption(parser):
+    """Add ``--shard K/N``, with which CI splits the suite over N jobs (#3840)."""
+    parser.addoption("--shard", type=parse_shard, metavar="K/N", help="run shard K of N")
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(config, items):
+    """With ``--shard``, keep only the tests of that shard."""
+    if config.getoption("shard") is None:
+        return
+    kept = in_shard([item.nodeid for item in items], *config.getoption("shard"))
+    config.hook.pytest_deselected(items=[item for item in items if item.nodeid not in kept])
+    items[:] = [item for item in items if item.nodeid in kept]
 
 
 @pytest.fixture(autouse=True)

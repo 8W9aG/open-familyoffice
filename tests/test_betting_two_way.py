@@ -62,6 +62,24 @@ def test_a_two_way_match_prices_home_and_away_and_a_football_match_all_three():
     assert _afl(START, 1, 0, pre=(float("nan"), 2.0)).quote("PS", football.PRE) is None
 
 
+def test_an_afl_row_gives_its_scoring_shots_and_a_blind_match_hides_them():
+    row = {"division": "AFL", "season": "2024", "date": "2024-03-01", "home": "Sydney",
+           "away": "Geelong", "home_goals": 86, "away_goals": 75,
+           "odds": {"PS.pre.H": 1.6, "PS.closing.H": 1.5},
+           "home_quarters": [[3, 2], [5, 6], [12, 14]],
+           "away_quarters": [[1, 4], [8, 7], [11, 9]]}  # fmt: skip
+    m = matches.from_row(row)
+    # The shots are the last quarter's goals plus behinds.
+    assert m == betting.Match("AFL", "2024", START, "Sydney", "Geelong", 86, 75,
+                              {"PS.pre.H": 1.6, "PS.closing.H": 1.5}, 26, 20)  # fmt: skip
+    assert m.blind() == betting.Match("AFL", "2024", START, "Sydney", "Geelong", None, None,
+                                      {"PS.pre.H": 1.6})  # fmt: skip
+    # A football row has no quarters, and an unplayed match may have an empty list.
+    bare = {k: v for k, v in row.items() if k not in ("home_quarters", "odds")}
+    m = matches.from_row(bare | {"away_quarters": []})
+    assert (m.home_shots, m.away_shots, m.odds) == (None, None, {})
+
+
 @pytest.mark.parametrize(
     ("two_way", "result", "outcome", "expected"),
     [
