@@ -80,7 +80,7 @@ Each role and earlier job below comes from the 10-K for fiscal 2025, accepted on
 
 **Michael J. Fiddelke** (49 in the 10-K) was chief financial officer from November 2019 to October 2024. Fiddelke was also chief operating officer from February 2024 to January 2026. Before that, Fiddelke held senior posts at Target in operations, merchandising, financial planning and pay (the 10-K of 2020). So Fiddelke was the finance chief in the good results of 2020 and in the bad ones of 2022 (section 4).
 
-**Brian C. Cornell** (67) came from outside. Cornell ran PepsiCo's Americas food business from March 2012 to July 2014, and Walmart's Sam's Club from April 2009 to January 2012 (the 10-K of 2015).
+**Brian C. Cornell** (67) came from outside. Cornell ran PepsiCo's Americas food business from March 2012 to July 2014. Before that, Cornell ran Walmart's Sam's Club from April 2009 to January 2012 (the 10-K of 2015).
 
 **Jim Lee** (51) was deputy chief financial officer of PepsiCo. Before that, Lee ran its corporate finance, and was strategy chief of its North American drinks business.
 
