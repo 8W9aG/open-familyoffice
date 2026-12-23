@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from open_familyoffice import spec, units  # noqa: E402
+from open_familyoffice.sizing.passive import researched  # noqa: E402
 from open_familyoffice.sizing.rules import SIZING, WEIGHTS  # noqa: E402
 from open_familyoffice.weightings import WEIGHTINGS  # noqa: E402
 
@@ -443,7 +444,7 @@ def run(registry: units.Registry, backtests: Path) -> list[dict[str, Any]]:
     Returns:
         The audit, census, portfolio and parameter lines, in that order.
     """
-    rows = [row for s in registry.strategies.values()
+    rows = [row for s in researched(registry)  # a passive strategy is no trial (#3933)
             if (row := record(s, backtests / f"{s.id}.json")) is not None]  # fmt: skip
     return [*audit(), *census(rows), *portfolios(registry, backtests / "portfolios"),
             *parameters(rows)]  # fmt: skip

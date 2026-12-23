@@ -159,19 +159,17 @@ def evaluate_one(registry: Registry, store: Store, unit: Strategy, now: datetime
         code = targets_for(unit)
         if code is None:
             raise ValueError(f"{unit.id} has no rule, and no code in strategies/")
+        # A passive strategy is a reference, not a trial (#3933).
+        earlier = trials_before(ledger, family) if unit.passive is None else None
         sim, result = evaluated(registry, records(registry, store, [unit]), unit, code, now,
-                                settings, family=trials_before(ledger, family))  # fmt: skip
+                                settings, family=earlier)  # fmt: skip
     fp = fingerprint(unit)
     result = dataclasses.replace(result, fingerprint=fp)
     store.evaluate(result)
-    ledger.add(
-        unit.id,
-        [(t, r) for t, r, _ in result.series],
-        now,
-        parameters=dict(unit.parameters),
-        choices={"fingerprint": fp},
-        family=family,
-    )
+    if unit.passive is None:
+        ledger.add(unit.id, [(t, r) for t, r, _ in result.series], now,
+                   parameters=dict(unit.parameters), choices={"fingerprint": fp},
+                   family=family)  # fmt: skip
     if sim is not None:
         _keep(sim, registry, store, unit, settings)
     return result

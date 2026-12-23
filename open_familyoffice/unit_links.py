@@ -54,6 +54,23 @@ def tickers(reg: Registry) -> None:
             hourly(reg, t, t.hourly)
 
 
+def benchmark(reg: Registry, s: Strategy) -> None:
+    """Check that a strategy's named benchmark is ``cash`` or a ticker that trades (#961).
+
+    Args:
+        reg: The registry.
+        s: The strategy.
+
+    Raises:
+        RegistryError: The benchmark can't be traded. An unregistered one raises it too.
+    """
+    if s.benchmark is None or s.benchmark == "cash":
+        return
+    check_ids("strategies", s.id, "benchmark", [s.benchmark], reg.tickers)
+    if not reg.tickers[s.benchmark].tradable:
+        raise RegistryError(f"strategies/{s.id}: benchmark {s.benchmark} can't be traded")
+
+
 def portfolios(reg: Registry) -> None:
     """Check each portfolio's strategies and status, and list it on what it holds.
 

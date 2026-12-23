@@ -73,7 +73,8 @@ from open_familyoffice.paper_trading import kalshi_books
 from open_familyoffice.pooling import paper as pool_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
-from open_familyoffice.sizing.weights import apply_buffer, buffer_of, net_buffer
+from open_familyoffice.sizing.book import booked, reads_book
+from open_familyoffice.sizing.weights import net_buffer
 from open_familyoffice.storage.pull_holes import FAILED as FAILED
 from open_familyoffice.storage.pull_holes import PASSED as PASSED
 from open_familyoffice.storage.pull_holes import STALE_AFTER as STALE_AFTER
@@ -354,9 +355,9 @@ def act_strategy(registry: Registry, store: Store, s: Strategy, now: datetime,
     prices = fills(registry, store, s.tickers, at, bar_horizon(s.horizon), now=now)
     try:
         targets = code.checked(s, targets_of(data_at(registry, store, s, at), at))
-        if (buf := buffer_of(s)) is not None:  # on the weights drifted to now, as the backtest
+        if reads_book(s):  # a buffer or a passive one: on its drifted weights, as the backtest
             drifted = drifted_at(store.ledger("strategies", s.id), at, prices)
-            targets = code.checked(s, apply_buffer(targets, drifted, buf, s.leverage))
+            targets = code.checked(s, booked(s, targets, drifted))
     except Exception as error:  # noqa: BLE001 (one strategy mustn't stop the tick)
         return f"error: {type(error).__name__}: {error}"[:300]
     store.act("strategies", s.id, at, targets, prices)

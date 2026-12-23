@@ -293,7 +293,7 @@ def render_html(p: Profile) -> Markup:
 
 UNIT_KINDS = ("strategies", "portfolios", "tickers", "datasets")  # the units a report links
 RAW = PUBLISH[0]  # "raw": a dataset whose raw values the site may show (#340)
-VERDICT_ORDER = ("paper trade", "candidate", "rejected")  # the summary card's order, best first
+VERDICT_ORDER = ("paper trade", "candidate", "rejected", "reference")  # best first
 
 
 def unit_page(registry: Any, uid: str, here: str) -> str | None:

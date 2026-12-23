@@ -53,6 +53,7 @@ from open_familyoffice.overnight import opens
 from open_familyoffice.pairs import FX, Rates, rates
 from open_familyoffice.pooling import pool_spec
 from open_familyoffice.quotes import Spread, spread
+from open_familyoffice.sizing import passive
 from open_familyoffice.spec import MAX_LEVERAGE
 from open_familyoffice.switching import regime as regime_switch
 from open_familyoffice.weightings import (
@@ -198,6 +199,7 @@ class Strategy:
     model: model_spec.ModelSpec | None = None  # language model provenance and O10 date (#800)
     fill: str = opens.AT_CLOSE  # the price of the day's bar that its orders fill at (#2092)
     baskets: tuple[str, ...] = ()  # the baskets that its tickers come from (#3327)
+    passive: passive.Passive | None = None  # the weights it buys and holds, no signal (#3933)
 
 
 @dataclass(frozen=True)
@@ -353,16 +355,16 @@ def _strategy(path: Path, data: Any) -> Strategy:
     """
     f = read_fields(path, data, {"name", "description", "horizon", "status", "tickers"},
                 {"reads", "datasets", "parameters", "rule", "edges", "search", "benchmark",
-                 "leverage", "family", "wanted", "source", "model", "fill", "basket"})  # fmt: skip
+                 "leverage", "family", "wanted", "source", "model", "fill", "basket",
+                 "passive"})  # fmt: skip
     tickers = ids(path, "tickers", f["tickers"])
     if not tickers:
         raise RegistryError(f"{path}: tickers names no ticker")
     reads = ids(path, "reads", f["reads"]) if "reads" in f else ()
     if overlap := ", ".join(t for t in reads if t in tickers):
         raise RegistryError(f"{path}: reads repeats ticker(s) already in tickers: {overlap}")
-    benchmark = f.get("benchmark")
-    if benchmark is not None and (not isinstance(benchmark, str) or not benchmark):
-        raise RegistryError(f"{path}: benchmark must be a ticker id or 'cash'")
+    held = passive.parse(path, f, tickers)
+    benchmark = passive.benchmark(path, f, held)
     named = parameters(path, f.get("parameters", {}))
     try:
         compiled = expr.compile_rule(f["rule"]) if "rule" in f else None
@@ -381,7 +383,7 @@ def _strategy(path: Path, data: Any) -> Strategy:
                     wanted=wanted.parse(path, f.get("wanted", [])),
                     source=source_dates.parse(path, f.get("source")),
                     reads=reads, model=model_spec.parse(path, f.get("model")),
-                    baskets=f.get("basket", ()))  # fmt: skip
+                    baskets=f.get("basket", ()), passive=held)  # fmt: skip
 
 
 def _portfolio(path: Path, data: Any) -> Portfolio:
@@ -484,11 +486,9 @@ def load(root: Path = REGISTRY) -> Registry:
                                 "register it in registry/tickers")  # fmt: skip
         if stuck := [t for t in s.tickers if not reg.tickers[t].tradable]:
             raise RegistryError(f"strategies/{s.id}: {', '.join(stuck)} can't be traded")
-        if s.benchmark is not None and s.benchmark != "cash":
-            check_ids("strategies", s.id, "benchmark", [s.benchmark], reg.tickers)
-            if not reg.tickers[s.benchmark].tradable:
-                raise RegistryError(f"strategies/{s.id}: benchmark {s.benchmark} can't be traded")
+        unit_links.benchmark(reg, s)
         families.check(reg.strategies, s)
+        passive.check(reg, s)
         check_margin(s, reg.tickers)
         opens.check(reg, s)
         unit_links.rule_series(reg, s, f"strategies/{s.id}")

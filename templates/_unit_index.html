@@ -2,7 +2,8 @@
 {% from "_units.html" import trail, head %}
 {% set verdict_style = {"rejected": "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100",
                         "candidate": "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100",
-                        "paper trade": "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-100"} %}
+                        "paper trade": "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-100",
+                        "reference": "bg-sky-100 text-sky-900 dark:bg-sky-950 dark:text-sky-100"} %}
 
 {# A short fact under a unit's name, such as its horizon or its status. #}
 {% macro pill(word) -%}
@@ -72,7 +73,7 @@
 
 {# The page's content: the title, the text under it, the counts by verdict, and the view's tables. `noun` and `nouns` name one unit and many. `about` says what the kind is, and `note` ends the notes under the tables. #}
 {% macro index(noun, nouns, about, tags, extra, note="") %}
-{% set ranking %}Ranked by the verdict first (paper trade, then candidate, then rejected, then not evaluated), then by the net Sharpe ratio, highest first. The numbers are net of costs, from the evaluation on the Volume or the backtest in the repo, whichever the newer decision rule judged.{% endset %}
+{% set ranking %}Ranked by the verdict first (paper trade, then candidate, then rejected, then reference, then not evaluated), then by the net Sharpe ratio, highest first. The numbers are net of costs, from the evaluation on the Volume or the backtest in the repo, whichever the newer decision rule judged.{% endset %}
 {% set dated %}By the date each {{ noun }} was added to the registry.{% endset %}
 {% set empty %}No {{ nouns }} yet.{% endset %}
 {{ trail(root, kind, title) }}

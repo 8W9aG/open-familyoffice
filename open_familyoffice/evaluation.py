@@ -24,7 +24,8 @@ from open_familyoffice.units import ID
 
 KINDS = ("strategies", "portfolios")  # the units that can be evaluated
 PROMOTED = "paper trade"  # the best verdict: a unit with it is paper traded and gets a paper
-VERDICTS = ("rejected", "candidate", PROMOTED)  # the verdicts of #12
+REFERENCE = "reference"  # a passive strategy's: it claims no edge, so it is no trial (#3933)
+VERDICTS = ("rejected", "candidate", PROMOTED, REFERENCE)  # the verdicts of #12, and #3933's
 
 
 class EvaluationError(ValueError):

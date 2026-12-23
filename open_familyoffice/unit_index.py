@@ -27,6 +27,7 @@ from typing import Any, Protocol, TypeVar
 from open_familyoffice import backtests as recorded
 from open_familyoffice import labels, tearsheet_view
 from open_familyoffice.climb import Climbs
+from open_familyoffice.evaluation import REFERENCE
 from open_familyoffice.phases import judged, portfolio_backtests
 
 KINDS = ("strategies", "portfolios")  # the kinds with these index pages
@@ -35,7 +36,7 @@ BEST = "top"  # the page of every unit, best first: <kind>/top.html
 NEWEST = "newest"  # the page of every unit, newest first: <kind>/newest.html
 SHOWN = 10  # the units in each table of the index, and the most it shows in one table
 # The verdicts' order in the ranking, best first. Anything else, or none, comes after.
-TIERS = ("paper trade", "candidate", "rejected")
+TIERS = ("paper trade", "candidate", "rejected", REFERENCE)  # a reference is no trial (#3933)
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 

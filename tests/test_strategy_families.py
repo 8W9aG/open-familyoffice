@@ -89,7 +89,8 @@ def test_families_finds_forecasts_regimes_and_control():
 
 
 def _strategy(id_, rule=None, parameters=None, tickers=("A",)):
-    return SimpleNamespace(id=id_, rule=rule, parameters=parameters or {}, tickers=tickers)
+    return SimpleNamespace(id=id_, rule=rule, parameters=parameters or {}, tickers=tickers,
+                           passive=None)  # fmt: skip
 
 
 def _backtest(verdict, dsr=0.5, trials=1, before=None, after=None, periods=100):

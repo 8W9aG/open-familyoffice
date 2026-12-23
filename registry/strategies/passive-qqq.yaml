@@ -1,0 +1,9 @@
+name: The Nasdaq 100, bought and held
+description: "A passive reference (#3933). It holds QQQ, the Nasdaq 100 fund, all the time. Each month it buys more with the dividends paid into cash. It has no signal and claims no edge, so it is no trial. Its benchmark is SPY bought and held on the same dates. It is prelive: it trades nothing until a live portfolio holds it."
+horizon: monthly
+status: prelive
+tickers: [QQQ]
+benchmark: SPY
+passive:
+  weights: {QQQ: 1}
+  rebalance: horizon

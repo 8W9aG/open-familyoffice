@@ -19,6 +19,7 @@ from typing import Any
 
 from open_familyoffice import spec
 from open_familyoffice.overnight import opens
+from open_familyoffice.sizing import passive
 
 Token = tuple[str, str]
 RULE_NODES = tuple(name.rstrip("?") for name, kind in spec.RULE.items() if kind == "node")
@@ -478,7 +479,7 @@ def schema() -> dict[str, Any]:
             "name": text, "description": text, "benchmark": text, "family": text,
             "horizon": {"type": "string", "enum": list(HORIZONS)},
             "status": {"type": "string", "enum": list(STATUSES)},
-            **baskets.schema(text),
+            **baskets.schema(text), "passive": passive.schema(),
             "datasets": {"type": "array", "items": source},
             "parameters": {"type": "object", "additionalProperties": scalar},
             "reads": {"type": "array", "items": text}, "rule": {"$ref": "#/$defs/rule"},
