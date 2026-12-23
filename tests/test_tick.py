@@ -677,14 +677,14 @@ def test_the_odds_and_the_books_are_under_the_limit_of_their_source(root, tmp_pa
             return fetch if callable(fetch) else (dataset, fetch)
 
     monkeypatch.setattr(tick, "SourceLimit", Limit)
+    monkeypatch.setattr(tick.atp, "fetch", "get-season")
     monkeypatch.setattr(
         tick.betting_paper, "pull", lambda _r, _s, _n, odds, espn: seen.update(o=odds, e=espn) or {}
     )
     monkeypatch.setattr(
         tick.kalshi_books, "pull", lambda _r, _s, _n, books: seen.update(b=books) or {}
     )
-    tick.run(load(root), Store(tmp_path), T0, Fetchers(), odds="get-odds", books="get-books",
-             seasons="get-season")  # fmt: skip
+    tick.run(load(root), Store(tmp_path), T0, Fetchers(), odds="get-odds", books="get-books")
     assert seen == {"o": ("the-odds-api", "get-odds"), "b": ("kalshi", "get-books"),
                     "e": ("espn-tennis", "get-season")}  # fmt: skip
 

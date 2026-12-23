@@ -27,11 +27,12 @@ from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import Any
 
-from open_familyoffice.data import atp
+from open_familyoffice.data import atp, odds_api
 from open_familyoffice.data.markets import football
 from open_familyoffice.data.markets.web import redact
+from open_familyoffice.paper_trading import odds_schedule
 from open_familyoffice.sports.matches import from_row
-from open_familyoffice.store import Store
+from open_familyoffice.store import Store, series_key
 from open_familyoffice.units import Source
 
 START_WITHIN = timedelta(hours=1)  # a match is decided in this time before its start
@@ -90,6 +91,35 @@ def pull_results(store: Store, bets: Sequence[Mapping[str, Any]], soon: bool, no
     store.log_pull(RESULTS, now, status)
     store.pulled(RESULTS, now)
     return status
+
+
+def pull(store: Store, division: str, events: Sequence[Mapping[str, Any]],
+         bets: Sequence[Mapping[str, Any]], held: bool, due: bool, now: datetime,
+         read: Callable[[set[str] | None], str], get: Seasons) -> dict[str, str]:  # fmt: skip
+    """Pull the odds and the results that a division needs in this tick.
+
+    Args:
+        store: The store.
+        division: The division's code.
+        events: Its upcoming matches, or none when no live strategy holds it.
+        bets: Its open bets.
+        held: Whether a live strategy holds it.
+        due: Whether its standing pull is due, which reads every tournament.
+        now: The tick's time.
+        read: Pulls the odds of some sport keys, or of each one for None, and gives the status.
+        get: Reads one ESPN season.
+
+    Returns:
+        The status of each table by its key, "ok", "not due", or why the pull failed. The results
+        have a status only when a live strategy holds the division, or a bet is open.
+    """
+    quotes = odds_api.read(store.root, odds_api.ODDS, division)
+    starts = starting(events, odds_schedule.quoted(quotes, START_WITHIN), now)
+    odds = Source(odds_api.DATASET, f"{division}/{odds_api.ODDS}")
+    statuses = {series_key(odds): read(None if due else starts) if due or starts else "not due"}
+    if held or bets:
+        statuses[series_key(RESULTS)] = pull_results(store, bets, bool(starts), now, get)
+    return statuses
 
 
 def _same(one: str, two: str) -> bool:

@@ -55,6 +55,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Any
 
 from open_familyoffice import betting, cash
@@ -243,27 +244,20 @@ def pull(registry: Registry, store: Store, now: datetime, get: odds_api.Get = od
         series = source(division, odds_api.ODDS)
         last = store.last_pull(series)
         due = division in STANDING and _due(store, series, STANDING[division], now)
-        starts: set[str] = set()  # the tournaments with a match to decide at its start
         if division in held:
             status, events = _upcoming(division, store, now, get)
             statuses[series_key(source(division, odds_api.EVENTS))] = status
-            quotes = odds_api.read(store.root, odds_api.ODDS, division)
-            if division in AT_START:
-                done = odds_schedule.quoted(quotes, at_start.START_WITHIN)
-                starts = at_start.starting(events, done, now)
-            else:
-                due = (due or odds_schedule.due(events, odds_schedule.quoted(quotes), last, now)
-                       or closing.due(store, last, division, bets, now))  # fmt: skip
+        else:
+            events = []
         if division in AT_START:
-            # A standing pull reads every tournament, so it covers those that start now.
-            wanted = None if due else starts
-            statuses[series_key(series)] = (
-                _pull_table(store, division, odds_api.ODDS, now, get, wanted)
-                if due or starts else "not due")  # fmt: skip
-            if division in held or bets:
-                statuses[series_key(at_start.RESULTS)] = at_start.pull_results(
-                    store, bets, bool(starts), now, seasons)  # fmt: skip
+            read = partial(_pull_table, store, division, odds_api.ODDS, now, get)
+            statuses |= at_start.pull(store, division, events, bets, division in held, due, now,
+                                      read, seasons)  # fmt: skip
             continue
+        if division in held:
+            done = odds_schedule.quoted(odds_api.read(store.root, odds_api.ODDS, division))
+            due = (due or odds_schedule.due(events, done, last, now)
+                   or closing.due(store, last, division, bets, now))  # fmt: skip
         tables = [(odds_api.ODDS, due)]
         if any(datetime.fromisoformat(b["kickoff"]) <= now for b in bets):
             scores = source(division, odds_api.SCORES)

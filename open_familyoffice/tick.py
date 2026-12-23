@@ -68,8 +68,8 @@ from open_familyoffice.data.markets.filers import sizes as filer_sizes
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.event_contracts import events_of
 from open_familyoffice.graphs import HORIZON, Graph, graph
-from open_familyoffice.paper_trading import at_start, kalshi_books
 from open_familyoffice.paper_trading import betting as betting_paper
+from open_familyoffice.paper_trading import kalshi_books
 from open_familyoffice.pooling import paper as pool_paper
 from open_familyoffice.portfolios import weights as holding_weights
 from open_familyoffice.schedule import DAILY, bar_horizon, due, finest
@@ -425,7 +425,6 @@ def run(
     odds: odds_api.Get = odds_api.request,
     checkpoint: Callable[[], None] = lambda: None,
     books: kalshi.Get = kalshi.get,
-    seasons: at_start.Seasons = atp.fetch,
 ) -> Report:
     """Run one tick: plan, pull the live units' series, let them act, then pull the rest.
 
@@ -443,7 +442,6 @@ def run(
         checkpoint: Keeps what the tick wrote so far, after the units act and before the
             other pulls, such as a commit of the Modal Volume.
         books: Reads Kalshi's order books of the matches just decided (:mod:`kalshi_books`).
-        seasons: Reads ESPN's results for a strategy that bets at a match's start (:mod:`at_start`).
 
     Returns:
         What the tick did.
@@ -456,7 +454,7 @@ def run(
     limit = SourceLimit()  # a source that hangs can't stop the live units (#3624)
     fetchers = {dataset: limit.guard(dataset, fetch) for dataset, fetch in fetchers.items()}
     odds, books = limit.guard(odds_api.DATASET, odds), limit.guard(kalshi.DATASET, books)
-    seasons = limit.guard(atp.DATASET, seasons)
+    seasons = limit.guard(atp.DATASET, atp.fetch)  # for a bet at a match's start (#3982)
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
