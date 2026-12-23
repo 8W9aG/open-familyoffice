@@ -9,10 +9,10 @@ own past values:
 - **V**: the VIX itself, the control for M.
 - **S**: the strategy's own volatility, the control for O.
 
-Each gate is set against 100 shifts of itself in time that hold as much (#2597), and against
-the strategy as it is (A) and with a volatility target (D). M and V are one signal for every
-strategy, so their gains are not independent. ``common`` in the results moves the factor rows
-by the same shift for every strategy, and so tests the mean gain.
+Each gate is set against 100 shifts of itself in time that hold as much (#2597). It is also
+set against the strategy as it is (A) and with a volatility target (D). M and V are one
+signal for every strategy, so their gains are not independent. ``common`` in the results moves
+the factor rows by the same shift for every strategy, and so tests the mean gain.
 
 ``analogs`` scores the analog forecasts of ``matrix_profile_model`` on a fixed panel.
 ``planted`` runs both tools on made-up series with a known answer. ``report`` writes
@@ -166,6 +166,24 @@ def _spells(got: Sequence[Mapping[str, Any]], state: str) -> dict[str, float] | 
     return {f: statistics.fmean(g[state][f] for g in got) for f in fields} if got else None
 
 
+def pooled(moved: Sequence[Sequence[Sequence[float]]],
+           gate: Mapping[str, Any]) -> dict[str, dict[str, float]]:  # fmt: skip
+    """The mean gain of a market gate, against shifts common to every strategy.
+
+    Args:
+        moved: For each strategy, the change of the two measures from A under each shift.
+        gate: The gate's summary, with its mean changes from A.
+
+    Returns:
+        For each measure, the median mean change under the shifts, and the p-value.
+    """
+    shifted = np.mean(moved, axis=0)  # by shift and measure
+    names = (("sharpe", "minus A"), ("drawdown", "drawdown minus A"))
+    return {name: {"median": float(np.median(shifted[:, i])),
+                   "p": p_value(gate[mine]["mean"], shifted[:, i].tolist())}
+            for i, (name, mine) in enumerate(names)}  # fmt: skip
+
+
 def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Each gate's results across the strategies.
 
@@ -202,13 +220,7 @@ def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                                   for g in both),
         }  # fmt: skip
         if k in rows[0]["common"]:
-            shifted = np.mean([r["common"][k] for r in rows], axis=0)  # by shift and measure
-            out[k]["common"] = {
-                name: {"median": float(np.median(shifted[:, i])),
-                       "p": p_value(out[k][mine]["mean"], shifted[:, i].tolist())}
-                for i, (name, mine) in enumerate((("sharpe", "minus A"),
-                                                  ("drawdown", "drawdown minus A")))
-            }  # fmt: skip
+            out[k]["common"] = pooled([r["common"][k] for r in rows], out[k])
         if k in CONTROL:
             c = CONTROL[k]
             out[k]["minus control"] = _mean(
@@ -221,8 +233,8 @@ def summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 def panel_rows(scores: Mapping[str, Mapping[str, Any]]) -> list[dict[str, Any]]:
     """The analog forecast's skill for each ticker and for the panel, by horizon and score.
 
-    The panel's score on a date is the mean over its tickers, each as a share of the
-    ticker's own mean score of ``past``. So a volatile ticker has no more weight.
+    The panel's score on a date is the mean over its tickers. Each ticker's score is a share
+    of its own mean score of ``past``. So a volatile ticker has no more weight.
 
     Args:
         scores: For each ``<ticker> <horizon>``, the ``dates`` and each score by model.

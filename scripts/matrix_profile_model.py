@@ -43,7 +43,7 @@ def distances(x: np.ndarray, m: int = WINDOW) -> Iterator[tuple[int, np.ndarray]
     """The distance of each window from every earlier window, one row at a time.
 
     The squared distances of a row come from those of the row before, as in STUMPY's
-    ``stumpi``: each gains the newest pair of points and loses the oldest.
+    ``stumpi``. Each one gains the newest pair of points and loses the oldest.
 
     Args:
         x: The features, one row per time and one column per feature.
