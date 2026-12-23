@@ -1,5 +1,11 @@
 # Betting against beta in G10 currencies, quarterly
 
+## In brief
+
+- **Claim:** Low-beta G10 currencies earn more for their risk than high-beta ones.
+- **Rule:** Each quarter, hold the three lowest-beta currencies long and the three highest short, by beta rank, with each side at the same beta.
+- **Result:** +1.2% a year against bills' +1.5% a year from 2007 to 2026, with a Sharpe of -0.13 and a drawdown of 10.9%; rejected.
+
 ## The claim
 
 Among seven currencies priced in US dollars, those with a low beta to the group's average move earn more for their risk than those with a high beta. A book that is long the low betas and short the high betas, with each side sized to the same beta, earns more than cash.
@@ -36,3 +42,47 @@ This is one trial. The window, the shrinkage and the rank weights are the paper'
 ## The result expected, and what refutes it
 
 I expect a Sharpe ratio from −0.1 to 0.3 after costs, and a low volatility, because the beta hedge takes out most of the dollar's moves. The thesis is refuted if the mean return isn't above cash's over the full sample, or if it isn't above cash's after 2009.
+
+## The test
+
+`uv run python scripts/backtest.py fx-betting-against-beta` ran one trial on daily bars from 2007-07-03 to 2026-12-22 (5,071 periods). The run starts in 2007 because Yahoo's `AUDUSD` starts on 2006-05-16, and the beta needs a year of bars.
+
+| Measure | The book | Cash |
+| --- | --- | --- |
+| Return a year | +1.2% | +1.5% |
+| Volatility a year | 2.7% | 0.1% |
+| Sharpe ratio | −0.13 | — |
+| Maximum drawdown | 10.9% | 0.0% |
+| Deflated Sharpe ratio, 1 trial | 0.29 | — |
+
+The verdict is **rejected**. The deflated Sharpe ratio is 0.29, under the level of 0.95, and StepM does not reject a zero alpha. Costs aren't the reason: they took 5% of the Sharpe ratio before costs. The mean gross exposure was 52%, because the beta hedge cuts each position.
+
+**After the source.** The harness splits the run at the end of 2009. Before the split, the mean excess over cash was +0.006% a day, over only 647 days. After it, the mean excess was −0.002% a day, over 4,424 days.
+
+**Did the thesis hold?** No. Both conditions that I set for a refutation came true: the mean is below cash's over the full sample, and below it after 2009.
+
+## What the book held
+
+I rebuilt the betas from the same prices at each of the 78 quarter starts. This is a description made after the test, not a new test.
+
+- **The same currencies stayed on each side.** The New Zealand dollar was short in every quarter, and the Australian dollar in 91% of them. Their mean betas were 1.36 and 1.32. The Canadian dollar was long in 82% of quarters and the yen in 73%, with mean betas of 0.79 and 0.61.
+- **So it is close to a carry trade in reverse.** It is mostly long the yen and short the two high-rate currencies. Its beta to US stocks is −0.06.
+- **It paid in the crisis and lost later.** The daily excess returns over cash sum to +5.6% in 2008. They sum to −3.7% in 2009, −2.9% in 2012, −2.4% in 2013 and −2.7% in 2022. This fits a hedge better than it fits a premium for low beta.
+
+## Checks on the beta
+
+- **The identity is approximate.** Daily returns compound, so the product's return isn't exactly the sum of the seven. On the same bars, the rule's betas differ from regression betas by at most 0.24, in the year after the Swiss franc's jump of 2015-01-15.
+- **The bars don't always line up.** The thesis says that the seven pairs close at the same time. But some pairs lack a bar that others have, and the rule then reads the last close.
+- **Bad yen bars.** Yahoo's `JPYUSD` falls 15.0% on 2008-12-08 and rises 18.4% the next day, while the other pairs barely move. The bars raise the yen's beta in the year that follows.
+- **The effect on the ranks is small.** Against regression betas on the days that all seven pairs share, the ranks differ in 6 of the 78 quarters. In five of them, only neighbouring ranks swap. The yen stays the lowest in all six.
+
+## What it had to do without
+
+- **More currencies.** Seven currencies give three on each side, and the same ones stay there. That is close to one fixed bet.
+- **A measure of the constraint.** The mechanism rests on investors who can't borrow. Nothing here measures how tight that limit is in currencies.
+
+The spec records under `wanted` the daily rates of the three Scandinavian currencies.
+
+## Literature
+
+Both sources have pages in `docs/literature/`, so I opened no literature issue.
