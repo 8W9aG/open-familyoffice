@@ -44,6 +44,7 @@ from open_familyoffice.narrative_prompt import (
     validate_stories as validate_stories,
 )
 from open_familyoffice.spinoffs import FILING_URL, SUBMISSIONS_URL, Get
+from open_familyoffice.storage.files import write_atomic
 from open_familyoffice.store import Bar
 
 DATASET = dcf.DATASET
@@ -354,11 +355,8 @@ def read_or_call(
         "base_year": dict(snapshot),
         "stories": payload["stories"],
     }
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(
-        json.dumps(artifact, indent=2, sort_keys=True),
-        encoding="utf-8",  # pragma: no mutate, equivalent on UTF-8 hosts
-    )
+    # Whole, so that a pull that is stopped leaves no part of a file (#3624).
+    write_atomic(target, json.dumps(artifact, indent=2, sort_keys=True))
     return stories
 
 

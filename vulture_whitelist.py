@@ -192,4 +192,5 @@ _.last_llr  # unused attribute (open_familyoffice/sizing/sprt.py, #3039)
 # Only tests read it until #3492 reports it with the liquidity metrics (#699).
 _.unimpacted  # unused variable (open_familyoffice/runs.py)
 happened  # event_catalogue.Event: a field of the catalogue's rows, written by asdict (#3729)
+skip_if_exists  # storage/run_lock.py: a parameter of the Entries protocol, which modal.Dict defines (#3624)
 pytest_collectreport  # a pytest hook (scripts/mutation_stages.py, #3821)

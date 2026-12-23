@@ -16,9 +16,10 @@ tick does this, in order:
    first pulls each due series that a live strategy or an active pool's gate reads
    (:func:`live_first`, #3616). It pulls the other series after step 4, when the live units
    have acted and the tick has kept what they wrote. So a slow source that no live unit reads
-   can't stop a live strategy. The tick pulls each due series, records each value that is new
-   or revised (:class:`store.Store`), and logs the pull. A pull that fails is logged, and the
-   tick goes on.
+   can't stop a live strategy. A source that hangs or fails may take at most
+   ``time_limit.LIMIT`` seconds of one tick (#3624). The tick pulls each due series, records
+   each value that is new or revised (:class:`store.Store`), and logs the pull. A pull that
+   fails is logged, and the tick goes on.
 3. **Strategies.** Each live strategy acts on its newest closed bar in a due period. It records a
    backtest's decision at that bar's start and fills at its close (:func:`act_strategy`, #1235,
    #1262). A prediction-market strategy records its orders instead. It records them at the
@@ -50,14 +51,7 @@ from pathlib import Path
 
 from labinacan.progress import Stages, quiet
 
-from open_familyoffice import (
-    betting,
-    contract_paper,
-    event_replay,
-    holdings,
-    insiders,
-    wikipedia,
-)
+from open_familyoffice import betting, contract_paper, event_replay, holdings, insiders, wikipedia
 from open_familyoffice import strategies as code
 from open_familyoffice.costs import PAPER_VENUE, VENUES
 from open_familyoffice.data import odds_api
@@ -84,6 +78,7 @@ from open_familyoffice.storage.pull_holes import FAILED as FAILED
 from open_familyoffice.storage.pull_holes import PASSED as PASSED
 from open_familyoffice.storage.pull_holes import STALE_AFTER as STALE_AFTER
 from open_familyoffice.storage.pull_holes import stale
+from open_familyoffice.storage.time_limit import SourceLimit
 from open_familyoffice.store import Store, series_key
 from open_familyoffice.switching import paper as regime_paper
 from open_familyoffice.tick_reads import (
@@ -456,6 +451,9 @@ def run(
     """
     if missing := missing_fetchers(_active_needs(registry), fetchers):
         raise ValueError(f"no fetcher for dataset(s): {', '.join(missing)}")
+    limit = SourceLimit()  # a source that hangs can't stop the live units (#3624)
+    fetchers = {dataset: limit.guard(dataset, fetch) for dataset, fetch in fetchers.items()}
+    odds, books = limit.guard(odds_api.DATASET, odds), limit.guard(kalshi.DATASET, books)
     first, rest = live_first(registry, needs(registry))
     with store.batch():  # one write of the state, not one for each series (#2229)
         report = Report(pulls=pull(store, fetchers, first, now))
