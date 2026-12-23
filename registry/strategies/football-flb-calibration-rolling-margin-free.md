@@ -2,6 +2,12 @@
 
 Draw `draw-1223003631`: a revise draw for a quarterly strategy in the sports betting market, of `football-flb-calibration-rolling`. I wrote this thesis before any test. It is the eleventh trial in that unit's family (`family: football-flb-calibration`).
 
+## In brief
+
+- **Claim:** A margin-free favourite–longshot curve on each league's last 2,000 matches tracks moving bias in Italy, Spain and Greece and earns above zero.
+- **Rule:** Bet 1% on a home or away team when its league's rolling margin-free curve puts the 95% lower edge above `1 / best odds`.
+- **Result:** Sharpe +0.27 and +4.0% a year, against bills' +1.7% a year, from 2003 to 2026, with a drawdown of 27%; rejected.
+
 ## What failed before
 
 The family contains ten trials, all rejected. Two of them test separate fixes to `football-flb-calibration-southern-europe` on Serie A (`I1`), La Liga (`SP1`) and the Greek Super League (`G1`). Neither fixes both flaws at once.
@@ -50,3 +56,50 @@ Nothing. `registry/graphs/all.json` has no edge into or out of `I1`, `SP1` or `G
 Expected: removing the margin raises bet count well above `football-flb-calibration-rolling`'s 325, while the 2,000-match window trims `football-flb-calibration-margin-free`'s 4,838 bets and reduces drawdown. Greece should bet less after 2017 as its slope flattens, and Spain should shift bets to after 2020. My prior that the net edge clears all gates is weak. Earlier margin-free trials still took stale best-price quotes (booksum below 1) and lost to or tied the closing line. A 2,000-match window also widens standard errors relative to an all-history fit.
 
 Refuted if the return per unit staked is at or below zero, or if the deflated Sharpe ratio over 11 trials is below 0.95. Also refuted if StepM fails to reject against `cash`, or if the mean closing line value is negative. A post-2017 return per unit staked at or below `football-flb-calibration-rolling`'s −0.0% also refutes it.
+
+## The result
+
+The test: `scripts/backtest.py football-flb-calibration-rolling-margin-free --family`, on `I1`, `SP1` and `G1` (`football-data`), using `football_flb_calibration_rolling_margin_free`. The module reuses `State` and `forecast` from `football_flb_calibration_margin_free` and `refit` from `football_flb_calibration_rolling`. The unit forecast 13,985 matches with closing prices, from March 2003 to May 2026. The run refreshed all ten earlier family records to count 11 trials, and none changed verdict.
+
+**Verdict label: rejected.** The unit placed 2,641 bets, earning +2.34% per unit staked and beating the price-matched random-bet null (−6.32%, p = 0.001). It passed the closing line value check (+0.58%, 55.1% beat close), excess after costs and tax (monthly Sharpe gap +0.0871, p = 0.0816), and `after the source`. It failed the deflated Sharpe ratio (0.207 over 11 trials against 0.95), StepM, and pool candidate (in-market PSR 0.911 against 0.95). Both log and Brier scores also trailed Shin's closing odds.
+
+| Measure | Value | `rolling` (raw `p`) | `margin-free` (all matches) |
+| --- | --- | --- | --- |
+| Bets | 2,641 | 325 | 4,838 |
+| Return per unit staked | +2.34% | +3.21% | +0.84% |
+| Random null, favourite | −6.32%, −3.30% | −0.77%, −3.30% | −7.80%, −2.48% |
+| Mean closing line value | +0.58% (55.1% of 2,036) | −0.88% (41.8%) | −0.05% (49.8%) |
+| Bankroll, a year | +4.0% | +2.2% | +2.8% |
+| Bills (`DTB3`), a year | +1.7% | +1.7% | +1.7% |
+| Bankroll Sharpe ratio | +0.27 | +0.23 | +0.15 |
+| Max drawdown | −27.0% | −9.8% | −34.5% |
+| Mean gross exposure | 0.83% | 0.10% | 1.52% |
+| Deflated Sharpe ratio (11 trials) | 0.207 | 0.136 | 0.073 |
+| Log score (closing 0.9460) | 0.9510 (DM `z = +5.17`) | 0.9512 | 0.9508 |
+| Brier score (closing 0.5610) | 0.5640 (DM `z = +6.00`) | 0.5642 | 0.5641 |
+| Sharpe before and after 2017 | +0.31 and +1.41 | +1.39 and +0.86 | +0.23 and +0.43 |
+
+A replay outside the harness matched all 2,641 bets and the +2.34% return (SE 1.66%, t = +1.41). These post-test splits describe the bets and do not define new rules.
+
+| Split | Bets | To 2017 | After 2017 | All |
+| --- | --- | --- | --- | --- |
+| `I1` | 928 | +2.23% (780, t +0.72) | +4.11% (148, t +0.68) | +2.53% (t +0.91) |
+| `SP1` | 916 | +0.64% (827, t +0.19) | +7.08% (89, t +0.98) | +1.27% (t +0.41) |
+| `G1` | 797 | +1.46% (755, t +0.53) | +37.33% (42, t +4.56) | +3.35% (t +1.26) |
+| All | 2,641 | +1.43% (2,362, t +0.80) | +10.06% (279, t +2.40) | +2.34% (t +1.41) |
+
+- **Combining both fixes improved on each parent trial.** Bet volume landed between `rolling` (325) and `margin-free` (4,838), and drawdown fell from −34.5% to −27.0%. Bankroll return rose to +4.0% a year, and closing line value turned positive (+0.58%).
+- **Post-2017 performance beat `rolling`, but on a small sample.** After 2017, the 279 bets returned +10.06% per unit staked (t = +2.40), beating `rolling`'s −0.0%. Greece dropped from 755 bets before 2017 to 42 after, and all three leagues earned above zero. Yet 89% of all bets still fell before 2018.
+- **Stale best-price quotes still drive much of the return.** Among the 2,641 bets, 643 had a best-price booksum below 1.00 and returned +5.98% (t = +1.57). The 1,619 bets with booksum between 1.00 and 1.02 returned +0.63% (t = +0.29), while 379 bets at 1.02 or more returned +3.49% (t = +1.08).
+- **The thesis failed its own statistical gates.** The full-sample ROI t-statistic is +1.41, and neither DSR (0.207 over 11 trials) nor StepM passed. Forecast log and Brier scores still trailed Shin's closing probabilities by 0.0050 and 0.0031.
+
+The thesis held directionally against both parent trials, yet failed its formal refutation clauses. Across eleven trials, favourite–longshot calibration in `I1`, `SP1` and `G1` still lacks the statistical strength to clear multiple-testing gates.
+
+## What it did without
+
+- **Executable exchange prices.** Taking the best quote across 14 bookmakers assumes accounts at every bookmaker and no stake limits. Nearly a quarter of bets (643 of 2,641) had a booksum below 1.00, which likely reflects stale quotes. The `exchange-executable-odds` entry in `wanted` addresses this gap.
+- **Alternative window lengths.** I kept `window_matches: 2000` unchanged from `football-flb-calibration-rolling` to avoid tuning a new parameter.
+
+## Literature issues opened
+
+None. The thesis cites Angelini and De Angelis (2019) and Shin (1991, 1993), which `docs/literature/football-betting-efficiency.md` and `docs/literature/shin-betting-odds.md` already review.
