@@ -4,8 +4,8 @@ Each sleeve ran alone, on all of the starting capital. The pool gave it other am
 money, which changed over time. So the pool's own trades are not in any run. This module
 builds them from the runs, and taxes all the sleeves in one return, as one person pays:
 
-- **A sleeve's scale** on a day is the pool's money in it over its equity alone, both at the
-  start of the same period (:func:`scales`). Each fill and each dividend of the run is
+- **A sleeve's scale** is the pool's money in it over its equity alone (:func:`scales`). Both
+  are at the start of the same period. Each fill and each dividend of the run is
   multiplied by it.
 - **A change of scale** is a purchase or a sale. The pool then holds more or fewer units than
   before, although the run made no fill. So a trade for the difference is added, at the
@@ -109,7 +109,7 @@ def scaled_trades(sleeve: PriceSleeve,
     units: dict[str, float] = {}  # each ticker's units in the run alone
     rates: dict[str, float] = {}  # the scale at which the pool holds each ticker
     out: list[Trade] = []
-    size, j = 0.0, 0
+    size, j = 0.0, 0  # pragma: no mutate, equivalent: the first day has a scale
     for day in sorted({*sizes, *fills}):
         size, j = sizes.get(day, (size, j))
         for ticker, held in units.items():
@@ -175,7 +175,8 @@ def yearly(replays: Mapping[str, Any], times: Sequence[str], returns: Sequence[f
     contracts = {sid: rep for sid, rep in replays.items() if isinstance(rep, Replay)}
     payoffs = contract_payoffs(contracts, times, returns, path, capital)
     taxes = yearly_tax(regime, trades, marks, payoffs)
-    for start, due in dividend_tax.yearly(regime, (), dividends).items():
+    paid = dividend_tax.yearly(regime, (), dividends)  # pragma: no mutate, equivalent: no trades
+    for start, due in paid.items():
         taxes[start] = taxes.get(start, 0.0) + due
     return taxes
 

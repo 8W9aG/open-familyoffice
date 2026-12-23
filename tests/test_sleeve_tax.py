@@ -113,6 +113,21 @@ def test_a_ticker_with_no_price_above_0_keeps_its_scale_until_it_has_one():
     ]
 
 
+def test_a_ticker_with_no_close_doesn_t_stop_the_next_one():
+    s = _sleeve([10.0, 0.5, 40.0], [{}] * 2)
+    closes = {"GONE": {_at(0, 21): 5.0}, **s.market.closes}
+    fills = (Trade("GONE", _day(0), 3.0, 5.0), Trade("SPY", _day(0), 0.5, 10.0))
+    s = replace(s, market=replace(s.market, closes=closes), run=replace(s.run, trades=fills))
+    out = sleeve_tax.scaled_trades(s, {_day(0): (0.5, 0), _day(1): (1.0, 1)})
+    # Half a unit at a price of 0.5 still moves. The ticker with no close keeps its scale.
+    assert out[2:] == [Trade("SPY", _day(1), 0.25, 0.5)]
+
+
+def test_a_sleeve_with_little_equity_left_still_has_a_scale():
+    s = replace(_sleeve([1.0, 1.0], [{}]), capital=0.5)
+    assert sleeve_tax.scales(s, s.times, [1.0], [0.5]) == {_day(0): (1.0, 0)}
+
+
 def test_the_scaled_trades_never_sell_more_than_the_pool_holds():
     s = _run(_sleeve([10.0, 20.0, 40.0, 50.0], [{}] * 3), (0, 8.0, 10.0), (2, -8.0, 40.0))
     sizes = {_day(0): (0.25, 0), _day(1): (0.5, 1), _day(2): (1.0, 2)}
@@ -152,8 +167,18 @@ def test_the_marks_of_a_fund_reach_the_election(monkeypatch):
     monkeypatch.setattr(sleeve_tax, "yearly_tax", lambda *a: seen.append(a) or {})
     marks = {("SPY", _day(0)): 9.0}
     s = _run(_sleeve([10.0, 10.0], [{}]), (0, 1.0, 10.0), marks=marks)
-    sleeve_tax.yearly({"s": s}, s.times, (0.0,), {"s": [1.0]}, "nz", CAPITAL)
-    assert seen == [("nz", list(s.run.trades), marks, [])]
+    other = _run(s, marks={("IEF", _day(0)): 8.0})
+    ones = {"s": [1.0], "o": [1.0]}
+    sleeve_tax.yearly({"s": s, "o": other}, s.times, (0.0,), ones, "nz", CAPITAL)
+    assert seen == [("nz", list(s.run.trades), marks | other.run.marks, [])]
+
+
+def test_the_dividends_of_every_sleeve_are_taxed_in_a_year_with_no_trade():
+    s = _run(_sleeve([10.0, 10.0], [{}]), dividends=[Dividend("AAPL", _day(0), 1500.0)])
+    ones = {"a": [1.0], "b": [1.0]}
+    got = sleeve_tax.yearly({"a": s, "b": s}, s.times, (0.0,), ones, "uk", CAPITAL)
+    # 3,000 of dividends share one allowance of 500.
+    assert got == {date(2024, 4, 6): pytest.approx(2500 * 0.3575)}
 
 
 def test_a_dividend_s_tax_adds_to_the_same_year_s_gains():
@@ -194,11 +219,11 @@ def test_the_check_names_each_sleeve_that_stays_before_tax():
     plain = sleeve_tax.check({"a": s, "b": bet}, "uk")
     assert plain.name == "tax" and plain.passed
     assert plain.reason == "after tax under uk, with open positions not sold at the end"
-    said = sleeve_tax.check({"a": s, "x": short, "y": short, "b": bet}, "us")
+    said = sleeve_tax.check({"a": s, "x": short, "y": short, "b": bet, "c": bet}, "us")
     assert said.name == "tax" and not said.passed
     assert said.reason == (
         "x, y held short positions, which the tax rules here don't cover; the tax on the bets of "
-        "b is not computed: before tax for each of these, and the other sleeves after tax under "
+        "b, c is not computed: before tax for each of these, and the other sleeves after tax under "
         "us, with open positions not sold at the end")  # fmt: skip
 
 
@@ -213,6 +238,23 @@ def test_a_pool_is_taxed_by_the_kinds_that_it_holds():
         mean, gap, tested, checks = sleeve_tax.excess(pool, *args)
         assert mean < 0.05 and gap is not None and tested is not None
         assert [c.name for c in checks] == ["tax"]
+
+
+def test_each_kind_of_pool_reads_its_own_test_with_the_seed(monkeypatch):
+    times = [_at(k).isoformat() for k in range(3)]
+    contract, bet = _contracts(times), _rep(times, [0.0, 0.1, 0.0], bets=1)
+    path = {"a": [1.0] * 3}
+    for name in ("contract_portfolio_excess", "mixed_excess"):
+        monkeypatch.setattr(sleeve_tax, name, lambda *a, _n=name: (_n, a[-2], a[-1]))
+    args = (times, (0.0,) * 3, (0.0,) * 3, path, "uk", 5.0, 7)
+    assert sleeve_tax.excess({"a": contract}, *args)[:3] == ("contract_portfolio_excess", 5.0, 7)
+    assert sleeve_tax.excess({"a": contract, "b": bet}, *args)[:3] == ("mixed_excess", 5.0, 7)
+    seen = []
+    monkeypatch.setattr(
+        sleeve_tax, "excess", lambda *a: seen.append(a[-3:]) or (0.0, None, None, ())
+    )
+    betting_portfolios.evaluate(_two(), {"a": bet, "b": bet}, "daily", NOW, seed=9, capital=6.0)
+    assert seen == [("uk", 6.0, 9)]
 
 
 def test_the_portfolio_s_verdict_reads_the_gap_after_tax():
