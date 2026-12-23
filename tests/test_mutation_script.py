@@ -109,22 +109,33 @@ def _fake_mutmut(monkeypatch, results: str, calls: list):
     return configuration
 
 
-def test_override_replaces_only_the_three_keys(monkeypatch):
+def test_override_replaces_only_the_given_keys(monkeypatch):
     calls: list = []
     configuration = _fake_mutmut(monkeypatch, "", calls)
-    _script().override(["a.py"], ["tests/test_a.py"], ["scripts"])
+    _script().mutation_stages.override({"only_mutate": ["a.py"], "also_copy": ["scripts"]})
     read = configuration._config_reader()
     assert read("only_mutate", []) == ["a.py"] and read("also_copy", []) == ["scripts"]
-    assert read("pytest_add_cli_args_test_selection", []) == ["tests/test_a.py"]
     assert read("source_paths", []) == "file:source_paths" and calls == ["reset"]
 
 
-def test_main_fails_on_a_surviving_mutant(monkeypatch, capsys):
+def test_main_fails_on_a_surviving_mutant(monkeypatch, capsys, tmp_path):
     calls: list = []
     _fake_mutmut(monkeypatch, "    m__mutmut_1: survived\n    m__mutmut_2: killed", calls)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "mutants").mkdir()
     assert _script().main([]) == 1
     assert calls == [["run"], ["results"]]
     assert capsys.readouterr().out.strip() == "m__mutmut_1: survived"
+    assert not (tmp_path / "mutants").exists()  # a run without a base starts clean
+
+
+def test_main_with_no_base_runs_a_mutmut_command_and_keeps_the_folder(monkeypatch, tmp_path):
+    calls: list = []
+    _fake_mutmut(monkeypatch, "", calls)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "mutants").mkdir()
+    assert _script().main(["show", "m"]) == 0
+    assert calls == [["show", "m"]] and (tmp_path / "mutants").exists()
 
 
 def test_main_with_no_verdict_code_mutates_nothing(monkeypatch, capsys):
@@ -138,29 +149,68 @@ def test_main_with_no_verdict_code_mutates_nothing(monkeypatch, capsys):
     )
 
 
-def test_main_passes_with_no_survivor(monkeypatch, capsys):
+def test_main_passes_with_no_survivor(monkeypatch, capsys, tmp_path):
     _fake_mutmut(monkeypatch, "", [])
+    monkeypatch.chdir(tmp_path)
     assert _script().main([]) == 0
     assert "No mutant survived." in capsys.readouterr().out
 
 
-def test_main_with_a_base_mutates_the_changed_files(monkeypatch, capsys):
+def _branch(monkeypatch, near, wide, last):
+    """The script with a branch that changes x.py, and stages that end with ``last``."""
     calls: list = []
     configuration = _fake_mutmut(monkeypatch, "", calls)
-    script = _script()
+    script, seen = _script(), []
     changed = ["aproject/imports_only.py", "aproject/x.py"]
-    monkeypatch.setattr(script, "changed_files", lambda base: changed)
-    monkeypatch.setattr(script, "tests_for", lambda paths: ["tests/test_x.py"] * len(paths))
-    monkeypatch.setattr(script, "copied", lambda: ["scripts"])
     picked = (["x.x_f__mutmut_1"], 7, ["aproject/x.py"])
+    monkeypatch.setattr(script, "changed_files", lambda base: changed)
+    monkeypatch.setattr(script, "tests_for", lambda paths: wide)
+    monkeypatch.setattr(script, "copied", lambda: ["scripts"])
     monkeypatch.setattr(script, "selected", lambda paths, base: picked if paths == changed else 0)
-    assert script.main(["--base", "origin/main"]) == 0
+    stages = script.mutation_stages
+    monkeypatch.setattr(stages, "focused_tests", lambda paths, base: near)
+    monkeypatch.setattr(stages, "run_stages", lambda *args: seen.append(args) or last)
+    return script, seen, calls, configuration
+
+
+def test_main_with_a_base_runs_the_two_stages(monkeypatch, capsys):
+    script, seen, calls, configuration = _branch(
+        monkeypatch, ["t/test_x.py"], ["t/test_x.py", "t/test_y.py"], {"x.x_f__mutmut_1": "killed"}
+    )
+    assert script.main(["--base", "origin/main", "--order-seed", "4"]) == 0
     out = capsys.readouterr().out
-    assert "Mutating 1 files with 1 test files" in out and "Running 1 of the 7 mutants" in out
-    assert ["run", "x.x_f__mutmut_1"] in calls
-    assert configuration._config_reader()("only_mutate", []) == ["aproject/x.py"]
+    assert "Mutating 1 files" in out and "Running 1 of the 7 mutants" in out
+    assert out.endswith("No mutant survived.\n")
+    near, every = ["t/test_x.py"], ["t/test_x.py", "t/test_y.py"]
+    config = {"only_mutate": ["aproject/x.py"], "also_copy": ["scripts"]}
+    assert seen == [(near, every, ["x.x_f__mutmut_1"], config, 4)]
     script.main(["--base", "origin/main", "show", "m"])  # a command runs under the selection
-    assert calls[-1] == ["show", "m"]
+    assert calls[-1] == ["show", "m"] and len(seen) == 1
+    read = configuration._config_reader()
+    assert read("only_mutate", []) == ["aproject/x.py"]
+
+
+@pytest.mark.parametrize("status", ["survived", "no tests", "timeout", "not checked"])
+def test_main_with_a_base_fails_on_a_mutant_that_no_stage_killed(monkeypatch, capsys, status):
+    script, *_ = _branch(monkeypatch, ["a"], ["b"], {"m__mutmut_1": status, "n": "killed"})
+    assert script.main(["--base", "main"]) == 1
+    out = capsys.readouterr().out
+    assert out.endswith(f"\nm__mutmut_1: {status}\n") and "n: killed" not in out
+
+
+def test_the_results_command_joins_the_stages(monkeypatch, capsys, tmp_path):
+    script = _script()
+    monkeypatch.chdir(tmp_path)
+    assert script.main(["--base", "main", "results"]) == 0  # before the first run
+    assert capsys.readouterr().out == "\n"
+    (tmp_path / "mutants").mkdir()
+    (tmp_path / "mutants" / script.mutation_stages.RESULTS).write_text(
+        '{"b": "survived", "a": "killed"}'
+    )
+    script.main(["--base", "main", "results"])
+    assert capsys.readouterr().out == "    b: survived\n"
+    script.main(["--base", "main", "results", "--all", "true"])
+    assert capsys.readouterr().out == "    a: killed\n    b: survived\n"
 
 
 def test_main_with_no_change_does_nothing(monkeypatch, capsys):
@@ -196,7 +246,9 @@ def test_selected_runs_only_the_changed_functions_mutants_and_caps_them(repo, mo
     stats.write_text("def f():\n    return 1\n\n\ndef g():\n    return 3\n")
     names = [f"x_{fn}__mutmut_{i}" for fn in "fg" for i in range(1, 4)]
     mutation = types.ModuleType("mutmut.mutation.file_mutation")
-    mutation.mutate_file_contents = lambda path, source: types.SimpleNamespace(mutant_names=names)
+    mutation.mutate_file_contents = lambda path, source: types.SimpleNamespace(
+        mutant_names=names, source_span_by_mutant_name={}
+    )
     utils = types.ModuleType("mutmut.utils.format_utils")
     utils.get_mutant_name = lambda path, name: f"{str(path)[:-3].replace('/', '.')}.{name}"
     monkeypatch.setitem(sys.modules, "mutmut.mutation.file_mutation", mutation)
@@ -217,7 +269,7 @@ def test_selected_leaves_out_a_file_changed_only_outside_its_functions(repo, mon
     stats.write_text("import sys\n\n\ndef f():\n    return 1\n")  # a new import, as in #2151
     mutation = types.ModuleType("mutmut.mutation.file_mutation")
     mutation.mutate_file_contents = lambda path, source: types.SimpleNamespace(
-        mutant_names=["x_f__mutmut_1"]
+        mutant_names=["x_f__mutmut_1"], source_span_by_mutant_name={}
     )
     utils = types.ModuleType("mutmut.utils.format_utils")
     utils.get_mutant_name = lambda path, name: name
@@ -251,6 +303,36 @@ def test_function_spans_name_functions_as_mutmut_names_their_mutants():
     names = mutate_file_contents("pkg/mod.py", source).mutant_names
     spans = _script().function_spans(source)
     assert names and {n.partition("__mutmut_")[0] for n in names} == set(spans)
+
+
+def test_selected_keeps_only_the_mutants_on_the_changed_line(repo):
+    # The real mutmut gives each mutant's code span. A new version that gave none would make
+    # every function count as a whole (#3821).
+    m = _script()
+    stats = repo / "aproject" / "core" / "stats.py"
+    code = "def f(a, b):\n    x = a + 1\n    y = b {} 2\n    return x - y\n"
+    stats.write_text(code.format("*"))
+    _git(repo, "commit", "-qam", "a function")
+    _git(repo, "checkout", "-qb", "work")
+    stats.write_text(code.format("/"))
+    from mutmut.mutation.file_mutation import mutate_file_contents
+
+    spans = mutate_file_contents("s.py", stats.read_text()).source_span_by_mutant_name
+    want = {f"aproject.core.stats.{n}" for n, s in spans.items() if s.start_line == 3}
+    keys, total, files = m.selected(["aproject/core/stats.py"], "main", repo)
+    assert set(keys) == want and 0 < total < len(spans)
+    assert files == ["aproject/core/stats.py"]
+
+
+def test_touched_reads_every_line_of_a_mutants_code_and_of_a_new_file():
+    m = _script()
+    names = ["x_f__mutmut_1", "x_f__mutmut_2", "x_g__mutmut_1"]
+    spans = {"x_f": (1, 6), "x_g": (8, 9)}
+    code = {"x_f__mutmut_1": (2, 4), "x_f__mutmut_2": (5, 5), "x_g__mutmut_1": (9, 9)}
+    assert m.touched(names, spans, {3}, code) == ["x_f__mutmut_1"]  # inside a longer statement
+    assert m.touched(names, spans, {6, 9}, code) == names  # f has no mutant on line 6
+    assert m.touched(names, spans, {7}, code) == []
+    assert m.touched(names, spans, None, code) == names
 
 
 def test_a_moved_file_counts_only_the_lines_it_changed(repo):
@@ -289,7 +371,8 @@ def test_a_file_moved_with_a_new_module_at_its_old_path_counts_only_its_edits(re
     assert m.changed_lines("main", "labinacan/stats.py", repo) == {4}
 
 
-def test_an_order_seed_adds_pytest_randomly_to_the_test_arguments(monkeypatch):
+def test_an_order_seed_adds_pytest_randomly_to_the_test_arguments(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
     calls: list = []
     configuration = _fake_mutmut(monkeypatch, "", calls)
     configuration._config_reader = lambda: (
@@ -325,7 +408,7 @@ def _repeat(monkeypatch, tmp_path, results):
         assert not (tmp_path / "mutants").exists()  # each run starts clean
         return types.SimpleNamespace(stdout=results[seed - 1] if "results" in command else "")
 
-    monkeypatch.setattr(script.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     (tmp_path / "mutants").mkdir()
     status = script.repeat(len(results), "main", Path("m.py"), script.FAILING, tmp_path)
     return status, commands
