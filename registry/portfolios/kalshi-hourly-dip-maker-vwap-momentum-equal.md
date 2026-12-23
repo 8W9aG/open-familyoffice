@@ -2,6 +2,12 @@
 
 Draw `draw-1223232924`: a revise draw for `kalshi-hourly-dip-maker-momentum-equal`, a portfolio in prediction markets that holds a monthly rule. This thesis was written before any test of the portfolio.
 
+## In brief
+
+- **Claim:** Equal shares of Kalshi's hourly dip maker and its volume-weighted weekly momentum rule give a Sharpe ratio over cash above the better member's.
+- **Rule:** Hold the quiet dip maker and the volume-weighted momentum rule as sleeves of one bankroll, half each, set again each day.
+- **Result:** Sharpe +0.20 and +4.5% a year, against bills' +3.7% a year, from 2021 to 2026, with a drawdown of 4.6%; rejected.
+
 ## What failed in the revised unit
 
 `kalshi-hourly-dip-maker-momentum-equal` held `kalshi-quiet-dip-maker` and `kalshi-momentum`, half each. It was rejected, with a Sharpe ratio over cash of +0.15 against its better member's +0.19. The hedge worked: the two sleeves' daily excess returns had a correlation of −0.25. Its write-up found two faults, and both are in the momentum sleeve:
@@ -54,3 +60,53 @@ A portfolio spec has no `source` field, so there is no check after a source's da
 Expected: rejected by the harness, but close to the claim. Half of each member gives about 0.8% a year over bills. With a correlation of 0 the volatility is about 4.5%, and the Sharpe ratio over cash about +0.19, against the better member's +0.18. So the claim needs a correlation at or below about 0. With the revised unit's −0.25, the Sharpe ratio would be about +0.21. The mean gross exposure should be about 1.8%, above the position check's least of 1%.
 
 The claim is refuted if the portfolio's Sharpe ratio over cash is at or below that of its better member on the same dates. The mechanism is refuted if the two sleeves' daily excess returns have a correlation at or above 0, or if their yearly excess returns over bills have the same sign in most years. The change is refuted as a repair if the Sharpe ratio over cash is not above the revised unit's on the same dates. The portfolio is not a candidate unless its deflated Sharpe ratio is at or above the harness's level and its excess over cash is above 0.
+
+## The result
+
+The test: `scripts/backtest_portfolios.py --betting kalshi-hourly-dip-maker-vwap-momentum-equal --store <folder>`, one run, through the contract-portfolio harness (`betting_portfolios.evaluate_contracts`). The store held the stored Kalshi pull that the members read, their release calendar, and FRED's three-month bill rate (`DTB3`). Each sleeve's daily returns equal its member's own record on every shared date. The run has 2,001 daily periods, from 2 July 2021 to 23 December 2026, and 492 filled orders.
+
+| (net, 2021-07-02 to 2026-12-23) | Sharpe | A year | Volatility | Max drawdown | Share of the portfolio's risk |
+| --- | --- | --- | --- | --- | --- |
+| **The portfolio** | **+0.20** | **+4.5%** | **4.3%** | **−4.6%** | |
+| `kalshi-quiet-dip-maker` (recorded) | +0.19 | +4.8% | 7.4% | −12.1% | 69% |
+| `kalshi-weekly-vwap-momentum` (recorded) | +0.07 | +4.0% | 5.2% | −4.7% | 31% |
+| Bills | | +3.7% | | | |
+
+Its verdict is **rejected** (`backtests/portfolios/kalshi-hourly-dip-maker-vwap-momentum-equal.json`):
+
+- The look-ahead oracle was caught.
+- The deflated Sharpe ratio is 0.68, below the level of 0.95, over 1 trial.
+- StepM does not reject a zero alpha at a family-wise error of 10%.
+- The excess check fails. The mean excess over cash after costs and tax is above 0, at +0.000020 a day, but the gap in the monthly Sharpe ratio has a one-sided p-value of 0.33, and the check needs 0.10 or less.
+
+**The claim held, by a margin too small to be evidence.** The harness's daily Sharpe ratio over cash is 0.0103 for the portfolio, against 0.0093 for `kalshi-quiet-dip-maker` and 0.0038 for `kalshi-weekly-vwap-momentum`. The gap over the better member is about 0.02 a year. A paired bootstrap of the daily returns, with 2,000 draws of 21-day blocks, puts that gap at or below 0 in 49% of the draws, with 90% of them between −0.41 and +0.47 a year. So the data cannot tell the portfolio from its better member.
+
+**The mechanism was not refuted, but the hedge is weaker.** The two tests that the thesis set:
+
+- The daily excess returns of the two sleeves have a correlation of −0.11, below 0. The revised unit's pair had −0.25.
+- Their yearly excess returns have opposite signs in three of six years. The thesis set the limit at the same sign in most years, so this is on the edge of it:
+
+| Sum of daily excess over bills | 2021 (from July) | 2022 | 2023 | 2024 | 2025 | 2026 (to 23 December) |
+| --- | --- | --- | --- | --- | --- | --- |
+| The portfolio | −0.8% | −3.2% | +0.3% | −6.1% | +10.0% | +4.4% |
+| `kalshi-quiet-dip-maker` | −1.7% | −7.9% | +5.3% | −8.0% | +17.7% | +1.8% |
+| `kalshi-weekly-vwap-momentum` | +0.0% | +1.5% | −4.7% | −4.2% | +2.3% | +7.1% |
+| `kalshi-momentum`, the sleeve replaced (to 16 December) | +0.2% | +3.1% | +6.0% | +0.2% | −8.9% | +0.2% |
+
+The danger that the thesis named is partly there. In 2024, the dip sleeve's worst year, the new sleeve lost too, and the two had a positive daily correlation (+0.28). In 2022 it gained half of what the old sleeve gained. The volume filter dropped some of the bets that paid when the dip sleeve lost.
+
+**Against the revised unit.** The change is a repair on the test that the thesis set. On the 1,994 dates that both records share, the daily Sharpe ratio over cash is 0.0103 against 0.0076. The drawdown is 4.6% against 6.0%. The gain comes from the sleeve's lower volatility (5.2% against 8.9%) and its slightly higher mean, and not from a better hedge. The new sleeve is also not a cleaner copy of the old one: their daily excess returns have a correlation of only +0.41, and their yearly returns differ in sign in 2023, 2024 and 2025.
+
+The new member's own result was known when it was chosen, and half of this result is that member's return. So the small gain is weaker evidence than a member chosen blind would give.
+
+## What it had to do without
+
+- **Its family's trials.** A portfolio spec has no `family` field, so the deflated Sharpe ratio counts 1 trial, and not the three earlier portfolios in this line or the members' own (#1554). With more trials it would be lower, so the verdict would not change.
+- **The order book.** The dip sleeve's bid fills only at a later trade below its limit, because the queue at the limit is unknown. In its own backtest, 822 of the momentum rule's 999 orders found no later taker trade on their side within a day. See `wanted` in the spec.
+- **One shared bankroll's fills.** Each sleeve's orders were filled in its own run, at its own stake of its own bankroll. The harness scales those returns by a half.
+- **Newer trades.** The run ends on 23 December 2026, but the last trade in the stored Kalshi pull is from 3 December 2026. After that date no new trade can start or mark a position.
+- **A crisis in the sample.** The data starts in July 2021.
+
+## Literature issues
+
+None opened. DeMiguel, Garlappi and Uppal (2009) and Bürgi, Deng and Whelan (2025) are reviewed in `docs/literature/`, and Ottaviani and Sørensen (2015) is issue #1682.
