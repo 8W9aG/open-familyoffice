@@ -10,13 +10,15 @@ from __future__ import annotations
 
 import json
 import os
+from collections import Counter
 from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from open_familyoffice.data.markets import yahoo_fx
-from open_familyoffice.records import line_text
+from open_familyoffice.records import latest_values, line_text
 from open_familyoffice.schedule import HOURLY
-from open_familyoffice.store import EVALUATIONS, Store
+from open_familyoffice.store import EVALUATIONS, Bar, Store
 from open_familyoffice.strategies import reads
 from open_familyoffice.units import Registry, Source
 
@@ -174,3 +176,49 @@ def evaluation_starts(store: Store, apply: bool = False) -> dict[str, str]:
         os.replace(temporary, path)  # one step, so the file is never half written
         found[name] += f": rewrote {len(early)}"
     return found
+
+
+def append_revisions(
+    store: Store, path: Path, now: datetime, apply: bool = False
+) -> dict[str, dict[str, int]]:
+    """Append a file's corrected values to the stored series, as revisions (#3962).
+
+    A pull reads only new days. So after a fix of a fetcher, the store keeps the old values of
+    the earlier days. The file holds the corrected values, made on another machine from a copy of
+    the store. No stored line changes: each revision is a new line, with ``now`` as its
+    ``seen_at``.
+
+    Args:
+        store: The store.
+        path: The file, one JSON object a line, with ``dataset``, ``symbol``, ``time``, ``old``
+            and ``values``. ``old`` is the values that the correction replaces.
+        now: When the store learned of the corrections.
+        apply: False for a dry run, which only counts. True appends the lines.
+
+    Returns:
+        For each series, by ``<dataset>/<symbol>``, how many of its lines are ``to append`` (or
+        ``appended``), ``already there``, or ``skipped``. A line is skipped when the store's
+        latest values are not ``old``, because something else changed them since the copy.
+    """
+    wanted: dict[Source, list[dict]] = {}
+    for text in path.read_text(encoding="utf-8").splitlines():  # pragma: no mutate, equivalent
+        line = json.loads(text)
+        wanted.setdefault(Source(line["dataset"], line["symbol"]), []).append(line)
+    done = "appended" if apply else "to append"
+    report = {}
+    for source, lines in wanted.items():
+        latest = latest_values(store.raw_records(source))
+        found, bars = Counter[str](), []
+        for line in lines:
+            stored = latest.get(line["time"])
+            if stored == line["values"]:
+                found["already there"] += 1
+            elif stored == line["old"]:
+                found[done] += 1
+                bars.append(Bar(line["time"], line["values"]))
+            else:
+                found["skipped"] += 1
+        if apply:
+            store.record(source, bars, now)
+        report[f"{source.dataset}/{source.symbol}"] = dict(found)
+    return report
