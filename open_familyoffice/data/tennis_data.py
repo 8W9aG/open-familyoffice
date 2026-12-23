@@ -277,7 +277,7 @@ def join(found: Iterable[Mapping[str, Any]], kept: Iterable[Mapping[str, Any]]) 
             missing.append(line)
             continue
         row, home_won = near[0]
-        if (home_won, match["ended"]) != (row["home_goals"] > row["away_goals"], row["ended"]):
+        if (home_won, match["ended"]) != (row["home_goals"] == 1, row["ended"]):
             disputed.append(line)
             continue
         joined.append({**{k: v for k, v in row.items() if k != "pulled"},

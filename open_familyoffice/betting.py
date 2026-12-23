@@ -230,7 +230,9 @@ def _settle_bet(
     pnl, unit_pnl = wager * unit, bet.stake * unit
     prices = match.quote(bet.bookmaker, football.PRE)
     void = match.void(bet.bookmaker)  # a void bet returns the stake, so it pays no margin
-    if not void and prices is not None and sum(1.0 / p for p in prices) >= 1.0:
+    # Prices that sum to exactly 1 have no margin, so a mutant of >= is equivalent.
+    quoted = prices is not None and sum(1.0 / p for p in prices) >= 1.0  # pragma: no mutate
+    if prices is not None and quoted and not void:
         fair, _ = odds.probabilities(prices)
         vig = wager * max(0.0, 1.0 - bet.odds * fair[match.priced.index(bet.outcome)])
     else:

@@ -109,6 +109,8 @@ def test_an_old_workbook_reads_as_a_new_one(monkeypatch):
     ("Dolgopolov O.", "Oleg Dolgopolov", False),
     ("Lu Y.H.", "Yen-Hsun Lu", True),
     ("Silva Silva J.", "Joao Silva", False),  # each word of the surname needs its own word
+    ("Zhang Ze", "Zhang Zeta", False),  # with no initial, each word is whole
+    ("Ze.", "Zeke Smith", False),
     ("Ze.", "Zhang Ze", True),  # one word is a surname, not an initial
 ])  # fmt: skip
 def test_a_sheet_name_fits_a_player_by_surname_and_first_initial(name, player, fit):
@@ -153,6 +155,17 @@ def test_a_date_up_to_two_days_off_joins(day, joins):
 def test_the_nearest_day_joins_when_two_could():
     found = _join(_line(), _row(day="2023-12-31"), _row(day="2024-01-03"))
     assert [r["date"] for r in found.rows] == ["2024-01-03"]
+
+
+def test_the_day_before_joins_first_when_two_are_as_near():
+    found = _join(_line(), _row(day="2024-01-03"), _row(day="2024-01-01"))
+    assert [r["date"] for r in found.rows] == ["2024-01-01"]
+
+
+def test_a_sheet_row_with_only_the_players_and_the_date_is_a_match():
+    cells = {"Winner": "A B.", "Loser": "C D.", "Date": 45293}
+    [match] = td.matches(_book(cells), 2024)
+    assert match["date"] == date(2024, 1, 2) and match["prices"] == {}
 
 
 def test_a_row_needs_both_players():
@@ -238,6 +251,8 @@ def test_pull_joins_each_season_and_says_what_did_not_join(tmp_path, monkeypatch
     assert kept["Alexei Popyrin"]["pulled"] == PULLED.isoformat()
     assert kept["Andy Murray"]["odds"] == {}
     assert pull(2024)[0].endswith("0 new or changed")
+    files[td.SITE + "ab-1_c/2012/2012.xls"] = _book(_line(), sheet="2012")
+    assert pull(2012)[0].startswith("ATP 2012: 1 of 1 matches joined (100.0%)")
     with pytest.raises(ValueError, match=r"^https://tennis-data.co.uk/data.php has no ATP file for "
                                          r"1999, 2025$"):  # fmt: skip
         pull(1999, 2024, 2025)

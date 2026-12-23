@@ -238,6 +238,37 @@ def test_a_void_bet_returns_the_stake_in_a_replay_and_pays_no_margin():
     assert [p for _, p in stands.pool_outcomes[2:]] == pytest.approx([-1.0, 1.7])
 
 
+@pytest.mark.parametrize(("book", "void"), [("PS", False), ("B365", True)])
+def test_a_replay_settles_by_the_rule_of_the_bet_s_own_bookmaker(book, void):
+    odds = {f"{b}.pre.{side}": p for b in ("PS", "B365") for side, p in (("H", 1.5), ("A", 2.7))}
+    won = replace(_match(atp.COMPLETED, 2), odds=odds)
+    lost = replace(_match(atp.RETIRED, 1, won=0), odds=odds, played=date(2024, 1, 3))
+
+    def step(history, upcoming, params, state):
+        bets = (betting.Bet(0, 1.0, book, 1.5),)
+        return [betting.Forecast(m.key, (0.7, 0.0, 0.3), bets) for m in upcoming], state
+
+    rep = betting.replay([won, lost], step, {"bookmaker": book}, capital=1000.0, unit_stake=0.1)
+    assert rep.unit_pnls == pytest.approx((0.5, 0.0 if void else -1.0))
+    assert rep.random_rois[1] == pytest.approx(0.0 if void else 0.35)
+    assert rep.favourite_rois[1] == (0.0 if void else -1.0)
+    assert [p for _, p in rep.pool_outcomes[2:]] == pytest.approx([0.0, 0.0] if void else [-1, 1.7])
+    margin = 1 - 1 / (1 / 1.5 + 1 / 2.7)  # about the vig on one bet
+    assert (rep.costs < 100 * margin * 1.5) == void  # a void bet pays no margin
+
+
+def test_prices_with_no_margin_are_still_a_quote():
+    fair = replace(_match(atp.COMPLETED, 2), odds={"PS.pre.H": 2.0, "PS.pre.A": 2.0})
+    assert betting._pre_prices(fair, "PS") == ("PS", (2.0, 2.0))
+
+
+def test_a_set_that_only_one_player_has_is_not_counted():
+    found = _found(games=((6, 4), (3, 1)), status="STATUS_RETIRED")
+    found["competitors"][1]["linescores"].pop()
+    [row] = _rows(found)
+    assert (row["home_games"], row["away_games"], row["full_sets"]) == ([6, 3], [4], 1)
+
+
 def test_a_walkover_scores_no_forecast_and_a_retirement_does():
     assert len(_replay(atp.WALKOVER).model_log) == 1
     assert len(_replay(atp.RETIRED).model_log) == 2

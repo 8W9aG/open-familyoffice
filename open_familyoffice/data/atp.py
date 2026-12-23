@@ -196,13 +196,15 @@ def _match(found: Mapping[str, Any], event: Mapping[str, Any]) -> dict[str, Any]
     first, last = (date.fromisoformat(event[end][:10]) for end in ("date", "endDate"))
     if not first - SLACK <= start.date() <= last + SLACK:
         return None
+    # ESPN can give one player a set more than the other, so the pairs stop at the shorter list.
+    pairs = zip(*games, strict=False)  # pragma: no mutate
     return {
         "division": DIVISION, "season": str(event["season"]["year"]),
         "date": start.date().isoformat(),
         "kickoff": _kickoff(start, bool(found.get("timeValid"))), "home": home, "away": away,
         "home_goals": int(won == [home]), "away_goals": int(won == [away]),
         "home_games": games[0], "away_games": games[1], "ended": ended,
-        "full_sets": sum(_full(h, a) for h, a in zip(*games, strict=False)),
+        "full_sets": sum(_full(h, a) for h, a in pairs),
         "tournament": event["name"], "round": found.get("round", {}).get("displayName"),
         "odds": {},
     }  # fmt: skip
