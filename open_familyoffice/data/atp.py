@@ -89,7 +89,8 @@ def fetch(season: int) -> dict[str, Any]:
     if season < FIRST:
         raise ValueError(f"season {season}: ESPN's ATP matches start in {FIRST}")
     url = URL.format(season=season)
-    request = urllib.request.Request(url, headers={"User-Agent": AGENT})  # noqa: S310 (fixed https host)
+    headers = {"User-Agent": AGENT}  # pragma: no mutate (urllib ignores the case)
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed https host)
     with urllib.request.urlopen(request, timeout=120) as response:  # noqa: S310 (fixed https host)
         found: dict[str, Any] = json.loads(web.read(response, url, MAX_BYTES))
     return found

@@ -67,7 +67,8 @@ def test_a_sheet_row_gives_its_match_with_prices_ranks_and_tournament():
 def test_a_gap_in_the_sheet_is_no_value():
     line = _line(WRank="N/A", LRank=None, WPts="nan", B365W=None, PSL=1, Surface=None,
                  Best_of=None, Comment="Sched")  # fmt: skip
-    [match] = td.matches(_book(line, {}, _line(winner=" ")), 2024)  # a blank row is no match
+    found = td.matches(_book({}, _line(winner=" "), line), 2024)  # a blank row is no match
+    [match] = found
     assert match["prices"] == {}  # a price of 1 is a gap, and one price alone is no market
     assert match["ranks"] == (None, None) and match["points"] == (None, 780)
     assert match["surface"] is match["best_of"] is match["ended"] is None
@@ -216,7 +217,7 @@ def test_pull_joins_each_season_and_says_what_did_not_join(tmp_path, monkeypatch
     football.save(tmp_path, "ATP", [_row(), _row(home="Andy Murray", won=0)], PULLED)
     files = {td.PAGE: LINKS.encode(),
              td.SITE + "ab-1_c/2024/2024.xlsx": _book(
-                 _line(), _line("Murray A."), _line("Nadal R.")),
+                 _line("Murray A."), _line("Nadal R."), _line()),
              td.SITE + "ab-1_c/2012/2012.xls": _book(sheet="2012")}  # fmt: skip
 
     def pull(*years):

@@ -111,7 +111,9 @@ def test_a_match_is_left_out_without_a_result_two_players_or_a_winner():
     del unnamed["competitors"][1]["athlete"]
     nameless = _found()
     nameless["competitors"][1]["athlete"] = {}
-    assert _rows(_found(status="STATUS_SCHEDULED"), no_winner, alone, unnamed, nameless) == []
+    bad = (_found(status="STATUS_SCHEDULED"), no_winner, alone, unnamed, nameless)
+    assert _rows(*bad) == []
+    assert len(_rows(*bad, _found())) == 1  # the match after them is still read
 
 
 @pytest.mark.parametrize(("day", "kept"), [

@@ -102,7 +102,8 @@ def fetch(url: str) -> bytes:
     Returns:
         The reply's body.
     """
-    request = urllib.request.Request(url, headers={"User-Agent": atp.AGENT})  # noqa: S310 (fixed https host)
+    headers = {"User-Agent": atp.AGENT}  # pragma: no mutate (urllib ignores the case)
+    request = urllib.request.Request(url, headers=headers)  # noqa: S310 (fixed https host)
     with urllib.request.urlopen(request, timeout=60) as response:  # noqa: S310 (fixed https host)
         return web.read(response, url, MAX_BYTES)
 
