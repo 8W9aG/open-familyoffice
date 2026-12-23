@@ -35,8 +35,8 @@ The tick does this for each live betting strategy:
   comes from :func:`contract_paper.part_of`.
 
 **A decision at the start.** A division such as ATP has a history of closing prices only. Its
-matches are decided in the last hour before the start, at the price then, and settle from ESPN's
-rows with the bookmaker's rule on a void bet (:mod:`at_start`, #3982).
+matches are decided in the last hour before the start, at the price then. They settle from ESPN's
+rows, with the bookmaker's rule on a void bet (:mod:`at_start`, #3982).
 
 The ledger line is ``{"at", "bets", "decided", "settled", "closed", "returns"}``. ``decided``
 lists each event decided at ``at``, with a bet or not. ``closed`` lists the closing records

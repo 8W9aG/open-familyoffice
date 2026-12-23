@@ -37,8 +37,8 @@ from open_familyoffice.units import Source
 
 START_WITHIN = timedelta(hours=1)  # a match is decided in this time before its start
 RESULTS_EVERY = timedelta(hours=6)  # the least time between two pulls of ESPN's season
-# How far ESPN's start of a match can be from the bet's: rain can move a match by two days, and
-# two players can meet again after that. ESPN's time can also be the start of the day's session.
+# How far ESPN's start of a match can be from the bet's. Rain can move a match by two days,
+# and two players can meet again after that. ESPN's time can also be the start of the day's session.
 EARLIER, LATER = timedelta(hours=12), timedelta(hours=48)
 
 Seasons = Callable[[int], dict[str, Any]]  # reads one ESPN season (atp.fetch)
