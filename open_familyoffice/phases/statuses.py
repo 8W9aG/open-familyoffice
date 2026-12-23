@@ -108,7 +108,11 @@ def changed(strategy: str, folder: Path = BACKTESTS) -> datetime | None:
     ]
     try:  # a git command that fails prints nothing on stdout
         out = subprocess.run(  # noqa: S603 (fixed arguments, no shell)
-            command, cwd=folder, capture_output=True, text=True, check=False
+            command,
+            cwd=folder,
+            capture_output=True,
+            text=True,
+            check=False,  # pragma: no mutate, equivalent: None and the default are falsy too
         ).stdout.strip()
     except OSError:
         return None
