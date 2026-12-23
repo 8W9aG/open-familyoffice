@@ -1,7 +1,7 @@
 {
   "strategy": "usd-european-fix-reversal",
   "fingerprint": "4cd04334e65972807ef720a564f69a1c2cdae01bab0046733c14dc73a1c63905",
-  "context": "e971b7398a1f987bd1007b8ca883b5383dbbf3669da05404a005463b8201f289",
+  "context": "ed84d624a7826fd742a117a146be6f5a736d5dd8e875b0c5f57dfa61ceeb05c6",
   "run": "2026-12-19T17:55:37.199376+00:00",
   "start": "2003-05-04T23:00:00+00:00",
   "end": "2026-12-18T21:00:00+00:00",

@@ -1,7 +1,7 @@
 {
   "strategy": "fx-dollar-index-trend-band",
   "fingerprint": "a1e0916e26328c32b218e3366c60701f7f96b04ba974c22233cf0473e5db101c",
-  "context": "a7ac926cec9f69af82d03895558d5af8a88e3f320bbe78e33f54d38b881fbdb1",
+  "context": "93f0df8845c98e172ab63d94a833160422624c76574fe69c9417a31062b2243e",
   "run": "2026-12-23T16:59:42.457895+00:00",
   "start": "1996-11-01T00:00:00+00:00",
   "end": "2026-12-22T00:00:00+00:00",

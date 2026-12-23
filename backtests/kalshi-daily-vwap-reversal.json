@@ -2,7 +2,7 @@
   "strategy": "kalshi-daily-vwap-reversal",
   "fingerprint": "d729e568fedc6777bfdf4cbfbd29f07ddb5ab16e910fc90d4fd2683f3f08987d",
   "family": "kalshi-daily-reversal",
-  "context": "09f29bcd14b2a06b6fed2fc7a94045d795f8b45a12867c4885283d0a25c6eb82",
+  "context": "726978ac25011b6fc9761df33fbc9be9cc32b7aded7c40f8ae9442a9576b8d9a",
   "run": "2026-12-16T03:47:43.459487+00:00",
   "start": "2021-07-02T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",

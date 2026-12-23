@@ -2,7 +2,7 @@
 
 A backtest that trades a fixed share of a bar's volume assumes the order book can absorb that share at the quoted price. This paper asks how often that assumption binds, by market, for the 355 price strategies of an open strategy registry. No order-book history is used, because none of the project's datasets holds one. Each strategy's stored evaluation already records its largest position against the mean volume of the 20 bars before it, its fills that a 10% participation cap cut, and its fills on bars with no volume. With USD 100,000 of starting capital, 146 strategies had at least one fill cut by the cap, and 88 of the 258 strategies with volume held more than 10% of a bar's mean volume at their worst point. Crypto strategies reach the cap first: their median capacity is about USD 39,000, against about USD 12 million for equities and USD 45 million for futures. But the worst point is misleading. It falls in thin early years, such as ether's first months on Coinbase in 2016, and on wealth that compounds. Rerun year by year at USD 100,000 of current wealth, the 47 strategies whose verdict is candidate or paper trade, and that have volume at both ends, have a median capacity 373 times larger than the whole run suggests. Of 22 that fell under USD 100,000 over the whole run, one does in its last year. Every currency strategy, and 108 strategies in other markets, have fills on bars with no volume, which the cap cannot cut. We recommend the square-root impact model on volume for every market with volume, a fill of nothing on a bar with no volume, and book snapshots recorded from now on.
 
-**Status:** Preprint. Work left: #3492 (charge square-root impact on each fill: #699 built the model with its constant at 0).
+**Status:** Published 2026-12-20. Changes since are in the addenda at the end.
 
 ## Introduction
 
@@ -32,7 +32,7 @@ Volume is a noisy proxy for depth. Cong et al. (2023) estimate that about 70% of
 
 **The registry and the harness.** The project registers each trading rule as a strategy, with its tickers, its horizon and its rule. Its backtester, the harness, simulates each strategy from a starting capital of USD 100,000. A bar is one period of prices: one hour for an hourly strategy, and one day for every other horizon. At each rebalance, the harness turns each change of weight into a quantity, which is the change times the capital over the price. The capital compounds with the strategy's returns, so a strategy that doubles trades twice the quantity.
 
-**The volume cap.** The harness cuts each fill to at most $p = 10\%$ of its bar's volume, and the rest of the order trades at the next bar (`fills.capped`). A bar whose volume is missing or 0 has nothing to cut against, so its fill trades in full. The cost model charges a fee and half the quoted or estimated spread on each fill, and no price impact.
+**The volume cap.** The harness cuts each fill to at most $p = 10\%$ of its bar's volume, and the rest of the order trades at the next bar (`fills.capped`). A bar whose volume is missing or 0 has nothing to cut against, so its fill trades in full. In the census, the cost model charges a fee and half the quoted or estimated spread on each fill, and no price impact. From protocol version 15 (#3492), each fill also pays the square-root law's impact, with $Y = 0.5$.
 
 **The liquidity stress.** After each backtest, the harness records three measures of its run (`stress.liquidity`). The share $s$ is the largest position's size over the mean volume of the 20 bars before it, over the whole run:
 
@@ -127,7 +127,7 @@ So the worst point of the whole run is mostly the past. For the strategies that 
 
 The census answers the issue's first question by market. Equities and futures sit far below the cap at the project's capital, so the square-root law, in the range where it was measured, describes their costs. Crypto and commodity funds reach the cap at the project's capital in their worst years, and the rerun shows that their present depth is much greater. So the same law suits them too, as long as the volume is from a regulated venue. The law's $V$ and $\sigma$ are daily, so an hourly strategy's fills in one day should add up to one order, and be charged on the day's volume. Currencies need a different measure, because the project's currency bars report no volume. The literature measures currency liquidity by the effective cost and the price impact of order flow (Mancini et al., 2013). A data source of such measures, or of quotes by size, is the input there. The second is this paper's proposal.
 
-Without a book, a fill must be priced from the bar. The study suggests three rules, in order of evidence. First, a bar with no volume in a market that reports volume should fill nothing, because no trade took place. The harness now fills such a bar in full. Second, impact should be charged on each fill from its share of the bar's volume, which #699 holds. Third, the cap of 10% should stay as a hard bound. The square-root law was measured only up to a few percent of a day's volume, so a fill between that and the cap is an extrapolation, and the run should say so. A lower cap for thin markets is not needed once impact is charged, because impact grows with the share.
+Without a book, a fill must be priced from the bar. The study suggests three rules, in order of evidence. First, a bar with no volume in a market that reports volume should fill nothing, because no trade took place. The harness now fills such a bar in full. Second, impact should be charged on each fill from its share of the bar's volume. #699 built that model, and #3492 charges it on every fill. Third, the cap of 10% should stay as a hard bound. The square-root law was measured only up to a few percent of a day's volume, so a fill between that and the cap is an extrapolation, and the run should say so. A lower cap for thin markets is not needed once impact is charged, because impact grows with the share.
 
 The sources of depth differ by market and by cost. Table 2 lists them. Only two are free and historical: Binance's daily files of depth in bands around the price, for its perpetual futures from 2023, and Tardis's sample of the first day of each month. The live books of Coinbase, Kalshi and Polymarket are free, so a record of them can start now, and its history then grows with each hour.
 
@@ -146,7 +146,7 @@ The sources of depth differ by market and by cost. Table 2 lists them. Only two 
 
 Portfolios need no new rule for the cap. A portfolio of price strategies is one run of the harness: it sums its strategies' weighted targets in each ticker, then trades the net change once. So the cap and the costs apply to the portfolio's net order, as the issue asks. A portfolio that mixes kinds runs each price strategy alone at the full capital, and then weights its returns. Each run's fills are cut at 10% of a bar at the full capital, so the weighted sum of two runs in one ticker stays within the cap. Their trades in one ticker do not net, so such a portfolio pays a little more in costs than it would trade.
 
-Size should show in a verdict as a capacity, not as a second capital. The study's capacity is a liquidity bound. A cost bound needs impact, and #1382 reports the capital at which impact takes the edge (`Y=1: capacity` in a record). Until #3492 reruns the records, a strategy's page can show its present capacity at 10% of a bar, from its last year, beside the whole run's. The whole run's worst point alone would make most crypto strategies look untradable at USD 100,000, which the rerun shows is not true today.
+Size should show in a verdict as a capacity, not as a second capital. The study's capacity is a liquidity bound. A cost bound needs impact, and #1382 reports the capital at which impact takes the edge (`Y=1: capacity` in a record). #3492 reruns the records with impact charged. A strategy's page can also show its present capacity at 10% of a bar, from its last year, beside the whole run's. The whole run's worst point alone would make most crypto strategies look untradable at USD 100,000, which the rerun shows is not true today.
 
 ## Limitations
 
@@ -155,7 +155,7 @@ Size should show in a verdict as a capacity, not as a second capital. The study'
 - Volume is a proxy for depth. A bar's volume counts what traded, not what rested in the book, and a quiet bar can have a deep book.
 - The rerun covers only the 55 strategies that pass the first gate. The rejected strategies' present capacity is not measured.
 - Hourly bars and daily bars are not comparable shares. The census reports them in separate rows for that reason.
-- No impact is charged, so no capacity here is a capacity after costs.
+- The census charges no impact, so no capacity here is a capacity after costs. The records after #3492 do charge it.
 
 ## Conclusion
 

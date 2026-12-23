@@ -1,7 +1,7 @@
 {
   "strategy": "aud-nzd-sydney-hours-short",
   "fingerprint": "9f38cb5fa2d59cdbec4d217b46bab40fb2956735ca2dbb65f227cf89f79ac2d1",
-  "context": "97a03640a6699014fd4f9149672bb7e68b34bfeee5be1b558946fa9bad535a39",
+  "context": "cc9e157c567815f4598e0f31e3c1d38c2ea173fbfabc5a64ff4eaf4694e053a0",
   "run": "2026-12-18T18:06:54.063109+00:00",
   "start": "2003-08-03T23:00:00+00:00",
   "end": "2026-12-18T17:00:00+00:00",

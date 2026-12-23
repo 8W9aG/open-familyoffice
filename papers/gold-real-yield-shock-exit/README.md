@@ -4,6 +4,10 @@ A weekly rule holds GLD, a fund that holds gold bullion, and moves to Treasury b
 
 **Status:** Preprint. Work left: #1066 (the review of the source, Barsky et al., 2021).
 
+## Note of 23 December 2026
+
+Protocol version 15 (#3492) charges square-root price impact on each price fill. On the rerun at the record's time, the rule earns 11.08% a year, against 11.09% before. Its Sharpe ratio stays 0.58, its deflated Sharpe ratio stays 0.979, and its verdict stays *candidate*. The figures show the rerun. The text below gives the record before impact.
+
 ## Note of 20 December 2026
 
 From protocol version 14 (#3583), the check "excess after costs and tax" tests the gap of the Sharpe ratios on returns compounded by calendar month. It passes only when a one-sided test finds the gap above 0 at the 10% level. Before, any gap per period above 0 passed. On the rerun at the record's time, the rule's monthly Sharpe ratio over the bills, after costs and tax, beats its benchmark's by 0.001, with a one-sided p-value of 0.49 over 266 months. So its verdict is now *candidate*. Its other checks still pass. The text below gives the record of the earlier protocol.

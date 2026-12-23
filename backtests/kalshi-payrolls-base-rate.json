@@ -1,7 +1,7 @@
 {
   "strategy": "kalshi-payrolls-base-rate",
   "fingerprint": "2eccb95349bbdf6b1fbe33e19c19578f5df114394b11314a6866ab019fbf027c",
-  "context": "f6e662b6c1824ff420ecd8a227bab96e234264fc0fb697edbecb680df8fd3dac",
+  "context": "ffa7d703360b55c6ec586c2979c3c401e244e883bdd0b772708c053e0f865f63",
   "run": "2026-12-16T03:53:57.089137+00:00",
   "start": "2023-03-12T00:00:00+00:00",
   "end": "2026-12-16T00:00:00+00:00",
