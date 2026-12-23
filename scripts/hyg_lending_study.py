@@ -5,7 +5,7 @@ trials, the records that ``FAMILY`` names. It runs no backtest, so it adds no tr
 to the family. It writes ``papers/hyg-lending-standards/results.jsonl``, one JSON object a
 line, each with a ``kind``:
 
-- ``full``: the rule net of costs and tax, HYG bought and held, and the exposure-matched
+- ``full``: the rule net of costs, HYG bought and held, and the exposure-matched
   null, over the whole record.
 - ``record``: the verdict, the deflated Sharpe ratio, the split at the source's date and
   the other numbers that the harness recorded.

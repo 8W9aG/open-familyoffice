@@ -89,7 +89,7 @@ def wealth(lines: list[dict]) -> str:  # long-function: two-panel animated wealt
         ],
         [
             "Month-end growth of 1 on a log scale (top) and fall from peak in percent "
-            "(bottom), net of costs and UK tax,",
+            "(bottom), net of costs and before UK tax,",
             "October 1990 to December 2026. Each stage starts when one more source first trades.",
         ],
         f"Two stacked line charts from October 1990 to December 2026. Wealth ends at "

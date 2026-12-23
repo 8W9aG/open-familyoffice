@@ -248,7 +248,7 @@ def wealth(lines: list[dict]) -> str:  # long-function: two panels, growth and f
         ],
         [
             "Month-end growth of 1 on a log scale (top) and fall from peak in percent (bottom), "
-            "net of costs and UK tax,",
+            "net of costs and before UK tax,",
             "October 1990 to December 2026. Both pools hold the same eight members.",
         ],
         f"Two stacked line charts. Wealth ends at {end['past']:.2f} with sizes from the past, "

@@ -288,3 +288,5 @@ We reran the 14 strategies on the new series, from 2023 to 22 December 2026. The
 | `emotion-anticipation-jump-21d` | −17.4% | −17.9% | −19.1% | −1.78 | −56.8% | 0.000 |
 | `emotion-surprise-jump-5d` | +4.0% | +4.6% | +6.6% | +0.21 | −21.0% | 0.000 |
 | `emotion-surprise-jump-21d` | +9.9% | +10.1% | +11.9% | +0.55 | −19.3% | 0.002 |
+
+**The net returns are before UK tax on gains and dividends (#3964).** The abstract and the contributions say that the 14 strategies were evaluated after Interactive Brokers fees, range-estimated spreads and UK tax. The harness applies UK tax only to a strategy's excess over a benchmark, as in the verdict's check, and only to the strategies that never sell short. The net returns, Sharpe ratios and drawdowns in this paper and in Table A1, and those of `SPY`, are after costs and before that tax. Each dividend is net of the tax withheld at source. No number changes, and all 14 strategies are still rejected.
