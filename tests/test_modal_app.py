@@ -391,6 +391,27 @@ def test_pull_afl_pulls_the_given_seasons_or_this_year_into_the_volume_then_comm
                      (Path("/data"), [this_year]), "commit"]  # fmt: skip
 
 
+@pytest.mark.parametrize("task", ["pull-atp", "pull-tennis-data"])
+def test_an_atp_task_pulls_the_given_seasons_or_this_year_then_commits(monkeypatch, capsys, task):
+    """Each ATP task pulls into the Volume, and this year's season when given none (#3930)."""
+    from datetime import UTC, datetime
+
+    from open_familyoffice.data import tennis_data
+    from open_familyoffice.data.markets import atp
+
+    modal_app, calls = _app(), []
+    module = {"pull-atp": atp, "pull-tennis-data": tennis_data}[task]
+    monkeypatch.setattr(
+        module, "pull", lambda root, years: calls.append((root, list(years))) or ["a line"]
+    )
+    monkeypatch.setattr(modal_app.volume, "commit", lambda: calls.append("commit"))
+    modal_app.tick.local(task, "2025-2026")
+    modal_app.tick.local(task, "")
+    assert calls == [(Path("/data"), [2025, 2026]), "commit",
+                     (Path("/data"), [datetime.now(UTC).year]), "commit"]  # fmt: skip
+    assert capsys.readouterr().out == "a line\n" * 2
+
+
 def test_import_aussportsbetting_keeps_the_inbox_sheet_then_commits(monkeypatch, capsys):
     """The task reads the sheet in the Volume's inbox, prints what it kept, and commits (#3507)."""
     from open_familyoffice.data import aussportsbetting

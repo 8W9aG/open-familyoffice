@@ -56,7 +56,7 @@ from typing import Any
 from open_familyoffice import betting, cash
 from open_familyoffice.cash import RISK_FREE
 from open_familyoffice.data import odds_api
-from open_familyoffice.data.markets import afl, football
+from open_familyoffice.data.markets import afl, atp, football
 from open_familyoffice.data.markets.fetchers import FetchSkipped
 from open_familyoffice.data.markets.web import redact
 from open_familyoffice.paper_trading import closing, odds_schedule
@@ -70,8 +70,9 @@ from open_familyoffice.units import LIVE, Registry, Source, Strategy
 
 KIND = "strategies"  # the ledger kind of a betting strategy
 SCORES_EVERY = timedelta(hours=24)  # 2 credits a pull, only while a started match is open
-# The divisions pulled with no live strategy, and how often: about 120 credits a month (#1504).
-STANDING = {"AFL": timedelta(hours=6)}
+# The divisions pulled with no live strategy, and how often. AFL needs about 120 credits a month
+# (#1504). ATP needs one a day for each active tournament, and most months have one or two (#3930).
+STANDING = {"AFL": timedelta(hours=6), "ATP": timedelta(hours=24)}
 AVERAGE = "Avg"  # football-data's code of the market average, which fixture() gives a quote
 DAY = timedelta(days=1)  # the length of a paper period
 EPOCH = datetime(1970, 1, 1, tzinfo=UTC)  # the origin of the periods: each 00:00 UTC
@@ -278,7 +279,11 @@ def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
         keyed ``Avg``, as football-data's, when enough bookmakers quote the match (#3594). A
         price that the quote doesn't have, such as AFL's draw, has no key. An AFL quote's teams
         get AFL Tables' names (:func:`afl.team`), so that the match joins the history (#3508).
+        An ATP quote gets the sides of the ATP rows (:func:`atp.quote`), and the calendar year as
+        its season (#3930).
     """
+    if division == atp.DIVISION:
+        row = atp.quote(row)
     kickoff = datetime.fromisoformat(row["kickoff"])
     found = {}
     for key, prices in row["books"].items():
@@ -297,7 +302,8 @@ def fixture(row: Mapping[str, Any], division: str) -> betting.Match:
     home, away = row["home"], row["away"]
     if division == afl.DIVISION:
         home, away = afl.team(home) or home, afl.team(away) or away
-    return betting.Match(division, season(kickoff), kickoff.astimezone(UTC).date(), home, away,
+    code = str(kickoff.year) if division == atp.DIVISION else season(kickoff)
+    return betting.Match(division, code, kickoff.astimezone(UTC).date(), home, away,
                          None, None, found)  # fmt: skip
 
 

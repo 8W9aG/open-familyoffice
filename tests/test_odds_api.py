@@ -219,3 +219,51 @@ def test_a_football_book_with_no_draw_price_is_still_left_out():
     event = {**EVENT, "home_team": "Sydney Swans", "away_team": "Carlton Blues",
              "bookmakers": [two]}  # fmt: skip
     assert odds_api.quotes("P1", lambda u, q: [event])[0]["books"] == {}
+
+
+class Tennis:
+    """The Odds API's list of active sports, and each tournament's events."""
+
+    def __init__(self, *active):
+        self.asked, self.active = [], active
+
+    def __call__(self, url, query):
+        self.asked.append((url, dict(query)))
+        if url == odds_api.LIST:
+            found = [{"key": k, "active": True} for k in ("soccer_epl", "tennis_wta_dubai")]
+            found += [{"key": k, "active": True} for k in self.active]
+            return [*found, {"key": "tennis_atp_munich", "active": False}, {"key": "tennis_atp_x"}]
+        key = url.split("/")[-2]
+        teams = {"home_team": f"{key} one", "away_team": "Two"}
+        prices = [{"name": teams["home_team"], "price": 1.5}, {"name": "Two", "price": 2.6}]
+        return [{"id": key, "commence_time": "2027-01-18T01:00:00Z", **teams, "completed": True,
+                 "scores": [{"name": teams["home_team"], "score": "2"},
+                            {"name": "Two", "score": "0"}],
+                 "bookmakers": [{"key": "pinnacle",
+                                 "markets": [{"key": "h2h", "outcomes": prices}]}]}]  # fmt: skip
+
+
+def test_an_atp_pull_reads_each_active_tournament():
+    api = Tennis("tennis_atp_dubai", "tennis_atp_qatar_open")
+    rows = odds_api.quotes("ATP", api)
+    assert [(r["id"], r["books"]) for r in rows] == [
+        ("tennis_atp_dubai", {"pinnacle": [1.5, None, 2.6]}),
+        ("tennis_atp_qatar_open", {"pinnacle": [1.5, None, 2.6]}),
+    ]
+    assert [url for url, _ in api.asked] == [
+        odds_api.LIST,
+        odds_api.URL.format(sport="tennis_atp_dubai", endpoint="odds"),
+        odds_api.URL.format(sport="tennis_atp_qatar_open", endpoint="odds"),
+    ]
+    assert api.asked[0][1] == {}
+    assert api.asked[1][1]["bookmakers"] == ",".join(odds_api.REQUESTED)
+    assert len(odds_api.TWO_WAY["ATP"]) <= 10  # at most 1 credit a tournament
+    assert [e["id"] for e in odds_api.events("ATP", api)] == ["tennis_atp_dubai",
+                                                              "tennis_atp_qatar_open"]  # fmt: skip
+    assert [r["home_goals"] for r in odds_api.results("ATP", api)] == [2, 2]
+
+
+def test_an_atp_pull_with_no_active_tournament_costs_nothing():
+    api = Tennis()
+    assert odds_api.quotes("ATP", api) == []
+    assert [url for url, _ in api.asked] == [odds_api.LIST]

@@ -35,6 +35,8 @@ TASKS = (
     "evaluation-starts",
     "pull-matches",
     "pull-afl",
+    "pull-atp",
+    "pull-tennis-data",
     "pull-filings",
     "pull-congress",
     "pull-polymarket-wallets",

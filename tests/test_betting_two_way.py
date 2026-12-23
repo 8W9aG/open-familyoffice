@@ -98,9 +98,9 @@ def test_settle_pays_a_dead_heat_at_half_only_in_a_two_way_market(two_way, resul
 
 
 def test_payoff_reads_the_match_s_result_and_market():
-    assert betting.payoff(_afl(START, 70, 70), 0, 1.8) == pytest.approx(-0.1)
-    assert betting.payoff(_afl(START, 70, 71), 2, 1.8) == pytest.approx(0.8)
-    assert betting.payoff(_afl(START, 70, 71), 0, 1.8) == -1.0
+    assert betting.payoff(_afl(START, 70, 70), 0, 1.8, "PS") == pytest.approx(-0.1)
+    assert betting.payoff(_afl(START, 70, 71), 2, 1.8, "PS") == pytest.approx(0.8)
+    assert betting.payoff(_afl(START, 70, 71), 0, 1.8, "PS") == -1.0
 
 
 def test_two_way_scores_scale_home_and_away_to_one():
@@ -115,7 +115,7 @@ def test_the_closing_line_of_a_two_way_match_has_no_draw():
     assert probs[0] + probs[2] == pytest.approx(1.0)
     assert probs[0] > 0.6  # the home price 1.5 is the favourite's
     assert betting._closing_probs(_afl(START, 1, 0, closing_prices=None)) is None
-    assert betting._pre_prices(_afl(START, 1, 0), "Avg") == (1.60, 2.40)  # falls back to PS
+    assert betting._pre_prices(_afl(START, 1, 0), "Avg") == ("PS", (1.60, 2.40))  # falls back to PS
 
 
 def test_a_bet_on_the_draw_of_a_two_way_match_is_refused():
@@ -239,6 +239,18 @@ def test_an_afl_quote_joins_the_afl_tables_rows_by_team_and_keeps_two_prices():
     assert betting_paper.fixture(football_row, "E0").home == "Sydney Swans"
 
 
+def test_an_atp_quote_takes_the_sides_and_the_season_of_the_atp_rows():
+    row = {"id": "t", "kickoff": "2026-03-12T08:30:00+00:00", "home": "Novak Djokovic",
+           "away": "Carlos Alcaraz",
+           "books": {"pinnacle": [2.6, None, 1.5], "betfred_uk": [2.5, None, 1.55],
+                     "casumo": [2.7, None, 1.45]}}  # fmt: skip
+    m = betting_paper.fixture(row, "ATP")
+    assert (m.home, m.away, m.season) == ("Carlos Alcaraz", "Novak Djokovic", "2026")
+    assert m.quote("PS", football.PRE) == (1.5, 2.6)
+    assert m.quote("Avg", football.PRE) == pytest.approx((1.5, 2.6))
+    assert betting_paper.fixture(_afl_quote(), "AFL").season == "2526"
+
+
 def test_an_afl_bet_closes_on_a_two_way_quote(tmp_path):
     bet = {"event": "afl1", "division": "AFL", "home": "Sydney Swans", "away": "Geelong Cats",
            "outcome": "A", "odds": 2.7}  # fmt: skip
@@ -284,7 +296,7 @@ def test_the_match_types_stay_importable_from_betting():
 def test_a_quote_with_a_book_sum_below_one_is_skipped_for_the_next_book():
     odds = {"Avg.pre.H": 3.0, "Avg.pre.A": 3.0, "PS.pre.H": 1.6, "PS.pre.A": 2.4}
     m = betting.Match("AFL", "2024", START, "A", "B", 1, 0, odds)
-    assert betting._pre_prices(m, "Avg") == (1.6, 2.4)
+    assert betting._pre_prices(m, "Avg") == ("PS", (1.6, 2.4))
 
 
 def test_a_bet_with_no_wager_is_skipped_and_the_next_bet_still_counts():
