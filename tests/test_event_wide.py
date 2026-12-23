@@ -29,7 +29,7 @@ def row(symbol, name="A Company", gone="null", kind="Stock", exchange="NYSE"):
 
 def test_the_listing_keeps_common_stocks_and_an_active_row_first():
     rows = [row("B"), row("A"), row("A", gone="2020-01-01"), row("OLD", gone="2013-12-31"),
-            row("NEW", gone="2014-01-01"), row("F", kind="ETF"), row("X-P-A"),
+            row("NEW", gone="2014-01-01"), row("F", kind="ETF"), row("X-P-A"), row("BC/PA"),
             row("ABCDW", exchange="NASDAQ"), row("ABCDW", exchange="NYSE"),
             row("ABCDE", exchange="NASDAQ"),
             row("SP", name="Big Acquisition Corp"), row("U", name="Thing - Units (1 Ord)"),
@@ -52,24 +52,37 @@ def test_a_year_ranks_by_the_value_traded_in_the_year_before():
     assert (years[2015], years[2016], years[2017]) == (["B", "A"], ["A"], [])
 
 
+def replies(*bodies):
+    """A reader that gives each body in turn, and the last one for ever."""
+    left = list(bodies)
+    return lambda _: left.pop(0) if len(left) > 1 else left[0]
+
+
 def test_a_refused_request_waits_and_the_message_leaves_out_the_key():
-    replies = [b'{"Note": "slow down SECRET"}', b"timestamp,close\n"]
-    waits, urls = [], []
-
-    def get(url):
-        urls.append(url)
-        return replies.pop(0) if len(replies) > 1 else replies[0]
-
-    assert pull.asked(get, "SECRET", waits.append, function="F", symbol="A") == "timestamp,close\n"
-    assert waits == [60.0]
-    assert "symbol=A" in urls[0]
+    waits = []
+    good = b"timestamp,close\n2020-01-02,1\n"
+    got = pull.asked(replies(b'{"Note": "slow SECRET"}', good), "SECRET", waits.append, symbol="A")
+    assert (got, waits) == (good.decode(), [60.0])
     with pytest.raises(RuntimeError, match="slow <key>") as error:
-        pull.asked(lambda _: b'{"Information": "slow SECRET"}', "SECRET", waits.append)
+        pull.asked(replies(b'{"Information": "slow SECRET"}'), "SECRET", waits.append)
     assert "SECRET" not in str(error.value)
-    assert pull.asked(lambda _: b"{}", "k", waits.append) == ""
-    assert pull.asked(lambda _: b'{"Error Message": "no"}', "k", waits.append) == ""
-    whole = b'{"quarterlyEarnings": []}'
-    assert pull.asked(lambda _: whole, "k", waits.append) == whole.decode()
+    assert waits == [60.0, 60.0, 60.0, 120.0]
+
+
+@pytest.mark.parametrize("empty", [b"{}", b'{"Error Message": "no"}', b"timestamp,close\n", b"",
+                                   b'{"quarterlyEarnings": []}'])  # fmt: skip
+def test_a_series_is_missing_only_when_it_is_empty_each_time(empty):
+    waits = []
+    assert pull.asked(replies(empty), "k", waits.append) == ""
+    assert waits == list(pull.AGAIN)
+    whole = b'{"quarterlyEarnings": [{}]}'
+    assert pull.asked(replies(empty, empty, whole), "k", waits.append) == whole.decode()
+
+
+def test_the_query_names_the_series_and_the_key():
+    urls = []
+    pull.asked(lambda url: urls.append(url) or b"a\nb\n", "k", print, function="F", symbol="A")
+    assert urls == [f"{pull.URL}?function=F&symbol=A&apikey=k"]
 
 
 def test_each_item_is_written_once_and_whole(tmp_path):

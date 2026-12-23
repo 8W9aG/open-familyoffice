@@ -67,6 +67,8 @@ NOT_COMMON = re.compile(
     r"\bfund\b|depositary shares? (?:each )?represent",
     re.I,
 )
+SYMBOL = re.compile(r"[A-Z0-9_]+")  # a slash, space or bracket marks a preferred share or a note
+AGAIN = (3.0, 3.0)  # the pauses before asking again for a series that came back empty
 LIMITED = ("Note", "Information")  # the keys of a refusal, which is a JSON reply
 
 
@@ -111,7 +113,7 @@ def common(rows: Iterable[Mapping[str, str]]) -> list[dict[str, str]]:
     for row in rows:
         symbol, gone = row["symbol"], row["delistingDate"]
         suffix = row["exchange"] == "NASDAQ" and len(symbol) == 5 and symbol[-1] in NASDAQ_SUFFIX
-        if (row["assetType"] == "Stock" and "-" not in symbol and not suffix
+        if (row["assetType"] == "Stock" and SYMBOL.fullmatch(symbol) and not suffix
                 and not NOT_COMMON.search(row["name"])
                 and (gone == "null" or gone >= DELISTED_SINCE)):  # fmt: skip
             out.setdefault(symbol, dict(row))
@@ -155,7 +157,10 @@ def ranked(values: Mapping[str, Mapping[int, float]], top: int = TOP) -> dict[in
 
 
 def asked(get: Get, key: str, wait: Callable[[float], None], **query: str) -> str:
-    """One reply of Alpha Vantage's, asked again when it was over the rate limit.
+    """One series of Alpha Vantage's, asked again when it was refused or came back empty.
+
+    A good symbol's reply is empty now and then. On 2026-12-23, 6 of 33 empty monthly series had
+    bars a few minutes later. So a series counts as missing only after it is empty each time.
 
     Args:
         get: Reads one URL, under the limit.
@@ -164,23 +169,29 @@ def asked(get: Get, key: str, wait: Callable[[float], None], **query: str) -> st
         query: The query's fields.
 
     Returns:
-        The reply's text, or "" when it has no such symbol.
+        The reply's text, or "" when there is no such series.
 
     Raises:
         RuntimeError: Every try was refused. The message leaves out the key.
     """
     url = f"{URL}?{urllib.parse.urlencode(query | {'apikey': key})}"
-    note = ""
-    for pause in (60.0, 60.0, 120.0, 0.0):
+    empty, refused = list(AGAIN), [60.0, 60.0, 120.0]
+    while True:
         text = get(url).decode("utf-8", "replace")
-        if not text.lstrip().startswith("{"):
+        reply = json.loads(text) if text.lstrip().startswith("{") else None
+        if reply is None and len(text.splitlines()) > 1:
             return text
-        reply = json.loads(text)
-        if not any(k in reply for k in LIMITED):
-            return text if QUARTERS in reply else ""
-        note = " ".join(str(v) for v in reply.values()).replace(key, "<key>")[:200]
-        wait(pause)
-    raise RuntimeError(f"refused: {note}")
+        if reply and reply.get(QUARTERS):
+            return text
+        if reply and any(k in reply for k in LIMITED):
+            if not refused:
+                note = " ".join(str(v) for v in reply.values()).replace(key, "<key>")[:200]
+                raise RuntimeError(f"refused: {note}")
+            wait(refused.pop(0))
+        elif empty:
+            wait(empty.pop(0))
+        else:
+            return ""
 
 
 def each(name: str, items: Sequence[str], folder: Path, make: Callable[[str], str]) -> None:
