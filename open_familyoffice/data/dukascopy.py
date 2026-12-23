@@ -18,24 +18,28 @@ So it is a mid price, like Yahoo's. The spread widens around 22:00 UTC, so one s
 would show false moves there. An hour with no volume on either side, such as a weekend hour, is
 left out. Each bar is stamped at its start in UTC, as Yahoo stamps a currency pair's hourly bars.
 
-**The limits (#3612).** The feed can take minutes to give a file. The hourly tick pulls every
-series before a strategy acts, so a slow file would stop them all. So a later pull of a series
-fails after :data:`BUDGET` seconds, and the next tick tries again. A first pull has no limit. No
+**One connection (#3845).** The feed is slow to accept a connection, not to give a file. On
+2026-12-23, one connection took 23 s to open, and then ten files came over it in 5 s. So every
+pull of a process reads its files over the same connection (:class:`Line`).
+
+**The limits (#3612).** The feed can also take minutes to answer. So a later pull of a series
+stops after :data:`BUDGET` seconds, and the next tick tries again. A first pull has no limit. A
+later pull that stops part of the way keeps the bars that it read, when one of them is new
+(#3845). They are the oldest ones, so the next pull goes on from there and no hour is lost. No
 pull reads the tick files of the hours when the market is closed (:func:`closed`).
 """
 
 from __future__ import annotations
 
+import http.client
 import lzma
 import math
 import struct
 import time
 import urllib.error
-import urllib.request
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from datetime import UTC, date, datetime, timedelta
 from functools import partial
-from typing import Any
 
 from labinacan.progress import Progress
 
@@ -45,7 +49,8 @@ from open_familyoffice.quotes import BAR_SPREAD
 from open_familyoffice.store import Bar
 
 DATASET = "dukascopy"  # the dataset's id in the registry
-URL = "https://datafeed.dukascopy.com/datafeed/"
+HOST = "datafeed.dukascopy.com"
+FOLDER = "/datafeed/"  # the folder of every file on the host
 FIRST = date(2003, 5, 1)  # the first month of Dukascopy's major currency pairs
 OVERLAP = timedelta(hours=3)  # how far before the last bar a later pull starts
 SIDES = ("BID", "ASK")
@@ -59,23 +64,102 @@ MAX_BYTES = 8_000_000  # the most that a file may hold when unpacked: an hour's 
 RETRIES = 8  # the retries of a request that fails or times out
 WAIT = 10.0  # the first pause before a retry, in seconds; each later pause is longer
 TIMEOUT = 60.0  # the most seconds that one request waits
+IDLE = 60.0  # the seconds with no use after which a connection is opened anew
 BUDGET = 120.0  # the seconds that a later pull of one series may take, retries included
 FRIDAY, SATURDAY, SUNDAY = 4, 5, 6  # datetime.weekday()
+
+FAILURES = (OSError, http.client.HTTPException)  # how a request fails, a timeout included
 
 Get = Callable[[str], bytes | None]  # reads one file's packed bytes, or None when there is none
 Candle = tuple[datetime, dict[str, float]]  # a side's candle: its start, prices and volume
 
 
-def get(path: str, deadline: float = math.inf) -> bytes | None:
+class Line:
+    """One kept-alive connection to the datafeed, opened when a file needs it (#3845).
+
+    A request that fails or is cut off, such as by the tick's time limit, closes the
+    connection. So the rest of an old reply is never read as the next file.
+    """
+
+    def __init__(self) -> None:
+        """Start with no connection."""
+        self.connection: http.client.HTTPSConnection | None = None
+        self.used = 0.0  # when the last file ended, on time.monotonic's clock
+
+    def close(self) -> None:
+        """Close the connection, if one is open. The next file opens a new one."""
+        if self.connection is not None:
+            self.connection.close()
+        self.connection = None
+
+    def ready(self) -> bool:
+        """Whether a connection is open that the feed may still hold open.
+
+        Returns:
+            True when the last file ended less than :data:`IDLE` seconds ago.
+        """
+        return self.connection is not None and time.monotonic() - self.used < IDLE
+
+    def read(self, path: str, deadline: float) -> bytes | None:
+        """Read one file, with no second try.
+
+        Args:
+            path: The file's path under :data:`FOLDER`.
+            deadline: The time on ``time.monotonic``'s clock when the pull must end.
+
+        Returns:
+            The file's packed bytes, at most one over :data:`MAX_BYTES`, or None when the feed
+            has no such file (404).
+
+        Raises:
+            HTTPError: The feed answered with another status than 200 or 404.
+        """
+        if not self.ready():
+            self.close()
+        kept = False
+        try:
+            wait = min(TIMEOUT, deadline - time.monotonic())
+            if self.connection is None:
+                self.connection = http.client.HTTPSConnection(HOST, timeout=wait)
+                self.connection.connect()
+            else:
+                self.connection.sock.settimeout(wait)
+            # A header's name has no case, so a mutant of the case is equivalent.
+            agent = {"User-Agent": web.AGENT}  # pragma: no mutate
+            self.connection.request("GET", FOLDER + path, headers=agent)
+            response = self.connection.getresponse()
+            if response.status not in (200, 404):
+                url = f"https://{HOST}{FOLDER}{path}"
+                raise urllib.error.HTTPError(
+                    url, response.status, response.reason, response.headers, None
+                )
+            body = _body(response, path, deadline)
+            # Only a reply that was read to its end leaves the connection free for the next.
+            kept = len(body) <= MAX_BYTES and not response.will_close
+            response.close()  # Python 3.12.0 leaves a reply open that read1 read to its end
+            self.used = time.monotonic()
+            return body if response.status == 200 else None
+        finally:
+            if not kept:
+                self.close()
+
+
+LINE = Line()  # the process's one connection, which the seven pairs share
+
+
+def get(path: str, deadline: float = math.inf, line: Line = LINE) -> bytes | None:
     """One file of the datafeed, tried again when the feed fails or is slow.
 
-    A request that fails :data:`RETRIES` + 1 times raises its last error, an ``OSError``. So does
-    one that fails when its next try would start after the deadline.
+    A request that fails :data:`RETRIES` + 1 times raises its last error, one of
+    :data:`FAILURES`. So does one that fails when its next try would start after the deadline.
+    The feed can close a connection between two files. So a request that fails on a kept
+    connection is tried again at once, on a new one.
 
     Args:
-        path: The file's path under :data:`URL`.
+        path: The file's path under :data:`FOLDER`.
         deadline: The time on ``time.monotonic``'s clock when the pull must end. By
             default there is none.
+        line: The connection to read over.
 
     Returns:
         The file's packed bytes, or None when the feed has no such file (404).
@@ -85,28 +169,20 @@ def get(path: str, deadline: float = math.inf) -> bytes | None:
     """
     if time.monotonic() >= deadline:
         raise TimeoutError(f"{DATASET}: no time left to read {path}")
-    # urllib writes a header's name in its own case, so a mutant of the case is equivalent.
-    agent = {"User-Agent": web.AGENT}  # pragma: no mutate
-    # A fixed https URL and a path that the module builds.
-    request = urllib.request.Request(URL + path, headers=agent)  # noqa: S310
     for attempt in range(RETRIES + 1):  # pragma: no mutate, equivalent: the last one raises
+        kept = line.ready()
         try:
-            wait = min(TIMEOUT, deadline - time.monotonic())
-            with urllib.request.urlopen(request, timeout=wait) as response:  # noqa: S310
-                return _body(response, path, deadline)
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return None
-            if attempt == RETRIES or _late(attempt, deadline):
+            return line.read(path, deadline)
+        except FAILURES as error:
+            dropped = kept and not isinstance(error, urllib.error.HTTPError)
+            pause = 0.0 if dropped else WAIT * (attempt + 1)
+            if attempt == RETRIES or time.monotonic() + pause >= deadline:
                 raise
-        except OSError:  # a timeout or a reset connection
-            if attempt == RETRIES or _late(attempt, deadline):
-                raise
-        time.sleep(WAIT * (attempt + 1))
+        time.sleep(pause)
     return None  # pragma: no cover, the last attempt returns or raises
 
 
-def _body(response: Any, path: str, deadline: float) -> bytes:
+def _body(response: http.client.HTTPResponse, path: str, deadline: float) -> bytes:
     """A reply's body, at most one byte over :data:`MAX_BYTES`, read before the deadline.
 
     ``read1`` returns after one read of the connection, so the time is checked between reads.
@@ -122,26 +198,16 @@ def _body(response: Any, path: str, deadline: float) -> bytes:
 
     Raises:
         TimeoutError: The deadline passed before the body ended.
+        ConnectionResetError: The connection ended before the body did.
     """
     body = b""
     while chunk := response.read1(min(web.CHUNK, MAX_BYTES + 1 - len(body))):
         body += chunk
         if time.monotonic() >= deadline:
             raise TimeoutError(f"{DATASET}: no time left to read {path}")
+    if response.length and len(body) <= MAX_BYTES:  # read1 doesn't report a cut body
+        raise ConnectionResetError(f"{DATASET}: {path} ended {response.length} bytes early")
     return body
-
-
-def _late(attempt: int, deadline: float) -> bool:
-    """Whether the try after a failed one would start at the deadline or later.
-
-    Args:
-        attempt: The failed try's number, from 0.
-        deadline: The time on ``time.monotonic``'s clock when the pull must end.
-
-    Returns:
-        True when the pause before the next try uses up the time.
-    """
-    return time.monotonic() + WAIT * (attempt + 1) >= deadline
 
 
 def closed(hour: datetime) -> bool:
@@ -335,7 +401,7 @@ def both(read: Get, prefix: str, suffix: str) -> dict[str, bytes] | None:
 
 
 def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float,
-             since: datetime | None = None) -> list[Bar]:  # fmt: skip
+             since: datetime | None = None) -> Iterator[Bar]:  # fmt: skip
     """One day's bars: from its minute files, or from each closed hour's ticks.
 
     Some days have no minute files yet, such as today. Such a day is read from its tick files,
@@ -350,24 +416,58 @@ def day_bars(symbol: str, day: date, until: datetime, read: Get, points: float,
         points: Points a unit of price.
         since: The pull's first time, in UTC, or None to read the day from 00:00.
 
-    Returns:
-        The day's bars.
+    Yields:
+        The day's bars, oldest first, each as soon as its file is read. So a pull that fails
+        keeps the hours before the failure.
     """
     if day.weekday() == SATURDAY:
-        return []  # the market is closed all day
+        return  # the market is closed all day
     start = datetime.combine(day, datetime.min.time(), UTC)
     path = f"{folder(symbol, day)}{day.day:02d}/"
     ended = start + timedelta(days=1) <= until + HOUR
     if ended and (packed := both(read, path, "_candles_min_1.bi5")) is not None:
-        return mid({s: hours(candles(p, start, points)) for s, p in packed.items()})
-    sides: dict[str, list[Candle]] = {s: [] for s in SIDES}
+        yield from mid({s: hours(candles(p, start, points)) for s, p in packed.items()})
+        return
     hour = start if since is None else max(start, since.replace(minute=0, second=0, microsecond=0))
     while hour <= until and hour < start + timedelta(days=1):
         if not closed(hour) and (packed_ticks := read(f"{path}{hour.hour:02d}h_ticks.bi5")):
-            for side, rows in ticks(packed_ticks, hour, points).items():
-                sides[side] += rows
+            yield from mid(ticks(packed_ticks, hour, points))
         hour += HOUR
-    return mid(sides)
+
+
+def _bars(symbol: str, first: datetime, until: datetime, read: Get) -> Iterator[Bar]:
+    """A pair's bars from the files of each month, as :func:`fetch` describes.
+
+    Args:
+        symbol: Dukascopy's symbol.
+        first: The pull's first time, in UTC.
+        until: The pull's time less an hour: a bar that starts by then has closed, in UTC.
+        read: Reads one file.
+
+    Yields:
+        The bars, oldest first, each as soon as its file is read. A month's file or a day's
+        can also give bars before ``first``.
+    """
+    points = POINTS.get(symbol, DEFAULT_POINTS)
+    wanted = months(first.date(), until.date())
+    progress = Progress(f"Dukascopy months read for {symbol}", len(wanted))
+    for month in wanted:
+        progress.step()
+        start = datetime.combine(month, datetime.min.time(), UTC)
+        # The next month's first day. Any day of the next month gives it.
+        following = (month + timedelta(days=32)).replace(day=1)  # pragma: no mutate, equivalent
+        end = datetime.combine(following, datetime.min.time(), UTC)
+        if end <= until + HOUR:  # a finished month: its last hour has closed
+            packed = both(read, folder(symbol, month), "_candles_hour_1.bi5")
+            if packed is not None:
+                yield from mid({s: candles(p, start, points) for s, p in packed.items()})
+                continue
+            if following < until.date().replace(day=1):  # older than last month: no history
+                continue
+        day = max(month, first.date())
+        while day < end.date() and day <= until.date():
+            yield from day_bars(symbol, day, until, read, points, first)
+            day += timedelta(days=1)
 
 
 def fetch(symbol: str, horizon: str, last: str | None, read: Get | None = None,
@@ -378,6 +478,10 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get | None = None,
     bar. A month before the current one is read from its two hourly files. When the feed has
     no file for the month before the current one, that month is read day by day. An older
     month with no file is before the pair's history. The current month is read day by day.
+
+    A later pull whose request fails returns the bars before the failure, when one of them is
+    after the last bar (#3845). It never skips a file, so the next pull goes on from there. A
+    first pull raises the error, so a short history is never taken for the whole one.
 
     Args:
         symbol: Dukascopy's symbol, such as "EURUSD".
@@ -402,25 +506,13 @@ def fetch(symbol: str, horizon: str, last: str | None, read: Get | None = None,
     first = datetime.combine(FIRST, datetime.min.time(), UTC)
     if last is not None:
         first = max(first, datetime.fromisoformat(last) - OVERLAP)
-    points = POINTS.get(symbol, DEFAULT_POINTS)
-    wanted = months(first.date(), until.date())
-    progress = Progress(f"Dukascopy months read for {symbol}", len(wanted))
     bars: list[Bar] = []
-    for month in wanted:
-        progress.step()
-        start = datetime.combine(month, datetime.min.time(), UTC)
-        # The next month's first day. Any day of the next month gives it.
-        following = (month + timedelta(days=32)).replace(day=1)  # pragma: no mutate, equivalent
-        end = datetime.combine(following, datetime.min.time(), UTC)
-        if end <= until + HOUR:  # a finished month: its last hour has closed
-            packed = both(read, folder(symbol, month), "_candles_hour_1.bi5")
-            if packed is not None:
-                bars += mid({s: candles(p, start, points) for s, p in packed.items()})
-                continue
-            if following < until.date().replace(day=1):  # older than last month: no history
-                continue
-        day = max(month, first.date())
-        while day < end.date() and day <= until.date():
-            bars += day_bars(symbol, day, until, read, points, first)
-            day += timedelta(days=1)
-    return [b for b in bars if first <= datetime.fromisoformat(b.time) <= until]
+    try:
+        for bar in _bars(symbol, first, until, read):
+            if first <= datetime.fromisoformat(bar.time) <= until:
+                bars.append(bar)
+    except FAILURES:
+        # The bars come oldest first, so the newest one says whether the pull got further.
+        if last is None or not bars or bars[-1].time <= last:
+            raise
+    return bars

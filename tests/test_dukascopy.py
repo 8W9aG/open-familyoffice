@@ -1,5 +1,6 @@
 """Dukascopy's hourly mid bars of a currency pair, from its free datafeed (#3287)."""
 
+import http.client
 import io
 import lzma
 import math
@@ -179,77 +180,205 @@ def test_fetch_refuses_daily_bars_and_is_registered():
 
 
 class Reply(io.BytesIO):
-    sizes: list = []
+    """A reply of the feed. ``length`` counts the bytes still to come, as http.client's does."""
+
+    def __init__(self, body=b"", status=200, will_close=False, missing=0):
+        super().__init__(body)
+        self.status, self.reason, self.headers = status, "busy", {}
+        self.will_close, self.length, self.sizes = will_close, len(body) + missing, []
 
     def read1(self, size=-1):
         self.sizes.append(size)
-        return super().read1(size)
+        chunk = super().read1(size)
+        self.length -= len(chunk)
+        return chunk
 
-    def __enter__(self):
-        return self
 
-    def __exit__(self, *exc):
-        return False
+class Host:
+    """The feed's host. Each request takes its next answer: a reply, or an error to raise.
+
+    A clock that only a sleep or an answer moves gives the time.
+    """
+
+    def __init__(self, monkeypatch, *answers, took=0.0):
+        self.answers, self.took, self.now = list(answers), took, 1000.0
+        self.sleeps, self.timeouts, self.opened, self.requests = [], [], [], []
+        monkeypatch.setattr(dk.time, "monotonic", lambda: self.now)
+        monkeypatch.setattr(dk.time, "sleep", self.sleep)
+        monkeypatch.setattr(dk.http.client, "HTTPSConnection", self.connection)
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+    def connection(self, host, timeout):
+        assert host == "datafeed.dukascopy.com"
+        self.opened.append(Connection(self, timeout))
+        return self.opened[-1]
+
+
+class Connection:
+    """One connection to :class:`Host`, which must not be used before its reply is closed."""
+
+    def __init__(self, host, timeout):
+        self.host, self.timeout, self.sock = host, timeout, None
+        self.closed, self.reply = False, None
+
+    def connect(self):
+        self.sock = self
+
+    def settimeout(self, seconds):
+        self.timeout = seconds
+
+    def request(self, method, path, headers):
+        assert self.sock is self and not self.closed
+        assert self.reply is None or self.reply.closed
+        self.host.requests.append((method, path, headers))
+        self.host.timeouts.append(self.timeout)
+
+    def getresponse(self):
+        host = self.host
+        host.now += min(host.took, self.timeout)
+        answer = host.answers.pop(0) if len(host.answers) > 1 else host.answers[0]
+        if isinstance(answer, BaseException):
+            raise answer
+        self.reply = answer
+        return answer
+
+    def close(self):
+        self.closed = True
 
 
 def test_get_retries_then_returns_the_file_or_none(monkeypatch):
-    calls, sleeps = [], []
-    replies = [OSError("reset"), urllib.error.HTTPError("u", 503, "busy", {}, None), b"data"]
+    line = dk.Line()
+    host = Host(monkeypatch, OSError("reset"), Reply(status=503), Reply(b"data"),
+                Reply(b"no such file", status=404))  # fmt: skip
+    path = "EURUSD/2024/00/BID_candles_hour_1.bi5"
+    assert dk.get(path, line=line) == b"data"
+    assert host.requests == [("GET", f"/datafeed/{path}", {"User-Agent": web.AGENT})] * 3
+    assert host.timeouts == [dk.TIMEOUT] * 3
+    assert host.sleeps == [dk.WAIT, 2 * dk.WAIT]
+    assert dk.get("x", line=line) is None
+    assert [c.closed for c in host.opened] == [True, True, False]  # a 404 keeps the connection
 
-    def urlopen(request, timeout):
-        calls.append((request.full_url, timeout))
-        assert request.get_header("User-agent") == web.AGENT
-        reply = replies.pop(0)
-        if isinstance(reply, Exception):
-            raise reply
-        return Reply(reply)
 
-    monkeypatch.setattr(dk.urllib.request, "urlopen", urlopen)
-    monkeypatch.setattr(dk.time, "sleep", sleeps.append)
-    assert dk.get("EURUSD/2024/00/BID_candles_hour_1.bi5") == b"data"
-    assert calls[0] == (dk.URL + "EURUSD/2024/00/BID_candles_hour_1.bi5", dk.TIMEOUT)
-    assert sleeps == [dk.WAIT, 2 * dk.WAIT]
-    replies.append(urllib.error.HTTPError("u", 404, "none", {}, None))
-    assert dk.get("x") is None
+def test_files_share_one_connection_until_it_is_idle(monkeypatch):
+    line = dk.Line()
+    host = Host(monkeypatch, *(Reply(b) for b in (b"a", b"b", b"c", b"d")))
+    assert not line.ready()
+    assert dk.get("a", line=line) == b"a" and line.ready()
+    host.now += dk.IDLE - 1
+    assert dk.get("b", deadline=host.now + 5, line=line) == b"b"
+    assert len(host.opened) == 1 and host.timeouts == [dk.TIMEOUT, 5.0]
+    host.now += dk.IDLE
+    assert not line.ready()
+    assert dk.get("c", line=line) == b"c"
+    assert [c.closed for c in host.opened] == [True, False]
+    assert host.sleeps == []
+
+
+def test_a_pull_reads_over_the_shared_connection(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    monkeypatch.setattr(dk.LINE, "connection", None)
+    host = Host(monkeypatch, Reply(status=404))
+    now = datetime(2024, 2, 2, 15, 5, tzinfo=UTC)
+    host.answers = [Reply(status=404) for _ in range(10)]
+    for pair in ("EURUSD", "USDJPY"):
+        assert dk.fetch(pair, HOURLY, "2024-02-02T13:00:00+00:00", now=now) == []
+    assert len(host.requests) == 10 and host.opened == [dk.LINE.connection]
+
+
+def test_a_kept_connection_that_the_feed_closed_is_opened_again_at_once(monkeypatch):
+    line = dk.Line()
+    gone = http.client.RemoteDisconnected("closed")
+    host = Host(monkeypatch, Reply(b"a"), gone, Reply(b"b"))
+    assert dk.get("a", line=line) == b"a"
+    assert dk.get("b", line=line) == b"b"
+    assert host.sleeps == [0.0] and len(host.opened) == 2
+
+
+def test_an_error_status_on_a_kept_connection_waits(monkeypatch):
+    line = dk.Line()
+    host = Host(monkeypatch, Reply(b"a"), Reply(status=503), Reply(b"b"))
+    assert dk.get("a", line=line) == b"a"
+    assert dk.get("b", line=line) == b"b"
+    assert host.sleeps == [dk.WAIT] and len(host.opened) == 2
+
+
+@pytest.mark.parametrize("reply", [Reply(b"data", will_close=True), Reply(b"data" * 3)])
+def test_a_connection_with_an_unread_or_last_reply_is_closed(monkeypatch, reply):
+    monkeypatch.setattr(dk, "MAX_BYTES", 10)
+    line = dk.Line()
+    host = Host(monkeypatch, reply)
+    assert line.read("x", math.inf) == b"datadatadat"[: 4 if reply.will_close else 11]
+    assert host.opened[0].closed and line.connection is None
+
+
+def test_a_reply_of_exactly_the_cap_keeps_the_connection(monkeypatch):
+    monkeypatch.setattr(dk, "MAX_BYTES", 4)
+    line = dk.Line()
+    host = Host(monkeypatch, Reply(b"data"))
+    assert line.read("x", math.inf) == b"data"
+    assert line.connection is host.opened[0] and not host.opened[0].closed
+
+
+def test_a_stop_in_a_read_closes_the_connection(monkeypatch):
+    class Stop(BaseException):
+        """As time_limit's stop: no fetcher catches it."""
+
+    line = dk.Line()
+    host = Host(monkeypatch, Reply(b"a"), Stop())
+    assert dk.get("a", line=line) == b"a"
+    with pytest.raises(Stop):
+        dk.get("b", line=line)
+    assert host.opened[0].closed and line.connection is None and host.sleeps == []
+
+
+def test_an_error_status_names_the_file(monkeypatch):
+    Host(monkeypatch, Reply(status=503))
+    with pytest.raises(urllib.error.HTTPError, match="^HTTP Error 503: busy$") as raised:
+        dk.Line().read("x", math.inf)
+    assert raised.value.url == "https://datafeed.dukascopy.com/datafeed/x"
+    assert raised.value.headers == {}
 
 
 def test_a_body_is_read_in_parts_to_one_byte_past_the_cap(monkeypatch):
     monkeypatch.setattr(dk, "MAX_BYTES", 10)
     monkeypatch.setattr(dk.web, "CHUNK", 4)
-    Reply.sizes.clear()
-    assert dk._body(Reply(b"x" * 20), "x", math.inf) == b"x" * 11
-    assert Reply.sizes == [4, 4, 3, 0]  # the read of 0 bytes ends the loop
+    long = Reply(b"x" * 20)
+    assert dk._body(long, "x", math.inf) == b"x" * 11
+    assert long.sizes == [4, 4, 3, 0]  # the read of 0 bytes ends the loop
     assert dk._body(Reply(b"x" * 10), "x", math.inf) == b"x" * 10
 
 
-def test_a_slow_body_stops_at_the_deadline(monkeypatch):
-    clock = Clock(monkeypatch, took=0.0)
+@pytest.mark.parametrize("size", [3, 10])  # 10 is the cap
+def test_a_cut_body_is_an_error(monkeypatch, size):
+    monkeypatch.setattr(dk, "MAX_BYTES", 10)
+    with pytest.raises(ConnectionResetError, match="^dukascopy: x ended 1 bytes early$"):
+        dk._body(Reply(b"x" * size, missing=1), "x", math.inf)
 
+
+def test_a_slow_body_stops_at_the_deadline(monkeypatch):
     class Slow(Reply):
         def read1(self, size=-1):
-            clock.now += 10.0
+            host.now += 10.0
             return super().read1(1)
 
-    monkeypatch.setattr(dk.urllib.request, "urlopen", lambda *_, **__: Slow(b"x" * 100))
+    host = Host(monkeypatch, Slow(b"x" * 100))
     with pytest.raises(TimeoutError, match="^dukascopy: no time left to read x$"):
-        dk.get("x", deadline=1030.0)
-    assert clock.now == 1030.0  # and no pause or second try
+        dk.get("x", deadline=1030.0, line=dk.Line())
+    assert host.now == 1030.0  # and no pause or second try
     assert dk._body(Slow(b"xy"), "x", 1060.1) == b"xy"
 
 
 @pytest.mark.parametrize(
-    "error", [OSError("reset"), urllib.error.HTTPError("u", 503, "busy", {}, None)]
+    "error", [OSError("reset"), http.client.BadStatusLine("?"), Reply(status=503)]
 )
 def test_get_gives_up_after_its_retries(monkeypatch, error):
-    def urlopen(request, timeout):
-        raise error
-
-    sleeps = []
-    monkeypatch.setattr(dk.urllib.request, "urlopen", urlopen)
-    monkeypatch.setattr(dk.time, "sleep", sleeps.append)
-    with pytest.raises(OSError):
-        dk.get("x")
-    assert len(sleeps) == dk.RETRIES
+    host = Host(monkeypatch, error)
+    with pytest.raises(dk.FAILURES):
+        dk.get("x", line=dk.Line())
+    assert host.sleeps == [dk.WAIT * n for n in range(1, dk.RETRIES + 1)]
 
 
 @pytest.mark.parametrize("minute", [0, 30])  # 00:00 is the moment that January's 23:00 closes
@@ -303,7 +432,7 @@ def test_a_since_before_the_day_reads_the_day_from_its_first_hour():
     day = date(2024, 1, 31)
     feed = Feed({})
     until = datetime(2024, 1, 31, 1, tzinfo=UTC)
-    dk.day_bars("EURUSD", day, until, feed, 1e5, datetime(2024, 1, 30, 22, tzinfo=UTC))
+    list(dk.day_bars("EURUSD", day, until, feed, 1e5, datetime(2024, 1, 30, 22, tzinfo=UTC)))
     assert feed.paths == ["EURUSD/2024/00/31/00h_ticks.bi5", "EURUSD/2024/00/31/01h_ticks.bi5"]
 
 
@@ -347,67 +476,83 @@ def test_a_weekend_pull_reads_no_file_of_a_closed_hour(monkeypatch):
                           *(f"{friday}{h}h_ticks.bi5" for h in (18, 19, 20, 21)),
                           "EURUSD/2024/00/07/21h_ticks.bi5"]  # fmt: skip
     feed.paths.clear()
-    assert dk.day_bars("EURUSD", date(2024, 1, 6), sunday, feed, 1e5) == []
+    assert list(dk.day_bars("EURUSD", date(2024, 1, 6), sunday, feed, 1e5)) == []
     assert feed.paths == []
 
 
-class Clock:
-    """A clock that only a sleep or a request moves."""
-
-    def __init__(self, monkeypatch, took):
-        self.now, self.took, self.timeouts = 1000.0, took, []
-        monkeypatch.setattr(dk.time, "monotonic", lambda: self.now)
-        monkeypatch.setattr(dk.time, "sleep", self.sleep)
-        monkeypatch.setattr(dk.urllib.request, "urlopen", self.urlopen)
-
-    def sleep(self, seconds):
-        self.now += seconds
-
-    def urlopen(self, _request, timeout):
-        self.timeouts.append(timeout)
-        self.now += min(self.took, timeout)
-        raise self.error
-
-    error: Exception = OSError("timed out")
-
-
-@pytest.mark.parametrize(
-    "error", [OSError("timed out"), urllib.error.HTTPError("u", 503, "busy", {}, None)]
-)
+@pytest.mark.parametrize("error", [OSError("timed out"), Reply(status=503)])
 def test_get_stops_at_its_deadline(monkeypatch, error):
-    clock = Clock(monkeypatch, took=50.0)
-    clock.error = error
-    with pytest.raises(type(error)):
-        dk.get("x", deadline=1120.0)
+    host = Host(monkeypatch, error, took=50.0)
+    with pytest.raises(OSError):
+        dk.get("x", deadline=1120.0, line=dk.Line())
     # 50 s, a pause of 10 s, 50 s, and then a pause of 20 s would pass the deadline.
-    assert clock.timeouts == [60.0, 60.0] and clock.now == 1110.0
-    clock.now, clock.took = 1085.0, 25.0
-    with pytest.raises(type(error)):
-        dk.get("x", deadline=1120.0)
-    assert clock.timeouts[2:] == [35.0] and clock.now == 1110.0  # 10 s more is the deadline
-    clock.now = 1120.0
+    assert host.timeouts == [60.0, 60.0] and host.now == 1110.0
+    host.now, host.took = 1085.0, 25.0
+    with pytest.raises(OSError):
+        dk.get("x", deadline=1120.0, line=dk.Line())
+    assert host.timeouts[2:] == [35.0] and host.now == 1110.0  # 10 s more is the deadline
+    host.now = 1120.0
     with pytest.raises(TimeoutError, match="^dukascopy: no time left to read x$"):
-        dk.get("x", deadline=1120.0)
-    assert len(clock.timeouts) == 3
+        dk.get("x", deadline=1120.0, line=dk.Line())
+    assert len(host.timeouts) == 3
 
 
 def test_only_a_later_pull_has_a_budget(monkeypatch):
     monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
-    clock = Clock(monkeypatch, took=60.0)
+    monkeypatch.setattr(dk.LINE, "connection", None)
+    host = Host(monkeypatch, OSError("timed out"), took=60.0)
     now = datetime(2024, 2, 2, 15, 5, tzinfo=UTC)
     with pytest.raises(OSError, match="timed out"):
         dk.fetch("EURUSD", HOURLY, "2024-02-02T13:00:00+00:00", now=now)
-    assert clock.timeouts == [60.0, 50.0] and clock.now == 1000.0 + dk.BUDGET
-    clock.timeouts.clear()
+    assert host.timeouts == [60.0, 50.0] and host.now == 1000.0 + dk.BUDGET
+    host.timeouts.clear()
     with pytest.raises(OSError, match="timed out"):
         dk.fetch("EURUSD", HOURLY, None, now=now)
-    assert len(clock.timeouts) == dk.RETRIES + 1
+    assert len(host.timeouts) == dk.RETRIES + 1
 
 
-def test_a_pause_that_ends_before_the_deadline_is_not_late(monkeypatch):
-    Clock(monkeypatch, took=0.0)  # the time is 1000 s, and the first pause is 10 s
-    assert not dk._late(0, 1011.0) and dk._late(0, 1010.0)
-    assert not dk._late(1, 1021.0) and dk._late(1, 1020.0)
+class Failing(Feed):
+    """A datafeed that fails at one path."""
+
+    def __init__(self, files, at, error):
+        super().__init__(files)
+        self.at, self.error = at, error
+
+    def __call__(self, path):
+        if path == self.at:
+            raise self.error
+        return super().__call__(path)
+
+
+@pytest.mark.parametrize("error", [TimeoutError("late"), http.client.BadStatusLine("?")])
+def test_a_later_pull_that_fails_keeps_the_bars_before_the_failure(monkeypatch, error):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    folder = "EURUSD/2024/01/02/"
+    files = {f"{folder}{h:02d}h_ticks.bi5": _ticks([(0, 110002, 110000, 1.0, 1.0)])
+             for h in range(10, 15)}  # fmt: skip
+    feed = Failing(files, f"{folder}13h_ticks.bi5", error)
+    now = datetime(2024, 2, 2, 15, 5, tzinfo=UTC)
+
+    def pull(last):
+        return [b.time[11:13] for b in dk.fetch("EURUSD", HOURLY, last, read=feed, now=now)]
+
+    assert pull("2024-02-02T11:00:00+00:00") == ["10", "11", "12"]
+    assert f"{folder}14h_ticks.bi5" not in feed.paths  # it never skips past the failure
+    with pytest.raises(type(error)):
+        pull("2024-02-02T12:00:00+00:00")  # the newest bar read isn't new
+    feed.at = f"{folder}10h_ticks.bi5"
+    with pytest.raises(type(error)):
+        pull("2024-02-02T12:00:00+00:00")  # no bar at all
+
+
+def test_a_first_pull_that_fails_keeps_nothing(monkeypatch):
+    monkeypatch.setattr(dk, "Progress", lambda *a: type("P", (), {"step": lambda s: None})())
+    files = _month("EURUSD", dk.FIRST, [(0, 100000, 100000, 100000, 100000, 1.0)],
+                   [(0, 100000, 100000, 100000, 100000, 1.0)])  # fmt: skip
+    feed = Failing(files, "EURUSD/2003/05/BID_candles_hour_1.bi5", TimeoutError("late"))
+    with pytest.raises(TimeoutError, match="late"):
+        dk.fetch("EURUSD", HOURLY, None, read=feed, now=datetime(2003, 8, 1, tzinfo=UTC))
+    assert "EURUSD/2003/04/ASK_candles_hour_1.bi5" in feed.paths  # May was read
 
 
 def test_a_pull_with_no_time_given_reads_up_to_now(monkeypatch):
