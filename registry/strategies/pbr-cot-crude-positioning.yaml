@@ -1,0 +1,25 @@
+name: PBR conditioned on CFTC WTI crude speculator positioning
+description: "Weekly futures-positioning rule on Petrobras (PBR), grounded in Gorton, Hayashi and Rouwenhorst (2013) and docs/tickers/PBR.md. Gorton, Hayashi and Rouwenhorst (2013) reject the hedging-pressure hypothesis in commodity futures, finding that trader positions correlate with past returns but do not predict risk premia. This rule tests that negative prediction directly on PBR by holding PBR scaled to a 25% annualized volatility target whenever CFTC legacy WTI crude non-commercial net positioning (cftc-cot legacy.CL, noncomm_net) sits above its trailing 26-week average and PBR's trailing 63-day return is positive, holding three-month Treasury bills otherwise. The benchmark is PBR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PBR]
+datasets:
+  - {dataset: cftc-cot, symbol: legacy.CL}
+parameters:
+  cot_window: 26
+  trend_lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: difference(series(cftc-cot.legacy.CL, noncomm_net), mean(series(cftc-cot.legacy.CL, noncomm_net), cot_window))
+  when: series(cftc-cot.legacy.CL, noncomm_net) > mean(series(cftc-cot.legacy.CL, noncomm_net), cot_window) and return(price, trend_lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Gorton, Hayashi and Rouwenhorst (2013)
+  sample_end: 2010
+  published: 2013

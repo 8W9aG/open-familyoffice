@@ -1,0 +1,25 @@
+name: PBR VIX regime and trend volatility targeting
+description: "Weekly macro-regime and volatility-managed trend rule on Petrobras (PBR), grounded in Moreira and Muir (2017), Pastor and Veronesi (2013), and docs/tickers/PBR.md. Across 2000 to 2026, PBR averages 49.14% annualized volatility with strong volatility clustering (lag-1 absolute autocorrelation 0.232) and negative mean daily returns in high-VIX macro conditions (-0.300% in Condition 3, -0.054% in Condition 4). Each week it holds PBR scaled to a 25% annualized volatility target whenever PBR's trailing 126-day return is positive and FRED VIXCLS is below 30, holding three-month Treasury bills otherwise. The benchmark is PBR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PBR]
+datasets:
+  - {dataset: fred, symbol: VIXCLS}
+parameters:
+  lookback: 126
+  vol_window: 63
+  target_vol: 0.25
+  max_vix: 30.0
+  zero: 0.0
+rule:
+  score: return(price, lookback)
+  when: return(price, lookback) > $zero and series(fred.VIXCLS) < $max_vix
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Moreira and Muir (2017)
+  sample_end: 2015
+  published: 2017

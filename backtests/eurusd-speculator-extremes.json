@@ -1,7 +1,7 @@
 {
   "strategy": "eurusd-speculator-extremes",
   "fingerprint": "16ee319ab8f6586c080e291fc9e54a861b6eccafdccca160ce598858bff29e57",
-  "context": "db3f1e87242a39cf352a78627d96d09d13d7a4e5a1ecc6e4f5e8e19dba043332",
+  "context": "af0598468631ba1c1fe23bc8a30075dd9808190790f88f6aae4c1d12c4cb8ad5",
   "run": "2026-12-16T07:33:22.980804+00:00",
   "start": "2003-12-02T00:00:00+00:00",
   "end": "2026-12-15T00:00:00+00:00",
@@ -206,7 +206,7 @@
     "mean gross exposure": 0.436930551295,
     "time in market": 0.44077734964,
     "capital efficiency": 0.0346595705684,
-    "dsr": 0.84982388489,
+    "dsr": 0.850448285925,
     "sharpe": 0.0312711095683,
     "sharpe, excess": 0.0142763380408,
     "autocorrelation": 0.00426034638569,

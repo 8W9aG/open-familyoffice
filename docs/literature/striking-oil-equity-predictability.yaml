@@ -1,0 +1,4 @@
+credit: Driesprong, Jacobsen & Maat, 2008
+section: Asset pricing & factors
+status: used
+why: Shows oil price changes predict equity returns with a lag via investor underreaction; motivates pbr-wti-crude-trend, pbr-wti-oil-lead-lag, and docs/tickers/PBR.md.

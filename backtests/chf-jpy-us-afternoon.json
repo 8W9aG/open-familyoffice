@@ -1,7 +1,7 @@
 {
   "strategy": "chf-jpy-us-afternoon",
   "fingerprint": "22d948522a579ae60c1f14c0886da0bde1bd7f4b1ea7f44d0662997ab0a7ed42",
-  "context": "355e181f308c1154345e497e9ff71f6883ae08290d1727583b71c38308b70e80",
+  "context": "c9f47b457dd8fa7d216c964b7d3a4457ce655d1b48a7fb02051d2ae958a36f3e",
   "run": "2026-12-16T02:16:39.823139+00:00",
   "start": "2024-02-26T02:00:00+00:00",
   "end": "2026-12-16T01:00:00+00:00",

@@ -1,0 +1,24 @@
+name: PBR driven by short-horizon WTI crude momentum
+description: "Weekly oil-to-equity lead-lag rule on Petrobras (PBR), grounded in Driesprong, Jacobsen and Maat (2008) and docs/tickers/PBR.md. Investors often incorporate crude oil price moves into emerging-market energy ADRs with a lag, especially when domestic fuel-pricing policy clouds immediate pass-through. Each week it holds PBR scaled to a 25% annualized volatility target whenever FRED DCOILWTICO's trailing 21-day return is positive, holding three-month Treasury bills otherwise. The benchmark is PBR bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [PBR]
+datasets:
+  - {dataset: fred, symbol: DCOILWTICO}
+parameters:
+  oil_lookback: 21
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(series(fred.DCOILWTICO), oil_lookback)
+  when: return(series(fred.DCOILWTICO), oil_lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Driesprong, Jacobsen and Maat (2008)
+  sample_end: 2003
+  published: 2008
