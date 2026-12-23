@@ -3,7 +3,7 @@
 A revision of :mod:`football_flb_calibration_quadratic`. That unit fitted its curve on
 ``p = 1 / best odds``, so the curve's level held the average margin of the earlier seasons.
 This unit removes each match's margin first, as :mod:`football_flb_calibration_margin_free`
-does, and fits ``y - q`` on ``(1, q, q**2)`` over the matches of every division together.
+does. It then fits ``y - q`` on ``(1, q, q**2)`` over the matches of every division together.
 A side is bet when the lower edge of its calibrated probability is above ``1 / odds``.
 """
 
