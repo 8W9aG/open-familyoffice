@@ -1,0 +1,8 @@
+name: ATP Tour, men's singles tennis
+market: sports betting
+venue: Pinnacle, bet365 and other bookmakers
+regulated: true
+currency: USD
+sources:
+  - dataset: espn-tennis
+    symbol: ATP

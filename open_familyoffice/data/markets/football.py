@@ -237,7 +237,7 @@ def _lines(path: Path) -> list[dict[str, Any]]:
     return [json.loads(line) for line in text.splitlines()]
 
 
-def _match(row: dict[str, Any]) -> tuple[str, str, str]:
+def key(row: dict[str, Any]) -> tuple[str, str, str]:
     """A match row's key: its date and its two teams.
 
     Args:
@@ -247,6 +247,25 @@ def _match(row: dict[str, Any]) -> tuple[str, str, str]:
         The key.
     """
     return row["date"], row["home"], row["away"]
+
+
+def carry(row: dict[str, Any], before: dict[str, Any] | None) -> dict[str, Any]:
+    """A new row of a match, with the prices and other fields of its last kept row (#3507).
+
+    A results source has no prices, so its new row must not hide those that another source added.
+
+    Args:
+        row: The new row, whose ``odds`` are empty.
+        before: The match's last kept row, or None.
+
+    Returns:
+        ``row``, with ``before``'s ``odds`` and each field of ``before`` that ``row`` doesn't
+        have, such as ``odds_note``. With no ``before``, ``row`` as it is.
+    """
+    if before is None:
+        return row
+    extra = {k: v for k, v in before.items() if k not in row and k != "pulled"}
+    return {**row, **extra, "odds": before["odds"]}
 
 
 def save(root: Path, division: str, found: list[dict[str, Any]], pulled: datetime) -> int:
@@ -270,10 +289,10 @@ def save(root: Path, division: str, found: list[dict[str, Any]], pulled: datetim
     if pulled.tzinfo is None:
         raise ValueError("pulled needs a time zone")
     path = _file(root, division)
-    latest = {_match(r): r for r in _lines(path)}
+    latest = {key(r): r for r in _lines(path)}
     new = []
     for row in found:
-        before = latest.get(_match(row))
+        before = latest.get(key(row))
         if before is None or {k: v for k, v in before.items() if k != "pulled"} != row:
             new.append({**row, "pulled": pulled.isoformat()})
     if new:
@@ -297,5 +316,5 @@ def read(root: Path, division: str, when: datetime) -> list[dict[str, Any]]:
     latest: dict[tuple[str, str, str], dict[str, Any]] = {}
     for line in _lines(_file(root, division)):
         if datetime.fromisoformat(line["pulled"]) <= when:
-            latest[_match(line)] = line
+            latest[key(line)] = line
     return list(latest.values())

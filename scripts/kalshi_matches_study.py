@@ -150,7 +150,7 @@ def bets_line(root: Path, matches: Sequence[betting.Match],
             wanted = CAPITAL * float(params["unit_stake"]) * bet.odds
             rows.append({"division": match.division, "side": side, "price": 1 / bet.odds,
                          "fair": fc.probs[bet.outcome], "won": match.outcome == bet.outcome,
-                         "pnl": betting.payoff(match, bet.outcome, bet.odds),
+                         "pnl": betting.payoff(match, bet.outcome, bet.odds, bet.bookmaker),
                          "filled": traded[match.key, side] >= wanted})  # fmt: skip
 
     def group(part: Sequence[Mapping[str, Any]]) -> dict[str, Any]:

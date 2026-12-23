@@ -23,7 +23,7 @@ from typing import Any
 
 from open_familyoffice import cash, odds, scoring
 from open_familyoffice.betting_checks import extra_reports
-from open_familyoffice.data import kalshi_matches
+from open_familyoffice.data import atp, kalshi_matches
 from open_familyoffice.data.markets import afl, football
 from open_familyoffice.evaluation import Evaluation
 from open_familyoffice.harness import CAPITAL, Family, FamilyOf
@@ -42,9 +42,9 @@ settle = sports.settle
 two_way_scores = sports.two_way_scores
 
 DATASET = "football-data"  # match-table dataset id in registry/datasets/
-# Every dataset whose series are match tables, not bars: football-data, AFL Tables (#3508) and
-# Kalshi's quotes on football matches (#3719).
-MATCH_DATASETS = (DATASET, afl.DATASET, kalshi_matches.DATASET)
+# Every dataset whose series are match tables, not bars. They are football-data, AFL Tables
+# (#3508), ESPN's ATP matches (#3930) and Kalshi's quotes on football matches (#3719).
+MATCH_DATASETS = (DATASET, afl.DATASET, atp.DATASET, kalshi_matches.DATASET)
 MARKET = "sports betting"  # ticker market for betting strategies
 UNIT_STAKE = 0.01  # default bankroll share per unit stake (1%)
 CLOSING_BOOKS = ("PS", "Avg", "B365")  # closing-line priority (Pinnacle sharpest, #726)
@@ -163,7 +163,7 @@ def _closing_probs(match: Match) -> tuple[float, float, float] | None:
     return None
 
 
-def _pre_prices(match: Match, preferred: str) -> tuple[float, ...] | None:
+def _pre_prices(match: Match, preferred: str) -> tuple[str, tuple[float, ...]] | None:
     """Pre-match odds for ``preferred``, falling back across :data:`PRE_BOOKS`.
 
     Args:
@@ -171,13 +171,13 @@ def _pre_prices(match: Match, preferred: str) -> tuple[float, ...] | None:
         preferred: Preferred bookmaker code.
 
     Returns:
-        The odds of each outcome in :attr:`Match.priced`, such as ``(o_home, o_draw, o_away)``,
-        or None if unavailable.
+        The bookmaker's code, and its odds of each outcome in :attr:`Match.priced`, such as
+        ``("Avg", (o_home, o_draw, o_away))``. None if unavailable.
     """
     for book in (preferred, *(b for b in PRE_BOOKS if b != preferred)):
         prices = match.quote(book, football.PRE)
         if prices is not None and sum(1.0 / p for p in prices) >= 1.0:
-            return prices
+            return book, prices
     return None
 
 
@@ -226,10 +226,13 @@ def _settle_bet(
     pre_price = match.odds.get(key)
     if pre_price is None or not math.isclose(bet.odds, pre_price, rel_tol=1e-9):
         raise ValueError(f"bet odds {bet.odds} do not match pre-match price {key}={pre_price}")
-    unit = payoff(match, bet.outcome, bet.odds)
+    unit = payoff(match, bet.outcome, bet.odds, bet.bookmaker)
     pnl, unit_pnl = wager * unit, bet.stake * unit
     prices = match.quote(bet.bookmaker, football.PRE)
-    if prices is not None and sum(1.0 / p for p in prices) >= 1.0:
+    void = match.void(bet.bookmaker)  # a void bet returns the stake, so it pays no margin
+    # Prices that sum to exactly 1 have no margin, so a mutant of >= is equivalent.
+    quoted = prices is not None and sum(1.0 / p for p in prices) >= 1.0  # pragma: no mutate
+    if prices is not None and quoted and not void:
         fair, _ = odds.probabilities(prices)
         vig = wager * max(0.0, 1.0 - bet.odds * fair[match.priced.index(bet.outcome)])
     else:
@@ -316,8 +319,9 @@ def replay(  # long-function: one causal match-date loop settling forecasts and 
         bill, day_pnl, day_staked = cash_map.get(t, 0.0), 0.0, 0.0
         for m in by_key.values():
             if m.outcome is not None and (mp := _pre_prices(m, preferred_book)) is not None:
-                pool_outcomes.extend((p, payoff(m, i, p))
-                                     for i, p in zip(m.priced, mp, strict=True))  # fmt: skip
+                # mp has one price for each outcome, so a mutant of strict is equivalent.
+                priced = zip(m.priced, mp[1], strict=True)  # pragma: no mutate
+                pool_outcomes.extend((p, payoff(m, i, p, mp[0])) for i, p in priced)
         for fc in forecasts:
             match = by_key.get(fc.match_key)
             if match is None or match.outcome is None:
@@ -325,18 +329,22 @@ def replay(  # long-function: one causal match-date loop settling forecasts and 
             actual, closing = match.outcome, _closing_probs(match)
             # A two-way market scores two outcomes, so a dead heat has none to score.
             probs = two_way_scores(fc.probs) if match.two_way else fc.probs
-            if closing is not None and actual in match.priced:
+            # A walkover has no result to score a forecast on.
+            played = match.ended != atp.WALKOVER
+            if played and closing is not None and actual in match.priced:
                 model_log.append(scoring.log_score(probs, actual))
                 closing_log.append(scoring.log_score(closing, actual))
                 model_brier.append(scoring.brier(probs, actual))
                 closing_brier.append(scoring.brier(closing, actual))
-            pre = _pre_prices(match, preferred_book)
-            if pre is not None:
+            quote = _pre_prices(match, preferred_book)
+            if quote is not None:
+                book, pre = quote
                 margins.append(1.0 - 1.0 / sum(1.0 / p for p in pre))
                 quoted = dict(zip(match.priced, pre, strict=True))
-                random_rois.append(statistics.fmean(payoff(match, i, p) for i, p in quoted.items()))
+                random_rois.append(statistics.fmean(payoff(match, i, p, book)
+                                                    for i, p in quoted.items()))  # fmt: skip
                 fav = min(quoted, key=quoted.__getitem__)
-                fav_rois.append(payoff(match, fav, quoted[fav]))
+                fav_rois.append(payoff(match, fav, quoted[fav], book))
             for bet in fc.bets:
                 if equity <= 0:
                     break
