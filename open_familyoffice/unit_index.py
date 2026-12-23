@@ -5,9 +5,10 @@ page of every unit in that order: :data:`BEST` and :data:`NEWEST`. Every unit tr
 both, the rejected ones too, so the whole search shows. With :data:`SHOWN` units or fewer,
 the index shows one table of them all, best first.
 
-The numbers come from the record that counts (``tearsheet_view.chosen``): the evaluation on the
-Volume, else the backtest in the repo. A unit's date is when its YAML first landed in git. A
-portfolio's row also sets its Sharpe ratio against its best member's (#1356).
+The numbers come from the record that counts (``judged.choose``). That is the evaluation on the
+Volume or the backtest in the repo, whichever the newer decision rule judged (#3942). A unit's
+date is when its YAML first landed in git. A portfolio's row also sets its Sharpe ratio against its
+best member's (#1356).
 
 :mod:`ticker_index` uses :func:`added`, :func:`newest`, :func:`shown` and :data:`SHOWN` for
 the tickers' index (#1364). :mod:`research.ticker_units` uses :class:`Row` and the formats for each
@@ -26,7 +27,7 @@ from typing import Any, Protocol, TypeVar
 from open_familyoffice import backtests as recorded
 from open_familyoffice import labels, tearsheet_view
 from open_familyoffice.climb import Climbs
-from open_familyoffice.phases import portfolio_backtests
+from open_familyoffice.phases import judged, portfolio_backtests
 
 KINDS = ("strategies", "portfolios")  # the kinds with these index pages
 INDEX = "index"  # the name of each kind's overview page: <kind>/index.html
@@ -290,7 +291,7 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
     """Each strategy's or portfolio's index row, with its verdict (#598, #1056).
 
     Every unit is listed, whatever its verdict, so the failures show too. The verdict comes from
-    the store's latest evaluation, or from the recorded backtest when the store has none (#874).
+    the store's latest evaluation or the recorded backtest, as ``judged.choose`` says (#3942).
 
     Args:
         kind: The units' kind.
@@ -302,7 +303,7 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
 
     Returns:
         For a strategy or a portfolio: ``row`` (:class:`Row`), which has its verdict and the
-        verdict's source. Empty for the other kinds.
+        verdict's source, and ``judged``, the choice of its record. Empty for the other kinds.
     """
     if kind not in KINDS:
         return {}
@@ -313,9 +314,10 @@ def facts(kind: str, units: list[Any], store: Path | None, folder: Path, registr
     for unit in units:
         found = climbs.evaluations(kind, unit.id) if climbs is not None else []
         record = found[-1] if found else None
-        saved = None if record is not None else kept(kind, unit, folder, registry)
-        line = row(unit, record, saved, scores.get(unit.id), dates.get(unit.id))
-        out[unit.id] = {"row": line}
+        saved = kept(kind, unit, folder, registry)
+        choice = judged.choose(record, saved, registry, unit)
+        line = row(unit, choice.record, saved, scores.get(unit.id), dates.get(unit.id))
+        out[unit.id] = {"row": line, "judged": choice}
     return out
 
 

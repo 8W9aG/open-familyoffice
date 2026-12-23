@@ -73,6 +73,7 @@ def test_a_portfolio_record_without_contributions_keeps_none():
     from open_familyoffice import backtests
     from open_familyoffice.harness import Settings
     from open_familyoffice.portfolios import evaluate_portfolio
+    from open_familyoffice.verdict import PROTOCOL, PROTOCOL_VERSION
     from tests.test_harness import AT, FREE
     from tests.test_portfolios import TARGETS, _world
 
@@ -81,6 +82,9 @@ def test_a_portfolio_record_without_contributions_keeps_none():
     bets = replace(e, metrics={k: v for k, v in e.metrics.items() if "contribution" not in k},
                    weights={})  # as betting_portfolios.evaluate gives it (#1529)  # fmt: skip
     kept = bp._portfolio_record(reg, p, bets, AT)
+    assert kept[PROTOCOL] == PROTOCOL_VERSION and type(kept[PROTOCOL]) is int  # (#3942)
+    old = replace(e, metrics={k: x for k, x in e.metrics.items() if k != PROTOCOL})
+    assert PROTOCOL not in bp._portfolio_record(reg, p, old, AT)  # an evaluation before #3942
     assert (kept[backtests.WEIGHTS], kept[backtests.CONTRIBUTIONS]) == ({}, {})
 
 

@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from open_familyoffice import autoeval, site, units
+from open_familyoffice import autoeval, units
 from open_familyoffice.backtests import fingerprint
 from tests.test_backtests_site import _build
 from tests.test_tearsheet import _record, _series
@@ -59,14 +59,14 @@ def test_no_store_or_no_failure_shows_none_and_portfolios_never(root, tmp_path):
 def test_the_failure_is_read_for_strategies_only_and_by_the_unit_s_own_id(root, tmp_path):  # noqa: F811
     unit = units.load(root).strategies["pair"]
     _fail(root, tmp_path, LATER)
-    found = site._failure("strategies", unit, tmp_path, None)
+    found = autoeval.failure("strategies", unit, tmp_path, None)
     assert found == {"at": LATER.isoformat(), "reason": "ValueError: 0 shared time(s)",
                      "changed": False}  # fmt: skip
-    assert site._failure("portfolios", unit, tmp_path, None) is None
+    assert autoeval.failure("portfolios", unit, tmp_path, None) is None
     older = type("Record", (), {"at": "2026-03-01T00:00:00+00:00"})()
     newer = type("Record", (), {"at": "2027-01-01T00:00:00+00:00"})()
-    assert site._failure("strategies", unit, tmp_path, older) == found  # the failure is newer
-    assert site._failure("strategies", unit, tmp_path, newer) is None
+    assert autoeval.failure("strategies", unit, tmp_path, older) == found  # the failure is newer
+    assert autoeval.failure("strategies", unit, tmp_path, newer) is None
     same = type("Record", (), {"at": LATER.isoformat()})()  # a tie: the evaluation wins
-    assert site._failure("strategies", unit, tmp_path, same) is None
-    assert site._failure("strategies", unit, tmp_path / "empty", None) is None
+    assert autoeval.failure("strategies", unit, tmp_path, same) is None
+    assert autoeval.failure("strategies", unit, tmp_path / "empty", None) is None

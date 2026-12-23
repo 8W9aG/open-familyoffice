@@ -7,7 +7,8 @@ amendments (4/A) only.
 
 A bar is one issuer's Form 4 filings of one day, at 00:00 UTC on the filing date. The files
 give the filing date but not the time, so each bar is known from 00:00 UTC on the next day.
-Its fields are sums over the day's filings:
+Its fields are sums over the day's filings. A trade that an earlier filing reported, and the
+cash-out of a takeover, are not counted (:mod:`storage.insider_trades`, #3904):
 
 - :data:`BUYS` and :data:`SELLS`: the shares bought on the open market (code P) and sold
   (code S), in the non-derivative table. Grants, option exercises, gifts and other codes
@@ -29,20 +30,37 @@ history, which these daily company sums do not keep.
 from __future__ import annotations
 
 import csv
+import functools
 import io
-import json
 import math
 import urllib.error
 import zipfile
-from collections.abc import Callable, Iterator
+from collections.abc import Collection, Iterator, Sequence
 from datetime import UTC, datetime, timedelta
-from typing import Any
 from xml.etree import ElementTree
 
 from labinacan.progress import Progress
 
 from open_familyoffice import spinoffs
 from open_familyoffice.data.markets import web
+from open_familyoffice.storage.edgar_pages import (
+    Get,
+    Quarter,
+    accepted_at,
+    closings,
+    next_day,
+    pages,
+    quarter_of,
+)
+from open_familyoffice.storage.insider_trades import (
+    AMENDMENT,
+    Filing,
+    Trade,
+    counted,
+    earliest,
+    pack,
+    unpack,
+)
 from open_familyoffice.store import KNOWN, Bar
 
 URL = ("https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/"
@@ -50,7 +68,7 @@ URL = ("https://www.sec.gov/files/structureddata/data/insider-transactions-data-
 MAX_TABLE = 256 * 1024 * 1024  # the largest uncompressed table read from a quarter's zip
 FIRST = (2006, 1)  # the first quarter of the data sets
 OVERLAP = timedelta(days=7)  # how far before the last bar a later pull starts
-FORMS = ("4", "4/A")
+FORMS = ("4", AMENDMENT)
 BUYS, SELLS = "buys", "sells"
 BUY_VALUE, SELL_VALUE = "buy_value", "sell_value"
 FILINGS, AMENDMENTS = "filings", "amendments"
@@ -59,15 +77,15 @@ PLANNED = "planned"
 FIELDS = (BUYS, SELLS, BUY_VALUE, SELL_VALUE, FILINGS, AMENDMENTS, OFFICER, DIRECTOR,
           TEN_PERCENT, PLANNED)  # fmt: skip
 ROLES = {"Officer": OFFICER, "Director": DIRECTOR, "TenPercentOwner": TEN_PERCENT}
+OWNER_PATH = "./reportingOwner/reportingOwnerId/rptOwnerCik"
 XML_ROLES = {"isOfficer": OFFICER, "isDirector": DIRECTOR, "isTenPercentOwner": TEN_PERCENT}
 TRADES = {"P": (BUYS, BUY_VALUE), "S": (SELLS, SELL_VALUE)}
+INDIRECT = "I"  # the mark of shares held through another, such as a fund or a trust
 
-Get = Callable[[str], bytes]  # reads one URL of the SEC's, with its contact
-Quarter = tuple[int, int]
-Days = dict[int, dict[str, dict[str, float]]]  # issuer CIK -> filing date -> fields
+Issuers = dict[int, bytes]  # issuer CIK -> its filings, packed (:func:`pack`)
 
 # Each quarter read in this process: None marks a 404 (not published yet, #907).
-_read: dict[Quarter, Days | None] = {}
+_read: dict[Quarter, Issuers | None] = {}
 
 
 def clear() -> None:
@@ -108,46 +126,136 @@ def _number(text: str) -> float:
     return value if math.isfinite(value) else 0.0
 
 
-def days(data: bytes) -> Days:
-    """Each issuer's Form 4 filings of a quarter, summed by filing date.
+def _day(text: str) -> str:
+    """A date of the tables, such as "20-NOV-2013", as YYYY-MM-DD.
+
+    Args:
+        text: The cell.
+
+    Returns:
+        The date, or "" when the cell holds none.
+    """
+    try:
+        return datetime.strptime(text, "%d-%b-%Y").date().isoformat()
+    except ValueError:
+        return ""
+
+
+def _after(text: str) -> float | None:
+    """The shares owned after a trade.
+
+    Args:
+        text: The cell.
+
+    Returns:
+        The number, or None when the cell is empty.
+    """
+    return _number(text) if text.strip() else None
+
+
+def filings(data: bytes) -> dict[int, list[Filing]]:
+    """Each issuer's Form 4 filings of a quarter.
 
     Args:
         data: The quarter's zip.
 
     Returns:
-        The fields (:data:`FIELDS`) of each issuer's filing dates, as YYYY-MM-DD.
+        The filings, by the issuer's CIK.
     """
     archive = zipfile.ZipFile(io.BytesIO(data))
-    filings: dict[str, dict[str, float]] = {}  # accession number -> its fields
-    where: dict[str, tuple[int, str]] = {}  # accession number -> issuer and filing date
+    heads: dict[str, tuple[int, str, str]] = {}  # accession number -> issuer, date and form
+    fields: dict[str, dict[str, float]] = {}  # accession number -> its counts
     for row in _rows(archive, "SUBMISSION.tsv"):
         if row["DOCUMENT_TYPE"] in FORMS:
+            accession, form = row["ACCESSION_NUMBER"], row["DOCUMENT_TYPE"]
             filed = datetime.strptime(row["FILING_DATE"], "%d-%b-%Y").date().isoformat()
-            where[row["ACCESSION_NUMBER"]] = (int(row["ISSUERCIK"]), filed)
+            heads[accession] = (int(row["ISSUERCIK"]), filed, form)
             # Quarters before 2023 have no 10b5-1 column: no plan is stated there.
             plan = row.get("AFF10B5ONE", "")  # pragma: no mutate, equivalent: not "1" or "true"
-            filings[row["ACCESSION_NUMBER"]] = dict.fromkeys(FIELDS, 0.0) | {
-                FILINGS: 1.0, AMENDMENTS: float(row["DOCUMENT_TYPE"] == "4/A"),
-                PLANNED: float(plan.lower() in ("1", "true"))}  # fmt: skip
+            fields[accession] = _counts(form, plan.lower() in ("1", "true"))
+    owners: dict[str, list[int]] = {}
     for row in _rows(archive, "REPORTINGOWNER.tsv"):
-        owner = filings.get(row["ACCESSION_NUMBER"])
-        if owner is None:
+        accession = row["ACCESSION_NUMBER"]
+        if accession not in heads:
             continue
+        if row["RPTOWNERCIK"].strip().isdigit():
+            owners.setdefault(accession, []).append(int(row["RPTOWNERCIK"]))
         for role in row["RPTOWNER_RELATIONSHIP"].split(","):
             if role in ROLES:
-                owner[ROLES[role]] = 1.0  # a role counts once in a filing, for any owner
+                fields[accession][ROLES[role]] = 1.0  # once in a filing, for any owner
+    trades: dict[str, list[Trade]] = {}
     for row in _rows(archive, "NONDERIV_TRANS.tsv"):
-        fields = filings.get(row["ACCESSION_NUMBER"])
-        if fields and row["TRANS_CODE"] in TRADES:
-            count, worth = TRADES[row["TRANS_CODE"]]
-            fields[count] += _number(row["TRANS_SHARES"])
-            fields[worth] += _number(row["TRANS_SHARES"]) * _number(row["TRANS_PRICEPERSHARE"])
-    out: Days = {}
-    for accession, (issuer, filed) in where.items():
-        day = out.setdefault(issuer, {}).setdefault(filed, dict.fromkeys(FIELDS, 0.0))
-        for name, amount in filings[accession].items():
-            day[name] += amount
+        if row["ACCESSION_NUMBER"] in heads and row["TRANS_CODE"] in TRADES:
+            trades.setdefault(row["ACCESSION_NUMBER"], []).append(Trade(
+                row["TRANS_CODE"], _day(row["TRANS_DATE"]), _number(row["TRANS_SHARES"]),
+                _number(row["TRANS_PRICEPERSHARE"]), _after(row["SHRS_OWND_FOLWNG_TRANS"]),
+                row["DIRECT_INDIRECT_OWNERSHIP"] != INDIRECT))  # fmt: skip
+    out: dict[int, list[Filing]] = {}
+    for accession, (issuer, filed, form) in heads.items():
+        out.setdefault(issuer, []).append(Filing(
+            accession, filed, next_day(filed), form, tuple(owners.get(accession, ())),
+            fields[accession][TEN_PERCENT] > 0, fields[accession],
+            tuple(trades.get(accession, ()))))  # fmt: skip
     return out
+
+
+def _counts(form: str, planned: bool) -> dict[str, float]:
+    """The fields of one filing before its owners and trades are read.
+
+    Args:
+        form: 4 or 4/A.
+        planned: Whether it says that the trades were under a Rule 10b5-1 plan.
+
+    Returns:
+        Each of :data:`FIELDS`.
+    """
+    return dict.fromkeys(FIELDS, 0.0) | {
+        FILINGS: 1.0, AMENDMENTS: float(form == AMENDMENT), PLANNED: float(planned)}  # fmt: skip
+
+
+def _summed(fields: dict[str, float], trades: Sequence[Trade]) -> dict[str, float]:
+    """A filing's fields with its trades added.
+
+    Args:
+        fields: The filing's counts.
+        trades: The trades to add.
+
+    Returns:
+        New fields.
+    """
+    out = dict(fields)
+    for trade in trades:
+        count, worth = TRADES[trade.code]
+        out[count] += trade.shares
+        out[worth] += trade.shares * trade.price
+    return out
+
+
+def bars(found: Sequence[Filing], older: Sequence[Filing] = (),
+         closings: Collection[str] = ()) -> list[Bar]:  # fmt: skip
+    """One issuer's bars: a bar for each day with a filing, with each trade counted once.
+
+    Args:
+        found: The filings to give bars for.
+        older: Earlier filings, which only show what is a repeat.
+        closings: The days that takeovers of the issuer closed.
+
+    Returns:
+        The bars, in time order. :data:`KNOWN` is when the day's last filing became public.
+    """
+    wanted = {f.accession: f for f in found}
+    past = [f for f in older if f.accession not in wanted]
+    kept = {f.accession: trades for f, trades in counted([*past, *wanted.values()], closings)}
+    days: dict[str, dict[str, float]] = {}
+    known: dict[str, float] = {}
+    # In the order of the SEC's file, so that a sum's last digit stays as it was stored.
+    for filing in wanted.values():
+        day = days.setdefault(filing.filed, dict.fromkeys(FIELDS, 0.0))
+        for name, amount in _summed(filing.fields, kept[filing.accession]).items():
+            day[name] += amount
+        known[filing.filed] = max(known.get(filing.filed, filing.known), filing.known)
+    return [Bar(datetime.fromisoformat(d).replace(tzinfo=UTC).isoformat(), f | {KNOWN: known[d]})
+            for d, f in sorted(days.items())]  # fmt: skip
 
 
 def quarters(start: Quarter, end: Quarter) -> list[Quarter]:
@@ -164,7 +272,7 @@ def quarters(start: Quarter, end: Quarter) -> list[Quarter]:
     return [(n // 4, n % 4 + 1) for n in range(first, last + 1)]
 
 
-def quarter(get: Get, which: Quarter) -> Days:
+def quarter(get: Get, which: Quarter) -> Issuers | None:
     """One quarter's filings, read once in each process.
 
     Args:
@@ -172,17 +280,18 @@ def quarter(get: Get, which: Quarter) -> Days:
         which: The quarter.
 
     Returns:
-        Its filings (:func:`days`). A quarter that the SEC has not published has none.
+        Its filings (:func:`filings`), packed, or None when the SEC has not published it.
         Any other error from the SEC is raised again, and the quarter isn't kept.
     """
     if which not in _read:
         try:
-            _read[which] = days(get(URL.format(year=which[0], quarter=which[1])))
+            found = filings(get(URL.format(year=which[0], quarter=which[1])))
+            _read[which] = {cik: pack(rows) for cik, rows in found.items()}
         except urllib.error.HTTPError as error:
             if error.code != 404:
                 raise
             _read[which] = None
-    return _read[which] or {}
+    return _read[which]
 
 
 def _flag(node: ElementTree.Element, path: str) -> bool:
@@ -195,149 +304,150 @@ def _flag(node: ElementTree.Element, path: str) -> bool:
     Returns:
         True when the element text is ``1`` or ``true`` (case-insensitive).
     """
-    return (node.findtext(path) or "").strip().lower() in ("1", "true")
+    return _text(node, path).lower() in ("1", "true")
 
 
-def parse_xml(data: bytes) -> tuple[int, dict[str, float]] | None:
-    """Parse one Form 4 or 4/A XML filing into its issuer CIK and fields (#907).
-
-    Matches the fields and rules of :func:`days` for the SEC's quarterly tables.
+def parse_filing(data: bytes, accession: str = "", filed: str = "",
+                 known: float = 0.0) -> tuple[int, Filing] | None:  # fmt: skip
+    """Parse one Form 4 or 4/A XML filing (#907), by the rules of :func:`filings`.
 
     Args:
         data: The raw XML bytes of the filing.
+        accession: Its accession number.
+        filed: Its filing date.
+        known: When it became public.
 
     Returns:
-        ``(issuer_cik, fields)``, or None when the XML isn't a Form 4 or 4/A or lacks a CIK.
+        The issuer's CIK and the filing, or None when the XML isn't a Form 4 or 4/A or lacks
+        a CIK.
     """
     try:
         root = ElementTree.fromstring(data)  # noqa: S314 (its size is capped by web.read)
     except ElementTree.ParseError:
         return None
-    doc_type = (root.findtext("./documentType") or "").strip()
+    form = (root.findtext("./documentType") or "").strip()
     cik_text = (root.findtext("./issuer/issuerCik") or "").strip()  # pragma: no mutate, equivalent
-    if doc_type not in FORMS or not cik_text.isdigit():
+    if form not in FORMS or not cik_text.isdigit():
         return None
-    fields = dict.fromkeys(FIELDS, 0.0) | {
-        FILINGS: 1.0,
-        AMENDMENTS: float(doc_type == "4/A"),
-        PLANNED: float(_flag(root, "./aff10b5One")),
-    }
-    # A role counts once per filing across all reporting owners, matching days().
+    fields = _counts(form, _flag(root, "./aff10b5One"))
+    # A role counts once per filing across all reporting owners, as in filings().
     for owner in root.findall("./reportingOwner/reportingOwnerRelationship"):
         for tag, role in XML_ROLES.items():
             if _flag(owner, f"./{tag}"):
                 fields[role] = 1.0
-    for tx in root.findall("./nonDerivativeTable/nonDerivativeTransaction"):
-        code = (tx.findtext("./transactionCoding/transactionCode") or "").strip()
-        if code in TRADES:
-            count, worth = TRADES[code]
-            shares = _number(tx.findtext("./transactionAmounts/transactionShares/value") or "")
-            price = _number(
-                tx.findtext("./transactionAmounts/transactionPricePerShare/value") or ""
-            )
-            fields[count] += shares
-            fields[worth] += shares * price
-    return int(cik_text), fields
+    ciks = [(o.text or "").strip() for o in root.iterfind(OWNER_PATH)]
+    rows = root.findall("./nonDerivativeTable/nonDerivativeTransaction")
+    trades = tuple(t for t in map(_xml_trade, rows) if t.code in TRADES)
+    return int(cik_text), Filing(accession, filed, known, form,
+                                 tuple(int(c) for c in ciks if c.isdigit()),
+                                 fields[TEN_PERCENT] > 0, fields, trades)  # fmt: skip
 
 
-def _pages(cik: int, earliest: str, get: Get) -> list[dict[str, Any]]:
-    """The EDGAR submission pages for ``cik`` that may hold filings on or after ``earliest``.
+def _text(node: ElementTree.Element, path: str) -> str:
+    """The text of a child element.
 
     Args:
-        cik: The issuer's CIK.
-        earliest: The earliest filing date needed (YYYY-MM-DD).
-        get: Reads one URL of the SEC's.
+        node: The parent XML element.
+        path: The child element path.
 
     Returns:
-        The ``recent`` block followed by any archive pages ending on or after ``earliest``.
+        The text without its outer spaces, or "" when there is none.
     """
-    try:
-        payload = json.loads(get(spinoffs.SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
-    except urllib.error.HTTPError as error:
-        if error.code != 404:
-            raise
-        return []
-    filings = payload["filings"]
-    pages = [filings["recent"]]
-    for extra in filings.get("files", []):
-        if extra["filingTo"] >= earliest:
-            name = spinoffs.check_name(extra["name"], spinoffs.SUBMISSION, "submissions")
-            pages.append(json.loads(get(spinoffs.SUBMISSIONS_URL.format(name=name))))
-    return pages
+    return (node.findtext(path) or "").strip()
 
 
-def _quarter_of(filed: str) -> Quarter:
-    """The ``(year, quarter)`` of an ISO filing date string (YYYY-MM-DD).
+def _xml_trade(row: ElementTree.Element) -> Trade:
+    """One transaction of a Form 4's XML.
 
     Args:
-        filed: The filing date.
+        row: Its element.
 
     Returns:
-        ``(year, quarter)``.
+        The trade, of any code.
     """
-    return (int(filed[:4]), (int(filed[5:7]) - 1) // 3 + 1)
+    text = functools.partial(_text, row)
+
+    return Trade(
+        text("./transactionCoding/transactionCode"),
+        text("./transactionDate/value")[:10],  # a date can carry a time zone
+        _number(text("./transactionAmounts/transactionShares/value")),
+        _number(text("./transactionAmounts/transactionPricePerShare/value")),
+        _after(text("./postTransactionAmounts/sharesOwnedFollowingTransaction/value")),
+        text("./ownershipNature/directOrIndirectOwnership/value") != INDIRECT,
+    )
 
 
-def _accepted_at(filed: str, accepted: str) -> float:
-    """When a Form 4 filing became public, in UTC seconds since 1970.
+def parse_xml(data: bytes) -> tuple[int, dict[str, float]] | None:
+    """One Form 4 or 4/A XML filing's issuer CIK and fields, with every trade that it reports.
 
     Args:
-        filed: The filing date (YYYY-MM-DD).
-        accepted: The EDGAR acceptance timestamp, or empty to fall back to next-day midnight.
+        data: The raw XML bytes of the filing.
 
     Returns:
-        The POSIX timestamp.
+        ``(issuer_cik, fields)``, or None as for :func:`parse_filing`.
     """
-    if accepted:
-        return datetime.fromisoformat(accepted).timestamp()
-    return (datetime.fromisoformat(filed).replace(tzinfo=UTC) + timedelta(days=1)).timestamp()
+    parsed = parse_filing(data)
+    return parsed and (parsed[0], _summed(parsed[1].fields, parsed[1].trades))
 
 
-def from_filings(cik: int, missing: set[Quarter], get: Get, since: str | None = None) -> list[Bar]:
-    """Build daily insider-trade bars from EDGAR Form 4 XML filings for unpublished quarters (#907).
-
-    Each bar sits at 00:00 UTC on the filing date. :data:`KNOWN` is the latest acceptance
-    time of that day's Form 4 filings.
+def from_filings(cik: int, missing: Collection[Quarter], get: Get, since: str,
+                 until: str = "9999") -> list[Filing]:  # fmt: skip
+    """An issuer's Form 4 XML filings of the quarters with no zip yet (#907).
 
     Args:
         cik: The issuer's CIK.
         missing: The quarters with no published quarterly zip yet.
         get: Reads one URL of the SEC's, paced under its limit.
-        since: Optional YYYY-MM-DD cutoff to skip filings older than the overlap window.
+        since: The first filing date to read, YYYY-MM-DD.
+        until: The filing date to stop before.
 
     Returns:
-        The bars, in time order.
+        The filings, each known at its acceptance time.
     """
-    first_q = min(missing)
-    earliest = f"{first_q[0]:04d}-{(first_q[1] - 1) * 3 + 1:02d}-01"
-    cutoff = max(earliest, since) if since else earliest
-    by_day: dict[str, dict[str, float]] = {}
-    known_at: dict[str, float] = {}
-    # Read each matching Form 4 XML; skip filings where cik is a reporting owner, not the issuer.
-    for page in _pages(cik, cutoff, get):
+    out = []
+    # Skip filings where cik is a reporting owner, not the issuer.
+    for page in pages(cik, since, get):
         for form, filed, accepted, accession, doc in zip(
             page["form"], page["filingDate"], page["acceptanceDateTime"],
             page["accessionNumber"], page["primaryDocument"], strict=True,
         ):  # fmt: skip
-            if form not in FORMS or filed < cutoff or _quarter_of(filed) not in missing or not doc:
+            if (form not in FORMS or not since <= filed < until or not doc
+                    or quarter_of(filed) not in missing):  # fmt: skip
                 continue
             folder = spinoffs.check_name(accession, spinoffs.ACCESSION, "accession").replace(
                 "-", ""
             )
             doc_name = spinoffs.check_name(doc.rpartition("/")[2], spinoffs.DOCUMENT, "document")
             url = spinoffs.FILING_URL.format(cik=cik, folder=folder, name=doc_name)
-            parsed = parse_xml(get(url))
-            if parsed is None or parsed[0] != cik:
-                continue
-            day = by_day.setdefault(filed, dict.fromkeys(FIELDS, 0.0))
-            for name, amount in parsed[1].items():
-                day[name] += amount
-            at = _accepted_at(filed, accepted)
-            known_at[filed] = max(known_at.get(filed, at), at)
-    return [
-        Bar(datetime.fromisoformat(f).replace(tzinfo=UTC).isoformat(), ds | {KNOWN: known_at[f]})
-        for f, ds in sorted(by_day.items())
-    ]
+            parsed = parse_filing(get(url), accession, filed, accepted_at(filed, accepted))
+            if parsed and parsed[0] == cik:
+                out.append(parsed[1])
+    return out
+
+
+def _published(cik: int, wanted: Sequence[Quarter],
+               get: Get) -> tuple[list[Filing], set[Quarter]]:  # fmt: skip
+    """An issuer's filings from the quarterly zips.
+
+    Args:
+        cik: The issuer's CIK.
+        wanted: The quarters to read.
+        get: Reads one URL of the SEC's.
+
+    Returns:
+        The filings, and the quarters that have no zip yet.
+    """
+    found: list[Filing] = []
+    missing = set()
+    progress = Progress(f"Form 4 quarters read for CIK {cik}", len(wanted))
+    for which in wanted:
+        progress.step()
+        issuers = quarter(get, which)
+        if issuers is None:
+            missing.add(which)
+        elif cik in issuers:
+            found += unpack(issuers[cik])
+    return found, missing
 
 
 def fetch(symbol: str, horizon: str, last: str | None, get: Get) -> list[Bar]:
@@ -361,28 +471,20 @@ def fetch(symbol: str, horizon: str, last: str | None, get: Get) -> list[Bar]:
     del horizon  # a filing has no horizon
     if not symbol.isdigit():
         raise ValueError(f"{symbol!r} is not a CIK, such as 320193")
-    cik = int(symbol)
-    start, since_day = FIRST, None
+    cik, start = int(symbol), FIRST
+    since = f"{FIRST[0]}-01-01"
     if last:
-        since = datetime.fromisoformat(last) - OVERLAP
-        since_day = since.date().isoformat()
-        start = max(FIRST, (since.year, (since.month - 1) // 3 + 1))
+        since = max(since, (datetime.fromisoformat(last) - OVERLAP).date().isoformat())
+        start = quarter_of(since)
     now = datetime.now(UTC)
-    bars: list[Bar] = []
-    missing: set[Quarter] = set()
-    # Read published quarters from the zip; defer 404 quarters to live Form 4 XML filings.
-    wanted = quarters(start, (now.year, (now.month - 1) // 3 + 1))
-    progress = Progress(f"Form 4 quarters read for CIK {cik}", len(wanted))
-    for which in wanted:
-        progress.step()
-        data = quarter(get, which)
-        if _read[which] is None:
-            missing.add(which)
-            continue
-        for filed, fields in data.get(cik, {}).items():
-            day = datetime.fromisoformat(filed).replace(tzinfo=UTC)
-            known = (day + timedelta(days=1)).timestamp()
-            bars.append(Bar(day.isoformat(), fields | {KNOWN: known}))
-    if missing:
-        bars.extend(from_filings(cik, missing, get, since=since_day))
-    return sorted(bars, key=lambda bar: bar.time)
+    # An EDGAR document is read once in a pull. The zips have a cache of their own.
+    read = functools.cache(get)
+    found, missing = _published(cik, quarters(start, (now.year, (now.month - 1) // 3 + 1)), get)
+    found += from_filings(cik, missing, read, since)
+    # A trade of these filings can be in an earlier one, which this pull has not read (#3904).
+    first = earliest(found) or since
+    older: list[Filing] = []
+    if first < since:
+        older, missing = _published(cik, quarters(max(FIRST, quarter_of(first)), start), get)
+        older += from_filings(cik, missing, read, first, since)
+    return bars(found, older, closings(pages(cik, min(first, since), read)))

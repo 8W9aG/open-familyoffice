@@ -162,6 +162,17 @@ The universe stays survivor-biased until those are in: the stocks that failed or
 
 The hourly tick pulls the data of a `prelive` or `live` strategy, and lets a `live` one act. A strategy goes `live` as a member of the pool that the climb finds (`docs/soundness.md` §6, S7), whatever its verdict label. The label alone isn't the ground. A person sets the status here, or the promotion of its portfolio does (*Portfolios*, below).
 
+**Status and verdict (#3942).** A verdict can change when no one edits the strategy, because the decision rule changes or the strategy's family grows. `uv run python scripts/statuses.py` lists each strategy whose status and verdict disagree, from the records in `backtests/`:
+
+| Status | Verdict now | What happens |
+| --- | --- | --- |
+| `live`, and a live portfolio holds it | not "paper trade" | It stays `live`, and its page says so. The portfolio's own verdict is the ground |
+| `live`, and no live portfolio holds it | "rejected" | It goes back to `prelive` at once. `tests/test_statuses.py` fails until it does |
+| `live`, and no live portfolio holds it | "candidate" | It stays `live` for 30 days from the commit that changed its verdict (`statuses.GRACE`). Then the `next-issue` preflight lists it, and it goes back to `prelive` unless a rerun gave "paper trade" |
+| `prelive` | "paper trade" | It is listed. A person decides |
+
+A strategy that goes back to `prelive` keeps its paper record. A betting strategy then places no new bet, and the tick still settles its open bets. A pull request that bumps `PROTOCOL_VERSION` puts the output of `scripts/statuses.py` in its body, and makes the demotions that are due.
+
 ### The rule
 
 A rule is data. `open_familyoffice/spec.py` checks it when the registry loads, and `open_familyoffice/interpreter.py` runs it. There is no `eval`, no Python and no import. An unknown operator or field stops the load. **Every number in a rule is the name of a parameter**, such as `window: lookback` with `lookback: 252` under `parameters`.

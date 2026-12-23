@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -36,7 +37,7 @@ def _history(matches: int) -> list[dict]:
 def test_the_live_rule_forecasts_a_quote_and_names_the_bookmaker(tmp_path, key, code) -> None:
     """A quote has no ``Max``. The rule reads named bookmakers, so any one of them is enough."""
     registry = units.load()
-    unit = registry.strategies[UNIT]
+    unit = replace(registry.strategies[UNIT], status=units.LIVE)  # only a live one decides
     football.save(tmp_path, "P1", _history(unit.parameters["min_matches"]), NOW)
     event = {"id": "e", "commence_time": "2026-12-18T19:00:00Z", "home_team": "FC Porto",
              "away_team": "Arouca", "bookmakers": [{"key": key, "markets": [

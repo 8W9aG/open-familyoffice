@@ -6,7 +6,7 @@ Built for #3797 to test Form 4 open-market insider buying across the 13 register
 
 - **Claim:** Biopharma stocks with net open-market insider buying and positive price trend outperform on a risk-adjusted basis.
 - **Rule:** Weekly, hold biopharma stocks where 126-day Form 4 buys exceed sells and price is above its 200-day mean, inverse-63d-vol weighted, capped at 33%; else bills.
-- **Result:** Net Sharpe +0.23 vs. +0.73 (2006–2026), max drawdown −51.6% vs. −52.5%; rejected.
+- **Result:** Net Sharpe +0.19 vs. +0.73 (2006–2026), max drawdown −51.6% vs. −52.5%; rejected.
 
 ## The claim
 
@@ -46,18 +46,20 @@ Refuted if net Sharpe fails to beat 1/N or if time in market is too sparse to pr
 
 The test: `uv run python scripts/backtest.py biotech-insider-net-buyers --verbose`, on Yahoo Finance daily bars and `sec-insiders` Form 4 histories for 13 biopharma equities from 2006-07-11 to 2026-12-18 (5,144 periods), rebalanced weekly. Idle cash earned FRED's three-month bill rate (`DTB3`). It was run once (1 trial).
 
-**Verdict label: rejected.** Look-ahead oracle, position (19.44% mean gross exposure), and trading speed (costs 23% of gross Sharpe) passed. It failed deflated Sharpe ratio (0.847 vs. 0.95 over 1 trial), StepM, excess after costs and tax (monthly Sharpe gap −0.1401, one-sided $p = 0.9729$), maximum drawdown (51.6% vs. 50% cap), and pool candidate (`null p = 0.346`, in-market PSR 0.869 vs. 0.95).
+**Rerun after a data fix (#3904).** `sec-insiders` counted some trades twice. The numbers here are from the rerun on the corrected sums, at the same date. Before the fix, the rule earned 4.1% a year at a Sharpe ratio of 0.23. The verdict is the same.
+
+**Verdict label: rejected.** Look-ahead oracle, position (19.79% mean gross exposure), and trading speed (costs 25% of gross Sharpe) passed. It failed deflated Sharpe ratio (0.801 vs. 0.95 over 1 trial), StepM, excess after costs and tax (monthly Sharpe gap −0.1476, one-sided $p = 0.9768$), maximum drawdown (51.6% vs. 50% cap), and pool candidate (`null p = 0.498`, in-market PSR 0.826 vs. 0.95).
 
 | Metric | Strategy, net | Benchmark (reset monthly) | 1/N buy and hold |
 | --- | --- | --- | --- |
-| Total | +128.0% | +2,301.3% | — |
-| A year | +4.1% | +16.8% | +14.8% |
-| Volatility | 16.5% | 24.5% | — |
-| Sharpe ratio | +0.23 | +0.73 | +0.68 |
-| Sortino ratio | +0.36 | +1.07 | — |
+| Total | +100.7% | +2,301.3% | — |
+| A year | +3.5% | +16.8% | +14.8% |
+| Volatility | 17.3% | 24.5% | — |
+| Sharpe ratio | +0.19 | +0.73 | +0.68 |
+| Sortino ratio | +0.29 | +1.07 | — |
 | Max drawdown | −51.6% | −52.5% | −44.4% |
 
-- **Costs & exposure:** Costs 42.9% of capital; turnover 1.1% a rebalance; mean gross exposure 19.4%; time in market 46.6%; capital efficiency +18.9%; DSR 0.85 (1 trial); beta to benchmark 0.27; beta to market 0.20; exposure-matched null $p = 0.346$.
-- **After the source (Cohen, Malloy & Pomorski, 2012, split at 2007-12-31):** Over 4,772 post-sample periods, net Sharpe was +0.32 against the benchmark's +0.81 (mean excess −0.055% a period).
+- **Costs & exposure:** Costs 43.9% of capital; turnover 1.1% a rebalance; mean gross exposure 19.8%; time in market 46.7%; capital efficiency +16.1%; DSR 0.80 (1 trial); beta to benchmark 0.27; beta to market 0.20; exposure-matched null $p = 0.498$.
+- **After the source (Cohen, Malloy & Pomorski, 2012, split at 2007-12-31):** Over 4,772 post-sample periods, net Sharpe was +0.28 against the benchmark's +0.81 (mean excess −0.057% a period).
 
-**What the result means.** Aggregate net insider buying (`buys > sells`) with a 200-day trend gate is too sparse (19.4% average exposure) and fails to clear statistical significance in biopharma equities, refuting this specification. By contrast, isolating 10%+ specialist-owner activity in `biotech-ten-pct-owner-buyers` delivers substantially stronger exposure-matched performance.
+**What the result means.** Aggregate net insider buying (`buys > sells`) with a 200-day trend gate is too sparse (19.8% average exposure) and fails to clear statistical significance in biopharma equities, refuting this specification. By contrast, isolating 10%+ specialist-owner activity in `biotech-ten-pct-owner-buyers` delivers substantially stronger exposure-matched performance.

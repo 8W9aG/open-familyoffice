@@ -19,6 +19,7 @@ from open_familyoffice.capital import CAPITAL_USED  # noqa: E402
 from open_familyoffice.phases import portfolio_backtests  # noqa: E402
 from open_familyoffice.switching.regime import ON_SHARE, SWITCHES  # noqa: E402
 from open_familyoffice.units import Portfolio  # noqa: E402
+from open_familyoffice.verdict import PROTOCOL  # noqa: E402
 
 
 def portfolio_record(  # long-function: one record, key by key
@@ -50,6 +51,8 @@ def portfolio_record(  # long-function: one record, key by key
         "fingerprint": portfolio_backtests.portfolio_fingerprint(registry, unit),
         # Kept apart from the fingerprint, so a held ticker's new cost makes it stale (#3747).
         "context": portfolio_backtests.portfolio_context(registry, unit),
+        # The context leaves the rule's version out, so the record names it (#3942).
+        **({PROTOCOL: int(p["value"])} if (p := done["metrics"].get(PROTOCOL)) else {}),
         "run": when.isoformat(),
         "start": series[0][0],
         "end": series[-1][0],
