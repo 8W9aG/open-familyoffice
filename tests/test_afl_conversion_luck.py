@@ -88,6 +88,7 @@ def test_a_scoreless_team_adds_no_points_to_the_conversion():
 def test_the_bet_is_on_the_unlucky_team_at_the_opening_price(home, away, outcome, price, book):
     fc = acl.forecast(_fixture(home, away, book=book), {"Lucky": 6.0, "Dry": -4.0}, 10)
     assert fc is not None
+    assert fc.match_key == ("2024-05-02", home, away)
     assert fc.bets == (betting.Bet(outcome, 1.0, book, price),)
     assert fc.probs == pytest.approx((0.6, 0.0, 0.4))
 
