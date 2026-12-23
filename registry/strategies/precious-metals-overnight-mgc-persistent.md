@@ -2,6 +2,12 @@
 
 Draw `draw-1223041835`: a revise draw for `precious-metals-overnight-mgc-neutral` (`strategies`, `futures`, `hourly`). This unit is trial 8 of `family: precious-metals-overnight`. The seven earlier members stay published unchanged. This thesis was committed before any test.
 
+## In brief
+
+- **Claim:** The gap between gold's night and US-day returns persists from month to month, so the zero-exposure night book earns more when held only after its own gain.
+- **Rule:** Hold trial 7's MGC book, long at night and short by day, in months that start after it gained over 483 hourly bars, else bills.
+- **Result:** Return +16.5% a year against bills' +4.1% from 2024 to 2026, Sharpe +0.80, with a drawdown of 15%; rejected.
+
 ## What failed in the family
 
 - **Trials 1, 2 and 5** (`GLD`, `SLV`): rejected. On Alpha Vantage's hourly bars from 2004, the cost of a round trip each night was more than the night's return.
@@ -55,3 +61,82 @@ Expected: the book is held in about 60% of months, so costs fall by about 40%. T
 - **Refuted as a strategy** if the net excess return over `cash` is zero or less, if costs take more than a third of the Sharpe ratio before costs, or if the DSR over 8 trials is less than 0.95.
 - **Refuted as a mechanism** if, on `GLD` from 2004, the slope of the gap on last month's gap is not above 0 with a `t` of at least 2. On `MGC`, it is also refuted if the held months do not earn more a bar, before costs, than the months left out.
 - **Refuted as a revision** if its net Sharpe ratio is not more than trial 7's, with both read on the same bars.
+
+## The result
+
+The test: `scripts/backtest.py precious-metals-overnight-mgc-persistent`, on Yahoo Finance hourly `MGC=F` bars from 2024-09-01 to 2026-12-23 (13,242 hourly periods, 2.3 years). The run starts later than trial 7's, because the filter first needs 483 bars. Idle capital earns FRED's three-month bill rate (`DTB3`), which is also the benchmark. Fills pay IBKR's fee and half of the 1 bp quoted spread. The harness's UK tax rules do not cover short positions, so the result is before tax.
+
+**Verdict label: rejected.** The look-ahead oracle, excess after costs (+0.000022 a period over bills), maximum drawdown, position (mean gross exposure 53%), trading speed (costs take 23% of the Sharpe ratio before costs, within Carver's third), regulated venues and survivorship passed. These failed: **deflated Sharpe ratio** (DSR 0.000 against 0.95, over 8 trials) and **StepM** (it does not reject zero alpha at a family-wise error of 10%). Warnings: the result is before tax, the default borrow fee on the short, no crisis window, a heavy lower tail (exponent 1.97), and suspect moves in the bars. It does not qualify for the shared pool (in-market PSR 0.889 against 0.95).
+
+| Metric | Strategy, net | Bills (`DTB3`) |
+| --- | --- | --- |
+| Total | +42.2% | +9.8% |
+| A year | +16.5% | +4.1% |
+| Volatility | 16.7% | 0.2% |
+| Sharpe ratio | +0.80 | — |
+| Sortino ratio | +1.19 | — |
+| Max drawdown | −15.4% | 0.0% |
+
+**Against trial 7 on the same bars.** A script read both records from 2024-09-01, with one formula for both. It annualises the Sharpe ratio in a different way from the harness, so its values differ a little from the record's.
+
+| From 2024-09-01, net | This trial | Trial 7 |
+| --- | --- | --- |
+| A year | +16.5% | +14.6% |
+| Sharpe ratio | +0.75 | +0.59 |
+| Max drawdown | −15.4% | −23.0% |
+
+**The months held and left out, before costs.** The filter held the book in 19 of 28 calendar months. The table gives the book's mean return a bar. Moves over 5% in one bar are left out, as in trial 7.
+
+| Months | Bars | Book mean a bar | `t` |
+| --- | --- | --- | --- |
+| Held (19) | 8,987 | +0.33 bps | +1.21 |
+| Left out (9) | 4,253 | +0.05 bps | +0.15 |
+| All (28) | 13,240 | +0.24 bps | +1.12 |
+
+The difference between the held months and the others has a `t` of +0.63. The harness's exposure null agrees: the unit is at the 51st percentile of books with the same exposure at random times. A second script computed the filter from the bars alone, and it gave the same decision as the record in all 28 months.
+
+**The second test: `GLD` from December 2004 to December 2026, before costs.** The gap is the mean night return less the mean US-day return of a month, in bps a day. The `t` of the slope allows for unequal variances.
+
+| Months | Pairs | Slope on last month's gap | `t` | Mean gap after a gap above 0 | Mean gap after another month |
+| --- | --- | --- | --- | --- | --- |
+| All | 264 | −0.12 | −1.69 | +1.13 (`t` +0.71) | +3.62 (`t` +1.63) |
+| To 2013 | 108 | −0.20 | −2.07 | −3.14 (`t` −1.11) | +5.54 (`t` +1.30) |
+| 2014 to 2023 | 120 | −0.11 | −1.25 | +2.11 (`t` +0.98) | +3.85 (`t` +1.67) |
+| 2024 to 2026 | 36 | +0.33 | +1.37 | +9.16 (`t` +2.97) | −4.90 (`t` −0.72) |
+
+The night's own return does not persist (slope −0.09, `t` −1.31), and the US day's does not either (slope −0.05, `t` −0.71).
+
+**Did the thesis hold? No.**
+
+- **As a mechanism:** refuted. The thesis asked for a slope above 0 with a `t` of at least 2 on `GLD`. The slope is below 0 over the full sample, and in both parts before 2024. It is above 0 only from 2024, in the same bull market that the `MGC` bars cover, and its `t` there is only +1.37. So the filter fits the one period in which the family found its return.
+- **As a strategy:** refuted. It beat bills after costs, and costs were within a third of the Sharpe ratio before costs. But the DSR over 8 trials is 0.000, and StepM does not reject zero alpha.
+- **As a revision:** not refuted. Its net Sharpe ratio is more than trial 7's on the same bars (+0.75 against +0.59), with fewer costs and a smaller drawdown. But the `GLD` test says not to expect this gain outside 2024 to 2026.
+
+The costs took 13.2% of capital, against 19.5% for trial 7, because the book was held in 68% of the periods and not in all of them. The `after the source` check has no span before the split (2013-12-31), so the whole sample is after the source.
+
+The long `GLD` sample also gives the mean gap itself: +2.04 bps a day before costs, with a `t` of +1.55 over 265 months. So even with no filter, 22 years do not show a clear night-minus-day gap in gold. Trial 7 estimated the costs of the book at about 2.6 bps a day, which is more than that gap.
+
+## The family, rerun over 8 trials
+
+Each member was run again at the same time (2026-12-23 04:20 UTC), and `scripts/rejudge.py` then judged all eight again and changed nothing. No verdict changed.
+
+| Member | Sample | Net Sharpe ratio | Costs (share of capital) | DSR over 8 trials | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| `precious-metals-overnight` (`GLD`, `SLV`) | 2004–2026 | −10.08 | 129.7% | 0.000 | rejected |
+| `precious-metals-overnight-gld` (`GLD`) | 2004–2026 | −6.54 | 124.0% | 0.000 | rejected |
+| `precious-metals-overnight-gc` (`GC`) | 2024–2026 | −0.19 | 78.1% | 0.000 | rejected |
+| `precious-metals-overnight-mgc` (`MGC`) | 2024–2026 | +1.29 | 10.3% | 0.000 | rejected |
+| `precious-metals-overnight-gld-selloff` (`GLD`) | 2004–2026 | −0.39 | 75.4% | 0.000 | rejected |
+| `precious-metals-overnight-mgc-day-short` (`MGC`) | 2024–2026 | +0.87 | 20.9% | 0.000 | rejected |
+| `precious-metals-overnight-mgc-neutral` (`MGC`) | 2024–2026 | +0.55 | 19.5% | 0.000 | rejected |
+| `precious-metals-overnight-mgc-persistent` (`MGC`) | 2024–2026 | +0.80 | 13.2% | 0.000 | rejected |
+
+## What it did without
+
+- **A long sample of the future itself.** Yahoo keeps about 730 days of hourly bars, and 28 months give only 28 decisions. `databento-cme` is recorded under `wanted`.
+- **The same hours in both tests.** `GLD` trades from 09:30 to 16:00, so its night runs from 16:00 to 10:30 New York time, and `MGC`'s from 17:00 to 08:00. The `GLD` test puts the 08:30 US releases in the night. The `MGC` book puts them in the day.
+- **A measured spread and tax on shorts,** as in trial 7.
+
+## Literature issues opened
+
+None. Lou, Polk and Skouras (2019) is reviewed in `docs/literature/overnight-intraday-tug-of-war.md`, and #1165 covers Blose, Gondhalekar and Kort (2018). No new source was read in this unattended run.
