@@ -80,7 +80,7 @@ Faults and limits:
   So many of these reports probably came out before 11:30 ET. The evidence is weakest for the
   latest years, and it gives no exact time. A rule that acts after the report acts late on these
   days, never early. But a rule that must be out before the report would still hold through it.
-  #4006 asks for a record of the real times.
+  Issue #4006 asks for a record of the real times.
 - **Twelve reports at 17:00 ET.** Ten came out on a Friday and two on a Monday. No record gives
   their time.
 - **Notice of a late report.** The store makes every day known from the day before. After an
@@ -144,9 +144,9 @@ The series is a calendar. It has 802 reports from 3 August 2011 to 23 December 2
   in holiday weeks.
 - **Payrolls.** 5 reports share a day with the Employment Situation.
 
-**`USO` on report days.** From 10:30 to 11:30 ET on a Wednesday with a report, `USO`'s median move,
-up or down, was 55 bp, with 24% of the day's volume. On a Wednesday with no report, it was 44 bp,
-with 19%. So the report is a real event for crude, and the first hour takes most of it.
+**`USO` on report days.** The hour here is 10:30 to 11:30 ET on a Wednesday. With a report, `USO`'s
+median move, up or down, was 55 bp, on 24% of the day's volume. With no report, it was 44 bp, on
+19%. So crude trades and moves more in the hour after a report.
 
 These are descriptions of the series, not tests.
 
@@ -159,8 +159,8 @@ The days are EIA's choice, so the series moves only for holidays and outages. Th
 for three mechanisms.
 
 1. **The report as news.** Ye and Karali (2016) study crude futures within the day of each
-   inventory announcement. #1517, which asks for its review, says that the abstract reports an
-   immediate inverse response to a surprise in stocks, longer and larger for EIA's report. If
+   inventory announcement. #1517 asks for its review and gives what the abstract says. Prices respond at
+   once, against the surprise in stocks, and the response to EIA's report is longer and larger. If
    the response is immediate, a rule that acts an hour later has little left to earn. Halova,
    Kurov and Kucher (2014), on noise in these announcements, is #1377.
 2. **An announcement premium.** Investors may be paid to hold risk while a scheduled report is
@@ -203,9 +203,9 @@ What they found:
 One portfolio holds a member that reads this series. `fx-hourly-event-clock-invvol` holds
 `cad-follows-crude-eia-reaction` with three other currency rules. It was rejected.
 
-[The event catalogue](../analyses/event-catalogue.md) (#3729) also tested the report's day itself. It
-took `USO`'s return after 646 reports in its 2009 to 2023 sample, whatever the report said, less the
-mean of the same hours on nearby days with no report:
+[The event catalogue](../analyses/event-catalogue.md) (#3729) also tested the report's day itself. Its
+sample to 2023 has 646 reports. It took `USO`'s return after each one, whatever the report said. Then
+it subtracted the mean of the same hours on nearby days with no report:
 
 | Holding | Mean | 95% interval | Adjusted p |
 |---|---:|---:|---:|
@@ -282,10 +282,10 @@ as a trial in its family and splits at `data_through`.
   above bills'. data_through: 2026-12-23.
 - **Trade the first hour's reversal only after a large move.** `crude-stocks-change-uso-session` found
   that `USO` gave back about 10 bp after 11:30 ET, near its cost. A larger first move may leave more
-  to give back. On Wednesday report days, hold `USO` against its move from 10:30 to 11:30 ET, only when
-  that move is above its median of the past 52 reports. Source: that write-up. It is a new trial in
+  to give back. On Wednesday report days, hold `USO` against its move from 10:30 to 11:30 ET. Do so only
+  when that move is larger than the median of the past 52 reports. Source: that write-up. It is a new trial in
   that unit's family. Refuted if the net return per report after costs is not above zero, or if the
   rule fails the deflated Sharpe ratio. data_through: 2026-12-23.
-- **Correct the holiday times first.** #4006 is a repair of the data, not a strategy. Once it is
+- **Fix the holiday times first.** #4006 is a fix to the data, not a strategy. Once it is
   done, rerun the units of section 6 that read the series. Source: the volume check in section 3.
-  Refuted, as a repair that matters, if no unit's verdict changes. data_through: 2026-12-23.
+  Refuted, as a fix that matters, if no unit's verdict changes. data_through: 2026-12-23.
