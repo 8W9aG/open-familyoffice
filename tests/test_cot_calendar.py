@@ -173,3 +173,5 @@ def test_midweek_reads_the_day_in_new_york():
     # 19:30 ET on Tuesday is Wednesday in UTC, and 19:30 ET on Thursday is Friday in UTC.
     assert not cal.midweek(datetime(2026, 12, 23, 0, 30, tzinfo=UTC))
     assert cal.midweek(datetime(2026, 12, 18, 0, 30, tzinfo=UTC))
+    # 00:30 ET on Friday is still Thursday in Chicago, so a machine's own zone would be wrong.
+    assert not cal.midweek(datetime(2026, 12, 18, 5, 30, tzinfo=UTC))

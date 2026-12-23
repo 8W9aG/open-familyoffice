@@ -2,9 +2,9 @@
 
 Up to the report of 8 December 2026, the CFTC published one report a week. It came out on the
 Friday after its Tuesday, at 15:30 ET, or later in a holiday week. From :data:`TWICE_WEEKLY` the
-CFTC publishes two (#3979). The Wednesday release has the positions of Monday, and the Friday release has those of
-Wednesday. The schedule page says so and lists both days through 2027. No source gives every
-report's release, so each era has its own record (:func:`release_time`):
+CFTC publishes two (#3979). The Wednesday release has the positions of Monday, and the Friday
+release has those of Wednesday. The schedule page says so and lists both days through 2027. No
+source gives every report's release, so each era has its own record (:func:`release_time`):
 
 - **The schedule, from December 2009.** The CFTC's schedule page lists each year's release
   days. The live page (:data:`SCHEDULE`) shows the current year only. The days of the years
@@ -135,11 +135,13 @@ def midweek(at: datetime) -> bool:
         at: The release, with a time zone.
 
     Returns:
-        True for a Wednesday or a Thursday after :data:`TWICE_WEEKLY`. False for every release
+        True for a Wednesday or a Thursday from :data:`TWICE_WEEKLY` on. False for every release
         before, when each week had one report.
     """
     day = at.astimezone(ET).date()
-    return day > TWICE_WEEKLY and day.weekday() in (WEDNESDAY, THURSDAY)
+    if day < TWICE_WEEKLY:  # pragma: no mutate, equivalent: TWICE_WEEKLY itself is a Monday
+        return False
+    return day.weekday() in (WEDNESDAY, THURSDAY)
 
 
 # Releases that the schedule didn't show, by report date, in ET (#1398).
