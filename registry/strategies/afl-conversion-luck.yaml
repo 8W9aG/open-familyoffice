@@ -1,0 +1,17 @@
+name: Back each month the AFL team with the worse luck in front of goal
+description: "On the Australian Football League. A team's scoring shots are its goals plus its behinds, and its luck in a match is the part of its margin that came from conversion: its points minus its shots at the league's points per shot over the last 365 days, less the same number for its opponent. On the first match date of each calendar month, it takes each team's mean luck over its last 5 matches of the season; a team with fewer has none. Through that month, when the two teams of a match differ by at least 10 points a match, it bets one unit, 1% of the bankroll, on the team with the lower luck to win, at the bookmaker's opening price: Pinnacle's before 2 April 2018 and bet365's from that day. A dead heat pays half the stake at the price. The benchmark is cash. It is prelive: it trades nothing until promoted, and the terms of its prices allow no live bet to rest on them."
+horizon: monthly
+status: prelive
+tickers: [AFL]
+benchmark: cash
+parameters:
+  window: 5
+  min_gap: 10
+  unit_stake: 0.01
+wanted:
+  - dataset: AFL shot locations
+    provider: Champion Data, or the AFL's own match centre
+    access: paid
+    adds: "The place and type of each shot at goal, and which behinds were rushed by a defender."
+    expected: "Gives an expected score for each shot, so the rule separates luck in front of goal from poor shots and rushed behinds."
+    impact: medium

@@ -1,0 +1,9 @@
+name: The drawn commodity rules under inverse-volatility weights, weekly
+description: "Three commodity rules on three signals, chosen by the draw and not by their results: gold-dollar-trend (GLD while the broad dollar index is below its 126-day mean, weekly), commodity-momentum (the best of CL, GC, HG and SI by 252-day return long and the worst short, quarterly) and commodity-open-interest-growth (DBA, DBE, DBB and SLV while the open interest of commodity futures grows faster than usual, quarterly). Each week, each member's weight is in inverse proportion to the volatility of its current positions over the last 252 daily bars. A member in bills has weight 0. The claim is that the mix has a Sharpe ratio over cash above each member's. Orders are netted across members before costs."
+status: prelive
+weighting: inverse_volatility
+window: 252
+strategies:
+  - strategy: gold-dollar-trend
+  - strategy: commodity-momentum
+  - strategy: commodity-open-interest-growth

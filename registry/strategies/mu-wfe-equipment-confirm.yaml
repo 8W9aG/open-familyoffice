@@ -1,0 +1,25 @@
+name: Micron confirmed by wafer-fab equipment trend
+description: "Weekly upstream supply-chain confirmation rule on Micron Technology (MU), grounded in Cohen and Frazzini (2008), Irwin and Klenow (1994), and docs/tickers/MU.md. Wafer-fab equipment suppliers Lam Research (LRCX, 2025-2026 correlation 0.813) and Applied Materials (AMAT, 0.765) sit directly upstream of memory fabs. Across 42 years of daily history (1984-2026), each week it holds MU scaled to a 25% annualized volatility target whenever both LRCX and AMAT have positive trailing 63-day returns, and holds three-month Treasury bills otherwise. The benchmark is MU bought and held. It is prelive: it trades nothing until promoted."
+horizon: weekly
+status: prelive
+tickers: [MU]
+datasets:
+  - {dataset: yahoo-finance, symbol: LRCX}
+  - {dataset: yahoo-finance, symbol: AMAT}
+parameters:
+  lookback: 63
+  vol_window: 63
+  target_vol: 0.25
+  zero: 0.0
+rule:
+  score: return(series(yahoo-finance.LRCX, Close), lookback)
+  when: return(series(yahoo-finance.LRCX, Close), lookback) > $zero and return(series(yahoo-finance.AMAT, Close), lookback) > $zero
+  sizing:
+    weights: equal
+    window: vol_window
+    side: long
+    target_volatility: target_vol
+source:
+  cite: Cohen and Frazzini (2008)
+  sample_end: 2004
+  published: 2008

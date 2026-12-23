@@ -28,7 +28,7 @@ import statistics
 import sys
 from bisect import bisect_right
 from collections import defaultdict
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -113,7 +113,7 @@ def expected(name: str) -> int:
 
 
 def company_rows(events: Sequence[Event], panel: Panel, spreads: Mapping[str, float],
-                 first: str, signed: str = "") -> list[dict[str, Any]]:  # fmt: skip
+                 first: str, signed: Collection[str] = ()) -> list[dict[str, Any]]:  # fmt: skip
     """One row for each type of company event and holding period.
 
     Args:
@@ -121,7 +121,7 @@ def company_rows(events: Sequence[Event], panel: Panel, spreads: Mapping[str, fl
         panel: The daily prices, which end where the sample does.
         spreads: Each stock's round-trip spread, in basis points.
         first: The first day of the sample, YYYY-MM-DD.
-        signed: A type whose returns are multiplied by the sign of each event's size (#3848).
+        signed: The types whose returns are multiplied by the sign of each event's size (#3848).
 
     Returns:
         The rows, without q-values. A pair with too few events has no test.
@@ -133,7 +133,7 @@ def company_rows(events: Sequence[Event], panel: Panel, spreads: Mapping[str, fl
     for event in events:
         entry = bisect_right(opens, event.public)
         if start <= entry < len(opens):
-            sign = math.copysign(1.0, event.size or 0.0) if event.type == signed else 1.0
+            sign = math.copysign(1.0, event.size or 0.0) if event.type in signed else 1.0
             groups[event.type][entry, column[event.subject]] = sign
     out = []
     for sessions in HOLDINGS:

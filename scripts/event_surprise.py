@@ -198,7 +198,7 @@ def run(registry: units.Registry, reader: Reader, events: Sequence[Event], first
     opens = study.stamps(panel)
     spreads = study.spread_of(registry, [*names, catalogue.MARKET])
     groups = surprises(registry, reader, events, opens)
-    rows = study.company_rows(groups, panel, spreads, first, SPREAD)
+    rows = study.company_rows(groups, panel, spreads, first, (SPREAD,))
     trials = [{**row, "expected": EXPECTED[row["type"]]} for row in rows]
     releases = catalogue.spaced(
         (e for e in events if e.type == RELEASE), opens, max(study.HOLDINGS)

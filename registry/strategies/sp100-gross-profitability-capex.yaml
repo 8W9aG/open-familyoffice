@@ -1,0 +1,23 @@
+name: S&P 100 gross profitability minus capex intensity composite
+description: "Quarterly quality-and-capital-discipline composite on the S&P 100 (including MU and semiconductor peers), combining Novy-Marx (2013) with Titman, Wei and Xie (2004). Each quarter it ranks point-in-time S&P 100 members by gross profitability ((revenue - cogs) / assets) minus capex intensity (capex / assets) from sec-xbrl, and holds the top 25 names weighted inversely by 63-day volatility with a 10% cap. The benchmark is 1/N of the S&P 100 universe. It is prelive: it trades nothing until promoted."
+horizon: quarterly
+status: prelive
+basket: sp100
+parameters:
+  zero: 0
+  vol_window: 63
+  holdings: 25
+  cap: 0.10
+rule:
+  score: difference(rank(ratio(difference(filed(revenue), filed(cogs)), filed(assets))), rank(ratio(filed(capex), filed(assets))))
+  when: member(sp100) > $zero
+  sizing:
+    weights: inverse_volatility
+    window: vol_window
+    side: long
+    top: holdings
+    cap: cap
+source:
+  cite: Novy-Marx (2013)
+  sample_end: 2009
+  published: 2013

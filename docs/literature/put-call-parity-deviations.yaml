@@ -1,0 +1,4 @@
+credit: Cremers & Weinbaum, 2010
+section: Event-driven strategies
+status: used
+why: Shows matched-strike call-minus-put implied volatility spread predicts weekly equity returns; backs mu-sndk-options-iv-regime and mu-options-put-call-spread.
