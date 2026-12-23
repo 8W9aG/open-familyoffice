@@ -58,21 +58,20 @@ jobs:
           print(f"code={'false' if only else 'true'}")
           PY
 
-  tests:
-    name: Lint and tests
+  # Three jobs make the check "Lint and tests" (#3840): "Lint", the shards of the tests, and
+  # the job of that name, which fails unless the others passed. One job took 18 to 35 minutes.
+  # The slowest path stays under the 45 minutes that auto-merge.yml waits.
+  lint:
+    name: Lint
     # Runs on pushes to main (code-changes is skipped there, so its output is empty), on
     # PRs that change code, and if code-changes fails. Skipped only when code-changes
-    # says "false". A skipped job counts as passing, so it can still be a required check;
-    # paths-ignore on the workflow would leave the check pending and block the merge.
+    # says "false".
     needs: code-changes
     if: >-
       ${{ !cancelled() && !github.event.pull_request.draft
       && needs.code-changes.outputs.code != 'false' }}
     runs-on: ubuntu-latest
-    # The job took 18 to 28 minutes in December 2026, and 30 on a slow runner (#3840). A hung
-    # test fails after 3 minutes (pyproject.toml), and a hung step here. The limit stays under
-    # the 45 minutes that auto-merge.yml waits.
-    timeout-minutes: 40
+    timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read  # the PR's closing issues, for the paper status step (#5395)
@@ -152,13 +151,53 @@ jobs:
         run: make vale BASE="$CHANGED_SINCE"
       - name: Markdown prose (STE linter)
         run: make ste BASE="$CHANGED_SINCE"
-      - name: Tests, with branch coverage
-        # Side by side, one process per core (#3266). It fails if the total is below
-        # fail_under in .coveragerc (#3166). The packages come from `make -s packages`.
-        # --durations shows the slowest tests, so a creep toward the timeout shows early.
+
+  test-shards:
+    name: Tests (shard ${{ matrix.shard }})
+    # Each shard runs its part of the suite on its own machine (--shard, tests/conftest.py).
+    # To add a shard, add its number to the list: nothing else holds the count.
+    needs: code-changes
+    if: >-
+      ${{ !cancelled() && !github.event.pull_request.draft
+      && needs.code-changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    # A hung test fails after 3 minutes (pyproject.toml), and a hung step here.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false  # one run shows the failures of every shard
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # as before the split: a test may read the history
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install dependencies (scripts/ci-install.sh, the project's)
         run: |
-          pytest -n auto $(make -s packages | sed 's/[^ ]*/--cov=&/g') \
-            --cov-report=xml --cov-report=term --durations=15
+          ./scripts/ci-install.sh
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Tests of this shard, with branch coverage
+        # Side by side, one process per core (#3266). The packages come from
+        # `make -s packages`. One shard can't reach fail_under, so the job "Lint and tests"
+        # checks it on all the shards' data.
+        # --durations shows the slowest tests, so a creep toward the timeout shows early.
+        env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+          COVERAGE_FILE: coverage-data-${{ matrix.shard }}
+        run: |
+          pytest -n auto --shard "$SHARD" $(make -s packages | sed 's/[^ ]*/--cov=&/g') \
+            --cov-report= --cov-fail-under=0 --durations=15
+      - name: Keep this shard's coverage data
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: coverage-data-${{ matrix.shard }}
+          path: coverage-data-${{ matrix.shard }}
+          if-no-files-found: error
+          overwrite: true  # a rerun of this job replaces its data
+          retention-days: 1
       - name: Why a test worker died
         # A crashed xdist worker loses its stderr. Each worker's faulthandler dump goes to
         # logs/faulthandler-<worker>.log (tests/conftest.py), and the kernel log names an
@@ -171,6 +210,49 @@ jobs:
           done
           sudo dmesg | grep -i -E "out of memory|oom-kill|killed process" \
             || echo "No out-of-memory kill in the kernel log."
+
+  tests:
+    name: Lint and tests
+    # The required check. A skipped job counts as passing, so this one also runs when a job it
+    # needs failed or the run was cancelled, and then fails. It is skipped only for a draft
+    # and when code-changes says "false". paths-ignore on the workflow would leave the check
+    # pending and block the merge.
+    needs: [code-changes, lint, test-shards]
+    if: >-
+      ${{ always() && !github.event.pull_request.draft
+      && needs.code-changes.outputs.code != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Lint and every shard of the tests passed
+        env:
+          LINT: ${{ needs.lint.result }}
+          SHARDS: ${{ needs.test-shards.result }}
+        run: |
+          echo "Lint: $LINT. Tests: $SHARDS."
+          [ "$LINT" = success ] && [ "$SHARDS" = success ]
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0  # diff-cover compares with the PR's base branch
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install dependencies (scripts/ci-install.sh, the project's)
+        run: |
+          ./scripts/ci-install.sh
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: coverage-data-*
+          path: coverage-data
+          merge-multiple: true
+      - name: Branch coverage of the whole suite
+        # It fails if the total is below fail_under in .coveragerc (#3166).
+        run: |
+          coverage combine coverage-data
+          coverage report
+          coverage xml
       - name: Coverage of the changed lines (diff-cover)
         # fail_under in .diff-cover.toml of the lines that the pull request changes must be
         # tested (#3166, #5855).
