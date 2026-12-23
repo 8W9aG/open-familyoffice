@@ -26,6 +26,7 @@ from open_familyoffice.unit_index import best, counts
 from open_familyoffice.units import Source, load
 from tests.test_autoeval import NOW, _prices
 from tests.test_autoeval import _world as _stored
+from tests.test_baskets import ON_BASKET, PAIR
 from tests.test_draw import _registry as _drawn
 from tests.test_harness import AT, FLAT, FREE, _line, _registry, _walk
 from tests.test_portfolios import TARGETS
@@ -69,6 +70,13 @@ def test_a_passive_block_gives_the_weights_and_the_rebalance(root):  # noqa: F81
     assert s.passive == passive.Passive({"AAA": 0.6, "BBB": 0.4}, "horizon")
     assert s.benchmark == "BBB" and s.rule is None  # a mix may hold its benchmark
     assert load(root).strategies["pair"].passive is None
+
+
+def test_the_fields_beside_the_passive_block_are_still_read(root):  # noqa: F811
+    _write(root, "baskets", "two", PAIR)
+    _write(root, "strategies", "on", ON_BASKET.format(basket="two"))
+    s = load(root).strategies["on"]
+    assert s.baskets and s.wanted == () and s.search == {}
 
 
 def test_the_default_benchmark_is_spy(root):  # noqa: F811
@@ -180,7 +188,7 @@ def test_the_book_is_shared_by_the_weights_of_the_listed_tickers():
 def test_a_ticker_with_no_close_yet_has_no_span():
     day = datetime(2020, 1, 2, tzinfo=UTC)
     assert day not in passive._Span([])
-    assert day not in passive._Span([_line(1, {"Close": 0.0}), _line(1, {"Volume": 5.0})])
+    assert day not in passive._Span([_line(0, {"Close": 0.0}), _line(0, {"Volume": 5.0})])
     assert day in passive._Span([_line(0, {"Close": 1.0})])  # one trading date
     assert day.replace(day=1) not in passive._Span([_line(0, {"Close": 1.0})])
 
