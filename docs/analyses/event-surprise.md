@@ -11,7 +11,7 @@ The first event study (#3729, [event-catalogue.md](event-catalogue.md)) pooled g
 **Don't trade it yet.** Three questions are open:
 
 - **Whether the consensus is the one from before the report.** The dataset doesn't show that it is (#3377). A later revision could put the outcome into the surprise.
-- **More misses.** The S&P 100 gives about 60 a year. A wider universe (#3733) is the direct way to more.
+- **More misses.** The S&P 100 gives about 60 a year. [event-surprise-wide.md](event-surprise-wide.md) then tested 1,000 stocks a year outside it (#3733), and **the drift didn't repeat there**.
 - **The cost of borrowing.** A miss is a short trade, and this study charges no borrowing fee.
 
 **A miss alone can't reach the epic's Sharpe ratio of 3.** Its t-statistic of about 4.4 over 15 years is a ratio of about 1.1 a year before costs.

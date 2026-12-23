@@ -78,7 +78,9 @@ coverage:
 
 # Mutation testing (scripts/mutation.py). With BASE, for example BASE=origin/main, it mutates
 # the package files that the branch changes and runs the tests that import them (#5856).
-# It runs only the mutants in the changed functions, at most 100 of them (#5857).
+# It runs only the mutants on the changed lines, at most 100 of them (#5857), with the changed
+# modules' own tests first. When only test files changed since the last run, it reuses that
+# run's statistics in mutants/ (scripts/mutation_stages.py, #3821).
 # Without BASE, it mutates the verdict code of [tool.mutmut] in pyproject.toml (#5763), in
 # about 2 minutes. It fails when a mutant survives or no test reaches it. CI runs it with BASE
 # on PRs from authors other than the maintainer (#5857). mutmut is
@@ -90,7 +92,6 @@ BASE ?=
 RUNS ?=
 ORDER_PLUGIN := pytest-randomly==3.16.0
 mutation:
-	rm -rf mutants
 	uv run $(if $(RUNS),--with $(ORDER_PLUGIN)) python scripts/mutation.py \
 		$(if $(BASE),--base $(BASE)) $(if $(RUNS),--runs $(RUNS))
 
