@@ -1,0 +1,25 @@
+name: Back the low-scoring close draw only above the market's fair price
+description: "On Ligue 2 (F2), the 2. Bundesliga (D2), the Greek Super League (G1), League One (E2) and Serie B (I2). It revises football-low-scoring-close-draws, which bet the draw unconditionally in low-scoring close matches and lost 2.0% per unit staked despite beating the market's draw probability by 1.1 points. A team's recent matches are its last 10 league matches in the same division before the match date, from any season. Market probabilities are the mean of 1 over the odds across the individual bookmakers in football-data's files (excluding Avg, Max, Betfair exchange, and Pinnacle from 23 July 2025), scaled to sum to 1. When both teams have 10 such matches, both averaged 2.0 goals or fewer a match, the home and away probabilities differ by less than 0.10, and the best pre-match draw price strictly beats 1 over the market's draw probability, it bets one unit, 1% of the bankroll, on the draw at that best price. The benchmark is cash. It is prelive: it trades nothing until promoted."
+horizon: daily
+status: prelive
+tickers: [F2, D2, G1, E2, I2]
+benchmark: cash
+family: football-low-scoring-draws
+parameters:
+  window: 10
+  max_goals: 2.0
+  max_gap: 0.10
+  unit_stake: 0.01
+wanted:
+  - dataset: football-data-totals
+    provider: football-data.co.uk, the over and under 2.5 goals columns of the same files
+    access: free
+    adds: Each match's pre-match and closing odds on over and under 2.5 goals, from each bookmaker
+    expected: Lets the rule measure expected goals from the market, not from ten past matches, and bet only where the draw price lags the totals price
+    impact: medium
+  - dataset: historical pre-match odds of each bookmaker, with the time of each quote
+    provider: OddsPortal or a commercial odds archive such as BetMines
+    access: paid
+    adds: Timestamped pre-match draw quotes across 30 to 40 bookmakers
+    expected: Tests whether best draw prices above the market's fair price were live at the same time as the consensus and increases the sample of qualifying bets
+    impact: medium
