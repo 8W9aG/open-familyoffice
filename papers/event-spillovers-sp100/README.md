@@ -169,3 +169,12 @@ Nothing is random, so there is no seed. The rules of the hedge, the tests and th
 ### Appendix B: Who did the work
 
 The maintainer asked the question, and chose to sign the news by its surprise rather than by the source's price move. Claude Opus 5.6, as an agent of the project, wrote the rules and the code, read the pairs of suppliers and customers, ran the study, and wrote this paper and its figures. A subagent fetched the abstract of Menzly and Ozbas (2010). Neither that paper nor Cohen and Frazzini (2008) was read in full, because their publishers restrict them, so the claims cited here come from their abstracts.
+
+## Addenda
+
+### 2026-12-23
+
+**We have now read more of Menzly and Ozbas (2010) than its abstract (#3883).** We read the article's Internet Appendix and the authors' draft of 2006, but not the published article itself. [The review](../../docs/literature/market-segmentation-cross-predictability.md) gives the details. No result of this paper changes. Two statements about their work become more exact:
+
+- **Their coverage result is about single stocks.** The section *Related work* says that our sample is where a spillover should be smallest, if their finding extends to single companies. The section *Limitations* says that they report it for industries. In fact they rank single stocks by analyst coverage and by institutional ownership. The signal is the past month's return of the related industries. So the finding needs no extension to single companies, though it still concerns another signal than ours.
+- **Their estimate for the most covered stocks is imprecise.** The coefficient falls from 0.287 in the fifth of stocks with the least coverage to −0.003 in the fifth with the most. The standard error of the last is 0.135. Their result therefore agrees with a small effect in the S&P 100, but it does not prove that there is none.
