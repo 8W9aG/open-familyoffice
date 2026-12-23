@@ -90,4 +90,4 @@ No other dataset is recorded as wanted. A longer history would not mend a rule t
 
 ## Literature
 
-#3960 asks for a review of Cheng, Kirilenko and Xiong.
+The issue #3960 asks for a review of Cheng, Kirilenko and Xiong.
